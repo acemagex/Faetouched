@@ -215,7 +215,9 @@ class EnemyRulesTest {
         f.cast(0);
         assertEquals(List.of(13), f.landed());
         assertTrue(f.broken(d));
+        assertTrue(f.h.battle.natural(d), "a control: a creature's own");
         d.summon = Optional.of(new Combatant.SummonRecord(f.caster.id, CastRecord.paid(99, f.caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertFalse(f.h.battle.natural(d), "nor is it shown to have any");
         f.hits.clear();
         f.h.battle.breaks().forget(d.id);
         f.cast(0);
@@ -239,6 +241,27 @@ class EnemyRulesTest {
         f.dummy("slime", 10_000);
         f.cast(0);
         assertEquals(List.of(112), f.landed(), "a quantity of -12.7 counts -12");
+    }
+
+    @Test
+    void whatShowsACreatureForGoodLeavesItsStatusesAndItsBreakOut() {
+        final F f = new F("f10");
+        final Harness.Stand d = f.dummy("silverfish", 12);
+        final Harness.Stand s = f.h.enemy("cursed", 1000, 0, "silverfish", new Vec3(40, 0, 0));
+        f.h.battle.statuses().apply(s.id, DEFS.statuses().get(rl("fire_cut")), CastRecord.reactive(0, s.id), 0, java.util.OptionalInt.of(400));
+        assertEquals(-325, f.h.battle.resistanceNow(s, c("fire")), "a control: the status counts for a hit");
+        assertEquals(-25, f.h.battle.ownResistance(s, c("fire")), "and shows itself");
+        assertEquals(new Battle.MeterNow(0, 0), f.h.battle.meterNow(d));
+        f.cast(0);
+        assertEquals(-50, f.h.battle.resistanceNow(d, c("fire")), "a control: broken, its weakness is doubled");
+        assertEquals(-25, f.h.battle.ownResistance(d, c("fire")), "a break rewrites nothing");
+        assertEquals(new Battle.MeterNow(100, f.h.battle.keep(d.id).orElseThrow().meter().orElseThrow().broken()), f.h.battle.meterNow(d));
+        assertTrue(f.h.battle.meterNow(d).broken() > 0);
+        assertEquals(100, f.h.battle.ownResistance(f.h.enemy("bones", 20, 0, "stray", new Vec3(60, 0, 0)), c("fire")), "a Kind's immunity");
+        final Harness.Stand golem = f.h.enemy("golem", 1000, 0, "iron_golem", new Vec3(80, 0, 0));
+        f.sword(golem, 50);
+        assertEquals((int) (100L * f.fill(golem) / Breaks.size(1000, f.h.settings.breaks().share())), f.h.battle.meterNow(golem).fill(), "part of the way there");
+        assertTrue(f.h.battle.meterNow(golem).fill() > 0);
     }
 
     @Test
@@ -496,6 +519,23 @@ class EnemyRulesTest {
         final Event kill = f.events.stream().filter(e -> e.kind() == Model.EventKind.KILL).findFirst().orElseThrow();
         assertTrue(kill.record().fromBreak() && kill.record().free());
         assertEquals(1, kill.record().depth());
+    }
+
+    @Test
+    void aSummonsBlowIsItsOwnAndItsOwnersOnlyToTheRecord() {
+        final F f = new F(staff(1, null, null, "n1", faces("s5", "s1")));
+        final Harness.Stand d = f.dummy(null, 1000);
+        f.cast(0);
+        final List<Event> hurts = new ArrayList<>();
+        f.h.battle.onEvent(e -> { if (e.kind() == Model.EventKind.HURT) hurts.add(e); });
+        f.h.battle.minionHit(f.minion().id, d.id);
+        assertEquals(List.of(Optional.of(f.minion().id)), hurts.stream().map(Event::striker).toList());
+        assertEquals(List.of(Optional.of(f.caster.id)), hurts.stream().map(Event::caster).toList());
+        f.h.run(20);
+        hurts.clear();
+        f.cast(1);
+        f.h.run(5);
+        assertEquals(Optional.of(f.caster.id), hurts.get(0).striker(), "a spell's own is its caster's");
     }
 
     @Test
@@ -921,6 +961,21 @@ class EnemyRulesTest {
         assertEquals(4, reaction.rootId());
         assertEquals(3, reaction.depth());
         assertEquals(new CastRecord.Marks(false, false, false, true, Set.of("worn")), r.answered(5).marks(), "a blow is no pulse and no minion's, but the break effect and the sources stay");
+    }
+
+    @Test
+    void aPlayersSummonAnswersNothingAsItsSpecies() {
+        final Harness h = new Harness(DEFS);
+        final Harness.Stand caster = h.caster();
+        final Harness.Stand goat = h.enemy("goat", 20, 0, "goat", new Vec3(5, 0, 0));
+        final Harness.Stand pig = h.enemy("pig", 20, 0, "pig", new Vec3(9, 0, 0));
+        assertEquals(2, h.battle.behaviours(goat).size());
+        assertEquals(List.of(), h.battle.behaviours(pig), "no Species");
+        assertEquals(List.of(), h.battle.behaviours(caster));
+        goat.summon = Optional.of(new Combatant.SummonRecord(pig.id, CastRecord.paid(99, pig.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(2, h.battle.behaviours(goat).size(), "an enemy's summon is a creature like any");
+        goat.summon = Optional.of(new Combatant.SummonRecord(caster.id, CastRecord.paid(99, caster.id, CastRecord.About.NOTHING, 0), c("physical"), 1, 10_000));
+        assertEquals(List.of(), h.battle.behaviours(goat));
     }
 
     @Test

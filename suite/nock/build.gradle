@@ -15,6 +15,9 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // the tests run in build/test-run, not here: they read the shipped files and the sources by these
+    systemProperty 'nock.data', file('src/main/resources/data').absolutePath
+    systemProperty 'nock.sources', file('src/main/java').absolutePath
     testLogging {
         events 'failed'
         exceptionFormat 'full'

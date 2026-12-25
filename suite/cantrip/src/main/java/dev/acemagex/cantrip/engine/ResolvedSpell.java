@@ -42,9 +42,10 @@ public record ResolvedSpell(ResourceLocation spell, int slot, List<ResourceLocat
         return v == null ? OptionalDouble.empty() : OptionalDouble.of(v.doubleValue());
     }
 
+    /** A whole stat; one past what an int holds stops at its end, since neither a file nor a bonus has an upper limit. */
     public int whole(final ResourceLocation id, final int fallback) {
         final BigDecimal v = stats.get(id);
-        return v == null ? fallback : v.intValueExact();
+        return v == null ? fallback : (int) v.doubleValue();
     }
 
     public Optional<BigDecimal> exact(final ResourceLocation id) {

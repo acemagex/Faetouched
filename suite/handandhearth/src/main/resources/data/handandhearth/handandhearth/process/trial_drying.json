@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "at": ["handandhearth:trial_shelf"],
+  "takes": "minecraft:kelp",
+  "stages": [
+    {
+      "name": "drying",
+      "doses": [
+        {
+          "name": "dryness",
+          "gains": [
+            { "add": 1 },
+            { "add": 2, "when": { "sun": { "min": 12 } } }
+          ],
+          "right": { "min": 24000 }
+        }
+      ],
+      "goes": { "right": "dry" }
+    },
+    {
+      "name": "dry",
+      "lift": { "right": { "item": "minecraft:dried_kelp" } }
+    }
+  ]
+}

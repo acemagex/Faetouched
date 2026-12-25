@@ -3,10 +3,12 @@ package dev.acemagex.cantrip.world;
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.CantripConfig;
 import dev.acemagex.cantrip.api.PieceReadEnv;
+import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.data.Nature;
 import dev.acemagex.cantrip.engine.Arena;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.Combatant;
+import dev.acemagex.cantrip.engine.Model;
 import dev.acemagex.cantrip.engine.Services;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Rereader;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,6 +58,9 @@ public final class World {
     final Battle battle;
     final WorldArena arena;
     private final StatusMirror mirror;
+    private final HeddleRules rules;
+    /** How the creatures here answer spells and blows, by their Species. */
+    final Behaves behaves = new Behaves(this);
     private final Deque<Dealing> dealing = new ArrayDeque<>();
     private final Map<EntityType<?>, Nature> natures = new HashMap<>();
     /** Whether a heal of Cantrip's own is being given: the battle tells of those itself. */
@@ -65,6 +71,7 @@ public final class World {
         this.level = level;
         this.staves = staves;
         this.arena = new WorldArena(this);
+        this.rules = new HeddleRules(this);
         this.generation = Cantrip.definitions().generation();
         final Services.Clocks clocks = new Services.Clocks() {
             @Override
@@ -79,13 +86,17 @@ public final class World {
                 return level::getGameTime;
             }
         };
-        this.battle = new Battle(Cantrip.definitions(), CantripConfig::current, clocks, staves, this::loadout, arena, new HeddleRules(this), level.getRandom(),
+        this.battle = new Battle(Cantrip.definitions(), CantripConfig::current, clocks, staves, this::loadout, arena, rules, level.getRandom(),
                 Services.Policies.DEFAULTS, id -> Cantrip.pieces().get(id), new Rereader(id -> Cantrip.pieces().get(id).orElse(null), READ));
         this.mirror = new StatusMirror(this);
         battle.onStatus(mirror::changed);
         battle.onZone(arena::show);
+        battle.onEvent(x -> {
+            behaves.heard(x);
+            if (x.kind() == Model.EventKind.BREAK) x.target().flatMap(this::living).ifPresent(b -> Shows.broken(level, Aim.middle(b), x.record(), x.fields().element().orElseThrow()));
+        });
         battle.onHit(h -> {
-            if (!h.hit().minion()) struck(h.hit().record().caster(), h.target());
+            if (h.hit().minion().isEmpty()) struck(h.hit().record().caster(), h.target());
         });
     }
 
@@ -126,6 +137,16 @@ public final class World {
         return level;
     }
 
+    /** Casts, as one player's press: a bolt of it says so, for the client that drew it at the press to know it by. */
+    public <T> T pressed(final int press, final Supplier<T> cast) {
+        arena.press = press;
+        try {
+            return cast.get();
+        } finally {
+            arena.press = 0;
+        }
+    }
+
     public Battle battle() {
         return battle;
     }
@@ -136,6 +157,64 @@ public final class World {
         generation = Cantrip.definitions().generation();
         natures.clear();
         battle.definitions(Cantrip.definitions());
+        behaves.reread();
+        reread = true;
+    }
+
+    // ---- what shows a creature's own resistances [contract 2.11] ----
+
+    /** Whether the files have been read again since every creature here was last shown. */
+    private boolean reread;
+    /** What {@code cantrip:resistance} answers, and of whom: only while a display of theirs is run. */
+    private record Showing(UUID who, int value) { }
+
+    private @Nullable Showing showing;
+    /** The version of the loadout each player was last shown with; -1 for none. */
+    private final Map<UUID, Long> shownWith = new HashMap<>();
+
+    Optional<Integer> showing(final UUID who) {
+        return Optional.ofNullable(showing).filter(s -> s.who().equals(who)).map(Showing::value);
+    }
+
+    /** Runs the resistance displays that are due for a creature. {@code afresh}: it has come into the level, or the files were
+     *  read again. */
+    void show(final LivingEntity e, final boolean afresh) {
+        final java.util.Collection<Defs.ResistanceDisplay> displays = Cantrip.definitions().resistanceDisplays().values();
+        if (displays.isEmpty()) return;
+        final LivingCombatant c = of(e);
+        final Map<ResourceLocation, Integer> own = new HashMap<>();
+        for (final Defs.ResistanceDisplay d : displays) own.put(d.element(), battle.ownResistance(c, d.element()));
+        final Keeping k = e.getData(CantripItems.KEEPING.get());
+        final List<Shown.Due> due = Shown.due(displays, own::get, k.shown(), afresh, e instanceof ServerPlayer);
+        k.shows(Shown.after(displays, own::get));
+        for (final Shown.Due d : due) {
+            final Showing outer = showing;
+            showing = new Showing(e.getUUID(), d.value());
+            try {
+                rules.outcome(d.display().show(), rules.of(c));
+            } finally {
+                showing = outer;
+            }
+        }
+    }
+
+    /** Once a tick: everyone here after a reload, and each player whose staff is another than when they were last shown. */
+    void showChanged() {
+        if (reread) {
+            reread = false;
+            final List<LivingEntity> all = new java.util.ArrayList<>();
+            for (final Entity e : level.getAllEntities()) if (e instanceof LivingEntity x) all.add(x);
+            for (final LivingEntity e : all) if (found(e)) show(e, true);
+        }
+        for (final ServerPlayer p : level.players()) {
+            final long version = staves.loadout(p.getUUID()).map(dev.acemagex.cantrip.engine.Loadout::version).orElse(-1L);
+            final Long was = shownWith.put(p.getUUID(), version);
+            if (was == null || was != version) show(p, false);
+        }
+    }
+
+    HeddleRules rules() {
+        return rules;
     }
 
     Nature nature(final EntityType<?> type) {
@@ -175,6 +254,7 @@ public final class World {
     void leaving(final LivingEntity e) {
         final Entity now = level.getEntity(e.getUUID());
         if (now != null && now != e) return;
+        behaves.gone(e.getUUID());
         if (e.isDeadOrDying()) {                                                          // dead things keep nothing, and some remove themselves as they die
             if (battle.inFlight().filter(h -> h.target().equals(e.getUUID())).isEmpty()) battle.gone(e.getUUID());
             return;
@@ -215,6 +295,7 @@ public final class World {
         for (final UUID o : List.copyOf(ownersGone)) {
             battle.ownerGone(o);
             lastStruck.remove(o);
+            if (level.getPlayerByUUID(o) == null) shownWith.remove(o);
         }
         ownersGone.clear();
     }
@@ -250,7 +331,7 @@ public final class World {
         final LivingCombatant c = of(e);
         final long now = level.getGameTime();
         final List<String> out = new java.util.ArrayList<>();
-        final Nature n = c.nature();
+        final Nature n = battle.natural(c) ? c.nature() : Nature.NONE;
         out.add("Kind " + n.kind().map(ResourceLocation::toString).orElse("none") + ", Types " + (n.types().isEmpty() ? "none" : n.types()) + ", Species " + n.species().map(ResourceLocation::toString).orElse("none")
                 + (c.spared() ? ", spared" : ""));
         final StringBuilder r = new StringBuilder("Resistances:");

@@ -36,6 +36,14 @@ class CacheAndSidesTest {
     }
 
     @Test
+    void newTagsEmptyTheCache() {
+        final ResolutionCache<String> c = new ResolutionCache<>(2, String::equals);
+        c.put(7, "pick", 1, 1, R1);
+        c.clear();
+        assertTrue(c.get(7, "pick", 1, 1).isEmpty(), "an answer by the old tags is asked again");
+    }
+
+    @Test
     void eachCallReadsItsOwnSidesSet() {
         final ResourceLocation id = ResourceLocation.parse("mypack:surge");
         final KnackDefinition<?> d = KnackReader.read(id, TestEnv.json("{ \"format\": 1, \"behaviour\": \"knack:test_flat\" }"), TestEnv.env(LogicalSide.SERVER)).getOrThrow();

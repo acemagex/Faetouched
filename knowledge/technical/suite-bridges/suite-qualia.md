@@ -1,6 +1,6 @@
 ---
 title: "Qualia (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Qualia (0.11.0), linking its canonical standalone docs under suite/qualia/docs/."
+summary: "Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/."
 kind: reference
 status: active
 updated: 2026-12-23
@@ -13,7 +13,7 @@ depends_on:
 
 # Qualia (Pack Integration)
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.0`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
+Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.2`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
 
 > **Canonical standalone technical docs:** [suite/qualia/docs/index.md](../../../suite/qualia/docs/index.md) ([README](../../../suite/qualia/README.md)).
 > **Historical Phase 0 contract & build diary:** [archive/apis/suite-qualia-legacy.md](../../archive/apis/suite-qualia-legacy.md) and [archive/suite-v1-mods/qualia.md](../../archive/suite-v1-mods/qualia.md).

@@ -53,10 +53,10 @@ public final class Battle {
      *  would land with no percentage on it, {@code landed} what was handed to the game. */
     public record HitReport(Hit hit, UUID target, int raw, int resisted, int landed, double dealt, boolean died) { }
 
-    /** One hit through the damage function: its piece key is the engine's own (sketch 6.2 step 2). {@code minion}: it is a
-     *  minion's own attack, which the per-tick limit counts apart from its owner's spells. */
+    /** One hit through the damage function: its piece key is the engine's own (sketch 6.2 step 2). {@code minion}: the
+     *  summon whose own attack it is, which the per-tick limit counts apart from its owner's spells. */
     public record Hit(UUID target, int amount, ResourceLocation element, CastRecord record, String key, long window,
-            Optional<Vec3> impact, boolean hitsCaster, Optional<ResolvedSpell> spell, boolean minion, Push push) { }
+            Optional<Vec3> impact, boolean hitsCaster, Optional<ResolvedSpell> spell, Optional<UUID> minion, Push push) { }
 
     /** The push a hit gives if it lands: its strength (below 0, a pull) and the point it is measured from. */
     public record Push(double strength, Optional<Vec3> from) {
@@ -267,8 +267,8 @@ public final class Battle {
         actionListeners.add(l);
     }
 
-    /** Told when an action of a player's own was dropped, and why: the depth cap, the root's or the tick's budget, or the
-     *  queue [contract 2.9]. The core shows it as a small mark, at most once a second. */
+    /** Told when an action of a player's own was dropped, and why: the depth cap, the root's or the tick's budget, the
+     *  queue [contract 2.9], or a cap (summons, a volley's bolts). The core shows it as a small mark, at most once a second. */
     public void onDropped(final BiConsumer<UUID, Instruments.Drop> l) {
         dropListeners.add(l);
     }
@@ -400,7 +400,7 @@ public final class Battle {
     /** The same; {@code spends} false, in creative: no charge is needed and none is spent, the cooldown and the recovery run. */
     public CastResult cast(final Combatant caster, final int slot, final boolean spends) {
         final Paid p = pay(caster, slot, spends);
-        p.record().ifPresent(r -> new Run(p.spell(), r, p.spell().cast(), Optional.empty(), Optional.empty(), Optional.empty(), 1, null).runNode());
+        p.record().ifPresent(r -> new Run(p.spell(), r, p.spell().cast(), Optional.empty(), Optional.empty(), Optional.empty(), 1, null).first().runNode());
         return p.result();
     }
 
@@ -474,7 +474,7 @@ public final class Battle {
         root(s.record).lastAction = now();                                               // its chain's count is kept while it is held
         // Its own keys: a slow bolt of one pulse and a quick one of the next are two hits, however close they land.
         new Run(s.spell, n == 0 ? s.record : s.record.asPeriodic(), s.spell.cast(), Optional.empty(), Optional.empty(), Optional.empty(), 1, null)
-                .keyBase("stream|" + s.record.castId() + "|" + n).runNode();
+                .keyBase("stream|" + s.record.castId() + "|" + n).first().runNode();
     }
 
     /** A stream is over: its recovery and its cooldown run from now, not from when it was opened. */
@@ -485,15 +485,21 @@ public final class Battle {
     private void waits(final Stream s, final int more) {
         final UUID who = s.record.caster();
         final long t = clocks.of(who).now();
-        casters.tempo(who).recover(t, more + s.spell.whole(StatDef.RECOVERY, 0));
-        if (loadouts.of(who).filter(l -> l.slotOf(s.spell.spell()) >= 0).isPresent()) casters.of(who).cool(s.spell.spell(), more + s.spell.whole(StatDef.COOLDOWN, 0), t);
+        casters.tempo(who).recover(t, sum(more, s.spell.whole(StatDef.RECOVERY, 0)));
+        if (loadouts.of(who).filter(l -> l.slotOf(s.spell.spell()) >= 0).isPresent()) casters.of(who).cool(s.spell.spell(), sum(more, s.spell.whole(StatDef.COOLDOWN, 0)), t);
+    }
+
+    /** Two waits after each other. Each may be as long as an int holds, and their sum is no shorter. */
+    private static int sum(final int a, final int b) {
+        return (int) Math.min(Integer.MAX_VALUE, (long) a + b);
     }
 
     /** A free cast (a trigger's): resolved through the bearer's loadout when the spell is in it (sketch 6.3); no checks
      *  but that the caster is there. It is a cast of its own: a new ID, one deeper than what cast it, so a spell whose
-     *  tree casts itself (or A casting B casting A) meets the depth cap like any chain. */
+     *  tree casts itself (or A casting B casting A) meets the depth cap like any chain. {@code at}: whom the piece that
+     *  casts it acts on, for a cast aimed at just that one. */
     private void freeCast(final CastRecord record, final UUID caster, final ResourceLocation spellId, final Vec3 from, final Set<UUID> exclude,
-            final AimRule aim, final double range) {
+            final AimRule aim, final double range, final Optional<UUID> at) {
         if (arena.get(caster).filter(Combatant::alive).isEmpty()) return;
         if (record.depth() + 1 > s().maxDepth()) {
             refuse(caster, Instruments.Drop.DEPTH);                                       // its action was let through and now does nothing: the player is told
@@ -501,10 +507,12 @@ public final class Battle {
         }
         final Optional<ResolvedSpell> r = pipeline.resolveFree(defs, caster, loadouts.of(caster), spellId, statusBoons(caster), statuses.version(caster), ctxOf(caster));
         if (r.isEmpty()) return;
-        final Optional<Combatant> aimed = arena.aim(from, exclude, aim, range, random, aimableBy(caster));
+        final Optional<Combatant> aimed = aim == AimRule.AT_TARGET ? at.filter(t -> !t.equals(caster)).flatMap(arena::get).filter(Combatant::alive)
+                : arena.aim(from, exclude, aim, range, random, aimableBy(caster));
         final CastRecord free = record.freeCast(id(), caster, CastRecord.About.of(r.get()));
         fire(new Event(Model.EventKind.CAST, free, Optional.of(caster), aimed.map(Combatant::id), Optional.of(from), Optional.empty(), Event.Fields.NONE));
-        new Run(r.get(), free, r.get().cast(), aimed.map(Combatant::id), Optional.of(from), aimed.map(Combatant::id), 1, null).runNode();
+        new Run(r.get(), free, r.get().cast(), aimed.map(Combatant::id), Optional.of(from), aimed.map(Combatant::id), 1, null)
+                .passes(aim == AimRule.AT_TARGET ? Set.of() : exclude).runNode();
     }
 
     /** How long ago a player's spell or weapon may have struck a creature that hunts nobody and still keep it from being at
@@ -548,7 +556,7 @@ public final class Battle {
             instruments.drop(Instruments.Drop.CADENCE);
             return;
         }
-        final int[] tt = targetTick.computeIfAbsent(target.id() + "|" + h.record().caster() + (h.minion() ? "|minions" : ""), k -> new int[] {(int) now, 0});
+        final int[] tt = targetTick.computeIfAbsent(target.id() + "|" + h.record().caster() + (h.minion().isPresent() ? "|minions" : ""), k -> new int[] {(int) now, 0});
         if (tt[0] != (int) now) {
             tt[0] = (int) now;
             tt[1] = 0;
@@ -661,7 +669,7 @@ public final class Battle {
         final boolean living = arena.get(h.record().caster()).filter(Combatant::alive).isPresent();
         fire(new Event(Model.EventKind.HURT, h.record(), Optional.of(h.record().caster()), Optional.of(target.id()), h.impact(), Optional.empty(),
                 new Event.Fields(Optional.of(h.element()), Optional.empty(), Optional.empty(), false, Optional.of(living), h.amount(), resisted, taken.dealt(), 0,
-                        Optional.empty(), Optional.empty(), Map.of())));
+                        Optional.empty(), Optional.empty(), h.minion().<Map<String, Object>>map(m -> Map.of(Event.STRIKER, m)).orElse(Map.of()))));
         if (taken.took() && !taken.died() && h.push().strength() != 0) target.push(h.push().from().orElse(target.position()), h.push().strength());
         // 9. Death.
         if (taken.died()) died(target, Optional.of(h.record()), Optional.of(h.record().caster()), h.record());
@@ -699,6 +707,34 @@ public final class Battle {
     /** What a hit of an element meets on a combatant now: its resistance, halved or doubled while it is broken. */
     public int resistanceNow(final Combatant c, final ResourceLocation element) {
         return resistance(c, element).counted();
+    }
+
+    /** A creature's own resistance to an element, for what shows it for good [contract 2.11]: without its statuses, which show
+     *  themselves and end, and the same whether it is broken or not. A player's is what their staff gives, held at the
+     *  player ceiling. */
+    public int ownResistance(final Combatant c, final ResourceLocation element) {
+        final boolean creature = !heldLikeAPlayer(c);
+        final int own = Resistances.of(defs, c, creature, element, List.of(), c.isPlayer() ? staffResistance(c.id(), element) : 0, s(), host, instruments);
+        return DamageFunction.clamp(own, s().resistanceFloor(), s().ceilingFor(!creature));
+    }
+
+    /** Whether a creature's Kind, Types and Species count for it: not for a player, nor for a player's summon, whatever it is. */
+    public boolean natural(final Combatant c) {
+        return !heldLikeAPlayer(c);
+    }
+
+    /** How a creature's Species has it answer spells and blows, in the file's order. */
+    public List<Defs.Behaviour> behaviours(final Combatant c) {
+        return natural(c) ? c.species().map(defs.species()::get).map(Defs.Species::behaviours).orElse(List.of()) : List.of();
+    }
+
+    /** A meter now: how full it is, in whole percent, and the ticks its creature is still broken. */
+    public record MeterNow(int fill, int broken) { }
+
+    /** A creature's meter now; empty, and never broken, for a player and a player's summon, which have none. */
+    public MeterNow meterNow(final Combatant c) {
+        final Optional<Kept.Meter> m = heldLikeAPlayer(c) ? Optional.empty() : breaks.keep(c.id(), now());
+        return m.map(x -> new MeterNow(x.broken() > 0 ? 100 : (int) (x.fill() * 100L / breakRule(c).size()), x.broken())).orElse(new MeterNow(0, 0));
     }
 
     /** A meter in words, for a command. */
@@ -1285,7 +1321,7 @@ public final class Battle {
         if (st == null) return;
         st.attacks++;
         hit(new Hit(target, st.damage, st.element, st.record.asMinion(), "minion|" + summon + "|" + st.attacks, Long.MAX_VALUE,
-                arena.get(target).map(Combatant::position), false, Optional.empty(), true, Push.NONE), new LinkedHashSet<>());
+                arena.get(target).map(Combatant::position), false, Optional.empty(), Optional.of(summon), Push.NONE), new LinkedHashSet<>());
     }
 
     /** A summon's loss: the killing hit's record (if a Cantrip hit killed it) beside the summon's own. */
@@ -1664,6 +1700,8 @@ public final class Battle {
         private int instance;
         private Optional<UUID> source = Optional.empty();
         private boolean delivered;
+        private boolean first;
+        private Set<UUID> passes = Set.of();
         private boolean reachesSelf;
 
         /** What this run acts on was reached by a delivery (a bolt, a line, a burst, a zone's pulse), not chosen (self, a
@@ -1696,6 +1734,18 @@ public final class Battle {
             this.stacks = stacks;
             this.pre = pre;
             this.keyBase = Long.toString(record.castId());
+        }
+
+        /** The first piece of a spell as it is cast; what it lets go in turn is not. */
+        Run first() {
+            first = true;
+            return this;
+        }
+
+        /** Whom its own bolts and lines go through: a free cast starts where they stand, and is meant for somebody else. */
+        Run passes(final Set<UUID> whom) {
+            passes = whom;
+            return this;
         }
 
         Run keyBase(final String k) {
@@ -1749,6 +1799,7 @@ public final class Battle {
         @Override public UUID caster() { return record.caster(); }
         @Override public Optional<UUID> target() { return target; }
         @Override public Optional<Vec3> point() { return point.or(() -> target.flatMap(arena::get).map(Combatant::position)); }
+        @Override public Optional<Vec3> place(final UUID who) { return arena.get(who).map(Combatant::position); }
         @Override public int stacks() { return stacks; }
 
         @Override
@@ -1760,7 +1811,7 @@ public final class Battle {
         public void hit(final UUID t, final ResourceLocation element, final int amount, final boolean hitsCaster, final double push, final Optional<Vec3> from) {
             if (amount <= 0) return;
             final String key = keyBase + "|" + node.path() + "|" + instance + "|" + element + "|" + t;
-            Battle.this.hit(new Hit(t, amount, element, record, key, window, point(), hitsCaster, Optional.ofNullable(spell), false, push == 0 ? Push.NONE : new Push(push, from)), new LinkedHashSet<>());
+            Battle.this.hit(new Hit(t, amount, element, record, key, window, point(), hitsCaster, Optional.ofNullable(spell), Optional.empty(), push == 0 ? Push.NONE : new Push(push, from)), new LinkedHashSet<>());
         }
 
         @Override
@@ -1849,7 +1900,7 @@ public final class Battle {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
-            Battle.this.freeCast(record, record.caster(), spellId, from, exclude, aim, range);
+            Battle.this.freeCast(record, record.caster(), spellId, from, exclude, aim, range, target);
         }
 
         @Override
@@ -1891,8 +1942,9 @@ public final class Battle {
 
         /** One landing: what the delivery's {@code who} lets it act on, at most {@code max} of them, in order. A landing in
          *  which {@code who} leaves nobody runs nothing. */
-        private void land(final Arena.Landing l, final String child, final Who who, final int max) {
+        private void land(final Arena.Delivery.Kind kind, final Arena.Landing l, final String child, final Who who, final int max) {
             final List<UUID> reached = reachedBy(record.caster(), who, l.targets()).stream().limit(max).toList();
+            if (kind != Arena.Delivery.Kind.BURST) arena.landed(kind, record, reached, l.point());
             if (reached.isEmpty() && !who.all()) return;
             asDelivery(l.instance(), who, () -> children(child, reached, Optional.of(l.point())));
         }
@@ -1914,20 +1966,20 @@ public final class Battle {
 
         @Override
         public void bolts(final int count, final double spread, final double speed, final double range, final boolean gravity, final int pierce, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record),
-                    l -> land(l, child, Who.ALL, Integer.MAX_VALUE));
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BOLT, record.caster(), from(), toward, range, 0, count, spread, speed, gravity, pierce, false, record, first, damageTypes(), passes),
+                    l -> land(Arena.Delivery.Kind.BOLT, l, child, Who.ALL, Integer.MAX_VALUE));
         }
 
         @Override
         public void line(final double range, final double width, final int maxTargets, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record),
-                    l -> land(l, child, who, maxTargets));
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.LINE, record.caster(), from(), toward, range, width, 1, 0, 0, false, 0, false, record, first, damageTypes(), passes),
+                    l -> land(Arena.Delivery.Kind.LINE, l, child, who, maxTargets));
         }
 
         @Override
         public void burst(final double range, final double radius, final boolean needsSurface, final Who who, final String child) {
-            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record),
-                    l -> land(l, child, who, Integer.MAX_VALUE));
+            arena.deliver(new Arena.Delivery(Arena.Delivery.Kind.BURST, record.caster(), from(), toward, range, radius, 1, 0, 0, false, 0, needsSurface, record, first, damageTypes(), Set.of()),
+                    l -> land(Arena.Delivery.Kind.BURST, l, child, who, Integer.MAX_VALUE));
         }
 
         @Override
@@ -1942,10 +1994,18 @@ public final class Battle {
                 if (next.isEmpty()) break;
                 reached.add(next.get().id());
                 at = Optional.of(next.get().position());
+                arena.landed(Arena.Delivery.Kind.LINE, record, List.of(next.get().id()), at.get());
             }
             asDelivery(0, Who.ALL, () -> {
                 for (final UUID t : reached) children(child, List.of(t), arena.get(t).map(Combatant::position));
             });
+        }
+
+        @Override
+        public int volley(final int asked) {
+            final int most = s().boltCap();
+            if (asked > most) refuse(record.caster(), Instruments.Drop.BOLT_CAP);
+            return Math.clamp(asked, 1, most);
         }
 
         @Override
@@ -1970,7 +2030,8 @@ public final class Battle {
             }
             final UUID owner = record.caster();
             final int most = maxActive.orElse(Integer.MAX_VALUE);
-            for (int i = 0; i < Math.min(count, most); i++) {
+            // One more than may stand is refused below. More tries than that would each look for a place in this one tick.
+            for (int i = 0; i < Math.min(Math.min(count, most), s().summonCap() + 1); i++) {
                 if (!mayStand(owner, entity, maxActive)) {
                     refuse(owner, Instruments.Drop.SUMMON_CAP);
                     return;
@@ -1990,6 +2051,7 @@ public final class Battle {
         public void blink(final double range) {
             final Optional<Vec3> left = arena.move(record.caster(), range);
             if (left.isEmpty()) return;
+            arena.landed(Arena.Delivery.Kind.LINE, record, List.of(record.caster()), left.get());
             // The event's place is where the caster left from (sketch 6.5, E21): near bearers and an action's point are measured there.
             fire(new Event(Model.EventKind.MOVED, record, Optional.of(record.caster()), Optional.empty(), Optional.of(left.get()), Optional.empty(),
                     new Event.Fields(Optional.empty(), Optional.empty(), Optional.empty(), false, Optional.empty(), 0, 0, 0, 0, Optional.empty(),

@@ -1,6 +1,5 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
-# A placeholder until the author chooses a licence (suite/README.md).
 license="${mod_license}"
 
 [[mods]]
@@ -32,6 +31,22 @@ side="BOTH"
 modId="heddle"
 type="required"
 versionRange="[0.21,)"
+ordering="AFTER"
+side="BOTH"
+
+# Optional (0.8.0): what a player sees of a creature by looking at it loads only with Jade.
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+versionRange="[15.10,)"
+ordering="NONE"
+side="BOTH"
+
+# Optional (0.11.0): a creature that one of its trees drives is told a word, not moved. 0.2 is the first with an api.
+[[dependencies.${mod_id}]]
+modId="instinct"
+type="optional"
+versionRange="[0.2,)"
 ordering="AFTER"
 side="BOTH"
 

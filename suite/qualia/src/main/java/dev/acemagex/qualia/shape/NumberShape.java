@@ -42,12 +42,11 @@ public final class NumberShape extends OrderedShape {
         final JsonElement d = settings.get("decimals");
         if (d != null) {
             final BigDecimal dn = Landing.number(d);
-            if (dn == null || !d.getAsJsonPrimitive().isNumber() || dn.stripTrailingZeros().scale() > 0) return DataResult.error(() -> "shape number: \"decimals\" is a whole number from 0 to " + MAX_DECIMALS + ", not " + d);
+            if (dn == null || !d.getAsJsonPrimitive().isNumber()) return DataResult.error(() -> "shape number: \"decimals\" is a whole number from 0 to " + MAX_DECIMALS + ", not " + d);
+            // compared before it is narrowed (4294967298 as an int is 2), and before its noughts are taken off (see stored)
+            if (dn.signum() < 0 || dn.compareTo(BigDecimal.valueOf(MAX_DECIMALS)) > 0) return DataResult.error(() -> "shape number: \"decimals\" is from 0 to " + MAX_DECIMALS + ", not " + d);
+            if (dn.stripTrailingZeros().scale() > 0) return DataResult.error(() -> "shape number: \"decimals\" is a whole number from 0 to " + MAX_DECIMALS + ", not " + d);
             decimals = dn.intValue();
-            if (decimals < 0 || decimals > MAX_DECIMALS) {
-                final int got = decimals;
-                return DataResult.error(() -> "shape number: \"decimals\" is from 0 to " + MAX_DECIMALS + ", not " + got);
-            }
         }
         final int places = decimals;
         final DataResult<Integer> lo = bound(settings, "min", places);
@@ -68,13 +67,17 @@ public final class NumberShape extends OrderedShape {
         return stored(n, decimals).mapError(m -> "shape number: \"" + key + "\": " + m);
     }
 
-    /** A written number as stored units: exact, or refused. */
+    /** A written number as stored units: exact, or refused. The refusal names it as {@code toString} does: in full, 1e999999999 is a billion digits. */
     private static DataResult<Integer> stored(final BigDecimal n, final int decimals) {
-        if (n.stripTrailingZeros().scale() > decimals) return DataResult.error(() -> n.toPlainString() + " has more than " + decimals + " decimal places");
+        // an int has no more than ten digits. First of all: moving the point writes every nought out, and taking noughts off throws
+        // where the exponent is as large as Java has them
+        if (n.signum() != 0 && (long) n.precision() - n.scale() > 10) return DataResult.error(() -> n + " is too large");
+        final BigDecimal s = n.stripTrailingZeros();
+        if (s.scale() > decimals) return DataResult.error(() -> n + " has more than " + decimals + " decimal places");
         try {
-            return DataResult.success(n.movePointRight(decimals).intValueExact());
+            return DataResult.success(s.movePointRight(decimals).intValueExact());
         } catch (final ArithmeticException tooBig) {
-            return DataResult.error(() -> n.toPlainString() + " is too large");
+            return DataResult.error(() -> n + " is too large");
         }
     }
 
@@ -129,7 +132,7 @@ public final class NumberShape extends OrderedShape {
         final DataResult<Integer> s = stored(n, decimals);
         if (s.error().isPresent()) return s;
         final int v = s.getOrThrow();
-        if (v < min || v > max) return DataResult.error(() -> n.toPlainString() + " is outside " + display(TYPE, min).getString() + " to " + display(TYPE, max).getString());
+        if (v < min || v > max) return DataResult.error(() -> n + " is outside " + display(TYPE, min).getString() + " to " + display(TYPE, max).getString());
         return s;
     }
 

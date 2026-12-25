@@ -4,11 +4,12 @@
 // hit, its effect, weapon hits, whose kill it was, creatures' own budget, the display. Of the staff: the pair's tags, the frame and the wood, curios joined, a source in its own chain,
 // once a cast, admission before a cooldown, the minion's mark, a match's fields, the one rounding, the hit limit for each
 // player, clarity, who a piece reaches, aims and peace, the chain, up_to and max_active, the loader's reports, a dropped
-// action told. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
+// action told. Of making (MAG-1): what its outcomes may be written with, and that every text has its words. Of what shows a creature (MAG-3, "V "): its own resistance, when it is
+// shown, and what is kept of it. One replacement each, which must occur exactly once, then Cantrip's tests alone, which must fail in the
 // test class the mutant names. The clean copy runs first and must pass. One copy of suite/ serves them all, each
 // mutant's file put back after it (tools/trellis-mutants.js copies per mutant).
 //
-//   node tools/cantrip-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/cantrip-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // The random-loadout test runs 200 staves here in place of 2,000 (-PcantripQuick). Some 20 s a mutant on this machine
 // (Gradle without its daemon): run the full list in the background.
@@ -19,14 +20,203 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
-const { mainFolder } = require('./game-guard.js');
-const { SUITE_MODS, copySuite } = require('./suite.js');
+const { compileJarArgs, copySuite } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const E = 'cantrip/src/main/java/dev/acemagex/cantrip/engine/';
 const D = 'cantrip/src/main/java/dev/acemagex/cantrip/data/';
 
 const MUTANTS = [
+  { name: 'Y every behaviour is asked', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: 'if (!does.test(b)) continue;',
+    to: 'if (!does.test(b) || i + 1 < all.size() && does.test(all.get(i + 1))) continue;', expect: 'AnswersTest' },
+  { name: 'Y one that could not rests all the same', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: 'if (!does.test(b)) continue;',
+    to: 'if (!does.test(b)) { rests.computeIfAbsent(who, k -> new HashMap<>()).put(i, now + b.cooldown()); continue; }', expect: 'AnswersTest' },
+  { name: 'Y all of a creature\'s rest as one', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: 'k -> new HashMap<>()).put(i, now',
+    to: 'k -> new HashMap<>()).put(0, now', expect: 'AnswersTest' },
+  { name: 'Y a behaviour answers a tick late', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: '.getOrDefault(i, now) > now) continue;',
+    to: '.getOrDefault(i, now - 1) >= now) continue;', expect: 'AnswersTest' },
+  { name: 'Y a blow with a pulse is a pulse', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: 'pulse && next.pulse',
+    to: 'pulse || next.pulse', expect: 'AnswersTest' },
+  { name: 'Y elements are not asked', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: '!b.elements().isEmpty() && ',
+    to: 'b.elements().isEmpty() && ', expect: 'AnswersTest' },
+  { name: 'Y its condition is not asked', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: '!holds.test(b.when().get())',
+    to: 'false', expect: 'AnswersTest' },
+  { name: 'Y its chance is not rolled', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Answers.java',
+    from: 'b.chance() < 100 && ',
+    to: 'b.chance() < 0 && ', expect: 'AnswersTest' },
+  { name: 'Y a side is twice its arc', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java',
+    from: 'Math.toRadians(arc / 2)',
+    to: 'Math.toRadians(arc)', expect: 'BehavioursTest' },
+  { name: 'Y a bolt is turned one way only', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java',
+    from: 'left ? degrees : -degrees',
+    to: 'degrees', expect: 'BehavioursTest' },
+  { name: 'Y a blink goes to any side', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java',
+    from: '(known ? 90 : 180)',
+    to: '180', expect: 'BehavioursTest' },
+  { name: 'Y a blink forgets its least', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java',
+    from: 's.least() + random.nextDouble() * (s.range() - s.least())',
+    to: 'random.nextDouble() * s.range()', expect: 'BehavioursTest' },
+  { name: 'Y a second behaviour takes an ID over', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Pieces.java',
+    from: 'behaviours.putIfAbsent(id, behaviour) != null',
+    to: 'behaviours.put(id, behaviour) == behaviour && frozen', expect: 'BehavioursTest' },
+  { name: 'Y a mind mod that is not there is asked', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/DriverHook.java',
+    from: 'if (!loaded.test(mod)) continue;',
+    to: '', expect: 'DriverHookTest' },
+  { name: 'Y a player\'s summon answers as its Species', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'return natural(c) ? c.species()',
+    to: 'return !c.isPlayer() ? c.species()', expect: 'EnemyRulesTest' },
+  { name: 'Y a summon\'s blow is its owner\'s', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Event.java',
+    from: 'instanceof UUID by ? Optional.of(by) : caster;',
+    to: 'instanceof UUID ? caster : caster;', expect: 'EnemyRulesTest' },
+  { name: 'Y a driven creature is told nothing', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Behaviours.java',
+    from: 'if (s.tells().isPresent() && to.driven())',
+    to: 'if (s.tells().isEmpty() && to.driven())', expect: 'BehavioursTest' },
+  { name: 'Y a second telling shortens the first', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Told.java',
+    from: 'now.merge(word, until, Math::max);',
+    to: 'now.put(word, until);', expect: 'ToldTest' },
+  { name: 'Y a word is told one tick too long', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Told.java',
+    from: 'w.getValue() <= now',
+    to: 'w.getValue() < now', expect: 'ToldTest' },
+  { name: 'Y a word of another world\'s clock stays', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Told.java',
+    from: ' || w.getValue() > now + LONGEST',
+    to: '', expect: 'ToldTest' },
+  { name: 'Y a behaviour\'s wrong setting passes', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/DataReader.java',
+    from: '            if (r.error().isPresent()) {\n                throw bad("\\"" + what + "\\": " + name',
+    to: '            if (r.error().isPresent() && name == null) {\n                throw bad("\\"" + what + "\\": " + name', expect: 'EnemyDataTest' },
+  { name: 'B the drawn bolt leaps back to the server\'s', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'ahead = gap <= closes ? Vec3.ZERO : ahead.scale(1 - closes / gap);',
+    to: 'ahead = Vec3.ZERO;', expect: 'BoltLeadTest' },
+  { name: 'B the gap never closes', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'ahead.scale(1 - closes / gap)',
+    to: 'ahead', expect: 'BoltLeadTest' },
+  { name: 'B a very fast bolt goes back', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'CLOSING * Math.min(speed, last.map(now::distanceTo).orElse(speed))',
+    to: 'CLOSING * speed', expect: 'BoltLeadTest' },
+  { name: 'B a refused press\'s bolt flies on', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'else state = State.OVER;',
+    to: 'else sinceCast = -1;', expect: 'BoltLeadTest' },
+  { name: 'B a bolt that never comes is waited for', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'sinceCast > COMING || ',
+    to: '', expect: 'BoltLeadTest' },
+  { name: 'B the server\'s bolt is seen while ours waits', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'theirs > flown + speed * PAST',
+    to: 'theirs > 0', expect: 'BoltLeadTest' },
+  { name: 'B what is in the way is flown through', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'final Vec3 stop = stops.apply(at, next);',
+    to: 'final Vec3 stop = next;', expect: 'BoltLeadTest' },
+  { name: 'B a stream let go takes its bolt back', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: '        if (sinceCast >= 0) return;\n',
+    to: '', expect: 'BoltLeadTest' },
+  { name: 'B its range is no end', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/BoltLead.java',
+    from: 'final boolean ends = step >= left || ',
+    to: 'final boolean ends = ', expect: 'BoltLeadTest' },
+  { name: 'L who is merely in the way is shown', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'arena.landed(kind, record, reached, l.point());',
+    to: 'arena.landed(kind, record, l.targets(), l.point());', expect: 'LandedTest' },
+  { name: 'L a burst is shown twice', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'if (kind != Arena.Delivery.Kind.BURST) arena.landed',
+    to: 'arena.landed', expect: 'LandedTest' },
+  { name: 'L a chain is shown nowhere', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'arena.landed(Arena.Delivery.Kind.LINE, record, List.of(next.get().id()), at.get());',
+    to: '', expect: 'LandedTest' },
+  { name: 'L an element\'s look comes before the spell\'s', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java',
+    from: 's.look().or(element(d, s.damageTypes().get(0)))',
+    to: 'element(d, s.damageTypes().get(0)).or(s.look())', expect: 'LookTest' },
+  { name: 'L the last element\'s look counts', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java',
+    from: 's.damageTypes().get(0)',
+    to: 's.damageTypes().get(s.damageTypes().size() - 1)', expect: 'LookTest' },
+  { name: 'L a moment is taken whole', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java',
+    from: 'return new Cue(sound.or(other::sound), effect.or(other::effect));',
+    to: 'return this.equals(NONE) ? other : this;', expect: 'LookTest' },
+  { name: 'L none is played', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java',
+    from: 'return effect.filter(e -> !e.equals(NOTHING));',
+    to: 'return effect;', expect: 'LookTest' },
+  { name: 'L an element gives no item', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java',
+    from: 'item.or(other::item)',
+    to: 'item', expect: 'LookTest' },
+  { name: 'L a break asks no element', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java',
+    from: '.orElse(NONE).or(element(d, element)).cue(Moment.BREAK)',
+    to: '.orElse(NONE).cue(Moment.BREAK)', expect: 'LookTest' },
+  { name: 'L a client is told a spell\'s own look alone', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/PartsValue.java',
+    from: 's.level(), Look.of(d, s))',
+    to: 's.level(), s.look())', expect: 'LookTest' },
+  { name: 'L a moment that says nothing is let through', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/DataReader.java',
+    from: 'if (c.isEmpty()) throw bad(',
+    to: 'if (false) throw bad(', expect: 'LookTest' },
+  { name: 'L a file that is not JSON is dropped unsaid', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/DefinitionsLoader.java',
+    from: 'unread.computeIfAbsent(kind, k -> new TreeMap<>()).put(id,',
+    to: 'new TreeMap<ResourceLocation, String>().put(id,', expect: 'DefinitionsLoaderTest' },
+  { name: 'L what a bolt lets go is taken as shown at the press', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Arena.java',
+    from: 'return first && record',
+    to: 'return record', expect: 'HeldSpellTest' },
+  { name: 'L a later pulse is taken as shown at the press', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Arena.java',
+    from: ' && !record.periodic();',
+    to: ';', expect: 'HeldSpellTest' },
+  { name: 'L an item the game lacks is let through', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/DataReader.java',
+    from: '!item.get().equals(Look.NOTHING) && !env.itemExists().test(item.get())',
+    to: 'false', expect: 'LookTest' },
+  { name: 'V an old number stays when the files take it away', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: 'if (value != was || afresh',
+    to: 'if (afresh', expect: 'ShownTest' },
+  { name: 'V a player comes with an old number', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: '(all || value != 0)',
+    to: '(value != 0)', expect: 'ShownTest' },
+  { name: 'V a creature at nothing is remembered', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Shown.java',
+    from: 'if (value != 0) out.put(d.element(), value);',
+    to: 'out.put(d.element(), value);', expect: 'ShownTest' },
+  { name: 'V what was shown is not saved', file: 'cantrip/src/main/java/dev/acemagex/cantrip/world/Keeping.java',
+    from: 'if (k.isEmpty() && !joined && shown.isEmpty()) return null;',
+    to: 'if (k.isEmpty() && !joined) return null;', expect: 'KeepingTest' },
+  { name: 'V a status is shown for good', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'creature, element, List.of(), c.isPlayer()',
+    to: 'creature, element, statusBoons(c.id()), c.isPlayer()', expect: 'EnemyRulesTest' },
+  { name: 'V a player is shown past the ceiling', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'return DamageFunction.clamp(own, s().resistanceFloor(), s().ceilingFor(!creature));',
+    to: 'return own;', expect: 'EngineRulesTest' },
+  { name: 'V a broken creature\'s meter is empty', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'x.broken() > 0 ? 100 : ',
+    to: 'x.broken() > 0 ? 0 : ', expect: 'EnemyRulesTest' },
+  { name: 'V a player\'s summon shows its Kind', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: '        return !heldLikeAPlayer(c);\n',
+    to: '        return !c.isPlayer();\n', expect: 'EnemyRulesTest' },
+  { name: 'V two displays for one element', file: 'cantrip/src/main/java/dev/acemagex/cantrip/data/DataReader.java',
+    from: 'claims.put(r.element().toString(), "a resistance display for "',
+    to: 'claims.put(r.id().toString(), "a resistance display for "', expect: 'EnemyDataTest' },
+  { name: 'M a setting no outcome has is let through', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (!key.equals("type") && !key.equals(op.part) && !op.more.contains(key)) return',
+    to: 'if (false) return', expect: 'MakeSettingsTest' },
+  { name: 'M a wood named and read from a log', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (s.has("wood") && s.has("log")) return',
+    to: 'if (false) return', expect: 'MakeSettingsTest' },
+  { name: 'M a subject with no name', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'text(s.get(key)).filter(Subject::isValidName).isEmpty()',
+    to: 'false', expect: 'MakeSettingsTest' },
+  { name: 'M a fifth face', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'n >= 1 && n <= Loadout.FACES',
+    to: 'n >= 1 && n <= Loadout.FACES + 1', expect: 'MakeSettingsTest' },
+  { name: 'M a face between two', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: ' && Math.abs(face - n) < 1e-6',
+    to: '', expect: 'MakeSettingsTest' },
+  { name: 'M faces counted from 0', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'OptionalInt.of((int) n - 1)',
+    to: 'OptionalInt.of((int) n)', expect: 'MakeSettingsTest' },
+  { name: 'M the first carved face is the free one', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'if (glyphs.get(i).isEmpty()) return',
+    to: 'if (glyphs.get(i).isPresent()) return', expect: 'MakeSettingsTest' },
+  { name: 'M anyone may cut unless the file says no', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java',
+    from: 'known == null || known.getAsBoolean()',
+    to: 'known != null && known.getAsBoolean()', expect: 'MakeSettingsTest' },
+  { name: 'M a text with no words', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/StaffEdits.java',
+    from: '"cantrip.make.enchanted"',
+    to: '"cantrip.make.enchantd"', expect: 'LangTest' },
   { name: 'W a hold is not clear when its end runs', file: E + 'Battle.java',
     from: '        gone(d, who, record, reason);\n        afterEnd(d, who, record, reason);\n',
     to: '        afterEnd(d, who, record, reason);\n        gone(d, who, record, reason);\n', expect: 'PlayableRulesTest' },
@@ -124,10 +314,10 @@ const MUTANTS = [
     from: 'return (int) rounding.divide(raw * passes * percent, 10_000L);',
     to: 'return (int) rounding.divide(rounding.divide(raw * passes, 100L) * percent, 100L);', expect: 'SliceFiguresTest|StaffRulesTest' },
   { name: 'P7 the hit limit is the target\'s, all players together', file: E + 'Battle.java',
-    from: 'target.id() + "|" + h.record().caster() + (h.minion() ? "|minions" : "")',
-    to: 'target.id() + (h.minion() ? "|minions" : "")', expect: 'StaffRulesTest' },
+    from: 'target.id() + "|" + h.record().caster() + (h.minion().isPresent() ? "|minions" : "")',
+    to: 'target.id() + (h.minion().isPresent() ? "|minions" : "")', expect: 'StaffRulesTest' },
   { name: 'P7 minions use up their owner\'s limit', file: E + 'Battle.java',
-    from: 'target.id() + "|" + h.record().caster() + (h.minion() ? "|minions" : "")',
+    from: 'target.id() + "|" + h.record().caster() + (h.minion().isPresent() ? "|minions" : "")',
     to: 'target.id() + "|" + h.record().caster()', expect: 'StaffRulesTest' },
   { name: 'P8 a hold renews itself', file: E + 'Battle.java',
     from: 'if (!java.util.Collections.disjoint(d.groups(), groups) ||',
@@ -172,7 +362,7 @@ const MUTANTS = [
     from: 'reached.add(next.get().id());\n                at = Optional.of(next.get().position());',
     to: 'reached.add(next.get().id());', expect: 'StaffRulesTest' },
   { name: 'P11 up_to adds on', file: E + 'Statuses.java',
-    from: 'final int given = upTo.isPresent() ? Math.min(n, upTo.getAsInt() - wards(who)) : n;',
+    from: 'final int given = Math.min(n, upTo.orElse(Integer.MAX_VALUE) - wards(who));',
     to: 'final int given = n;', expect: 'StaffRulesTest' },
   { name: 'P11 max_active is not counted', file: E + 'Battle.java',
     from: 'for (int k = 0; k < now.size() - most; k++) dismiss(now.get(k));',
@@ -377,8 +567,8 @@ const MUTANTS = [
     from: '                        left = 0;\n',
     to: '', expect: 'PlayableRulesTest' },
   { name: 'N6 a pulse pushes by the spell\'s stat', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Builtins.java',
-    from: 'run.paid() && !run.periodic() ? run.stat(StatDef.KNOCKBACK)',
-    to: 'run.paid() ? run.stat(StatDef.KNOCKBACK)', expect: 'PlayableRulesTest' },
+    from: 'run.paid() && !run.periodic() ? upTo(StatDef.KNOCKBACK',
+    to: 'run.paid() ? upTo(StatDef.KNOCKBACK', expect: 'PlayableRulesTest' },
   { name: 'N6 a refused hit pushes', file: E + 'Battle.java',
     from: 'if (taken.took() && !taken.died() && h.push()',
     to: 'if (!taken.died() && h.push()', expect: 'PlayableRulesTest' },
@@ -421,9 +611,21 @@ const MUTANTS = [
   { name: 'N4 a death leaves a status with no file mirrored', file: E + 'Battle.java',
     from: 'else tellEnded(victim.id(), st.getKey());',
     to: '', expect: 'PlayableRulesTest' },
+  { name: 'N12 a free cast comes from the burst\'s middle', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Builtins.java',
+    from: 'case TARGET -> run.target().flatMap(run::place).or(run::point);',
+    to: 'case TARGET -> run.point();', expect: 'EngineRulesTest' },
+  { name: 'N12 a free cast at its target finds another', file: E + 'Battle.java',
+    from: 'aim == AimRule.AT_TARGET ? at.filter',
+    to: 'aim == null ? at.filter', expect: 'EngineRulesTest' },
+  { name: 'N12 a free cast strikes whom it comes from', file: E + 'Battle.java',
+    from: '.passes(aim == AimRule.AT_TARGET ? Set.of() : exclude)',
+    to: '', expect: 'EngineRulesTest' },
+  { name: 'N12 a free cast is aimed at its own caster', file: E + 'Battle.java',
+    from: 'at.filter(t -> !t.equals(caster)).flatMap',
+    to: 'at.flatMap', expect: 'EngineRulesTest' },
   { name: 'N6 a free cast pushes by the spell\'s stat', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Builtins.java',
-    from: 'run.paid() && !run.periodic() ? run.stat(StatDef.KNOCKBACK)',
-    to: '!run.periodic() ? run.stat(StatDef.KNOCKBACK)', expect: 'PlayableRulesTest' },
+    from: 'run.paid() && !run.periodic() ? upTo(StatDef.KNOCKBACK',
+    to: '!run.periodic() ? upTo(StatDef.KNOCKBACK', expect: 'PlayableRulesTest' },
   { name: 'N7 a creative cast does not recover', file: E + 'Battle.java',
     from: 'tempo.recover(t, spell.whole(StatDef.RECOVERY, 0));',
     to: 'if (spends) tempo.recover(t, spell.whole(StatDef.RECOVERY, 0));', expect: 'PlayableRulesTest' },
@@ -555,10 +757,10 @@ const MUTANTS = [
     from: 'if (bar != null) return fresh && face != bar.face() ? Guess.KEEP : Guess.WAIT;',
     to: '', expect: 'HeldCountTest' },
   { name: 'H a held press lapses', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/HandCount.java',
-    from: 'if (bar != null && bar.press() == e.getKey() && now - bar.since() <= bar.hold().ticks() + LOST) continue;',
+    from: 'if (bar != null && bar.press() == e.getKey() && now - bar.since() <= (long) bar.hold().ticks() + LOST) continue;',
     to: '', expect: 'HeldCountTest' },
   { name: 'H a held press never lapses', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/HandCount.java',
-    from: 'if (bar != null && bar.press() == e.getKey() && now - bar.since() <= bar.hold().ticks() + LOST) continue;',
+    from: 'if (bar != null && bar.press() == e.getKey() && now - bar.since() <= (long) bar.hold().ticks() + LOST) continue;',
     to: 'if (bar != null && bar.press() == e.getKey()) continue;', expect: 'HeldCountTest' },
   { name: 'H a wind-up takes its charge as it begins', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/HandCount.java',
     from: 'if (face(s.face).flatMap(FaceView::hold).filter(Messages.Hold::stream).isEmpty()) return Optional.empty();',
@@ -582,8 +784,42 @@ const MUTANTS = [
     from: 'cuts.stream().filter(s -> parts.designed(s, glyph)).map(',
     to: 'cuts.stream().filter(s -> parts.designed(s, glyph) && known.contains(s)).map(', expect: 'CodexTest' },
   { name: 'S a pair\'s status is named by its piece', file: 'cantrip/src/main/java/dev/acemagex/cantrip/staff/PairWords.java',
-    from: 'if (c.settings().has("status"))',
-    to: 'if (false)', expect: 'FormsTest' },
+    from: 'statuses.add(s.status());',
+    to: 'pieces.add(c.piece());', expect: 'FormsTest' },
+  // Of numbers written too high ("Z "): a volley and a summon that would fill a tick, and waits that would turn negative.
+  { name: 'Z a volley is as big as its number', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'return Math.clamp(asked, 1, most);',
+    to: 'return Math.max(1, asked);', expect: 'SpellShapeTest' },
+  { name: 'Z a volley cut short is not told', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'if (asked > most) refuse(',
+    to: 'if (false) refuse(', expect: 'SpellShapeTest' },
+  { name: 'Z the hand is told of more bolts than fly', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/SpellShape.java',
+    from: 'Math.clamp(s.whole(StatDef.NUM_PROJECTILES, 1), 1, CantripConfig.current().boltCap())',
+    to: 'Math.max(1, s.whole(StatDef.NUM_PROJECTILES, 1))', expect: 'SpellShapeTest' },
+  { name: 'Z a place is looked for as often as is written', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: 'Math.min(Math.min(count, most), s().summonCap() + 1)',
+    to: 'Math.min(count, most)', expect: 'SpellShapeTest' },
+  { name: 'Z two long waits turn negative', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java',
+    from: '(int) Math.min(Integer.MAX_VALUE, (long) a + b)',
+    to: 'a + b', expect: 'SpellShapeTest' },
+  { name: 'Z a stat reaches as far as is written', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Builtins.java',
+    from: 'return upTo(stat, run.stat(stat).orElse(fallback));',
+    to: 'return run.stat(stat).orElse(fallback);', expect: 'SpellShapeTest' },
+  { name: 'Z a stat pushes as hard as is written', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Builtins.java',
+    from: 'return Math.clamp(value, -MOST_KNOCKBACK, MOST_KNOCKBACK);',
+    to: 'return value;', expect: 'SpellShapeTest' },
+  { name: 'Z a stat pulls as hard as is written', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Builtins.java',
+    from: 'return Math.clamp(value, -MOST_KNOCKBACK, MOST_KNOCKBACK);',
+    to: 'return Math.min(value, MOST_KNOCKBACK);', expect: 'SpellShapeTest' },
+  { name: 'Z a blink goes as far as the others', file: 'cantrip/src/main/java/dev/acemagex/cantrip/piece/Builtins.java',
+    from: 'blink(Math.min(MOST_BLINK, either(',
+    to: 'blink(Math.min(1000, either(', expect: 'SpellShapeTest' },
+  { name: 'Z wards upon wards turn negative', file: 'cantrip/src/main/java/dev/acemagex/cantrip/engine/Statuses.java',
+    from: 'Math.min(n, upTo.orElse(Integer.MAX_VALUE) - wards(who))',
+    to: '(upTo.isPresent() ? Math.min(n, upTo.getAsInt() - wards(who)) : n)', expect: 'SpellShapeTest' },
+  { name: 'Z the longest hold is taken for lost', file: 'cantrip/src/main/java/dev/acemagex/cantrip/cast/HandCount.java',
+    from: '(long) bar.hold().ticks() + LOST',
+    to: 'bar.hold().ticks() + LOST', expect: 'HeldCountTest' },
 ];
 
 function args() {
@@ -591,25 +827,12 @@ function args() {
   const argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only' && i + 1 < argv.length) opts.only = argv[++i];
+    else if (argv[i] === '--part' && i + 1 < argv.length) opts.part = argv[++i];
     else if (argv[i] === '--java' && i + 1 < argv.length) opts.java = argv[++i];
-    else throw new Error('usage: node tools/cantrip-mutants.js [--only <name prefix>] [--java <JDK folder>]');
+    else throw new Error('usage: node tools/cantrip-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]');
   }
   if (opts.only && !MUTANTS.some((m) => m.name.startsWith(opts.only))) throw new Error(`cantrip-mutants: no mutant starts with "${opts.only}"`);
   return opts;
-}
-
-// The installed jars the suite's mods compile against, as tools/suite.js passes them (a task folder has none).
-function compileJarArgs() {
-  const main = mainFolder();
-  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
-  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
-  const col = (n) => header.indexOf(n);
-  return [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))].map((id) => {
-    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
-      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
-    if (!row) throw new Error(`cantrip-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
-    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
-  });
 }
 
 function cantripTests(jdk, dir, jars) {
@@ -627,7 +850,7 @@ function main() {
   const opts = args();
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'cantrip-mutants-'));
   const missed = [];
   try {

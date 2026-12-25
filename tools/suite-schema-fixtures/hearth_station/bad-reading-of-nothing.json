@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "clock": "day",
+  "readings": {
+    "sun": {
+      "only": "day"
+    }
+  },
+  "pools": {
+    "leaves": {
+      "holds": 10
+    }
+  },
+  "levels": {
+    "heat": {
+      "rises": 1,
+      "falls": 1,
+      "towards": [
+        {
+          "to": 20,
+          "when": {
+            "leaves": "any"
+          }
+        }
+      ]
+    }
+  }
+}

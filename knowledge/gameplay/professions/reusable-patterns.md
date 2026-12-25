@@ -1,9 +1,9 @@
 ---
 title: Reusable Profession Structural Patterns
-summary: Evergreen structural rules distilled from the 2026-11-21 professions design: shared cores vs forks, signature processes & 7 modulators, rewards, and graph checks.
+summary: How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards, checks.
 kind: reference
 status: draft
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - prototypes/professions/palette.js
   - prototypes/professions/v2/check2.js
@@ -17,7 +17,20 @@ relates_to:
 
 # Reusable Profession Structural Patterns
 
-Evergreen design patterns distilled from the set-aside 2026-11-21 professions design ([archived profession-principles.md](../../archive/professions/profession-principles.md)), stripped of pre-Suite/pre-revamp assumptions (retired MMR, disabled Modest Magic & Critters and Companions, 9-profession forestry coupling, and superseded gas notes). Cite these patterns selectively when designing incremental quests; none applies automatically until chosen for a specific questline.
+Evergreen design patterns distilled from the set-aside 2026-11-21 professions design ([archived profession-principles.md](../../archive/professions/profession-principles.md)), stripped of pre-Suite/pre-revamp assumptions (retired MMR, disabled Modest Magic & Critters and Companions, 9-profession forestry coupling, and superseded gas notes). Cite these patterns selectively when designing incremental quests; none applies automatically until chosen for a specific questline. The one exception is the next section, which is settled and holds for every craft.
+
+## Machines and Handwork (Settled)
+
+The author, 2026-12-24: *"We will pick how a machine affects replacing a handwork as necessary. I reckon at first, machines can't produce the best grades, leaving the niche for handwork necessary, but as you obtain new upgrades like frames and fillers and modules, eventually a machine should be able to fully replace all handwork processes that are intended for the player to be allowed to automate."*
+
+1. **Chosen for each process.** The author picks whether a machine may take a process over, and how. Some processes may stay handwork for good.
+2. **A grade limit at first.** A machine's first form can't make the best grades, so handwork keeps its place.
+3. **Upgrades lift the limit.** Frames, fillers and modules ([Factories](../factories.md#factory-module-design-author-spec)) raise the best grade a machine can make.
+4. **Up to full replacement.** With its last upgrades, a machine makes every grade of a process that may be automated.
+
+**The first pick** (the author, 2026-12-24): the first machines make [only stock](grades-by-craft.md#machines), and everything finished stays handmade.
+
+**In a craft's design,** say which of its processes may be automated, the grade limit of the first machine, and which upgrades lift it. Until the author has picked, write "not picked yet" and take neither answer for granted. A [golem](golem-assessment.md) that repeats a player's own recording is not such a machine; what grade it reaches is a question of its own.
 
 ## Core Design Principles
 

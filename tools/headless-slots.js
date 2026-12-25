@@ -81,6 +81,7 @@ const WHOLE_ENV = 'FAETOUCHED_WHOLE_TURN'; // the id of the whole turn whose com
 const WHOLE_LAST = 'whole-last.json';
 const SERIES_ENV = 'FAETOUCHED_SERIES'; // the id of the series whose command this process runs under
 const MAX_SERIES = BARE_SLOTS.length - 1; // at once: one bare slot stays for single runs
+const LINE_ENV = 'FAETOUCHED_LINE'; // the place in the line that a job of the lean line (line.js) waited for as a file
 
 const slotsDir = (scratch) => path.join(scratch, 'slots');
 const lockFile = (scratch, slot) => path.join(slotsDir(scratch), `${slot}${/^build-/.test(slot) ? '.build.json' : '.lock.json'}`);
@@ -685,6 +686,24 @@ function plainlyWaits({ scratch, kind, names, ticket, alive, behindWhole, passes
   return !passes && olderTicket(scratch, kind, ticket, alive, (e) => cannotUse(e, kind, locks.filter(Boolean)));
 }
 
+// As many series as may run at once do.
+const seriesCrowded = (scratch, alive = pidAlive) => BARE_SLOTS.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.series && [l.toolPid, l.borrower, l.serverPid].some((p) => p && alive(p))).length >= MAX_SERIES;
+
+// The place a job of the lean line has waited for as a file: { at, leave }, or null. It counts once, for the first slot
+// of its kind that the job asks for, in whichever of its programs. leave: its ticket goes, once this program's own stands.
+function placeFromLine(kind, env) {
+  if (!env[LINE_ENV]) return null;
+  const l = JSON.parse(env[LINE_ENV]);
+  if (l.kind !== kind) return null;
+  try {
+    fs.writeFileSync(l.claim, `${process.pid}\n`, { flag: 'wx' });
+  } catch (e) {
+    if (e.code === 'EEXIST') return null;
+    throw e;
+  }
+  return { at: l.at, leave: () => fs.rmSync(l.ticket, { force: true }) };
+}
+
 // Yields the milliseconds to wait before it looks again; returns the slot.
 function* slotSteps(opts, want, deps) {
   const scratch = opts.scratch;
@@ -713,17 +732,21 @@ function* slotSteps(opts, want, deps) {
   const settings = readSettings(scratch);
   const names = slotNames(want.kind, settings);
   fs.mkdirSync(queueDir(scratch), { recursive: true });
-  const ticket = `${want.kind}-${String(want.ticketAt || now()).padStart(15, '0')}-${process.pid}-${Math.random().toString(36).slice(2, 8)}.json`;
+  const line = want.ticketAt ? null : placeFromLine(want.kind, deps.env || process.env);
+  const ticket = `${want.kind}-${String(want.ticketAt || line && line.at || now()).padStart(15, '0')}-${process.pid}-${Math.random().toString(36).slice(2, 8)}.json`;
   const ticketFile = path.join(queueDir(scratch), ticket);
   // One exclusive create with its content: an empty ticket is left only by a run killed inside this call, and the
   // queue drops it after BROKEN_MS.
   const started = now();
   let stood = 0; // ms spent standing still for the author's game: an evening of it must not use up the wait
-  const queueUp = () => fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+  const queueUp = () => {
+    fs.writeFileSync(ticketFile, `${JSON.stringify({ toolPid: process.pid, ...owner, slots: names.length, needGb: reserveGb + (want.keepFreeGb === undefined ? KEEP_FREE_GB : want.keepFreeGb), what: want.what, ...(want.series ? { series: true, ...(want.series.id ? { away: true } : {}) } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + stood + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    if (line) line.leave();
+  };
   if (!want.place && !want.series) queueUp(); // these do so in their first look, unless they have to stand aside
   // As many series as may run at once do. One more stays out of the queue, or single runs would wait behind it (those of
   // older copies too, which know nothing of a series) while the slot kept for them is free.
-  const crowded = () => Boolean(want.series) && names.map((n) => readLock(lockFile(scratch, n))).filter((l) => l && l.series && [l.toolPid, l.borrower, l.serverPid].some((p) => p && alive(p))).length >= MAX_SERIES;
+  const crowded = () => Boolean(want.series) && seriesCrowded(scratch, alive);
   let lastWhy = '';
   let lastSaid = 0;
   const alive = deps.alive || pidAlive;
@@ -844,6 +867,7 @@ function* slotSteps(opts, want, deps) {
         lastWhy = got.why;
         lastSaid = now();
       }
+      if (line) line.leave(); // one that stands aside has queued nothing
       const from = now();
       yield deps.pollMs || POLL_MS;
       if (got.game) stood += now() - from;
@@ -863,6 +887,8 @@ function* slotSteps(opts, want, deps) {
 //   - runs and builds that queued before it, or that were waiting when the last whole turn ended, go first (goesBefore);
 //     later ones wait until it has had its turn (wholeAhead). A series goes first only if it queued before it: five of
 //     them, waiting since the last turn's end, kept a turn from its start and every build behind it idle (2026-12-24);
+//   - one asked for with `first` (only at the author's word) stands before all of them: its ticket carries a time before
+//     any other's, which older copies understand too, and nobody who only waits goes before it;
 //   - while it collects it takes each slot that comes free, since older copies of this tool know nothing of its ticket
 //     but do respect a lock. It gives them all back while a Minecraft client runs outside the slots, while a server is
 //     held for a person (hold), or while a program
@@ -935,6 +961,7 @@ function lastWholeEnd(scratch, locks, now) {
 // without holding anything up.
 const isHold = (l) => l.command === 'hold';
 
+const FIRST_MS = 1e12; // taken off the time of a ticket that stands first: before every real one, and two such keep their order
 const goesBefore = (ticketFile, wholeFile, lastEnd) => ticketTime(ticketFile) < Math.max(ticketTime(wholeFile), lastEnd);
 
 // The whole turn a run or build waits behind, or null.
@@ -944,7 +971,7 @@ function wholeAhead({ scratch, ticket, locks, procs, listedAt, now, gentle }) {
   if (partHolders([{ toolPid: process.pid }], locks, procs).length) return null; // it runs under a slot's holder, who waits for it
   if (locks.some((l) => l.whole && l.whole === front.id)) return front; // it has begun to collect
   if (clientsOutside(procs, locks).length || locks.some(isHold)) return null; // it can't start now, so nothing waits for it
-  return goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now)) ? null : front;
+  return !front.first && goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now)) ? null : front;
 }
 
 // ---- a place (`headless-test.js place`): one pack slot for a program that isn't ours, beside our builds and servers.
@@ -961,7 +988,7 @@ function placeMustWait({ scratch, ticket, locks, procs, listedAt, now, passes })
   // Behind an older whole turn, even while another place or a hold keeps that from starting: else places could follow
   // each other for ever and it would never have its turn.
   const front = locks.some(isHold) && queueEntries(scratch, 'whole', procs, listedAt)[0];
-  if (front && !goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now))) return `a whole-computer turn goes first (pid ${front.toolPid}${front.what ? `, ${front.what}` : ''})`;
+  if (front && (front.first || !goesBefore(ticket, front.file, lastWholeEnd(scratch, locks, now)))) return `a whole-computer turn goes first (pid ${front.toolPid}${front.what ? `, ${front.what}` : ''})`;
   return null;
 }
 
@@ -969,7 +996,8 @@ const SHORT_MS = 3 * 60000;
 const SHORT_GAP_MS = 30000;
 
 // Takes every slot for the caller, waiting its turn, and returns { id, slots, since, release }. opts: { scratch, wait
-// (minutes, default LONG_WAIT_MIN), noWait }; want: { what, pauses } (pauses: its command stops between small pieces, so it may
+// (minutes, default LONG_WAIT_MIN), noWait }; want: { what, first, pauses } (first: it stands
+// before everyone who waits; pauses: its command stops between small pieces, so it may
 // work gently beside another heavy game). deps (tests): as for acquireSlot, and commandLine; stopped() ends
 // the wait when it answers true.
 async function acquireAll(opts, want, deps = {}) {
@@ -988,7 +1016,8 @@ async function acquireAll(opts, want, deps = {}) {
   const names = ALL_SLOTS; // whatever the cap
   fs.mkdirSync(queueDir(scratch), { recursive: true });
   const id = `${process.pid}-${Math.random().toString(36).slice(2, 10)}`;
-  const ticket = `whole-${String(now()).padStart(15, '0')}-${id}.json`;
+  const line = want.first ? null : placeFromLine('whole', deps.env || process.env);
+  const ticket = `whole-${String(line ? line.at : now() - (want.first ? FIRST_MS : 0)).padStart(15, '0')}-${id}.json`;
   const ticketFile = path.join(queueDir(scratch), ticket);
   const lastFile = path.join(slotsDir(scratch), WHOLE_LAST);
   const giveBack = () => {
@@ -1047,7 +1076,7 @@ async function acquireAll(opts, want, deps = {}) {
     const most = freemem() + [...withHeld(others, procs), ...unmanagedServers(procs, locks)].reduce((n, l) => n + (l.heldGb || 0), 0);
     if (now() - shortSeen > SHORT_GAP_MS) short = new Map();
     shortSeen = now();
-    const first = passes || others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, t.series ? 0 : lastEnd) && !(gentle && !smallTicket(t)) && !cannotFit(t, most));
+    const first = passes || want.first || others.length < locks.length ? [] : waiting.filter((t) => goesBefore(t.file, ticket, t.series ? 0 : lastEnd) && !(gentle && !smallTicket(t)) && !cannotFit(t, most));
     if (first.length) return { why: `${first.length} waiting run(s) or build(s) go first (${first.map((t) => `pid ${t.toolPid}${t.what ? `, ${t.what}` : ''}`).join('; ')})` };
     const turn = others.find((l) => l.whole);
     const busy = [...others.filter((l) => !l.whole || l === turn).map(describeLock), ...unmanagedServers(procs, locks).map((u) => `a NeoForge server outside the slots, pid ${u.pid}`)];
@@ -1091,7 +1120,8 @@ async function acquireAll(opts, want, deps = {}) {
     cleanUp();
   };
   try {
-    fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, ...(want.pauses ? { pauses: true } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    fs.writeFileSync(ticketFile, `${JSON.stringify({ id, toolPid: process.pid, what: want.what, ...(want.pauses ? { pauses: true } : {}), ...(want.first ? { first: true } : {}), since: new Date(started).toISOString(), ...(waitMs > 0 ? { givesUp: new Date(started + waitMs).toISOString() } : {}) })}\n`, { flag: 'wx' });
+    if (line) line.leave();
     // Quiet as a run is: behind an older taker or in another's turn, while it holds nothing itself.
     const alive = deps.alive || pidAlive;
     const holdsNone = () => !names.some((n) => (readLock(lockFile(scratch, n)) || {}).whole === id);
@@ -1189,6 +1219,7 @@ function* borrowSteps(opts, want, deps, id, by) {
   let full = null;
   const listed = steadyList(deps.processes || listProcesses, log, waitMs > 0);
   for (;;) {
+    let from = now();
     const stop = minds && gameLook(scratch, { ...deps, small: isSmall(want, reserveGb) });
     const still = stop || full && now() - full.at < RECHECK_MS && now() - started - stood < waitMs && orLook(() => plainly() || full.away && awayNow() && !names.some((n) => (readLock(lockFile(scratch, n)) || {})[by] === id));
     const listedAt = Date.now();
@@ -1242,6 +1273,11 @@ function* borrowSteps(opts, want, deps, id, by) {
       };
       return { slot: got.lock.slot, server: slotServer(scratch, got.lock.slot), lockFile: file, lock: got.lock, update, release };
     }
+    if (got.game) { // the look itself too: on a busy computer it takes seconds
+      const at = now();
+      stood += at - from;
+      from = at;
+    }
     if (now() - started - stood >= waitMs) {
       const why = `no ${want.kind} slot inside ${its}: ${got.why}`;
       if (waitMs <= 0) throw Object.assign(new Error(why), { slotBusy: true });
@@ -1251,7 +1287,6 @@ function* borrowSteps(opts, want, deps, id, by) {
       log(`waiting for a ${want.kind} slot inside ${its}: ${got.why}`);
       said = got.why;
     }
-    const from = now();
     yield deps.pollMs || POLL_MS;
     if (got.game) stood += now() - from;
   }
@@ -1425,7 +1460,7 @@ function status(scratch, deps = {}) {
   if (still) L.push('  the waits below stand still too: each gives up later by as long as this lasts');
   for (const k of ['whole', 'pack', 'bare', 'build']) {
     const q = queueEntries(scratch, k, procs, listedAt);
-    if (q.length) L.push(`  waiting for ${k === 'whole' ? 'the whole computer' : `a ${k} slot`}: ${q.map((e) => `pid ${e.toolPid}${e.what ? ` (${e.what})` : ''}${e.away ? ', a series that gave way to a whole turn' : ''}, ${until(e)}`).join('; ')}`);
+    if (q.length) L.push(`  waiting for ${k === 'whole' ? 'the whole computer' : `a ${k} slot`}: ${q.map((e) => `pid ${e.toolPid}${e.what ? ` (${e.what})` : ''}${e.first ? ', FIRST IN THE LINE at the author\'s word' : ''}${e.away ? ', a series that gave way to a whole turn' : ''}, ${until(e)}`).join('; ')}`);
   }
   const soon = still ? 'would have the memory, once things go on' : 'may start now';
   const next = memoryVerdict({ reserveGb: 6 + NONHEAP_GB, locks: withHeld(locks, procs), unmanaged, freeGb, totalGb });
@@ -1436,6 +1471,7 @@ function status(scratch, deps = {}) {
 }
 
 module.exports = {
+  LINE_ENV, pidAlive, olderTicket, cannotUse, seriesCrowded,
   BARE_SLOTS, BUILD_SLOTS, BUILD_RESERVE_GB, BUILD_KEEP_FREE_GB, NONHEAP_GB, BARE_NONHEAP_GB, ALL_SLOTS, KEEP_TOTAL_GB, KEEP_FREE_GB, BROKEN_MS, RECHECK_MS, MAX_PACK_SLOTS, SLOT_MARKER, SLOT_PORTS, POLL_MS,
   readSettings, writeSettings, slotNames, listProcesses, heldGb, runsAs, lockAlive, xmxGb, unmanagedServers, liveLocks, LIST_TRIES, PS_UTF8, WAIT_MIN, LONG_WAIT_MIN, GAVE_UP, SHORT_MS,
   asksToGiveWay, giveWay, awayFile,

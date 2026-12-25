@@ -2,6 +2,16 @@
   "fixtures": [
     { "file": "rule/bad-cantrip-give-status-none.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "required", "expect": "cantrip:give_status with no \"status\"" },
     { "file": "rule/bad-cantrip-give-status-name.json", "kind": "rule", "schema": "cantrip", "path": "$.status", "keyword": "pattern", "expect": "a status that is no ID" },
-    { "file": "rule/bad-cantrip-broken-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.conditions[0].by", "keyword": "additionalProperties", "expect": "cantrip:broken with a setting, nested inside \"all\"" }
+    { "file": "rule/bad-cantrip-broken-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.conditions[0].by", "keyword": "additionalProperties", "expect": "cantrip:broken with a setting, nested inside \"all\"" },
+    { "file": "cantrip_spell/bad-look-moment.json", "kind": "cantrip_spell", "path": "$.look.land", "keyword": "additionalProperties", "expect": "a moment there is not" },
+    { "file": "cantrip_spell/bad-look-hit-item.json", "kind": "cantrip_spell", "path": "$.look.hit.item", "keyword": "additionalProperties", "expect": "an item where nothing flies" },
+    { "file": "cantrip_element/bad-look-empty.json", "kind": "cantrip_element", "path": "$.look.cast", "keyword": "minProperties", "expect": "a moment that says nothing" },
+    { "file": "rule/bad-cantrip-resistance-element.json", "kind": "rule", "schema": "cantrip", "path": "$.left.element", "keyword": "additionalProperties", "expect": "cantrip:resistance of a named element, nested inside \"compare\"" },
+    { "file": "rule/bad-cantrip-make-staff-none.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "required", "expect": "cantrip:make_staff with no \"frame\"" },
+    { "file": "rule/bad-cantrip-make-staff-both.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "not", "expect": "a wood named and read from a log" },
+    { "file": "rule/bad-cantrip-carve-glyph-face.json", "kind": "rule", "schema": "cantrip", "path": "$.face", "keyword": "maximum", "expect": "a fifth face" },
+    { "file": "rule/bad-cantrip-enchant-staff-from.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "pattern", "expect": "a subject's name written as an ID" },
+    { "file": "rule/bad-cantrip-cut-gem-known.json", "kind": "rule", "schema": "cantrip", "path": "$.outcomes[0].known", "keyword": "type", "expect": "cantrip:cut_gem with a \"known\" that is no true or false, nested inside a sequence" },
+    { "file": "rule/bad-cantrip-learn-spell-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "additionalProperties", "expect": "cantrip:learn_spell with a setting it has not" }
   ]
 }

@@ -2,11 +2,11 @@
 // Stint's mechanic mutants (B-149; suite/stint/docs/api-sketch-0.2.md, section 9.2); 0.3.0's memory step and spike accuracy (B-151, api-sketch-0.3.md section 8): proves that the plain tests catch
 // each rule of the vein's mechanics that could break silently: set_props' placement (spacing, buried faces, the grid),
 // the web (its loop, its notches, its packed form), the beat's tally (once per beat, the wrong block, the share) and
-// the drive's staggered timings. The runner is tools/knack-mutants.js' (each mutant a copy of suite/ of its own, one
+// the drive's staggered timings. The runner is tools/knack-mutants.js' (each mutant alone in one copy of suite/, one
 // replacement that must occur exactly once, and a run of Stint's tests alone, which must fail in the test class the
 // mutant names; the clean copy runs first and must pass).
 //
-//   node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]
+//   node tools/stint-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 //
 // About 30 s a mutant on this machine (Gradle without its daemon).
 
@@ -16,8 +16,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
 const { withBuildSlot, PIECE_MINUTES } = require('./headless-slots.js');
-const { mainFolder } = require('./game-guard.js');
-const { SUITE_MODS } = require('./suite.js');
+const { compileJarArgs } = require('./suite.js');
+const { ofPart } = require('./parts.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'stint/src/main/java/dev/acemagex/stint/';
@@ -73,6 +73,10 @@ const MUTANTS = [
   // 0.3.0 (B-151; docs/api-sketch-0.3.md, section 8): the memory step's rules, spike accuracy and set_props' new checks
   { name: 'recall: the same anchor may flash twice in a row under apart', file: JAVA + 'step/Recall.java',
     from: 'if (repeats == Repeats.APART && k > 0 && i == out[k - 1])', to: 'if (false)', expect: 'RecallRulesTest' },
+  { name: 'recall: a frame loses its partial tick in an old world', file: JAVA + 'step/Recall.java',
+    from: 'return gameTime + (double) partialTick;', to: 'return gameTime + partialTick;', expect: 'RecallRulesTest' },
+  { name: 'recall: a target on the memory step is not named as deprecated', file: JAVA + 'data/StintData.java',
+    from: 'd.typeId().equals(dev.acemagex.stint.step.RecallStep.ID)', to: 'false', expect: 'Vein03Test' },
   { name: 'recall: the flashes are not spaced by the gap', file: JAVA + 'step/Recall.java',
     from: 'return show + (long) k * (flash + gap);', to: 'return show + (long) k * flash;', expect: 'RecallRulesTest' },
   { name: 'recall: a notch is right anywhere on its block', file: JAVA + 'step/Recall.java',
@@ -137,7 +141,7 @@ const MUTANTS = [
   { name: 'reveal: the beat face left tinted', file: JAVA + 'step/Reveal.java',
     from: '        less.remove(face);', to: '', expect: 'Vein05Test' },
   { name: 'reveal: the key handed to the target kind', file: JAVA + 'data/Readers.java',
-    from: '\"floor\", \"watch\", \"reveal\");', to: '\"floor\", \"watch\");', expect: 'Vein05Test' },
+    from: '\"watch\", \"reveal\", \"session\");', to: '\"watch\", \"session\");', expect: 'Vein05Test' },
   { name: 'reveal: the colour pinned to the pack teal', file: JAVA + 'data/Readers.java',
     from: 'return DataResult.success(Reveal.Look.tint(colour));', to: 'return DataResult.success(Reveal.Look.tint(0x3840D8C8));', expect: 'Vein05Test' },
   { name: 'reveal: dropped from the summary', file: JAVA + 'net/Summary.java',
@@ -422,9 +426,73 @@ const MUTANTS = [
     from: 'in.values().removeIf(runs.negate());', to: '', expect: 'HoldersTest' },
   { name: '0.9.0 live: a client half not told of a reset', file: JAVA + 'net/LiveKnown.java',
     from: 'gone.removeAll(now);', to: 'gone.clear();', expect: 'LiveKnownTest' },
+  { name: '0.14.0 data: a file that is not JSON is dropped unnamed', file: JAVA + 'data/StintData.java',
+    from: 'new ArrayList<>(unread)', to: 'new ArrayList<>()', expect: 'StintLoaderTest' },
+  { name: '0.14.0 crafts: a tag chooses before an item', file: JAVA + 'run/Inputs.java',
+    from: "if (exact.test(k) != named) continue;", to: "if (!named) continue;", expect: 'InputsTest' },
+  { name: '0.14.0 crafts: one stack counts for two inputs', file: JAVA + 'run/Inputs.java',
+    from: "left[slot] -= n;", to: "", expect: 'InputsTest' },
+  { name: '0.14.0 crafts: an input short is not noticed', file: JAVA + 'run/Inputs.java',
+    from: "if (want > 0) return new Allotted(taken, k, wants[k] - want);", to: "", expect: 'InputsTest' },
+  { name: '0.14.0 crafts: a target\'s idle time is dropped', file: JAVA + 'run/Sessions.java',
+    from: "req = req.idleTicks(own.idleTicks().getAsInt());", to: "{ }", expect: 'SessionRequestTest' },
+  { name: '0.14.0 crafts: a target\'s distance is dropped', file: JAVA + 'run/Sessions.java',
+    from: "if (own.maxDistance().isPresent())", to: "if (false)", expect: 'SessionRequestTest' },
+  { name: '0.14.0 crafts: a live session gets an idle time', file: JAVA + 'run/Sessions.java',
+    from: " && !kind.equals(LIVE)", to: "", expect: 'SessionRequestTest' },
+  { name: '0.14.0 crafts: an idle time on a live session loads', file: JAVA + 'data/StintData.java',
+    from: "t.session().idleTicks().isPresent() && ", to: "false && ", expect: 'CraftReadTest' },
+  { name: '0.14.0 crafts: set_props takes several inputs', file: JAVA + 'data/Readers.java',
+    from: "if (inputs.size() > 1 && ", to: "if (false && ", expect: 'CraftReadTest' },
+  { name: '0.14.0 crafts: a result that is no item loads', file: JAVA + 'data/Readers.java',
+    from: "if (item == null || !env.items().test(item))", to: "if (item == null)", expect: 'CraftReadTest' },
+  { name: '0.14.0 crafts: two inputs share a name', file: JAVA + 'data/Readers.java',
+    from: "in.name().isPresent() && !names.add(in.name().get())", to: "in.name().isPresent() && !names.add(in.name().get()) && false", expect: 'CraftReadTest' },
+  { name: '0.14.0 crafts: a result takes an input\'s name', file: JAVA + 'data/Readers.java',
+    from: "r.name().isPresent() && !names.add(r.name().get())", to: "r.name().isPresent() && !names.add(r.name().get()) && false", expect: 'CraftReadTest' },
+  { name: '0.14.0 crafts: results beside a finish load', file: JAVA + 'data/Readers.java',
+    from: "if (finish.isPresent()) return err(id, \"\\\"results\\\"", to: "if (false) return err(id, \"\\\"results\\\"", expect: 'CraftReadTest' },
+  { name: '0.14.0 lift: a line stays where its piece was', file: JAVA + 'step/Line.java',
+    from: "(i % 3 == 0 ? by.getX() : i % 3 == 1 ? by.getY() : by.getZ())", to: "0", expect: 'ChiselTest' },
+  { name: '0.14.0 lift: a tracing forgets where it was moved from', file: JAVA + 'step/TraceStep.java',
+    from: "lastAlong, Line.moved(lastAt, by),", to: "lastAlong, lastAt,", expect: 'ChiselTest' },
+  { name: '0.16.0 stroke: any player\'s report counts', file: JAVA + 'step/Stroke.java',
+    from: 'number == n && by.equals(who)', to: 'number == n', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a second press counts', file: JAVA + 'step/Stroke.java',
+    from: 'number == n && by.equals(who)', to: 'by.equals(who)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: it goes on once ended', file: JAVA + 'step/Stroke.java',
+    from: 'end.isEmpty() && number', to: 'number', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a tick too many', file: JAVA + 'step/Stroke.java',
+    from: 'now - s.at >= within', to: 'now - s.at > within', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: no time of its own', file: JAVA + 'step/Stroke.java',
+    from: 'if (now - s.at >= within) return', to: 'if (false) return', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: any slip is looking away', file: JAVA + 'step/Stroke.java',
+    from: 'now - since >= AWAY', to: 'now - since >= 0', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: off since the press', file: JAVA + 'step/Stroke.java',
+    from: 'off.orElse(now)', to: 'off.orElse(at)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: seeing the line again changes nothing', file: JAVA + 'step/Stroke.java',
+    from: 'new Heard(s.off(Optional.empty()), true)', to: 'new Heard(s, true)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a miss counts as a sample', file: JAVA + 'step/Stroke.java',
+    from: 'new Heard(s.missed(now), false)', to: 'new Heard(s.missed(now), true)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: somebody is behind it after a restart', file: JAVA + 'step/Stroke.java',
+    from: '(by, number, at, off, end) -> new Stroke(by, number, at, off, end, false)', to: '(by, number, at, off, end) -> new Stroke(by, number, at, off, end, true)', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: a moved piece forgets it', file: JAVA + 'step/TraceStep.java',
+    from: 'Line.moved(countedAt, by), stroke);', to: 'Line.moved(countedAt, by), Optional.empty());', expect: 'StrokeTest' },
+  { name: '0.16.0 stroke: read without its time', file: JAVA + 'step/TraceStep.java',
+    from: 'if (!k.has("within")) throw', to: 'if (false) throw', expect: 'TraceDataTest' },
+  { name: '0.16.0 optional trace: every step looked at alone', file: JAVA + 'data/Readers.java',
+    from: 'if (to < steps.size() && steps.get(to - 1).optional()) continue;', to: '', expect: 'OptionalTraceTest' },
+  { name: '0.16.0 optional trace: looked for past the required step', file: JAVA + 'data/Readers.java',
+    from: 'if (to < steps.size() && steps.get(to - 1).optional()) continue;', to: 'if (to < steps.size()) continue;', expect: 'OptionalTraceTest' },
+  { name: '0.16.0 optional trace: beside a hammer', file: JAVA + 'data/Readers.java',
+    from: 'dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev', to: 'dev.acemagex.stint.step.ChiselStep.ID, dev', expect: 'OptionalTraceTest' },
+  { name: '0.16.0 optional trace: a finish along it', file: JAVA + 'data/Readers.java',
+    from: 'd.id().equals(along) && !d.optional()', to: 'd.id().equals(along)', expect: 'OptionalTraceTest' },
+  { name: '0.14.0 lift: a cut that spreads stays behind', file: JAVA + 'step/ChiselStep.java',
+    from: "s.at().add(by.getX(), by.getY(), by.getZ())", to: "s.at()", expect: 'ChiselTest' },
 ];
 
-const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--java <JDK folder>]
+const USAGE = `usage: node tools/stint-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
 With no option, all ${MUTANTS.length} mutants run, about 30 s each.`;
 
 // An option it does not know stops it: --help once started the whole run (B-206).
@@ -433,30 +501,15 @@ function args() {
   if (a.includes('--help') || a.includes('-h')) return { help: true };
   const opts = {};
   for (let i = 0; i < a.length; i += 2) {
-    if (a[i] !== '--only' && a[i] !== '--java') throw new Error(`stint-mutants: unknown option ${a[i]}\n${USAGE}`);
+    if (!['--only', '--part', '--java'].includes(a[i])) throw new Error(`stint-mutants: unknown option ${a[i]}\n${USAGE}`);
     if (!a[i + 1] || a[i + 1].startsWith('--')) throw new Error(`stint-mutants: ${a[i]} needs a value\n${USAGE}`);
     opts[a[i].slice(2)] = a[i + 1];
   }
   return opts;
 }
 
-// -P<id>Jar for every optional mod a suite mod compiles against (Gradle evaluates every subproject, so Qualia's Jade and
-// EMI too): the installed jars, by mod ID in the main folder's reference/modlist.csv, as tools/suite.js does.
-function compileJarArgs() {
-  const main = mainFolder();
-  const csv = fs.readFileSync(path.join(main, 'reference', 'modlist.csv'), 'utf8').split(/\r?\n/);
-  const header = csv[0].split(',').map((h) => h.replace(/"/g, ''));
-  const col = (n) => header.indexOf(n);
-  const ids = [...new Set(SUITE_MODS.flatMap((m) => m.compileAgainst || []))];
-  return ids.map((id) => {
-    const row = csv.slice(1).map((l) => (l.match(/"([^"]*)"/g) || []).map((x) => x.slice(1, -1)))
-      .find((f) => (f[col('mod_ids')] || '').split(/[;, ]+/).includes(id) && f[col('enabled')] === 'True');
-    if (!row) throw new Error(`stint-mutants: ${id} is not an enabled mod in the main folder's modlist.csv`);
-    return `-P${id}Jar=${path.join(main, 'minecraft', 'mods', row[col('file')]).split(path.sep).join('/')}`;
-  });
-}
-
-function copySuite(dir, suite = path.join(ROOT, 'suite')) {
+function copySuite(dir) {
+  const suite = path.join(ROOT, 'suite');
   const spike = path.join(suite, 'spike');
   const skip = new Set(['build', '.gradle', 'run']);
   // build output sits at the suite's top or a mod's top; a Java package of the same name (Knack's run/) is copied
@@ -482,7 +535,7 @@ function main() {
     console.log(USAGE);
     return;
   }
-  const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   // none chosen would end in "OK, each of the 0 mutant(s)"
   if (!chosen.length) throw new Error(`stint-mutants: no mutant's name starts with "${opts.only}"`);
   const jdk = findJdk(opts.java);
@@ -494,26 +547,24 @@ function main() {
   let failed = 0;
   try {
     // the clean copy first: a mutant's failure means nothing if the tests fail without it
-    const clean = path.join(base, 'clean');
-    copySuite(clean);
-    const c = stintTests(jdk, clean, jars, [...new Set(chosen.map((m) => m.mod || 'stint'))]);
+    const dir = path.join(base, 'suite');
+    copySuite(dir); // once: an edit or a merge into the folder meanwhile reaches no mutant
+    const c = stintTests(jdk, dir, jars, [...new Set(chosen.map((m) => m.mod || 'stint'))]);
     if (c.status !== 0) {
       console.log(c.out.split(/\r?\n/).slice(-40).join('\n'));
       throw new Error('stint-mutants: the clean copy\'s tests fail; fix them first');
     }
     console.log('stint-mutants: the clean copy passes');
-    chosen.forEach((m, i) => {
-      const dir = path.join(base, `m${i}`);
-      copySuite(dir, clean); // not the folder again: a merge into it meanwhile would test code the clean run never saw
+    chosen.forEach((m) => {
       const file = path.join(dir, m.file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.split(m.from).length !== 2) throw new Error(`stint-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`);
       fs.writeFileSync(file, text.split(m.from).join(m.to));
       const r = stintTests(jdk, dir, jars, [m.mod || 'stint']);
+      fs.writeFileSync(file, text); // the next one starts from the clean text, and Gradle builds only what changed
       const caught = r.status !== 0 && new RegExp(`^${m.expect} > .* FAILED`, 'm').test(r.out);
       if (!caught) failed++;
       console.log(`${caught ? 'BITES ' : 'MISSED'} ${m.name} (expected a failure in ${m.expect}${r.timedOut ? '; it ran past its time limit' : r.status === 0 ? '; every test passed' : ''})`);
-      fs.rmSync(dir, { recursive: true, force: true });
     });
   } finally {
     fs.rmSync(base, { recursive: true, force: true });

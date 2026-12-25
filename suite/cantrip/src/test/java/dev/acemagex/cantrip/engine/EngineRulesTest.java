@@ -38,6 +38,11 @@ class EngineRulesTest {
                 + "\"recharge\":\"cantrip_test:heavy\",\"cast\":{\"piece\":\"cantrip:burst\",\"radius\":0.5,\"on_hit\":[" + onHit + "]}}";
     }
 
+    /** A wide burst that casts "poke" for free from each it hits. */
+    private static String freeCast(final String settings) {
+        return applying("{\"piece\":\"cantrip:cast\",\"spell\":\"cantrip_test:poke\"," + settings + "}").replace("\"radius\":0.5", "\"radius\":3");
+    }
+
     private static final Definitions DEFS = with(
             "status", "cantrip_test:blunt", "{\"format\":1,\"stacking\":\"refresh\",\"duration\":100,\"boon\":{\"triggers\":[{\"on\":\"hit_pre\",\"as\":\"target\","
                     + "\"include_free\":true,\"do\":[{\"piece\":\"cantrip:modify_hit\",\"percent\":-100}]}]}}",
@@ -83,6 +88,20 @@ class EngineRulesTest {
                     + "\"recharge\":\"cantrip_test:heavy\",\"cast\":{\"piece\":\"cantrip:burst\",\"radius\":3,\"on_hit\":[{\"piece\":\"cantrip:self\","
                     + "\"do\":[{\"piece\":\"cantrip:status\",\"status\":\"cantrip_test:rep\"}]}]}}",
             "spell", "cantrip_test:selfcast", applying("{\"piece\":\"cantrip:cast\",\"spell\":\"cantrip_test:selfcast\",\"from\":\"target\"}"),
+            "spell", "cantrip_test:again", freeCast("\"range\":12"),
+            "spell", "cantrip_test:shot", "{\"format\":1,\"tags\":[],\"damage_types\":[],\"stats\":{\"range\":20,\"max_charges\":99},\"recharge\":\"cantrip_test:heavy\","
+                    + "\"cast\":{\"piece\":\"cantrip:bolt\",\"on_hit\":[{\"piece\":\"cantrip:damage\",\"element\":\"cantrip:physical\",\"amount\":7}]}}",
+            "spell", "cantrip_test:ray", "{\"format\":1,\"tags\":[],\"damage_types\":[],\"stats\":{\"range\":20,\"max_charges\":99},\"recharge\":\"cantrip_test:heavy\","
+                    + "\"cast\":{\"piece\":\"cantrip:line\",\"on_hit\":[{\"piece\":\"cantrip:damage\",\"element\":\"cantrip:physical\",\"amount\":7}]}}",
+            "spell", "cantrip_test:again_shot", freeCast("\"range\":12").replace(":poke", ":shot"),
+            "spell", "cantrip_test:again_ray", freeCast("\"range\":12").replace(":poke", ":ray"),
+            "spell", "cantrip_test:again_shot_there", freeCast("\"aim\":\"at_target\",\"from\":\"target\"").replace(":poke", ":shot"),
+            "spell", "cantrip_test:again_point", freeCast("\"from\":\"point\""),
+            "spell", "cantrip_test:again_caster", freeCast("\"from\":\"caster\""),
+            "spell", "cantrip_test:again_same", freeCast("\"aim\":\"at_target\",\"range\":1"),
+            "spell", "cantrip_test:again_there", freeCast("\"aim\":\"at_target\",\"from\":\"target\""),
+            "spell", "cantrip_test:again_self", "{\"format\":1,\"tags\":[],\"damage_types\":[],\"stats\":{\"max_charges\":99,\"recovery\":0},\"recharge\":\"cantrip_test:heavy\","
+                    + "\"cast\":{\"piece\":\"cantrip:self\",\"do\":[{\"piece\":\"cantrip:cast\",\"spell\":\"cantrip_test:poke\",\"aim\":\"at_target\"}]}}",
             "spell", "cantrip_test:spread_blunt", "{\"format\":1,\"tags\":[],\"damage_types\":[],\"stats\":{\"range\":20,\"max_charges\":99,\"recovery\":0},"
                     + "\"recharge\":\"cantrip_test:heavy\",\"cast\":{\"piece\":\"cantrip:burst\",\"radius\":3,\"on_hit\":["
                     + "{\"piece\":\"cantrip:status\",\"status\":\"cantrip_test:blunt\"}]}}",
@@ -96,6 +115,7 @@ class EngineRulesTest {
         final List<Event> events = new ArrayList<>();
         final List<CastRecord> actions = new ArrayList<>();
         long version = 1;
+        int dummies;
 
         /** A staff of these spells and glyphs, its bearer holding these fixture statuses for good. */
         F(final List<String> spells, final List<String> glyphs, final String... statuses) {
@@ -108,8 +128,9 @@ class EngineRulesTest {
             h.battle.onAction(a -> actions.add(a.action()));
         }
 
+        /** One that takes every blow. A stand is known by its name, so a second one gets a name of its own. */
         Harness.Stand dummy(final String kind, final Vec3 at) {
-            final Harness.Stand d = h.enemy("dummy", 1000, 0, kind, at);
+            final Harness.Stand d = h.enemy(dummies++ == 0 ? "dummy" : "dummy " + dummies, 1000, 0, kind, at);
             d.undying = true;
             return d;
         }
@@ -265,6 +286,10 @@ class EngineRulesTest {
         final F f = new F(List.of("s1"), none());
         final Harness.Stand p = f.h.pens.add(new Harness.Stand("rival", true, false, Nature.NONE, 20, 0, new Vec3(5, 0, 0)));
         f.h.loadout(p, Harness.staff(1, "f_fireproof", "w_fireproof", null, List.of()));
+        assertEquals(100, f.h.battle.ownResistance(p, rl("cantrip:fire")), "and is shown at 100");
+        f.h.loadout(p, Harness.staff(2, null, "w_fireproof", null, List.of()));
+        assertEquals(50, f.h.battle.ownResistance(p, rl("cantrip:fire")), "what the staff gives, whatever they gave before");
+        f.h.loadout(p, Harness.staff(3, "f_fireproof", "w_fireproof", null, List.of()));
         p.health = 10;
         f.h.battle.cast(f.caster, 0);
         assertEquals(10, p.health, 1e-6, "200% on a player counts as 100: immune, not healed");
@@ -567,6 +592,61 @@ class EngineRulesTest {
         assertEquals(1, f.h.battle.instruments().drops(Instruments.Drop.QUEUE_CAP), "the caster's second action overflows its own queue of 1");
         assertEquals(1, f.h.battle.statuses().wards(f.caster.id));
         assertEquals(1, f.h.battle.statuses().wards(other.id), "the other player's queue is its own: nothing of it dropped");
+    }
+
+    /** The free cast one spell makes: a burst aimed at the near dummy that hits it and one beside it, two away, and a third far off. */
+    private static List<Event> freeCasts(final String spell) {
+        final F f = new F(List.of(spell), none());
+        f.dummy(null, new Vec3(5, 0, 0));
+        f.dummy(null, new Vec3(5, 0, 2));
+        f.dummy(null, new Vec3(14, 0, 0));
+        f.h.battle.cast(f.caster, 0);
+        f.h.step();
+        return f.events.stream().filter(e -> e.kind() == Model.EventKind.CAST && !e.record().paid()).toList();
+    }
+
+    private static List<Vec3> places(final List<Event> casts) {
+        return casts.stream().map(e -> e.position().orElseThrow()).toList();
+    }
+
+    @Test
+    void aFreeCastComesFromWhereItSays() {
+        final Vec3 near = new Vec3(5, 0, 0);
+        final Vec3 beside = new Vec3(5, 0, 2);
+        assertEquals(List.of(near, beside), places(freeCasts("again")), "from each it hit, unless it says otherwise");
+        assertEquals(List.of(near, near), places(freeCasts("again_point")), "the burst's middle");
+        assertEquals(List.of(Vec3.ZERO, Vec3.ZERO), places(freeCasts("again_caster")), "the caster stands at zero");
+    }
+
+    @Test
+    void aFreeCastAtItsTargetIsAimedAtJustThatOne() {
+        final List<Event> others = freeCasts("again");
+        final List<Event> same = freeCasts("again_same");
+        assertEquals(List.of(Vec3.ZERO, Vec3.ZERO), places(same), "from the caster, unless it says otherwise");
+        assertEquals(2, same.stream().map(e -> e.target().orElseThrow()).distinct().count(), "each at the one it came of, though its range is 1");
+        assertEquals(List.of(new Vec3(5, 0, 0), new Vec3(5, 0, 2)), places(freeCasts("again_there")));
+        // The other rules look for somebody else: here each finds the other of the two.
+        final F f = new F(List.of("again", "again_same", "again_self"), none());
+        final Harness.Stand near = f.dummy(null, new Vec3(5, 0, 0));
+        f.h.battle.cast(f.caster, 0);
+        f.h.battle.cast(f.caster, 1);
+        f.h.battle.cast(f.caster, 2);
+        final List<Optional<java.util.UUID>> aimed = f.events.stream().filter(e -> e.kind() == Model.EventKind.CAST && !e.record().paid()).map(Event::target).toList();
+        assertEquals(List.of(Optional.empty(), Optional.of(near.id), Optional.empty()), aimed, "nobody else is there; the one it hit; never its own caster");
+        assertEquals(2, others.size());
+    }
+
+    /** Its bolt or line starts where the one it came of stands, and is meant for somebody else. */
+    @Test
+    void aFreeCastFromACreatureStrikesTheOneItIsAimedAt() {
+        for (final String spell : List.of("again_shot", "again_ray")) {
+            final F f = new F(List.of(spell), none());
+            f.dummy(null, new Vec3(5, 0, 0));
+            final Harness.Stand far = f.dummy(null, new Vec3(12, 0, 0));
+            f.h.battle.cast(f.caster, 0);
+            f.h.step();
+            assertEquals(List.of(far.id), f.hits.stream().filter(h -> h.raw() == 7).map(Battle.HitReport::target).toList(), spell);
+        }
     }
 
     @Test

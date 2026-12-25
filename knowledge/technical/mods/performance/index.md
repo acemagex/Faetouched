@@ -8,7 +8,7 @@ updated: 2026-12-24
 
 # Performance & Rendering Mods
 
-Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries.
+Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries. **Start with [What Makes the Pack Hitch](../../hitches.md)** for what costs smoothness and how to measure a change.
 
 Research: [every performance mod for 1.21.1](../../../../reference/research/2026-12-24-performance-mods.md) and [Java memory and collectors](../../../../reference/research/2026-12-24-java-memory.md) (2026-12-24, proposals only).
 
@@ -24,5 +24,16 @@ Research: [every performance mod for 1.21.1](../../../../reference/research/2026
 | [Sodium](sodium.md) | Rendering engine replacement that improves frame rates and reduces lag spikes. |
 | [Structure Layout Optimizer](structure_layout_optimizer.md) | Speeds up vanilla jigsaw layout and the placing of big structure NBT pieces, meant to leave what generates unchanged. |
 | [Unium](unium.md) | Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false. |
+
+## Settings Kept for Smoothness
+
+The author's call, 2026-12-24. Each switches off work that nothing in the pack uses.
+
+| Setting | What it saves | What is lost |
+|---|---|---|
+| `"backgroundProfiler": false` in [spark/config.json](../../../../minecraft/config/spark/config.json) | spark stops the whole game 100 times a second to take its picture of the server thread; on a busy computer each stop gets long. | The history from before a problem. `/spark profiler start` still works. |
+| `cloudBlockPrecipitationDistance = 0` in [twilightforest-common.toml](../../../../minecraft/config/twilightforest-common.toml) and [-client.toml](../../../../minecraft/config/twilightforest-client.toml) | The search for Twilight Forest's own cloud blocks: around the camera twice a second, and up to 32 blocks upwards whenever the game asks whether it rains somewhere and it does not. | Rain and snow falling out of those blocks. Normal weather stays the game's own ([why](../mobs-and-combat/twilightforest.md#config)). |
+| `"forceMobsToPickUp": false` in [immersive_melodies.json](../../../../minecraft/config/immersive_melodies.json) | For every creature on every tick, the question whether it may take an instrument from the ground, and for zombies, skeletons and piglins a search for dropped items. | They no longer go for dropped instruments. Some still appear with one. |
+| `cacheRetentionTicks = 10000` in [incontrol-server.toml](../../../../minecraft/config/incontrol-server.toml) | In Control counts every creature every 10 ticks, for rules that count; the pack has no rules. | Nothing. **Back to 10 before writing a rule that counts.** |
 
 **What every mod does each tick and frame** (read, not measured), with the twenty worst: [the audit of 2026-12-24](../../../../reference/research/2026-12-24-tick-and-frame-audit.md).

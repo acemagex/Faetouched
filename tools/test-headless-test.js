@@ -400,7 +400,7 @@ test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {
     ...all(/into\.accept\(id\("([a-z_]+)"\)/g, src('piece/Builtins.java'), 'piece'),
     ...all(/= add\("([a-z_]+)"/g, src('engine/StatDef.java'), 'stat'),
     ...all(/([A-Z_]+)/g, /enum EventKind \{([^}]*)\}/.exec(src('engine/Model.java'))[1], 'event').map((s) => s.toLowerCase()),
-    ...all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src('world/Worlds.java'), 'outcome or quantity'),
+    ...['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity')),
     ...shipped,
   ]);
   const c = modNames().cantrip;
@@ -948,6 +948,17 @@ test('parseModList reads the IDs of FML\'s mod list, null without one', () => {
   const text = '[10:00:00.000] [main/INFO] [loading.moddiscovery.ModDiscoverer/]: \n     Mod List:\n\t\tName Version (Mod Id)\n\n\t\tHeddle 0.1.0 (heddle)\n\t\tMinecraft 1.21.1 (minecraft)\n\t\tNeoForge 21.1.265 (neoforge)\n\t\tQualia 0.1.0 (qualia)\n[10:00:01.000] [main/INFO] [x]: next\n\t\tNot (counted)\n';
   assert.deepStrictEqual(h.parseModList(text), ['heddle', 'minecraft', 'neoforge', 'qualia']);
   assert.strictEqual(h.parseModList('[x] nothing'), null);
+});
+
+test('nestedModIds: the mods inside a jar, and inside those, but no library and no jar elsewhere', () => {
+  const { zipFiles } = require('./testpack.js');
+  const toml = (id) => ['META-INF/neoforge.mods.toml', Buffer.from(`[[mods]]\nmodId="${id}"\n[[dependencies.${id}]]\nmodId="neoforge"\n`)];
+  const inside = zipFiles([toml('ponder'), ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])]]);
+  const outer = zipFiles([toml('create'), ['META-INF/jarjar/ponder-1.jar', inside], ['META-INF/jarjar/flywheel-1.jar', zipFiles([toml('flywheel')])], ['META-INF/jarjar/library-1.jar', zipFiles([['a/A.class', Buffer.from('x')]])], ['data/other.jar', zipFiles([toml('other')])]]);
+  assert.deepStrictEqual(h.nestedModIds(outer).sort(), ['flywheel', 'ponder']);
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([toml('heddle')])), []);
+  const broken = ['META-INF/jarjar/broken-1.jar', Buffer.from('not a zip')];
+  assert.deepStrictEqual(h.nestedModIds(zipFiles([broken, ['META-INF/jarjar/ponder-1.jar', zipFiles([toml('ponder')])]])), ['ponder'], 'one that cannot be read');
 });
 
 // ---- template pools: a piece is a structure file, not a registry ID (B-062)
