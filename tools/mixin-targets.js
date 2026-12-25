@@ -39,7 +39,7 @@ function parseClass(buf) {
       p += 9;
       i++;
     } else if ([9, 10, 11, 12, 17, 18].includes(tag)) {
-      cp[i] = { tag };
+      cp[i] = { tag, ref: buf.readUInt16BE(p + 1), second: buf.readUInt16BE(p + 3) };
       p += 5;
     } else if (tag === 15) {
       cp[i] = { tag };
@@ -48,6 +48,13 @@ function parseClass(buf) {
   }
   const utf = (i) => (cp[i] && cp[i].tag === 1 ? cp[i].text : null);
   const cls = (i) => (i === 0 ? null : utf(cp[i].ref));
+  // a field or method another class's code names: its owner, name and descriptor, and which of the two it is
+  const member = (i) => {
+    const c = cp[i];
+    if (!c || ![9, 10, 11].includes(c.tag)) return null;
+    const nat = cp[c.second];
+    return { owner: cls(c.ref), name: utf(nat.ref), descriptor: utf(nat.second), kind: c.tag === 9 ? 'field' : 'method' };
+  };
   p += 2; // access
   const name = cls(buf.readUInt16BE(p));
   const superName = cls(buf.readUInt16BE(p + 2));
@@ -115,6 +122,9 @@ function parseClass(buf) {
         const na = buf.readUInt16BE(p);
         p += 2;
         for (let k = 0; k < na; k++) out.annotations.push(annotation());
+      } else if (attr === 'Code') {
+        const at = p + 14;
+        out.code = [at, at + buf.readUInt32BE(p + 10)];
       }
       p = end;
     }
@@ -128,14 +138,40 @@ function parseClass(buf) {
       const memberName = utf(buf.readUInt16BE(p + 2));
       const descriptor = utf(buf.readUInt16BE(p + 4));
       p += 6;
-      out.push({ name: memberName, descriptor, annotations: attributes().annotations });
+      const { annotations: on, code } = attributes();
+      // calls(): every method the code calls, in order; read only when asked
+      out.push({ name: memberName, descriptor, annotations: on, calls: () => (code ? instructions(buf, code[0], code[1]).filter((q) => buf[q] >= 0xb6 && buf[q] <= 0xb9).map((q) => member(buf.readUInt16BE(q + 1))) : []) });
     }
     return out;
   }
   const fields = members();
   const methods = members();
   const annotations = attributes().annotations;
-  return { name, superName, interfaces, fields, methods, annotations };
+  // refs: every field and method its code names anywhere; classes: every class; dynamic: whether it makes a lambda or joins strings
+  const refs = cp.map((c, i) => member(i)).filter(Boolean);
+  return { name, superName, interfaces, fields, methods, annotations, refs, classes: cp.filter((c) => c && c.tag === 7).map((c) => utf(c.ref)), dynamic: cp.some((c) => c && (c.tag === 17 || c.tag === 18)) };
+}
+
+/** The offsets of a method's instructions, from its Code attribute's first byte to its last (JVMS chapter 6). */
+function instructions(buf, start, end) {
+  const out = [];
+  let p = start;
+  while (p < end) {
+    const op = buf[p];
+    out.push(p);
+    if (op === 0xaa || op === 0xab) { // the two switches: padded to 4 bytes from the method's start
+      const q = p + 4 - ((p - start) % 4);
+      p = op === 0xaa ? q + 12 + 4 * (buf.readInt32BE(q + 8) - buf.readInt32BE(q + 4) + 1) : q + 8 + 8 * buf.readInt32BE(q + 4);
+    } else if (op === 0xc4) p += buf[p + 1] === 0x84 ? 6 : 4; // wide
+    else if (op === 0xb9 || op === 0xba || op === 0xc8 || op === 0xc9) p += 5;
+    else if (op === 0xc5) p += 4;
+    else if (op === 0x11 || op === 0x13 || op === 0x14 || op === 0x84 || (op >= 0x99 && op <= 0xa8) || (op >= 0xb2 && op <= 0xb8) || [0xbb, 0xbd, 0xc0, 0xc1, 0xc6, 0xc7].includes(op)) p += 3;
+    else if (op === 0x10 || op === 0x12 || (op >= 0x15 && op <= 0x19) || (op >= 0x36 && op <= 0x3a) || op === 0xa9 || op === 0xbc) p += 2;
+    else if (op <= 0xc3) p += 1;
+    else throw new Error(`unknown instruction 0x${op.toString(16)}`);
+  }
+  if (p !== end) throw new Error('the instructions do not end with the method');
+  return out;
 }
 
 // ---------- the game's classes ----------
@@ -153,7 +189,7 @@ function findMergedJar(suiteDir) {
   return f ? path.join(dir, f) : null;
 }
 
-/** A lookup of the game's classes by internal name, parsed on first ask. */
+/** A lookup of a jar's classes, such as the game's, by internal name, parsed on first ask. */
 function gameClasses(mergedJar) {
   const buf = fs.readFileSync(mergedJar);
   const byName = new Map();
@@ -241,4 +277,4 @@ function mixinTargetProblems(entryName, buf, classes) {
   return out;
 }
 
-module.exports = { parseClass, findMergedJar, gameClasses, mixinTargetProblems, splitTarget, splitMethod };
+module.exports = { parseClass, findMergedJar, gameClasses, hasMember, mixinTargetProblems, splitTarget, splitMethod };
