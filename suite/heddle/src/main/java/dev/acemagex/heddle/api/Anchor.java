@@ -153,13 +153,13 @@ public sealed interface Anchor {
             Vec3.CODEC.optionalFieldOf("normal").forGetter(Point::normal)).apply(i, Point::new)));
 
     /** The stored form, tagged by {@code type}, with its format number. 0.11.0 adds {@code "point"}. */
-    Codec<Anchor> CODEC = Codec.STRING.validate(t -> t.equals("face") || t.equals("zone") || t.equals("entity") || t.equals("point")
+    Codec<Anchor> CODEC = FormCodecs.refusing(Codec.STRING.validate(t -> t.equals("face") || t.equals("zone") || t.equals("entity") || t.equals("point")
             ? DataResult.success(t) : DataResult.error(() -> "unknown anchor type " + t)).dispatch("type", Anchor::type, t -> switch (t) {
         case "face" -> FACE_CODEC;
         case "zone" -> ZONE_CODEC;
         case "point" -> POINT_CODEC;
         default -> ENTITY_CODEC;
-    });
+    }));
 
     /** The sent form: a type byte (0 face, 1 zone, 2 entity, 3 point since 0.11.0), a format byte, then the fields. */
     StreamCodec<ByteBuf, Anchor> STREAM_CODEC = StreamCodec.of((b, a) -> {

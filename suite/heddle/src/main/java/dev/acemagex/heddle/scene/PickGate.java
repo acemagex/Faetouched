@@ -92,7 +92,11 @@ public final class PickGate {
             last = s.millis();
         }
         for (final PickSample s : r.samples()) {
-            if (s.at().isEmpty()) continue;
+            if (s.at().isEmpty()) {
+                // only a ray still held may be off the volume; without a point nothing here would check where the press was (0.26.3)
+                if (press || click) return Result.refuse(Refusal.PLACE, "a press with no point");
+                continue;
+            }
             final Anchor a = s.at().get();
             double slack = SLACK;
             if (a instanceof Anchor.EntityPoint e) {
