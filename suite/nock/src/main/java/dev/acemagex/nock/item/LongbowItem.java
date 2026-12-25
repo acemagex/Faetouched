@@ -1,8 +1,8 @@
 package dev.acemagex.nock.item;
 
+import dev.acemagex.nock.rules.Grade;
 import dev.acemagex.nock.rules.Shot;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -43,11 +43,8 @@ public final class LongbowItem extends BowItem {
         super.appendHoverText(stack, context, lines, flag);
         final Shot shot = stack.get(NockItems.SHOT.get());
         if (shot == null) return;
-        lines.add(Component.translatable("nock.longbow.weight", percent(shot.weight())).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("nock.longbow.trueness", percent(shot.trueness())).withStyle(ChatFormatting.GRAY));
-    }
-
-    private static String percent(final double share) {
-        return String.format(Locale.ROOT, "%.0f%%", share * 100);
+        lines.add(Component.translatable("nock.longbow.weight", Grade.percent(shot.weight())).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("nock.longbow.trueness", Grade.percent(shot.trueness())).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(Grade.of(shot.trueness()).key()).withStyle(ChatFormatting.GRAY));
     }
 }

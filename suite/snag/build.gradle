@@ -1,0 +1,21 @@
+// Snag: a standalone mod. It requires NeoForge and Minecraft alone and names no other suite mod, Heddle included
+// (tools/suite.js, the standalone mark). Shared settings are in suite/build.gradle.
+
+// Plain Java tests (no game): run by every build. They get the mod's own classpath.
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

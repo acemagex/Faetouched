@@ -102,6 +102,7 @@ public final class Stint {
         StintApi.install(new Services());
         // 0.7.0: the workpiece block, always; the test remains item only under the test switch
         dev.acemagex.stint.work.Workpiece.register(modBus);
+        dev.acemagex.stint.step.VeinSounds.register(modBus);
         dev.acemagex.stint.work.HalfWorked.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
         if (TEST) {
@@ -223,6 +224,8 @@ public final class Stint {
         // 0.8.0: the veins' new order: a web over the whole vein to trace, and the spikes struck in by hand
         e.tracePath(dev.acemagex.stint.step.WebSource.ID, dev.acemagex.stint.step.WebSource.INSTANCE);
         e.stepType(dev.acemagex.stint.step.HammerStep.ID, new dev.acemagex.stint.step.HammerStep());
+        // 0.18.0: one hidden flaw found by ear, and one blow
+        e.stepType(dev.acemagex.stint.step.SoundStep.ID, new dev.acemagex.stint.step.SoundStep());
         // 0.11.0: a line cut by clicks
         e.stepType(dev.acemagex.stint.step.ChiselStep.ID, new dev.acemagex.stint.step.ChiselStep(REGISTRY::path));
         if (TEST) {
@@ -254,6 +257,7 @@ public final class Stint {
         e.pickHandler(dev.acemagex.stint.step.TracePicks.SCENE, new dev.acemagex.stint.step.TracePicks());
         e.pickHandler(dev.acemagex.stint.step.HammerPicks.SCENE, new dev.acemagex.stint.step.HammerPicks());
         e.pickHandler(dev.acemagex.stint.step.ChiselPicks.SCENE, new dev.acemagex.stint.step.ChiselPicks());
+        e.pickHandler(dev.acemagex.stint.step.SoundPicks.SCENE, new dev.acemagex.stint.step.SoundPicks());
         // the remains row's outcome, under the test switch only
         if (TEST) e.outcome(dev.acemagex.stint.test.TestDouble.ID, new dev.acemagex.stint.test.TestDouble());
         if (TEST) e.outcome(dev.acemagex.stint.test.TestScore.ID, new dev.acemagex.stint.test.TestScore());
