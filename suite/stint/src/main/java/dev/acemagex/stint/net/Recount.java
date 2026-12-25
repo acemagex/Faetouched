@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What a player holds after a change of dimension (0.16.3), from what they held and what is still watched.
+ * What a player holds after a change of dimension (0.16.1), from what they held and what is still watched.
  *
  * @param gone  held before and watched no longer: the player is told to forget it
  * @param fresh watched and not held before: the player is sent it
