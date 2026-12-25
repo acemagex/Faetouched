@@ -56,9 +56,9 @@ final class FailRows {
         NeoForge.EVENT_BUS.addListener(StintEndedEvent.class, e -> {
             if (e.reason() != StintEndReason.FAILED) return;
             SAID.put(e.record().identity().asKey(), key(e.detail()));
-            final Runnable then = onFailed;
+            final Runnable once = onFailed;
             onFailed = NONE;
-            then.run();
+            once.run();
         });
     }
 
