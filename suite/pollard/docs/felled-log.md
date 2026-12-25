@@ -103,7 +103,7 @@ A tree let down as it should be leaves better wood, never more of it. `rules/Sou
 
 ## Chopped to Pieces
 
-Struck with an axe, blow by blow, it comes apart and gives its wood: as much as chopping the tree gives. Blows add up, whoever strikes them. A full blow of an iron axe takes a log's worth of wood off it, so a small oak takes about 12. Each blow wears the axe by 1. In creative the first blow is the end of it, and it gives nothing. While somebody works on it, only they may.
+Struck with an axe, blow by blow, it comes apart and gives its wood: as much as chopping the tree gives. Blows add up, whoever strikes them. A full blow of an iron axe takes a log's worth of wood off it, so a small oak takes about 12. Each blow wears the axe by 1. **With Better Combat** one swing strikes several of the log's boxes, each with a blow of its own: 5 swings do what 9 blows do, for the same wear and the same wood. In creative the first blow is the end of it, and it gives nothing. While somebody works on it, only they may.
 
 ## What Players See
 
@@ -116,7 +116,7 @@ Struck with an axe, blow by blow, it comes apart and gives its wood: as much as 
 While nobody fells a tree: nothing each tick, and nothing for each tree. **For each log that lies loaded:**
 
 - Once a second it looks whether something still bears it. Else its tick does nothing.
-- It counts as five things, itself and four boxes along its stem, and the game goes through all such boxes in a level at every search for entities. **What many logs cost is not measured.**
+- It counts as five things, itself and four boxes along its stem, and the game goes through all such boxes in a level at every search for entities. **36 logs lying about** cost 0.16 ms of a server tick and 0.7 ms of a frame (one pair of measurements in a small client).
 
 **With Lithium**, Pollard turns off its option `mixin.chunk.entity_class_groups` (in `neoforge.mods.toml`). With it Lithium looks for what a mover bumps into in a list that holds no boxes of this kind, and everybody walks through a log. Without it that search is the game's own; the rest of Lithium's collision code stays. It also turns off `mixin.entity.collisions.unpushable_cramming`, which needs it. Lithium applies what a mod asks for after `lithium.properties`, so a player cannot turn either on again there. The cost is not measured.
 
