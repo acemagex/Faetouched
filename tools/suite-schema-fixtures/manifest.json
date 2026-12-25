@@ -119,6 +119,7 @@
     { "file": "stint_target/bad-watch-above.json", "kind": "stint_target", "path": "$.watch.above", "keyword": "maximum", "expect": "watch.above past 8" },
     { "file": "stint_target/bad-session-empty.json", "kind": "stint_target", "path": "$.session", "keyword": "minProperties", "expect": "a session that sets nothing (Stint 0.14.0)" },
     { "file": "stint_target/bad-block-max-size.json", "kind": "stint_target", "path": "$.<key:max_size>", "keyword": "enum", "expect": "a heddle:block target with a blob's max_size (Stint 0.14.0)" },
+    { "file": "stint_target/bad-zone-placed-from.json", "kind": "stint_target", "path": "$.<key:placed_from>", "keyword": "enum", "expect": "a zone told which workpieces it is for (Stint 0.21.0)" },
     { "file": "stint_sequence/bad-input-empty-list.json", "kind": "stint_sequence", "path": "$.steps[0].input", "keyword": "anyOf", "expect": "an empty list of inputs (Stint 0.14.0)" },
     { "file": "stint_sequence/bad-result-count.json", "kind": "stint_sequence", "path": "$.results[0].count", "keyword": "maximum", "expect": "a result of more than 64 (Stint 0.14.0)" },
     { "file": "stint_sequence/bad-input-named-placed-from.json", "kind": "stint_sequence", "path": "$.steps[0].input", "keyword": "anyOf", "expect": "an input named as what a workpiece was placed from (Stint 0.19.0)" },
