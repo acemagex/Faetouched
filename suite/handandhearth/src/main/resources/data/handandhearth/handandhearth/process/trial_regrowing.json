@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "at": [
+    "handandhearth:trial_rack"
+  ],
+  "takes": "minecraft:moss_carpet",
+  "away": "waits",
+  "stages": [
+    {
+      "name": "growing",
+      "doses": [
+        {
+          "name": "time",
+          "gains": 1,
+          "right": {
+            "min": 600
+          }
+        }
+      ],
+      "lift": {
+        "right": {
+          "item": "minecraft:moss_carpet",
+          "count": 2,
+          "then": "growing"
+        }
+      }
+    }
+  ]
+}

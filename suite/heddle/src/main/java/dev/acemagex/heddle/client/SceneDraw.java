@@ -50,7 +50,8 @@ import org.joml.Matrix4f;
  * Drawing the shown scenes (H5's props, H6's drawings; api-sketch-0.10.md, section 7): once a frame at
  * {@code AFTER_BLOCK_ENTITIES}, props and bodies through the cue's buffer path ({@code cue_draw}), then
  * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), the texts from the farthest to the nearest (0.25.0), then the hover outline. A prop that throws is left out by itself; a scene that
- * throws otherwise stops at its target until it is removed (0.24.1). Client thread only.
+ * throws otherwise stops at its target until it is removed (0.24.1). The props and texts of a scene in front of the world are
+ * left to {@link FrontDraw} (0.27.0). Client thread only.
  * Internal.
  */
 final class SceneDraw {
@@ -113,6 +114,8 @@ final class SceneDraw {
     private final Picker picker;
     private final Hooks hooks;
     private MultiBufferSource.BufferSource own;
+    /** 0.27.0: what a frame's scenes among the blocks took, for the test command. */
+    final FrameCost cost = new FrameCost();
     /** 0.20.0 (B-223): the textures of unevenly darkened marks. */
     private final GrainTextures grains = new GrainTextures(texture -> darken(texture, true));
     /** 0.13.0: bodies of cells. */
@@ -133,10 +136,11 @@ final class SceneDraw {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || scenes.count() == 0) return;
+        final long start = System.nanoTime();
         grains.trim();
         // 0.16.1 (B-192): first, before any prop, drawing or body: the world's depth for the x-ray guides, which a wall then
         // hides and their own body (not yet drawn, so not in the copy) does not; it catches its own failures
-        if (guides != null) guides.capture(scenes);
+        if (guides != null) guides.capture(scenes, new ClientFrames(mc.level, entities, 1F));
         if (outlines != null) outlines.captureWorld();
         final MultiBufferSource.BufferSource source;
         if (ClientConfig.cueDraw() == CueService.DrawPath.SHARED) {
@@ -161,15 +165,11 @@ final class SceneDraw {
         for (final SceneService.Shown s : scenes.live()) if (frames.inLevel(s.scene.target())) here.add(s);
         final List<Laid> laid = new ArrayList<>();
         final List<Words> words = new ArrayList<>();
+        final SceneService.FontBasis font = scenes.fontBasis();
         for (final SceneService.Shown s : here) {
-            s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach));
-            for (final Drawing d : s.drawingsNow()) {
-                if (d instanceof Drawing.Text t) {
-                    guarded(pose, s, () -> words(mc, frames, s, t, cam, reach).ifPresent(words::add));
-                } else {
-                    laid.add(new Laid(s, d));
-                }
-            }
+            s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach, false));
+            for (final Drawing d : s.drawingsNow()) if (!(d instanceof Drawing.Text)) laid.add(new Laid(s, d));
+            if (!s.look.front()) words(font, pose, frames, s, cam, words);
         }
         // 0.13.0: bodies of cells, solid, drawn as far as props are; a body's failure stops that body alone. Before the
         // drawings (0.19.0): a ribbon may lie on a body, and writes no depth to keep the body off it
@@ -186,9 +186,7 @@ final class SceneDraw {
             final MultiBufferSource to = source != own && (bodiesWait || waits(l)) ? base : ordered;
             guarded(pose, l.scene, () -> drawDrawing(pose, to, frames, l.scene, l.drawing, cam, now, reach));
         }
-        // 0.25.0: over all layers, and the far ones first, since a sheet may be seen through
-        words.sort(Comparator.comparingDouble((final Words w) -> TextDraw.middle(w.at, w.text, w.laid).distanceToSqr(cam)).reversed());
-        for (final Words w : words) guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, ordered, w.at, w.text, w.laid, cam));
+        drawWords(mc, pose, ordered, words, RenderType.textBackground(), cam);
         own().endBatch();
         pose.pushPose();
         try {
@@ -199,7 +197,30 @@ final class SceneDraw {
             pose.popPose();
         }
         end(source, used);
-        hooks.geo().ifPresent(GeoHook::endFrame);
+        cost.add(System.nanoTime() - start);
+    }
+
+    /** The texts of a scene to draw now, added to {@code out}. */
+    void words(final SceneService.FontBasis font, final PoseStack pose, final ClientFrames frames, final SceneService.Shown s, final Vec3 cam, final List<Words> out) {
+        final double reach = ClientConfig.drawingDistance();
+        for (final Drawing d : s.drawingsNow()) if (d instanceof Drawing.Text t) guarded(pose, s, () -> words(font, frames, s, t, cam, reach).ifPresent(out::add));
+    }
+
+    /**
+     * Draws texts over all layers, and the far ones first, since a sheet may be seen through (0.25.0). One that throws stops
+     * its scene and may leave half a letter behind, for which the next would be blamed: the rest wait for the next frame.
+     *
+     * @param backing the type of the sheets behind the texts
+     * @return whether all were drawn
+     */
+    boolean drawWords(final Minecraft mc, final PoseStack pose, final Ordered to, final List<Words> words, final RenderType backing, final Vec3 cam) {
+        words.sort(Comparator.comparingDouble(Words::far).reversed());
+        for (final Words w : words) {
+            if (w.scene.failed) continue;
+            guarded(pose, w.scene, () -> TextDraw.draw(mc.font, pose, to, w.at, w.text, w.laid, backing, cam));
+            if (w.scene.failed) return false;
+        }
+        return true;
     }
 
     /**
@@ -219,13 +240,16 @@ final class SceneDraw {
     /** One drawing of a shown scene. */
     private record Laid(SceneService.Shown scene, Drawing drawing) { }
 
-    /** One text of a shown scene, where it is, and its rows (0.25.0). */
-    private record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid) { }
+    /** One text of a shown scene, where it is, its rows, and how far its middle is, squared (0.25.0). */
+    record Words(SceneService.Shown scene, Drawing.Text text, AnchorFrame.Frame at, TextLayout<FormattedCharSequence> laid, double far) { }
 
     /** A text and its place, unless its anchor is gone, it is too far off or it is seen from behind. */
-    private static Optional<Words> words(final Minecraft mc, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
+    private static Optional<Words> words(final SceneService.FontBasis font, final ClientFrames frames, final SceneService.Shown s, final Drawing.Text t, final Vec3 cam, final double reach) {
         return frames.frame(s.scene.target(), t.at()).map(f -> TextDraw.posed(f, t))
-                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> new Words(s, t, at, TextDraw.layout(mc.font, t)));
+                .filter(at -> at.origin().distanceToSqr(cam) <= reach * reach && TextDraw.faces(at, cam)).map(at -> {
+                    final TextLayout<FormattedCharSequence> laid = s.laid(t, font);
+                    return new Words(s, t, at, laid, TextDraw.middle(at, t, laid).distanceToSqr(cam));
+                });
     }
 
     /**
@@ -233,7 +257,7 @@ final class SceneDraw {
      * an order between types: under Iris the game's buffers wait for a flush that groups them by kind of blend, and
      * ImmediatelyFast holds every source of the game's making until it is ended, sorted types last.
      */
-    private record Ordered(MultiBufferSource.BufferSource to, RenderType[] last) implements MultiBufferSource {
+    record Ordered(MultiBufferSource.BufferSource to, RenderType[] last) implements MultiBufferSource {
         Ordered(final MultiBufferSource.BufferSource to) {
             this(to, new RenderType[1]);
         }
@@ -270,16 +294,19 @@ final class SceneDraw {
      * into its glint's and its own type's at once, and of two types in the shared buffer the second asked for ends the first.
      */
     private MultiBufferSource.BufferSource own() {
-        if (own == null) {
-            final SequencedMap<RenderType, ByteBufferBuilder> glints = new LinkedHashMap<>();
-            for (final RenderType type : glints()) glints.put(type, new ByteBufferBuilder(type.bufferSize()));
-            own = MultiBufferSource.immediateWithBuffers(glints, new ByteBufferBuilder(1 << 16));
-        }
+        if (own == null) own = MultiBufferSource.immediateWithBuffers(glintBuffers(), new ByteBufferBuilder(1 << 16));
         return own;
     }
 
+    /** A new buffer for each glint. */
+    static SequencedMap<RenderType, ByteBufferBuilder> glintBuffers() {
+        final SequencedMap<RenderType, ByteBufferBuilder> glints = new LinkedHashMap<>();
+        for (final RenderType type : glints()) glints.put(type, new ByteBufferBuilder(type.bufferSize()));
+        return glints;
+    }
+
     /** The game's glints, which it gives buffers of their own in {@code RenderBuffers}. */
-    private static List<RenderType> glints() {
+    static List<RenderType> glints() {
         return List.of(RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect());
     }
 
@@ -299,7 +326,8 @@ final class SceneDraw {
 
     /**
      * 0.18.2 (B-207): writes every prop, drawing and body drawn this frame into {@code out} as {@link #render} draws
-     * them, for the face outlines' picture to cut out. The pick's outline is left out: it is lines, not a thing.
+     * them, for the face outlines' picture to cut out. The pick's outline is left out: it is lines, not a thing. So is what is
+     * drawn in front of the world (0.27.0): it covers the outlines by itself.
      */
     void record(final RenderLevelStageEvent event, final MultiBufferSource out) {
         final Minecraft mc = Minecraft.getInstance();
@@ -311,16 +339,17 @@ final class SceneDraw {
         final double reach = ClientConfig.drawingDistance();
         final double propReach = mc.options.getEffectiveRenderDistance() * 16.0;
         final PoseStack pose = event.getPoseStack();
+        final SceneService.FontBasis font = scenes.fontBasis();
         for (final SceneService.Shown s : scenes.live()) {
             if (!frames.inLevel(s.scene.target())) continue;
             final PoseStack.Pose outside = pose.last();
             pose.pushPose();
             try {
-                s.drawProps(pose, out, props(mc, pose, frames, s, cam, now, propReach));
+                s.drawProps(pose, out, props(mc, pose, frames, s, cam, now, propReach, false));
                 for (final Drawing d : s.drawingsNow()) {
                     drawDrawing(pose, out, frames, s, d, cam, now, reach);
-                    if (d instanceof Drawing.Text t) {
-                        words(mc, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
+                    if (d instanceof Drawing.Text t && !s.look.front()) {
+                        words(font, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
                     }
                 }
                 for (final BodyState b : s.bodies.values()) {
@@ -345,8 +374,9 @@ final class SceneDraw {
 
     // ---------------------------------------------------------------- props
 
-    private SceneService.PropDraw props(final Minecraft mc, final PoseStack pose, final ClientFrames frames, final SceneService.Shown s, final Vec3 cam,
-                                        final double now, final double reach) {
+    /** How a scene's props are drawn: those in {@code front} of the world, or those among the blocks. */
+    SceneService.PropDraw props(final Minecraft mc, final PoseStack pose, final ClientFrames frames, final SceneService.Shown s, final Vec3 cam,
+                                        final double now, final double reach, final boolean front) {
         return new SceneService.PropDraw() {
             @Override
             public boolean draw(final PropLine p, final MultiBufferSource to) {
@@ -356,6 +386,11 @@ final class SceneDraw {
             @Override
             public boolean geo(final PropLine p) {
                 return p.geo().flatMap(hooks::geo).isPresent();
+            }
+
+            @Override
+            public boolean takes(final PropLine p) {
+                return front == FrontPass.takes(s.look, p.entity().isPresent(), geo(p));
             }
         };
     }
@@ -368,7 +403,7 @@ final class SceneDraw {
         if (anchor.isEmpty() || anchor.get().origin().distanceToSqr(cam) > reach * reach) return false;
         final PropPose.Between at = p.move().map(m -> m.at(p.pose(), now)).orElse(PropPose.Between.of(p.pose()));
         final AnchorFrame.Frame posed = AnchorFrames.posed(anchor.get(), at.offset(), at.rotation());
-        final int light = light(frames, s.scene.target(), p.at(), anchor.get());
+        final int light = s.look.bright() ? LightTexture.FULL_BRIGHT : light(frames, s.scene.target(), p.at(), anchor.get());
         final MultiBufferSource buffers = p.alpha() < 1 ? AlphaBuffers.ghost(base, p.alpha()) : base;
         pose.pushPose();
         try {

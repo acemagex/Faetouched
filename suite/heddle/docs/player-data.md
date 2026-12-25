@@ -3,7 +3,7 @@ title: "Heddle Per-Player Data"
 summary: "Persistent per-player data slots with death survival rules and private server-to-player synchronization."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-24
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/PlayerData.java
 depends_on:
@@ -64,3 +64,5 @@ HeddleClientApi.playerData().onCleared(STATE, hud::reset);           // left the
 | Older, with a step missing | Refused: logged, and the player starts with the empty value |
 | Newer than this version knows (a world opened with an older mod) | Refused the same way |
 | Not a saved value at all | Refused the same way |
+
+A value its own codec cannot write (one the codec's checks refuse) is logged and left out: of that save, and of the copy a respawn makes, so the player still respawns and starts with the empty value.

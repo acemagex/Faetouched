@@ -25,7 +25,7 @@
 //                                                with what it requires and nothing else (B-124, B-144).
 //                                                --wait: how long each server waits for a slot and for the
 //                                                game to be closed (headless-test.js)
-//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>] [--part <n>/<of>] [--bare [--rows]]
+//   node tools/suite.js world-faults [--mod <id>] [--only <name prefix>[,<another>]] [--part <n>/<of>] [--bare [--rows]]
 //                                                prove each world fault (rule 8, tools/suite-world.js) is caught
 //                                                by its own row, each in a copy: a console row on a bare server, a
 //                                                test-world row on the pack's server with the copy's suite jars.
@@ -61,7 +61,9 @@
 //   4. Server safety and only declared dependencies: common code (outside any package segment named "client")
 //      names no client-only class (nor another suite mod's api.client package, B-144, nor an outside mod's packages
 //      its allowance marks client-only), and every class a mod names comes from the JDK's java.*, Minecraft, NeoForge,
-//      the libraries they ship (ALLOWED_PREFIXES) or a dependency the mod declares. A class naming an optional
+//      the libraries they ship (ALLOWED_PREFIXES) or a dependency the mod declares. LWJGL is on the player's side only,
+//      so it is not in that list: its calls to the system (org/lwjgl/system/) are open to the classes an entry's
+//      `lwjgl` names, and to no other. A class naming an optional
 //      mod's classes sits under dev/acemagex/<mod>/compat/<that mod>/, and no class outside a compat package names
 //      one inside it, so nothing that names an optional mod is loaded without it. Mixins, the one kind of invasive
 //      code (Qualia 0.6.0, B-102: the author asked for it "fenced in one client-only package"), are held to the client
@@ -133,6 +135,8 @@ const LIBRARY = 'heddle';
 // KubeJS and Rhino; Rhino comes with KubeJS, which requires it, so its classes are listed under KubeJS rather than
 // declared as a second optional mod. Qualia names EMI (0.8.0) and no other recipe viewer. A mod's classes that name an optional
 // mod's classes must sit under dev/acemagex/<mod>/compat/<optional mod>/, which nothing else names (rule 4).
+// `lwjgl` names the single classes outside a client package that may use LWJGL's calls to the system (Snag's Cycles): the
+// game brings LWJGL along on the player's side alone, so such a class is reached from the client and does without it.
 // `compileAgainst` lists the optional mods whose installed jars the build compiles against (passed to Gradle as
 // -P<id>Jar=<path>, found by mod ID in the main folder's reference/modlist.csv).
 const SUITE_MODS = [
@@ -155,12 +159,12 @@ const SUITE_MODS = [
   // Rhino, as Knack's does; no other optional mod.
   { id: 'stint', name: 'Stint', requires: ['heddle'], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'] }, compileAgainst: ['kubejs', 'rhino'] },
   // Cantrip (B-154, the rules engine; 0.2.0, B-208, the staff's rules; 0.3.0, B-210, the enemies'; 0.4.0, B-212, the first
-  // playable staff; 0.5.0, B-220, the workstation; 0.8.0, its Jade plugin): requires Heddle, and LDLib2 for its screens ("LDLib2 is fine as long as it's a
+  // playable staff; 0.5.0, B-220, the workstation; 0.8.0, its Jade plugin; 0.12.0, its EMI plugin): requires Heddle, and LDLib2 for its screens ("LDLib2 is fine as long as it's a
   // required dependency anyways", the author, 2026-12-11). Taffy is the layout library inside LDLib2's jar, which LDLib2's own
   // signatures name. gui/holder/ holds the menu beside the client's screens, so it is no client prefix: common code that named one
   // of those screens would be caught by the bare server alone.
   // Instinct, for the creatures its trees drive, is optional: Cantrip runs without it (0.11.0).
-  { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: { jade: ['snownee/jade/'], instinct: ['dev/acemagex/instinct/api/'] }, compileAgainst: ['ldlib2', 'jade'],
+  { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: { jade: ['snownee/jade/'], emi: ['dev/emi/emi/'], instinct: ['dev/acemagex/instinct/api/'] }, compileAgainst: ['ldlib2', 'jade', 'emi'],
     requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'],
       clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] } } },
   // Trellis (B-163, segment 9a): the gardening mod, the first that requires Stint; 0.1.0 is its core and names nothing of Stint (its own ArchitectureTest).
@@ -175,12 +179,13 @@ const SUITE_MODS = [
   { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Hand and Hearth: being built, held out of the game until it has a block to work at.
-  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: it has no block yet' },
+  // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through. Scripts make
+  // blocks of it through KubeJS, and Jade and EMI show what its files say (HEA-7).
+  { id: 'handandhearth', name: 'Hand and Hearth', requires: ['heddle', 'helve'], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'] },
   // Haft and Helm: tools of parts that wear and are mended by hand. The pack has three test tools of it.
   { id: 'haftandhelm', name: 'Haft and Helm', requires: ['heddle'], optional: {}, compileAgainst: [] },
-  // Helve: being built, held out of the game until a player can use it.
-  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: no mod uses it yet' },
+  // Helve: things in the world worked by hand; a library other suite mods may require (SUITE_LIBRARIES). Requires only Heddle.
+  { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard (CR-8, #52): requires Heddle, and Dynamic Trees, whose trees it fells. Held out of the game until a player
@@ -189,8 +194,8 @@ const SUITE_MODS = [
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
     notInstalled: 'being built: only a command fells a tree yet' },
-  // Nock (CR-19a, 0.1.0: the tillering stick). Held out of the game until its first pass is written for the author.
-  { id: 'nock', name: 'Nock', requires: ['heddle'], optional: {}, compileAgainst: [], notInstalled: 'being built: the author tries its tillering stick first' },
+  // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/). Held out of the game until its first pass is written for the author.
+  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'], notInstalled: 'being built: the author tries its tillering stick first' },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
@@ -202,12 +207,16 @@ const SUITE_MODS = [
           'infrastructure/gui', 'content/schematics/client', 'content/contraptions/render', 'compat/jei'].map(p => `com/simibubi/create/${p}/`),
         ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } },
     notInstalled: 'being built: no gas of the pack is in c:gaseous yet' },
+  // Snag: standalone, the hitch recorder. Client only, no mixins; held out of the game until the author wants it. Its Cycles
+  // asks Windows through LWJGL how long a thread ran: Java's own figure comes in steps of 16 ms.
+  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [], notInstalled: 'the author decides when it goes into the game' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
 // "if it winds up being functionally necessary for future mods, I don't mind other dependencies being required" (the
 // author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
-const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/` };
+// Helve by the same allowance: whoever's blocks have parts worked in the world needs it, first Hand and Hearth's surfaces.
+const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/`, helve: `${ROOT_PACKAGE}/helve/api/` };
 // The suite mods another may list as optional (rule 2), each with the one package of its own that classes under the
 // other's compat/<mod>/ may name. A mod that lists one runs without it. It goes one way: no two list each other. Qualia
 // was first listed by Effluvia, Instinct by Cantrip (both 2026-12-23).
@@ -221,12 +230,17 @@ const ALLOWED_PREFIXES = [
   'java/', 'javax/annotation/', 'net/minecraft/', 'com/mojang/', 'net/neoforged/', 'org/slf4j/', 'com/google/',
   'it/unimi/dsi/fastutil/', 'org/jetbrains/annotations/', 'org/joml/', 'io/netty/', 'org/apache/commons/lang3/',
   'org/apache/logging/log4j/', 'org/spongepowered/asm/', 'org/objectweb/asm/',
+  // The JDK's own words on its garbage collector, threads and processor load (modules java.management and
+  // jdk.management, in every full Java 21): Snag hears of Java's memory pauses through them.
+  'javax/management/', 'com/sun/management/',
   // FML's own API returns it (IModInfo.getVersion()), so FML puts it on every classpath.
   'org/apache/maven/artifact/versioning/',
   // MixinExtras ships inside NeoForge (jar-in-jar in neoforge-21.1.265-universal.jar, version 0.5.5), so it is no new
   // dependency; rule 4 keeps it to client packages (MIXIN_CLASSES below).
   'com/llamalad7/mixinextras/',
 ];
+// LWJGL's calls to the system, for the classes an entry's `lwjgl` names. On a server it is missing.
+const LWJGL_PREFIX = 'org/lwjgl/system/';
 const CLIENT_PREFIXES = ['net/minecraft/client/', 'com/mojang/blaze3d/', 'com/mojang/realmsclient/', 'net/neoforged/neoforge/client/'];
 // A mod's entry class (it carries @Mod on the class itself, read from its RuntimeVisibleAnnotations) may name its own client classes, which it reaches only behind its dist check:
 // rule 4's one exception to "common code names no class under the mod's own client packages" (B-124, api-sketch-0.1.md
@@ -646,6 +660,11 @@ function tableProblems(mods) {
       const back = mods.find((x) => x.id === id);
       if (id !== m.id && back && Object.keys(back.optional || {}).includes(m.id)) say(`lists the suite mod ${id} as optional, which lists ${m.id} in return: it goes one way`);
     }
+    if (m.lwjgl !== undefined) {
+      const own = `${ROOT_PACKAGE}/${m.id}/`;
+      if (!Array.isArray(m.lwjgl) || !m.lwjgl.length) say('has lwjgl without a class: name each class that may use it');
+      else for (const c of m.lwjgl) if (typeof c !== 'string' || !c.startsWith(own) || !/^[A-Za-z0-9_/$]*[A-Za-z0-9_$]$/.test(c)) say(`gives lwjgl ${JSON.stringify(c)}: one class of its own, such as ${own}look/Cycles`);
+    }
     // notInstalled (B-169, the plan session's call after Cantrip reached the author's game unrun): install leaves the
     // mod out until it is cleared; the value says why, so a bare "true" or an empty reason is refused.
     if (m.notInstalled !== undefined) {
@@ -832,6 +851,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   // The schemas and typings the jar carries (B-161).
   if (shipped) for (const p of shippedProblems(entries, mod, shipped)) say(p);
 
+  const lwjgl = new Set((mod.lwjgl || []).map((c) => `${c}.class`));
+  for (const c of lwjgl) if (!names.has(c)) say(`${c}: named under lwjgl in tools/suite.js, and not in the jar (take it out there)`);
   const undeclared = new Set();
   for (const e of entries) {
     if (e.name.endsWith('/')) continue;
@@ -892,6 +913,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     // A package of the mod's own with a "client" segment (dev/acemagex/<mod>/client/, .../api/client/, .../hud/client/).
     const ownClient = (c) => c.startsWith(own) && c.slice(own.length).split('/').slice(0, -1).includes('client');
     const inCompat = compatOf(e.name);
+    if (lwjgl.has(e.name) && ![...refs].some((c) => c.startsWith(LWJGL_PREFIX))) say(`${e.name}: named under lwjgl in tools/suite.js, and uses none of it (take it out there)`);
     for (const c of refs) {
       // Rule 4, optional mods: named only from their own compat package, which only its own package names.
       for (const [opt, prefixes] of Object.entries(mod.optional)) {
@@ -911,7 +933,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (common && otherClient && otherClient[1] !== mod.id) say(`${e.name}: common code names ${c}, in ${otherClient[1]}'s api.client package (reach it only from client code)`);
       if (common && isMixinClass(c) && !(patchPkg && e.name.startsWith(patchPkg))) say(`${e.name}: common code names the mixin class ${c} (a mixin sits in a "client" package)`);
       // A class this same jar ships is not a dependency (one outside the mod's package already failed rule 1).
-      if (!c.startsWith(`${ROOT_PACKAGE}/`) && !names.has(`${c}.class`) && !allowed.some((p) => c.startsWith(p))) say(`${e.name}: names ${c}, which is not from the JDK's java.*, Minecraft, NeoForge, their libraries or a declared dependency`);
+      if (!c.startsWith(`${ROOT_PACKAGE}/`) && !names.has(`${c}.class`) && !allowed.some((p) => c.startsWith(p)) && !(lwjgl.has(e.name) && c.startsWith(LWJGL_PREFIX))) say(`${e.name}: names ${c}, which is not from the JDK's java.*, Minecraft, NeoForge, their libraries or a declared dependency`);
     }
   }
   for (const id of undeclared) say(`compat/${id}/ names ${id}'s api, and mods.toml does not declare ${id} as optional`);

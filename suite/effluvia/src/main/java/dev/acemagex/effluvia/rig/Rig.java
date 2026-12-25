@@ -210,6 +210,8 @@ final class Rig {
         tags.add(StringTag.valueOf(LABEL));
         tag.put("Tags", tags);
         tag.putString("billboard", "center");
+        // The game reads this without asking whether it is there, and logs an error where it is not.
+        tag.putString("alignment", "center");
         tag.putString("text", Component.Serializer.toJson(Component.literal(String.join("\n", c.sign.lines())), level.registryAccess()));
         final var sign = EntityType.loadEntityRecursive(tag, level, e -> {
             e.moveTo(c.x + (c.width + 2) / 2.0, c.y + c.height + 2.2, c.z + (c.depth + 2) / 2.0, 0, 0);
