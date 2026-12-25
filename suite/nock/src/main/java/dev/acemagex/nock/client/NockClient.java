@@ -8,6 +8,7 @@ import dev.acemagex.nock.arrow.ArrowPicks;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.command.Describe;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.item.RoughBowItem;
 import dev.acemagex.nock.rules.Shot;
@@ -66,6 +67,7 @@ public final class NockClient {
         modBus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(() -> {
             ItemProperties.register(NockItems.LONGBOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, level, who, seed) -> drawn(stack, who) > 0 ? 1 : 0);
             ItemProperties.register(NockItems.LONGBOW.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, level, who, seed) -> drawn(stack, who));
+            ItemProperties.register(NockItems.LONGBOW.get(), Nock.id("unstrung"), (stack, level, who, seed) -> LongbowItem.unstrung(stack) ? 1 : 0);
             // a rough bow and a tillered one are one item
             ItemProperties.register(NockItems.ROUGH_BOW.get(), Nock.id("tillered"), (stack, level, who, seed) -> RoughBowItem.tillered(stack) ? 1 : 0);
         }));
