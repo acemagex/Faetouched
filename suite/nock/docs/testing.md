@@ -74,7 +74,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `recipes`, `bow-words`, `arrow-words` | Each recipe gives its one thing; what a bow's tooltip says, and that it says nothing of how true it is too early; what an arrow's says of its parts |
 | `tillers` | A bow tillered from rough to a full draw by the rules a player follows |
 
-- `node tools/suite.js world-rows --mod nock` builds the suite and runs every row on a bare server.
+- `node tools/suite.js world-faults --mod nock --bare --rows` builds the suite and runs every row on a bare server.
 - `node tools/suite.js world-faults --mod nock` runs the rows, then plants each fault in `testing/world-faults.json`, and fails unless its row notices.
 
 ## Not Covered by a Server

@@ -1,0 +1,41 @@
+# As ranks.txt, for two that take processors from the others. KubeJS's web server never pauses and has rank 10, the highest:
+# against 1, the lowest, where it only gets what nobody else wants. Then C2ME's workers, which make the land: rank 4 as the
+# author set them, against 1. Read it with alternate.js. --world base. About 11 minutes.
+open base
+waitworld
+fly on
+cmd tp @s -300 230 0
+look 90 20
+settle 60
+sleep 10
+forward on
+sprint on
+repeat 6
+priority 10 KubeJS
+measure web-high 10
+priority 1 KubeJS
+measure web-low 10
+measure web-low 10
+priority 10 KubeJS
+measure web-high 10
+end
+forward off
+sprint off
+cmd tp @s -300 230 3000
+look 90 20
+settle 60
+sleep 5
+forward on
+sprint on
+repeat 6
+priority 4 c2me-worker
+measure c2me-normal 10
+priority 1 c2me-worker
+measure c2me-low 10
+measure c2me-low 10
+priority 4 c2me-worker
+measure c2me-normal 10
+end
+forward off
+sprint off
+quit
