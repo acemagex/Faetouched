@@ -22,6 +22,7 @@ final class JsonView {
 
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]+");
+    private static final Pattern LINE = Pattern.compile("[ -~]{1,300}");
 
     private final JsonObject json;
     private final String at;
@@ -86,6 +87,12 @@ final class JsonView {
     String name(final String key) {
         final JsonElement e = get(key);
         return e == null ? "" : text(key, e, NAME, "a name in lower case");
+    }
+
+    /** A line of plain text for a sign. */
+    String line(final String key) {
+        final JsonElement e = get(key);
+        return e == null ? "" : text(key, e, LINE, "1 to 300 plain characters");
     }
 
     boolean isText(final String key, final String value) {

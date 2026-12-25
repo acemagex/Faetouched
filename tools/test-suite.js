@@ -320,8 +320,12 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   const cases = [
     [[heddle, m('qualia', ['heddle']), m('x', ['heddle', 'qualia'])], /requires qualia, which is not one of the suite's libraries/],
     [[heddle, m('x', [])], /does not require heddle/],
-    [[heddle, m('knack', ['heddle']), m('x', ['heddle'], { optional: { knack: ['dev/acemagex/knack/api/'] } })], /lists the suite mod knack as optional, which is not one another may \(qualia\)/],
+    [[heddle, m('knack', ['heddle']), m('x', ['heddle'], { optional: { knack: ['dev/acemagex/knack/api/'] } })], /lists the suite mod knack as optional, which is not one another may \(qualia, instinct\)/],
     [[heddle, m('qualia', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists itself as optional/],
+    // it goes one way, whichever of the two is asked about
+    [[heddle, m('qualia', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } }), m('instinct', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /entry for qualia lists the suite mod instinct as optional, which lists qualia in return: it goes one way/],
+    [[heddle, m('qualia', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } }), m('instinct', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /entry for instinct lists the suite mod qualia as optional, which lists instinct in return: it goes one way/],
+    [[heddle, m('cantrip', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } }), m('instinct', ['heddle'], { optional: { cantrip: ['dev/acemagex/cantrip/api/'] } })], /entry for cantrip lists the suite mod instinct as optional, which lists cantrip in return: it goes one way/],
     [[m('heddle', [], { optional: { qualia: ['dev/acemagex/qualia/api/'] } }), m('qualia', ['heddle'])], /a library or a standalone mod names no such mod/],
     [[heddle, m('qualia', ['heddle']), m('x', [], { standalone: true, optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /a library or a standalone mod names no such mod/],
     [[heddle, m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })], /lists qualia as optional, which has no entry/],
@@ -343,6 +347,11 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   cases.push([[heddle, stint, m('knack', ['heddle', 'stint'])], /requires stint, which knack may never require/]);
   cases.push([[heddle, m('qualia', ['heddle', 'stint']), stint], /requires stint, which qualia may never require/]);
   cases.push([[m('heddle', ['stint']), m('stint', ['heddle'])], /require each other in a loop: heddle -> stint -> heddle/]);
+  // the mark that lets a mod patch another names one that it requires
+  const create = { create: { prefixes: ['com/simibubi/create/'] } };
+  for (const patches of [{ mod: 'other' }, {}, 'create', null]) cases.push([[heddle, m('x', ['heddle'], { requiresOutside: create, patches })], /x patches .*, which its requiresOutside does not name/]);
+  cases.push([[heddle, m('x', ['heddle'], { patches: { mod: 'create' } })], /x patches "create", which its requiresOutside does not name/]);
+  assert.deepStrictEqual(s.tableProblems([heddle, m('x', ['heddle'], { requiresOutside: create, patches: { mod: 'create' } })]), []);
   for (const [mods, re] of cases) {
     const p = s.tableProblems(mods);
     assert.ok(p.some((x) => re.test(x)), `${re}: ${p.join(' | ')}`);
@@ -351,6 +360,7 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   assert.deepStrictEqual(s.tableProblems([heddle, m('cantrip', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/gui/'] } } })]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, stint, m('garden', ['heddle', 'stint'])]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, m('qualia', ['heddle']), m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })]), []);
+  assert.deepStrictEqual(s.tableProblems([heddle, m('instinct', ['heddle']), m('cantrip', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } })]), []);
   // a standalone mod (B-214) requires nothing of the suite's
   assert.deepStrictEqual(s.tableProblems([heddle, m('x', [], { standalone: true })]), []);
 });
@@ -398,7 +408,8 @@ test('every mutant names a mod in the build (or the stand-in) and a pattern, and
     if (m.shares) {
       const owner = s.MUTANTS.find((x) => x.rule === m.shares);
       // (B-169: or a file of the same mod's folder, as rule 8's mutants share the stand-in's kinds.json)
-      assert.ok(owner && (owner.resource || (owner.file && owner.file.every(([rel]) => rel.startsWith(`${m.mod}/`)))) && owner.mod === m.mod, `${m.rule} shares "${m.shares}", which must write a resource or a file of the same mod`);
+      // (Cotter: or a class or a change of the same mod: one patch breaks six of the patch rules at once)
+      assert.ok(owner && (owner.resource || owner.add || owner.replace || (owner.file && owner.file.every(([rel]) => rel.startsWith(`${m.mod}/`)))) && owner.mod === m.mod, `${m.rule} shares "${m.shares}", which must write a resource, a class, a change or a file of the same mod`);
     } else assert.ok(m.add || m.drop || m.resource || m.toml || m.replace || m.file || m.gradle || m.entry, m.rule);
   }
   for (const rule of ['1', '2', '3', '4', '5', '6', 'layout:', 'shipped:', 'world:']) assert.ok(s.MUTANTS.some((m) => m.rule.startsWith(`${rule} `)), `rule ${rule} has a mutant`);
@@ -460,6 +471,27 @@ function worldFixture() {
   return { root, suite, tests, put, read: (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')) };
 }
 const worldOf = (f) => w.worldProblems(f.suite, ['garden', 'plain'], f.tests);
+
+test('rule 8: a commands file may name the suite mods that join its rounds', () => {
+  const f = worldFixture();
+  try {
+    const set = f.read('suite/garden/testing/world-faults.json');
+    const said = (beside) => {
+      f.put('suite/garden/testing/world-faults.json', { ...set, with: beside });
+      return worldOf(f);
+    };
+    assert.deepStrictEqual(said({ 'host-commands.json': ['plain'] }), []);
+    assert.deepStrictEqual(said({ 'none.json': ['plain'] }), ['garden: world: "with" names testing/none.json, which is missing']);
+    assert.deepStrictEqual(said({ 'host-commands.json': ['absent', 'garden'] }), ['absent', 'garden'].map((x) => `garden: world: "with" names ${x} for testing/host-commands.json, which is not another suite mod`));
+    for (const bad of [null, ['plain'], { 'host-commands.json': 'plain' }, { 'host-commands.json': [] }, { 'host-commands.json': [1] }]) {
+      const p = said(bad);
+      assert.strictEqual(p.length, 1, p.join(' | '));
+      assert.match(p[0], /"with" must be \{ "<commands file>": \["<suite mod>", \.\.\.\] \}$/);
+    }
+  } finally {
+    fs.rmSync(f.root, { recursive: true, force: true });
+  }
+});
 
 test('rule 8: a clean mod passes, a mod with nothing marked pays nothing, and each mark is checked against its schema', () => {
   const f = worldFixture();
@@ -703,6 +735,22 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
       console.log = quiet;
     }
     assert.deepStrictEqual(results.map((r) => r.bites), [true, true, true, true, true]);
+    // "with": the jars of the suite mods a commands file names join its rounds, the clean one and the fault's; no other's do
+    const set = f.read('suite/garden/testing/world-faults.json');
+    const rounds = [];
+    const three = { ...ok, build: (...a) => ({ jars: [...ok.build(...a).jars, { mod: { id: 'plain' }, file: 'plain' }, { mod: { id: 'other' }, file: 'other' }] }),
+      SUITE_MODS: [{ id: 'garden' }, { id: 'plain' }, { id: 'other' }],
+      serverArgs: (opts, main, jars) => { rounds.push(jars.map((j) => j.mod.id).join(' ')); return [server, jars[0].file]; } };
+    console.log = () => {};
+    try {
+      w.worldFaults({ only: 'fault 3' }, three);
+      f.put('suite/garden/testing/world-faults.json', { ...set, with: { 'host-commands.json': ['plain'] } });
+      w.worldFaults({ only: 'fault 3' }, three);
+    } finally {
+      console.log = quiet;
+      f.put('suite/garden/testing/world-faults.json', set);
+    }
+    assert.deepStrictEqual(rounds, ['garden', 'garden', 'garden plain', 'garden plain']);
     // --only and --mod narrow the run
     console.log = () => {};
     try {
@@ -1485,6 +1533,15 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
     const api = path.join(src, 'qualia', 'src', 'main', 'java', 'dev', 'acemagex', 'qualia', 'api');
     fs.mkdirSync(api, { recursive: true });
     fs.writeFileSync(path.join(api, 'Shape.java'), 'interface C { String k = "qualia.shape.range"; }' + String.fromCharCode(10));
+    // and those that Cotter's breaches edit (tools/suite-patches.js), each with every text that one of them looks for
+    const looked = new Map();
+    for (const x of s.MUTANTS.filter((y) => y.mod === 'cotter' && y.replace)) looked.set(x.replace[0], [...(looked.get(x.replace[0]) || []), x.replace[1]]);
+    assert.ok(looked.size >= 5);
+    for (const [rel, texts] of looked) {
+      const f = path.join(src, 'cotter', 'src', 'main', ...(/^(templates|resources)\//.test(rel) ? [] : ['java']), ...rel.split('/'));
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, `${texts.join('\n')}\n`);
+    }
     fs.mkdirSync(path.join(src, 'spike', 'src'), { recursive: true });
     fs.mkdirSync(path.join(src, '.gradle'), { recursive: true });
     // a Java package named run (Knack's) is source; a mod's top-level run folder is Gradle's output (B-124)
@@ -1623,6 +1680,46 @@ test('check --no-build takes the jars as built, and refuses missing, stale and u
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a patch config: exactly one of the package, with every patch under "mixins", and none may go missing', () => {
+  const { configProblems, patchPackage } = require('./suite-patches.js');
+  assert.strictEqual(patchPackage('dev/acemagex', { id: 'qualia' }), null, 'no mark, no patches');
+  const pkg = patchPackage('dev/acemagex', { id: 'x', patches: { mod: 'create' } });
+  assert.strictEqual(pkg, 'dev/acemagex/x/patch/');
+  const good = { required: true, package: 'dev.acemagex.x.patch', mixins: ['A', 'B'], injectors: { defaultRequire: 1 } };
+  const of = (...configs) => configProblems(configs.map((c, i) => [`${i}.mixins.json`, typeof c === 'string' ? c : JSON.stringify(c)]), pkg, ['A', 'B']);
+  assert.deepStrictEqual(of(good), []);
+  assert.deepStrictEqual(of(good, { package: 'dev.acemagex.x.client.mixin', client: ['C'] }, '{ no json', 'null'), [], 'another package has the old rules');
+  assert.match(of()[0], /^no mixin config: 0 mixin configs with the package dev\.acemagex\.x\.patch/);
+  assert.match(of(good, good)[0], /^0\.mixins\.json, 1\.mixins\.json: 2 mixin configs/);
+  const bad = (change, re) => { const p = of({ ...good, ...change }); assert.ok(p.length === 1 && re.test(p[0]), `${re}: ${p.join(' | ')}`); };
+  bad({ required: undefined }, /"required" is not true/);
+  bad({ injectors: undefined }, /"injectors\.defaultRequire" is not 1 or more/);
+  bad({ plugin: 'p.P' }, /names a plugin/);
+  bad({ server: ['A'] }, /lists A under "server"/);
+  bad({ mixins: ['A'] }, /does not list the patch B/);
+  bad({ mixins: ['A', 'B', 'C'] }, /lists C, which is no patch/);
+});
+
+test('the calls of a method are read from its code, past every kind of instruction', () => {
+  const { parseClass } = require('./mixin-targets.js');
+  // a class file by hand: void m() { switch (0) { case 0: } switch (0) { case 7: } this.go(); }
+  const u1 = (...b) => Buffer.from(b), u2 = (n) => u1(n >> 8, n & 255), u4 = (n) => { const b = Buffer.alloc(4); b.writeInt32BE(n); return b; };
+  const utf = (t) => Buffer.concat([u1(1), u2(t.length), Buffer.from(t)]);
+  const pool = [utf('a/B'), Buffer.concat([u1(7), u2(1)]), utf('go'), utf('()V'), Buffer.concat([u1(12), u2(3), u2(4)]), Buffer.concat([u1(10), u2(2), u2(5)]), utf('Code'), utf('m')];
+  const code = Buffer.concat([
+    u1(0x03), u1(0xaa), u1(0, 0), u4(20), u4(0), u4(0), u4(20),           // iconst_0, tableswitch at 1, padded to 4
+    u1(0x03), u1(0xab), u1(0, 0), u4(20), u4(1), u4(7), u4(20),           // iconst_0, lookupswitch at 21, padded to 24
+    u1(0xc4, 0x84), u2(1), u2(1), u1(0x12, 0x01), u1(0x10, 0xb6),         // wide iinc, ldc, bipush of a number that is also an opcode
+    u1(0x2a), u1(0xb6), u2(6), u1(0xb1),                                  // aload_0, invokevirtual, return
+  ]);
+  const attribute = Buffer.concat([u2(1), u2(1), u4(code.length), code, u2(0), u2(0)]);
+  const file = Buffer.concat([u4(0xcafebabe | 0), u2(0), u2(65), u2(pool.length + 1), ...pool, u2(0), u2(2), u2(0), u2(0), u2(0),
+    u2(1), u2(0), u2(8), u2(4), u2(1), u2(7), u4(attribute.length), attribute, u2(0)]);
+  const c = parseClass(file);
+  assert.deepStrictEqual(c.methods[0].calls(), [{ owner: 'a/B', name: 'go', descriptor: '()V', kind: 'method' }]);
+  assert.deepStrictEqual([c.refs.length, c.classes, c.dynamic], [1, ['a/B'], false]);
 });
 
 test('the game jar for mixin targets: the merged one, else the one a CI build makes, never sources or resources', () => {

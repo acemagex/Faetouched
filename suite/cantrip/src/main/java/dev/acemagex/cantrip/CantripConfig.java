@@ -30,6 +30,7 @@ public final class CantripConfig {
     private static final ModConfigSpec.IntValue RESISTANCE_CEILING;
     private static final ModConfigSpec.IntValue PLAYER_RESISTANCE_CEILING;
     private static final ModConfigSpec.IntValue SUMMON_CAP;
+    private static final ModConfigSpec.IntValue BOLT_CAP;
     private static final ModConfigSpec.BooleanValue CREATIVE_FREE;
     private static final ModConfigSpec.IntValue CAST_BUFFER;
     private static final ModConfigSpec.EnumValue<dev.acemagex.cantrip.engine.Rounding> ROUNDING;
@@ -109,6 +110,8 @@ public final class CantripConfig {
                 .defineInRange("combat_linger", d.combatLinger(), 0, 6000);
         SUMMON_CAP = b.comment("At most this many summons a player owns at once.")
                 .defineInRange("summon_cap", d.summonCap(), 0, 256);
+        BOLT_CAP = b.comment("At most this many bolts in one volley, whatever its spell's num_projectiles comes to.")
+                .defineInRange("bolt_cap", d.boltCap(), 1, 1024);
         CREATIVE_FREE = b.comment("A player in creative mode casts without spending charges.")
                 .define("creative_free", d.creativeFree());
         CAST_BUFFER = b.comment("A press on a spell whose cooldown has at most this many ticks left is kept and cast when it is ready; 0: none is kept.",
@@ -137,6 +140,7 @@ public final class CantripConfig {
                 ROOT_EXPIRY.get(), COMBAT_LINGER.get(), ASSIST_WINDOW.get(), HURT_LINK_WINDOW.get(), RESISTANCE_FLOOR.get(), SUMMON_CAP.get(),
                 CREATIVE_FREE.get(), RESISTANCE_CEILING.get(), PLAYER_RESISTANCE_CEILING.get(), ROUNDING.get(), CREATURE_TICK_BUDGET.get(),
                 new Settings.Breaks(BREAK_SHARE.get(), BREAK_WEAKNESS_FILL.get(), BREAK_WINDOW.get(), BREAK_DECAY.get(), BREAK_LOCKOUT.get()),
-                PHYSICAL_CEILING.get(), PHYSICAL_ELEMENTS.get().stream().map(ResourceLocation::parse).collect(Collectors.toSet()));
+                PHYSICAL_CEILING.get(), PHYSICAL_ELEMENTS.get().stream().map(ResourceLocation::parse).collect(Collectors.toSet()),
+                BOLT_CAP.get());
     }
 }
