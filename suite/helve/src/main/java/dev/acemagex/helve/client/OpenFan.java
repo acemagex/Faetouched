@@ -24,6 +24,8 @@ record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 step, Vec3
     /** Ticks after it opened in which a second click may still be the first one's, and how far beside it the view may lie. */
     private static final int SETTLING = 8;
     private static final double STEADY = Math.toRadians(4);
+    /** Blocks a tick, a little more than a jump at a sprint: who falls or flies faster is not walking between two clicks. */
+    private static final double LONGEST_STEP = 0.4;
 
     /** Where the crosshair meets the ring's plane. */
     record Aim(double right, double up) {
@@ -69,7 +71,13 @@ record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 step, Vec3
      */
     private boolean steady(final Vec3 from, final Vec3 stepNow, final Vec3 view) {
         final Vec3 to = spot.subtract(from);
-        return Stream.of(to, to.subtract(step), to.add(stepNow), to.subtract(step).add(stepNow)).anyMatch(t -> beside(view, ahead, t.normalize()) <= STEADY);
+        final Vec3 then = walked(step);
+        final Vec3 now = walked(stepNow);
+        return Stream.of(to, to.subtract(then), to.add(now), to.subtract(then).add(now)).anyMatch(t -> beside(view, ahead, t.normalize()) <= STEADY);
+    }
+
+    private static Vec3 walked(final Vec3 step) {
+        return step.length() <= LONGEST_STEP ? step : step.normalize().scale(LONGEST_STEP);
     }
 
     /** A flat ring turns with the eye and stays put as the player walks; one in the world stands where it is. */
