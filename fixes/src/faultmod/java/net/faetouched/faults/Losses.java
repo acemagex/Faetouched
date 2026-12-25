@@ -1,6 +1,7 @@
 package net.faetouched.faults;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -9,6 +10,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,6 +36,8 @@ final class Losses {
             try {
                 switch (loss) {
                     case "chest_boat" -> chestBoat(event.getServer());
+                    case "boat_leash" -> boatLeash(event.getServer().overworld());
+                    case "fermenter" -> FermenterLoss.run(event.getServer().overworld());
                     default -> LOG.error("LOSS {}: no such test", loss);
                 }
             } catch (RuntimeException | LinkageError e) {
@@ -76,6 +81,30 @@ final class Losses {
         report("chest_boat through a portal", before, kept(sent, (Container) there));
     }
 
+    /** Boats tied to a fence, unloaded, loaded and ticked once. The game's own boat must keep its lead in every start. */
+    private static void boatLeash(ServerLevel world) {
+        BlockPos post = world.getSharedSpawnPos().above(2);
+        for (String id : new String[] {"minecraft:boat", "biomesoplenty:boat", "biomesoplenty:chest_boat"}) {
+            LeashFenceKnotEntity knot = LeashFenceKnotEntity.getOrCreateKnot(world, post);
+            Entity boat = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).create(world);
+            boat.setPos(post.east(2).getCenter());
+            world.addFreshEntity(boat);
+            ((Leashable) boat).setLeashedTo(knot, true);
+            int before = ((Leashable) boat).getLeashHolder() == knot ? 1 : 0;
+
+            CompoundTag saved = new CompoundTag();
+            boat.save(saved);
+            boat.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            Entity loaded = EntityType.create(saved, world).orElseThrow();
+            if (!world.addFreshEntity(loaded)) {
+                throw new IllegalStateException(id + ": the loaded boat did not get into the world");
+            }
+            loaded.tick();
+            report("boat_leash, lead of " + id, before, ((Leashable) loaded).getLeashHolder() == knot ? 1 : 0);
+            loaded.discard();
+        }
+    }
+
     /** How many items lie in {@code after} in the slot they had, unchanged. */
     private static int kept(Container before, Container after) {
         int items = 0;
@@ -87,8 +116,13 @@ final class Losses {
         return items;
     }
 
-    private static void report(String what, int before, int after) {
+    static void report(String what, int before, int after) {
         LOG.info("LOSS {}: {} items before, {} after: {}", what, before, after, before > 0 && before == after ? "KEPT" : "LOST");
+    }
+
+    /** A test that ended in neither, so no line of it passes for a pass. */
+    static void fail(String what, String why) {
+        LOG.error("LOSS {}: FAILED: {}", what, why);
     }
 
     private Losses() {
