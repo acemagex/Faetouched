@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.26.0): 16 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.26.0): 17 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked."
 kind: router
 status: active
 updated: 2026-12-24
@@ -21,11 +21,11 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
 | [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime, UI and startup patches, the lock and check for Create's items among them |
-| [item-losses.md](item-losses.md) | reference | Mods that delete players' items (chest boats); how to show a loss |
+| [item-losses.md](item-losses.md) | reference | Mods that delete players' items, and how to show a loss |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Hits that a mod cancels, which NeoForge leaves in the creature's memory |
-| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Active worldgen/preview patches, dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
+| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | 3 active worldgen and preview patches, the dormant `c2me_opencl_lithostitched`, and 3 parked worldgen fixes |
 | [immersive-portals.md](immersive-portals.md) | reference | 7 fixes for Immersive Portals `6.0.7`; what stays broken |
-| [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads at a higher priority from every start, `/flywheel_helpers` to compare, and what was measured |
+| [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads at a higher priority, `/flywheel_helpers` to compare, what was measured |
 | [development.md](development.md) | guide | Adding fixes, Gradle build & shell jars, `tools/fixes.js`, headless/Java 25 testing, target updates, packwiz stamping |
 
 ## Fix Status Matrix (`Fixes.java`)
@@ -37,6 +37,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `registrate_table_lock` | both | **Active** | `create 6.0.10` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `create_item_rescue` | both | **Active** | `create 6.0.10`, `neoforge 21.1.265`-`268` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `bop_chest_boat_contents` | both | **Active** | `biomesoplenty 21.1.0.14` | [item-losses.md](item-losses.md) |
+| `fermenter_packages` | both | **Active** | `createdieselgenerators 1.21.1-1.3.16`, `create 6.0.10` | [item-losses.md](item-losses.md) |
 | `emi_search_order` | client | **Active** | `emi 1.1.24+1.21.1+neoforge`, `emixx 2.1.0` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `attributesetter_apothic_id` | both | **Active** | `attributesetter 2.3-neoforge` | [runtime-and-ui.md](runtime-and-ui.md) |
 | `citadel_tick_rate` | both | **Active** | `citadel 2.7.1` | [runtime-and-ui.md](runtime-and-ui.md) |
@@ -48,13 +49,13 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `structurify_height_cache` | both | **Active** | `structurify 2.0.43` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | **Active** | `neoforge 21.1.265 / 21.1.268` | [cancelled-hits.md](cancelled-hits.md) |
 | `flywheel_helpers` | client | **Active** | `flywheel 1.0.6` (in Create `6.0.10`) | [flywheel-helpers.md](flywheel-helpers.md) |
-| `immersive_portals_sodium` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `sodium 0.8.15+mc1.21.1` | [immersive-portals.md](immersive-portals.md) |
-| `immersive_portals_nested` | client | **With the mod only** | `immersive_portals_core 6.0.7` | [immersive-portals.md](immersive-portals.md) |
-| `immersive_portals_flywheel` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `flywheel 1.0.6` | [immersive-portals.md](immersive-portals.md) |
-| `immersive_portals_culling` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `entityculling 1.12.3` | [immersive-portals.md](immersive-portals.md) |
-| `immersive_portals_lightmap` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `badoptimizations 3.0.1` | [immersive-portals.md](immersive-portals.md) |
-| `immersive_portals_far_land` | both | **With the mod only** | `immersive_portals_core 6.0.7`, `unium 2.1` | [immersive-portals.md](immersive-portals.md) |
-| `immersive_portals_crossing_events` | both | **With the mod only** | `immersive_portals_core 6.0.7` | [immersive-portals.md](immersive-portals.md) |
+| `immersive_portals_sodium` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
+| `immersive_portals_nested` | client | **With the mod only** | `immersive_portals_core 6.0.7` | [page](immersive-portals.md) |
+| `immersive_portals_flywheel` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `flywheel 1.0.6` | [page](immersive-portals.md) |
+| `immersive_portals_culling` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `entityculling 1.12.3` | [page](immersive-portals.md) |
+| `immersive_portals_lightmap` | client | **With the mod only** | `immersive_portals_core 6.0.7`, `badoptimizations 3.0.1` | [page](immersive-portals.md) |
+| `immersive_portals_far_land` | both | **With the mod only** | `immersive_portals_core 6.0.7`, `unium 2.1` | [page](immersive-portals.md) |
+| `immersive_portals_crossing_events` | both | **With the mod only** | `immersive_portals_core 6.0.7` | [page](immersive-portals.md) |
 | `c2me_opencl_lithostitched` | both | **Dormant** | `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl`, `lithostitched 1.8.1` | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `litho_density_memo` | both | **Parked** | `lithostitched 1.8.1` (out of `Fixes.ALL`) | [worldgen-and-c2me.md](worldgen-and-c2me.md) |
 | `litho_cellular_cells` | both | **Parked** | `lithostitched 1.8.1` (out of `Fixes.ALL`) | [worldgen-and-c2me.md](worldgen-and-c2me.md) |

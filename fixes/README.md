@@ -6,10 +6,10 @@ Each fix arms **only** when every target mod it declares is loaded at a tested v
 
 ## Documentation (`fixes/docs/`)
 
-- [Fixes Documentation Index](docs/index.md) — Status matrix of all 27 declared fixes (16 active, 7 for Immersive Portals only, 1 dormant OpenCL, 3 parked) plus 2 retired in `1.17.0`
+- [Fixes Documentation Index](docs/index.md) — Status matrix of all 28 declared fixes (17 active, 7 for Immersive Portals only, 1 dormant OpenCL, 3 parked) plus 2 retired in `1.17.0`
 - [Architecture & Gate Rules](docs/architecture.md) — `FixGate`, `FixesConfig`, `-D` switches, verify mode, Mixin extensions, and upstream reporting policy
 - [Runtime & UI Fixes](docs/runtime-and-ui.md) — The lock and check for Create's items, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signature repair
-- [Fixes for Lost Items](docs/item-losses.md) — Biomes O' Plenty's chest boats, and how to show a loss on a server
+- [Fixes for Lost Items](docs/item-losses.md) — Biomes O' Plenty's chest boats, packages sent to a Bulk Fermenter, and how to show a loss on a server
 - [NeoForge's Cancelled Hits](docs/cancelled-hits.md) — hits that a mod cancels no longer stay in the creature's memory
 - [Immersive Portals Fixes](docs/immersive-portals.md) — Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium
 - [Flywheel's Helper Threads](docs/flywheel-helpers.md) — a higher priority for them against hitches, and `/flywheel_helpers` to compare
