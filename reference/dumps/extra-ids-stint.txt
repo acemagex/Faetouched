@@ -1,0 +1,2 @@
+# Stint 0.14.0: the item a workpiece lifted off half worked is, registered always (suite/stint/docs/carving-and-tracing.md)
+stint:half_worked
