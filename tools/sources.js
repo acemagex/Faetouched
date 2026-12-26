@@ -74,6 +74,7 @@ const OWN = {
   helve: 'own mod: suite/helve/ in this repository',
   nock: 'own mod: suite/nock/ in this repository',
   pollard: 'own mod: suite/pollard/ in this repository',
+  gobo: 'own mod: suite/gobo/ in this repository',
 };
 
 // ---------- small helpers ----------

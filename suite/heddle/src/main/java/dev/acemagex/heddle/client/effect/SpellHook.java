@@ -1,5 +1,6 @@
 package dev.acemagex.heddle.client.effect;
 
+import dev.acemagex.heddle.effect.SpellColour;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.nbt.CompoundTag;
 
@@ -12,6 +13,12 @@ public interface SpellHook {
 
     /** The effect in a saved project, brought up to date for this Photon where an older one wrote it. */
     CompoundTag effect(CompoundTag project);
+
+    /** Throws, in words, where this Photon can't read all of an effect: what it doesn't know it would leave out in silence. */
+    void known(CompoundTag fx);
+
+    /** A colour that goes from one to the other over a life, as Photon saves one. */
+    CompoundTag gradient(SpellColour.End start, SpellColour.End end);
 
     /** Makes one moment ready to be played as often as asked, in a cast's colours; 0 is none. */
     Object ready(CompoundTag fx, int gem, int wood);

@@ -48,7 +48,16 @@ final class PhotonSpells implements SpellHook {
 
     @Override
     public Object ready(final CompoundTag fx, final int gem, final int wood) {
-        SpellColour.bind(fx, gem, wood, PhotonSpells::gradient);
+        SpellColour.bind(fx, gem, wood, this::gradient);
+        return read(fx);
+    }
+
+    @Override
+    public void known(final CompoundTag fx) {
+        read(fx);
+    }
+
+    private static FX read(final CompoundTag fx) {
         final HolderLookup.Provider registries = Platform.getFrozenRegistry();
         final FX made = new FX();
         made.deserializeNBT(registries, fx);
@@ -84,7 +93,8 @@ final class PhotonSpells implements SpellHook {
         return into;
     }
 
-    private static CompoundTag gradient(final SpellColour.End start, final SpellColour.End end) {
+    @Override
+    public CompoundTag gradient(final SpellColour.End start, final SpellColour.End end) {
         final GradientColor g = new GradientColor();
         g.getAP().clear();
         g.getRgbP().clear();

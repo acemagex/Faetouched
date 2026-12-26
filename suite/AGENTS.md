@@ -13,6 +13,8 @@ node ../tools/suite-schemas.js    # Validate JSON Schemas against pack data, doc
 node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java sources and test scripts
 ```
 
+A Gradle run alone doesn't apply the rules below: Gobo built and passed its tests twice while GitHub's build job refused its jar, for a library class that no entry in `SUITE_MODS` allows (2026-12-26). Run `check` before a push that names a new outside package.
+
 ## Non-Negotiable Architecture Rules (Enforced by `tools/suite.js check`)
 
 1. **Public API boundary:** Public Java surface lives strictly under `dev.acemagex.<mod>.api`. Internal classes must never leak into `api` signatures.
