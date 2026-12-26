@@ -126,6 +126,7 @@ final class Rows {
         rows.put("summon-not", this::summonNot);
         rows.put("summon-most", this::summonMost);
         rows.put("summon-unseen", this::summonUnseen);
+        rows.put("summon-watched", this::summonWatched);
         rows.put("summon-leaves", this::summonLeaves);
         rows.put("summon-off", this::summonOff);
         rows.put("summon-unload", this::summonUnload);
@@ -1973,8 +1974,12 @@ final class Rows {
             began = -1;
         }
 
-        /** Notes who came in this tick. Gives whether its call has begun and is over. */
         boolean over() {
+            return over(o -> { });
+        }
+
+        /** Notes who came in this tick, and asks each of them this. Gives whether its call has begun and is over. */
+        boolean over(final Consumer<Mob> asks) {
             now++;
             final boolean calls = state(bear).equals("call");
             if (calls && began < 0) {
@@ -1994,6 +1999,7 @@ final class Rows {
                 check(far > 5.5 && far < 12.6, () -> "one comes " + far + " blocks from it, at " + o.position().subtract(plot.at(0)));
                 check(o.distanceTo(p.player) >= 6, () -> "one comes " + o.distanceTo(p.player) + " blocks from a player");
                 check(Math.abs(o.getY() - Y - 1) < 0.01, () -> "one comes at height " + (o.getY() - Y));
+                asks.accept(o);
             }
             return began >= 0 && !calls;
         }
@@ -2035,6 +2041,7 @@ final class Rows {
                 if (Math.abs(b.getZ() - plot.origin.getZ() - WIDE / 2) > 1) plot.level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
             }
             c.begin(8, 18);
+            faces(c.p, -90); // what they see is no place either, and it is the room that this row asks for
             c.call();
         }).when("its call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> "one came where there was no room: " + plot.say())).after(65, () -> {
             look(plot, c.p, 38);
@@ -2065,7 +2072,7 @@ final class Rows {
                 .after(65, c::call).when("another call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> c.came.size() + " more came: " + plot.say()));
     }
 
-    /** They come up out of sight where they can: of whoever has turned round since the call began. */
+    /** They come up out of sight, also of whoever has turned round since the call began. */
     private void summonUnseen(final Script s) {
         final Plot plot = s.plot;
         final Calling c = new Calling(plot);
@@ -2083,8 +2090,50 @@ final class Rows {
             c.over();
             return c.came.size() >= 2;
         }, () -> {
-            for (final Mob o : c.came) check(!c.p.player.hasLineOfSight(o), () -> "one came in plain sight, at " + o.position().subtract(plot.at(0)));
+            for (final Mob o : c.came) check(!c.p.player.hasLineOfSight(o) || hides(c, o), () -> "one came in plain sight, at " + o.position().subtract(plot.at(0)));
         });
+    }
+
+    /**
+     * On open ground, before a player who watches it, its body hides them as they come up. To one who has turned away they come
+     * up beside it or nearer, never behind it: so they are there for its hunt. With players on two sides nothing hides them, and
+     * nobody comes.
+     */
+    private void summonWatched(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            c.begin(20, 34);
+            faces(c.p, 90);
+        }).after(5, c::call).when("its call to be over", 120, () -> c.over(o -> {
+            check(hides(c, o), () -> "one comes in plain sight, at " + o.position().subtract(plot.at(0)));
+        }), () -> {
+            check(c.came.size() == 3, () -> c.came.size() + " came, and three were called: " + plot.say());
+            c.came.forEach(Entity::discard);
+            faces(c.p, -90);
+        }).after(65, c::call).when("another call to be over", 120, () -> c.over(o -> {
+            final double far = o.distanceTo(c.p.player);
+            check(far <= c.bear.distanceTo(c.p.player) + 0.5, () -> "one comes " + far + " blocks from the player, behind it: at " + o.position().subtract(plot.at(0)));
+        }), () -> {
+            check(c.came.size() == 3, () -> c.came.size() + " came to the second call, and three were called: " + plot.say());
+            c.came.forEach(Entity::discard);
+            faces(c.p, 90);
+            final StandIn other = plot.join("watches too", 4);
+            other.player.setGameMode(GameType.CREATIVE);
+            faces(other, -90);
+        }).after(65, c::call).when("a third call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> c.came.size() + " came between two who watch it: " + plot.say()));
+    }
+
+    /** Whether its body stands between the player's eyes and the middle of that one. */
+    private static boolean hides(final Calling c, final Mob o) {
+        return c.bear.getBoundingBox().clip(c.p.player.getEyePosition(), o.getBoundingBox().getCenter()).isPresent();
+    }
+
+    private static void faces(final StandIn p, final float yaw) {
+        p.player.setYRot(yaw);
+        p.player.setYHeadRot(yaw);
+        p.player.setXRot(0);
     }
 
     /**

@@ -78,7 +78,7 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
-**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come up round about, one after another, out of the player's sight where the land allows it. Each answers as it comes, so the player hears from where. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
+**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come up round about, one after another, out of the player's sight: behind trees and hills, at the back of whoever looks elsewhere, and in the open behind the Leshy's own body. Each answers as it runs, so the player hears from where, and is in the hunt at once. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
 
 | Number | Value |
 |---|---|
@@ -88,14 +88,14 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Time without hunting anybody after which a hunt is over | 200 ticks, 10 seconds. A gore, a grab or a stagger is still hunting |
 | From one howl to the next | at least 600 ticks, half a minute: a hunt that begins sooner has no howl |
 | From the howl to the first hound, and from one to the next | 24 and 8 ticks |
-| Where they come up | 10 to 20 blocks from it, no nearer to a player than 8, with a straight way to it |
+| Where they come up | 10 to 20 blocks from it, no nearer to a player than 12, with a straight way to it. Of the places out of sight first those no farther from the player than the Leshy is |
 | How far from every player one that runs off is gone, once none sees it | 24 blocks |
 | How long it runs at the most | 400 ticks, 20 seconds |
 
 - **They run off once the hunt is over,** and it has to howl again for each new one (author call, 2026-12-25). They run away from the nearest player, hunt nobody on the way, and are gone out of sight. One still watched at the end of its time goes in a puff of smoke. If the Leshy is dead they first scatter and hunt each for itself, and run off when that is over.
 - **Only those that came to a howl leave.** One that was put there by a command stays, and so does one that a player named or leads by a rope.
 - **Calls can't pile up:** those that run off count no more, the most it may have and the time between two howls hold together, and called hounds don't come back once their land has been unloaded. A Leshy that comes back with its land has none left, and may howl at once.
-- **With no room nobody comes:** in a hollow or a dense wood it may howl for fewer, or for none.
+- **Never in sight, and never where there is no room:** before two players on two sides of it in the open, below one high above it, in a hollow or in a dense wood it may howl for fewer, or for none.
 
 **Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that hunt the same player within 48 blocks of it scatter too, though they had lost it or not caught up with it yet. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
 
@@ -117,7 +117,7 @@ The tree still decides what each creature does; the group only answers its quest
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
 - **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at, and goes on with that once the Leshy's gore is over.
 - **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. It guards 48 blocks round where it was put down.
-- **Tied to its leader:** 24 blocks off it leaves the hunt and goes back to it; with nobody to hunt, 14 blocks off.
+- **Tied to its leader:** 24 blocks off it leaves the hunt and goes back to it, and hunts on once it is within 16; with nobody to hunt, 14 blocks off.
 
 Placeholders to replace; none is copied from the game or another mod. The model, clips and texture are plain grey boxes; the Blockbench file and the sounds don't exist yet:
 

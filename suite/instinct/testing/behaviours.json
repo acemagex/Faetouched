@@ -437,7 +437,17 @@
     },
     {
       "name": "summon-unseen",
-      "says": "whoever is called in comes out of sight where there is such a place",
+      "says": "whoever is called in comes up where no player sees it, and with no such place not at all",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-hidden",
+      "says": "with no other place out of sight, whoever is called in comes up behind the body of whoever called it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-beside",
+      "says": "whoever is called in comes up no farther from a player than whoever called it, where such a place is out of sight",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
     },
     {

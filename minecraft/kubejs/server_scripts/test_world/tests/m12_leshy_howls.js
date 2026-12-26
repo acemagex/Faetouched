@@ -1,13 +1,14 @@
 // The Leshy howls for its hounds on a server.
 //   howl       as it begins to hunt it stands and howls, everyone is told the clip, and no hound is there before howl_ahead is over
-//   come       then as many as a howl brings, one after another, no nearer to it or to the player than its numbers say; each
-//              follows it and hunts with it
+//   come       then as many as a howl brings, one after another, no nearer to it or to the player than its numbers say, and on open
+//              ground, before a player who looks at it, straight behind it; each follows it and hunts with it
+//   soon       and none is late: each has come within 12 blocks of the player 9 seconds after the howl began
 //   cost       no tick of all the minds takes long while they come. One hound is put down before that and taken away again: the
 //              first of its kind makes the server load what it needs, and what that took stands beside the results
 //   rest       it hunts nobody for howl_calm, then hunts anew: it does not howl again so soon
 //   alone      one told to be alone calls nobody
 //   same       let go again, it loses them for a moment and finds them: that is the same hunt, and no howl
-//   anew       after howl_calm without a hunt it howls for a new one
+//   anew       after howl_calm without a hunt it howls for a new one; the player looks aside, and none comes up behind it
 //   leaves     that hunt is over too: whoever it called runs off and is gone, and it stays with a hound that nobody called
 // One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About three minutes.
 // Needs Instinct 0.8.0, and -Dcantrip.standin=true for the player, who stands there and is healed every tick.
@@ -74,7 +75,7 @@ TEST_WORLD_TESTS['M12'] = {
     function follows(m) { var its = Mind.leader(m); return its != null && String(its) == String(leshy.getStringUuid()) }
     function named() { return String(me.player.getGameProfile().getName()) }
     function mode(m) { t.cmd('gamemode ' + m + ' ' + named()) }
-    function stand() { t.cmd('tp ' + named() + ' ' + (X + 48.5) + ' 151 24.5') }
+    function stand(yaw) { t.cmd('tp ' + named() + ' ' + (X + 48.5) + ' 151 24.5 ' + (yaw == null ? 90 : yaw) + ' 0') } // looks at it, unless told otherwise
     function put(alone) {
       leshy = level.createEntity('faetouched:leshy')
       leshy.setPosition(X + 24.5, 151, 24.5)
@@ -106,26 +107,27 @@ TEST_WORLD_TESTS['M12'] = {
       data.first_ms = Date.now() - from
       watch(5, function () {}, never, function () {
         sweep()
+        stand()
         put(false)
         calls()
       })
     })
 
     // They are gone for it, and once it has hunted nobody for so long they are there again.
-    function lose(quiet, then) {
+    function lose(quiet, then, yaw) {
       mode('creative')
-      stand()
+      stand(yaw)
       var since = 0
       watch(quiet + 200, function () { since = /^calm/.test(state(leshy)) ? since + 1 : 0 }, function () { return since > quiet }, function (calm) {
         t.cmd('tp ' + String(leshy.getStringUuid()) + ' ' + (X + 24.5) + ' 151 24.5') // it may have strolled off
-        stand()
+        stand(yaw)
         mode('survival')
         then(calm)
       })
     }
 
     function calls() {
-      var began = -1, clip = '', came = [], ids = {}
+      var began = -1, clip = '', came = [], ids = {}, near = {}
       Cost.reset()
       watch(150, function (n) {
         if (began < 0 && state(leshy) == 'howl') began = n
@@ -134,7 +136,7 @@ TEST_WORLD_TESTS['M12'] = {
           var id = String(h.getStringUuid())
           if (ids[id]) return
           ids[id] = true
-          came.push({ at: n - began, far: Number(h.distanceToEntity(leshy)), clear: Number(h.distanceToEntity(me.player)), y: Number(h.getY()) })
+          came.push({ at: n - began, far: Number(h.distanceToEntity(leshy)), clear: Number(h.distanceToEntity(me.player)), y: Number(h.getY()), behind: Number(h.getX()) < Number(leshy.getX()) && Math.abs(Number(h.getZ()) - Number(leshy.getZ())) < 1 })
         })
       }, function (n) { return began >= 0 && n >= began + 90 }, function (there) {
         var all = hounds(), worst = Number(Cost.report().worst())
@@ -147,12 +149,22 @@ TEST_WORLD_TESTS['M12'] = {
           for (var i = 0; i < came.length; i++) {
             var c = came[i]
             if (i > 0 && c.at - came[i - 1].at < number('howl_apart')) return 'they came at ' + came.map(function (o) { return o.at }).join(' ')
-            if (c.far < number('howl_near') - 1 || c.far > number('howl_within') + 1 || c.clear < number('howl_clear') - 1 || Math.abs(c.y - 151) > 0.1) return JSON.stringify(c)
+            if (c.far < number('howl_near') - 1 || c.far > number('howl_within') + 1 || c.clear < number('howl_clear') - 1 || Math.abs(c.y - 151) > 0.1 || !c.behind) return JSON.stringify(c)
           }
           return all.every(follows) && all.every(function (h) { return /^(hunt|bite)/.test(state(h)) }) ? true : JSON.stringify(data.calls)
         }, came.length + ' hounds come up at ' + came.map(function (c) { return c.at }).join(', ') + ' ticks, follow it and hunt')
         check('cost', function () { return worst < 20 ? true : worst }, 'the worst tick of all minds took ' + worst.toFixed(1) + ' ms while they came')
-        rest()
+        watch(90, function (n) {
+          hounds().forEach(function (h) {
+            var id = String(h.getStringUuid())
+            if (near[id] == null && Number(h.distanceToEntity(me.player)) <= 12) near[id] = 90 + n
+          })
+        }, function () { return Object.keys(near).length >= came.length }, function (all) {
+          var at = Object.keys(near).map(function (id) { return near[id] })
+          data.soon = { near: at, states: hounds().map(state).join(' '), leshy: state(leshy) }
+          check('soon', function () { return all && came.length > 0 ? true : JSON.stringify(data.soon) }, 'each is within 12 blocks of the player at ' + at.join(', ') + ' ticks')
+          rest()
+        })
       })
     }
 
@@ -186,14 +198,23 @@ TEST_WORLD_TESTS['M12'] = {
       watch(60, function () { if (state(leshy) == 'howl') howled++; if (hunts()) hunted++ }, never, function () {
         data.same = { calm: calm, howled: howled, hunted: hunted, hounds: hounds().length }
         check('same', function () { return calm && howled == 0 && hunted > 20 && data.same.hounds == 0 ? true : JSON.stringify(data.same) + ' in ' + state(leshy) }, 'it lost them for a moment and hunts on, with no howl')
-        lose(number('howl_calm'), anew)
+        lose(number('howl_calm'), anew, 0)
       })
     }
 
     function anew(calm) {
-      watch(120, function () {}, function () { return hounds().length == number('howl_brings') }, function (came, n) {
-        data.anew = { calm: calm, ticks: n, hounds: hounds().length }
-        check('anew', function () { return calm && came ? true : JSON.stringify(data.anew) + ' in ' + state(leshy) }, 'after ' + number('howl_calm') + ' ticks without a hunt it howls for a new one')
+      var late = [], ids = {}
+      watch(120, function () {
+        var own = Number(leshy.distanceToEntity(me.player))
+        hounds().forEach(function (h) {
+          var id = String(h.getStringUuid()), far = Number(h.distanceToEntity(me.player))
+          if (ids[id]) return
+          ids[id] = true
+          if (far > own + 1) late.push(far - own)
+        })
+      }, function () { return hounds().length == number('howl_brings') }, function (came, n) {
+        data.anew = { calm: calm, ticks: n, hounds: hounds().length, late: late }
+        check('anew', function () { return calm && came && late.length == 0 ? true : JSON.stringify(data.anew) + ' in ' + state(leshy) }, 'after ' + number('howl_calm') + ' ticks without a hunt it howls for a new one, and out of the player\'s sight they come up no farther off than it is')
         leaves()
       })
     }

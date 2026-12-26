@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -29,6 +30,8 @@ final class Summons {
     private static final double SEES = 64;
     /** Ticks between two looks at whether one that was called in may go. */
     private static final int SEEKS = 20;
+    /** Ticks it waits for a place that no player sees, for each that is to come. */
+    private static final int WAITS = 20;
     /** Places asked in one look for one to run off to, and how far aside of straight away from a player each may lie more than the one before, in degrees. */
     private static final int TRIES = 8;
     private static final int ASIDE = 12;
@@ -39,9 +42,9 @@ final class Summons {
     }
 
     /**
-     * {@code summon}: those it calls in come up one after another, each where it could walk straight to whoever called it, out of
-     * every player's sight if there is such a place. In one tick one way is looked along and one creature made: a call that did
-     * all its work at once would hold the server up.
+     * {@code summon}: those it calls in come up one after another, each where it could walk straight to whoever called it, and
+     * never in a player's sight: in the open that may be behind the body of whoever calls, and where nothing hides them fewer
+     * come. In one tick one way is looked along and one creature made: a call that did all its work at once would hold the server up.
      */
     static final class Summon extends Tasks.Running {
         /**
@@ -59,6 +62,8 @@ final class Summons {
         private int looked;
         private int came;
         private int due;
+        /** Ticks since the next one could have come, had it had a place. */
+        private int waited;
         /** Where one has just come up, or could not: the next may come along the same way, a little nearer. */
         @Nullable private Place last;
         /** One that is not in the world yet, by whose size and steps the ways are looked along. The next to come. */
@@ -77,35 +82,81 @@ final class Summons {
             if (came >= life.number(settings.get("many"), 1) || life.member.helpers() >= life.number(settings.get("most"), 8)) return Tasks.Ended.DONE;
             if (next == null) next = kind.create(life.level()) instanceof Mob m ? m : null;
             if (next == null) return Tasks.Ended.DONE;
+            final boolean looks = last != null || looked < WAYS;
             if (last != null) {
-                look(last.x(), last.z(), last.far() - Math.max(1, 2 * next.getBbWidth()), true);
+                look(last.x(), last.z(), last.far() - apart(), true);
                 last = null;
             } else if (looked < WAYS) {
                 final double turn = (first + 5.0 * looked++ / WAYS) * Math.PI * 2;
                 look(Math.cos(turn), Math.sin(turn), life.number(settings.get("within"), 16), false);
             }
             if (life.age < due) return null;
-            final Place to = best();
-            if (to == null) return looked < WAYS ? null : Tasks.Ended.DONE;
+            Place to = hidden();
+            if (to == null && looks) return null; // the next way may hide it
+            if (to == null) {
+                if (waited++ >= WAITS) return Tasks.Ended.DONE;
+                to = behind();
+                if (to == null) return null;
+            }
             places.remove(to);
             last = to;
             if (comes(next, to.at())) {
                 next = null;
                 came++;
+                waited = 0;
                 due = life.age + (int) life.number(settings.get("every"), 10);
             }
             return null;
         }
 
         /**
-         * The best place now: out of every player's sight if there is one, and they may have turned round since it was found;
-         * then one along whose way nobody came yet, then the farthest from any player.
+         * The best place that no player sees now; they may have turned round since it was found. First of all one no farther from a
+         * player than whoever calls, or they would come up behind it and be late for its hunt; then one along whose way nobody
+         * came yet. Of those no farther the farthest, so that nobody has them at their heels at once; of the others the nearest.
          */
         @Nullable
-        private Place best() {
-            places.sort(Comparator.comparing(Place::again).thenComparing(Comparator.comparingDouble((Place p) -> off(p.at())).reversed()));
-            for (final Place p : places) if (!seen(life.level(), p.at().add(0, next.getBbHeight() / 2, 0))) return p;
-            return places.isEmpty() ? null : places.getFirst();
+        private Place hidden() {
+            final double own = off(life.mob.position());
+            places.sort(Comparator.comparing((Place p) -> off(p.at()) > own).thenComparing(Place::again).thenComparingDouble(p -> off(p.at()) > own ? off(p.at()) : -off(p.at())));
+            for (final Place p : places) if (unseen(p.at())) return p;
+            return null;
+        }
+
+        /**
+         * With every place in sight: one straight behind whoever calls, as the nearest player sees it now, if its body hides whoever
+         * comes there. No farther than those still to come need to stand one before the other.
+         */
+        @Nullable
+        private Place behind() {
+            final ServerPlayer from = nearest(life.level(), life.mob.position());
+            if (from == null) return null;
+            final Vec3 way = life.mob.position().subtract(from.position()).multiply(1, 0, 1).normalize();
+            final double left = life.number(settings.get("many"), 1) - came;
+            final int had = places.size();
+            look(way.x, way.z, Math.min(life.number(settings.get("within"), 16), life.number(settings.get("near"), 8) + left * apart()), false);
+            if (places.size() == had) return null;
+            final Place to = places.removeLast(); // looked for anew in the next tick: until then they may have moved
+            return unseen(to.at()) ? to : null;
+        }
+
+        /** Blocks between two that come along one way. */
+        private double apart() {
+            return Math.max(1, 2 * next.getBbWidth());
+        }
+
+        private boolean unseen(final Vec3 at) {
+            final Vec3 middle = at.add(0, next.getBbHeight() / 2, 0);
+            return life.level().players().stream().noneMatch(p -> sees(p, middle) && !covers(p.getEyePosition(), at));
+        }
+
+        /** Whether the body of whoever calls hides one that stands there: both its sides, from its feet to its back. */
+        private boolean covers(final Vec3 eye, final Vec3 at) {
+            final AABB body = life.mob.getBoundingBox();
+            final Vec3 side = new Vec3(eye.z - at.z, 0, at.x - eye.x).normalize().scale(next.getBbWidth() / 2);
+            for (final Vec3 edge : List.of(at.add(side), at.subtract(side))) {
+                if (body.clip(eye, edge).isEmpty() || body.clip(eye, edge.add(0, next.getBbHeight(), 0)).isEmpty()) return false;
+            }
+            return true;
         }
 
         /** Along one way, so many blocks at the most: the farthest it could walk straight from whoever calls, and so back to them. */
@@ -199,7 +250,7 @@ final class Summons {
             final Vec3 at = Life.at(String.valueOf(before));
             if (Tasks.flat(mob, at) > within / 3 && off(life.level(), at) >= off(life.level(), here)) return before;
         }
-        final ServerPlayer from = life.level().players().stream().filter(p -> !p.isSpectator()).min(Comparator.comparingDouble(p -> p.distanceToSqr(mob))).orElse(null);
+        final ServerPlayer from = nearest(life.level(), here);
         final double away = from == null ? Math.toRadians(mob.getYRot() + 90) : Math.atan2(here.z - from.getZ(), here.x - from.getX());
         final Ground land = new Ground(mob);
         for (int i = 1; i <= TRIES; i++) {
@@ -227,19 +278,27 @@ final class Summons {
         return !Double.isNaN(open) && land.room(x, open, z) ? open : Double.NaN;
     }
 
-    /** Blocks from a place to the nearest player who is not merely watching; 999 with none. */
-    private static double off(final ServerLevel level, final Vec3 at) {
-        return level.players().stream().filter(p -> !p.isSpectator()).mapToDouble(p -> Math.sqrt(p.distanceToSqr(at))).min().orElse(999);
+    /** The nearest player who is not merely watching. */
+    @Nullable
+    private static ServerPlayer nearest(final ServerLevel level, final Vec3 at) {
+        return level.players().stream().filter(p -> !p.isSpectator()).min(Comparator.comparingDouble(p -> p.distanceToSqr(at))).orElse(null);
     }
 
-    /** Whether a player looks that way with nothing between. */
+    /** Blocks from a place to them; 999 with none. */
+    private static double off(final ServerLevel level, final Vec3 at) {
+        final ServerPlayer p = nearest(level, at);
+        return p == null ? 999 : Math.sqrt(p.distanceToSqr(at));
+    }
+
     private static boolean seen(final ServerLevel level, final Vec3 at) {
-        for (final ServerPlayer p : level.players()) {
-            final Vec3 eye = p.getEyePosition();
-            final Vec3 to = at.subtract(eye);
-            if (p.isSpectator() || to.lengthSqr() > SEES * SEES || to.dot(p.getViewVector(1)) < 0) continue;
-            if (level.clip(new ClipContext(eye, at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS) return true;
-        }
-        return false;
+        return level.players().stream().anyMatch(p -> sees(p, at));
+    }
+
+    /** Whether they look that way with no block between. */
+    private static boolean sees(final ServerPlayer p, final Vec3 at) {
+        final Vec3 eye = p.getEyePosition();
+        final Vec3 to = at.subtract(eye);
+        if (p.isSpectator() || to.lengthSqr() > SEES * SEES || to.dot(p.getViewVector(1)) < 0) return false;
+        return p.level().clip(new ClipContext(eye, at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
     }
 }

@@ -146,6 +146,7 @@ TEST_WORLD_TESTS['M4'] = {
         if (n > 12 && !/^calm/.test(state())) odd = state()
       }, function () { return false }, function () {
         here('auto')
+        Mind.tell(mob, 'alone', true) // auto lets it howl again too, and that is M12's
         watch(30, nothing, function () { return /^hunt/.test(state()) }, function (hunts) {
           check('stay, auto', function () { return odd == '' && hunts ? true : 'told to stay it went to "' + odd + '"; let go it is in ' + state() }, 'told to stay it hunts nobody; let go again it does')
           shown()

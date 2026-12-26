@@ -149,10 +149,10 @@ TEST_WORLD_TESTS['M9'] = {
         var gores = blows.filter(function (b) { return b.gore }).length
         data.fight = { blows: blows.map(function (b) { return b.at + (b.gore ? 'g' : '') }).join(' '), states: seen, most: most, longestWait: longest }
         check('howl', function () { return seen['hunt.howl'] > 0 ? true : JSON.stringify(seen) }, 'hounds stop to howl as the hunt begins')
+        var ok = kept(blows, 2) // before its text below, which says how many rounds of two it found
         check('turns', function () {
-          var ok = kept(blows, 2)
           return ok !== true ? ok : blows.length - gores >= 6 && data.pairs > 0 && most <= 2 ? true : JSON.stringify(data.fight)
-        }, (blows.length - gores) + ' bites and ' + gores + ' gores in a minute, ' + data.pairs + ' rounds of two')
+        }, (blows.length - gores) + ' bites and ' + gores + ' gores in a minute, ' + (data.pairs || 0) + ' rounds of two')
         check('gore', function () { return gores >= 1 && spoiled.length == 0 ? true : gores + ' gores, bites beside them or a grab at ' + spoiled.join(' ') }, 'it gores among its hounds, and none bites meanwhile, nor while it holds them' + (seen.grab ? '' : ' (it never did)'))
         check('parts', function () { return seen['hunt.there'] > 0 && seen['hunt.feint'] > 0 && seen['hunt.rush'] > 0 && longest <= 120 ? true : longest + ' ticks in one place; ' + JSON.stringify(seen) }, 'they take places, feint and rush; the longest any stood in one was ' + longest + ' ticks')
         cost([true, false, true, false], [])

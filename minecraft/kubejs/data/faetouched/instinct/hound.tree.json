@@ -27,6 +27,7 @@
     "loose_for": { "value": 40, "says": "ticks it circles before it comes again: no fewer than its bite rests" },
     "heel_beyond": { "value": 14, "says": "blocks from its leader at which it goes after it, with nobody to hunt" },
     "leash": { "value": 24, "says": "blocks from its leader at which it leaves the hunt and goes back to it" },
+    "leash_back": { "value": 16, "says": "and so near it takes the hunt up again, if it senses its prey" },
     "chase_after": { "value": 60, "says": "ticks it tries to get to its place before it runs straight at whoever runs from it" },
     "chase_within": { "value": 9, "says": "blocks off at the most for that" },
     "feint_rest": { "value": 40, "says": "ticks from one feint of its own to the next" },
@@ -34,7 +35,8 @@
     "leave_leg": { "value": 24, "says": "blocks it runs at a stretch as it runs off after the hunt it was called to; how soon and how far are in leshy.tree.json" },
     "scatter_for": { "value": 100, "says": "ticks it runs once its leader is dead: as leshy.group.json says" },
     "stand_most": { "value": 80, "says": "ticks it stands in one place at the most: then it runs about and comes to another" },
-    "howl_beyond": { "value": 8, "says": "blocks off at the least for it to stop and howl" }
+    "howl_beyond": { "value": 8, "says": "blocks off at the least for it to stop and howl" },
+    "answer_within": { "value": 9, "says": "blocks from its leader at the most for it to stop as it answers: one that comes up farther off, called by it, answers as it runs, or it would be late for the hunt" }
   },
 
   "facts": {
@@ -125,7 +127,7 @@
       "stays": true,
       "do": [{ "type": "go_to", "to": "prey", "within": 1 }],
       "go": [
-        { "to": "hunt.howl", "when": "(called_hunt < 5 or called_answer < 5) and gap > howl_beyond" },
+        { "to": "hunt.howl", "when": "(called_hunt < 5 or called_answer < 5 and leader_gap < answer_within) and gap > howl_beyond" },
         { "to": "hunt.place", "when": "has(place) and size > 1" },
         { "to": "hunt.loose", "when": "gap - closing * bite_notice < bite_room or going == 'no_way' or going == 'arrived'" }
       ]
@@ -153,7 +155,7 @@
       "do": [{ "type": "go_to", "to": "place", "within": 0.7 }],
       "go": [
         { "to": "hunt.run", "when": "not (has(place) and size > 1)" },
-        { "to": "hunt.howl", "when": "(called_hunt < 5 or called_answer < 5) and gap > howl_beyond" },
+        { "to": "hunt.howl", "when": "(called_hunt < 5 or called_answer < 5 and leader_gap < answer_within) and gap > howl_beyond" },
         { "to": "hunt.there", "when": "going == 'arrived' or going == 'no_way'" },
         { "to": "hunt.chase", "when": "(time_here > chase_after or chasing == 1) and gap < chase_within and part != 'cut_off' and part != 'aside'" }
       ]
@@ -204,6 +206,7 @@
       "do": [{ "type": "go_to", "to": "leader", "within": 5 }],
       "go": [
         { "to": "scatter", "when": "lost < scatter_for" },
+        { "to": "hunt", "when": "has(prey) and has(leader) and leader_gap < leash_back" },
         { "to": "calm", "when": "not has(leader) or leader_gap < 8 or going == 'arrived' or going == 'no_way' and time_here >= 100" }
       ]
     },

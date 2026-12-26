@@ -6,6 +6,7 @@ import dev.acemagex.instinct.world.Look;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +32,8 @@ public final class InstinctClient {
     @Nullable private LocalPlayer seer;
     /** Where they were when it last held them. */
     private Vec3 hand = Vec3.ZERO;
+    /** Whether it held them in the last frame. */
+    private boolean held;
     /** Whether the button that struck the holder is still down. */
     private boolean strikes;
 
@@ -41,6 +44,7 @@ public final class InstinctClient {
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             view.forget();
             seer = null;
+            held = false;
         });
     }
 
@@ -67,6 +71,8 @@ public final class InstinctClient {
             seer = me;
         }
         final Entity holder = holder(me);
+        if (holder != null && !held) hush(game);
+        held = holder != null;
         if (holder != null) hand = me.position();
         else if (view.busy() && !me.position().closerThan(hand, ELSEWHERE)) view.forget();
         if (holder == null && !view.busy()) return;
@@ -84,6 +90,15 @@ public final class InstinctClient {
         me.setXRot(view.pitch());
         me.yRotO += turn; // as the mouse does it: the game draws between the two
         me.xRotO += tilt;
+    }
+
+    /**
+     * The game tells whoever begins to ride which key gets them off, on the screen and to the narrator. In a hand that key does
+     * nothing. It has only just been told, and this frame is the first that would show it.
+     */
+    private static void hush(final Minecraft game) {
+        game.gui.setOverlayMessage(Component.empty(), false);
+        game.getNarrator().clear();
     }
 
     // ---- the blow ----
