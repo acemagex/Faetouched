@@ -50,6 +50,7 @@ final class EditorScene {
         open(d, FXEditor.WINDOW_ID, FXEditor::new, FXProject.TYPE, () -> Bolt.fill(new FXProject()), file);
         d.client(() -> {
             Driver.check("Photon's Add menu lists the moment", PhotonRegistries.FX_OBJECTS.get("spell_moment") == MomentObject.TYPE && MomentObject.TYPE.showInAddMenu());
+            Driver.check("a moment of ours lets its effect take an origin of its own", new MomentObject().followsFxOrigin());
             Driver.check("Photon's hierarchy holds the six moments", editor.runtime.objects.values().stream().filter(o -> o instanceof MomentObject).count() == 6);
             inspect(find("linger"));
         });

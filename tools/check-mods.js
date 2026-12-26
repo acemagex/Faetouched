@@ -4,7 +4,7 @@
 // retired tools/check-mod-coverage.ps1 into Node.js for Windows, macOS, and Linux CI.
 //
 // Usage:
-//   node tools/check-mods.js            standard check (errors on missing deps/tiers; warns on untracked .pw.toml & sources lag)
+//   node tools/check-mods.js            standard check (errors on missing deps/tiers; warns on untracked .pw.toml, sources lag & what our own mods are built against)
 //   node tools/check-mods.js --ci       CI mode (skips local untracked-file check)
 //   node tools/check-mods.js --strict   promote warnings to errors
 //   node tools/check-mods.js --json     structured JSON output
@@ -169,6 +169,29 @@ function checkMods(root, opts = {}) {
       warnings.push(`reference/sources.json: could not compare with modlist.csv (${err.message})`);
     }
   }
+
+  // 5. Our own mods are built against what the pack has: NeoForge by mmc-pack.json, other mods by Prism's index
+  const pinned = [];
+  const text = (...p) => (fs.existsSync(path.join(root, ...p)) ? stripBom(fs.readFileSync(path.join(root, ...p), 'utf8')) : '');
+  const indexDir = path.join(root, 'minecraft', 'mods', '.index');
+  const installed = new Map(); // Modrinth's project -> the version that is installed
+  for (const f of fs.existsSync(indexDir) ? fs.readdirSync(indexDir).filter((x) => x.endsWith('.pw.toml')) : []) {
+    const update = text('minecraft', 'mods', '.index', f).split('[update.modrinth]')[1] || '';
+    const value = (key) => (new RegExp(`^${key} *= *['"]([^'"]+)`, 'm').exec(update) || [])[1];
+    if (value('mod-id')) installed.set(value('mod-id'), value('version'));
+  }
+  const pack = text('mmc-pack.json');
+  const neoforge = pack && ((JSON.parse(pack).components || []).find((c) => c.uid === 'net.neoforged') || {}).version;
+  for (const dir of ['suite', 'fixes']) {
+    const properties = text(dir, 'gradle.properties');
+    const neo = /^neo_version=(\S+)/m.exec(properties);
+    if (neo && neoforge && neo[1] !== neoforge) pinned.push(`${dir}: neo_version ${neo[1]}, the pack has ${neoforge}`);
+    for (const m of properties.matchAll(/^(\w+)_modrinth_coord=maven\.modrinth:([^:\s]+):(\S+)/gm)) {
+      const has = installed.get(m[2]);
+      if (has && has !== m[3]) pinned.push(`${dir}: ${m[1]} ${m[3]}, the pack has ${has}`);
+    }
+  }
+  if (pinned.length) warnings.push(`gradle.properties: built against another version than the pack has (${pinned.join('; ')}) — follow it, then build and test`);
 
   if (opts.strict && warnings.length) {
     for (const w of warnings) errors.push(`[strict] ${w}`);

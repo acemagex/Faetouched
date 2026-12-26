@@ -43,6 +43,7 @@ A spell file is one spell's effects, made in Photon: `assets/<namespace>/heddle_
 - **`charge`, `flight` and `linger`** are held for as long as the caller says, and `fade` follows by itself after the `linger`, or after the `impact` where there is no `linger`. What is in the air at the end lives out its life, for 20 seconds at most: Photon would keep a sprite that a file has frozen for ever.
 - **A `charge` with a `length`** is played faster or slower, so that it is full as the wind-up ends.
 - **Timeline tracks** go with the moment of the object they move, in a control track each clip by its own object. A sound, a post effect or a signal moves none, so it lies in a track group named after its moment, which the file must have.
+- **Far from the world's origin** it stands exactly where the caller says, and moves without a jitter: Photon 2.2.14, the least that Heddle takes, gives each effect an origin of its own there.
 - **After a resource reload,** which throws every particle away, a held moment begins again.
 - `photon_colour` has no say over spell files.
 

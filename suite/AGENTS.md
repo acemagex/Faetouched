@@ -1,6 +1,6 @@
 # Systems Suite — Agent Guide (`suite/`)
 
-This directory is a single multi-project Gradle build (NeoForge 21.1.265, Java 21) producing standalone mods that work inside Faetouched *and* independently in other packs.
+This directory is a single multi-project Gradle build (NeoForge 21.1.268, Java 21) producing standalone mods that work inside Faetouched *and* independently in other packs.
 
 ## Build & Verify
 
