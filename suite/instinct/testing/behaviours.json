@@ -189,6 +189,376 @@
       "name": "area-empty",
       "says": "a creature knows for how long no player has been in its area",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "cross",
+      "says": "over what nothing leads round a creature is offered a crossing, begins it when its tree says so, and goes on where it lands",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-last",
+      "says": "it looks for a crossing only where walking leads nowhere or a long way round",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-over",
+      "says": "a crossing is told once that it is over, however it ended",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-gives-up",
+      "says": "where none is offered it says that there is no way, and does not ask on and on",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-area",
+      "says": "no crossing leads out of its area",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "closing",
+      "says": "a creature knows how fast someone comes nearer or goes off",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "clip-carries",
+      "says": "a clip that carries its body takes it straight ahead at the clip's own speed",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit",
+      "says": "a blow falls at its mark, not before",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-once",
+      "says": "a blow falls once, however long its reach is over them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-pushes",
+      "says": "a blow pushes whom it hurts the way the creature faces",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-then",
+      "says": "the outcome a blow names runs once on whom it hurt",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "since-struck",
+      "says": "a creature knows how long ago its last blow hurt someone",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-through-nothing",
+      "says": "no blow goes through a wall",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-wide",
+      "says": "a blow that says how wide it is strikes nobody further to the side",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "carries-no-further",
+      "says": "no clip carries its body over an edge or into a wall",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-halt",
+      "says": "one whose crossing begins from standing can be asked to stand before the edge",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-above",
+      "says": "right under whom it comes to, it looks for a crossing before it takes itself for there",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-halt-ends",
+      "says": "asking it to stand does not hold it for good",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-late",
+      "says": "a look for a crossing takes no more of a tick than the time for looks, all creatures together, however long it is",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-goes-on",
+      "says": "a look that is not done goes on in the next tick, and the creature runs on meanwhile",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-shared",
+      "says": "creatures that look at once share the time for looks, whoever comes first",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-hop",
+      "says": "a tick in the air does not end a look that goes on",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-aside",
+      "says": "a look ends when whom it is for moves well aside or comes over",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-ahead",
+      "says": "a look is told how far its creature comes in a tick, along the line that it is sent",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java"
+    },
+    {
+      "name": "cross-turns",
+      "says": "one whose goal has moved aside turns to it before it looks anew",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-round",
+      "says": "one whose long looks were in vain takes the way round at once",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "cross-comes-on",
+      "says": "one that stands while it looks comes on between its looks, and gives up only at the edge",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "chase",
+      "says": "one who runs away a little slower than a creature runs is caught",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "ways-shared",
+      "says": "a crowd that sets out at once looks for its ways a few in a tick",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
+      "name": "pack-turns",
+      "says": "members of a group strike one at a time, no more in a round than fit",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-turn-ends",
+      "says": "a turn ends with the state that holds it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-prey",
+      "says": "whoever follows hunts whom its leader hunts",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "pack-calls",
+      "says": "a group calls as its hunt begins, and each answers",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "play-calls",
+      "says": "a clip can give one of its group's calls as it begins",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "hit-no-push",
+      "says": "a blow whose push is a written 0 moves nobody",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "pack-land",
+      "says": "a place is where its kind can stand",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-beside",
+      "says": "a leader dies, and whoever hunts the same prey beside it with no leader falls apart with its own",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-lost",
+      "says": "a leader that dies leaves disorder behind",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "pack-follows",
+      "says": "one without a leader joins one that comes near",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-first",
+      "says": "the groups a server reads as it starts are at work with nothing loaded again",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "pack-still",
+      "says": "one that acts no more keeps no turn",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "way-asked",
+      "says": "a way asked for by anyone else changes nothing of where it goes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "pack-meets",
+      "says": "two groups with no leader of the kind that leads become one where they meet",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-looks",
+      "says": "however many groups hunt, one looks who does what in a tick, and none waits long",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "pack-strays",
+      "says": "one that is far from its leader follows it no more",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "summon-comes",
+      "says": "whoever is called in comes a moment after the call, and one after another",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-looks",
+      "says": "for a place for whoever is called in, one way is looked along in a tick",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-place",
+      "says": "whoever is called in comes neither near whoever called it nor near a player",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-file",
+      "says": "where there is one way only, whoever is called in comes along it, one before the other",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-unseen",
+      "says": "whoever is called in comes up where no player sees it, and with no such place not at all",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-hidden",
+      "says": "with no other place out of sight, whoever is called in comes up behind a leg of whoever called it, not in the gap between two",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-beside",
+      "says": "whoever is called in comes up no farther from a player than whoever called it, where such a place is out of sight",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-far",
+      "says": "with every near place in sight of one of two players, whoever is called in comes from farther off, where neither sees it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-runs-in",
+      "says": "whoever is called in belongs to whoever called it from farther off than others would, and runs in",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "summon-rises",
+      "says": "with no place out of sight at all, whoever is called in comes up out of the ground, and has no mind and no group until it is out",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Rising.java"
+    },
+    {
+      "name": "summon-earth",
+      "says": "nobody comes up out of what is no solid block",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Rising.java"
+    },
+    {
+      "name": "summon-most",
+      "says": "no more come than make the most it may have, those that strayed counted",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-own",
+      "says": "whoever is called in answers, and is at home where whoever called it is",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "summon-leaves",
+      "says": "whoever was called in leaves a while after its hunt, though whoever called it is gone, and at the latest before a player's eyes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-off",
+      "says": "whoever was called in runs off when the hunt is over and is gone out of sight, and nobody else is",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-kept",
+      "says": "one that was called in and that a player named stays for good",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-unload",
+      "says": "whoever was called in does not come back with its land, and leaves no seat taken",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "summon-kind",
+      "says": "a tree that calls in what no mod has is refused",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Trees.java"
+    },
+    {
+      "name": "grip-reach",
+      "says": "its hand closes on nobody who is out of its reach, behind it, or behind a wall",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
+    },
+    {
+      "name": "grip-keeps",
+      "says": "whom it holds goes along with it, though they hold the key to climb down",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "grip-breaks",
+      "says": "whoever is in its hand frees themselves by hurting it, and nobody else does",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "grip-told",
+      "says": "every client is told whom it holds",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java"
+    },
+    {
+      "name": "grip-lost",
+      "says": "one who can no longer be hurt, dies or is sent elsewhere is out of its hand",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "grip-leaves",
+      "says": "one who leaves the game is let go before the game saves them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
+    },
+    {
+      "name": "grip-seat",
+      "says": "the seat is gone once its hand is empty",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "throw",
+      "says": "whom it throws flies",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "throw-wall",
+      "says": "a wall that stops whoever was thrown hurts them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "throw-aslant",
+      "says": "a trunk they meet aslant hurts them too, though they slide on along it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/way/Flight.java"
+    },
+    {
+      "name": "wall-near",
+      "says": "a wall is as high as was asked for, and a step is none",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
     }
   ]
 }

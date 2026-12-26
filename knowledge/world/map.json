@@ -130,7 +130,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.30.0): 24 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.30.0): 25 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-26",
@@ -204,6 +204,23 @@
         "fixes/src/main/java/net/faetouched/fixes/fix/registrate/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/signature/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/zombieawareness/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "fixes/docs/start-races.md": {
+      "id": "fixes/docs/start-races.md",
+      "title": "Faetouched Fixes: Mods That Collide at the Start",
+      "summary": "renderer_registration_lock: mods register renderers one after the other, so a start no longer stops now and then in EntityRenderers.register.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-26",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"
@@ -1422,7 +1439,7 @@
     "knowledge/gameplay/suite-roadmap/haft-and-helm.md": {
       "id": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "title": "Haft and Helm (Phase 5 Equipment Mod)",
-      "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings.",
+      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
@@ -3241,7 +3258,7 @@
       "summary": "A shader pack loader compatible with most OptiFine shader packs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "minecraft/config/iris.properties",
@@ -3727,21 +3744,24 @@
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.",
+      "summary": "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
         "minecraft/kubejs/server_scripts/faetouched_haft.js",
         "minecraft/kubejs/data/faetouched/haftandhelm/**",
+        "minecraft/kubejs/data/faetouched/qualia/quale/haft_*.json",
         "prototypes/haft/commands.json"
       ],
       "depends_on": [
         "suite/haftandhelm/docs/index.md"
       ],
-      "relates_to": []
+      "relates_to": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ]
     },
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
@@ -3971,7 +3991,7 @@
       "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4009,7 +4029,7 @@
       "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
@@ -4047,7 +4067,9 @@
         "minecraft/kubejs/server_scripts/test_world/tests/m2_leshy_leap.js",
         "tools/test-mob-export.js",
         "tools/test-mob-paces.js",
-        "tools/test-leshy-leap.js"
+        "tools/test-leshy-leap.js",
+        "tools/test-leshy-moves.js",
+        "tools/test-hound-moves.js"
       ],
       "depends_on": [
         "suite/tendon/docs/data-formats.md"

@@ -29,6 +29,7 @@
       "symptoms": {
         "works": false,
         "flies": {
+          "piece": "head",
           "shows": "minecraft:iron_ingot",
           "back_to": "loose"
         }

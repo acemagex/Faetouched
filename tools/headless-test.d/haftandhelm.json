@@ -5,7 +5,20 @@
     "faetouched:axe_head": "as faetouched:edge",
     "faetouched:haft": "as faetouched:edge",
     "faetouched:hilt": "as faetouched:edge",
-    "faetouched:finish": "as faetouched:edge"
+    "faetouched:finish": "as faetouched:edge",
+    "faetouched:wedge": "as faetouched:edge",
+    "faetouched:glue": "as faetouched:edge",
+    "faetouched:cloth": "as faetouched:edge",
+    "faetouched:lining": "as faetouched:edge",
+    "faetouched:cords": "as faetouched:edge",
+    "faetouched:plate": "as faetouched:edge",
+    "faetouched:mail": "as faetouched:edge",
+    "faetouched:rust": "as faetouched:edge",
+    "faetouched:damp": "as faetouched:edge",
+    "faetouched:doublet": "as faetouched:edge",
+    "faetouched:cap": "as faetouched:edge",
+    "faetouched:haft_cloth": "a quale (kubejs/data/faetouched/qualia/quale/haft_cloth.json), named by Haft and Helm's cause and trait files. No registry holds one; prototypes/haft/commands.json checks that a lining's is read",
+    "faetouched:haft_dye": "as faetouched:haft_cloth"
   },
   "modNames": {
     "haftandhelm": {
@@ -15,7 +28,8 @@
       ],
       "names": [
         "right_tool",
-        "part_state"
+        "part_state",
+        "wet"
       ]
     }
   }

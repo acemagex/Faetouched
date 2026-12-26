@@ -4,12 +4,27 @@
     "haft_part": {
       "schema": "part.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/part",
-      "world": ["states.from", "most", "can_lose", "states.symptoms.mining_speed", "states.symptoms.damage", "states.symptoms.works", "states.symptoms.rattle", "states.symptoms.slips", "states.symptoms.flies", "states.symptoms.sound"]
+      "world": ["states.from", "most", "can_lose", "states.symptoms.mining_speed", "states.symptoms.damage", "states.symptoms.protection", "states.symptoms.attributes", "states.symptoms.gap", "states.symptoms.gap.sound", "states.symptoms.works", "states.symptoms.rattle", "states.symptoms.slips", "states.symptoms.flies", "states.symptoms.flies.piece", "states.symptoms.sound"]
     },
     "haft_tool": {
       "schema": "tool.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/tool",
       "world": ["items", "parts", "abilities"]
+    },
+    "haft_piece": {
+      "schema": "piece.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/haftandhelm/piece",
+      "world": ["items", "place", "shape", "parts", "mining_speed", "too_hard", "attributes", "against", "pricks", "out_with", "sound"]
+    },
+    "haft_trait": {
+      "schema": "trait.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/haftandhelm/trait",
+      "world": ["name", "places", "when", "attributes", "against", "pricks"]
+    },
+    "haft_build": {
+      "schema": "build.schema.json",
+      "pack": "minecraft/kubejs/data/faetouched/haftandhelm/build",
+      "world": ["of", "may_have", "makes", "components"]
     },
     "haft_mend": {
       "schema": "mend.schema.json",
@@ -19,7 +34,7 @@
     "haft_cause": {
       "schema": "cause.schema.json",
       "pack": "minecraft/kubejs/data/faetouched/haftandhelm/cause",
-      "world": ["on=break_block", "on=hit", "on=use_on_block", "on=damage", "tools", "when", "wear"]
+      "world": ["on=break_block", "on=hit", "on=use_on_block", "on=struck", "on=worn", "on=damage", "tools", "by", "when", "wear"]
     }
   }
 }

@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.30.0): 24 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.30.0): 25 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-26
@@ -20,16 +20,17 @@ Compatibility and performance patches (`faetouched_fixes`, `net.faetouched.fixes
 | Doc | Scope |
 |---|---|
 | [architecture.md](architecture.md) | `FixGate`, switches, verify mode, Mixin extensions, reporting |
-| [runtime-and-ui.md](runtime-and-ui.md) | 10 active runtime, UI and startup patches |
-| [item-losses.md](item-losses.md) | Mods that delete players' items |
-| [cancelled-hits.md](cancelled-hits.md) | Cancelled hits a creature remembers |
-| [worldgen-and-c2me.md](worldgen-and-c2me.md) | 4 worldgen patches, 1 dormant, 2 parked |
-| [less-memory.md](less-memory.md) | 2 fixes for mods that use much memory |
+| [runtime-and-ui.md](runtime-and-ui.md) | Runtime, UI and startup |
+| [item-losses.md](item-losses.md) | Lost items |
+| [start-races.md](start-races.md) | Mods that collide at the start |
+| [cancelled-hits.md](cancelled-hits.md) | Cancelled hits |
+| [worldgen-and-c2me.md](worldgen-and-c2me.md) | Worldgen and previews |
+| [less-memory.md](less-memory.md) | Mods that use much memory |
 | [immersive-portals.md](immersive-portals.md) | 7 fixes for Immersive Portals `6.0.7`; what stays broken |
-| [flywheel-helpers.md](flywheel-helpers.md) | Flywheel's helper threads, `/flywheel_helpers` |
+| [flywheel-helpers.md](flywheel-helpers.md) | Flywheel's helper threads |
 | [far-land-shaders.md](far-land-shaders.md) | Shaders beside Distant Horizons |
 | [beside-distant-horizons.md](beside-distant-horizons.md) | Unium and threads beside Distant Horizons |
-| [development.md](development.md) | Building, testing and installing fixes |
+| [development.md](development.md) | Building and testing |
 
 ## Fix Status Matrix (`Fixes.java`)
 
@@ -54,24 +55,25 @@ Compatibility and performance patches (`faetouched_fixes`, `net.faetouched.fixes
 | `chunksfadein_far_land_shaders` | client | **Active** | `chunksfadein 3.0.30-1.21`, `iris 1.8.14-beta.1`, `distanthorizons 3.5.0` | [page](far-land-shaders.md) |
 | `unium_beside_dh` | both | **Active** | `unium 2.1`, `c2me`, `distanthorizons 3.5.0` | [page](beside-distant-horizons.md) |
 | `dh_threads_from_file` | both | **Active** | `distanthorizons 3.5.0` | [page](beside-distant-horizons.md) |
+| `renderer_registration_lock` | client | **Active** | `minecraft 1.21.1` | [start-races](start-races.md) |
 | `bettercaves_world_floor` | both | **Active** | `bettercaves 3.1.7` | [page](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | **Active** | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [page](worldgen-and-c2me.md) |
 | `structurify_height_cache` | both | **Active** | `structurify 2.0.43` | [page](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | **Active** | `neoforge 21.1.265 / 21.1.268` | [cancelled-hits](cancelled-hits.md) |
 | `flywheel_helpers` | client | **Active** | `flywheel 1.0.6` (in Create `6.0.10`) | [flywheel-helpers](flywheel-helpers.md) |
-| `immersive_portals_sodium` | client | **With the mod** | `immersive_portals_core 6.0.7`, `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
-| `immersive_portals_nested` | client | **With the mod** | `immersive_portals_core 6.0.7` | [page](immersive-portals.md) |
-| `immersive_portals_flywheel` | client | **With the mod** | `immersive_portals_core 6.0.7`, `flywheel 1.0.6` | [page](immersive-portals.md) |
-| `immersive_portals_culling` | client | **With the mod** | `immersive_portals_core 6.0.7`, `entityculling 1.12.3` | [page](immersive-portals.md) |
-| `immersive_portals_lightmap` | client | **With the mod** | `immersive_portals_core 6.0.7`, `badoptimizations 3.0.1` | [page](immersive-portals.md) |
-| `immersive_portals_far_land` | both | **With the mod** | `immersive_portals_core 6.0.7`, `unium 2.1` | [page](immersive-portals.md) |
-| `immersive_portals_crossing_events` | both | **With the mod** | `immersive_portals_core 6.0.7` | [page](immersive-portals.md) |
+| `immersive_portals_sodium` | client | **With the mod** | `immersive_portals_core`, `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
+| `immersive_portals_nested` | client | **With the mod** | `immersive_portals_core` | [page](immersive-portals.md) |
+| `immersive_portals_flywheel` | client | **With the mod** | `immersive_portals_core`, `flywheel 1.0.6` | [page](immersive-portals.md) |
+| `immersive_portals_culling` | client | **With the mod** | `immersive_portals_core`, `entityculling 1.12.3` | [page](immersive-portals.md) |
+| `immersive_portals_lightmap` | client | **With the mod** | `immersive_portals_core`, `badoptimizations 3.0.1` | [page](immersive-portals.md) |
+| `immersive_portals_far_land` | both | **With the mod** | `immersive_portals_core`, `unium 2.1` | [page](immersive-portals.md) |
+| `immersive_portals_crossing_events` | both | **With the mod** | `immersive_portals_core` | [page](immersive-portals.md) |
 | `c2me_opencl_lithostitched` | both | **Dormant** | `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl`, `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `litho_cellular_cells` | both | **Parked** | `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `surface_stored_biomes` | both | **Parked** | `minecraft 1.21.1`, `lithostitched 1.8.1`, `biomeswevegone 2.6.3` | [page](worldgen-and-c2me.md) |
 
-**Retired:** `createbetterfps_sodium_push` (in the mod since `1.1.6`), `emi_accelerator_registry_key` (the mod is gone).
+**Retired:** `createbetterfps_sodium_push` (in the mod since `1.1.6`), `emi_accelerator_registry_key` (mod gone).
 
 ## Sources
 
-- Archived v1 monolith & playbook: [faetouched_fixes.md](../../knowledge/archive/fixes-v1/faetouched_fixes.md), [faetouched-fixes-playbook.md](../../knowledge/archive/fixes-v1/faetouched-fixes-playbook.md).
+- Archived v1: [faetouched_fixes.md](../../knowledge/archive/fixes-v1/faetouched_fixes.md), [faetouched-fixes-playbook.md](../../knowledge/archive/fixes-v1/faetouched-fixes-playbook.md).

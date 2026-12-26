@@ -17,6 +17,15 @@
     },
     "empty": {
       "type": "area_empty"
+    },
+    "caller": {
+      "type": "caller"
+    },
+    "going": {
+      "type": "going"
+    },
+    "crossing": {
+      "type": "crossing"
     }
   },
   "states": {
@@ -27,6 +36,10 @@
       },
       "stays": true,
       "go": [
+        {
+          "to": "come",
+          "when": "has(caller)"
+        },
         {
           "to": "sees",
           "when": "has(prey)"
@@ -45,6 +58,10 @@
       "stays": true,
       "go": [
         {
+          "to": "come",
+          "when": "has(caller)"
+        },
+        {
           "to": "calm",
           "when": "not has(prey)"
         }
@@ -58,8 +75,72 @@
       "stays": true,
       "go": [
         {
+          "to": "come",
+          "when": "has(caller)"
+        },
+        {
           "to": "calm",
           "when": "empty < 40"
+        }
+      ]
+    },
+    "come": {
+      "says": "Goes to whoever calls it.",
+      "while": {
+        "pace": "walk",
+        "ways": [
+          "walk",
+          "leap"
+        ]
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller"
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller) or going == 'arrived'"
+        },
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        },
+        {
+          "to": "come.over",
+          "when": "crossing == 'leap'"
+        }
+      ],
+      "start": "come.walk"
+    },
+    "come.walk": {
+      "says": "Walks.",
+      "stays": true
+    },
+    "come.over": {
+      "says": "Crosses what it cannot walk.",
+      "commits": true,
+      "do": [
+        {
+          "type": "cross"
+        }
+      ],
+      "then": "come.walk",
+      "otherwise": "calm"
+    },
+    "stuck": {
+      "says": "Cannot get there.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
         }
       ]
     }
