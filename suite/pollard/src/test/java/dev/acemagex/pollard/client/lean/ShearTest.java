@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.acemagex.pollard.client.lean.Leaning.Slant;
 import dev.acemagex.pollard.rules.Bend;
 import dev.acemagex.pollard.rules.Lean;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -41,7 +40,7 @@ class ShearTest {
     @Test
     void onlyWhereTheCornersAreChanges() {
         final BakedQuad before = side();
-        final BakedQuad after = Shear.moved(before, new Slant(BEND, 4)::at);
+        final BakedQuad after = Shear.moved(before, BEND.wood(4)::slant);
         assertArrayEquals(side().getVertices(), before.getVertices(), "the model's own face was changed");
         for (int c = 0; c < 4; c++) {
             assertEquals(corner(before, c).y, corner(after, c).y);
@@ -56,8 +55,8 @@ class ShearTest {
     @Test
     void oneBlockEndsWhereTheNextBegins() {
         for (int up = 0; up < 40; up++) {
-            final BakedQuad below = Shear.moved(side(), new Slant(BEND, up)::at);
-            final BakedQuad above = Shear.moved(side(), new Slant(BEND, up + 1)::at);
+            final BakedQuad below = Shear.moved(side(), BEND.wood(up)::slant);
+            final BakedQuad above = Shear.moved(side(), BEND.wood(up + 1)::slant);
             for (final int[] meet : new int[][] {{0, 1}, {3, 2}}) {
                 final Vec3 top = corner(below, meet[0]).add(BEND.at(up)).subtract(0, 1, 0);
                 final Vec3 bottom = corner(above, meet[1]).add(BEND.at(up + 1));
@@ -69,6 +68,6 @@ class ShearTest {
     /** The light a corner gets is worked out while the wood is slanted and not yet moved: so little changes it by little. */
     @Test
     void withinABlockTheSlantIsSmall() {
-        for (int up = 0; up < 40; up++) assertTrue(new Slant(BEND, up).at(1).length() < 0.125, "at " + up);
+        for (int up = 0; up < 40; up++) assertTrue(BEND.wood(up).slant(1).length() < 0.125, "at " + up);
     }
 }

@@ -9,7 +9,7 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
-# Two client-only mixins, by which a tree's blocks are drawn as the tree leans (docs/leaning.md).
+# Client-only mixins, by which a tree's blocks are drawn, picked and outlined as the tree leans (docs/leaning.md).
 [[mixins]]
 config="pollard.mixins.json"
 
