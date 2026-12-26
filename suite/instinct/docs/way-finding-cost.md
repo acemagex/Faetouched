@@ -25,7 +25,7 @@ relates_to:
 
 - **One creature alone has its answer after a tick or two** where a way is there. Over 70 blocks that is 10 ticks at the most for a humanoid or a hound, and 4 on average for the Leshy.
 - **The long waits are searches that find nothing.** They take 3 to 12 times as long as those that find a way, and the Leshy's over 20 blocks forty times.
-- **Only the first has to:** what a look in vain has learnt [is kept](#what-a-look-in-vain-leaves-behind) for whoever is like it. The figures here are from before that.
+- **Only the first has to:** what a look in vain has learnt [is kept](#what-a-look-in-vain-leaves-behind) for whoever is like it and only walks, wades and steps off. The figures here are from before that.
 - **Forty that ask at once** share the same millisecond of a tick and have their answers within 65 ticks.
 - **For a humanoid or a hound the land costs about as much as the search:** the making of cubes is a third to three fifths of both where a way is there. Over 70 blocks it is a fifth for the Leshy.
 - **So the cubes are kept:** over land whose cubes are there already a look takes a fifth less time for the Leshy, and half for the others.
@@ -85,24 +85,25 @@ It begins with an empty map, and nobody else asks. Milliseconds in all, and the 
 
 A look that finds nothing because it saw every place that its body can come to has learnt all there is to learn there. `Reaches` keeps those places for each level, and `Scout` tells them to whoever looks next.
 
-- **Who is told:** a body that stands on one of the places and is like the first in width, height, step, depths, moves, limbs and area. Its pace, its turn and its goal may be others.
-- **What it does with that:** it looks through the places for one that is near enough to its goal, which reads no land. If there is none it goes to the nearest, where a look of its own would have led it too. If there is one, it looks for its way as ever.
+- **Who is told:** a body that stands on one of the places and is like the first in width, height, step, depths, limbs and area. Its pace, its turn and its goal may be others. So may its map, unless it goes on where the first one's was cut off.
+- **What it does with that:** it looks through the places for one that is near enough to its goal, which reads no land. If there is none it goes to the nearest. If there is one, it looks for its way as ever, and waits for nobody once it has come to where the first began: one in a pit of that land may not get up there.
+- **With limbs it is not quite exact:** whether a foot finds hold hangs on the side it came from, and that on the goal. Of 851 looks over made-up land that were told, one stopped a block short of a goal it could have reached, and 16 came up to a block less near. So this is forgotten 200 ticks after it was learnt, however much it is of use. Of 3,143 without limbs none came less near.
 - **It is forgotten** within twenty ticks once a cube that was read for it is another, so a bridge or an open door counts at once; after a minute in which nobody asked; and where eight newer ones are there.
-- **Of a pack that asks at once one looks:** from 100 places on (a placeholder) a look lets its turns pass while an earlier one like it is at work on the same land. It has the same answer when that one is done. It waits for none that was stopped or has had no turn for four ticks.
-- **Not kept:** a look that broke off at its limit of places, one over land that changed meanwhile, one that began outside its area, and those of a body that leaps or climbs only where nothing else leads on, since it looks for such ways toward its goal alone.
+- **Of a pack that asks at once one looks:** from 100 places on (a placeholder) a look lets its turns pass while an earlier one like it is at work on the same land, for a goal within 8 blocks of its own (a placeholder). It goes on as soon as anything new was learnt, and waits for none that was stopped or has had no turn for four ticks. Whoever is far from every player waits for none.
+- **Not kept:** a look that broke off at its limit of places, one over land that changed meanwhile, one that began outside its area, and those of a body that does more than walk, wade and step off. A leap is looked for toward the goal alone, and how far a climb looks over the end of a map nobody knows but the climb. **In the game no body with a `way` does more yet** (such a tree is refused), but the shipped Leshy and hound are to leap one day, and gain nothing from this then.
 
-Forty hunt one player over made-up land for a minute (`node tools/instinct.js chase`), without that and with it. What it changed most:
+Forty hunt one player over made-up land for a minute (`node tools/instinct.js chase`), their bodies without leaps and climbs, before that and with it. What it changed most:
 
 | Hunters, land | places looked at in a second | ms of looking in a second |
 |---|---|---|
-| hounds, overhangs and a stream | 28,600, now 700 | 20.1, now 1.4 |
-| Leshys, houses | 3,990, now 520 | 4.2, now 1.1 |
-| hounds, terraces | 3,740, now 460 | 2.3, now 0.5 |
-| humanoids, terraces | 3,650, now 330 | 2.3, now 0.3 |
-| Leshys, terraces | 3,390, now 510 | 3.7, now 1.1 |
-| Leshys, overhangs and a stream | 2,050, now 1,410 | 3.4, now 2.2 |
+| hounds, overhangs and a stream | 28,600, now 700 | 20.1, now 1.3 |
+| Leshys, houses | 3,990, now 600 | 4.2, now 1.2 |
+| hounds, terraces | 3,740, now 480 | 2.3, now 0.5 |
+| humanoids, terraces | 3,650, now 360 | 2.3, now 0.4 |
+| Leshys, terraces | 3,390, now 600 | 3.7, now 1.0 |
+| Leshys, overhangs and a stream | 2,050, now 1,410 | 3.4, now 2.0 |
 
-Where nearly every look finds its way nothing changes. Each of 4,051 looks in vain was held against a search alone, and none had said wrongly that there is no way.
+Where nearly every look finds its way nothing changes.
 
 ## One sum for all
 
@@ -138,6 +139,15 @@ Every way found is then gone by a creature of the game, with the game's own coll
 
 - **In seven earlier runs one or two did not,** both in the lush cave. A hound finds that lava has flowed over its way between the search and its turn to set out, so a new search rightly finds none (the line `no way now` names the blocks that changed). A humanoid, once, was walled in where it was to begin. Its land was not compared, so the cause is unproven.
 - **They run against something** in 1 tick of 150, two thirds of that in the lush cave, and nearly all of it in the air: on a stair down under a low roof the head meets the roof's edge until the body has fallen far enough, about four ticks a stair. The search takes a step down to be done at once.
+
+## Measured, and left out
+
+Figures of 2026-12-26, from the forty hunters above. All their looks together now take 0.02 to 2 ms of each second, which is 0.2 % of the server's time at the most. Following their ways takes 0.5 to 3.5 ms, about 4 µs a tick for a Leshy, nearly four fifths of it for laying the box along a line.
+
+- **Another processor core:** it could take those 2 ms off the server, and answer a first look in vain sooner: over 69 blocks it is up to 10 ms of work, so about 10 ticks for one that is alone in the line. But the cubes are made on the server's thread, and over land that nobody has asked for yet such a look stops for up to 72 of them. Worth another look once creatures of the pack go by it and `/instinct cost` shows them.
+- **One map of arrows for a pack:** a look that finds a way sees 5 to 70 places. A map laid out from the prey must see all the land as far as the farthest hunter, some 2,800 places for 30 blocks, and again each time the prey has moved on.
+- **What a body can do at a place, kept with the cube:** one table for each size of body, made anew with each change, to save a part of those 2 ms.
+- **A weight that follows how rough the land has proved,** as MineColonies does it: tried over a hundred lands of each kind, up to one and a half times and twice as shipped. Only Leshys on terraces gained: 2.1 and 1.5 ms a search for 5.0, over ways that take 7 and 14 % longer. Among the forty hunters nobody did.
 
 ## What it does not say
 

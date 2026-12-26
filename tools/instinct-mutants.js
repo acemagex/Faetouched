@@ -154,7 +154,7 @@ const MUTANTS = [
   { name: 'budget: all weigh the same', file: BUDGET,
     from: 'turn * p.who.weight() * every', to: 'turn * every', expect: 'BudgetTest' },
   { name: 'budget: whoever is far off is not made to wait for the others', file: BUDGET,
-    from: 'if (far ? tick - p.had < every : every > 1) {', to: 'if (tick - p.had < every && every > 1) {', expect: 'BudgetTest' },
+    from: 'if ((far ? tick - p.had < every : every > 1) ||', to: 'if (tick - p.had < every && every > 1 ||', expect: 'BudgetTest' },
   { name: 'budget: whoever is far off has short turns', file: BUDGET,
     from: 'turn * p.who.weight() * every', to: 'turn * p.who.weight()', expect: 'BudgetTest' },
   { name: 'budget: whoever left still has turns', file: BUDGET,
@@ -581,7 +581,7 @@ const MUTANTS = [
   { name: 'reach: from outside its area it leaves what those inside may not do', file: WAY + 'Search.java',
     from: ' && (edge == null || inside(edge, x(first), y(first), z(first)))', to: '', expect: 'ReachTest' },
   { name: 'reach: told of land, it goes to the nearest place though its goal can be reached', file: WAY + 'Search.java',
-    from: '            if (there(px, py, pz)) {\n                known = null;\n                return;\n            }\n', to: '', expect: 'ReachTest' },
+    from: '            if (there(px, py, pz)) {\n                on = known;\n                known = null;\n                return;\n            }\n', to: '', expect: 'ReachTest' },
   { name: 'reach: told of land, it ends beside the edge of its area', file: WAY + 'Search.java',
     from: '            if (area != null && !inside(area, px, py, pz)) continue;\n            if (there(', to: '            if (there(', expect: 'ReachTest' },
   { name: 'reach: told of land where it does not stand, it goes by that', file: WAY + 'Search.java',
@@ -599,9 +599,9 @@ const MUTANTS = [
   { name: 'reach: one that falls deeper is told what others know', file: WAY + 'Going.java',
     from: 'new Reach.Kind(body.wide, low, step, wade, drop,', to: 'new Reach.Kind(body.wide, low, step, wade, 0,', expect: 'ReachTest' },
   { name: 'reach: one that climbs is told what others know', file: WAY + 'Going.java',
-    from: 'near.contains(walks), moves, body.limbs, edge);', to: 'near.contains(walks), List.of(), body.limbs, edge);', expect: 'ReachTest' },
+    from: 'for (final Way w : near) if (!(w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop)) return null;', to: '', expect: 'ReachTest' },
   { name: 'reach: one that keeps to another area is told what others know', file: WAY + 'Going.java',
-    from: 'moves, body.limbs, edge);', to: 'moves, body.limbs, null);', expect: 'ReachTest' },
+    from: 'near.contains(walks), body.limbs, edge);', to: 'near.contains(walks), body.limbs, null);', expect: 'ReachTest' },
   { name: 'reach: of one that leaps only toward its goal something is kept', file: WAY + 'Going.java',
     from: '        if (!dear.isEmpty()) return null;\n', to: '', expect: 'ReachTest' },
   { name: 'reach: whoever sees farther is told that the land ends', file: WAY + 'Reach.java',
@@ -609,7 +609,7 @@ const MUTANTS = [
   { name: 'reach: what is known outlasts the land', file: WAY + 'Reaches.java',
     from: '                if (!k.reach.lasts(land)) {', to: '                if (false) {', expect: 'ReachTest' },
   { name: 'reach: what is known is kept for good', file: WAY + 'Reaches.java',
-    from: 'if (now - k.used > KEPT) {', to: 'if (false) {', expect: 'ReachTest' },
+    from: 'return now - used > KEPT || !reach', to: 'return !reach', expect: 'ReachTest' },
   { name: 'reach: each look over the same land is kept beside the last', file: WAY + 'Reaches.java',
     from: '        all.removeIf(k -> reach.over(k.reach));\n', to: '', expect: 'ReachTest' },
   { name: 'reach: of a pack that asks at once all look', file: WAY + 'Scout.java',
@@ -623,7 +623,45 @@ const MUTANTS = [
   { name: 'reach: one waits for another over other land', file: WAY + 'Scout.java',
     from: ' && search.meets(other.search)', to: '', expect: 'ReachTest' },
   { name: 'reach: a line in which all wait never ends its tick', file: BUDGET,
-    from: ' || p.who.waits()) {', to: ') {', expect: 'BudgetTest' },
+    from: ' || every <= 1 && p.who.waits()) {', to: ') {', expect: 'BudgetTest' },
+  { name: 'reach: it does not know that its map ended at the least x', file: WAY + 'Reach.java',
+    from: 'cut[0] |= x(i) - back < kx;', to: '', expect: 'ReachTest' },
+  { name: 'reach: it does not know that its map ended at the greatest x', file: WAY + 'Reach.java',
+    from: 'cut[1] |= x(i) - cells / 2 + cells + feet >= kx + land.wide * Floors.BLOCK;', to: '', expect: 'ReachTest' },
+  { name: 'reach: it does not know that its map ended at the least y', file: WAY + 'Reach.java',
+    from: 'cut[2] |= y(i) - down < ky;', to: '', expect: 'ReachTest' },
+  { name: 'reach: it does not know that its map ended at the greatest y', file: WAY + 'Reach.java',
+    from: 'cut[3] |= y(i) + up >= ky + land.high * Floors.CUBE;', to: '', expect: 'ReachTest' },
+  { name: 'reach: it does not know that its map ended at the least z', file: WAY + 'Reach.java',
+    from: 'cut[4] |= z(i) - back < kz;', to: '', expect: 'ReachTest' },
+  { name: 'reach: it does not know that its map ended at the greatest z', file: WAY + 'Reach.java',
+    from: 'cut[5] |= z(i) - cells / 2 + cells + feet >= kz + land.deep * Floors.BLOCK;', to: '', expect: 'ReachTest' },
+  { name: 'reach: of feet that hung over the end of its map it does not know', file: WAY + 'Reach.java',
+    from: 'feet = Math.max(feet, (int) Math.ceil(Math.hypot(l.ahead(), l.left()) + l.reach()));', to: '', expect: 'ReachTest' },
+  { name: 'reach: one with feet is told what others know', file: WAY + 'Going.java',
+    from: 'near.contains(walks), body.limbs, edge);', to: 'near.contains(walks), List.of(), edge);', expect: 'ReachTest' },
+  { name: 'reach: told of land, its map grows wider than a map may be', file: WAY + 'Reach.java',
+    from: '&& map.fits(land) && about(', to: '&& about(', expect: 'ReachTest' },
+  { name: 'reach: what knows less takes the place of what knows more', file: WAY + 'Reach.java',
+    from: 'land.holds(other.land) && ', to: '', expect: 'ReachTest' },
+  { name: 'reach: what is known of a body with limbs is kept as long as it is of use', file: WAY + 'Reaches.java',
+    from: 'return now - used > KEPT || !reach.kind.sure() && now - made > UNSURE;', to: 'return now - used > KEPT;', expect: 'ReachTest' },
+  { name: 'reach: more than eight are kept', file: WAY + 'Reaches.java',
+    from: '        if (all.size() > MOST) all.remove(MOST);\n', to: '', expect: 'ReachTest' },
+  { name: 'reach: land that changed in the tick in which it was learnt is not looked at', file: WAY + 'Reaches.java',
+    from: 'seen = now - SURE;', to: 'seen = now;', expect: 'ReachTest' },
+  { name: 'reach: where nobody looks any more it is held for ever', file: WAY + 'Reaches.java',
+    from: '        all.removeIf(k -> k.over(now()));\n', to: '', expect: 'ReachTest' },
+  { name: 'reach: one waits for another whose goal is elsewhere', file: WAY + 'Search.java',
+    from: ' > SAME * SAME) return false;', to: ' > 1e9) return false;', expect: 'ReachTest' },
+  { name: 'reach: one that waits does not hear of news while a third one looks', file: WAY + 'Scout.java',
+    from: ' || heard != reaches.learnt()) return false;', to: ') return false;', expect: 'ReachTest' },
+  { name: 'reach: one that knows that a way is there waits all the same', file: WAY + 'Search.java',
+    from: '                on = known;\n', to: '', expect: 'ReachTest' },
+  { name: 'reach: one in a pit takes the land above it for a way', file: WAY + 'Search.java',
+    from: 'on != null && came(on.x(0), on.y(0), on.z(0));', to: 'on != null;', expect: 'ReachTest' },
+  { name: 'reach: one that is far lets its few turns pass', file: BUDGET,
+    from: 'every <= 1 && p.who.waits()', to: 'p.who.waits()', expect: 'BudgetTest' },
   { name: 'journey: its way is taken along out of its area', file: WAY + 'Mends.java',
     from: '            if (sweep.going.area != null && !sweep.going.area.near(toX, sweep.y / 16.0, toZ)) return false;\n', to: '', expect: 'JourneyTest' },
   { name: 'journey: let go again it goes on out of its area', file: WAY + 'Journey.java',
@@ -731,6 +769,9 @@ async function main() {
     fs.writeFileSync(path.join(base, 'PlainRun.java'), RUNNER);
     // With the clean code, not after its run: a merge in between would test code the clean run never saw.
     const texts = new Map(MUTANTS.map((m) => [m, fs.readFileSync(path.join(src, m.file), 'utf8').replace(/\r\n/g, '\n')]));
+    // All of them, also those that are not asked for: else nobody sees that a change took a fault's text away.
+    const lost = MUTANTS.filter((m) => texts.get(m).split(m.from).length !== 2);
+    if (lost.length) throw new Error(lost.map((m) => `instinct-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`).join('\n'));
     const mainFiles = javaFiles(src).filter(plain);
     // A plain test is one in the mod's root test package: the world layer's own tests sit in packages below it.
     const testDir = path.join(tests, 'java', 'dev', 'acemagex', 'instinct');
@@ -752,8 +793,6 @@ async function main() {
     const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
     if (!chosen.length) throw new Error(`instinct-mutants: no mutant's name starts with "${opts.only}"`);
     const textOf = (m) => texts.get(m);
-    const lost = chosen.filter((m) => textOf(m).split(m.from).length !== 2);
-    if (lost.length) throw new Error(lost.map((m) => `instinct-mutants: "${m.name}": the text to replace is not in ${m.file} exactly once`).join('\n'));
     await pool(chosen, opts.jobs, async (m, i) => {
       const text = textOf(m);
       const dir = path.join(base, `m${i}`);

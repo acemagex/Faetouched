@@ -109,7 +109,7 @@ class BudgetTest {
         for (final Takes t : all) assertEquals(2, t.turns);
     }
 
-    /** Whoever waits for another's look spends nothing, near or far, and has its turn as soon as it need not wait any more. */
+    /** Whoever waits for another's look spends nothing, and has its turn as soon as it need not wait any more. One that is far has so few turns that it lets none of them pass. */
     @Test
     void whoeverWaitsLetsItsTurnPass() {
         final Takes waits = new Takes(MOST * 1000, 1, 1);
@@ -119,9 +119,12 @@ class BudgetTest {
         far.waits = true;
         budget.tick(MOST);
         assertEquals(0, works.left, "it had all there was");
+        for (int i = 0; i < 20; i++) budget.tick(MOST);
+        assertEquals(0, waits.turns);
+        assertEquals(2, far.turns, "one in ten ticks");
+        budget.remove(l -> l == far);
         for (int i = 0; i < 20; i++) assertEquals(0, budget.tick(MOST), "all wait, and the tick ends");
-        assertEquals(0, waits.turns + far.turns);
-        assertEquals(2, budget.waiting());
+        assertEquals(1, budget.waiting());
         waits.waits = false;
         budget.tick(0);
         assertEquals(1, waits.turns);

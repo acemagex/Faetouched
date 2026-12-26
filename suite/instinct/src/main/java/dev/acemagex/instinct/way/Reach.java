@@ -8,8 +8,12 @@ import java.util.List;
  * of them. It holds for as long as the land does that was read for it. Never changed once made.
  */
 public final class Reach {
-    /** What decides where a body can come to: with all of this alike, two bodies come to the same places from the same one. Their moves are alike only where they are the same objects. */
-    record Kind(double wide, int low, int step, int wade, int drop, boolean walks, List<Way> moves, List<Limb> limbs, Area area) {
+    /** What decides where a body can come to: with all of this alike, two bodies come to the same places from the same one. */
+    record Kind(double wide, int low, int step, int wade, int drop, boolean walks, List<Limb> limbs, Area area) {
+        /** Not so with limbs: whether a foot finds hold hangs on the side it came from, and that on the goal. A few places more or fewer, and now and then a way. */
+        boolean sure() {
+            return limbs.isEmpty();
+        }
     }
 
     final Kind kind;
@@ -41,15 +45,23 @@ public final class Reach {
         ky = land.y0 * Floors.CUBE;
         kz = land.z0 * Floors.BLOCK;
         off = cells % 2 == 0 ? 0 : 0.5;
-        final int back = cells / 2 + 1; // what is read about a place
-        for (int i = 0; i < count; i++) {
-            if (!is(i)) continue;
+        // what is read about a place, by the body and by its feet, to each side, down and up
+        int feet = 0;
+        int down = Math.max(kind.step, kind.drop) + Floors.BLOCK;
+        int up = kind.step + kind.low;
+        for (final Limb l : kind.limbs) {
+            feet = Math.max(feet, (int) Math.ceil(Math.hypot(l.ahead(), l.left()) + l.reach()));
+            down = Math.max(down, Going.units(l.down()) + Floors.BLOCK);
+            up = Math.max(up, Going.units(l.up()));
+        }
+        final int back = cells / 2 + 1 + feet;
+        for (int i = 0; i < count; i++) { // also those where it could not stand: that may be because the land ended
             cut[0] |= x(i) - back < kx;
-            cut[1] |= x(i) - back + cells + 1 >= kx + land.wide * Floors.BLOCK;
-            cut[2] |= y(i) - Math.max(kind.step, kind.drop) - Floors.BLOCK < ky;
-            cut[3] |= y(i) + kind.step + kind.low >= ky + land.high * Floors.CUBE;
+            cut[1] |= x(i) - cells / 2 + cells + feet >= kx + land.wide * Floors.BLOCK;
+            cut[2] |= y(i) - down < ky;
+            cut[3] |= y(i) + up >= ky + land.high * Floors.CUBE;
             cut[4] |= z(i) - back < kz;
-            cut[5] |= z(i) - back + cells + 1 >= kz + land.deep * Floors.BLOCK;
+            cut[5] |= z(i) - cells / 2 + cells + feet >= kz + land.deep * Floors.BLOCK;
         }
     }
 
