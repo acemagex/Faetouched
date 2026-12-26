@@ -1,6 +1,7 @@
 # Far land made while the player stands still, for as long as it lasts: how fast it grows, and what the making costs the picture (fill1 to fill4).
-# --world far --keep far=filled, with generation on and its progress in the log. About 20 minutes. Written by make-far.js: change it there.
-open far
+# --world far --set WORLD=far --keep far=filled, generation on and its progress in the log. About 12 minutes. For more, again with "filled" for each "far".
+# Written by make-far.js: change it there.
+open $WORLD
 waitworld
 window active
 opt hideGui on
@@ -13,13 +14,13 @@ cmd execute in minecraft:overworld run tp @s -300 230 3000
 look 90 5
 settle 60
 state start
-measure fill1 240
+measure fill1 135
 state fill1
-measure fill2 240
+measure fill2 135
 state fill2
-measure fill3 240
+measure fill3 135
 state fill3
-measure fill4 240
+measure fill4 135
 state fill4
 shot filled
 gc filled

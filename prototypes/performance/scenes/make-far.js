@@ -6,13 +6,13 @@ const fs = require('fs');
 const path = require('path');
 
 const PLACE = ['fly on', 'cmd execute in minecraft:overworld run tp @s -300 230 3000', 'look 90 5'];
-const PLAY = ['open far', 'waitworld', 'window active', 'opt hideGui on', 'opt maxFps 260', 'opt vsync off', 'opt renderDistance 16', 'opt simulationDistance 12'];
+const PLAY = ['open $WORLD', 'waitworld', 'window active', 'opt hideGui on', 'opt maxFps 260', 'opt vsync off', 'opt renderDistance 16', 'opt simulationDistance 12'];
 const write = (file, lines) => fs.writeFileSync(path.join(__dirname, file), lines.join('\n') + '\n');
 
-const MINUTES = 16;
+const MINUTES = 9;
 write('far-fill.txt', [
   '# Far land made while the player stands still, for as long as it lasts: how fast it grows, and what the making costs the picture (fill1 to fill4).',
-  `# --world far --keep far=filled, with generation on and its progress in the log. About ${MINUTES + 4} minutes. Written by make-far.js: change it there.`,
+  `# --world far --set WORLD=far --keep far=filled, generation on and its progress in the log. About ${MINUTES + 3} minutes. For more, again with "filled" for each "far".`, '# Written by make-far.js: change it there.',
   ...PLAY, ...PLACE, 'settle 60', 'state start',
   ...[1, 2, 3, 4].flatMap((n) => [`measure fill${n} ${MINUTES * 15}`, `state fill${n}`]),
   'shot filled', 'gc filled', 'cmd save-all flush', 'sleep 5', 'leave', 'sleep 10', 'quit',
@@ -32,7 +32,7 @@ const legs = [...order, ...order.slice().reverse()].flatMap((name) => {
 });
 write('far-settings.txt', [
   "# Distant Horizons' distance and quality, five states in turn, gliding at 33 blocks a second to and fro over the same known land.",
-  '# --world filled (from far-fill.txt), shaders on, generation off. About 13 minutes. node alternate.js <label> --a off --b d256, and so on.',
+  '# --world filled --set WORLD=filled (from far-fill.txt), shaders on, generation off. About 13 minutes. node alternate.js <label> --a off --b d256, and so on.',
   '# Written by make-far.js: change it there.',
   ...PLAY, 'shaders on', ...PLACE, 'dh plan DISABLED', 'settle 60', 'glide 33', 'sleep 50', ...legs,
   'glide off', 'state end', 'gc end', 'sleep 2', 'quit',

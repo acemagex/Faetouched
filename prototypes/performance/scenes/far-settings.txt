@@ -1,7 +1,7 @@
 # Distant Horizons' distance and quality, five states in turn, gliding at 33 blocks a second to and fro over the same known land.
-# --world filled (from far-fill.txt), shaders on, generation off. About 13 minutes. node alternate.js <label> --a off --b d256, and so on.
+# --world filled --set WORLD=filled (from far-fill.txt), shaders on, generation off. About 13 minutes. node alternate.js <label> --a off --b d256, and so on.
 # Written by make-far.js: change it there.
-open far
+open $WORLD
 waitworld
 window active
 opt hideGui on
