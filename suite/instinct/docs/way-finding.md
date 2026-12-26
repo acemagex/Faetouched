@@ -3,7 +3,7 @@ title: "Instinct: Way-finding"
 summary: "How a body finds and follows a way over a map of floors, without the game: the map, the body, the search, the follower, what the game must hand over, the figures."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/tool/WayTrial.java
@@ -69,7 +69,7 @@ Each tick it is told where the body is and where it looks, and says `GOES` (turn
 
 ## What the game must hand over
 
-Nothing here is done yet.
+Only the first is there, `world.Cubes`, and no creature uses it yet.
 
 | What | How |
 |---|---|
@@ -125,6 +125,6 @@ It pulls no line longer than 64 blocks, so open ground takes two legs. Its walks
 - **In a tick:** 100 places take 0.12 ms or less in 99 of 100 calls. The longest were 0.3 ms, but for a few up to 2 ms that came in other places each time.
 - **Memory:** a search takes up to 1 MB while it runs, a map of 96 x 112 x 96 blocks up to 432 KB.
 - **Thin things cost:** among fences, posts and slabs a search takes four to seven times as long as on open hills.
-- **Nothing here is the game's:** what it costs to make a cube from the real blocks has never been measured.
+- **On the game's own blocks,** the making of cubes with it: [what it costs](way-finding-cost.md).
 
 The rules are held by `FloorsTest`, `SearchTest`, `FollowerTest` and `WayAgreementTest`. The last one compares it with two others that share no code with it: the trial in JavaScript, on forty of its lands, and a flood over the drawn blocks in caves and under overhangs.

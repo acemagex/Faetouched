@@ -21,6 +21,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
     },
     {
+      "name": "way-blocks",
+      "says": "way-finding reads each kind of block as what it is to a body: ground at its height, a wall, water or harm",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Cubes.java"
+    },
+    {
       "name": "creative",
       "says": "a player who cannot be hurt is not hunted",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"

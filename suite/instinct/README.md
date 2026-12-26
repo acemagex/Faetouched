@@ -26,6 +26,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/groups.md](docs/groups.md) | creatures that hunt together, and one that calls others in |
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
 | [docs/way-finding.md](docs/way-finding.md) | how a body finds and follows a way, what the game must hand over for it, the figures |
+| [docs/way-finding-cost.md](docs/way-finding-cost.md) | what it costs on the game's own blocks: a cube, a search, forty at once |
 | [schemas/](schemas/) | the JSON Schemas of the five kinds of file (in the jar too, under `META-INF/instinct/schemas/`) |
 
 ## The command line

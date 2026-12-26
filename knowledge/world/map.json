@@ -2085,7 +2085,7 @@
       "summary": "Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "tools/game-pause.js"

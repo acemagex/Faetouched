@@ -12,6 +12,7 @@
   {"id":"mind-log","watches":["instinct/log-replays"],"cmd":"instinct test log","waitFor":"\\[instinct-test\\] log ok","failOn":"\\[instinct-test\\] log FAIL","timeoutMin":2},
   {"id":"mind-death","watches":["instinct/ends-at-death"],"cmd":"instinct test death","waitFor":"\\[instinct-test\\] death ok","failOn":"\\[instinct-test\\] death FAIL","timeoutMin":2},
   {"id":"mind-no-way","watches":["instinct/no-way"],"cmd":"instinct test no-way","waitFor":"\\[instinct-test\\] no-way ok","failOn":"\\[instinct-test\\] no-way FAIL","timeoutMin":2},
+  {"id":"way-blocks","watches":["instinct/way-blocks"],"cmd":"instinct test way-blocks","waitFor":"\\[instinct-test\\] way-blocks ok","failOn":"\\[instinct-test\\] way-blocks FAIL","timeoutMin":2},
   {"id":"mind-back","watches":["instinct/wakes-up"],"cmd":"instinct test back","waitFor":"\\[instinct-test\\] back ok","failOn":"\\[instinct-test\\] back FAIL","timeoutMin":2},
   {"id":"mind-fell","watches":["instinct/fell"],"cmd":"instinct test fell","waitFor":"\\[instinct-test\\] fell ok","failOn":"\\[instinct-test\\] fell FAIL","timeoutMin":2},
   {"id":"mind-baby","watches":["instinct/baby-pace"],"cmd":"instinct test baby","waitFor":"\\[instinct-test\\] baby ok","failOn":"\\[instinct-test\\] baby FAIL","timeoutMin":2},
