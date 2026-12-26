@@ -24,7 +24,7 @@ A multi-project Gradle build (NeoForge `21.1.268`, Minecraft `1.21.1`, Gradle `9
 | [Nock](nock/README.md) | `nock` | `0.6.0` | Heddle, Stint | [nock/docs/](nock/docs/index.md) | Being built. Bow and arrow making by hand: a stave carved to a rough bow, which is drawn on a tillering stick, its bend read by eye and evened with a knife, then strung; how heavy and how even it is decides how it shoots. Arrows are put together from three parts and tapped true as they turn |
 | [Cotter](cotter/README.md) | `cotter` | `0.2.1` | Heddle, Create | [cotter/docs/](cotter/docs/index.md) | Being built: compatibility between the suite and Create. Grades through Create's machines, and gas from open pipe ends to Heddle's medium. Fans and nozzles are not built. |
 | [Snag](snag/README.md) | `snag` | `0.1.1` | Standalone | [snag/docs/](snag/docs/index.md) | Client-side hitch recorder: says afterwards in plain words what stuttered and which mod caused it, and makes a table of what each mod costs |
-| [Gobo](gobo/README.md) | `gobo` | `0.1.0` | Heddle, Photon, LDLib2 | [gobo/docs/](gobo/docs/index.md) | The spell editor, client only, **GPL-3.0**: Photon's own editor with a cast's moments, its gem and wood colours, and files as text that Heddle plays. Not installed yet |
+| [Gobo](gobo/README.md) | `gobo` | `0.1.0` | Heddle, Photon, LDLib2 | [gobo/docs/](gobo/docs/index.md) | The spell editor, client only, **GPL-3.0**: Photon's own editor with a cast's moments, its gem and wood colours, and files as text that Heddle plays |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 

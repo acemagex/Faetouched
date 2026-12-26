@@ -2,8 +2,6 @@
 
 The spell editor: Photon's own effects editor with what a spell needs added to it. Client only, NeoForge 1.21.1 (`gobo`, package `dev.acemagex.gobo`, version `0.1.0`, **GPL-3.0**, unlike the rest of the suite). A gobo is the cut plate in a stage lamp that gives its light a shape; the author chose the name.
 
-**Status:** built, and not in the author's game yet. `tools/suite.js install` leaves it out.
-
 A spell's visuals are one text file, `assets/<namespace>/heddle_effects/<name>.spellfx`. Gobo makes it, [Heddle](../heddle/docs/spell-files.md) plays it. Players need no Gobo.
 
 ## In the game

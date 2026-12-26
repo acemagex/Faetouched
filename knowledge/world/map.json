@@ -3565,7 +3565,7 @@
       "summary": "How spell visuals are built on Photon, which Cantrip requires: an editor of ours that extends Photon's, what Heddle plays, and the build order.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 1,
       "covers": [],
       "depends_on": [

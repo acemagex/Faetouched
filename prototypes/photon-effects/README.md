@@ -3,7 +3,7 @@
 A throwaway test mod (`mod/`, our own code only) and a runner that plays it in a small hidden, muted client of its own. It backs the
 design page [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md). Nothing here is part of the pack.
 
-**State: run on 2026-12-25, first with Photon 2.2.13 and then with 2.2.14 (scenes `editor,cast,player,machine`: 103 checks); every check held.** What was seen, the measured costs and what stays open: [the evidence](../../reference/research/2026-12-25-photon-backbone.md), sections 5, 7 and 8.
+**State: run last on 2026-12-26 with Photon 2.2.14, Gobo 0.1.0 and Heddle 0.29.0 (scenes `gobo,player`: 133 checks, in 2.8 minutes); every check held.** `machine` held on 2026-12-25, with Heddle 0.28.1. What was seen, the measured costs and what stays open: [the evidence](../../reference/research/2026-12-25-photon-backbone.md), sections 5 and 7 to 9.
 
 | Scene | Shows |
 |---|---|

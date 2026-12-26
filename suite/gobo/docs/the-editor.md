@@ -3,7 +3,7 @@ title: "Gobo: the Spell Editor"
 summary: "Gobo's window, its two elements in Photon's lists, where spell files lie, what isn't opened, how it joins Photon without a mixin, and what is to come."
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 covers:
   - suite/gobo/src/main/java/dev/acemagex/gobo/Places.java
   - suite/gobo/src/main/java/dev/acemagex/gobo/client/**
@@ -17,7 +17,7 @@ It is Photon's editor: the same hierarchy, inspector, scene, timeline and resour
 
 ## The two elements
 
-**Spell moment**, in the list that adds an object to the hierarchy: `charge`, `release`, `flight`, `impact`, `linger` or `fade`. What lies under it plays in that moment of the cast. It has the most particles it may show, and the ticks it was made for (0: as long as its longest effect goes once). A new spell has all six; one with nothing under it, or only what is switched off, counts as not there.
+**Spell moment**, in the list that adds an object to the hierarchy: `charge`, `release`, `flight`, `impact`, `linger` or `fade`. What lies under it plays in that moment of the cast. It has the most particles it may show, and the ticks it was made for (0: as long as its longest effect goes once). A new spell has all six; one with nothing under it, or only what is switched off, counts as not there. Photon's **New** (right-click in the hierarchy) puts an object beside the one selected: drag it onto its moment.
 
 **Gem or wood**, in the dropdown of every colour setting of an object that may be a gradient, beside Photon's own kinds (not in the timeline's colour tracks, a post effect or an emitter's custom data, where Photon asks nobody): whose colour it is, how white it begins, how opaque it ends, how much it glows. The preview shows the very gradient that Heddle gives a cast, in violet for the gem and light brown for the wood.
 

@@ -31,7 +31,7 @@ Pack-level roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, 
 
 ## Begun & Planned Mods, Roadmap Docs
 
-Begun: `effluvia`, `nock`, `cotter`, `gobo`, [`pollard`](../../../suite/pollard/docs/index.md). Begun, and installed by `tools/suite.js`: `instinct`, `helve`, `handandhearth`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md), and `snag`, a hitch recorder. `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Begun: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md). Begun, and installed by `tools/suite.js`: `instinct`, `helve`, `handandhearth`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md), `snag`, a hitch recorder, and `gobo`. `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|

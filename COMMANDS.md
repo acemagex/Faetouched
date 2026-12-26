@@ -299,7 +299,7 @@ Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
 
 ## Make a spell's effect
 
-Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood. Not in the game yet.
+Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood.
 
 | Command | What it does | Needs |
 |---|---|---|

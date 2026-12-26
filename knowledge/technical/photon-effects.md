@@ -4,7 +4,7 @@ summary: How spell visuals are built on Photon, which Cantrip requires: an edito
 kind: proposal
 status: draft
 date: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 depends_on:
   - suite/heddle/docs/effect-files.md
   - suite/cantrip/docs/looks-and-sounds.md
@@ -14,7 +14,7 @@ relates_to:
 
 # Photon as the Effects Backbone
 
-The author's choice (2026-12-25): "Photon should be our effects backbone. The effects editor it has should be what we are making modifications to for our own effects editor." This is the design for that. **Packages 1 to 4 are built:** the player ([Spell files](../../suite/heddle/docs/spell-files.md), Heddle 0.28), Cantrip 0.17.0, which requires Photon, the step to Photon 2.2.14, and the editor, [Gobo](../../suite/gobo/README.md), which is not in the author's game yet. No spell uses it yet. The evidence, the licence texts and the proofs are in [the research page](../../reference/research/2026-12-25-photon-backbone.md), the proofs' code in [`prototypes/photon-effects/`](../../prototypes/photon-effects/README.md). **The proofs ran on 2026-12-25 in a small client; all 30 checks held:** both elements of ours in Photon's editor with no mixin, the text file, and a cast of six moments in two gem colours. The player was tried so too, and all of it again with Photon 2.2.14. Marked **not tried** below is what both leave open.
+The author's choice (2026-12-25): "Photon should be our effects backbone. The effects editor it has should be what we are making modifications to for our own effects editor." This is the design for that. **Packages 1 to 4 are built:** the player ([Spell files](../../suite/heddle/docs/spell-files.md), Heddle 0.28), Cantrip 0.17.0, which requires Photon, the step to Photon 2.2.14, and the editor, [Gobo](../../suite/gobo/README.md). No spell uses it yet. The evidence, the licence texts and the proofs are in [the research page](../../reference/research/2026-12-25-photon-backbone.md), the proofs' code in [`prototypes/photon-effects/`](../../prototypes/photon-effects/README.md). **The proofs ran on 2026-12-25 in a small client; all 30 checks held:** both elements of ours in Photon's editor with no mixin, the text file, and a cast of six moments in two gem colours. The player was tried so too, and all of it again with Photon 2.2.14. Marked **not tried** below is what both leave open.
 
 **In one paragraph:** one file holds one spell. It is made in Photon's editor, opened as an editor of ours that adds what a spell needs: its moments, the gem's and the wood's colour, a target to aim at, and a budget. The file is text in `kubejs/assets`, so git shows what changed. In the game Heddle reads it, puts in the colours of the cast, and hands Photon plain effects, under the same effect IDs as today. So nothing changes for Stint or in the rules of magic, and spells move over one at a time.
 
