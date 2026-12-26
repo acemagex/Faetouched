@@ -89,8 +89,10 @@ public final class SeenAgain {
         return given != null && SeenPick.standing(given) == now && now != given;
     }
 
+    /** As Jade finds a creature: also one whose box the look begins in, such as a contraption that one stands on. */
     private static boolean meets(final AABB creature, final Vec3 from, final Vec3 to) {
-        return (creature.getSize() < SMALL ? creature.inflate(SMALL) : creature).clip(from, to).isPresent();
+        final AABB box = creature.getSize() < SMALL ? creature.inflate(SMALL) : creature;
+        return box.contains(from) || box.clip(from, to).isPresent();
     }
 
     private static boolean same(final HitResult one, final HitResult other) {

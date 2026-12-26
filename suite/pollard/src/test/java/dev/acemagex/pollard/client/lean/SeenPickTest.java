@@ -576,6 +576,8 @@ class SeenPickTest {
         // Jade takes what is small for larger than it is
         assertTrue(told.names(seen.add(0.3, 0, -1.5), 0.1));
         assertFalse(told.names(seen.add(0.3, 0, -1.5), 0.2));
+        // one looks out of its box, as when riding along on something large: Jade takes that at once
+        assertTrue(told.names(told.eye, 1));
         // where nothing is seen beside its place, Jade looked the right way
         final Vec3 left = new Vec3(0.3, GROUND + 8.5, 0.5);
         assertTrue(Told.of(world, left.add(0, 0, -3), left).names(aside, 0.4));

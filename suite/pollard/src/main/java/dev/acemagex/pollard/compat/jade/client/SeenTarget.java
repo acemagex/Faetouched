@@ -18,6 +18,7 @@ import snownee.jade.api.Accessor;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.callback.JadeRayTraceCallback;
 import snownee.jade.api.config.IWailaConfig;
+import snownee.jade.overlay.RayTracing;
 
 /** Jade asks each tick, once it has found something, what is to be named: here that is what is seen beside a leaning tree. */
 final class SeenTarget implements JadeRayTraceCallback {
@@ -30,6 +31,8 @@ final class SeenTarget implements JadeRayTraceCallback {
 
     SeenTarget(final IWailaClientRegistration jade) {
         this.jade = jade;
+        // not part of what Jade promises to other mods: a version without it is to show here and not in the game
+        own(null);
     }
 
     @Override
@@ -37,12 +40,20 @@ final class SeenTarget implements JadeRayTraceCallback {
     public Accessor<?> onRayTrace(final HitResult found, @Nullable final Accessor<?> named, @Nullable final Accessor<?> first) {
         if (found == null || unfit) return named;
         try {
-            return seen(found, named);
+            return own(found) ? seen(found, named) : named;
         } catch (final LinkageError another) {
             unfit = true;
             SeenAgain.unfit();
             return named;
         }
+    }
+
+    /**
+     * Whether Jade asks about what it found itself. Jade Addons asks too, about a block of a contraption while Jade still looks,
+     * and that hit is in the contraption's own coordinates.
+     */
+    private static boolean own(@Nullable final HitResult found) {
+        return found == RayTracing.INSTANCE.getTarget();
     }
 
     @Nullable
