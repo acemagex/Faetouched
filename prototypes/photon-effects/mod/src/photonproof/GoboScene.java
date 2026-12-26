@@ -96,6 +96,8 @@ final class GoboScene {
             final List<String> moments = new ArrayList<>();
             for (final Tag t : objects(project())) moments.add(((CompoundTag) t).getCompound("data").getString("moment"));
             Driver.check("a new spell has its six moments in the order of a cast: " + moments, moments.equals(List.of("charge", "release", "flight", "impact", "linger", "fade")));
+            Driver.check("they are in view: the tree is unfolded", moments.stream().allMatch(m -> editor.hierarchyView.treeList.getNodeUIs().keySet().stream().anyMatch(n -> n.getKey().getName().equals(m))));
+            Driver.check("the window is named by the ID", editor.getTitle().getString().equals("proof:first"));
             Driver.check("nothing is written before it is saved", files().isEmpty());
             Driver.check("the panel names the ID to come", says("Not saved yet. The game will know it as proof:first."));
             Driver.check("the panel says that an empty spell can't be played, and why", says("The game can't play it: ") && says("nothing in it plays yet"));
@@ -115,8 +117,13 @@ final class GoboScene {
         });
         d.ticks(10);
         d.client(() -> {
-            Driver.check("Open begins in the assets folder that the game reads", says("kubejs/assets"));
+            Driver.check("Open begins in the folder that the game reads, unfolded", dialogs().size() == 1 && says("heddle_effects"));
             Driver.shot("1-open");
+        });
+        // that folder itself is chosen now, and it is no file
+        answer(d, "__confirm-button__");
+        d.client(() -> {
+            Driver.check("a folder picked there is refused with a word", dialogs().size() == 1 && says("heddle_effects is no spell file"));
             dialogs().forEach(Dialog::close);
             editor.saveProject(null, false);
             Driver.check("saved, it is one file and nothing beside it: " + files(), files().equals(List.of("first.spellfx")));

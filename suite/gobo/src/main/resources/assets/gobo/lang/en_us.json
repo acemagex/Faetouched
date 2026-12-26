@@ -29,6 +29,7 @@
   "gobo.not_opened.unreadable": "%s can't be read: %s",
   "gobo.not_opened.loss": "%s holds something that this game can't read, and saving it would lose that: %s",
   "gobo.not_opened.no_folder": "There is no folder %s yet.",
+  "gobo.not_opened.no_file": "%s is no spell file.",
   "gobo.not_saved": "Not saved",
   "gobo.not_saved.no_name": "The file had no name.",
   "gobo.not_saved.folder": "The folder %s can't be made: %s",

@@ -35,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModInfo;
+import org.appliedenergistics.yoga.YogaEdge;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -54,7 +55,8 @@ public final class SpellEditor extends FXEditor {
     private static List<Path> folders = List.of();
 
     public SpellEditor() {
-        leftWindow.getLeftBottom().addView(new SpellView(this));
+        // under the hierarchy, not a tab behind it: whether the game can play the spell is to be seen all the time
+        leftWindow.splitStyle(s -> s.percentage(62).minPercentage(5).maxPercentage(95)).splitNew(YogaEdge.BOTTOM).getSecond().getLeftTop().addView(new SpellView(this));
     }
 
     // ---- where files are ----------------------------------------------------------------------------------------------
@@ -154,8 +156,11 @@ public final class SpellEditor extends FXEditor {
             say(this, "gobo.not_opened", "gobo.not_opened.no_folder", places().assets().getFirst());
             return;
         }
-        fileDialog("ldlib.gui.editor.tips.load_project", roots, true, null, file -> {
-            if (file != null) fileMenu.openProject(file);
+        // unfolded where the open spell lies, or a new one would
+        final File open = getCurrentProjectFile();
+        final File first = open != null && open.exists() ? open : (open != null ? plain(open.toPath()) : freeFile()).getParent().toFile();
+        fileDialog("ldlib.gui.editor.tips.load_project", roots, true, first, file -> {
+            if (file != null && !fileMenu.openProject(file)) say(this, "gobo.not_opened", "gobo.not_opened.no_file", file.getName());
         });
     }
 
@@ -166,7 +171,16 @@ public final class SpellEditor extends FXEditor {
     @Override
     protected void loadNewProject(final IProject project, @Nullable final File file) {
         super.loadNewProject(project, file);
+        if (hierarchyView.treeList.getRoot() != null) hierarchyView.treeList.expandNode(hierarchyView.treeList.getRoot());   // the moments, not a folded root
         if (file != null) workIn(file);
+    }
+
+    /** The ID: a tab has room for a part of the whole path, and would cut off its end, which tells files apart. */
+    @Override
+    public Component getTitle() {
+        final File file = getCurrentProjectFile();
+        if (file == null || !(getCurrentProject() instanceof SpellProject)) return super.getTitle();
+        return Component.literal(places().id(file.toPath()).result().map(ResourceLocation::toString).orElse(file.getName()));
     }
 
     private static void workIn(final File file) {
