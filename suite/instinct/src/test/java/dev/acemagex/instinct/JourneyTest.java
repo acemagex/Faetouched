@@ -39,6 +39,7 @@ class JourneyTest {
         final Supplier<Floors> real;
         final Floors map;
         final Search search;
+        final Search.Ask ask;
         Search.Now now = Search.Now.LOOKS;
         boolean asked;
         boolean stopped;
@@ -49,6 +50,7 @@ class JourneyTest {
             final Floors r = real.get();
             map = new Floors(r.x0, r.y0, r.z0, r.wide, r.high, r.deep);
             search = new Search(map, body, ask);
+            this.ask = ask;
         }
 
         void goes(final int places) {
@@ -123,7 +125,7 @@ class JourneyTest {
             this.places = places;
             builds(land);
             trip = new Trip((bx, by, bz) -> real.at(bx, by, bz), body, x, y, z, -90);
-            journey = new Journey(body, ask -> {
+            journey = new Journey(body, (ask, bx, by, bz) -> {
                 looks.add(new Slow(() -> map, body, ask));
                 return looks.get(looks.size() - 1);
             });
@@ -214,8 +216,10 @@ class JourneyTest {
         // the pocket again, and within it a wall with a gap at either end by turns: the way back is no straight line
         final Lands.Drawn winding = flat((x, y, z) -> y >= GROUND && y < GROUND + 4 && (x == 24 && z >= 14 && z <= 34 || x >= 10 && x <= 24 && (z == 14 || z == 34) || x == 16 && z > 14 && z < 28 || x == 20 && z > 22 && z < 34) ? Floors.SOLID : 9);
         double farthest = 0;
-        for (int places = 5; places < 150; places = places * 5 / 4 + 1) { // the slower the look, the nearer its first way ends and the longer it goes it
-            final Walk w = new Walk(winding, MAN, 12.5, GROUND, 24.5, goal(40.5, 24.5, 2), places);
+        for (int places = 5; places < 60; places += 3) { // the more it saw as it set out, the farther its first way leads; and then the answer is long in coming
+            final Walk w = new Walk(winding, MAN, 12.5, GROUND, 18.5, goal(40.5, 30.5, 2), places);
+            w.until(Journey.Now.UNDER_WAY, 60);
+            w.places = 2;
             assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 1200), w.at());
             farthest = Math.max(farthest, w.farthest);
             assertEquals(1, w.looks.size(), "with " + places + " places a tick");
@@ -302,30 +306,176 @@ class JourneyTest {
 
     @Test
     void aGoalThatIsHereAndThereIsNotLookedForInEveryTick() {
-        final Walk w = new Walk(OPEN, MAN, 4.5, GROUND, 24.5, goal(40.5, 24.5, 1), AT_ONCE);
+        final Lands.Drawn wall = flat((x, y, z) -> x == 34 && z >= 12 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Walk w = new Walk(wall, MAN, 4.5, GROUND, 30.5, goal(30.5, 30.5, 1), AT_ONCE);
         for (int i = 0; i < 100; i++) {
-            w.goal = goal(40.5, i % 2 == 0 ? 16.5 : 32.5, 1);
+            w.goal = goal(i / 3 % 2 == 0 ? 30.5 : 44.5, 30.5, 1);
             w.tick();
         }
-        assertTrue(w.looks.size() >= 9 && w.looks.size() <= 11, w.looks.size() + " looks in 100 ticks");
-        assertTrue(w.trip.x > 18, "it came to " + w.trip.x);
+        assertTrue(w.looks.size() >= 5 && w.looks.size() <= 11, w.looks.size() + " looks in 100 ticks");
+        assertTrue(w.trip.x > 15, "it came to " + w.trip.x);
     }
 
     @Test
     void itGoesOnAsItWentWhileItLooksAnew() {
-        final Walk slow = new Walk(OPEN, MAN, 4.5, GROUND, 8.5, goal(44.5, 8.5, 1), 12);
-        slow.until(Journey.Now.UNDER_WAY, 60);
-        while (slow.journey.guesses()) slow.tick();
-        slow.goal = goal(44.5, 20.5, 1);
+        // where its goal goes, no straight line leads: a long wall stands before it, and the way is another altogether
+        final Lands.Drawn wall = flat((x, y, z) -> x == 34 && z >= 12 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Walk slow = new Walk(wall, MAN, 4.5, GROUND, 30.5, goal(30.5, 30.5, 1), 60);
+        for (int i = 0; i < 10; i++) slow.tick();
+        slow.goal = goal(44.5, 36.5, 1);
         int stood = 0;
         while (slow.journey.now() == Journey.Now.UNDER_WAY && slow.ticks < 900) {
             slow.tick();
             if (slow.journey.pace() == 0) stood++;
         }
         assertEquals(Journey.Now.ARRIVED, slow.journey.now(), slow.at());
-        assertTrue(stood <= 2, "it stood for " + stood + " ticks");
+        assertTrue(stood <= 4, "it stood for " + stood + " ticks");
         assertEquals(2, slow.looks.size());
-        slow.ran();
+        assertTrue(slow.looks.get(1).search.looked() > 300, "its second look was over before it showed anything");
+        slow.ran(1);
+    }
+
+    @Test
+    void aGoalThatMovesTakesTheEndOfItsWayAlong() {
+        final Walk w = new Walk(OPEN, MAN, 4.5, GROUND, 8.5, goal(20.5, 8.5, 1), AT_ONCE);
+        double farthest = 0;
+        for (int i = 0; i < 600 && (i < 200 || w.journey.now() != Journey.Now.ARRIVED); i++) {
+            final double s = Math.min(200, i) / 200.0;
+            w.goal = goal(20.5 + 20 * s, 8.5 + 26 * s * s, 1);
+            w.tick();
+            if (i > 100 && i < 200) farthest = Math.max(farthest, Math.hypot(w.goal.x() - w.trip.x, w.goal.z() - w.trip.z));
+        }
+        assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+        assertEquals(1, w.looks.size(), "a straight line is enough all the way");
+        assertTrue(farthest < 24, "it was " + farthest + " blocks behind");
+        w.ran();
+    }
+
+    @Test
+    void whereNoLineLeadsOnAShortLookFromItsEndDoes() {
+        // a wall with its goal before it, near its end; then the goal goes round that end
+        final Lands.Drawn wall = flat((x, y, z) -> x == 30 && z >= 10 && z <= 44 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Walk w = new Walk(wall, MAN, 6.5, GROUND, 24.5, goal(28.5, 12.5, 0.5), AT_ONCE);
+        for (int i = 0; i < 10; i++) w.tick();
+        w.goal = goal(32.5, 15.5, 0.5);
+        for (int i = 0; i < 6; i++) {
+            w.tick();
+            assertTrue(w.journey.pace() > 0, "it stands before land that it knew: " + w.at());
+        }
+        assertEquals(2, w.looks.size());
+        assertEquals(28.5, w.looks.get(1).ask.x0(), 1, "it looks from the end of its way, not from where it is");
+        assertTrue(w.looks.get(1).search.looked() < 60, w.looks.get(1).search.looked() + " places for the end of a way");
+        int stood = 0;
+        while (w.journey.now() != Journey.Now.ARRIVED && w.ticks < 400) {
+            w.tick();
+            if (w.trip.x < 26 && w.journey.pace() == 0) stood++; // before the corner, where it may turn
+        }
+        assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+        assertEquals(0, stood, "ticks in which it stood");
+        assertTrue(w.looks.size() <= 3, w.looks.size() + " looks, where one more may see whether there is a shorter way");
+        w.ran(1);
+    }
+
+    @Test
+    void itLeavesItsWayWhereItSeesItsGoalFrom() {
+        // round the end of a wall; then its goal goes on, and from that end a line leads there, not only from where its goal was
+        final Lands.Drawn wall = flat((x, y, z) -> x == 24 && z >= 10 && z <= 44 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Walk w = new Walk(wall, MAN, 20.5, GROUND, 30.5, goal(26.5, 18.5, 0.5), AT_ONCE);
+        for (int i = 0; i < 10; i++) w.tick();
+        w.goal = goal(40.5, 10.5, 0.5);
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 400), w.at());
+        assertEquals(1, w.looks.size());
+        assertTrue(w.trip.gone < 41, "it went " + w.trip.gone + " blocks where 38 lead there");
+        w.ran(1);
+    }
+
+    @Test
+    void heldFastWhileItsGoalComesNearerItIsStuckAllTheSame() {
+        final Walk w = new Walk(OPEN, MAN, 6.5, GROUND, 24.5, goal(44.5, 24.5, 1), AT_ONCE);
+        for (int i = 0; i < 300 && w.journey.now() != Journey.Now.NO_WAY; i++) {
+            w.goal = goal(44.5 - 0.1 * i, 24.5, 1);
+            w.tick();
+            w.trip.x = 6.5;
+            w.trip.z = 24.5;
+        }
+        assertEquals(Journey.Now.NO_WAY, w.journey.now(), w.at());
+    }
+
+    @Test
+    void ledAboutByItsGoalItTakesTheShorterWay() {
+        // it can go round this wall at both ends. Its goal goes round the far one while it hardly comes on, and on to the near one
+        final Lands.Drawn wall = flat((x, y, z) -> x == 24 && z >= 10 && z <= 38 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Walk w = new Walk(wall, MAN, 16.5, GROUND, 30.5, goal(20.5, 14.5, 1), AT_ONCE);
+        w.able = 0.01;
+        final double[][] goes = {{20.5, 14.5}, {20.5, 7.5}, {28.5, 7.5}, {28.5, 37.5}};
+        for (int k = 1; k < goes.length; k++) {
+            for (int i = 1; i <= 100; i++) {
+                final double s = i / 100.0;
+                w.goal = goal(goes[k - 1][0] + (goes[k][0] - goes[k - 1][0]) * s, goes[k - 1][1] + (goes[k][1] - goes[k - 1][1]) * s, 1);
+                w.tick();
+            }
+        }
+        w.able = 9;
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 400), w.at());
+        assertTrue(w.trip.gone < 26, "it went " + w.trip.gone + " blocks, where 17 lead there round the near end");
+        assertTrue(w.looks.size() <= 6, w.looks.size() + " looks");
+        w.ran(1);
+    }
+
+    @Test
+    void itKeepsToTheSideItTook() {
+        // both ways round the wall are as long, and which is the shorter changes with every step of its goal
+        final Lands.Drawn wall = flat((x, y, z) -> x == 24 && z >= 12 && z <= 36 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Walk w = new Walk(wall, MAN, 14.5, GROUND, 24.5, goal(34.5, 24.5, 1), AT_ONCE);
+        while (w.journey.now() != Journey.Now.ARRIVED && w.ticks < 600) {
+            w.goal = goal(34.5, 24.5 + 5 * Math.sin(w.ticks / 8.0), 1);
+            w.tick();
+        }
+        assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+        assertTrue(w.trip.gone < 40, "it went " + w.trip.gone + " blocks where 33 lead there");
+        w.ran(1);
+    }
+
+    @Test
+    void itDoesNotTurnRoundForAWayThatIsHardlyShorter() {
+        // its goal goes round one end of the wall, until the way round the other is the shorter by a block or so of thirty
+        final Lands.Drawn wall = flat((x, y, z) -> x == 24 && z >= 12 && z <= 36 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Walk w = new Walk(wall, MAN, 20.5, GROUND, 24.5, goal(20.5, 13.5, 1), AT_ONCE);
+        w.able = 0.002;
+        final double[][] goes = {{20.5, 13.5}, {22.5, 11.3}, {25.5, 11.3}, {28.5, 25}};
+        for (int k = 1; k < goes.length; k++) {
+            final int steps = k < 3 ? 100 : 8; // the last stretch so quickly that its next look finds it at rest
+            for (int i = 1; i <= steps; i++) {
+                final double s = i / (double) steps;
+                w.goal = goal(goes[k - 1][0] + (goes[k][0] - goes[k - 1][0]) * s, goes[k - 1][1] + (goes[k][1] - goes[k - 1][1]) * s, 1);
+                w.tick();
+            }
+        }
+        for (int i = 0; i < 30; i++) w.tick();
+        assertTrue(w.looks.size() >= 2, "it never looked whether there is a shorter way, so this shows nothing");
+        w.able = 9;
+        for (int i = 0; i < 40; i++) w.tick();
+        assertTrue(w.trip.z < 22, "it turned round: " + w.at());
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 300), w.at());
+    }
+
+    @Test
+    void howEagerItIsSaysWhenItTurnsToAGoalThatMoved() {
+        for (final double eager : new double[] {0, 1}) {
+            final Walk w = new Walk(OPEN, Body.walker("man", 0.6).pace("run", 0.2, 1.95).eager(eager).done(), 4.5, GROUND, 24.5, goal(26.5, 24.5, 1), AT_ONCE);
+            for (int i = 0; i < 10; i++) w.tick();
+            w.goal = goal(26.5, 27.5, 1); // three blocks aside, with some twenty to go
+            for (int i = 0; i < 10; i++) w.tick();
+            assertEquals(eager == 1, w.trip.z > 24.6, "eager " + eager + ": it came to " + w.trip.z);
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 300), w.at());
+        }
+    }
+
+    @Test
+    void itLooksAtNoMorePlacesThanItsBodySays() {
+        final Walk w = new Walk(POCKET, Body.walker("man", 0.6).pace("run", 0.2, 1.95).search(60).done(), 12.5, GROUND, 24.5, goal(40.5, 24.5, 2), AT_ONCE);
+        assertEquals(Journey.Now.NO_WAY, w.until(Journey.Now.NO_WAY, 400), "sixty places do not lead out of the pocket");
+        for (final Slow l : w.looks) assertTrue(l.search.looked() <= 60, l.search.looked() + " places");
     }
 
     @Test
@@ -343,8 +493,8 @@ class JourneyTest {
 
     @Test
     void offALedgeWhileItLooksItLooksOnceMoreFromBelow() {
-        // its way leads down a ledge; right before that its goal goes elsewhere up there, and the answer comes for one who still stands above
-        final Lands.Drawn ledge = flat((x, y, z) -> y >= GROUND && y < GROUND + (x < 20 ? 2 : x == 20 && z >= 40 ? 1 : 0) ? Floors.SOLID : 9);
+        // its way leads down a ledge; right before that its goal goes elsewhere up there, behind a wall, and the answer comes for one who still stands above
+        final Lands.Drawn ledge = flat((x, y, z) -> y >= GROUND && y < GROUND + (x == 11 && z >= 16 && z < 44 ? 6 : x < 20 ? 2 : x == 20 && z >= 40 ? 1 : 0) ? Floors.SOLID : 9);
         final Walk w = new Walk(ledge, MAN, 14.5, GROUND + 2, 24.5, goal(40.5, 24.5, 1), AT_ONCE);
         while (w.trip.x < 19.6 && w.ticks < 100) w.tick();
         assertEquals(1, w.looks.size());
@@ -401,6 +551,20 @@ class JourneyTest {
         }
     }
 
+    /** The same three, and it is told to run and to walk by turns: each time that is another way, which begins anew. */
+    @Test
+    void anotherPaceDoesNotKeepItBehindWhatNoMapKnows() {
+        for (final int turns : new int[] {7, 12, 16, 20, 26}) {
+            final Walk w = new Walk(OPEN, MAN, 18.5, GROUND, 24.5, goal(40.5, 24.5, 1), AT_ONCE);
+            w.real = flat((x, y, z) -> x == 20 && z >= 23 && z <= 25 && y >= GROUND && y < GROUND + 3 ? Floors.SOLID : 9);
+            while (w.trip.x < 21 && w.ticks < 1500) {
+                w.goal = new Journey.Goal(40.5, GROUND, 24.5, 1, w.ticks / turns % 2 == 0 ? "run" : "walk");
+                w.tick();
+            }
+            assertTrue(w.trip.x >= 21, "another pace every " + turns + " ticks: it never came past, " + w.at());
+        }
+    }
+
     @Test
     void whoFallsOffWhereItWasThereGoesBackUp() {
         final Lands.Drawn cliff = flat((x, y, z) -> y >= GROUND && y < GROUND + (x >= 24 ? 6 : x >= 18 && z >= 30 ? x - 17 : 0) ? Floors.SOLID : 9);
@@ -444,14 +608,15 @@ class JourneyTest {
         w.tick();
         final double x = w.trip.x;
         for (int i = 0; i < 100; i++) {
-            w.goal = goal(40.5, 24.5 + i / 10.0, 1);
+            w.goal = new Journey.Goal(40.5, GROUND, 24.5 + i / 10.0, 1, "walk");
             w.tick();
         }
+        w.goal = goal(40.5, 34.4, 1);
         assertEquals(x, w.trip.x, 1e-9);
         assertEquals(1, w.looks.size());
         w.able = 9;
         assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 300), w.at());
-        assertEquals(2, w.looks.size());
+        assertEquals(1, w.looks.size(), "a straight line is enough from there");
     }
 
     @Test

@@ -65,7 +65,12 @@ final class Finder {
      * @param far    whether it is far from every player now: then the others come first, and it has a turn in every {@link Life#SELDOM}th tick
      */
     Seek seek(final ServerLevel level, final Body body, final Search.Ask ask, final double weight, final BooleanSupplier far) {
-        final Seek s = new Seek(land(level).view(ask), body, ask, weight, far);
+        return seek(level, body, ask, ask.x0(), ask.y0(), ask.z0(), weight, far);
+    }
+
+    /** The same for a body that stands elsewhere, at x, y, z, and will go over the land of this look. */
+    Seek seek(final ServerLevel level, final Body body, final Search.Ask ask, final double x, final double y, final double z, final double weight, final BooleanSupplier far) {
+        final Seek s = new Seek(land(level).view(ask, x, y, z), body, ask, weight, far);
         budget.add(s);
         return s;
     }
@@ -78,7 +83,7 @@ final class Finder {
      */
     long tick(final long left) {
         lands.values().forEach(Land::tick);
-        return budget.waiting() > 0 ? budget.tick(Math.min(MOMENT, left)) : 0;
+        return budget.waiting() > 0 ? budget.tick(Math.min((long) (MOMENT * Settings.time()), left)) : 0;
     }
 
     int waiting() {

@@ -75,12 +75,12 @@ public final class Follower {
     private static final double CORNER = 20;
     private static final double PART = 0.5;
 
-    private final Floors land;
+    private Floors land;
     private final Body body;
     private final Going going;
-    private final Sweep sweep;
-    private final List<Leg> legs;
-    private final boolean leads;
+    private Sweep sweep;
+    private List<Leg> legs;
+    private boolean leads;
     /** Blocks from the end of each leg to the end of the route. */
     private double[] rest;
     private final double rad;
@@ -156,6 +156,61 @@ public final class Follower {
     private void measure() {
         rest = new double[legs.size() + 1];
         for (int i = legs.size() - 2; i >= 0; i--) rest[i] = rest[i + 1] + legs.get(i + 1).far();
+    }
+
+    /**
+     * The rest of its route is another from now on, and leads all the way: where it was going has moved. It goes on counting as if that
+     * had always been its route, so that whoever does not come on is still found out, however often this happens.
+     *
+     * @param over  the map it goes over from now on
+     * @param from  the leg it leaves the old route on, -1 for right from where it is
+     * @param along how far along that, where its ground was looked at, and no nearer than where it is
+     * @param then  the legs from there on
+     */
+    void turnsOff(final Floors over, final int from, final double along, final List<Leg> then) {
+        final double before = remains;
+        final double onLeg = leg() == null ? 0 : remains - rest[at];
+        final List<Leg> all = new ArrayList<>();
+        double less = 0;
+        boolean anew = from < 0 || at < 0;
+        if (from >= 0) {
+            all.addAll(legs.subList(0, from));
+            final Leg until = legs.get(from).until(along);
+            if (until != null) all.add(until);
+            if (from == at) less = legs.get(from).far() - along;
+            anew |= from == at && until == null;
+        } else if (at > 0) at = 0;
+        all.addAll(then);
+        legs = all;
+        leads = true;
+        measure();
+        final int on = Math.min(Math.max(0, at), legs.size());
+        remains = rest[on] + (on == legs.size() ? 0 : anew ? legs.get(on).far() : Math.max(0, onLeg - less));
+        final double more = remains - before;
+        was += more;
+        nearest += more; // the first of all is beyond all sums
+        helped += more;
+        back = -1;
+        cut = -1;
+        if (over == land) return;
+        land = over;
+        sweep = new Sweep(land, going);
+    }
+
+    /** Its route, and the leg of it that it is on, -1 before the first tick. */
+    List<Leg> legs() {
+        return legs;
+    }
+
+    int at() {
+        return at;
+    }
+
+    /** Ticks that what is left of its route takes. */
+    double ticks() {
+        double t = 0;
+        for (int i = Math.max(0, at); i < legs.size(); i++) t += legs.get(i).ticks() * (i == at && legs.get(i).far() > 1e-6 ? Math.min(1, (remains - rest[at]) / legs.get(i).far()) : 1);
+        return t;
     }
 
     /** Where the body looks from this tick on. */

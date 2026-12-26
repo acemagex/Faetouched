@@ -53,6 +53,22 @@ public record Leg(Way way, double x0, double y0, double z0, double x1, double y1
         return way + " from " + x0 + " " + y0 + " " + z0 + " to " + x1 + " " + y1 + " " + z1 + " at " + pace + ", room " + room;
     }
 
+    /** What is left of it from a point on, which is one where its ground was {@link #looked} at; null at its end. */
+    Leg from(final double along) {
+        final int last = under.length - 1;
+        final int at = far() < 1e-6 ? last : (int) Math.round(along / far() * last);
+        if (at >= last) return null;
+        return at == 0 ? this : new Leg(way, x(along), ground(along) / 16.0, z(along), x1, y1, z1, pace, ticks * (1 - along / far()), room, Arrays.copyOfRange(under, at, last + 1));
+    }
+
+    /** It up to such a point; null at its beginning. */
+    Leg until(final double along) {
+        final int last = under.length - 1;
+        final int at = far() < 1e-6 ? 0 : (int) Math.round(along / far() * last);
+        if (at <= 0) return null;
+        return at >= last ? this : new Leg(way, x0, y0, z0, x(along), ground(along) / 16.0, z(along), pace, ticks * along / far(), room, Arrays.copyOfRange(under, 0, at + 1));
+    }
+
     /** The nearest point along it where its ground was looked at, in blocks. */
     double looked(final double along) {
         return Math.round(share(along) * (under.length - 1)) * far() / Math.max(1, under.length - 1);

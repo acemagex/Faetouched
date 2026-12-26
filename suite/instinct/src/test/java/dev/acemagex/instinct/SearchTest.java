@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.tool.Bodies;
 import dev.acemagex.instinct.tool.Lands;
+import dev.acemagex.instinct.tool.WayTrial;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Here;
@@ -20,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntFunction;
 import org.junit.jupiter.api.Test;
 
 /** Looking for a way over small drawn lands: each way of going, each limit of a body, and each reason why there is none. */
@@ -224,9 +226,48 @@ class SearchTest {
     }
 
     @Test
+    void aStraightWayIsLookedAtBeforeAnyPlace() {
+        final Search s = new Search(map(OPEN), MAN, ask(8.5, 24.5, 40.5, 24.5));
+        s.work(Integer.MAX_VALUE);
+        assertTrue(s.route().found());
+        assertEquals(1, s.looked());
+    }
+
+    /** The same land looked over with all precision and with less: ways found, places looked at, ticks of the ways. */
+    private static double[] looks(final IntFunction<Lands.Drawn> lands, final Body body, final double precision) {
+        final double[] sum = new double[3];
+        for (int seed = 1; seed <= 8; seed++) {
+            final Lands.Drawn land = lands.apply(seed);
+            final Floors map = Lands.floors(land, Lands.WIDE, 112, Lands.WIDE);
+            final Search.Ask a = WayTrial.between(land, map, body, seed);
+            final Search s = new Search(map, body, new Search.Ask(a.x0(), a.y0(), a.z0(), a.x1(), a.y1(), a.z1(), a.near(), null, null, 20000, precision));
+            s.work(Integer.MAX_VALUE);
+            if (s.route().found()) sum[0]++;
+            sum[1] += s.looked();
+            sum[2] += s.route().ticks();
+        }
+        return sum;
+    }
+
+    @Test
+    void withLessPrecisionItLooksAtFewerPlacesAndFindsAsManyWays() {
+        final double[] all = looks(Lands::fences, MAN, 1);
+        final double[] less = looks(Lands::fences, MAN, 0.75);
+        assertEquals(all[0], less[0]);
+        assertTrue(less[1] < all[1] / 2, less[1] + " places, where the best way takes " + all[1]);
+        assertTrue(less[2] < all[2] * 1.1, less[2] + " ticks, where the best way takes " + all[2]);
+        // where hardly any way leads there, it has to look at all there is: that is dear enough once
+        final IntFunction<Lands.Drawn> terraces = seed -> Lands.drawn(Lands.trial().get("terraces 3 high").apply(seed));
+        final double[] none = looks(terraces, MAN, 1);
+        final double[] rough = looks(terraces, MAN, 0.75);
+        assertEquals(none[0], rough[0]);
+        assertTrue(rough[1] <= none[1], rough[1] + " places, where the best way takes " + none[1]);
+    }
+
+    @Test
     void oneStepIntoTheWaterDoesNotSlowTheWholeWay() {
         final Lands.Drawn shore = flat((x, y, z) -> x >= 40 && x < 46 && y == GROUND - 1 ? Floors.WATER : 9);
-        final Route r = find(shore, MAN, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.3, null, null, 20000));
+        final Route r = find(shore, MAN, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0, null, null, 20000));
         assertTrue(r.found());
         assertEquals(List.of("walk", "wade"), ways(r));
         assertEquals(31.75 / 0.2, r.legs().get(0).ticks(), 1, r.legs().toString());
@@ -457,7 +498,7 @@ class SearchTest {
             final double z = wide % 2 == 0 ? 24 : 24.5;
             final Body b = Body.walker("whole", wide).pace("walk", 0.1, 1).done();
             for (int far = 1; far <= 6; far++) {
-                final Route r = find(flat((px, y, pz) -> px >= 24 && y == GROUND - 1 ? Lands.AIR : 9), b, new Search.Ask(x - far, GROUND, z, x, GROUND - 1, z, 0.1, null, null, 20000));
+                final Route r = find(flat((px, y, pz) -> px >= 24 && y == GROUND - 1 ? Lands.AIR : 9), b, new Search.Ask(x - far, GROUND, z, x, GROUND - 1, z, 0, null, null, 20000));
                 assertTrue(r.found());
                 assertEquals(GROUND - 1, r.legs().get(r.legs().size() - 1).y1(), wide + " wide, from " + far + " blocks off");
             }
@@ -520,7 +561,7 @@ class SearchTest {
         final Search.Ask behind = new Search.Ask(8.5, GROUND, 24.5, 26.5, GROUND, 24.5, 3, null, null, 20000);
         assertEquals(Route.Why.TOO_FAR, find(wall(9, NO_GAP), MAN, behind).why(), "behind a wall is not too high");
 
-        assertEquals(Route.Why.TOO_FAR, find(OPEN, MAN, new Search.Ask(12.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.75, null, null, 10)).why(), "after ten places");
+        assertEquals(Route.Why.TOO_FAR, find(wall(9, NO_GAP), MAN, new Search.Ask(12.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.75, null, null, 10)).why(), "after ten places");
         assertEquals(Route.Why.TOO_FAR, find(OPEN, MAN, ask(12.5, 24.5, 90.5, 24.5)).why(), "beyond its map");
         assertEquals(Route.Why.ADRIFT, find(OPEN, MAN, new Search.Ask(12.5, GROUND + 9, 24.5, 40.5, GROUND, 24.5)).why(), "in the air");
         assertEquals(Route.Why.ADRIFT, find(room, MAN, ask(18.5, 24.5, 40.5, 24.5)).why(), "in a wall");
@@ -535,7 +576,7 @@ class SearchTest {
     @Test
     void whatIsAskedMayLieBetweenTwoPlaces() {
         // a body two wide stands on corners, and the middle of a block is farther from any than was asked
-        assertTrue(find(OPEN, LESHY, new Search.Ask(8, GROUND, 24, 40.5, GROUND, 24.5, 0.5, null, null, 20000)).found());
+        for (final Lands.Drawn land : List.of(OPEN, wall(5, (x, z) -> z > 40 ? 1 : 0))) assertTrue(find(land, LESHY, new Search.Ask(8, GROUND, 24, 40.5, GROUND, 24.5, 0.5, null, null, 20000)).found(), "straight there, and round a wall");
         assertEquals(Route.Why.ADRIFT, find(OPEN, MAN, new Search.Ask(Double.NaN, GROUND, 24.5, 40.5, GROUND, 24.5)).why(), "nowhere at all");
     }
 
@@ -568,15 +609,16 @@ class SearchTest {
     @Test
     void oneCallDoesNoMoreThanItIsAllowed() {
         // a place is 32 columns read; only the last thing done in a call may go over, and with one place a call each thing is the last
-        final long largest = mostRead(1);
-        final long most = mostRead(50);
+        final long largest = mostRead(5, 1);
+        final long most = mostRead(5, 50);
         assertTrue(most <= 50 * 32 + largest, most + " columns in one call, " + largest + " for the largest thing done");
         assertTrue(largest < 112 * 32, "one line across the whole land: " + largest);
+        for (int seed = 1; seed <= 12; seed++) mostRead(seed, 200);
     }
 
     /** The most columns read in any call, the last one too, in which the route is pulled straight. */
-    private static long mostRead(final int places) {
-        final Search s = new Search(Lands.floors(Lands.trial().get("terraces 3 high").apply(5), 112), Bodies.leshy(), new Search.Ask(10, 72, 57, 82, 72, 67));
+    private static long mostRead(final int seed, final int places) {
+        final Search s = new Search(Lands.floors(Lands.trial().get("terraces 3 high").apply(seed), 112), Bodies.leshy(), new Search.Ask(10, 72, 57, 82, 72, 67));
         long most = 0;
         long before = 0;
         Search.Now now = Search.Now.LOOKS;
@@ -588,7 +630,7 @@ class SearchTest {
             assertTrue(s.read() - before < 112 * 32, "the route so far read " + (s.read() - before) + " columns");
             before = s.read();
         }
-        assertTrue(s.route().found());
+        assertEquals(Search.Now.DONE, now);
         return most;
     }
 
@@ -615,7 +657,7 @@ class SearchTest {
 
     @Test
     void landThatChangesWhileItIsLookedForEndsTheRouteThere() {
-        final Floors f = map(OPEN);
+        final Floors f = map(flat((x, y, z) -> x == 36 && z == 24 && y >= GROUND && y < GROUND + 3 ? Floors.SOLID : 9)); // else a straight line is all it takes
         final Search s = new Search(f, MAN, ask(8.5, 24.5, 40.5, 24.5));
         int guard = 0;
         while (s.looked() < 25 && guard++ < 1000) s.work(1);

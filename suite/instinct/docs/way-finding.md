@@ -28,12 +28,14 @@ The package `way` finds a way for a body of any size over land it is handed, and
 | `Search` | looks for a way, a little at a time |
 | `Route`, `Leg` | what it found: straight legs, each with its way, pace, ticks, room and the ground along it; or why there is none |
 | `Follower` | takes the body along a route, a tick at a time |
-| `Journey`, `Joins` | from the first look to the goal: when it looks, sets out and looks again ([going by it](way-finding-walk.md)) |
+| `Journey`, `Joins`, `Mends` | from the first look to the goal, also one that moves: when it looks, sets out and looks again ([going by it](way-finding-walk.md)) |
 | `Budget` | one sum of time in a tick for all who look for a way: they stand in a line and have a short turn each |
 | `Line` | a straight way over land it is told of: what the game uses today |
 
 ## The search
 
+- **Straight first:** before any place it looks at the straight line to the goal, if that is no longer than 64 blocks, and takes it if the whole box can go there in at most 2 − `precision` times as long as over open ground: a quarter longer as shipped.
+- **Precision** (`Ask`, from the [body file](way-finding-walk.md#what-makes-it-quicker)): what is left to go counts 1 + 2 × (1 − `precision`) times, so 1.5 times as shipped, as in the game's own way-finding. Each place is looked at once. Looking again wherever a shorter way to a place turned up cost more than the rest had saved where no way leads there: 6,113 places for 2,902 on terraces.
 - **Eight ways about, from place to place, priced in ticks.** A place is a point where the body's box covers whole columns, on one floor: floors over each other are different places.
 - **Leaps are dear to look for.** They are looked for once every other way is half as long again as the straight line, or there is none; and then only toward a side on which walking is cut short. `Body.Maker.always` looks for them from the start.
 - **A leap needs a run-up** clear behind it, but for one from where the route begins, and clear air along its arc.
@@ -85,11 +87,19 @@ All but the moves is there: `world.Finder` begins a search for a creature and ta
 
 ## Not built
 
-- **The run-up itself:** a leap is offered only where there is room for one, but the follower stands and turns to it.
+Checked against the code on 2026-12-26. The first six were decided in [the design](../../../knowledge/archive/proposals/state-tree.md) or by [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it.
+
+- **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
+- **Keeping to an area by its routes:** no search knows of a creature's `area`, so a way may lead out of it.
+- **Coming back from a drop:** it goes down as far as its body may, and does not ask whether a way leads up again. Only on the best way so far does it stop before one.
+- **Water deeper than it wades:** it does not swim, and one that was pushed in finds no way out.
+- **A map kept for a guardian's area, and a judgement of a place** before one is put there (note 1).
+- **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way. Nor does anybody aim ahead of one who runs.
+- **Moves:** leaps, climbs and letting itself down are in the search and the follower, but no creature of the game goes by them. A leap is offered only where there is room for a run-up, and the follower stands and turns to it.
 - **A long body's tail** at a corner. Its length makes it turn wider and no more.
 - **Steep ground in the search:** its lower pace counts when the way is pulled straight and followed, not when it is chosen.
-- **Pushing through leaves, felling, swimming, flying, walls.**
-- **A map kept for a guardian's area, and a judgement of a place.**
+- **Flying, walls and ceilings.**
+- **Knowing at once that no way leads there:** no rough plan comes first, nothing looks back from the goal, and a look that finds nothing sees all the land it may. They are the dearest.
 
 ## Figures
 

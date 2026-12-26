@@ -12,6 +12,7 @@ import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.tool.Stories;
+import dev.acemagex.instinct.way.Body;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
@@ -121,6 +122,8 @@ final class Rows {
         rows.put("way-own", this::wayOwn);
         rows.put("way-start", this::wayStart);
         rows.put("way-none", this::wayNone);
+        rows.put("way-led", this::wayLed);
+        rows.put("way-said", this::waySaid);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
         rows.put("pack-alone", this::packAlone);
@@ -786,6 +789,54 @@ final class Rows {
             check(looks >= 2 && looks <= 5, () -> "it looked for a way " + looks + " times in 200 ticks");
             plot.fill(20, 24, 0, 0, Blocks.STONE);
         }).when("it to be there over the bridge", 400, () -> state(mob[0]).equals("there"), () -> { });
+    }
+
+    /** Whom it comes to goes on, from side to side: it takes the end of its way along, and looks for no other. */
+    private void wayLed(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final int[] gone = new int[1];
+        final double[] behind = new double[1];
+        s.run(() -> {
+            mob[0] = walker(plot, 3);
+            plot.join("goes on", 11);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to set out", 20, () -> "under_way".equals(life(mob[0]).going()), () -> { }).when("them to be at the end of the strip", 200, () -> {
+            final double t = ++gone[0];
+            final var p = plot.players.get(0).player;
+            p.teleportTo(plot.at(11 + 0.15 * t).x, p.getY(), plot.at(0).z + 2 * Math.sin(t / 16));
+            behind[0] = Math.max(behind[0], mob[0].distanceTo(p));
+            return gone[0] >= 160;
+        }, () -> {
+            check(life(mob[0]).looks <= 2, () -> "it looked for a way " + life(mob[0]).looks + " times on the way");
+            check(behind[0] < 11, () -> "it was " + behind[0] + " blocks behind");
+        }).when("it to be there", 100, () -> state(mob[0]).equals("there"), () -> { });
+    }
+
+    /** How it looks for its way is as its body file says, and as the server leaves it: one that may see a hundred places finds no way where one leads round. */
+    private void waySaid(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>();
+        final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/walker.body.json");
+        s.run(() -> {
+            check(Settings.loaded() && Settings.time() == 1 && Settings.precision() == 1, () -> "the server did not read its settings: " + Settings.time() + ", " + Settings.precision());
+            wall(plot, 18, 1, 7);
+            for (int x = 6; x < 18; x++) {
+                wall(plot, x, 1, 1);
+                wall(plot, x, 7, 7);
+            }
+            were.putAll(minds.trees.files);
+            minds.trees.take(with(were, file, were.get(file).replace("\"way\": {}", "\"way\": { \"precision\": 0.4, \"search\": 100, \"eager\": 0.9 }")));
+            mob[0] = walker(plot, 8.5);
+            plot.join("round the wall", 30);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to find no way", 200, () -> "no_way".equals(life(mob[0]).going()), () -> {
+            final Body whole = Walks.body(life(mob[0]), 0.6, 1.7, 1, 1);
+            check(whole.precision == 0.4 && whole.search == 100 && whole.eager == 0.9, () -> "it looks with " + whole.precision + ", " + whole.search + ", " + whole.eager);
+            minds.trees.take(were);
+        }).after(3, () -> {
+            final Body half = Walks.body(life(mob[0]), 0.6, 1.7, 1, 0.5);
+            check(half.precision == 0.375 && half.search == 10000 && half.eager == 0.5, () -> "a server that leaves it the half gives it " + half.precision + ", " + half.search + ", " + half.eager);
+        }).when("it to be there, as any other", 500, () -> state(mob[0]).equals("there"), () -> { });
     }
 
     /** Moved onto land that is not loaded and met there later, it has its mind still. */

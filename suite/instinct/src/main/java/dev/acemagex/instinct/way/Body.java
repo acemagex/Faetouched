@@ -35,6 +35,12 @@ public final class Body {
     public final List<Way> ways;
     /** It looks for leaps and other dear ways everywhere, and not only where the rest lead nowhere or far round. */
     public final boolean always;
+    /** From 1, the best way there is, to 0, soon any that will do. */
+    public final double precision;
+    /** Places it looks at before it is content with the nearest that it came to. */
+    public final int search;
+    /** From 1, right after a goal that moves, to 0, which lets it go far before its way is another. */
+    public final double eager;
 
     private Body(final Maker m) {
         name = m.name;
@@ -55,6 +61,9 @@ public final class Body {
         side = m.side;
         limbs = List.copyOf(m.limbs);
         always = m.always;
+        precision = m.precision;
+        search = m.search;
+        eager = m.eager;
         double high = 0;
         for (final Pace p : paces) high = Math.max(high, p.high());
         final List<Way> all = new ArrayList<>();
@@ -75,6 +84,9 @@ public final class Body {
     }
 
     public static final class Maker {
+        /** A placeholder: most ways over open country are found within so many places. */
+        private static final int LEAST = 1000;
+
         private final String name;
         private final double wide;
         private double length;
@@ -90,6 +102,9 @@ public final class Body {
         private final List<Limb> limbs = new ArrayList<>();
         private final List<Way> ways = new ArrayList<>();
         private boolean always;
+        private double precision = 0.75;
+        private int search = 20000;
+        private double eager = 0.5;
 
         private Maker(final String name, final double wide) {
             if (wide <= 0) throw new IllegalArgumentException(name + " has no width");
@@ -159,6 +174,30 @@ public final class Body {
         public Maker always() {
             always = true;
             return this;
+        }
+
+        /** How good a way it asks for: from 1, the best there is, to 0, soon any that will do. */
+        public Maker precision(final double share) {
+            precision = Math.max(0, Math.min(1, share));
+            return this;
+        }
+
+        /** How many places it looks at before it is content with the nearest that it came to. */
+        public Maker search(final int places) {
+            search = Math.max(1, places);
+            return this;
+        }
+
+        /** How soon it goes after a goal that moves: from 1, at once, to 0, only when that is far off. */
+        public Maker eager(final double share) {
+            eager = Math.max(0, Math.min(1, share));
+            return this;
+        }
+
+        /** It has so much of its precision, and looks at so much of its places, though not at fewer than {@link #LEAST} for that: what a server leaves it. */
+        public Maker share(final double share) {
+            precision(precision * share);
+            return search((int) Math.max(Math.min(search, LEAST), search * share));
         }
 
         public Body done() {

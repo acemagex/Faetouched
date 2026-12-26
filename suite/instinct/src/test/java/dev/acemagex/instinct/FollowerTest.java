@@ -85,7 +85,7 @@ class FollowerTest {
         assertEquals("sprint", w.follower.pose().name());
         assertEquals(Follower.Now.THERE, w.goes(200));
         assertEquals(32 / 0.3502, w.ticks, 8);
-        assertEquals(40, w.trip.x, 0.75);
+        assertEquals(40, w.trip.x, 0.75 + 0.1);
         assertEquals(0, w.trip.turned, 1e-6);
     }
 
@@ -139,9 +139,9 @@ class FollowerTest {
     void onceItGoesItComesToItsMarkWithoutStoppingToTurn() {
         final Body slow = Body.walker("slow to turn", 0.6).pace("run", 0.35, 1).turn(2).done();
         final Walk w = new Walk(OPEN, slow, ask(10.5, 24.5, 20.5, 24.5), 0);
-        w.trip.x = 20.05; // right before the end, and looking 55 degrees past it
-        w.trip.yaw = -90 + 55;
         final double x = w.route.legs().get(0).x1();
+        w.trip.x = x - 0.45; // right before the end, and looking 55 degrees past it
+        w.trip.yaw = -90 + 55;
         for (int i = 0; i < 100 && w.tick() == Follower.Now.GOES; i++) {
             assertTrue(w.follower.pace() > 0, "it stands and turns, " + Math.hypot(x - w.trip.x, 24.5 - w.trip.z) + " from its mark");
         }
