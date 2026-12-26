@@ -146,8 +146,10 @@ function prepare(o) {
 /** What Prism's own launcher hands to Java, from the installer and the metadata it downloaded. */
 function commandLine(o) {
   const lib = env.libraries;
-  const version = fs.readdirSync(path.join(env.prism, 'libraries/net/neoforged/neoforge')).includes('21.1.265') ? '21.1.265' : env.fail('NeoForge 21.1.265 is not in Prism\'s libraries');
-  const cache = path.join(work, 'neoforge-version.json');
+  // the version the author's instance is set to, so that an update of NeoForge needs no change here
+  const { version } = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged');
+  if (!fs.existsSync(path.join(lib, 'net/neoforged/neoforge', version))) env.fail(`NeoForge ${version} is not in Prism's libraries: start the instance once`);
+  const cache = path.join(work, `neoforge-version-${version}.json`);
   if (!fs.existsSync(cache)) {
     const r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', path.join(lib, `net/neoforged/neoforge/${version}/neoforge-${version}-installer.jar`), 'version.json'], { cwd: work });
     if (r.status !== 0) env.fail('could not read the installer\'s version.json');

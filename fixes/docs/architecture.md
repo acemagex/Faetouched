@@ -51,7 +51,7 @@ Fixes that transform Mixin's own output rather than injecting into a single targ
 
 ## Replacing Another Mod's Mixins (`MixinRemoval`)
 
-A mixin of another mod that stops the game cannot be cancelled from a mixin. `FixesMixinPlugin.onLoad` removes the named entries from that mod's config while Mixin selects configs, before any of them is prepared, and only when the fix that replaces them is armed. An entry that is not found is logged. The only use is `immersive_portals_sodium`.
+A mixin of another mod that stops the game cannot be cancelled from a mixin. `FixesMixinPlugin.onLoad` removes the named entries from that mod's config while Mixin selects configs, before any of them is prepared, and only when the fix that replaces them is armed. An entry that is not found is logged. Used by `immersive_portals_sodium`, `immersive_portals_crossing_events` and `chunksfadein_far_land_shaders`.
 
 ## Test Pack Tier & Upstream Policy
 
