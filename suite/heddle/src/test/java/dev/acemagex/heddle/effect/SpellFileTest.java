@@ -131,7 +131,9 @@ class SpellFileTest {
     @Test
     void aMomentWithNoNumberHasTheUsualCapAndASwitchedOffOneIsNotThere() {
         object("spell_moment", "impact", "", "moment: \"impact\"");
+        emitter("sparks", "impact", "");
         object("spell_moment", "fade", "", "moment: \"fade\", _additional: {enabled: 0b}");
+        emitter("embers", "fade", "");
         final SpellFile f = read();
         assertEquals(SpellFile.MOST, f.parts().get(EffectMoment.IMPACT).most());
         assertEquals(java.util.Set.of(EffectMoment.IMPACT), f.parts().keySet());
@@ -145,11 +147,39 @@ class SpellFileTest {
     void theFadeFollowsTheLingerOrElseTheImpact() {
         moment("fade");
         moment("impact");
-        assertTrue(read().fadesAfter(EffectMoment.IMPACT));
         moment("linger");
+        emitter("embers", "fade", "");
+        emitter("sparks", "impact", "");
+        assertTrue(read().fadesAfter(EffectMoment.IMPACT), "a linger with nothing in it holds no fade back");
+        emitter("glow", "linger", "");
         final SpellFile f = read();
         assertFalse(f.fadesAfter(EffectMoment.IMPACT));
         assertTrue(f.fadesAfter(EffectMoment.LINGER));
+    }
+
+    @Test
+    void aMomentWithNothingInItIsAsIfItWereNotThere() {
+        for (final EffectMoment m : EffectMoment.values()) moment(m.word());
+        refused("nothing in it plays yet");
+        emitter("sparks", "impact", "");
+        assertEquals(java.util.Set.of(EffectMoment.IMPACT), read().parts().keySet());
+    }
+
+    @Test
+    void aMomentThatHoldsOnlyWhatIsSwitchedOffIsNotThereEither() {
+        moment("impact");
+        emitter("sparks", "impact", "");
+        moment("linger");
+        object("empty", "group", "linger", "_additional: {enabled: 0b}");
+        emitter("glow", "group", "");
+        moment("fade");
+        emitter("embers", "fade", "");
+        assertEquals(java.util.Set.of(EffectMoment.IMPACT, EffectMoment.FADE), read().parts().keySet());
+        assertTrue(read().fadesAfter(EffectMoment.IMPACT));
+        object("empty", "other", "linger", "");
+        assertTrue(read().fadesAfter(EffectMoment.IMPACT), "a plain empty object shows nothing");
+        emitter("haze", "other", "");
+        assertTrue(read().fadesAfter(EffectMoment.LINGER));
     }
 
     @Test
@@ -281,7 +311,7 @@ class SpellFileTest {
         final String sound = "{type: \"audio\", data: {name: \"boom\", clips: [{start: 0.0d, duration: 5.0d, sound: \"x:boom\"}]}}";
         track("group", "", "name: \"Impact\", children: [{type: \"group\", data: {name: \"sounds\", children: [" + sound + "]}}]");
         final SpellFile f = read();
-        assertTrue(tracks(f.parts().get(EffectMoment.RELEASE).fx()).isEmpty());
+        assertEquals(java.util.Set.of(EffectMoment.IMPACT), f.parts().keySet(), "a sound alone is something, and the release has nothing");
         assertTrue(tracks(f.parts().get(EffectMoment.IMPACT).fx()).toString().contains("x:boom"));
         tracks.add(snbt(sound));
         refused("audio", "\"boom\"", "group");
@@ -397,8 +427,9 @@ class SpellFileTest {
     @Test
     void unpackingGivesANewCopyEachTime() {
         moment("impact");
+        emitter("sparks", "impact", "");
         final SpellFile.Part p = read().parts().get(EffectMoment.IMPACT);
         p.fx().getCompound("fxData").remove("fxObjects");
-        assertEquals(List.of("impact"), names(p.fx()));
+        assertEquals(List.of("impact", "sparks"), names(p.fx()));
     }
 }

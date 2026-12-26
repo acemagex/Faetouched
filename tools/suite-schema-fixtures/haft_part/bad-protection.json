@@ -1,0 +1,1 @@
+{ "format": 1, "name": "Plate", "states": [{ "id": "whole", "name": "whole", "from": 0 }, { "id": "bent", "name": "bent", "from": 9, "symptoms": { "protection": -1 } }], "most": 9 }

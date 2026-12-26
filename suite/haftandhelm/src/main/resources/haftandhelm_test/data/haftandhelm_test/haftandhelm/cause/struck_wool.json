@@ -1,0 +1,1 @@
+{ "format": 1, "on": "struck", "tools": "haftandhelm_test:made_coat", "when": { "type": "item_is", "item": "#minecraft:wool", "subject": "lining" }, "wear": { "plate": 1 } }

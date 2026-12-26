@@ -99,6 +99,231 @@
       "name": "bench-kept",
       "says": "The strokes a tool has had are saved with the bench.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/MendingBenchEntity.java"
+    },
+    {
+      "name": "loose-one-by-one",
+      "says": "An empty hand takes loose pieces up one by one, the last laid first, and the rest are what they are without it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "make-said",
+      "says": "Whoever lays a piece reads what the pieces are now, could become, or still lack.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "make-fits",
+      "says": "What is still lacking is told with the items that fit there, as the piece files have them.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "make-kept",
+      "says": "The pieces are saved and sent in the tool as the stacks they are, and read again the same.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/MadeOf.java"
+    },
+    {
+      "name": "knock-room",
+      "says": "Nothing is knocked out of a tool while its owner's pack has no room for it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "piece-itself",
+      "says": "What comes out of a tool is the very stack that went in.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "bears",
+      "says": "A tool's name and enchantments wait on the first piece of its build, and are the next tool's that this piece is in.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "wear-travels",
+      "says": "The wear, the lost metal and the marks of a part go with the piece that brings it, out of a tool and into the next.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "loose-kept",
+      "says": "All the loose pieces of a bench are in their owner's own save, and come back one by one as there is room when the bench is gone.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/LaidTools.java"
+    },
+    {
+      "name": "make-owner",
+      "says": "Only the one whose pieces lie there adds to them or knocks them apart.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/BenchWork.java"
+    },
+    {
+      "name": "made-unread",
+      "says": "A piece whose mod is away stays in its tool as it was written, and that tool works on and is not taken apart.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/MadeOf.java"
+    },
+    {
+      "name": "made-heddle",
+      "says": "Every mod can ask Heddle for the pieces of a tool, each by its place and as worn as it is.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java"
+    },
+    {
+      "name": "struck-once",
+      "says": "A blow wears a garment by how hard it was, and the game's own count of it is not added.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "struck-through",
+      "says": "What goes past armour does nothing to a garment.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "guards-own",
+      "says": "A worn garment protects less by its own share, and takes nothing from the others on the body.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "guards-not",
+      "says": "A garment that is of no use stops nothing, and nothing wears it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/data/Symptoms.java"
+    },
+    {
+      "name": "weighs-both",
+      "says": "Two garments that add to one attribute both count, and each takes only its own off again.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "garment-kept",
+      "says": "However much durability anything takes, the game never uses a garment up, and nothing the game has mends it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
+    },
+    {
+      "name": "against-worn",
+      "says": "What a lining does against a kind of damage grows less as the garment protects less.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "asks-of-a-piece",
+      "says": "A cause may ask about a piece itself, by its place: which cloth a lining is of.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "told-whose",
+      "says": "The line said as a garment's part gets worse names the garment.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "told-legibly",
+      "says": "The line said as a part gets worse has none of the tooltip's dark grey, which is lost over the world.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "told-at-once",
+      "says": "All the parts that one blow makes worse, on every garment worn, are told in one line, and a later one starts anew.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Told.java"
+    },
+    {
+      "name": "puts-on",
+      "says": "Using a garment puts it on.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
+    },
+    {
+      "name": "mends-first",
+      "says": "With what mends it in the other hand, using it mends it first and puts it on once nothing is left to mend.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
+    },
+    {
+      "name": "puts-on-few",
+      "says": "Where there is too little to mend it with, it is said and the garment stays in the hand.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/mend/HandWork.java"
+    },
+    {
+      "name": "puts-on-machine",
+      "says": "A machine never puts a garment on itself.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/api/item/WearingArmor.java"
+    },
+    {
+      "name": "make-nested",
+      "says": "A tool that was put together is no piece of another, so tools within tools never grow past what the game can read back.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "components-changed",
+      "says": "A component of a build that was changed on the tool since is the player's: taking the tool apart keeps it, and no build bakes over it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "components-off",
+      "says": "A component of a build that was taken off the tool stays off, so no build gives its enchantments to the same pieces twice.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "wear-waits",
+      "says": "Where a piece brings a part that the tool has too, the tool's own waits with its wear till that piece is off.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "bears-elsewhere",
+      "says": "A piece gives its last tool's name and enchantments to the next at whatever place it has there.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/make/Making.java"
+    },
+    {
+      "name": "struck-stopped",
+      "says": "A blow that a garment stops altogether wears it as any other.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "struck-rattles",
+      "says": "A garment's loose part is heard as a blow lands, and may slip at it.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/data/Cause.java"
+    },
+    {
+      "name": "piece-guards",
+      "says": "The armour and the toughness that a garment's pieces add are its own, and grow less as it protects less.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "against-both",
+      "says": "Each garment takes its share of a kind of damage off what the others leave.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "against-void",
+      "says": "Nothing a garment is made of stops what the game lets nothing stop.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "worn-dries",
+      "says": "What wears a garment by less than 0 mends it, so a soaked one dries.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wear.java"
+    },
+    {
+      "name": "wet",
+      "says": "Someone is wet in water and where rain falls on them, and not wherever the weather is bad.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/rule/HaftRules.java"
+    },
+    {
+      "name": "reload-attributes",
+      "says": "After a reload everybody's tools and garments count by the files as they are now.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Bodies.java"
+    },
+    {
+      "name": "pricks-near",
+      "says": "A garment pricks who strikes from close by, and not who shoots or strikes from afar.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "pricks-landed",
+      "says": "A blow that a shield stops altogether pricks nobody, and one that anything else stops does.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "pricks-once",
+      "says": "A prick is answered by no other prick.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Garments.java"
+    },
+    {
+      "name": "trait-asked",
+      "says": "How much a trait gives may be a rule about the piece it is on.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "trait-no-piece",
+      "says": "What no piece file names any more has no trait either.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
     }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "name": "Cords",
+  "states": [
+    { "id": "tied", "name": "tied", "from": 0 },
+    {
+      "id": "slack",
+      "name": "slack",
+      "from": 5,
+      "fault": true,
+      "symptoms": { "rattle": "minecraft:block.chain.hit", "slips": { "chance": 1, "to": "undone" } }
+    },
+    { "id": "undone", "name": "undone", "from": 9, "fault": true }
+  ],
+  "most": 9
+}

@@ -1,0 +1,1 @@
+{ "format": 1, "name": "Woad", "places": "lining", "when": { "type": "item_is", "item": "minecraft:blue_wool" }, "against": { "minecraft:fall": 0.5 } }

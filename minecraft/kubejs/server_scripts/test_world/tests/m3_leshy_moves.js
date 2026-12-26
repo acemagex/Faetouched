@@ -4,7 +4,7 @@
 //   grab   /leshy grab: a stand where the hand shuts, the clients told, it stands, walks its three blocks, stands, and is free again
 //   miss   /leshy miss: no stand, it does not move, and is free again
 //   again  /leshy grab a second time in the middle of a show: the first ends, the second begins with a stand of its own
-//   gore   /leshy gore: a stand in the middle of its lane; the clients are told each time it comes by, at a sprint and five blocks off
+//   gore   /leshy gore: a stand in the middle of its lane; the clients are told each time it comes by, at a sprint and nine blocks off
 //   clear  /leshy stay takes every stand away again
 // One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About a minute.
 // Tests run at the same time, and /leshy and the clean-up here reach 64 blocks: its ground lies farther than that from M2's.
@@ -174,7 +174,7 @@ TEST_WORLD_TESTS['M3'] = {
           // polled after the creature's own tick: it has moved once more since it told, and its speed is this tick's
           var w = word.split(' '), gap = Math.abs(Number(mob.getX()) - first[0][0]), m = leshyMotion(mob).speed
           seen[w[0]] = [gap, m]
-          if (w[2] != 'gore' || gap > 5.01 || gap < 4.2 || m < Number(LeshyPaces.sprint.blocksPerTick) * 0.9) bad = 'told "' + word + '" ' + gap.toFixed(2) + ' off at ' + m.toFixed(3)
+          if (w[2] != 'gore' || gap > 9.21 || gap < 8.4 || m < Number(LeshyPaces.sprint.blocksPerTick) * 0.9) bad = 'told "' + word + '" ' + gap.toFixed(2) + ' off at ' + m.toFixed(3)
         }
       }, function () {
         var count = Object.keys(seen).length
@@ -186,7 +186,7 @@ TEST_WORLD_TESTS['M3'] = {
           if (count < 2) return 'told of ' + count + ' gores in 26 seconds'
           if (stands().length != 1) return stands().length + ' stands now, gone ' + gone
           return true
-        }, 'a stand in the middle of its lane; each time it comes by, the clients are told once, with it at its sprint and five blocks off; the stand stays')
+        }, 'a stand in the middle of its lane; each time it comes by, the clients are told once, with it at its sprint and nine blocks off; the stand stays')
         var cleared = run(here('stay'))
         check('clear', function () {
           if (cleared != 1 || stands().length != 0) return 'the command returned ' + cleared + ', ' + stands().length + ' stands left'

@@ -1,6 +1,6 @@
 ---
 title: Haft and Helm (Phase 5 Equipment Mod)
-summary: "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings."
+summary: "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
 kind: proposal
 status: draft
 updated: 2026-12-24
@@ -15,7 +15,7 @@ relates_to:
 
 # Haft and Helm (Phase 5 Equipment Mod)
 
-**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, and mending by hand and at a bench; **only three test tools use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)), and assembly and armour are not built.
+**Mod ID:** `haftandhelm`, in [`suite/haftandhelm/`](../../../suite/haftandhelm/docs/index.md). It holds the item class, wear by part, its symptoms, mending by hand and at a bench, [tools put together from pieces](../../../suite/haftandhelm/docs/making.md), and [armour](../../../suite/haftandhelm/docs/armour.md) of the same kind; **only three test tools and two test garments use it** ([in the pack](../../technical/suite-bridges/suite-haftandhelm.md)).
 
 ## Goal & Scope
 
@@ -32,7 +32,7 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 3. **Named per-part wear states & physical symptoms:** Each part wears independently and manifests tangible symptoms (e.g., dull edge, loose head that rattles then flies off; regrinding spends metal; repairs can leave visible marks such as gold-filled cracks).
 4. **Mending bench & gentle care:** Replaces `Easy Anvils` once enchanting is retired ([Enchanting & Mining](../enchanting-and-mining.md)), paired with field maintenance (rag + whetstone) and the EntityJS brownie gentle repair path.
 5. **Tier-2 cross-craft data vocabularies:**
-   - **Tailor cloth linings & magical woad dyes:** Fibre determines armor protection trait (wool = blunt, sea silk = dry, moon silk = magic), cloth Qualia governs damage absorbed before metal wears, and magical woad dyes confer equipment effects ([Textiles](../textiles.md)).
+   - **Tailor cloth linings & magical woad dyes:** Fibre determines armor protection trait (wool = blunt, sea silk = dry, moon silk = magic), cloth Qualia governs damage absorbed before metal wears, and magical woad dyes confer equipment effects ([Textiles](../textiles.md)). Fibres are [piece files](../../../suite/haftandhelm/docs/making.md), quality is a rule in the cause files, dyes are [trait files](../../../suite/haftandhelm/docs/traits.md).
    - **Carpenter wood joints & Alchemy treatments:** Joinery, quench media, fluxes, and alchemical coatings modify wear, balance, and resilience strictly through data rules.
 6. **Non-staff typed weapons (author call, 2026-12-14):** Assembled weapons interface with [Cantrip](../magic.md)'s weapon-hit hooks so smithing, enchanting, and engraving can impart typed elemental damage and effect triggers against Cantrip resistances and Break Meters.
 
@@ -41,12 +41,20 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
 Composite item rendering is the highest-cost piece (4–6 weeks, mostly rendering/art) and must **not** gate gameplay validation:
 
 1. **Wear slice (built, [three test tools and the bench](../../technical/suite-bridges/suite-haftandhelm.md)):** physical wear states, symptoms, and the mending bench on fixed tools first: new pack items that borrow vanilla looks, so no live tool or recipe changes. **Author play stop:** *"Is physical upkeep a pleasure or a nag?"*
-2. **Phase 5 full assembly & composite drawing:** Roll out the parts' storage in its own components (read through Heddle's stack parts), the in-world assembly loop (exact crafting ritual deferred until Phase 5 per author call, 2026-11-30), linings, and multi-layer tinted item rendering (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
-3. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
+2. **Phase 5 full assembly & composite drawing:** Built: the pieces' storage in the tool's own components (read through Heddle's stack parts), the in-world loop on the mending bench (pieces are laid down one by one, and the right item knocks one out again), and a made tool drawn from its pieces' own pictures. To come: tinting one picture by material (reference: installed `Create: Extended Wrenches` draws multi-part items from one data file per material).
+3. **Armour that wears and is cared for:** Built: garments whose pieces and wear decide what a blow does, linings by cloth, how fine they are, and dyes ([the pack's placeholders](../../technical/suite-bridges/suite-haftandhelm.md#how-fine-a-lining-is-and-its-dye), with what stands in for each armour enchantment). To come: the author's play test, the real cloths and dyes with [Textiles](../textiles.md), and garments for the legs and feet. The switch-off of enchanting waits for this step.
+4. **Armor body rendering:** Explicitly scheduled **last or never** (highest asset/shader cost).
+
+## Settled by the Author (2026-12-24)
+
+- **A blow wears every garment that is worn,** as in the game, not only the one it lands on.
+- **A tool's name and enchantments stay with the first piece of its build** when it comes apart, and are the next tool's with that piece.
+- **A garment is taken apart at a bench only,** not by hand in the field.
+- **An anvil may use up a second tool, pieces and all,** until anvils go with enchanting.
 
 ## Pending Spikes & Open Questions
 
-- **Assembly loop & open craft calls:** Exact in-world assembly interaction; and plain item renaming's new home once anvil screens retire.
+- **Open craft calls:** plain item renaming's new home once anvil screens retire.
 
 ## Sources
 

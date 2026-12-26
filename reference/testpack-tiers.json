@@ -5,7 +5,7 @@
   "counts": {
     "light": 35,
     "test": 135,
-    "full": 121
+    "full": 122
   },
   "mods": {
     "addonslib": {
@@ -1127,6 +1127,12 @@
       "tier": "test",
       "integrates": [],
       "reason": "`test`: required by [Biomes O' Plenty](/mods/biomesoplenty.md), which is in the test pack."
+    },
+    "gobo": {
+      "title": "Gobo",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: client-only spell editor, adds no blocks, items, fluids, entities or worldgen."
     },
     "gravestone": {
       "title": "Gravestone Mod",

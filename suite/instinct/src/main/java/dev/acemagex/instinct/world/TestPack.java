@@ -1,5 +1,6 @@
 package dev.acemagex.instinct.world;
 
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -28,6 +29,7 @@ public final class TestPack {
         Tasks.forTests("break_down", life -> {
             throw new IllegalStateException("a planned fault");
         });
+        mod.addListener(RegisterHeddleEvent.class, Rows::registerHeddle);
         new Rows(minds).register(game);
     }
 }

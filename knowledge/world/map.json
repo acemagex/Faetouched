@@ -1405,7 +1405,7 @@
     "knowledge/gameplay/suite-roadmap/haft-and-helm.md": {
       "id": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "title": "Haft and Helm (Phase 5 Equipment Mod)",
-      "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings.",
+      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-24",
@@ -3224,7 +3224,7 @@
       "summary": "A shader pack loader compatible with most OptiFine shader packs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "minecraft/config/iris.properties",
@@ -3565,7 +3565,7 @@
       "summary": "How spell visuals are built on Photon, which Cantrip requires: an editor of ours that extends Photon's, what Heddle plays, and the build order.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 1,
       "covers": [],
       "depends_on": [
@@ -3710,26 +3710,29 @@
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.",
+      "summary": "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
         "minecraft/kubejs/server_scripts/faetouched_haft.js",
         "minecraft/kubejs/data/faetouched/haftandhelm/**",
+        "minecraft/kubejs/data/faetouched/qualia/quale/haft_*.json",
         "prototypes/haft/commands.json"
       ],
       "depends_on": [
         "suite/haftandhelm/docs/index.md"
       ],
-      "relates_to": []
+      "relates_to": [
+        "knowledge/gameplay/enchantment-ledger.md"
+      ]
     },
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.28.1), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.29.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-25",
@@ -3954,7 +3957,7 @@
       "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -3992,7 +3995,7 @@
       "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
@@ -4030,7 +4033,9 @@
         "minecraft/kubejs/server_scripts/test_world/tests/m2_leshy_leap.js",
         "tools/test-mob-export.js",
         "tools/test-mob-paces.js",
-        "tools/test-leshy-leap.js"
+        "tools/test-leshy-leap.js",
+        "tools/test-leshy-moves.js",
+        "tools/test-hound-moves.js"
       ],
       "depends_on": [
         "suite/tendon/docs/data-formats.md"
@@ -4615,7 +4620,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.28.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.29.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-25",
@@ -4780,7 +4785,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.28.1), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.29.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-25",
@@ -5034,7 +5039,8 @@
         "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellFile.java",
         "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellColour.java",
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/SpellEffects.java",
-        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/photon/client/PhotonSpells.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/photon/client/PhotonSpells.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SpellFiles.java"
       ],
       "depends_on": [
         "suite/heddle/docs/effect-files.md"
