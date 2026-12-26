@@ -28,7 +28,7 @@ export function pieceFields(schemas: SchemaFiles, piece: string): { settings: st
 
 export const LISTS = ['on_hit', 'each_pulse', 'on_end', 'do']
 export const listsOf = (call: JsonObject): [string, Json[]][] => LISTS.flatMap((l) => (Array.isArray(call[l]) ? [[l, call[l]] as [string, Json[]]] : []))
-export const isPulse = (piece: string, list: string): boolean => full(piece) === 'cantrip:zone' && list === 'each_pulse'
+export const isPulse = (piece: string, list: string): boolean => (full(piece) === 'cantrip:zone' || full(piece) === 'cantrip:pool') && list === 'each_pulse'
 
 /** Every piece of a tree by its place, the root first. */
 export function piecesOf(root: Json | undefined, inPulse = false, at: Path = ['cast']): Map<string, Place> {

@@ -8,6 +8,7 @@ import dev.acemagex.cantrip.data.Look.Cue;
 import dev.acemagex.cantrip.data.Look.Moment;
 import dev.acemagex.cantrip.data.Look.Sound;
 import dev.acemagex.cantrip.staff.PartsValue;
+import dev.acemagex.cantrip.world.Shows;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.List;
@@ -59,11 +60,12 @@ class LookTest {
     void eachPartIsTheSpellsThenItsFirstElements() {
         final Definitions d = clean("element", "cantrip:fire", String.format(FIRE, "{'cast':{'sound':'a:fire','effect':'a:fire'},'travel':{'item':'minecraft:coal'},'hit':{'effect':'a:burn'}}"),
                 "element", "cantrip:ice", String.format(ICE, "{'hit':{'sound':'a:ice','effect':'a:ice'}}"),
-                "spell", "cantrip_test:x", String.format(SPELL, "'cantrip:fire','cantrip:ice'", "'cantrip:fire','cantrip:ice'", "{'cast':{'sound':'a:own'},'zone':{'effect':'a:own'}}"));
+                "spell", "cantrip_test:x", String.format(SPELL, "'cantrip:fire','cantrip:ice'", "'cantrip:fire','cantrip:ice'", "{'cast':{'sound':'a:own'},'zone':{'effect':'a:own'},'pool':{'effect':'a:under'}}"));
         final Look l = of(d, "cantrip_test:x");
         assertEquals(cue("a:own", "a:fire"), l.cue(Moment.CAST), "its own sound beside its element's effect");
         assertEquals(cue(null, "a:burn"), l.cue(Moment.HIT), "the first element's, and nothing of the second's");
         assertEquals(cue(null, "a:own"), l.cue(Moment.ZONE));
+        assertEquals(cue(null, "a:under"), l.cue(Moment.POOL), "a pool's is its own, and not the zone's");
         assertEquals(Cue.NONE, l.cue(Moment.TRAVEL), "an item is no effect");
         assertEquals(Optional.of(id("minecraft:coal")), l.item());
         assertEquals(l, PartsValue.of(d).look(id("cantrip_test:x")), "what a client is told");
@@ -93,6 +95,45 @@ class LookTest {
     }
 
     @Test
+    void oneEffectStandsForEachMomentThatNamesNone() {
+        final String fire = String.format(FIRE, "{'cast':{'sound':'a:fire','effect':'a:fire'},'hit':{'effect':'a:burn'},'break':{'effect':'a:broken'}}");
+        final Definitions d = clean("element", "cantrip:fire", fire,
+                "spell", "cantrip_test:x", String.format(SPELL, "'cantrip:fire'", "'cantrip:fire'", "{'effect':'a:whole','hit':{'effect':'a:own'},'travel':{'item':'minecraft:coal'}}"),
+                "spell", "cantrip_test:y", String.format(SPELL, "'cantrip:fire'", "'cantrip:fire'", "{'effect':'cantrip:none'}"));
+        final Look l = of(d, "cantrip_test:x");
+        assertEquals(cue("a:fire", "a:whole/release"), l.cue(Moment.CAST), "its element's sound still, and nothing else of it");
+        assertEquals(cue(null, "a:whole/flight"), l.cue(Moment.TRAVEL), "also of a moment that names something else");
+        assertEquals(cue(null, "a:own"), l.cue(Moment.HIT), "a moment's own goes before it");
+        assertEquals(cue(null, "a:whole/linger"), l.cue(Moment.ZONE));
+        assertEquals(cue(null, "a:whole/linger"), l.cue(Moment.POOL));
+        assertEquals(cue(null, "a:whole/charge"), l.cue(Moment.CHARGE));
+        assertEquals(cue(null, "a:broken"), l.cue(Moment.BREAK), "no part of the cast: its element's");
+        assertEquals(cue("a:fire", "cantrip:none"), of(d, "cantrip_test:y").cue(Moment.CAST), "none at all");
+        assertEquals(cue(null, "a:all/impact"), of(clean("element", "cantrip:fire", String.format(FIRE, "{'effect':'a:all'}"),
+                "spell", "cantrip_test:x", String.format(SPELL, "'cantrip:fire'", "'cantrip:fire'", "{'cast':{'sound':'a:own'}}")), "cantrip_test:x").cue(Moment.HIT), "an element's");
+    }
+
+    @Test
+    void aStreamIsNotWoundUp() {
+        final String held = SPELL.replace("'range':20", "'range':20,'cast_time':40,'pulse':10").replace("'cast':", "'channel':'%s','cast':");
+        assertEquals(cue("a:b", null), of(clean("spell", "cantrip_test:x", String.format(held, "", "", "windup", "{'charge':{'sound':'a:b'}}")), "cantrip_test:x").cue(Moment.CHARGE));
+        clean("spell", "cantrip_test:x", String.format(held, "", "", "stream", "{'effect':'a:whole'}"));
+        final DataReader.Result r = read("spell", "cantrip_test:x", String.format(held, "", "", "stream", "{'charge':{'sound':'a:b'}}"));
+        assertEquals(1, r.log().size(), r.log().toString());
+        assertTrue(r.log().get(0).contains("\"look.charge\" shows a spell being wound up, and a stream is not"), r.log().get(0));
+    }
+
+    @Test
+    void aWoodMayHaveAColour() {
+        final Definitions d = TestEnv.slice().definitions();
+        assertEquals(Optional.of(0xC98A4B), d.woods().get(id("cantrip_test:w1")).colour());
+        assertEquals(Optional.empty(), d.woods().get(id("cantrip_test:w2")).colour());
+        assertEquals(0xFFC98A4B, Shows.Hues.of(0x112233, Optional.of(0xC98A4B)).wood());
+        assertEquals(0xFF000000, Shows.Hues.of(0x112233, Optional.of(0)).wood(), "black is a colour");
+        assertEquals(0, Shows.Hues.of(0x112233, Optional.empty()).wood());
+    }
+
+    @Test
     void aBreakIsShownByTheElementThatBrokeIt() {
         final Definitions d = clean("element", "cantrip:fire", String.format(FIRE, "{'break':{'sound':'a:fire','effect':'a:fire'}}"),
                 "element", "cantrip:ice", String.format(ICE, "{'break':{'effect':'a:ice'}}"),
@@ -111,7 +152,7 @@ class LookTest {
 
     @Test
     void whatALookMayNotSay() {
-        refused("unknown key \"land\": a look holds cast, travel, hit, zone, break", "{'land':{'sound':'a:b'}}");
+        refused("unknown key \"land\": a look holds effect, cast, travel, hit, zone, break, charge, pool", "{'land':{'sound':'a:b'}}");
         refused("unknown key \"item\": \"look.hit\" holds sound, effect", "{'hit':{'item':'minecraft:coal'}}");
         refused("\"look.cast\" says nothing: leave it out", "{'cast':{}}");
         refused("no item other:thing", "{'travel':{'item':'other:thing'}}");
@@ -123,7 +164,7 @@ class LookTest {
 
     @Test
     void itComesThroughTheWire() {
-        final Look l = new Look(Map.of(Moment.CAST, new Cue(Optional.of(new Sound(id("a:b"), 0.5F, 2)), Optional.empty()), Moment.BREAK, cue("a:c", "a:d")), Optional.of(id("a:e")));
+        final Look l = new Look(Map.of(Moment.CAST, new Cue(Optional.of(new Sound(id("a:b"), 0.5F, 2)), Optional.empty()), Moment.CHARGE, cue("a:f", "a:g"), Moment.BREAK, cue("a:c", "a:d")), Optional.of(id("a:e")));
         final ByteBuf b = Unpooled.buffer();
         Look.CODEC.encode(b, l);
         Look.CODEC.encode(b, Look.NONE);

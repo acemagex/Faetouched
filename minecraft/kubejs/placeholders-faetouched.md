@@ -6,14 +6,7 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 
 | Texture | Template | Palette |
 |---|---|---|
-| `textures/item/haft_pickaxe_dull.png` | haft_pickaxe_dull | haft_dull |
-| `textures/item/haft_axe_dull.png` | haft_axe_dull | haft_dull |
-| `textures/item/haft_sword_dull.png` | haft_sword_dull | haft_dull |
-| `textures/item/haft_seam.png` | haft_seam | haft_seam |
-| `textures/item/haft_pickaxe_head.png` | haft_pickaxe_head | haft_iron |
-| `textures/item/haft_axe_head.png` | haft_axe_head | haft_iron |
-| `textures/item/haft_whetstone.png` | haft_whetstone | haft_stone |
-| `textures/item/haft_rag.png` | sheet | haft_rag |
+| `textures/cantrip/spell/s9.png` | crushed | cantrip_j2 |
 | `textures/item/tin_ingot.png` | ingot | tin |
 | `textures/item/tin_nugget.png` | nugget | tin |
 | `textures/item/lead_ingot.png` | ingot | lead |
@@ -122,3 +115,11 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/item/cantrip_r4.png` | nugget | cantrip_result |
 | `textures/cantrip/spell/s7.png` | crushed | cantrip_j1 |
 | `textures/cantrip/spell/s8.png` | crushed | cantrip_j3 |
+| `textures/item/haft_pickaxe_dull.png` | haft_pickaxe_dull | haft_dull |
+| `textures/item/haft_axe_dull.png` | haft_axe_dull | haft_dull |
+| `textures/item/haft_sword_dull.png` | haft_sword_dull | haft_dull |
+| `textures/item/haft_seam.png` | haft_seam | haft_seam |
+| `textures/item/haft_pickaxe_head.png` | haft_pickaxe_head | haft_iron |
+| `textures/item/haft_axe_head.png` | haft_axe_head | haft_iron |
+| `textures/item/haft_whetstone.png` | haft_whetstone | haft_stone |
+| `textures/item/haft_rag.png` | sheet | haft_rag |
