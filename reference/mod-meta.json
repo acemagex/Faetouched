@@ -8802,13 +8802,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.27.0",
+        "version":  "1.28.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.27.0.jar",
+        "file":  "faetouched_fixes-1.28.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -18524,9 +18524,7 @@
                          "fluid":  2
                      },
         "configs":  [
-                        "minecraft/config/streamsreflowing.properties",
-                        "minecraft/config/streamsreflowing/",
-                        "minecraft/config/streamsreflowing-client.properties"
+                        "minecraft/config/streamsreflowing/"
                     ],
         "modrinth":  {
                          "slug":  "streams-reflowing",
