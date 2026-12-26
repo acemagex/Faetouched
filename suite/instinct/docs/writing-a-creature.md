@@ -3,7 +3,7 @@ title: "Writing a Creature"
 summary: "The guide an agent writes a creature from: states, doors, facts, tasks, what holds, and a whole fox that the tests check and play."
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-26
 covers:
   - suite/instinct/schemas/**
 ---
@@ -102,8 +102,8 @@ A fox that rests by day, roams round its den by night, runs home from a player, 
 | `format` | 1 |
 | `creature`, `says` | the entity, and one line in plain words |
 | `body` | the file beside it with this creature's own paces, boxes, and clips with their lengths and marks: take those names from it |
-| `area` | only for one that guards a place and never leaves it: `{ "radius": 48, "under": 15 }` round its home, down to 15 blocks under the surface; or `"free": 5` in place of `under`, for one that lives below and leaves the top 5. Whoever is outside is nobody to it, and it strolls to no place outside. A `go_to` to somewhere outside does lead out: give it a door home then, by the distance to `home` |
-| `comes_back` | `"fresh"`: after its land was unloaded it begins at `start`, with full health, where it last stood well. Left out, it comes back as it was |
+| `area` | only for one that guards a place and never leaves it: `{ "radius": 48, "under": 15 }`, a sphere round its home, down to 15 blocks under the surface; or `"free": 5` in place of `under`, for one that lives below and leaves the top 5. Whoever is outside is nobody to it, and it strolls to no place outside. Its edge holds it, and a `go_to` that leads out ends there with `no_way`. Only a command calls it out: give it a door home for then, by the distance to `home` |
+| `comes_back` | `"fresh"`: after its land was unloaded it begins at `start`, with full health, where it last stood well, or at home if that is blocked. Left out, it comes back as it was |
 | `start` | the state it begins in |
 | `numbers` | what the author may turn: `"grab_range": { "value": 3, "unit": "blocks", "says": "blocks off at which it grabs" }`. `unit` may be left out |
 | `facts` | what it knows: `"gap": { "type": "distance", "to": "prey" }` |
@@ -184,6 +184,6 @@ A step may also say what the world did: `"fail": { "go_to": "walled in" }`, `"do
 - **Leave a gap between the doors of two states that lead to each other:** jog beyond 6, walk again under 4.
 - **A state that goes somewhere** (`go_to`) names its `ways`, and has, there or on the states inside, doors for `going == 'no_way'`, for `going == 'arrived'`, and for each crossing it allows: `crossing == 'leap'`, to a state that commits and does `{ "type": "cross" }`. The script registered for the type moves and draws it ([Crossings](in-the-game.md#crossings)); without one `leap` among its `ways` does nothing.
 - **A time you plan is a door:** `time_here >= 200`. `most` and `otherwise` are the safety net, for when something has gone wrong.
-- **Hold a pose** with `"while": { "pose": "palm_out" }`. `play` is for a clip played once, after which something follows.
+- **`play` is for a clip played once,** after which something follows. A pose held as long as the state lasts (`pose`) is on the shelf, and the game refuses it so far, as it does [a few other words](not-built.md#words-the-game-refuses).
 - **Undo nothing by hand.** What must end with a state belongs in `while`.
 - **Write a story for each thing the designer asked,** and one for each door `wild` never took.

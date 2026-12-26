@@ -3,6 +3,7 @@ package dev.acemagex.instinct.world;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.way.Area;
 import dev.acemagex.instinct.way.Line;
 import dev.acemagex.instinct.way.Share;
 import java.util.ArrayDeque;
@@ -37,6 +38,10 @@ public final class Life {
     /** So many faults within so many ticks, and it stands still. */
     private static final int FAULTS = 3;
     private static final int FAULTS_WITHIN = 1200;
+    /** Blocks in one tick beyond which it did not go there: something put it elsewhere. */
+    private static final double STEP = 4;
+    /** Ticks for which its way counts as none once the edge of its area held it: longer than from one thought to the next. */
+    private static final int HELD = 2 * SELDOM;
 
     public final Mob mob;
     final Kept kept;
@@ -100,6 +105,8 @@ public final class Life {
     int asked;
     /** When a player was last in its area. */
     private int visited;
+    /** When the edge of its area last held it. */
+    private int edgeAt = -999;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
     @Nullable Float heading;
 
@@ -208,7 +215,10 @@ public final class Life {
             if (airborne > 0) fell = Math.max(0, top - now.y);
             airborne = 0;
             top = now.y;
-            if (grown.tree().fresh && mob.onGround() && !mob.isInLiquid() && crossing == null) kept.stood = now;
+            if (grown.tree().fresh && age % SELDOM == 0 && !kept.loaded && mob.onGround() && crossing == null && rising == null) {
+                final Vec3 well = new Stands(this).on(now, 0.5);
+                if (well != null) kept.stood = well;
+            }
         } else {
             if (airborne++ == 0) fell = 0;
             top = Math.max(top, now.y);
@@ -249,13 +259,32 @@ public final class Life {
         return age - visited;
     }
 
-    /** Whether a place is in the area it keeps to: round its home, and so far below the surface there, or no nearer to it. */
+    /** The area it keeps to, or null for one that has none. */
+    @Nullable
+    private Area area() {
+        final Map<String, Double> numbers = grown.tree().area;
+        return numbers == null ? null : Area.of(numbers, kept.home.x, kept.home.y, kept.home.z);
+    }
+
+    /** Whether a place is in the area it keeps to. */
     boolean inArea(final Vec3 at) {
-        final Map<String, Double> area = grown.tree().area;
-        if (area == null) return true;
-        if (kept.home == null || Math.hypot(at.x - kept.home.x, at.z - kept.home.z) > area.get("radius")) return false;
-        final int surface = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
-        return area.get("under") != null ? at.y >= surface - area.get("under") : at.y <= surface - area.get("free");
+        final Area area = area();
+        return area == null || area.holds(at.x, at.y, at.z, () -> level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)));
+    }
+
+    /**
+     * The edge of its area holds it, whatever leads or pushes it out: a step over it is taken back, and its way ends there. Not
+     * one who is called by command, or runs off once it was sent away; nor one in a crossing, whose end lies inside.
+     */
+    private void keepsIn() {
+        final Area area = area();
+        if (area == null || crossing != null || kept.leaves || mob.isPassenger() || someone(String.valueOf(kept.caller)) != null) return;
+        final Vec3 now = mob.position();
+        if (now.distanceTo(last) > STEP || !area.over(last.x, last.y, last.z, now.x, now.y, now.z)) return;
+        mob.setPos(last.x, Math.max(last.y, now.y), last.z);
+        mob.setDeltaMovement(0, mob.getDeltaMovement().y, 0);
+        mob.getNavigation().stop();
+        edgeAt = age;
     }
 
     private void live() {
@@ -383,7 +412,7 @@ public final class Life {
         show();
     }
 
-    /** Its body has moved: it rises a little further, or faces where its task turned it. */
+    /** Its body has moved: it rises a little further, is held in its area, or faces where its task turned it. */
     void moved() {
         if (rising != null && rising.tick()) {
             played(rising);
@@ -393,6 +422,7 @@ public final class Life {
             airborne = 0;
             thought = age; // it has not stood there thinking meanwhile
         }
+        keepsIn();
         if (heading == null) return;
         mob.setYRot(heading);
         mob.setYBodyRot(heading);
@@ -628,7 +658,10 @@ public final class Life {
     }
 
     String going() {
-        for (final Tasks.Running r : running.values()) if (r.going() != null) return r.going();
+        for (final Tasks.Running r : running.values()) {
+            final String is = r.going();
+            if (is != null) return age - edgeAt < HELD && !is.equals("arrived") ? "no_way" : is;
+        }
         return "idle";
     }
 

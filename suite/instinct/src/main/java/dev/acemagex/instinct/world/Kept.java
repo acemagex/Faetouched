@@ -31,7 +31,7 @@ public final class Kept {
     @Nullable Vec3 home;
     /** The world it was in: a place in another is none here. */
     @Nullable String world;
-    /** Where it last stood on dry ground, for one that comes back fresh. */
+    /** Where it last stood well ({@link Stands}), for one that comes back fresh. */
     @Nullable Vec3 stood;
     /** It was read from the disk and has not been put back yet. */
     boolean loaded;

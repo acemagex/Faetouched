@@ -3,7 +3,7 @@ title: "Instinct: The Mind in the Game"
 summary: "Where a creature's files go in a data pack, what a tree takes over, how facts, tasks and aspects are done, saving, faults, the commands and the cost."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/**
 depends_on:
@@ -18,7 +18,7 @@ depends_on:
 A data pack holds trees at `data/<namespace>/instinct/**.tree.json`, each with its body and declarations beside it, as the command line reads them. `creature` names the entity type the tree drives; a type has one tree. They load with the data and again on `/reload`.
 
 - A file with a fault is refused whole, with every fault in the log. The tree it gave before goes on.
-- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `hit`, `cross`, `hold_turn`, `summon`, `reach_for`, `throw`; the aspects `pace`, `box`, `ways` (`walk`, `leap` and `climb`), `labels`, `hunts`, `untouchable`, `heals`, `own_goals`, `grip`.
+- What the shelf names and the game cannot do yet is a fault too, so a tree never runs without a part of itself. **Done so far:** the facts in the table below; the tasks `go_to`, `wander`, `stroll`, `face`, `play`, `hit`, `cross`, `hold_turn`, `summon`, `reach_for`, `throw`; the aspects `pace`, `box`, `ways` (`walk`, `leap` and `climb`), `labels`, `hunts`, `untouchable`, `heals`, `own_goals`, `grip`. [The rest](not-built.md).
 - A `*.group.json` there says who hunts together. It is refused as a tree is, and also when a kind of its members is in another group already.
 - A warning refuses nothing and is logged with its file. One is a rule whose name no mod has: Heddle takes it, and answers no.
 - Living creatures take up changed files where they are, as [the engine's page](engine.md) says of a reload. Creatures whose files are unchanged notice nothing. A tree that is gone gives its creatures back to the game, and what they remember is kept in case it returns.
@@ -43,7 +43,9 @@ Read when a door asks, and at most every so many ticks; between readings the las
 
 `area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1. `my_turn`, `my_part`, `my_place`, `leader`, `group_size`, `helpers`, `leader_lost`, `since_call`, `dismissed` 1. `way_off` 10: the same place until it is nearly there, no way leads there, or a player has come nearer to it. `in_hand`, `hurt_by` 1. `wall_near` 20: the foot of the nearest wall so high that it can walk up to in a straight line, of the six nearest.
 
-**An area** is a circle round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already, and it strolls to no place outside. A `go_to` whose goal is outside does lead out, but no crossing lands there.
+**An area** is a sphere round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already; it strolls to no place outside, and no crossing lands there. **Its edge holds it,** whatever leads or pushes it out: the step over is taken back, and `going` is `no_way` for a second. Not so for one whom a command calls (`caller`), or who was called in and runs off; and one that is outside already walks as it likes.
+
+**One that comes back `fresh`** is put where it last stood well: on dry ground out of harm, in its area, with room for the largest box of its body file. If that is blocked now it comes back at home, else at the nearest such place within 8 blocks of home; if there is none it stays where it is, and the log says so.
 
 ## Tasks and aspects
 

@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The land under and round a creature at its full size, from the blocks' real shapes. */
@@ -25,10 +26,15 @@ final class Ground implements Line.Land {
     private final double high;
 
     Ground(final Mob mob) {
+        this(mob, mob.getBbWidth(), mob.getBbHeight());
+    }
+
+    /** As for a body of another size than it has just now. */
+    Ground(final Mob mob, final double wide, final double high) {
         this.mob = mob;
         level = mob.level();
-        half = mob.getBbWidth() / 2.0;
-        high = mob.getBbHeight();
+        half = wide / 2;
+        this.high = high;
     }
 
     @Override
@@ -40,6 +46,11 @@ final class Ground implements Line.Land {
             if (t <= y + up + 0.01 && t >= y - down - 0.01 && !(t <= top)) top = t;
         }
         return top;
+    }
+
+    /** Whether the land there can be read now. */
+    boolean known(final Vec3 at) {
+        return loaded(at.x, at.y, at.z);
     }
 
     /** Whether all of its box, and the block beside it that a look at harm asks for, is loaded: a look must load nothing. */
