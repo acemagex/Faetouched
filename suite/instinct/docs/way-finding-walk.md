@@ -22,14 +22,14 @@ A creature whose body file has a `way` ([data formats](data-formats.md#the-body)
 ## From the look to the goal
 
 1. **It looks.** The search shares [one sum of time](way-finding-cost.md) in a tick with all others, so an answer comes in the next tick, or after some seconds in a crowd or over hard land.
-2. **After 4 ticks without an answer it sets out on the best way so far:** the first steps toward the nearest place found up to then. Once for each look, and only on foot: before a drop, which it might not get back up, it stands and waits. Less than a block is not worth the going, and after a look that found no way it waits for the answer where it is.
+2. **After 4 ticks without an answer it sets out on the best way so far:** the first steps toward the nearest place found up to then. It needs to have looked at 20 places by then, else it waits for those. Once for each look, and only on foot: before a drop, which it might not get back up, it stands and waits. Less than a block is not worth the going, and after a look that found no way it waits for the answer where it is.
 3. **Once the answer is there it goes over to it from where it is by then** (`way.Joins`): straight to the farthest point of it that its whole box can go straight to, else back by the way it came until it can. So a start that was wrong costs the way back, and no second look. Where neither works, it looks once more from there.
 4. **It looks again** while it goes on as it went: when its goal has moved half a block and a tenth of what is left of the way, when the land ahead is cut, or when its pace is another. Never twice within 10 ticks, but for the last steps to a goal that goes on: then after 2.
 5. **Near its goal it needs no look:** within 8 blocks it goes straight there, if its whole box can, over the land it knows already, and no slower than on open ground. So a chase does not falter at its end, and costs least there.
 6. **Where no way leads there** it goes to the nearest place that can be got to, if that is a block nearer than where it stands, and says `no_way`. There it stands and looks again after 1 second, then 2, 4 and at the most 8. It begins anew with 1 as soon as its goal is 3 blocks elsewhere.
 7. **A way that ends at land not loaded,** or where the search came to its limit, is gone to its end, and it looks on from there.
 8. **It cannot get on** (stuck, or pushed to where it does not see its way): it looks anew. The third time within 2 blocks counts as no way.
-9. **Before something that no map knows,** such as another mod's solid creature, it is told to go and does not come on. Then no other look begins for up to 60 ticks, however its goal moves, so that it can take its step aside.
+9. **Before something that no map knows,** such as another mod's solid creature, it is told to go and does not come on. Then no other look begins for up to 60 ticks, however its goal moves, so that it can take its step aside. That mostly gets it past; behind three such blocks with its goal close behind them, it may not.
 
 **There** is within the distance asked and less than 2 blocks above or below; or right over or under the goal, where no way leads nearer. It stays there until the goal is a block farther off, or it has fallen away from where it stood. All these numbers are placeholders at the top of `Journey`.
 

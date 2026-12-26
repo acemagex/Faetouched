@@ -29,6 +29,8 @@ final class Finder {
     private static final long TURN = 30_000;
     /** Places looked at between two looks at the clock. */
     private static final int BIT = 10;
+    /** Places a look has seen before anybody sets out by it: in a crowd its first turn may come late, and nothing leads anywhere yet. A placeholder. */
+    private static final int FEW = 20;
 
     private final Map<ServerLevel, Land> lands = new IdentityHashMap<>();
     private LongSupplier clock;
@@ -128,7 +130,7 @@ final class Finder {
             if (done()) return true;
             final long until = clock.getAsLong() + nanos;
             try {
-                if (asked && soFar == null) { // as dear as a turn, so it is one
+                if (asked && soFar == null && search.looked() >= FEW) { // as dear as a turn, so it is one
                     soFar = search.route();
                     return false;
                 }
