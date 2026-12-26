@@ -140,6 +140,7 @@ public final class Life {
     private void elsewhere() {
         kept.home = null;
         kept.stood = null;
+        kept.rises = null;
         kept.loaded = false;
         final Mind.Saved was = kept.mind;
         if (was == null) return;
@@ -527,6 +528,7 @@ public final class Life {
      */
     void back() {
         kept.life = this;
+        kept.rising = null; // it still has that itself, and goes on with it
         last = mob.position();
         top = last.y;
         begin(kept.mind);

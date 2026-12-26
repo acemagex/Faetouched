@@ -27,6 +27,8 @@ final class Rising {
     static final String CLIP = "rise";
     /** What one may come out of: the land's own earth and stone. A data pack may add to it. */
     private static final TagKey<Block> EARTH = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("instinct", "rises_from"));
+    /** What may lie over it, as leaves may: the boughs of a tree. */
+    private static final TagKey<Block> NO_ROOF = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("instinct", "no_roof"));
     /** Ticks from one sound of digging to the next. A placeholder, as all of {@link #cover}. */
     private static final int DIGS = 4;
     /** Blocks from where it was put beyond which something else has moved it. */
@@ -65,7 +67,12 @@ final class Rising {
 
             @Override
             public boolean roofed(final int x, final int y, final int z) {
-                return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > y;
+                final Heightmap.Types lid = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+                for (int at = level.getHeight(lid, x, z) - 1; at >= y; at--) {
+                    final BlockState s = level.getBlockState(new BlockPos(x, at, z));
+                    if (lid.isOpaque().test(s) && !s.is(NO_ROOF)) return true;
+                }
+                return false;
             }
         };
         return Soil.refuses(land, at.x, at.y, at.z, one.getBbWidth() / 2, one.getBbHeight());

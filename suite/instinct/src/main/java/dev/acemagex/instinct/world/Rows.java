@@ -2202,7 +2202,7 @@ final class Rows {
     /**
      * Before the same two on an open yard with nowhere to hide: they come up out of the ground, a little each tick, on their feet
      * and unhurt, and until they are out they have no mind, no group and no way of their own. Whatever throws one aside in the
-     * ground doesn't bury it. Not through planks: nobody comes.
+     * ground doesn't bury it. Not through planks: nobody comes. Nor under a roof, but under the boughs of a tree.
      */
     private void summonRises(final Script s) {
         final Plot plot = s.plot;
@@ -2255,6 +2255,14 @@ final class Rows {
                 check(took.get(o) >= 9 && took.get(o) <= 10, () -> "one was out after " + took.get(o) + " ticks, and it takes 10");
                 check(Math.abs(o.getY() - Y - 1) < 0.01 && !o.noPhysics, () -> "one is let go at " + o.position().subtract(plot.at(0)));
             }
+            final Mob one = c.came.get(0);
+            final BlockPos over = one.blockPosition().above(5);
+            check(Rising.refuses(one, one.position()) == null, () -> "it could not come up there again: " + Rising.refuses(one, one.position()));
+            plot.level.setBlock(over, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            check("there is a roof over it".equals(Rising.refuses(one, one.position())), () -> "it comes up in a house: " + Rising.refuses(one, one.position()));
+            plot.level.setBlock(over, Blocks.OAK_LOG.defaultBlockState(), 2);
+            check(Rising.refuses(one, one.position()) == null, () -> "a bough keeps it down: " + Rising.refuses(one, one.position()));
+            plot.level.setBlock(over, Blocks.AIR.defaultBlockState(), 2);
             other[0].player.setGameMode(GameType.SURVIVAL);
         }).after(5, () -> {
             for (final Mob o : c.came) {

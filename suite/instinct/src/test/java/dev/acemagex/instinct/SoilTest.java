@@ -16,7 +16,7 @@ class SoilTest {
     private static final double HALF = 0.4;
     private static final double HIGH = 0.95;
     private final Map<List<Integer>, Fill> put = new HashMap<>();
-    /** Where a roof lies, and at which height. */
+    /** Where a roof lies, and at which height it ends. */
     private final Map<List<Integer>, Integer> roofs = new HashMap<>();
     private final Soil.Land land = new Soil.Land() {
         @Override

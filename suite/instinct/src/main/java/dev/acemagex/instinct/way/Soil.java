@@ -17,7 +17,7 @@ public final class Soil {
     public interface Land {
         Fill at(int x, int y, int z);
 
-        /** Whether anything but leaves lies anywhere over that height there. */
+        /** Whether anything but the crown of a tree lies at that height there or over it. */
         boolean roofed(int x, int y, int z);
     }
 
@@ -41,7 +41,6 @@ public final class Soil {
         for (int bx = floor(x - 2 * half); bx <= floor(x + 2 * half); bx++) {
             for (int bz = floor(z - 2 * half); bz <= floor(z + 2 * half); bz++) {
                 for (int i = 0; i < room; i++) if (land.at(bx, top + i, bz) != Fill.OPEN) return "it has no room there";
-                if (land.roofed(bx, top + room, bz)) return "there is a roof over it";
                 Fill over = Fill.OPEN;
                 for (int i = 1; i <= layers; i++) {
                     final Fill fill = land.at(bx, top - i, bz);
@@ -50,6 +49,7 @@ public final class Soil {
                     if (fill == Fill.EARTH && over == Fill.STONE) return "stone was laid on the earth there";
                     over = fill;
                 }
+                if (land.roofed(bx, top + room, bz)) return "there is a roof over it"; // last: under a tree it takes the longest
             }
         }
         return null;
