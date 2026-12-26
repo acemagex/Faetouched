@@ -36,7 +36,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 
 Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, and FTB Teams stay optional hooks inside each suite mod; **separate compatibility mods** exist only where version-pinned mixins or hard hooks touch a large external mod.
 
-**Two exceptions, by the author's choice (2026-12-25). The first: the spell system requires Photon.** "The spell system, breaking initial intention, should use photon as a required dependency." So Cantrip gives up standing without it, on clients and servers alike; the entry comes with [the player for spell files](../../technical/photon-effects.md). For Heddle, and so for every mod that isn't about spells, Photon stays optional. The second: the planned editor for spell effects is a mod of its own that extends Photon's, so it requires Photon and LDLib2, and has GPL-3.0 as its licence where the suite has MIT.
+**Two exceptions, by the author's choice (2026-12-25). The first: the spell system requires Photon.** "The spell system, breaking initial intention, should use photon as a required dependency." So Cantrip gives up standing without it, on clients and servers alike, from its 0.17.0 ([the design](../../technical/photon-effects.md)). For Heddle, and so for every mod that isn't about spells, Photon stays optional. The second: the planned editor for spell effects is a mod of its own that extends Photon's, so it requires Photon and LDLib2, and has GPL-3.0 as its licence where the suite has MIT.
 
 The compatibility mods:
 

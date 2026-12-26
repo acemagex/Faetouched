@@ -36,7 +36,7 @@ Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`
 
 ## 3. Bare Dedicated Server & Rule 8 World Faults
 
-- `node tools/suite.js server --bare` boots NeoForge with Heddle, LDLib2, and Cantrip alone (confirming LDLib2 client screens never load server-side). Add `--extra-mod <Jade's jar>` to load its plugin too.
+- `node tools/suite.js server --bare` boots NeoForge with Heddle, LDLib2, Photon and Cantrip alone (confirming LDLib2 client screens never load server-side). Add `--extra-mod <Jade's jar>` to load its plugin too.
 - `suite/cantrip/testing/` (`behaviours.json`, `world.json`, `world-again.json`, `world-curios.json`, `world-instinct.json`, `world-faults.json`) drives bare-server rows watched over ticks; verify with `node tools/suite.js world-faults --mod cantrip`. It runs `world-instinct.json` with Instinct's jar beside Cantrip's (`with` in `world-faults.json`) and every other file without it.
 
 ## 4. Built-In Test Slice Switch
