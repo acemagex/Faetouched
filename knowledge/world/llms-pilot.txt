@@ -51,7 +51,7 @@
 
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3 KB): Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**]
 
-- `knowledge/technical/suite-bridges/suite-lode.md` (reference, 3 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
+- `knowledge/technical/suite-bridges/suite-lode.md` (reference, 4 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
 
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4 KB): Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
 
@@ -133,7 +133,7 @@
 
 - `knowledge/world/creatures/custom-mob-engineering.md` (reference, 8 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js]
 
-- `knowledge/world/creatures/guardians.md` (spec, 6 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
+- `knowledge/world/creatures/guardians.md` (spec, 7 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
 
 - `knowledge/world/creatures/hunting-together.md` (spec, 14 KB): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 

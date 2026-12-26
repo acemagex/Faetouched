@@ -3,7 +3,7 @@ title: Hand and Hearth (Planned Phase 3b/4 Mod)
 summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-25
+updated: 2026-12-26
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -22,7 +22,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page. The mod is not in `reference/modlist.csv` yet, and until it is, `tools/id-check.js` refuses types such as `handandhearth:surface` in the pack's scripts.
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page. The mod is in the game.
 
 ## Capability Boundaries
 

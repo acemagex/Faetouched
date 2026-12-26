@@ -87,7 +87,7 @@ All but the moves is there: `world.Finder` begins a search for a creature and ta
 
 ## Not built
 
-Checked against the code on 2026-12-26. All but the last three are in [the design](../../../knowledge/archive/proposals/state-tree.md), [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it, or [the survey of movement](../../../reference/research/2026-12-24-creature-movement.md) (coming back from a drop, water, aiming ahead).
+Checked against the code on 2026-12-26; what creatures lack beside their ways has [its own list](not-built.md). All but the last three are in [the design](../../../knowledge/archive/proposals/state-tree.md), [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it, or [the survey of movement](../../../reference/research/2026-12-24-creature-movement.md) (coming back from a drop, water, aiming ahead).
 
 - **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
 - **Keeping to an area by its routes:** no search knows of a creature's `area`, so a way may lead out of it.

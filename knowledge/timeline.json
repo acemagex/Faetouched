@@ -15,6 +15,42 @@
       "summary": "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps."
     },
     {
+      "id": "effluvia",
+      "category": "gameplay",
+      "date": "2026-12-26",
+      "title": "Effluvia (Planned Phase 3a Gas Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
+      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
+    },
+    {
+      "id": "hand-and-hearth",
+      "category": "gameplay",
+      "date": "2026-12-26",
+      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
+    },
+    {
+      "id": "guardians",
+      "category": "world",
+      "date": "2026-12-26",
+      "title": "Territorial Boss Guardians",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/guardians.md",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
+    },
+    {
       "id": "leshy-design",
       "category": "world",
       "date": "2026-12-26",
@@ -49,18 +85,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
-    },
-    {
-      "id": "hand-and-hearth",
-      "category": "gameplay",
-      "date": "2026-12-25",
-      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
     },
     {
       "id": "biomes-and-injectors",
@@ -651,18 +675,6 @@
       "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes."
     },
     {
-      "id": "effluvia",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Effluvia (Planned Phase 3a Gas Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
-      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
-    },
-    {
       "id": "station-contract",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -673,18 +685,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes."
-    },
-    {
-      "id": "guardians",
-      "category": "world",
-      "date": "2026-12-22",
-      "title": "Territorial Boss Guardians",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/guardians.md",
-      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "0002-okf-knowledge-base",

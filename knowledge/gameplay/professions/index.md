@@ -3,7 +3,7 @@ title: Professions
 summary: Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.
 kind: router
 status: draft
-updated: 2026-12-24
+updated: 2026-12-26
 relates_to:
   - knowledge/gameplay/textiles.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -12,7 +12,7 @@ relates_to:
 
 # Professions
 
-Active direction for Faetouched's craft professions, reusable questline design patterns, and pack-level craft gameplay specs.
+Direction for Faetouched's craft professions, reusable questline patterns, and craft specs. **No profession, level or trained skill exists in the game yet:** hand crafts do, and their quality lands on the item, not on the player.
 
 | Doc | Kind | Status | Read when you need... |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Research behind them, no decisions: [what makes hand crafting satisfying, and wh
 
 - **Incremental build (author call, 2026-11-21):** The 1,460-quest mega-plan of 2026-11-17..21 was set aside as too large to build wholesale. Professions are built incrementally quest by quest from curated reusable parts (the archived visualizer catalogue branch `#28` preserves 610 entry descriptions in `catalogue-descriptions.json` as reference for the upcoming visualizer rework).
 - **Ten professions (author call, 2026-11-30):** Adds the **Carpenter** as a 10th profession alongside the 9 original craft roles (`Metallurgist`, `Smith`, `Artificer`, `Cultivator`, `Alchemist`, `Enchanter`, `Prospector`, `Tailor`, `Mason`), splitting felled timber and charcoal away from the Cultivator (rejected roles from 2026-11-17: rancher, cook, power/logistics engineer, merchant, wayfinder, warden, envoy).
-- **Professions are data, not Java jars (author call, 2026-11-30):** Professions are authored as pack datapacks, KubeJS scripts, and MBD2 specs over the [Systems Suite](../suite-roadmap/index.md) (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`, `anneal`, `haftandhelm`, `instinct`, plus `effluvia` and `handandhearth`, not in the pack yet), spawning a Stint system mod only when custom Java mechanics are genuinely needed (e.g., Trellis and Woodcutting).
+- **Professions are data, not Java jars (author call, 2026-11-30):** Professions are authored as pack datapacks, KubeJS scripts, and MBD2 specs over the [Systems Suite](../suite-roadmap/index.md) (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`, `anneal`, `haftandhelm`, `instinct`, `effluvia`, `handandhearth`), spawning a Stint system mod only when custom Java mechanics are genuinely needed (e.g., Trellis and Woodcutting).
 - **Complexity baseline (author call, 2026-11-30):** [Textiles](../textiles.md) sets the target mechanical depth for every craft branch, especially Alchemy, Metallurgy/Smithing, and Carpentry.
 
 ## Reunited 2026-11-21 Set-Aside Archive (`knowledge/archive/professions/`)

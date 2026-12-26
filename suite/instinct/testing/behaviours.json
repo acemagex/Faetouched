@@ -137,7 +137,7 @@
     },
     {
       "name": "comes-back-fresh",
-      "says": "one that comes back fresh begins at its start, whole, where it last stood",
+      "says": "one that comes back fresh begins at its start, whole, where it last stood well; where that is blocked at home, and where home is too, beside it",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"
     },
     {
@@ -202,8 +202,13 @@
     },
     {
       "name": "area",
-      "says": "whoever is outside its area is nobody to a creature that has one: beyond its edge, or further below the surface than it goes",
+      "says": "whoever is outside its area is nobody to a creature that has one: beyond its edge, too high above it, or further below the surface than it goes",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "never-leaves",
+      "says": "neither its way, a push nor a cart takes a creature out over the edge of its area; only whoever calls it by command does",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
     },
     {
       "name": "area-empty",
