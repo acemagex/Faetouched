@@ -25,6 +25,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -65,6 +66,7 @@ public class PerfDrive {
     private long spinLast;
     private Recording jfr;
     private double glide, glideHeight;
+    private long aheadLast;
     private boolean measuring;
 
     public PerfDrive() throws Exception {
@@ -150,7 +152,13 @@ public class PerfDrive {
             mc.player.getAbilities().flying = true;
             mc.player.onUpdateAbilities();
         }
-        if (glide > 0 && mc.player != null) glide(mc.player);
+        if (glide > 0 && mc.player != null) {
+            glide(mc.player);
+            if (System.nanoTime() - aheadLast >= 1_000_000_000L) {
+                aheadLast = System.nanoTime();
+                ahead(mc);
+            }
+        }
         if (mc.getOverlay() != null) return;
         if (wait > 0) {
             wait--;
@@ -195,6 +203,69 @@ public class PerfDrive {
         }
         double yaw = Math.toRadians(p.getYRot()), v = glide / 20, up = Math.max(-0.5, Math.min(0.5, (glideHeight - p.getY()) * 0.2)) + 0.02;
         p.setDeltaMovement(-Math.sin(yaw) * v, up, Math.cos(yaw) * v);
+    }
+
+    /**
+     * How far the game's own land reaches along the line of sight, in blocks: "there" is land the client has, "drawn" is land whose surface
+     * is built for the picture, both without a gap from the player on; "last" is the farthest drawn piece behind any gap.
+     */
+    private static void ahead(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        double yaw = Math.toRadians(p.getYRot()), dx = -Math.sin(yaw) * 16, dz = Math.cos(yaw) * 16;
+        int there = 0, drawn = 0, last = 0;
+        boolean gapThere = false, gapDrawn = false;
+        for (int i = 0; i <= mc.options.getEffectiveRenderDistance(); i++) {
+            BlockPos at = BlockPos.containing(p.getX() + dx * i, 0, p.getZ() + dz * i);
+            var chunk = mc.level.getChunkSource().getChunk(at.getX() >> 4, at.getZ() >> 4, ChunkStatus.FULL, false);
+            boolean seen = chunk != null && mc.levelRenderer.isSectionCompiled(at.atY(chunk.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX() & 15, at.getZ() & 15)));
+            if (chunk == null) gapThere = true;
+            else if (!gapThere) there = (i + 1) * 16;
+            if (!seen) gapDrawn = true;
+            else {
+                last = (i + 1) * 16;
+                if (!gapDrawn) drawn = last;
+            }
+        }
+        LOG.info("AHEAD there={} drawn={} last={} x={}", there, drawn, last, (int) p.getX());
+    }
+
+    /**
+     * How far Distant Horizons holds land along the line of sight, looked up every 32 blocks to 8192: without a gap, and the farthest piece.
+     * It reads the mod's database, so it belongs between measured stretches, never inside one.
+     */
+    private void far(LocalPlayer p, String name) {
+        double x = p.getX(), z = p.getZ(), yaw = Math.toRadians(p.getYRot()), dx = -Math.sin(yaw), dz = Math.cos(yaw);
+        busy = true;
+        new Thread(() -> {
+            try {
+                long t = System.nanoTime();
+                Class<?> api = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed");
+                Field worlds = api.getField("worldProxy"), repos = api.getField("terrainRepo");
+                Object level = worlds.getType().getMethod("getSinglePlayerLevel").invoke(worlds.get(null)), repo = repos.get(null);
+                Object cache = repos.getType().getMethod("createSoftCache").invoke(repo);
+                var ask = java.util.Arrays.stream(repos.getType().getMethods()).filter(m -> m.getName().equals("getColumnDataAtBlockPos")).findFirst().orElseThrow();
+                int whole = 0, last = 0, pieces = 0, refused = 0;
+                boolean gap = false;
+                for (int d = 0; d < 8192; d += 32) {
+                    Object r = ask.invoke(repo, level, (int) Math.floor(x + dx * d), (int) Math.floor(z + dz * d), cache);
+                    Object column = r.getClass().getField("payload").get(r);
+                    if (!r.getClass().getField("success").getBoolean(r)) refused++;
+                    if (column == null || java.lang.reflect.Array.getLength(column) == 0) gap = true;
+                    else {
+                        pieces++;
+                        last = d + 32;
+                        if (!gap) whole = last;
+                    }
+                }
+                LOG.info("FAR {} whole={} last={} pieces={} of 256, refused={}, in {} ms", name, whole, last, pieces, refused, (System.nanoTime() - t) / 1_000_000);
+            } catch (ClassNotFoundException none) {
+                LOG.info("FAR {} no Distant Horizons", name);
+            } catch (Throwable t) {
+                LOG.error("STEP FAILED far {}", name, t);
+            } finally {
+                busy = false;
+            }
+        }, "perfdrive-far").start();
     }
 
     /** One of Distant Horizons' settings through its own programming interface: it applies at once, and the file is left alone. */
@@ -395,6 +466,7 @@ public class PerfDrive {
                 }
             }
             case "dh" -> distantHorizons(w[0], w[1]); // dh distance|quality|vertical|rendering|plan <value>
+            case "far" -> far(mc.player, rest); // far <name>: how far Distant Horizons holds land in the line of sight
             case "overlook" -> onServer(server, () -> overlook(server, w[0], Integer.parseInt(w[1]))); // overlook <biome> <blocks above ground>
             case "forward" -> mc.options.keyUp.setDown(rest.equals("on"));
             case "autojump" -> mc.options.autoJump().set(rest.equals("on"));

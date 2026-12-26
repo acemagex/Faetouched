@@ -91,7 +91,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, a forest, and the start of the flight |
 | `far-look.txt` | nothing timed: pictures of far land with and without shaders, the seam to the near land, a portal and the way back |
 | `far-trees.txt` | nothing timed: trees of four mods from one spot each, made far, near, and seen far |
-| `far-fly.txt` | a far-land mod in and out, in separate runs: a real glide over new land at 33 and 45 blocks a second, back over it, standing |
+| `far-fly.txt` | a far-land mod in and out, in separate runs: a real glide over new land at 33 and 45 blocks a second, back over it, standing; `AHEAD` and `FAR` in its log say how far land reaches ahead |
 | `far-fill.txt`, `far-settings.txt` | far land made while the player stands; then five settings of Distant Horizons in turn over it. Written by `make-far.js` |
 
 ```bash

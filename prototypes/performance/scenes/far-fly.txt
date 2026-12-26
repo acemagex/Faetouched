@@ -14,30 +14,36 @@ look 90 5
 settle 25
 sleep 20
 state start
+far start
 measure stand 30
 glide 33
 sleep 5
 state new33
 measure new33 70
 state new33end
+far new33
 glide 45
 sleep 2
 measure new45 50
 state new45end
+far new45
 shot new45
 look -90 5
 sleep 3
 measure known45 45
 state known45end
+far known45
 glide 33
 sleep 2
 measure known33 45
 state known33end
+far known33
 shot known33
 glide off
 sleep 3
 measure after 40
 state end
+far end
 gc end
 sleep 2
 quit
