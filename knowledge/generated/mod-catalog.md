@@ -10,7 +10,7 @@ updated: 2026-12-25
 
 # Mod Catalog
 
-Enabled mods: **292** | Disabled mods: **6** | Curated third-party notes: **53**
+Enabled mods: **291** | Disabled mods: **7** | Curated third-party notes: **53**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -101,7 +101,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Cyclops Core | `cyclopscore` | 1.30.6 | modrinth |
 | Default Options | `defaultoptions` | 21.1.8 | modrinth |
 | Ding | `ding` | 1.5.0 | modrinth |
-| Distant Horizons | `distanthorizons` | 3.5.0 | modrinth |
 | Do a Barrel Roll | `do_a_barrel_roll` | 3.7.3 | modrinth |
 | Double Doors | `doubledoors` | 7.6 | modrinth |
 | Dramatic Doors | `dramaticdoors` | 1.21.1-3.3.2 | modrinth |
@@ -319,5 +318,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Artifacts | `artifacts` | 13.2.5 | modrinth |
 | C2ME OpenCL Acceleration Module |  |  | modrinth |
 | Critters and Companions | `crittersandcompanions` | 2.7.1 | modrinth |
+| Distant Horizons | `distanthorizons` | 3.5.0 | modrinth |
 | Dynamic FPS | `dynamic_fps` | 3.11.4 | modrinth |
 | Modest Magic | `modestmagic` | 1.4.2 | modrinth |
