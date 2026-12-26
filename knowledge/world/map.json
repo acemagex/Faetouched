@@ -113,10 +113,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.29.0): 22 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.29.1): 23 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -187,6 +187,23 @@
         "fixes/src/main/java/net/faetouched/fixes/fix/registrate/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/signature/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/zombieawareness/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "fixes/docs/start-races.md": {
+      "id": "fixes/docs/start-races.md",
+      "title": "Faetouched Fixes: Mods That Collide at the Start",
+      "summary": "renderer_registration_lock: mods register renderers one after the other, so a start no longer stops now and then in EntityRenderers.register.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-26",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"

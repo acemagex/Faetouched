@@ -109,6 +109,14 @@ public final class Fixes {
             "Zombie Awareness reads and writes its mob data map under a lock, so a mob saved on a world-generation "
                     + "thread can't get null back and fail its chunk (a new world hung at Preparing spawn area)");
 
+    public static final Fix RENDERER_REGISTRATION_LOCK = new Fix(
+            "renderer_registration_lock",
+            Fix.Side.CLIENT,
+            Map.of("minecraft", List.of("1.21.1")),
+            List.of("minecraft.EntityRendererLockMixin", "minecraft.BlockEntityRendererLockMixin"),
+            "Mods that register creature or block renderers at the same moment go one after the other, so a start no longer "
+                    + "stops now and then on a broken map (Gravestone, Zombie Awareness)");
+
     public static final Fix BETTERCAVES_WORLD_FLOOR = new Fix(
             "bettercaves_world_floor",
             Fix.Side.BOTH,
@@ -356,6 +364,7 @@ public final class Fixes {
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, BETTERCAVES_WORLD_FLOOR,
+            RENDERER_REGISTRATION_LOCK,
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
