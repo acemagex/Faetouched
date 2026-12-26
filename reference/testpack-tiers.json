@@ -680,17 +680,6 @@
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, utility)."
     },
-    "distanthorizons": {
-      "title": "Distant Horizons",
-      "tier": "full",
-      "integrates": [
-        "chunksfadein",
-        "immersive_portals_core",
-        "iris",
-        "unium"
-      ],
-      "reason": "`full`: adds no blocks, items, fluids or entities; draws far land. On trial since 2026-12-25 (the author added it)."
-    },
     "do_a_barrel_roll": {
       "title": "Do a Barrel Roll",
       "tier": "full",

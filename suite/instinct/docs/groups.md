@@ -33,6 +33,15 @@ depends_on:
 
 The task `summon` brings creatures into the world for whoever does it: `{ "type": "summon", "kind": "examplemod:hound", "many": 3, "most": 4, "after": 24 }`. The `play` beside it that has `"call": "hunt"` is the howl, heard and seen `after` ticks before the first of them.
 
+With every setting, as a creature might use it in a state's `do`:
+
+<!-- schema: none: one task of a tree file -->
+```json
+{ "type": "summon", "kind": "examplemod:hound", "many": 3, "most": 4, "after": 24, "every": 8,
+  "near": 10, "within": 20, "clear_of": 12, "farther": 36, "rises": 20,
+  "leave_after": 200, "leave_beyond": 24, "leave_most": 400 }
+```
+
 - **Who comes:** a kind that its own group names and that has a tree. A kind that no mod has is a fault, and one that is in no group with it a warning: then nobody comes.
 - **Where, first:** `near` to `within` blocks from it, on ground from which they could walk to it in one straight line, no nearer to a player than `clear_of`, where no player sees them at that moment. Of these places the ones no farther from a player than whoever calls go first, so that nobody comes up behind it and is late for its hunt. On open ground before a player who watches it nothing is out of sight but what its own body hides, and they come up behind that: behind one of its legs, where its body file names a [`front`](data-formats.md#the-body), and only while it is turned to whoever watches or away from them. Blocks hide one only whole: behind a trunk that covers no more than its middle it does not come up. Where nothing hides them, such as before two players who both watch it, side by side or on two sides, it waits a second for one to look away.
 - **Else from farther off,** if the task says `farther`: from between `within` and so many blocks off, where no player sees them, behind land or trees or at everybody's back, and with a way to it that the game's own way-finding knows. From there they run in: they are its own from up to twice the `together` of the group, so keep `farther` below that, and the kind's `follow_range` above the length of such a way.
