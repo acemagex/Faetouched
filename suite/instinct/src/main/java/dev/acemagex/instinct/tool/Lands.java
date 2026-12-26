@@ -74,6 +74,18 @@ public final class Lands {
         return (x, z) -> (int) Math.floor(64 + high * (n.at(x / wide, z / wide) + 0.35 * n.at(x / 9.0 + 50, z / 9.0 + 50)));
     }
 
+    /** The same land, each block of it worked out once: whoever walks or floods it asks for the same ones over and over. For one thread. */
+    private static Drawn kept(final Drawn land) {
+        final int high = 128;
+        final byte[] known = new byte[WIDE * WIDE * high]; // 0 for "not asked yet", else two more than what is there
+        return (x, y, z) -> {
+            if (x < 0 || y < 0 || z < 0 || x >= WIDE || y >= high || z >= WIDE) return land.at(x, y, z);
+            final int i = (y * WIDE + z) * WIDE + x;
+            if (known[i] == 0) known[i] = (byte) (land.at(x, y, z) + 2);
+            return known[i] - 2;
+        };
+    }
+
     /** The trial's five kinds, by its names for them. */
     public static Map<String, IntFunction<Heights>> trial() {
         final Map<String, IntFunction<Heights>> out = new LinkedHashMap<>();
@@ -108,7 +120,7 @@ public final class Lands {
     public static Drawn fences(final int seed) {
         final Heights ground = hills(seed, 9, 40);
         final Noise n = new Noise(seed + 3);
-        return (x, y, z) -> {
+        return kept((x, y, z) -> {
             if (x < 0 || z < 0 || x >= WIDE || z >= WIDE) return Floors.SOLID;
             final int h = ground.at(x, z);
             if (y != h) return y < h ? Floors.SOLID : AIR;
@@ -116,13 +128,13 @@ public final class Lands {
             if (Math.floorMod(x, 19) == 7 && n.at(x, z / 5.0) > 0.45) return FENCE_Z;
             final double some = n.corner(x, z);
             return some < 0.03 ? POST : some < 0.08 ? SLAB : AIR;
-        };
+        });
     }
 
     /** Floors in solid rock over each other, each with its own bumps, walls and roofs of many heights, and ramps from each to the next. */
     private static Drawn caverns(final int seed) {
         final Noise n = new Noise(seed);
-        return (x, y, z) -> {
+        return kept((x, y, z) -> {
             if (y < LOWEST || x < 1 || z < 1 || x >= WIDE - 1 || z >= WIDE - 1) return Floors.SOLID;
             if (y >= LOWEST + 3 * STOREY) return AIR;
             // a ramp: one block up for each block along x, four wide, from one floor to the next
@@ -143,14 +155,14 @@ public final class Lands {
             final double roof = n.at(x / 11.0 + 17 * floor, z / 11.0 + 80);
             if (up >= 1 + (roof < 0.2 ? 3 : roof < 0.45 ? 5 : 7)) return Floors.SOLID;
             return n.at(x / 5.0 + 60 * floor, z / 5.0 + 200) > 0.78 ? Floors.SOLID : AIR;
-        };
+        });
     }
 
     /** Hills with slabs of rock hung over them, some high enough to walk under, some to duck under, some shut; and a stream, a block deep. */
     private static Drawn overhangs(final int seed) {
         final Heights ground = hills(seed, 18, 34);
         final Noise n = new Noise(seed + 7);
-        return (x, y, z) -> {
+        return kept((x, y, z) -> {
             if (x < 0 || z < 0 || x >= WIDE || z >= WIDE) return Floors.SOLID;
             final int h = ground.at(x, z);
             if (Math.abs(z - (48 + 30 * (n.at(x / 25.0, 0.5) - 0.5))) < 2) return y < h - 2 ? Floors.SOLID : y < h - 1 ? Floors.WATER : AIR;
@@ -158,7 +170,7 @@ public final class Lands {
             if (n.at(x / 8.0 + 11, z / 8.0 + 11) < 0.62) return AIR;
             final int level = 67 + (int) Math.floor(18 * (n.at(Math.floor(x / 16.0) * 5.3 + 0.5, Math.floor(z / 16.0) * 5.3 + 0.5) + 0.3));
             return y >= level && y < level + 2 ? Floors.SOLID : AIR;
-        };
+        });
     }
 
     public static Drawn drawn(final Heights h) {
