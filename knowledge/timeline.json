@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "lobby-trials",
+      "category": "gameplay",
+      "date": "2026-12-26",
+      "title": "The Lobby World: What the Trials Showed",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-trials.md",
+      "summary": "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps."
+    },
+    {
       "id": "leshy-design",
       "category": "world",
       "date": "2026-12-26",

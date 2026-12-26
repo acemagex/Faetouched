@@ -51,6 +51,8 @@
 
 - [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.
 
+- [The Lobby World: What the Trials Showed](knowledge/gameplay/lobby-trials.md): Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps.
+
 - [The Lobby World](knowledge/gameplay/lobby-world.md): A walkable fae castle in place of the title menu, running beside the world that loads.
 
 - [Magic (Faetouched Pack Design)](knowledge/gameplay/magic.md): Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,...

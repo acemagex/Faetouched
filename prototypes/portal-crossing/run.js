@@ -87,9 +87,12 @@ function prepare(mods) {
 
 /** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
 function commandLine(label, props) {
-  const base = slash(env.libraries), forge = path.join(env.libraries, 'net/neoforged/neoforge/21.1.265');
-  const r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', path.join(forge, 'neoforge-21.1.265-installer.jar'), 'version.json'], { cwd: work });
-  if (r.status !== 0) env.fail('could not read version.json from NeoForge\'s installer');
+  // the version the instance is set to now: with an older one NeoForge shows an error screen, and the client waits on it
+  const { version } = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged');
+  const base = slash(env.libraries), forge = path.join(env.libraries, 'net/neoforged/neoforge', version);
+  fs.rmSync(path.join(work, 'version.json'), { force: true });
+  spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', path.join(forge, `neoforge-${version}-installer.jar`), 'version.json'], { cwd: work });
+  if (!fs.existsSync(path.join(work, 'version.json'))) env.fail(`could not read version.json from the installer of NeoForge ${version}`);
   const v = JSON.parse(fs.readFileSync(path.join(work, 'version.json'), 'utf8'));
   const cp = new Set(v.libraries.map((l) => `${base}/${l.downloads.artifact.path}`));
   for (const f of ['net.minecraft/1.21.1.json', 'org.lwjgl3/3.3.3.json']) {
