@@ -8,6 +8,7 @@ import dev.acemagex.heddle.client.effect.MomentRun.Place;
 import dev.acemagex.heddle.effect.EffectLayer;
 import dev.acemagex.heddle.effect.EffectMoment;
 import dev.acemagex.heddle.effect.LayeredEffect;
+import dev.acemagex.heddle.effect.SpellFile;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -30,8 +31,10 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The effect files of format 2 on this client, and what of them is playing. An effect is played by its ID: a plain one by
- * the file's, a spell's moment by the file's and the moment's word ({@code x:firebolt/flight}). Client thread only. Internal.
+ * The effect files of format 2 on this client, and what of them and of the spell files ({@link SpellEffects}) is playing. An
+ * effect is played by its ID: a plain one by the file's, a spell's moment by the file's and the moment's word
+ * ({@code x:firebolt/flight}). A spell file goes before a layered one of its name, and a moment that nothing can play shows the
+ * plain mark. Client thread only. Internal.
  */
 public final class LayeredEffects {
 
@@ -44,11 +47,15 @@ public final class LayeredEffects {
         void finish(Object handle);
     }
 
+    /** What a moment shows that can't be played: a layered effect of Heddle's own, that a resource pack may replace. */
+    public static final ResourceLocation MARK = ResourceLocation.fromNamespaceAndPath("heddle", "plain_mark");
+
     private Map<ResourceLocation, LayeredEffect> files = Map.of();
     private final List<MomentRun> runs = new ArrayList<>();
     private final Set<String> told = new HashSet<>();
     private final IntSupplier cap;
     private final PhotonHandles photon;
+    private final SpellEffects spells;
     private @Nullable ClientLevel level;
     private long clock;
     private int live;
@@ -56,9 +63,14 @@ public final class LayeredEffects {
     /** Where the runs begun now are counted besides: the preview's. */
     private EffectBudget.@Nullable Meter counting;
 
-    public LayeredEffects(final IntSupplier cap, final PhotonHandles photon) {
+    public LayeredEffects(final IntSupplier cap, final PhotonHandles photon, final SpellEffects spells) {
         this.cap = cap;
         this.photon = photon;
+        this.spells = spells;
+    }
+
+    public SpellEffects spells() {
+        return spells;
     }
 
     public void files(final Map<ResourceLocation, LayeredEffect> read) {
@@ -70,17 +82,28 @@ public final class LayeredEffects {
         return files;
     }
 
-    /** Whether an effect ID is one of these files', whether or not the file has layers for the moment it names. */
+    /** Whether an effect ID is one of these files', whether or not the file has the moment it names. */
     public boolean has(final ResourceLocation id) {
-        return files.containsKey(id) || EffectMoment.split(id).filter(p -> files.containsKey(p.file())).isPresent();
+        return file(id) || EffectMoment.split(id).filter(p -> file(p.file())).isPresent();
+    }
+
+    private boolean file(final ResourceLocation id) {
+        return files.containsKey(id) || spells.has(id);
+    }
+
+    /** The moments a file has, a spell file's before a layered one's; none for a plain effect, or where there is none. */
+    public Set<EffectMoment> moments(final ResourceLocation file) {
+        if (spells.files().containsKey(file)) return spells.files().get(file).parts().keySet();
+        return files.containsKey(file) ? files.get(file).moments().keySet() : Set.of();
     }
 
     /** Begins an effect: empty when there is nothing to it: the moment has no layers, the ID names no moment of a spell's file, or its place is gone. */
     public Optional<MomentRun> begin(final ResourceLocation id, final int ticks, final float scale, final int gem, final int wood,
             final java.util.function.Supplier<Optional<Place>> where, final MomentRun.Photon starter) {
         final LayeredEffect whole = files.get(id);
-        if (whole != null) {
-            if (whole.plain().isEmpty()) once("whole " + id, "Heddle: {} is a spell's effect: play one of its moments, such as {}/{}", id, id, whole.moments().keySet().iterator().next().word());
+        if (file(id)) {
+            if (whole == null || whole.plain().isEmpty()) once("whole " + id, "Heddle: {} is a spell's effect: play one of its moments, such as {}/{}", id, id,
+                    moments(id).stream().findFirst().orElse(EffectMoment.IMPACT).word());
             return begin(new Ask(id, Optional.empty(), ticks, scale, gem, wood, where, starter));
         }
         return EffectMoment.split(id).flatMap(p -> begin(new Ask(p.file(), Optional.of(p.moment()), ticks, scale, gem, wood, where, starter)));
@@ -93,12 +116,42 @@ public final class LayeredEffects {
     }
 
     private Optional<MomentRun> begin(final Ask ask) {
-        final ClientLevel now = Minecraft.getInstance().level;
+        if (ask.moment().isPresent() && spells.has(ask.file())) return spells.why(ask.file()).map(why -> mark(ask, why)).orElseGet(() -> spell(ask, ask.moment().get()));
         final LayeredEffect file = files.get(ask.file());
-        if (now == null || file == null) return Optional.empty();
+        if (file == null) return ask.moment().isPresent() ? mark(ask, "there is no effect file of that name that could be read") : Optional.empty();
         final List<EffectLayer> layers = ask.moment().isPresent() ? file.moments().getOrDefault(ask.moment().get(), List.of()) : file.plain();
         // a moment with no layers of its own may still have a fade to come after it
-        if (layers.isEmpty() && ask.moment().filter(file::fadesAfter).isEmpty()) return Optional.empty();
+        return layers.isEmpty() && ask.moment().filter(file::fadesAfter).isEmpty() ? Optional.empty() : run(ask, layers);
+    }
+
+    private Optional<MomentRun> spell(final Ask ask, final EffectMoment moment) {
+        final SpellFile file = spells.files().get(ask.file());
+        final boolean shows = file.parts().containsKey(moment);
+        if (!shows && !file.fadesAfter(moment)) return Optional.empty();
+        final Optional<MomentRun> run = run(ask, List.of());
+        if (!shows || run.isEmpty() || spells.play(run.get(), this::clock)) return run;
+        runs.remove(run.get());
+        return mark(ask, spells.why(ask.file()).orElse(""));
+    }
+
+    /** What was asked for can't be played: the plain mark in its stead, and the words, once. */
+    private Optional<MomentRun> mark(final Ask ask, final String why) {
+        spells.tell(ask.file(), why);
+        final LayeredEffect mark = files.get(MARK);
+        final Optional<MomentRun> run = run(ask, mark == null ? List.of() : mark.moments().getOrDefault(ask.moment().orElse(EffectMoment.IMPACT), List.of()));
+        run.ifPresent(r -> r.mark = true);
+        return run;
+    }
+
+    /** Whether the fade follows a run's moment by itself. */
+    private boolean fades(final MomentRun run, final EffectMoment m) {
+        return EffectMoment.fadesAfter(moments(run.mark ? MARK : run.ask.file()), m);
+    }
+
+    /** A set of layers begun; empty when its place is gone. */
+    private Optional<MomentRun> run(final Ask ask, final List<EffectLayer> layers) {
+        final ClientLevel now = Minecraft.getInstance().level;
+        if (now == null) return Optional.empty();
         final Optional<Place> first = ask.where().get();
         if (first.isEmpty()) return Optional.empty();
         if (now != level) clear(now);
@@ -160,11 +213,12 @@ public final class LayeredEffects {
         for (final MomentRun run : List.copyOf(runs)) {
             run.refresh(clock);
             photon(run);
+            spells.tick(run, this::clock);
             if (run.over() && !run.faded) {
                 run.faded = true;
                 run.stop();
                 letGo(run);
-                if (!run.replaced()) run.ask.moment().filter(m -> files.containsKey(run.ask.file()) && files.get(run.ask.file()).fadesAfter(m)).ifPresent(m -> {
+                if (!run.replaced()) run.ask.moment().filter(m -> fades(run, m)).ifPresent(m -> {
                     final EffectBudget.Meter was = counting;
                     counting = run.meter;
                     begin(run.ask.with(EffectMoment.FADE, 0, run.now()));
@@ -173,7 +227,7 @@ public final class LayeredEffects {
             }
             clouds(run);
             for (final LayerCloud c : run.clouds) n += c.sprites();
-            if (run.faded && run.clouds.isEmpty()) runs.remove(run);
+            if (run.faded && run.clouds.isEmpty() && !spells.alive(run)) runs.remove(run);
         }
         live = n;
         all.most = Math.max(all.most, n);
@@ -198,6 +252,7 @@ public final class LayeredEffects {
     }
 
     private void letGo(final MomentRun run) {
+        spells.finish(run);
         for (int i = 0; i < run.photon.length; i++) {
             if (run.photon[i] != null) photon.finish(run.photon[i]);
             run.photon[i] = null;
@@ -235,7 +290,11 @@ public final class LayeredEffects {
     /** How many sprites the runs counted by a meter have now, their fades with them, and not what was replaced. */
     int sprites(final EffectBudget.Meter of) {
         int n = 0;
-        for (final MomentRun r : runs) if (r.meter == of && !r.replaced()) for (final LayerCloud c : r.clouds) n += c.sprites();
+        for (final MomentRun r : runs) {
+            if (r.meter != of || r.replaced()) continue;
+            for (final LayerCloud c : r.clouds) n += c.sprites();
+            n += spells.sprites(r);
+        }
         return n;
     }
 

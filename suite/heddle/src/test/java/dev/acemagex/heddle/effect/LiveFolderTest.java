@@ -116,6 +116,30 @@ class LiveFolderTest {
     }
 
     @Test
+    void aSpellFileIsReadBesideALayeredOneOfItsName() throws IOException {
+        write("x/heddle_effects/fire/bolt.json", "{}");
+        final Path spell = write("x/heddle_effects/fire/bolt.spellfx", "{ data: { fx: { } }, meta: { version_num: 10 } }");
+        final LiveFolder f = new LiveFolder(root);
+        final LiveFolder.Change first = f.look();
+        assertEquals(Set.of(BOLT), first.effects().keySet());
+        assertEquals(10, first.spells().get(BOLT).orElseThrow().getCompound("meta").getInt("version_num"));
+        assertTrue(f.look().none());
+        Files.delete(spell);
+        final LiveFolder.Change gone = f.look();
+        assertTrue(gone.spells().get(BOLT).isEmpty());
+        assertTrue(gone.effects().isEmpty(), "the layered file is still there");
+    }
+
+    @Test
+    void aSpellFileHalfWrittenIsToldOnlyWhenItStaysSo() throws IOException {
+        write("x/heddle_effects/fire/bolt.spellfx", "{ data: { fx: ");
+        final LiveFolder f = new LiveFolder(root);
+        assertTrue(f.look().none());
+        assertTrue(f.look().broken().get("x/heddle_effects/fire/bolt.spellfx").contains("no saved project"));
+        assertTrue(f.look().none());
+    }
+
+    @Test
     void noFolderIsNothing() throws IOException {
         assertTrue(new LiveFolder(root.resolve("not/there")).look().none());
     }
