@@ -1,14 +1,15 @@
 # Distant Horizons 3.5.0 with the whole pack (2026-12-25)
 
-Whether Distant Horizons (DH) can give the pack a far view without costing smoothness. **Unfinished:** what stands here comes from reading and from one hidden client of four minutes on the mod set of 25 December before the evening's pack update (NeoForge 21.1.265, Iris 1.8.14-beta.1, Sodium 0.8.15, C2ME 0.4.0-alpha.0.124, Unium 2.1, Immersive Portals 6.0.7, Complementary Reimagined r5.6.1). Nothing was timed. Written by claude-code/claude-opus-5-6.
+Whether Distant Horizons (DH) can give the pack a far view without costing smoothness. Read, then measured with hidden clients and test servers on 25 and 26 December, on the mod set before the evening's pack update of the 25th (NeoForge 21.1.265, Iris 1.8.14-beta.1, Sodium 0.8.15, C2ME 0.4.0-alpha.0.124, Unium 2.1, Immersive Portals 6.0.7, Complementary Reimagined r5.6.1). Written by claude-code/claude-opus-5-6.
 
 ## In short
 
-1. **The pack starts, joins and closes with it**, but the shaders switch themselves off. The cause is a hook of Chunks Fade In, not DH or Iris ([below](#shaders)).
-2. **For a first try: far generation off**, distance 128, its updater off ([settings](#settings-for-a-first-try)).
-3. **Taking it out again leaves only its own files behind**, as far as read ([below](#what-it-leaves-in-a-world)).
-4. **No far land is drawn through a portal.** DH leaves it out on purpose.
-5. **Unium loses most of its shortcuts beside it.**
+1. **It works with the pack**, shaders included since Fixes 1.28.0, and through portals. No far land is drawn through a portal; DH leaves it out on purpose.
+2. **No setting makes flight over new land as smooth as without it.** With its own land making off, two threads and Unium's shortcuts kept (Fixes 1.30.0) it makes three quarters of the chunks at 33 blocks a second and five sixths at 45 ([the deciding flight](#the-deciding-flight-with-both-fixes)). With its defaults kept but land making off it was about half and three quarters.
+3. **Over new land there is no far land ahead** unless DH makes it itself, which is what costs the most. It pays off over land already seen, or made beforehand while standing still.
+4. **Far trees look right**, Dynamic Trees included, but for the Twilight biomes: where DH makes that land itself, trees are probably missing.
+5. **If it stays: land making off, distance 128, two threads, its updater off** ([settings](#settings)).
+6. **Taking it out again leaves only its own files behind**, as far as read ([below](#what-it-leaves-in-a-world)).
 
 ## Shaders
 
@@ -16,18 +17,18 @@ Seen: Iris tried five times to build the shaders, for the overworld and the Neth
 
 The trace leads through `DHTerrainTransformer.handler$can000$chunksfadein$modifyTransform`. Read in the class `DHTerrainTransformerMixin` of `chunksfadein-neoforge-3.0.30-1.21.jar`: it adds pieces of code to the far-land shader without asking whether the mod is on, while the code that writes those pieces (`FadeShader`) does ask. The pack has `mod-enabled = false` in `chunksfadein.properties`, so a piece comes out empty, and Iris' reader fails on an empty piece.
 
-- **Mend:** Faetouched Fixes 1.28.0 (`chunksfadein_far_land_shaders`), not yet proven when this was written. Taking the jar out was never tried: that client was withdrawn before it started.
+- **Mend:** Faetouched Fixes 1.28.0 (`chunksfadein_far_land_shaders`): the shaders run beside DH in every later client. Taking the jar out was never tried.
 - Iris issue 3346 (shaders fail beside DH 3.3.0) is another fault, reported as mended in DH 3.3.1. Issue 3352 (the first shader build of a session doesn't know that DH is there, until R is pressed) was reported for Minecraft 1.21.11 and is still to be looked for here.
 
-## Settings for a first try
+## Settings
 
 | Setting | Value | Why |
 |---|---|---|
 | `generatorPlan` | `"DISABLED"` (default `"SURFACE_THEN_CHUNKS"`) | Far land appears only where somebody has been. Generation is what competes with C2ME and Unium |
-| `lodChunkRenderDistanceRadius` | `128` (default 256) | A guess, not measured |
+| `lodChunkRenderDistanceRadius` | `128` (default 256) | Drawn at 6.7 ms a picture; 256 took 7.6 ms ([measured](#flown-over-the-far-land-that-was-made)) |
 | `enableAutoUpdater` | `false` (default true) | Mod versions are the pack's business |
 | `chunkGeneratorMode` | leave `"FEATURES"`, never `"INTERNAL_SERVER"` | That mode has the server make and save real chunks |
-| `numberOfThreads` | no use | See below |
+| `numberOfThreads` | `2` (default 8 here) | Fewer hitches; only obeyed with Fixes 1.30.0, see below |
 
 - **An older settings file is thrown away.** 3.5.0 writes `_version = 6` and deletes a file with a lower number ("currently there is no config updater... so resetting config", `ConfigFileHandler`). The pack's file of October has 5, so the first start runs with the defaults: far generation and updater on. Seen in the client.
 - **The thread setting is overruled.** With Chunky and C2ME both installed, DH sets its threads to at least half the processors and to C2ME's number, always running (`AbstractModInitializer`). Seen: "Found [7] C2ME threads", "Set DH thread count to: [8]". Without Chunky the player's own number would count.
@@ -40,20 +41,22 @@ The trace leads through `DHTerrainTransformer.handler$can000$chunksfadein$modify
 - It registers no blocks, items, saved data, attachments or game rules. `FEATURES` builds its land in chunks of its own (`DhLitWorldGenRegion`), which are not saved.
 - **Not checked:** a world opened after the mod was removed, and whether another mod's world generation writes to the real world while DH runs it on its own threads. With generation off that path doesn't run.
 
-## Portals, as read
+## Portals
 
 - Merge request 85 ("Add immersive portals support") was closed, not merged. DH has a small answer of its own: `MixinImmersivePortalsRenderStates` keeps the player's real world and camera, and `AbstractImmersivePortalsAccessor` stops far land from being drawn while a portal's view is drawn.
-- So land of the wrong dimension is not expected, and far land through a portal is not possible. Seen in the log: "Immersive Portals detected: some DH features will be disabled or may only partially function." How it looks is untested.
+- So land of the wrong dimension is not expected, and far land through a portal is not possible. Seen in the log: "Immersive Portals detected: some DH features will be disabled or may only partially function."
+- **Seen** (hidden client `far-look`, 2026-12-26 05:49 to 05:53, Fixes 1.28.0, a Nether portal walked through both ways): the shaders came on, went off and came on again; Iris wrote twice "Unexpected; somehow the Opaque + Translucent pass ran with shaders on", and nothing was seen of it. No land of the wrong dimension was drawn. Through the portal from the Nether there is only sky where the far land should be; one second after stepping back it is there.
+- Without shaders the Nether seen through the portal is little more than fog, while inside it the view is clear. Whether that comes from DH is unknown: there was no such picture without it.
 - The run also had Immersive Portals' own errors in the Nether ("Chunk loading failure", "Reset the client stable timer"). They come without DH too: the author's own log from before it has 134 lines of "Chunk loading failure".
 
 ## World generation
 
 - **Unium:** "Distant Horizons is installed: C2ME keeps the chunk scheduling, Unium only adds its fixes" (seen). What single player loses by that, whatever DH's own settings are: the climate memory (a surface biome lookup took 48.0 µs without it and 13.5 to 14.3 µs with it, 2026-12-16) and some 45 small shortcuts. It does **not** lose loading ahead (`prefetch`), which never runs beside C2ME, nor anything for Elytra and wings: Unium's wait-free flight is only for creative and spectator flying (`FlightZone.qualifies`). An older Unium with 21 of the shortcuts [showed no measurable gain](../../knowledge/archive/v1-snapshots/mods/unium.md) in single player. Unium 2.1 has no switch to keep them beside DH (2.0 had `-Dunium.distantHorizonsMode`). Not measured.
 - **C2ME:** DH's quick surface generator can't use C2ME's compiled land formulas (`ClassCastException: DhCachedFunction cannot be cast to IFastCacheLike`). It catches this and says "falling back to slower uncached version". Seen once at the start of the overworld.
-- **Twilight Forest:** `UndergroundPlantFeature` failed once on a DH thread (a neighbouring chunk was missing). DH logged it and went on.
+- **Twilight Forest:** `UndergroundPlantFeature` fails on a DH thread, logged once in each of the three runs of 2026-12-26 that made land: it looks for the nearest landmark in a neighbouring chunk that DH does not have. DH writes this down only once per start, so the log does not say how many chunks are hit. As read, the rest of that chunk's features are skipped, and the roots (`plant_roots`, `torch_berries`) come two steps before plants and trees. So far land that DH makes itself in the 11 overworld Twilight biomes with these roots (such as `dark_forest`, `enchanted_forest`, `swamp`) probably stays without trees in many chunks, until the real chunk has been loaded. Not looked at in a picture. With land making off it can't happen. The pack's hidden client with the author's settings logged it too (2026-12-26 05:44).
 - **Structurify:** C2ME issue 609 is about `/locate` beside DH: its overlap check makes the threads wait for each other. Slow, not stuck; closed as not C2ME's.
 - DH stops generating while the camera moves fast, while the chunk builder's queue is over 1,000, and while the server is behind.
-- **Trees, as read:** DH asks for a block's shift only at one fixed place, so our leaning trees should stand upright far off. Dynamic Trees' own features should run in `FEATURES`. Neither was seen yet.
+- **Trees, as read:** DH asks for a block's shift only at one fixed place, so our leaning trees should stand upright far off. Dynamic Trees' own features should run in `FEATURES`. Seen since: [trees, far against near](#trees-far-against-near).
 
 ## At flying speed, as read
 
@@ -149,9 +152,44 @@ Hidden client `far-trees`, 2026-12-26 05:16 to 05:27, shaders on, four forests, 
 - **Leaning is not shown far off:** Pollard draws every tree with a small lean, while the blocks stand straight, and DH reads blocks. Far trees stand upright; in these pictures the difference can't be seen. Pollard was 0.5.0 here.
 - **DH's own making leaves gaps:** in Terralith's jungle the giant stone arches are floating pieces, and in the rainforest some far trees are of other kinds than the real ones. Far land taken from the real chunks has them right, but for pieces not yet replaced 15 seconds later.
 
+## Is the land the same with Unium's shortcuts kept
+
+Test server, 2026-12-26, one seed, 2,401 chunks a run, two runs of each set-up: without DH, with DH as it is, and with DH and Fixes 1.30.0 (`unium_beside_dh`, two threads, land making off). 1,024 chunks compared block by block.
+
+- **Two runs of the same set-up are never quite alike:** 2.2 to 2.4% of the blocks below 0 differ, 1.6 to 1.9% from 0 to 63 (mostly packed ice, deepslate, stone and tuff changing places), and about 10% of the chunks differ somewhere in their surface heights. Biomes are the same everywhere.
+- **Kept against without DH** (all four pairs): 2.3% and 1.7 to 1.8%, about 10% of the chunks in surface heights, no biome. That is no more than the chance differences, so no change from the shortcuts was found. A change smaller than those would not show.
+- **Chunks per processor-second:** 4.19 and 4.40 without DH, 3.36 and 3.62 with it, 3.80 and 3.85 with the shortcuts kept. They win back a bit under half of the loss.
+
+## The deciding flight, with both fixes
+
+Hidden clients `fly-kept` and `fly-out`, 2026-12-26 05:57 to 06:13, one after the other on a quiet computer, both with Fixes 1.30.0: DH with Unium's 22 shortcuts kept, two threads (seen on the client: "2 threads, as its settings say, instead of the 8 it chose"), distance 128, land making off, against no DH. Shaders on, view 16, the same glide. In brackets the two earlier flights without DH, by the same counting.
+
+| | With DH and both fixes | Without DH |
+|---|---|---|
+| New chunks a second at 33 / 45 | 31 / 44 | 41 / 53 (39, 36 / 50, 48) |
+| Chunks per C2ME processor-second at 33 / 45 | 6.0 / 6.9 | 6.8 / 8.0 (6.6, 6.3 / 7.7, 7.6) |
+| 60 Hz refreshes missed a minute: new land at 33 / 45 | 45 / 36 | 13 / 35 (24, 26 / 29, 31) |
+| The same back over known land at 45 / 33 | 33 / 40 | 4 / 8 (29, 31 / 39, 32) |
+| Longest picture: new land at 33 / 45 | 386 / 115 ms | 157 / 206 ms (203, 119 / 206, 198) |
+| Longest picture: known land at 45 / 33 | 112 / 113 ms | 45 / 54 ms |
+| Middle picture over new land at 33 / 45 | 4.0 / 3.5 ms | 3.2 / 3.1 ms |
+| Real land there ahead of the player at 33 / 45, middle | 64 / 80 blocks | 96 / 112 blocks |
+| Real land drawn ahead, back at 45, middle | 128 blocks | 224 blocks |
+| Processors in use at 33, standing | 15.0, 7.8 | 13.5, 4.7 |
+| Java memory at the end, after a collection | 4.07 GB | 3.40 GB |
+
+- **Not as smooth as without it.** The fixes bring new land from about half to three quarters of the speed at 33 (20 to 31 chunks a second) and from 36 to 44 at 45. What is left is DH's own work: its threads keep about 2 to 2.4 processors busy storing the land flown over, and the workers go short.
+- **The longest pictures are not DH's in either flight:** JourneyMap writes its map to the disk in the drawing thread, 80 to 207 ms each time, with DH and without. The one of 386 ms is Sound Physics Remastered writing its own timings to the log.
+- **Zombie Awareness stops the server.** `ZAUtil.spawnWaypoint` asks for a chunk that isn't made yet, and the server waits: 1,924 ms and 225 ms here, 189 ms in `fly-out`, 898 ms with DH's defaults, 488 ms at lower priority, 1,880 ms without DH and Unium. It comes without DH too, and was longest where new land came slowest. The pictures go on meanwhile; mobs and blocks stand still.
+- One flight each, so a difference of a few missed refreshes means little. The chunks a second and per processor-second agree with the two earlier flights.
+
 ## Still to do
 
-On the updated pack, as one start with it and one without: shaders with the mend; far land before, through and after a portal; trees far and near; the same flight timed; memory of Java and of the graphics card; a world opened after the mod is removed. Scenes: `prototypes/performance/scenes/far-prepare.txt`, `far-look.txt`, `far-trees.txt`, `far-fly.txt`, `far-fill.txt`, `far-settings.txt`.
+- A world opened after the mod is removed, a long session with it, and far land in other dimensions than the overworld and the Nether.
+- Far land of the Twilight biomes in a picture; memory of the graphics card; the warnings about Alex's Caves and Chunky.
+- Zombie Awareness' waits for chunks and JourneyMap's writing in the drawing thread: both hurt flight without DH too.
+
+Scenes: `prototypes/performance/scenes/far-*.txt`.
 
 ## Sources
 
