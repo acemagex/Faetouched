@@ -131,6 +131,27 @@ public final class Lands {
         });
     }
 
+    /** Flat ground with houses: walls four high about a room, a roof, a door two wide in one or two of them, and a hedge here and there. */
+    public static Drawn houses(final int seed) {
+        final Noise n = new Noise(seed + 11);
+        final int each = 19;
+        return kept((x, y, z) -> {
+            if (x < 0 || z < 0 || x >= WIDE || z >= WIDE || y < 64) return Floors.SOLID;
+            final int hx = Math.floorDiv(x, each);
+            final int hz = Math.floorDiv(z, each);
+            final int ix = x - hx * each - 2 - (int) (4 * n.corner(hx, hz));
+            final int iz = z - hz * each - 2 - (int) (4 * n.corner(hz + 40, hx));
+            final int wide = 7 + (int) (5 * n.corner(hx + 80, hz));
+            final int deep = 7 + (int) (5 * n.corner(hx, hz + 80));
+            if (ix < 0 || iz < 0 || ix >= wide || iz >= deep) return y == 64 && Math.floorMod(x + 2 * z, 23) < 4 && z % 5 == 0 ? Floors.SOLID : AIR;
+            if (y == 68) return Floors.SOLID;
+            if (y > 68) return AIR;
+            final boolean wall = ix == 0 || iz == 0 || ix == wide - 1 || iz == deep - 1;
+            final boolean door = y < 67 && (iz == 0 && Math.abs(ix - wide / 2) < 1.5 || n.corner(hx + 7, hz + 7) > 0.5 && ix == wide - 1 && Math.abs(iz - deep / 2) < 1.5);
+            return wall && !door ? Floors.SOLID : AIR;
+        });
+    }
+
     /** Floors in solid rock over each other, each with its own bumps, walls and roofs of many heights, and ramps from each to the next. */
     private static Drawn caverns(final int seed) {
         final Noise n = new Noise(seed);

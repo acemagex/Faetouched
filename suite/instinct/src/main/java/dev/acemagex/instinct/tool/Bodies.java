@@ -17,7 +17,7 @@ public final class Bodies {
         return leshy(true);
     }
 
-    /** The Leshy as the trial in JavaScript knew it: no footing to find, as fast up a steep slope as on the flat, and turns for nothing. */
+    /** The Leshy as the trial in JavaScript knew it: no footing to find, as fast up a steep slope as on the flat, turns for nothing, and the best way there is. */
     public static Body trial() {
         return leshy(false);
     }
@@ -26,7 +26,7 @@ public final class Bodies {
         final Body.Maker m = Body.walker(whole ? "leshy" : "leshy as the trial had it", 1.9).pace("walk", 0.0453, 4.95).pace("jog", 0.1576, 4.5).pace("sprint", 0.3502, 3.4).turn(4).drop(1)
                 .way(new Ways.Climb(3, 50)).way(new Ways.Down(3, 35))
                 .way(new Ways.Leap(4, 12, 4, 8, 6, 3.4, (far, up) -> 28 + Math.max(12, far * 2.2) + (up >= 1.5 ? 25 : 10)));
-        if (!whole) m.turns(0);
+        if (!whole) m.turns(0).precision(1);
         else m.steep(new Line.Steep(6, 8, 2, 12), 0.1576).limb(1.6, 0.8, 1.5, 2, 2).limb(1.6, -0.8, 1.5, 2, 2).limb(-0.9, 0.5, 1.5, 2, 2).limb(-0.9, -0.5, 1.5, 2, 2);
         return m.done();
     }

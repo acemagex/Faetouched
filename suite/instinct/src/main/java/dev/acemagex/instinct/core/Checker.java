@@ -21,7 +21,12 @@ public final class Checker {
     private static final List<String> TOP = List.of("format", "creature", "says", "body", "area", "comes_back", "start", "numbers", "facts", "memory", "anytime", "states");
     private static final List<String> STATE = List.of("says", "needs", "rest", "set", "while", "do", "start", "go", "ignores", "commits", "stays", "most", "then", "otherwise");
     /** What a body file may say of how it goes, beside its box and its paces. */
-    private static final List<String> WAY = List.of("turn", "length", "drop", "wade");
+    private static final List<String> WAY = List.of("turn", "length", "drop", "wade", "precision", "search", "eager");
+    /** Places it may look at for a way at the least and the most. */
+    private static final int MOST_LEAST = 100;
+    private static final int MOST_MOST = 100000;
+    /** Those of them that are a share. */
+    private static final List<String> WAY_SHARE = List.of("precision", "eager");
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9_]*$");
     private static final Pattern STATE_NAME = Pattern.compile("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$");
 
@@ -206,9 +211,11 @@ public final class Checker {
                 tree.body.way = new LinkedHashMap<>();
                 if (!(bo.get("way") instanceof Json.Obj)) err(b0, "way must be an object: {} for a body as its box and its paces say");
                 for (final Map.Entry<String, Object> e : obj(bo.get("way")).entrySet()) {
-                    final boolean none = e.getKey().equals("drop") || e.getKey().equals("wade"); // what it may do not at all
+                    final boolean share = WAY_SHARE.contains(e.getKey());
+                    final boolean none = share || e.getKey().equals("drop") || e.getKey().equals("wade"); // what it may do not at all
                     if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), WAY));
-                    else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none) err(b0, "way." + e.getKey() + " must be a number " + (none ? "of blocks, 0 or more" : "above 0"));
+                    else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way." + e.getKey() + " must be a number " + (share ? "from 0 to 1" : none ? "of blocks, 0 or more" : "above 0"));
+                    else if (e.getKey().equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST + ": about two thousand cost a millisecond");
                     else tree.body.way.put(e.getKey(), d);
                 }
                 if (tree.body.paces.values().stream().noneMatch(p -> p > 0)) err(b0, "way needs a pace above 0");

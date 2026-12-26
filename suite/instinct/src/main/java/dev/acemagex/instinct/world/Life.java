@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.way.Area;
+import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Line;
 import dev.acemagex.instinct.way.Share;
 import java.util.ArrayDeque;
@@ -692,6 +693,13 @@ public final class Life {
             if (is != null) return is.equals("under_way") && leadsOut(mob.getNavigation().getPath(), where(r.settings.get("to"))) ? "no_way" : is;
         }
         return "idle";
+    }
+
+    /** Its body as Instinct's own way-finding has it; null where it goes by the game's, or nowhere. */
+    @Nullable
+    Body walks() {
+        for (final Tasks.Running r : running.values()) if (r instanceof Walks w) return w.body();
+        return null;
     }
 
     // ---- for those who look ----
