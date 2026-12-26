@@ -1,0 +1,12 @@
+{
+  "spell_moment": "Spell moment",
+  "spell_colour": "Spell colour",
+  "photonproof.moment": "Plays at",
+  "photonproof.moment.tips": "The moment of the cast in which everything below this plays",
+  "photonproof.most": "Most particles",
+  "photonproof.most.tips": "What everything below this may show at once, together",
+  "photonproof.of": "Of",
+  "photonproof.white": "White at first",
+  "photonproof.fade": "Opacity at the end",
+  "photonproof.glow": "Glow"
+}

@@ -1,12 +1,13 @@
 ---
 title: "Cantrip Data Formats: Making Staves & Gems"
-summary: "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item."
+summary: "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; two conditions that ask before the work; the broken staff."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java
   - suite/cantrip/schemas/rules.schema.json
 depends_on:
   - suite/cantrip/docs/architecture.md
@@ -79,11 +80,59 @@ Here `staff` is what the stint used up and `carved` is its result.
 
 `cantrip:cut_gem` has `from` too, for a raw gem that was used up; the result it replaces is the gem type's cut item. `cantrip:make_staff` has none: it starts from a plain staff item.
 
-The refusal comes at the end of the work. Whatever else the stint used up is gone by then.
+The refusal comes at the end of the work. Whatever else the stint used up is gone by then, so a file asks first.
+
+## Asking before the work
+
+Two conditions (`0.13.0`) say no before anything is used up, for the `needs` of a Stint step or any other place a Heddle condition goes.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:staff_takes", "glyph": "mypack:split", "face": 2 }
+```
+
+`cantrip:staff_takes` asks the staff in question (in a step's `needs`, the one in the main hand) whether it would take a part. It names exactly one of `frame`, `glyph` and `enchantment`; `face` goes with a glyph only, and left out it means the first face with none. The answer is the outcome's own: it says yes when that work would be done, and no in the same words when it would be refused. The staff is not changed.
+
+<!-- schema: cantrip-rule -->
+```json
+{ "type": "cantrip:knows_spell", "spell": "mypack:ember" }
+```
+
+`cantrip:knows_spell` asks whether the acting player knows a cut. Its no does not name the cut. To let a cut be learned once only, put it inside Heddle's `not` with a `reason` of your own. A spell no file has is answered with no and a line in the server log, and inside `not` that no is a yes: check the log when you name a new spell there.
+
+Both answer on the server only.
+
+## A whole staff, from a stave to a glyph
+
+Two [Stint](../../stint/docs/index.md) sequences as a pack may write them. The first carves a workpiece free and makes the staff; `placed_from` is the log it was placed from, which Stint names since its `0.19.0` (before, the staff is of plain wood).
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1,
+  "steps": [ { "id": "carve", "type": "stint:carve", "on_fail": "fail_stint", "settings": { "resolution": 16, "guide": { "workpiece": true } } } ],
+  "results": [ { "id": "mypack:staff", "name": "staff" } ],
+  "yield": [ { "run": { "type": "cantrip:make_staff", "frame": "mypack:tall", "log": "placed_from", "subject": "staff" } } ],
+  "remains": { "items": [ { "id": "cantrip:broken_staff" } ], "consume": true } }
+```
+
+The second takes that staff at a station, asks before the line begins, and gives back the same staff with a glyph on its first free face.
+
+<!-- schema: stint_sequence -->
+```json
+{ "format": 1, "harvest": false,
+  "steps": [ { "id": "trace", "type": "stint:trace",
+    "needs": { "type": "cantrip:staff_takes", "glyph": "mypack:split" },
+    "input": { "item": "mypack:staff", "count": 1, "name": "old" },
+    "settings": { "path": { "type": "stint:points", "paths": [ { "points": [[0.25, 1.001, 0.5], [0.75, 1.001, 0.5]], "face": "up" } ] }, "tolerance": 0.12, "complete": 0.8 } } ],
+  "results": [ { "id": "mypack:staff", "name": "carved" } ],
+  "yield": [ { "run": { "type": "cantrip:carve_glyph", "glyph": "mypack:split", "from": "old", "subject": "carved" } } ] }
+```
+
+A line is covered in pieces as long as its `tolerance`. This one is half a block long and so has five: at 0.8, one of them may be missing. At 0.85 all five would be needed, and a stroke that stops exactly at the end of the line leaves the short last one out.
 
 ## Mistakes in a file
 
-A rule with a missing or unknown setting refuses the file at load, with the reason. Frames, glyphs and the rest are read after rules may be, so a name that no file has is found when the outcome first runs: it does nothing, and says so once in the server's log. The same holds for a `from` or `log` that names nothing, and for an outcome with no staff or raw gem to work on.
+A rule with a missing or unknown setting refuses the file at load, with the reason. Frames, glyphs and the rest are read after rules may be, so a name that no file has is found when the outcome first runs: it does nothing, and says so once in the server's log. The same holds for a `from` that names nothing, and for an outcome with no staff or raw gem to work on. A `log` that names nothing is said too, and the staff is of plain wood.
 
 ## The broken staff
 
