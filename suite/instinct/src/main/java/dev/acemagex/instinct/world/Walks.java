@@ -1,0 +1,154 @@
+package dev.acemagex.instinct.world;
+
+import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.way.Body;
+import dev.acemagex.instinct.way.Follower;
+import dev.acemagex.instinct.way.Journey;
+import java.util.Locale;
+import java.util.Map;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * {@code go_to} for a creature whose body file has a {@code way}: by Instinct's own way-finding ({@link Journey}), which walks, wades
+ * and drops. It moves the body itself, at the pace the state holds; what pushes the creature still does.
+ */
+final class Walks extends Tasks.Running {
+    /** How many blocks ahead a corner is told of, where the body file does not say how far ahead it knows of a steep slope. */
+    private static final double AHEAD = 12;
+    /** Motion upward from which on it was flung, and motion aside that says so of one in the air. */
+    private static final double RISES = 0.05;
+    private static final double PUSHED = 0.1;
+
+    private String going = "looking";
+    private boolean waits;
+    /** Its way, for the body it has now; and what that was made of. */
+    @Nullable private Journey journey;
+    @Nullable private Trees.Grown grown;
+    private double wide;
+    private double high;
+    private double step;
+    /** What it was told to go in the last tick: the rest of its motion is what pushed it. */
+    private Vec3 given = Vec3.ZERO;
+    /** Something threw it into the air: until it lands it does not steer. */
+    private boolean flung;
+
+    Walks(final Life life, final Tree.TaskSpec spec) {
+        super(life, spec);
+    }
+
+    @Override
+    @Nullable
+    String going() {
+        return waits ? null : going;
+    }
+
+    @Override
+    @Nullable
+    String ahead() {
+        if (waits || journey == null || journey.now() != Journey.Now.UNDER_WAY) return null;
+        final double[] steep = life.grown.tree().body.steep;
+        return journey.ahead(steep == null ? AHEAD : steep[3]).name().toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    void pause(final boolean on) {
+        waits = on;
+        stop(); // it may stand elsewhere when it goes on
+        going = "looking";
+    }
+
+    @Override
+    void stop() {
+        if (journey != null) journey.stop();
+        journey = null;
+        given = Vec3.ZERO;
+        flung = false;
+    }
+
+    @Override
+    @Nullable
+    Tasks.Ended tick() {
+        if (waits) return null;
+        final Mob mob = life.mob;
+        if (!mob.getNavigation().isDone()) mob.getNavigation().stop();
+        final Vec3 to = life.where(settings.get("to"));
+        if (to == null || mob.isPassenger()) {
+            stop();
+            going = "idle";
+            return null;
+        }
+        final Vec3 push = push();
+        given = Vec3.ZERO;
+        final boolean stands = mob.onGround() || mob.isInLiquid();
+        final boolean rises = push.y > RISES && !mob.isInLiquid();
+        flung = rises || (flung || push.horizontalDistance() > PUSHED) && !stands;
+        if (flung) return null;
+        fits();
+        final double able = able();
+        final Object held = life.held("pace");
+        final String pace = held == null || able <= 0 ? null : String.valueOf(held);
+        journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, new Journey.Goal(to.x, to.y, to.z, life.number(settings.get("within"), 2), pace));
+        going = journey.now().name().toLowerCase(Locale.ROOT);
+        if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
+        life.heading = (float) journey.yaw();
+        final double way = Math.toRadians(journey.course());
+        given = new Vec3(-Math.sin(way) * journey.pace(), 0, Math.cos(way) * journey.pace());
+        // what is set before a creature moves is how far it goes in the tick: drag comes after
+        mob.setDeltaMovement(given.x + push.x, push.y, given.z + push.z);
+        return null;
+    }
+
+    /** Its motion without what is left of its own steps. */
+    private Vec3 push() {
+        final Vec3 is = life.mob.getDeltaMovement();
+        final double far = given.horizontalDistance();
+        if (far < 1e-6) return is;
+        final double own = Mth.clamp((is.x * given.x + is.z * given.z) / far, 0, far) / far;
+        return new Vec3(is.x - given.x * own, is.y, is.z - given.z * own);
+    }
+
+    /** The most it can go in a tick, as the game reckons its speed: a potion slows it, and so does soul sand. */
+    private double able() {
+        final Mob mob = life.mob;
+        final double speed = mob.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        final BlockState in = mob.level().getBlockState(mob.blockPosition());
+        float ground = in.getBlock().getSpeedFactor();
+        if (ground == 1 && !in.is(Blocks.WATER) && !in.is(Blocks.BUBBLE_COLUMN)) ground = mob.level().getBlockState(mob.getBlockPosBelowThatAffectsMyMovement()).getBlock().getSpeedFactor();
+        ground = Mth.lerp((float) mob.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), ground, 1);
+        return Aspects.blocks(speed) * (1 - Aspects.KEEPS) / (1 - Aspects.KEEPS * ground);
+    }
+
+    /** Its body as it is now: the box that is laid about it, what it steps up, and the numbers of its file. With another its way is another too. */
+    private void fits() {
+        final Mob mob = life.mob;
+        final AABB box = mob.getBoundingBox();
+        final double w = Math.round(box.getXsize() * 1000) / 1000.0;
+        final double h = Math.round(box.getYsize() * 1000) / 1000.0;
+        final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
+        if (journey != null && grown == life.grown && w == wide && h == high && s == step) return;
+        if (journey != null) journey.stop();
+        grown = life.grown;
+        wide = w;
+        high = h;
+        step = s;
+        final Tree.Body file = grown.tree().body;
+        final Body.Maker m = Body.walker(mob.getType().toShortString(), w).step(s).steep(life.steep(), Double.MAX_VALUE);
+        for (final Map.Entry<String, Double> p : file.paces.entrySet()) if (p.getValue() > 0) m.pace(p.getKey(), p.getValue(), h);
+        if (file.way.containsKey("turn")) m.turn(file.way.get("turn"));
+        if (file.way.containsKey("length")) m.length(file.way.get("length"));
+        if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
+        if (file.way.containsKey("wade")) m.wade(file.way.get("wade"));
+        final Body body = m.done();
+        journey = new Journey(body, ask -> {
+            life.looks++;
+            return life.finder.seek(life.level(), body, ask, 1, life::far);
+        });
+    }
+}

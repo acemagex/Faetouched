@@ -52,6 +52,7 @@ public final class Life {
     private final Map<Mind.Task, Tasks.Running> running = new LinkedHashMap<>();
     private Map<String, Object> held = Map.of();
     private final Share ways;
+    final Finder finder;
 
     int age;
     /** How often it has thought, for a test to count. */
@@ -120,9 +121,10 @@ public final class Life {
     private float[] box = {0, 0};
     private boolean shown;
 
-    Life(final Mob mob, final Kept kept, final Trees.Grown grown, final Supplier<AttachmentType<Look>> shows, final Share ways) {
+    Life(final Mob mob, final Kept kept, final Trees.Grown grown, final Supplier<AttachmentType<Look>> shows, final Share ways, final Finder finder) {
         this.shows = shows;
         this.ways = ways;
+        this.finder = finder;
         this.mob = mob;
         this.kept = kept;
         this.grown = grown;
@@ -295,11 +297,16 @@ public final class Life {
         final Tree tree = grown.tree();
         for (final String s : mind.line()) if (tree.states.get(s).commits) return 1;
         for (final Mind.Task k : mind.tasks()) if (k.spec.ends) return 1;
+        return far() ? SELDOM : 1;
+    }
+
+    /** Whether every player is far from it; that is looked at every {@link #SELDOM} ticks. */
+    boolean far() {
         if (age - looked >= SELDOM) {
             looked = age;
             far = level().players().stream().noneMatch(p -> p.distanceToSqr(mob) < FAR * FAR);
         }
-        return far ? SELDOM : 1;
+        return far;
     }
 
     private void hold() {

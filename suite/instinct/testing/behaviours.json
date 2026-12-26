@@ -416,6 +416,26 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
     },
     {
+      "name": "way-own",
+      "says": "a creature whose body file has a way goes by Instinct's own way-finding, at its pace and round what is in its way",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
+      "name": "way-flung",
+      "says": "a blow throws it as far as any creature, and it goes on from where it lands",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
+      "name": "way-start",
+      "says": "where the look for a way takes long it sets out on the best one so far, and puts itself right once the answer is there",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/way/Journey.java"
+    },
+    {
+      "name": "way-none",
+      "says": "where no way leads there it goes as near as it can, stands there and looks seldom",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/way/Journey.java"
+    },
+    {
       "name": "way-asked",
       "says": "a way asked for by anyone else changes nothing of where it goes",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

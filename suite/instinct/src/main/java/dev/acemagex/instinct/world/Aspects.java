@@ -1,5 +1,6 @@
 package dev.acemagex.instinct.world;
 
+import dev.acemagex.instinct.core.Tree;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,11 +126,15 @@ final class Aspects {
     }
 
     private static final List<String> WAYS = List.of("walk", "leap", "climb");
+    /** What plain ground leaves a creature of its speed in a tick, and what its own push is worth. */
+    static final double KEEPS = 0.546;
+    private static final double PUSH = 0.98;
 
     /** Why the game side cannot hold this yet, or null. */
-    static String cannot(final String name, final Object value) {
+    static String cannot(final String name, final Object value, final Tree.Body body) {
         if (!KNOWN.containsKey(name)) return "\"" + name + "\" cannot be held in the game yet";
         if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!WAYS.contains(way)) return "a creature cannot " + way + " in the game yet";
+        if (name.equals("ways") && body.way != null && value instanceof List<?> l) for (final Object way : l) if (!way.equals("walk")) return "a creature whose body file has a \"way\" cannot " + way + " yet";
         return null;
     }
 
@@ -142,10 +147,15 @@ final class Aspects {
     private static void pace(final Life life, final Double blocks) {
         final AttributeInstance speed = life.mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null || blocks == null || speed.getBaseValue() <= 0) return;
-        final double want = Math.sqrt(blocks * 0.454 / 0.98);
+        final double want = Math.sqrt(blocks * (1 - KEEPS) / PUSH);
         double others = 0;
         for (final AttributeModifier m : speed.getModifiers()) if (m.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE && !m.is(PACE)) others += m.amount();
         final AttributeModifier next = new AttributeModifier(PACE, want / speed.getBaseValue() - 1 - others, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (!next.equals(speed.getModifier(PACE))) speed.addOrUpdateTransientModifier(next);
+    }
+
+    /** Blocks a tick that a creature of such a speed goes on plain ground. */
+    static double blocks(final double speed) {
+        return speed * speed * PUSH / (1 - KEEPS);
     }
 }

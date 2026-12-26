@@ -76,7 +76,7 @@ final class Tasks {
     private static final Map<String, BiFunction<Life, Tree.TaskSpec, Running>> KNOWN = new HashMap<>();
 
     static {
-        KNOWN.put("go_to", GoTo::new);
+        KNOWN.put("go_to", (l, s) -> l.grown.tree().body.way == null ? new GoTo(l, s) : new Walks(l, s));
         KNOWN.put("wander", (l, s) -> new Wander(l, s, false));
         KNOWN.put("stroll", (l, s) -> new Wander(l, s, true));
         KNOWN.put("face", Face::new);
@@ -115,7 +115,7 @@ final class Tasks {
     }
 
     /**
-     * {@code go_to}: in one straight line where that is clear, else by the game's own way-finding; looked at again as its goal
+     * {@code go_to} for a creature whose body file has no {@code way}: in one straight line where that is clear, else by the game's own way-finding; looked at again as its goal
      * moves. The game's goes from block to block in eighths of a turn and slows a creature at every corner, so no pace would hold.
      */
     private static final class GoTo extends Running {

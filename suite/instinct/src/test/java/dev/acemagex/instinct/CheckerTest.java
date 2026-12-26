@@ -247,6 +247,23 @@ class CheckerTest {
         assertTrue(r.errors().contains("body (leshy.body.json): front must be [from, to] in blocks aside of its middle, the second the larger"), r.errors().toString());
     }
 
+    private static Checker.Result way(final String way) {
+        final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"way\": " + way + ",");
+        return Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+    }
+
+    @Test
+    void aBodySaysHowItGoes() {
+        assertTrue(way("{}").good(), () -> way("{}").errors().toString());
+        final Checker.Result r = way("{ \"turn\": 7.5, \"wade\": 0 }");
+        assertTrue(r.good(), () -> r.errors().toString());
+        assertEquals(java.util.Map.of("turn", 7.5, "wade", 0.0), r.tree().body.way);
+        assertEquals(List.of("body (leshy.body.json): way.turn must be a number above 0"), way("{ \"turn\": 0 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.drop must be a number of blocks, 0 or more"), way("{ \"drop\": -1 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, wade"), way("{ \"width\": 2 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way must be an object: {} for a body as its box and its paces say"), way("true").errors());
+    }
+
     @Test
     void refusedADeclarationOfANameTakenAlready() {
         final List<String> faults = new ArrayList<>();

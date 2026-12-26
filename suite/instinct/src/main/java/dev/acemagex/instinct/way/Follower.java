@@ -43,7 +43,7 @@ public final class Follower {
     /** How far along a new route the body may be already. */
     private static final double JOINS = 8;
     /** How near is there, for the end of the route; and for a corner, where a tall wall may leave its box as little room as this. */
-    private static final double THERE = 0.2;
+    static final double THERE = 0.2;
     private static final double EXACT = 0.05;
     /** How far it may stray from its line while it turns, and from how many degrees off on it turns where it stands. */
     private static final double STRAYS = 0.25;
@@ -71,6 +71,9 @@ public final class Follower {
     /** Ticks without coming any nearer to the end, and degrees turned meanwhile, from which on it is stuck whatever it does. */
     private static final int NOWHERE = 200;
     private static final double ROUND = 720;
+    /** Two legs that meet in fewer degrees go straight on; and how far apart, in blocks, the ground ahead is looked at for how steep it is. */
+    private static final double CORNER = 20;
+    private static final double PART = 0.5;
 
     private final Floors land;
     private final Body body;
@@ -134,6 +137,8 @@ public final class Follower {
     private double spun;
     /** Where it looked in the last tick. */
     private double looked = Double.NaN;
+    /** The most it can go in this tick. */
+    private double most = Double.MAX_VALUE;
 
     /** @param ask what the route was looked for with: the ways and the pace that the body may go now */
     public Follower(final Floors land, final Body body, final Search.Ask ask, final Route route) {
@@ -218,6 +223,12 @@ public final class Follower {
 
     /** One tick: where the body is now, and where it looks. */
     public Now tick(final double x, final double y, final double z, final double looks) {
+        return tick(x, y, z, looks, Double.MAX_VALUE);
+    }
+
+    /** @param able the most it can go in this tick, more than 0, where something slows it: else it would be told more than it can do, and be taken for stuck */
+    public Now tick(final double x, final double y, final double z, final double looks, final double able) {
+        most = able;
         yaw = looks;
         wants = -1;
         if (why != Why.NONE) return asks(why);
@@ -230,7 +241,7 @@ public final class Follower {
         if (wants >= 0) return waits();
         if (feet == Floors.NONE) { // nothing under it: on to where its leg ends, at the pace it has, until it lands
             if (at < 0 || ++air >= FALLS) return asks(Why.LOST);
-            if (leg() != null) toward(leg().x1() - x, leg().z1() - z, pace);
+            if (leg() != null) toward(leg().x1() - x, leg().z1() - z, pace); // in the air nothing slows it
             return Now.GOES;
         }
         air = 0;
@@ -287,9 +298,9 @@ public final class Follower {
         yaw = turns(want);
         course = yaw;
         final double angle = Math.toRadians(Math.abs(want));
-        if (shuffles) toward(toX - x, toZ - z, body.paces.get(0).speed());
+        if (shuffles) toward(toX - x, toZ - z, Math.min(body.paces.get(0).speed(), most));
         else if (Math.abs(want) <= TURNS) {
-            pace = leg.pace();
+            pace = Math.min(leg.pace(), most);
             if (left < 1 && at + 1 < legs.size()) pace = Math.min(pace, legs.get(at + 1).pace());
             // on the circle it turns in it must still come to where it aims, and stay by its line
             pace = Math.min(pace, gap * rad / (2 * Math.max(0.01, Math.sin(angle))));
@@ -308,7 +319,7 @@ public final class Follower {
             strict = !can;
             can = can && (shuffles || Math.abs(want) <= body.turn || goesOn(x, z, toX, toZ));
             if (!can && !shuffles && sweep.wants < 0) { // straight there then, as it stands
-                toward(toX - x, toZ - z, body.paces.get(0).speed());
+                toward(toX - x, toZ - z, Math.min(body.paces.get(0).speed(), most));
                 can = steps(x, feet, z);
                 if (can) pace = Math.min(pace, sweep.reaches);
             }
@@ -331,10 +342,52 @@ public final class Follower {
         return Now.GOES;
     }
 
+    /** What is hardest of the next stretch of its way. */
+    public enum Ahead {
+        OPEN,
+        /** It rises or falls too much to run. */
+        STEEP,
+        /** It goes round something. */
+        ROUND
+    }
+
+    /**
+     * What lies ahead of where it was in the last tick, as far as the next edge or move.
+     *
+     * @param far how many blocks ahead a corner counts
+     * @param was whether it was steep the last time: then it is until fewer than {@link Line.Steep#level} blocks of it are left
+     */
+    public Ahead ahead(final double far, final Line.Steep steep, final boolean was) {
+        if (leg() == null || !leg().way().foot) return Ahead.OPEN;
+        final List<Integer> high = new ArrayList<>(); // the ground every half block from here on
+        double s = Math.max(0, leg().far() - (remains - rest[at]));
+        double gone = 0;
+        for (int i = at; i < legs.size() && legs.get(i).way().foot; i++) {
+            final Leg l = legs.get(i);
+            if (i > at && gone <= far && bends(legs.get(i - 1), l)) return Ahead.ROUND;
+            for (; s <= l.far(); s += PART) high.add(l.ground(s));
+            gone += l.far() - (i == at ? l.far() - (remains - rest[at]) : 0);
+            s -= l.far();
+            if (gone > Math.max(far, steep.ahead() + steep.within())) break;
+        }
+        final int within = (int) Math.round(Math.min(steep.within(), 1e3) / PART);
+        for (int i = 0; i < high.size() && i * PART <= steep.ahead(); i++) {
+            final int climb = Math.abs(high.get(Math.min(high.size() - 1, i + within)) - high.get(i));
+            if (climb >= steep.rise() * Floors.BLOCK || i == 0 && was && climb >= steep.level() * Floors.BLOCK && climb > 0) return Ahead.STEEP;
+        }
+        return Ahead.OPEN;
+    }
+
+    /** Whether two legs meet in a corner, and not only where the ground or the roof is another. */
+    private static boolean bends(final Leg a, final Leg b) {
+        final double dot = (a.x1() - a.x0()) * (b.x1() - b.x0()) + (a.z1() - a.z0()) * (b.z1() - b.z0());
+        return dot < Math.cos(Math.toRadians(CORNER)) * a.far() * b.far();
+    }
+
     /** Goes straight that way, wherever it looks. */
-    private void toward(final double dx, final double dz, final double most) {
+    private void toward(final double dx, final double dz, final double by) {
         final double gap = Math.hypot(dx, dz);
-        pace = Math.min(most, gap);
+        pace = Math.min(by, gap);
         if (gap > 1e-6) course = yaw + turned(dx, dz, yaw);
     }
 
@@ -387,7 +440,7 @@ public final class Follower {
         off = 0;
         final double want = turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), yaw);
         yaw = turns(want);
-        if (Math.abs(want) <= TURNS) toward(leg.x1() - x, leg.z1() - z, leg.pace());
+        if (Math.abs(want) <= TURNS) toward(leg.x1() - x, leg.z1() - z, Math.min(leg.pace(), most));
         return Now.GOES;
     }
 

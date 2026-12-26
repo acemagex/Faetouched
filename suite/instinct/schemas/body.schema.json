@@ -35,6 +35,17 @@
       "description": "Where its picture is closed, seen from the front: from so many blocks aside of its middle to so many, on either side. One on two legs has a gap between them. Left out, it is as wide as its box.",
       "prefixItems": [{ "type": "number", "minimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }], "minItems": 2, "maxItems": 2
     },
+    "way": {
+      "type": "object",
+      "description": "It goes by Instinct's own way-finding, in place of the game's: on foot, through shallow water and off low edges. Its box and its paces are said above, and what it steps up is the creature's own; {} is enough. Left out, `go_to` goes by the game's.",
+      "additionalProperties": false,
+      "properties": {
+        "turn": { "type": "number", "exclusiveMinimum": 0, "description": "Degrees it turns in a tick; left out, by its size and its fastest pace." },
+        "length": { "type": "number", "exclusiveMinimum": 0, "description": "Its length in blocks where that is more than its width: it turns the wider for it." },
+        "drop": { "type": "number", "minimum": 0, "description": "How many blocks it goes down off an edge; left out, 3." },
+        "wade": { "type": "number", "minimum": 0, "description": "How deep it goes into water, in blocks; left out, a little over half its height." }
+      }
+    },
     "clips": {
       "type": "object",
       "description": "Each clip: its length in ticks, and its marked moments in ticks from its start.",
