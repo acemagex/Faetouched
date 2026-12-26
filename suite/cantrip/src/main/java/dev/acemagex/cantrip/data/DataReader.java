@@ -82,7 +82,7 @@ public final class DataReader {
             Map.entry("control_group", List.of("format", "clarity")),
             Map.entry("recharge", List.of("format", "time", "rest", "site", "items", "triggers", "respawn")),
             Map.entry("frame", List.of("format", "pattern", "bonuses", "resistances")),
-            Map.entry("wood", List.of("format", "logs", "bonuses", "resistances")),
+            Map.entry("wood", List.of("format", "logs", "bonuses", "resistances", "colour")),
             Map.entry("enchantment", List.of("format", "cooldown", "break_effect")),
             Map.entry("named_effect", List.of("format", "deliver", "results")),
             Map.entry("curio_source", plus(TRIGGER_KEYS, "format", "items", "effect", "settings")),
@@ -95,7 +95,6 @@ public final class DataReader {
 
     private static final Map<String, DataFormat> FORMATS = formats();
 
-    private static final ResourceLocation ZONE = Builtins.id("zone");
     private static final ResourceLocation SLOWNESS = ResourceLocation.withDefaultNamespace("slowness");
     /** The game's Slowness takes 15% of speed a level and stops a creature at the seventh: amplifier 6. */
     private static final int SLOWNESS_STOPS = 6;
@@ -615,16 +614,22 @@ public final class DataReader {
             return new Defs.Element(id, damageType, colour, resistance, look(o));
         }
 
-        /** "look": for each moment a sound and an effect. An effect is a client's file, and a sound may be a resource pack's
-         *  alone, so neither can be looked for here. */
+        /** "look": for each moment a sound and an effect, and an "effect" of its own for a file that holds them all, which is
+         *  each moment's that names none. An effect is a client's file, and a sound may be a resource pack's alone, so neither
+         *  can be looked for here. */
         Look look(final JsonObject o) {
             if (!o.has("look")) return Look.NONE;
             final JsonObject l = obj(o.get("look"), "look");
-            keys(l, java.util.Arrays.stream(Look.Moment.values()).map(Look.Moment::key).toList(), "a look");
+            keys(l, java.util.stream.Stream.concat(java.util.stream.Stream.of("effect"), java.util.Arrays.stream(Look.Moment.values()).map(Look.Moment::key)).toList(), "a look");
+            final Optional<ResourceLocation> whole = l.has("effect") ? Optional.of(id(l.get("effect"), "look.effect")) : Optional.empty();
             final Map<Look.Moment, Look.Cue> cues = new HashMap<>();
             Optional<ResourceLocation> item = Optional.empty();
             for (final Look.Moment m : Look.Moment.values()) {
-                if (!l.has(m.key())) continue;
+                final Optional<ResourceLocation> part = whole.flatMap(m::of);
+                if (!l.has(m.key())) {
+                    if (part.isPresent()) cues.put(m, new Look.Cue(Optional.empty(), part));
+                    continue;
+                }
                 final String at = "look." + m.key();
                 final JsonObject c = obj(l.get(m.key()), at);
                 keys(c, m == Look.Moment.TRAVEL ? List.of("sound", "effect", "item") : List.of("sound", "effect"), "\"" + at + "\"");
@@ -634,7 +639,7 @@ public final class DataReader {
                     if (!item.get().equals(Look.NOTHING) && !env.itemExists().test(item.get())) throw bad("no item " + item.get());
                 }
                 cues.put(m, new Look.Cue(c.has("sound") ? Optional.of(sound(c.get("sound"), at + ".sound")) : Optional.empty(),
-                        c.has("effect") ? Optional.of(id(c.get("effect"), at + ".effect")) : Optional.empty()));
+                        c.has("effect") ? Optional.of(id(c.get("effect"), at + ".effect")) : part));
             }
             return new Look(cues, item);
         }
@@ -707,7 +712,11 @@ public final class DataReader {
             final Defs.Channel channel = o.has("channel") ? channel(text(o.get("channel"), "channel"), stats) : Defs.Channel.WINDUP;
             // A stream casts its tree again and again for one charge: what a pulse may not hold, it may not either.
             final Model.PieceCall cast = call(need(o, "cast"), "cast", channel == Defs.Channel.STREAM);
-            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel, look(o));
+            final Look look = look(o);
+            if (channel == Defs.Channel.STREAM && o.has("look") && obj(o.get("look"), "look").has(Look.Moment.CHARGE.key())) {
+                throw bad("\"look.charge\" shows a spell being wound up, and a stream is not: it is cast at once, and each pulse shows \"look.cast\"");
+            }
+            return new Defs.Spell(id, gem, tags, types, level, stats, recharge, cast, channel, look);
         }
 
         private Defs.Channel channel(final String name, final Map<ResourceLocation, BigDecimal> stats) {
@@ -896,7 +905,7 @@ public final class DataReader {
                 throw bad("child list \"" + list + "\" of " + at.call().piece() + " at " + path + " is not open (open: "
                         + (piece == null ? "none" : String.join(", ", piece.openChildren().stream().sorted().toList())) + ")");
             }
-            final boolean inPulse = at.inPulse() || (at.call().piece().equals(ZONE) && list.equals("each_pulse"));
+            final boolean inPulse = at.inPulse() || Builtins.pulses(at.call().piece(), list);
             final JsonArray a = array(calls, "add_children." + path + "|" + list);
             if (a.isEmpty()) {
                 throw bad("add_children." + path + "|" + list + " adds at least one piece");
@@ -912,7 +921,7 @@ public final class DataReader {
         void walk(final Model.PieceCall c, final boolean inPulse, final Map<String, At> out) {
             out.put(c.path(), new At(c, inPulse));
             for (final Map.Entry<String, List<Model.PieceCall>> e : c.children().entrySet()) {
-                final boolean ip = inPulse || (c.piece().equals(ZONE) && e.getKey().equals("each_pulse"));
+                final boolean ip = inPulse || Builtins.pulses(c.piece(), e.getKey());
                 for (final Model.PieceCall kid : e.getValue()) {
                     walk(kid, ip, out);
                 }
@@ -935,7 +944,7 @@ public final class DataReader {
                 throw bad(path + ": no piece " + pid + " (registered: " + String.join(", ", env.pieces().keySet().stream().map(ResourceLocation::toString).sorted().toList()) + ")");
             }
             if (inPulse && Builtins.NOT_IN_PULSES.contains(pid)) {
-                throw bad(path + ": " + pid + " may not run inside a pulse (a status's pulse, a zone's each_pulse, a stream's cast): it leaves something behind or casts, and a pulse spends no budget");
+                throw bad(path + ": " + pid + " may not run inside a pulse (a status's pulse, a zone's or a pool's each_pulse, a stream's cast): it leaves something behind or casts, and a pulse spends no budget");
             }
             final JsonObject settings = o.deepCopy();
             settings.remove("piece");
@@ -946,7 +955,7 @@ public final class DataReader {
                 }
                 settings.remove(list);
                 final JsonArray a = array(o.get(list), path + "." + list);
-                final boolean ip = inPulse || (pid.equals(ZONE) && list.equals("each_pulse"));
+                final boolean ip = inPulse || Builtins.pulses(pid, list);
                 final List<Model.PieceCall> kids = new ArrayList<>();
                 for (int i = 0; i < a.size(); i++) {
                     kids.add(call(a.get(i), path + "/" + list + "/" + i, ip));
@@ -1297,7 +1306,7 @@ public final class DataReader {
 
         Defs.Wood wood(final ResourceLocation id, final JsonObject o) {
             return new Defs.Wood(id, things(need(o, "logs"), "logs", env.blockExists(), "block"),
-                    o.has("bonuses") ? bonuses(o.get("bonuses"), Policy.WOOD, "bonuses") : List.of(), resistances(o));
+                    o.has("bonuses") ? bonuses(o.get("bonuses"), Policy.WOOD, "bonuses") : List.of(), resistances(o), o.has("colour") ? Optional.of(colour(o)) : Optional.empty());
         }
 
         Defs.Enchantment enchantment(final ResourceLocation id, final JsonObject o) {
@@ -1323,7 +1332,7 @@ public final class DataReader {
             final Model.PieceCall deliver = call(need(o, "deliver"), id + "#deliver", false);
             final EffectPiece<?> piece = env.pieces().get(deliver.piece());
             if (piece.kind() != PieceKind.DELIVERY) {
-                throw bad("\"deliver\" is a delivery (a chain, a zone, a burst), not " + deliver.piece());
+                throw bad("\"deliver\" is a delivery (a chain, a zone, a pool, a burst), not " + deliver.piece());
             }
             final String results = text(need(o, "results"), "results");
             if (!piece.openChildren().contains(results)) {
@@ -1354,7 +1363,7 @@ public final class DataReader {
         Defs.CurioResult curioResult(final ResourceLocation id, final JsonObject o) {
             final Defs.Things items = things(need(o, "items"), "items", env.itemExists(), "item");
             final Defs.NamedEffect effect = effectOf(o);
-            final boolean pulses = effect.deliver().piece().equals(ZONE) && effect.results().equals("each_pulse");
+            final boolean pulses = Builtins.pulses(effect.deliver().piece(), effect.results());
             // Each call's path holds this file's ID, so two results of one effect are two hits to the ledger, never a repeat.
             final List<Model.PieceCall> actions = calls(need(o, "do"), id + "#do/", pulses, "do");
             noSpellToReadFrom(actions, "a curio");
