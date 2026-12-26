@@ -376,6 +376,10 @@ public class PerfDrive {
                 LevelSettings s = new LevelSettings(w[0], GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel(w[0], s, new WorldOptions(Long.parseLong(w[1]), true, false), WorldPresets::createNormalWorldDimensions, mc.screen);
             }
+            case "flat" -> { // flat <folder>: a flat world
+                LevelSettings s = new LevelSettings(rest, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel(rest, s, new WorldOptions(1, false, false), r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+            }
             case "open" -> mc.createWorldOpenFlows().openWorld(rest, () -> LOG.error("STEP FAILED open cancelled"));
             case "waitworld" -> {
                 boolean in = mc.level != null && mc.player != null && server != null && !server.getPlayerList().getPlayers().isEmpty() && (mc.screen == null || tries > 1200);
@@ -496,6 +500,10 @@ public class PerfDrive {
                     default -> LOG.error("STEP FAILED unknown screen {}", rest);
                 }
                 LOG.info("SCREEN {}", mc.screen == null ? null : mc.screen.getClass().getName());
+            }
+            case "key" -> { // key <GLFW number>: pressed and let go through the game's own handler, as a hand does it
+                mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_PRESS, 0);
+                mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_RELEASE, 0);
             }
             case "f3" -> { // f3 on|off: the debug screen, for a picture of what mods write there
                 if (mc.getDebugOverlay().showDebugScreen() != rest.equals("on")) mc.getDebugOverlay().toggleOverlay();

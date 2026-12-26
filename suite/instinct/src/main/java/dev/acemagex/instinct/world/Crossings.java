@@ -147,6 +147,7 @@ final class Crossings {
                 public boolean offer(final String way, final String plan, final double x, final double y, final double z) {
                     if (!allows(way) || !life.inArea(new Vec3(x, y, z))) return false;
                     got[0] = new Offer(way, plan);
+                    life.lands = new Vec3(x, y, z);
                     return true;
                 }
 
@@ -251,6 +252,11 @@ final class Crossings {
 
         String stage() {
             return stage;
+        }
+
+        /** "leap", say; "" for one that had nothing to take. */
+        String way() {
+            return offer == null ? "" : offer.way();
         }
 
         @Override

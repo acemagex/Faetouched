@@ -40,6 +40,7 @@ public final class Instinct {
         final Minds minds = new Minds(KEPT, LOOK);
         InstinctApi.set(minds.hands());
         minds.register(NeoForge.EVENT_BUS);
+        minds.shows.register(bus, NeoForge.EVENT_BUS);
         TestPack.register(bus, NeoForge.EVENT_BUS, minds);
         final InstinctCommands commands = new InstinctCommands(minds);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, commands::register);

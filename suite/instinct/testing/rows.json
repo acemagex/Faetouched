@@ -72,5 +72,7 @@
   {"id":"mind-grip-leaves","watches":["instinct/grip-leaves"],"cmd":"instinct test grip-leaves","waitFor":"\\[instinct-test\\] grip-leaves ok","failOn":"\\[instinct-test\\] grip-leaves FAIL","timeoutMin":2},
   {"id":"mind-throw","watches":["instinct/throw","instinct/throw-wall","instinct/wall-near"],"cmd":"instinct test throw","waitFor":"\\[instinct-test\\] throw ok","failOn":"\\[instinct-test\\] throw FAIL","timeoutMin":2},
   {"id":"mind-throw-aslant","watches":["instinct/throw-aslant"],"cmd":"instinct test throw-aslant","waitFor":"\\[instinct-test\\] throw-aslant ok","failOn":"\\[instinct-test\\] throw-aslant FAIL","timeoutMin":2},
-  {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2}
+  {"id":"mind-cost","cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":2},
+  {"id":"mind-show-may","watches":["instinct/show-may"],"cmd":"instinct test show-may","waitFor":"\\[instinct-test\\] show-may ok","failOn":"\\[instinct-test\\] show-may FAIL","timeoutMin":3},
+  {"id":"mind-show-same","watches":["instinct/show-same"],"cmd":"instinct test show-same","waitFor":"\\[instinct-test\\] show-same ok","failOn":"\\[instinct-test\\] show-same FAIL","timeoutMin":3}
 ]

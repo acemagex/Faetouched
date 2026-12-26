@@ -23,6 +23,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/writing-a-creature.md](docs/writing-a-creature.md) | **the guide**: everything an agent needs to write a creature, with a whole one |
 | [docs/data-formats.md](docs/data-formats.md) | the body, declarations, groups, stories and the log |
 | [docs/in-the-game.md](docs/in-the-game.md) | where files go in a data pack, what is done in the game so far, the commands, the cost |
+| [docs/debug-view.md](docs/debug-view.md) | seeing in the game what a creature thinks, senses and means to do (`/instinct show`, F7) |
 | [docs/groups.md](docs/groups.md) | creatures that hunt together, and one that calls others in |
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
 | [docs/way-finding.md](docs/way-finding.md) | how a body finds and follows a way, what the game must hand over for it, the figures |

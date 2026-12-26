@@ -5,6 +5,7 @@ import dev.acemagex.instinct.core.group.Group;
 import dev.acemagex.instinct.core.group.Looks;
 import dev.acemagex.instinct.core.group.Pack;
 import dev.acemagex.instinct.core.group.Turns;
+import dev.acemagex.instinct.core.show.Shot;
 import dev.acemagex.instinct.way.Cover;
 import dev.acemagex.instinct.way.Line;
 import dev.acemagex.instinct.way.Share;
@@ -74,7 +75,7 @@ final class Packs {
     private final Map<UUID, Member> members = new LinkedHashMap<>();
     private final List<Band> bands = new ArrayList<>();
     private final Map<UUID, Held> prey = new HashMap<>();
-    private final RandomSource random = RandomSource.create();
+    final RandomSource random = RandomSource.create();
     private final Share ways;
     private final Trees trees;
     private final Supplier<AttachmentType<Kept>> kept;
@@ -408,6 +409,25 @@ final class Packs {
         @Nullable
         LivingEntity shared() {
             return band == null || band.pack.lost() >= 0 || band.led() && band.leader() == this ? null : band.hunted();
+        }
+
+        /** Whose group it is, to tell one from another; null for one in none. */
+        @Nullable
+        Object group() {
+            return band;
+        }
+
+        /** Its whole group as it stands, for one who looks on: who does what, who has the turn, and where each is sent. Asks nobody anything. */
+        List<Shot.Mate> mates() {
+            if (band == null) return List.of();
+            final List<Shot.Mate> out = new ArrayList<>();
+            for (final Member m : band.in.values()) {
+                final Turns its = band.pack.turns(m.id);
+                final String part = m.part();
+                final Shot.Point to = part.equals("none") || m.place == null ? null : new Shot.Point(m.place.x, m.place.y, m.place.z);
+                out.add(new Shot.Mate(m.life.mob.getId(), band.leader() == m, part, to, its.striking(m.id) ? Shot.STRIKES : its.mine(m.id) ? Shot.GIVEN : Shot.NO_TURN));
+            }
+            return out;
         }
 
         String say() {

@@ -143,6 +143,7 @@
     {"name":"goes its way: it waits for the answer, however long that takes","key":"instinct/way-start","row":"mind-way-start","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"ticks - begun >= SOON","to":"ticks - begun >= 400"},
     {"name":"goes its way: it takes up the answer as if it still stood where it asked","key":"instinct/way-start","row":"mind-way-start","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"z - asked.z0()) > Follower.THERE","to":"z - asked.z0()) > 99"},
     {"name":"goes its way: with no way there it looks on and on","key":"instinct/way-none","row":"mind-way-none","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"        again = ticks + wait;\n","to":"        again = ticks;\n"},
-    {"name":"goes its way: with no way there it never looks again","key":"instinct/way-none","row":"mind-way-none","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"        if (follower == null) return true;\n","to":"        if (follower == null) return now != Now.NO_WAY;\n"}
+    {"name":"goes its way: with no way there it never looks again","key":"instinct/way-none","row":"mind-way-none","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"        if (follower == null) return true;\n","to":"        if (follower == null) return now != Now.NO_WAY;\n"},
+    {"name":"debug view: a look asks for the facts itself","key":"instinct/show-same","row":"mind-show-same","file":"instinct/src/main/java/dev/acemagex/instinct/core/show/Reading.java","from":"is.add(mind.known(sheet.names().get(i)));","to":"is.add(mind.get(sheet.names().get(i)));"}
   ]
 }

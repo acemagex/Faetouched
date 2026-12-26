@@ -89,6 +89,8 @@ public final class Life {
     @Nullable Object paced;
     /** What it may cross in this very tick, or null. */
     @Nullable Crossings.Offer offer;
+    /** Where the last crossing it was offered lands, for one who looks on. */
+    @Nullable Vec3 lands;
     /** Whether the last look for a crossing asked it to stand. */
     boolean halts;
     /** When a look for a crossing last said that it is not done, and when that one began; and whether it is to stand meanwhile. */
@@ -100,7 +102,7 @@ public final class Life {
     private int sentAt;
     /** How its last crossing ended. */
     String landed = "feet";
-    @Nullable private Crossings.Cross crossing;
+    @Nullable Crossings.Cross crossing;
     /** How often it looked for a crossing, for a test to count. */
     int asked;
     /** When a player was last in its area. */
@@ -116,7 +118,7 @@ public final class Life {
 
     private final Deque<Integer> faults = new ArrayDeque<>();
     /** Why it stands still, or null. */
-    @Nullable private String still;
+    @Nullable String still;
     @Nullable private GameLog log;
     private final List<String> said = new ArrayList<>();
 

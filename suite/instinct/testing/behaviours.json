@@ -604,6 +604,16 @@
       "name": "wall-near",
       "says": "a wall is as high as was asked for, and a step is none",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Grip.java"
+    },
+    {
+      "name": "show-may",
+      "says": "only a player who may give commands looks on at a mind, and only until they let go, leave or may no longer",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Shows.java"
+    },
+    {
+      "name": "show-same",
+      "says": "a creature that somebody looks on at does what it does unwatched",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/core/show/Reading.java"
     }
   ]
 }

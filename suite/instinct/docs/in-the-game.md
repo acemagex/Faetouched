@@ -110,6 +110,7 @@ For operators (level 2):
 |---|---|
 | `/instinct info <creature>` | its state and since when, what holds, what it does, its last changes in words |
 | `/instinct log <creature>` | begins its log in `logs/instinct/`, with its files beside, or ends it. Its mind is put away and begun again for it, as over an unloading; `node tools/instinct.js replay` and `ask` read it |
+| `/instinct show` | [the debug view](debug-view.md): its thoughts, senses, pack and route, drawn while it goes on |
 | `/instinct tell <creature> <word> [true\|false]` | tells it a word, for a `told` fact, or takes it back |
 | `/instinct call <creature> [true\|false]` | whoever gives the command is its `caller`, or nobody is |
 | `/instinct groups <true\|false>` | whether creatures hunt together, until the server stops |
