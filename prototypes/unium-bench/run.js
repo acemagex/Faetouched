@@ -62,7 +62,7 @@ function mainFolder() {
 // since headless-test.js's config edits know .toml only). One of overlay and properties per setup.
 // The sr-* setups measure Streams Reflowing with Unium out: sr-off is the most any Streams Reflowing optimization
 // could save (no streams or lakes at all, so different terrain: compare speed only), sr-low its own cheaper settings.
-const SR_FILE = 'config/streamsreflowing.properties';
+const SR_FILE = 'config/reflowing.properties';
 // B-111's additions, by their fix id in Faetouched Fixes: each has an off switch (-Dfaetouched.fixes.<id>=false) and
 // a verify mode (-Dfaetouched.fixes.<id>.verify=true: the old answer is computed too and compared). A b111 setup
 // names every switch, so it never depends on a default. fixesJar: the jar built in this checkout (node

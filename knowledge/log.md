@@ -4,6 +4,8 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-25
 
+- **The author updated the whole pack at about 18:30:** 31 jars, NeoForge 21.1.265 to 21.1.268, and Distant Horizons 3.5.0 new, on trial. It starts and plays on a copy of the author's world, old streams and all recipes kept. One thing broke: Chunks Fade In, switched off, made Iris turn all shaders off beside Distant Horizons; Faetouched Fixes 1.28.0 mends it ([page](../fixes/docs/far-land-shaders.md)). What the new stream mod changes: [Streams Reflowing](technical/mods/worldgen/streamsreflowing.md#config).
+- **Distant Horizons is to be tuned for flying (the author's call):** once everything works, its settings are optimized for smooth travel at flight speeds, and trees are checked far against near.
 - **Installed at about 13:50, 19 jars:** Heddle 0.27.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.23.0, Cantrip 0.15.0, Trellis 0.6.0, Snag 0.1.1 and Faetouched Fixes 1.27.0; new in the game are Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.5.0, Nock 0.6.0, Effluvia 0.0.1 and Cotter 0.2.1. A rehearsal on a copy of a filled test world kept everything but gas and filters in standing collectors. An imprinted gas filter from before must be crafted blank and imprinted again; the author's 92 worlds held one, and they let it go.
 - **The sky no longer snaps at narrow biome strips (the author's call):** BadOptimizations' sky colour cache is off ([why](technical/mods/performance/index.md#setting-kept-so-the-sky-blends)).
 - **Leshy's hounds arrive in three tiers (the author's call):** near and unseen; else from farther off; else out of the ground, covered by an effect. Issued to the cloud as Instinct 0.9.0.
