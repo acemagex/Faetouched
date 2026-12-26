@@ -3728,7 +3728,7 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.28.1), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.29.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-25",
@@ -4614,7 +4614,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.28.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.29.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-25",
@@ -4779,7 +4779,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.28.1), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.29.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-25",
@@ -5033,7 +5033,8 @@
         "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellFile.java",
         "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellColour.java",
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/SpellEffects.java",
-        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/photon/client/PhotonSpells.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/photon/client/PhotonSpells.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SpellFiles.java"
       ],
       "depends_on": [
         "suite/heddle/docs/effect-files.md"

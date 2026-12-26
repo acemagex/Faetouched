@@ -170,6 +170,8 @@ public final class SpellFile {
             final int most = top.data().contains("most") ? Math.max(0, top.data().getInt("most")) : MOST;
             fxData.put("fxObjects", capped(under(all, m, top, owner), most));
             final ListTag mine = tracks(tracks, m, null, owner);
+            // nothing in it yet: as if it were not there, or a fade would wait for a linger that only the editor's list has
+            if (mine.isEmpty() && fxData.getList("fxObjects", Tag.TAG_COMPOUND).size() == 1) return;
             if (!mine.isEmpty()) {
                 final CompoundTag t = new CompoundTag();
                 t.put("tracks", mine);
@@ -179,7 +181,7 @@ public final class SpellFile {
             fx.put("fxData", fxData);
             out.put(m, new Part(fx, most, Math.max(0, top.data().getInt("length"))));
         });
-        if (out.isEmpty()) throw new Refused("every Spell moment in it is switched off");
+        if (out.isEmpty()) throw new Refused("nothing in it plays yet: every Spell moment is empty or switched off");
         return out;
     }
 

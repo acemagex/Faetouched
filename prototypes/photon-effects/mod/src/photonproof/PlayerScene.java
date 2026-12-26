@@ -3,6 +3,8 @@ package photonproof;
 import com.google.gson.JsonObject;
 import com.lowdragmc.photon.client.fx.FXRuntime;
 import com.lowdragmc.photon.client.gameobject.light.LightObject;
+import dev.acemagex.gobo.client.SpellMoment;
+import dev.acemagex.gobo.client.SpellProject;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.EffectCall;
 import dev.acemagex.heddle.api.EffectRun;
@@ -74,10 +76,10 @@ final class PlayerScene {
             save("frozen", frozen);
             // a moment switched off, as Photon itself saves it
             final SpellProject off = Bolt.fill(new SpellProject());
-            off.getFx().getFxData().objects().stream().filter(o -> o instanceof final MomentObject m && m.getName().equals("linger")).forEach(o -> ((MomentObject) o).setEnabled(false));
+            off.getFx().getFxData().objects().stream().filter(o -> o instanceof final SpellMoment m && m.moment() == SpellMoment.Moment.linger).forEach(o -> ((SpellMoment) o).setEnabled(false));
             final java.io.File saved = new java.io.File("shots/off.spellfx");
             SpellProject.TYPE.saveProjectToFile(off, saved);
-            save("off", SpellProject.read(saved));
+            save("off", SpellProject.read(saved.toPath()));
             Files.writeString(LIVE.resolve("broken.spellfx"), "{ data: { fx: ");
             empty = Driver.shot("7-empty");
         });
@@ -236,11 +238,11 @@ final class PlayerScene {
 
     // ---- the files --------------------------------------------------------------------------------------------------
 
-    /** The bolt as the editor saves it, with a length for its wind-up, which the proof's own moment has no field for. */
+    /** The bolt as the editor saves it, with a length for its wind-up. */
     private static CompoundTag bolt() throws Exception {
         final java.io.File f = new java.io.File("shots/bolt.spellfx");
         if (!f.exists()) SpellProject.TYPE.saveProjectToFile(Bolt.fill(new SpellProject()), f);
-        final CompoundTag tag = SpellProject.read(f);
+        final CompoundTag tag = SpellProject.read(f.toPath());
         for (final Tag t : objects(tag)) {
             final CompoundTag data = ((CompoundTag) t).getCompound("data");
             if (data.getString("moment").equals("charge")) data.putInt("length", 40);
@@ -309,7 +311,7 @@ final class PlayerScene {
         return (FXRuntime) field(runs().stream().map(r -> field(r, "spell")).filter(java.util.Objects::nonNull).findFirst().orElseThrow(), "runtime");
     }
 
-    private static boolean chat(final String part) {
+    static boolean chat(final String part) {
         final List<?> said = (List<?>) field(Minecraft.getInstance().gui.getChat(), "allMessages");
         return said.stream().anyMatch(m -> ((net.minecraft.client.GuiMessage) m).content().getString().contains(part));
     }

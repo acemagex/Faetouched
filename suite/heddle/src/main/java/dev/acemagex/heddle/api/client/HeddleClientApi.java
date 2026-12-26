@@ -42,6 +42,11 @@ public final class HeddleClientApi {
         return services().effects();
     }
 
+    /** The spell files, for an editor that makes them (since 0.29.0). */
+    public static SpellFiles spellFiles() {
+        return services().spellFiles();
+    }
+
     /** The crosshair's pick (since 0.10.0). */
     public static Picks picks() {
         return services().picks();
@@ -92,5 +97,8 @@ public final class HeddleClientApi {
 
         /** Since 0.12.0. */
         BlockOutlines outlines();
+
+        /** Since 0.29.0. */
+        SpellFiles spellFiles();
     }
 }

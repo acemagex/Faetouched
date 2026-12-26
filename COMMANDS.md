@@ -297,6 +297,16 @@ Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
 | `/pollard tree [<x> <y> <z>]` | The tree there: its species, foot, thickness, straight height, and how far and which way it leans. | op 2 |
 | `/pollard fell lean\|away\|north\|east\|south\|west [<x> <y> <z>]` | Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks. Example: `/pollard fell lean` | op 2 |
 
+## Make a spell's effect
+
+Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood. Not in the game yet.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/gobo` | Opens the spell editor, or brings it back as it was when you minimised it. | client, anyone |
+| `/gobo new <spell>` | A new spell with its six moments ready, written when you save it. Example: `/gobo new mypack:sparks` | client, anyone |
+| `/gobo open <spell>` | Opens a spell file, by the ID that a cast names it by. Example: `/gobo open mypack:sparks` | client, anyone |
+
 ## Check how creatures stand
 
 Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).

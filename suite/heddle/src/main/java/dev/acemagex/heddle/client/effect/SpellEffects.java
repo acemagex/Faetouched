@@ -3,6 +3,7 @@ package dev.acemagex.heddle.client.effect;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.effect.EffectMoment;
+import dev.acemagex.heddle.effect.SpellColour;
 import dev.acemagex.heddle.effect.SpellFile;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,6 +17,7 @@ import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
@@ -55,10 +57,40 @@ public final class SpellEffects {
 
     /** A project as this client's Photon has it, or why it can't be played. */
     public DataResult<SpellFile> read(final CompoundTag project) {
+        return asked(photon -> SpellFile.read(photon.effect(project)));
+    }
+
+    /** Why a cast of this project would be refused: what its file says, and what Photon says to each of its moments. */
+    public Optional<String> refusal(final CompoundTag project) {
+        return why(read(project).flatMap(f -> asked(photon -> {
+            for (final SpellFile.Part p : f.parts().values()) photon.ready(p.fx(), 0, 0);
+            return DataResult.success(f);
+        })));
+    }
+
+    /** What of a project this client's Photon would leave out. */
+    public Optional<String> unread(final CompoundTag project) {
+        return why(asked(photon -> {
+            photon.known(photon.effect(project));
+            return DataResult.success(project);
+        }));
+    }
+
+    /** Puts a cast's colours in, as {@link SpellHook#ready} does; gives how many there were. */
+    public int colour(final Tag tag, final int gem, final int wood) {
+        return hook.get().map(photon -> SpellColour.bind(tag, gem, wood, photon::gradient)).orElse(0);
+    }
+
+    private static Optional<String> why(final DataResult<?> r) {
+        return r.error().map(DataResult.Error::message);
+    }
+
+    /** What Photon says of a file, whose throws all end here as words. */
+    private <T> DataResult<T> asked(final Function<SpellHook, DataResult<T>> what) {
         final Optional<SpellHook> photon = hook.get();
         if (photon.isEmpty()) return DataResult.error(() -> "Photon, which plays it, isn't there");
         try {
-            return SpellFile.read(photon.get().effect(project));
+            return what.apply(photon.get());
         } catch (final IllegalStateException e) {   // refused in words, which are told where the file is named
             return DataResult.error(() -> String.valueOf(e.getMessage()));
         } catch (final RuntimeException | LinkageError e) {
