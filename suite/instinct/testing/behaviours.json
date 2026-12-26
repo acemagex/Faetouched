@@ -451,6 +451,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
     },
     {
+      "name": "way-area",
+      "says": "its own way-finding keeps inside a creature's area, by a longer way where the shortest leads out",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/way/Search.java"
+    },
+    {
       "name": "way-asked",
       "says": "a way asked for by anyone else changes nothing of where it goes",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"

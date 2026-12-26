@@ -101,6 +101,7 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 - **Its way says where it faces.** A `face` in the same state turns it only while it stands.
 - **At a pace of 0** it stands, and looks for no other way until it may go.
 - **What pushes it still does:** a blow, a crowd, a current. One that lifts it off the ground, or throws it while it is in the air, has it for itself: it steers again once it has landed, and goes on from there.
+- **It keeps to its `area`,** [two blocks inside the edge](way-finding.md#the-search), by a longer way where the shortest leads out. To whoever stands outside it comes as near as that lets it, and says `no_way` there; if they go along outside, it goes along inside. When a command calls it, or it runs off after a call, nothing keeps it, and from the tick in which that ends it looks for a way inside again. [The edge](in-the-game.md#facts) holds it besides, against a push.
 - **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards.
 
 ## What it cannot do yet
@@ -109,9 +110,8 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 - **No jumping.** A common creature's own step is 0.6 blocks, so it goes up slabs and stairs but no full block. It needs a step height of 1 for that, by its attribute or by a jump that is still to be built.
 - **No swimming.** It wades as deep as its body file says, and from deeper water it finds no way.
 - **`wander` and `stroll`** still go by the game's.
-- **No keeping to an area.** Its ways are not asked whether they lead out: only [the edge](in-the-game.md#facts) holds it, and it would walk against that. So give no `way` to a creature with an `area` yet.
 - **A box lower than the one it has now** is not thought of: a way that could be gone crouching is none.
 
 ## Tests
 
-`JourneyTest` moves drawn bodies over drawn lands, with looks as slow as each test wants. On a server the rows are `way-own` (round walls, at its pace, and after a blow), `way-start` (a start that turns out wrong), `way-none` (no way there, until a bridge is laid), `way-led` (a goal that moves, with two looks at the most) and `way-said` (the keys of the body file, and that a server's setting counts at once). `way-start` hands the search a clock of its own, so that its look takes as long on every computer.
+`JourneyTest` moves drawn bodies over drawn lands, with looks as slow as each test wants. On a server the rows are `way-own` (round walls, at its pace, and after a blow), `way-start` (a start that turns out wrong), `way-none` (no way there, until a bridge is laid), `way-led` (a goal that moves, with two looks at the most), `way-said` (the keys of the body file, and that a server's setting counts at once) and `way-area` (the longer way inside its area, and out of it when called). `way-start` hands the search a clock of its own, so that its look takes as long on every computer.

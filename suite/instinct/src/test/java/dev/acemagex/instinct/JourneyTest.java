@@ -8,6 +8,7 @@ import dev.acemagex.instinct.tool.Bodies;
 import dev.acemagex.instinct.tool.Lands;
 import dev.acemagex.instinct.tool.Trip;
 import dev.acemagex.instinct.tool.WayTrial;
+import dev.acemagex.instinct.way.Area;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Follower;
@@ -755,6 +756,64 @@ class JourneyTest {
         round.tick();
         round.tick();
         assertEquals(Follower.Ahead.ROUND, round.journey.ahead(12));
+    }
+
+    // ---- in an area ----
+
+    private static final Area AREA = new Area(20.5, GROUND, 24.5, 14, 99, Double.NaN);
+
+    private static Journey.Goal kept(final double x, final double z) {
+        return new Journey.Goal(x, GROUND, z, 2, "run", AREA);
+    }
+
+    private static double off(final Walk w) {
+        return Math.hypot(w.trip.x - AREA.x(), w.trip.z - AREA.z());
+    }
+
+    /** Whom it follows runs out of its area, on along it, and back in. */
+    @Test
+    void itFollowsNobodyOutOfItsArea() {
+        final Walk w = new Walk(OPEN, MAN, 10.5, GROUND, 24.5, kept(18.5, 24.5), AT_ONCE);
+        double x = 18.5;
+        for (int i = 0; i < 160; i++) {
+            x = Math.min(42.5, x + 0.2);
+            w.goal = kept(x, 24.5);
+            w.tick();
+            assertTrue(off(w) <= 12.1, "it is " + off(w) + " from home, " + w.at());
+        }
+        assertEquals(Journey.Now.NO_WAY, w.until(Journey.Now.NO_WAY, 100), w.at());
+        assertTrue(w.trip.x > 30.5, "it does not come to its edge: " + w.at());
+        final int before = w.looks.size();
+        for (int i = 0; i < 100; i++) { // aside by 14 blocks
+            w.goal = kept(42.5, Math.min(38.5, 24.5 + 0.2 * i));
+            w.tick();
+            assertTrue(off(w) <= 12.1, "it is " + off(w) + " from home, " + w.at());
+        }
+        assertTrue(Math.hypot(42.5 - w.trip.x, 38.5 - w.trip.z) < 16.6, "it does not go along with them inside, where 14 blocks from them is as near as it can come: " + w.at());
+        assertTrue(w.looks.size() - before <= 8, (w.looks.size() - before) + " looks in 100 ticks");
+        assertTrue(w.looks.stream().allMatch(l -> l.search.looked() < 60), "a look went all over its land");
+        w.goal = kept(26.5, 34.5);
+        w.tick();
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 200), w.at());
+        w.ran();
+    }
+
+    /** Called away it goes wherever it is led; let go again it keeps to its area from then on. */
+    @Test
+    void whatKeepsItMayChangeOnItsWay() {
+        final Walk w = new Walk(OPEN, MAN, 10.5, GROUND, 24.5, kept(44.5, 24.5), AT_ONCE);
+        assertEquals(Journey.Now.NO_WAY, w.until(Journey.Now.NO_WAY, 300), w.at());
+        w.goal = goal(44.5, 24.5, 2);
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 300), w.at());
+        w.goal = goal(4.5, 24.5, 2);
+        for (int i = 0; i < 60; i++) w.tick(); // it is inside by now, on a way that leads out on the other side
+        assertTrue(off(w) < 13, w.at());
+        w.goal = kept(4.5, 24.5);
+        for (int i = 0; i < 200; i++) {
+            w.tick();
+            assertTrue(off(w) <= 12.5, "it is " + off(w) + " from home, " + w.at());
+        }
+        assertEquals(Journey.Now.NO_WAY, w.journey.now());
     }
 
     /** Over made-up hills and caverns, with looks so long that it nearly always sets out on a guess: it comes to where a look that is waited for says one can. */

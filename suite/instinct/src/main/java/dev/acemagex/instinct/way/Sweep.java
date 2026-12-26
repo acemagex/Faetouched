@@ -25,6 +25,12 @@ final class Sweep {
 
     final Floors land;
     final Going going;
+    /** The land it keeps to, and how far a line may lead out of that between two places inside: by a step and by a stride up, so that whatever leads from place to place can be gone. */
+    private final Area area;
+    private final Area over;
+    private static final double BETWEEN = 0.75;
+    /** Whether something would have led out of the land it keeps to. */
+    boolean out;
     private final double half;
     private final Floors.Column col = new Floors.Column();
 
@@ -74,6 +80,8 @@ final class Sweep {
         this.land = land;
         this.going = going;
         half = going.body.wide / 2;
+        area = going.area;
+        over = area == null ? null : area.wide(area.radius() + BETWEEN + going.body.step);
     }
 
     /**
@@ -179,6 +187,7 @@ final class Sweep {
             next(e);
         }
         final boolean limbs = footing && !going.body.limbs.isEmpty();
+        boolean in = area != null && area.near(ax, top / 16.0, az);
         double flees = harm ? FLEES : -1;
         int seen = roof - top;
         double passed = 0;
@@ -203,6 +212,13 @@ final class Sweep {
             least = Math.min(least, seen);
             seen = roof - y;
             if (limbs && !holds(ax + ux * here, az + uz * here, y, ux, uz)) return Double.NaN;
+            if (area != null) { // once inside it stays inside; and the ground may rise out of it between two ends that are
+                if (in && !over.near(ax + ux * here, y / 16.0, az + uz * here)) {
+                    out = true;
+                    return Double.NaN;
+                }
+                in |= area.near(ax + ux * here, y / 16.0, az + uz * here);
+            }
             came = here;
         }
         markSteep(gap / n);

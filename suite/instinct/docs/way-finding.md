@@ -42,6 +42,10 @@ The package `way` finds a way for a body of any size over land it is handed, and
 - **A turn costs** a quarter of the ticks it takes on the spot (`turns`), so of two ways as long it takes the one with fewer corners.
 - **`work(places)` does so much and no more,** and goes on in the next call with the same result. What counts is columns read, 32 to a place; only the last thing it does in a call may go over, by one line of 64 blocks at the most. `route()` meanwhile gives the first steps towards the nearest place so far. **That is beside the budget** and costs about as much as that one line: ask for it when the body is to set out, not every tick.
 - **A cube that is missing** stops it (`Now.WANTS`): give the map that cube, or `GONE`, and call again.
+- **Keeping to an area** (`Ask.area`, null for one that goes anywhere): every place of its way lies in that sphere, two blocks inside the edge. So it finds a longer way inside where the shortest leads out.
+  - One who stands nearer to the edge than that, as after a push, comes no farther out. One who stands outside comes in by any way, and then stays in.
+  - No line leads over a hill that rises out of the sphere between two ends inside it.
+  - To a goal outside it comes about as near as it can and looks no further: a few dozen places on open ground, and not all of its land.
 - **Pulled straight:** from each corner it takes the farthest place that the whole box can go straight to, no slower than the way it came by. The land is looked at wherever an edge of the box comes to another block, or to where a thing begins or ends that fills only a part of its block (a post, a fence, a slab). So no corner is cut unseen, and **a line that can be gone can be gone from any point along it**, which the follower counts on. Footing is looked at every eighth of a block.
 - **Footing:** each limb must find ground within its reach, at each place and all along a straight leg. A place without it for one that comes from the side may have it for one that comes straight on.
 - **What harms** it never goes into. If it stands in it already it may go up to a block and a half through it to get out, and in the search that costs ten times as much.
@@ -51,6 +55,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 | `ADRIFT` | it stands nowhere itself: in the air, or in something |
 | `TOO_HIGH` | the nearest place is under or over the goal, two blocks or more |
 | `WALLED_IN` | every way out ends at something it cannot pass |
+| `KEPT_IN` | the goal lies outside the land it keeps to, or every way there leads out of that |
 | `TOO_FAR` | it looked at all the places it may, or came to the end of its map |
 | `NOT_LOADED` | it came to land that is not loaded |
 | `CHANGED` | the land changed while it was looked for: ask again |
@@ -90,7 +95,6 @@ All but the moves is there: `world.Finder` begins a search for a creature and ta
 Checked against the code on 2026-12-26; what creatures lack beside their ways has [its own list](not-built.md). All but the last three are in [the design](../../../knowledge/archive/proposals/state-tree.md), [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it, or [the survey of movement](../../../reference/research/2026-12-24-creature-movement.md) (coming back from a drop, water, aiming ahead).
 
 - **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
-- **Keeping to an area by its routes:** no search knows of a creature's `area`, so a way may lead out of it.
 - **Coming back from a drop:** it goes down as far as its body may, and does not ask whether a way leads up again. Only on the best way so far does it stop before one.
 - **Water deeper than it wades:** it does not swim, and one that was pushed in finds no way out.
 - **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.

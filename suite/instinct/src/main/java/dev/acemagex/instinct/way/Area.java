@@ -17,7 +17,26 @@ public record Area(double x, double y, double z, double radius, double under, do
 
     /** Whether a place is no further from home than its radius, to any side, up or down. */
     public boolean near(final double px, final double py, final double pz) {
-        return Math.sqrt((px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z)) <= radius;
+        return off(px, py, pz) <= radius;
+    }
+
+    private double off(final double px, final double py, final double pz) {
+        return Math.sqrt((px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z));
+    }
+
+    /**
+     * What a way keeps to that begins there: so many blocks inside its edge; or as far out as it begins, for one who stands nearer to
+     * the edge than that. Whoever stands outside comes in by any way, and then stays in.
+     */
+    public Area keeps(final double px, final double py, final double pz, final double inside) {
+        final double off = off(px, py, pz);
+        final double least = Math.max(radius / 2, radius - inside);
+        return wide(off <= radius ? Math.max(least, off) : least);
+    }
+
+    /** The same round its home, with another radius. */
+    Area wide(final double blocks) {
+        return new Area(x, y, z, blocks, under, free);
     }
 
     /** @param surface the height of the land over that place; asked only for one that is near enough */

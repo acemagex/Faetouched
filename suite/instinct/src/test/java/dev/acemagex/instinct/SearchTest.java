@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.acemagex.instinct.tool.Bodies;
 import dev.acemagex.instinct.tool.Lands;
 import dev.acemagex.instinct.tool.WayTrial;
+import dev.acemagex.instinct.way.Area;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Here;
@@ -673,6 +674,168 @@ class SearchTest {
         final Route r = s.route();
         assertFalse(r.found());
         assertTrue(r.legs().isEmpty() || r.legs().get(r.legs().size() - 1).x1() < 23, r.legs().toString());
+    }
+
+    // ---- in an area ----
+
+    private static Area area(final double x, final double y, final double z, final double radius) {
+        return new Area(x, y, z, radius, 99, Double.NaN);
+    }
+
+    /** How far from the area's home its way leads, with every step of it. */
+    private static double farthest(final Route r, final Area area) {
+        double most = 0;
+        for (final Leg l : r.legs()) for (int i = 0; i <= 100; i++) most = Math.max(most, off(area, l, i / 100.0));
+        return most;
+    }
+
+    /** How far from its home a point of a leg is, by its share of the way along it. */
+    private static double off(final Area area, final Leg l, final double share) {
+        final double y = l.under()[(int) Math.round(share * (l.under().length - 1))] / 16.0;
+        return off(area, l.x0() + (l.x1() - l.x0()) * share, y, l.z0() + (l.z1() - l.z0()) * share);
+    }
+
+    private static double off(final Area area, final double x, final double y, final double z) {
+        return Math.sqrt(Math.pow(x - area.x(), 2) + Math.pow(y - area.y(), 2) + Math.pow(z - area.z(), 2));
+    }
+
+    /** A wall in the middle: round its south end it is 15 blocks there and back, round its north end 32. The one is 13 from home, the other 10. */
+    private static final Lands.Drawn SPLIT = flat((x, y, z) -> x == 24 && z >= 15 && z < 38 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+    private static final Search.Ask ACROSS = ask(16.5, 30.5, 32.5, 30.5);
+
+    @Test
+    void whereTheShortestLeadsOutItFindsALongerOneInside() {
+        final Area wide = area(24.5, GROUND, 24.5, 17);
+        final Route any = find(SPLIT, MAN, ACROSS);
+        assertTrue(any.found() && farthest(any, wide) > 13, "the shortest leads round the south end");
+        assertEquals(any.legs(), find(SPLIT, MAN, ACROSS.in(wide)).legs(), "which lies inside a wide area, so that this changes nothing");
+        for (final double radius : new double[] {14, 13}) { // the south end is inside the edge of the first, but not two blocks inside
+            final Area area = area(24.5, GROUND, 24.5, radius);
+            final Route in = find(SPLIT, MAN, ACROSS.in(area));
+            assertTrue(in.found(), radius + ": " + in.why());
+            assertTrue(farthest(in, area) <= radius - 2, radius + ": it leads as far as " + farthest(in, area));
+        }
+    }
+
+    @Test
+    void whereEveryWayLeadsOutItSaysSo() {
+        final Lands.Drawn shut = flat((x, y, z) -> x == 24 && z < 38 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Area area = area(24.5, GROUND, 24.5, 14);
+        final Route r = find(shut, MAN, ACROSS.in(area));
+        assertEquals(Route.Why.KEPT_IN, r.why());
+        assertEquals(23.5, r.legs().get(r.legs().size() - 1).x1(), 0.6, "as near as it can come, before the wall");
+        assertTrue(farthest(r, area) <= 12, "it leads as far as " + farthest(r, area));
+        final Lands.Drawn walled = flat((x, y, z) -> x == 24 && y >= GROUND && y < GROUND + 4 || x < 24 && (z == 20 || z == 34 || x == 12) && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        assertEquals(Route.Why.WALLED_IN, find(walled, MAN, ACROSS.in(area(24.5, GROUND, 24.5, 40))).why(), "nothing of that is the edge's doing");
+    }
+
+    /** A goal outside costs next to nothing: it goes to the edge and does not look all over its land for a way out. */
+    @Test
+    void toAGoalOutsideItGoesAsNearAsItsLandLetsIt() {
+        final Area area = area(16.5, GROUND, 24.5, 12);
+        for (final double y : new double[] {GROUND, GROUND + 30, GROUND - 12}) {
+            final Route r = find(OPEN, MAN, new Search.Ask(12.5, GROUND, 24.5, 44.5, y, 30.5).in(area));
+            assertEquals(Route.Why.KEPT_IN, r.why());
+            assertTrue(farthest(r, area) <= 10 && farthest(r, area) > 8, "it leads as far as " + farthest(r, area));
+            assertTrue(r.legs().get(r.legs().size() - 1).x1() > 24, "to the side where its goal is");
+            assertTrue(r.looked() < 40, r.looked() + " places");
+        }
+        final Route hill = find(flat((x, y, z) -> y >= GROUND && y < GROUND + Math.min(7, x - 16) ? Floors.SOLID : 9), Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done(), new Search.Ask(12.5, GROUND, 24.5, 44.5, GROUND, 24.5).in(area));
+        assertTrue(hill.why() == Route.Why.KEPT_IN && hill.looked() < 60, "up a hill at its edge: " + hill.why() + " after " + hill.looked() + " places");
+        final Route near = find(OPEN, MAN, new Search.Ask(12.5, GROUND, 24.5, 27.5, GROUND, 24.5, 2, null, null, 20000).in(area));
+        assertTrue(near.found(), "one just beyond, whom it can come near enough to");
+        assertTrue(farthest(near, area) <= 10, "it leads as far as " + farthest(near, area));
+        final Route aside = find(OPEN, MAN, new Search.Ask(8.5, GROUND, 30.5, 27.6, GROUND, 30.5, 3, null, null, 20000).in(area));
+        assertTrue(aside.found(), "one it can come near enough to, though the straight line there ends outside");
+        assertTrue(farthest(aside, area) <= 10, "it leads as far as " + farthest(aside, area));
+        final Route hair = find(OPEN, MAN, new Search.Ask(8.5, GROUND, 30.5, 26.7, GROUND, 30.5, 2, null, null, 20000).in(area));
+        assertEquals(Route.Why.KEPT_IN, hair.why(), "near enough in a spot where no place is");
+        assertTrue(hair.looked() < 300, hair.looked() + " places");
+    }
+
+    @Test
+    void fromOutsideItComesInByAnyWayAndThenStaysIn() {
+        // a wall before it, outside; one that is open only within its land; and one there whose nearer end is outside
+        final Lands.Drawn land = flat((x, y, z) -> (x == 12 && z >= 22 && z < 32 || z == 20 && x < 28 || x == 32 && z >= 12 && z < 34) && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Area area = area(32.5, GROUND, 24.5, 13);
+        final Search.Ask ask = ask(8.5, 26.5, 38.5, 16.5);
+        final Route any = find(land, MAN, ask);
+        assertTrue(any.legs().stream().anyMatch(l -> off(area, l, 1) > 13 && l.x1() > 30), "the shortest leads out of it again");
+        final Route r = find(land, MAN, ask.in(area));
+        assertTrue(r.found(), r.why().toString());
+        boolean in = false;
+        for (final Leg l : r.legs()) {
+            for (int i = 0; i <= 100; i++) {
+                final double off = off(area, l, i / 100.0);
+                assertFalse(in && off > 12, "it is in, and goes out to " + off);
+                in |= off <= 11;
+            }
+        }
+        assertTrue(in);
+        final Route out = find(OPEN, MAN, ask(8.5, 24.5, 4.5, 24.5).in(area));
+        assertFalse(out.found(), "to one outside it finds no way, however near they are");
+        assertTrue(!out.legs().isEmpty() && off(area, out.legs().get(out.legs().size() - 1), 1) <= 11, "it leads in all the same");
+    }
+
+    /** One that stands nearer to the edge than its ways lead, as after a push, still goes where it can; and no farther out. */
+    @Test
+    void atItsEdgeItGoesNoFartherOut() {
+        final Area area = area(24.5, GROUND, 24.5, 12);
+        // a pocket open to the edge: whoever stands in it must go out by a block to come round its arms, or not at all
+        for (final int arm : new int[] {35, 36}) {
+            final Lands.Drawn pocket = flat((x, y, z) -> (x == 34 && z >= 23 && z <= 25 || x > 34 && x <= arm && (z == 23 || z == 25)) && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+            final Route r = find(pocket, MAN, ask(35.5, 24.5, 20.5, 24.5).in(area));
+            assertEquals(Route.Why.KEPT_IN, r.why(), "it stands 11 blocks from home, and the way out of there leads to 12");
+        }
+        final Route r = find(flat((x, y, z) -> x == 33 && z >= 20 && z < 27 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9), MAN, ask(35.9, 24.5, 20.5, 24.5).in(area));
+        assertTrue(r.found(), r.why().toString());
+        assertTrue(farthest(r, area) <= 11.5, "it stands 11.4 blocks from home, and its way leads out to " + farthest(r, area));
+    }
+
+    /** A straight line between two places inside goes up over a hill whose top is outside. */
+    @Test
+    void noLineLeadsOverAHillThatRisesOutOfIt() {
+        final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
+        final Lands.Drawn hill = flat((x, y, z) -> y >= GROUND && y < GROUND + 7 - Math.max(Math.abs(x - 24), Math.abs(z - 24)) ? Floors.SOLID : 9);
+        final Search.Ask over = ask(16.5, 24.5, 32.5, 24.5);
+        assertEquals(1, find(hill, climber, over).looked(), "straight over it, where nothing keeps it");
+        final Area area = area(24.5, GROUND - 10, 24.5, 16);
+        final Route r = find(hill, climber, over.in(area));
+        assertTrue(r.found(), r.why().toString());
+        assertTrue(farthest(r, area) <= 14 + 1.75, "it leads as far as " + farthest(r, area));
+    }
+
+    /** Over made-up hills and caverns and with every way of going: no way leads out, and where the shortest stays inside there is one. */
+    @Test
+    void overWildLandNoWayLeadsOut() {
+        int kept = 0;
+        int found = 0;
+        for (final Map.Entry<String, IntFunction<Lands.Drawn>> kind : Lands.deep().entrySet()) {
+            for (int seed = 1; seed <= 6; seed++) {
+                final Lands.Drawn land = kind.getValue().apply(seed);
+                final Floors map = Lands.floors(land, Lands.WIDE, 128, Lands.WIDE);
+                for (final Body body : List.of(LESHY, MAN)) {
+                    final Search.Ask ask = WayTrial.between(land, map, body, seed);
+                    if (ask == null) continue;
+                    final Search free = new Search(map, body, ask);
+                    free.work(Integer.MAX_VALUE);
+                    if (!free.route().found()) continue;
+                    final double half = Math.sqrt(Math.pow(ask.x1() - ask.x0(), 2) + Math.pow(ask.y1() - ask.y0(), 2) + Math.pow(ask.z1() - ask.z0(), 2)) / 2;
+                    for (final double more : new double[] {0.5, 3, 8}) {
+                        final Area area = area((ask.x0() + ask.x1()) / 2, (ask.y0() + ask.y1()) / 2, (ask.z0() + ask.z1()) / 2, half + more);
+                        final Search s = new Search(map, body, ask.in(area));
+                        s.work(Integer.MAX_VALUE);
+                        final Route r = s.route();
+                        final String what = kind.getKey() + " " + seed + " " + body.name + " with " + more + " more";
+                        assertTrue(farthest(r, area) <= area.radius(), what + ": it leads out to " + farthest(r, area) + " of " + area.radius());
+                        if (farthest(free.route(), area) <= area.radius() - 2) assertTrue(r.found(), what + ": " + r.why());
+                        else kept++;
+                        if (r.found()) found++;
+                    }
+                }
+            }
+        }
+        assertTrue(kept > 10 && found > 30, kept + " ways would have led out and " + found + " were found: too few to show anything");
     }
 
     /** The drawn blocks themselves say whether a box can be there: nothing of the map or the search is asked. */

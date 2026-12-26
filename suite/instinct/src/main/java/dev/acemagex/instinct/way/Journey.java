@@ -43,8 +43,11 @@ public final class Journey {
         Look look(Search.Ask ask, double x, double y, double z);
     }
 
-    /** Where it is to go: to within so many blocks of a point, at no more than a pace of its body's (null for its fastest). */
-    public record Goal(double x, double y, double z, double within, String pace) {
+    /** Where it is to go: to within so many blocks of a point, at no more than a pace of its body's (null for its fastest), and by land it keeps to (null for one that goes anywhere). */
+    public record Goal(double x, double y, double z, double within, String pace, Area area) {
+        public Goal(final double x, final double y, final double z, final double within, final String pace) {
+            this(x, y, z, within, pace, null);
+        }
     }
 
     /** How it stands. */
@@ -241,7 +244,7 @@ public final class Journey {
 
     /** Its goal has moved: it takes the end of its way along, by straight lines if they lead there, else by a short look; or it is lost, and needs another way. */
     private void keepsUp(final double x, final double y, final double z, final Goal goal, final double went) {
-        if (follower == null || guess || follower.cut() || !Objects.equals(goal.pace, to.pace()) || ticks - tried < TRIES) return;
+        if (follower == null || guess || follower.cut() || others(goal) || ticks - tried < TRIES) return;
         final double left = follower.left();
         final double moved = moved(goal, to);
         final double slack = left < LEAD * went ? MOVES : MOVES + MOVES_FAR * 2 * (1 - body.eager) * left;
@@ -250,7 +253,7 @@ public final class Journey {
         tried = ticks;
         triedFor = goal;
         final double near = Math.max(0, goal.within - INSIDE);
-        if (new Mends(over, new Going(body, null, goal.pace), Search.slower(body.precision)).takes(follower, x, y, z, goal, near)) {
+        if (new Mends(over, new Going(body, null, goal.pace, goal.area, x, y, z), Search.slower(body.precision)).takes(follower, x, y, z, goal, near)) {
             if (tail) drops();
             leadsTo(ask(to.x0(), to.y0(), to.z0(), goal, body.search));
             winds = Math.max(1, Math.min(winds, winds(x, z, goal)));
@@ -344,7 +347,12 @@ public final class Journey {
         final boolean last = moved(goal, to) >= MOVES && follower.left() < LEAD * went;
         if (since < (end != Route.Why.NONE ? VAIN : last ? LAST : Math.max(LAST, EVERY * 2 * (1 - body.eager)))) return false;
         if (since < HELD && !follower.cut() && told >= TOLD && Math.hypot(x - asked.x0(), z - asked.z0()) < Math.min(NOT_ON, told * SHARE)) return false;
-        return guess || lost || follower.cut() || !Objects.equals(goal.pace, to.pace()) || longer(x, z, goal);
+        return guess || lost || follower.cut() || others(goal) || longer(x, z, goal);
+    }
+
+    /** Whether its way was looked for with another pace, or to keep to other land. */
+    private boolean others(final Goal goal) {
+        return !Objects.equals(goal.pace, to.pace()) || !Objects.equals(goal.area, to.area());
     }
 
     private void begins(final double x, final double y, final double z, final Goal goal) {
@@ -365,7 +373,7 @@ public final class Journey {
     }
 
     private Search.Ask ask(final double x, final double y, final double z, final Goal goal, final int places) {
-        return new Search.Ask(x, y, z, goal.x, goal.y, goal.z, Math.max(0, goal.within - INSIDE), null, goal.pace, places, body.precision);
+        return new Search.Ask(x, y, z, goal.x, goal.y, goal.z, Math.max(0, goal.within - INSIDE), null, goal.pace, places, body.precision, goal.area);
     }
 
     private void notes(final double x, final double z) {
@@ -414,7 +422,7 @@ public final class Journey {
             again = ticks;
             return;
         }
-        final boolean leads = follower != null && !guess && end == Route.Why.NONE && !lost && !follower.cut() && Objects.equals(asked.pace(), to.pace());
+        final boolean leads = follower != null && !guess && end == Route.Why.NONE && !lost && !follower.cut() && Objects.equals(asked.pace(), to.pace()) && Objects.equals(asked.area(), to.area());
         if (leads && (r == null || !r.found())) { // it was only to be a better one
             winds = Math.max(1, winds(x, z, goal));
             return;
@@ -425,7 +433,7 @@ public final class Journey {
         }
         List<Leg> legs = r.legs();
         if (Math.hypot(x - asked.x0(), z - asked.z0()) > Follower.THERE) {
-            legs = new Joins(l.land(), new Going(body, asked.ways(), asked.pace()), l::give, legs, trail).from(x, y, z);
+            legs = new Joins(l.land(), new Going(body, asked.ways(), asked.pace(), asked.area(), x, y, z), l::give, legs, trail).from(x, y, z);
             if (legs == null) { // from where it is now, then; meanwhile it goes on as it went, if it knew where to
                 if (guess) follower = null;
                 again = ticks;
