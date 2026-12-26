@@ -3,7 +3,7 @@ title: ModernFix
 summary: "All-in-one mod that improves performance, reduces memory use and fixes many bugs."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-26
 covers:
   - minecraft/config/modernfix-common.toml
   - minecraft/config/modernfix-mixins.properties
@@ -37,7 +37,7 @@ No pack-specific role decided yet.
 - [Patchouli](../../../archive/mods-legacy/patchouli.md): mixin `perf/patchouli_deduplicate_books/ClientBookRegistryMixin` patches Patchouli's client book registry (the `patchouli_deduplicate_books` patch, on by default).
 - [TerraBlender](../worldgen/terrablender.md): mixin `perf/optimize_surface_rules/NamespacedSurfaceRuleSourceMixin` patches TerraBlender's namespaced surface rules, as part of the `optimize_surface_rules` patch (on by default).
 - JEI is only an optional dependency, with no JEI compat code or data found in the jar.
-- Also has compat for Spark and Connected Textures Mod (CTM), which are not in the pack.
+- Also has compat for Spark, and for Connected Textures Mod (CTM), which is not in the pack.
 
 ## Test pack
 

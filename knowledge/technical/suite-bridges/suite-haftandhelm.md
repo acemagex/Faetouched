@@ -3,7 +3,7 @@ title: "Haft and Helm (Faetouched Pack Integration)"
 summary: "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-26
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_haft.js
   - minecraft/kubejs/server_scripts/faetouched_haft.js
@@ -83,6 +83,25 @@ Two qualia sit on the cloth itself, whichever it is, and stay with it as it goes
 | `faetouched:haft_dye` | red, blue, green, or several | red takes some of fire and blasts off, blue gives breath and speed under water, green pricks whoever strikes from close by |
 
 The dyes are [trait files](../../../suite/haftandhelm/docs/traits.md). Red and green hold at a garment's places alone, as nothing else stops or answers a blow; blue holds for a tool's wrap too. The cap is not put together, so it can have neither.
+
+### Another cloth as a lining
+
+One new file, `minecraft/kubejs/data/faetouched/haftandhelm/piece/lining_<name>.json`, copied from `lining_wool.json` beside it. The doublet asks for the shape `lining`, and the part `faetouched:lining` wears as wool does:
+
+```json
+{
+  "format": 1,
+  "items": "othermod:cloth",
+  "place": "lining",
+  "shape": "lining",
+  "parts": { "lining": "faetouched:lining" },
+  "against": { "#faetouched:blunt": 0.15 },
+  "out_with": "minecraft:stick",
+  "sound": "minecraft:block.wool.place"
+}
+```
+
+The dyes and the fineness then work on it with no further file, since both sit on the stack. No file makes every stack of an item fine: each stack is given its `faetouched:haft_cloth`.
 
 ### What stands in for armour's enchantments
 
