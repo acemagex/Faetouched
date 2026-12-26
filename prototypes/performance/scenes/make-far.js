@@ -32,7 +32,7 @@ const legs = [...order, ...order.slice().reverse()].flatMap((name) => {
 });
 write('far-settings.txt', [
   "# Distant Horizons' distance and quality, five states in turn, gliding at 33 blocks a second to and fro over the same known land.",
-  '# --world filled --set WORLD=filled (from far-fill.txt), shaders on, generation off. About 13 minutes. node alternate.js <label> --a off --b d256, and so on.',
+  '# --world filled --set WORLD=filled (from far-fill.txt), shaders on, generation off. About 13 minutes. node alternate.js <label> --a off --b d256, and so on: only the second pass counts, since the game makes its own near land during the first.',
   '# Written by make-far.js: change it there.',
   ...PLAY, 'shaders on', ...PLACE, 'dh plan DISABLED', 'settle 60', 'glide 33', 'sleep 50', ...legs,
   'glide off', 'state end', 'gc end', 'sleep 2', 'quit',

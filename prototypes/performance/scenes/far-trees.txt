@@ -1,6 +1,6 @@
 # Trees far and near from the same spot, with a far-land mod. Three pictures a place: 1 the mod's own generator, on land nobody has been to;
 # 2 the real trees; 3 the far trees made from them. The game's own land ends 96 blocks away in 1 and 3. No times are taken.
-# --world far (from far-prepare.txt), generation on. About 13 minutes.
+# --world far (from far-prepare.txt), generation on. About 14 minutes. Only finished land is made (CHUNKS_ONLY): the default draws a quick sketch of all of it first.
 open far
 waitworld
 window active
@@ -9,10 +9,12 @@ opt maxFps 60
 opt renderDistance 6
 fly on
 shaders on
+dh plan CHUNKS_ONLY
+dh distance 64
 cmd execute in minecraft:overworld run tp @s -300 230 3000
 overlook biomeswevegone:skyris_vale 25
 settle 45
-sleep 45
+sleep 60
 state skyris
 shot skyris-1-made-far
 opt renderDistance 24
@@ -24,7 +26,7 @@ sleep 15
 shot skyris-3-seen-far
 overlook regions_unexplored:silver_birch_forest 25
 settle 45
-sleep 45
+sleep 60
 state birch
 shot birch-1-made-far
 opt renderDistance 24
@@ -36,7 +38,7 @@ sleep 15
 shot birch-3-seen-far
 overlook biomesoplenty:rainforest 25
 settle 45
-sleep 45
+sleep 60
 state rainforest
 shot rainforest-1-made-far
 opt renderDistance 24
@@ -48,7 +50,7 @@ sleep 15
 shot rainforest-3-seen-far
 overlook terralith:tropical_jungle 25
 settle 45
-sleep 45
+sleep 60
 state terralith
 shot terralith-1-made-far
 opt renderDistance 24

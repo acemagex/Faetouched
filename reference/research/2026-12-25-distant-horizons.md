@@ -124,6 +124,22 @@ Hidden client `far-fill`, 2026-12-26 03:55 to 04:06: distance 256, land making o
 - **What the picture shows beyond about 65 chunks is the rough pass**, trees included (`DhRoughFeatureGenerator`), so it proves nothing yet about how real trees look far off.
 - One error and one warning, each logged once and caught by DH: Twilight Forest's `UndergroundPlantFeature` asks for a chunk that DH has not loaded, and Lithostitched's slope condition for one that is not there yet, upon which DH guesses the surface.
 
+## Flown over the far land that was made
+
+Hidden client `far-settings`, 2026-12-26 04:57 to 05:08, 33 blocks a second to and fro over the same 1,280 blocks, shaders on, view 16, land making off. **Only the second pass counts:** DH keeps far land in its own database and saves no chunks, so in the first pass the game still had to make the near land, and the flight outran it (the first "off" picture shows no ground at all). In the second pass the game's own land was drawn about 240 blocks ahead throughout. One stretch of 40 seconds each:
+
+| | Middle picture | Pictures a second | Longest | Over 33 ms |
+|---|---|---|---|---|
+| Far land not drawn | 3.9 ms | 242 | 24 ms | 0 |
+| 128, medium | 6.7 ms | 148 | 26 ms | 0 |
+| 256, low | 6.2 ms | 163 | 29 ms | 0 |
+| 256, medium | 7.6 ms | 129 | 55 ms | 1 |
+| 256, high | 8.5 ms | 115 | 28 ms | 0 |
+
+- **Drawing far land costs 2 to 5 ms a picture and no hitches.** Most of this far land was the rough pass; finished land holds far more and may cost more. The server stayed at 20 ticks a second.
+- **The rough pass doesn't match the land:** the hills west of x -1,600 are bare snow and stone in it and a dense golden forest once the game has made them (pictures `west-d128` and `west-d256high`). Making far land for three minutes and switching it off is therefore no good choice.
+- The one long picture of the run (557 ms, first pass) is EMI building its item list once, as in the flights above.
+
 ## Still to do
 
 On the updated pack, as one start with it and one without: shaders with the mend; far land before, through and after a portal; trees far and near; the same flight timed; memory of Java and of the graphics card; a world opened after the mod is removed. Scenes: `prototypes/performance/scenes/far-prepare.txt`, `far-look.txt`, `far-trees.txt`, `far-fly.txt`, `far-fill.txt`, `far-settings.txt`.
