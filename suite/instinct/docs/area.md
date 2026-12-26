@@ -40,7 +40,7 @@ A tree that has an [`area`](writing-a-creature.md) keeps its creature to a spher
 
 - **The edge:** a step or a push over it is taken back. It boards nothing that could carry it off.
 - **The floor:** one that falls through it is put back where it last stood well, or home if it never has, within half a second after it lands. One whose home lies below its own floor, in a cave say, is held by the edge alone.
-- **Neither holds** one whom a command calls (`caller`), nor one that was called in and runs off. Whom they led out, and a hound that comes up out of the ground there, walks as it likes until it is inside again.
+- **Neither holds** one whom a command calls (`caller`), nor one that was called in and runs off. Whom they led out, and a hound that comes up out of the ground there, walks as it likes until it is inside again, and any stroll of its own leads home. If no player is within 64 blocks the floor puts it back too.
 
 ## Where it stands when it comes back
 

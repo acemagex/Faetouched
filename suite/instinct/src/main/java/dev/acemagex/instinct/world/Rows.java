@@ -1122,6 +1122,7 @@ final class Rows {
                     check(!life(pig[2]).leadsOut(way(plot, 28, 7, 24, 7), null), () -> "a way over its land leads out");
                     check(life(pig[2]).leadsOut(way(plot, 28, 7, 26, 0, 24, 7), null), () -> "a way under its floor leads nowhere out");
                     check(!life(pig[1]).leadsOut(way(plot, 32, 0, 30, 0), null), () -> "one that lives below its own floor cannot go anywhere");
+                    check(life(pig[1]).leadsOut(way(plot, 32, 0, 44, 0), null), () -> "no edge holds one that lives below its own floor");
                     pig[2].moveTo(plot.at(26.5).x, Y + 8, plot.at(26.5).z + 2);
                 }).when("it to fall through its floor", 40, () -> pig[2].getY() < Y + 2, () -> { })
                 .when("it to be back where it stood", 40, () -> pig[2].position().distanceTo(plot.at(28.5).add(0, 7, 0)) < 0.6, () -> {
@@ -1129,7 +1130,13 @@ final class Rows {
                     pig[2].moveTo(plot.at(26.5).x, Y + 8, plot.at(26.5).z + 2);
                 }).when("it to go down there called", 40, () -> pig[2].getY() < Y + 2, () -> { })
                 .after(15, () -> minds.call(pig[2], null))
-                .after(25, () -> check(pig[2].getY() < Y + 2, () -> "one that was led under its floor jumps home: " + plot.say()));
+                .after(25, () -> {
+                    check(pig[2].getY() < Y + 2, () -> "one that was led under its floor jumps home: " + plot.say());
+                    final int[][] round = {{25, 5}, {25, 6}, {25, 7}, {26, 7}, {27, 7}, {27, 6}}; // a stair round the hole
+                    for (int i = 0; i < round.length; i++) for (int y = 1; y <= i + 1; y++) plot.level.setBlock(plot.origin.offset(round[i][0], y, round[i][1]), Blocks.STONE.defaultBlockState(), 2);
+                    pig[2].moveTo(plot.at(26.5).x, Y + 1, plot.at(26.5).z + 2);
+                    minds.tell(pig[2], "stroll", true);
+                }).when("it to stroll home", 300, () -> pig[2].position().distanceTo(plot.at(28.5).add(0, 7, 0)) < 2.5, () -> { });
     }
 
     /** A way of the game's by the blocks above so many x and y of the plot. */

@@ -112,7 +112,7 @@ public final class Life {
     private int leaves;
     /** The bare land about its home, for one with an area. */
     @Nullable Surface land;
-    /** Whether it was led out of its area, or came up outside, and has not been inside since: it walks home, and no floor puts it back. */
+    /** Whether it was led out of its area, or came up outside, and has not been inside since: it strolls home, and no floor puts it back while somebody is near enough to see it. */
     private boolean led;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
     @Nullable Float heading;
@@ -320,6 +320,13 @@ public final class Life {
         return kept.leaves || kept.caller != null && someone(kept.caller.toString()) != null ? null : area();
     }
 
+    /** Its home, if it stands outside its area and nobody has it there: that is where it strolls then. Else null. */
+    @Nullable
+    Vec3 homeward() {
+        final Area area = kept.loaded ? null : holdsIt();
+        return area == null || mayBe(area, mob.position()) ? null : kept.home;
+    }
+
     /** Whether a way of the game's leads it out of its area to a goal. */
     boolean leadsOut(@Nullable final Path path, @Nullable final Vec3 goal) {
         final Area area = path == null || path.isDone() ? null : holdsIt();
@@ -349,7 +356,7 @@ public final class Life {
         if (kept.loaded) return;
         final Area area = rising != null ? null : holdsIt();
         final boolean out = area == null || !mayBe(area, mob.position());
-        led = out && (led || area == null);
+        led = out && (area == null || led && !far());
         if (!out || led || crossing != null || !mob.onGround() || !area.near(mob.getX(), mob.getY(), mob.getZ())) return;
         final Vec3 well = new Stands(this).on(kept.stood != null ? kept.stood : kept.home, 1);
         if (well == null) return;
