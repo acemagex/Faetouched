@@ -12,13 +12,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The land of a level as way-finding reads it: a section of a chunk made into a cube of floors, from what its blocks really are
@@ -47,11 +51,13 @@ final class Cubes {
     private static final Thing MOVES = new Thing(NOTHING);
 
     private final ServerLevel level;
+    private final Near near;
     private final Map<BlockState, Thing> things = new Reference2ObjectOpenHashMap<>();
     private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 
     Cubes(final ServerLevel level) {
         this.level = level;
+        near = new Near(level);
     }
 
     /** The cube there, in cubes. */
@@ -60,7 +66,11 @@ final class Cubes {
         if (chunk == null) return Floors.Cube.GONE;
         final int i = chunk.getSectionIndexFromSectionY(cy);
         if (i < 0 || i >= chunk.getSectionsCount()) return Floors.Cube.AIR;
-        final LevelChunkSection section = chunk.getSection(i);
+        return make(chunk.getSection(i), cx, cy, cz);
+    }
+
+    /** The cube of a section that lies there. */
+    Floors.Cube make(final LevelChunkSection section, final int cx, final int cy, final int cz) {
         if (section.hasOnlyAir()) return Floors.Cube.AIR;
         if (!section.maybeHas(s -> things.get(s) != SOLID)) return ROCK;
         final Floors.Maker m = new Floors.Maker();
@@ -105,9 +115,9 @@ final class Cubes {
     }
 
     private Thing read(final BlockState state, final BlockPos pos) {
-        if (harms(level, pos)) return HARMS;
+        if (harms(near, pos)) return HARMS;
         final boolean wet = state.getFluidState().is(FluidTags.WATER);
-        final VoxelShape shape = state.getCollisionShape(level, pos);
+        final VoxelShape shape = state.getCollisionShape(near, pos);
         if (shape.isEmpty()) return wet ? WATER : AIR;
         final List<AABB> boxes = shape.toAabbs(); // not the game's own question whether it fills its block: for a shape made anew each time that is slow
         if (boxes.size() == 1 && whole(boxes.get(0))) return SOLID;
@@ -142,6 +152,42 @@ final class Cubes {
         final Floors.Maker m = new Floors.Maker();
         for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) m.add(x, z, 0, 16 * Floors.BLOCK, Floors.SOLID);
         return m.done();
+    }
+
+    /** The level as a block sees it that asks for its neighbours: beyond the land that is loaded there is nothing, and none is loaded for it. */
+    private record Near(ServerLevel level) implements BlockGetter {
+        @Nullable
+        private LevelChunk chunk(final BlockPos pos) {
+            return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        }
+
+        @Override
+        @Nullable
+        public BlockEntity getBlockEntity(final BlockPos pos) {
+            final LevelChunk c = chunk(pos);
+            return c == null ? null : c.getBlockEntity(pos);
+        }
+
+        @Override
+        public BlockState getBlockState(final BlockPos pos) {
+            final LevelChunk c = level.isOutsideBuildHeight(pos) ? null : chunk(pos);
+            return c == null ? Blocks.VOID_AIR.defaultBlockState() : c.getBlockState(pos);
+        }
+
+        @Override
+        public FluidState getFluidState(final BlockPos pos) {
+            return getBlockState(pos).getFluidState();
+        }
+
+        @Override
+        public int getHeight() {
+            return level.getHeight();
+        }
+
+        @Override
+        public int getMinBuildHeight() {
+            return level.getMinBuildHeight();
+        }
     }
 
     /** The game's own word on what a block is to whoever walks, which it keeps to its heirs. */

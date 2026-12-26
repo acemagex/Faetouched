@@ -31,6 +31,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -57,6 +58,7 @@ public final class Minds {
 
     private final Supplier<AttachmentType<Kept>> kept;
     final Share ways = new Share(WAYS);
+    final Finder finder = new Finder();
     public final Trees trees = new Trees(this::loaded);
     final Packs packs;
     /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
@@ -131,7 +133,13 @@ public final class Minds {
             }
             packs.tick(e.getServer().getTickCount());
         });
-        bus.addListener(ServerTickEvent.Post.class, e -> Cost.turn());
+        bus.addListener(ServerTickEvent.Post.class, e -> {
+            Cost.ways(finder.tick(Crossings.left(e.getServer().getTickCount()))); // out of the one sum for all that look about
+            Cost.turn();
+        });
+        bus.addListener(LevelEvent.Unload.class, e -> {
+            if (e.getLevel() instanceof ServerLevel level) finder.gone(level);
+        });
         bus.addListener(ServerAboutToStartEvent.class, e -> {
             Cost.reset();
             packs.files(trees.groups()); // the first files are read before there is a server to bind
@@ -141,6 +149,7 @@ public final class Minds {
             arrived.clear();
             ways.clear();
             packs.clear();
+            finder.clear();
             trees.clear();
         });
     }

@@ -45,6 +45,11 @@ final class Crossings {
     /** Types whose fault was told already: a script's would be told each tick. */
     private static final Set<String> TOLD = new HashSet<>();
 
+    /** What looks have left of that tick's time, for whatever else looks about in it. */
+    static long left(final int now) {
+        return now == tick ? Math.max(0, MOMENT - spent) : MOMENT;
+    }
+
     static void set(final String type, @Nullable final InstinctApi.Look look, @Nullable final InstinctApi.Move move) {
         TOLD.remove(type);
         if (look == null || move == null) KNOWN.remove(type);

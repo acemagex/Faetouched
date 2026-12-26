@@ -26,6 +26,21 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Cubes.java"
     },
     {
+      "name": "way-kept",
+      "says": "a cube of land is made once for all who look for a way, and again once its blocks are others, whoever changed them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Land.java"
+    },
+    {
+      "name": "way-edge",
+      "says": "land that is not loaded is where a way ends, and looking for one loads none",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Land.java"
+    },
+    {
+      "name": "way-crowd",
+      "says": "many who look for ways at once share one sum of time in a tick, and each has its answer",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Finder.java"
+    },
+    {
       "name": "creative",
       "says": "a player who cannot be hurt is not hunted",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"

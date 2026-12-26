@@ -25,6 +25,7 @@ const CHECK = C + 'Checker.java';
 const WAY = 'dev/acemagex/instinct/way/';
 const LINE = WAY + 'Line.java';
 const SHARE = WAY + 'Share.java';
+const BUDGET = WAY + 'Budget.java';
 const FLIGHT = WAY + 'Flight.java';
 const GROUP = C + 'group/Group.java';
 const TURNS = C + 'group/Turns.java';
@@ -146,6 +147,18 @@ const MUTANTS = [
     from: 'if (Math.abs(at - back[1]) >= steep.rise())', to: 'if (Math.abs(at - back[1]) >= 2)', expect: 'LineTest' },
   { name: 'the climb before it is not told', file: LINE,
     from: 'if (b[0] <= steep.within() + 0.01) begins = b[1];', to: 'if (b[0] < 0) begins = b[1];', expect: 'LineTest' },
+  { name: 'budget: a crowd takes more than the sum of a tick', file: BUDGET,
+    from: 'if (spent >= most) return spent;', to: 'if (spent >= 2 * most) return spent;', expect: 'BudgetTest' },
+  { name: 'budget: one look has all the time there is', file: BUDGET,
+    from: 'Math.min((long) (turn * p.who.weight() * every), most - spent)', to: 'most - spent', expect: 'BudgetTest' },
+  { name: 'budget: all weigh the same', file: BUDGET,
+    from: 'turn * p.who.weight() * every', to: 'turn * every', expect: 'BudgetTest' },
+  { name: 'budget: whoever is far off is not made to wait for the others', file: BUDGET,
+    from: 'if (far ? tick - p.had < every : every > 1) {', to: 'if (tick - p.had < every && every > 1) {', expect: 'BudgetTest' },
+  { name: 'budget: whoever is far off has short turns', file: BUDGET,
+    from: 'turn * p.who.weight() * every', to: 'turn * p.who.weight()', expect: 'BudgetTest' },
+  { name: 'budget: whoever left still has turns', file: BUDGET,
+    from: 'line.removeIf(p -> which.test(p.who));', to: 'line.removeIf(p -> false);', expect: 'BudgetTest' },
   { name: 'a crowd looks for its ways at once', file: SHARE,
     from: ' || left <= first.size()) {', to: ') {', expect: 'ShareTest' },
   { name: 'whoever asks first looks first, however long another waits', file: SHARE,

@@ -28,6 +28,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 | `Search` | looks for a way, a little at a time |
 | `Route`, `Leg` | what it found: straight legs, each with its way, pace, ticks, room and the ground along it; or why there is none |
 | `Follower` | takes the body along a route, a tick at a time |
+| `Budget` | one sum of time in a tick for all who look for a way: they stand in a line and have a short turn each |
 | `Line` | a straight way over land it is told of: what the game uses today |
 
 ## The search
@@ -69,13 +70,13 @@ Each tick it is told where the body is and where it looks, and says `GOES` (turn
 
 ## What the game must hand over
 
-Only the first is there, `world.Cubes`, and no creature uses it yet.
+The first three are there, and no creature uses them yet: `world.Finder` begins a search for one and takes it on in every tick.
 
 | What | How |
 |---|---|
-| The land | a `Cube` for each 16 blocks asked for, made from the blocks' real shapes: what is solid, what harms this body, water; the part of its block that a thin thing fills. `GONE` for a chunk that is not loaded, which must never be loaded for it |
-| Changes | another cube in place of the old one when a block changes, or a map that is thrown away after a few seconds |
-| Its share of a tick | `work(places)` with what is left of one budget for all creatures |
+| The land | a `Cube` for each 16 blocks asked for, made from the blocks' real shapes: what is solid, what harms this body, water; the part of its block that a thin thing fills. `GONE` for a chunk that is not loaded, which must never be loaded for it. `world.Cubes` makes them, `world.Land` keeps them for all creatures of a level |
+| Changes | another cube in place of the old one when a block changes: `Land.View.renew()`, which takes all of a map's cubes anew bit by bit, so that a change is in it within twenty ticks |
+| Its share of a tick | `work(places)` a little at a time, as long as its turn in the `Budget` lasts ([what it costs](way-finding-cost.md)) |
 | The body | a `Body` from the body file, whose keys for it are still to be written (`paces` and `boxes` are there) |
 | The moves | the real ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, until it is told `crossed()` |
 | The movement | the body moved along `course()` at `pace()` while it looks along `yaw()`, its box as `pose()` says, and where it came to told back the next tick |
