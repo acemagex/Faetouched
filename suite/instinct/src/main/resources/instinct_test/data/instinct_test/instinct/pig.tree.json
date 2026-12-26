@@ -26,6 +26,10 @@
     },
     "crossing": {
       "type": "crossing"
+    },
+    "go": {
+      "type": "told",
+      "word": "go"
     }
   },
   "states": {
@@ -39,6 +43,10 @@
         {
           "to": "come",
           "when": "has(caller)"
+        },
+        {
+          "to": "goes",
+          "when": "go and has(prey)"
         },
         {
           "to": "sees",
@@ -62,6 +70,10 @@
           "when": "has(caller)"
         },
         {
+          "to": "goes",
+          "when": "go and has(prey)"
+        },
+        {
           "to": "calm",
           "when": "not has(prey)"
         }
@@ -81,6 +93,32 @@
         {
           "to": "calm",
           "when": "empty < 40"
+        }
+      ]
+    },
+    "goes": {
+      "says": "Goes to whom it sees.",
+      "while": {
+        "pace": "walk",
+        "ways": [
+          "walk"
+        ]
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "prey"
+        }
+      ],
+      "go": [
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        },
+        {
+          "to": "calm",
+          "when": "not go or not has(prey) or going == 'arrived'"
         }
       ]
     },
@@ -140,7 +178,7 @@
       "go": [
         {
           "to": "calm",
-          "when": "not has(caller)"
+          "when": "not has(caller) and not go"
         }
       ]
     }

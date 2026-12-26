@@ -57,6 +57,7 @@ A creature whose body file has a `way` ([data formats](data-formats.md#the-body)
 - **No jumping.** A common creature's own step is 0.6 blocks, so it goes up slabs and stairs but no full block. It needs a step height of 1 for that, by its attribute or by a jump that is still to be built.
 - **No swimming.** It wades as deep as its body file says, and from deeper water it finds no way.
 - **`wander` and `stroll`** still go by the game's.
+- **No keeping to an area.** Its ways are not asked whether they lead out: only [the edge](in-the-game.md#facts) holds it, and it would walk against that. So give no `way` to a creature with an `area` yet.
 - **A box lower than the one it has now** is not thought of: a way that could be gone crouching is none.
 
 ## Tests

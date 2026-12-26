@@ -3974,7 +3974,7 @@
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-22",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [],
       "depends_on": [],
