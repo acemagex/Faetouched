@@ -1,6 +1,8 @@
 package dev.acemagex.instinct.way;
 
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.stream.IntStream;
 
 /**
  * The bare land round a creature's home: its height at every fourth block, each read once, a chunk at a time, and kept from then on.
@@ -30,6 +32,8 @@ public final class Surface {
     private final int deep;
     /** Chunk by chunk. The array itself is what is kept. */
     private final int[] heights;
+    /** The chunks in the order they are read: the home's first, and the nearest to it. */
+    private final int[] order;
     private int unread;
     private int next;
 
@@ -48,7 +52,9 @@ public final class Surface {
             Arrays.fill(heights, UNREAD);
         }
         for (int i = 0; i < size; i += SIDE * SIDE) if (heights[i] == UNREAD) unread++;
-        next = wide * deep / 2;
+        final int hx = chunk(x) - west;
+        final int hz = chunk(z) - north;
+        order = IntStream.range(0, wide * deep).boxed().sorted(Comparator.comparingInt(c -> (c % wide - hx) * (c % wide - hx) + (c / wide - hz) * (c / wide - hz))).mapToInt(c -> c).toArray();
     }
 
     private static int chunk(final double at) {
@@ -66,13 +72,19 @@ public final class Surface {
 
     /** Reads the next chunk that was not read yet, if it is there. One in a tick is little, and all of them would be felt. */
     public void more(final Land land) {
-        if (unread == 0) return;
-        do next = (next + 1) % (wide * deep); while (heights[next * SIDE * SIDE] != UNREAD);
-        final int cx = west + next % wide;
-        final int cz = north + next / wide;
-        if (!land.ready(cx, cz)) return;
-        for (int i = 0; i < SIDE * SIDE; i++) heights[next * SIDE * SIDE + i] = land.top(cx * 16 + i % SIDE * EVERY, cz * 16 + i / SIDE * EVERY);
-        unread--;
+        for (int i = 0; i < order.length && unread > 0; i++) {
+            final int c = order[next];
+            next = (next + 1) % order.length;
+            if (heights[c * SIDE * SIDE] != UNREAD) continue;
+            final int cx = west + c % wide;
+            final int cz = north + c / wide;
+            if (!land.ready(cx, cz)) return;
+            final int[] read = new int[SIDE * SIDE]; // whole or not at all: its first height says that it is read
+            for (int k = 0; k < read.length; k++) read[k] = land.top(cx * 16 + k % SIDE * EVERY, cz * 16 + k / SIDE * EVERY);
+            System.arraycopy(read, 0, heights, c * read.length, read.length);
+            unread--;
+            return;
+        }
     }
 
     /** The surface over a place, by what is read of the land about it; not a number where none is. */

@@ -2,6 +2,7 @@ package dev.acemagex.instinct;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.way.Surface;
@@ -84,6 +85,28 @@ class SurfaceTest {
         asked = 0;
         s.more(land((cx, cz) -> true, (x, z) -> 64));
         assertEquals(0, asked, "all is read");
+    }
+
+    /** A guardian just put down looks about itself first: the land beside its home must not be the last. */
+    @Test
+    void theNearestLandIsReadFirst() {
+        final Surface s = new Surface(-3, 1, 48, null);
+        for (int i = 0; i < 9; i++) s.more(land((cx, cz) -> true, (x, z) -> x < -8 ? 40 : 64));
+        for (int dx = -8; dx <= 8; dx += 4) for (int dz = -8; dz <= 8; dz += 4) assertEquals(dx < 0 ? 40 : 64, s.lowest(-3 + dx, 1 + dz), dx + ", " + dz);
+    }
+
+    /** A read that breaks off leaves its chunk unread, and nothing waits for it for ever. */
+    @Test
+    void aReadThatBreaksOffIsBegunAnew() {
+        final Surface s = new Surface(0, 0, 48, null);
+        assertThrows(IllegalStateException.class, () -> s.more(land((cx, cz) -> true, (x, z) -> {
+            if (asked == 6) throw new IllegalStateException("the chunk is gone");
+            return 64;
+        })));
+        assertEquals(64, s.unread());
+        for (int i = 0; i < 64; i++) s.more(land((cx, cz) -> true, (x, z) -> 70));
+        assertEquals(0, s.unread());
+        assertEquals(70, s.lowest(0, 0));
     }
 
     /** Land that is not there yet is no surface, holds up none of the rest, and is read once it is there. */

@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** The land as it lies there now, without its trees and its water. What was built on it is land too. */
+/** The land as it lies there now, without its trees and its water, frozen or not. What was built on it is land too. */
 record Bare(Level level) implements Surface.Land {
     /** What stands on the land and is none. */
     private static final TagKey<Block> TREES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("instinct", "not_land"));

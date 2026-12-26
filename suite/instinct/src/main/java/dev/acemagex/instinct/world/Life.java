@@ -112,6 +112,8 @@ public final class Life {
     private int leaves;
     /** The bare land about its home, for one with an area. */
     @Nullable Surface land;
+    /** Whether it was led out of its area, or came up outside, and has not been inside since: it walks home, and no floor puts it back. */
+    private boolean led;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
     @Nullable Float heading;
     /** When a way last said where it faces, which it must to go: nothing else turns it meanwhile. */
@@ -342,11 +344,14 @@ public final class Life {
         mob.setDeltaMovement(0, mob.getDeltaMovement().y, 0);
     }
 
-    /** So does its floor: one that fell through it, and stands, is put back where it last stood well. */
+    /** So does its floor: one that fell through it, and stands, is put back where it last stood well, or home if it never has. */
     private void keepsUp() {
-        final Area area = crossing != null || rising != null || !mob.onGround() || kept.loaded || kept.stood == null ? null : holdsIt();
-        if (area == null || !area.near(mob.getX(), mob.getY(), mob.getZ()) || mayBe(area, mob.position())) return;
-        final Vec3 well = new Stands(this).on(kept.stood, 1);
+        if (kept.loaded) return;
+        final Area area = rising != null ? null : holdsIt();
+        final boolean out = area == null || !mayBe(area, mob.position());
+        led = out && (led || area == null);
+        if (!out || led || crossing != null || !mob.onGround() || !area.near(mob.getX(), mob.getY(), mob.getZ())) return;
+        final Vec3 well = new Stands(this).on(kept.stood != null ? kept.stood : kept.home, 1);
         if (well == null) return;
         mob.getNavigation().stop();
         mob.teleportTo(well.x, well.y, well.z);

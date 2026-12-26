@@ -1119,9 +1119,24 @@ final class Rows {
                 }).after(25, () -> {
                     check(!state(pig[1]).equals("sees"), () -> "it sees one 6 under the land, and its area goes 5: " + plot.say());
                     check(life(pig[2]).kept.stood != null, () -> "it does not know where it stood: " + plot.say());
+                    check(!life(pig[2]).leadsOut(way(plot, 28, 7, 24, 7), null), () -> "a way over its land leads out");
+                    check(life(pig[2]).leadsOut(way(plot, 28, 7, 26, 0, 24, 7), null), () -> "a way under its floor leads nowhere out");
+                    check(!life(pig[1]).leadsOut(way(plot, 32, 0, 30, 0), null), () -> "one that lives below its own floor cannot go anywhere");
                     pig[2].moveTo(plot.at(26.5).x, Y + 8, plot.at(26.5).z + 2);
                 }).when("it to fall through its floor", 40, () -> pig[2].getY() < Y + 2, () -> { })
-                .when("it to be back where it stood", 40, () -> pig[2].position().distanceTo(plot.at(28.5).add(0, 7, 0)) < 0.6, () -> { });
+                .when("it to be back where it stood", 40, () -> pig[2].position().distanceTo(plot.at(28.5).add(0, 7, 0)) < 0.6, () -> {
+                    minds.call(pig[2], p[0].player);
+                    pig[2].moveTo(plot.at(26.5).x, Y + 8, plot.at(26.5).z + 2);
+                }).when("it to go down there called", 40, () -> pig[2].getY() < Y + 2, () -> { })
+                .after(15, () -> minds.call(pig[2], null))
+                .after(25, () -> check(pig[2].getY() < Y + 2, () -> "one that was led under its floor jumps home: " + plot.say()));
+    }
+
+    /** A way of the game's by the blocks above so many x and y of the plot. */
+    private static net.minecraft.world.level.pathfinder.Path way(final Plot plot, final int... at) {
+        final List<net.minecraft.world.level.pathfinder.Node> nodes = new ArrayList<>();
+        for (int i = 0; i < at.length; i += 2) nodes.add(new net.minecraft.world.level.pathfinder.Node(plot.origin.getX() + at[i], Y + 1 + at[i + 1], plot.origin.getZ() + 4));
+        return new net.minecraft.world.level.pathfinder.Path(nodes, nodes.getLast().asBlockPos(), true);
     }
 
     private static void cover(final Plot plot, final int fromX, final int toX, final int y, final BiFunction<Integer, Integer, Block> with) {

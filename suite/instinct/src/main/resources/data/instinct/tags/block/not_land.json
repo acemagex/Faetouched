@@ -8,8 +8,8 @@
     "minecraft:red_mushroom_block",
     "minecraft:mangrove_roots",
     "minecraft:bamboo",
+    "minecraft:ice",
     { "id": "#dynamictrees:stripped_branches", "required": false },
-    { "id": "#dynamictrees:fungus_caps", "required": false },
     { "id": "#dynamictrees:roots", "required": false }
   ]
 }
