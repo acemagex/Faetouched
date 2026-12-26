@@ -30,6 +30,11 @@ public final class Instinct {
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Kept>> KEPT = ATTACHMENTS.register("mind", Kept::type);
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Look>> LOOK = ATTACHMENTS.register("look", Look::type);
 
+    /** How creatures look, for whoever draws them or is held by one. */
+    public static AttachmentType<Look> look() {
+        return LOOK.get();
+    }
+
     public Instinct(final IEventBus bus, final ModContainer container) {
         ATTACHMENTS.register(bus);
         final Minds minds = new Minds(KEPT, LOOK);

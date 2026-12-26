@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "creature": "minecraft:polar_bear",
+  "says": "The test leader: senses a player, stands, and gores where it is when told to.",
+  "body": "bear.body.json",
+  "start": "calm",
+  "facts": {
+    "prey": {
+      "type": "player_near",
+      "stands": 24,
+      "crouches": 24,
+      "keeps_within": 40
+    },
+    "told": {
+      "type": "told",
+      "word": "gore"
+    },
+    "since": {
+      "type": "since_state",
+      "state": "gore"
+    },
+    "turn": {
+      "type": "my_turn",
+      "attack": "gore"
+    },
+    "part": {
+      "type": "my_part"
+    },
+    "leader": {
+      "type": "leader"
+    },
+    "size": {
+      "type": "group_size"
+    },
+    "calls": {
+      "type": "told",
+      "word": "call"
+    },
+    "calls_all": {
+      "type": "told",
+      "word": "call_all"
+    },
+    "helpers": {
+      "type": "helpers"
+    },
+    "howled": {
+      "type": "since_call",
+      "call": "hunt"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "call_all",
+          "when": "calls_all and helpers < 9"
+        },
+        {
+          "to": "call",
+          "when": "calls and helpers < 9"
+        },
+        {
+          "to": "hunt",
+          "when": "has(prey)"
+        }
+      ]
+    },
+    "call": {
+      "says": "Howls, and calls in ocelots.",
+      "rest": 60,
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "play",
+          "clip": "howl",
+          "call": "hunt"
+        },
+        {
+          "type": "summon",
+          "kind": "minecraft:ocelot",
+          "many": 3,
+          "most": 4,
+          "after": 20,
+          "every": 10,
+          "near": 6,
+          "within": 12,
+          "clear_of": 6,
+          "leave_after": 200,
+          "leave_beyond": 12,
+          "leave_most": 100
+        }
+      ],
+      "then": "calm"
+    },
+    "call_all": {
+      "says": "Howls, and calls in ocelots from wherever they can come: near, farther off, or out of the ground.",
+      "rest": 60,
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "play",
+          "clip": "howl",
+          "call": "hunt"
+        },
+        {
+          "type": "summon",
+          "kind": "minecraft:ocelot",
+          "many": 3,
+          "most": 4,
+          "after": 20,
+          "every": 10,
+          "near": 6,
+          "within": 8,
+          "clear_of": 6,
+          "farther": 12,
+          "rises": 10,
+          "leave_after": 200,
+          "leave_beyond": 12,
+          "leave_most": 100
+        }
+      ],
+      "then": "calm"
+    },
+    "hunt": {
+      "says": "Stands and hunts.",
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(prey)"
+        },
+        {
+          "to": "gore",
+          "when": "told and since > 60 and turn"
+        }
+      ]
+    },
+    "gore": {
+      "says": "Gores the air before it.",
+      "commits": true,
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "hold_turn",
+          "attack": "gore"
+        },
+        {
+          "type": "play",
+          "clip": "gore"
+        },
+        {
+          "type": "hit",
+          "who": "prey",
+          "within": 3,
+          "at": "hook",
+          "until": "hook_end",
+          "damage": 6
+        }
+      ],
+      "then": "hunt",
+      "otherwise": "hunt"
+    }
+  }
+}

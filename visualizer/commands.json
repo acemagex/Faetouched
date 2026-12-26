@@ -250,8 +250,10 @@
         { "cmd": "/instinct log <creature>", "does": "Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct tell <creature> <word> [true|false]", "does": "Tells a creature a word its file listens for, or takes it back.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct call <creature> [true|false]", "does": "You are its caller, for a file that comes when called; or nobody is.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct groups <true|false>", "does": "Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct rise <creature>", "does": "It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only out of solid blocks.", "side": "server", "op": 2, "use": "check", "example": "/instinct rise @n[type=faetouched:hound]" },
         { "cmd": "/instinct cost", "does": "What all minds took of the server's time in the last ten seconds.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|cost", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
+        { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|pack|pack-lost|pack-alone|cost", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
       ]
     },
     {
@@ -399,9 +401,12 @@
         { "cmd": "/leshy walk|jog|sprint", "does": "The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy jump", "does": "The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy gore|grab|miss", "does": "Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy course [off]", "does": "Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy auto", "does": "It does as it likes again: hunts, comes to whom it was called by, or strolls.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy alone", "does": "The nearest Leshy calls no hounds as it begins to hunt, until auto.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy info", "does": "Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/leshy remove", "does": "Removes every Leshy within 64 blocks.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy hounds [count]", "does": "Puts three placeholder hounds beside the nearest Leshy, or up to eight.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy remove", "does": "Removes every Leshy within 64 blocks, and every hound.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/fttrees", "does": "Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/structuredev save|list <structure>", "does": "Saves a Structure Dev structure's pieces to disk, or lists them.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/testworld start [<tests>]", "does": "Runs the test world's tests (`all`, one id, or several joined by commas).", "side": "server", "op": 2, "use": "check" },
