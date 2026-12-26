@@ -5,7 +5,7 @@ package dev.acemagex.heddle.client.effect;
  * thread's own time, moving and writing out the sprites; what the graphics card spends is not in it. Client thread only.
  * Internal.
  */
-public final class EffectBudget {
+final class EffectBudget {
 
     /** A clock for one thing: how long its sprites took. */
     static final class Meter {
@@ -26,22 +26,6 @@ public final class EffectBudget {
     private static final double FAR = 96;
 
     private EffectBudget() {
-    }
-
-    /**
-     * What each emitter of a moment may have, of the most that all may have together: its own most where that is less than an
-     * equal share, and what it leaves goes to the others.
-     */
-    public static int[] shares(final int most, final int[] own) {
-        final int[] out = new int[own.length];
-        final Integer[] smallestFirst = java.util.stream.IntStream.range(0, own.length).boxed().sorted(java.util.Comparator.comparingInt(i -> own[i])).toArray(Integer[]::new);
-        int left = Math.max(0, most);
-        for (int k = 0; k < own.length; k++) {
-            final int i = smallestFirst[k];
-            out[i] = Math.min(Math.max(0, own[i]), left / (own.length - k));
-            left -= out[i];
-        }
-        return out;
     }
 
     /**

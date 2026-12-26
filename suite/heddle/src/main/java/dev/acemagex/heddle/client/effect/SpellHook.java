@@ -16,8 +16,8 @@ public interface SpellHook {
     /** Makes one moment ready to be played as often as asked, in a cast's colours; 0 is none. */
     Object ready(CompoundTag fx, int gem, int wood);
 
-    /** Starts what {@link #ready} made, with at most so many particles at once. */
-    Played start(Object ready, ClientLevel level, int most, Where where);
+    /** Starts what {@link #ready} made. */
+    Played start(Object ready, ClientLevel level, Where where);
 
     /** Where a moment is while it plays. */
     interface Where {
@@ -48,5 +48,8 @@ public interface SpellHook {
 
         /** Lets nothing more go; what is in the air lives out its life. */
         void finish();
+
+        /** Takes away also what is in the air. */
+        void end();
     }
 }

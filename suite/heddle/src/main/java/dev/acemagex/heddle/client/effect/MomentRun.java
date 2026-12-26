@@ -70,6 +70,8 @@ public final class MomentRun {
     SpellHook.@Nullable Played spell;
     /** How many ticks a spell file's moment goes on that isn't held; 0 for any other run. */
     int lasts;
+    /** How many ticks ago Photon was told to let nothing more go. */
+    int after;
     /** Whether it shows the plain mark, since what was asked for can't be played. */
     boolean mark;
 

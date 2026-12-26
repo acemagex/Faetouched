@@ -96,7 +96,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     private static DataResult<CompoundTag> project(final Resource from) {
         try (java.io.BufferedReader r = from.openAsReader()) {
             return SpellFile.parse(r.lines().collect(java.util.stream.Collectors.joining("\n")));
-        } catch (final java.io.IOException | java.io.UncheckedIOException e) {
+        } catch (final java.io.IOException | RuntimeException e) {   // one file must not end the whole reload
             return DataResult.error(() -> "it could not be opened: " + e.getMessage());
         }
     }
@@ -107,7 +107,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
 
     /** Told once of each effect until the files are read again; what is seen meanwhile is the plain mark. */
     private static void unplayable(final ResourceLocation effect, final String why) {
-        LOG.error("Heddle: effect {} can't be played, so a plain mark shows: {} (assets/{}/{}/{}{})", effect, why, effect.getNamespace(), FOLDER, effect.getPath(), SpellFile.ENDING);
+        LOG.error("Heddle: effect {} can't be played, so a plain mark shows: {} (it belongs in assets/{}/{}/{}, as {} or .json)", effect, why, effect.getNamespace(), FOLDER, effect.getPath(), SpellFile.ENDING);
         chat(effect + " can't be played, so a plain mark shows: " + why);
     }
 
@@ -179,7 +179,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
                 refused.entrySet().stream().filter(e -> c.effects().containsKey(e.getKey()) || c.spells().containsKey(e.getKey()) || !e.getValue().equals(whyBefore.get(e.getKey()))).map(e -> e.getKey() + ": " + e.getValue()))
                 .collect(java.util.stream.Collectors.joining("; "));
         whyBefore = refused;
-        if (!whys.isEmpty()) chat("Not read, so the last good form plays on: " + whys);
+        if (!whys.isEmpty()) chat("Not read, and what was read of it before plays on: " + whys);
     }
 
     LayeredEffects layered() {

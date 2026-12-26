@@ -50,6 +50,9 @@ public final class LayeredEffects {
     /** What a moment shows that can't be played: a layered effect of Heddle's own, that a resource pack may replace. */
     public static final ResourceLocation MARK = ResourceLocation.fromNamespaceAndPath("heddle", "plain_mark");
 
+    /** How long what a spell file has let go may stay in the air, in ticks; none is made to stay so long. */
+    private static final int LAST = 400;
+
     private Map<ResourceLocation, LayeredEffect> files = Map.of();
     private final List<MomentRun> runs = new ArrayList<>();
     private final Set<String> told = new HashSet<>();
@@ -118,7 +121,7 @@ public final class LayeredEffects {
     private Optional<MomentRun> begin(final Ask ask) {
         if (ask.moment().isPresent() && spells.has(ask.file())) return spells.why(ask.file()).map(why -> mark(ask, why)).orElseGet(() -> spell(ask, ask.moment().get()));
         final LayeredEffect file = files.get(ask.file());
-        if (file == null) return ask.moment().isPresent() ? mark(ask, "there is no effect file of that name that could be read") : Optional.empty();
+        if (file == null) return ask.moment().isPresent() ? mark(ask, "there is no effect file of that name, with moments, that could be read") : Optional.empty();
         final List<EffectLayer> layers = ask.moment().isPresent() ? file.moments().getOrDefault(ask.moment().get(), List.of()) : file.plain();
         // a moment with no layers of its own may still have a fade to come after it
         return layers.isEmpty() && ask.moment().filter(file::fadesAfter).isEmpty() ? Optional.empty() : run(ask, layers);
@@ -137,10 +140,21 @@ public final class LayeredEffects {
     /** What was asked for can't be played: the plain mark in its stead, and the words, once. */
     private Optional<MomentRun> mark(final Ask ask, final String why) {
         spells.tell(ask.file(), why);
-        final LayeredEffect mark = files.get(MARK);
-        final Optional<MomentRun> run = run(ask, mark == null ? List.of() : mark.moments().getOrDefault(ask.moment().orElse(EffectMoment.IMPACT), List.of()));
+        final Optional<MomentRun> run = run(ask, markOf(ask));
         run.ifPresent(r -> r.mark = true);
         return run;
+    }
+
+    private List<EffectLayer> markOf(final Ask ask) {
+        final LayeredEffect mark = files.get(MARK);
+        return mark == null ? List.of() : mark.moments().getOrDefault(ask.moment().orElse(EffectMoment.IMPACT), List.of());
+    }
+
+    /** A run that is held could not go on: the mark in it, for as long as it is held. */
+    private void mark(final MomentRun run, final String why) {
+        spells.tell(run.ask.file(), why);
+        run.mark = true;
+        for (final EffectLayer l : markOf(run.ask)) cloud(run, l).ifPresent(c -> put(run, c));
     }
 
     /** Whether the fade follows a run's moment by itself. */
@@ -213,7 +227,7 @@ public final class LayeredEffects {
         for (final MomentRun run : List.copyOf(runs)) {
             run.refresh(clock);
             photon(run);
-            spells.tick(run, this::clock);
+            spells.tick(run, this::clock).ifPresent(why -> mark(run, why));
             if (run.over() && !run.faded) {
                 run.faded = true;
                 run.stop();
@@ -227,6 +241,7 @@ public final class LayeredEffects {
             }
             clouds(run);
             for (final LayerCloud c : run.clouds) n += c.sprites();
+            if (run.faded && run.spell != null && ++run.after > LAST) spells.end(run);
             if (run.faded && run.clouds.isEmpty() && !spells.alive(run)) runs.remove(run);
         }
         live = n;

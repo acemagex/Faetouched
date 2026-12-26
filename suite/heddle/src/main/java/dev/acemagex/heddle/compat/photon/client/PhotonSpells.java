@@ -10,10 +10,12 @@ import com.lowdragmc.photon.client.gameobject.IFXObject;
 import com.lowdragmc.photon.client.gameobject.emitter.Emitter;
 import com.lowdragmc.photon.client.gameobject.emitter.data.number.NumberFunction;
 import com.lowdragmc.photon.client.gameobject.emitter.data.number.color.HDRGradient;
+import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleConfig;
 import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleEmitter;
+import com.lowdragmc.photon.client.gameobject.light.FogVolumeObject;
 import com.lowdragmc.photon.client.gameobject.light.LightObject;
 import com.lowdragmc.photon.gui.editor.FXProject;
-import dev.acemagex.heddle.client.effect.EffectBudget;
+import dev.acemagex.heddle.api.EffectRun;
 import dev.acemagex.heddle.client.effect.MomentRun;
 import dev.acemagex.heddle.client.effect.SpellHook;
 import dev.acemagex.heddle.effect.SpellColour;
@@ -53,7 +55,7 @@ final class PhotonSpells implements SpellHook {
         // What Photon does not know it leaves out, or reads as 0, without a throw. It can't write a kind that it doesn't know either.
         final Set<String> lost = kinds(fx, new TreeSet<>());
         lost.removeAll(kinds(made.serializeNBT(registries), new TreeSet<>()));
-        if (!lost.isEmpty()) throw new IllegalStateException("this Photon doesn't know " + String.join(", ", lost));
+        if (!lost.isEmpty()) throw new IllegalStateException("this Photon doesn't know " + String.join(", ", outer(fx, lost, new TreeSet<>())));
         final int objects = fx.getCompound("fxData").getList("fxObjects", Tag.TAG_COMPOUND).size();
         final int read = made.getFxData().objects().size();
         if (read != objects) throw new IllegalStateException("of its " + objects + " objects this Photon reads " + read);
@@ -67,6 +69,17 @@ final class PhotonSpells implements SpellHook {
             for (final String key : c.getAllKeys()) kinds(c.get(key), into);
         } else if (tag instanceof final ListTag l) {
             for (final Tag t : l) kinds(t, into);
+        }
+        return into;
+    }
+
+    /** Of the kinds that are lost, those that lie in no other lost one: the rest went with them, and Photon may know it well. */
+    private static Set<String> outer(final Tag tag, final Set<String> lost, final Set<String> into) {
+        if (tag instanceof final CompoundTag c) {
+            if (c.contains("data") && lost.contains(c.getString("type"))) into.add(c.getString("type"));
+            else for (final String key : c.getAllKeys()) outer(c.get(key), lost, into);
+        } else if (tag instanceof final ListTag l) {
+            for (final Tag t : l) outer(t, lost, into);
         }
         return into;
     }
@@ -85,10 +98,10 @@ final class PhotonSpells implements SpellHook {
     }
 
     @Override
-    public Played start(final Object ready, final ClientLevel level, final int most, final Where where) {
+    public Played start(final Object ready, final ClientLevel level, final Where where) {
         final FXRuntime runtime = ((FX) ready).createRuntime();
         try {
-            return new Playing(runtime, level, most, where);
+            return new Playing(runtime, level, where);
         } catch (final RuntimeException | LinkageError e) {
             runtime.destroy(true);   // nothing half begun is left behind
             throw e;
@@ -111,28 +124,37 @@ final class PhotonSpells implements SpellHook {
         private float rate = 1;
         private float age;
 
-        Playing(final FXRuntime runtime, final ClientLevel level, final int most, final Where where) {
+        Playing(final FXRuntime runtime, final ClientLevel level, final Where where) {
             this.runtime = runtime;
             this.level = level;
             this.where = where;
             put(where.at(1));
             runtime.emit(this);
             // Only now: emit() puts every object back to what its file says, and what was set before it is lost without a word
-            final List<ParticleEmitter> emitters = new ArrayList<>();
-            int longest = (int) Math.ceil(runtime.getTimelinePlayer().getDuration());
+            float longest = (float) runtime.getTimelinePlayer().getDuration();
             for (final IFXObject o : runtime.objects.values()) {
-                if (o instanceof final ParticleEmitter p) emitters.add(p);
                 if (runtime.isSubEmitterTemplate(o.id())) continue;   // another emitter plays it, for as long as that one says
-                if (o instanceof final Emitter e) longest = Math.max(longest, e.getStartDelay() + e.getLifetime());
-                if (o instanceof final LightObject l) {
-                    longest = Math.max(longest, l.config.getLifetime());
-                    lights.add(new Lit(l, l.runtime().range.get()));
-                }
+                longest = Math.max(longest, once(o));
+                if (o instanceof final LightObject l) lights.add(new Lit(l, l.runtime().range.get()));
             }
-            length = longest;
-            final int[] caps = EffectBudget.shares(most, emitters.stream().mapToInt(e -> e.config.getMaxParticles()).toArray());
-            for (int i = 0; i < caps.length; i++) emitters.get(i).runtime().maxParticles.set(caps[i]);
+            length = (int) Math.ceil(Math.min(longest, EffectRun.MAX_TICKS));
             widen();
+        }
+
+        /** The ticks an object takes to go through once; 0 for one with no time of its own, as a force field. */
+        private static float once(final IFXObject o) {
+            return switch (o) {
+                case ParticleEmitter p -> {
+                    final NumberFunction late = p.runtime().startDelay.get();   // a chance delay is as long as it may be
+                    final float delay = p.runtime().getDelayMode() == ParticleConfig.DelayMode.Emitter ? Math.max(late.getFloat(0, () -> 0F), late.getFloat(0, () -> 1F)) : 0;
+                    final float speed = p.runtime().simulationSpeed.get();
+                    yield (Math.max(0, delay) + p.getLifetime()) / (speed > 0 ? speed : 1);
+                }
+                case Emitter e -> e.getStartDelay() + e.getLifetime();
+                case LightObject l -> l.config.getLifetime();
+                case FogVolumeObject f -> f.config.getLifetime();
+                default -> 0;
+            };
         }
 
         /** A moment is made pointing up, and one block long where it spans two points. */
@@ -207,6 +229,11 @@ final class PhotonSpells implements SpellHook {
         @Override
         public void finish() {
             runtime.destroy(false);
+        }
+
+        @Override
+        public void end() {
+            runtime.destroy(true);
         }
     }
 }

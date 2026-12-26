@@ -30,7 +30,7 @@ public final class SpellEffects {
     /** How many moments are kept ready: a spell has six at most, for each pair of gem and wood. */
     private static final int READY = 256;
 
-    private record Key(SpellFile file, EffectMoment moment, int gem, int wood) { }
+    private record Key(SpellFile file, EffectMoment moment, boolean line, int gem, int wood) { }
 
     private final Supplier<Optional<SpellHook>> hook;
     private final BiConsumer<ResourceLocation, String> words;
@@ -59,6 +59,8 @@ public final class SpellEffects {
         if (photon.isEmpty()) return DataResult.error(() -> "Photon, which plays it, isn't there");
         try {
             return SpellFile.read(photon.get().effect(project));
+        } catch (final IllegalStateException e) {   // refused in words, which are told where the file is named
+            return DataResult.error(() -> String.valueOf(e.getMessage()));
         } catch (final RuntimeException | LinkageError e) {
             LOG.error("Heddle: Photon could not read a spell file", e);
             return DataResult.error(() -> "Photon could not read it: " + e.getMessage());
@@ -85,7 +87,8 @@ public final class SpellEffects {
         });
         files = Map.copyOf(out);
         told.clear();
-        ready.keySet().removeIf(k -> !files.containsValue(k.file()));
+        // at a resource reload everything: what is ready may hold a shader or a picture as it was before
+        ready.keySet().removeIf(k -> !keep || !files.containsValue(k.file()));
         return refused;
     }
 
@@ -120,8 +123,9 @@ public final class SpellEffects {
             final SpellHook photon = hook.get().orElseThrow(() -> new IllegalStateException("Photon isn't there"));
             final int gem = run.ask.gem();
             final int wood = run.ask.wood();
-            final Object made = ready.computeIfAbsent(new Key(file, moment, gem, wood), k -> photon.ready(part.fx(), gem, wood));
-            run.spell = photon.start(made, run.level, part.most(), where(run, clock));
+            final boolean line = run.now().to().isPresent();
+            final Object made = ready.computeIfAbsent(new Key(file, moment, line, gem, wood), k -> photon.ready(line ? part.line() : part.fx(), gem, wood));
+            run.spell = photon.start(made, run.level, where(run, clock));
             run.lasts = part.length() > 0 ? part.length() : run.spell.length();
             // a wind-up made for so many ticks is full as the spell is cast, however long that takes
             if (moment == EffectMoment.CHARGE && part.length() > 0 && run.ask.ticks() > 0) run.spell.rate(part.length() / (float) run.toCome());
@@ -173,11 +177,12 @@ public final class SpellEffects {
         }
     }
 
-    /** Once a client tick: a moment that is held begins again when the game has thrown its particles away. */
-    void tick(final MomentRun run, final LongSupplier clock) {
-        if (run.ask.ticks() == 0 || run.over() || !asked(run, SpellHook.Played::lost, false)) return;
+    /** Once a client tick: a moment that is held begins again when the game has thrown its particles away. Gives why, where it can't. */
+    Optional<String> tick(final MomentRun run, final LongSupplier clock) {
+        if (run.spell == null || run.ask.ticks() == 0 || run.over()) return Optional.empty();
+        if (!asked(run, SpellHook.Played::lost, false)) return run.spell == null ? why(run.ask.file()) : Optional.empty();
         final SpellFile now = files.get(run.ask.file());
-        if (now != null && now.parts().containsKey(run.ask.moment().orElseThrow())) play(run, clock);
+        return now == null || !now.parts().containsKey(run.ask.moment().orElseThrow()) || play(run, clock) ? Optional.empty() : why(run.ask.file());
     }
 
     boolean alive(final MomentRun run) {
@@ -186,6 +191,15 @@ public final class SpellEffects {
 
     int sprites(final MomentRun run) {
         return asked(run, SpellHook.Played::sprites, 0);
+    }
+
+    /** Takes away what is still in the air: Photon keeps what a file has frozen, or slowed to nearly nothing, for as long as the world. */
+    void end(final MomentRun run) {
+        asked(run, p -> {
+            p.end();
+            return true;
+        }, false);
+        run.spell = null;
     }
 
     void finish(final MomentRun run) {

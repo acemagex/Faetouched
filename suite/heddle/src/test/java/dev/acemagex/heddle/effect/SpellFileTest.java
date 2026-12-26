@@ -1,5 +1,6 @@
 package dev.acemagex.heddle.effect;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -130,11 +131,14 @@ class SpellFileTest {
     @Test
     void aMomentWithNoNumberHasTheUsualCapAndASwitchedOffOneIsNotThere() {
         object("spell_moment", "impact", "", "moment: \"impact\"");
-        object("spell_moment", "fade", "", "moment: \"fade\", enabled: 0b");
+        object("spell_moment", "fade", "", "moment: \"fade\", _additional: {enabled: 0b}");
         final SpellFile f = read();
         assertEquals(SpellFile.MOST, f.parts().get(EffectMoment.IMPACT).most());
         assertEquals(java.util.Set.of(EffectMoment.IMPACT), f.parts().keySet());
         assertFalse(f.fadesAfter(EffectMoment.IMPACT));
+        objects.clear();
+        object("spell_moment", "fade", "", "moment: \"fade\", _additional: {enabled: 0b}");
+        refused("switched off");
     }
 
     @Test
@@ -207,8 +211,19 @@ class SpellFileTest {
         emitter("smoke", "fade", "simulationSpace: \"Local\", customSpace: \"" + id("sparks") + "\", subEmitters: {_enable: 1b, emitters: {payload: [{targetType: \"Resource\", fxLocation: \"\", hierarchyTarget: \""
                 + id("sparks") + "\"}], uid: 1}}");
         read();
+        emitter("drift", "fade", "velocityOverLifetime: {_enable: 1b, space: \"World\", customSpace: \"" + id("sparks") + "\"}, physics: {gravitySpace: \"World\", gravityCustomSpace: \"" + id("sparks") + "\"}");
+        read();
         emitter("mist", "fade", "simulationSpace: \"Custom\", customSpace: \"" + id("sparks") + "\"");
         refused("\"mist\"");
+    }
+
+    @Test
+    void aSpaceOfItsOwnInAnotherMomentIsRefusedWhateverItsSettingIsCalled() {
+        moment("impact");
+        moment("fade");
+        emitter("sparks", "impact", "");
+        emitter("drift", "fade", "velocityOverLifetime: {_enable: 1b, space: \"Custom\", customSpace: \"" + id("sparks") + "\"}");
+        refused("\"drift\"", "fade", "impact");
     }
 
     @Test
@@ -270,6 +285,30 @@ class SpellFileTest {
         assertTrue(tracks(f.parts().get(EffectMoment.IMPACT).fx()).toString().contains("x:boom"));
         tracks.add(snbt(sound));
         refused("audio", "\"boom\"", "group");
+        tracks.clear();
+        track("group", "", "name: \"Linger\", children: [" + sound + "]");
+        refused("audio", "\"boom\"", "linger", "no Spell moment");
+    }
+
+    @Test
+    void aTrackThatMovesTheWholeProjectIsRefusedAndOneOfAnObjectThatIsGoneGoesByItsGroup() {
+        moment("impact");
+        final CompoundTag whole = snbt("{name: \"spin\"}");
+        whole.putUUID("target", UUID.fromString(TOP));
+        tracks.add(track("animation", "", whole));
+        refused("animation", "\"spin\"", "whole project");
+        tracks.clear();
+        final CompoundTag sound = snbt("{name: \"boom\", clips: [{start: 0.0d, duration: 5.0d, sound: \"x:boom\"}]}");
+        sound.putUUID("target", UUID.fromString(id("gone")));
+        tracks.add(track("audio", "", sound.copy()));
+        refused("audio", "\"boom\"", "group");
+        tracks.clear();
+        final CompoundTag group = snbt("{name: \"impact\"}");
+        final ListTag children = new ListTag();
+        children.add(track("audio", "", sound.copy()));
+        group.put("children", children);
+        tracks.add(track("group", "", group));
+        assertTrue(tracks(read().parts().get(EffectMoment.IMPACT).fx()).toString().contains("x:boom"));
     }
 
     @Test
@@ -317,6 +356,42 @@ class SpellFileTest {
     void textThatIsNoProjectSaysSo() {
         assertTrue(SpellFile.parse("{ data: ").error().isPresent());
         assertTrue(SpellFile.parse((char) 0xFEFF + "{}").result().isPresent());
+    }
+
+    @Test
+    void alongALineOnlyThePlacesOfSpritesAreStretched() {
+        moment("flight");
+        emitter("tail", "flight", "scalingMode: \"Hierarchy\"");
+        emitter("sparks", "flight", "scalingMode: \"Local\"");
+        final SpellFile.Part p = read().parts().get(EffectMoment.FLIGHT);
+        assertEquals(List.of("Shape", "Local"), modes(p.line()), "one that takes no size from above it is left as it is");
+        assertEquals(List.of("Hierarchy", "Local"), modes(p.fx()));
+    }
+
+    @Test
+    void aMomentsMostIsSharedOutAndNothingOfItLost() {
+        assertArrayEquals(new int[] {100, 100}, SpellFile.shares(200, new int[] {2000, 2000}));
+        assertArrayEquals(new int[] {170, 30}, SpellFile.shares(200, new int[] {2000, 30}), "what one leaves goes to the other");
+        assertArrayEquals(new int[] {10, 20}, SpellFile.shares(200, new int[] {10, 20}), "none gets more than its own");
+        assertArrayEquals(new int[] {33, 33, 34}, SpellFile.shares(100, new int[] {500, 500, 500}));
+        assertArrayEquals(new int[] {0, 0}, SpellFile.shares(0, new int[] {5, 5}));
+        assertArrayEquals(new int[0], SpellFile.shares(200, new int[0]));
+    }
+
+    @Test
+    void aMomentsMostIsWrittenIntoItsEmitters() {
+        moment("impact");
+        emitter("sparks", "impact", "maxParticles: 2000");
+        emitter("ring", "impact", "maxParticles: 10");
+        final SpellFile.Part p = read().parts().get(EffectMoment.IMPACT);
+        assertEquals(60, p.most());
+        assertEquals(List.of(50, 10), p.fx().getCompound("fxData").getList("fxObjects", Tag.TAG_COMPOUND).stream()
+                .map(t -> ((CompoundTag) t).getCompound("data").getCompound("config")).filter(c -> c.contains("maxParticles")).map(c -> c.getInt("maxParticles")).toList());
+    }
+
+    private static List<String> modes(final CompoundTag fx) {
+        return fx.getCompound("fxData").getList("fxObjects", Tag.TAG_COMPOUND).stream()
+                .map(t -> ((CompoundTag) t).getCompound("data").getCompound("config").getString("scalingMode")).filter(s -> !s.isEmpty()).toList();
     }
 
     @Test

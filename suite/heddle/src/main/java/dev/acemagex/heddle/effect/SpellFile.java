@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One spell's effects in one file: a project saved by Photon's editor as text, in which every object lies under a "Spell moment"
@@ -38,6 +39,9 @@ public final class SpellFile {
     public static final int MOST = 200;
 
     static final String MOMENT = "spell_moment";
+    private static final String PARTICLES = "particle_emitter";
+    /** What Photon lets an emitter have whose file says nothing. */
+    private static final int PHOTONS_MOST = 2000;
     private static final String TOP = "00000000-0000-0000-0000-000000000000";
     /** The tracks that move an object, and so do nothing without one. */
     private static final Set<String> OF_AN_OBJECT = Set.of("activator", "animation", "speed", "control");
@@ -61,6 +65,19 @@ public final class SpellFile {
             } catch (final IOException e) {
                 throw new UncheckedIOException(e);
             }
+        }
+
+        /**
+         * The effect as {@link #fx()} gives it, to be stretched between two points. Photon by default draws a sprite out as it
+         * stretches its emitter, upwards on the screen whichever way the line runs; so here only where sprites begin is stretched.
+         */
+        public CompoundTag line() {
+            final CompoundTag fx = fx();
+            for (final Tag t : fx.getCompound("fxData").getList("fxObjects", Tag.TAG_COMPOUND)) {
+                final CompoundTag config = ((CompoundTag) t).getCompound("data").getCompound("config");
+                if (config.getString("scalingMode").equals("Hierarchy")) config.putString("scalingMode", "Shape");
+            }
+            return fx;
         }
 
         /** The most particles it may show at once, all its emitters together. */
@@ -116,7 +133,7 @@ public final class SpellFile {
         if (text.isBlank()) return DataResult.error(() -> "the file is empty");
         try {
             return DataResult.success(TagParser.parseTag(text.startsWith(String.valueOf((char) 0xFEFF)) ? text.substring(1) : text));
-        } catch (final CommandSyntaxException e) {
+        } catch (final CommandSyntaxException | RuntimeException e) {
             return DataResult.error(() -> "it is no saved project: " + e.getMessage());
         }
     }
@@ -145,12 +162,13 @@ public final class SpellFile {
             throw new Refused("its timeline has sections, which belong to the whole file and not to a moment; take them out");
         }
         final ListTag tracks = timeline.getList("tracks", Tag.TAG_COMPOUND);
-        homeless(tracks);
+        homeless(tracks, null, moments.keySet(), owner);
         final Map<EffectMoment, Part> out = new EnumMap<>(EffectMoment.class);
         moments.forEach((m, top) -> {
             if (off(top.data())) return;   // switched off in the editor: as if it were not there
             final CompoundTag fxData = new CompoundTag();
-            fxData.put("fxObjects", under(all, m, top, owner));
+            final int most = top.data().contains("most") ? Math.max(0, top.data().getInt("most")) : MOST;
+            fxData.put("fxObjects", capped(under(all, m, top, owner), most));
             final ListTag mine = tracks(tracks, m, null, owner);
             if (!mine.isEmpty()) {
                 final CompoundTag t = new CompoundTag();
@@ -159,7 +177,7 @@ public final class SpellFile {
             }
             final CompoundTag fx = new CompoundTag();
             fx.put("fxData", fxData);
-            out.put(m, new Part(fx, top.data().contains("most") ? Math.max(0, top.data().getInt("most")) : MOST, Math.max(0, top.data().getInt("length"))));
+            out.put(m, new Part(fx, most, Math.max(0, top.data().getInt("length"))));
         });
         if (out.isEmpty()) throw new Refused("every Spell moment in it is switched off");
         return out;
@@ -220,7 +238,7 @@ public final class SpellFile {
             SpellColour.check(c, t.shown());
             return;
         }
-        if (c.contains("hierarchyTarget") && c.getString("targetType").equals("Resource") && !c.getString("fxLocation").isBlank()) {
+        if (c.contains("hierarchyTarget") && !c.getString("targetType").equals("Hierarchy") && !c.getString("fxLocation").isBlank()) {
             throw new Refused("a sub-emitter of " + t.shown() + " plays another effect, " + c.getString("fxLocation") + ", past the spell's colours; copy its objects in instead");
         }
         for (final String key : c.getAllKeys()) {
@@ -234,8 +252,12 @@ public final class SpellFile {
 
     /** A pointer that another setting leaves without a use: the editor keeps it, and it does nothing. */
     private static boolean idle(final CompoundTag in, final String key) {
-        return key.equals("customSpace") && in.contains("simulationSpace") && !in.getString("simulationSpace").equals("Custom")
+        return key.equals("customSpace") && (unlike(in, "simulationSpace") || unlike(in, "space")) || key.equals("gravityCustomSpace") && unlike(in, "gravitySpace")
                 || key.equals("hierarchyTarget") && !in.getString("targetType").equals("Hierarchy");
+    }
+
+    private static boolean unlike(final CompoundTag in, final String space) {
+        return in.contains(space) && !in.getString(space).equals("Custom");
     }
 
     /** Each moment plays by itself, so what points at an object of another finds nothing there. */
@@ -245,8 +267,35 @@ public final class SpellFile {
         if (there != null && there != here) throw new Refused(from.shown() + " of the " + here.word() + " points at an object of the " + there.word() + "; each moment plays by itself");
     }
 
+    /** Photon writes the switch only where it is off, among what an object adds to its settings. */
     private static boolean off(final CompoundTag data) {
-        return data.contains("enabled") && !data.getBoolean("enabled");
+        final CompoundTag more = data.getCompound("_additional");
+        return more.contains("enabled") && !more.getBoolean("enabled");
+    }
+
+    /** Shares a moment's most out among its emitters, in their own settings: so it holds also when the timeline starts one anew. */
+    private static ListTag capped(final ListTag objects, final int most) {
+        final List<CompoundTag> emitters = new ArrayList<>();
+        for (final Tag t : objects) if (((CompoundTag) t).getString("type").equals(PARTICLES)) emitters.add(((CompoundTag) t).getCompound("data").getCompound("config"));
+        final int[] shares = shares(most, emitters.stream().mapToInt(c -> c.contains("maxParticles") ? c.getInt("maxParticles") : PHOTONS_MOST).toArray());
+        for (int i = 0; i < shares.length; i++) emitters.get(i).putInt("maxParticles", shares[i]);
+        return objects;
+    }
+
+    /**
+     * What each emitter of a moment may have, of the most that all may have together: its own most where that is less than an
+     * equal share, and what it leaves goes to the others.
+     */
+    static int[] shares(final int most, final int[] own) {
+        final int[] out = new int[own.length];
+        final Integer[] smallestFirst = java.util.stream.IntStream.range(0, own.length).boxed().sorted(java.util.Comparator.comparingInt(i -> own[i])).toArray(Integer[]::new);
+        int left = Math.max(0, most);
+        for (int k = 0; k < own.length; k++) {
+            final int i = smallestFirst[k];
+            out[i] = Math.min(Math.max(0, own[i]), left / (own.length - k));
+            left -= out[i];
+        }
+        return out;
     }
 
     /** What lies under a moment. A plain empty object of Photon's stands for the moment itself, with its place and turn. */
@@ -262,18 +311,26 @@ public final class SpellFile {
 
     // ---- the timeline ----------------------------------------------------------------------------------------------------------
 
-    /** A sound, a post effect or a signal moves no object, so the group it lies in has to say its moment. */
-    private static void homeless(final ListTag tracks) {
+    /**
+     * A track that would play in no moment, and so never, is refused. A sound, a post effect or a signal moves no object, so the
+     * group it lies in has to say its moment, and one that the file has.
+     */
+    private static void homeless(final ListTag tracks, final @Nullable EffectMoment group, final Set<EffectMoment> has, final Map<String, EffectMoment> owner) {
         for (final Tag t : tracks) {
             final CompoundTag track = (CompoundTag) t;
             final CompoundTag data = track.getCompound("data");
             final String type = track.getString("type");
             if (data.getBoolean("mute")) continue;
             if (type.equals("group")) {
-                if (moment(data).isEmpty()) homeless(data.getList("children", Tag.TAG_COMPOUND));
-            } else if (!OF_AN_OBJECT.contains(type) && object(data, "target").isEmpty()
+                homeless(data.getList("children", Tag.TAG_COMPOUND), moment(data).orElse(group), has, owner);
+                continue;
+            }
+            final String shown = "the timeline's " + type.replace('_', ' ') + " track \"" + data.getString("name") + "\"";
+            if (object(data, "target").filter(TOP::equals).isPresent()) throw new Refused(shown + " moves the whole project, which belongs to no moment; have it move the Spell moment");
+            if (group != null && has.contains(group)) continue;
+            if (!OF_AN_OBJECT.contains(type) && object(data, "target").filter(owner::containsKey).isEmpty()
                     && !(data.getList("clips", Tag.TAG_COMPOUND).isEmpty() && data.getList("signals", Tag.TAG_COMPOUND).isEmpty())) {
-                throw new Refused("the timeline's " + type.replace('_', ' ') + " track \"" + data.getString("name") + "\" lies in no group named after a moment, such as \"impact\"");
+                throw new Refused(shown + (group == null ? " lies in no group named after a moment, such as \"impact\"" : " lies in the group of the " + group.word() + ", and the file has no Spell moment for that"));
             }
         }
     }
@@ -294,7 +351,7 @@ public final class SpellFile {
                 for (final Tag c : data.getList("clips", Tag.TAG_COMPOUND)) if (object((CompoundTag) c, "clipTarget").map(owner::get).filter(m::equals).isPresent()) clips.add(c.copy());
                 if (!clips.isEmpty()) out.add(with(track, "clips", clips));
             } else {
-                final Optional<String> target = object(data, "target");
+                final Optional<String> target = object(data, "target").filter(owner::containsKey);
                 if (target.isPresent() ? owner.get(target.get()) == m : group == m && !OF_AN_OBJECT.contains(type)) out.add(track.copy());
             }
         }

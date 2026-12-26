@@ -24,7 +24,7 @@ A spell file is one spell's effects, made in Photon: `assets/<namespace>/heddle_
 |---|---|---|
 | `moment` | `charge`, `release`, `flight`, `impact`, `linger` or `fade`, as in a layered file | refused |
 | `most` | the most particles at once, shared among its emitters | 200 |
-| `length` | the ticks it was made for | as long as its longest emitter, light or timeline goes once |
+| `length` | the ticks it was made for | as long as its longest emitter, light, fog volume or timeline goes once |
 
 **A Spell colour** (`type: "spell_colour"`) stands wherever Photon takes a colour over a life:
 
@@ -35,20 +35,20 @@ A spell file is one spell's effects, made in Photon: `assets/<namespace>/heddle_
 | `fade` | how opaque it ends, 0 to 1; it begins at 1 | 1 |
 | `glow` | brightness; above 1 it blooms | 1 |
 
-**How it is made to fit:** a moment points up (+Y), which Heddle turns to the place's direction, or to where a `flight` moves. Between two points it is made one block long, and is stretched to the distance. The effect's scale makes the whole moment larger; an emitter in Photon's scaling mode `Shape` then covers more ground with sprites of the same size. A light's range grows along.
+**How it is made to fit:** a moment points up (+Y), which Heddle turns to the place's direction, or to where a `flight` moves. Between two points it is made one block long, and is stretched to the distance: what is stretched is where its sprites begin, and they keep the size they were made in. An emitter in Photon's scaling mode `Local` takes neither the stretch nor the scale. The effect's scale makes the whole moment larger; one in the mode `Shape` then covers more ground with sprites of the same size. A light's range grows along.
 
 ## How it plays
 
 - **By ID, as a layered file:** `x:firebolt/impact` plays the `impact` of `x/heddle_effects/firebolt.spellfx`. A plain effect file under the very ID goes first, then the spell file, then a layered file of the same name. One file answers for the whole spell: a moment it leaves out shows nothing, and no word is said.
-- **`charge`, `flight` and `linger`** are held for as long as the caller says, and `fade` follows by itself after the `linger`, or after the `impact` where there is no `linger`. What is in the air at the end lives out its life.
+- **`charge`, `flight` and `linger`** are held for as long as the caller says, and `fade` follows by itself after the `linger`, or after the `impact` where there is no `linger`. What is in the air at the end lives out its life, for 20 seconds at most: Photon would keep a sprite that a file has frozen for ever.
 - **A `charge` with a `length`** is played faster or slower, so that it is full as the wind-up ends.
-- **Timeline tracks** go with the moment of the object they move. A sound, a post effect or a signal moves none, so it lies in a track group named after its moment.
+- **Timeline tracks** go with the moment of the object they move, in a control track each clip by its own object. A sound, a post effect or a signal moves none, so it lies in a track group named after its moment, which the file must have.
 - **After a resource reload,** which throws every particle away, a held moment begins again.
 - `photon_colour` has no say over spell files.
 
 ## When it can't be played
 
-A spell never shows nothing without a word. In place of a moment that can't be played there is **the plain mark**, `heddle:plain_mark`: a small layered effect in the cast's colour, which a resource pack may replace. The chat and the log name the file and the reason, once until the files are read again.
+A spell never shows nothing without a word. In place of a moment that can't be played there is **the plain mark**, `heddle:plain_mark`: a small layered effect in the cast's colour, which a resource pack may replace. The chat and the log name the file and the reason, once until the files are read again (the author's decision, 2026-12-25). With `effect_sprites` at 0 only the words are left.
 
 | Reason | |
 |---|---|
@@ -60,7 +60,7 @@ A spell never shows nothing without a word. In place of a moment that can't be p
 
 While files are read live, one that was read before and can't be now plays on in its last good form, and the chat says why.
 
-**What a spell file may not hold:** an object under no Spell moment; two Spell moments for one moment, or one under another object; another effect placed inside it, also in a sub-emitter, since that would play past the spell's colours; anything that points at an object of another moment; sections or a release point of the timeline, which belong to the whole project. What is switched off or muted counts as not there.
+**What a spell file may not hold:** an object under no Spell moment; two Spell moments for one moment, or one under another object; another effect placed inside it, also in a sub-emitter, since that would play past the spell's colours; anything that points at an object of another moment; a track that moves the whole project; sections or a release point of the timeline, which belong to the whole project. What is switched off or muted counts as not there.
 
 ## Making and looking
 

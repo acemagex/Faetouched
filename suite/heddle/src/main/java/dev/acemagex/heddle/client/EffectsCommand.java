@@ -87,6 +87,7 @@ final class EffectsCommand {
     private int list(final CommandContext<CommandSourceStack> c) {
         final Map<ResourceLocation, Set<EffectMoment>> all = all();
         final SpellEffects spells = effects.layered().spells();
+        all.keySet().removeAll(spells.unplayable().keySet());   // named below, with why
         all.forEach((id, has) -> say(c, id + (has.isEmpty() ? "" : ": " + String.join(", ", has.stream().map(EffectMoment::word).toList())) + (spells.files().containsKey(id) ? " (a spell file)" : "")));
         spells.unplayable().forEach((id, why) -> say(c, id + " can't be played: " + why));
         return all.isEmpty() && spells.unplayable().isEmpty() ? say(c, "no layered effects and no spell files") : Math.max(1, all.size());
