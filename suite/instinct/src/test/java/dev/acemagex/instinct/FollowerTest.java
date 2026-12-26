@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.tool.Bodies;
 import dev.acemagex.instinct.tool.Lands;
+import dev.acemagex.instinct.tool.Main;
 import dev.acemagex.instinct.tool.Trip;
-import dev.acemagex.instinct.tool.WayTrial;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Follower;
@@ -115,6 +115,19 @@ class FollowerTest {
         assertEquals(Follower.Now.THERE, w.goes(900));
         assertTrue(w.trip.gone < 1.3 * w.route.legs().stream().mapToDouble(l -> l.far()).sum(), "it went " + w.trip.gone + " blocks");
         assertEquals(0, w.trip.bumps);
+    }
+
+    @Test
+    void onceItGoesItComesToItsMarkWithoutStoppingToTurn() {
+        final Body slow = Body.walker("slow to turn", 0.6).pace("run", 0.35, 1).turn(2).done();
+        final Walk w = new Walk(OPEN, slow, ask(10.5, 24.5, 20.5, 24.5), 0);
+        w.trip.x = 20.05; // right before the end, and looking 55 degrees past it
+        w.trip.yaw = -90 + 55;
+        final double x = w.route.legs().get(0).x1();
+        for (int i = 0; i < 100 && w.tick() == Follower.Now.GOES; i++) {
+            assertTrue(w.follower.pace() > 0, "it stands and turns, " + Math.hypot(x - w.trip.x, 24.5 - w.trip.z) + " from its mark");
+        }
+        assertEquals(Follower.Now.THERE, w.now);
     }
 
     @Test
@@ -267,8 +280,16 @@ class FollowerTest {
 
     /** The long trial, short: everybody comes there on every kind of land, never inside anything ({@code node tools/instinct.js way} runs it long). */
     @Test
-    void everybodyComesThereOnEveryKindOfLand() throws Exception {
+    void everybodyComesThereOnEveryKindOfLand() {
         final ByteArrayOutputStream said = new ByteArrayOutputStream();
-        assertEquals(0, WayTrial.run(3, null, new PrintStream(said, true, StandardCharsets.UTF_8)), () -> said.toString(StandardCharsets.UTF_8));
+        assertEquals(0, Main.run(new String[] {"way", "3"}, new PrintStream(said, true, StandardCharsets.UTF_8)), () -> said.toString(StandardCharsets.UTF_8));
+        assertTrue(said.toString(StandardCharsets.UTF_8).contains("a gorge 7 wide"));
+    }
+
+    @Test
+    void theCommandSaysSoWhenItsLandIsMissing() {
+        final ByteArrayOutputStream said = new ByteArrayOutputStream();
+        assertEquals(1, Main.run(new String[] {"way", "0", "no/such/folder"}, new PrintStream(said, true, StandardCharsets.UTF_8)));
+        assertTrue(said.toString(StandardCharsets.UTF_8).contains("land.txt"), said.toString(StandardCharsets.UTF_8));
     }
 }

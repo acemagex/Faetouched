@@ -183,6 +183,10 @@ class SearchTest {
         assertEquals(0.1, wet.pace(), 1e-9);
         assertFalse(find(river(2), MAN).found(), "deeper than half its height, and it does not swim");
         assertFalse(find(river(1), MAN, new Search.Ask(8, GROUND, 24, 40, GROUND, 24, 0.75, Set.of("walk"), null, 20000)).found(), "and only where wading is allowed");
+        // a bed that goes down and up by a block at a time, so that nothing but the depth keeps it out
+        final Lands.Drawn shelving = (x, y, z) -> x >= 21 && x < 25 ? river(2).at(x, y, z) : river(1).at(x, y, z);
+        assertFalse(find(shelving, MAN).found());
+        assertTrue(find(shelving, Body.walker("tall", 0.6).pace("walk", 0.1, 1.95).wade(2).done()).found());
     }
 
     @Test
@@ -270,6 +274,18 @@ class SearchTest {
         final Lands.Drawn far = flat((x, y, z) -> x >= 20 && x < 27 && z >= 4 && y >= 3 ? Lands.AIR : 9);
         final Route r = find(far, LESHY, ask(17, 44, 30, 44));
         assertTrue(ways(r).contains("leap"), "round it is three times as long: " + r.legs());
+    }
+
+    @Test
+    void aLeapThatSavesLittleIsNotLookedFor() {
+        // the bridge makes the way a third longer: a leap would be sooner, and is found by whoever looks for them everywhere
+        final Lands.Drawn bridge = (x, y, z) -> z >= 36 && y < GROUND ? Floors.SOLID : gorge(7).at(x, y, z);
+        final Way leap = new Ways.Leap(4, 12, 4, 8, 6, 3.4, (far, up) -> 40);
+        final Route walks = find(bridge, Body.walker("leaper", 1.9).pace("run", 0.35, 3.4).way(leap).done());
+        final Route leaps = find(bridge, Body.walker("leaps wherever it can", 1.9).pace("run", 0.35, 3.4).way(leap).always().done());
+        assertEquals(List.of("walk"), ways(walks));
+        assertTrue(ways(leaps).contains("leap"), leaps.legs().toString());
+        assertTrue(leaps.ticks() < walks.ticks(), leaps.ticks() + " and " + walks.ticks());
     }
 
     @Test
@@ -426,15 +442,29 @@ class SearchTest {
 
     @Test
     void oneCallDoesNoMoreThanItIsAllowed() {
+        // a place is 32 columns read; only the last thing done in a call may go over, and with one place a call each thing is the last
+        final long largest = mostRead(1);
+        final long most = mostRead(50);
+        assertTrue(most <= 50 * 32 + largest, most + " columns in one call, " + largest + " for the largest thing done");
+        assertTrue(largest < 112 * 32, "one line across the whole land: " + largest);
+    }
+
+    /** The most columns read in any call, the last one too, in which the route is pulled straight. */
+    private static long mostRead(final int places) {
         final Search s = new Search(Lands.floors(Lands.trial().get("terraces 3 high").apply(5), 112), Bodies.leshy(), new Search.Ask(10, 72, 57, 82, 72, 67));
         long most = 0;
         long before = 0;
-        while (s.work(50) == Search.Now.LOOKS) {
+        Search.Now now = Search.Now.LOOKS;
+        while (now == Search.Now.LOOKS) {
+            now = s.work(places);
             most = Math.max(most, s.read() - before);
             before = s.read();
+            assertTrue(now == Search.Now.DONE || s.route().legs().size() <= 12);
+            assertTrue(s.read() - before < 112 * 32, "the route so far read " + (s.read() - before) + " columns");
+            before = s.read();
         }
-        // a place is 32 columns read; the last thing done in a call may go over by one line swept or one place's leaps
-        assertTrue(most < 50 * 32 * 3, most + " columns in one call");
+        assertTrue(s.route().found());
+        return most;
     }
 
     @Test

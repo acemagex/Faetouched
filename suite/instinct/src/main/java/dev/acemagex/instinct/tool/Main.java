@@ -150,7 +150,11 @@ public final class Main {
                     out.println(Stories.why(Path.of(args.get(1)), args.get(2), Integer.parseInt(args.get(3)), declares));
                     return 0;
                 case "way":
-                    return WayTrial.run(args.size() > 1 ? Integer.parseInt(args.get(1)) : 100, args.size() > 2 ? Path.of(args.get(2)) : null, out);
+                    try {
+                        return WayTrial.run(args.size() > 1 ? Integer.parseInt(args.get(1)) : 100, args.size() > 2 ? Path.of(args.get(2)) : null, out);
+                    } catch (final IOException ex) {
+                        throw new UncheckedIOException(ex);
+                    }
                 default: // shelf
                     out.print(Load.vocabulary(null, declares, new ArrayList<>()).print());
                     return 0;

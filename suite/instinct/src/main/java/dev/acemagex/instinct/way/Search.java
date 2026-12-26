@@ -40,8 +40,8 @@ public final class Search {
     private static final double FAR_ROUND = 1.5;
     /** A share of a tick for each block off the straight line, so that of two ways as long the straighter comes first. */
     private static final double ASIDE = 0.001;
-    /** Steps of the way so far that a route is given of while it is still looked for. */
-    private static final int SO_FAR = 24;
+    /** Steps of the way so far that a route is given of while it is still looked for: as far as a follower looks ahead. With 24 it costs four times as much. */
+    private static final int SO_FAR = 12;
     /** So many columns read count as a place looked at, whatever they were read for: that is what costs. */
     private static final int READ = 32;
     /** A place is one number: nine bits each for x and z, thirteen for the height in sixteenths. */
@@ -114,7 +114,7 @@ public final class Search {
         Arrays.fill(table, -1);
     }
 
-    /** Goes on looking, at so many places at the most. */
+    /** Goes on looking, at so many places at the most: it reads no more than {@link #READ} columns for each, but for the last thing it does, which it finishes. */
     public Now work(final int places) {
         int left = places;
         while (stage != Stage.DONE && left > 0) {
@@ -125,7 +125,7 @@ public final class Search {
                 case SEEK -> seek();
                 default -> straighten();
             }
-            left -= Math.max(1, (int) ((sweep.looks - before) / READ));
+            left -= Math.max(1, (int) ((sweep.looks - before + READ - 1) / READ));
             if (sweep.wants >= 0) return Now.WANTS;
         }
         return stage == Stage.DONE ? Now.DONE : Now.LOOKS;
@@ -365,7 +365,10 @@ public final class Search {
         return new Straight(sweep, px, py, pz, ways, took);
     }
 
-    /** The route: as found once it is done, before that the first steps towards the nearest place so far. */
+    /**
+     * The route: as found once it is done, before that the first steps towards the nearest place so far. These it pulls straight in
+     * this call, beside any budget: about what the largest single thing in {@link #work} costs. So ask when it is to set out, not every tick.
+     */
     public Route route() {
         if (stage == Stage.DONE) return route;
         if (stage == Stage.BEGIN) return new Route(List.of(), Route.Why.LOOKING, 0, looked);
