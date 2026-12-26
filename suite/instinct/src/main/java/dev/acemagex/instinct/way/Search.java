@@ -1,0 +1,482 @@
+package dev.acemagex.instinct.way;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Looks for a way from one place to another over a map of floors: eight ways about from place to place, every way of going priced
+ * in ticks, then pulled straight. It does so many places at a time and no more ({@link #work}), so it can go on tick after tick,
+ * and the best route so far is at hand meanwhile. It never reads the world: a cube of the map that is missing it asks for.
+ */
+public final class Search {
+    /** How a piece of work ended. */
+    public enum Now {
+        /** It used up its places, and goes on in the next call. */
+        LOOKS,
+        /** A cube is missing: give {@link #wants} to the map, or {@link Floors.Cube#GONE}, and call again. */
+        WANTS,
+        /** It is done: {@link #route}. */
+        DONE
+    }
+
+    /**
+     * What is asked.
+     *
+     * @param near how close is there, in blocks over the ground; it must also come within {@link #LEVEL} blocks above or below
+     * @param ways the ways it may go now; null for all its body has
+     * @param pace the fastest pace it may go now; null for its fastest
+     * @param most places it may look at in all
+     */
+    public record Ask(double x0, double y0, double z0, double x1, double y1, double z1, double near, Set<String> ways, String pace, int most) {
+        public Ask(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1) {
+            this(x0, y0, z0, x1, y1, z1, 0.75, null, null, 20000);
+        }
+    }
+
+    /** It is there within so many blocks above or below. */
+    public static final double LEVEL = 2;
+    /** How much longer than the straight line the cheap ways must be before the dear ones are looked for. */
+    private static final double FAR_ROUND = 1.5;
+    /** A share of a tick for each block off the straight line, so that of two ways as long the straighter comes first. */
+    private static final double ASIDE = 0.001;
+    /** Steps of the way so far that a route is given of while it is still looked for. */
+    private static final int SO_FAR = 24;
+    /** So many columns read count as a place looked at, whatever they were read for: that is what costs. */
+    private static final int READ = 32;
+    /** A place is one number: nine bits each for x and z, thirteen for the height in sixteenths. */
+    private static final int BITS = 9;
+    private static final int ALONG = (1 << BITS) - 1;
+
+    private enum Stage {
+        BEGIN, SEEK, PULL, DONE
+    }
+
+    private final Floors land;
+    private final Going going;
+    private final Ask ask;
+    private final Sweep sweep;
+    private final Here here;
+    /** The deepest step off an edge that a way asks about, in sixteenths. */
+    final int deepest;
+    private Stage stage = Stage.BEGIN;
+    private Route.Why why = Route.Why.LOOKING;
+    private Straight pull;
+    private Route route;
+
+    // the places, each a number: where it is, what it cost to come there, what is left at the least, from which place and by which way
+    private int count;
+    private int[] at = new int[512];
+    private float[] cost = new float[512];
+    private float[] rest = new float[512];
+    private int[] prev = new int[512];
+    private byte[] by = new byte[512];
+    private byte[] mark = new byte[512];
+    private int[] table = new int[1024];
+    /** What was done at a place: looked at, found to be where walking is cut short, looked at for the dear ways. */
+    private static final int SEEN = 1;
+    private static final int CUT = 2;
+    private static final int SEEN_FAR = 4;
+
+    // those still to be looked at, the most hopeful first
+    private float[] hope = new float[512];
+    private int[] open = new int[512];
+    private int waiting;
+
+    private final int kx;
+    private final int ky;
+    private final int kz;
+    private int first = -1;
+    private int best = -1;
+    private int last;
+    private double bestOff = Double.MAX_VALUE;
+    private int looked;
+    /** Whether the dear ways are looked for by now, and the ticks from which they are. */
+    private boolean far;
+    private final double farFrom;
+    private boolean ended;
+    private boolean unloaded;
+
+    public Search(final Floors land, final Body body, final Ask ask) {
+        this.land = land;
+        this.ask = ask;
+        going = new Going(body, ask.ways(), ask.pace());
+        sweep = new Sweep(land, going);
+        int deep = 0;
+        for (final Way w : going.near) if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
+        deepest = deep;
+        here = new Here(this, sweep);
+        kx = land.x0 * 16;
+        ky = land.y0 * Floors.CUBE;
+        kz = land.z0 * 16;
+        far = body.always;
+        farFrom = FAR_ROUND * Math.max(0, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0()) - ask.near()) / going.speed;
+        Arrays.fill(table, -1);
+    }
+
+    /** Goes on looking, at so many places at the most. */
+    public Now work(final int places) {
+        int left = places;
+        while (stage != Stage.DONE && left > 0) {
+            sweep.wants = -1;
+            final long before = sweep.looks;
+            switch (stage) {
+                case BEGIN -> begin();
+                case SEEK -> seek();
+                default -> straighten();
+            }
+            left -= Math.max(1, (int) ((sweep.looks - before) / READ));
+            if (sweep.wants >= 0) return Now.WANTS;
+        }
+        return stage == Stage.DONE ? Now.DONE : Now.LOOKS;
+    }
+
+    /** The cube it is waiting for: x, y and z, in cubes. */
+    public int[] wants() {
+        return new int[] {land.cubeX(sweep.wants), land.cubeY(sweep.wants), land.cubeZ(sweep.wants)};
+    }
+
+    /** Places looked at so far. */
+    public int looked() {
+        return looked;
+    }
+
+    /** Columns read so far. */
+    public long read() {
+        return sweep.looks;
+    }
+
+    /** What the way it found takes, in ticks, as it was found step by step: pulled straight it takes less. */
+    public double ticks() {
+        return cost[last];
+    }
+
+    /** Bytes that it holds, about, without the map. */
+    public long size() {
+        return 400L + at.length * 18L + table.length * 4L + open.length * 8L;
+    }
+
+    // ---- where it begins ----
+
+    private void begin() {
+        final double off = here.cells % 2 == 0 ? 0 : 0.5;
+        final int y = (int) Math.round(ask.y0() * Floors.BLOCK);
+        final int gx = (int) Math.floor(ask.x0() - off);
+        final int gz = (int) Math.floor(ask.z0() - off);
+        int found = -1;
+        double nearest = Double.MAX_VALUE;
+        int fy = 0;
+        for (int i = 0; i < 4; i++) {
+            final int px = gx + (i & 1);
+            final int pz = gz + (i >> 1);
+            final double d = Math.hypot(px + off - ask.x0(), pz + off - ask.z0());
+            if (d >= nearest || !within(px, pz)) continue;
+            final boolean can = !Double.isNaN(sweep.go(ask.x0(), ask.z0(), y, px + off, pz + off, false));
+            if (sweep.wants >= 0) return;
+            if (!can) continue;
+            nearest = d;
+            found = i;
+            fy = sweep.y;
+        }
+        if (found < 0) {
+            route = new Route(List.of(), Route.Why.ADRIFT, 0, looked);
+            stage = Stage.DONE;
+            return;
+        }
+        first = place(gx + (found & 1), fy, gz + (found >> 1));
+        cost[first] = 0;
+        prev[first] = -1;
+        best = first;
+        push(rest[first], first);
+        stage = Stage.SEEK;
+    }
+
+    // ---- the search ----
+
+    /** Looks at the next place. */
+    private void seek() {
+        if (!far && !going.dear.isEmpty() && (waiting == 0 || hope[0] > farFrom)) {
+            far = true;
+            for (int i = 0; i < count; i++) if ((mark[i] & (SEEN | CUT)) == (SEEN | CUT)) push(cost[i] + rest[i], i);
+        }
+        if (waiting == 0 || looked >= ask.most()) {
+            ends();
+            return;
+        }
+        final float f = hope[0];
+        final int i = pop();
+        final boolean seen = (mark[i] & SEEN) != 0;
+        if (seen && (!far || (mark[i] & (CUT | SEEN_FAR)) != CUT)) return;
+        final int px = x(i);
+        final int py = y(i);
+        final int pz = z(i);
+        if (!here.at(px, py, pz, i, i == first)) {
+            push(f, i); // a cube is missing: the same place comes first in the next call
+            return;
+        }
+        if (!seen) {
+            if (!holds(i)) {
+                if (sweep.wants >= 0) push(f, i);
+                else {
+                    mark[i] |= SEEN; // no foothold there: nobody goes on from it
+                    looked++;
+                }
+                return;
+            }
+            final double off = left(px, py, pz);
+            if (off < bestOff) {
+                bestOff = off;
+                best = i;
+            }
+            if (off(px, pz) <= ask.near() && Math.abs(py / 16.0 - ask.y1()) < LEVEL) {
+                looked++;
+                begins(i, Route.Why.NONE);
+                return;
+            }
+            for (final Way w : going.near) here.ask(w);
+        }
+        if (far && (seen || here.cut())) for (final Way w : going.dear) here.ask(w);
+        if (sweep.wants >= 0) {
+            push(f, i);
+            return;
+        }
+        mark[i] |= SEEN | (here.cut() ? CUT : 0) | (far ? SEEN_FAR : 0);
+        looked++;
+    }
+
+    /** Whether each limb finds a foothold at a place, as the body comes there. */
+    private boolean holds(final int i) {
+        if (going.body.limbs.isEmpty() || prev[i] < 0) return true;
+        final int bx = x(i) - x(prev[i]);
+        final int bz = z(i) - z(prev[i]);
+        final double gap = Math.hypot(bx, bz);
+        return sweep.holds(here.middle(x(i)), here.middle(z(i)), y(i), bx / gap, bz / gap);
+    }
+
+    /** No way leads there: the best is the nearest place that was come to. */
+    private void ends() {
+        final Route.Why said;
+        if (off(x(best), z(best)) <= ask.near() + 1) said = Route.Why.TOO_HIGH;
+        else if (looked >= ask.most()) said = Route.Why.TOO_FAR;
+        else said = unloaded ? Route.Why.NOT_LOADED : ended ? Route.Why.TOO_FAR : Route.Why.WALLED_IN;
+        begins(best, said);
+    }
+
+    private void begins(final int end, final Route.Why said) {
+        why = said;
+        last = end;
+        pull = straight(end, Integer.MAX_VALUE);
+        stage = Stage.PULL;
+    }
+
+    private void straighten() {
+        pull.next();
+        if (sweep.wants >= 0 || !pull.done()) return;
+        route = pull.route(why, looked);
+        stage = Stage.DONE;
+    }
+
+    /** Called by what looks about: the map ends there, or the land that is loaded does. */
+    void ends(final boolean notLoaded) {
+        if (notLoaded) unloaded = true;
+        else ended = true;
+    }
+
+    /** Blocks over the ground from a place to where it is going. */
+    double off(final int px, final int pz) {
+        return Math.hypot(ask.x1() - here.middle(px), ask.z1() - here.middle(pz));
+    }
+
+    private double left(final int px, final int py, final int pz) {
+        final double flat = off(px, pz);
+        final double up = py / 16.0 - ask.y1();
+        return Math.sqrt(flat * flat + up * up);
+    }
+
+    /** What is left at the least, in ticks: the shortest that eight ways about allow, at its fastest. */
+    private float rest(final int px, final int pz) {
+        final double dx = ask.x1() - here.middle(px);
+        final double dz = ask.z1() - here.middle(pz);
+        final double ax = Math.abs(dx);
+        final double az = Math.abs(dz);
+        final double way = Math.max(ax, az) + (Math.sqrt(2) - 1) * Math.min(ax, az);
+        final double sx = ask.x1() - ask.x0();
+        final double sz = ask.z1() - ask.z0();
+        final double line = Math.hypot(sx, sz);
+        final double aside = line < 1 ? 0 : Math.abs(dx * sz - dz * sx) / line;
+        return (float) (Math.max(0, way - ask.near() * Math.sqrt(2)) / going.speed + aside * ASIDE);
+    }
+
+    /** What the turn costs that it takes at a place to go on to another: next to nothing for a little one. */
+    private double turn(final int from, final int px, final int pz) {
+        final int p = prev[from];
+        if (p < 0 || going.body.turns == 0) return 0;
+        final double ax = x(from) - x(p);
+        final double az = z(from) - z(p);
+        final double bx = px - x(from);
+        final double bz = pz - z(from);
+        final double straight = (ax * bx + az * bz) / Math.sqrt((ax * ax + az * az) * (bx * bx + bz * bz));
+        return 90 * (1 - straight) / going.body.turn * going.body.turns; // 0 degrees for none, 90 for a corner, 180 for right about
+    }
+
+    /** Whether coming to a place in so many ticks from another would be sooner than any way there so far. */
+    boolean sooner(final int from, final int px, final int py, final int pz, final double ticks) {
+        if (!within(px, pz) || py < ky) return false;
+        final int n = known(px, py, pz);
+        return n < 0 || cost[from] + ticks + turn(from, px, pz) < cost[n] - 1e-4f;
+    }
+
+    void offer(final int from, final Way way, final int px, final int py, final int pz, final double ticks) {
+        if (!within(px, pz) || py < ky) return;
+        final int n = place(px, py, pz);
+        final float c = (float) (cost[from] + ticks + turn(from, px, pz));
+        if (c >= cost[n] - 1e-4f) return;
+        cost[n] = c;
+        prev[n] = from;
+        by[n] = (byte) going.body.ways.indexOf(way);
+        mark[n] = 0;
+        push(c + rest[n], n);
+    }
+
+    // ---- the way it came ----
+
+    /** The way to a place, to be pulled straight; only its first steps where there are more than {@code steps}. */
+    private Straight straight(final int end, final int steps) {
+        int n = 0;
+        for (int i = end; i != first; i = prev[i]) n++;
+        int i = end;
+        for (; n > steps; n--) i = prev[i];
+        final double[] px = new double[n + 2];
+        final double[] pz = new double[n + 2];
+        final int[] py = new int[n + 2];
+        final Way[] ways = new Way[n + 1];
+        final double[] took = new double[n + 1];
+        for (int k = n + 1; k > 0; k--) {
+            px[k] = here.middle(x(i));
+            pz[k] = here.middle(z(i));
+            py[k] = y(i);
+            ways[k - 1] = going.body.ways.get(i == first ? 0 : by[i]);
+            if (!ways[k - 1].foot) took[k - 1] = cost[i] - cost[prev[i]] - turn(prev[i], x(i), z(i));
+            i = prev[i];
+        }
+        px[0] = ask.x0();
+        pz[0] = ask.z0();
+        py[0] = (int) Math.round(ask.y0() * Floors.BLOCK);
+        return new Straight(sweep, px, py, pz, ways, took);
+    }
+
+    /** The route: as found once it is done, before that the first steps towards the nearest place so far. */
+    public Route route() {
+        if (stage == Stage.DONE) return route;
+        if (stage == Stage.BEGIN) return new Route(List.of(), Route.Why.LOOKING, 0, looked);
+        final int waits = sweep.wants;
+        final Straight s = straight(best, SO_FAR);
+        while (!s.done()) {
+            sweep.wants = -1;
+            s.next();
+            if (sweep.wants >= 0) s.skip();
+        }
+        sweep.wants = waits;
+        return s.route(Route.Why.LOOKING, looked);
+    }
+
+    // ---- the places, and those waiting ----
+
+    private boolean within(final int px, final int pz) {
+        return px >= kx && pz >= kz && px - kx <= Math.min(ALONG, land.wide * 16) && pz - kz <= Math.min(ALONG, land.deep * 16);
+    }
+
+    private int x(final int i) {
+        return (at[i] & ALONG) + kx;
+    }
+
+    private int z(final int i) {
+        return (at[i] >> BITS & ALONG) + kz;
+    }
+
+    private int y(final int i) {
+        return (at[i] >>> 2 * BITS) + ky;
+    }
+
+    /** The number of a place, or -1 if nobody came there yet. */
+    private int known(final int px, final int py, final int pz) {
+        final int key = px - kx | pz - kz << BITS | py - ky << 2 * BITS;
+        int h = slot(key);
+        while (table[h] >= 0 && at[table[h]] != key) h = h + 1 & table.length - 1;
+        return table[h];
+    }
+
+    /** The number of a place, a new one if nobody came there yet. */
+    private int place(final int px, final int py, final int pz) {
+        final int key = px - kx | pz - kz << BITS | py - ky << 2 * BITS;
+        int h = slot(key);
+        while (table[h] >= 0) {
+            if (at[table[h]] == key) return table[h];
+            h = h + 1 & table.length - 1;
+        }
+        if (count == at.length) {
+            at = Arrays.copyOf(at, count * 2);
+            cost = Arrays.copyOf(cost, count * 2);
+            rest = Arrays.copyOf(rest, count * 2);
+            prev = Arrays.copyOf(prev, count * 2);
+            by = Arrays.copyOf(by, count * 2);
+            mark = Arrays.copyOf(mark, count * 2);
+        }
+        final int n = count++;
+        at[n] = key;
+        cost[n] = Float.MAX_VALUE;
+        rest[n] = rest(px, pz);
+        table[h] = n;
+        if (count * 2 > table.length) {
+            table = new int[table.length * 2];
+            Arrays.fill(table, -1);
+            for (int i = 0; i < count; i++) {
+                int k = slot(at[i]);
+                while (table[k] >= 0) k = k + 1 & table.length - 1;
+                table[k] = i;
+            }
+        }
+        return n;
+    }
+
+    private int slot(final int key) {
+        final int h = key * 0x9E3779B9;
+        return (h ^ h >>> 15) & table.length - 1;
+    }
+
+    private void push(final float f, final int i) {
+        if (waiting == open.length) {
+            open = Arrays.copyOf(open, waiting * 2);
+            hope = Arrays.copyOf(hope, waiting * 2);
+        }
+        int k = waiting++;
+        while (k > 0) {
+            final int up = k - 1 >> 1;
+            if (hope[up] <= f) break;
+            hope[k] = hope[up];
+            open[k] = open[up];
+            k = up;
+        }
+        hope[k] = f;
+        open[k] = i;
+    }
+
+    private int pop() {
+        final int top = open[0];
+        final float f = hope[--waiting];
+        final int i = open[waiting];
+        int k = 0;
+        while (true) {
+            int c = 2 * k + 1;
+            if (c >= waiting) break;
+            if (c + 1 < waiting && hope[c + 1] < hope[c]) c++;
+            if (f <= hope[c]) break;
+            hope[k] = hope[c];
+            open[k] = open[c];
+            k = c;
+        }
+        hope[k] = f;
+        open[k] = i;
+        return top;
+    }
+}

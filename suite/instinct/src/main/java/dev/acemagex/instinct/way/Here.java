@@ -1,0 +1,236 @@
+package dev.acemagex.instinct.way;
+
+/**
+ * The place a search looks from, for the ways of going: where it is, what the land about it is like, and {@link #offer}. A place is
+ * a point of the block grid where the body's box covers whole columns: a corner for a body two wide, a middle for one or three.
+ */
+public final class Here {
+    /** The eight ways about, round from the east; every second one goes slantwise. */
+    static final int[] DX = {1, 1, 0, -1, -1, -1, 0, 1};
+    static final int[] DZ = {0, 1, 1, 1, 0, -1, -1, -1};
+    /** What it pays more, where its box fits and its arms do not. */
+    private static final double TIGHT = 0.25;
+    /** No ground to stand on. */
+    public static final int NOWHERE = Integer.MIN_VALUE;
+
+    /** The place. y is in sixteenths of a block. */
+    public int x;
+    public int y;
+    public int z;
+    /** Whether this is where the route begins, so that it needs no run-up. */
+    public boolean first;
+    /** The body, and columns that its box covers in a row. */
+    public final Body body;
+    public final int cells;
+
+    final Going going;
+    final Sweep sweep;
+    private final Search search;
+    /** From a place to the least column under it. */
+    private final int back;
+    private final double off;
+    private final int span;
+    private final int[][] through = new int[8][];
+    private final int[][] into = new int[8][];
+    private final int[] top;
+    private final int[] roof;
+    private final int[] water;
+    private final boolean[] harm;
+    private final boolean[] odd;
+    private final Floors.Column col = new Floors.Column();
+
+    /** For each way about: the highest ground on it, the ground at its end, the least room, and how deep the water is; {@code shut} where it cannot be gone at all. */
+    final int[] over = new int[8];
+    final int[] to = new int[8];
+    final int[] room = new int[8];
+    final int[] wet = new int[8];
+    final boolean[] shut = new boolean[8];
+    /** What a tight place adds to each step out of it, as a share. */
+    double tight;
+    /** The ways about that have been gone, a bit each: where one is missing, going on foot is cut short. */
+    private int gone;
+    /** The way being asked, and the place's number in the search. */
+    private Way asked;
+    private int from;
+
+    Here(final Search search, final Sweep sweep) {
+        this.search = search;
+        this.sweep = sweep;
+        going = sweep.going;
+        body = going.body;
+        cells = body.cells();
+        back = cells / 2;
+        off = cells % 2 == 0 ? 0 : 0.5;
+        span = cells + 2;
+        final int all = span * span;
+        top = new int[all];
+        roof = new int[all];
+        water = new int[all];
+        harm = new boolean[all];
+        odd = new boolean[all];
+        for (int d = 0; d < 8; d++) {
+            final int x0 = 1 + Math.min(0, DX[d]);
+            final int z0 = 1 + Math.min(0, DZ[d]);
+            through[d] = columns(x0, z0, cells + Math.abs(DX[d]), cells + Math.abs(DZ[d]));
+            into[d] = columns(1 + DX[d], 1 + DZ[d], cells, cells);
+        }
+    }
+
+    private int[] columns(final int x0, final int z0, final int wide, final int deep) {
+        final int[] out = new int[wide * deep];
+        for (int k = 0; k < deep; k++) for (int i = 0; i < wide; i++) out[k * wide + i] = (z0 + k) * span + x0 + i;
+        return out;
+    }
+
+    /** The middle of the body's box at a place. */
+    double middle(final int place) {
+        return place + off;
+    }
+
+    /** Reads the land about a place; false where a cube is missing. */
+    boolean at(final int px, final int py, final int pz, final int number, final boolean isFirst) {
+        x = px;
+        y = py;
+        z = pz;
+        from = number;
+        first = isFirst;
+        gone = 0;
+        final int deep = going.step + Math.max(going.step, search.deepest);
+        final Floors land = sweep.land;
+        for (int k = 0, i = 0; k < span; k++) {
+            for (int j = 0; j < span; j++, i++) {
+                sweep.looks++;
+                if (!land.column(px - back - 1 + j, pz - back - 1 + k, py + going.step, deep, going.tall, null, col)) {
+                    sweep.wants = col.wants;
+                    return false;
+                }
+                top[i] = col.top;
+                roof[i] = col.roof;
+                water[i] = col.water;
+                harm[i] = col.harm;
+                odd[i] = col.odd;
+                if (col.end) search.ends(col.gone);
+            }
+        }
+        for (int d = 0; d < 8; d++) step(d);
+        tight = 0;
+        if (body.side > cells / 2.0) {
+            for (int i = 0; i < roof.length && tight == 0; i++) if (roof[i] < py + going.low) tight = TIGHT;
+        }
+        return sweep.wants < 0;
+    }
+
+    /** One step that way: up onto the highest thing it comes over, on, and down onto what it stands on then. */
+    private void step(final int d) {
+        int high = Floors.NONE;
+        int low = Floors.SKY;
+        int bad = Floors.NONE;
+        int deepAt = Floors.NONE;
+        boolean parts = false;
+        for (final int i : through[d]) {
+            high = Math.max(high, top[i]);
+            low = Math.min(low, roof[i]);
+            deepAt = Math.max(deepAt, water[i]);
+            if (harm[i]) bad = Math.max(bad, top[i]);
+            parts |= odd[i];
+        }
+        if (parts) { // things that fill only a part of their column: its real box decides
+            shut[d] = Double.isNaN(sweep.go(middle(x), middle(z), y, middle(x + DX[d]), middle(z + DZ[d]), false));
+            over[d] = y;
+            to[d] = sweep.y;
+            room[d] = sweep.least;
+            wet[d] = Math.max(0, sweep.water - sweep.y);
+            return;
+        }
+        int ends = Floors.NONE;
+        int badEnd = Floors.NONE;
+        int deepEnd = Floors.NONE;
+        for (final int i : into[d]) {
+            ends = Math.max(ends, top[i]);
+            deepEnd = Math.max(deepEnd, water[i]);
+            if (harm[i]) badEnd = Math.max(badEnd, top[i]);
+        }
+        over[d] = high;
+        to[d] = ends;
+        room[d] = low - high;
+        wet[d] = Math.max(0, Math.max(deepAt - high, deepEnd - ends));
+        shut[d] = ends == Floors.NONE || low - high < going.low || bad > high - 8 || badEnd > ends - 8;
+    }
+
+    void ask(final Way way) {
+        asked = way;
+        way.look(this);
+    }
+
+    /** Whether going on foot is cut short that way. */
+    public boolean cut(final int d) {
+        return (gone & 1 << d) == 0;
+    }
+
+    boolean cut() {
+        return gone != 255;
+    }
+
+    /** Blocks it goes in one step that way. */
+    static double far(final int d) {
+        return (d & 1) == 0 ? 1 : Math.sqrt(2);
+    }
+
+    /** A step on foot, one of the eight ways about. */
+    void go(final int d, final double ticks) {
+        gone |= 1 << d;
+        offer(x + DX[d], to[d], z + DZ[d], ticks * (1 + tight));
+    }
+
+    /** Offers a place that the way being asked leads to, and the ticks it takes there. It must be one where the body can stand. */
+    public void offer(final int toX, final int toY, final int toZ, final double ticks) {
+        search.offer(from, asked, toX, toY, toZ, ticks);
+    }
+
+    /** Whether going there in so many ticks would be any sooner than what is known: ask before looking whether it can be done. */
+    public boolean sooner(final int toX, final int toY, final int toZ, final double ticks) {
+        return search.sooner(from, toX, toY, toZ, ticks);
+    }
+
+    /** Whether a place lies nearer to where it is going than this one, or as near. */
+    public boolean nearer(final int toX, final int toZ) {
+        return search.off(toX, toZ) <= search.off(x, z);
+    }
+
+    /**
+     * The ground at a place no higher than {@code limit}, if the body can stand on it; {@link #NOWHERE} if not, or if there is
+     * none as deep as {@code down} below.
+     */
+    public int ground(final int px, final int pz, final int limit, final int down) {
+        if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null) || !sweep.stands() || limit - sweep.top > down) return NOWHERE;
+        return sweep.top;
+    }
+
+    /** Just under what {@link #ground} last found on top: ask from there for the ground beneath it. */
+    public int below() {
+        return sweep.top == Floors.NONE ? NOWHERE : sweep.top - 1;
+    }
+
+    /** Whether the box, {@code tall} high with its feet at {@code height}, can go straight from this place to one along an axis with nothing in it. */
+    public boolean clear(final int px, final int pz, final int height, final int tall) {
+        return sweep.over(Math.min(x, px) - back, Math.min(z, pz) - back, Math.max(x, px) - back + cells - 1, Math.max(z, pz) - back + cells - 1, height, 0, tall, null) && sweep.roof - height >= tall;
+    }
+
+    /** Whether nothing is over this place up to {@code height}, from the ground it stands on. */
+    public boolean open(final int height) {
+        return sweep.over(x - back, z - back, x - back + cells - 1, z - back + cells - 1, y, 0, height - y + going.tall, null) && sweep.roof >= height;
+    }
+
+    /** Whether the box is clear of everything in the middle of (mx, mz), {@code tall} high with its feet at {@code height}. */
+    public boolean free(final double mx, final double mz, final int height, final int tall) {
+        return sweep.under(mx, mz, height, 0, tall) && sweep.roof - height >= tall;
+    }
+
+    /** Whether it can run up to this place in a straight line of so many blocks, along (ux, uz). */
+    public boolean runUp(final double ux, final double uz, final double blocks) {
+        final double bx = middle(x) - ux * blocks;
+        final double bz = middle(z) - uz * blocks;
+        // from here backwards: what can be gone one way in a stride can be gone the other
+        return !Double.isNaN(sweep.go(middle(x), middle(z), y, bx, bz, false));
+    }
+}

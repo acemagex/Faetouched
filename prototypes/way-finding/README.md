@@ -67,6 +67,12 @@ The gorge is a bad place for both, as the judgement says too.
 
 Pits, which a player can come into and not leave without digging or building: none, but on terraces 2.0% of the places, at worst 8%.
 
+# Beside Instinct's
+
+    node prototypes/way-finding/lands.js --walks [lands of each kind, 8]
+
+The same trips as the long trial of [Instinct's way-finding](../../suite/instinct/docs/way-finding.md), which is built after this one. The first table above averages only the trips that every kind of search makes, on terraces the 14 easiest of 200, so it can't be set beside a table over all of them. Without `--walks` it prints what Instinct's tests compare themselves with.
+
 # What it does not show
 
 - **The cost in the game.** A floor here is one number in an array. In the game it is several blocks' shapes.

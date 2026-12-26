@@ -1,0 +1,60 @@
+package dev.acemagex.instinct.way;
+
+import java.util.Arrays;
+
+/**
+ * One straight piece of a route: which way it goes, from where to where, the fastest it may go there in blocks a tick, the ticks it
+ * takes, and the least room over the ground along it, in blocks (999 for open sky). {@code under} is the ground along it at even
+ * distances from its beginning to its end, in sixteenths: one floor may lie over another, so where it is says nothing without it.
+ */
+public record Leg(Way way, double x0, double y0, double z0, double x1, double y1, double z1, double pace, double ticks, double room, int[] under) {
+    /** Blocks over the ground from its beginning to its end. */
+    public double far() {
+        return Math.hypot(x1 - x0, z1 - z0);
+    }
+
+    /** How far along it a point is, in blocks: 0 before it begins, all of it past its end. */
+    double along(final double x, final double z) {
+        final double far = far();
+        return far < 1e-6 ? 0 : Math.max(0, Math.min(far, ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / far));
+    }
+
+    double x(final double along) {
+        return x0 + (x1 - x0) * share(along);
+    }
+
+    double z(final double along) {
+        return z0 + (z1 - z0) * share(along);
+    }
+
+    private double share(final double along) {
+        final double far = far();
+        return far < 1e-6 ? 1 : Math.max(0, Math.min(1, along / far));
+    }
+
+    /** The ground at so many blocks along it, in sixteenths. */
+    int ground(final double along) {
+        return under[(int) Math.round(share(along) * (under.length - 1))];
+    }
+
+    /** Two legs are the same if they say the same, their ground too: a record would only ask whether it is one and the same array. */
+    @Override
+    public boolean equals(final Object o) {
+        return o instanceof Leg l && way == l.way && x0 == l.x0 && y0 == l.y0 && z0 == l.z0 && x1 == l.x1 && y1 == l.y1 && z1 == l.z1 && pace == l.pace && ticks == l.ticks && room == l.room && Arrays.equals(under, l.under);
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.hashCode(new double[] {x0, y0, z0, x1, y1, z1, pace});
+    }
+
+    @Override
+    public String toString() {
+        return way + " from " + x0 + " " + y0 + " " + z0 + " to " + x1 + " " + y1 + " " + z1 + " at " + pace + ", room " + room;
+    }
+
+    /** The nearest point along it where its ground was looked at, in blocks. */
+    double looked(final double along) {
+        return Math.round(share(along) * (under.length - 1)) * far() / Math.max(1, under.length - 1);
+    }
+}
