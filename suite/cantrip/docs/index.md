@@ -1,15 +1,15 @@
 ---
 title: "Cantrip Documentation"
-summary: "Canonical standalone technical documentation for Cantrip (0.15.0), the carved-staff real-time magic and enemy-break mod."
+summary: "Canonical standalone technical documentation for Cantrip (0.16.0), the carved-staff real-time magic and enemy-break mod."
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/cantrip/gradle.properties
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**
 ---
 
-# Cantrip (`0.15.0`)
+# Cantrip (`0.16.0`)
 
 Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network v6, requires Heddle `>= 0.26.0` and LDLib2 `>= 2.2.49`, MIT). Provides a 6-part carved four-face staff engine, worn curios, enemy Kind/Type/Species resistances and break meters, an LDLib2 workstation/codex, and held spells.
 
