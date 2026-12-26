@@ -49,33 +49,32 @@ public final class HandWork {
         return offer(stack, who, m -> m.with().isEmpty() || m.with().get().test(other) && Spend.enough(m, other, who));
     }
 
+    /** @return a pass where the hands have nothing to do, so a garment may be put on; a failure where they were meant to and cannot */
     public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
         final ItemStack stack = player.getItemInHand(hand);
         if (hand != InteractionHand.MAIN_HAND || player.isFakePlayer()) return InteractionResultHolder.pass(stack);
         if (player.isUsingItem()) return InteractionResultHolder.consume(stack);           // what is begun keeps its own time
         final HeldUse uses = level.isClientSide() ? seen : this.uses;
-        if (uses.goesOn(player)) return uses.whole(player) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.pass(stack);
+        if (uses.goesOn(player)) return uses.whole(player) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
         final Optional<Mending.Offer> offer = offer(stack, player);
         if (offer.isEmpty()) {
-            final Component why = why(stack, player);
-            if (why != null) {
-                if (!level.isClientSide()) player.displayClientMessage(why, true);
-                uses.told(player);
-            }
-            return InteractionResultHolder.pass(stack);
+            final ItemStack other = player.getOffhandItem();
+            final Predicate<Mend> with = m -> m.with().isPresent() && m.with().get().test(other);
+            final Optional<Mending.Offer> few = offer(stack, player, with);                 // it would mend, were there more of it
+            final Component why = few.isPresent() ? Component.translatable("haftandhelm.mend.too_few", few.get().mend().uses()) : nothing(other, player, with);
+            if (why == null) return InteractionResultHolder.pass(stack);
+            if (!level.isClientSide()) player.displayClientMessage(why, true);
+            uses.told(player);
+            return few.isPresent() ? InteractionResultHolder.fail(stack) : InteractionResultHolder.pass(stack);
         }
         if (!level.isClientSide()) begun.put(player.getUUID(), offer.get());
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(stack);
     }
 
-    /** Why what is in the other hand mends nothing now; null when it is nothing that mends. */
+    /** That what is in the other hand mends nothing now; null when it is nothing that mends. */
     @Nullable
-    private Component why(final ItemStack stack, final Player player) {
-        final ItemStack other = player.getOffhandItem();
-        final Predicate<Mend> with = m -> m.with().isPresent() && m.with().get().test(other);
-        final Optional<Mending.Offer> few = offer(stack, player, with);
-        if (few.isPresent()) return Component.translatable("haftandhelm.mend.too_few", few.get().mend().uses());
+    private Component nothing(final ItemStack other, final Player player, final Predicate<Mend> with) {
         final boolean mends = wearing.catalog(player.level()).mends().values().stream().anyMatch(m -> m.where() == Mend.Where.HAND && with.test(m));
         return mends ? Component.translatable("haftandhelm.mend.nothing", other.getHoverName()) : null;
     }

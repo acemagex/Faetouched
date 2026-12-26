@@ -12,7 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * The {@code haftandhelm:wear} component: how worn each part of a tool is, by the place it has on the tool. A tool without it
- * is new. A place its tool file no longer has is kept, so a file put back finds its wear again.
+ * is new, and so is a part it does not name. A place its tool file no longer has is kept, so a file put back finds its wear again.
  */
 public record Wear(Map<String, PartWear> parts) {
 
@@ -32,7 +32,7 @@ public record Wear(Map<String, PartWear> parts) {
     public Wear {
         final Map<String, PartWear> kept = new TreeMap<>();
         new TreeMap<>(parts).forEach((place, own) -> {
-            if (place.length() <= LONGEST_NAME && kept.size() < MOST_PLACES) kept.put(place, own);
+            if (place.length() <= LONGEST_NAME && kept.size() < MOST_PLACES && !own.equals(PartWear.NONE)) kept.put(place, own);
         });
         parts = Collections.unmodifiableMap(kept);
     }
@@ -45,6 +45,11 @@ public record Wear(Map<String, PartWear> parts) {
         final Map<String, PartWear> next = new TreeMap<>(parts);
         next.put(place, wear);
         return new Wear(next);
+    }
+
+    /** This with the part there as new. */
+    public Wear without(final String place) {
+        return with(place, PartWear.NONE);
     }
 
     /**
@@ -65,11 +70,7 @@ public record Wear(Map<String, PartWear> parts) {
 
     /** Which of its states the part at that place is in: the last one begun. */
     public int index(final Tool tool, final String place) {
-        final Part part = tool.parts().get(place);
-        final PartWear own = part(place);
-        int i = part.states().size() - 1;
-        while (i > 0 && own.wear() < own.of(part.states().get(i).from())) i--;
-        return i;
+        return part(place).index(tool.parts().get(place));
     }
 
     public Part.State state(final Tool tool, final String place) {

@@ -1,5 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
+  "loader": { "id": "haftandhelm:pieces", "optional": true },
+  "draws": ["blade", "hilt", "wrap"],
   "textures": {
     "layer0": "minecraft:item/iron_sword"
   },

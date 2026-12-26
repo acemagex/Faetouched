@@ -15,7 +15,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
-| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the seven test tools and the test bench |
+| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the nine test tools, three test garments and the test bench |
 | Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests |
 | Cotter test switch | `-Dcotter.test=true` (Java argument only). | `/cotter test row` and its test data, in which milk is a gas |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
@@ -226,10 +226,13 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/haftandhelm list` | The parts, tools, mends and causes loaded, and each refused file with its reason. | anyone |
-| `/haftandhelm held` | Each part of the held tool, its state, its wear, the metal it has lost and its marks. | anyone |
+| `/haftandhelm list` | The parts, tools, pieces, traits, builds, mends and causes loaded, and each refused file with its reason. | anyone |
+| `/haftandhelm held` | Each part of the held tool or garment, its state, its wear, the metal it has lost and its marks, and the pieces it is made of with their traits. | anyone |
 | `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
 | `/haftandhelm kit` | Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them. | op 2 |
+| `/haftandhelm kit pieces` | Gives what the test tools are put together from, a mending bench, and what takes them apart. | op 2 |
+| `/haftandhelm kit armour` | Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with. | op 2 |
+| `/haftandhelm kit cloth` | Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia

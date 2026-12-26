@@ -1,0 +1,1 @@
+{ "format": 1, "items": "minecraft:iron_ingot", "place": "head", "shape": "pick", "parts": { "edge": "haftandhelm_test:edge" }, "mining_speed": 1.5, "too_hard": "#minecraft:needs_diamond_tool", "attributes": { "minecraft:generic.attack_damage": 3, "minecraft:player.block_interaction_range": 2 } }

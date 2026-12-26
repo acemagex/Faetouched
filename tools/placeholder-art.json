@@ -216,6 +216,18 @@
    "#8b9198",
    "#b4babf"
   ],
+  "haft_sea_silk": [
+   "#5a4a1c",
+   "#a88a3a",
+   "#d0b45c",
+   "#f0dc98"
+  ],
+  "haft_moon_silk": [
+   "#4a5070",
+   "#98a2c8",
+   "#c4ccea",
+   "#f2f5ff"
+  ],
   "haft_rag": [
    "#6a5a44",
    "#a08d6c",
@@ -227,6 +239,24 @@
    "#7a7a7a",
    "#b8b8b8",
    "#ececec"
+  ],
+  "haft_wood": [
+   "#3b2a14",
+   "#6b4f2a",
+   "#8f6d3c",
+   "#b08a52"
+  ],
+  "haft_glue": [
+   "#2f5a2a",
+   "#4f8f45",
+   "#74b866",
+   "#a4dc92"
+  ],
+  "haft_copper": [
+   "#5a2a18",
+   "#a04f30",
+   "#cf7350",
+   "#f0a580"
   ]
  },
  "textures": [
@@ -806,6 +836,36 @@
    "palette": "haft_iron"
   },
   {
+   "id": "faetouched:item/haft_soft_pickaxe_head",
+   "template": "haft_pickaxe_head",
+   "palette": "haft_copper"
+  },
+  {
+   "id": "faetouched:item/haft_sword_blade",
+   "template": "haft_sword_blade",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_sword_hilt",
+   "template": "haft_sword_hilt",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_handle",
+   "template": "haft_handle",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_long_handle",
+   "template": "rod",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_wedge",
+   "template": "haft_wedge",
+   "palette": "haft_wood"
+  },
+  {
    "id": "faetouched:item/haft_whetstone",
    "template": "haft_whetstone",
    "palette": "haft_stone"
@@ -814,6 +874,96 @@
    "id": "faetouched:item/haft_rag",
    "template": "sheet",
    "palette": "haft_rag"
+  },
+  {
+   "id": "faetouched:item/haft_on/pickaxe_head",
+   "template": "haft_on_pickaxe_head",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_on/soft_pickaxe_head",
+   "template": "haft_on_pickaxe_head",
+   "palette": "haft_copper"
+  },
+  {
+   "id": "faetouched:item/haft_on/axe_head",
+   "template": "haft_on_axe_head",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_on/sword_blade",
+   "template": "haft_on_sword_blade",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_on/sword_hilt",
+   "template": "haft_on_sword_hilt",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_on/handle",
+   "template": "haft_on_handle",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_on/long_handle",
+   "template": "haft_on_long_handle",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_on/wedge",
+   "template": "haft_on_wedge",
+   "palette": "haft_rag"
+  },
+  {
+   "id": "faetouched:item/haft_on/glue",
+   "template": "haft_on_glue",
+   "palette": "haft_glue"
+  },
+  {
+   "id": "faetouched:item/haft_on/wrap",
+   "template": "haft_on_wrap",
+   "palette": "haft_rag"
+  },
+  {
+   "id": "faetouched:item/haft_doublet_cloth",
+   "template": "haft_doublet",
+   "palette": "haft_rag"
+  },
+  {
+   "id": "faetouched:item/haft_plate",
+   "template": "haft_plate",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_mail",
+   "template": "haft_mail",
+   "palette": "haft_stone"
+  },
+  {
+   "id": "faetouched:item/haft_sea_silk",
+   "template": "sheet",
+   "palette": "haft_sea_silk"
+  },
+  {
+   "id": "faetouched:item/haft_moon_silk",
+   "template": "sheet",
+   "palette": "haft_moon_silk"
+  },
+  {
+   "id": "faetouched:item/haft_on/points",
+   "template": "haft_points",
+   "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:item/haft_on/rivets",
+   "template": "haft_rivets",
+   "palette": "haft_iron"
+  },
+  {
+   "id": "faetouched:item/haft_on/rust",
+   "template": "haft_rust",
+   "palette": "haft_copper"
   }
  ]
 }

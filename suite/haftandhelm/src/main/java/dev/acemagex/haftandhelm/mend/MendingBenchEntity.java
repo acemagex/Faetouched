@@ -1,11 +1,14 @@
 package dev.acemagex.haftandhelm.mend;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -19,12 +22,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * What a mending bench shows: a picture of the tool that lies there, whose it is, and the strokes it has had. The tool itself is
- * in its owner's {@link LaidTools}, so nothing that happens to this block can lose it or make a second one.
+ * What a mending bench shows: a picture of the tool or the loose pieces that lie there, whose they are, and the strokes a mend has
+ * had. The things themselves are in their owner's {@link LaidTools}, so nothing that happens to this block can lose one or make a
+ * second.
  */
 public final class MendingBenchEntity extends BlockEntity {
 
-    private ItemStack shown = ItemStack.EMPTY;
+    private List<ItemStack> shown = List.of();
     private UUID owner = Util.NIL_UUID;
     private String ownerName = "";
     private Optional<Mending.Begun> begun = Optional.empty();
@@ -33,8 +37,8 @@ public final class MendingBenchEntity extends BlockEntity {
         super(type, pos, state);
     }
 
-    /** The picture: for eyes only. */
-    public ItemStack shown() {
+    /** The picture, in the order they were laid: for eyes only. */
+    public List<ItemStack> shown() {
         return shown;
     }
 
@@ -58,16 +62,16 @@ public final class MendingBenchEntity extends BlockEntity {
         return begun;
     }
 
-    /** Shows this player's tool as it is now, with no stroke done on it. */
-    void show(final Player who, final ItemStack tool) {
-        shown = tool.copy();
+    /** Shows this player's things as they are now, with no stroke done on them. */
+    void show(final Player who, final List<ItemStack> all) {
+        shown = all.stream().map(ItemStack::copy).toList();
         owner = who.getUUID();
         ownerName = who.getGameProfile().getName();
         begun(Optional.empty());
     }
 
     void clear() {
-        shown = ItemStack.EMPTY;
+        shown = List.of();
         owner = Util.NIL_UUID;
         ownerName = "";
         begun(Optional.empty());
@@ -83,7 +87,12 @@ public final class MendingBenchEntity extends BlockEntity {
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (bare()) return;
-        tag.put("tool", shown.save(registries));
+        tag.put("tool", shown.getFirst().save(registries));
+        if (shown.size() > 1) {
+            final ListTag more = new ListTag();
+            shown.stream().skip(1).forEach(s -> more.add(s.save(registries)));
+            tag.put("more", more);
+        }
         tag.putUUID("owner", owner);
         tag.putString("owner_name", ownerName);
         begun.ifPresent(b -> {
@@ -98,7 +107,8 @@ public final class MendingBenchEntity extends BlockEntity {
     @Override
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        shown = ItemStack.parseOptional(registries, tag.getCompound("tool"));
+        shown = Stream.concat(Stream.of(tag.getCompound("tool")), tag.getList("more", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast))
+                .map(t -> ItemStack.parseOptional(registries, t)).filter(s -> !s.isEmpty()).toList();
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : Util.NIL_UUID;
         ownerName = tag.getString("owner_name");
         begun = Optional.empty();
