@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param breaks             the break meter's numbers for the pack; a Species may have its own share, window and pause
  * @param physicalCeiling    the highest a creature's resistance to {@code physicalElements} counts as before a break, so a
  *                           weapon always gets through (the author, 2026-12-14: "cannot go above 99%")
- * @param boltCap            the most bolts of one volley, whatever its spell asks for; the default is a placeholder
+ * @param boltCap            the most bolts of one volley, whatever its spell asks for; the default is the author's (2026-12-24)
  */
 public record Settings(int maxDepth, int rootBudget, int playerTickBudget, int hitsPerTargetTick, int queueCap, int rootExpiry,
         int combatLinger, int assistWindow, int hurtLinkWindow, int resistanceFloor, int summonCap, boolean creativeFree,

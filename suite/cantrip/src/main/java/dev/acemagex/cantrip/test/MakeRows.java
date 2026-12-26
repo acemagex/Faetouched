@@ -16,6 +16,7 @@ import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Outcome;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.Verdict;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,7 +38,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** The five outcomes that make magic things, run as a pack's rule runs them [contract 7.3]: on the stacks a rule is about to
- *  give, beside the ones it was asked about. */
+ *  give, beside the ones it was asked about. And the two conditions that ask before such work. */
 final class MakeRows {
 
     private MakeRows() {
@@ -52,6 +53,8 @@ final class MakeRows {
         rows.put("make-worked", MakeRows::worked);
         rows.put("cut-gem", MakeRows::cutGem);
         rows.put("learn-spell", MakeRows::learnSpell);
+        rows.put("staff-takes", MakeRows::staffTakes);
+        rows.put("knows-spell", MakeRows::knowsSpell);
     }
 
     /** An outcome from its settings, the names in them the slice's. */
@@ -261,6 +264,51 @@ final class MakeRows {
             outcome(r, "learn_spell", "'spell':'~no_such'").apply(by(r, s).build(), Outputs.none());
             o.apply(RuleContext.of(r.level).build(), Outputs.none());
             r.equal(2, CantripItems.CASTER.get(p).known().size(), "how many they know in the end");
+        });
+    }
+
+    /** What a condition says to a stack in the hand: "yes", or the key of its reason. */
+    private static String asked(final Row r, final String settings, final RuleContext.Builder ctx, final ItemStack held) {
+        final Verdict v = HeddleApi.rules(r.level.registryAccess()).condition(JsonParser.parseString("{" + settings.replace('\'', '"').replace("~", "cantrip_test:") + "}")).getOrThrow().test(ctx.item(held).build());
+        return v.passed() ? "yes" : v.reason().orElseThrow().getContents() instanceof TranslatableContents t ? t.getKey() : "words of no key";
+    }
+
+    /** Asked before the work: a staff answers as the work itself would, and nothing is done to it. */
+    private static void staffTakes(final Row r) {
+        final StandIn s = r.player("takes");
+        r.then(5, () -> {
+            told(s);
+            final String glyph = "'type':'cantrip:staff_takes','glyph':'~l1'";
+            final ItemStack bare = staff(StaffData.BARE);
+            final ItemStack carved = staff(data("s1+l1", "s2"));
+            final ItemStack was = carved.copy();
+            r.equal("yes", asked(r, glyph, by(r, s), carved), "a glyph for a staff with free faces");
+            r.equal("cantrip.make.face_taken", asked(r, glyph + ",'face':1", by(r, s), carved), "a glyph for a face that has one");
+            r.equal("yes", asked(r, glyph + ",'face':2", by(r, s), carved), "a glyph for a face that has none");
+            r.equal("cantrip.make.faces_full", asked(r, glyph, by(r, s), staff(data("+l1", "+l2", "+l3", "+l4"))), "a fifth glyph");
+            r.check(ItemStack.matches(was, carved), "a staff that was asked about was changed");
+            r.equal("yes", asked(r, "'type':'cantrip:staff_takes','frame':'~f1'", by(r, s), bare), "a frame for a plain staff item");
+            final ItemStack made = run(outcome(r, "make_staff", "'frame':'~f1'"), by(r, s), bare);
+            r.equal("cantrip.make.made", asked(r, "'type':'cantrip:staff_takes','frame':'~f2'", by(r, s), made), "a frame for a staff that has one");
+            final String enchantment = "'type':'cantrip:staff_takes','enchantment':'~n1'";
+            r.equal("yes", asked(r, enchantment, by(r, s), made), "an enchantment for a staff with none");
+            r.equal("cantrip.make.enchanted", asked(r, enchantment, by(r, s), run(outcome(r, "enchant_staff", "'enchantment':'~n1'"), by(r, s), made)), "an enchantment for a staff that has one");
+            r.equal("cantrip.ask.no_staff", asked(r, glyph, by(r, s), new ItemStack(Items.STICK)), "a glyph for a stick");
+            r.equal("cantrip.ask.no_staff", asked(r, glyph, by(r, s), ItemStack.EMPTY), "a glyph for an empty hand");
+            r.equal("cantrip.ask.mistake", asked(r, "'type':'cantrip:staff_takes','glyph':'~no_such'", by(r, s), carved), "a glyph no file has");
+            r.equal(List.of(), told(s), "said over the hotbar by asking alone");
+        });
+    }
+
+    /** The acting player's own cuts, and nobody's where there is no player. */
+    private static void knowsSpell(final Row r) {
+        final StandIn s = r.player("knows");
+        r.then(5, () -> {
+            CantripItems.CASTER.update(s.player, c -> c.withKnown(Set.of(slice("s2"))));
+            r.equal("yes", asked(r, "'type':'cantrip:knows_spell','spell':'~s2'", by(r, s), ItemStack.EMPTY), "a cut they know");
+            r.equal("cantrip.ask.unknown_cut", asked(r, "'type':'cantrip:knows_spell','spell':'~s1'", by(r, s), ItemStack.EMPTY), "a cut they do not know");
+            r.equal("cantrip.ask.unknown_cut", asked(r, "'type':'cantrip:knows_spell','spell':'~s2'", RuleContext.of(r.level), ItemStack.EMPTY), "a cut, with no player");
+            r.equal("cantrip.ask.mistake", asked(r, "'type':'cantrip:knows_spell','spell':'~no_such'", by(r, s), ItemStack.EMPTY), "a spell no file has");
         });
     }
 }

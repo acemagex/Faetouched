@@ -1,13 +1,12 @@
 ---
 title: "Effluvia Data Formats"
-summary: "Effluvia's seven kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach), what makes a file bad, and how the pack's own are exported."
+summary: "Effluvia's seven kinds of data file (gas, reaction, intake, sensor, mask, detector, bleach) and what makes a file bad."
 kind: reference
 status: active
 updated: 2026-12-24
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/data/**
   - suite/effluvia/schemas/**
-  - tools/effluvia-export.js
 relates_to:
   - suite/effluvia/docs/engine.md
   - suite/effluvia/docs/gear.md
@@ -124,4 +123,4 @@ A reaction with `bleach_radius` turns these blocks plain:
 
 ## The Pack's Files
 
-The live script's tables stay the source until the switch. `node tools/effluvia-export.js` writes the pack's files from them, and `--check` names each file that no longer matches. Run it after a change to those tables, and never edit the files by hand. It stops at a table field it does not know, and unless it finds 17 gases and 40 reactions. `verify.js` runs the check. The movement traces hold a copy of the same tables, so a table change also needs `node prototypes/gases/traces/record.js --write`.
+`minecraft/kubejs/data/<pack>/effluvia/` holds the pack's own, and is their one source. The tests don't read it: they read the copy that lies beside the recorded runs, `prototypes/gases/traces/data/pack/`, which stays as it was when those were recorded.

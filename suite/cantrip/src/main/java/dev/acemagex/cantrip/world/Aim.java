@@ -40,7 +40,7 @@ public final class Aim {
         /** The middle of what a point spell lands on [contract 3.4]: the creature's, or a hair off the face, or the ray's end. */
         public Vec3 centre() {
             if (met.isPresent()) return met.get().part() != null ? middle(met.get().part()) : middle(met.get().creature());
-            return block.map(b -> at.add(Vec3.atLowerCornerOf(b.getDirection().getNormal()).scale(0.1))).orElse(at);
+            return block.map(b -> at.add(Vec3.atLowerCornerOf(b.getDirection().getNormal()).scale(HAIR))).orElse(at);
         }
     }
 
@@ -123,19 +123,31 @@ public final class Aim {
         return out;
     }
 
-    /** How far down a place to stand is looked for. */
+    /** Whether a creature, or what carries it, has a block at most so far under its feet. Not by the game's mark for standing,
+     *  which a player's own client sends and a creature with no mind never gets. */
+    public static boolean groundWithin(final LivingEntity creature, final double under) {
+        final Entity e = creature.getRootVehicle();
+        final AABB body = e.getBoundingBox().deflate(1.0E-5, 0, 1.0E-5);                      // the wall it leans on is no ground
+        return !e.level().noBlockCollision(e, new AABB(body.minX, body.minY - under, body.minZ, body.maxX, body.minY, body.maxZ));
+    }
+
+    /** How far down a place to stand is looked for, in blocks. */
     public static final int DROP = 4;
+
+    /** How far off what it lies on a point is asked for: a hair. */
+    private static final double HAIR = 0.1;
 
     /** The ground at or under a point [contract 3.4]: the top of the first thing to stand on within {@link #DROP} blocks,
      *  with room above it; empty where there is none. */
     public static Optional<Vec3> ground(final Level level, final Vec3 at) {
         BlockPos p = BlockPos.containing(at);
         if (!level.hasChunkAt(p)) return Optional.empty();
-        for (int i = 0; i <= DROP; i++, p = p.below()) {
+        for (int i = 0; i <= DROP + 1; i++, p = p.below()) {
             final var shape = level.getBlockState(p).getCollisionShape(level, p);
             if (shape.isEmpty()) continue;
             final double top = p.getY() + shape.max(Direction.Axis.Y);
             if (top > at.y + 0.5) continue;
+            if (at.y - top > DROP + HAIR + 1.0E-6) return Optional.empty();
             final BlockPos over = BlockPos.containing(at.x, top + 0.01, at.z);
             if (!level.getBlockState(over).getCollisionShape(level, over).isEmpty() && !over.equals(p)) return Optional.empty();
             return Optional.of(new Vec3(at.x, top, at.z));
@@ -143,10 +155,15 @@ public final class Aim {
         return Optional.empty();
     }
 
-    /** Where an aimed place on the ground is: under what the ray meets, or under its end. */
+    /** Where a spell meant for a place lands (a burst, a zone): a creature's middle, a hair off a block, or the end of the range. */
+    public static Vec3 point(final Level level, @Nullable final Entity shooter, final Vec3 from, final Vec3 dir, final double range) {
+        return ray(level, shooter, from, dir, range, ASSIST).centre();
+    }
+
+    /** Where an aimed place on the ground is (a pool, a summon): under what the ray meets, or under its end. */
     public static Optional<Vec3> place(final Level level, @Nullable final Entity shooter, final Vec3 from, final Vec3 dir, final double range) {
         final Ray r = ray(level, shooter, from, dir, range, ASSIST);
-        return ground(level, r.met().isPresent() ? r.met().get().creature().position().add(0, 0.1, 0) : r.centre());
+        return ground(level, r.met().isPresent() ? r.met().get().creature().position().add(0, HAIR, 0) : r.centre());
     }
 
     /** Where a body may be put down at an aimed place, if it fits there. */

@@ -16,7 +16,7 @@ for (const k of ['ONLY', 'LAST', 'WORKERS', 'CONTROL_REQUESTER']) delete process
 
 const ROOT = path.resolve(__dirname, '..');
 const GASES = path.join(ROOT, 'prototypes', 'gases', 'tests');
-const SCRIPTS = path.join(ROOT, 'minecraft', 'kubejs');
+const SCRIPTS = path.join(ROOT, 'prototypes', 'gases', 'engine');
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(what, fn, ms = 40000) {
   for (const end = Date.now() + ms; Date.now() < end; await pause(50)) if (fn()) return;

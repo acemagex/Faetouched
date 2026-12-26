@@ -55,7 +55,6 @@
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
     "trellisc": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"] },
     "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/rig/RigCommand.java"] },
-    "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
     "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
@@ -290,7 +289,7 @@
     {
       "id": "effluvia",
       "title": "Check Effluvia",
-      "blurb": "The Java gas engine being built beside the live one. Its test commands need its test switch.",
+      "blurb": "The mod that runs the pack's gases. Its test commands need its test switch.",
       "commands": [
         { "cmd": "/effluvia data", "does": "What Effluvia read from the data packs, and each file it left out with why.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/effluvia rig all|solo|density|side|permeable|reactions|blasts", "does": "Builds glass test chambers 3 blocks east of you, in place of what stands there: each gas, pair or reaction, asleep until you break its red block. The next build takes it away. `all` is too big for one build in the pack; the answer says so.", "side": "server", "op": 2, "use": "check" },
@@ -382,10 +381,6 @@
       "commands": [
         { "cmd": "/flywheel_helpers", "does": "Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority.", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/flywheel_helpers flywheel|higher|none", "does": "Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land.", "side": "client", "op": 0, "use": "check", "example": "/flywheel_helpers flywheel" },
-        { "cmd": "/gas <layers> [<gas>]", "does": "Places a gas cloud of that many layers (steam when no gas is named) at your feet.", "side": "server", "op": 2, "use": "check", "example": "/gas 8 steam" },
-        { "cmd": "/gas debug [<section>]", "does": "Prints the gas engine's state, a section at a time.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/gas debug gas|rule [<key>]", "does": "Focuses the debug print on one gas or one rule.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/gas debug clear [force]", "does": "Clears the gas test rig recorded in this dimension.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/vein [tin|deepslate] [<size>]", "does": "Places a test vein directly above you.", "side": "server", "op": 2, "use": "check", "example": "/vein deepslate 40" },
         { "cmd": "/vein ear [<size>]", "does": "Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe.", "side": "server", "op": 2, "use": "check", "example": "/vein ear" },
         { "cmd": "/vein ear tin [<size>]", "does": "Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow.", "side": "server", "op": 2, "use": "check", "example": "/vein ear tin" },

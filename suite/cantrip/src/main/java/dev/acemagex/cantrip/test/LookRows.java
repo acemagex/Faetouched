@@ -9,13 +9,17 @@ import static dev.acemagex.cantrip.test.WorldRows.mob;
 
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.cast.Messages;
+import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.cantrip.world.CantripEntities;
+import dev.acemagex.cantrip.world.Shows;
+import dev.acemagex.cantrip.world.SpellArea;
 import dev.acemagex.cantrip.world.SpellBolt;
-import dev.acemagex.cantrip.world.SpellZone;
+import dev.acemagex.cantrip.world.WindUp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,10 +35,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** What a spell shows and to whom ({@code look}, 0.9.0): what two clients are sent, the caster's, which has shown the press
  *  already, and one of a player beside them. The slice's S1 has a look of its own and Fire has one for whatever its spells
- *  leave out; S2 and Lightning have none. */
+ *  leave out; S2 and Lightning have none; S7 names one effect for all its moments (0.14.0). */
 final class LookRows {
 
     private static final ResourceLocation RUN = ResourceLocation.fromNamespaceAndPath("heddle", "effect_run");
@@ -48,6 +53,8 @@ final class LookRows {
         rows.put("look-hit", LookRows::hit);
         rows.put("look-none", LookRows::none);
         rows.put("look-zone", LookRows::zone);
+        rows.put("look-charge", LookRows::charge);
+        rows.put("look-wood", LookRows::wood);
         rows.put("look-summon", LookRows::summon);
         rows.put("look-break", LookRows::broken);
     }
@@ -57,9 +64,13 @@ final class LookRows {
 
     /** Both on the floor and sent its chunks, which is what makes them hear of anything there. */
     private static Two two(final Row r, final String face) {
+        return two(r, data(face));
+    }
+
+    private static Two two(final Row r, final StaffData staff) {
         final Two t = new Two(r.player(r.name + "-by"), r.player(r.name + "-on", 2, 0));
         r.until(() -> sees(t.by.player) & sees(t.on.player), "the two were never sent the floor's chunk");
-        r.then(2, () -> give(r, t.by.player, data(face)));
+        r.then(2, () -> give(r, t.by.player, staff));
         return t;
     }
 
@@ -139,7 +150,7 @@ final class LookRows {
         });
     }
 
-    /** A zone says whose it is, for a client to show it by; its cast is written to make no sound. */
+    /** A pool and a zone say whose they are, for a client to show them by; the pool's cast is written to make no sound. */
     private static void zone(final Row r) {
         final Two t = two(r, "s4");
         r.then(2, () -> {
@@ -147,9 +158,88 @@ final class LookRows {
             forget(t);
             press(t.by.player);
             r.equal(List.of(), shown(t.on), "shown of a press with no sound");
-            final List<SpellZone> z = r.level.getEntities(CantripEntities.ZONE.get(), new AABB(r.floor).inflate(40), x -> true);
-            r.equal(1, z.size(), "zones");
-            r.equal(slice("s4"), r.keep(z.get(0)).spell(), "the spell it names");
+            r.equal(List.of(slice("s4")), lying(r, CantripEntities.POOL.get()).stream().map(SpellArea::spell).toList(), "the spell a pool names");
+            give(r, t.by.player, data("s9"));
+        }).then(12, () -> {
+            press(t.by.player);
+            r.equal(List.of(slice("s9")), lying(r, CantripEntities.ZONE.get()).stream().map(SpellArea::spell).toList(), "the spell a zone names");
+        });
+    }
+
+    private static List<SpellArea> lying(final Row r, final EntityType<SpellArea> type) {
+        return r.level.getEntities(type, new AABB(r.floor).inflate(40), x -> true).stream().map(r::keep).toList();
+    }
+
+    private static List<WindUp> windUps(final Row r) {
+        return r.level.getEntities(CantripEntities.WIND_UP.get(), new AABB(r.floor).inflate(40), x -> !x.isRemoved());
+    }
+
+    /** At the hand for as long as it is held, however its caster turns, and gone when it is let go or cast; and the cast shows the
+     *  rest of the one effect its look names, its sounds being Fire's. */
+    private static void charge(final Row r) {
+        final Two t = two(r, "s7");
+        final Vec3 aim = r.floor.getBottomCenter().add(0, 1, 5);
+        r.then(2, () -> {
+            look(t.by.player, aim);
+            forget(t);
+            press(t.by.player);
+            r.equal(List.of(), shown(t.on), "shown of a press that has cast nothing yet");
+            final List<WindUp> w = windUps(r);
+            r.equal(1, w.size(), "wind-ups");
+            r.equal(slice("s7"), r.keep(w.get(0)).spell(), "the spell it names");
+            r.equal(Optional.of(t.by.player.getUUID()), w.get(0).caster(), "whose it is");
+            r.equal(30, w.get(0).ticks(), "how long it takes");
+            look(t.by.player, t.by.player.getEyePosition().add(10, 0, 0));
+        }).then(3, () -> {
+            final Vec3 hand = Shows.hand(t.by.player.getEyePosition(), t.by.player.getLookAngle());
+            r.equal(1, windUps(r).size(), "wind-ups while it is held");
+            r.check(windUps(r).get(0).position().distanceTo(hand) < 0.01, "it stays where its caster's hand was");
+            Cantrip.casting().release(t.by.player, presses);
+            r.equal(0, windUps(r).size(), "wind-ups once it is let go");
+            look(t.by.player, aim);
+            press(t.by.player);
+            r.equal(1, windUps(r).size(), "wind-ups at the next press");
+            forget(t);
+        }).then(33, () -> {
+            r.equal(0, windUps(r).size(), "wind-ups once it is cast");
+            r.equal(List.of("effect cantrip_test:ember/impact", "sound minecraft:entity.generic.extinguish_fire", "sound minecraft:entity.ghast.shoot", "effect cantrip_test:ember/release"),
+                    shown(t.on), "shown of the cast to a player beside them");
+            r.equal(List.of(), shown(t.by), "shown of it to its caster, whose own client does");
+        });
+    }
+
+    private static final Pattern SECOND = Pattern.compile("second=(-?[0-9]+)");
+
+    /** The second colours of the effects a client was told of since last asked. */
+    private static List<Integer> seconds(final StandIn s) {
+        return s.all().stream().filter(m -> m instanceof ClientboundCustomPayloadPacket c && c.payload().type().id().equals(RUN))
+                .map(m -> SECOND.matcher(((ClientboundCustomPayloadPacket) m).payload().toString())).filter(Matcher::find).map(m -> Integer.parseInt(m.group(1))).toList();
+    }
+
+    /** W1 has a colour and W2 none: an effect sent, a bolt, a pool, and what the caster's own client plays by. */
+    private static void wood(final Row r) {
+        final int brown = 0xFFC98A4B;
+        final Two t = two(r, data("s2").withWood(Optional.of(slice("w1"))));
+        r.then(2, () -> give(r, t.on.player, data("s2").withWood(Optional.of(slice("w2"))))).then(12, () -> {
+            r.equal(brown, t.by.sent(Messages.LoadoutView.class).stream().reduce((a, b) -> b).map(Messages.LoadoutView::wood).orElse(-1), "the wood its bearer's client is told");
+            look(t.by.player, t.by.player.getEyePosition().add(0, 0, 10));
+            look(t.on.player, t.on.player.getEyePosition().add(0, 0, 10));
+            forget(t);
+            press(t.by.player);
+            r.equal(List.of(brown), seconds(t.on), "the wood of a line's effect");
+            press(t.on.player);
+            r.equal(List.of(0), seconds(t.by), "of one from a wood with no colour");
+            give(r, t.by.player, data("s1").withWood(Optional.of(slice("w1"))));
+        }).then(12, () -> {
+            press(t.by.player);
+            final List<SpellBolt> b = r.level.getEntities(CantripEntities.BOLT.get(), new AABB(r.floor).inflate(40), x -> true);
+            r.equal(1, b.size(), "bolts");
+            r.equal(brown, b.get(0).hues().wood(), "the wood a bolt carries");
+            give(r, t.by.player, data("s4").withWood(Optional.of(slice("w1"))));
+            look(t.by.player, r.floor.getBottomCenter().add(0, 1, 5));
+        }).then(12, () -> {
+            press(t.by.player);
+            r.equal(List.of(brown), lying(r, CantripEntities.POOL.get()).stream().map(x -> x.hues().wood()).toList(), "the wood a pool carries");
         });
     }
 
