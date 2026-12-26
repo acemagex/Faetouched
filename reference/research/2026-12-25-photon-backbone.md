@@ -62,7 +62,7 @@ Uncertain: which text governs the jar as shipped; whether advertising money or d
 
 **So the design holds under both readings:** nothing of Photon's is copied, nothing is forked, no mixin is needed, and the part that extends its classes is a jar of its own whose licence can be set by itself.
 
-Draft of a question to Photon's author. **Not sent; for the author to decide on:**
+Draft of a question to Photon's author. **Not sent: the author said "Don't ask for now" (2026-12-25), so the stricter reading, GPL-3.0, is built under:**
 
 > Hello! We make a free Minecraft 1.21.1 modpack and use Photon 2 for its spell effects. The jar's metadata says GPL-3.0, the `LICENSE` on the `1.21` branch says CC BY-NC-SA 4.0 with extra clauses, and Modrinth links the GPL text of the `1.20.1` branch. Which one applies to the 1.21.1 jars? And is an open-source add-on fine that registers its own FX objects and subclasses `FXEditor`, with none of your code or assets copied? Thank you for Photon.
 
@@ -108,10 +108,21 @@ So 3.6 times the sprites cost 2.6 times as much, and 1.8 times with shaders: by 
 
 The text file of a spell with six emitters and a light is 127 KB in 5,861 lines, since Photon saves every setting of an emitter (about 800 lines). With Minecraft's usual four spaces for each step inwards it is 311 KB, so our file type uses one.
 
-# 6. Not checked
+# 6. Who requires Photon, and what a server needs
+
+Read in Heddle 0.27.0 and Cantrip 0.15.0, after the author made Photon a required part of the spell system:
+
+- **Heddle** names Photon in one class, `compat/photon/client/PhotonEffects`, which it loads by name only where Photon is. Beside Cantrip only Stint calls its effects. Of the 28 effect and layer files in the repository one names a Photon effect, a test file of Heddle's, and it has particles to fall back on.
+- **Cantrip** names no class of Photon's: a search of its jar finds none. So the dependency is one entry in its `neoforge.mods.toml`, and one allowance in `tools/suite.js` beside LDLib2's (rule 2 refuses an outside mod that isn't listed there; its planted fault uses Photon as the example, and needs another).
+- **A dedicated server.** Photon's metadata asks for Minecraft and NeoForge on the client side only, which reads as a client mod. But it registers five messages to the client that aren't optional (`PhotonNetworking`), and NeoForge 21.1.265 refuses a client whose required messages the server lacks (`NetworkComponentNegotiator`, read 2026-12-08 for `tools/headless-test.json`). It registers two kinds of command argument as well. So the side is `BOTH`. On a server it asks for LDLib2, which Cantrip needs there already, and brings KilaGraph in its jar; its mixins are all for the client.
+- **Test servers.** `tools/suite.js` and `tools/suite-server.js` give a small server each outside mod that `requiresOutside` lists: from the pack's `mods` folder here, and on GitHub from Modrinth by `photon_modrinth_coord` in `suite/gradle.properties`, which is there because Heddle compiles against it. Run on 2026-12-25 with `node tools/suite-rows.js cantrip --with photon` (Photon 2.2.13, LDLib2 2.2.51, Cantrip 0.15.0, Heddle 0.27.0): up after 13 s, no crash report, no client class asked for, a clean stop; all 134 of Cantrip's rows passed, and the one after a restart. No client joined it.
+- **Licence.** A line that asks for another mod copies nothing. MIT may be combined with GPL-3.0 code, so Cantrip can stay MIT under either reading of section 2. Under CC BY-NC-SA a pack with Photon must be given out non-commercially, and so in effect one with Cantrip; a port to a Minecraft version other than 1.21.x needs Photon there first.
+- **An error while an effect plays.** Photon's objects are particles of the game's own engine, whose tick turns any error into a crash report (read, not seen). Heddle can catch what goes wrong as a file is read and as an effect starts, not later.
+
+# 7. Not checked
 
 - Trails, beams, meshes, force fields, post effects and the timeline as part of a cast: the proof's scenes hold only particles and one light.
-- Turning an effect, a line between two points, a wind-up's length, the stand-in without Photon, and the refusals: the design has them, the proof does not. It drops objects under no moment and keeps the last of two alike without a word.
+- Turning an effect, a line between two points, a wind-up's length, the plain mark for a file that fails, and the refusals: the design has them, the proof does not. It drops objects under no moment and keeps the last of two alike without a word.
 - Photon beside Immersive Portals, Distant Horizons and Vivecraft; more than one player; other shader packs than Complementary Reimagined r5.6.1.
 - The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris, and an empty world.
 - What a light, a trail or a beam costs, and many small emitters in place of four large ones. Photon's config grants the shadows of its lights up to 2 ms (`voxel_budget_ms`).

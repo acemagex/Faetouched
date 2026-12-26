@@ -3,7 +3,7 @@
 A throwaway test mod (`mod/`, our own code only) and a runner that plays it in a small hidden, muted client of its own. It backs the
 design page [Photon as the Effects Backbone](../../knowledge/technical/photon-effects.md). Nothing here is part of the pack.
 
-**State: run on 2026-12-25; all 30 checks held.** What was seen, the measured costs and what stays open: [the evidence](../../reference/research/2026-12-25-photon-backbone.md), sections 5 and 6.
+**State: run on 2026-12-25; all 30 checks held.** What was seen, the measured costs and what stays open: [the evidence](../../reference/research/2026-12-25-photon-backbone.md), sections 5 and 7.
 
 | Scene | Shows |
 |---|---|
