@@ -24,6 +24,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Dependencies
 
 - **Requires:** [LDLib2](../core-and-tooling/ldlib2.md). KilaGraph is bundled inside the jar.
+- **Required by:** the suite's [Cantrip](../../suite-bridges/suite-cantrip.md), from its 0.17.0 (2.2.13 or later, on servers too).
 - **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle ([its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
 
 ## Config
@@ -37,7 +38,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 
 ## Test pack
 
-`full`: an optional effects library; no enabled mod requires it.
+`test`: the suite's Cantrip, which is in the test pack, requires it from 0.17.0. Its own file marks it for the client only, so a headless server leaves it out until a mod it loads needs it.
 
 ## Open questions
 

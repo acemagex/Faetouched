@@ -4,8 +4,8 @@
   "updated": "2026-12-25",
   "counts": {
     "light": 35,
-    "test": 134,
-    "full": 121
+    "test": 135,
+    "full": 120
   },
   "mods": {
     "addonslib": {
@@ -1738,11 +1738,11 @@
     },
     "photon": {
       "title": "Photon",
-      "tier": "full",
+      "tier": "test",
       "integrates": [
         "iris"
       ],
-      "reason": "`full`: an optional effects library; no enabled mod requires it."
+      "reason": "`test`: the suite's Cantrip, which is in the test pack, requires it from 0.17.0."
     },
     "placebo": {
       "title": "Placebo",
