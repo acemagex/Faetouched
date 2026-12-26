@@ -39,6 +39,8 @@ public final class SpellEffects {
     private Map<ResourceLocation, SpellFile> files = Map.of();
     private final Map<ResourceLocation, String> unplayable = new HashMap<>();
     private final Set<ResourceLocation> told = new HashSet<>();
+    /** What Photon threw last: an editor asks again with every change, and one trace is enough. */
+    private String logged = "";
     private final Map<Key, Object> ready = new LinkedHashMap<>(16, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(final Map.Entry<Key, Object> eldest) {
@@ -94,7 +96,8 @@ public final class SpellEffects {
         } catch (final IllegalStateException e) {   // refused in words, which are told where the file is named
             return DataResult.error(() -> String.valueOf(e.getMessage()));
         } catch (final RuntimeException | LinkageError e) {
-            LOG.error("Heddle: Photon could not read a spell file", e);
+            if (!e.toString().equals(logged)) LOG.error("Heddle: Photon could not read a spell file", e);
+            logged = e.toString();
             return DataResult.error(() -> "Photon could not read it: " + e.getMessage());
         }
     }

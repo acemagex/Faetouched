@@ -62,7 +62,7 @@ A spell never shows nothing without a word. In place of a moment that can't be p
 
 While files are read live, one that was read before and can't be now plays on in its last good form, and the chat says why.
 
-**What a spell file may not hold:** an object under no Spell moment; two Spell moments for one moment, or one under another object; another effect placed inside it, also in a sub-emitter, since that would play past the spell's colours; anything that points at an object of another moment; a track that moves the whole project; sections or a release point of the timeline, which belong to the whole project. What is switched off or muted, and a moment with nothing under it, counts as not there.
+**What a spell file may not hold:** an object under no Spell moment; two Spell moments for one moment, or one under another object; another effect placed inside it, also in a sub-emitter, since that would play past the spell's colours; anything that points at an object of another moment; a track that moves the whole project; sections or a release point of the timeline, which belong to the whole project. What is switched off or muted counts as not there, and so does a moment that holds nothing else.
 
 ## Making and looking
 

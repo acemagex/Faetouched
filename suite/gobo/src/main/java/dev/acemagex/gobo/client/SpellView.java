@@ -85,7 +85,7 @@ final class SpellView extends View {
     void look() {
         if (!(editor.getCurrentProject() instanceof final SpellProject project) || editor.runtime == null) {
             asked = null;
-            place.setText(Component.translatable("gobo.nothing_open"));
+            place.setText(Component.translatable(editor.getCurrentProject() == null ? "gobo.nothing_open" : "gobo.no_spell"));
             verdict.setText(Component.empty());
             shown.setText(Component.empty());
             return;

@@ -3,6 +3,7 @@ package photonproof;
 import com.google.gson.JsonObject;
 import com.lowdragmc.lowdraglib2.Platform;
 import com.lowdragmc.lowdraglib2.configurator.ui.ConfiguratorGroup;
+import com.lowdragmc.lowdraglib2.editor.ui.Editor;
 import com.lowdragmc.lowdraglib2.editor.ui.EditorWindow;
 import com.lowdragmc.lowdraglib2.gui.holder.ModularUIScreen;
 import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
@@ -45,7 +46,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** Gobo as its commands open it: a new spell, our two elements, the preview, a change that is saved and then cast, and files that it doesn't open. */
+/** Gobo as its commands open it: a new spell, our two elements, the preview, a change that is saved and then cast, tabs, files that another wrote meanwhile, and files that it doesn't open. */
 final class GoboScene {
 
     private static final Path ASSETS = Path.of("kubejs/assets/proof"), FILES = ASSETS.resolve("heddle_effects");
@@ -60,6 +61,8 @@ final class GoboScene {
     static void add(final Driver d) {
         d.client(() -> {
             Files.createDirectories(FILES);
+            // so that these are asked about too when the namespaces get their homes
+            for (final String theirs : List.of("minecraft", "heddle", "photonproof")) Files.createDirectories(ASSETS.resolveSibling(theirs).resolve("heddle_effects"));
             empty = Driver.shot("0-empty");
         });
         fresh(d);
@@ -67,8 +70,11 @@ final class GoboScene {
         preview(d);
         cast(d);
         refused(d);
+        tabs(d);
+        others(d);
+        saveAs(d);
         d.client(() -> {
-            editor.closeCurrentProject(false, null);
+            for (final Editor e : List.copyOf(window.getEditors().keySet())) e.closeCurrentProject(false, null);
             Minecraft.getInstance().setScreen(null);
         });
         d.ticks(10);
@@ -180,13 +186,20 @@ final class GoboScene {
         d.client(() -> {
             Driver.check("the spell colour picked is in the project again", colours() == had[0] && row[0].getValue() instanceof SpellColour);
             Driver.shot("2-picked");
+            editor.historyView.undo();
+            Driver.check("undo takes the pick back", colours() == had[0] - 1);
+            editor.historyView.redo();
+            Driver.check("and redo gives it again", colours() == had[0]);
         });
+        d.ticks(10);
     }
 
     // ---- the preview --------------------------------------------------------------------------------------------------
 
     private static void preview(final Driver d) {
+        final CompoundTag[] before = new CompoundTag[1];
         d.client(() -> {
+            before[0] = project();
             // a creature to aim at, in the preview's own little world
             final var target = EntityType.PIG.create(editor.sceneView.level);
             target.setPos(1.5, 1, 0.5);
@@ -201,13 +214,13 @@ final class GoboScene {
                 for (final IFXObject x : editor.runtime.objects.values()) if (x instanceof final ParticleEmitter e) o.addProperty(e.getName(), e.getParticleAmount());
                 Driver.say(o);
                 final boolean all = m.equals("whole cast");
-                Driver.check("the panel says what the preview shows: " + m, says(all ? "The preview shows every moment at once." : "The preview shows only: " + m));
+                Driver.check("the panel says what the preview shows: " + m, says(all ? "The preview shows every moment at once." : "The preview shows only the objects of: " + m));
                 Driver.check("the preview shows " + m, all ? amount("Glow") > 0 && amount("Tail") > 0 : editor.runtime.objects.values().stream().allMatch(x -> !(x instanceof final ParticleEmitter e)
                         || e.getParticleAmount() > 0 == e.getName().equals(m.equals("linger") ? "Glow" : "Gathering")));
                 Driver.shot("3-preview-" + m.replace(' ', '-'));
             });
         }
-        d.client(() -> Driver.check("what the preview shows alone is no part of the file", !editor.isCurrentProjectDirty()));
+        d.client(() -> Driver.check("what the preview shows alone is no part of the file", project().equals(before[0])));
     }
 
     // ---- a change, saved and cast -------------------------------------------------------------------------------------
@@ -215,7 +228,6 @@ final class GoboScene {
     /** The way an author works: look at a cast, change it in the editor, save, look again. Nothing else is typed in between. */
     private static void cast(final Driver d) {
         minimise(d);
-        d.until(() -> HeddleClientApi.spellFiles().folders().size() > 0);
         impact(d, "4-cast-before", "before the change the sparks are the gem's", false);
         gobo(d, "");
         d.client(() -> {
@@ -253,7 +265,13 @@ final class GoboScene {
     private static void refused(final Driver d) {
         d.client(() -> {
             final CompoundTag odd = SpellProject.read(FILES.resolve("bolt.spellfx"));
-            for (final Tag t : objects(odd)) if (((CompoundTag) t).getString("type").equals("particle")) ((CompoundTag) t).putString("type", "photon_of_tomorrow");
+            int changed = 0;
+            for (final Tag t : objects(odd)) {
+                if (!((CompoundTag) t).getString("type").equals("particle_emitter")) continue;
+                ((CompoundTag) t).putString("type", "photon_of_tomorrow");
+                changed++;
+            }
+            Driver.check("control: the odd file holds " + changed + " objects of a kind that Photon doesn't know", changed > 0);
             Files.writeString(FILES.resolve("odd.spellfx"), odd.toString());
             Files.writeString(FILES.resolve("half.spellfx"), "{ data: { fx: ");
             // where the game never looks
@@ -279,6 +297,132 @@ final class GoboScene {
             Driver.check("a file away from the game's folders says that it is never read", says("The game does not read this file"));
             Driver.shot("5-away");
         });
+    }
+
+    // ---- tabs, and files that another wrote meanwhile -----------------------------------------------------------------
+
+    private static final SpellEditor[] TABS = new SpellEditor[2];
+    private static final Path FIRST = FILES.resolve("first.spellfx"), BOLT = FILES.resolve("bolt.spellfx");
+
+    /** A spell in each of two tabs; asked for again, each is where it was left and never open twice. */
+    private static void tabs(final Driver d) {
+        d.client(() -> {
+            // away.spellfx lies outside the game's folders and gives its place to the bolt
+            editor.closeCurrentProject(false, null);
+            editor.fileMenu.openProject(BOLT.toFile());
+        });
+        d.ticks(10);
+        d.client(() -> {
+            TABS[0] = editor;
+            editor.fileMenu.openProject(FIRST.toFile());
+        });
+        answer(d, "__confirm-button__");
+        d.client(() -> {
+            TABS[1] = (SpellEditor) window.getCurrentEditor();
+            Driver.check("a second spell opens in a tab of its own", window.getEditors().size() == 2 && TABS[1] != TABS[0] && open(TABS[1], FIRST) && open(TABS[0], BOLT));
+            editor = TABS[1];
+            change(1);
+            Driver.shot("6-tabs");
+            editor.fileMenu.openProject(BOLT.toFile());
+            Driver.check("a file that a tab has open is shown there", window.getCurrentEditor() == TABS[0] && window.getEditors().size() == 2 && dialogs().isEmpty());
+        });
+        minimise(d);
+        gobo(d, " open proof:first");
+        d.client(() -> Driver.check("so too by the command, with what was changed and not saved", editor == TABS[1] && window.getEditors().size() == 2 && dialogs().isEmpty() && editor.isCurrentProjectDirty()));
+    }
+
+    /** Somebody else writes the open file: nobody's work is replaced without a question. */
+    private static void others(final Driver d) {
+        final String[] theirs = new String[1];
+        d.client(() -> {
+            theirs[0] = Files.readString(BOLT);
+            Files.writeString(FIRST, theirs[0]);
+            editor.saveProject(null, false);
+            Driver.check("a file that another wrote since is not saved over without a question", dialogs().size() == 1 && says("another tab or program wrote it since") && Files.readString(FIRST).equals(theirs[0]));
+            Driver.shot("6-replace");
+        });
+        answer(d, "__reject-button__");
+        d.client(() -> {
+            Driver.check("no: the file stays as the other wrote it", Files.readString(FIRST).equals(theirs[0]) && dialogs().isEmpty());
+            editor.saveProject(null, false);
+        });
+        answer(d, "__confirm-button__");
+        d.client(() -> {
+            Driver.check("yes: the file is what is open", SpellProject.read(FIRST).equals(project()) && !Files.readString(FIRST).equals(theirs[0]));
+            change(2);
+            editor.saveProject(null, false);
+            Driver.check("after that saving asks nothing", dialogs().isEmpty() && SpellProject.read(FIRST).equals(project()));
+            Files.writeString(FIRST, Files.readString(FIRST).replace("\n", "\r\n"));
+            change(3);
+            editor.saveProject(null, false);
+            Driver.check("nor where only the line ends are others", dialogs().isEmpty() && SpellProject.read(FIRST).equals(project()));
+            Files.writeString(FIRST, theirs[0]);
+            editor.fileMenu.openProject(FIRST.toFile());
+            Driver.check("opened again after another wrote it, the editor asks whether to read it anew", dialogs().size() == 1 && says("Read it again?"));
+        });
+        answer(d, "__confirm-button__");
+        d.client(() -> Driver.check("and does", editor == window.getCurrentEditor() && open(editor, FIRST) && project().equals(SpellProject.read(BOLT)) && window.getEditors().size() == 2));
+        // closing asks as ever, and its Save goes the same way
+        d.client(() -> {
+            change(4);
+            editor.closeCurrentProject(true, null);
+            Driver.check("closing asks about what is not saved", dialogs().size() == 1);
+        });
+        answer(d, "__confirm-button__");
+        d.client(() -> dialogs().forEach(Dialog::close));   // "saved"; the spell closes with it
+        d.ticks(5);
+        d.client(() -> Driver.check("and its Save saves", editor.getCurrentProject() == null && Files.readString(FIRST).contains("changed-4")));
+    }
+
+    /** Save As into a folder that isn't there yet, and onto another spell. */
+    private static void saveAs(final Driver d) {
+        final Path made = ASSETS.resolveSibling("other/heddle_effects/sub/new.spellfx");
+        minimise(d);
+        gobo(d, " new other:sub/new");
+        final String[] was = new String[1];
+        d.client(() -> {
+            Driver.check("control: the folder is not there", !Files.exists(ASSETS.resolveSibling("other")));
+            was[0] = Files.readString(BOLT);
+            editor.saveAsProject(null);
+        });
+        d.ticks(10);
+        d.client(() -> Driver.shot("7-save-as"));
+        answer(d, "__confirm-button__");
+        d.client(() -> {
+            Driver.check("Save As goes to the folder of the spell's own ID, also where it isn't there yet", Files.exists(made) && open(editor, made));
+            Files.createDirectories(FILES);
+            editor.saveAsProject(BOLT.toFile(), null);
+        });
+        d.ticks(10);
+        answer(d, "__confirm-button__");
+        d.client(() -> {
+            Driver.check("Save As onto another spell asks", dialogs().size() == 1 && says("bolt.spellfx is there already"));
+            Driver.shot("7-taken");
+        });
+        answer(d, "__reject-button__");
+        d.client(() -> Driver.check("no: both files are as they were", Files.readString(BOLT).equals(was[0]) && open(editor, made)));
+    }
+
+    private static boolean open(final SpellEditor in, final Path file) {
+        return in.getCurrentProjectFile() != null && in.getCurrentProjectFile().toPath().toAbsolutePath().normalize().equals(file.toAbsolutePath().normalize());
+    }
+
+    /** A change that the file shows: the name of one of the open spell's moments. */
+    private static void change(final int n) {
+        editor.runtime.objects.values().stream().filter(o -> o instanceof SpellMoment).findFirst().orElseThrow().setName("changed-" + n);
+        if (!editor.isCurrentProjectDirty()) throw new IllegalStateException("the change is none");
+    }
+
+    /** Presses a button of the one window that asks. */
+    private static void answer(final Driver d, final String which) {
+        d.ticks(5);
+        d.client(() -> {
+            if (dialogs().size() != 1) throw new IllegalStateException(dialogs().size() + " windows ask, not one");
+            walk(dialogs().getFirst(), e -> {
+                if (e instanceof final Button b && b.hasClass(which)) press(b);
+            });
+        });
+        d.ticks(15);
     }
 
     // ---- hands and eyes -----------------------------------------------------------------------------------------------

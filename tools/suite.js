@@ -1338,7 +1338,7 @@ const MUTANTS = [
   { rule: 'table: notInstalled without a reason', mod: 'stintuser', entry: { notInstalled: '' }, expect: /^suite: tools\/suite\.js's entry for stintuser has notInstalled without a reason/m },
   // The licence: every mod's is the suite's but for one that says its own, and that one brings the text (Gobo).
   { rule: 'licence: another than the suite\'s, unsaid', mod: 'lode', replace: ['templates/META-INF/neoforge.mods.toml', 'license="${mod_license}"', 'license="GPL-3.0-only"'], expect: /^lode: mods\.toml carries the licence GPL-3\.0-only, and the suite is MIT/m },
-  { rule: 'licence: its own without the text', mod: 'gobo', gradle: "\ntasks.named('jar', Jar) { exclude 'META-INF/LICENSE' }\n", expect: /^gobo: no META-INF\/LICENSE with the text of its own licence, GPL-3\.0-only/m },
+  { rule: 'licence: its own without the text', mod: 'gobo', gradle: "\ntasks.named('jar', Jar) { exclude '**/LICENSE' }\n", expect: /^gobo: no META-INF\/LICENSE with the text of its own licence, GPL-3\.0-only/m },
   { rule: 'layout: a mod folder outside settings.gradle and the table', mod: 'heddle', file: [['strayfolder/gradle.properties', 'mod_id=strayfolder\n']], expect: /^suite: suite\/strayfolder (holds a gradle\.properties but is not included in suite\/settings\.gradle|is a mod's folder with no entry in SUITE_MODS)/m },
 ];
 

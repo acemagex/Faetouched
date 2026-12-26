@@ -15,12 +15,14 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.Dialog;
 import com.lowdragmc.lowdraglib2.gui.ui.elements.TextElement;
 import com.lowdragmc.lowdraglib2.utils.AssetMounts;
 import com.lowdragmc.photon.gui.editor.FXEditor;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.gobo.Gobo;
 import dev.acemagex.gobo.Places;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.heddle.api.client.SpellFiles;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -34,7 +36,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModInfo;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 /**
@@ -49,6 +50,8 @@ public final class SpellEditor extends FXEditor {
     /** The namespace that a new file goes to where none is named: the one last worked in. */
     @Nullable
     private static String namespace;
+    /** Heddle's folders, as they were when there last was one: its setting may be emptied while the editor is open. */
+    private static List<Path> folders = List.of();
 
     public SpellEditor() {
         leftWindow.getLeftBottom().addView(new SpellView(this));
@@ -57,7 +60,13 @@ public final class SpellEditor extends FXEditor {
     // ---- where files are ----------------------------------------------------------------------------------------------
 
     public static Places places() {
-        return new Places(HeddleClientApi.spellFiles().folders(), SpellFiles.FOLDER, SpellFiles.ENDING);
+        final List<Path> now = HeddleClientApi.spellFiles().folders();
+        if (!now.isEmpty()) folders = now;
+        return new Places(folders, SpellFiles.FOLDER, SpellFiles.ENDING);
+    }
+
+    static Path plain(final Path p) {
+        return p.toAbsolutePath().normalize();
     }
 
     /** A file that is not there yet, for a spell that was never saved. */
@@ -136,7 +145,7 @@ public final class SpellEditor extends FXEditor {
     protected void initKeymap() {
         super.initKeymap();
         // under the same name it takes the place of LDLib2's
-        keymap.register(EditorAction.builder(EditorActions.OPEN_PROJECT).category(KeymapCategories.FILE).defaultChord(KeyChord.ctrl(GLFW.GLFW_KEY_O)).onAction(this::askForFile).build());
+        keymap.register(EditorAction.builder(EditorActions.OPEN_PROJECT).category(KeymapCategories.FILE).defaultChord(KeyChord.ctrl(InputConstants.KEY_O)).onAction(this::askForFile).build());
     }
 
     private void askForFile() {
@@ -145,21 +154,112 @@ public final class SpellEditor extends FXEditor {
             say(this, "gobo.not_opened", "gobo.not_opened.no_folder", places().assets().getFirst());
             return;
         }
-        Dialog.showFileDialog("ldlib.gui.editor.tips.load_project", roots, f -> f.getParentFile().getName() + "/" + f.getName(), true, null, Dialog.suffixFilter(SpellFiles.ENDING), Dialog.FileFeature.ALL, file -> {
+        fileDialog("ldlib.gui.editor.tips.load_project", roots, true, null, file -> {
             if (file != null) fileMenu.openProject(file);
-        }).show(this);
+        });
+    }
+
+    private void fileDialog(final String title, final List<File> roots, final boolean there, @Nullable final File first, final Consumer<File> then) {
+        Dialog.showFileDialog(title, roots, f -> f.getParentFile().getName() + "/" + f.getName(), there, first, Dialog.suffixFilter(SpellFiles.ENDING), Dialog.FileFeature.ALL, then).show(getModularUI());
     }
 
     @Override
     protected void loadNewProject(final IProject project, @Nullable final File file) {
         super.loadNewProject(project, file);
-        if (file != null) places().id(file.toPath()).result().ifPresent(id -> namespace = id.getNamespace());
+        if (file != null) workIn(file);
     }
 
+    private static void workIn(final File file) {
+        places().id(file.toPath()).result().ifPresent(id -> namespace = id.getNamespace());
+    }
+
+    // ---- tabs ---------------------------------------------------------------------------------------------------------
+
     /** Whether this file is the one that is open. */
-    boolean holds(final Path file) {
+    private boolean holds(final Path file) {
         final File open = getCurrentProjectFile();
-        return open != null && open.toPath().toAbsolutePath().normalize().equals(file.toAbsolutePath().normalize());
+        return open != null && plain(open.toPath()).equals(plain(file));
+    }
+
+    /** The tab of this window that has a file open, this one first. */
+    @Nullable
+    SpellEditor tabOf(final Path file) {
+        if (holds(file)) return this;
+        if (getWindow() == null) return null;
+        for (final Editor e : getWindow().getEditors().keySet()) if (e instanceof final SpellEditor s && s.holds(file)) return s;
+        return null;
+    }
+
+    void toFront() {
+        if (getWindow() != null) getWindow().showEditor(this);
+    }
+
+    /** Begins a spell that will be saved to this file, or goes to the tab where it was begun. */
+    void begin(final Path file) {
+        final SpellEditor tab = tabOf(file);
+        if (tab != null) tab.toFront();
+        else loadProject(SpellProject.TYPE.newEmptyProject(), file.toFile());
+    }
+
+    /** For a file that is open here and was written by another since. */
+    void askToReadAnew(final SpellProject project, final File file) {
+        Dialog.showCheckBox("gobo.changed", Component.translatable("gobo.changed.read", file.getName()), yes -> {
+            if (yes) closeCurrentProject(false, () -> loadNewProject(project, file));
+        }).show(getModularUI());
+    }
+
+    // ---- saving -------------------------------------------------------------------------------------------------------
+
+    @Override
+    public void saveProject(@Nullable final Runnable onFinish, final boolean showNotification) {
+        final File file = getCurrentProjectFile();
+        if (file == null) super.saveProject(onFinish, showNotification);
+        else ifItMay(file, () -> super.saveProject(onFinish, showNotification));
+    }
+
+    /** LDLib2's own offers one folder, says nothing when it saved nothing, and doesn't ask before it takes a file's place. */
+    @Override
+    public void saveAsProject(@Nullable final File suggested, @Nullable final Runnable onFinish) {
+        if (!(getCurrentProject() instanceof SpellProject)) {
+            super.saveAsProject(suggested, onFinish);
+            return;
+        }
+        final List<Path> roots = places().assets();
+        Path first = suggested != null ? plain(suggested.toPath()) : freeFile();
+        final Path wanted = first;
+        if (roots.stream().noneMatch(wanted::startsWith)) first = freeFile().resolveSibling(wanted.getFileName());
+        try {
+            Files.createDirectories(first.getParent());   // the dialog can choose only a folder that is on the disk
+        } catch (final IOException e) {
+            say(this, "gobo.not_saved", "gobo.not_saved.folder", first.getParent().toString(), String.valueOf(e.getMessage()));
+            return;
+        }
+        fileDialog("ldlib.gui.editor.tips.save_as", roots.stream().map(Path::toFile).toList(), false, first.toFile(), picked -> {
+            if (picked == null || picked.isDirectory()) {
+                say(this, "gobo.not_saved", "gobo.not_saved.no_name");
+                return;
+            }
+            final File file = picked.getName().endsWith(SpellFiles.ENDING) ? picked : new File(picked.getParentFile(), picked.getName() + SpellFiles.ENDING);
+            ifItMay(file, () -> {
+                if (!writeProject(file)) return;
+                currentProjectFile = file;
+                recordRecentProject();
+                workIn(file);
+                makeHomes();
+                if (onFinish != null) onFinish.run();
+            });
+        });
+    }
+
+    /** Goes on where the open spell takes nobody's place in this file, or the author says that it shall. */
+    private void ifItMay(final File file, final Runnable save) {
+        if (!file.exists() || !(getCurrentProject() instanceof final SpellProject p) || p.knows(file.toPath())) {
+            save.run();
+            return;
+        }
+        Dialog.showCheckBox("gobo.replace", Component.translatable(holds(file.toPath()) ? "gobo.replace.changed" : "gobo.replace.other", file.getName()), yes -> {
+            if (yes) save.run();
+        }).show(getModularUI());
     }
 
     /** Shows one moment of the cast alone, or with null all of them, from its beginning. */

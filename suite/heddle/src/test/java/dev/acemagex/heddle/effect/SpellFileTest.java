@@ -166,6 +166,23 @@ class SpellFileTest {
     }
 
     @Test
+    void aMomentThatHoldsOnlyWhatIsSwitchedOffIsNotThereEither() {
+        moment("impact");
+        emitter("sparks", "impact", "");
+        moment("linger");
+        object("empty", "group", "linger", "_additional: {enabled: 0b}");
+        emitter("glow", "group", "");
+        moment("fade");
+        emitter("embers", "fade", "");
+        assertEquals(java.util.Set.of(EffectMoment.IMPACT, EffectMoment.FADE), read().parts().keySet());
+        assertTrue(read().fadesAfter(EffectMoment.IMPACT));
+        object("empty", "other", "linger", "");
+        assertTrue(read().fadesAfter(EffectMoment.IMPACT), "a plain empty object shows nothing");
+        emitter("haze", "other", "");
+        assertTrue(read().fadesAfter(EffectMoment.LINGER));
+    }
+
+    @Test
     void whatCannotPlayIsRefusedByName() {
         refused("no objects");
         emitter("sparks", "", "");

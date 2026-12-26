@@ -2,7 +2,7 @@ package dev.acemagex.gobo.client;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import dev.acemagex.gobo.Places;
+import dev.acemagex.heddle.api.client.HeddleClientApi;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
@@ -23,7 +23,7 @@ final class GoboCommand {
 
     static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("gobo")
-                .executes(c -> open(null, e -> { }))
+                .executes(c -> open(c, null, e -> { }))
                 .then(Commands.literal("open").then(Commands.argument("spell", ResourceLocationArgument.id())
                         .suggests((c, b) -> SharedSuggestionProvider.suggestResource(SpellEditor.places().all(), b))
                         .executes(c -> file(c, false))))
@@ -34,12 +34,11 @@ final class GoboCommand {
         final ResourceLocation id = c.getArgument("spell", ResourceLocation.class);
         // the game puts its own namespace where none was typed
         if (id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) return refuse(c, Component.translatable("gobo.command.namespace"));
-        final Places places = SpellEditor.places();
-        final Path file = places.file(id);
+        if (HeddleClientApi.spellFiles().folders().isEmpty()) return refuse(c, Component.translatable("gobo.command.no_folder"));
+        final Path file = SpellEditor.places().file(id);
         if (Files.exists(file) == fresh) return refuse(c, Component.translatable(fresh ? "gobo.command.there" : "gobo.command.not_there", id.toString()));
-        return open(id.getNamespace(), e -> {
-            if (e.holds(file)) return;   // as it was left, with what was changed since
-            if (fresh) e.loadProject(SpellProject.TYPE.newEmptyProject(), file.toFile());
+        return open(c, id.getNamespace(), e -> {
+            if (fresh) e.begin(file);
             else e.fileMenu.openProject(file.toFile());
         });
     }
@@ -50,7 +49,8 @@ final class GoboCommand {
     }
 
     /** A moment later: the chat, from which the command came, closes after it and would take the window along. */
-    private static int open(@Nullable final String namespace, final Consumer<SpellEditor> then) {
+    private static int open(final CommandContext<CommandSourceStack> c, @Nullable final String namespace, final Consumer<SpellEditor> then) {
+        if (HeddleClientApi.spellFiles().folders().isEmpty()) return refuse(c, Component.translatable("gobo.command.no_folder"));
         Minecraft.getInstance().tell(() -> SpellEditor.open(namespace, then));
         return 1;
     }

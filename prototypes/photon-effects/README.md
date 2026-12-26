@@ -7,7 +7,7 @@ design page [Photon as the Effects Backbone](../../knowledge/technical/photon-ef
 
 | Scene | Shows |
 |---|---|
-| `gobo` | [Gobo](../../suite/gobo/README.md), the spell editor, by its commands: a new spell, the file menu, the two elements picked in Photon's lists by the presses a hand makes, one moment alone in the preview, a change saved and then cast with nothing typed in between, and files that it refuses to open |
+| `gobo` | [Gobo](../../suite/gobo/README.md), the spell editor, by its commands: a new spell, the file menu, the two elements picked in Photon's lists by the presses a hand makes, one moment alone in the preview, a change saved and then cast with nothing typed in between, tabs, undo, saving over what another wrote, Save As, and files that it refuses to open |
 | `player` | The same bolt as `.spellfx` files in a live folder, played by Heddle's own player (0.28.0, [Spell files](../../suite/heddle/docs/spell-files.md)): every moment in two gems, a line, a wind-up of another length, a moment under its own cap, a reload, a moment switched off in Photon, sparks frozen in the air, the plain mark for files that can't be played, and a flight 300,000 blocks out |
 | `cost` | Only by name (`--scenes cost`): frame and tick times with nothing, 2,000 of Photon's sprites (drawn the processor's way and the card's) and 2,000 of Heddle's, there and back, without and with the pack's shader pack. Compiled, but not run, since it moved to Gobo's jar |
 | `machine` | Also only by name: the pack's one Multiblocked2 machine, the gas vent, which stands on LDLib2. Read from its file, turned by a shaft of Create's, drawn, its own screen (in the pack a script shows another), and Multiblocked2's editor. For after an update of LDLib2 or Multiblocked2 |

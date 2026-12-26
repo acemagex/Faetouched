@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.SnbtPrinterTagVisitor;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Photon's project under a file type of ours, kept as text: git shows what changed in it, and Heddle plays it from the pack's own
@@ -38,12 +39,14 @@ public final class SpellProject extends FXProject {
 
         @Override
         public void saveProjectToFile(final IProject project, final File file) throws IOException {
-            write(project.serializeNBT(Platform.getFrozenRegistry()), file.toPath());
+            final String text = write(project.serializeNBT(Platform.getFrozenRegistry()), file.toPath());
+            if (project instanceof final SpellProject p) p.seen(file.toPath(), text);
         }
 
         @Override
         public IProject loadProjectFromFile(final File file) throws IOException {
-            return made(read(file.toPath()));
+            final String text = Files.readString(file.toPath());
+            return made(parse(text), file.toPath(), text);
         }
 
         @Override
@@ -53,40 +56,84 @@ public final class SpellProject extends FXProject {
 
         /**
          * A file that Photon here can't read whole is not opened, since saving it would lose the rest without a word. Every way to
-         * a file, from a menu, the asset browser or the command, ends here.
+         * a spell file, from a menu, the asset browser or the command, ends here. One that a tab has open is shown there, as it was
+         * left: of two copies, the one saved last would take the other's place.
          */
         @Override
         public void openProject(final Editor editor, final File file) {
-            final CompoundTag tag;
+            final SpellEditor tab = editor instanceof final SpellEditor e ? e.tabOf(file.toPath()) : null;
+            if (tab != null) {
+                tab.toFront();
+                if (tab.getCurrentProject() instanceof final SpellProject p && p.knows(file.toPath())) return;
+            }
+            final Editor in = tab != null ? tab : editor;
+            final SpellProject project;
             try {
-                tag = read(file.toPath());
+                final String text = Files.readString(file.toPath());
+                final CompoundTag tag = parse(text);
+                final Optional<String> unread = HeddleClientApi.spellFiles().unread(tag);
+                if (unread.isPresent()) {
+                    SpellEditor.say(in, "gobo.not_opened", "gobo.not_opened.loss", file.getName(), unread.get());
+                    return;
+                }
+                project = made(tag, file.toPath(), text);
             } catch (final IOException e) {
-                SpellEditor.say(editor, "gobo.not_opened", "gobo.not_opened.unreadable", file.getName(), e.getMessage());
+                SpellEditor.say(in, "gobo.not_opened", "gobo.not_opened.unreadable", file.getName(), e.getMessage());
                 return;
             }
-            final Optional<String> unread = HeddleClientApi.spellFiles().unread(tag);
-            if (unread.isPresent()) SpellEditor.say(editor, "gobo.not_opened", "gobo.not_opened.loss", file.getName(), unread.get());
-            else editor.loadProject(made(tag), file);
+            if (tab != null) tab.askToReadAnew(project, file);
+            else editor.loadProject(project, file);
         }
     };
 
-    private static SpellProject made(final CompoundTag tag) {
+    /** The file that this project was read from or last saved to, and its text then. */
+    @Nullable
+    private Path at;
+    private String text = "";
+
+    private void seen(final Path file, final String as) {
+        at = SpellEditor.plain(file);
+        text = lines(as);
+    }
+
+    /** Whether a file still holds what this project was read from or last saved as. If not, another tab or program wrote it since. */
+    boolean knows(final Path file) {
+        try {
+            return SpellEditor.plain(file).equals(at) && lines(Files.readString(file)).equals(text);
+        } catch (final IOException e) {
+            return false;
+        }
+    }
+
+    /** Git may give a file Windows' line ends, which changes nothing in it. */
+    private static String lines(final String s) {
+        return s.replace("\r\n", "\n");
+    }
+
+    private static SpellProject made(final CompoundTag tag, final Path file, final String text) {
         final SpellProject p = new SpellProject();
         p.deserializeNBT(Platform.getFrozenRegistry(), tag);
+        p.seen(file, text);
         return p;
     }
 
-    public static CompoundTag read(final Path file) throws IOException {
-        return HeddleClientApi.spellFiles().parse(Files.readString(file)).getOrThrow(IOException::new);
+    private static CompoundTag parse(final String text) throws IOException {
+        return HeddleClientApi.spellFiles().parse(text).getOrThrow(IOException::new);
     }
 
-    /** In one step, so that nobody who reads the folder meanwhile finds half a file. */
-    private static void write(final CompoundTag tag, final Path file) throws IOException {
+    public static CompoundTag read(final Path file) throws IOException {
+        return parse(Files.readString(file));
+    }
+
+    /** In one step, so that nobody who reads the folder meanwhile finds half a file. Gives the text. */
+    private static String write(final CompoundTag tag, final Path file) throws IOException {
         Files.createDirectories(file.toAbsolutePath().getParent());
         final Path half = file.resolveSibling(file.getFileName() + ".part");
         try {
-            Files.writeString(half, new SnbtPrinterTagVisitor(" ", 0, new ArrayList<>()).visit(tag) + "\n");
+            final String text = new SnbtPrinterTagVisitor(" ", 0, new ArrayList<>()).visit(tag) + "\n";
+            Files.writeString(half, text);
             Files.move(half, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            return text;
         } finally {
             Files.deleteIfExists(half);
         }

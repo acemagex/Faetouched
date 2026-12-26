@@ -170,8 +170,8 @@ public final class SpellFile {
             final int most = top.data().contains("most") ? Math.max(0, top.data().getInt("most")) : MOST;
             fxData.put("fxObjects", capped(under(all, m, top, owner), most));
             final ListTag mine = tracks(tracks, m, null, owner);
-            // nothing in it yet: as if it were not there, or a fade would wait for a linger that only the editor's list has
-            if (mine.isEmpty() && fxData.getList("fxObjects", Tag.TAG_COMPOUND).size() == 1) return;
+            // nothing in it that plays: as if it were not there, or a fade would wait for a linger that only the editor's list has
+            if (mine.isEmpty() && all.values().stream().noneMatch(t -> t != top && owner.get(t.id()) == m && plays(t, all))) return;
             if (!mine.isEmpty()) {
                 final CompoundTag t = new CompoundTag();
                 t.put("tracks", mine);
@@ -273,6 +273,13 @@ public final class SpellFile {
     private static boolean off(final CompoundTag data) {
         final CompoundTag more = data.getCompound("_additional");
         return more.contains("enabled") && !more.getBoolean("enabled");
+    }
+
+    /** Whether an object shows something by itself: no plain empty one, and neither it nor one above it is switched off. */
+    private static boolean plays(final Thing t, final Map<String, Thing> all) {
+        if (t.type().equals("empty")) return false;
+        for (Thing at = t; at != null; at = all.get(at.parent())) if (off(at.data())) return false;
+        return true;
     }
 
     /** Shares a moment's most out among its emitters, in their own settings: so it holds also when the timeline starts one anew. */
