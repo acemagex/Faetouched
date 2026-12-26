@@ -6,7 +6,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import net.faetouched.fixes.fix.chunksfadein.ModSwitch;
+import net.faetouched.fixes.fix.distanthorizons.LandMaking;
 import net.faetouched.fixes.fix.signature.SignatureRepairExtension;
+import net.faetouched.fixes.fix.unium.KeptShortcuts;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.fml.loading.LoadingModList;
@@ -99,6 +101,13 @@ public final class FixesMixinPlugin implements IMixinConfigPlugin {
             if (d.active() && d.fix() == Fixes.CHUNKSFADEIN_FAR_LAND_SHADERS && ModSwitch.isOff(FMLPaths.CONFIGDIR.get())) {
                 removeReplaced(d.fix(), Fixes.CHUNKSFADEIN_CONFIG, Fixes.CHUNKSFADEIN_FAR_LAND);
             }
+            if (d.active() && d.fix() == Fixes.UNIUM_BESIDE_DH) {
+                if (LandMaking.isOff(FMLPaths.CONFIGDIR.get())) {
+                    KeptShortcuts.begin(LOG);
+                } else {
+                    LOG.info("Fix {}: Distant Horizons makes land of its own, so Unium steps back as it does by itself", d.fix().id());
+                }
+            }
         }
     }
 
@@ -128,6 +137,7 @@ public final class FixesMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+        KeptShortcuts.end(LOG); // Mixin asks this once every config's mixins are chosen
     }
 
     @Override

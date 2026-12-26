@@ -19,6 +19,23 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/beside-distant-horizons.md": {
+      "id": "fixes/docs/beside-distant-horizons.md",
+      "title": "Faetouched Fixes: Land and Threads beside Distant Horizons",
+      "summary": "Unium keeps its land-making shortcuts beside Distant Horizons, and Distant Horizons uses the thread count in its own settings.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-26",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/distanthorizons/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/unium/KeptShortcuts.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
     "fixes/docs/cancelled-hits.md": {
       "id": "fixes/docs/cancelled-hits.md",
       "title": "Fixes: NeoForge's Cancelled Hits",
@@ -113,10 +130,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.29.0): 22 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.30.0): 24 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",

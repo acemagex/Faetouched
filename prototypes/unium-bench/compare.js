@@ -30,7 +30,7 @@ function setupOf(file, r) {
   const parts = file.replace(/\\/g, '/').split('/');
   for (const p of parts.reverse()) {
     // b111 setup names may hold hyphens (b111-order-memo-1 -> b111-order-memo): the round is the last number.
-    const m = p.match(/^(off|on|on-stats|on-stats-nomemo|nochunky|sr-[a-z0-9]+|(?:b111|b231|unium|lean|fastnoise)-[a-z0-9-]+?)-\d+$/);
+    const m = p.match(/^(off|on|on-stats|on-stats-nomemo|nochunky|sr-[a-z0-9]+|(?:b111|b231|unium|lean|fastnoise|dh)-[a-z0-9-]+?)-\d+$/);
     if (m) return m[1];
   }
   const u = r.mods && r.mods.unium;

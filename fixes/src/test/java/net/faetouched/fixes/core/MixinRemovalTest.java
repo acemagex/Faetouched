@@ -35,6 +35,14 @@ class MixinRemovalTest {
         assertEquals(List.of("a.Two", "a.Three"), config.mixinClasses);
     }
 
+    @Test
+    void keepsOnlyTheNamedEntriesAndNamesWhatIsNotThere() throws Exception {
+        FakeConfig config = new FakeConfig();
+        assertEquals(Set.of("a.Gone"), MixinRemoval.keepOnlyIn(config, Set.of("a.Two", "a.Four", "a.Gone")));
+        assertEquals(List.of("a.Two"), config.mixinClasses);
+        assertEquals(List.of("a.Four"), config.mixinClassesClient);
+    }
+
     /** The fields the removal reads exist, with these types, in the Mixin this mod is built against. */
     @Test
     void mixinStillKeepsItsConfigsThisWay() throws Exception {
@@ -43,6 +51,9 @@ class MixinRemovalTest {
         assertEquals(Map.class, config.getDeclaredField("allConfigs").getType());
         Field wrapped = config.getDeclaredField("config");
         for (String list : List.of("mixinClasses", "mixinClassesClient", "mixinClassesServer")) {
+            assertEquals(List.class, wrapped.getType().getDeclaredField(list).getType());
+        }
+        for (String list : List.of("mixins", "pendingMixins")) {
             assertEquals(List.class, wrapped.getType().getDeclaredField(list).getType());
         }
     }

@@ -18,6 +18,8 @@
 //   b111-*    the chunk generation speed additions of B-111 (Faetouched Fixes): Unium and the installed Faetouched
 //             Fixes jar out, the jar built in this checkout's fixes/build/libs in, each addition switched on, off
 //             or to verify mode by its own Java property (the b111() table below)
+//   dh-out, dh-plain, dh-kept   without Distant Horizons, beside it with Unium's repairs only, and beside it with the
+//             shortcuts Faetouched Fixes' unium_beside_dh keeps (this checkout's jar): is the land the same?
 //   b231-*    C2ME's OpenCL add-on with Faetouched Fixes' c2me_opencl_lithostitched (B-231): b231-off and b231-on
 //             time it, the -verify ones compare the card's terrain with the processor's (the b231() table below);
 //             all need --java <a Java 25 java.exe>
@@ -107,7 +109,18 @@ function lean(on, verify = false) {
   const id = 'faetouched.fixes.litho_lean_lookup';
   return { dropMods: ['faetouched_fixes'], fixesJar: true, keepLogs: true, jvmProps: [`${id}=${on}`, `${id}.verify=${verify}`] };
 }
+// Beside Distant Horizons (its land making off, as LandMaking wants it): the same land must come out of dh-out
+// (without it), dh-plain (with it, Unium's repairs only) and dh-kept (with unium_beside_dh), all with this checkout's jar.
+const DH_FILE = { file: 'config/DistantHorizons.toml', text: ['_version = 6', '', '[common]', '\t[common.multiThreading]',
+  '\t\tnumberOfThreads = 2', '\t[common.worldGenerator]', '\t\tgeneratorPlan = "DISABLED"', '\t[common.logging]', '',
+  '[client]', '\t[client.advanced]', '\t\t[client.advanced.autoUpdater]', '\t\t\tenableAutoUpdater = false', ''].join('\n') };
+function besideDh(kept) {
+  return { dropMods: ['faetouched_fixes'], fixesJar: true, keepLogs: true, files: [DH_FILE], jvmProps: [`faetouched.fixes.unium_beside_dh=${kept}`] };
+}
 const VARIANTS = {
+  'dh-out': { dropMods: ['faetouched_fixes', 'distanthorizons'], fixesJar: true, keepLogs: true },
+  'dh-plain': besideDh(false),
+  'dh-kept': besideDh(true),
   'b231-off': b231(false),
   'b231-on': b231(true),
   'b231-verify': b231(true, true),

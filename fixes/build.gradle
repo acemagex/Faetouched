@@ -129,6 +129,10 @@ dependencies {
     compileOnly "maven.modrinth:entityculling:${entityculling_modrinth_version}"
     compileOnly "maven.modrinth:immersive-portals-neoforge:${project.property('immersive-portals-neoforge_modrinth_version')}"
 
+    // Distant Horizons' own API (LGPL 3), to give its settings their thread count back.
+    compileOnly "maven.modrinth:distanthorizons:${distanthorizons_modrinth_version}"
+    testImplementation "maven.modrinth:distanthorizons:${distanthorizons_modrinth_version}"
+
     // The faults the rescue is tested against are the ones the fault mod makes on a server.
     testImplementation sourceSets.faultmod.output.classesDirs
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'

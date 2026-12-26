@@ -323,8 +323,30 @@ public final class Fixes {
     public static final String CHUNKSFADEIN_CONFIG = "chunksfadein_dh.mixins.json";
     public static final Set<String> CHUNKSFADEIN_FAR_LAND = Set.of("iris.DHTerrainTransformerMixin");
 
+    /**
+     * Only while Distant Horizons makes no land of its own ({@code LandMaking}): what Unium steps back for. Applied by
+     * {@link FixesMixinPlugin} around the moment Unium chooses its mixins; C2ME is named since Unium steps back only
+     * beside both.
+     */
+    public static final Fix UNIUM_BESIDE_DH = new Fix(
+            "unium_beside_dh",
+            Fix.Side.BOTH,
+            Map.of("unium", List.of("2.1"), "c2me", List.of("0.4.0-alpha.0.124+1.21.1"), "distanthorizons", List.of("3.5.0")),
+            List.of(),
+            "Unium keeps the shortcuts that make land with less work beside Distant Horizons, as long as Distant "
+                    + "Horizons makes none of its own; without this it leaves them all out");
+
+    public static final Fix DH_THREADS_FROM_FILE = new Fix(
+            "dh_threads_from_file",
+            Fix.Side.BOTH,
+            Map.of("distanthorizons", List.of("3.5.0")),
+            List.of(),
+            "Distant Horizons uses the number of threads in its own settings beside C2ME and Chunky, where it otherwise "
+                    + "takes half the processor or more at every start, as long as it makes no land of its own");
+
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
-    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR, CHUNKSFADEIN_FAR_LAND_SHADERS);
+    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR, CHUNKSFADEIN_FAR_LAND_SHADERS,
+            UNIUM_BESIDE_DH, DH_THREADS_FROM_FILE);
 
     /** A trial from 2026-12-23, and from 2026-12-24 at work from every start (the author's decision). */
     public static final Fix FLYWHEEL_HELPERS = new Fix(
@@ -357,7 +379,7 @@ public final class Fixes {
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, BETTERCAVES_WORLD_FLOOR,
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
-            C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
+            C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR, UNIUM_BESIDE_DH, DH_THREADS_FROM_FILE,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
