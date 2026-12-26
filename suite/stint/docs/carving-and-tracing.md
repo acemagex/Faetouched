@@ -55,6 +55,10 @@ The block has no item of its own while it is whole. A mod decides which item sta
   3. Any face uncovered during the stroke is skipped until the crosshair leaves it and later returns, allowing intentional back-and-forth passes to dig deeper.
 - **Prediction & server replay:** Because quick sweeps cross more than 20 cells/sec, the client decides chips post-picker (`RenderLevelStageEvent.AFTER_SKY`) and sends short chip batches inside Heddle `HOLD` pick samples. The server replays every chip in order against its authoritative mask, rejecting out-of-reach or occluded faces. A pass that draws another dimension through a portal (Immersive Portals switches the client's level for it) is skipped (`OwnView`), or the stroke would forget the face it has just laid bare and chip it again; the pattern editor skips it too.
 
+### The Tool at Every Chip (`0.24.0`)
+
+A carving whose `needs` names a tool asks for it at every chip, not only to begin: the author's choice, 2026-12-25 ("Yes, for every cut. If you switch away from the tool, you can't cut until you hold it again"). With anything else in hand nothing is cut, on the client or the server, and nothing counts: no slip, no failure. Putting the tool away ends the stroke. A carving that names no tool takes any hand. [What is asked again](data-formats-crafts.md#the-tool-asked-again).
+
 ### Visual Guides & No-Warning Ruin
 
 - **Inner guide (`x-ray` default):** The target shape inside the wood renders through solid wood as a single nearest-skin layer at a quarter strength (Heddle's client setting `carving.xray_alpha`, default `0.25`), drawn **on top of** the chipping outline so overlap stays crisp. `tint` mode remains available as a fallback client setting for shader testing.
@@ -70,8 +74,9 @@ Short words stand just right of the work a survival player looks at, and are gon
 
 | The work | The words |
 |---|---|
+| Any of those below that a player may begin or go on with, while they hold something else than the tool it asks for (`0.24.0`) | The `reason` its `needs` gives, such as "Take a drawknife to it" |
 | A whole workpiece with no stint on it that a target file is for | Right-click to start |
-| One placed from an item and chipped, or put down half worked; a workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun, for want of its tool, say | Right-click to go on |
+| One placed from an item and chipped, or put down half worked; a workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun | Right-click to go on |
 | A carving this player is at, until they have changed the chip once | Sneak and scroll to change the chip |
 | Work somebody else is at; a workpiece used up or ruined; one that no target file is for; a piece the click would lift off instead; blocks of the world with no carving begun | None: a client is not told which blocks a target file is for |
 

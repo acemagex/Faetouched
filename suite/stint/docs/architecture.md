@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.23.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.24.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -61,7 +61,7 @@ The server owns the record; every watching client renders identical props, outli
 | `ChunkWatchEvent.UnWatch` | Server sends nothing; client drops a target once none of its chunks remain watched. |
 | Entity start/stop tracking | Sends entity target summary on start; client drops on stop. |
 | Record change | Sends updated summary (at most once per record per tick) plus current holders to all watching players. |
-| Live session running | Sends whole live views to watchers capped at `changes_per_second` (`stint:live`, network version `4`). |
+| Live session running | Sends whole live views to watchers capped at `changes_per_second` (`stint:live`, network version `5`). |
 | Choreography | Sends one start payload stamped in game time; latecomers interpolate to current progress. |
 | Preview lines | Built server-side and carried in the summary (outcomes never evaluate on clients); no client screen shows them yet. |
 
