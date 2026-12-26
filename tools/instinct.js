@@ -25,7 +25,9 @@ const ROOT = path.resolve(__dirname, '..')
 function jarOf(mod) {
   const dir = path.join(ROOT, 'suite', mod, 'build', 'libs')
   const jars = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => new RegExp(`^${mod}-[0-9][^-]*\\.jar$`).test(f)) : []
-  return jars.length ? path.join(dir, jars.sort().pop()) : null
+  // the one built last: by name, 0.9.0 would come after 0.13.1
+  const at = (f) => fs.statSync(path.join(dir, f)).mtimeMs
+  return jars.length ? path.join(dir, jars.sort((a, b) => at(a) - at(b)).pop()) : null
 }
 
 function newest(dir) {
