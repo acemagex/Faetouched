@@ -3,6 +3,7 @@ package dev.acemagex.instinct.way;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 
 /**
  * One sum of time in a tick for everyone who looks for a way. They stand in a line, each in turn goes on for a little, and once the
@@ -20,7 +21,10 @@ public final class Budget {
             return 1;
         }
 
-        /** It has one turn in so many ticks; 1 for as many as there is time for. */
+        /**
+         * 1 for as many turns as there is time for. Whoever is far from all who could see it says more: it waits until all others are
+         * done or the tick is, and has one turn in so many ticks, as many times as long.
+         */
         default int every() {
             return 1;
         }
@@ -28,11 +32,11 @@ public final class Budget {
 
     private static final class Place {
         final Looks who;
-        int had;
+        /** The tick of its last turn: long ago for one that had none. */
+        int had = Integer.MIN_VALUE / 2;
 
-        Place(final Looks who, final int had) {
+        Place(final Looks who) {
             this.who = who;
-            this.had = had;
         }
     }
 
@@ -50,14 +54,14 @@ public final class Budget {
         this.turn = turn;
     }
 
-    /** Joins the line, at its end. It may have its first turn in the next tick, however seldom the others are. */
+    /** Joins the line, at its end. */
     public void add(final Looks who) {
-        line.add(new Place(who, tick - who.every()));
+        line.add(new Place(who));
     }
 
-    /** Leaves the line before it is done. */
-    public void remove(final Looks who) {
-        line.removeIf(p -> p.who == who);
+    /** Those leave the line before they are done. */
+    public void remove(final Predicate<Looks> which) {
+        line.removeIf(p -> which.test(p.who));
     }
 
     public int waiting() {
@@ -78,19 +82,21 @@ public final class Budget {
         tick++;
         final long begun = clock.getAsLong();
         long spent = 0;
-        for (int passed = 0; passed < line.size();) {
-            final Place p = line.poll();
-            final int every = p.who.every();
-            if (every > 1 && tick - p.had < every) {
-                line.add(p);
-                passed++; // once all were passed over there is nobody left for this tick
-                continue;
+        for (final boolean far : new boolean[] {false, true}) {
+            for (int passed = 0; passed < line.size();) {
+                final Place p = line.poll();
+                final int every = p.who.every();
+                if (far ? tick - p.had < every : every > 1) {
+                    line.add(p);
+                    passed++; // once all were passed over there is nobody left
+                    continue;
+                }
+                passed = 0;
+                p.had = tick;
+                if (!p.who.go(Math.max(1, Math.min((long) (turn * p.who.weight() * every), most - spent)))) line.add(p);
+                spent = clock.getAsLong() - begun;
+                if (spent >= most) return spent;
             }
-            passed = 0;
-            p.had = tick;
-            if (!p.who.go(Math.max(1, Math.min((long) (turn * p.who.weight()), most - spent)))) line.add(p);
-            spent = clock.getAsLong() - begun;
-            if (spent >= most) break;
         }
         return spent;
     }

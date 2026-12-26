@@ -134,7 +134,7 @@ public final class Minds {
             packs.tick(e.getServer().getTickCount());
         });
         bus.addListener(ServerTickEvent.Post.class, e -> {
-            finder.tick(e.getServer().getTickCount());
+            Cost.ways(finder.tick(Crossings.left(e.getServer().getTickCount()))); // out of the one sum for all that look about
             Cost.turn();
         });
         bus.addListener(LevelEvent.Unload.class, e -> {

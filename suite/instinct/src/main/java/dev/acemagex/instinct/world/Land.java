@@ -4,6 +4,7 @@ import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Search;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -12,7 +13,8 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 /**
  * The land of a level as way-finding keeps it, one for all creatures: each cube is made as somebody first asks for it, and again
  * once the blocks in it are others. That is looked at only as a cube is used, by its {@link Print}, so land that nobody walks on
- * costs nothing, and no change goes unseen, whoever made it. It loads no chunk. Server thread.
+ * costs nothing, and a change is seen whoever made it, but for a shape that hangs on a block entity alone. It loads no chunk.
+ * Server thread.
  */
 final class Land {
     /** Ticks for which a cube is taken as it is, without a look at its blocks. A placeholder. */
@@ -118,6 +120,8 @@ final class Land {
         final Floors map;
         private final LongArrayList given = new LongArrayList();
         private int next;
+        /** Cubes to be taken anew by now. */
+        private int due;
         private int renewed = now();
 
         private View(final Floors map) {
@@ -130,6 +134,10 @@ final class Land {
             given.add(SectionPos.asLong(at[0], at[1], at[2]));
         }
 
+        Land land() {
+            return Land.this;
+        }
+
         int cubes() {
             return given.size();
         }
@@ -139,15 +147,22 @@ final class Land {
             for (int y = map.y0; y < map.y0 + map.high; y++) for (int z = map.z0; z < map.z0 + map.deep; z++) for (int x = map.x0; x < map.x0 + map.wide; x++) if (map.get(x, y, z) == null) give(x, y, z);
         }
 
-        /** Once a tick, or as often as it has a turn: takes some of its cubes anew, so that each has its turn within {@link #SURE} ticks. */
-        void renew() {
+        /**
+         * Once a tick, or as often as it has a turn: takes some of its cubes anew, so that each has its turn within {@link #SURE} ticks.
+         * As the kept one may be as old, a change is in the map after twice as many.
+         *
+         * @param late whether its time is up: the others are due the next time
+         */
+        void renew(final BooleanSupplier late) {
             final int now = now();
-            final int passed = Math.min(SURE, now - renewed);
+            due = Math.min(given.size(), due + (given.size() * Math.min(SURE, now - renewed) + SURE - 1) / SURE);
             renewed = now;
-            for (int i = (given.size() * passed + SURE - 1) / SURE; i > 0; i--) {
+            while (due > 0) {
+                due--;
                 if (next >= given.size()) next = 0;
                 final long at = given.getLong(next++);
                 map.set(SectionPos.x(at), SectionPos.y(at), SectionPos.z(at), take(SectionPos.x(at), SectionPos.y(at), SectionPos.z(at)));
+                if (late.getAsBoolean()) return;
             }
         }
     }

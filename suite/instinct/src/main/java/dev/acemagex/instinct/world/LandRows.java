@@ -25,7 +25,8 @@ import org.slf4j.Logger;
 
 /**
  * The server rows of the kept land and the shared budget (test switch only), each on a passage of stone high over the ground:
- * {@code /instinct test way-kept}, {@code way-edge} and {@code way-crowd}. They look for ways through a {@link Finder} of their own.
+ * {@code /instinct test way-kept}, {@code way-edge} and {@code way-crowd}. They look for ways through a {@link Finder} of their own, whose
+ * clock goes on by {@link #LOOK} each time somebody looks at it: so a row says the same on every computer.
  */
 final class LandRows {
     private static final Logger LOG = LogUtils.getLogger();
@@ -33,6 +34,9 @@ final class LandRows {
     /** Ticks a look may take before a row gives up on it. */
     private static final int LONGEST = 400;
     private static final int CROWD = 40;
+    /** What each look at the clock is worth, in nanoseconds, and how much a tick may go over its sum: some looks. */
+    private static final long LOOK = 10_000;
+    private static final long OVER = 5 * LOOK;
 
     /** What a row is still to do: each step is called every tick until it answers "", or what is wrong; null to be called again. */
     private final Deque<Supplier<String>> steps = new ArrayDeque<>();
@@ -42,6 +46,10 @@ final class LandRows {
     /** The corner of the chunk that the passage begins in. */
     private BlockPos o;
     private int waited;
+    private long clock;
+    /** What is left of a tick for the looks, and what they took of the last one. */
+    private long left;
+    private long spent;
 
     void register(final IEventBus game) {
         game.addListener(RegisterCommandsEvent.class, e -> {
@@ -55,7 +63,7 @@ final class LandRows {
         });
         game.addListener(ServerTickEvent.Post.class, e -> {
             if (steps.isEmpty()) return;
-            finder.tick(e.getServer().getTickCount());
+            spent = finder.tick(left);
             String said;
             try {
                 said = steps.peek().get();
@@ -80,7 +88,8 @@ final class LandRows {
         level = on;
         row = name;
         waited = 0;
-        finder = new Finder();
+        finder = new Finder(() -> clock += LOOK);
+        left = Long.MAX_VALUE;
         o = new BlockPos(((level.getSharedSpawnPos().getX() >> 4) + 100) << 4, Y, ((level.getSharedSpawnPos().getZ() >> 4) + 80) << 4);
         level.setChunkForced(o.getX() >> 4, o.getZ() >> 4, true);
         steps.add(() -> Ground.ready(level, (o.getX() >> 4) + 2, o.getZ() >> 4) ? "" : null); // a chunk that is held brings two more each way with it
@@ -158,7 +167,7 @@ final class LandRows {
         });
         for (int i = 0; i < 2 * Land.SURE + 1; i++) {
             steps.add(() -> {
-                old[0].renew();
+                old[0].renew(() -> false);
                 return "";
             });
         }
@@ -202,7 +211,7 @@ final class LandRows {
         steps.add(() -> Ground.ready(level, x, z) ? "looking there had it loaded" : "");
     }
 
-    /** Forty that ask at once: everyone has an answer, and it takes them more than one tick. */
+    /** Forty that ask at once: together they take no more of a tick than there is, one short turn if nothing is left, and everyone has an answer. */
     private void crowd() {
         final List<Finder.Seek> all = new ArrayList<>();
         final List<Long> took = new ArrayList<>();
@@ -210,13 +219,21 @@ final class LandRows {
         steps.add(() -> {
             fill(12, 0, 6, 12, 2, 8, Blocks.STONE.defaultBlockState()); // no way leads through: those looks are the long ones
             for (int i = 0; i < CROWD; i++) all.add(look(i % 2 == 0 ? 3.5 : 14.5, i % 2 == 0 ? 40.5 : 44.5));
+            left = 0;
             return "";
         });
         steps.add(() -> {
-            took.add(1L);
-            final long left = all.stream().filter(s -> !s.done()).count();
-            if (left != finder.waiting()) return left + " are not done and " + finder.waiting() + " wait in the line";
-            if (left > 0) return null;
+            if (spent > OVER) return "nothing of the tick was left, and they took " + spent + " ns";
+            if (waited < 4) return null;
+            left = Long.MAX_VALUE;
+            return "";
+        });
+        steps.add(() -> {
+            took.add(spent);
+            if (spent > Finder.MOMENT + OVER) return "together they took " + spent + " ns of a tick";
+            final long open = all.stream().filter(s -> !s.done()).count();
+            if (open != finder.waiting()) return open + " are not done and " + finder.waiting() + " wait in the line";
+            if (open > 0) return null;
             for (int i = 0; i < CROWD; i++) {
                 if (all.get(i).route().found() == (i % 2 == 0)) return "number " + i + " ended with " + all.get(i).route().why();
                 looked[0] += all.get(i).looked();

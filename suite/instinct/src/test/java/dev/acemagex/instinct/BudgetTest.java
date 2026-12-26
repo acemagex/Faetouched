@@ -82,14 +82,17 @@ class BudgetTest {
     }
 
     @Test
-    void whoeverIsFarOffHasATurnOnlyNowAndThen() {
+    void whoeverIsFarOffHasLongTurnsNowAndThenAndOnlyWhatTheOthersLeave() {
         final Takes far = new Takes(MOST * 1000, 1, 10);
         budget.tick(MOST);
         assertEquals(1, far.turns, "the first turn comes at once, and with time to spare there is no second in the same tick");
-        final Takes near = new Takes(MOST * 1000, 1, 1);
+        assertEquals(10 * TURN, far.had);
+        final Takes near = new Takes(MOST * 100, 1, 1);
+        for (int i = 0; i < 100; i++) budget.tick(MOST);
+        assertEquals(0, near.left, "the near one had all the time there was");
+        assertEquals(1, far.turns);
         for (int i = 0; i < 100; i++) budget.tick(MOST);
         assertEquals(11, far.turns);
-        assertEquals(MOST * 100 - 10 * TURN, near.had, "what the far one leaves is the near one's");
     }
 
     @Test
@@ -106,7 +109,7 @@ class BudgetTest {
         final Takes stays = new Takes(MOST * 1000, 1, 1);
         budget.tick(MOST);
         final int had = gone.turns;
-        budget.remove(gone);
+        budget.remove(l -> l == gone);
         budget.tick(MOST);
         assertEquals(had, gone.turns);
         assertEquals(1, budget.waiting());

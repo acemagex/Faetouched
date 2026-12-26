@@ -75,7 +75,7 @@ The first three are there, and no creature uses them yet: `world.Finder` begins 
 | What | How |
 |---|---|
 | The land | a `Cube` for each 16 blocks asked for, made from the blocks' real shapes: what is solid, what harms this body, water; the part of its block that a thin thing fills. `GONE` for a chunk that is not loaded, which must never be loaded for it. `world.Cubes` makes them, `world.Land` keeps them for all creatures of a level |
-| Changes | another cube in place of the old one when a block changes: `Land.View.renew()`, which takes all of a map's cubes anew within ten ticks |
+| Changes | another cube in place of the old one when a block changes: `Land.View.renew()`, which takes all of a map's cubes anew bit by bit, so that a change is in it within twenty ticks |
 | Its share of a tick | `work(places)` a little at a time, as long as its turn in the `Budget` lasts ([what it costs](way-finding-cost.md)) |
 | The body | a `Body` from the body file, whose keys for it are still to be written (`paces` and `boxes` are there) |
 | The moves | the real ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, until it is told `crossed()` |

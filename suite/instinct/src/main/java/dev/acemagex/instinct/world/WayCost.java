@@ -584,7 +584,7 @@ final class WayCost {
                 final int before = finder.waiting();
                 final long gone = collected();
                 final long begun = System.nanoTime();
-                finder.tick(level.getServer().getTickCount());
+                finder.tick(Long.MAX_VALUE);
                 final long took = System.nanoTime() - begun;
                 spent.add(took / 1e6);
                 if (took > Finder.MOMENT + 200_000) say("slow", spot.name, "a tick of the crowd", took / 1e6, collected() == gone ? "nothing collected" : "garbage collected");
@@ -592,14 +592,14 @@ final class WayCost {
                 if (finder.waiting() > 0) return false;
                 final double[] sorted = spent.stream().mapToDouble(d -> d).sorted().toArray();
                 final Land kept = finder.land(level);
-                say("crowd", spot.name, who.size(), "one for all", land, spent.size(), answers.stream().mapToInt(i -> i).average().orElse(0), answers.get(answers.size() / 2), Sum.mean(spent), sorted[(int) (sorted.length * 0.99)], sorted[sorted.length - 1], spent.stream().mapToDouble(d -> d).sum(), kept.made, kept.again, kept.kept(), kept.size());
+                say("crowd", spot.name, who.size(), "one for all", land, spent.size(), answers.stream().mapToInt(i -> i).average().orElse(0), answers.get(answers.size() / 2), Sum.mean(spent), sorted[(int) (sorted.length * 0.99)], sorted[sorted.length - 1], spent.stream().mapToDouble(d -> d).sum(), kept.made, kept.again, kept.kept(), kept.size(), seeks.stream().mapToInt(Finder.Seek::looked).sum());
                 return true;
             });
         }
         final List<Double> renews = new ArrayList<>();
         steps.add(() -> {
             final long begun = System.nanoTime();
-            for (final Finder.Seek s : seeks) s.view.renew();
+            for (final Finder.Seek s : seeks) s.view.renew(() -> false);
             renews.add((System.nanoTime() - begun) / 1e6);
             if (renews.size() < 100) return false;
             say("renews", spot.name, seeks.size(), seeks.stream().mapToInt(s -> s.view.cubes()).average().orElse(0), Sum.mean(renews), Sum.max(renews));
