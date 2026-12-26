@@ -7,6 +7,7 @@ import dev.acemagex.instinct.way.Area;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Line;
 import dev.acemagex.instinct.way.Share;
+import dev.acemagex.instinct.way.Surface;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -110,6 +111,10 @@ public final class Life {
     @Nullable private Path seen;
     private boolean ends;
     private int leaves;
+    /** The bare land about its home, for one with an area. */
+    @Nullable Surface land;
+    /** Whether it was led out of its area, or came up outside, and has not been inside since: it strolls home, and no floor puts it back while somebody is near enough to see it. */
+    private boolean led;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
     @Nullable Float heading;
     /** When a way last said where it faces, which it must to go: nothing else turns it meanwhile. */
@@ -153,6 +158,7 @@ public final class Life {
     private void elsewhere() {
         kept.home = null;
         kept.stood = null;
+        kept.land = null;
         kept.rises = null;
         kept.loaded = false;
         final Mind.Saved was = kept.mind;
@@ -212,6 +218,7 @@ public final class Life {
 
     private void feel() {
         keepsIn(); // a piston moves it between two of its ticks
+        if (age % SELDOM == 0) keepsUp();
         final Vec3 now = mob.position();
         moved = now.subtract(last);
         speed = moved.length();
@@ -222,7 +229,7 @@ public final class Life {
             if (airborne > 0) fell = Math.max(0, top - now.y);
             airborne = 0;
             top = now.y;
-            if (grown.tree().fresh && age % SELDOM == 0 && !kept.loaded && mob.onGround() && crossing == null && rising == null) {
+            if ((grown.tree().fresh || grown.tree().area != null) && age % SELDOM == 0 && !kept.loaded && mob.onGround() && crossing == null && rising == null) {
                 final Vec3 well = new Stands(this).on(now, 0.5);
                 if (well != null) kept.stood = well;
             }
@@ -230,7 +237,9 @@ public final class Life {
             if (airborne++ == 0) fell = 0;
             top = Math.max(top, now.y);
         }
-        if (grown.tree().area != null && age % SELDOM == 0) {
+        if (grown.tree().area == null) return;
+        if (!roofed() && land().unread() > 0) land.more(new Bare(level()));
+        if (age % SELDOM == 0) {
             for (final ServerPlayer p : level().players()) {
                 if (!Senses.fair(p) || !inArea(p.position())) continue;
                 visited = age;
@@ -273,10 +282,37 @@ public final class Life {
         return numbers == null ? null : Area.of(numbers, kept.home.x, kept.home.y, kept.home.z);
     }
 
-    /** Whether a place is in the area it keeps to. */
+    /** Under a roof, as in the Nether, there is no surface. */
+    private boolean roofed() {
+        return level().dimensionType().hasCeiling();
+    }
+
+    private Surface land() {
+        final double radius = grown.tree().area.get("radius");
+        if (land == null || land.radius != radius) {
+            land = new Surface(kept.home.x, kept.home.z, radius, kept.land);
+            kept.land = land.heights();
+        }
+        return land;
+    }
+
+    /** Whether a place is in the area it keeps to. Until the land there is read, the surface is where the game has it. */
     boolean inArea(final Vec3 at) {
         final Area area = area();
-        return area == null || area.holds(at.x, at.y, at.z, () -> level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)));
+        return area == null || area.holds(at.x, at.y, at.z, () -> {
+            final double low = roofed() ? Double.NaN : land().lowest(at.x, at.z);
+            return roofed() || !Double.isNaN(low) ? low : level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
+        });
+    }
+
+    /** Whether it may be there, by the land that is read. One whose home lies beyond its own floor is held by its edge alone. */
+    private boolean mayBe(final Area area, final Vec3 at) {
+        if (!area.near(at.x, at.y, at.z)) return false;
+        return roofed() || cut(area, at) || !cut(area, kept.home);
+    }
+
+    private boolean cut(final Area area, final Vec3 at) {
+        return area.holds(at.x, at.y, at.z, () -> land().lowest(at.x, at.z));
     }
 
     /** The area whose edge holds it now, or null: not one who is called by command, or runs off once it was sent away. */
@@ -285,19 +321,30 @@ public final class Life {
         return kept.leaves || kept.caller != null && someone(kept.caller.toString()) != null ? null : area();
     }
 
+    /** The same for its own way-finding, cut off by the land that is read. One whose home lies beyond its own floor is held by its edge alone ({@link #mayBe}). */
+    @Nullable
+    Area keepsTo() {
+        final Area area = holdsIt();
+        return area == null || roofed() || !cut(area, kept.home) ? area : area.on(land());
+    }
+
+    /** Its home, if it stands outside its area and nobody has it there: that is where it strolls then. Else null. */
+    @Nullable
+    Vec3 homeward() {
+        final Area area = kept.loaded ? null : holdsIt();
+        return area == null || mayBe(area, mob.position()) ? null : kept.home;
+    }
+
     /** Whether a way of the game's leads it out of its area to a goal. */
     boolean leadsOut(@Nullable final Path path, @Nullable final Vec3 goal) {
         final Area area = path == null || path.isDone() ? null : holdsIt();
-        if (area == null || !area.near(mob.getX(), mob.getY(), mob.getZ())) return false;
+        if (area == null || !mayBe(area, mob.position())) return false;
         // a way ends at a corner of its goal's block, which may lie outside though the goal does not
-        final boolean inside = goal != null && area.near(goal.x, goal.y, goal.z);
+        final boolean inside = goal != null && mayBe(area, goal);
         if (path != seen || inside != ends) {
             seen = path;
             ends = inside;
-            leaves = area.leaves(path.getNodeCount() - (inside ? 1 : 0), i -> {
-                final Vec3 at = path.getEntityPosAtNode(mob, i);
-                return new double[] {at.x, at.y, at.z};
-            });
+            leaves = Area.leaves(path.getNodeCount() - (inside ? 1 : 0), i -> mayBe(area, path.getEntityPosAtNode(mob, i)));
         }
         return path.getNextNodeIndex() <= leaves;
     }
@@ -310,6 +357,21 @@ public final class Life {
         if (now.distanceTo(last) > STEP || !area.over(last.x, last.y, last.z, now.x, now.y, now.z)) return;
         mob.setPos(last.x, Math.max(last.y, now.y), last.z);
         mob.setDeltaMovement(0, mob.getDeltaMovement().y, 0);
+    }
+
+    /** So does its floor: one that fell through it, and stands, is put back where it last stood well, or home if it never has. */
+    private void keepsUp() {
+        if (kept.loaded) return;
+        final Area area = rising != null ? null : holdsIt();
+        final boolean out = area == null || !mayBe(area, mob.position());
+        led = out && (area == null || led && !far());
+        if (!out || led || crossing != null || !mob.onGround() || !area.near(mob.getX(), mob.getY(), mob.getZ())) return;
+        final Vec3 well = new Stands(this).on(kept.stood != null ? kept.stood : kept.home, 1);
+        if (well == null) return;
+        mob.getNavigation().stop();
+        mob.teleportTo(well.x, well.y, well.z);
+        mob.setDeltaMovement(Vec3.ZERO);
+        last = well; // it did not go there
     }
 
     private void live() {

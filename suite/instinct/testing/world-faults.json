@@ -49,6 +49,8 @@
     {"name":"no edge","key":"instinct/area","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Senses.java","from":" || !l.inArea(p.position())) continue;","to":") continue;"},
     {"name":"no top","key":"instinct/area","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/way/Area.java","from":" + (py - y) * (py - y)","to":""},
     {"name":"always empty","key":"instinct/area-empty","row":"mind-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"                visited = age;\n","to":""},
+    {"name":"its surface is the height map","key":"instinct/bare-land","row":"mind-land","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"return roofed() || !Double.isNaN(low) ? low :","to":"return roofed() ? low :"},
+    {"name":"its floor lets it out","key":"instinct/floor-holds","row":"mind-land","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"        if (age % SELDOM == 0) keepsUp();\n","to":""},
     {"name":"its edge lets it out","key":"instinct/never-leaves","row":"mind-edge","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"        if (now.distanceTo(last) > STEP || ","to":"        if (last != null || "},
     {"name":"its way leads it round outside","key":"instinct/never-leaves","row":"mind-edge","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":" && leadsOut(mob.getNavigation().getPath(), where(r.settings.get(\"to\"))) ? \"no_way\" : is;","to":" && false ? \"no_way\" : is;"},
     {"name":"never offered","key":"instinct/cross","row":"mind-cross","file":"instinct/src/main/java/dev/acemagex/instinct/world/Crossings.java","from":"got[0] = new Offer(way, plan);","to":"got[0] = null;"},
@@ -151,6 +153,7 @@
     {"name":"goes its way: how far it may look is not read","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"file.way.containsKey(\"search\")","to":"file.way.containsKey(\"searches\")"},
     {"name":"goes its way: what the server leaves it changes nothing","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"return m.share(share).done();","to":"return m.done();"},
     {"name":"goes its way: another setting counts for new creatures only","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":" && share == Settings.precision()) return;","to":") return;"},
-    {"name":"goes its way: it does not know of its area","key":"instinct/way-area","row":"mind-way-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"pace, life.holdsIt()));","to":"pace, null));"}
+    {"name":"goes its way: it does not know of its area","key":"instinct/way-area","row":"mind-way-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"pace, life.keepsTo()));","to":"pace, null));"},
+    {"name":"goes its way: it does not know of its floor","key":"instinct/way-floor","row":"mind-way-floor","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"return area == null || roofed() || !cut(area, kept.home) ? area : area.on(land());","to":"return area;"}
   ]
 }

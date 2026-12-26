@@ -91,7 +91,7 @@ final class Going {
         if (!dear.isEmpty()) return null;
         final List<Way> moves = new ArrayList<>(near);
         moves.removeIf(w -> w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop);
-        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), moves, body.limbs, edge);
+        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), moves, body.limbs, edge, edge == null ? 0 : edge.unread());
     }
 
     /** How many of the body's paces it may go now, from the slowest. */

@@ -15,6 +15,7 @@ import dev.acemagex.instinct.way.Reaches;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Scout;
 import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Surface;
 import dev.acemagex.instinct.way.Ways;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -229,6 +230,44 @@ class ReachTest {
         final Route next = k.look(MAN, in);
         assertTrue(k.told && k.looked < 60, k.looked + " places");
         assertEquals(off(first, in), off(next, in), 1e-6);
+    }
+
+    /** Its floor goes by the land that is read by now, and with more of it that may lie elsewhere. Whoever has read the same is told. */
+    @Test
+    void whoeverHasReadOtherLandLooksForItself() {
+        final Kept k = new Kept(SearchTest.flat((x, y, z) -> x == 28 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9));
+        final Surface.Land flat = new Surface.Land() {
+            @Override
+            public boolean ready(final int cx, final int cz) {
+                return true;
+            }
+
+            @Override
+            public int top(final int x, final int z) {
+                return GROUND;
+            }
+        };
+        final Surface surface = new Surface(24.5, 24.5, 14, null);
+        for (int i = 0; i < 3; i++) surface.more(flat);
+        final Area home = new Area(24.5, GROUND, 24.5, 14, 9, Double.NaN);
+        final Search.Ask over = ask(24.5, 24.5, 34.5, 24.5);
+        assertFalse(k.look(MAN, over.in(home.on(surface))).found());
+        k.look(MAN, over.in(home.on(surface)));
+        assertTrue(k.told);
+        k.look(MAN, over.in(home.on(new Surface(24.5, 24.5, 14, surface.heights().clone()))));
+        assertTrue(k.told, "one that was called in, and has its caller's land");
+        k.look(MAN, over.in(home));
+        assertFalse(k.told, "one whose floor nothing cuts off");
+        surface.more(flat);
+        k.look(MAN, over.in(home.on(surface)));
+        assertFalse(k.told, "more of it is read");
+        final int before = k.reaches.kept();
+        surface.more(flat);
+        final Scout s = new Scout(k.reaches, SearchTest.map(SearchTest.flat((x, y, z) -> x == 28 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9)), MAN, over.in(home.on(surface)));
+        assertEquals(Search.Now.LOOKS, s.work(20));
+        surface.more(flat);
+        assertEquals(Search.Now.DONE, s.work(Integer.MAX_VALUE));
+        assertEquals(before, k.reaches.kept(), "more was read while it looked");
     }
 
     /** From outside it may go where one that is inside may not: that says nothing to those. */

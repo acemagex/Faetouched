@@ -41,9 +41,7 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 ## The way and the area
 
 - **Instinct's own way-finding for the creatures of the pack** (step 7). It is there for a body file with a `way`, and only the test creature has one. It has [no jump, leap, climb or swim yet](way-finding-walk.md#what-it-cannot-do-yet), and `wander` and `stroll` go by the game's. The search lacks [some things too](way-finding.md#not-built).
-- **Routes of the game's that keep to the area.** One that leads out [counts as none](in-the-game.md#facts), though a longer one inside may be there. Instinct's own way-finding [finds that one](way-finding-walk.md#how-it-is-moved), so a creature with an area is better off with a `way`.
-- **The area by bare land:** the surface is to be the lowest bare land within 8 blocks. Today it is the game's height map at the place itself, which counts trunks and whatever is built. How to learn the bare land is still to be chosen.
-- **A floor that holds.** One that walks down a deep cave leaves its area by the floor, nothing stops it there, and it goes home only once it is further from home than the radius. By the height map the floor would be a wall under every high limb, so it waits for the bare land.
+- **Routes of the game's that keep to the area.** One that leads out [counts as none](area.md#who-and-what-is-outside), though a longer one inside may be there. Instinct's own way-finding [finds that one](way-finding-walk.md#how-it-is-moved), so a creature with an area is better off with a `way`.
 - **A way home from where it last stood:** its floor, room and area are looked at, not whether a way leads home from there.
 - **Judging a place, and a map kept for an area** (note 1, step 8).
 - **An area that opens** while its guardian can stand nowhere in it. Today the creature stays where it is, and the log says so. This and all else of the area belongs to [the guardians](../../../knowledge/world/creatures/guardians.md).

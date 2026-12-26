@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleFunction;
 import java.util.function.Consumer;
@@ -103,6 +104,7 @@ final class Rows {
         rows.put("clip", this::clip);
         rows.put("own", this::own);
         rows.put("area", this::area);
+        rows.put("land", this::land);
         rows.put("edge", this::edge);
         rows.put("cross", this::cross);
         rows.put("cross-not", this::crossNot);
@@ -128,6 +130,7 @@ final class Rows {
         rows.put("way-led", this::wayLed);
         rows.put("way-said", this::waySaid);
         rows.put("way-area", this::wayArea);
+        rows.put("way-floor", this::wayFloor);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
         rows.put("pack-alone", this::packAlone);
@@ -890,6 +893,47 @@ final class Rows {
         }).when("it to come out to who calls it", 300, () -> pig[0].getX() - plot.at(0).x > 22, () -> minds.trees.take(were));
     }
 
+    /** Nor under its floor: a passage under a wall is shorter, and leads four blocks down where its area goes three. It walks round the wall above. */
+    private void wayFloor(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] pig = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final double[] lowest = {Double.MAX_VALUE};
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>();
+        final ResourceLocation body = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/plain.body.json");
+        final ResourceLocation tree = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/pig.tree.json");
+        s.run(() -> {
+            were.putAll(minds.trees.files);
+            final Map<ResourceLocation, String> digs = with(were, tree, were.get(tree).replaceFirst("\"walk\",\\s*\"leap\"", "\"walk\"").replaceFirst("\"radius\": 8,\\s*\"under\": 5", "\"radius\": 14, \"under\": 3"));
+            final List<String> told = minds.trees.take(with(digs, body, were.get(body).replace("\"clips\": {}", "\"clips\": {}, \"way\": {}")));
+            check(told.isEmpty(), () -> "its files are refused: " + told);
+            plot.yard(30);
+            cover(plot, -4, 26, 7, (x, z) -> Blocks.STONE);
+            // the passage lies between two rows of the heights that are read, so that its open mouths make no other surface
+            final int[] feet = {7, 6, 5, 4, 4, 4, 5, 6, 7};
+            for (int x = 6; x <= 16; x++) for (int z = 4; z <= 8; z++) for (int y = 1; y <= 7; y++) {
+                final int i = x - 7;
+                final boolean open = z > 4 && z < 8 && i >= 0 && i < feet.length && y >= feet[i] && (y < 7 || feet[i] > 5);
+                plot.level.setBlock(plot.origin.offset(x, y, z), (open ? Blocks.AIR : Blocks.STONE).defaultBlockState(), 2);
+            }
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(11, 8, 1), plot.origin.offset(11, 10, WIDE + 10))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            pig[0] = plot.put(EntityType.PIG, plot.at(9).add(0, 7, 0), m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1));
+            p[0] = plot.join("behind the wall", 16.5);
+            p[0].player.teleportTo(plot.at(16.5).x, Y + 8, plot.at(16.5).z + 2);
+        }).when("its land to be read", 60, () -> life(pig[0]).land != null && life(pig[0]).land.unread() == 0, () -> {
+            pig[0].moveTo(plot.at(5.5).x, Y + 8, plot.at(5.5).z + 2, -90, 0);
+            minds.tell(pig[0], "go", true);
+        }).when("it to come round above", 500, () -> {
+            lowest[0] = Math.min(lowest[0], pig[0].getY() - Y);
+            check(!state(pig[0]).equals("stuck"), () -> "it finds no way, though one leads there above: " + plot.say());
+            return pig[0].distanceTo(p[0].player) < 2.3;
+        }, () -> {
+            minds.trees.take(were);
+            check(life(pig[0]).walks() != null, () -> "it goes by the game's navigation, so this shows nothing");
+            check(lowest[0] > 5, () -> "it went down to " + lowest[0] + ", and its floor lies at 5");
+        });
+    }
+
     /** Moved onto land that is not loaded and met there later, it has its mind still. */
     private void back(final Script s) {
         final Plot plot = s.plot;
@@ -958,6 +1002,7 @@ final class Rows {
             minds.tell(sheep[0], "stand", true);
         }).when("it to stand", 25, () -> state(sheep[0]).equals("stood"), () -> { }).after(25, () -> {
             minds.tell(sheep[0], "stand", false);
+            life(sheep[0]).kept.land[1] = 12345; // which nobody would read there
             sheep[0].setHealth(2);
             for (int i = 0; i < 3; i++) {
                 sheep[i].setNoGravity(true);
@@ -971,6 +1016,7 @@ final class Rows {
             final Mob[] now = Stream.of(sheep).map(m -> (Mob) plot.level.getEntity(m.getUUID())).toArray(Mob[]::new);
             check(now[0] != sheep[0], () -> "it was only out of sight");
             check(state(now[0]).equals("calm"), () -> "it came back in " + state(now[0]));
+            check(life(now[0]).land.heights()[1] == 12345, () -> "it read its land anew");
             check(now[0].getHealth() == now[0].getMaxHealth(), () -> "it came back with " + now[0].getHealth() + " health");
             check(now[0].position().distanceTo(plot.at(6)) < 0.6, () -> "it came back at " + now[0].position().subtract(plot.at(0)) + ", and last stood at 6");
             final List<String> wrong = new ArrayList<>(); // all three are told: each shows another fault
@@ -1168,7 +1214,7 @@ final class Rows {
         }).when("its own goal to run", 25, greedy, () -> minds.tell(golem[0], "free", false)).when("it to be calm", 25, () -> state(golem[0]).equals("calm"), () -> { }).after(4, () -> check(!greedy.getAsBoolean(), () -> "its own goal runs on"));
     }
 
-    /** Whoever is outside its area is nobody, near as they are: beyond its edge, too high above it, or too far below the surface. */
+    /** Whoever is outside its area is nobody, near as they are: beyond its edge, or too high above it. */
     private void area(final Script s) {
         final Plot plot = s.plot;
         final Mob[] pig = new Mob[1];
@@ -1189,9 +1235,60 @@ final class Rows {
         }).when("it to see them inside", 20, () -> state(pig[0]).equals("sees"), () -> { })
                 // who is in its area is looked for every ten ticks, so it may know them before it counts them
                 .after(12, () -> check((Double) life(pig[0]).senses.read("empty") < 15, () -> "someone is in it, and it counts " + life(pig[0]).senses.read("empty")))
-                .after(1, () -> plot.fill(14, 16, 10, 10, Blocks.STONE)).when("them to be too deep", 20, () -> state(pig[0]).equals("calm"), () -> plot.fill(14, 16, 10, 10, Blocks.AIR))
-                .when("it to see them again", 20, () -> state(pig[0]).equals("sees"), () -> look(plot, p[0], 19)).when("it to let go of who steps out", 20, () -> state(pig[0]).equals("calm"), () -> { })
+                .after(1, () -> look(plot, p[0], 19)).when("it to let go of who steps out", 20, () -> state(pig[0]).equals("calm"), () -> { })
                 .after(20, () -> check(!state(pig[0]).equals("alone"), () -> "it takes its area for empty at once")).when("it to know that it is alone", 60, () -> state(pig[0]).equals("alone"), () -> { });
+    }
+
+    /** The surface is the bare land as it lay there when the creature came: under trees nobody is deep, nor under what is built later. Its floor holds it. */
+    private void land(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] pig = new Mob[3];
+        final StandIn[] p = new StandIn[1];
+        s.run(() -> {
+            plot.yard(38);
+            cover(plot, -4, 17, 9, (x, z) -> ((x >> 2) + (z >> 2) & 1) == 0 ? Blocks.OAK_LOG : Blocks.OAK_LEAVES);
+            // no height is read over the hole: it lies between two rows of them
+            cover(plot, 18, 46, 7, (x, z) -> x >= 25 && x <= 27 && z >= 5 && z <= 7 ? Blocks.AIR : Blocks.STONE);
+            pig[0] = plot.put(EntityType.PIG, 9);
+            pig[1] = plot.put(EntityType.PIG, 32);
+            pig[2] = plot.put(EntityType.PIG, plot.at(28.5).add(0, 7, 0), m -> { });
+            p[0] = plot.join("under trees", 13);
+        }).when("their land to be read", 60, () -> Stream.of(pig).allMatch(m -> life(m).land != null && life(m).land.unread() == 0), () -> { })
+                .when("it to see them under the trees", 20, () -> state(pig[0]).equals("sees"), () -> cover(plot, -4, 17, 7, (x, z) -> Blocks.STONE)).after(25, () -> {
+                    check(state(pig[0]).equals("sees"), () -> "a roof built later makes them too deep: " + plot.say());
+                    look(plot, p[0], 36);
+                }).after(25, () -> {
+                    check(!state(pig[1]).equals("sees"), () -> "it sees one 6 under the land, and its area goes 5: " + plot.say());
+                    check(life(pig[2]).kept.stood != null, () -> "it does not know where it stood: " + plot.say());
+                    check(!life(pig[2]).leadsOut(way(plot, 28, 7, 24, 7), null), () -> "a way over its land leads out");
+                    check(life(pig[2]).leadsOut(way(plot, 28, 7, 26, 0, 24, 7), null), () -> "a way under its floor leads nowhere out");
+                    check(!life(pig[1]).leadsOut(way(plot, 32, 0, 30, 0), null), () -> "one that lives below its own floor cannot go anywhere");
+                    check(life(pig[1]).leadsOut(way(plot, 32, 0, 44, 0), null), () -> "no edge holds one that lives below its own floor");
+                    pig[2].moveTo(plot.at(26.5).x, Y + 8, plot.at(26.5).z + 2);
+                }).when("it to fall through its floor", 40, () -> pig[2].getY() < Y + 2, () -> { })
+                .when("it to be back where it stood", 40, () -> pig[2].position().distanceTo(plot.at(28.5).add(0, 7, 0)) < 0.6, () -> {
+                    minds.call(pig[2], p[0].player);
+                    pig[2].moveTo(plot.at(26.5).x, Y + 8, plot.at(26.5).z + 2);
+                }).when("it to go down there called", 40, () -> pig[2].getY() < Y + 2, () -> { })
+                .after(15, () -> minds.call(pig[2], null))
+                .after(25, () -> {
+                    check(pig[2].getY() < Y + 2, () -> "one that was led under its floor jumps home: " + plot.say());
+                    final int[][] round = {{25, 5}, {25, 6}, {25, 7}, {26, 7}, {27, 7}, {27, 6}}; // a stair round the hole
+                    for (int i = 0; i < round.length; i++) for (int y = 1; y <= i + 1; y++) plot.level.setBlock(plot.origin.offset(round[i][0], y, round[i][1]), Blocks.STONE.defaultBlockState(), 2);
+                    pig[2].moveTo(plot.at(26.5).x, Y + 1, plot.at(26.5).z + 2);
+                    minds.tell(pig[2], "stroll", true);
+                }).when("it to stroll home", 300, () -> pig[2].position().distanceTo(plot.at(28.5).add(0, 7, 0)) < 2.5, () -> { });
+    }
+
+    /** A way of the game's by the blocks above so many x and y of the plot. */
+    private static net.minecraft.world.level.pathfinder.Path way(final Plot plot, final int... at) {
+        final List<net.minecraft.world.level.pathfinder.Node> nodes = new ArrayList<>();
+        for (int i = 0; i < at.length; i += 2) nodes.add(new net.minecraft.world.level.pathfinder.Node(plot.origin.getX() + at[i], Y + 1 + at[i + 1], plot.origin.getZ() + 4));
+        return new net.minecraft.world.level.pathfinder.Path(nodes, nodes.getLast().asBlockPos(), true);
+    }
+
+    private static void cover(final Plot plot, final int fromX, final int toX, final int y, final BiFunction<Integer, Integer, Block> with) {
+        for (int x = fromX; x <= toX; x++) for (int z = -11; z <= WIDE + 10; z++) plot.level.setBlock(plot.origin.offset(x, y, z), with.apply(x, z).defaultBlockState(), 2);
     }
 
     /** It never leaves its area: not by a way that leads round outside, nor by a push. Only whoever calls it by command leads it out. */

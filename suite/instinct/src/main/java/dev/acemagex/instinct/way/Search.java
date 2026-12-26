@@ -110,6 +110,11 @@ public final class Search {
     private static final int CUT = 2;
     private static final int SEEN_FAR = 4;
     static final int FIRM = 8;
+    /** What its land says of a place, which is asked once for each: whether it is inside, and whether that far inside that a way may end there. */
+    private static final int IN = 16;
+    private static final int WELL = 32;
+    private int asked;
+    private int answer;
 
     // those still to be looked at, the most hopeful first
     private float[] hope = new float[512];
@@ -155,6 +160,7 @@ public final class Search {
     /** Whether it found all the places it can come to, and none that is near enough; and what had changed on the map as it began. */
     private boolean whole;
     private final int changes;
+    private final int unread;
 
     public Search(final Floors land, final Body body, final Ask ask) {
         this.land = land;
@@ -164,6 +170,7 @@ public final class Search {
         sweep = new Sweep(land, going);
         edge = going.edge;
         area = going.area;
+        unread = edge == null ? 0 : edge.unread();
         here = new Here(this, sweep);
         corner();
         far = body.always;
@@ -185,6 +192,7 @@ public final class Search {
         kx = land.x0 * 16;
         ky = land.y0 * Floors.CUBE;
         kz = land.z0 * 16;
+        asked = -1;
     }
 
     /** Whether no place of the land it keeps to is near enough to the goal, whatever stands there. */
@@ -192,10 +200,10 @@ public final class Search {
         final double up = Math.signum(ask.y1() - area.y()) * Math.max(0, Math.abs(ask.y1() - area.y()) - LEVEL); // of the heights that would do the best
         final double beyond = Math.hypot(Math.max(0, Math.hypot(ask.x1() - area.x(), ask.z1() - area.z()) - near), up) - area.radius();
         if (beyond > 0) return true;
-        if (beyond < -Math.sqrt(2)) return false; // so much of the two circles is common to both that a place lies in it
+        if (beyond < -Math.sqrt(2) && area.land() == null) return false; // so much of the two circles is common to both that a place lies in it
         for (int px = (int) Math.ceil(ask.x1() - near - off); px + off <= ask.x1() + near; px++) {
             for (int pz = (int) Math.ceil(ask.z1() - near - off); pz + off <= ask.z1() + near; pz++) {
-                if (Math.hypot(px + off - ask.x1(), pz + off - ask.z1()) <= near && area.near(px + off, area.y() + up, pz + off)) return false;
+                if (Math.hypot(px + off - ask.x1(), pz + off - ask.z1()) <= near && area.near(px + off, area.y() + up, pz + off) && area.lets(px + off, ask.y1(), pz + off, LEVEL)) return false;
             }
         }
         return true;
@@ -258,7 +266,7 @@ public final class Search {
         final double t = sweep.go(ask.x0(), ask.z0(), (int) Math.round(ask.y0() * Floors.BLOCK), toX, toZ, true);
         if (sweep.wants >= 0) return true;
         if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - aimY) >= (aims ? 0.01 : LEVEL) || t > slower(ask.precision()) * far / going.speed + 1e-6) return false;
-        if (area != null && !area.near(toX, sweep.y / 16.0, toZ)) return false;
+        if (area != null && !area.holds(toX, sweep.y / 16.0, toZ)) return false;
         final List<Leg> legs = new ArrayList<>();
         sweep.legs(ask.x0(), ask.z0(), toX, toZ, legs);
         why = aims ? says(toX, sweep.y, toZ, knew) : Route.Why.NONE;
@@ -303,7 +311,7 @@ public final class Search {
         first = place(gx + (found & 1), fy, gz + (found >> 1));
         cost[first] = 0;
         took[first] = (float) ticks;
-        mark[first] = FIRM;
+        mark[first] |= FIRM;
         prev[first] = -1;
         best = first;
         push(haste * rest[first], first);
@@ -344,13 +352,13 @@ public final class Search {
             final int px = known.x(through);
             final int py = known.y(through);
             final int pz = known.z(through);
-            if (area != null && !inside(area, px, py, pz)) continue;
-            if (there(px, py, pz)) {
+            final double off = left(px, py, pz);
+            final boolean there = there(px, py, pz);
+            if (!there && off >= nearestOff || area != null && !area.holds(here.middle(px), py / 16.0, here.middle(pz))) continue; // the land is asked last: it is the dearest
+            if (there) {
                 known = null;
                 return;
             }
-            final double off = left(px, py, pz);
-            if (off >= nearestOff) continue;
             nearestOff = off;
             nearest = through;
         }
@@ -398,7 +406,7 @@ public final class Search {
      * that. Null for any other, and where the land changed meanwhile.
      */
     Reach reach() {
-        final Reach.Kind kind = whole && land.changes == changes ? going.kind() : null;
+        final Reach.Kind kind = whole && land.changes == changes && (edge == null || edge.unread() == unread) ? going.kind() : null;
         return kind == null ? null : new Reach(kind, why(), land, here.cells, at, mark, table, count);
     }
 
@@ -443,7 +451,7 @@ public final class Search {
                 }
                 mark[i] |= FIRM;
             }
-            final boolean in = area == null || inside(area, px, py, pz);
+            final boolean in = area == null || (mark[i] & WELL) != 0;
             final double off = left(px, py, pz);
             if (in && off < bestOff) {
                 bestOff = off;
@@ -478,7 +486,7 @@ public final class Search {
     /** No way leads there: the best is the nearest place that was come to. */
     private void ends() {
         final boolean kept = most < ask.most(); // as near as its land lets it come
-        whole = waiting == 0 && !kept && (edge == null || inside(edge, x(first), y(first), z(first))); // from outside it may go where one inside may not
+        whole = waiting == 0 && !kept && (edge == null || (mark[first] & IN) != 0); // from outside it may go where one inside may not
         begins(best, kept ? Route.Why.KEPT_IN : says(here.middle(x(best)), y(best), here.middle(z(best)), waiting > 0 ? Route.Why.TOO_FAR : none ? Route.Why.KEPT_IN : why()));
     }
 
@@ -512,20 +520,29 @@ public final class Search {
         else ended = true;
     }
 
-    private boolean inside(final Area land, final int px, final int py, final int pz) {
-        return land.near(here.middle(px), py / 16.0, here.middle(pz));
+    /** What its land says of a place: {@link #IN} and {@link #WELL}. */
+    private int says(final int px, final int py, final int pz) {
+        if (edge == null) return IN | WELL;
+        final int n = known(px, py, pz);
+        if (n >= 0) return mark[n];
+        final int key = key(px, py, pz);
+        if (key == asked) return answer;
+        asked = key;
+        final double mx = here.middle(px);
+        final double mz = here.middle(pz);
+        return answer = !edge.holds(mx, py / 16.0, mz) ? 0 : area.holds(mx, py / 16.0, mz) ? IN | WELL : IN;
     }
 
-    /** Whether going there leads over the edge of its land. From outside it may go anywhere. */
-    private boolean leadsOut(final int from, final int px, final int py, final int pz) {
-        if (edge == null || inside(edge, px, py, pz) || !inside(edge, x(from), y(from), z(from))) return false;
+    /** Whether going to a place of which its land says that leads out of it. From outside it may go anywhere. */
+    private boolean leadsOut(final int from, final int says) {
+        if ((says & IN) != 0 || (mark[from] & IN) == 0) return false;
         sweep.out = true;
         return true;
     }
 
     /** What going there costs beside the ticks it takes: for a turn, and beside the edge of its land. */
-    private double beside(final int from, final int px, final int py, final int pz, final double ticks) {
-        return turn(from, px, pz) + (area == null || inside(area, px, py, pz) ? 0 : (BESIDE - 1) * ticks);
+    private double beside(final int from, final int px, final int pz, final double ticks, final int says) {
+        return turn(from, px, pz) + ((says & WELL) != 0 ? 0 : (BESIDE - 1) * ticks);
     }
 
     /** How near over the ground it is to come to a goal outside the land it keeps to: about as near as that goes at such a height. */
@@ -574,16 +591,20 @@ public final class Search {
 
     /** Whether coming to a place in so many ticks from another would be sooner than any way there so far. */
     boolean sooner(final int from, final int px, final int py, final int pz, final double ticks) {
-        if (!within(px, pz) || py < ky || leadsOut(from, px, py, pz)) return false;
+        if (!within(px, pz) || py < ky) return false;
+        final int says = says(px, py, pz);
+        if (leadsOut(from, says)) return false;
         final int n = known(px, py, pz);
-        return n < 0 || cost[from] + ticks + beside(from, px, py, pz, ticks) < cost[n] - 1e-4f;
+        return n < 0 || cost[from] + ticks + beside(from, px, pz, ticks, says) < cost[n] - 1e-4f;
     }
 
     /** @param more what is added to the price of it, beside the ticks it takes */
     void offer(final int from, final Way way, final int px, final int py, final int pz, final double ticks, final double more) {
-        if (!within(px, pz) || py < ky || leadsOut(from, px, py, pz)) return;
+        if (!within(px, pz) || py < ky) return;
+        final int says = says(px, py, pz);
+        if (leadsOut(from, says)) return;
         final int n = place(px, py, pz);
-        final float c = (float) (cost[from] + ticks + more + beside(from, px, py, pz, ticks));
+        final float c = (float) (cost[from] + ticks + more + beside(from, px, pz, ticks, says));
         if (c >= cost[n] - 1e-4f) return;
         if ((mark[n] & FIRM) != 0 && !holds(n, from)) return; // others went on from there as it was come to: that stays good
         cost[n] = c;
@@ -592,7 +613,7 @@ public final class Search {
         by[n] = (byte) going.body.ways.indexOf(way);
         // looked at already, it is not looked at again: with less than all precision that costs more than it finds, most of all where there is no way
         if ((mark[n] & (SEEN | FIRM)) == (SEEN | FIRM)) return;
-        mark[n] &= FIRM;
+        mark[n] &= FIRM | IN | WELL;
         push(c + haste * rest[n], n);
     }
 
@@ -661,7 +682,11 @@ public final class Search {
 
     /** The number of a place, or -1 if nobody came there yet. */
     private int known(final int px, final int py, final int pz) {
-        return find(table, at, px - kx | pz - kz << BITS | py - ky << 2 * BITS);
+        return find(table, at, key(px, py, pz));
+    }
+
+    private int key(final int px, final int py, final int pz) {
+        return px - kx | pz - kz << BITS | py - ky << 2 * BITS;
     }
 
     static int find(final int[] table, final int[] at, final int key) {
@@ -672,7 +697,8 @@ public final class Search {
 
     /** The number of a place, a new one if nobody came there yet. */
     private int place(final int px, final int py, final int pz) {
-        final int key = px - kx | pz - kz << BITS | py - ky << 2 * BITS;
+        final int key = key(px, py, pz);
+        final int says = edge == null ? IN | WELL : says(px, py, pz);
         int h = slot(key, table.length);
         while (table[h] >= 0) {
             if (at[table[h]] == key) return table[h];
@@ -689,7 +715,7 @@ public final class Search {
         }
         final int n = count++;
         at[n] = key;
-        mark[n] = 0; // it may have begun anew
+        mark[n] = (byte) (says & (IN | WELL)); // it may have begun anew
         cost[n] = Float.MAX_VALUE;
         rest[n] = rest(px, pz);
         table[h] = n;

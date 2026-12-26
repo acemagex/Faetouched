@@ -9,7 +9,7 @@ import java.util.List;
  */
 public final class Reach {
     /** What decides where a body can come to: with all of this alike, two bodies come to the same places from the same one. Their moves are alike only where they are the same objects. */
-    record Kind(double wide, int low, int step, int wade, int drop, boolean walks, List<Way> moves, List<Limb> limbs, Area area) {
+    record Kind(double wide, int low, int step, int wade, int drop, boolean walks, List<Way> moves, List<Limb> limbs, Area area, int unread) {
     }
 
     final Kind kind;

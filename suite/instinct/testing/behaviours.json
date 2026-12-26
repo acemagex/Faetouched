@@ -207,8 +207,18 @@
     },
     {
       "name": "area",
-      "says": "whoever is outside its area is nobody to a creature that has one: beyond its edge, too high above it, or further below the surface than it goes",
+      "says": "whoever is outside its area is nobody to a creature that has one: beyond its edge, or too high above it",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
+      "name": "bare-land",
+      "says": "the surface an area is cut by is the bare land as it lay when the creature came: under a tree or a roof built later nobody is too deep for it, under rock they are",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Bare.java"
+    },
+    {
+      "name": "floor-holds",
+      "says": "one that falls out of its area through its floor is put back where it last stood well",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
     },
     {
       "name": "never-leaves",
@@ -459,6 +469,11 @@
       "name": "way-area",
       "says": "its own way-finding keeps inside a creature's area, by a longer way where the shortest leads out",
       "file": "instinct/src/main/java/dev/acemagex/instinct/way/Search.java"
+    },
+    {
+      "name": "way-floor",
+      "says": "nor does its own way-finding lead under the floor of its area, where the shorter way goes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
     },
     {
       "name": "way-asked",
