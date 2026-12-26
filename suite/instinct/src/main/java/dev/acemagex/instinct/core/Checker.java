@@ -20,6 +20,8 @@ import java.util.regex.Pattern;
 public final class Checker {
     private static final List<String> TOP = List.of("format", "creature", "says", "body", "area", "comes_back", "start", "numbers", "facts", "memory", "anytime", "states");
     private static final List<String> STATE = List.of("says", "needs", "rest", "set", "while", "do", "start", "go", "ignores", "commits", "stays", "most", "then", "otherwise");
+    /** What a body file may say of how it goes, beside its box and its paces. */
+    private static final List<String> WAY = List.of("turn", "length", "drop", "wade");
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9_]*$");
     private static final Pattern STATE_NAME = Pattern.compile("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$");
 
@@ -199,6 +201,17 @@ public final class Checker {
             if (bo.get("front") != null) {
                 if (!(bo.get("front") instanceof List<?> l) || l.size() != 2 || !(l.get(0) instanceof Double from) || !(l.get(1) instanceof Double to) || from < 0 || to <= from) err(b0, "front must be [from, to] in blocks aside of its middle, the second the larger");
                 else tree.body.front = new double[] {from, to};
+            }
+            if (bo.get("way") != null) {
+                tree.body.way = new LinkedHashMap<>();
+                if (!(bo.get("way") instanceof Json.Obj)) err(b0, "way must be an object: {} for a body as its box and its paces say");
+                for (final Map.Entry<String, Object> e : obj(bo.get("way")).entrySet()) {
+                    final boolean none = e.getKey().equals("drop") || e.getKey().equals("wade"); // what it may do not at all
+                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), WAY));
+                    else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none) err(b0, "way." + e.getKey() + " must be a number " + (none ? "of blocks, 0 or more" : "above 0"));
+                    else tree.body.way.put(e.getKey(), d);
+                }
+                if (tree.body.paces.values().stream().noneMatch(p -> p > 0)) err(b0, "way needs a pace above 0");
             }
         }
 

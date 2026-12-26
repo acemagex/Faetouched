@@ -37,6 +37,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Ocelot;
 import net.minecraft.world.level.ChunkPos;
@@ -117,6 +118,9 @@ final class Rows {
         rows.put("pack-edge", this::packEdge);
         rows.put("pack-still", this::packStill);
         rows.put("way-asked", this::wayAsked);
+        rows.put("way-own", this::wayOwn);
+        rows.put("way-start", this::wayStart);
+        rows.put("way-none", this::wayNone);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
         rows.put("pack-alone", this::packAlone);
@@ -328,6 +332,7 @@ final class Rows {
             for (final Mob m : mobs) if (level.getEntity(m.getUUID()) instanceof Entity e) e.discard();
             force(false);
             if (apart) minds.groups(true);
+            minds.finder.clock(null);
         }
 
         void apart() {
@@ -683,6 +688,104 @@ final class Rows {
             check(n > 0 && n < 12, () -> "it looked for a way " + n + " times in 120 ticks");
             plot.fill(20, 24, 0, 0, Blocks.STONE);
         }).when("it to reach them over the bridge", 300, () -> state(husk[0]).equals("hunt.reach"), () -> { });
+    }
+
+    // ---- by Instinct's own way-finding ----
+
+    /** The creature that goes by it, which takes a block in its stride. */
+    private static Mob walker(final Plot plot, final double x) {
+        return plot.put(EntityType.CREEPER, x, m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1));
+    }
+
+    /** One wall across the strip, three high, from one block of its width to another. */
+    private static void wall(final Plot plot, final int x, final int fromZ, final int toZ) {
+        for (final BlockPos p : BlockPos.betweenClosed(plot.origin.offset(x, 1, fromZ), plot.origin.offset(x, 3, toZ))) plot.level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+    }
+
+    /** Round walls and up a step, at its pace and without touching them, and never by the game's navigation; a blow flings it back, and it goes on. */
+    private void wayOwn(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final double[] seen = new double[4];
+        s.run(() -> {
+            wall(plot, 14, 0, 6);
+            wall(plot, 20, 2, 8);
+            plot.fill(26, LONG - 1, 1, 1, Blocks.STONE);
+            mob[0] = walker(plot, 3);
+            plot.join("round the walls", 34).player.teleportTo(plot.at(34).x, Y + 2, plot.at(34).z);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to set out", 20, () -> "under_way".equals(life(mob[0]).going()), () -> { }).after(15, () -> {
+            seen[0] = life(mob[0]).speed;
+            check(seen[0] > 0.19 && seen[0] < 0.21, () -> "it goes " + seen[0] + " blocks a tick, not 0.2");
+        }).when("it to be past both walls", 300, () -> {
+            check(mob[0].getNavigation().isDone(), () -> "it goes by the game's navigation");
+            if (mob[0].horizontalCollision) seen[1]++;
+            return mob[0].getX() - plot.at(0).x > 24.5;
+        }, () -> {
+            check(seen[1] <= 2, () -> "it ran into something in " + seen[1] + " ticks");
+            seen[2] = mob[0].getX();
+            mob[0].knockback(0.6, 1, 0); // thrown the other way, as by a blow from before it
+        }).when("it to land", 40, () -> {
+            seen[3]++;
+            return seen[3] > 3 && mob[0].onGround();
+        }, () -> check(seen[2] - mob[0].getX() > 2.2, () -> "a blow threw it back " + (seen[2] - mob[0].getX()) + " blocks only")).when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> {
+            check(mob[0].distanceTo(plot.players.get(0).player) < 2.3 && mob[0].getY() > Y + 1.9, () -> "it is there, at " + mob[0].position().subtract(plot.at(0)));
+        });
+    }
+
+    /** A look that takes long: it sets out on the best way so far, into a dead end, and once the answer is there it turns back by itself. */
+    private void wayStart(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final double[] seen = new double[2];
+        final long[] clock = new long[1];
+        s.run(() -> {
+            wall(plot, 18, 1, 7);
+            for (int x = 6; x < 18; x++) {
+                wall(plot, x, 1, 1);
+                wall(plot, x, 7, 7);
+            }
+            wall(plot, 10, 2, 4);
+            wall(plot, 14, 4, 6); // so that it does not see its way from in there
+            mob[0] = walker(plot, 8.5);
+            plot.join("behind the wall", 30);
+        }).after(5, () -> {
+            minds.finder.clock(() -> clock[0] += 500_000); // a few places in each tick, on any computer
+            minds.call(mob[0], plot.players.get(0).player);
+        }).when("it to set out", 12, () -> "under_way".equals(life(mob[0]).going()), () -> check(minds.finder.waiting() == 1, () -> "it has its answer already, so this row shows nothing"))
+                .when("the answer", 300, () -> {
+                    seen[0] = Math.max(seen[0], mob[0].getX() - plot.at(0).x);
+                    return minds.finder.waiting() == 0;
+                }, () -> check(seen[0] > 11.5, () -> "it came no farther into the dead end than " + seen[0])).when("it to be there", 500, () -> state(mob[0]).equals("there"), () -> {
+                    check(life(mob[0]).looks == 1, () -> "it looked " + life(mob[0]).looks + " times: it did not find back from where it was");
+                    check(mob[0].distanceTo(plot.players.get(0).player) < 2.3, () -> "it is there, " + mob[0].distanceTo(plot.players.get(0).player) + " blocks away");
+                });
+    }
+
+    /** No way leads there: as near as it can, and there it stands and looks seldom, until one does. */
+    private void wayNone(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final int[] n = new int[3];
+        final Vec3[] stood = new Vec3[1];
+        s.run(() -> {
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            mob[0] = walker(plot, 9);
+            plot.join("over there", 28);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to find no way", 200, () -> "no_way".equals(life(mob[0]).going()), () -> {
+            stood[0] = mob[0].position();
+            final double x = stood[0].x - plot.at(0).x;
+            check(x > 18.5 && x < 20.4, () -> "it stands at " + x + ", not at the edge");
+            n[0] = life(mob[0]).looks;
+        }).when("a while", 220, () -> {
+            if (!"no_way".equals(life(mob[0]).going())) n[1]++;
+            return ++n[2] > 200;
+        }, () -> {
+            check(n[1] == 0, () -> "for " + n[1] + " of 200 ticks it thought otherwise");
+            check(mob[0].position().distanceTo(stood[0]) < 0.3, () -> "it went to and fro: " + stood[0] + ", then " + mob[0].position());
+            final int looks = life(mob[0]).looks - n[0];
+            check(looks >= 2 && looks <= 5, () -> "it looked for a way " + looks + " times in 200 ticks");
+            plot.fill(20, 24, 0, 0, Blocks.STONE);
+        }).when("it to be there over the bridge", 400, () -> state(mob[0]).equals("there"), () -> { });
     }
 
     /** Moved onto land that is not loaded and met there later, it has its mind still. */

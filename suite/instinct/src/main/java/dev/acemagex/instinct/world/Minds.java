@@ -262,7 +262,7 @@ public final class Minds {
         }
         release(mob); // one that left a level and joined again still has the goals of its last life
         final Kept k = mob.getData(kept.get());
-        k.life = new Life(mob, k, grown, looks, ways);
+        k.life = new Life(mob, k, grown, looks, ways, finder);
         arrived.add(mob);
         packs.add(k.life);
         first(mob.goalSelector, new Hush(k.life));

@@ -1,0 +1,11 @@
+{
+  "note": "The body of the test creature that goes by Instinct's own way-finding.",
+  "paces": {
+    "still": 0,
+    "walk": 0.08,
+    "run": 0.2
+  },
+  "boxes": {},
+  "clips": {},
+  "way": {}
+}
