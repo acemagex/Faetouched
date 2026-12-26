@@ -11,6 +11,7 @@ import dev.acemagex.cantrip.api.PieceKind;
 import dev.acemagex.cantrip.api.PieceReadEnv;
 import dev.acemagex.cantrip.api.PieceRun;
 import dev.acemagex.cantrip.api.Who;
+import dev.acemagex.cantrip.engine.AreaKind;
 import dev.acemagex.cantrip.engine.DeliveryRun;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.heddle.api.Outcome;
@@ -42,7 +43,8 @@ public final class Builtins {
         into.accept(id("bolt"), new Bolt());
         into.accept(id("line"), new Line());
         into.accept(id("burst"), new Burst());
-        into.accept(id("zone"), new Zone());
+        into.accept(id("zone"), new Area(AreaKind.ZONE));
+        into.accept(id("pool"), new Area(AreaKind.POOL));
         into.accept(id("summon"), new Summon());
         into.accept(id("chain"), new Chain());
         into.accept(id("blink"), new Blink());
@@ -58,9 +60,14 @@ public final class Builtins {
         into.accept(id("modify_hit"), new ModifyHit());
     }
 
-    /** The pieces that may not stand inside a pulse (a status's pulse.do, a zone's each_pulse): they leave something
+    /** The pieces that may not stand inside a pulse (a status's pulse.do, a zone's or a pool's each_pulse): they leave something
      *  behind or cast, and a pulse spends no budget (sketch 6.5). */
-    public static final Set<ResourceLocation> NOT_IN_PULSES = Set.of(id("cast"), id("zone"), id("summon"), id("blink"));
+    public static final Set<ResourceLocation> NOT_IN_PULSES = Set.of(id("cast"), id("zone"), id("pool"), id("summon"), id("blink"));
+
+    /** Whether a piece runs this list of its at every pulse of its own, so that {@link #NOT_IN_PULSES} may not stand in it. */
+    public static boolean pulses(final ResourceLocation piece, final String list) {
+        return list.equals("each_pulse") && (piece.equals(id("zone")) || piece.equals(id("pool")));
+    }
 
     /** The one piece a hit_pre trigger may run (sketch 6.2 step 5). */
     public static final ResourceLocation MODIFY_HIT = id("modify_hit");
@@ -305,23 +312,31 @@ public final class Builtins {
         }
     }
 
-    public record ZoneSettings(OptionalDouble range, OptionalDouble radius, OptionalInt duration, OptionalInt pulse, Who who) { }
+    /** @param kind whether it is a zone or a pool: the two have the same settings, and lie in different places */
+    public record AreaSettings(AreaKind kind, OptionalDouble range, OptionalDouble radius, OptionalInt duration, OptionalInt pulse, Who who) { }
 
-    static final class Zone implements EffectPiece<ZoneSettings> {
+    /** {@code cantrip:zone} and {@code cantrip:pool}. */
+    static final class Area implements EffectPiece<AreaSettings> {
+        private final AreaKind kind;
+
+        Area(final AreaKind kind) {
+            this.kind = kind;
+        }
+
         @Override public PieceKind kind() { return PieceKind.DELIVERY; }
         @Override public Set<String> openSettings() { return Set.of("radius", "duration", "pulse"); }
         @Override public Set<String> children() { return Set.of("each_pulse", "on_end"); }
         @Override public Set<String> openChildren() { return Set.of("each_pulse"); }
 
         @Override
-        public DataResult<ZoneSettings> read(final JsonObject s, final PieceReadEnv env) {
+        public DataResult<AreaSettings> read(final JsonObject s, final PieceReadEnv env) {
             final In in = new In(s, Set.of("range", "radius", "duration", "pulse", "who"));
-            return in.done(new ZoneSettings(in.number("range", 0, MOST_RANGE), in.number("radius", 0.5, MOST_RADIUS), in.whole("duration", 1, 72000), in.whole("pulse", 1, 1200), in.who("who")));
+            return in.done(new AreaSettings(kind, in.number("range", 0, MOST_RANGE), in.number("radius", 0.5, MOST_RADIUS), in.whole("duration", 1, 72000), in.whole("pulse", 1, 1200), in.who("who")));
         }
 
         @Override
-        public void run(final ZoneSettings s, final PieceRun run) {
-            delivery(run).zone(either(s.range(), run, StatDef.RANGE, 16), either(s.radius(), run, StatDef.RADIUS, 2),
+        public void run(final AreaSettings s, final PieceRun run) {
+            delivery(run).area(s.kind(), either(s.range(), run, StatDef.RANGE, 16), either(s.radius(), run, StatDef.RADIUS, 2),
                     s.duration().isPresent() ? s.duration().getAsInt() : (int) run.stat(StatDef.DURATION).orElse(100),
                     s.pulse().isPresent() ? s.pulse().getAsInt() : (int) run.stat(StatDef.PULSE).orElse(20), s.who(), "each_pulse", "on_end");
         }

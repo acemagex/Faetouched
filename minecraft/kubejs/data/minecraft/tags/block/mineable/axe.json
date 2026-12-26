@@ -7,6 +7,14 @@
     {
       "id": "faetouched:haft_mending_bench",
       "required": false
+    },
+    {
+      "id": "faetouched:cantrip_tracing_table",
+      "required": false
+    },
+    {
+      "id": "faetouched:cantrip_study",
+      "required": false
     }
   ]
 }

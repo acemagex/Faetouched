@@ -201,6 +201,16 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
     },
     {
+      "name": "rule-staff-takes",
+      "says": "cantrip:staff_takes answers as the work itself would, and changes nothing",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java"
+    },
+    {
+      "name": "rule-knows-spell",
+      "says": "cantrip:knows_spell is yes for the cuts the acting player knows and no others",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java"
+    },
+    {
       "name": "rule-resistance",
       "says": "cantrip:resistance is the number a resistance display is being run for",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Worlds.java"
@@ -246,9 +256,29 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
     },
     {
-      "name": "a-zone-names-its-spell",
-      "says": "a zone carries its spell, which each client shows it by",
-      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellZone.java"
+      "name": "an-area-names-its-spell",
+      "says": "a zone and a pool carry their spell, which each client shows them by",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/SpellArea.java"
+    },
+    {
+      "name": "a-zone-lies-where-it-was-laid",
+      "says": "a zone lies where its caster looks, in the air too, stays there, and reaches who is up there and nobody on the ground below",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-landing-is-where-it-struck",
+      "says": "a bolt lands off the wall it strikes, and a line strikes each creature where it meets them: what is laid there and which way it pushes go by that",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-pool-lies-on-the-ground",
+      "says": "a pool lies on the ground under what its caster looks at, 4 blocks down at most; with none so near it is refused and costs nothing; it reaches who stands there and who is as high as a jump, and nobody above that",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/WorldArena.java"
+    },
+    {
+      "name": "a-wind-up-is-shown-while-it-is-held",
+      "says": "a spell being wound up is shown at its caster's hand, and no longer once it is cast, let go or broken off",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
     },
     {
       "name": "a-summon-is-shown-as-it-comes",

@@ -28,7 +28,7 @@ class HandCountTest {
     /** Two spells, the second with a cooldown of 60, and an empty face. */
     private static HandCount hand(final int first, final int second) {
         final HandCount h = new HandCount();
-        h.loadout(new LoadoutView(List.of(face("x:a", 0), face("x:b", 60), FaceView.EMPTY)));
+        h.loadout(new LoadoutView(List.of(face("x:a", 0), face("x:b", 60), FaceView.EMPTY), 0));
         h.charges(counts(first, second, 0, 0), 0);
         return h;
     }
@@ -206,7 +206,7 @@ class HandCountTest {
     @Test
     void aChargeAboutToComeLetsThePressGoToTheServer() {
         final HandCount h = new HandCount();
-        h.loadout(new LoadoutView(List.of(face("x:a", 0))));
+        h.loadout(new LoadoutView(List.of(face("x:a", 0)), 0));
         h.charges(new Charges(List.of(new FaceCharges(0, 5, 0, 100)), 0), 0);
         assertEquals(Guess.NO_CHARGE, fresh(h, 0, 50));
         assertEquals(Guess.KEEP, fresh(h, 0, 99), "sent, and not shown: there is nothing to cast yet");
