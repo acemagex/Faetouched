@@ -1162,7 +1162,7 @@
       "summary": "Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1419,7 +1419,7 @@
       "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-22",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -1459,7 +1459,7 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1485,7 +1485,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -1552,7 +1552,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1967,7 +1967,7 @@
       "summary": "Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -3285,7 +3285,7 @@
       "summary": "All-in-one mod that improves performance, reduces memory use and fixes many bugs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 3,
       "covers": [
         "minecraft/config/modernfix-common.toml",
@@ -3458,7 +3458,7 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
@@ -3745,7 +3745,7 @@
       "summary": "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
@@ -3767,7 +3767,7 @@
       "summary": "Faetouched pack integration notes for Heddle (0.29.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -3801,7 +3801,7 @@
       "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "suite/lode/gradle.properties",

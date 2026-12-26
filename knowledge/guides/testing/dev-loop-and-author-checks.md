@@ -3,7 +3,7 @@ title: Dev Loop & Author Playtest Rules
 summary: Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 kind: guide
 status: active
-updated: 2026-12-23
+updated: 2026-12-26
 covers:
   - prototypes/test-world/README.md
   - prototypes/suite-plan/author-test-list.md
@@ -21,6 +21,7 @@ After committing or applying a change to a branch or test instance:
 | What Changed | How to Load in Game |
 |---|---|
 | KubeJS `server_scripts/` and datapacks (`kubejs/data/`) | `/reload` in an open world |
+| Worldgen data (`worldgen/`, and Lode's `lode/vein/` and `lode/rod/`) | Close the world and open it again, or restart the server: `/reload` doesn't read it |
 | KubeJS `client_scripts/` and resource packs (`kubejs/assets/`) | Restart the game (`F3+T` reloads client assets in vanilla, but hangs this modpack with a world open) |
 | KubeJS `startup_scripts/`, startup configs, mod jars, or lang files | Full game restart |
 

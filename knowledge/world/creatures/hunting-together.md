@@ -88,15 +88,15 @@ A howl brings fewer or none only where it finds no fit ground either. Every numb
 
 | Number | Value |
 |---|---|
-| Hounds that come to one howl | 3 |
+| Hounds that come to one howl (`howl_brings`) | 3 |
 | The most it ever has, those that strayed counted | 4 |
 | Hounds it may have left and still howl | 1 |
 | Time without hunting anybody after which a hunt is over | 200 ticks, 10 seconds. A gore, a grab or a stagger is still hunting |
 | From one howl to the next | at least 600 ticks, half a minute: a hunt that begins sooner has no howl |
 | From the howl to the first hound, and from one to the next | 24 and 8 ticks |
-| Where they come up | 10 to 20 blocks from it, no nearer to a player than 12, with a straight way to it. Of the places out of sight first those no farther from the player than the Leshy is |
-| From how far off they come, with no such place | 20 to 36 blocks, also no nearer to a player than 12 |
-| How long one takes to come up out of the ground | 20 ticks, 1 second |
+| Where they come up (`howl_near`, `howl_within`, `howl_clear`) | 10 to 20 blocks from it, no nearer to a player than 12, with a straight way to it. Of the places out of sight first those no farther from the player than the Leshy is |
+| From how far off they come, with no such place (`howl_far`) | 20 to 36 blocks, also no nearer to a player than 12. Keep it below 48: twice the `together` of `leshy.group.json`, and the hound's `follow_range` in `startup_scripts/faetouched_hound.js` |
+| How long one takes to come up out of the ground (`howl_rise`) | 20 ticks, 1 second |
 | How far from every player one that runs off is gone, once none sees it | 24 blocks |
 | How long it runs at the most | 400 ticks, 20 seconds |
 

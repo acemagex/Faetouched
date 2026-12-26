@@ -3,7 +3,7 @@ title: "Lode (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-26
 covers:
   - suite/lode/gradle.properties
   - minecraft/kubejs/data/faetouched/lode/**
@@ -33,6 +33,22 @@ Lode (`lode`, package `dev.acemagex.lode`, version `0.2.3`, requiring Heddle `>=
   - `deepslate_tin.json` — `faetouched:deepslate_tin_vein` in `#minecraft:deepslate_ore_replaceables`, `1` chunk in `8`, Y `-48`–`0`, `8`–`48` blocks (typical `28`), `#minecraft:is_overworld`.
 - **Dowsing rod (`minecraft/kubejs/data/faetouched/lode/rod/tin.json`):** Attunes `lode:dowsing_rod` to both tin vein files at horizontal `range: 64`, `close: 8`, `blend: 6` (ignoring depth; dropping worked veins).
 - **Placeholder recipe (`minecraft/kubejs/server_scripts/faetouched_dowsing.js`):** `faetouched:lode/dowsing_rod_tin` — shapeless, `2` sticks + `1` tin ingot. Both the attuned tin rod and bare `lode:dowsing_rod` appear in EMI (EMI applies removals after additions).
+
+### A Rod for Another Ore
+
+A rod finds only veins that Lode placed, never ordinary ore blocks. In the pack only the two tin veins are Lode's, so another ore first needs a file in `lode/vein/`. Then:
+
+1. **What it finds:** `lode/rod/<ore>.json`, of which only `veins` is required: `{ "veins": ["faetouched:<ore>"] }` ([format](../../../suite/lode/docs/data-formats.md)).
+2. **Its recipe,** in `faetouched_dowsing.js`, where the component names the rod file:
+
+```js
+e.shapeless('lode:dowsing_rod[lode:attunement="faetouched:<ore>"]', ['minecraft:stick', 'minecraft:stick', '<the ingot>'])
+  .id('faetouched:lode/dowsing_rod_<ore>')
+```
+
+3. **The recipe viewer** lists only the bare rod by itself: add the new one to `RecipeViewerEvents.addEntries` in the same file.
+
+Vein and rod files are read when the world opens, not on `/reload`.
 
 ## Measured Rarity & Generation Cost (2,304 New Chunks)
 
