@@ -74,8 +74,11 @@ public final class Search {
     /** So many columns read count as a place looked at, whatever they were read for: that is what costs. */
     private static final int READ = 32;
     /** A place is one number: nine bits each for x and z, thirteen for the height in sixteenths. */
-    private static final int BITS = 9;
-    private static final int ALONG = (1 << BITS) - 1;
+    static final int BITS = 9;
+    static final int ALONG = (1 << BITS) - 1;
+    /** Of what is known already it looks through so many places in one piece of work, and so many of them cost as much as a column read. */
+    private static final int PART = 512;
+    private static final int LIGHT = 4;
 
     private enum Stage {
         BEGIN, SEEK, PULL, DONE
@@ -86,8 +89,6 @@ public final class Search {
     private final Ask ask;
     private final Sweep sweep;
     private final Here here;
-    /** The deepest step off an edge that a way asks about, in sixteenths. */
-    final int deepest;
     private Stage stage = Stage.BEGIN;
     private Route.Why why = Route.Why.LOOKING;
     private Straight pull;
@@ -108,16 +109,16 @@ public final class Search {
     private static final int SEEN = 1;
     private static final int CUT = 2;
     private static final int SEEN_FAR = 4;
-    private static final int FIRM = 8;
+    static final int FIRM = 8;
 
     // those still to be looked at, the most hopeful first
     private float[] hope = new float[512];
     private int[] open = new int[512];
     private int waiting;
 
-    private final int kx;
-    private final int ky;
-    private final int kz;
+    private int kx;
+    private int ky;
+    private int kz;
     private int first = -1;
     private int best = -1;
     private int last;
@@ -138,29 +139,52 @@ public final class Search {
     private final boolean none;
     /** Places it looks at in all: fewer than it was asked for once it is as near as its land lets it come. */
     private int most;
+    /** All the places it can come to, as another found, while it looks through them for one that is near enough: how far it is, and the one that lies nearest to its goal. */
+    private Reach known;
+    private int through;
+    private int nearest;
+    private double nearestOff;
+    /** Whether none was, so that it goes to that nearest one; and why no way led on, as the other knew. */
+    private boolean aims;
+    private Route.Why knew;
+    /** Where it goes to: its goal, or that place. */
+    private double aimX;
+    private double aimY;
+    private double aimZ;
+    private double aimNear;
+    /** Whether it found all the places it can come to, and none that is near enough; and what had changed on the map as it began. */
+    private boolean whole;
+    private final int changes;
 
     public Search(final Floors land, final Body body, final Ask ask) {
         this.land = land;
+        changes = land.changes;
         this.ask = ask;
         going = new Going(body, ask.ways(), ask.pace(), ask.area());
         sweep = new Sweep(land, going);
         edge = going.edge;
         area = going.area;
-        int deep = 0;
-        for (final Way w : going.near) if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
-        deepest = deep;
         here = new Here(this, sweep);
-        kx = land.x0 * 16;
-        ky = land.y0 * Floors.CUBE;
-        kz = land.z0 * 16;
+        corner();
         far = body.always;
         haste = (float) (1 + HASTE * (1 - ask.precision()));
         final double off = here.middle(0);
         near = Math.max(ask.near(), Math.hypot(Math.round(ask.x1() - off) + off - ask.x1(), Math.round(ask.z1() - off) + off - ask.z1()) + 1e-6);
         none = area != null && none(off);
         most = ask.most();
+        aimX = ask.x1();
+        aimY = ask.y1();
+        aimZ = ask.z1();
+        aimNear = near;
         farFrom = FAR_ROUND * Math.max(0, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0()) - near) / going.speed;
         Arrays.fill(table, -1);
+    }
+
+    /** Places are counted from the map's corner. */
+    private void corner() {
+        kx = land.x0 * 16;
+        ky = land.y0 * Floors.CUBE;
+        kz = land.z0 * 16;
     }
 
     /** Whether no place of the land it keeps to is near enough to the goal, whatever stands there. */
@@ -185,7 +209,10 @@ public final class Search {
             final long before = sweep.looks;
             switch (stage) {
                 case BEGIN -> begin();
-                case SEEK -> seek();
+                case SEEK -> {
+                    if (known != null) looksThrough();
+                    else seek();
+                }
                 default -> straighten();
             }
             left -= Math.max(1, (int) ((sweep.looks - before + READ - 1) / READ));
@@ -223,18 +250,19 @@ public final class Search {
 
     /** Straight there, where nothing is in the way and it is not much slower than open ground: no search finds a way so much better that it is worth its time. True where that is all, or a cube is missing. */
     private boolean straight() {
-        final double gap = Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0());
-        final double far = gap - ask.near();
-        if (far <= 0 || far > LONGEST || none || !going.near.contains(going.walks)) return false;
-        final double toX = ask.x0() + (ask.x1() - ask.x0()) * far / gap;
-        final double toZ = ask.z0() + (ask.z1() - ask.z0()) * far / gap;
+        final double gap = Math.hypot(aimX - ask.x0(), aimZ - ask.z0());
+        final double far = gap - (aims ? 0 : ask.near());
+        if (far <= 0 || far > LONGEST || none && !aims || !going.near.contains(going.walks)) return false;
+        final double toX = ask.x0() + (aimX - ask.x0()) * far / gap;
+        final double toZ = ask.z0() + (aimZ - ask.z0()) * far / gap;
         final double t = sweep.go(ask.x0(), ask.z0(), (int) Math.round(ask.y0() * Floors.BLOCK), toX, toZ, true);
         if (sweep.wants >= 0) return true;
-        if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - ask.y1()) >= LEVEL || t > slower(ask.precision()) * far / going.speed + 1e-6) return false;
+        if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - aimY) >= (aims ? 0.01 : LEVEL) || t > slower(ask.precision()) * far / going.speed + 1e-6) return false;
         if (area != null && !area.near(toX, sweep.y / 16.0, toZ)) return false;
         final List<Leg> legs = new ArrayList<>();
         sweep.legs(ask.x0(), ask.z0(), toX, toZ, legs);
-        route = new Route(legs, Route.Why.NONE, legs.stream().mapToDouble(Leg::ticks).sum(), looked = 1);
+        why = aims ? says(toX, sweep.y, toZ, knew) : Route.Why.NONE;
+        route = new Route(legs, why, legs.stream().mapToDouble(Leg::ticks).sum(), ++looked);
         stage = Stage.DONE;
         return true;
     }
@@ -280,6 +308,98 @@ public final class Search {
         best = first;
         push(haste * rest[first], first);
         stage = Stage.SEEK;
+    }
+
+    // ---- what others know ----
+
+    /** What decides where its body can come to; null where it leaves nothing for others, and can't be told anything ({@link Going#kind}). */
+    Reach.Kind kind() {
+        return going.kind();
+    }
+
+    /** It is told where another like it could come to, over the same land ({@link Reaches#of}): any time before it is done. */
+    void learns(final Reach reach) {
+        if (knows() || stage != Stage.BEGIN && stage != Stage.SEEK) return;
+        known = reach;
+        through = 0;
+        nearest = -1;
+        nearestOff = Double.MAX_VALUE;
+    }
+
+    /** Whether it goes by what another knew. */
+    boolean knows() {
+        return aims || known != null;
+    }
+
+    /** Looks through all those places. If none is near enough to its goal it goes to the nearest of them and to no other; if one is, it goes on as if it knew nothing. */
+    private void looksThrough() {
+        if (through == 0 && !known.holds(x(first), y(first), z(first))) { // it begins elsewhere
+            known = null;
+            return;
+        }
+        final int until = Math.min(known.count, through + PART);
+        sweep.looks += (until - through) / LIGHT;
+        for (; through < until; through++) {
+            if (!known.is(through)) continue;
+            final int px = known.x(through);
+            final int py = known.y(through);
+            final int pz = known.z(through);
+            if (area != null && !inside(area, px, py, pz)) continue;
+            if (there(px, py, pz)) {
+                known = null;
+                return;
+            }
+            final double off = left(px, py, pz);
+            if (off >= nearestOff) continue;
+            nearestOff = off;
+            nearest = through;
+        }
+        if (through < known.count) return;
+        if (nearest < 0) { // all of them lie beside the edge of its land, where no way ends
+            known = null;
+            return;
+        }
+        aims = true;
+        knew = none ? Route.Why.KEPT_IN : known.why;
+        aimX = here.middle(known.x(nearest));
+        aimY = known.y(nearest) / 16.0;
+        aimZ = here.middle(known.z(nearest));
+        aimNear = 0;
+        land.grow(known.land); // the way there may lead over land that its own map did not hold
+        known = null;
+        corner();
+        count = 0;
+        waiting = 0;
+        first = -1;
+        bestOff = Double.MAX_VALUE;
+        Arrays.fill(table, -1);
+        stage = Stage.BEGIN;
+    }
+
+    /** Whether it looks over the same land as another: it has come to where that one began, or to the place nearest to its goal so far. One that looks as well as this will most likely learn the same. */
+    boolean meets(final Search other) {
+        if (first < 0 || other.first < 0) return false;
+        return came(other.x(other.first), other.y(other.first), other.z(other.first)) || came(other.x(other.best), other.y(other.best), other.z(other.best));
+    }
+
+    private boolean came(final int px, final int py, final int pz) {
+        if (!within(px, pz) || py < ky) return false;
+        final int i = known(px, py, pz);
+        return i >= 0 && (mark[i] & FIRM) != 0;
+    }
+
+    /** Whether a place is near enough to its goal. */
+    private boolean there(final int px, final int py, final int pz) {
+        return off(px, pz) <= near && Math.abs(py / 16.0 - ask.y1()) < LEVEL;
+    }
+
+    /**
+     * Everywhere it can come to, for the next one ({@link Reaches#keeps}): once it is done, and found no way because it looked at all of
+     * that. Null for any other, and where the land changed meanwhile.
+     */
+    Reach reach() {
+        final Reach.Kind kind = whole && land.changes == changes ? going.kind() : null;
+        return kind == null ? null : new Reach(kind, why(), land, here.cells, at, mark, table, count);
     }
 
     // ---- the search ----
@@ -329,9 +449,9 @@ public final class Search {
                 bestOff = off;
                 best = i;
             }
-            if (in && off(px, pz) <= near && Math.abs(py / 16.0 - ask.y1()) < LEVEL) {
+            if (in && (aims ? here.middle(px) == aimX && here.middle(pz) == aimZ && py == aimY * 16 : there(px, py, pz))) {
                 looked++;
-                begins(i, Route.Why.NONE);
+                begins(i, aims ? says(aimX, py, aimZ, knew) : Route.Why.NONE);
                 return;
             }
             if (in && none && off(px, pz) <= asNear(py)) most = Math.min(most, looked + 1);
@@ -357,12 +477,19 @@ public final class Search {
 
     /** No way leads there: the best is the nearest place that was come to. */
     private void ends() {
-        final Route.Why said;
-        if (most < ask.most()) said = Route.Why.KEPT_IN; // as near as its land lets it come
-        else if (off(x(best), z(best)) <= near + 1 && Math.abs(y(best) / 16.0 - ask.y1()) >= LEVEL) said = Route.Why.TOO_HIGH;
-        else if (looked >= ask.most()) said = Route.Why.TOO_FAR;
-        else said = unloaded ? Route.Why.NOT_LOADED : ended ? Route.Why.TOO_FAR : none || sweep.out ? Route.Why.KEPT_IN : Route.Why.WALLED_IN;
-        begins(best, said);
+        final boolean kept = most < ask.most(); // as near as its land lets it come
+        whole = waiting == 0 && !kept && (edge == null || inside(edge, x(first), y(first), z(first))); // from outside it may go where one inside may not
+        begins(best, kept ? Route.Why.KEPT_IN : says(here.middle(x(best)), y(best), here.middle(z(best)), waiting > 0 ? Route.Why.TOO_FAR : none ? Route.Why.KEPT_IN : why()));
+    }
+
+    /** Why it can come no farther, where it looked at all there is. */
+    private Route.Why why() {
+        return unloaded ? Route.Why.NOT_LOADED : ended ? Route.Why.TOO_FAR : sweep.out ? Route.Why.KEPT_IN : Route.Why.WALLED_IN;
+    }
+
+    /** What is said of a way that ends there: that its goal is right over or under it, or else why it can come no farther. */
+    private Route.Why says(final double px, final int py, final double pz, final Route.Why other) {
+        return Math.hypot(ask.x1() - px, ask.z1() - pz) <= near + 1 && Math.abs(py / 16.0 - ask.y1()) >= LEVEL ? Route.Why.TOO_HIGH : other;
     }
 
     private void begins(final int end, final Route.Why said) {
@@ -421,16 +548,16 @@ public final class Search {
 
     /** What is left at the least, in ticks: the shortest that eight ways about allow, at its fastest. */
     private float rest(final int px, final int pz) {
-        final double dx = ask.x1() - here.middle(px);
-        final double dz = ask.z1() - here.middle(pz);
+        final double dx = aimX - here.middle(px);
+        final double dz = aimZ - here.middle(pz);
         final double ax = Math.abs(dx);
         final double az = Math.abs(dz);
         final double way = Math.max(ax, az) + (Math.sqrt(2) - 1) * Math.min(ax, az);
-        final double sx = ask.x1() - ask.x0();
-        final double sz = ask.z1() - ask.z0();
+        final double sx = aimX - ask.x0();
+        final double sz = aimZ - ask.z0();
         final double line = Math.hypot(sx, sz);
         final double aside = line < 1 ? 0 : Math.abs(dx * sz - dz * sx) / line;
-        return (float) (Math.max(0, way - near * Math.sqrt(2)) / going.speed + aside * ASIDE);
+        return (float) (Math.max(0, way - aimNear * Math.sqrt(2)) / going.speed + aside * ASIDE);
     }
 
     /** What the turn costs that it takes at a place to go on to another: next to nothing for a little one. */
@@ -502,7 +629,7 @@ public final class Search {
      */
     public Route route() {
         if (stage == Stage.DONE) return route;
-        if (stage == Stage.BEGIN) return new Route(List.of(), Route.Why.LOOKING, 0, looked);
+        if (first < 0) return new Route(List.of(), Route.Why.LOOKING, 0, looked);
         final int waits = sweep.wants;
         final Straight s = straight(best, SO_FAR);
         while (!s.done()) {
@@ -534,8 +661,11 @@ public final class Search {
 
     /** The number of a place, or -1 if nobody came there yet. */
     private int known(final int px, final int py, final int pz) {
-        final int key = px - kx | pz - kz << BITS | py - ky << 2 * BITS;
-        int h = slot(key);
+        return find(table, at, px - kx | pz - kz << BITS | py - ky << 2 * BITS);
+    }
+
+    static int find(final int[] table, final int[] at, final int key) {
+        int h = slot(key, table.length);
         while (table[h] >= 0 && at[table[h]] != key) h = h + 1 & table.length - 1;
         return table[h];
     }
@@ -543,7 +673,7 @@ public final class Search {
     /** The number of a place, a new one if nobody came there yet. */
     private int place(final int px, final int py, final int pz) {
         final int key = px - kx | pz - kz << BITS | py - ky << 2 * BITS;
-        int h = slot(key);
+        int h = slot(key, table.length);
         while (table[h] >= 0) {
             if (at[table[h]] == key) return table[h];
             h = h + 1 & table.length - 1;
@@ -559,6 +689,7 @@ public final class Search {
         }
         final int n = count++;
         at[n] = key;
+        mark[n] = 0; // it may have begun anew
         cost[n] = Float.MAX_VALUE;
         rest[n] = rest(px, pz);
         table[h] = n;
@@ -566,7 +697,7 @@ public final class Search {
             table = new int[table.length * 2];
             Arrays.fill(table, -1);
             for (int i = 0; i < count; i++) {
-                int k = slot(at[i]);
+                int k = slot(at[i], table.length);
                 while (table[k] >= 0) k = k + 1 & table.length - 1;
                 table[k] = i;
             }
@@ -574,9 +705,9 @@ public final class Search {
         return n;
     }
 
-    private int slot(final int key) {
+    private static int slot(final int key, final int many) {
         final int h = key * 0x9E3779B9;
-        return (h ^ h >>> 15) & table.length - 1;
+        return (h ^ h >>> 15) & many - 1;
     }
 
     private void push(final float f, final int i) {

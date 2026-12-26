@@ -23,6 +23,7 @@ class BudgetTest {
         long left;
         long had;
         int turns;
+        boolean waits;
 
         Takes(final long needs, final double weight, final int every) {
             left = needs;
@@ -49,6 +50,11 @@ class BudgetTest {
         @Override
         public int every() {
             return every;
+        }
+
+        @Override
+        public boolean waits() {
+            return waits;
         }
     }
 
@@ -101,6 +107,24 @@ class BudgetTest {
         for (int i = 0; i < 3; i++) all.add(new Takes(MOST, 1, 1));
         for (int i = 0; i < 6; i++) budget.tick(0);
         for (final Takes t : all) assertEquals(2, t.turns);
+    }
+
+    /** Whoever waits for another's look spends nothing, near or far, and has its turn as soon as it need not wait any more. */
+    @Test
+    void whoeverWaitsLetsItsTurnPass() {
+        final Takes waits = new Takes(MOST * 1000, 1, 1);
+        final Takes far = new Takes(MOST * 1000, 1, 10);
+        final Takes works = new Takes(MOST, 1, 1);
+        waits.waits = true;
+        far.waits = true;
+        budget.tick(MOST);
+        assertEquals(0, works.left, "it had all there was");
+        for (int i = 0; i < 20; i++) assertEquals(0, budget.tick(MOST), "all wait, and the tick ends");
+        assertEquals(0, waits.turns + far.turns);
+        assertEquals(2, budget.waiting());
+        waits.waits = false;
+        budget.tick(0);
+        assertEquals(1, waits.turns);
     }
 
     @Test

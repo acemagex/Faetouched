@@ -6,6 +6,7 @@ import dev.acemagex.instinct.way.Budget;
 import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Journey;
 import dev.acemagex.instinct.way.Route;
+import dev.acemagex.instinct.way.Scout;
 import dev.acemagex.instinct.way.Search;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -105,20 +106,19 @@ final class Finder {
     String say() {
         final int cubes = lands.values().stream().mapToInt(Land::kept).sum();
         final long bytes = lands.values().stream().mapToLong(Land::size).sum();
-        return String.format(Locale.ROOT, "%d look for a way now; %d cubes of land are kept, %.1f MB", waiting(), cubes, bytes / 1e6);
+        final int reaches = lands.values().stream().mapToInt(l -> l.reaches.kept()).sum();
+        final long served = lands.values().stream().mapToLong(l -> l.reaches.served()).sum();
+        return String.format(Locale.ROOT, "%d look for a way now; %d cubes of land are kept, %.1f MB; from %d places it is known how far one comes, which was of use %d times", waiting(), cubes, bytes / 1e6, reaches, served);
     }
 
     /** A look for a way that goes on in each tick. */
     final class Seek implements Budget.Looks, Journey.Look {
         final Land.View view;
-        /** Null once it is done: it holds far more than its answer. */
-        @Nullable private Search search;
+        private final Scout scout;
         private final double weight;
         private final BooleanSupplier far;
         private Search.Now now = Search.Now.LOOKS;
         private boolean broken;
-        private Route route;
-        private int looked;
         /** Whether somebody asked for the best way so far, and that. */
         private boolean asked;
         @Nullable private Route soFar;
@@ -127,7 +127,7 @@ final class Finder {
             this.view = view;
             this.weight = weight;
             this.far = far;
-            search = new Search(view.map, body, ask);
+            scout = new Scout(view.land().reaches, view.map, body, ask);
         }
 
         @Override
@@ -135,22 +135,17 @@ final class Finder {
             if (done()) return true;
             final long until = clock.getAsLong() + nanos;
             try {
-                if (asked && soFar == null && search.looked() >= FEW) { // as dear as a turn, so it is one
-                    soFar = search.route();
+                if (setsOut()) { // as dear as a turn, so it is one
+                    soFar = scout.route();
                     return false;
                 }
                 view.renew(() -> clock.getAsLong() >= until);
                 do {
                     if (now == Search.Now.WANTS) {
-                        view.give(search.wants());
+                        view.give(scout.wants());
                         now = Search.Now.LOOKS;
-                    } else now = search.work(BIT);
+                    } else now = scout.work(BIT);
                 } while (now != Search.Now.DONE && clock.getAsLong() < until);
-                looked = search.looked();
-                if (now == Search.Now.DONE) {
-                    route = search.route();
-                    search = null;
-                }
             } catch (final RuntimeException | LinkageError ex) { // another mod's block may throw as it is asked for its shape
                 broke(ex);
             }
@@ -161,7 +156,17 @@ final class Finder {
         private void broke(final Throwable ex) {
             if (told.add(ex.toString())) LOG.error("Instinct: a look for a way broke off; told once", ex);
             broken = true;
-            search = null;
+            scout.stop();
+        }
+
+        /** Whether somebody waits for the best way so far, and there is one. */
+        private boolean setsOut() {
+            return asked && soFar == null && scout.looked() >= FEW;
+        }
+
+        @Override
+        public boolean waits() {
+            return scout.waits() && !setsOut();
         }
 
         @Override
@@ -188,7 +193,7 @@ final class Finder {
         @Override
         @Nullable
         public Route route() {
-            return route;
+            return done() ? scout.route() : null;
         }
 
         /** The first steps toward the nearest place so far. The first call asks for them, and they are there after its next turn. */
@@ -215,11 +220,12 @@ final class Finder {
         }
 
         int looked() {
-            return looked;
+            return scout.looked();
         }
 
         @Override
         public void stop() {
+            scout.stop();
             budget.remove(l -> l == this);
         }
     }

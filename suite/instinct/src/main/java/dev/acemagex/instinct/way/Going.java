@@ -19,6 +19,8 @@ final class Going {
     /** How deep it wades, in sixteenths: 0 where it does not. */
     final int wade;
     final double wadeShare;
+    /** The deepest step off an edge, in sixteenths. */
+    final int drop;
     /** The body's ways over dry ground and through water. */
     final Way walks;
     final Way wades;
@@ -62,6 +64,7 @@ final class Going {
         steep = Math.min(speed, body.steepPace);
         step = units(body.step);
         int depth = 0;
+        int deep = 0;
         double share = 1;
         Way dry = null;
         Way wet = null;
@@ -74,11 +77,21 @@ final class Going {
                 depth = units(water.deep);
                 share = water.share;
             }
+            if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
         }
         walks = dry;
         wades = wet;
         wade = depth;
+        drop = deep;
         wadeShare = share;
+    }
+
+    /** What decides where it can come to; null for a body with dear ways, which it looks for only where they lead nearer to its goal. */
+    Reach.Kind kind() {
+        if (!dear.isEmpty()) return null;
+        final List<Way> moves = new ArrayList<>(near);
+        moves.removeIf(w -> w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop);
+        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), moves, body.limbs, edge);
     }
 
     /** How many of the body's paces it may go now, from the slowest. */

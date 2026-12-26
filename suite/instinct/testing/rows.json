@@ -16,6 +16,7 @@
   {"id":"way-kept","watches":["instinct/way-kept"],"cmd":"instinct test way-kept","waitFor":"\\[instinct-test\\] way-kept ok","failOn":"\\[instinct-test\\] way-kept FAIL","timeoutMin":2},
   {"id":"way-edge","watches":["instinct/way-edge"],"cmd":"instinct test way-edge","waitFor":"\\[instinct-test\\] way-edge ok","failOn":"\\[instinct-test\\] way-edge FAIL","timeoutMin":2},
   {"id":"way-crowd","watches":["instinct/way-crowd"],"cmd":"instinct test way-crowd","waitFor":"\\[instinct-test\\] way-crowd ok","failOn":"\\[instinct-test\\] way-crowd FAIL","timeoutMin":2},
+  {"id":"way-known","watches":["instinct/way-known"],"cmd":"instinct test way-known","waitFor":"\\[instinct-test\\] way-known ok","failOn":"\\[instinct-test\\] way-known FAIL","timeoutMin":2},
   {"id":"mind-back","watches":["instinct/wakes-up"],"cmd":"instinct test back","waitFor":"\\[instinct-test\\] back ok","failOn":"\\[instinct-test\\] back FAIL","timeoutMin":2},
   {"id":"mind-fell","watches":["instinct/fell"],"cmd":"instinct test fell","waitFor":"\\[instinct-test\\] fell ok","failOn":"\\[instinct-test\\] fell FAIL","timeoutMin":2},
   {"id":"mind-baby","watches":["instinct/baby-pace"],"cmd":"instinct test baby","waitFor":"\\[instinct-test\\] baby ok","failOn":"\\[instinct-test\\] baby FAIL","timeoutMin":2},

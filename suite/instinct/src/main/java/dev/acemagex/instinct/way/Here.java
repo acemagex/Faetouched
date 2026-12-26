@@ -102,7 +102,7 @@ public final class Here {
         from = number;
         first = isFirst;
         gone = 0;
-        final int deep = going.step + Math.max(going.step, search.deepest);
+        final int deep = going.step + Math.max(going.step, going.drop);
         final Floors land = sweep.land;
         for (int k = 0, i = 0; k < span; k++) {
             for (int j = 0; j < span; j++, i++) {

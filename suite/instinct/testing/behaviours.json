@@ -41,6 +41,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Finder.java"
     },
     {
+      "name": "way-known",
+      "says": "where a look for a way that found none has been, the next one knows it until the land is another, and of many who ask at once one looks while the others wait",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Finder.java"
+    },
+    {
       "name": "creative",
       "says": "a player who cannot be hurt is not hunted",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"

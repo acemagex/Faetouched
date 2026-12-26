@@ -1,6 +1,6 @@
 ---
 title: "Instinct: What Way-finding Costs"
-summary: "Way-finding on a real server: the land that is kept, the one sum of time for all who look, and the figures for a cube, a search and forty at once."
+summary: "Way-finding on a real server: the land that is kept, what a look in vain leaves behind, the one sum of time for all, and the figures for a search and forty."
 kind: reference
 status: active
 updated: 2026-12-26
@@ -25,6 +25,7 @@ relates_to:
 
 - **One creature alone has its answer after a tick or two** where a way is there. Over 70 blocks that is 10 ticks at the most for a humanoid or a hound, and 4 on average for the Leshy.
 - **The long waits are searches that find nothing.** They take 3 to 12 times as long as those that find a way, and the Leshy's over 20 blocks forty times.
+- **Only the first has to:** what a look in vain has learnt [is kept](#what-a-look-in-vain-leaves-behind) for whoever is like it. The figures here are from before that.
 - **Forty that ask at once** share the same millisecond of a tick and have their answers within 65 ticks.
 - **For a humanoid or a hound the land costs about as much as the search:** the making of cubes is a third to three fifths of both where a way is there. Over 70 blocks it is a fifth for the Leshy.
 - **So the cubes are kept:** over land whose cubes are there already a look takes a fifth less time for the Leshy, and half for the others.
@@ -80,6 +81,29 @@ It begins with an empty map, and nobody else asks. Milliseconds in all, and the 
 - **What harms one harms all:** lava is closed to a creature that no fire hurts, too.
 - **A shape that hangs on a block entity alone,** as an opening shulker box's, is read anew only once some block of its cube changes.
 
+## What a look in vain leaves behind
+
+A look that finds nothing because it saw every place that its body can come to has learnt all there is to learn there. `Reaches` keeps those places for each level, and `Scout` tells them to whoever looks next.
+
+- **Who is told:** a body that stands on one of the places and is like the first in width, height, step, depths, moves, limbs and area. Its pace, its turn and its goal may be others.
+- **What it does with that:** it looks through the places for one that is near enough to its goal, which reads no land. If there is none it goes to the nearest, where a look of its own would have led it too. If there is one, it looks for its way as ever.
+- **It is forgotten** within twenty ticks once a cube that was read for it is another, so a bridge or an open door counts at once; after a minute in which nobody asked; and where eight newer ones are there.
+- **Of a pack that asks at once one looks:** from 100 places on (a placeholder) a look lets its turns pass while an earlier one like it is at work on the same land. It has the same answer when that one is done. It waits for none that was stopped or has had no turn for four ticks.
+- **Not kept:** a look that broke off at its limit of places, one over land that changed meanwhile, one that began outside its area, and those of a body that leaps or climbs only where nothing else leads on, since it looks for such ways toward its goal alone.
+
+Forty hunt one player over made-up land for a minute (`node tools/instinct.js chase`), without that and with it. What it changed most:
+
+| Hunters, land | places looked at in a second | ms of looking in a second |
+|---|---|---|
+| hounds, overhangs and a stream | 28,600, now 700 | 20.1, now 1.4 |
+| Leshys, houses | 3,990, now 520 | 4.2, now 1.1 |
+| hounds, terraces | 3,740, now 460 | 2.3, now 0.5 |
+| humanoids, terraces | 3,650, now 330 | 2.3, now 0.3 |
+| Leshys, terraces | 3,390, now 510 | 3.7, now 1.1 |
+| Leshys, overhangs and a stream | 2,050, now 1,410 | 3.4, now 2.2 |
+
+Where nearly every look finds its way nothing changes. Each of 4,051 looks in vain was held against a search alone, and none had said wrongly that there is no way.
+
 ## One sum for all
 
 All who look for a way stand in one line (`Budget`). Each has a turn of 0.03 ms, a boss a longer one, until 1 ms of the tick is spent (`way_finding.milliseconds`, [a setting of the server](way-finding-walk.md#what-makes-it-quicker)), and the next tick goes on where the line was left.
@@ -88,7 +112,7 @@ All who look for a way stand in one line (`Budget`). Each has a turn of 0.03 ms,
 - **Far from every player** (64 blocks) a creature waits until the others are done, and then has one turn in ten ticks, ten times as long.
 - **`/instinct cost`** says what of the tick it took.
 
-Forty humanoids, 40 blocks to go, ask in the same tick. The least and the most of eight kinds of land:
+Forty humanoids, 40 blocks to go, ask in the same tick, each for itself alone, as before 0.17.0. The least and the most of eight kinds of land:
 
 | Land | the last has its answer after | longest tick |
 |---|---|---|
@@ -125,4 +149,4 @@ Every way found is then gone by a creature of the game, with the game's own coll
 
 `node tools/headless-test.js run --bare` with Heddle's and Instinct's jar, `--jvm-prop instinct.test=true` and `--commands suite/instinct/testing/way-cost.json`, inside a turn that has the computer to itself (`headless-test.js whole`). It takes a minute. Each figure is a line `[instinct-way]` in the log. The pack's own land is read from `local/way-land/land.txt` in the server's folder (`prototypes/way-finding/real-land/`, handed in with `--overlay`), and left out without it.
 
-Four rows hold the rules: `way-blocks` what twenty kinds of block are to a body, `way-kept` that a change is seen and nothing is made twice, `way-edge` that no land is loaded, `way-crowd` that forty stay within their sum, use what a setting gives them, and have their answers.
+Five rows hold the rules: `way-blocks` what twenty kinds of block are to a body, `way-kept` that a change is seen and nothing is made twice, `way-edge` that no land is loaded, `way-crowd` that forty stay within their sum, use what a setting gives them, and have their answers, `way-known` that a look in vain spares the others the same until the land is another.
