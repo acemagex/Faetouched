@@ -19,7 +19,7 @@ relates_to:
 
 # What Way-finding Costs
 
-[Way-finding](way-finding.md) on the game's own blocks, on a server with Heddle and Instinct alone. **No creature uses it yet:** the server can keep the land and share out the time, and only the test rows and `/instinct test way-cost` ask it for a way. The figures are of 2026-12-26: those for a cube and for one search from two runs with nothing else running on the computer, those for kept land and for forty at once from two later ones, beside which other work may have run.
+[Way-finding](way-finding.md) on the game's own blocks, on a server with Heddle and Instinct alone. **No creature of the pack uses it yet:** only one [whose body file asks for it](way-finding-walk.md) would, the test rows and `/instinct test way-cost`. The figures are of 2026-12-26: those for a cube and for one search from two runs with nothing else running on the computer, those for kept land and for forty at once from two later ones, beside which other work may have run.
 
 ## What it says
 

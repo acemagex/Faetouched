@@ -17,12 +17,16 @@ final class Joins {
     private static final double PART = 4;
     /** Lines it looks at in all before it gives up. A placeholder. */
     private static final int MOST = 96;
+    /** A straight line that takes so many times as long as open ground would is left to a search: there may be a quicker way round. */
+    private static final double SLOW = 1.25;
 
     private final Sweep sweep;
     private final Consumer<int[]> give;
     private final List<Leg> way;
     private final List<double[]> trail;
     private int lines;
+    /** Ticks that the last line takes. */
+    private double took;
 
     /**
      * @param give  puts a cube that is missing into the map: x, y and z, in cubes
@@ -54,6 +58,14 @@ final class Joins {
             pz = trail.get(to)[1];
             at = to;
         }
+        return out;
+    }
+
+    /** Straight to a point near by, or null where that cannot be gone, comes to another floor, or takes long. */
+    List<Leg> straight(final double x, final double y, final double z, final double toX, final double toY, final double toZ) {
+        if (!goes(x, (int) Math.round(y * Floors.BLOCK), z, toX, toZ) || Math.abs(sweep.y / 16.0 - toY) >= Search.LEVEL || took > SLOW * Math.hypot(toX - x, toZ - z) / sweep.going.speed) return null;
+        final List<Leg> out = new ArrayList<>();
+        sweep.legs(x, z, toX, toZ, out);
         return out;
     }
 
@@ -89,6 +101,7 @@ final class Joins {
         while (lines++ < MOST) {
             sweep.wants = -1;
             final double t = sweep.go(px, pz, py, toX, toZ, true);
+            took = t;
             if (sweep.wants < 0) return !Double.isNaN(t);
             give.accept(new int[] {sweep.land.cubeX(sweep.wants), sweep.land.cubeY(sweep.wants), sweep.land.cubeZ(sweep.wants)});
         }

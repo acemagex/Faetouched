@@ -24,6 +24,8 @@ Five kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also i
 
 `steep` (may be left out) says which ground is too steep for the creature to run: a rise or fall of `rise` blocks `within` so many of a straight way. It knows of it `ahead` blocks before, and until fewer than `level` blocks of the climb are left. `front` (may be left out) says where its picture is closed, seen from the front: `[0.25, 0.625]` is one on two legs, each from 0.25 to 0.625 blocks aside of its middle. Whoever it [calls in](groups.md#calling-others-in) comes up behind that; left out, it is as wide as its box. Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. A clip that moves the body says how many blocks a tick it `carries` it straight ahead. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
 
+`way` (may be left out) says that it goes by [Instinct's own way-finding](way-finding-walk.md), and not by the game's. `{}` is enough: its box, its paces and its step are known. What may stand in it: `turn`, the degrees it turns in a tick (left out: by its width and its fastest pace); `length`, its length in blocks where that is more than its width; `drop`, how many blocks it goes down off an edge (3); `wade`, how deep it goes into water (a little over half its height). It needs a pace above 0.
+
 <!-- schema: instinct_body -->
 ```json
 {

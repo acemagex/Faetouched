@@ -693,6 +693,7 @@ final class Tasks {
         Ended tick() {
             final Vec3 to = waits ? null : life.where(settings.get("to"));
             if (to == null) return null;
+            if (life.steered >= life.age - 1) return null;
             final Mob mob = life.mob;
             final float want = (float) (Math.toDegrees(Mth.atan2(to.z - mob.getZ(), to.x - mob.getX())) - 90);
             final float turned = Mth.approachDegrees(mob.getYRot(), want, turn(mob));

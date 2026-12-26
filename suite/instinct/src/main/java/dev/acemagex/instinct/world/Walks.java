@@ -27,6 +27,8 @@ final class Walks extends Tasks.Running {
     private static final double PUSHED = 0.1;
 
     private String going = "looking";
+    /** The last pace it held that is one to go at: standing, it looks for no way at another. Null for as fast as it can. */
+    @Nullable private String pace;
     private boolean waits;
     /** Its way, for the body it has now; and what that was made of. */
     @Nullable private Journey journey;
@@ -93,10 +95,12 @@ final class Walks extends Tasks.Running {
         fits();
         final double able = able();
         final Object held = life.held("pace");
-        final String pace = held == null || able <= 0 ? null : String.valueOf(held);
+        if (held == null) pace = null;
+        else if (life.grown.tree().body.paces.getOrDefault(String.valueOf(held), 0.0) > 0) pace = String.valueOf(held);
         journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, new Journey.Goal(to.x, to.y, to.z, life.number(settings.get("within"), 2), pace));
         going = journey.now().name().toLowerCase(Locale.ROOT);
         if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
+        life.steered = life.age;
         life.heading = (float) journey.yaw();
         final double way = Math.toRadians(journey.course());
         given = new Vec3(-Math.sin(way) * journey.pace(), 0, Math.cos(way) * journey.pace());
@@ -114,7 +118,7 @@ final class Walks extends Tasks.Running {
         return new Vec3(is.x - given.x * own, is.y, is.z - given.z * own);
     }
 
-    /** The most it can go in a tick, as the game reckons its speed: a potion slows it, and so does soul sand. */
+    /** The most it can go in a tick, as the game reckons its speed: a potion slows it, and so does soul sand. 0 where it is to stand, though another's share of its speed may leave it a hair. */
     private double able() {
         final Mob mob = life.mob;
         final double speed = mob.getAttributeValue(Attributes.MOVEMENT_SPEED);
@@ -122,7 +126,8 @@ final class Walks extends Tasks.Running {
         float ground = in.getBlock().getSpeedFactor();
         if (ground == 1 && !in.is(Blocks.WATER) && !in.is(Blocks.BUBBLE_COLUMN)) ground = mob.level().getBlockState(mob.getBlockPosBelowThatAffectsMyMovement()).getBlock().getSpeedFactor();
         ground = Mth.lerp((float) mob.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), ground, 1);
-        return Aspects.blocks(speed) * (1 - Aspects.KEEPS) / (1 - Aspects.KEEPS * ground);
+        final double able = Aspects.blocks(speed) * (1 - Aspects.KEEPS) / (1 - Aspects.KEEPS * ground);
+        return able < 1e-6 ? 0 : able;
     }
 
     /** Its body as it is now: the box that is laid about it, what it steps up, and the numbers of its file. With another its way is another too. */
@@ -134,6 +139,7 @@ final class Walks extends Tasks.Running {
         final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
         if (journey != null && grown == life.grown && w == wide && h == high && s == step) return;
         if (journey != null) journey.stop();
+        if (grown != life.grown) pace = null; // which may have no pace of that name
         grown = life.grown;
         wide = w;
         high = h;

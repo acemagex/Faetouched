@@ -744,6 +744,8 @@ final class Rows {
                 wall(plot, x, 1, 1);
                 wall(plot, x, 7, 7);
             }
+            wall(plot, 10, 2, 4);
+            wall(plot, 14, 4, 6); // so that it does not see its way from in there
             mob[0] = walker(plot, 8.5);
             plot.join("behind the wall", 30);
         }).after(5, () -> {

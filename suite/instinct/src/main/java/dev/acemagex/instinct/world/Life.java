@@ -103,6 +103,8 @@ public final class Life {
     private int visited;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
     @Nullable Float heading;
+    /** When a way last said where it faces, which it must to go: nothing else turns it meanwhile. */
+    int steered = -100;
 
     private final Deque<Integer> faults = new ArrayDeque<>();
     /** Why it stands still, or null. */
