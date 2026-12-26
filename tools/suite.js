@@ -118,6 +118,8 @@ const ROOT = path.resolve(__dirname, '..');
 const rulesChanged = rulesWatch();
 const STAMP_KEY = 'Suite-Source-Tree';
 const ROOT_PACKAGE = 'dev/acemagex';
+// Every mod's licence (suite/gradle.properties) but for one whose entry says another. That one brings the whole text in its jar.
+const LICENSE = 'MIT';
 const LIBRARY = 'heddle';
 
 // The mods in the build, in build order. To add one: node tools/suite-new.js <id> "<Name>" "<description>", which writes
@@ -194,7 +196,7 @@ const SUITE_MODS = [
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard (CR-8 and CR-10, #52): requires Heddle and Stint, and Dynamic Trees, whose trees it fells.
-  { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: {}, compileAgainst: ['dynamictrees'],
+  { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: { jade: ['snownee/jade/'] }, compileAgainst: ['dynamictrees', 'jade'],
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } } },
   // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/).
@@ -212,6 +214,13 @@ const SUITE_MODS = [
   // Snag: standalone, the hitch recorder. Client only, no mixins. Its Cycles
   // asks Windows through LWJGL how long a thread ran: Java's own figure comes in steps of 16 ms.
   { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [] },
+  // Gobo: the spell editor, Photon's own editor extended by us (knowledge/technical/photon-effects.md). It names Photon's classes and
+  // extends them, so it alone is under Photon's licence and not MIT. Client only: all of both mods counts as client code here, and on a
+  // server Gobo does nothing.
+  { id: 'gobo', name: 'Gobo', requires: ['heddle'], optional: {}, compileAgainst: ['photon', 'ldlib2'], license: 'GPL-3.0-only',
+    requiresOutside: { photon: { prefixes: ['com/lowdragmc/photon/'], clientPrefixes: ['com/lowdragmc/photon/'] },
+      // taffy and yoga: the layout libraries nested in LDLib2's jar that LDLib2's own signatures name
+      ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
@@ -663,6 +672,8 @@ function tableProblems(mods) {
       const back = mods.find((x) => x.id === id);
       if (id !== m.id && back && Object.keys(back.optional || {}).includes(m.id)) say(`lists the suite mod ${id} as optional, which lists ${m.id} in return: it goes one way`);
     }
+    if (m.license !== undefined && (typeof m.license !== 'string' || !m.license.trim() || m.license === LICENSE)) say(`has license ${JSON.stringify(m.license)}: name it only where it is another than ${LICENSE}`);
+    if (m.license !== undefined && SUITE_LIBRARIES[m.id]) say(`is a library under ${m.license}: the mods that require it are ${LICENSE}`);
     if (m.lwjgl !== undefined) {
       const own = `${ROOT_PACKAGE}/${m.id}/`;
       if (!Array.isArray(m.lwjgl) || !m.lwjgl.length) say('has lwjgl without a class: name each class that may use it');
@@ -833,7 +844,9 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     if (!t.includes(`modId="${mod.id}"`)) say(`mods.toml does not declare modId "${mod.id}"`);
     if (props && !t.includes(`version="${props.mod_version}"`)) say(`mods.toml does not carry version ${props.mod_version}`);
     if (!t.includes(`displayName="${mod.name}"`)) say(`mods.toml does not carry displayName "${mod.name}"`);
-    if (!/^license\s*=\s*"[^"]+"/m.test(t)) say('mods.toml has no licence');
+    const licence = (/^license\s*=\s*"([^"]+)"/m.exec(t) || [])[1];
+    if (!licence) say('mods.toml has no licence');
+    else if (licence !== (mod.license || LICENSE)) say(`mods.toml carries the licence ${licence}, and ${mod.license ? 'its entry in tools/suite.js says' : 'the suite is'} ${mod.license || LICENSE}`);
     if (t.includes('${')) say('mods.toml still holds an unexpanded ${...} placeholder');
     deps = tomlDependencies(t);
     const mayRequire = ['neoforge', 'minecraft', ...mod.requires, ...Object.keys(outside)];
@@ -852,6 +865,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (!deps.some((d) => d.modId === r && d.type === 'required')) say(`mods.toml does not require ${r}`);
     }
   }
+  if (mod.license && !entries.some((e) => e.name === 'META-INF/LICENSE' && e.read().length > 1000)) say(`no META-INF/LICENSE with the text of its own licence, ${mod.license}`);
   if (!names.has(`${api}package-info.class`)) say(`no api package: ${api}package-info.class is missing`);
   const stampValue = jarStamp(buf);
   if (stamp && stampValue !== stamp) say(`source stamp ${stampValue} is not suite/'s current ${stamp} (rebuild)`);
@@ -1322,6 +1336,9 @@ const MUTANTS = [
   { rule: 'world: a test-world fault whose row is gone from its test', mod: 'stintuser', shares: 'world: a fault whose text is gone from its file', expect: /^stintuser: world: fault "the thing never glows": "dims" is not a row of test ZZ1/m },
   // B-169, the table's notInstalled (install leaves the mod out): it must give a reason.
   { rule: 'table: notInstalled without a reason', mod: 'stintuser', entry: { notInstalled: '' }, expect: /^suite: tools\/suite\.js's entry for stintuser has notInstalled without a reason/m },
+  // The licence: every mod's is the suite's but for one that says its own, and that one brings the text (Gobo).
+  { rule: 'licence: another than the suite\'s, unsaid', mod: 'lode', replace: ['templates/META-INF/neoforge.mods.toml', 'license="${mod_license}"', 'license="GPL-3.0-only"'], expect: /^lode: mods\.toml carries the licence GPL-3\.0-only, and the suite is MIT/m },
+  { rule: 'licence: its own without the text', mod: 'gobo', gradle: "\ntasks.named('jar', Jar) { exclude '**/LICENSE' }\n", expect: /^gobo: no META-INF\/LICENSE with the text of its own licence, GPL-3\.0-only/m },
   { rule: 'layout: a mod folder outside settings.gradle and the table', mod: 'heddle', file: [['strayfolder/gradle.properties', 'mod_id=strayfolder\n']], expect: /^suite: suite\/strayfolder (holds a gradle\.properties but is not included in suite\/settings\.gradle|is a mod's folder with no entry in SUITE_MODS)/m },
 ];
 

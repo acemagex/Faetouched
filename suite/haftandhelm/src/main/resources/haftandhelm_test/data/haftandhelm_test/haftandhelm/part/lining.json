@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "name": "Lining",
+  "states": [
+    { "id": "lofty", "name": "lofty", "from": 0 },
+    { "id": "packed", "name": "packed", "from": 10, "fault": true, "symptoms": { "protection": 0.5, "attributes": { "minecraft:generic.movement_speed": -0.1 } } },
+    { "id": "torn", "name": "torn", "from": 20, "fault": true, "symptoms": { "gap": { "chance": 1, "sound": "minecraft:item.wolf_armor.crack" } } }
+  ],
+  "most": 30
+}

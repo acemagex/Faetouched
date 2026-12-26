@@ -15,7 +15,7 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
-| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the seven test tools and the test bench |
+| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the nine test tools, three test garments and the test bench |
 | Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests |
 | Cotter test switch | `-Dcotter.test=true` (Java argument only). | `/cotter test row` and its test data, in which milk is a gas |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
@@ -195,8 +195,10 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct log <creature>` | Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it. | op 2 |
 | `/instinct tell <creature> <word> [true\|false]` | Tells a creature a word its file listens for, or takes it back. | op 2 |
 | `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
+| `/instinct groups <true\|false>` | Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs. | op 2 |
+| `/instinct rise <creature>` | It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only out of solid blocks. Example: `/instinct rise @n[type=faetouched:hound]` | op 2 |
 | `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
-| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|cost\|way-blocks` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost\|way-blocks` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 | `/instinct test way-cost` | Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md. | test switch: instinct, op 2 |
 
 ## Check Stint and Lode
@@ -225,10 +227,13 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/haftandhelm list` | The parts, tools, mends and causes loaded, and each refused file with its reason. | anyone |
-| `/haftandhelm held` | Each part of the held tool, its state, its wear, the metal it has lost and its marks. | anyone |
+| `/haftandhelm list` | The parts, tools, pieces, traits, builds, mends and causes loaded, and each refused file with its reason. | anyone |
+| `/haftandhelm held` | Each part of the held tool or garment, its state, its wear, the metal it has lost and its marks, and the pieces it is made of with their traits. | anyone |
 | `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
 | `/haftandhelm kit` | Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them. | op 2 |
+| `/haftandhelm kit pieces` | Gives what the test tools are put together from, a mending bench, and what takes them apart. | op 2 |
+| `/haftandhelm kit armour` | Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with. | op 2 |
+| `/haftandhelm kit cloth` | Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia
@@ -298,6 +303,16 @@ Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
 | `/pollard tree [<x> <y> <z>]` | The tree there: its species, foot, thickness, straight height, and how far and which way it leans. | op 2 |
 | `/pollard fell lean\|away\|north\|east\|south\|west [<x> <y> <z>]` | Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks. Example: `/pollard fell lean` | op 2 |
 
+## Make a spell's effect
+
+Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/gobo` | Opens the spell editor, or brings it back as it was when you minimised it. | client, anyone |
+| `/gobo new <spell>` | A new spell with its six moments ready, written when you save it. Example: `/gobo new mypack:sparks` | client, anyone |
+| `/gobo open <spell>` | Opens a spell file, by the ID that a cast names it by. Example: `/gobo open mypack:sparks` | client, anyone |
+
 ## Check how creatures stand
 
 Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).
@@ -335,9 +350,12 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
 | `/leshy jump` | The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not. | op 2 |
 | `/leshy gore\|grab\|miss` | Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held. | op 2 |
+| `/leshy course [off]` | Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away. | op 2 |
 | `/leshy auto` | It does as it likes again: hunts, comes to whom it was called by, or strolls. | op 2 |
+| `/leshy alone` | The nearest Leshy calls no hounds as it begins to hunt, until auto. | op 2 |
 | `/leshy info` | Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
-| `/leshy remove` | Removes every Leshy within 64 blocks. | op 2 |
+| `/leshy hounds [count]` | Puts three placeholder hounds beside the nearest Leshy, or up to eight. | op 2 |
+| `/leshy remove` | Removes every Leshy within 64 blocks, and every hound. | op 2 |
 | `/fttrees` | Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on. | op 2 |
 | `/structuredev save\|list <structure>` | Saves a Structure Dev structure's pieces to disk, or lists them. | op 2 |
 | `/testworld start [<tests>]` | Runs the test world's tests (`all`, one id, or several joined by commas). | op 2 |

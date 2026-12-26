@@ -78,7 +78,7 @@ const QUALIA = s.SUITE_MODS.find((m) => m.id === 'qualia');
 const props = { mod_version: '0.1.0' };
 const dep = (id, type = 'required') => `[[dependencies.\${mod}]]\nmodId="${id}"\ntype="${type}"\nversionRange="[0,)"\nordering="NONE"\nside="BOTH"\n`;
 function toml(mod, deps = ['neoforge', 'minecraft', ...mod.requires].map((d) => dep(d))) {
-  return `modLoader="javafml"\nloaderVersion="[4,)"\nlicense="All Rights Reserved"\n\n[[mods]]\nmodId="${mod.id}"\nversion="0.1.0"\ndisplayName="${mod.name}"\n\n${deps.join('\n').replace(/\$\{mod\}/g, mod.id)}`;
+  return `modLoader="javafml"\nloaderVersion="[4,)"\nlicense="${mod.license || 'MIT'}"\n\n[[mods]]\nmodId="${mod.id}"\nversion="0.1.0"\ndisplayName="${mod.name}"\n\n${deps.join('\n').replace(/\$\{mod\}/g, mod.id)}`;
 }
 function modJar(mod, { stamp = 'abc', tomlText = toml(mod), files = [], api = true } = {}) {
   const root = `dev/acemagex/${mod.id}`;
@@ -312,7 +312,7 @@ test('rule 2: an outside mod marked `named: false` is required, and nothing in t
   assert.deepStrictEqual(jar(cls('dev/acemagex/cantrip/Fx', { strings: ['photon'] })), []);
 });
 
-test('Cantrip\'s entry requires LDLib2 and Photon, and no suite mod may name Photon but Heddle', () => {
+test('Cantrip\'s entry requires LDLib2 and Photon, and no suite mod lists Photon as optional but Heddle', () => {
   const own = s.SUITE_MODS.find((m) => m.id === 'cantrip').requiresOutside;
   assert.deepStrictEqual(Object.keys(own), ['ldlib2', 'photon']);
   assert.strictEqual(own.photon.named, false);
@@ -447,6 +447,22 @@ test('metadata and stamp', () => {
   const bad = check(HEDDLE, modJar(HEDDLE, { stamp: 'old', tomlText: toml(HEDDLE).replace('version="0.1.0"', 'version="${mod_version}"').replace(/^license=.*$/m, '') }));
   const text = bad.join('\n');
   for (const re of [/does not carry version 0\.1\.0/, /no licence/, /unexpanded/, /source stamp old/]) assert.match(text, re);
+});
+
+test('the licence: the suite\'s for every mod but one that names its own, and that one brings the text', () => {
+  const OWN = { ...QUALIA, license: 'GPL-3.0-only' };
+  const text = (n) => ({ files: [['META-INF/LICENSE', Buffer.alloc(n, 'x')]] });
+  assert.deepStrictEqual(check(OWN, modJar(OWN, text(5000))), []);
+  expectOne(check(OWN, modJar(OWN)), /no META-INF\/LICENSE with the text of its own licence, GPL-3\.0-only/);
+  expectOne(check(OWN, modJar(OWN, text(0))), /no META-INF\/LICENSE/);
+  expectOne(check(OWN, modJar(OWN, { ...text(5000), tomlText: toml(QUALIA) })), /carries the licence MIT, and its entry in tools\/suite\.js says GPL-3\.0-only/);
+  expectOne(check(QUALIA, modJar(QUALIA, { tomlText: toml(OWN) })), /carries the licence GPL-3\.0-only, and the suite is MIT/);
+  // who builds on Photon's classes says so, and no other mod is under another licence than the suite's
+  assert.deepStrictEqual(s.SUITE_MODS.filter((m) => m.license).map((m) => [m.id, m.license]), [['gobo', 'GPL-3.0-only']]);
+  assert.deepStrictEqual(s.SUITE_MODS.filter((m) => (m.requiresOutside || {}).photon && m.requiresOutside.photon.named !== false).map((m) => m.id), ['gobo']);
+  const lib = { id: 'heddle', name: 'Heddle', requires: [], optional: {} };
+  for (const license of ['', 'MIT', 3]) assert.match(s.tableProblems([lib, { id: 'x', name: 'X', requires: ['heddle'], optional: {}, license }]).join('\n'), /has license .*: name it only where it is another than MIT/);
+  assert.match(s.tableProblems([{ ...lib, license: 'GPL-3.0-only' }]).join('\n'), /is a library under GPL-3\.0-only/);
 });
 
 test('every mutant names a mod in the build (or the stand-in) and a pattern, and makes a breach or shares one', () => {
@@ -1579,7 +1595,7 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
       fs.mkdirSync(path.join(src, id, 'src', 'main', 'java', 'dev', 'acemagex', id, 'api'), { recursive: true });
       fs.writeFileSync(path.join(src, id, 'src', 'main', 'java', 'dev', 'acemagex', id, 'api', 'package-info.java'), `package dev.acemagex.${id}.api;\n`);
       fs.mkdirSync(path.join(src, id, 'src', 'main', 'templates', 'META-INF'), { recursive: true });
-      fs.writeFileSync(path.join(src, id, 'src', 'main', 'templates', 'META-INF', 'neoforge.mods.toml'), 'modLoader="javafml"\n');
+      fs.writeFileSync(path.join(src, id, 'src', 'main', 'templates', 'META-INF', 'neoforge.mods.toml'), 'modLoader="javafml"\nlicense="${mod_license}"\n');
       // B-155: each mod's version, which the version-range mutant's range is worked out from (Stint 0.2.0 here).
       fs.writeFileSync(path.join(src, id, 'gradle.properties'), `mod_id=${id}\nmod_version=${id === 'stint' ? '0.2.0' : '0.1.0'}\n`);
       fs.mkdirSync(path.join(src, id, 'build', 'libs'), { recursive: true });

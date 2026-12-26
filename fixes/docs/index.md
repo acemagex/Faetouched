@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.29.0): 22 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.29.1): 23 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
@@ -11,19 +11,20 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.29.0`)
+# Faetouched Fixes (`1.29.1`)
 
-Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
+Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faetouched.fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
 ## Documentation Map
 
 | Doc | Kind | Scope |
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
-| [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime, UI and startup patches |
-| [item-losses.md](item-losses.md) | reference | Mods that delete players' items |
+| [runtime-and-ui.md](runtime-and-ui.md) | reference | Runtime, UI and startup |
+| [item-losses.md](item-losses.md) | reference | Lost items |
+| [start-races.md](start-races.md) | reference | Mods that collide at the start |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Cancelled hits a creature remembers |
-| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | 4 active worldgen and preview patches, 1 dormant, 2 parked |
+| [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Worldgen and previews |
 | [less-memory.md](less-memory.md) | reference | 2 fixes for mods that use much memory |
 | [immersive-portals.md](immersive-portals.md) | reference | 7 fixes for Immersive Portals `6.0.7`; what stays broken |
 | [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads, `/flywheel_helpers` |
@@ -51,6 +52,7 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faeto
 | `litho_lean_lookup` | both | **Active** | `lithostitched 1.8.1` | [less-memory](less-memory.md) |
 | `juxtui_full_ui_check` | client | **Active** | `juxtui_core 1.4.3 / 1.4.6` | [less-memory](less-memory.md) |
 | `chunksfadein_far_land_shaders` | client | **Active** | `chunksfadein 3.0.30-1.21`, `iris 1.8.14-beta.1`, `distanthorizons 3.5.0` | [page](far-land-shaders.md) |
+| `renderer_registration_lock` | client | **Active** | `minecraft 1.21.1` | [start-races](start-races.md) |
 | `bettercaves_world_floor` | both | **Active** | `bettercaves 3.1.7` | [page](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | **Active** | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [page](worldgen-and-c2me.md) |
 | `structurify_height_cache` | both | **Active** | `structurify 2.0.43` | [page](worldgen-and-c2me.md) |
@@ -64,11 +66,11 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faeto
 | `immersive_portals_far_land` | both | **With the mod** | `immersive_portals_core 6.0.7`, `unium 2.1` | [page](immersive-portals.md) |
 | `immersive_portals_crossing_events` | both | **With the mod** | `immersive_portals_core 6.0.7` | [page](immersive-portals.md) |
 | `c2me_opencl_lithostitched` | both | **Dormant** | `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl`, `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
-| `litho_cellular_cells` | both | **Parked** | `lithostitched 1.8.1` (out of `Fixes.ALL`) | [page](worldgen-and-c2me.md) |
-| `surface_stored_biomes` | both | **Parked** | `minecraft 1.21.1`, `lithostitched 1.8.1`, `biomeswevegone 2.6.3` (out of `Fixes.ALL`) | [page](worldgen-and-c2me.md) |
+| `litho_cellular_cells` | both | **Parked** | `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
+| `surface_stored_biomes` | both | **Parked** | `minecraft 1.21.1`, `lithostitched 1.8.1`, `biomeswevegone 2.6.3` | [page](worldgen-and-c2me.md) |
 
-**Retired:** `createbetterfps_sodium_push` (the mod does it itself since `1.1.6`), `emi_accelerator_registry_key` (the mod is gone).
+**Parked:** out of `Fixes.ALL`. **Retired:** `createbetterfps_sodium_push` (the mod does it itself since `1.1.6`), `emi_accelerator_registry_key` (the mod is gone).
 
 ## Sources
 
-- Archived v1 monolith & playbook: [faetouched_fixes.md](../../knowledge/archive/fixes-v1/faetouched_fixes.md), [faetouched-fixes-playbook.md](../../knowledge/archive/fixes-v1/faetouched-fixes-playbook.md).
+- Archived v1: [faetouched_fixes.md](../../knowledge/archive/fixes-v1/faetouched_fixes.md), [faetouched-fixes-playbook.md](../../knowledge/archive/fixes-v1/faetouched-fixes-playbook.md).

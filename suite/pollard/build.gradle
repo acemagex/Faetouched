@@ -12,6 +12,8 @@ dependencies {
     implementation project(':heddle')
     implementation project(':stint')
     compileOnly modDep('dynamictreesJar', dynamictrees_modrinth_coord)
+    // Jade, whose tooltip names what is seen beside a leaning tree (compat/jade/); optional, and never shipped
+    compileOnly modDep('jadeJar', jade_modrinth_coord)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

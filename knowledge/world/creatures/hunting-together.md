@@ -3,7 +3,7 @@ title: "Hunting Together: Packs, Turns & the Hound"
 summary: How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 kind: spec
 status: draft
-updated: 2026-12-24
+updated: 2026-12-26
 date: 2026-12-24
 depends_on:
   - knowledge/world/creatures/leshy-design.md
@@ -15,7 +15,7 @@ relates_to:
 
 # Hunting Together
 
-The rules without a game are built and tested in [Instinct](../../../suite/instinct/docs/engine.md) ("Groups"); nothing in the game uses them yet. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
+[Instinct](../../../suite/instinct/docs/groups.md) plays the rules in the game; `minecraft/kubejs/data/faetouched/instinct/leshy.group.json` holds the numbers for the Leshy and its hounds. The five rules are the author's call (2026-12-24, "A" to the proposal they answer). Any creature with an [Instinct](../../../suite/instinct/docs/index.md) tree can use them; the first are the Leshy, as leader, and a new hound (author call, 2026-12-24). Every number here is a placeholder and lives in a data file.
 
 ## The Five Rules
 
@@ -38,8 +38,11 @@ The rules without a game are built and tested in [Instinct](../../../suite/insti
 | Openings | turned away 3, healing 3, in mid-swing 2, shield towards another 2 | added up; the nearer of two equals goes first |
 
 - **Blows are timed, not starts.** The body file says when each attack strikes, so the group works out when the second must begin. A bite shows itself for 12 ticks: the second hound begins about 10 ticks after the first.
+- **The Leshy asks early:** about 15 ticks before its head goes down, so its lane is clear by then. It reckons in time, not in blocks: it gains on one who runs so slowly that a turn asked for by distance would lapse unused, over and over, with the hounds held off meanwhile.
 - **A turn is given, then begun.** Until it begins, a better opening takes it. Once begun, it is kept to its end. One not begun within 20 ticks goes back. A better opening that is only too early makes the worse ones wait.
 - **The Leshy's hold is safe.** Whoever is gored is held for 30 ticks, and the shortest pause is 40, so no hound bites a player who can't move.
+- **Its grab is an attack like its gore:** it takes a whole round, which lasts until it has thrown them and stands again, or they are free. If that is more than 30 ticks after its hand closed, the pause begins then, else with the hand. So no hound bites while it lifts, carries or throws someone, nor within 10 ticks of their getting free.
+- **A bite pushes nobody,** not even as much as the game lets every blow do. Else the first would throw the player clear of the second.
 - **A blow from behind is always heard.** Openings favour a player who looks away, so each bite begins with a growl.
 - **With no group, it is always its turn.** The same Leshy tree works with and without hounds.
 - **Nobody hogs the player.** After a gore the hounds go first, and whoever lets a turn lapse goes last.
@@ -47,16 +50,18 @@ The rules without a game are built and tested in [Instinct](../../../suite/insti
 
 ## What the Others Do
 
-The group gives each member one part, and looks again every 10 ticks. A part is kept for at least 30, so that nobody dithers.
+The group gives each member on its hunt one part, and looks again every 10 ticks. One alone has no part and does as its own tree says. A part is kept for at least 30, so that nobody dithers.
 
 | Part | How many | What it does |
 |---|---|---|
 | Drive | 1 | stands on the player's far side from the leader and comes closer in short rushes |
 | Cut off | 1, while the player runs | goes to a place 6 blocks ahead of where they run; not when they run to the Leshy |
 | Behind | up to 2 | goes to the player's back, 5 blocks off |
-| Feint | 1, whoever has not for longest | dashes in to 3 blocks, snaps and springs back; no damage |
+| Feint | 1, whoever has not for longest | runs in to 3 blocks, snaps and runs off again; no damage |
 | Circle | the rest | goes round, a place at a time; 8 blocks off when the inner places are full |
 
+- **Many groups at once:** one looks in a tick, whichever has waited longest, so a crowd of packs costs no more than one.
+- **What it costs:** a Leshy and six hounds in a fight take 0.4 to 0.5 ms of a server tick with the group and 0.3 to 0.4 ms without it, for all that Instinct does for them; the group itself adds 0.1 ms (M9, two runs on the author's PC, 200 ticks a round).
 - **Places:** eight round the player, 5 blocks off. Two members never share one.
 - **The gap is on purpose.** The places on the leader's side stay empty, so the open way leads to the Leshy.
 - **The gore's lane is kept clear:** as soon as the Leshy has its turn, hounds in its way step aside, and none is sent into it until the gore is over.
@@ -70,10 +75,36 @@ The group gives each member one part, and looks again every 10 ticks. A part is 
 | Long howl | leader, or the first hound to sense the player | the hunt begins; each hound answers once, 5 to 20 ticks apart |
 | Short howl | the hound that cuts off | the way out is closed |
 | Growl | whoever bites | a bite, 12 ticks later |
-| Bark | whoever feints | no bite |
+| Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
-**Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
+**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come, one after another. Each answers as it runs, so the player hears from where. Where they come has three tiers (author call, 2026-12-25):
+
+1. **Near, out of everybody's sight:** behind trees and hills, at the back of whoever looks elsewhere, and in the open behind one of the Leshy's legs. They are in the hunt at once.
+2. **Else from farther off,** out of everybody's sight too, and they run in. Before two players who both watch it nothing near is hidden: so it waits a second for one to look away, and then calls from there.
+3. **Else out of the ground,** near it and in plain sight: a short rise, with earth flying up round the hound and the sound of digging. Until it is out it neither bites nor follows. Out of any solid block (author call, 2026-12-25), so out of a floor that somebody laid too: level, two blocks deep, and under open sky or a tree. Not out of leaves, slabs, panes, paths or water, and not in a house, though a roof of logs passes for a tree.
+
+A howl brings fewer or none only where it finds no fit ground either. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
+
+| Number | Value |
+|---|---|
+| Hounds that come to one howl | 3 |
+| The most it ever has, those that strayed counted | 4 |
+| Hounds it may have left and still howl | 1 |
+| Time without hunting anybody after which a hunt is over | 200 ticks, 10 seconds. A gore, a grab or a stagger is still hunting |
+| From one howl to the next | at least 600 ticks, half a minute: a hunt that begins sooner has no howl |
+| From the howl to the first hound, and from one to the next | 24 and 8 ticks |
+| Where they come up | 10 to 20 blocks from it, no nearer to a player than 12, with a straight way to it. Of the places out of sight first those no farther from the player than the Leshy is |
+| From how far off they come, with no such place | 20 to 36 blocks, also no nearer to a player than 12 |
+| How long one takes to come up out of the ground | 20 ticks, 1 second |
+| How far from every player one that runs off is gone, once none sees it | 24 blocks |
+| How long it runs at the most | 400 ticks, 20 seconds |
+
+- **They run off once the hunt is over,** and it has to howl again for each new one (author call, 2026-12-25). They run away from the nearest player, hunt nobody on the way, and are gone out of sight. One still watched at the end of its time goes in a puff of smoke. If the Leshy is dead they first scatter and hunt each for itself, and run off when that is over.
+- **Only those that came to a howl leave.** One that was put there by a command stays, and so does one that a player named or leads by a rope.
+- **Calls can't pile up:** those that run off count no more, the most it may have and the time between two howls hold together, and called hounds don't come back once their land has been unloaded. A Leshy that comes back with its land has none left, and may howl at once.
+
+**Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that hunt the same player within 48 blocks of it scatter too, though they had lost it or not caught up with it yet. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
 
 ## In Data
 
@@ -89,11 +120,13 @@ The tree still decides what each creature does; the group only answers its quest
 
 `faetouched:hound` is a working name. It says nothing of its lore: the Cù-sìth and the Cŵn Annwn are [candidates](../folklore/creatures-celtic-british.md), and the choice is the author's.
 
-- **Put down only on purpose:** `/leshy hounds [count]` beside a Leshy, `/summon`, or the test world. It never spawns naturally. Ordinary wolves don't change.
+- **Comes only to a Leshy's howl,** or by `/leshy hounds [count]` beside one, `/summon` and the test world; `/leshy alone` keeps a Leshy from howling. It never spawns naturally. Ordinary wolves don't change.
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
-- **Tied to its leader:** it keeps to the Leshy's area and stays within 24 blocks of it.
+- **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at, and goes on with that once the Leshy's gore is over.
+- **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. It guards 48 blocks round where it was put down.
+- **Tied to its leader:** 24 blocks off it leaves the hunt and goes back to it, and hunts on once it is within 16; with nobody to hunt, 14 blocks off.
 
-Placeholders to replace; none is copied from the game or another mod:
+Placeholders to replace; none is copied from the game or another mod. The model, clips and texture are plain grey boxes; the Blockbench file and the sounds don't exist yet:
 
 | What | Path |
 |---|---|
@@ -101,27 +134,31 @@ Placeholders to replace; none is copied from the game or another mod:
 | Model | `minecraft/kubejs/assets/faetouched/geo/entity/hound.geo.json` |
 | Clips: stand, walk, run, bite, feint, howl | `minecraft/kubejs/assets/faetouched/animations/entity/hound.animation.json` |
 | Texture | `minecraft/kubejs/assets/faetouched/textures/entity/hound.png` |
-| Sounds: howl, short howl, growl, bark, whine | `minecraft/kubejs/assets/faetouched/sounds/entity/hound/{howl,howl_short,growl,bark,whine}.ogg` |
+| Clip: coming up out of the ground | `animation.hound.rise` in the same file, 18 ticks and the 2 it is blended in for; and `"rise": { "ticks": 20, "marks": {} }` under `clips` in `minecraft/kubejs/data/faetouched/instinct/hound.body.json`: from then on it is played. Code lifts the body, so the clip only moves its limbs |
+| Effect: what covers it as it comes up | `cover()` in `suite/instinct/src/main/java/dev/acemagex/instinct/world/Rising.java`: now the game's own particles and digging sound of the block it comes through |
+| Sounds: howl, short howl, growl, bark, whine, digging | `minecraft/kubejs/assets/faetouched/sounds/entity/hound/{howl,howl_short,growl,bark,whine,dig}.ogg` |
+
+The Leshy's howl has neither a clip nor a sound of its own: it plays the clip of a landing on its feet, which drops low and rises, and the wolf's howl. The author's go to `animation.leshy.howl` in `minecraft/kubejs/assets/faetouched/animations/entity/leshy.animation.json` and `minecraft/kubejs/assets/faetouched/sounds/entity/leshy/howl.ogg`.
 
 Until the sound files exist, the group file names the game's own wolf sounds.
 
 ## Cost
 
-Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read from the player once, not once per hound. Each hound finds its own way; one shared map of arrows for the pack is the cure if the measurement asks for it.
+Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read only for a creature that could strike now. Each hound finds its own way; one shared map of arrows for the pack is the cure if the measurement asks for it.
 
 **The measurement:** server time per tick of a Leshy and six hounds, beside the same seven creatures hunting with no group, in the same place, in one run.
 
 ## Build Order
 
 1. The group with no game: turns, parts and the file's checks, tested on made-up fights. **Built.**
-2. The hound: placeholder body, its own simple hunt and bite, the command.
-3. The group in the game: openings, places round the player, turns.
-4. The Leshy as leader: driving, howls and answers, disorder, the measurement.
+2. The hound: placeholder body, its own simple hunt and bite, the command. **Built.**
+3. The group in the game: openings, places round the player, turns. **Built.**
+4. The Leshy as leader: driving, howls and answers, disorder. **Built;** test M9 makes the measurement.
+5. The Leshy howls for its hounds. **Built;** test M12.
 
 ## Open Questions
 
 - The hound's name, look, sounds and drops.
-- Whether the Leshy calls its hounds by itself, and how many. They come only by command until then.
 
 ## Sources
 

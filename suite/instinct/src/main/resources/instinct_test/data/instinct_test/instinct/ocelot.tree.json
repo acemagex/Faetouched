@@ -1,0 +1,284 @@
+{
+  "format": 1,
+  "creature": "minecraft:ocelot",
+  "says": "The test follower: goes where its group has it stand, and bites from there when it has the turn.",
+  "body": "pack.body.json",
+  "start": "calm",
+  "facts": {
+    "prey": {
+      "type": "player_near",
+      "stands": 5,
+      "crouches": 5,
+      "keeps_within": 30
+    },
+    "gap": {
+      "type": "distance",
+      "to": "prey"
+    },
+    "since": {
+      "type": "since_state",
+      "state": "bite"
+    },
+    "turn": {
+      "type": "my_turn",
+      "attack": "bite"
+    },
+    "part": {
+      "type": "my_part"
+    },
+    "place": {
+      "type": "my_place"
+    },
+    "leader": {
+      "type": "leader"
+    },
+    "size": {
+      "type": "group_size"
+    },
+    "lost": {
+      "type": "leader_lost"
+    },
+    "answered": {
+      "type": "since_call",
+      "call": "answer"
+    },
+    "whined": {
+      "type": "since_call",
+      "call": "lost"
+    },
+    "growled": {
+      "type": "since_call",
+      "call": "bite"
+    },
+    "barked": {
+      "type": "since_call",
+      "call": "feint"
+    },
+    "going": {
+      "type": "going"
+    },
+    "off": {
+      "type": "distance",
+      "to": "place"
+    },
+    "dismissed": {
+      "type": "dismissed"
+    },
+    "way_off": {
+      "type": "way_off",
+      "within": 12
+    }
+  },
+  "anytime": [
+    {
+      "to": "leave",
+      "when": "dismissed"
+    }
+  ],
+  "states": {
+    "calm": {
+      "says": "Stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "hunt",
+          "when": "has(prey)"
+        }
+      ]
+    },
+    "hunt": {
+      "says": "Hunts.",
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ],
+        "hunts": "prey"
+      },
+      "start": "hunt.near",
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(prey)"
+        },
+        {
+          "to": "bite",
+          "when": "gap <= 5.5 and since > 30 and part != 'scatter' and turn"
+        }
+      ]
+    },
+    "hunt.near": {
+      "says": "Has no place: goes to them.",
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "prey",
+          "within": 4
+        }
+      ],
+      "go": [
+        {
+          "to": "hunt.place",
+          "when": "has(place)"
+        },
+        {
+          "to": "hunt.wait",
+          "when": "going == 'arrived' or going == 'no_way'"
+        }
+      ]
+    },
+    "hunt.place": {
+      "says": "Goes to its place.",
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "place",
+          "within": 1
+        }
+      ],
+      "go": [
+        {
+          "to": "hunt.near",
+          "when": "not has(place)"
+        },
+        {
+          "to": "hunt.there",
+          "when": "going == 'arrived' or going == 'no_way'"
+        }
+      ]
+    },
+    "hunt.wait": {
+      "says": "Stands near them.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "do": [
+        {
+          "type": "face",
+          "to": "prey"
+        }
+      ],
+      "go": [
+        {
+          "to": "hunt.place",
+          "when": "has(place)"
+        },
+        {
+          "to": "hunt.near",
+          "when": "gap > 5 and time_here > 10"
+        }
+      ]
+    },
+    "hunt.there": {
+      "says": "Stands in its place.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "do": [
+        {
+          "type": "face",
+          "to": "prey"
+        }
+      ],
+      "go": [
+        {
+          "to": "hunt.near",
+          "when": "not has(place)"
+        },
+        {
+          "to": "hunt.place",
+          "when": "off > 2 and time_here > 10"
+        }
+      ]
+    },
+    "leave": {
+      "says": "The hunt it was called to is over: runs off.",
+      "stays": true,
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ]
+      },
+      "start": "leave.run",
+      "go": [
+        {
+          "to": "calm",
+          "when": "not dismissed"
+        }
+      ]
+    },
+    "leave.run": {
+      "says": "Runs.",
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "way_off",
+          "within": 1
+        }
+      ],
+      "go": [
+        {
+          "to": "leave.stand",
+          "when": "going == 'arrived' or going == 'no_way'"
+        }
+      ]
+    },
+    "leave.stand": {
+      "says": "Can get no further that way.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "leave.run",
+          "when": "time_here >= 20"
+        }
+      ]
+    },
+    "bite": {
+      "says": "Bites them from where it stands.",
+      "commits": true,
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "hold_turn",
+          "attack": "bite"
+        },
+        {
+          "type": "play",
+          "clip": "bite",
+          "call": "feint"
+        },
+        {
+          "type": "hit",
+          "who": "prey",
+          "within": 7,
+          "at": "snap",
+          "until": "snap_end",
+          "damage": 1,
+          "knockback": 0,
+          "then": [
+            {
+              "type": "instinct:test_struck"
+            }
+          ]
+        }
+      ],
+      "then": "hunt",
+      "otherwise": "hunt"
+    }
+  }
+}
