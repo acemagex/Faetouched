@@ -127,6 +127,7 @@ Read in Heddle 0.27.0 and Cantrip 0.15.0, after the author made Photon a require
 - The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris, and an empty world.
 - What a light, a trail or a beam costs, and many small emitters in place of four large ones. Photon's config grants the shadows of its lights up to 2 ms (`voxel_budget_ms`).
 - Effects by day. The editor under a real hand: the test sent its presses straight to the dropdown and its rows.
+- Whether a post effect made in Photon's editor keeps all its settings when saved. As the editor opens, LDLib2 warns that the values of `PassSize` and `PassSource` in Photon's post-effect graph "will not persist" (seen with 2.2.13 and 2.2.14).
 - With Photon 2.2.14: the costs of section 5 again, trails with its new sampling between ticks, and its editor with a real spell file of before.
 
 # 8. Photon 2.2.14 and LDLib2 2.2.52 (2026-12-25)
