@@ -743,15 +743,15 @@ final class Rows {
         final double[] seen = new double[2];
         final long[] clock = new long[1];
         s.run(() -> {
-            wall(plot, 18, 1, 7);
-            for (int x = 6; x < 18; x++) {
+            wall(plot, 26, 1, 7);
+            for (int x = 1; x < 26; x++) {
                 wall(plot, x, 1, 1);
                 wall(plot, x, 7, 7);
             }
             wall(plot, 10, 2, 4);
             wall(plot, 14, 4, 6); // so that it does not see its way from in there
             mob[0] = walker(plot, 8.5);
-            plot.join("behind the wall", 30);
+            plot.join("behind the wall", 35);
         }).after(5, () -> {
             minds.finder.clock(() -> clock[0] += 500_000); // a few places in each tick, on any computer
             minds.call(mob[0], plot.players.get(0).player);
@@ -827,15 +827,15 @@ final class Rows {
         final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/walker.body.json");
         s.run(() -> {
             check(Settings.loaded() && Settings.time() == 1 && Settings.precision() == 1, () -> "the server did not read its settings: " + Settings.time() + ", " + Settings.precision());
-            wall(plot, 18, 1, 7);
-            for (int x = 6; x < 18; x++) {
+            wall(plot, 26, 1, 7); // and a pocket before it with more places than it may look at
+            for (int x = 1; x < 26; x++) {
                 wall(plot, x, 1, 1);
                 wall(plot, x, 7, 7);
             }
             were.putAll(minds.trees.files);
             minds.trees.take(with(were, file, were.get(file).replace("\"way\": {}", "\"way\": { \"precision\": 0.4, \"search\": 100, \"eager\": 0.9 }")));
-            mob[0] = walker(plot, 8.5);
-            plot.join("round the wall", 30);
+            mob[0] = walker(plot, 14);
+            plot.join("round the wall", 35);
         }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to find no way", 200, () -> "no_way".equals(life(mob[0]).going()), () -> {
             looksWith(mob[0], 0.4, 100, 0.9);
             minds.trees.take(were);
@@ -845,7 +845,8 @@ final class Rows {
         }).after(3, () -> {
             looksWith(mob[0], 0.375, 10000, 0.5);
             Settings.back();
-        }).when("it to be there, as any other", 500, () -> state(mob[0]).equals("there"), () -> looksWith(mob[0], 0.75, 20000, 0.5));
+        }).after(3, () -> looksWith(mob[0], 0.75, 20000, 0.5))
+                .when("it to be there, as any other", 500, () -> state(mob[0]).equals("there"), () -> { });
     }
 
     /** Moved onto land that is not loaded and met there later, it has its mind still. */

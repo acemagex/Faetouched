@@ -642,7 +642,7 @@ public final class Life {
         return "idle";
     }
 
-    /** Its body as Instinct's own way-finding has it; null where it goes by the game's. */
+    /** Its body as Instinct's own way-finding has it; null where it goes by the game's, or nowhere. */
     @Nullable
     Body walks() {
         for (final Tasks.Running r : running.values()) if (r instanceof Walks w) return w.body();

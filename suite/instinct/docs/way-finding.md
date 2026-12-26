@@ -95,7 +95,7 @@ Checked against the code on 2026-12-26. All but the last three are in [the desig
 - **Water deeper than it wades:** it does not swim, and one that was pushed in finds no way out.
 - **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.
 - **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
-- **Footing, room for arms and a slower pace on steep ground for the game's creatures** (note 9): the search and the follower have them, but no body file can name limbs for its `way`.
+- **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.
 - **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way. Nor does anybody aim ahead of one who runs.
 - **Moves:** leaps, climbs and letting itself down are in the search and the follower, but no creature of the game goes by them. A leap is offered only where there is room for a run-up, and the follower stands and turns to it.
 - **Flying, walls and ceilings.**
@@ -105,7 +105,7 @@ Checked against the code on 2026-12-26. All but the last three are in [the desig
 
 ## Figures
 
-`node tools/instinct.js way` prints them. Those below are of 2026-12-26: a hundred drawn lands of each kind, about 70 blocks to go, and a piece of the pack's own land. Times are for a whole search with the pulling straight, the better of two runs, on a computer that did other work.
+`node tools/instinct.js way` prints them. Those below are of 2026-12-26: a hundred drawn lands of each kind, about 70 blocks to go, and a piece of the pack's own land. Times are for a whole search with the pulling straight, the best of three runs, on a computer that did other work.
 
 **Everyone with a way came there: 2,692 walks of 2,692.** One needed a second route: a Leshy that got stuck among fences. Nobody was ever inside anything, or stood where it must not.
 
@@ -113,11 +113,11 @@ Checked against the code on 2026-12-26. All but the last three are in [the desig
 
 | Land | way found | seconds | legs | moves | bumps | ms |
 |---|---|---|---|---|---|---|
-| open rolling hills | 100, 100 | 11.1, 10.9 | 2.0, 1.0 | 0.00, 0.00 | 0.00, 0.00 | 0.77, 3.94 |
-| steep hills | 100, 100 | 11.8, 11.8 | 3.9, 5.8 | 0.00, 0.00 | 0.09, 1.47 | 1.04, 13.75 |
-| wooded hills | 98, 98 | 11.1, 10.9 | 2.2, 1.6 | 0.00, 0.00 | 0.16, 0.03 | 0.95, 5.30 |
-| terraces 3 high | 100, 100 | 19.0, 18.3 | 9.6, 9.1 | 2.69, 2.61 | 0.48, 1.93 | 7.83, 36.88 |
-| a gorge 7 wide | 100, 100 | 12.7, 12.7 | 3.0, 3.0 | 1.00, 1.00 | 0.00, 0.00 | 3.03, 6.79 |
+| open rolling hills | 100, 100 | 11.1, 10.9 | 2.0, 1.0 | 0.00, 0.00 | 0.00, 0.00 | 0.73, 3.94 |
+| steep hills | 100, 100 | 11.8, 11.8 | 3.9, 5.8 | 0.00, 0.00 | 0.09, 1.47 | 0.99, 13.75 |
+| wooded hills | 98, 98 | 11.1, 10.9 | 2.2, 1.6 | 0.00, 0.00 | 0.16, 0.03 | 0.91, 5.30 |
+| terraces 3 high | 100, 100 | 19.0, 18.3 | 9.6, 9.1 | 2.69, 2.61 | 0.48, 1.93 | 7.36, 36.88 |
+| a gorge 7 wide | 100, 100 | 12.7, 12.7 | 3.0, 3.0 | 1.00, 1.00 | 0.00, 0.00 | 2.81, 6.79 |
 
 It pulls no line longer than 64 blocks, so open ground takes two legs. Its walks take up to 4 in 100 longer, and it runs against far less on steep ground.
 
@@ -125,18 +125,18 @@ It pulls no line longer than 64 blocks, so open ground takes two legs. Its walks
 
 | Land | Leshy | Humanoid | Hound |
 |---|---|---|---|
-| open rolling hills | 100 of 100, 0.19 ms (0.4) | 100 of 100, 0.06 ms (0.1) | 100 of 100, 0.06 ms (0.1) |
-| steep hills | 100 of 100, 0.96 ms (2.3) | 100 of 100, 0.15 ms (0.3) | 100 of 100, 0.16 ms (0.4) |
-| wooded hills | 98 of 100, 0.45 ms (1.2) | 98 of 100, 0.17 ms (0.2) | 98 of 100, 0.18 ms (0.2) |
-| terraces 3 high | 100 of 100, 4.46 ms (10.5) | 32 of 100, 1.39 ms (4.0) | 32 of 100, 1.79 ms (5.1) |
-| a gorge 7 wide | 100 of 100, 0.47 ms (1.1) | 0 of 100, 2.20 ms (2.6) | 2 of 100, 2.31 ms (2.7) |
-| caverns on three floors | 50 of 100, 13.87 ms (38.0) | 52 of 100, 4.73 ms (11.9) | 52 of 100, 5.64 ms (14.9) |
-| overhangs and a stream | 95 of 100, 2.35 ms (14.7) | 79 of 100, 0.62 ms (5.2) | 82 of 100, 1.24 ms (5.7) |
-| fences, posts and slabs | 100 of 100, 2.03 ms (3.8) | 96 of 100, 0.65 ms (1.3) | 100 of 100, 0.58 ms (1.3) |
-| the pack's own land | 22 of 23, 1.14 ms (1.1) | 20 of 23, 0.73 ms (5.2) | 18 of 23, 1.68 ms (5.7) |
+| open rolling hills | 100 of 100, 0.18 ms (0.4) | 100 of 100, 0.06 ms (0.1) | 100 of 100, 0.06 ms (0.1) |
+| steep hills | 100 of 100, 0.88 ms (2.0) | 100 of 100, 0.13 ms (0.3) | 100 of 100, 0.15 ms (0.4) |
+| wooded hills | 98 of 100, 0.40 ms (1.1) | 98 of 100, 0.16 ms (0.1) | 98 of 100, 0.17 ms (0.2) |
+| terraces 3 high | 100 of 100, 4.45 ms (11.0) | 32 of 100, 1.36 ms (4.0) | 32 of 100, 1.71 ms (4.9) |
+| a gorge 7 wide | 100 of 100, 1.92 ms (2.4) | 0 of 100, 2.07 ms (2.2) | 2 of 100, 2.18 ms (2.3) |
+| caverns on three floors | 50 of 100, 12.62 ms (34.2) | 52 of 100, 4.41 ms (11.1) | 52 of 100, 5.25 ms (13.8) |
+| overhangs and a stream | 95 of 100, 2.17 ms (13.7) | 79 of 100, 0.59 ms (4.8) | 82 of 100, 1.14 ms (5.4) |
+| fences, posts and slabs | 100 of 100, 1.91 ms (3.7) | 96 of 100, 0.61 ms (1.3) | 100 of 100, 0.56 ms (1.4) |
+| the pack's own land | 22 of 23, 1.06 ms (1.0) | 20 of 23, 0.70 ms (5.0) | 18 of 23, 1.31 ms (5.0) |
 
 - **Where it finds no way there is none** that its rules allow: the humanoid and the hound climb no terrace of three, and half the caverns lie apart. With ten times as many places as the 20,000 it may look at, none of the 600 such searches found one.
-- **In a tick:** 100 places take 0.16 ms or less in 99 of 100 calls, and 0.3 ms at the most.
+- **In a tick:** 100 places take 0.15 ms or less in 99 of 100 calls, and 0.22 ms at the most.
 - **Memory:** a search takes up to 1 MB while it runs, a map of 96 x 112 x 96 blocks up to 432 KB.
 - **Thin things cost:** among fences, posts and slabs a search takes ten times as long as on open hills, where the straight line mostly does.
 - **On the game's own blocks,** the making of cubes with it: [what it costs](way-finding-cost.md).

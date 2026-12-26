@@ -49,7 +49,7 @@ public final class Settings {
         return loaded() ? PRECISION.getAsDouble() : 1;
     }
 
-    /** For a row: other values, as if somebody had saved them in the file, until {@link #back}. */
+    /** For a row: other values, in the file too, until {@link #back}. */
     static void tries(final double milliseconds, final double share) {
         if (were == null) were = new double[] {time(), precision()};
         saves(milliseconds, share);
