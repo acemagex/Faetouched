@@ -194,7 +194,7 @@ const SUITE_MODS = [
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
   // Pollard (CR-8 and CR-10, #52): requires Heddle and Stint, and Dynamic Trees, whose trees it fells.
-  { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: {}, compileAgainst: ['dynamictrees'],
+  { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: { jade: ['snownee/jade/'] }, compileAgainst: ['dynamictrees', 'jade'],
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
       clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } } },
   // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/).

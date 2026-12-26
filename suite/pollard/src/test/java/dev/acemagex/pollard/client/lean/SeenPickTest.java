@@ -1,8 +1,10 @@
 package dev.acemagex.pollard.client.lean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,6 +29,7 @@ import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -476,5 +479,105 @@ class SeenPickTest {
         assertNotNull(own);
         assertSame(own, SeenPick.of(world, ray, own, world));
         assertSame(own, SeenPick.stands(own, eye, 1));
+    }
+
+    // ---- what a tooltip names that looks for itself ----
+
+    /** One look of the game's and what Jade makes of it: along its own ray to the place that was hit, at blocks as they stand. */
+    private record Told(World world, Vec3 eye, HitResult given, HitResult now, HitResult found, AABB creature) {
+
+        private static Told of(final World world, final Vec3 eye, final Vec3 toward) {
+            final HitResult given = world.seen(eye, toward);
+            final HitResult now = SeenPick.stands(given, eye, REACH);
+            return new Told(world, eye, given, now, world.clip(far(world, eye, now.getLocation())), null);
+        }
+
+        private static ClipContext far(final World world, final Vec3 eye, final Vec3 place) {
+            return new ClipContext(eye, eye.add(place.subtract(eye).normalize().scale(REACH)), ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, CollisionContext.empty());
+        }
+
+        private Told found(final HitResult other) {
+            return new Told(world, eye, given, now, other, null);
+        }
+
+        /** Whether a creature that Jade found there is named. */
+        private boolean names(final Vec3 middle, final double half) {
+            final HitResult hit = new EntityHitResult(null, middle);
+            return new Told(world, eye, given, now, hit, AABB.ofSize(middle, 2 * half, 2 * half, 2 * half)).name() == hit;
+        }
+
+        private HitResult name() {
+            return SeenAgain.name(found, creature, now, given, world, far(world, eye, SeenAgain.place(now, given)), world);
+        }
+    }
+
+    @Test
+    void aTooltipNamesTheSeenWoodAndNotWhatIsOnTheWayToItsOwnPlace() {
+        final World world = new World().tree(FOOT, 12, EAST);
+        final BlockPos at = FOOT.above(8);
+        final Vec3 seen = middle(at).add(EAST.at(8.5));
+        final BlockPos beside = at.north();
+        world.put(beside, stone);
+        final Told told = Told.of(world, seen.add(0, 0, -3), seen);
+        assertEquals(beside, ((BlockHitResult) told.found).getBlockPos(), "Jade is right by itself");
+        is(at, Direction.NORTH, (BlockHitResult) told.name());
+        assertEquals(0, told.name().getLocation().distanceTo(told.now.getLocation()), NEAR);
+    }
+
+    @Test
+    void aTooltipNamesWhatIsSeenPastTheEmptyPlaceOfATrunk() {
+        final World world = new World().tree(FOOT, 12, EAST);
+        final Vec3 left = new Vec3(0.3, GROUND + 8.5, 0.5);
+        final Vec3 eye = left.add(0, 0, -3);
+        final Told sky = Told.of(world, eye, left);
+        assertEquals(FOOT.above(8), ((BlockHitResult) sky.found).getBlockPos(), "Jade is right by itself");
+        assertEquals(HitResult.Type.MISS, sky.name().getType());
+        world.put(FOOT.offset(0, 8, 1), stone);
+        is(FOOT.offset(0, 8, 1), Direction.NORTH, (BlockHitResult) Told.of(world, eye, left).name());
+    }
+
+    @Test
+    void aTooltipThatIsRightStaysAsItIs() {
+        final World world = new World().tree(FOOT, 12, EAST);
+        final Vec3 seen = middle(FOOT.above(8)).add(EAST.at(8.5));
+        final Told wood = Told.of(world, seen.add(0, 0, -3), seen);
+        assertEquals(FOOT.above(8), ((BlockHitResult) wood.found).getBlockPos());
+        assertSame(wood.found, wood.name());
+        // where no tree has a say, whatever was found stays
+        final World bare = new World().put(FOOT, stone);
+        final Told other = Told.of(bare, middle(FOOT).add(0, 0, -3), middle(FOOT)).found(new BlockHitResult(Vec3.ZERO, Direction.UP, BlockPos.ZERO, false));
+        assertSame(other.found, other.name());
+        // and the switch off, or the mixins out, leaves nothing to go by
+        assertNull(SeenAgain.place(wood.now, null));
+    }
+
+    @Test
+    void aTooltipNamesTheWaterBeforeTheSeenWood() {
+        final World world = new World().tree(FOOT, 12, EAST);
+        final BlockPos at = FOOT.above(8);
+        final Vec3 seen = middle(at).add(EAST.at(8.5));
+        final BlockPos before = at.offset(1, 0, -1);
+        world.put(before, Blocks.WATER.defaultBlockState());
+        final Told told = Told.of(world, seen.add(0, 0, -3), seen);
+        assertEquals(at, ((BlockHitResult) told.now).getBlockPos(), "a hand reaches through water");
+        assertEquals(before, ((BlockHitResult) told.name()).getBlockPos());
+    }
+
+    @Test
+    void aTooltipNamesACreatureOnlyWhereItIsBeforeWhatIsSeen() {
+        final World world = new World().tree(FOOT, 12, EAST);
+        final Vec3 seen = middle(FOOT.above(8)).add(EAST.at(8.5));
+        final Told told = Told.of(world, seen.add(0, 0, -3), seen);
+        // on the way to the trunk's own place, and out of the way to the wood that is seen
+        final Vec3 aside = new Vec3(0.6, seen.y, -0.3);
+        assertFalse(told.names(aside, 0.4));
+        assertTrue(told.names(seen.add(0, 0, -1.5), 0.4));
+        assertFalse(told.names(seen.add(0, 0, 1), 0.4), "it is behind the wood");
+        // Jade takes what is small for larger than it is
+        assertTrue(told.names(seen.add(0.3, 0, -1.5), 0.1));
+        assertFalse(told.names(seen.add(0.3, 0, -1.5), 0.2));
+        // where nothing is seen beside its place, Jade looked the right way
+        final Vec3 left = new Vec3(0.3, GROUND + 8.5, 0.5);
+        assertTrue(Told.of(world, left.add(0, 0, -3), left).names(aside, 0.4));
     }
 }
