@@ -42,7 +42,7 @@
     "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java", "suite/knack/src/main/java/dev/acemagex/knack/test/KnackRows.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
-    "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
+    "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayRows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayCost.java"] },
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "handandhearth": { "src": ["suite/handandhearth/src/main/java/dev/acemagex/handandhearth/command/HearthCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
@@ -250,7 +250,8 @@
         { "cmd": "/instinct tell <creature> <word> [true|false]", "does": "Tells a creature a word its file listens for, or takes it back.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct call <creature> [true|false]", "does": "You are its caller, for a file that comes when called; or nobody is.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct cost", "does": "What all minds took of the server's time in the last ten seconds.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|cost", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
+        { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|cost|way-blocks", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" },
+        { "cmd": "/instinct test way-cost", "does": "Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
       ]
     },
     {
