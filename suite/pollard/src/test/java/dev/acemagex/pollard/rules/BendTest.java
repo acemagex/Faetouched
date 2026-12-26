@@ -18,7 +18,7 @@ class BendTest {
     void nearTheGroundItIsAsSteepAsTheTreeLeans() {
         for (final double degrees : new double[] {1, 3, 5, 7}) {
             final Bend bend = Bend.of(new Lean(degrees, 1, 0), 8);
-            final double one = bend.between(1, 2).x;
+            final double one = bend.wood(1).slant(1).x;
             assertEquals(degrees, Math.toDegrees(Math.atan(one)), degrees * 0.02);
         }
     }
@@ -81,6 +81,6 @@ class BendTest {
         assertEquals(0.6 / -0.8, at.x / at.z, 1e-9);
         // two blocks of wood, one on the other, meet
         final Bend bend = Bend.of(lean, 8);
-        assertEquals(0, bend.at(3).add(bend.between(3, 4)).distanceTo(bend.at(4)), 1e-12);
+        assertEquals(0, bend.wood(3).high().distanceTo(bend.wood(4).low()), 1e-12);
     }
 }

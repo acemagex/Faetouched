@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.acemagex.pollard.client.lean.Leaning.Slant;
+import dev.acemagex.pollard.rules.Askew;
 import dev.acemagex.pollard.rules.Bend;
 import dev.acemagex.pollard.rules.Lean;
 import java.util.HashSet;
@@ -46,7 +46,7 @@ class FlatLightTest {
     private static final BlockPos AT = new BlockPos(3, 70, -5);
     private static final int BEFORE = LightTexture.pack(4, 13);
     /** Slanted both ways, so that no side lies on the edge of its block. */
-    private static final Slant SLANT = new Slant(Bend.of(new Lean(7, 0.6, -0.8), 8), 4);
+    private static final Askew ASKEW = Bend.of(new Lean(7, 0.6, -0.8), 8).wood(4);
 
     @BeforeAll
     static void theGamesRegistries() {
@@ -176,7 +176,7 @@ class FlatLightTest {
                 final FlatLight light = FlatLight.of(wood, world, AT);
                 for (final Direction to : Direction.Plane.HORIZONTAL) {
                     final BakedQuad upright = side(to, out);
-                    final BakedQuad slanted = Shear.moved(upright, SLANT::at);
+                    final BakedQuad slanted = Shear.moved(upright, ASKEW::slant);
                     final String which = to + ", " + out + " beyond its block, " + inside + " in it";
                     assertEquals(Set.of(out < 0 ? inside : BEFORE), drawn(world, upright), "upright, " + which);
                     assertEquals(Set.of(inside), drawn(world, slanted), "nothing to mend, " + which);
@@ -192,7 +192,7 @@ class FlatLightTest {
         final World world = new World(Blocks.OAK_LOG.defaultBlockState(), 0, Blocks.MAGMA_BLOCK.defaultBlockState());
         final BakedQuad upright = side(Direction.WEST, 0);
         assertEquals(Set.of(BEFORE), drawn(world, upright));
-        assertEquals(Set.of(BEFORE), drawn(world, FlatLight.of(world.wood, world, AT).on(Shear.moved(upright, SLANT::at), upright)));
+        assertEquals(Set.of(BEFORE), drawn(world, FlatLight.of(world.wood, world, AT).on(Shear.moved(upright, ASKEW::slant), upright)));
     }
 
     @Test
