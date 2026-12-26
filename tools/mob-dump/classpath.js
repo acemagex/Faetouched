@@ -3,7 +3,8 @@
 // copies of brigadier, guava, FML and NeoForge), so the list comes from Prism's
 // metadata for exactly this instance's versions, never from a folder scan:
 // NeoForge's patched classes first, then the renamed vanilla client, NeoForge's
-// universal jar, then the libraries of Minecraft 1.21.1, NeoForge 21.1.265 and
+// universal jar, then the libraries of Minecraft 1.21.1, the NeoForge that
+// mmc-pack.json names and
 // LWJGL 3.3.3, without natives and without the obfuscated vanilla main jar.
 // Exits 1 naming any jar that's missing.
 const fs = require('fs')
@@ -12,6 +13,8 @@ const path = require('path')
 const prism = path.join(process.env.APPDATA || '', 'PrismLauncher')
 const lib = path.join(prism, 'libraries')
 const meta = path.join(prism, 'meta')
+const pack = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mmc-pack.json'), 'utf8'))
+const neo = pack.components.find((c) => c.uid === 'net.neoforged').version
 
 /** `group:artifact:version[:classifier]` -> its path under libraries/. */
 function mavenPath(name) {
@@ -21,12 +24,12 @@ function mavenPath(name) {
 }
 
 const first = [
-  path.join(lib, 'net', 'neoforged', 'neoforge', '21.1.265', 'neoforge-21.1.265-client.jar'),
+  path.join(lib, 'net', 'neoforged', 'neoforge', neo, `neoforge-${neo}-client.jar`),
   path.join(lib, 'net', 'minecraft', 'client', '1.21.1-20240808.144430', 'client-1.21.1-20240808.144430-srg.jar'),
-  path.join(lib, 'net', 'neoforged', 'neoforge', '21.1.265', 'neoforge-21.1.265-universal.jar'),
+  path.join(lib, 'net', 'neoforged', 'neoforge', neo, `neoforge-${neo}-universal.jar`),
 ]
 const out = [...first]
-for (const f of ['net.minecraft/1.21.1.json', 'net.neoforged/21.1.265.json', 'org.lwjgl3/3.3.3.json']) {
+for (const f of ['net.minecraft/1.21.1.json', `net.neoforged/${neo}.json`, 'org.lwjgl3/3.3.3.json']) {
   const j = JSON.parse(fs.readFileSync(path.join(meta, f), 'utf8'))
   for (const l of j.libraries || []) {
     if (!l.name || /natives/.test(l.name)) continue

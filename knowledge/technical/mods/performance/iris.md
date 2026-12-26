@@ -37,7 +37,7 @@ Only the file names were checked, not their contents.
 ## Integration points
 
 - [Sodium](sodium.md): a `compat/sodium` package with about 20 mixins into Sodium's renderer and an `IrisConfig` class for Sodium's config.
-- Also has compat for Distant Horizons (not in the mod list; [tried 2026-12-25](../../../../reference/research/2026-12-25-distant-horizons.md#shaders): Chunks Fade In breaks the shaders beside it), and compat mixins for Immersive Engineering, Mekanism, Just Dire Things and Cable Facades, which are not in the pack.
+- Also has compat for Distant Horizons, which is on trial ([what was found](../../../../reference/research/2026-12-25-distant-horizons.md); with [a fix of ours](../../../../fixes/docs/far-land-shaders.md) for Chunks Fade In beside it), and compat mixins for Immersive Engineering, Mekanism, Just Dire Things and Cable Facades, which are not in the pack.
 
 ## Test pack
 

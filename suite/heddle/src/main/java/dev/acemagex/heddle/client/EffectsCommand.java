@@ -4,11 +4,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import dev.acemagex.heddle.client.effect.SpellEffects;
 import dev.acemagex.heddle.effect.EffectLayer;
 import dev.acemagex.heddle.effect.EffectMoment;
 import dev.acemagex.heddle.effect.LayeredEffect;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
@@ -52,7 +54,15 @@ final class EffectsCommand {
 
     private RequiredArgumentBuilder<CommandSourceStack, ResourceLocation> effect() {
         return Commands.argument("effect", ResourceLocationArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(
-                effects.layered().files().entrySet().stream().flatMap(e -> Stream.concat(Stream.of(e.getKey()), e.getValue().moments().keySet().stream().map(m -> m.in(e.getKey())))), b));
+                all().entrySet().stream().flatMap(e -> Stream.concat(Stream.of(e.getKey()), e.getValue().stream().map(m -> m.in(e.getKey())))), b));
+    }
+
+    /** The layered effects and the spell files, with their moments. */
+    private Map<ResourceLocation, Set<EffectMoment>> all() {
+        final Map<ResourceLocation, Set<EffectMoment>> out = new TreeMap<>();
+        effects.layered().files().keySet().forEach(id -> out.put(id, effects.layered().moments(id)));
+        effects.layered().spells().files().keySet().forEach(id -> out.put(id, effects.layered().moments(id)));
+        return out;
     }
 
     private int preview(final CommandContext<CommandSourceStack> c, final int gem, final int wood) {
@@ -60,7 +70,7 @@ final class EffectsCommand {
         if (gem < 0 || wood < 0) return fail(c, "a colour is six hex digits, such as 9b4dff");
         effects.readLive(true);
         effects.preview().show(id, 0xFF000000 | gem, 0xFF000000 | wood);
-        if (!effects.layered().has(id)) return say(c, "there is no layered effect " + id + " yet: it is shown once its file is saved");
+        if (!effects.layered().has(id)) return say(c, "there is no effect " + id + " yet: it is shown once its file is saved");
         return say(c, "showing " + id + " until /heddle effects stop; a saved file is shown at once");
     }
 
@@ -75,14 +85,25 @@ final class EffectsCommand {
     }
 
     private int list(final CommandContext<CommandSourceStack> c) {
-        final Map<ResourceLocation, LayeredEffect> all = new TreeMap<>(effects.layered().files());
-        if (all.isEmpty()) return say(c, "no layered effects");
-        all.forEach((id, e) -> say(c, id + (e.moments().isEmpty() ? "" : ": " + String.join(", ", e.moments().keySet().stream().map(EffectMoment::word).toList()))));
-        return all.size();
+        final Map<ResourceLocation, Set<EffectMoment>> all = all();
+        final SpellEffects spells = effects.layered().spells();
+        all.keySet().removeAll(spells.unplayable().keySet());   // named below, with why
+        all.forEach((id, has) -> say(c, id + (has.isEmpty() ? "" : ": " + String.join(", ", has.stream().map(EffectMoment::word).toList())) + (spells.files().containsKey(id) ? " (a spell file)" : "")));
+        spells.unplayable().forEach((id, why) -> say(c, id + " can't be played: " + why));
+        return all.isEmpty() && spells.unplayable().isEmpty() ? say(c, "no layered effects and no spell files") : Math.max(1, all.size());
     }
 
     private int cost(final CommandContext<CommandSourceStack> c) {
         final ResourceLocation id = c.getArgument("effect", ResourceLocation.class);
+        final SpellEffects spells = effects.layered().spells();
+        final ResourceLocation file = spells.has(id) ? id : EffectMoment.split(id).map(EffectMoment.Part::file).orElse(id);
+        if (spells.why(file).isPresent()) return fail(c, file + " can't be played: " + spells.why(file).get());
+        if (spells.files().containsKey(file)) {
+            spells.files().get(file).parts().forEach((m, p) -> {
+                if (file.equals(id) || m.in(file).equals(id)) say(c, m.in(file) + ": up to " + p.most() + " particles" + (p.length() > 0 ? ", made for " + p.length() + " ticks" : ""));
+            });
+            return 1;
+        }
         final LayeredEffect whole = effects.layered().files().get(id);
         if (whole != null && !whole.plain().isEmpty()) return cost(c, id.toString(), whole.plain(), 0);
         if (whole != null) {
@@ -90,7 +111,7 @@ final class EffectsCommand {
             return 1;
         }
         return EffectMoment.split(id).filter(p -> effects.layered().files().containsKey(p.file())).map(p -> cost(c, id.toString(),
-                effects.layered().files().get(p.file()).moments().getOrDefault(p.moment(), List.of()), p.moment().held() ? 200 : 0)).orElseGet(() -> fail(c, "there is no layered effect " + id));
+                effects.layered().files().get(p.file()).moments().getOrDefault(p.moment(), List.of()), p.moment().held() ? 200 : 0)).orElseGet(() -> fail(c, "there is no effect " + id));
     }
 
     private static int cost(final CommandContext<CommandSourceStack> c, final String name, final List<EffectLayer> layers, final int ticks) {

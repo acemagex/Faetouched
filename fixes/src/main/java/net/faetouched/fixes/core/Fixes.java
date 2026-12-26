@@ -160,6 +160,16 @@ public final class Fixes {
             "juxtui (inside Smooth Loading Screen) remembers whether its full version is installed instead of going "
                     + "through the whole list of mods for every picture of the interface");
 
+    /** Shaders beside Distant Horizons, found with the pack update of 2026-12-25. */
+    public static final Fix CHUNKSFADEIN_FAR_LAND_SHADERS = new Fix(
+            "chunksfadein_far_land_shaders",
+            Fix.Side.CLIENT,
+            Map.of("chunksfadein", List.of("3.0.30-1.21"), "iris", List.of("1.8.14-beta.1+mc1.21.1"),
+                    "distanthorizons", List.of("3.5.0")),
+            List.of(),
+            "Chunks Fade In adds nothing to the shader for far land while it is switched off; its empty pieces made Iris "
+                    + "turn all shaders off beside Distant Horizons");
+
     /**
      * Parked (B-111, the author's call of 2026-12-16): exact, but no measurable gain on top of
      * {@link #LITHO_PARAMETER_ORDER}, so it stays out of {@link #ALL} and its mixin is never listed. It is a copy of
@@ -301,8 +311,12 @@ public final class Fixes {
     public static final String IMMERSIVE_PORTALS_CORE_CONFIG = "imm_ptl.mixins.json";
     public static final Set<String> IMMERSIVE_PORTALS_PEARL = Set.of("common.collision.MixinThrownEnderPearl");
 
+    /** Chunks Fade In's config and its entry that {@link #CHUNKSFADEIN_FAR_LAND_SHADERS} takes out while the mod is off. */
+    public static final String CHUNKSFADEIN_CONFIG = "chunksfadein_dh.mixins.json";
+    public static final Set<String> CHUNKSFADEIN_FAR_LAND = Set.of("iris.DHTerrainTransformerMixin");
+
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
-    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
+    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR, CHUNKSFADEIN_FAR_LAND_SHADERS);
 
     /** A trial from 2026-12-23, and from 2026-12-24 at work from every start (the author's decision). */
     public static final Fix FLYWHEEL_HELPERS = new Fix(
@@ -334,7 +348,7 @@ public final class Fixes {
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
             CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
-            LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, UNIUM_DT_PREVIEW,
+            LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,

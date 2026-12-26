@@ -60,6 +60,7 @@ public final class Driver {
         if (scenes.contains("editor")) EditorScene.add(this);
         if (scenes.contains("cast")) CastScene.add(this);
         if (scenes.contains("cost")) CostScene.add(this);
+        if (scenes.contains("player")) PlayerScene.add(this);
         client(() -> {
             LOG.info("PROOF OVER");
             Minecraft.getInstance().stop();
