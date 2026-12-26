@@ -163,7 +163,7 @@ final class PhotonSpells implements SpellHook {
             final float size = where.scale();
             final Vector3f span = p.to().map(to -> to.subtract(p.at()).toVector3f()).orElse(null);
             final float far = span == null ? 0 : Math.max(1.0E-3F, span.length());
-            root.updatePos(p.at().toVector3f());
+            root.setWorldPosition(p.at().x, p.at().y, p.at().z);   // exact: a float is off by up to 1/64 of a block 300,000 blocks out
             root.updateRotation(new Quaternionf().rotationTo(UP, span == null || far <= 1.0E-3F ? p.way() : span.div(far)));
             root.updateScale(new Vector3f(size, span == null ? size : far, size));
         }

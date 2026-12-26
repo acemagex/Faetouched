@@ -1,13 +1,13 @@
 # Heddle
 
-Shared foundation library for the NeoForge 1.21.1 systems suite (`heddle`, package `dev.acemagex.heddle`, version `0.28.0`, network version `"11"`, MIT).
+Shared foundation library for the NeoForge 1.21.1 systems suite (`heddle`, package `dev.acemagex.heddle`, version `0.28.1`, network version `"11"`, MIT).
 
 Heddle defines cross-mod registries, hooks, and shared services so feature mods interoperate without depending on each other's internals and without embedding pack-specific content.
 
 ## Dependencies
 
 - **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`
-- **Optional:** KubeJS `>= 2101.7` (scripting plugin), Curios `>= 9.6` (worn equipment common hook), Photon `>= 2.2` & GeckoLib `>= 4.9` (client hooks)
+- **Optional:** KubeJS `>= 2101.7` (scripting plugin), Curios `>= 9.6` (worn equipment common hook), Photon `>= 2.2.14` & GeckoLib `>= 4.9` (client hooks)
 
 ## What Heddle Provides
 

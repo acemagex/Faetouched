@@ -9,6 +9,6 @@ displayName="Photon effects proof"
 [[dependencies.photonproof]]
 modId="photon"
 type="required"
-versionRange="[2.2.13,)"
+versionRange="[2.2.14,)"
 ordering="AFTER"
 side="CLIENT"

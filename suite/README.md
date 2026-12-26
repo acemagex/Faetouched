@@ -1,12 +1,12 @@
 # The Systems Suite
 
-A multi-project Gradle build (NeoForge `21.1.265`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods; a mod that is still an empty shell says so below. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
+A multi-project Gradle build (NeoForge `21.1.268`, Minecraft `1.21.1`, Gradle `9.2.1`, Java `21`, **MIT Licence**) producing standalone custom NeoForge mods; a mod that is still an empty shell says so below. Every mod is written to stand on its own without pack-specific content; all optional compile dependencies (KubeJS, Rhino, Photon, GeckoLib, LDLib2, Curios, Jade, EMI) resolve automatically from Modrinth Maven on any clean clone or CI runner.
 
 ## Mods in the Suite
 
 | Mod | ID | Version | Depends On | Canonical Docs | Summary |
 |---|---|---|---|---|---|
-| [Heddle](heddle/README.md) | `heddle` | `0.28.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects, spell files played in Photon |
+| [Heddle](heddle/README.md) | `heddle` | `0.28.1` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects, spell files played in Photon |
 | [Qualia](qualia/README.md) | `qualia` | `0.11.2` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.4` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.23.0` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
