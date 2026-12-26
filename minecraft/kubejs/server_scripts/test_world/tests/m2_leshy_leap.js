@@ -212,11 +212,11 @@ TEST_WORLD_TESTS['M2'] = {
       var from = { x: 3409.5, y: 151, z: 16.5, yaw: -90, moving: true, past: [] }, goal = { x: 3445.5, y: 151, z: 16.5 }, got = null
       lay(cases[0])
       var began = Date.now()
-      for (var i = 0; i < 20; i++) got = leshyLeap(leshyWorld(mob), from, goal)
+      for (var i = 0; i < 20; i++) got = leshyAtOnce(leshyLeap(leshyWorld(mob), from, goal))
       var yes = (Date.now() - began) / 20
       fill('3422 150 6 3455 150 26', 'minecraft:air')
       began = Date.now()
-      for (var k = 0; k < 20; k++) got = leshyLeap(leshyWorld(mob), from, goal)
+      for (var k = 0; k < 20; k++) got = leshyAtOnce(leshyLeap(leshyWorld(mob), from, goal))
       var no = (Date.now() - began) / 20
       data.cost = { found: yes, refused: no }
       check('cost', function () { return yes < 15 && no < 15 ? true : yes + ' and ' + no + ' ms' }, 'one look takes under 15 ms, found (' + yes.toFixed(1) + ') or refused (' + no.toFixed(1) + '); it looks every 5 ticks')

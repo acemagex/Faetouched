@@ -19,6 +19,11 @@ public final class Cost {
         LIVES[at]++;
     }
 
+    /** What the groups take beside their creatures' own. */
+    static void packs(final long nanos) {
+        NANOS[at] += nanos;
+    }
+
     static void thought() {
         THOUGHTS[at]++;
     }

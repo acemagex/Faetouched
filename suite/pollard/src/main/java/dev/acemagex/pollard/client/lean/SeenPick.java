@@ -93,6 +93,17 @@ public final class SeenPick {
         return given instanceof Hit;
     }
 
+    /** What the look gave, by the place where it is seen; none where blocks are drawn as they stand. */
+    @Nullable
+    static HitResult given() {
+        return given;
+    }
+
+    /** The hit on the block as it stands, whether a hand reaches it or not. */
+    static HitResult standing(final HitResult seen) {
+        return seen instanceof final Hit hit ? hit.stands : seen;
+    }
+
     // ---- the pick --------------------------------------------------------------------------------------------------
 
     static HitResult of(final BlockGetter level, final ClipContext ray, final HitResult own, final Trees trees) {
@@ -125,7 +136,7 @@ public final class SeenPick {
 
     /** The hit on the block as it stands, or none, as the game has it, where a hand doesn't reach that or the place that is seen. */
     private static HitResult reached(final HitResult seen, final Vec3 eye, final double reach) {
-        final HitResult stands = seen instanceof final Hit hit ? hit.stands : seen;
+        final HitResult stands = standing(seen);
         if (stands.getLocation().closerThan(eye, reach) && seen.getLocation().closerThan(eye, reach)) return stands;
         final Vec3 way = seen.getLocation().subtract(eye);
         return BlockHitResult.miss(seen.getLocation(), Direction.getNearest(way.x, way.y, way.z), BlockPos.containing(seen.getLocation()));

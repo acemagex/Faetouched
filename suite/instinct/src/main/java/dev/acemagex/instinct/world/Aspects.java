@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What a state holds, kept true in the world: laid on when it begins to hold, and taken off when it no longer does,
@@ -23,6 +24,12 @@ final class Aspects {
 
         void drop(Life life);
 
+        /** Why it can hold no longer, asked each tick; null while it can. */
+        @Nullable
+        default String lost(final Life life) {
+            return null;
+        }
+
         /** Each tick while it holds. */
         default void tick(final Life life, final Object value) {
         }
@@ -37,6 +44,8 @@ final class Aspects {
             @Override
             public void hold(final Life life, final Object value) {
                 pace(life, life.grown.tree().body.paces.get(String.valueOf(value)));
+                if (!value.equals(life.paced)) life.pacedAt = life.age;
+                life.paced = value;
             }
 
             /** A child grows up, and what quickened it is gone. */
@@ -63,9 +72,28 @@ final class Aspects {
                 life.box(0, 0);
             }
         });
-        // the ways allowed are what the way may look for; walking is all it does so far, so nothing is laid on
+        KNOWN.put("grip", new Aspect() {
+            @Override
+            public void hold(final Life life, final Object value) {
+                life.grip.take(life.whom(value));
+                life.unseen();
+            }
+
+            @Override
+            public String lost(final Life life) {
+                return life.grip.lost();
+            }
+
+            @Override
+            public void drop(final Life life) {
+                life.grip.letGo();
+                life.unseen();
+            }
+        });
+        // asked by way-finding, which walks, and looks for another way only where one is allowed
         KNOWN.put("ways", new Quiet());
         KNOWN.put("labels", new Quiet());
+        KNOWN.put("hunts", new Quiet()); // asked by its group: Packs
         KNOWN.put("own_goals", new Quiet() { // asked by the goal that holds the others still
             @Override
             public void drop(final Life life) {
@@ -96,10 +124,12 @@ final class Aspects {
         return KNOWN.get(name);
     }
 
+    private static final List<String> WAYS = List.of("walk", "leap", "climb");
+
     /** Why the game side cannot hold this yet, or null. */
     static String cannot(final String name, final Object value) {
         if (!KNOWN.containsKey(name)) return "\"" + name + "\" cannot be held in the game yet";
-        if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!"walk".equals(way)) return "a creature cannot " + way + " in the game yet";
+        if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!WAYS.contains(way)) return "a creature cannot " + way + " in the game yet";
         return null;
     }
 

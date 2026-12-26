@@ -17,6 +17,24 @@
     {"file":"haft_mend/bad-where.json","kind":"haft_mend","path":"$.where","keyword":"enum","expect":"a place mending is not done at"},
     {"file":"haft_mend/bad-bench-bare.json","kind":"haft_mend","path":"$","keyword":"required","expect":"a mend at a bench with nothing to do it with"},
     {"file":"haft_mend/bad-takes-nothing.json","kind":"haft_mend","path":"$.takes","keyword":"minimum","expect":"a mend that takes no time"},
-    {"file":"haft_mend/bad-mark.json","kind":"haft_mend","path":"$.mark","keyword":"required","expect":"a mark with no words"}
+    {"file":"haft_mend/bad-mark.json","kind":"haft_mend","path":"$.mark","keyword":"required","expect":"a mark with no words"},
+    {"file":"haft_piece/bad-no-place.json","kind":"haft_piece","path":"$","keyword":"required","expect":"a piece that goes nowhere"},
+    {"file":"haft_piece/bad-too-hard-no-tag.json","kind":"haft_piece","path":"$.too_hard","keyword":"pattern","expect":"a block where a tag of blocks belongs"},
+    {"file":"haft_piece/bad-speed.json","kind":"haft_piece","path":"$.mining_speed","keyword":"minimum","expect":"a speed below 0"},
+    {"file":"haft_build/bad-of-nothing.json","kind":"haft_build","path":"$.of","keyword":"minProperties","expect":"a tool of no pieces"},
+    {"file":"haft_build/bad-no-shape.json","kind":"haft_build","path":"$.of.head","keyword":"anyOf","expect":"a place that nothing fits"},
+    {"file":"haft_build/bad-makes-tag.json","kind":"haft_build","path":"$.makes","keyword":"pattern","expect":"a tag where one item belongs"},
+    {"file":"haft_part/bad-gap-no-chance.json","kind":"haft_part","path":"$.states[1].symptoms.gap","keyword":"required","expect":"a gap that does not say how often"},
+    {"file":"haft_part/bad-protection.json","kind":"haft_part","path":"$.states[1].symptoms.protection","keyword":"minimum","expect":"a protection below 0"},
+    {"file":"haft_piece/bad-against-share.json","kind":"haft_piece","path":"$.against.minecraft:fall","keyword":"maximum","expect":"more than all of a kind of damage"},
+    {"file":"haft_cause/bad-by-not-struck.json","kind":"haft_cause","path":"$.on","keyword":"const","expect":"a kind of damage where there is no blow"},
+    {"file":"haft_piece/bad-attributes-nothing.json","kind":"haft_piece","path":"$.attributes","keyword":"minProperties","expect":"attributes that add to none"},
+    {"file":"haft_piece/bad-against-nothing.json","kind":"haft_piece","path":"$.against","keyword":"minProperties","expect":"an against that stops nothing"},
+    {"file":"haft_piece/bad-pricks.json","kind":"haft_piece","path":"$.pricks","keyword":"minimum","expect":"a piece that heals who strikes it"},
+    {"file":"haft_trait/bad-gives-nothing.json","kind":"haft_trait","path":"$","keyword":"anyOf","expect":"a trait that gives nothing"},
+    {"file":"haft_trait/bad-no-when.json","kind":"haft_trait","path":"$","keyword":"required","expect":"a trait that does not say which pieces have it"},
+    {"file":"haft_trait/bad-no-name.json","kind":"haft_trait","path":"$","keyword":"required","expect":"a trait that a tooltip has no words for"},
+    {"file":"haft_trait/bad-places-nothing.json","kind":"haft_trait","path":"$.places","keyword":"anyOf","expect":"a trait at no place"},
+    {"file":"haft_trait/bad-against-share.json","kind":"haft_trait","path":"$.against.minecraft:fall","keyword":"anyOf","expect":"more than all of a kind of damage"}
   ]
 }

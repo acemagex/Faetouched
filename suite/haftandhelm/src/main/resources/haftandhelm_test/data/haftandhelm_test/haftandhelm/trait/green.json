@@ -1,0 +1,1 @@
+{ "format": 1, "name": "Weld", "places": ["lining"], "when": { "type": "item_is", "item": "minecraft:green_wool" }, "pricks": 2 }
