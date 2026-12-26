@@ -10,6 +10,7 @@ import dev.acemagex.instinct.core.show.Sheet;
 import dev.acemagex.instinct.core.show.Shot;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -100,6 +101,7 @@ public final class Shows {
         final int began;
         int layers;
         boolean near;
+        int anew;
         final Map<Integer, Eyed> pins = new LinkedHashMap<>();
         final Map<Integer, Eyed> around = new LinkedHashMap<>();
         /** The outlines it has. */
@@ -170,6 +172,11 @@ public final class Shows {
         }
         w.layers = ask.layers() & Layer.ALL;
         w.near = ask.near();
+        if (w.anew != ask.anew()) {
+            w.anew = ask.anew();
+            for (final Eyed e : w.pins.values()) e.sent = Shot.NONE;
+            for (final Eyed e : w.around.values()) e.sent = Shot.NONE;
+        }
         final Set<Integer> wanted = new HashSet<>(ask.pins());
         for (final Eyed e : List.copyOf(w.pins.values())) {
             if (wanted.contains(e.id)) continue;
@@ -305,10 +312,23 @@ public final class Shows {
     }
 
     private Known sheet(final Tree tree) {
-        return known.computeIfAbsent(tree, t -> {
-            final Sheet s = Sheet.of(t);
-            return new Known(s, ++numbers, s.write());
-        });
+        final Known has = known.get(tree);
+        if (has != null) return has;
+        forget();
+        final Sheet s = Sheet.of(tree);
+        final Known made = new Known(s, ++numbers, s.write());
+        known.put(tree, made);
+        return made;
+    }
+
+    /** Lets go of the outlines that nobody pinned goes by any more, as after other files were loaded. */
+    private void forget() {
+        final Set<Tree> used = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (final Watch w : watches.values()) for (final Eyed e : w.pins.values()) used.add(e.life.mind().tree());
+        known.keySet().removeIf(t -> !used.contains(t));
+        final Set<Integer> left = new HashSet<>();
+        for (final Known k : known.values()) left.add(k.number);
+        for (final Watch w : watches.values()) w.sheets.retainAll(left);
     }
 
     private static void send(final ServerPlayer who, final CustomPacketPayload what) {

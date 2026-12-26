@@ -13,6 +13,10 @@ cmd tp @s 0.5 -60 0.5 0 5
 shaders on
 settle 60
 sleep 10
+# a hill and the crown of a tree, for what goes along the ground
+cmd fill 12 -60 -40 20 -57 60 minecraft:dirt
+cmd fill 21 -60 -40 60 -53 60 minecraft:dirt
+cmd fill -20 -55 5 -14 -53 11 minecraft:oak_leaves[persistent=true]
 # a wall to see through, one to climb, and one to stand on
 cmd fill 6 -60 10 9 -56 10 minecraft:stone_bricks
 client summon faetouched:leshy 0.5 -60 12.5
@@ -43,7 +47,8 @@ cmd tp @s 0.5 -48 -26.5 0 28
 fly on
 sleep 2
 shot 05-senses-from-above
-cmd tp @s 30.5 -58 12.5 0 5
+cmd tp @s 38.5 -48 12.5 -60 25
+fly on
 sleep 2
 shot 06-area-edge
 fly off
@@ -83,7 +88,7 @@ shot 15-hounds
 client tag @e[type=faetouched:hound,tag=!n,limit=1] add h1
 client tag @e[type=faetouched:hound,tag=h1] add n
 client instinct show pin @e[type=faetouched:hound,tag=h1,limit=1]
-cmd tp @s 14.5 -60 -16.5 60 5
+cmd tp @s 9.5 -60 -16.5 60 5
 sleep 1
 shot 16-pack
 sleep 1

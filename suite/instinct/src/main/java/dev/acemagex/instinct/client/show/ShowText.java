@@ -151,7 +151,7 @@ final class ShowText {
 
     void render(final GuiGraphics to, final DeltaTracker time) {
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || view.shots.isEmpty()) return;
+        if (mc.level == null || view.shots.isEmpty() || mc.options.hideGui) return;
         final float part = time.getGameTimeDeltaPartialTick(false);
         for (final Map.Entry<Integer, Shot> e : view.shots.entrySet()) {
             final Entity who = mc.level.getEntity(e.getKey());

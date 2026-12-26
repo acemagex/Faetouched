@@ -17,6 +17,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -62,6 +63,8 @@ final class ShowLines {
     private static final int EDGE = 160;
     /** Blocks the ground may lie above or below its feet for a ring to follow it. */
     private static final double SLOPE = 12;
+    /** Blocks looked down through a tree for the ground, at the most. */
+    private static final int CROWN = 48;
     /** Ticks for which the edge of its land is kept as it was worked out. */
     private static final int KEPT = 40;
 
@@ -206,11 +209,19 @@ final class ShowLines {
             final double turn = Math.toRadians(who.getYRot() + from + (double) (to - from) * i / steps);
             final double x = who.getX() - Math.sin(turn) * radius;
             final double z = who.getZ() + Math.cos(turn) * radius;
-            final double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+            final double ground = ground(level, Mth.floor(x), Mth.floor(z));
             at[i] = new Vec3(x, (Math.abs(ground - who.getY()) <= SLOPE ? ground : who.getY()) + 0.15, z);
         }
         rings.add(at);
         ringColours.add(colour);
+    }
+
+    /** The height that the server calls the surface there, leaves passed over: a client is sent no such map, only the one that counts them. */
+    private static int ground(final ClientLevel level, final int x, final int z) {
+        final int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, top - 1, z);
+        while (at.getY() > level.getMinBuildHeight() && top - at.getY() < CROWN && !Heightmap.Types.MOTION_BLOCKING_NO_LEAVES.isOpaque().test(level.getBlockState(at))) at.move(0, -1, 0);
+        return at.getY() + 1;
     }
 
     /** Where the ground leaves the sphere it keeps to; for one that lives beneath, the sphere's middle. */
@@ -225,7 +236,7 @@ final class ShowLines {
                 final int x = Mth.floor(home.x + Math.cos(turn) * r);
                 final int z = Mth.floor(home.z + Math.sin(turn) * r);
                 if (!level.hasChunk(x >> 4, z >> 4)) break;
-                y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                y = ground(level, x, z);
                 r = Math.sqrt(Math.max(0, land.radius() * land.radius() - (y - home.y) * (y - home.y)));
             }
             at[i] = new Vec3(home.x + Math.cos(turn) * r, y + 0.15, home.z + Math.sin(turn) * r);

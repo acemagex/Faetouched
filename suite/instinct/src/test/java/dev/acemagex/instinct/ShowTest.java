@@ -134,6 +134,9 @@ class ShowTest {
             final Sheet s = Sheet.of(Creatures.tree(name));
             assertEquals(s, Sheet.read(s.write()));
         }
+        // a comparison of a comparison needs its brackets to be read again
+        final Sheet s = Sheet.of(Creatures.small("'states': {'a': {'says': 'a', 'stays': true, 'go': [{'to': 'b', 'when': '(n < 3) == yes and yes != (n >= 4)'}]}, 'b': {'says': 'b', 'most': 5, 'otherwise': 'a'}}"));
+        assertEquals(s, Sheet.read(s.write()));
     }
 
     private static final Choices.Words WORDS = new Choices.Words() {

@@ -10,6 +10,7 @@ import dev.acemagex.instinct.world.ShowNet;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -57,6 +58,10 @@ public final class ShowClient implements ShowNet.Client {
     /** The cosine of how far off the middle of the screen a pinned creature may be to be the one looked at. */
     private static final double LOOKS_AT = 0.995;
     private static final int MAY = 2;
+    /** Outlines kept before those that nothing shown goes by are let go of. */
+    private static final int SHEETS = 32;
+    /** Ticks between two askings for what could not be read. */
+    private static final int AGAIN = 100;
 
     private final ShowChoice choice = new ShowChoice();
     private final Set<Integer> pins = new LinkedHashSet<>();
@@ -65,6 +70,12 @@ public final class ShowClient implements ShowNet.Client {
     /** The pinned creature whose choices and ranges are shown: the one last looked at or pinned. */
     private int focus = -1;
     @Nullable private ShowNet.Ask sent;
+    /** Counts up whenever something told was thrown away, so that it is told again. */
+    private int anew;
+    private int unread = -AGAIN;
+    private int ticks;
+    private boolean might;
+    private boolean held;
     @Nullable private ClientLevel level;
     private final ShowLines lines = new ShowLines(this);
     private final ShowText text = new ShowText(this, lines);
@@ -120,14 +131,21 @@ public final class ShowClient implements ShowNet.Client {
             forget();
             level = mc.level;
         }
-        while (PIN.consumeClick()) key(mc, me);
+        ticks++;
+        boolean pressed = false;
+        while (PIN.consumeClick()) pressed = true; // a key held down clicks on and on
+        if (pressed && !held) key(mc, me);
+        held = PIN.isDown();
+        final boolean may = me.hasPermissions(MAY);
+        if (may && !might) sent = null; // refused before, or never asked
+        might = may;
         look(me);
         ask(me);
         text.tick();
     }
 
     private void ask(final LocalPlayer me) {
-        final ShowNet.Ask want = new ShowNet.Ask(choice.layers, choice.near, List.copyOf(pins));
+        final ShowNet.Ask want = new ShowNet.Ask(choice.layers, choice.near, List.copyOf(pins), anew);
         if (want.equals(sent) || nothing(want) && nothing(sent) || !me.hasPermissions(MAY) || !me.connection.hasChannel(want)) return;
         sent = want;
         PacketDistributor.sendToServer(want);
@@ -193,6 +211,7 @@ public final class ShowClient implements ShowNet.Client {
         else {
             pins.add(creature);
             shots.remove(creature); // what is known of it as one near is told anew
+            anew++;
             focus = creature;
             say(Component.translatable("instinct.show.pinned", name));
         }
@@ -212,6 +231,11 @@ public final class ShowClient implements ShowNet.Client {
     @Override
     public void sheet(final ShowNet.Sheet sheet) {
         try {
+            if (sheets.size() >= SHEETS) {
+                final Set<Integer> used = new HashSet<>();
+                for (final Shot s : shots.values()) if (s.values() != null) used.add(s.values().sheet());
+                sheets.keySet().retainAll(used);
+            }
             sheets.put(sheet.number(), Sheet.read(sheet.is()));
         } catch (final IOException ex) {
             LOG.warn("Instinct: a tree's outline could not be read: {}", ex.toString());
@@ -227,6 +251,9 @@ public final class ShowClient implements ShowNet.Client {
         } catch (final IOException | IndexOutOfBoundsException ex) {
             LOG.warn("Instinct: a look at a creature could not be read: {}", ex.toString());
             shots.remove(seen.creature());
+            if (ticks - unread < AGAIN) return;
+            unread = ticks;
+            anew++;
         }
     }
 
@@ -244,13 +271,14 @@ public final class ShowClient implements ShowNet.Client {
             case ShowNet.Told.REFUSED -> {
                 pins.clear();
                 shots.clear();
-                sent = new ShowNet.Ask(choice.layers, choice.near, List.of()); // it is not asked for again until something else is wanted
+                sent = new ShowNet.Ask(choice.layers, choice.near, List.of(), anew); // it is not asked for again until something else is wanted
                 say(Component.translatable("instinct.show.refused"));
             }
             case ShowNet.Told.STATUS -> status(me);
             case ShowNet.Told.OFF -> {
                 pins.clear();
                 shots.clear();
+                anew++;
                 choice.set(choice.layers, false);
                 me.displayClientMessage(Component.translatable("instinct.show.all_off"), false);
             }

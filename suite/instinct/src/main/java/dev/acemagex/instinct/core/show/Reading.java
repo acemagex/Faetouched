@@ -59,7 +59,7 @@ public final class Reading {
         final Map<String, Integer> left = new LinkedHashMap<>();
         for (final String n : sheet.since().values()) if (mind.left().containsKey(n)) left.put(n, mind.left().get(n));
         final Map<String, Integer> rests = new LinkedHashMap<>(mind.rests());
-        rests.values().removeIf(until -> until <= mind.t());
+        rests.entrySet().removeIf(e -> e.getValue() <= mind.t() || !mind.tree().states.containsKey(e.getKey()) || mind.tree().states.get(e.getKey()).rest == 0);
         return new Shot.Clocks(began, left, rests);
     }
 

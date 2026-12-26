@@ -95,7 +95,7 @@ final class ShowRows {
             if (watched) {
                 final ServerPlayer p = plot.players.get(0).player;
                 may(p, true);
-                minds.shows.ask(p, new ShowNet.Ask(Layer.ALL, true, plot.mobs.stream().map(Mob::getId).toList()));
+                minds.shows.ask(p, new ShowNet.Ask(Layer.ALL, true, plot.mobs.stream().map(Mob::getId).toList(), 0));
                 Rows.check(minds.shows.watched(), () -> "one who may looks on, and nobody does");
             }
         }).when("the fight to be over", FIGHT + 5, () -> {
@@ -144,7 +144,7 @@ final class ShowRows {
         final Rows.Plot plot = s.plot;
         final Mob[] husk = new Mob[1];
         final int[] looks = new int[1];
-        final Runnable ask = () -> minds.shows.ask(plot.players.get(0).player, new ShowNet.Ask(Layer.ALL, false, List.of(husk[0].getId())));
+        final Runnable ask = () -> minds.shows.ask(plot.players.get(0).player, new ShowNet.Ask(Layer.ALL, false, List.of(husk[0].getId()), 0));
         final Runnable still = () -> {
             Rows.check(!minds.shows.watched(), () -> "somebody still looks on");
             looks[0] = minds.shows.looks;
@@ -173,7 +173,7 @@ final class ShowRows {
             ask.run();
         }).after(10, () -> {
             looked.run();
-            minds.shows.ask(plot.players.get(0).player, new ShowNet.Ask(Layer.ALL, false, List.of()));
+            minds.shows.ask(plot.players.get(0).player, new ShowNet.Ask(Layer.ALL, false, List.of(), 0));
             still.run();
             ask.run();
         }).after(5, () -> {

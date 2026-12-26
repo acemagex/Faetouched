@@ -49,7 +49,7 @@ public record Sheet(String creature, List<String> names, int memory, Map<String,
         for (final Tree.State s : tree.states.values()) {
             states.put(s.name, new State(s.says == null ? "" : s.says, s.commits, s.most, s.needs, List.copyOf(s.ignores), ways(s.go), s.then == null ? null : ways(s.then), s.otherwiseAt));
         }
-        return new Sheet(tree.creature, List.copyOf(names), tree.memoryStart.size(), kinds, since, new LinkedHashMap<>(tree.numbers), ways(tree.anytime), states);
+        return new Sheet(tree.creature == null ? "" : tree.creature, List.copyOf(names), tree.memoryStart.size(), kinds, since, new LinkedHashMap<>(tree.numbers), ways(tree.anytime), states);
     }
 
     private static List<Way> ways(final List<Tree.Door> doors) {
@@ -59,7 +59,7 @@ public record Sheet(String creature, List<String> names, int memory, Map<String,
     public byte[] write() {
         final ByteArrayOutputStream all = new ByteArrayOutputStream();
         try (DataOutputStream out = new DataOutputStream(all)) {
-            out.writeUTF(creature == null ? "" : creature);
+            out.writeUTF(creature);
             Wire.list(out, names, out::writeUTF);
             out.writeShort(memory);
             Wire.map(out, kinds, out::writeUTF);

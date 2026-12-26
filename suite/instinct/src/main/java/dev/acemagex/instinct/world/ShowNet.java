@@ -37,11 +37,11 @@ public final class ShowNet {
 
     @Nullable public static volatile Client client;
 
-    /** All that a client wants to see, whole each time. No pin and not near: nothing any more. */
-    public record Ask(int layers, boolean near, List<Integer> pins) implements CustomPacketPayload {
+    /** All that a client wants to see, whole each time. No pin and not near: nothing any more. With another {@code anew} than before it has thrown away what it was told, and is told all of it again. */
+    public record Ask(int layers, boolean near, List<Integer> pins, int anew) implements CustomPacketPayload {
         public static final Type<Ask> TYPE = named("show_ask");
         static final StreamCodec<ByteBuf, Ask> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Ask::layers, ByteBufCodecs.BOOL, Ask::near,
-                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(PINS)), Ask::pins, Ask::new);
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(PINS)), Ask::pins, ByteBufCodecs.VAR_INT, Ask::anew, Ask::new);
 
         @Override
         public Type<Ask> type() {
