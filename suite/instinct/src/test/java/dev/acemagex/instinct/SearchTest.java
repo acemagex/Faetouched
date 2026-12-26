@@ -1,0 +1,642 @@
+package dev.acemagex.instinct;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.acemagex.instinct.tool.Bodies;
+import dev.acemagex.instinct.tool.Lands;
+import dev.acemagex.instinct.way.Body;
+import dev.acemagex.instinct.way.Floors;
+import dev.acemagex.instinct.way.Here;
+import dev.acemagex.instinct.way.Leg;
+import dev.acemagex.instinct.way.Line;
+import dev.acemagex.instinct.way.Route;
+import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Way;
+import dev.acemagex.instinct.way.Ways;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+/** Looking for a way over small drawn lands: each way of going, each limit of a body, and each reason why there is none. */
+class SearchTest {
+    /** All lands here are 48 blocks wide with their ground up to 20, so a body stands at y 20. */
+    private static final int WIDE = 48;
+    private static final int GROUND = 20;
+    private static final Body MAN = Bodies.humanoid();
+    private static final Body LESHY = Bodies.trial();
+
+    /** Flat ground, and on it (or in place of it) what {@code more} says: a kind, AIR, or 9 for "as it was". */
+    static Lands.Drawn flat(final Lands.Drawn more) {
+        return (x, y, z) -> {
+            final int m = more.at(x, y, z);
+            return m != 9 ? m : y < GROUND ? Floors.SOLID : Lands.AIR;
+        };
+    }
+
+    static Floors map(final Lands.Drawn land) {
+        return Lands.floors(land, WIDE, 48, WIDE);
+    }
+
+    private static Search.Ask ask(final double x0, final double z0, final double x1, final double z1) {
+        return new Search.Ask(x0, GROUND, z0, x1, GROUND, z1);
+    }
+
+    private static Route find(final Lands.Drawn land, final Body body, final Search.Ask ask) {
+        final Search s = new Search(map(land), body, ask);
+        assertEquals(Search.Now.DONE, s.work(Integer.MAX_VALUE));
+        return s.route();
+    }
+
+    private static Route find(final Lands.Drawn land, final Body body) {
+        return find(land, body, ask(8, 24, 40, 24));
+    }
+
+    private static List<String> ways(final Route r) {
+        return r.legs().stream().map(l -> l.way().name).distinct().toList();
+    }
+
+    private static final Lands.Drawn OPEN = flat((x, y, z) -> 9);
+
+    /** A wall across the land between x 23 and 26, but for what {@code gap} leaves open. */
+    private static Lands.Drawn wall(final int high, final Lands.Heights gap) {
+        return flat((x, y, z) -> x >= 23 && x < 26 && y >= GROUND && y < GROUND + high && gap.at(x, z) == 0 ? Floors.SOLID : 9);
+    }
+
+    private static final Lands.Heights NO_GAP = (x, z) -> 0;
+
+    // ---- on foot ----
+
+    @Test
+    void overOpenGroundItGoesStraight() {
+        final Route r = find(OPEN, LESHY, ask(8, 10, 40, 33));
+        assertTrue(r.found());
+        assertEquals(1, r.legs().size(), r.legs().toString());
+        assertEquals(Math.hypot(32, 23) / 0.3502, r.ticks(), 3);
+        assertEquals(0.3502, r.legs().get(0).pace());
+    }
+
+    @Test
+    void itGoesRoundAWall() {
+        final Route r = find(wall(5, (x, z) -> z > 40 ? 1 : 0), LESHY);
+        assertTrue(r.found());
+        assertTrue(r.legs().stream().anyMatch(l -> l.z1() >= 41.95), r.legs().toString());
+        assertEquals(List.of("walk"), ways(r));
+        r.legs().forEach(l -> SweptBy.free(wall(5, (x, z) -> z > 40 ? 1 : 0), LESHY, l));
+    }
+
+    @Test
+    void aGapMustBeAsWideAsItsBody() {
+        final Lands.Drawn one = wall(5, (x, z) -> z == 30 ? 1 : 0);
+        assertTrue(find(one, MAN).found());
+        assertEquals(Route.Why.TOO_FAR, find(one, LESHY).why(), "it looked to the edge of its map");
+        assertTrue(find(wall(5, (x, z) -> z == 30 || z == 31 ? 1 : 0), LESHY).found());
+    }
+
+    @Test
+    void itTakesABlockInItsStrideAndNoMore() {
+        assertEquals(List.of("walk"), ways(find(wall(1, NO_GAP), MAN)));
+        assertFalse(find(wall(2, NO_GAP), MAN).found());
+    }
+
+    @Test
+    void aSlabIsAHalfStepAndAFenceIsNone() {
+        final Body low = Body.walker("low", 0.6).pace("walk", 0.1, 1.8).step(0.6).drop(0).done();
+        assertFalse(find(wall(1, NO_GAP), low).found(), "a whole block is too high for it");
+        final Floors f = map(OPEN);
+        for (int cz = 0; cz < 3; cz++) { // two rows of half slabs across, then a whole block behind them: a stair
+            final Floors.Maker m = new Floors.Maker();
+            for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                m.add(x, z, 0, 4 * 16, Floors.SOLID);
+                if (x == 6 || x == 9) m.add(x, z, 4 * 16, 4 * 16 + 8, Floors.SOLID);
+                if (x == 7 || x == 8) m.add(x, z, 4 * 16, 5 * 16, Floors.SOLID);
+            }
+            f.set(1, 1, cz, m.done());
+        }
+        final Search s = new Search(f, low, ask(8.5, 24.5, 40.5, 24.5));
+        s.work(Integer.MAX_VALUE);
+        assertTrue(s.route().found());
+        for (int cz = 0; cz < 3; cz++) { // a fence in place of it, half a block higher than a block
+            final Floors.Maker m = new Floors.Maker();
+            for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                m.add(x, z, 0, 4 * 16, Floors.SOLID);
+                if (x == 7) m.add(x, z, 4 * 16, 4 * 16 + 24, Floors.SOLID, 6, 0, 10, 16);
+            }
+            f.set(1, 1, cz, m.done());
+        }
+        final Search over = new Search(f, MAN, ask(8.5, 24.5, 40.5, 24.5));
+        over.work(Integer.MAX_VALUE);
+        assertFalse(over.route().found());
+    }
+
+    @Test
+    void besideAThinPostThereIsRoom() {
+        // a corridor one wide with a post in its corner: whole columns say it is shut, its real shape does not
+        final Floors f = map(wall(5, (x, z) -> z == 24 ? 1 : 0));
+        final Floors.Maker m = new Floors.Maker();
+        for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+            m.add(x, z, 0, 4 * 16, Floors.SOLID);
+            if (x >= 7 && x < 10 && z != 8) m.add(x, z, 4 * 16, 9 * 16, Floors.SOLID);
+            if (x == 8 && z == 8) m.add(x, z, 4 * 16, 6 * 16, Floors.SOLID, 0, 0, 2, 2);
+        }
+        f.set(1, 1, 1, m.done());
+        final Search s = new Search(f, MAN, ask(8.5, 24.5, 40.5, 24.5));
+        s.work(Integer.MAX_VALUE);
+        assertTrue(s.route().found());
+    }
+
+    @Test
+    void itBendsDownUnderALowRoof() {
+        final Body crawls = Body.walker("crawls", 0.6).pace("crawl", 0.03, 0.9).pace("walk", 0.1, 1.8).done();
+        final Lands.Drawn shut = flat((x, y, z) -> x >= 20 && x < 30 && y >= GROUND + 1 && y < GROUND + 9 ? Floors.SOLID : 9);
+        final Body upright = Body.walker("upright", 0.6).pace("walk", 0.1, 1.8).drop(0).done();
+        assertFalse(find(shut, upright).found());
+        final Route r = find(shut, crawls);
+        assertTrue(r.found());
+        assertTrue(r.legs().stream().anyMatch(l -> l.pace() == 0.03 && l.room() == 1), r.legs().toString());
+        assertTrue(r.legs().stream().anyMatch(l -> l.pace() == 0.1), "and upright in the open");
+        assertTrue(r.ticks() > 10 / 0.03);
+    }
+
+    @Test
+    void itStepsOffAnEdgeAsDeepAsItMayAndNotDeeper() {
+        final Lands.Drawn three = flat((x, y, z) -> x >= 24 && y >= GROUND - 3 ? Lands.AIR : 9);
+        final Search.Ask down = new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND - 3, 24.5);
+        assertEquals(List.of("walk", "drop"), ways(find(three, MAN, down)));
+        assertFalse(find(flat((x, y, z) -> x >= 24 && y >= GROUND - 4 ? Lands.AIR : 9), MAN, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND - 4, 24.5)).found());
+        assertFalse(find(three, MAN, new Search.Ask(40.5, GROUND - 3, 24.5, 8.5, GROUND, 24.5)).found(), "but not up again");
+    }
+
+    // ---- water and what harms ----
+
+    private static Lands.Drawn river(final int deep) {
+        return flat((x, y, z) -> x < 20 || x >= 26 ? 9 : y < GROUND - deep ? Floors.SOLID : y < GROUND ? Floors.WATER : 9);
+    }
+
+    @Test
+    void itWadesAsDeepAsItMayAtAnEasierPace() {
+        final Route r = find(river(1), MAN);
+        assertTrue(ways(r).contains("wade"), r.legs().toString());
+        final Leg wet = r.legs().stream().filter(l -> l.way().name.equals("wade")).findFirst().orElseThrow();
+        assertEquals(0.1, wet.pace(), 1e-9);
+        assertFalse(find(river(2), MAN).found(), "deeper than half its height, and it does not swim");
+        assertFalse(find(river(1), MAN, new Search.Ask(8, GROUND, 24, 40, GROUND, 24, 0.75, Set.of("walk"), null, 20000)).found(), "and only where wading is allowed");
+        // a bed that goes down and up by a block at a time, so that nothing but the depth keeps it out
+        final Lands.Drawn shelving = (x, y, z) -> x >= 21 && x < 25 ? river(2).at(x, y, z) : river(1).at(x, y, z);
+        assertFalse(find(shelving, MAN).found());
+        assertTrue(find(shelving, Body.walker("tall", 0.6).pace("walk", 0.1, 1.95).wade(2).done()).found());
+    }
+
+    @Test
+    void itGoesOverADryBridgeWhereThatIsSooner() {
+        final Lands.Drawn bridge = (x, y, z) -> z == 28 && y < GROUND ? Floors.SOLID : river(1).at(x, y, z);
+        final Route r = find(bridge, MAN);
+        assertTrue(r.legs().stream().anyMatch(l -> l.z1() > 28), r.legs().toString());
+        // it may cut the corner through the water where that costs nothing, but the river is six wide
+        assertTrue(r.legs().stream().filter(l -> l.way().name.equals("wade")).mapToDouble(Leg::far).sum() < 3, r.legs().toString());
+        assertTrue(r.ticks() < find(river(1), MAN).ticks() - 5);
+    }
+
+    @Test
+    void itNeverTreadsOnWhatHarms() {
+        final Lands.Drawn strip = flat((x, y, z) -> x == 24 && y == GROUND - 1 && z < 40 ? Floors.HARM : 9);
+        final Route r = find(strip, MAN);
+        assertTrue(r.found());
+        assertTrue(r.legs().stream().anyMatch(l -> l.z1() >= 40.3), "round it: " + r.legs());
+        assertFalse(find(flat((x, y, z) -> x == 24 && y == GROUND - 1 ? Floors.HARM : 9), MAN).found());
+    }
+
+    @Test
+    void whoeverStandsInWhatHarmsGetsOutOfIt() {
+        final Lands.Drawn block = flat((x, y, z) -> x == 24 && z == 24 && y == GROUND - 1 ? Floors.HARM : 9);
+        assertTrue(find(block, MAN, ask(24.5, 24.5, 40.5, 24.5)).found(), "on what harms");
+        assertTrue(find(block, LESHY, ask(24, 24, 40, 24)).found(), "with one foot on it");
+        assertTrue(find(flat((x, y, z) -> x == 24 && z == 24 && y == GROUND ? Floors.HARM : 9), MAN, ask(24.5, 24.5, 40.5, 24.5)).found(), "in a fire");
+        // a field of it: out by the nearest edge, and then round it
+        final Lands.Drawn field = flat((x, y, z) -> x >= 10 && x < 38 && z >= 10 && z < 38 && y == GROUND - 1 ? Floors.HARM : 9);
+        final Route r = find(field, MAN, ask(11.5, 24.5, 42.5, 24.5));
+        assertTrue(r.found());
+        assertTrue(r.legs().stream().anyMatch(l -> l.x1() < 10), r.legs().toString());
+    }
+
+    @Test
+    void oneStepIntoTheWaterDoesNotSlowTheWholeWay() {
+        final Lands.Drawn shore = flat((x, y, z) -> x >= 40 && x < 46 && y == GROUND - 1 ? Floors.WATER : 9);
+        final Route r = find(shore, MAN, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.3, null, null, 20000));
+        assertTrue(r.found());
+        assertEquals(List.of("walk", "wade"), ways(r));
+        assertEquals(31.75 / 0.2, r.legs().get(0).ticks(), 1, r.legs().toString());
+    }
+
+    // ---- climbing, letting itself down, leaping ----
+
+    @Test
+    void itClimbsThreeAndNotFour() {
+        assertTrue(ways(find(wall(3, NO_GAP), LESHY)).containsAll(List.of("climb", "down")));
+        assertFalse(find(wall(4, NO_GAP), LESHY, new Search.Ask(8, GROUND, 24, 40, GROUND, 24, 0.75, Set.of("walk", "climb", "down"), null, 20000)).found());
+        assertFalse(find(wall(3, NO_GAP), LESHY, new Search.Ask(8, GROUND, 24, 40, GROUND, 24, 0.75, Set.of("walk", "climb"), null, 20000)).found(), "a way that is not allowed now is not taken");
+    }
+
+    @Test
+    void itDoesNotClimbWithoutRoomOverIt() {
+        final Lands.Drawn step = flat((x, y, z) -> x >= 24 && y < GROUND + 3 ? Floors.SOLID : 9);
+        final Search.Ask up = new Search.Ask(8, GROUND, 24, 40, GROUND + 3, 24);
+        assertTrue(find(step, LESHY, up).found());
+        final Lands.Drawn roofed = (x, y, z) -> y == GROUND + 5 && x < 24 ? Floors.SOLID : step.at(x, y, z);
+        assertFalse(find(roofed, LESHY, up).found(), "a roof over where it pulls itself up");
+    }
+
+    private static Lands.Drawn gorge(final int wide) {
+        return flat((x, y, z) -> x >= 20 && x < 20 + wide && y >= 3 ? Lands.AIR : 9);
+    }
+
+    @Test
+    void itLeapsWhereNothingElseLeads() {
+        final Route r = find(gorge(7), LESHY);
+        assertTrue(r.found());
+        assertEquals(1, r.legs().stream().filter(l -> l.way().name.equals("leap")).count(), r.legs().toString());
+        assertTrue(find(gorge(12), LESHY).found(), "as far as it can");
+        assertFalse(find(gorge(13), LESHY).found(), "too far for it");
+        assertFalse(find(gorge(7), MAN).found(), "nor has everyone legs for it");
+        final Lands.Drawn low = (x, y, z) -> y >= GROUND + 5 && y < GROUND + 8 && x >= 19 && x < 28 ? Floors.SOLID : gorge(7).at(x, y, z);
+        assertFalse(find(low, LESHY).found(), "a roof in the way of its arc");
+    }
+
+    @Test
+    void itLeapsOnlyWhereItCanRunUp() {
+        // a ledge two wide along a gorge, and the other side only far from where it begins: there it must leap straight over
+        final Lands.Drawn open = (x, y, z) -> y < 3 || y < GROUND && (x < 20 || x >= 28 && z >= 24) ? Floors.SOLID : Lands.AIR;
+        final Lands.Drawn walled = (x, y, z) -> x < 18 && y >= GROUND && y < GROUND + 9 ? Floors.SOLID : open.at(x, y, z);
+        final Search.Ask over = ask(19, 6, 40, 34);
+        assertTrue(ways(find(open, LESHY, over)).contains("leap"));
+        assertFalse(find(walled, LESHY, over).found(), "a wall behind it: no six blocks to run up");
+    }
+
+    @Test
+    void itClimbsThroughNothingAndLetsItselfDownThroughNothing() {
+        final Body cat = Body.walker("cat", 0.6).pace("walk", 0.2, 0.9).drop(0).way(new Ways.Climb(3, 20)).way(new Ways.Down(3, 15)).done();
+        // a cellar two high, its ceiling as high as the ledge at its end
+        final Lands.Drawn ledge = flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + 3 ? Floors.SOLID : 9);
+        final Search.Ask up = new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND + 3, 24.5);
+        assertTrue(find(ledge, cat, up).found());
+        assertFalse(find((x, y, z) -> x < 24 && y == GROUND + 2 ? Floors.SOLID : ledge.at(x, y, z), cat, up).found(), "a ceiling over its head");
+        // a floor three deeper that begins under a wall
+        final Lands.Drawn deeper = flat((x, y, z) -> x >= 24 && y >= GROUND - 3 ? Lands.AIR : 9);
+        final Search.Ask down = new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND - 3, 24.5);
+        assertTrue(find(deeper, cat, down).found());
+        assertFalse(find((x, y, z) -> x >= 24 && y >= GROUND ? Floors.SOLID : deeper.at(x, y, z), cat, down).found(), "a wall right before it");
+    }
+
+    @Test
+    void itWalksRoundUnlessThatIsMuchFarther() {
+        final Lands.Drawn near = (x, y, z) -> z >= 30 && y < GROUND ? Floors.SOLID : gorge(7).at(x, y, z);
+        assertEquals(List.of("walk"), ways(find(near, LESHY)), "a bridge a few steps aside");
+        final Lands.Drawn far = flat((x, y, z) -> x >= 20 && x < 27 && z >= 4 && y >= 3 ? Lands.AIR : 9);
+        final Route r = find(far, LESHY, ask(17, 44, 30, 44));
+        assertTrue(ways(r).contains("leap"), "round it is three times as long: " + r.legs());
+    }
+
+    @Test
+    void aLeapThatSavesLittleIsNotLookedFor() {
+        // the bridge makes the way a third longer: a leap would be sooner, and is found by whoever looks for them everywhere
+        final Lands.Drawn bridge = (x, y, z) -> z >= 36 && y < GROUND ? Floors.SOLID : gorge(7).at(x, y, z);
+        final Way leap = new Ways.Leap(4, 12, 4, 8, 6, 3.4, (far, up) -> 40);
+        final Route walks = find(bridge, Body.walker("leaper", 1.9).pace("run", 0.35, 3.4).way(leap).done());
+        final Route leaps = find(bridge, Body.walker("leaps wherever it can", 1.9).pace("run", 0.35, 3.4).way(leap).always().done());
+        assertEquals(List.of("walk"), ways(walks));
+        assertTrue(ways(leaps).contains("leap"), leaps.legs().toString());
+        assertTrue(leaps.ticks() < walks.ticks(), leaps.ticks() + " and " + walks.ticks());
+    }
+
+    @Test
+    void aDearWayIsToldTheSameWheneverItIsAskedFor() {
+        // it is asked at places that were looked at long before: what cuts them short must be what it was then
+        final Lands.Drawn wall = wall(5, NO_GAP);
+        final Map<List<Integer>, Integer> late = new HashMap<>();
+        final Map<List<Integer>, Integer> soon = new HashMap<>();
+        assertFalse(find(wall, probe(late).done()).found());
+        assertFalse(find(wall, probe(soon).always().done()).found());
+        assertTrue(late.size() > 50, "asked at " + late.size() + " places");
+        late.forEach((place, cuts) -> assertEquals(soon.get(place), cuts, "at " + place));
+    }
+
+    /** A body with a dear way that leads nowhere, and notes on how many sides walking is cut short where it is asked. */
+    private static Body.Maker probe(final Map<List<Integer>, Integer> cuts) {
+        return Body.walker("probes", 1.9).pace("run", 0.35, 3.4).drop(1).way(new Way("probe", false, true) {
+            @Override
+            protected void look(final Here here) {
+                int n = 0;
+                for (int d = 0; d < 8; d++) if (here.cut(d)) n++;
+                cuts.put(List.of(here.x, here.y, here.z), n);
+            }
+        });
+    }
+
+    @Test
+    void aNewKindOfWayIsOneMoreEntry() {
+        final Way burrows = new Way("burrow", false, false) {
+            @Override
+            protected void look(final Here here) {
+                for (int far = 4; far <= 8; far++) {
+                    final int ground = here.ground(here.x + far, here.z, here.y, 0);
+                    if (ground == here.y) here.offer(here.x + far, ground, here.z, 100);
+                }
+            }
+        };
+        final Body mole = Body.walker("mole", 0.8).pace("walk", 0.1, 0.8).way(burrows).done();
+        final Route r = find(wall(5, NO_GAP), mole);
+        assertTrue(r.found());
+        assertEquals(1, r.legs().stream().filter(l -> l.way() == burrows).count());
+        assertEquals(100, r.legs().stream().filter(l -> l.way() == burrows).findFirst().orElseThrow().ticks(), 1e-3);
+    }
+
+    @Test
+    void whoeverTurnsSlowlyTakesTheWayWithFewerCorners() {
+        // two rooms, and between them a passage with four corners and a straight one that is ten blocks farther
+        final Lands.Drawn rooms = flat((x, y, z) -> {
+            if (y < GROUND || y >= GROUND + 5) return 9;
+            final boolean room = z >= 10 && z < 30 && (x >= 4 && x < 10 || x >= 36 && x < 42);
+            final boolean corners = z == 12 && x >= 10 && x < 36 && (x <= 22 || x >= 26) || z == 16 && x >= 22 && x <= 26 || (x == 22 || x == 26) && z >= 12 && z <= 16;
+            return room || corners || z == 24 && x >= 10 && x < 36 ? 9 : Floors.SOLID;
+        });
+        final Search.Ask between = ask(6.5, 12.5, 40.5, 12.5);
+        final Route quick = find(rooms, Body.walker("quick", 0.6).pace("walk", 0.2, 1.8).turn(2).turns(0).done(), between);
+        final Route slow = find(rooms, Body.walker("slow", 0.6).pace("walk", 0.2, 1.8).turn(2).turns(1).done(), between);
+        assertTrue(quick.legs().stream().allMatch(l -> l.z1() < 18), quick.legs().toString());
+        assertTrue(slow.legs().stream().anyMatch(l -> l.z1() > 23), slow.legs().toString());
+    }
+
+    @Test
+    void aRouteTakesWhatItsMovesTake() {
+        final Route r = find(wall(3, NO_GAP), LESHY); // up one side, fifty ticks, and down the other, thirty-five
+        final double moves = r.legs().stream().filter(l -> !l.way().foot).mapToDouble(Leg::ticks).sum();
+        assertEquals(85, moves, 0.01, r.legs().toString());
+        final double foot = r.legs().stream().filter(l -> l.way().foot).mapToDouble(l -> l.far() / l.pace()).sum();
+        assertEquals(foot + moves, r.ticks(), 0.1);
+        final Route fell = find(flat((x, y, z) -> x >= 24 && y >= GROUND - 3 ? Lands.AIR : 9), MAN, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND - 3, 24.5));
+        assertEquals(1 / 0.2 + Ways.falls(3), fell.legs().stream().filter(l -> l.way().name.equals("drop")).findFirst().orElseThrow().ticks(), 0.01);
+    }
+
+    // ---- footing and steep ground ----
+
+    @Test
+    void itsLimbsMustFindFootholds() {
+        // a ledge two wide along a drop: its box has room there, two of its feet have none
+        final Lands.Drawn ledge = ledge(3);
+        final Search.Ask along = new Search.Ask(8, GROUND, 24, 40, GROUND, 24, 0.75, Set.of("walk"), null, 20000);
+        final Body wide = Body.walker("wide", 1.9).pace("walk", 0.1, 3).limb(1.2, 1.5, 0.5, 1, 1).limb(1.2, -1.5, 0.5, 1, 1).done();
+        final Body same = Body.walker("same", 1.9).pace("walk", 0.1, 3).done();
+        assertTrue(find(ledge, same, along).found());
+        // however deep the drop is: ground below its reach is none, whether it lies in the same cube of the map or not
+        for (int deep = 3; deep < GROUND - 1; deep++) assertFalse(find(ledge(deep), wide, along).found(), "the drop ends at " + deep);
+        assertTrue(find(ledge(GROUND - 1), wide, along).found(), "one block down it does reach");
+        assertTrue(find(OPEN, wide, along).found());
+        assertTrue(find(ledge, Body.walker("reaching", 1.9).pace("walk", 0.1, 3).limb(1.2, 1.5, 0.7, 1, 1).limb(1.2, -1.5, 0.7, 1, 1).done(), along).found(), "one that reaches to the ledge");
+    }
+
+    /** A ledge two wide, sixteen long, with a drop on both sides of it down to that height. */
+    private static Lands.Drawn ledge(final int deep) {
+        return flat((x, y, z) -> x >= 16 && x < 32 && (z < 23 || z >= 25) && y >= deep ? Lands.AIR : 9);
+    }
+
+    @Test
+    void aPlaceWithoutFootholdsOneWayMayHaveThemAnother() {
+        // onto a path one wide over nothing: come to slantwise its foot ahead hangs in the air, straight on it does not
+        final Lands.Drawn path = flat((x, y, z) -> x >= 24 && z != 24 && y >= 3 ? Lands.AIR : 9);
+        final Body b = Body.walker("one foot ahead", 0.6).pace("walk", 0.1, 1).limb(1.2, 0, 0.3, 1, 1).turns(0).done();
+        assertTrue(find(path, b, ask(10.5, 24.5, 40.5, 24.5)).found());
+        assertTrue(find(path, b, ask(10.5, 10.5, 40.5, 24.5)).found(), "from beside it");
+    }
+
+    @Test
+    void itGoesUpASteepSlopeAtItsOwnPace() {
+        final Lands.Drawn slope = (x, y, z) -> y < Math.min(40, Math.max(GROUND, x)) ? Floors.SOLID : Lands.AIR;
+        final Search.Ask up = new Search.Ask(8, GROUND, 24, 46, 40, 24);
+        final Body slow = Body.walker("slow", 0.8).pace("walk", 0.1, 1).pace("run", 0.3, 1).steep(new Line.Steep(6, 8, 2, 12), 0.1).done();
+        final Route r = find(slope, slow, up);
+        assertTrue(r.legs().stream().anyMatch(l -> l.pace() == 0.1 && l.y1() - l.y0() > 12), r.legs().toString());
+        assertTrue(r.legs().stream().anyMatch(l -> l.pace() == 0.3), "and runs on the flat");
+        assertEquals(1, find(slope, Body.walker("same", 0.8).pace("walk", 0.1, 1).pace("run", 0.3, 1).done(), up).legs().size());
+    }
+
+    @Test
+    void aSlopeTakenSlantwiseIsNoStaircase() {
+        final Lands.Drawn slope = (x, y, z) -> y < GROUND + Math.max(0, Math.min(20, x - 12)) ? Floors.SOLID : Lands.AIR;
+        final Route r = find(slope, LESHY, new Search.Ask(6, GROUND, 6, 42, GROUND + 20, 24));
+        assertTrue(r.found());
+        assertTrue(r.legs().size() <= 4, r.legs().toString());
+    }
+
+    @Test
+    void underALowRoofItsWayIsPulledStraightToo() {
+        final Body crawls = Body.walker("crawls", 0.6).pace("crawl", 0.03, 0.9).pace("walk", 0.1, 1.8).done();
+        final Lands.Drawn shut = flat((x, y, z) -> x >= 10 && x < 40 && y >= GROUND + 1 && y < GROUND + 9 ? Floors.SOLID : 9);
+        final Route r = find(shut, crawls, ask(8.5, 20.5, 42.5, 27.5));
+        assertTrue(r.found());
+        assertTrue(r.legs().size() <= 4, r.legs().toString());
+    }
+
+    @Test
+    void noLineIsSoLongThatLookingAtItTakesATick() {
+        final Search s = new Search(Lands.floors(OPEN, 112, 48, 112), MAN, new Search.Ask(8.5, GROUND, 24.5, 104.5, GROUND, 24.5));
+        s.work(Integer.MAX_VALUE);
+        assertTrue(s.route().found());
+        for (final Leg l : s.route().legs()) assertTrue(l.far() <= 64, "a line of " + l.far() + " blocks");
+        assertEquals(2, s.route().legs().size(), "and no more of them than it takes");
+    }
+
+    @Test
+    void aWholeNumberOfBlocksWideItStandsWhereItsBoxDoes() {
+        for (int wide = 1; wide <= 4; wide++) {
+            // right past an edge one deep: no hair of its box lies on the block above
+            final double x = 24 + wide / 2.0;
+            final double z = wide % 2 == 0 ? 24 : 24.5;
+            final Body b = Body.walker("whole", wide).pace("walk", 0.1, 1).done();
+            for (int far = 1; far <= 6; far++) {
+                final Route r = find(flat((px, y, pz) -> px >= 24 && y == GROUND - 1 ? Lands.AIR : 9), b, new Search.Ask(x - far, GROUND, z, x, GROUND - 1, z, 0.1, null, null, 20000));
+                assertTrue(r.found());
+                assertEquals(GROUND - 1, r.legs().get(r.legs().size() - 1).y1(), wide + " wide, from " + far + " blocks off");
+            }
+        }
+    }
+
+    @Test
+    void aFloorMayStandOutOfTheCubeBelow() {
+        // half a block out of it, as a slab or a fence on its topmost block does: from a stride above it that is still the ground
+        final Floors f = new Floors(0, 0, 0, 1, 3, 1);
+        final Floors.Maker low = new Floors.Maker();
+        final Floors.Maker high = new Floors.Maker();
+        for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+            low.add(x, z, 0, x < 8 ? 256 : 264, Floors.SOLID);
+            if (x < 8) high.add(x, z, 0, 24, Floors.SOLID);
+        }
+        f.set(0, 0, 0, low.done());
+        f.set(0, 1, 0, high.done());
+        f.set(0, 2, 0, Floors.Cube.AIR);
+        final Search s = new Search(f, Body.walker("strides", 0.6).pace("walk", 0.1, 1.8).drop(0).done(), new Search.Ask(5.5, 17.5, 8.5, 10.5, 16.5, 8.5));
+        s.work(Integer.MAX_VALUE);
+        assertTrue(s.route().found());
+    }
+
+    // ---- floors over floors ----
+
+    /** Two floors, the upper from y 30 on, and a ramp that leads from one to the other along the far side. */
+    static final Lands.Drawn STOREYS = (x, y, z) -> {
+        if (y < GROUND) return Floors.SOLID;
+        if (z >= 40 && z < 44 && x >= 10 && x < 24) return y < Math.min(30, GROUND + x - 10) ? Floors.SOLID : Lands.AIR;
+        return y == 28 || y == 29 ? Floors.SOLID : Lands.AIR;
+    };
+
+    @Test
+    void itFindsTheFloorAboveAndNotOnlyThePlaceOverIt() {
+        final Route up = find(STOREYS, MAN, new Search.Ask(30.5, GROUND, 10.5, 30.5, 30, 10.5));
+        assertTrue(up.found());
+        assertEquals(30, up.legs().get(up.legs().size() - 1).y1());
+        assertTrue(up.ticks() > 60 / 0.2, "by the ramp, far round: " + up.ticks());
+        final Route down = find(STOREYS, MAN, new Search.Ask(30.5, 30, 10.5, 30.5, GROUND, 10.5));
+        assertTrue(down.found());
+        assertEquals(GROUND, down.legs().get(down.legs().size() - 1).y1());
+    }
+
+    // ---- why there is no way ----
+
+    @Test
+    void itSaysWhyThereIsNoWay() {
+        // a room with walls all round it, well within the map
+        final Lands.Drawn room = flat((x, y, z) -> y >= GROUND && y < GROUND + 9 && Math.max(Math.abs(x - 12), Math.abs(z - 24)) == 6 ? Floors.SOLID : 9);
+        final Route in = find(room, MAN, ask(12.5, 24.5, 40.5, 24.5));
+        assertEquals(Route.Why.WALLED_IN, in.why());
+        assertFalse(in.legs().isEmpty(), "it leads as near as can be got to");
+        assertEquals(17.5, in.legs().get(in.legs().size() - 1).x1(), 0.51);
+
+        final Lands.Drawn pillar = flat((x, y, z) -> x == 40 && z == 24 && y < GROUND + 6 ? Floors.SOLID : 9);
+        final Search.Ask atop = new Search.Ask(12.5, GROUND, 24.5, 40.5, GROUND + 6, 24.5);
+        assertEquals(Route.Why.TOO_HIGH, find(pillar, MAN, atop).why());
+
+        final Search.Ask behind = new Search.Ask(8.5, GROUND, 24.5, 26.5, GROUND, 24.5, 3, null, null, 20000);
+        assertEquals(Route.Why.TOO_FAR, find(wall(9, NO_GAP), MAN, behind).why(), "behind a wall is not too high");
+
+        assertEquals(Route.Why.TOO_FAR, find(OPEN, MAN, new Search.Ask(12.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.75, null, null, 10)).why(), "after ten places");
+        assertEquals(Route.Why.TOO_FAR, find(OPEN, MAN, ask(12.5, 24.5, 90.5, 24.5)).why(), "beyond its map");
+        assertEquals(Route.Why.ADRIFT, find(OPEN, MAN, new Search.Ask(12.5, GROUND + 9, 24.5, 40.5, GROUND, 24.5)).why(), "in the air");
+        assertEquals(Route.Why.ADRIFT, find(room, MAN, ask(18.5, 24.5, 40.5, 24.5)).why(), "in a wall");
+
+        final Floors gone = map(OPEN);
+        for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) gone.set(1, y, z, Floors.Cube.GONE);
+        final Search s = new Search(gone, MAN, ask(8.5, 24.5, 40.5, 24.5));
+        s.work(Integer.MAX_VALUE);
+        assertEquals(Route.Why.NOT_LOADED, s.route().why());
+    }
+
+    @Test
+    void whatIsAskedMayLieBetweenTwoPlaces() {
+        // a body two wide stands on corners, and the middle of a block is farther from any than was asked
+        assertTrue(find(OPEN, LESHY, new Search.Ask(8, GROUND, 24, 40.5, GROUND, 24.5, 0.5, null, null, 20000)).found());
+        assertEquals(Route.Why.ADRIFT, find(OPEN, MAN, new Search.Ask(Double.NaN, GROUND, 24.5, 40.5, GROUND, 24.5)).why(), "nowhere at all");
+    }
+
+    // ---- a little at a time ----
+
+    @Test
+    void aLittleAtATimeItFindsTheSame() {
+        final Lands.Heights h = Lands.trial().get("terraces 3 high").apply(5);
+        final Floors f = Lands.floors(h, 112);
+        final Search.Ask ask = new Search.Ask(10, 72, 57, 82, 72, 67);
+        final Body body = Bodies.leshy();
+        final Search whole = new Search(f, body, ask);
+        assertEquals(Search.Now.DONE, whole.work(Integer.MAX_VALUE));
+        assertTrue(whole.route().found());
+        final Search bits = new Search(f, body, ask);
+        int calls = 0;
+        while (bits.work(50) == Search.Now.LOOKS) {
+            calls++;
+            if (calls == 20) {
+                final Route sofar = bits.route();
+                assertEquals(Route.Why.LOOKING, sofar.why());
+                assertFalse(sofar.legs().isEmpty(), "the best so far is at hand");
+            }
+        }
+        assertTrue(calls > 20, "it took " + calls + " calls");
+        assertEquals(whole.route(), bits.route());
+        assertEquals(whole.looked(), bits.looked());
+    }
+
+    @Test
+    void oneCallDoesNoMoreThanItIsAllowed() {
+        // a place is 32 columns read; only the last thing done in a call may go over, and with one place a call each thing is the last
+        final long largest = mostRead(1);
+        final long most = mostRead(50);
+        assertTrue(most <= 50 * 32 + largest, most + " columns in one call, " + largest + " for the largest thing done");
+        assertTrue(largest < 112 * 32, "one line across the whole land: " + largest);
+    }
+
+    /** The most columns read in any call, the last one too, in which the route is pulled straight. */
+    private static long mostRead(final int places) {
+        final Search s = new Search(Lands.floors(Lands.trial().get("terraces 3 high").apply(5), 112), Bodies.leshy(), new Search.Ask(10, 72, 57, 82, 72, 67));
+        long most = 0;
+        long before = 0;
+        Search.Now now = Search.Now.LOOKS;
+        while (now == Search.Now.LOOKS) {
+            now = s.work(places);
+            most = Math.max(most, s.read() - before);
+            before = s.read();
+            assertTrue(now == Search.Now.DONE || s.route().legs().size() <= 12);
+            assertTrue(s.read() - before < 112 * 32, "the route so far read " + (s.read() - before) + " columns");
+            before = s.read();
+        }
+        assertTrue(s.route().found());
+        return most;
+    }
+
+    @Test
+    void itReadsOnlyWhatItIsGivenAndAsksForTheRest() {
+        final Lands.Drawn land = wall(5, (x, z) -> z > 40 ? 1 : 0);
+        final Route known = find(land, LESHY);
+        final Floors f = new Floors(0, 0, 0, 3, 3, 3);
+        final Search s = new Search(f, LESHY, ask(8, 24, 40, 24));
+        final Set<List<Integer>> asked = new HashSet<>();
+        Search.Now now = s.work(100);
+        for (int i = 0; i < 1000 && now != Search.Now.DONE; i++) {
+            if (now == Search.Now.WANTS) {
+                final int[] c = s.wants();
+                assertTrue(asked.add(List.of(c[0], c[1], c[2])), "asked twice for one cube");
+                f.set(c[0], c[1], c[2], Lands.cube(land, c[0], c[1], c[2]));
+            }
+            now = s.work(100);
+        }
+        assertEquals(Search.Now.DONE, now);
+        assertEquals(known, s.route());
+        assertTrue(asked.size() < 27, "all of it, " + asked.size() + " cubes");
+    }
+
+    @Test
+    void landThatChangesWhileItIsLookedForEndsTheRouteThere() {
+        final Floors f = map(OPEN);
+        final Search s = new Search(f, MAN, ask(8.5, 24.5, 40.5, 24.5));
+        int guard = 0;
+        while (s.looked() < 25 && guard++ < 1000) s.work(1);
+        for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) f.set(1, y, z, Lands.cube(wall(9, NO_GAP), 1, y, z));
+        s.work(Integer.MAX_VALUE);
+        final Route r = s.route();
+        assertFalse(r.found());
+        assertTrue(r.legs().isEmpty() || r.legs().get(r.legs().size() - 1).x1() < 23, r.legs().toString());
+    }
+
+    /** The drawn blocks themselves say whether a box can be there: nothing of the map or the search is asked. */
+    static final class SweptBy {
+        static void free(final Lands.Drawn land, final Body body, final Leg l) {
+            final double half = body.wide / 2 - 1e-6;
+            for (double s = 0; s <= 1; s += 0.01) {
+                final double x = l.x0() + (l.x1() - l.x0()) * s;
+                final double z = l.z0() + (l.z1() - l.z0()) * s;
+                for (int bx = (int) Math.floor(x - half); bx <= Math.floor(x + half); bx++) for (int bz = (int) Math.floor(z - half); bz <= Math.floor(z + half); bz++) {
+                    assertEquals(Lands.AIR, land.at(bx, (int) (Math.max(l.y0(), l.y1()) + 1), bz), "a leg through a block at " + x + " " + z);
+                }
+            }
+        }
+    }
+}

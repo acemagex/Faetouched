@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
+import net.faetouched.fixes.fix.chunksfadein.ModSwitch;
 import net.faetouched.fixes.fix.signature.SignatureRepairExtension;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
@@ -94,6 +95,9 @@ public final class FixesMixinPlugin implements IMixinConfigPlugin {
             }
             if (d.active() && d.fix() == Fixes.IMMERSIVE_PORTALS_CROSSING_EVENTS) {
                 removeReplaced(d.fix(), Fixes.IMMERSIVE_PORTALS_CORE_CONFIG, Fixes.IMMERSIVE_PORTALS_PEARL);
+            }
+            if (d.active() && d.fix() == Fixes.CHUNKSFADEIN_FAR_LAND_SHADERS && ModSwitch.isOff(FMLPaths.CONFIGDIR.get())) {
+                removeReplaced(d.fix(), Fixes.CHUNKSFADEIN_CONFIG, Fixes.CHUNKSFADEIN_FAR_LAND);
             }
         }
     }
