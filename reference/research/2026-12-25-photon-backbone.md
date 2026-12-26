@@ -127,4 +127,14 @@ Read in Heddle 0.27.0 and Cantrip 0.15.0, after the author made Photon a require
 - The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris, and an empty world.
 - What a light, a trail or a beam costs, and many small emitters in place of four large ones. Photon's config grants the shadows of its lights up to 2 ms (`voxel_budget_ms`).
 - Effects by day. The editor under a real hand: the test sent its presses straight to the dropdown and its rows.
-- Whether an update to 2.2.14 changes any of this.
+- With Photon 2.2.14: the costs of section 5 again, trails with its new sampling between ticks, and its editor with a real spell file of before.
+
+# 8. Photon 2.2.14 and LDLib2 2.2.52 (2026-12-25)
+
+Read by comparing each jar's classes with the version before, and in Photon's source of 2.2.14 (commit 09fef42):
+
+- **Nothing that we name is gone.** Photon lost one class and two methods, inside its trails and its particle emitter, and LDLib2 nothing. The form of a saved effect stays 10.
+- **Each effect has an origin of its own** 4,096 blocks or more from the world's, in steps of 4,096, and is worked out around it. `updatePos` still takes a place as floats, 1/32 of a block apart at 300,000 blocks. Only `setWorldPosition` is exact, so Heddle 0.28.1 calls that one.
+- **An object from another mod holds its whole effect at the world's origin,** as before, unless its class overrides `shiftFxSpace`. The spell editor's Spell moment must, or its preview and Photon's own commands are less exact far out. Heddle hands Photon none of ours.
+
+**Seen** in the small client (NeoForge 21.1.268, Heddle 0.28.1; 103 checks, all held): the editor, the cast and the player as before; a flight 300,000 blocks out, off by nothing where a float would be off by 0.014; the gas vent of Multiblocked2 21.1.3 read from its file, turned by Create's shaft and drawn, its own screen, and its editor. With Photon's KilaGraph 21.1.0.20 beside Multiblocked2's 21.1.0.16 the game loads the newer. On GitHub, Cantrip's and Heddle's server rows passed with the same jars.

@@ -15,7 +15,7 @@ covers:
 ## What it adds
 
 - A visual effects library: particle and effect systems authored in an editor, which mods built on it can play.
-- It bundles KilaGraph 21.1.0.18; Multiblocked2 bundles 21.1.0.16 (`reference/mod-meta.json`). Which copy the game loads is unchecked in a log.
+- It bundles KilaGraph 21.1.0.20, and Multiblocked2 21.1.0.16; the game loads the newer one (seen 2026-12-25).
 
 ## Role in the pack
 
