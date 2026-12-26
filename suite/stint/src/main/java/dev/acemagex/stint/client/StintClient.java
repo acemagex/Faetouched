@@ -98,6 +98,8 @@ public final class StintClient {
             e.stepClient(dev.acemagex.stint.step.ChiselStep.ID, ChiselClient.INSTANCE);
             e.stepClient(dev.acemagex.stint.step.SoundStep.ID, SoundClient.INSTANCE);
         });
+        // 0.24.0: ahead of the game's own word to the server of the slot chosen
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Pre.class, e -> ToolInHand.INSTANCE.tick());
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, e -> {
             SetPropsClient.INSTANCE.tick();
             DriveClient.INSTANCE.tick();
@@ -169,6 +171,7 @@ public final class StintClient {
             DriveClient.INSTANCE.clear();
             RecallClient.INSTANCE.clear();
             CarveClient.INSTANCE.clear();
+            ToolInHand.INSTANCE.clear();
             TraceClient.INSTANCE.clear();
             ChiselClient.INSTANCE.clear();
             SoundClient.INSTANCE.clear();

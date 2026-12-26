@@ -1,0 +1,1 @@
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 1, "floor": "none", "placed_from": "minecraft:acacia_log", "sequence": "stint:test/tool" }

@@ -44,6 +44,7 @@ import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.data.Defs.TargetFile;
 import dev.acemagex.stint.data.Defs.YieldDef;
+import dev.acemagex.stint.data.HandRule;
 import dev.acemagex.stint.data.Readers;
 import dev.acemagex.stint.data.StintData;
 import dev.acemagex.stint.record.Rec;
@@ -120,6 +121,8 @@ public final class Engine implements Stints, StintRecords {
     private final Lives lives;
     /** 0.11.0: the finishes under way or waiting. */
     private final Finishes finishes;
+    /** 0.24.0: what each player at work held a moment ago. */
+    private final Hands<ItemStack> hands = new Hands<>(ItemStack::isSameItemSameComponents, ItemStack::copy);
     private Listener listener = new Listener() {
         @Override public void changed(final Rec r) { }
         @Override public void ended(final Rec r) { }
@@ -213,7 +216,8 @@ public final class Engine implements Stints, StintRecords {
     /** A begun step's shown data for the summary ({@code StepType.shown}), left out past {@code Summary.MAX_SHOWN} (4 KiB) as NBT. */
     public Optional<CompoundTag> shown(final Rec r, final int i) {
         final SequenceFile seq = sequenceOf(r);
-        if (seq == null || i >= seq.steps().size() || !begun(r.steps.get(i))) return Optional.empty();
+        if (seq == null || i >= seq.steps().size()) return Optional.empty();
+        if (!begun(r.steps.get(i))) return waits(r, seq, i);
         final Optional<ServerLevel> level = level(r);
         if (level.isEmpty()) return Optional.empty();
         final StepDef d = seq.steps().get(i);
@@ -244,6 +248,13 @@ public final class Engine implements Stints, StintRecords {
                 with.put(FINISH, finishes.light(r, seq));
                 t = Optional.of(with);
             }
+            // 0.24.0: what each act on it asks of the hand; left out where there is no room for it, since the server asks all the same
+            if (r.steps.get(i).state == StepState.PENDING && d.type().handAtEveryAct() && !d.hand().parts().isEmpty()) {
+                final CompoundTag with = t.map(CompoundTag::copy).orElseGet(CompoundTag::new);
+                HandRule.put(with, d.hand().sent());
+                if (nbtBytes(with) <= dev.acemagex.stint.net.Summary.MAX_SHOWN) t = Optional.of(with);
+                else if (shownKeyLogged.add(HandRule.KEY + " " + r.sequence + " " + d.id())) LOG.warn("Stint: step {} of {}: its needs do not fit beside what it shows, so the player is not told of the tool", d.id(), r.identity().asKey());
+            }
             if (t.isEmpty()) return t;
             final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             net.minecraft.nbt.NbtIo.write(t.get(), new java.io.DataOutputStream(out));
@@ -258,6 +269,16 @@ public final class Engine implements Stints, StintRecords {
         } finally {
             c.close();
         }
+    }
+
+    /** 0.24.0: of an open step that has not begun, for want of its tool, say: what each act on it asks of the hand. */
+    private Optional<CompoundTag> waits(final Rec r, final SequenceFile seq, final int i) {
+        final StepDef d = seq.steps().get(i);
+        if (!d.type().handAtEveryAct() || d.hand().parts().isEmpty() || !Progress.open(seq.optionals(), states(r)).contains(i)) return Optional.empty();
+        final CompoundTag t = new CompoundTag();
+        t.putBoolean(HandRule.WAITS, true);
+        HandRule.put(t, d.hand().sent());
+        return nbtBytes(t) <= dev.acemagex.stint.net.Summary.MAX_SHOWN ? Optional.of(t) : Optional.empty();
     }
 
     private final Set<String> shownKeyLogged = new java.util.HashSet<>();
@@ -1338,6 +1359,9 @@ public final class Engine implements Stints, StintRecords {
         } else if (player.isEmpty()) {
             return new ActResult.Refused(Component.translatable("stint.act.wrong_type", step));
         }
+        // 0.24.0: before the step hears of the act, so nothing is cut, counted or failed by it
+        final Optional<Component> lacks = player.flatMap(p -> lacks(d, p));
+        if (lacks.isPresent()) return new ActResult.Refused(lacks.get());
         player.ifPresent(p -> sessions.touch(p, r));
         try {
             notice.taken(r, d, player, act);
@@ -1346,6 +1370,20 @@ public final class Engine implements Stints, StintRecords {
         }
         call(r, seq, i, player, c -> actRaw(type, c, act, source));
         return new ActResult.Taken();
+    }
+
+    /**
+     * 0.24.0: why this player's act on a step that asks again at each ({@link StepType#handAtEveryAct}) is refused: what the
+     * step's needs say of the stack in their hand. Empty when it will do, or when what they held a moment ago did ({@link Hands}).
+     */
+    private Optional<Component> lacks(final StepDef d, final ServerPlayer p) {
+        if (!d.type().handAtEveryAct() || d.hand().parts().isEmpty()) return Optional.empty();
+        final Optional<Component> no = lacks(d, p, p.getMainHandItem());
+        return no.isPresent() && hands.lately(p.getUUID(), server.getTickCount(), Hands.late(p.connection.latency())).stream().anyMatch(s -> lacks(d, p, s).isEmpty()) ? Optional.empty() : no;
+    }
+
+    private static Optional<Component> lacks(final StepDef d, final ServerPlayer p, final ItemStack held) {
+        return d.hand().lacks(RuleContext.of(p.serverLevel()).actor(p).item(held).build());
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -1405,6 +1443,9 @@ public final class Engine implements Stints, StintRecords {
         zones.tick();
         lives.tick();
         if (!playing.isEmpty()) endChoreographies(now);
+        final int tick = server.getTickCount();
+        hands.forget(tick);
+        sessions.each(p -> hands.see(p.getUUID(), p.getMainHandItem(), tick));
         // 0.11.0: last, and each caught by itself: it breaks blocks, which other mods hear
         finishes.tick();
     }
@@ -1449,6 +1490,16 @@ public final class Engine implements Stints, StintRecords {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void endedRaw(final StepType type, final Ctx c, final ResourceLocation id) {
         type.choreographyEnded(c, id);
+    }
+
+    /** After a /reload, once the new data is in place: what was sent of the old is sent again. */
+    public void afterReload() {
+        lives.afterReload();
+        // 0.24.0: a step's needs may name another tool now, and a client asks what it was last sent
+        for (final Rec r : List.copyOf(file().all())) {
+            final SequenceFile seq = r.released ? null : sequenceOf(r);
+            if (seq != null && Progress.open(seq.optionals(), states(r)).stream().anyMatch(i -> seq.steps().get(i).type().handAtEveryAct())) listener.changed(r);
+        }
     }
 
     /** 0.2.0: a step changed the record's props: saved, and sent with the tick's summaries. */
@@ -1597,13 +1648,44 @@ public final class Engine implements Stints, StintRecords {
      * Asked of the piece alone, never of the world: it is asked while a chunk is made ready to send.
      */
     public boolean takes(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        return workFile(piece).isPresent() || takers().stream().anyMatch(tf -> Placed.fits(tf.pieces(), piece));
+    }
+
+    private List<TargetFile> takers() {
         final StintData now = data();
         Takers t = takers;
         if (t.of() != now) {
             t = new Takers(now, now.asked().stream().filter(Engine::forPieces).toList());
             takers = t;
         }
-        return workFile(piece).isPresent() || t.files().stream().anyMatch(tf -> Placed.fits(tf.pieces(), piece));
+        return t.files();
+    }
+
+    /**
+     * 0.24.0: what a right-click on this piece, with no stint on it, asks of the hand at every act that follows: of the step it
+     * begins, or of the one its stint stands at. As texts for a client ({@link HandRule#sent}); empty for nothing, and when
+     * files that ask as much of the piece differ in it.
+     */
+    public List<String> tool(final dev.acemagex.stint.work.Workpiece.Entity piece) {
+        final Optional<TargetFile> own = workFile(piece);
+        if (own.isPresent()) return tool(own.get(), piece.work().map(Engine::standsAt));
+        final List<TargetFile> fit = takers().stream().filter(tf -> Placed.fits(tf.pieces(), piece)).toList();
+        // which of equal files takes it, their kinds say from the world, which is not asked here
+        return HandRule.agreed(fit.stream().filter(tf -> tf.pieces().asks() == fit.getFirst().pieces().asks()).map(tf -> tool(tf, Optional.empty())).toList());
+    }
+
+    private List<String> tool(final TargetFile tf, final Optional<String> at) {
+        final SequenceFile seq = data().sequence(tf.sequence()).orElse(null);
+        final int i = seq == null ? -1 : at.map(seq::index).orElse(0);
+        return i >= 0 && seq.steps().get(i).type().handAtEveryAct() ? seq.steps().get(i).hand().sent() : List.of();
+    }
+
+    /** The first step of a saved record that is not done. */
+    private static String standsAt(final CompoundTag work) {
+        for (final net.minecraft.nbt.Tag t : work.getList("steps", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            if (((CompoundTag) t).getString("state").equals("pending")) return ((CompoundTag) t).getString("id");
+        }
+        return "";
     }
 
     private static boolean forPieces(final TargetFile tf) {

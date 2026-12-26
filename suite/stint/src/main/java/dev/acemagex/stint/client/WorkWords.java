@@ -2,18 +2,22 @@ package dev.acemagex.stint.client;
 
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.client.ClientRecord;
+import dev.acemagex.stint.api.client.ClientStep;
+import dev.acemagex.stint.data.HandRule;
 import dev.acemagex.stint.step.CarveStep;
 import dev.acemagex.stint.work.Workpiece.Next;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Which words stand beside a piece of work the player looks at (0.22.0): that a right-click starts it, or takes it up again,
- * and while they carve, that the chip can be changed. Each is gone once it is done. Rules only, asked by {@link BesideWork}.
+ * and while they carve, that the chip can be changed. Each is gone once it is done. Before all of them comes the tool the
+ * carving asks for, while the player holds something else (0.24.0). Rules only, asked by {@link BesideWork}.
  */
 final class WorkWords {
 
-    enum Say { NOTHING, START, GO_ON, SIZE }
+    enum Say { NOTHING, START, GO_ON, SIZE, TOOL }
 
     /**
      * What a client knows of the work looked at.
@@ -31,11 +35,10 @@ final class WorkWords {
         static Work of(final Optional<Next> next, final Optional<ClientRecord> record, final UUID player) {
             final Optional<ClientRecord> r = record.filter(x -> !x.released());
             final boolean mine = r.filter(x -> x.holders().contains(player)).isPresent();
-            // a step's shown data reaches a client from its beginning on
             final boolean carving = r.stream().flatMap(x -> x.steps().stream())
-                    .anyMatch(s -> s.type().equals(CarveStep.ID) && s.state() == StepState.PENDING && s.shown().isPresent());
+                    .anyMatch(s -> s.type().equals(CarveStep.ID) && s.state() == StepState.PENDING && HandRule.begun(s.shown()));
             final boolean waiting = r.stream().flatMap(x -> x.steps().stream()).filter(s -> s.state() == StepState.PENDING).findFirst()
-                    .filter(s -> s.type().equals(CarveStep.ID) && s.shown().isEmpty()).isPresent();
+                    .filter(s -> s.type().equals(CarveStep.ID) && !HandRule.begun(s.shown())).isPresent();
             return new Work(next.isPresent(), next.orElse(Next.NOTHING), r.isPresent(), carving, waiting, mine, !mine && r.filter(x -> !x.holders().isEmpty()).isPresent());
         }
     }
@@ -44,15 +47,29 @@ final class WorkWords {
     }
 
     /**
+     * What the work looked at asks of the hand (0.24.0), as the server sent it: the carving that is open, or that comes next in
+     * the stint under way; with none under way, what a right-click on the piece would begin or go on with.
+     */
+    static List<String> tool(final Optional<List<String>> piece, final Optional<ClientRecord> record) {
+        final Optional<ClientRecord> r = record.filter(x -> !x.released());
+        if (r.isEmpty()) return piece.orElse(List.of());
+        return r.get().steps().stream().filter(s -> s.type().equals(CarveStep.ID) && s.state() == StepState.PENDING)
+                .map(ClientStep::shown).flatMap(Optional::stream).findFirst().map(HandRule::get).orElse(List.of());
+    }
+
+    /**
      * With no stint there, a workpiece says what the server told of it. Blocks of the world say nothing until their carving has
      * begun: a client is not told that a target file is for them.
      *
      * @param lifting whether a right-click would lift the piece off, sneaking with an empty hand: then it does neither, while
      *                the wheel goes on changing the chip
+     * @param lacks whether the player holds something else than {@link #tool} asks for: then that is what they need to know first
      */
-    static Say of(final Work w, final boolean sizeKnown, final boolean lifting) {
+    static Say of(final Work w, final boolean sizeKnown, final boolean lifting, final boolean lacks) {
         final Say say = of(w, sizeKnown);
-        return lifting && say != Say.SIZE ? Say.NOTHING : say;
+        if (lacks && w.mine() && w.carving()) return Say.TOOL;
+        if (lifting && say != Say.SIZE) return Say.NOTHING;
+        return lacks && say != Say.NOTHING ? Say.TOOL : say;
     }
 
     private static Say of(final Work w, final boolean sizeKnown) {
