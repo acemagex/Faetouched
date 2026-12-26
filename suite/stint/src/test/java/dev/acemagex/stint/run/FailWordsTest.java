@@ -38,7 +38,7 @@ class FailWordsTest {
     }
 
     private static StepDef with(final StepType<?, ?, ?> type, final Object settings) {
-        return new StepDef("carve", ResourceLocation.parse("test:it"), type, settings, false, Optional.empty(), OnFail.FAIL_STINT, Optional.empty(), List.of(), Optional.empty(), Optional.empty());
+        return new StepDef("carve", ResourceLocation.parse("test:it"), type, settings, false, Optional.empty(), OnFail.FAIL_STINT, Optional.empty(), dev.acemagex.stint.data.HandRule.NONE, List.of(), Optional.empty(), Optional.empty());
     }
 
     private static String said(final StepDef d, final StepReason how) {
