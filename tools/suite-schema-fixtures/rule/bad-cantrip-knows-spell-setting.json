@@ -1,0 +1,5 @@
+{
+  "type": "cantrip:knows_spell",
+  "spell": "x:s",
+  "known": true
+}

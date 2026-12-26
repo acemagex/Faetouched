@@ -3,7 +3,7 @@
   "gem": "cantrip_test:j4",
   "tags": [
     "cantrip_test:ritualism",
-    "cantrip:zone",
+    "cantrip:pool",
     "cantrip:poison"
   ],
   "damage_types": [
@@ -22,7 +22,7 @@
   },
   "recharge": "cantrip_test:heavy",
   "cast": {
-    "piece": "cantrip:zone",
+    "piece": "cantrip:pool",
     "each_pulse": [
       {
         "piece": "cantrip:damage"
@@ -33,7 +33,7 @@
     "cast": {
       "sound": "cantrip:none"
     },
-    "zone": {
+    "pool": {
       "sound": "minecraft:block.brewing_stand.brew",
       "effect": "cantrip_test:mire"
     }

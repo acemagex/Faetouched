@@ -10,6 +10,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ByIdMap;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * How a spell or an element looks and sounds ({@code look}, 0.9.0): for each moment a sound and an effect, each left out
@@ -20,9 +21,22 @@ import net.minecraft.util.ByIdMap;
  */
 public record Look(Map<Moment, Cue> cues, Optional<ResourceLocation> item) {
 
-    /** As it leaves the hand; on its way; where it lands; while a zone lies; when it breaks a creature. */
+    /** As it leaves the hand; on its way; where it lands; while a zone lies; when it breaks a creature; while it is wound up;
+     *  while a pool lies. */
     public enum Moment {
-        CAST, TRAVEL, HIT, ZONE, BREAK;
+        CAST("release"), TRAVEL("flight"), HIT("impact"), ZONE("linger"), BREAK(null), CHARGE("charge"), POOL("linger");
+
+        /** Heddle's word for it in an effect file that holds a spell's moments; none for a break, which is no part of the cast. */
+        private final @Nullable String part;
+
+        Moment(final @Nullable String part) {
+            this.part = part;
+        }
+
+        /** This moment of a whole effect (`"look": { "effect" }`, 0.14.0), where such a one has it. */
+        Optional<ResourceLocation> of(final ResourceLocation whole) {
+            return Optional.ofNullable(part).map(p -> whole.equals(NOTHING) ? NOTHING : whole.withSuffix("/" + p));
+        }
 
         static final StreamCodec<ByteBuf, Moment> CODEC = ByteBufCodecs.idMapper(ByIdMap.continuous(Moment::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO), Moment::ordinal);
 
