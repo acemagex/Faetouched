@@ -6,8 +6,9 @@ import java.util.List;
 /**
  * Takes a body's whole box along a straight line in thought: it must find ground at most a stride up or down all the way, room to
  * stand and to be lifted by each step, and, where it is asked, a foothold for every limb. The land under the box is looked at
- * wherever one of its edges comes to another block, so no corner is cut unseen; footing, and things that fill only a part of their
- * block, every eighth of a block. Holds what it found of the last line; one for each search or follower, since it is not shared.
+ * wherever one of its edges comes to another block, or to where a thing begins or ends that fills only a part of its block: so
+ * nothing is passed over unseen, and a line that can be gone can be gone from any point along it. Footing is looked at every eighth
+ * of a block. Holds what it found of the last line; one for each search or follower, since it is not shared.
  */
 final class Sweep {
     /** Looks in a block. */
@@ -15,14 +16,17 @@ final class Sweep {
     private static final double HAIR = 1e-6;
     /** What does harm is kept half a block beneath its feet. */
     private static final int HARM_NEAR = 8;
-    /** A stretch shorter than this many looks is no leg of its own. */
+    /** Where it stands in what harms, it may go so many blocks through that to get out of it: a step to any side. */
+    private static final double FLEES = 1.5;
+    /** How far before a step one move ends that may not take it. */
+    private static final double SHY = 0.002;
+    /** A faster stretch shorter than this many looks is no leg of its own. */
     private static final int SHORT = FINE;
 
     final Floors land;
     final Going going;
     private final double half;
     private final Floors.Column col = new Floors.Column();
-    private final double[] box = new double[4];
 
     /** The cube that was missing in the last look, or -1. */
     int wants = -1;
@@ -33,7 +37,18 @@ final class Sweep {
     boolean harm;
     boolean end;
     boolean gone;
-    private boolean odd;
+
+    // the four edges of the box: its least x and z, its greatest x and z
+    /** Where each was as the line began, and how far it goes along its axis for each block of the line. */
+    private final double[] began = new double[4];
+    private final double[] goes = new double[4];
+    /** The sixteenth of a block that each is in by now. */
+    private final int[] cells = new int[4];
+    /** Blocks along the line until each comes to the next border, and the sixteenth it is in then. */
+    private final double[] until = new double[4];
+    private final int[] then = new int[4];
+    /** The borders there are in a block, along x and along z: a bit for each sixteenth on which something under the box begins or ends. */
+    private final int[] borders = new int[2];
 
     /** The last line: its number of looks, and for each the ground, the room over it, whether it is wet, and whether it is steep. */
     private int n;
@@ -46,6 +61,12 @@ final class Sweep {
     int least;
     /** How many blocks of the last line could be gone. */
     double came;
+    /**
+     * The highest ground that one move may come to, for whoever asks how far it gets in one; and how far that is, in blocks along
+     * the last line: right before the step that is too much, and past the one before it, however near to each other they are.
+     */
+    int reach = Integer.MAX_VALUE;
+    double reaches;
     /** Looks made in all, for whoever counts what this costs. */
     long looks;
 
@@ -61,26 +82,33 @@ final class Sweep {
      * @return false where a cube is missing
      */
     boolean under(final double x, final double z, final int limit, final int down, final int up) {
-        box[0] = x - half + HAIR;
-        box[1] = z - half + HAIR;
-        box[2] = x + half - HAIR;
-        box[3] = z + half - HAIR;
-        return over(floor(box[0]), floor(box[1]), floor(box[2]), floor(box[3]), limit, down, up, box);
+        began[0] = x - half + HAIR;
+        began[1] = z - half + HAIR;
+        began[2] = x + half - HAIR;
+        began[3] = z + half - HAIR;
+        for (int e = 0; e < 4; e++) cells[e] = (int) Math.floor(began[e] * Floors.BLOCK);
+        return here(limit, down, up);
     }
 
-    /** The same for whole columns, from (x0, z0) to (x1, z1); {@code part} as {@link Floors#column} has it. */
-    boolean over(final int x0, final int z0, final int x1, final int z1, final int limit, final int down, final int up, final double[] part) {
+    /** The same where its edges are now. */
+    private boolean here(final int limit, final int down, final int up) {
+        return over(cells[0] >> 4, cells[1] >> 4, cells[2] >> 4, cells[3] >> 4, limit, down, up, cells);
+    }
+
+    /** The same for whole columns, from (x0, z0) to (x1, z1); {@code box} as {@link Floors#column} has it. */
+    boolean over(final int x0, final int z0, final int x1, final int z1, final int limit, final int down, final int up, final int[] box) {
         top = Floors.NONE;
         roof = Floors.SKY;
         water = Floors.NONE;
         end = false;
         gone = false;
-        odd = false;
+        borders[0] = 1;
+        borders[1] = 1;
         int bad = Floors.NONE;
         for (int cz = z0; cz <= z1; cz++) {
             for (int cx = x0; cx <= x1; cx++) {
                 looks++;
-                if (!land.column(cx, cz, limit, down, up, part, col)) {
+                if (!land.column(cx, cz, limit, down, up, box, col)) {
                     wants = col.wants;
                     return false;
                 }
@@ -90,7 +118,8 @@ final class Sweep {
                 if (col.harm) bad = Math.max(bad, col.top);
                 end |= col.end;
                 gone |= col.gone;
-                odd |= col.odd;
+                borders[0] |= col.linesX;
+                borders[1] |= col.linesZ;
             }
         }
         harm = bad != Floors.NONE && bad > top - HARM_NEAR;
@@ -99,7 +128,12 @@ final class Sweep {
 
     /** Whether the body can stand on what was found last. */
     boolean stands() {
-        return top != Floors.NONE && roof - top >= going.low && !harm && water - top <= going.wade;
+        return fits() && !harm;
+    }
+
+    /** The same, whether it does harm or not. */
+    private boolean fits() {
+        return top != Floors.NONE && roof - top >= going.low && water - top <= going.wade;
     }
 
     private static int floor(final double v) {
@@ -117,7 +151,9 @@ final class Sweep {
         final double gap = Math.hypot(bx - ax, bz - az);
         y = from;
         came = 0;
+        reaches = Double.MAX_VALUE;
         least = Floors.SKY;
+        if (!(gap < 1e6)) return Double.NaN; // nowhere, or no number at all
         n = Math.max(1, (int) Math.ceil(gap * FINE - HAIR));
         if (ground.length <= n) {
             ground = new int[n + 256];
@@ -125,8 +161,8 @@ final class Sweep {
             wet = new boolean[n + 256];
             steep = new boolean[n + 256];
         }
-        if (!under(ax, az, from + going.step, 2 * going.step, going.tall)) return Double.NaN;
-        if (top == Floors.NONE || from - top > going.step || roof - top < going.low) return Double.NaN;
+        if (!under(ax, az, from + going.step, 2 * going.step, going.tall + going.step)) return Double.NaN;
+        if (top == Floors.NONE || roof - top < going.low) return Double.NaN;
         ground[0] = top;
         room[0] = roof - top;
         wet[0] = water > top;
@@ -138,52 +174,28 @@ final class Sweep {
         }
         final double ux = (bx - ax) / gap;
         final double uz = (bz - az) / gap;
+        for (int e = 0; e < 4; e++) {
+            goes[e] = (e & 1) == 0 ? ux : uz;
+            next(e);
+        }
         final boolean limbs = footing && !going.body.limbs.isEmpty();
-        int x0 = floor(box[0]);
-        int z0 = floor(box[1]);
-        int x1 = floor(box[2]);
-        int z1 = floor(box[3]);
-        final int sx = ux > 0 ? 1 : -1;
-        final int sz = uz > 0 ? 1 : -1;
-        // blocks along the line until the box comes into a new row of columns ahead, and until it is out of the last one behind
-        double inX = until(ax, ux, sx > 0 ? x1 + 1 : x0, sx);
-        double outX = until(ax, ux, sx > 0 ? x0 + 1 : x1, -sx);
-        double inZ = until(az, uz, sz > 0 ? z1 + 1 : z0, sz);
-        double outZ = until(az, uz, sz > 0 ? z0 + 1 : z1, -sz);
-        final double part = gap / n;
+        double flees = harm ? FLEES : -1;
         int seen = roof - top;
+        double passed = 0;
         for (int i = 1; i <= n; i++) {
-            final double here = i == n ? gap : part * i;
-            // the columns under it change only where one of its edges crosses from block to block: none of those is passed over
+            final double here = i == n ? gap : gap / n * i;
+            // what is under it changes only where one of its edges comes to a border: none of those is passed over
             while (true) {
-                final double next = Math.min(Math.min(inX, outX), Math.min(inZ, outZ));
-                if (next > here - HAIR) break;
-                if (inX < next + HAIR) {
-                    if (sx > 0) x1++;
-                    else x0--;
-                    inX += 1 / Math.abs(ux);
-                }
-                if (outX < next + HAIR) {
-                    if (sx > 0) x0++;
-                    else x1--;
-                    outX += 1 / Math.abs(ux);
-                }
-                if (inZ < next + HAIR) {
-                    if (sz > 0) z1++;
-                    else z0--;
-                    inZ += 1 / Math.abs(uz);
-                }
-                if (outZ < next + HAIR) {
-                    if (sz > 0) z0++;
-                    else z1--;
-                    outZ += 1 / Math.abs(uz);
-                }
-                if (!comes(ax + ux * next, az + uz * next, x0, z0, x1, z1)) return Double.NaN;
+                final double at = Math.min(Math.min(until[0], until[1]), Math.min(until[2], until[3]));
+                if (!(at <= here - HAIR / 2)) break;
+                for (int e = 0; e < 4; e++) moves(e, at);
+                if (!comes()) return Double.NaN;
+                if (y > reach) reaches = Math.min(reaches, Math.max(at - SHY, (passed + at) / 2));
+                passed = at;
+                if (!harm) flees = -1;
+                else if (at > flees) return Double.NaN;
                 seen = Math.min(seen, held);
-            }
-            if (odd) { // things that fill only a part of their column: every eighth of a block then
-                if (!comes(ax + ux * here, az + uz * here, x0, z0, x1, z1)) return Double.NaN;
-                seen = Math.min(seen, held);
+                for (int e = 0; e < 4; e++) next(e);
             }
             ground[i] = y;
             room[i] = seen;
@@ -199,23 +211,40 @@ final class Sweep {
         return ticks;
     }
 
-    /** Blocks along the line until the edge of the box on that side comes to a border between blocks. */
-    private double until(final double from, final double way, final int border, final int side) {
-        return Math.abs(way) < 1e-9 ? Double.MAX_VALUE : (border - from - side * (half - HAIR)) / way;
+    /** Finds the next border an edge comes to. */
+    private void next(final int e) {
+        if (Math.abs(goes[e]) < 1e-9) {
+            until[e] = Double.MAX_VALUE;
+            return;
+        }
+        final int twice = borders[e & 1] | borders[e & 1] << 16;
+        final int in = cells[e] & 15;
+        final int border;
+        if (goes[e] > 0) {
+            border = cells[e] + 1 + Integer.numberOfTrailingZeros(twice >>> in + 1);
+            then[e] = border;
+        } else {
+            border = cells[e] - Integer.numberOfLeadingZeros(twice << 15 - in);
+            then[e] = border - 1;
+        }
+        until[e] = ((double) border / Floors.BLOCK - began[e]) / goes[e];
     }
 
-    /** The least room as it came onto the columns it stands on now. */
+    /** An edge goes on to so many blocks along the line, over the border it comes to there, and never back. */
+    private void moves(final int e, final double at) {
+        if (until[e] == Double.MAX_VALUE) return;
+        final int in = floor((began[e] + goes[e] * (at + HAIR / 2)) * Floors.BLOCK);
+        final int by = until[e] < at + HAIR ? then[e] : cells[e];
+        cells[e] = goes[e] > 0 ? Math.max(by, in) : Math.min(by, in);
+    }
+
+    /** The least room as it came onto what it stands on now. */
     private int held;
 
-    /** Its box comes onto other columns: whether it can, a stride up or down; then it stands there. */
-    private boolean comes(final double x, final double z, final int x0, final int z0, final int x1, final int z1) {
+    /** Its box comes onto other land: whether it can, a stride up or down; then it stands there. */
+    private boolean comes() {
         final int over = roof;
-        box[0] = x - half + HAIR;
-        box[1] = z - half + HAIR;
-        box[2] = x + half - HAIR;
-        box[3] = z + half - HAIR;
-        if (!over(x0, z0, x1, z1, y + going.step, 2 * going.step, going.tall, box)) return false;
-        if (!stands() || y - top > going.step) return false;
+        if (!here(y + going.step, 2 * going.step, going.tall + going.step) || !fits()) return false;
         final int high = Math.max(top, y); // it comes there before it goes down, and is lifted before it goes on
         held = Math.min(roof - high, top > y ? over - top : Floors.SKY);
         y = top;
@@ -238,34 +267,41 @@ final class Sweep {
     }
 
     /** The last line as legs: one, or several in a row where water or steep ground begins or ends, or the roof makes it slower. */
-    void legs(final double ax, final double az, final double bx, final double bz, final Way walk, final Way wade, final List<Leg> out) {
+    void legs(final double ax, final double az, final double bx, final double bz, final List<Leg> out) {
+        final double[] pace = new double[n + 1];
+        for (int i = 1; i <= n; i++) pace[i] = going.speed(room[i], steep[i], wet[i]);
+        while (slows(pace)) { // until no fast stretch is too short
+        }
         final double part = Math.hypot(bx - ax, bz - az) / n;
         int begins = 0;
-        double pace = going.speed(room[1], steep[1], wet[1]);
-        boolean isWet = wet[1];
-        double ticks = 0;
-        int low = room[1];
-        for (int i = 1; i <= n + 1; i++) {
-            final double now = i > n ? -1 : going.speed(room[i], steep[i], wet[i]);
-            if (i > n || now != pace || wet[i] != isWet) {
-                if (i > n || i - 1 - begins >= SHORT && n - i >= SHORT) {
-                    final double s = (double) begins / n;
-                    final double t = (double) (i - 1) / n;
-                    out.add(new Leg(isWet ? wade : walk, ax + (bx - ax) * s, ground[begins] / 16.0, az + (bz - az) * s, ax + (bx - ax) * t, ground[i - 1] / 16.0, az + (bz - az) * t, pace, ticks, low >= Floors.SKY / 2 ? 999 : low / 16.0, Arrays.copyOfRange(ground, begins, i)));
-                    if (i > n) return;
-                    begins = i - 1;
-                    pace = now;
-                    isWet = wet[i];
-                    ticks = 0;
-                    low = room[i];
-                } else { // too short for a leg of its own: it goes with the slower
-                    pace = Math.min(pace, now);
-                    isWet |= wet[i];
-                }
-            }
+        int low = Floors.SKY;
+        for (int i = 1; i <= n; i++) {
             low = Math.min(low, room[i]);
-            ticks += part / now;
+            if (i < n && pace[i + 1] == pace[i] && wet[i + 1] == wet[i]) continue;
+            final double s = (double) begins / n;
+            final double t = (double) i / n;
+            out.add(new Leg(wet[i] ? going.wades : going.walks, ax + (bx - ax) * s, ground[begins] / 16.0, az + (bz - az) * s, ax + (bx - ax) * t, ground[i] / 16.0, az + (bz - az) * t, pace[i], part * (i - begins) / pace[i], low >= Floors.SKY / 2 ? 999 : low / 16.0, Arrays.copyOfRange(ground, begins, i + 1)));
+            begins = i;
+            low = Floors.SKY;
         }
+    }
+
+    /** A stretch too short to speed up in is gone as slowly as the faster of its slower neighbours. Whether there was one. */
+    private boolean slows(final double[] pace) {
+        boolean any = false;
+        for (int a = 1, b; a <= n; a = b + 1) {
+            b = a;
+            while (b < n && pace[b + 1] == pace[a] && wet[b + 1] == wet[a]) b++;
+            if (b - a + 1 >= SHORT) continue;
+            final int before = a > 1 && pace[a - 1] < pace[a] ? a - 1 : 0;
+            final int after = b < n && pace[b + 1] < pace[a] ? b + 1 : 0;
+            if (before + after == 0) continue;
+            final int as = pace[before] >= pace[after] ? before : after; // pace[0] is 0
+            Arrays.fill(pace, a, b + 1, pace[as]);
+            Arrays.fill(wet, a, b + 1, wet[as]);
+            any = true;
+        }
+        return any;
     }
 
     /** Whether each limb finds ground within its reach, for a body on {@code y} that faces along (ux, uz). */
@@ -305,6 +341,6 @@ final class Sweep {
             wants = col.wants;
             return false;
         }
-        return col.top >= y - down && !col.harm && col.roof - col.top >= HARM_NEAR;
+        return col.top != Floors.NONE && !col.harm && col.roof - col.top >= HARM_NEAR;
     }
 }

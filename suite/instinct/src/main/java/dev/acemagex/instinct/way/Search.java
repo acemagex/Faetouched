@@ -69,14 +69,17 @@ public final class Search {
     private int[] at = new int[512];
     private float[] cost = new float[512];
     private float[] rest = new float[512];
+    /** The ticks of the step or move that led there, without what was added for turns and the like. */
+    private float[] took = new float[512];
     private int[] prev = new int[512];
     private byte[] by = new byte[512];
     private byte[] mark = new byte[512];
     private int[] table = new int[1024];
-    /** What was done at a place: looked at, found to be where walking is cut short, looked at for the dear ways. */
+    /** What was done at a place: looked at, found to be where walking is cut short, looked at for the dear ways; and whether every limb held there. */
     private static final int SEEN = 1;
     private static final int CUT = 2;
     private static final int SEEN_FAR = 4;
+    private static final int FIRM = 8;
 
     // those still to be looked at, the most hopeful first
     private float[] hope = new float[512];
@@ -94,6 +97,8 @@ public final class Search {
     /** Whether the dear ways are looked for by now, and the ticks from which they are. */
     private boolean far;
     private final double farFrom;
+    /** How close is there: what was asked, but no less than the way from the goal to the place nearest to it. */
+    private final double near;
     private boolean ended;
     private boolean unloaded;
 
@@ -110,7 +115,9 @@ public final class Search {
         ky = land.y0 * Floors.CUBE;
         kz = land.z0 * 16;
         far = body.always;
-        farFrom = FAR_ROUND * Math.max(0, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0()) - ask.near()) / going.speed;
+        final double off = here.middle(0);
+        near = Math.max(ask.near(), Math.hypot(Math.round(ask.x1() - off) + off - ask.x1(), Math.round(ask.z1() - off) + off - ask.z1()) + 1e-6);
+        farFrom = FAR_ROUND * Math.max(0, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0()) - near) / going.speed;
         Arrays.fill(table, -1);
     }
 
@@ -153,7 +160,7 @@ public final class Search {
 
     /** Bytes that it holds, about, without the map. */
     public long size() {
-        return 400L + at.length * 18L + table.length * 4L + open.length * 8L;
+        return 400L + at.length * 22L + table.length * 4L + open.length * 8L;
     }
 
     // ---- where it begins ----
@@ -166,14 +173,16 @@ public final class Search {
         int found = -1;
         double nearest = Double.MAX_VALUE;
         int fy = 0;
+        double ticks = 0;
         for (int i = 0; i < 4; i++) {
             final int px = gx + (i & 1);
             final int pz = gz + (i >> 1);
             final double d = Math.hypot(px + off - ask.x0(), pz + off - ask.z0());
             if (d >= nearest || !within(px, pz)) continue;
-            final boolean can = !Double.isNaN(sweep.go(ask.x0(), ask.z0(), y, px + off, pz + off, false));
+            final double t = sweep.go(ask.x0(), ask.z0(), y, px + off, pz + off, false);
             if (sweep.wants >= 0) return;
-            if (!can) continue;
+            if (Double.isNaN(t)) continue;
+            ticks = t;
             nearest = d;
             found = i;
             fy = sweep.y;
@@ -185,6 +194,8 @@ public final class Search {
         }
         first = place(gx + (found & 1), fy, gz + (found >> 1));
         cost[first] = 0;
+        took[first] = (float) ticks;
+        mark[first] = FIRM;
         prev[first] = -1;
         best = first;
         push(rest[first], first);
@@ -215,26 +226,30 @@ public final class Search {
             return;
         }
         if (!seen) {
-            if (!holds(i)) {
-                if (sweep.wants >= 0) push(f, i);
-                else {
-                    mark[i] |= SEEN; // no foothold there: nobody goes on from it
-                    looked++;
+            if ((mark[i] & FIRM) == 0) {
+                if (!holds(i, prev[i])) {
+                    if (sweep.wants >= 0) push(f, i);
+                    else { // no foothold there, as it comes: nobody goes on from it, but from another side it may do
+                        mark[i] |= SEEN;
+                        cost[i] = Float.MAX_VALUE;
+                        looked++;
+                    }
+                    return;
                 }
-                return;
+                mark[i] |= FIRM;
             }
             final double off = left(px, py, pz);
             if (off < bestOff) {
                 bestOff = off;
                 best = i;
             }
-            if (off(px, pz) <= ask.near() && Math.abs(py / 16.0 - ask.y1()) < LEVEL) {
+            if (off(px, pz) <= near && Math.abs(py / 16.0 - ask.y1()) < LEVEL) {
                 looked++;
                 begins(i, Route.Why.NONE);
                 return;
             }
-            for (final Way w : going.near) here.ask(w);
         }
+        for (final Way w : going.near) here.ask(w); // also where it was seen before: that says where walking is cut short
         if (far && (seen || here.cut())) for (final Way w : going.dear) here.ask(w);
         if (sweep.wants >= 0) {
             push(f, i);
@@ -244,11 +259,11 @@ public final class Search {
         looked++;
     }
 
-    /** Whether each limb finds a foothold at a place, as the body comes there. */
-    private boolean holds(final int i) {
-        if (going.body.limbs.isEmpty() || prev[i] < 0) return true;
-        final int bx = x(i) - x(prev[i]);
-        final int bz = z(i) - z(prev[i]);
+    /** Whether each limb finds a foothold at a place, as the body comes there from another. */
+    private boolean holds(final int i, final int from) {
+        if (going.body.limbs.isEmpty()) return true;
+        final int bx = x(i) - x(from);
+        final int bz = z(i) - z(from);
         final double gap = Math.hypot(bx, bz);
         return sweep.holds(here.middle(x(i)), here.middle(z(i)), y(i), bx / gap, bz / gap);
     }
@@ -256,7 +271,7 @@ public final class Search {
     /** No way leads there: the best is the nearest place that was come to. */
     private void ends() {
         final Route.Why said;
-        if (off(x(best), z(best)) <= ask.near() + 1) said = Route.Why.TOO_HIGH;
+        if (off(x(best), z(best)) <= near + 1 && Math.abs(y(best) / 16.0 - ask.y1()) >= LEVEL) said = Route.Why.TOO_HIGH;
         else if (looked >= ask.most()) said = Route.Why.TOO_FAR;
         else said = unloaded ? Route.Why.NOT_LOADED : ended ? Route.Why.TOO_FAR : Route.Why.WALLED_IN;
         begins(best, said);
@@ -304,7 +319,7 @@ public final class Search {
         final double sz = ask.z1() - ask.z0();
         final double line = Math.hypot(sx, sz);
         final double aside = line < 1 ? 0 : Math.abs(dx * sz - dz * sx) / line;
-        return (float) (Math.max(0, way - ask.near() * Math.sqrt(2)) / going.speed + aside * ASIDE);
+        return (float) (Math.max(0, way - near * Math.sqrt(2)) / going.speed + aside * ASIDE);
     }
 
     /** What the turn costs that it takes at a place to go on to another: next to nothing for a little one. */
@@ -326,15 +341,18 @@ public final class Search {
         return n < 0 || cost[from] + ticks + turn(from, px, pz) < cost[n] - 1e-4f;
     }
 
-    void offer(final int from, final Way way, final int px, final int py, final int pz, final double ticks) {
+    /** @param more what is added to the price of it, beside the ticks it takes */
+    void offer(final int from, final Way way, final int px, final int py, final int pz, final double ticks, final double more) {
         if (!within(px, pz) || py < ky) return;
         final int n = place(px, py, pz);
-        final float c = (float) (cost[from] + ticks + turn(from, px, pz));
+        final float c = (float) (cost[from] + ticks + more + turn(from, px, pz));
         if (c >= cost[n] - 1e-4f) return;
+        if ((mark[n] & FIRM) != 0 && !holds(n, from)) return; // others went on from there as it was come to: that stays good
         cost[n] = c;
+        took[n] = (float) ticks;
         prev[n] = from;
         by[n] = (byte) going.body.ways.indexOf(way);
-        mark[n] = 0;
+        mark[n] &= FIRM;
         push(c + rest[n], n);
     }
 
@@ -350,19 +368,19 @@ public final class Search {
         final double[] pz = new double[n + 2];
         final int[] py = new int[n + 2];
         final Way[] ways = new Way[n + 1];
-        final double[] took = new double[n + 1];
+        final double[] ticks = new double[n + 1];
         for (int k = n + 1; k > 0; k--) {
             px[k] = here.middle(x(i));
             pz[k] = here.middle(z(i));
             py[k] = y(i);
             ways[k - 1] = going.body.ways.get(i == first ? 0 : by[i]);
-            if (!ways[k - 1].foot) took[k - 1] = cost[i] - cost[prev[i]] - turn(prev[i], x(i), z(i));
+            ticks[k - 1] = took[i];
             i = prev[i];
         }
         px[0] = ask.x0();
         pz[0] = ask.z0();
         py[0] = (int) Math.round(ask.y0() * Floors.BLOCK);
-        return new Straight(sweep, px, py, pz, ways, took);
+        return new Straight(sweep, px, py, pz, ways, ticks);
     }
 
     /**
@@ -421,6 +439,7 @@ public final class Search {
             at = Arrays.copyOf(at, count * 2);
             cost = Arrays.copyOf(cost, count * 2);
             rest = Arrays.copyOf(rest, count * 2);
+            took = Arrays.copyOf(took, count * 2);
             prev = Arrays.copyOf(prev, count * 2);
             by = Arrays.copyOf(by, count * 2);
             mark = Arrays.copyOf(mark, count * 2);

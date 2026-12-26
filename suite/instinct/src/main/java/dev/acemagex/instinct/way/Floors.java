@@ -118,6 +118,9 @@ public final class Floors {
         boolean harm;
         /** Whether something here fills only a part of the column, and was taken as the whole. */
         boolean odd;
+        /** The sixteenths of the block on which such things begin or end, a bit each. */
+        int linesX;
+        int linesZ;
         /** Whether the map, or the land, ends here. */
         boolean end;
         boolean gone;
@@ -208,26 +211,29 @@ public final class Floors {
      * Reads one column: what stands highest there up to {@code limit}, no further than {@code down} below it, and what hangs over
      * that, looking {@code up} above it.
      *
-     * @param box the body's box (its least x and z, its greatest x and z), and only what lies under it counts; null for all
+     * @param box the sixteenths of a block that the body's box covers (its least x and z, its greatest x and z), and only what lies
+     *            under it counts; null for all
      * @return false where a cube is missing, named in {@code out.wants}
      */
-    boolean column(final int x, final int z, final int limit, final int down, final int up, final double[] box, final Column out) {
+    boolean column(final int x, final int z, final int limit, final int down, final int up, final int[] box, final Column out) {
         out.top = NONE;
         out.roof = SKY;
         out.water = NONE;
         out.harm = false;
         out.odd = false;
+        out.linesX = 0;
+        out.linesZ = 0;
         out.end = false;
         out.gone = false;
         final int cx = (x >> 4) - x0;
         final int cz = (z >> 4) - z0;
         if (cx < 0 || cx >= wide || cz < 0 || cz >= deep) return wall(out);
         final int at = (z & 15) << 4 | x & 15;
-        final int last = (limit - down - OVER >> 8) - y0;
+        final int last = (limit - down - OVER - 1 >> 8) - y0;
         for (int cy = Math.min(high - 1, (limit + up >> 8) - y0); cy >= last; cy--) {
             if (cy < 0) {
                 out.end = true;
-                return true;
+                break;
             }
             final int index = (cy * deep + cz) * wide + cx;
             final Cube c = cubes[index];
@@ -243,7 +249,9 @@ public final class Floors {
             for (int i = c.first[at + 1] - 1; i >= c.first[at]; i--) {
                 if (c.foot != null && c.foot[i] != WHOLE) {
                     out.odd = true;
-                    if (box != null && !under(c.foot[i], x, z, box)) continue;
+                    out.linesX |= 1 << (c.foot[i] & 255) | 1 << (c.foot[i] >> 16 & 255);
+                    out.linesZ |= 1 << (c.foot[i] >> 8 & 255) | 1 << (c.foot[i] >> 24 & 255);
+                    if (box != null && !under(c.foot[i], x * BLOCK, z * BLOCK, box)) continue;
                 }
                 final int top = base + c.high[i];
                 if (c.kind[i] == WATER) {
@@ -255,9 +263,13 @@ public final class Floors {
                     out.top = top;
                     out.harm = c.kind[i] == HARM;
                 }
-                if (out.top != NONE && c.foot == null) return true;
+                if (out.top != NONE && c.foot == null) break;
             }
-            if (out.top != NONE) return true;
+            if (out.top != NONE) break;
+        }
+        if (out.top < limit - down) { // it was in the same cube, but it is deeper than was asked
+            out.top = NONE;
+            out.harm = false;
         }
         return true;
     }
@@ -269,8 +281,8 @@ public final class Floors {
         return true;
     }
 
-    /** Whether that part of the column at x, z lies under the box. */
-    private static boolean under(final int part, final int x, final int z, final double[] box) {
-        return x + (part & 255) / 16.0 < box[2] && z + (part >> 8 & 255) / 16.0 < box[3] && x + (part >> 16 & 255) / 16.0 > box[0] && z + (part >> 24 & 255) / 16.0 > box[1];
+    /** Whether that part of the column that begins at x, z lies under the box; all in sixteenths. */
+    private static boolean under(final int part, final int x, final int z, final int[] box) {
+        return x + (part & 255) <= box[2] && z + (part >> 8 & 255) <= box[3] && x + (part >> 16 & 255) > box[0] && z + (part >> 24 & 255) > box[1];
     }
 }

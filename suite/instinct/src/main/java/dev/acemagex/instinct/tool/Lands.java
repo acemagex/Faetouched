@@ -21,6 +21,13 @@ public final class Lands {
     }
 
     public static final int AIR = -1;
+    /** Ground that fills only a part of its block: a fence post, a fence along x and one along z, and a slab. */
+    public static final int POST = 10;
+    public static final int FENCE_X = 11;
+    public static final int FENCE_Z = 12;
+    public static final int SLAB = 13;
+    private static final int[] WHOLE = {0, 0, 0, 16, 16, 16};
+    private static final int[][] PARTS = {{6, 0, 6, 10, 24, 10}, {0, 0, 6, 16, 24, 10}, {6, 0, 0, 10, 24, 16}, {0, 0, 0, 16, 8, 16}};
     /** Blocks along x and z of every land here. */
     public static final int WIDE = 96;
     /** Blocks between one floor of the caverns and the next. */
@@ -57,6 +64,11 @@ public final class Lands {
         }
     }
 
+    /** The part of its block that a thing fills, in sixteenths: from x, y, z to x, y, z. A fence stands half a block out of it. */
+    static int[] part(final int what) {
+        return what < POST ? WHOLE : PARTS[what - POST];
+    }
+
     private static Heights hills(final int seed, final double high, final double wide) {
         final Noise n = new Noise(seed);
         return (x, z) -> (int) Math.floor(64 + high * (n.at(x / wide, z / wide) + 0.35 * n.at(x / 9.0 + 50, z / 9.0 + 50)));
@@ -90,6 +102,21 @@ public final class Lands {
         out.put("caverns on three floors", Lands::caverns);
         out.put("overhangs and a stream", Lands::overhangs);
         return out;
+    }
+
+    /** Low hills with fences that have gaps, posts that stand alone, and slabs. */
+    public static Drawn fences(final int seed) {
+        final Heights ground = hills(seed, 9, 40);
+        final Noise n = new Noise(seed + 3);
+        return (x, y, z) -> {
+            if (x < 0 || z < 0 || x >= WIDE || z >= WIDE) return Floors.SOLID;
+            final int h = ground.at(x, z);
+            if (y != h) return y < h ? Floors.SOLID : AIR;
+            if (Math.floorMod(z, 17) == 8 && n.at(x / 5.0, z) > 0.45) return FENCE_X;
+            if (Math.floorMod(x, 19) == 7 && n.at(x, z / 5.0) > 0.45) return FENCE_Z;
+            final double some = n.corner(x, z);
+            return some < 0.03 ? POST : some < 0.08 ? SLAB : AIR;
+        };
     }
 
     /** Floors in solid rock over each other, each with its own bumps, walls and roofs of many heights, and ramps from each to the next. */
@@ -154,7 +181,8 @@ public final class Lands {
                 for (int y = 0; y < 16; y++) {
                     final int what = land.at(cx * 16 + x, cy * 16 + y, cz * 16 + z);
                     if (what == AIR) continue;
-                    m.add(x, z, y * 16, y * 16 + 16, what);
+                    final int[] p = part(what);
+                    m.add(x, z, y * 16, y * 16 + p[4], what < POST ? what : Floors.SOLID, p[0], p[2], p[3], p[5]);
                     any = true;
                 }
             }

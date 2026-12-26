@@ -2285,7 +2285,7 @@
       "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",

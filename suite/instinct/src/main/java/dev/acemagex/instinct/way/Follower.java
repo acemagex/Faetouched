@@ -1,5 +1,6 @@
 package dev.acemagex.instinct.way;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,6 +48,10 @@ public final class Follower {
     /** How far it may stray from its line while it turns, and from how many degrees off on it turns where it stands. */
     private static final double STRAYS = 0.25;
     private static final double TURNS = 60;
+    /** So near it must come to the end where the ground beside that is another: a hair of its box may still lie on a block two higher. */
+    private static final double HAIR = 0.01;
+    /** So many sixteenths over its ground it is in the air. */
+    private static final int AIR = 1;
     /** How far off its line it may be before it looks whether it can still go straight. */
     private static final double OFF = 0.04;
     /** Where it gets back to its line, in blocks on from the nearest point of it: the ground there may be another than beside it. */
@@ -63,8 +68,9 @@ public final class Follower {
     /** Ticks it stands off its route before it says so, and ticks it falls. */
     private static final int WAITS = 5;
     private static final int FALLS = 100;
-    /** Ticks without coming any nearer to the end, from which on it is stuck whatever it does. */
+    /** Ticks without coming any nearer to the end, and degrees turned meanwhile, from which on it is stuck whatever it does. */
     private static final int NOWHERE = 200;
+    private static final double ROUND = 720;
 
     private final Floors land;
     private final Body body;
@@ -73,7 +79,7 @@ public final class Follower {
     private final List<Leg> legs;
     private final boolean leads;
     /** Blocks from the end of each leg to the end of the route. */
-    private final double[] rest;
+    private double[] rest;
     private final double rad;
 
     /** The leg it is on; -1 before the first tick. */
@@ -96,6 +102,11 @@ public final class Follower {
     // where it aims
     private double aimX;
     private double aimZ;
+    private int aimY;
+    /** Where it aimed last. Every step it takes leaves it a straight way there, so there it can go when the turn took it where it can go nowhere else. */
+    private double keptX = Double.NaN;
+    private double keptZ;
+    private int keptY;
     /** Whether it must come to just where it aims, and not only that way. */
     private boolean exact;
     /** Whether it goes there as it stands, without turning to it. */
@@ -117,9 +128,12 @@ public final class Follower {
     private int aside;
     private double asideX;
     private double asideZ;
-    /** The least of the route there ever was before it, and ticks since. */
+    /** The least of the route there ever was before it; the ticks since, but for those it turned in, and the degrees it turned. */
     private double nearest = Double.MAX_VALUE;
     private int idle;
+    private double spun;
+    /** Where it looked in the last tick. */
+    private double looked = Double.NaN;
 
     /** @param ask what the route was looked for with: the ways and the pace that the body may go now */
     public Follower(final Floors land, final Body body, final Search.Ask ask, final Route route) {
@@ -127,12 +141,16 @@ public final class Follower {
         this.body = body;
         going = new Going(body, ask.ways(), ask.pace());
         sweep = new Sweep(land, going);
-        legs = route.legs();
+        legs = new ArrayList<>(route.legs());
         leads = route.found();
-        rest = new double[legs.size() + 1];
-        for (int i = legs.size() - 2; i >= 0; i--) rest[i] = rest[i + 1] + legs.get(i + 1).far();
+        measure();
         rad = Math.toRadians(body.turn);
         remains = legs.isEmpty() ? 0 : rest[0] + legs.get(0).far();
+    }
+
+    private void measure() {
+        rest = new double[legs.size() + 1];
+        for (int i = legs.size() - 2; i >= 0; i--) rest[i] = rest[i + 1] + legs.get(i + 1).far();
     }
 
     /** Where the body looks from this tick on. */
@@ -191,7 +209,7 @@ public final class Follower {
         fresh();
     }
 
-    /** A cube of the map it came upon that is missing, x, y and z in cubes, or null. Until it is given, it takes what it cannot see for open. */
+    /** A cube of the map it came upon that is missing, x, y and z in cubes, or null. Where its next step would lead there, it stands until it is given. */
     public int[] wants() {
         return wants < 0 ? null : new int[] {land.cubeX(wants), land.cubeY(wants), land.cubeZ(wants)};
     }
@@ -201,29 +219,36 @@ public final class Follower {
         yaw = looks;
         wants = -1;
         if (why != Why.NONE) return asks(why);
+        if (!Double.isFinite(x + y + z + looks)) return asks(Why.LOST);
+        final double turned = Double.isNaN(looked) ? 0 : Math.abs(Math.IEEEremainder(looks - looked, 360));
+        looked = looks;
+        spun += turned;
+        if (pace > 0 || turned < 1e-6) idle++;
         final int feet = ground(x, y, z);
-        if (feet == Floors.NONE && at >= 0 && ++air < FALLS) return Now.GOES; // nothing under it: on as it was, until it lands
+        if (wants >= 0) return waits();
+        if (feet == Floors.NONE) { // nothing under it: on to where its leg ends, at the pace it has, until it lands
+            if (at < 0 || ++air >= FALLS) return asks(Why.LOST);
+            if (leg() != null) toward(leg().x1() - x, leg().z1() - z, pace);
+            return Now.GOES;
+        }
+        air = 0;
         course = looks;
         pace = 0;
         shuffles = false;
-        if (feet == Floors.NONE) return asks(Why.LOST);
-        air = 0;
         if (at < 0) join(x, feet, z);
         Leg leg;
         double left;
         while (true) {
-            if (at >= legs.size()) return leads ? Now.THERE : asks(Why.SHORT);
+            if (at >= legs.size()) return leads ? ends(x, feet, z) ? Now.THERE : asks(Why.LOST) : asks(Why.SHORT);
             leg = legs.get(at);
             if (!goes(leg)) {
                 final double aside = Math.hypot(leg.x0() - x, leg.z0() - z);
-                if (aside <= THERE || aside > EARLY || at == 0 || !legs.get(at - 1).way().foot) return crosses(leg, x, feet, z);
-                at--; // pushed a little aside before its move: back to where that begins
-                leg = legs.get(at);
-                left = aside;
-                break;
+                if (aside <= THERE && Math.abs(feet - leg.ground(0)) <= going.step) return crosses(leg, looks);
+                if (aside <= EARLY && returns(x, feet, z, leg)) continue; // a little aside before its move: first to where that begins
+                return wants >= 0 ? waits() : asks(Why.LOST);
             }
             left = Math.hypot(leg.x1() - x, leg.z1() - z);
-            if (left < (at + 1 == legs.size() ? THERE : EXACT) || at + 1 < legs.size() && legs.get(at + 1).way().foot && beyond(left, x, feet, z)) {
+            if (left < (at + 1 < legs.size() ? EXACT : ends(x, feet, z) ? THERE : HAIR) || at + 1 < legs.size() && legs.get(at + 1).way().foot && beyond(left, x, feet, z)) {
                 if (leg.way() instanceof Ways.Drop && y > leg.y1() + 0.5) break; // still in the air
                 at++;
                 back = -1;
@@ -232,42 +257,36 @@ public final class Follower {
             break;
         }
         remains = left + rest[at];
+        if (nowhere()) return asks(Why.STUCK);
         if (cut < 0 && ticks++ % EVERY == 0) look(leg, x, z);
         if (cut >= 0 && remains <= cut) return asks(Why.CHANGED);
-        if (remains < nearest - 0.1) {
-            nearest = remains;
-            idle = 0;
-        } else if (++idle > NOWHERE) return asks(Why.STUCK);
+        if (leg.way() instanceof Ways.Drop) return drops(leg, x, feet, z);
 
         double toX = leg.x1();
         double toZ = leg.z1();
         exact = true;
-        if (leg.way() instanceof Ways.Drop) off = 0;
-        else {
-            if (aside == 0 && !comesOn() && !stepsAside(leg, x, feet, z)) return asks(Why.STUCK);
-            if (aside > 0) {
-                aside--;
-                toX = asideX;
-                toZ = asideZ;
-                shuffles = true;
-                if (Math.hypot(toX - x, toZ - z) < THERE) aside = 0;
-                if (aside == 0) fresh();
-            } else if (aim(leg, x, feet, z)) {
-                toX = aimX;
-                toZ = aimZ;
-            } else if (++off > WAITS) return asks(Why.LOST);
-            else return Now.GOES;
-        }
+        if (aside == 0 && !comesOn() && !stepsAside(leg, x, feet, z)) return asks(Why.STUCK);
+        if (aside > 0) {
+            aside--;
+            toX = asideX;
+            toZ = asideZ;
+            shuffles = true;
+            if (Math.hypot(toX - x, toZ - z) < THERE) aside = 0;
+            if (aside == 0) fresh();
+        } else if (aim(leg, x, feet, z)) {
+            toX = keptX = aimX;
+            toZ = keptZ = aimZ;
+            keptY = aimY;
+        } else if (wants >= 0) return waits();
+        else return ++off > WAITS ? asks(Why.LOST) : Now.GOES;
 
         final double gap = Math.hypot(toX - x, toZ - z);
         final double want = shuffles ? turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), looks) : turned(toX - x, toZ - z, looks);
-        yaw = looks + Math.max(-body.turn, Math.min(body.turn, want));
+        yaw = turns(want);
         course = yaw;
         final double angle = Math.toRadians(Math.abs(want));
-        if (shuffles) {
-            course = looks + turned(toX - x, toZ - z, looks);
-            pace = Math.min(body.paces.get(0).speed(), gap);
-        } else if (Math.abs(want) <= TURNS) {
+        if (shuffles) toward(toX - x, toZ - z, body.paces.get(0).speed());
+        else if (Math.abs(want) <= TURNS) {
             pace = leg.pace();
             if (left < 1 && at + 1 < legs.size()) pace = Math.min(pace, legs.get(at + 1).pace());
             // on the circle it turns in it must still come to where it aims, and stay by its line
@@ -275,16 +294,30 @@ public final class Follower {
             pace = Math.min(pace, STRAYS * rad / Math.max(1e-4, 1 - Math.cos(angle)));
             if (exact) pace = Math.min(pace, Math.max(gap, 0.01));
         }
-        if (pace > 0 && !(leg.way() instanceof Ways.Drop)) { // it turns on a circle, so where it goes is not where it aims: never off an edge
-            final double way = Math.toRadians(course);
-            if (!straight(x, feet, z, x - Math.sin(way) * pace, z + Math.cos(way) * pace, false)) {
-                pace = 0;
-                strict = true;
-                if (yaw == looks && ++off > WAITS) return asks(Why.LOST);
-            } else {
+        if (pace > 0) {
+            // it turns on a circle, so where it goes is not where it aims: never off an edge, nor to where it could not go on from
+            final int high = (int) Math.floor(y * Floors.BLOCK + 0.5);
+            sweep.reach = high > feet + AIR ? high : feet + going.step; // the game takes one step up in a move, and none in the air
+            boolean can = steps(x, feet, z);
+            if (can && sweep.reaches < pace) {
+                pace = sweep.reaches;
+                can = steps(x, feet, z);
+            }
+            strict = !can;
+            can = can && (shuffles || Math.abs(want) <= body.turn || goesOn(x, z, toX, toZ));
+            if (!can && !shuffles && sweep.wants < 0) { // straight there then, as it stands
+                toward(toX - x, toZ - z, body.paces.get(0).speed());
+                can = steps(x, feet, z);
+                if (can) pace = Math.min(pace, sweep.reaches);
+            }
+            sweep.reach = Integer.MAX_VALUE;
+            if (can) {
                 off = 0;
-                strict = false;
                 room = Math.min(room, sweep.least / 16.0);
+            } else {
+                if (sweep.wants >= 0) return waits();
+                pace = 0;
+                if (yaw == looks && ++off > WAITS) return asks(Why.LOST);
             }
         }
         room = Math.min(room, leg.room());
@@ -293,6 +326,66 @@ public final class Follower {
         if (at > 0 && leg.far() - left < near) room = Math.min(room, legs.get(at - 1).room());
         told += pace;
         since++;
+        return Now.GOES;
+    }
+
+    /** Goes straight that way, wherever it looks. */
+    private void toward(final double dx, final double dz, final double most) {
+        final double gap = Math.hypot(dx, dz);
+        pace = Math.min(most, gap);
+        if (gap > 1e-6) course = yaw + turned(dx, dz, yaw);
+    }
+
+    /** Where it looks after it has turned as far as it can in a tick. */
+    private double turns(final double want) {
+        return yaw + Math.max(-body.turn, Math.min(body.turn, want));
+    }
+
+    /** Whether the way it goes in this tick can be gone. */
+    private boolean steps(final double x, final int y, final double z) {
+        final double way = Math.toRadians(course);
+        return straight(x, y, z, x - Math.sin(way) * pace, z + Math.cos(way) * pace, false);
+    }
+
+    /** Whether it can still go straight to where it aims from where the step swept last takes it. */
+    private boolean goesOn(final double x, final double z, final double toX, final double toZ) {
+        final double way = Math.toRadians(course);
+        final int least = sweep.least;
+        final boolean can = straight(x - Math.sin(way) * pace, sweep.y, z + Math.cos(way) * pace, toX, toZ, false);
+        sweep.least = least;
+        return can;
+    }
+
+    /** It stands until the cube that is missing is given. */
+    private Now waits() {
+        pace = 0;
+        return idle > NOWHERE ? asks(Why.STUCK) : Now.GOES;
+    }
+
+    /** Whether it has come no nearer to the end for so long that it never will. */
+    private boolean nowhere() {
+        if (remains < nearest - 0.1) {
+            nearest = remains;
+            idle = 0;
+            spun = 0;
+        }
+        return idle > NOWHERE || spun > ROUND;
+    }
+
+    /** Whether it is where the route ends: after a move it may not be. */
+    private boolean ends(final double x, final int y, final double z) {
+        if (legs.isEmpty()) return true;
+        final Leg last = legs.get(legs.size() - 1);
+        return Math.hypot(last.x1() - x, last.z1() - z) <= 1 && Math.abs(y - last.ground(last.far())) <= going.step;
+    }
+
+    /** Off an edge: straight to where it lands, all the way down. */
+    private Now drops(final Leg leg, final double x, final int y, final double z) {
+        if (y - leg.ground(leg.far()) > going.step && !lands(leg)) return wants >= 0 ? waits() : asks(Why.CHANGED);
+        off = 0;
+        final double want = turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), yaw);
+        yaw = turns(want);
+        if (Math.abs(want) <= TURNS) toward(leg.x1() - x, leg.z1() - z, leg.pace());
         return Now.GOES;
     }
 
@@ -325,21 +418,32 @@ public final class Follower {
     }
 
     /** Before a move it turns to face along it, and looks once more whether it can stand where that ends. */
-    private Now crosses(final Leg leg, final double x, final int y, final double z) {
-        if (Math.hypot(leg.x0() - x, leg.z0() - z) > EARLY || Math.abs(y - leg.ground(0)) > going.step) return asks(Why.LOST);
+    private Now crosses(final Leg leg, final double looks) {
         remains = leg.far() + rest[at];
-        final double want = turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), yaw);
-        if (Math.abs(want) < 1) return lands(leg) ? Now.CROSSES : asks(Why.CHANGED);
-        yaw += Math.max(-body.turn, Math.min(body.turn, want));
+        if (nowhere()) return asks(Why.STUCK);
+        final double want = turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), looks);
+        if (Math.abs(want) < 1) return lands(leg) ? Now.CROSSES : wants >= 0 ? waits() : asks(Why.CHANGED);
+        yaw = turns(want);
         return Now.GOES;
     }
 
-    /** Whether the body can still stand where a move ends. */
+    /** Puts a way before a move, from where it is to where that begins, if it can go straight there. */
+    private boolean returns(final double x, final int y, final double z, final Leg move) {
+        if (!straight(x, y, z, move.x0(), move.z0(), false) || !level(move, 0)) return false;
+        final List<Leg> there = new ArrayList<>();
+        sweep.legs(x, z, move.x0(), move.z0(), there);
+        legs.addAll(at, there);
+        measure();
+        back = -1;
+        return true;
+    }
+
+    /** Whether the body can still stand where a move ends; false too where a cube is missing. */
     private boolean lands(final Leg leg) {
         final int ground = leg.ground(leg.far());
         if (sweep.under(leg.x1(), leg.z1(), ground + going.step, 2 * going.step, going.tall)) return sweep.top == ground && sweep.stands();
         wants = sweep.wants;
-        return true;
+        return false;
     }
 
     /** The body may have gone on while its route was looked for: it begins with the farthest leg whose end it can go straight to. */
@@ -392,19 +496,28 @@ public final class Follower {
         final Leg on = legs.get(i);
         aimX = on.x(s);
         aimZ = on.z(s);
+        aimY = on.ground(s);
         exact = i == at && s >= on.far();
         if (i == at && onLine) return true; // the line was swept when the route was found, and is looked at again as it goes
         if (straight(x, y, z, aimX, aimZ, i > at) && level(on, s)) return true;
         exact = true;
         aimX = leg.x1();
         aimZ = leg.z1();
+        aimY = leg.ground(leg.far());
         if (onLine || straight(x, y, z, aimX, aimZ, false) && level(leg, leg.far())) return true;
+        if (Math.hypot(keptX - x, keptZ - z) > OFF && straight(x, y, z, keptX, keptZ, false) && Math.abs(sweep.y - keptY) <= going.step) {
+            aimX = keptX;
+            aimZ = keptZ;
+            aimY = keptY;
+            return true;
+        }
         shuffles = true;
         for (final double by : BACK) {
             final double spot = leg.looked(along + by);
             aimX = leg.x(spot);
             aimZ = leg.z(spot);
             if (!straight(x, y, z, aimX, aimZ, false) || sweep.y != leg.ground(spot)) continue; // it must stand there as high as its line does
+            aimY = leg.ground(spot);
             back = spot;
             return true;
         }
@@ -417,13 +530,13 @@ public final class Follower {
         for (int i = at; i < legs.size() && gone < LOOKS; i++) {
             final Leg l = legs.get(i);
             if (!l.way().foot) {
-                if (!lands(l)) cut = l.far() + rest[i];
+                if (!lands(l) && wants < 0) cut = l.far() + rest[i];
                 return;
             }
             final double from = l == leg ? l.looked(l.along(x, z)) : 0;
             final double to = Math.min(l.far(), from + LOOKS - gone);
             if (to - from > 1e-3 && !straight(l.x(from), l.ground(from), l.z(from), l.x(to), l.z(to), false)) {
-                if (sweep.wants < 0) cut = Math.max(0, l.far() - from - sweep.came + 1 + rest[i]);
+                if (wants < 0) cut = Math.max(0, l.far() - from - sweep.came + 1 + rest[i]);
                 return;
             }
             gone += to - from;

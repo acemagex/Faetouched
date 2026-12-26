@@ -10,16 +10,15 @@ import java.util.List;
 final class Straight {
     /** A straight line may be so many ticks slower than what it stands in for: a rounding, no more. */
     private static final double SLOWER = 1;
+    /** No line is longer than so many blocks, so that none costs more than this to look at, however wide the map. */
+    private static final double LONGEST = 64;
 
     private final Sweep sweep;
     private final double[] x;
     private final int[] y;
     private final double[] z;
     private final Way[] ways;
-    private final Way walk;
-    private final Way wade;
     private final List<Leg> legs = new ArrayList<>();
-    private double ticks;
     /** Ticks from the beginning to each place, by the way it came. */
     private final double[] until;
     /** Where the leg begins, and the place to try next: the farthest first, so the first that works is the one. */
@@ -32,7 +31,7 @@ final class Straight {
 
     /**
      * @param x    the places it came by, with their ground in {@code y}; {@code ways[i]} leads from place i to the next
-     * @param took the ticks of each move among them; what is gone on foot is reckoned anew here
+     * @param took the ticks of each step and move among them; on steep ground, of which the search knows nothing, it takes longer
      */
     Straight(final Sweep sweep, final double[] x, final int[] y, final double[] z, final Way[] ways, final double[] took) {
         this.sweep = sweep;
@@ -40,14 +39,6 @@ final class Straight {
         this.y = y;
         this.z = z;
         this.ways = ways;
-        Way walks = null;
-        Way wades = null;
-        for (final Way w : sweep.going.body.ways) {
-            if (w instanceof Ways.Walk) walks = w;
-            if (w instanceof Ways.Wade) wades = w;
-        }
-        walk = walks;
-        wade = wades;
         until = new double[x.length];
         final Going g = sweep.going;
         final int rise = Going.units(g.body.steep.rise());
@@ -60,7 +51,7 @@ final class Straight {
                 if (Math.abs(y[i + 1] - y[back]) >= rise) for (int k = i; k >= back && !slow[k]; k--) slow[k] = true;
             }
         }
-        for (int i = 0; i < ways.length; i++) until[i + 1] = until[i] + (ways[i].foot ? far(i) / g.speed(Floors.SKY, slow[i], ways[i] == wade) : took[i]);
+        for (int i = 0; i < ways.length; i++) until[i + 1] = until[i] + (ways[i].foot ? Math.max(took[i], far(i) / g.speed(Floors.SKY, slow[i], ways[i] == g.wades)) : took[i]);
         begin(0);
     }
 
@@ -76,7 +67,7 @@ final class Straight {
         from = at;
         chosen = false;
         tries = at;
-        while (tries < ways.length && ways[tries].foot) tries++;
+        while (tries < ways.length && ways[tries].foot && (tries == at || Math.hypot(x[tries + 1] - x[at], z[tries + 1] - z[at]) <= LONGEST)) tries++;
     }
 
     /** Tries one more line. */
@@ -108,7 +99,6 @@ final class Straight {
     private void crossing() {
         final double t = until[from + 1] - until[from];
         legs.add(new Leg(ways[from], x[from], y[from] / 16.0, z[from], x[from + 1], y[from + 1] / 16.0, z[from + 1], sweep.going.speed, t, 999, new int[] {y[from], y[from + 1]}));
-        ticks += t;
         begin(from + 1);
     }
 
@@ -123,12 +113,11 @@ final class Straight {
             changed = true;
             return;
         }
-        sweep.legs(x[from], z[from], x[tries], z[tries], walk, wade, legs);
-        ticks += t;
+        sweep.legs(x[from], z[from], x[tries], z[tries], legs);
         begin(tries);
     }
 
     Route route(final Route.Why why, final int looked) {
-        return new Route(legs, changed ? Route.Why.CHANGED : why, ticks, looked);
+        return new Route(legs, changed ? Route.Why.CHANGED : why, legs.stream().mapToDouble(Leg::ticks).sum(), looked);
     }
 }

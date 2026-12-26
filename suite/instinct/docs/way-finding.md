@@ -33,24 +33,25 @@ The package `way` finds a way for a body of any size over land it is handed, and
 ## The search
 
 - **Eight ways about, from place to place, priced in ticks.** A place is a point where the body's box covers whole columns, on one floor: floors over each other are different places.
-- **Leaps are dear to look for.** They are looked for once every other way is half as long again as the straight line, or there is none; and then only toward what cuts walking short. `Body.Maker.always` looks for them everywhere.
+- **Leaps are dear to look for.** They are looked for once every other way is half as long again as the straight line, or there is none; and then only toward a side on which walking is cut short. `Body.Maker.always` looks for them from the start.
 - **A leap needs a run-up** clear behind it, but for one from where the route begins, and clear air along its arc.
 - **A turn costs** a quarter of the ticks it takes on the spot (`turns`), so of two ways as long it takes the one with fewer corners.
-- **`work(places)` does so much and no more,** and goes on in the next call with the same result. What counts is columns read, 32 to a place, whatever they were read for. `route()` meanwhile gives the first steps towards the nearest place so far.
+- **`work(places)` does so much and no more,** and goes on in the next call with the same result. What counts is columns read, 32 to a place; only the last thing it does in a call may go over, by one line of 64 blocks at the most. `route()` meanwhile gives the first steps towards the nearest place so far. **That is beside the budget** and costs about as much as that one line: ask for it when the body is to set out, not every tick.
 - **A cube that is missing** stops it (`Now.WANTS`): give the map that cube, or `GONE`, and call again.
-- **Pulled straight:** from each corner it takes the farthest place that the whole box can go straight to, no slower than the way it came by. The land is looked at wherever an edge of the box comes to another block, so no corner is cut unseen. Footing, and things that fill only a part of their block, are looked at every eighth of a block.
-- **Footing:** each limb must find ground within its reach, at each place and all along a straight leg.
+- **Pulled straight:** from each corner it takes the farthest place that the whole box can go straight to, no slower than the way it came by. The land is looked at wherever an edge of the box comes to another block, or to where a thing begins or ends that fills only a part of its block (a post, a fence, a slab). So no corner is cut unseen, and **a line that can be gone can be gone from any point along it**, which the follower counts on. Footing is looked at every eighth of a block.
+- **Footing:** each limb must find ground within its reach, at each place and all along a straight leg. A place without it for one that comes from the side may have it for one that comes straight on.
+- **What harms** it never goes into. If it stands in it already it may go up to a block and a half through it to get out, and in the search that costs ten times as much.
 
 | No way, because | |
 |---|---|
 | `ADRIFT` | it stands nowhere itself: in the air, or in something |
-| `TOO_HIGH` | the nearest place is right under or over the goal |
+| `TOO_HIGH` | the nearest place is under or over the goal, two blocks or more |
 | `WALLED_IN` | every way out ends at something it cannot pass |
 | `TOO_FAR` | it looked at all the places it may, or came to the end of its map |
 | `NOT_LOADED` | it came to land that is not loaded |
 | `CHANGED` | the land changed while it was looked for: ask again |
 
-Such a route still has legs, to the nearest place that can be got to.
+Such a route still has legs, to the nearest place that can be got to. A goal that lies between places counts as reached at the nearest of them.
 
 ## The follower
 
@@ -58,9 +59,12 @@ Each tick it is told where the body is and where it looks, and says `GOES` (turn
 
 - **It aims four blocks ahead,** and leaves a corner early only where the whole box can go straight on.
 - **It never goes faster than its turning circle allows,** nor so fast that it strays more than a quarter of a block from its line. More than 60 degrees off, it turns where it stands.
-- **Every next step is looked at before it is taken,** so it goes off no edge while it turns.
+- **Every next step is looked at before it is taken:** it goes off no edge while it turns, and to no spot from which it could not go straight on to where it aims. If its circle would take it there, it goes straight, as it stands, at its slowest pace.
+- **One step up in a tick, and none in the air,** as the game moves things: before a second step it stops for a tick, and before a step up it lands first.
 - **It looks 12 blocks ahead twice a second.** Where the land is cut, `cut()` says so at once, and it goes on as far as the route leads. Before a move it looks once more whether it can stand where that ends.
-- **Stuck:** a second in which it came less than a quarter of the way it was told to. It tries a step aside, then says `STUCK`.
+- **Stuck:** a second in which it came less than a quarter of the way it was told to. It tries a step aside, then says `STUCK`. So it does after ten seconds in which it came no nearer to the end, or two whole turns; the ticks in which it turns do not count as standing still.
+- **Before a move** it goes to where that begins, and faces along it.
+- **A cube that is missing** (`wants()`): it stands before it until the map is given it.
 - **`LOST`:** pushed off its route, to where it cannot go straight back.
 
 ## What the game must hand over
@@ -87,6 +91,40 @@ Nothing here is done yet.
 
 ## Figures
 
-`node tools/instinct.js way` prints them: over a hundred lands of each kind, and over a piece of the pack's own land.
+`node tools/instinct.js way` prints them. Those below are of 2026-12-25: a hundred drawn lands of each kind, about 70 blocks to go, and a piece of the pack's own land. Times are for a whole search with the pulling straight, the better of two runs, on a computer that did other work.
+
+**Everyone with a way came there: 2,691 walks of 2,691.** One needed a second route: a hound that came down off the top of a fence. Nobody was ever inside anything, or stood where it must not.
+
+**Beside the trial in JavaScript,** the same Leshy on the same trips. In each cell this comes first and the trial second:
+
+| Land | way found | seconds | legs | moves | bumps | ms |
+|---|---|---|---|---|---|---|
+| open rolling hills | 100, 100 | 11.1, 10.9 | 2.0, 1.0 | 0.00, 0.00 | 0.00, 0.00 | 0.72, 3.94 |
+| steep hills | 100, 100 | 11.8, 11.8 | 3.9, 5.8 | 0.00, 0.00 | 0.09, 1.47 | 0.92, 13.75 |
+| wooded hills | 98, 98 | 11.1, 10.9 | 2.2, 1.6 | 0.00, 0.00 | 0.16, 0.03 | 0.83, 5.30 |
+| terraces 3 high | 100, 100 | 18.7, 18.3 | 9.5, 9.1 | 2.68, 2.61 | 0.46, 1.93 | 7.13, 36.88 |
+| a gorge 7 wide | 100, 100 | 12.7, 12.7 | 3.0, 3.0 | 1.00, 1.00 | 0.00, 0.00 | 2.65, 6.79 |
+
+It pulls no line longer than 64 blocks, so open ground takes two legs. Its walks take up to 2 in 100 longer, and it runs against far less on steep ground.
+
+**The three test bodies:** ways found, milliseconds for a search, and in brackets what 95 in 100 stay under:
+
+| Land | Leshy | Humanoid | Hound |
+|---|---|---|---|
+| open rolling hills | 100 of 100, 0.94 ms (1.5) | 100 of 100, 0.47 ms (0.7) | 100 of 100, 0.47 ms (0.7) |
+| steep hills | 100 of 100, 1.77 ms (3.9) | 100 of 100, 0.52 ms (1.0) | 100 of 100, 0.71 ms (1.8) |
+| wooded hills | 98 of 100, 1.07 ms (1.7) | 98 of 100, 0.58 ms (0.8) | 98 of 100, 0.60 ms (1.0) |
+| terraces 3 high | 100 of 100, 9.00 ms (17.0) | 32 of 100, 1.41 ms (3.6) | 32 of 100, 1.90 ms (5.1) |
+| a gorge 7 wide | 100 of 100, 3.88 ms (6.8) | 0 of 100, 1.95 ms (2.1) | 2 of 100, 2.09 ms (2.4) |
+| caverns on three floors | 50 of 100, 15.06 ms (47.3) | 52 of 100, 4.65 ms (10.7) | 52 of 100, 6.19 ms (17.5) |
+| overhangs and a stream | 94 of 100, 4.54 ms (17.3) | 79 of 100, 1.12 ms (4.6) | 82 of 100, 2.03 ms (5.8) |
+| fences, posts and slabs | 100 of 100, 7.01 ms (13.4) | 96 of 100, 1.66 ms (3.1) | 100 of 100, 3.13 ms (6.5) |
+| the pack's own land | 22 of 23, 1.15 ms (1.2) | 20 of 23, 0.75 ms (4.9) | 18 of 23, 2.86 ms (9.1) |
+
+- **Where it finds no way there is none** that its rules allow: the humanoid and the hound climb no terrace of three, and half the caverns lie apart. Of 601 such searches 92 had stopped at the limit of 20,000 places; with ten times as many, none of the 601 found one.
+- **In a tick:** 100 places take 0.12 ms or less in 99 of 100 calls. The longest were 0.3 ms, but for a few up to 2 ms that came in other places each time.
+- **Memory:** a search takes up to 1 MB while it runs, a map of 96 x 112 x 96 blocks up to 432 KB.
+- **Thin things cost:** among fences, posts and slabs a search takes four to seven times as long as on open hills.
+- **Nothing here is the game's:** what it costs to make a cube from the real blocks has never been measured.
 
 The rules are held by `FloorsTest`, `SearchTest`, `FollowerTest` and `WayAgreementTest`. The last one compares it with two others that share no code with it: the trial in JavaScript, on forty of its lands, and a flood over the drawn blocks in caves and under overhangs.

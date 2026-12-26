@@ -53,13 +53,20 @@ public final class WayTrial {
         final List<Double> slices = new ArrayList<>();
         long held;
         long map;
+        /** What went wrong, and other things worth a line. */
+        final List<String> faults = new ArrayList<>();
         final List<String> notes = new ArrayList<>();
 
-        static final String HEAD = String.format("%-26s %11s %11s %6s %6s %7s %7s %8s %8s %7s %7s %8s %6s %6s %6s %6s", "", "way found", "came there", "again", "legs", "s", "moves", "bumps", "turned", "places", "most", "ms", "ms95", "slice", "KB", "map KB");
+        static final String HEAD = String.format("%-26s %11s %11s %6s %6s %7s %7s %8s %8s %7s %7s %8s %6s %6s %6s %6s %6s", "", "way found", "came there", "again", "legs", "s", "moves", "bumps", "turned", "places", "most", "ms", "ms95", "slice", "worst", "KB", "map KB");
+
+        /** Whether too few ways were found: on the made-up hills whoever climbs and leaps finds nearly all. */
+        boolean few() {
+            return found < 0.9 * lands;
+        }
 
         String line(final String name) {
             final double n = Math.max(1, found);
-            return String.format(Locale.ROOT, "%-26s %5d / %-3d %5d / %-3d %6d %6.1f %7.1f %7.2f %8.2f %8.0f %7d %7d %8.2f %6.1f %6.2f %6d %6d", name, found, lands, there, found, again, legs / n, ticks / n / 20, crossings / n, bumps / n, turned / n, places / Math.max(1, lands), most, mean(times), at(times, 0.95), at(slices, 0.99), held / 1024, map / 1024);
+            return String.format(Locale.ROOT, "%-26s %5d / %-3d %5d / %-3d %6d %6.1f %7.1f %7.2f %8.2f %8.0f %7d %7d %8.2f %6.1f %6.2f %6.2f %6d %6d", name, found, lands, there, found, again, legs / n, ticks / n / 20, crossings / n, bumps / n, turned / n, places / Math.max(1, lands), most, mean(times), at(times, 0.95), at(slices, 0.99), at(slices, 1), held / 1024, map / 1024);
         }
 
         private static double mean(final List<Double> of) {
@@ -77,21 +84,26 @@ public final class WayTrial {
         sum.lands++;
         Search s = null;
         double least = Double.MAX_VALUE;
+        final List<Double> slices = new ArrayList<>();
         for (int k = 0; k < 2; k++) { // twice, for the first often pays for what is not its own
             s = new Search(map, body, ask);
             double all = 0;
+            int slice = 0;
             Search.Now now = Search.Now.LOOKS;
             while (now == Search.Now.LOOKS) {
                 final long t0 = System.nanoTime();
                 now = s.work(SLICE);
                 final double ms = (System.nanoTime() - t0) / 1e6;
                 all += ms;
-                if (k > 0) sum.slices.add(ms);
+                if (k == 0) slices.add(ms);
+                else slices.set(slice, Math.min(slices.get(slice), ms)); // it does the same each time, so what is over is the computer's
+                slice++;
             }
             if (now == Search.Now.WANTS) throw new IllegalStateException("a cube is missing: " + Arrays.toString(s.wants()));
             least = Math.min(least, all);
         }
         sum.times.add(least);
+        sum.slices.addAll(slices);
         sum.places += s.looked();
         sum.most = Math.max(sum.most, s.looked());
         sum.held = Math.max(sum.held, s.size());
@@ -114,7 +126,7 @@ public final class WayTrial {
             }
             final String at = String.format(Locale.ROOT, "%s: %s %s at %.2f %.2f %.2f", name, now, trip.why, trip.x, trip.y, trip.z);
             if (now != Follower.Now.ASKS || i == AGAIN) {
-                sum.notes.add(at + ", given up");
+                sum.faults.add(at + ", given up");
                 break;
             }
             sum.again++;
@@ -122,7 +134,7 @@ public final class WayTrial {
             final Search next = new Search(map, body, asked);
             next.work(Integer.MAX_VALUE);
             route = next.route();
-            sum.notes.add(at + (route.found() ? "" : ", then no way, " + route.why()));
+            (route.found() ? sum.notes : sum.faults).add(at + (route.found() ? ", found another way" : ", then no way, " + route.why()));
             if (!route.found()) break;
         }
         sum.ticks += trip.ticks;
@@ -131,7 +143,7 @@ public final class WayTrial {
         sum.turned += trip.turned;
         if (trip.inside + trip.harmed > 0) {
             sum.wrong++;
-            sum.notes.add(name + ": WRONG, " + trip.inside + " ticks inside something and " + trip.harmed + " where it must not stand");
+            sum.faults.add(name + ": " + trip.inside + " ticks inside something and " + trip.harmed + " where it must not stand");
         }
     }
 
@@ -141,14 +153,14 @@ public final class WayTrial {
     }
 
     /** From where to where on a land of heights: as prototypes/way-finding/compare.js has it. */
-    static Search.Ask across(final Lands.Heights h, final int seed) {
+    public static Search.Ask across(final Lands.Heights h, final int seed) {
         final int az = 12 + seed * 37 % 70;
         final int bz = 12 + seed * 53 % 70;
         return new Search.Ask(10, top(h, 10, az), az, 82, top(h, 82, bz), bz, 0.75, null, null, 20000);
     }
 
     /** From where to where on a land of floors: two places far apart that the body fits in, on whichever floors they have. */
-    static Search.Ask between(final Lands.Drawn land, final Floors map, final Body body, final int seed) {
+    public static Search.Ask between(final Lands.Drawn land, final Floors map, final Body body, final int seed) {
         final double[] a = fits(land, map, body, 8, 8 + seed * 37 % 78, seed);
         final double[] b = fits(land, map, body, 86, 8 + seed * 53 % 78, seed / 3 + 1);
         return a == null || b == null ? null : new Search.Ask(a[0], a[1], a[2], b[0], b[1], b[2], 0.75, null, null, 20000);
@@ -176,6 +188,7 @@ public final class WayTrial {
     public static int run(final int lands, final Path real, final PrintStream out) throws IOException {
         int wrong = 0;
         int lost = 0;
+        int few = 0;
         final Body[] bodies = {Bodies.trial(), Bodies.leshy(), Bodies.humanoid(), Bodies.hound()};
         for (int round = 0; round < 2; round++) for (final Body b : bodies) for (final IntFunction<Lands.Heights> k : Lands.trial().values()) { // so that the machine knows the code before it is timed
             final Lands.Heights h = k.apply(1000 + round);
@@ -184,6 +197,7 @@ public final class WayTrial {
         for (final Body body : bodies) {
             out.println(body.name + "\n" + Sum.HEAD);
             final List<String> notes = new ArrayList<>();
+            final List<String> faults = new ArrayList<>();
             for (final Map.Entry<String, IntFunction<Lands.Heights>> kind : Lands.trial().entrySet()) {
                 final Sum sum = new Sum();
                 for (int seed = 1; seed <= lands; seed++) {
@@ -191,11 +205,15 @@ public final class WayTrial {
                     one(Lands.drawn(h), Lands.floors(h, HIGH), body, across(h, seed), kind.getKey() + " " + seed, sum);
                 }
                 out.println(sum.line(kind.getKey()));
+                if (body == bodies[0] && sum.few()) few++;
                 notes.addAll(sum.notes);
+                faults.addAll(sum.faults);
                 wrong += sum.wrong;
                 lost += sum.found - sum.there;
             }
-            for (final Map.Entry<String, IntFunction<Lands.Drawn>> kind : Lands.deep().entrySet()) {
+            final Map<String, IntFunction<Lands.Drawn>> more = Lands.deep();
+            more.put("fences, posts and slabs", Lands::fences);
+            for (final Map.Entry<String, IntFunction<Lands.Drawn>> kind : more.entrySet()) {
                 final Sum sum = new Sum();
                 for (int seed = 1; seed <= lands; seed++) {
                     final Lands.Drawn land = kind.getValue().apply(seed);
@@ -205,6 +223,7 @@ public final class WayTrial {
                 }
                 out.println(sum.line(kind.getKey()));
                 notes.addAll(sum.notes);
+                faults.addAll(sum.faults);
                 wrong += sum.wrong;
                 lost += sum.found - sum.there;
             }
@@ -214,14 +233,17 @@ public final class WayTrial {
                 for (final double[] c : land.cases) one(land, land.map, body, new Search.Ask(c[0], c[1], c[2], c[3], c[4], c[5], 3, null, null, 20000), String.format(Locale.ROOT, "real land to %.0f %.0f %.0f", c[3], c[4], c[5]), sum);
                 out.println(sum.line("the pack's own land"));
                 notes.addAll(sum.notes);
+                faults.addAll(sum.faults);
                 wrong += sum.wrong;
                 lost += sum.found - sum.there;
             }
+            faults.forEach(n -> out.println("  WRONG " + n)); // all of them, and of the others a few
             notes.stream().filter(n -> !n.contains("WALLED_IN") && !n.contains("TOO_HIGH")).limit(12).forEach(n -> out.println("  " + n));
             out.println();
         }
+        if (few > 0) out.println("WRONG: too few ways found on " + few + " kinds of hills");
         out.println(wrong + lost == 0 ? "good: everyone with a way came there, and was never inside anything or stood where it must not" : "WRONG: " + lost + " did not come there, and " + wrong + " went through something");
-        return wrong + lost == 0 ? 0 : 1;
+        return wrong + lost + few == 0 ? 0 : 1;
     }
 
     /** The land the author's test of the leap was made on (prototypes/way-finding/real-land), with its goals. */

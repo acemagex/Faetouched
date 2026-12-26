@@ -8,6 +8,7 @@ import dev.acemagex.instinct.tool.Bodies;
 import dev.acemagex.instinct.tool.Lands;
 import dev.acemagex.instinct.tool.Main;
 import dev.acemagex.instinct.tool.Trip;
+import dev.acemagex.instinct.tool.WayTrial;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Follower;
@@ -38,10 +39,14 @@ class FollowerTest {
         int ticks;
 
         Walk(final Lands.Drawn land, final Body body, final Search.Ask ask, final double yaw) {
+            this(land, SearchTest.map(land), body, ask, yaw);
+        }
+
+        Walk(final Lands.Drawn land, final Floors map, final Body body, final Search.Ask ask, final double yaw) {
             this.land = land;
             this.body = body;
             this.ask = ask;
-            map = SearchTest.map(land);
+            this.map = map;
             final Search s = new Search(map, body, ask);
             s.work(Integer.MAX_VALUE);
             route = s.route();
@@ -276,6 +281,149 @@ class FollowerTest {
         assertTrue(w.route.found());
         assertEquals(Follower.Now.THERE, w.goes(900));
         assertEquals(0, w.trip.fell);
+    }
+
+    // ---- what a review found ----
+
+    @Test
+    void pastThinPostsItComesThere() {
+        int ways = 0;
+        for (int seed = 1; seed <= 40; seed++) {
+            final int s = seed;
+            final Lands.Drawn posts = SearchTest.flat((x, y, z) -> y == GROUND && (x * 7349 + z * 9151 + s * 3571) % 1009 * 31 % 100 < 4 ? Lands.POST : 9);
+            for (final double wide : new double[] {0.6, 0.9, 1.9}) {
+                final Body b = Body.walker("wide " + wide, wide).pace("walk", 0.1, 1.4).pace("run", 0.2, 1.4).done();
+                final double off = b.wide > 1 ? 0 : 0.5; // two blocks wide it stands on corners
+                final Walk w = new Walk(posts, b, ask(6 + off, 8 + seed % 30 + off, 40 + off, 38 - seed % 30 + off), -90);
+                if (!w.route.found()) continue;
+                ways++;
+                assertEquals(Follower.Now.THERE, w.goes(900), () -> b.name + ", " + s + ": " + w.follower.why() + " at " + w.trip.x + " " + w.trip.z);
+                assertEquals(0, w.trip.inside);
+            }
+        }
+        assertTrue(ways > 90, "ways: " + ways);
+    }
+
+    @Test
+    void offAnEdgeItComesDownOnTheLedgeBelow() {
+        // the ledge is one wide and lies in the next cube, and beyond it there is nothing to stand on for thirteen blocks
+        final Lands.Drawn ledge = (x, y, z) -> y < (x < 24 ? 19 : x == 24 ? 16 : 3) ? Floors.SOLID : Lands.AIR;
+        for (final Body b : new Body[] {MAN, Bodies.hound()}) {
+            final Walk w = new Walk(ledge, b, new Search.Ask(12.5, 19, 24.5, 24.5, 16, 40.5), -90);
+            assertTrue(w.route.found());
+            double spun = 0;
+            while (w.tick() == Follower.Now.GOES && w.ticks < 600) if (w.trip.y < 18.5 && w.trip.y > 16.5) spun += Math.abs(w.follower.yaw() - w.trip.yaw);
+            assertEquals(Follower.Now.THERE, w.now, b.name);
+            assertEquals(16, w.trip.y);
+            assertEquals(3, w.trip.fell, 1e-9);
+            assertEquals(0, spun, "it does not turn about over where it lands");
+        }
+    }
+
+    @Test
+    void aMoveBeginsWhereItsLegDoes() {
+        final Lands.Drawn ledge = SearchTest.flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + 3 ? Floors.SOLID : 9);
+        final Search.Ask up = new Search.Ask(23, GROUND, 24, 25, GROUND + 3, 24);
+        final Walk w = new Walk(ledge, LESHY, up, -90);
+        w.trip.x = 21.2; // it was pushed back while its route was looked for
+        assertEquals(Follower.Now.GOES, w.tick(), "it goes there first");
+        assertEquals(Follower.Now.CROSSES, w.goes(60));
+        assertEquals(23, w.trip.x, 0.2);
+        // the climb came to nothing: it is still at the foot of the wall
+        w.follower.crossed();
+        assertEquals(Follower.Now.ASKS, w.tick());
+        assertEquals(Follower.Why.LOST, w.follower.why());
+    }
+
+    @Test
+    void whoeverNeverTurnsToItsMoveDoesNotWaitForEver() {
+        final Lands.Drawn ledge = SearchTest.flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + 3 ? Floors.SOLID : 9);
+        final Walk w = new Walk(ledge, LESHY, new Search.Ask(23, GROUND, 24, 25, GROUND + 3, 24), 30);
+        Follower.Now now = Follower.Now.GOES;
+        int n = 0;
+        while (now == Follower.Now.GOES && n++ < 1000) now = w.follower.tick(23, GROUND, 24, 30);
+        assertEquals(Follower.Now.ASKS, now);
+        assertEquals(Follower.Why.STUCK, w.follower.why());
+    }
+
+    @Test
+    void aLongTurnIsNotBeingStuck() {
+        final Body long6 = Body.walker("six long", 1.9).length(6).pace("walk", 0.35, 3).done();
+        assertTrue(180 / long6.turn > 300, "it takes that many ticks to turn about");
+        final Walk w = new Walk(OPEN, long6, ask(8, 24, 40, 24), 90);
+        assertEquals(Follower.Now.THERE, w.goes(900));
+    }
+
+    @Test
+    void aPlaceThatIsNoNumberIsNowhere() {
+        final Walk w = new Walk(OPEN, MAN, ask(8.5, 24.5, 40.5, 24.5), -90);
+        w.goes(5);
+        assertEquals(Follower.Now.ASKS, w.follower.tick(Double.NaN, GROUND, 24.5, -90));
+        assertEquals(Follower.Why.LOST, w.follower.why());
+    }
+
+    @Test
+    void itWaitsForTheCubesThatAreMissing() {
+        for (final Body b : new Body[] {MAN, LESHY}) {
+            final double off = b.wide > 1 ? 0 : 0.5; // two blocks wide it stands on corners
+            final Walk known = new Walk(OPEN, b, ask(8 + off, 24 + off, 40 + off, 24 + off), -90);
+            final Floors empty = new Floors(0, 0, 0, 3, 3, 3);
+            final Follower f = new Follower(empty, b, known.ask, known.route);
+            Follower.Now now = Follower.Now.GOES;
+            int given = 0;
+            int n = 0;
+            while (now == Follower.Now.GOES && n++ < 500) {
+                now = f.tick(known.trip.x, known.trip.y, known.trip.z, known.trip.yaw);
+                if (f.wants() != null && n % 8 == 0) { // seven ticks late, each
+                    final int[] c = f.wants();
+                    empty.set(c[0], c[1], c[2], Lands.cube(OPEN, c[0], c[1], c[2]));
+                    given++;
+                }
+                if (now == Follower.Now.GOES) known.trip.tick(f);
+            }
+            assertEquals(Follower.Now.THERE, now, b.name + ": " + f.why());
+            assertTrue(given > 1);
+        }
+    }
+
+    /** Lands on which a body came down in a pocket: it left its line in the air, or where one tick held two steps up. */
+    @Test
+    void onSteepGroundItStaysWhereItsLineLeads() {
+        for (final int seed : new int[] {2, 32, 45, 52}) {
+            final Lands.Heights h = Lands.trial().get("steep hills").apply(seed);
+            comes(new Walk(Lands.drawn(h), Lands.floors(h, 112), Bodies.hound(), WayTrial.across(h, seed), -90), "steep hills " + seed);
+        }
+        // and one whose circle took it to where it could not go on from
+        final Lands.Heights hills = Lands.trial().get("steep hills").apply(10);
+        comes(new Walk(Lands.drawn(hills), Lands.floors(hills, 112), Bodies.leshy(), WayTrial.across(hills, 10), -90), "steep hills 10");
+        for (final int seed : new int[] {28, 29}) {
+            final Lands.Drawn d = Lands.deep().get("caverns on three floors").apply(seed);
+            final Floors f = Lands.floors(d, 96, 112, 96);
+            comes(new Walk(d, f, Bodies.hound(), WayTrial.between(d, f, Bodies.hound(), seed), -90), "caverns " + seed);
+        }
+        final Lands.Drawn d = Lands.deep().get("overhangs and a stream").apply(17);
+        final Floors f = Lands.floors(d, 96, 112, 96);
+        comes(new Walk(d, f, MAN, WayTrial.between(d, f, MAN, 17), -90), "overhangs 17");
+    }
+
+    @Test
+    void closeToItsGoalIsNotThereWhileItStandsTwoHigher() {
+        // a tenth of a block from the end a hair of its box still lies on the corner of a block two up
+        final Lands.Drawn d = Lands.deep().get("overhangs and a stream").apply(83);
+        final Floors f = Lands.floors(d, 96, 112, 96);
+        comes(new Walk(d, f, Bodies.leshy(), WayTrial.between(d, f, Bodies.leshy(), 83), -90), "overhangs 83");
+    }
+
+    private static void comes(final Walk w, final String land) {
+        assertTrue(w.route.found(), land);
+        while (w.goes(3000) == Follower.Now.CROSSES) {
+            w.trip.x = w.follower.crossing().x1();
+            w.trip.y = w.follower.crossing().y1();
+            w.trip.z = w.follower.crossing().z1();
+            w.follower.crossed();
+        }
+        assertEquals(Follower.Now.THERE, w.now, () -> land + ": " + w.follower.why() + " at " + w.trip.x + " " + w.trip.y + " " + w.trip.z);
+        assertEquals(0, w.trip.inside, land);
     }
 
     /** The long trial, short: everybody comes there on every kind of land, never inside anything ({@code node tools/instinct.js way} runs it long). */

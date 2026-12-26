@@ -19,6 +19,9 @@ final class Going {
     /** How deep it wades, in sixteenths: 0 where it does not. */
     final int wade;
     final double wadeShare;
+    /** The body's ways over dry ground and through water. */
+    final Way walks;
+    final Way wades;
     private final double[] speeds;
     private final int[] highs;
 
@@ -48,14 +51,20 @@ final class Going {
         step = units(body.step);
         int depth = 0;
         double share = 1;
+        Way dry = null;
+        Way wet = null;
         for (final Way w : body.ways) {
+            if (w instanceof Ways.Walk) dry = w;
+            if (w instanceof Ways.Wade) wet = w;
             if (ways != null && !ways.contains(w.name)) continue;
             (w.dear ? dear : near).add(w);
-            if (w instanceof Ways.Wade wades) {
-                depth = units(wades.deep);
-                share = wades.share;
+            if (w instanceof Ways.Wade water) {
+                depth = units(water.deep);
+                share = water.share;
             }
         }
+        walks = dry;
+        wades = wet;
         wade = depth;
         wadeShare = share;
     }

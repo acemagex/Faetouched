@@ -10,6 +10,8 @@ public final class Here {
     static final int[] DZ = {0, 1, 1, 1, 0, -1, -1, -1};
     /** What it pays more, where its box fits and its arms do not. */
     private static final double TIGHT = 0.25;
+    /** What it pays more for each tick that it goes on through what harms, to get out of it. */
+    private static final double HURTS = 9;
     /** No ground to stand on. */
     public static final int NOWHERE = Integer.MIN_VALUE;
 
@@ -32,6 +34,7 @@ public final class Here {
     private final int span;
     private final int[][] through = new int[8][];
     private final int[][] into = new int[8][];
+    private final int[] own;
     private final int[] top;
     private final int[] roof;
     private final int[] water;
@@ -45,6 +48,9 @@ public final class Here {
     final int[] room = new int[8];
     final int[] wet = new int[8];
     final boolean[] shut = new boolean[8];
+    /** Whether that way it is still in what harms: only where it stands in it already. */
+    private final boolean[] hurts = new boolean[8];
+    private boolean harmed;
     /** What a tight place adds to each step out of it, as a share. */
     double tight;
     /** The ways about that have been gone, a bit each: where one is missing, going on foot is cut short. */
@@ -68,6 +74,7 @@ public final class Here {
         water = new int[all];
         harm = new boolean[all];
         odd = new boolean[all];
+        own = columns(1, 1, cells, cells);
         for (int d = 0; d < 8; d++) {
             final int x0 = 1 + Math.min(0, DX[d]);
             final int z0 = 1 + Math.min(0, DZ[d]);
@@ -112,6 +119,8 @@ public final class Here {
                 if (col.end) search.ends(col.gone);
             }
         }
+        harmed = false;
+        for (final int i : own) harmed |= harm[i] && top[i] > y - 8;
         for (int d = 0; d < 8; d++) step(d);
         tight = 0;
         if (body.side > cells / 2.0) {
@@ -140,6 +149,7 @@ public final class Here {
             to[d] = sweep.y;
             room[d] = sweep.least;
             wet[d] = Math.max(0, sweep.water - sweep.y);
+            hurts[d] = sweep.harm;
             return;
         }
         int ends = Floors.NONE;
@@ -154,7 +164,9 @@ public final class Here {
         to[d] = ends;
         room[d] = low - high;
         wet[d] = Math.max(0, Math.max(deepAt - high, deepEnd - ends));
-        shut[d] = ends == Floors.NONE || low - high < going.low || bad > high - 8 || badEnd > ends - 8;
+        hurts[d] = badEnd > ends - 8;
+        // out of what harms it may go through that, but never into it
+        shut[d] = ends == Floors.NONE || low - high < going.low || !harmed && (bad > high - 8 || hurts[d]);
     }
 
     void ask(final Way way) {
@@ -179,12 +191,12 @@ public final class Here {
     /** A step on foot, one of the eight ways about. */
     void go(final int d, final double ticks) {
         gone |= 1 << d;
-        offer(x + DX[d], to[d], z + DZ[d], ticks * (1 + tight));
+        search.offer(from, asked, x + DX[d], to[d], z + DZ[d], ticks, ticks * (tight + (hurts[d] ? HURTS : 0)));
     }
 
     /** Offers a place that the way being asked leads to, and the ticks it takes there. It must be one where the body can stand. */
     public void offer(final int toX, final int toY, final int toZ, final double ticks) {
-        search.offer(from, asked, toX, toY, toZ, ticks);
+        search.offer(from, asked, toX, toY, toZ, ticks, 0);
     }
 
     /** Whether going there in so many ticks would be any sooner than what is known: ask before looking whether it can be done. */

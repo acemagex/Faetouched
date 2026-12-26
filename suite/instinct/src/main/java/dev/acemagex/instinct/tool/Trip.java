@@ -155,29 +155,38 @@ public final class Trip {
         return (int) Math.floor(v);
     }
 
-    private boolean stops(final int bx, final int by, final int bz) {
+    /** The part of a block that is in the way of a box in the middle of px, pz, or null for none. */
+    private int[] stops(final int bx, final int by, final int bz, final double px, final double pz) {
         final int what = land.at(bx, by, bz);
-        return what == Floors.SOLID || what == Floors.HARM;
+        if (what == Lands.AIR || what == Floors.WATER) return null;
+        final int[] p = Lands.part(what);
+        return bx + p[0] / 16.0 < px + half - HAIR && bx + p[3] / 16.0 > px - half + HAIR && bz + p[2] / 16.0 < pz + half - HAIR && bz + p[5] / 16.0 > pz - half + HAIR ? p : null;
     }
 
-    /** Whether its box there is in any block. */
+    /** Whether its box there is in anything. */
     public boolean hits(final double px, final double py, final double pz) {
         for (int bz = floor(pz - half + HAIR); bz <= floor(pz + half - HAIR); bz++) {
             for (int bx = floor(px - half + HAIR); bx <= floor(px + half - HAIR); bx++) {
-                for (int by = floor(py + HAIR); by <= floor(py + high - HAIR); by++) if (stops(bx, by, bz)) return true;
+                for (int by = floor(py + HAIR) - 1; by <= floor(py + high - HAIR); by++) { // from the block beneath: a fence stands out of it
+                    final int[] p = stops(bx, by, bz, px, pz);
+                    if (p != null && by + p[4] / 16.0 > py + HAIR) return true;
+                }
             }
         }
         return false;
     }
 
-    /** The top of the highest block under its box that is not above {@code limit}. */
+    /** The top of the highest thing under its box that is not above {@code limit}. */
     private double top(final double px, final double limit, final double pz) {
-        int best = Integer.MIN_VALUE;
+        double best = -64;
         for (int bz = floor(pz - half + HAIR); bz <= floor(pz + half - HAIR); bz++) {
             for (int bx = floor(px - half + HAIR); bx <= floor(px + half - HAIR); bx++) {
-                int by = floor(limit + HAIR) - 1;
-                while (by > -64 && !stops(bx, by, bz)) by--;
-                best = Math.max(best, by + 1);
+                for (int by = floor(limit + HAIR); by > -64; by--) {
+                    final int[] p = stops(bx, by, bz, px, pz);
+                    if (p == null || by + p[4] / 16.0 > limit + HAIR) continue;
+                    best = Math.max(best, by + p[4] / 16.0);
+                    break;
+                }
             }
         }
         return best;
