@@ -13,6 +13,8 @@ depends_on:
 
 # Land and Threads beside Distant Horizons
 
+**Measured with both** (2026-12-26, one glide on a quiet computer, 33 and 45 blocks a second): 31 and 44 new chunks a second, against 41 and 53 without Distant Horizons, and 20 and 36 beside it without the fixes. The land is the same: on one seed, kept shortcuts differ from no Distant Horizons by no more than two runs of one set-up differ from each other (about 2% of the blocks below 64, no biome; four server runs, 1,024 chunks).
+
 Both fixes act only while **Distant Horizons makes no far land of its own** (`generatorPlan = "DISABLED"` in `config/DistantHorizons.toml`): that land making is what each of them would otherwise set loose.
 
 ## `unium_beside_dh` (both sides)
