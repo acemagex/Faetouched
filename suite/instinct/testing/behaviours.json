@@ -451,6 +451,26 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
     },
     {
+      "name": "summon-far",
+      "says": "with every near place in sight of one of two players, whoever is called in comes from farther off, where neither sees it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
+    },
+    {
+      "name": "summon-runs-in",
+      "says": "whoever is called in belongs to whoever called it from farther off than others would, and runs in",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Packs.java"
+    },
+    {
+      "name": "summon-rises",
+      "says": "with no place out of sight at all, whoever is called in comes up out of the ground, and has no mind and no group until it is out",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Rising.java"
+    },
+    {
+      "name": "summon-earth",
+      "says": "nobody comes up out of what somebody built",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Rising.java"
+    },
+    {
       "name": "summon-most",
       "says": "no more come than make the most it may have, those that strayed counted",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"

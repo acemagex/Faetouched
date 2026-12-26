@@ -127,6 +127,8 @@ final class Rows {
         rows.put("summon-most", this::summonMost);
         rows.put("summon-unseen", this::summonUnseen);
         rows.put("summon-watched", this::summonWatched);
+        rows.put("summon-far", this::summonFar);
+        rows.put("summon-rises", this::summonRises);
         rows.put("summon-leaves", this::summonLeaves);
         rows.put("summon-off", this::summonOff);
         rows.put("summon-unload", this::summonUnload);
@@ -1951,6 +1953,12 @@ final class Rows {
         final List<Integer> at = new ArrayList<>();
         Mob bear;
         StandIn p;
+        /** Its call, by the word that tells it to and the state it is in: `call` brings them near and unseen or not at all, `call_all` from farther off too, and out of the ground. */
+        String word = "call";
+        /** Blocks from it between which one may come, and how far below the floor. */
+        double from = 5.5;
+        double to = 12.6;
+        double low;
         private int now;
         private int began = -1;
         private int probes;
@@ -1967,7 +1975,7 @@ final class Rows {
         }
 
         void call() {
-            minds.tell(bear, "call", true);
+            minds.tell(bear, word, true);
             came.clear();
             at.clear();
             now = 0;
@@ -1981,10 +1989,10 @@ final class Rows {
         /** Notes who came in this tick, and asks each of them this. Gives whether its call has begun and is over. */
         boolean over(final Consumer<Mob> asks) {
             now++;
-            final boolean calls = state(bear).equals("call");
+            final boolean calls = state(bear).equals(word);
             if (calls && began < 0) {
                 began = now;
-                minds.tell(bear, "call", false);
+                minds.tell(bear, word, false);
             }
             final int looked = life(bear).probes - probes;
             probes += looked;
@@ -1995,10 +2003,10 @@ final class Rows {
                 plot.mobs.add(o);
                 came.add(o);
                 at.add(now - began);
-                final double far = o.position().distanceTo(bear.position());
-                check(far > 5.5 && far < 12.6, () -> "one comes " + far + " blocks from it, at " + o.position().subtract(plot.at(0)));
+                final double far = o.position().subtract(bear.position()).horizontalDistance();
+                check(far > from && far < to, () -> "one comes " + far + " blocks from it, at " + o.position().subtract(plot.at(0)));
                 check(o.distanceTo(p.player) >= 6, () -> "one comes " + o.distanceTo(p.player) + " blocks from a player");
-                check(Math.abs(o.getY() - Y - 1) < 0.01, () -> "one comes at height " + (o.getY() - Y));
+                check(o.getY() < Y + 1.01 && o.getY() > Y + 0.99 - low, () -> "one comes at height " + (o.getY() - Y));
                 asks.accept(o);
             }
             return began >= 0 && !calls;
@@ -2137,6 +2145,118 @@ final class Rows {
         }).after(65, c::call).when("a fourth call to be over", 120, () -> c.over(o -> {
             check(hides(c, other[0], o), () -> "one comes in plain sight of the farther player, at " + o.position().subtract(plot.at(0)));
         }), () -> check(c.came.size() == 3, () -> c.came.size() + " came with the nearer player turned away, and three were called: " + plot.say()));
+    }
+
+    /**
+     * Before two players who both watch it, from two sides, on a yard whose end drops away in steps: nobody comes near, and they
+     * come up those steps, where neither of the two sees them, all of one place if there is no other. They are its own from there
+     * on, though it is far, and run in.
+     */
+    private void summonFar(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        c.word = "call_all";
+        c.from = 8.5;
+        c.low = 3;
+        final StandIn[] other = new StandIn[1];
+        final Mob[] nobodys = new Mob[1];
+        s.run(() -> {
+            plot.yard(21);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(22, 0, -11), plot.origin.offset(LONG - 1, 0, WIDE + 10))) {
+                plot.level.setBlock(b.below(Math.min(3, b.getX() - plot.origin.getX() - 21)), Blocks.STONE.defaultBlockState(), 2);
+            }
+            c.begin(14, 2);
+            faces(c.p, -90);
+            other[0] = plot.join("watches too", 20);
+            other[0].player.setGameMode(GameType.CREATIVE);
+            faces(other[0], 90);
+        }).after(5, c::call).when("its call to be over", 160, () -> c.over(o -> {
+            check(!Summons.sees(c.p.player, o, o.position()) && !Summons.sees(other[0].player, o, o.position()), () -> "one comes in plain sight, at " + o.position().subtract(plot.at(0)));
+            check(life(o).rising == null, () -> "one comes out of the ground though there is a place farther off");
+        }), () -> {
+            check(c.came.size() == 3 && c.at.get(0) >= 40, () -> c.came.size() + " came at " + c.at + " ticks, and three were to come once a near place was waited for: " + plot.say());
+            check(c.at.get(2) - c.at.get(1) == 10, () -> "the third waited anew: they came at " + c.at + " ticks");
+        }).after(4, () -> {
+            for (final Mob o : c.came) check(c.bear.getStringUUID().equals(life(o).senses.read("leader")), () -> "one does not follow it: " + plot.say());
+            // farther off than anybody else would come to it
+            place(plot, c.bear, 4);
+            nobodys[0] = plot.put(EntityType.OCELOT, plot.at(19).add(0, 0, -6), m -> { });
+            minds.groups(false);
+            minds.groups(true);
+        }).after(25, () -> {
+            for (final Mob o : c.came) {
+                check(o.distanceTo(c.bear) > 14, () -> "one is only " + o.distanceTo(c.bear) + " blocks from it");
+                check(c.bear.getStringUUID().equals(life(o).senses.read("leader")), () -> "one that it called is not its own so far off: " + plot.say());
+            }
+            check(nobodys[0].distanceTo(c.bear) < 17 && life(nobodys[0]).senses.read("leader") == null, () -> "one that nobody called follows it from " + nobodys[0].distanceTo(c.bear) + " blocks off");
+            nobodys[0].discard();
+            place(plot, c.bear, 14);
+            look(plot, other[0], 8);
+            other[0].player.setGameMode(GameType.SURVIVAL);
+        }).when("all of them to be up the steps, and hunt", 300, () -> {
+            other[0].player.setHealth(other[0].player.getMaxHealth());
+            return c.came.stream().allMatch(o -> o.getY() > Y + 0.99 && (state(o).startsWith("hunt") || state(o).equals("bite")));
+        }, () -> { });
+    }
+
+    /**
+     * Before the same two on an open yard with nowhere to hide: they come up out of the ground, a little each tick, on their feet
+     * and unhurt, and until they are out they have no mind, no group and no way of their own. Not through planks: nobody comes.
+     */
+    private void summonRises(final Script s) {
+        final Plot plot = s.plot;
+        final Calling c = new Calling(plot);
+        c.word = "call_all";
+        c.to = 8.6;
+        c.low = 0.7 * 1.25;
+        final StandIn[] other = new StandIn[1];
+        final Map<Mob, Vec3> were = new LinkedHashMap<>();
+        final Map<Mob, Integer> took = new LinkedHashMap<>();
+        final Consumer<Block> floor = with -> {
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(0, -1, -11), plot.origin.offset(LONG - 1, 0, WIDE + 10))) plot.level.setBlock(b, with.defaultBlockState(), 2);
+        };
+        final BooleanSupplier rise = () -> {
+            final boolean over = c.over(o -> {
+                check(life(o).rising != null && o.noPhysics, () -> "one stands there in plain sight, at " + o.position().subtract(plot.at(0)));
+                check(o.getY() + o.getBbHeight() < Y + 1.1, () -> "one begins " + (o.getY() - Y - 1) + " blocks over the ground");
+                were.put(o, o.position());
+            });
+            for (final Map.Entry<Mob, Vec3> e : were.entrySet()) {
+                final Mob o = e.getKey();
+                final Vec3 now = o.position();
+                check(o.getHealth() == o.getMaxHealth(), () -> "the ground hurts one: " + plot.say());
+                if (life(o).rising == null) continue;
+                took.merge(o, 1, Integer::sum);
+                check(life(o).thoughts == 0 && life(o).senses.read("leader") == null, () -> "one thinks or follows before it is out: " + plot.say());
+                check(minds.hands().clip(o).endsWith(" rise"), () -> "it plays " + minds.hands().clip(o));
+                check(now.x == e.getValue().x && now.z == e.getValue().z && now.y >= e.getValue().y && now.y - e.getValue().y < 0.1, () -> "one went from " + e.getValue() + " to " + now + " in a tick");
+                e.setValue(now);
+            }
+            return over && were.keySet().stream().allMatch(o -> life(o).rising == null);
+        };
+        s.run(() -> {
+            floor.accept(Blocks.OAK_PLANKS);
+            c.begin(14, 2);
+            faces(c.p, -90);
+            other[0] = plot.join("watches too", 26);
+            other[0].player.setGameMode(GameType.CREATIVE);
+            faces(other[0], 90);
+        }).after(5, c::call).when("its call to be over", 160, c::over, () -> {
+            check(c.came.isEmpty(), () -> c.came.size() + " came through planks: " + plot.say());
+            floor.accept(Blocks.STONE);
+        }).after(65, c::call).when("three of them to be out", 160, rise, () -> {
+            check(c.came.size() == 3 && c.at.get(0) >= 40, () -> c.came.size() + " came at " + c.at + " ticks, and three were to come once every other place was looked for: " + plot.say());
+            for (final Mob o : c.came) {
+                check(took.get(o) >= 9 && took.get(o) <= 10, () -> "one was out after " + took.get(o) + " ticks, and it takes 10");
+                check(Math.abs(o.getY() - Y - 1) < 0.01 && !o.noPhysics, () -> "one is let go at " + o.position().subtract(plot.at(0)));
+            }
+            other[0].player.setGameMode(GameType.SURVIVAL);
+        }).after(5, () -> {
+            for (final Mob o : c.came) {
+                check(c.bear.getStringUUID().equals(life(o).senses.read("leader")), () -> "one does not follow it: " + plot.say());
+                check((Double) life(o).senses.read("answered") < 100, () -> "one came in silence");
+            }
+        }).when("all of them to hunt", 60, () -> c.came.stream().allMatch(o -> state(o).startsWith("hunt") || state(o).equals("bite")), () -> check(c.came.stream().allMatch(o -> o.getY() > Y + 0.99), () -> "one sank again: " + plot.say()));
     }
 
     /** Whether that one is behind a leg of the bear, as they see it along the strip: bear.body.json has its legs from 0.2 to 0.7 blocks aside. */

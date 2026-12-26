@@ -3,7 +3,7 @@ title: "Hunting Together: Packs, Turns & the Hound"
 summary: How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 kind: spec
 status: draft
-updated: 2026-12-25
+updated: 2026-12-26
 date: 2026-12-24
 depends_on:
   - knowledge/world/creatures/leshy-design.md
@@ -78,7 +78,13 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
-**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come up round about, one after another, out of the player's sight: behind trees and hills, at the back of whoever looks elsewhere, and in the open behind one of the Leshy's legs. Each answers as it runs, so the player hears from where, and is in the hunt at once. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
+**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come, one after another. Each answers as it runs, so the player hears from where. Where they come has three tiers (author call, 2026-12-26):
+
+1. **Near, out of everybody's sight:** behind trees and hills, at the back of whoever looks elsewhere, and in the open behind one of the Leshy's legs. They are in the hunt at once.
+2. **Else from farther off,** out of everybody's sight too, and they run in. Before two players who both watch it nothing near is hidden: so it waits a second for one to look away, and then calls from there.
+3. **Else out of the ground,** near it and in plain sight: a short rise, with earth flying up round the hound and the sound of digging. Until it is out it neither bites nor follows. Only out of natural earth or stone, so not through floors, paths or water.
+
+ A howl brings fewer or none only where no ground is fit either. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
 
 | Number | Value |
 |---|---|
@@ -89,13 +95,14 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | From one howl to the next | at least 600 ticks, half a minute: a hunt that begins sooner has no howl |
 | From the howl to the first hound, and from one to the next | 24 and 8 ticks |
 | Where they come up | 10 to 20 blocks from it, no nearer to a player than 12, with a straight way to it. Of the places out of sight first those no farther from the player than the Leshy is |
+| From how far off they come, with no such place | 20 to 36 blocks, also no nearer to a player than 12 |
+| How long one takes to come up out of the ground | 20 ticks, 1 second |
 | How far from every player one that runs off is gone, once none sees it | 24 blocks |
 | How long it runs at the most | 400 ticks, 20 seconds |
 
 - **They run off once the hunt is over,** and it has to howl again for each new one (author call, 2026-12-25). They run away from the nearest player, hunt nobody on the way, and are gone out of sight. One still watched at the end of its time goes in a puff of smoke. If the Leshy is dead they first scatter and hunt each for itself, and run off when that is over.
 - **Only those that came to a howl leave.** One that was put there by a command stays, and so does one that a player named or leads by a rope.
 - **Calls can't pile up:** those that run off count no more, the most it may have and the time between two howls hold together, and called hounds don't come back once their land has been unloaded. A Leshy that comes back with its land has none left, and may howl at once.
-- **Never in sight, and never where there is no room:** before two players who both watch it in the open, side by side too, below one high above it, in a hollow or in a dense wood it may howl for fewer, or for none.
 
 **Disorder:** when the leader dies, every turn not begun is taken back and the hounds scatter for 100 ticks. After that each hunts for itself: no parts, no calls, and one bite at a time. They choose no new leader. Hounds that hunt the same player within 48 blocks of it scatter too, though they had lost it or not caught up with it yet. Hounds that never had a Leshy are led by one of their own, and the same happens when it dies. If a leader only leaves, the next one leads.
 
@@ -127,7 +134,9 @@ Placeholders to replace; none is copied from the game or another mod. The model,
 | Model | `minecraft/kubejs/assets/faetouched/geo/entity/hound.geo.json` |
 | Clips: stand, walk, run, bite, feint, howl | `minecraft/kubejs/assets/faetouched/animations/entity/hound.animation.json` |
 | Texture | `minecraft/kubejs/assets/faetouched/textures/entity/hound.png` |
-| Sounds: howl, short howl, growl, bark, whine | `minecraft/kubejs/assets/faetouched/sounds/entity/hound/{howl,howl_short,growl,bark,whine}.ogg` |
+| Clip: coming up out of the ground | `animation.hound.rise` in the same file, 18 ticks and the 2 it is blended in for; and `"rise": { "ticks": 20, "marks": {} }` under `clips` in `minecraft/kubejs/data/faetouched/instinct/hound.body.json`: from then on it is played. Code lifts the body, so the clip only moves its limbs |
+| Effect: what covers it as it comes up | `cover()` in `suite/instinct/src/main/java/dev/acemagex/instinct/world/Rising.java`: now the game's own particles and digging sound of the block it comes through |
+| Sounds: howl, short howl, growl, bark, whine, digging | `minecraft/kubejs/assets/faetouched/sounds/entity/hound/{howl,howl_short,growl,bark,whine,dig}.ogg` |
 
 The Leshy's howl has neither a clip nor a sound of its own: it plays the clip of a landing on its feet, which drops low and rises, and the wolf's howl. The author's go to `animation.leshy.howl` in `minecraft/kubejs/assets/faetouched/animations/entity/leshy.animation.json` and `minecraft/kubejs/assets/faetouched/sounds/entity/leshy/howl.ogg`.
 

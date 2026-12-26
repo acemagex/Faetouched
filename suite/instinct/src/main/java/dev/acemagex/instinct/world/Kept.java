@@ -45,6 +45,8 @@ public final class Kept {
     /** Whether that is over and it runs off, and for how many ticks it has. Not saved: it does not come back with its land. */
     boolean leaves;
     int ran;
+    /** It came up out of the ground as it left the level or lost its files, and is still in it. Not saved. */
+    @Nullable Rising rising;
     @Nullable Life life;
 
     /** Memory of nobody has no value to write: its name stands in this list. */
@@ -64,6 +66,12 @@ public final class Kept {
 
     public static AttachmentType<Kept> type() {
         return AttachmentType.builder(() -> new Kept()).serialize(SERIALIZER).build();
+    }
+
+    /** Puts one that was left in the ground on it, or it would fall out of the world. */
+    void up() {
+        if (rising != null) rising.out();
+        rising = null;
     }
 
     CompoundTag write() {

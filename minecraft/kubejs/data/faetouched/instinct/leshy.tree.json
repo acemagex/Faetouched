@@ -50,7 +50,9 @@
     "howl_ahead": { "value": 24, "says": "ticks from the howl to the first hound: a little over a second to be warned in (placeholder)" },
     "howl_apart": { "value": 8, "says": "ticks from one hound to the next (placeholder)" },
     "howl_near": { "value": 10, "says": "blocks from it at the least at which they come up (placeholder)" },
-    "howl_within": { "value": 20, "says": "and at the most: nearer than the together of its group, or they would not follow it (placeholder)" },
+    "howl_within": { "value": 20, "says": "and at the most (placeholder)" },
+    "howl_far": { "value": 36, "says": "blocks from it at the most at which they come up, out of everybody's sight, once no place nearer will do: they run in from there. Below twice the together of its group, or they would not be its own (placeholder)" },
+    "howl_rise": { "value": 20, "says": "ticks in which one comes up out of the ground, where nothing far or near hides it: until it is out it neither bites nor follows (placeholder)" },
     "howl_clear": { "value": 12, "says": "blocks from any player at the least at which they come up: over a second and a half at a hound's run (placeholder)" },
     "howl_off": { "value": 24, "says": "blocks from every player at which a hound that runs off is gone, once none sees it (placeholder)" },
     "howl_gone": { "value": 400, "says": "ticks it runs at the most: then it is gone wherever it is (placeholder)" }
@@ -210,7 +212,7 @@
     },
 
     "howl": {
-      "says": "Has found somebody to hunt: crouches, rises to its full height and howls, and its hounds come up round about, one after another.",
+      "says": "Has found somebody to hunt: crouches, rises to its full height and howls, and its hounds come, one after another: up round about out of sight, else from farther off, else out of the ground.",
       "rest": "howl_rest",
       "while": { "pace": "still", "box": "upright", "hunts": "prey" },
       "do": [
@@ -218,7 +220,8 @@
         { "type": "play", "clip": "land_feet", "call": "hunt" },
         {
           "type": "summon", "kind": "faetouched:hound", "many": "howl_brings", "most": "howl_most", "after": "howl_ahead", "every": "howl_apart",
-          "near": "howl_near", "within": "howl_within", "clear_of": "howl_clear", "leave_after": "howl_calm", "leave_beyond": "howl_off", "leave_most": "howl_gone"
+          "near": "howl_near", "within": "howl_within", "clear_of": "howl_clear", "farther": "howl_far", "rises": "howl_rise",
+          "leave_after": "howl_calm", "leave_beyond": "howl_off", "leave_most": "howl_gone"
         }
       ],
       "then": [{ "to": "hunt", "when": "has(prey)" }, { "to": "calm" }]

@@ -159,7 +159,9 @@ final class Packs {
             for (final Member m : List.copyOf(members.values())) {
                 if (m.life.kept.leaves) { // it is nobody's any more
                     if (m.band != null) m.band.leave(m, false);
-                } else if (m.band == null) join(m);
+                } else if (m.band == null) {
+                    if (m.life.rising == null) join(m); // it answers once it is out
+                }
                 else if (now % SEEKS == 0) follow(m);
             }
             for (final Band b : bands) b.whom();
@@ -193,6 +195,11 @@ final class Packs {
     private void join(final Member m) {
         final Trees.Grouped of = groups.get(m.kind);
         final boolean leads = m.kind.equals(of.group().leads());
+        final Band called = callers(m);
+        if (called != null && called.of == of && !(leads && called.led())) {
+            called.join(m);
+            return;
+        }
         Band best = null;
         for (final Band b : bands) {
             if (b.of != of || b.pack.lost() >= 0 || leads && b.led()) continue;
@@ -205,6 +212,14 @@ final class Packs {
             bands.add(best);
         }
         best.join(m);
+    }
+
+    /** The band of whoever called it in, from as far off as one of it may stray; null for one that came by itself. */
+    @Nullable
+    private Band callers(final Member m) {
+        final Member by = m.life.kept.summoner == null ? null : members.get(m.life.kept.summoner);
+        final Band its = by == null ? null : by.band;
+        return its == null || its.pack.lost() >= 0 || its.off(m) > 2 * its.of.group().together() ? null : its;
     }
 
     /**
@@ -220,7 +235,13 @@ final class Packs {
             return;
         }
         if (in.led()) return;
-        Band to = null;
+        Band to = callers(m);
+        if (to != null && to != in) {
+            in.leave(m, false);
+            to.join(m);
+            return;
+        }
+        to = null;
         for (final Band b : bands) {
             if (b == in || b.of != in.of || b.pack.lost() >= 0 || b.off(m) > b.of.group().together()) continue;
             if ((b.led() || b.before(in)) && (to == null || b.led() && !to.led())) to = b;
@@ -354,8 +375,9 @@ final class Packs {
          * @param stays for so many ticks after the hunt
          * @param beyond and is gone once no player is so near and none sees it
          * @param most or after so many ticks of running off, wherever it is
+         * @param rising how it comes up out of the ground, for one that does
          */
-        boolean takes(final Mob one, final int stays, final double beyond, final int most) {
+        boolean takes(final Mob one, final int stays, final double beyond, final int most, @Nullable final Rising rising) {
             final Kept k = one.getData(kept);
             k.summoner = id;
             k.stays = stays;
@@ -363,7 +385,12 @@ final class Packs {
             k.most = most;
             k.home = life.kept.home;
             if (!life.level().addFreshEntity(one)) return false;
-            if (k.life != null && k.life.member != null) k.life.member.answers = true;
+            if (k.life == null) { // a kind that no tree can drive
+                if (rising != null) rising.out();
+                return true;
+            }
+            if (k.life.member != null) k.life.member.answers = true;
+            if (rising != null) k.life.rises(rising);
             return true;
         }
 

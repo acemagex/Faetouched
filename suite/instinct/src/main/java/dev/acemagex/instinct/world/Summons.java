@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.world;
 
 import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.way.Arrival;
 import dev.acemagex.instinct.way.Cover;
 import dev.acemagex.instinct.way.Line;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -29,8 +31,8 @@ final class Summons {
     static final int WAYS = 16;
     /** Ticks between two looks at whether one that was called in may go. */
     private static final int SEEKS = 20;
-    /** Ticks it waits for a place that no player sees, for each that is to come. */
-    private static final int WAITS = 20;
+    /** Blocks from whoever calls at which a way to it is long enough. */
+    private static final int BESIDE = 2;
     /** Places asked in one look for one to run off to, and how far aside of straight away from a player each may lie more than the one before, in degrees. */
     private static final int TRIES = 8;
     private static final int ASIDE = 12;
@@ -42,8 +44,10 @@ final class Summons {
 
     /**
      * {@code summon}: those it calls in come up one after another, each where it could walk straight to whoever called it, and
-     * never in a player's sight: in the open that may be behind the body of whoever calls, and where nothing hides them fewer
-     * come. In one tick one way is looked along and one creature made: a call that did all its work at once would hold the server up.
+     * out of every player's sight: in the open that may be behind the body of whoever calls. Where nothing hides them near by
+     * they come from farther off, or up out of the ground, if the task says that they may, and else fewer come ({@link Arrival}).
+     * In one tick one way is looked along near by and one farther off, and one creature made: a call that did all its work at
+     * once would hold the server up.
      */
     static final class Summon extends Tasks.Running {
         /**
@@ -55,14 +59,17 @@ final class Summons {
         }
 
         private final EntityType<?> kind;
+        private final Arrival arrival;
         private final List<Place> places = new ArrayList<>();
+        /** Those the game's own way-finding leads from, farther off or near by, whether or not one can walk straight. */
+        private final List<Place> led = new ArrayList<>();
         /** The way it looks along first, in turns: not the same each time. */
         private final double first;
         private int looked;
+        /** Ways out along which it looked for one of those. */
+        private int sought;
         private int came;
         private int due;
-        /** Ticks since the next one could have come, had it had a place. */
-        private int waited;
         /** Behind which of its legs it looks next, and how far there was room when it last looked there. */
         private int side = 1;
         private double reach = Double.MAX_VALUE;
@@ -76,6 +83,21 @@ final class Summons {
             kind = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(String.valueOf(settings.get("kind"))));
             first = life.mob.getRandom().nextDouble();
             due = life.age + (int) life.number(settings.get("after"), 20);
+            arrival = new Arrival(farther() > within(), rises() > 0);
+        }
+
+        private double within() {
+            return life.number(settings.get("within"), 16);
+        }
+
+        /** Blocks off at the most for those that come from farther off; 0: none does. */
+        private double farther() {
+            return life.number(settings.get("farther"), 0);
+        }
+
+        /** Ticks in which one comes up out of the ground; 0: none does. */
+        private int rises() {
+            return (int) life.number(settings.get("rises"), 0);
         }
 
         @Override
@@ -90,26 +112,90 @@ final class Summons {
                 last = null;
             } else if (looked < WAYS) {
                 final double turn = (first + 5.0 * looked++ / WAYS) * Math.PI * 2;
-                look(Math.cos(turn), Math.sin(turn), life.number(settings.get("within"), 16), false);
+                look(Math.cos(turn), Math.sin(turn), within(), false);
             }
             if (life.age < due) return null;
-            Place to = hidden();
-            if (to == null && looks) return null; // the next way may hide it
-            if (to == null) {
-                if (waited++ >= WAITS) return Tasks.Ended.DONE;
-                to = behind();
-                if (to == null) return null;
-            }
-            places.remove(to);
-            last = to;
-            if (comes(next, to.at())) {
-                next = null;
-                came++;
-                waited = 0;
-                reach = Double.MAX_VALUE;
-                due = life.age + (int) life.number(settings.get("every"), 10);
+            final Arrival.Next<Place> how = arrival.next(looks, () -> near(looks), this::out, this::under);
+            switch (how.step()) {
+                case NEAR -> arrives(how.at(), 0);
+                case FAR -> arrives(how.at(), 0);
+                case GROUND -> arrives(how.at(), rises());
+                case SEEK_FAR -> {
+                    if (led.size() < life.number(settings.get("many"), 1)) seek(within(), farther(), this::unseen);
+                }
+                case SEEK_GROUND -> seek(life.number(settings.get("near"), 8), within(), this::soft);
+                case WAIT -> { }
+                case NOBODY -> {
+                    return Tasks.Ended.DONE;
+                }
             }
             return null;
+        }
+
+        /** @param rise ticks in which it comes up out of the ground there; 0: it stands there at once */
+        private void arrives(final Place to, final int rise) {
+            final boolean straight = !led.remove(to);
+            if (straight) {
+                places.remove(to);
+                last = to;
+            }
+            if (!comes(next, to.at(), rise)) return;
+            if (!straight) led.add(to); // the next may come from there too, once this one is off
+            next = null;
+            came++;
+            reach = Double.MAX_VALUE;
+            due = life.age + (int) life.number(settings.get("every"), 10);
+        }
+
+        /** One near by that nobody sees now. While ways are still looked along the next may hide it, and the body of whoever calls need not. */
+        @Nullable
+        private Place near(final boolean looks) {
+            final Place to = hidden();
+            return to != null || looks ? to : behind();
+        }
+
+        /** One farther off that nobody sees now. */
+        @Nullable
+        private Place out() {
+            for (final Place p : led) if (p.far() > within() && clear(p.at()) && unseen(p.at())) return p;
+            return null;
+        }
+
+        /** One near by, in sight or not, with ground to come up out of. */
+        @Nullable
+        private Place under() {
+            sort();
+            for (final Place p : places) if (clear(p.at()) && soft(p.at())) return p;
+            for (final Place p : led) if (p.far() <= within() && clear(p.at()) && soft(p.at())) return p;
+            return null;
+        }
+
+        private boolean soft(final Vec3 at) {
+            return Rising.refuses(next, at) == null;
+        }
+
+        /** Asks of two places out along one way whether one could come there, and has the game look for a way from the first that fits: one in a tick. */
+        private void seek(final double from, final double to, final Predicate<Vec3> fits) {
+            final double turn = (first + (5.0 * sought++ + 0.5) / WAYS) * Math.PI * 2; // between those already looked along
+            final Vec3 own = life.mob.position();
+            final Ground land = new Ground(next);
+            for (final double far : new double[] {to, (from + to) / 2}) {
+                final double x = own.x + Math.cos(turn) * far;
+                final double z = own.z + Math.sin(turn) * far;
+                final Vec3 at = new Vec3(x, floor(life.level(), land, x, own.y, z), z);
+                if (Double.isNaN(at.y) || !clear(at) || !fits.test(at)) continue;
+                if (!life.mayLook()) sought--; // others look in this tick: the same way in the next
+                else if (leads(at)) led.add(new Place(at, Math.cos(turn), Math.sin(turn), far, false));
+                return;
+            }
+        }
+
+        /** Whether the game's own way-finding leads the next one from there to whoever calls. */
+        private boolean leads(final Vec3 at) {
+            next.moveTo(at.x, at.y, at.z, 0, 0);
+            next.setOnGround(true); // from the air the game looks for no way
+            final Path way = next.getNavigation().createPath(life.mob.blockPosition(), BESIDE);
+            return way != null && way.canReach();
         }
 
         /**
@@ -119,10 +205,14 @@ final class Summons {
          */
         @Nullable
         private Place hidden() {
-            final double own = off(life.mob.position());
-            places.sort(Comparator.comparing((Place p) -> off(p.at()) > own).thenComparing(Place::again).thenComparingDouble(p -> off(p.at()) > own ? off(p.at()) : -off(p.at())));
+            sort();
             for (final Place p : places) if (unseen(p.at())) return p;
             return null;
+        }
+
+        private void sort() {
+            final double own = off(life.mob.position());
+            places.sort(Comparator.comparing((Place p) -> off(p.at()) > own).thenComparing(Place::again).thenComparingDouble(p -> off(p.at()) > own ? off(p.at()) : -off(p.at())));
         }
 
         /**
@@ -136,7 +226,7 @@ final class Summons {
             if (from == null) return null; // whoever sees those places sees them past it
             side = -side;
             final double left = life.number(settings.get("many"), 1) - came;
-            final double far = Math.min(reach, Math.min(life.number(settings.get("within"), 16), life.number(settings.get("near"), 8) + left * apart()));
+            final double far = Math.min(reach, Math.min(within(), life.number(settings.get("near"), 8) + left * apart()));
             final double[] way = Cover.behind(from.getX(), from.getZ(), body(), far, side);
             final double most = Math.hypot(way[0], way[1]);
             final int had = places.size();
@@ -189,7 +279,7 @@ final class Summons {
         }
 
         /** Puts it there, if the place is still free. */
-        private boolean comes(final Mob one, final Vec3 at) {
+        private boolean comes(final Mob one, final Vec3 at, final int rise) {
             final Vec3 to = life.mob.position();
             final float yaw = (float) (Math.toDegrees(Math.atan2(to.z - at.z, to.x - at.x)) - 90);
             one.moveTo(at.x, at.y, at.z, yaw, 0);
@@ -198,7 +288,8 @@ final class Summons {
             if (!clear(at) || !new Ground(one).room(at.x, at.y, at.z) || !life.level().isUnobstructed(one)) return false;
             one.setPersistenceRequired(); // when it goes is said here
             EventHooks.finalizeMobSpawn(one, life.level(), life.level().getCurrentDifficultyAt(one.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
-            return life.member.takes(one, (int) life.number(settings.get("leave_after"), 200), life.number(settings.get("leave_beyond"), 24), (int) life.number(settings.get("leave_most"), 400));
+            final Rising rising = rise > 0 ? new Rising(one, at, rise) : null;
+            return life.member.takes(one, (int) life.number(settings.get("leave_after"), 200), life.number(settings.get("leave_beyond"), 24), (int) life.number(settings.get("leave_most"), 400), rising);
         }
 
         @Override

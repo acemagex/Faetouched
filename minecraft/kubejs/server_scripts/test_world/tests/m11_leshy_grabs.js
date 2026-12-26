@@ -6,7 +6,7 @@
 //   freed      one who hurts it enough on the way is set down at once; less does nothing
 //   leaves     one who leaves the game in its hand takes nothing of it along
 // Stone at y 150 in the overworld, its chunks held loaded and let go at the end. About a minute.
-// Needs Instinct 0.8.0, and -Dcantrip.standin=true for the player.
+// Needs Instinct 0.9.0, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 var TW_M11_KEY = 'tw_m11_leshy_grabs'

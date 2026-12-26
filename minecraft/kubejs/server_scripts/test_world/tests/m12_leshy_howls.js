@@ -10,8 +10,11 @@
 //   same       let go again, it loses them for a moment and finds them: that is the same hunt, and no howl
 //   anew       after howl_calm without a hunt it howls for a new one; the player looks aside, and none comes up behind it
 //   leaves     that hunt is over too: whoever it called runs off and is gone, and it stays with a hound that nobody called
-// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About three minutes.
-// Needs Instinct 0.8.0, and -Dcantrip.standin=true for the player, who stands there and is healed every tick.
+//   far        two players both watch it from two sides, and none can come up near it unseen: they come from farther off, from behind
+//              a ridge, and run in to it and its hunt
+//   ground     the same with no ridge: they come up out of the ground near it, and none is led or has a state until it is out
+// One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About three and a half minutes.
+// Needs Instinct 0.9.0, and -Dcantrip.standin=true for the players, who stand there and are healed every tick.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 var TW_M12_KEY = 'tw_m12_leshy_howls'
@@ -24,7 +27,7 @@ TEST_WORLD_TESTS['M12'] = {
   from: 'Instinct (issue 45)',
   where: 'overworld',
   timeout: 20 * 60 * 5,
-  expect: 180,
+  expect: 210,
   run: function (t) {
     if (!Platform.isLoaded('entityjs') || global.leshyMind() == null) { t.done('skipped', 'EntityJS or Instinct is not installed'); return }
     var StandIn, testRun = false
@@ -34,7 +37,7 @@ TEST_WORLD_TESTS['M12'] = {
     } catch (err) { testRun = false }
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
     var Cost = Java.loadClass('dev.acemagex.instinct.world.Cost')
-    var level = t.level, server = t.server, Mind = global.leshyMind(), leshy = null, me = null, data = {}, over = false, X = 4416
+    var level = t.level, server = t.server, Mind = global.leshyMind(), leshy = null, me = null, other = null, data = {}, over = false, X = 4416
     var NUMBERS = JsonIO.read('kubejs/data/faetouched/instinct/leshy.tree.json').numbers
     var LEG = JsonIO.read('kubejs/data/faetouched/instinct/leshy.body.json').front // blocks aside of its middle, from and to
     function number(name) { return Number(NUMBERS[name].value) }
@@ -51,7 +54,7 @@ TEST_WORLD_TESTS['M12'] = {
     function sweep() { leshyNear(level, middle()).concat(hounds()).forEach(function (m) { m.discard() }) }
     function finish() {
       over = true
-      if (me != null) try { me.leave() } catch (err) { t.log('leave: ' + err) }
+      ;[me, other].forEach(function (p) { if (p != null) try { p.leave() } catch (err) { t.log('leave: ' + err) } })
       sweep()
       clear()
       t.cmd('forceload remove ' + TW_M12_AREA)
@@ -82,9 +85,9 @@ TEST_WORLD_TESTS['M12'] = {
     function named() { return String(me.player.getGameProfile().getName()) }
     function mode(m) { t.cmd('gamemode ' + m + ' ' + named()) }
     function stand(yaw) { t.cmd('tp ' + named() + ' ' + (X + 48.5) + ' 151 24.5 ' + (yaw == null ? 90 : yaw) + ' 0') } // looks at it, unless told otherwise
-    function put(alone) {
+    function put(alone, x) {
       leshy = level.createEntity('faetouched:leshy')
-      leshy.setPosition(X + 24.5, 151, 24.5)
+      leshy.setPosition(X + (x == null ? 24.5 : x), 151, 24.5)
       leshy.setYaw(-90)
       leshy.setBodyYaw(-90)
       leshy.setYHeadRot(-90)
@@ -104,7 +107,7 @@ TEST_WORLD_TESTS['M12'] = {
       me = StandIn.join(level, 'm12_player', X + 48.5, 151, 24.5)
       t.poll(1, function () {
         if (over) return true
-        try { me.tick(); me.player.setHealth(20) } catch (err) { t.log('a tick of the stand-in: ' + err) }
+        ;[me, other].forEach(function (p) { if (p != null) try { p.tick(); p.player.setHealth(20) } catch (err) { t.log('a tick of a stand-in: ' + err) } })
         return false
       })
       var from = Date.now(), first = level.createEntity('faetouched:hound')
@@ -241,6 +244,53 @@ TEST_WORLD_TESTS['M12'] = {
         check('leaves', function () {
           return gone && had > 0 && early == had && ran > 0 && data.leaves.leshies == 1 && data.leaves.all == 1 ? true : JSON.stringify(data.leaves)
         }, 'the hunt is over: whoever it called runs off and is gone ' + n + ' ticks later, and it stays with the hound that nobody called')
+        far()
+      })
+    }
+
+    // A Leshy anew between two players who both watch it. Asks each of its hounds as it is first seen, until all have been there for so long.
+    function two(its, theirs, mine, first, long, then) {
+      sweep()
+      if (other == null) other = StandIn.join(level, 'm12_other', X + theirs, 151, 24.5)
+      t.cmd('tp ' + String(other.player.getGameProfile().getName()) + ' ' + (X + theirs) + ' 151 24.5 -90 0')
+      t.cmd('tp ' + named() + ' ' + (X + mine) + ' 151 24.5 90 0')
+      mode('survival')
+      put(false, its)
+      var came = [], ids = {}, last = 0
+      watch(300, function (n) {
+        hounds().forEach(function (h) {
+          var id = String(h.getStringUuid())
+          if (ids[id]) return
+          ids[id] = true
+          last = n
+          came.push(first(h))
+        })
+      }, function (n) { return came.length >= number('howl_brings') && n >= last + long }, function () { then(came, hounds()) })
+    }
+    function gap(h) { return Math.min(Number(h.distanceToEntity(me.player)), Number(h.distanceToEntity(other.player))) }
+    function fights(h) { return /^(hunt|bite)/.test(state(h)) && follows(h) }
+
+    function far() {
+      for (var i = 0; i < 3; i++) t.cmd('fill ' + (X + 9 + i) + ' ' + (151 + i) + ' 0 ' + (X + 13 - i) + ' ' + (151 + i) + ' 47 minecraft:stone')
+      two(40.5, 26.5, 61.5, function (h) { return { far: Number(h.distanceToEntity(leshy)), y: Number(h.getY()), clear: gap(h) } }, 140, function (came, all) {
+        data.far = { came: came, states: all.map(state).join(' '), now: all.map(function (h) { return Math.round(Number(h.distanceToEntity(leshy))) }) }
+        check('far', function () {
+          return came.length == number('howl_brings') && came.every(function (c) { return c.far > number('howl_within') && c.far < number('howl_far') + 2 && c.y > 150.9 && c.clear >= number('howl_clear') - 1.5 }) &&
+            all.every(fights) ? true : JSON.stringify(data.far)
+        }, 'two watch it: its hounds come from behind the ridge ' + came.map(function (c) { return Math.round(c.far) }).join(', ') + ' blocks off, and are in the hunt 7 seconds later')
+        ground()
+      })
+    }
+
+    function ground() {
+      t.cmd('fill ' + (X + 9) + ' 151 0 ' + (X + 13) + ' 153 47 minecraft:air')
+      t.cmd('fill ' + X + ' 148 0 ' + (X + 63) + ' 149 47 minecraft:stone') // one layer is a floor over nothing, and none comes out of that
+      two(34.5, 10.5, 58.5, function (h) { return { far: Number(h.distanceToEntity(leshy)), y: Number(h.getY()), clear: gap(h), state: state(h), led: Mind.leader(h) != null } }, number('howl_rise') + 40, function (came, all) {
+        data.ground = { came: came, states: all.map(state).join(' '), y: all.map(function (h) { return Number(h.getY()) }), health: all.map(function (h) { return Number(h.getHealth()) }) }
+        check('ground', function () {
+          return came.length == number('howl_brings') && came.every(function (c) { return c.y < 150.1 && c.clear >= number('howl_clear') - 1.5 && c.state == '' && !c.led }) &&
+            all.every(fights) && data.ground.y.every(function (y) { return y > 150.9 }) && data.ground.health.every(function (h) { return h == 20 }) ? true : JSON.stringify(data.ground)
+        }, 'with no ridge they come up out of the ground, unhurt, and hunt two seconds after they are out')
         finish()
       })
     }

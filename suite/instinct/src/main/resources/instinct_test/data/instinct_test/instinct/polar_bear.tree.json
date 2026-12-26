@@ -36,6 +36,10 @@
       "type": "told",
       "word": "call"
     },
+    "calls_all": {
+      "type": "told",
+      "word": "call_all"
+    },
     "helpers": {
       "type": "helpers"
     },
@@ -52,6 +56,10 @@
         "pace": "still"
       },
       "go": [
+        {
+          "to": "call_all",
+          "when": "calls_all and helpers < 9"
+        },
         {
           "to": "call",
           "when": "calls and helpers < 9"
@@ -85,6 +93,38 @@
           "near": 6,
           "within": 12,
           "clear_of": 6,
+          "leave_after": 200,
+          "leave_beyond": 12,
+          "leave_most": 100
+        }
+      ],
+      "then": "calm"
+    },
+    "call_all": {
+      "says": "Howls, and calls in ocelots from wherever they can come: near, farther off, or out of the ground.",
+      "rest": 60,
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "play",
+          "clip": "howl",
+          "call": "hunt"
+        },
+        {
+          "type": "summon",
+          "kind": "minecraft:ocelot",
+          "many": 3,
+          "most": 4,
+          "after": 20,
+          "every": 10,
+          "near": 6,
+          "within": 8,
+          "clear_of": 6,
+          "farther": 12,
+          "rises": 10,
           "leave_after": 200,
           "leave_beyond": 12,
           "leave_most": 100

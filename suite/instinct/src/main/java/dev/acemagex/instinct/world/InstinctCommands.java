@@ -15,10 +15,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /instinct}, for operators: what a creature thinks, its log, what the minds cost, and telling one a word. */
+/** {@code /instinct}, for operators: what a creature thinks, its log, what the minds cost, telling one a word, and having one come up out of the ground. */
 public final class InstinctCommands {
     private static final SimpleCommandExceptionType NONE = new SimpleCommandExceptionType(Component.literal("That creature has no mind of Instinct's"));
     private static final SimpleCommandExceptionType NONE_CALLS = new SimpleCommandExceptionType(Component.literal("Only a living creature or a player can call it"));
+
+    /** Ticks for that: as many as the Leshy's hounds take. */
+    private static final int RISES = 20;
 
     private final Minds minds;
 
@@ -35,6 +38,7 @@ public final class InstinctCommands {
                     minds.groups(BoolArgumentType.getBool(c, "on"));
                     return say(c, BoolArgumentType.getBool(c, "on") ? "Creatures hunt together again" : "Each creature hunts for itself");
                 })))
+                .then(Commands.literal("rise").then(Commands.argument("creature", EntityArgument.entity()).executes(this::rise)))
                 .then(Commands.literal("cost").executes(c -> say(c, Cost.report().say())))
                 .then(Commands.literal("tell").then(Commands.argument("creature", EntityArgument.entity()).then(Commands.argument("word", StringArgumentType.word())
                         .executes(c -> tell(c, true)).then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> tell(c, BoolArgumentType.getBool(c, "on"))))))));
@@ -65,6 +69,18 @@ public final class InstinctCommands {
             c.getSource().sendFailure(Component.literal("The log could not be begun: " + ex.getMessage()));
             return 0;
         }
+    }
+
+    /** Has it come up out of the ground where it stands: to look at that, and at a clip and an effect for it. */
+    private int rise(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        final Life life = life(c);
+        final String why = life.rising != null ? "it comes up already" : Rising.refuses(life.mob, life.mob.position());
+        if (why != null) {
+            c.getSource().sendFailure(Component.literal("It can't come up there: " + why));
+            return 0;
+        }
+        life.rises(new Rising(life.mob, life.mob.position(), RISES));
+        return say(c, "It comes up out of the ground");
     }
 
     /** Whoever gives the command is its caller, or nobody is. */

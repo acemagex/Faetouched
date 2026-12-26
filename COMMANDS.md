@@ -196,6 +196,7 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct tell <creature> <word> [true\|false]` | Tells a creature a word its file listens for, or takes it back. | op 2 |
 | `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
 | `/instinct groups <true\|false>` | Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs. | op 2 |
+| `/instinct rise <creature>` | It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only on natural ground. Example: `/instinct rise @n[type=faetouched:hound]` | op 2 |
 | `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
 | `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 

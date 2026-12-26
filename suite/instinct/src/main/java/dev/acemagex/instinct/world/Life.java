@@ -47,6 +47,8 @@ public final class Life {
     final Grip grip = new Grip(this);
     /** Its place among those it hunts with; null for one whose kind no group names. */
     @Nullable Packs.Member member;
+    /** While it comes up out of the ground: until it is out it does not think. */
+    @Nullable Rising rising;
     private final Map<Mind.Task, Tasks.Running> running = new LinkedHashMap<>();
     private Map<String, Object> held = Map.of();
     private final Share ways;
@@ -113,7 +115,8 @@ public final class Life {
     private int clipAt;
     private long clipTime;
     private int clips;
-    @Nullable private Tasks.Running plays;
+    /** Whose clip it plays: a task's, or its rise's. */
+    @Nullable private Object plays;
     private float[] box = {0, 0};
     private boolean shown;
 
@@ -185,7 +188,7 @@ public final class Life {
         age++;
         try {
             feel();
-            if (still == null) live();
+            if (still == null && rising == null) live();
         } catch (final RuntimeException | LinkageError ex) {
             fault(ex);
         }
@@ -371,8 +374,24 @@ public final class Life {
         }
     }
 
-    /** Its body has moved: it faces where its task turned it. */
+    /** It comes up out of the ground, and begins to think once it is out. */
+    void rises(final Rising how) {
+        rising = how;
+        mob.getNavigation().stop();
+        if (grown.tree().body.clips.containsKey(Rising.CLIP)) play(how, Rising.CLIP, 0);
+        show();
+    }
+
+    /** Its body has moved: it rises a little further, or faces where its task turned it. */
     void moved() {
+        if (rising != null && rising.tick()) {
+            played(rising);
+            rising = null;
+            last = mob.position();
+            top = last.y;
+            airborne = 0;
+            thought = age; // it has not stood there thinking meanwhile
+        }
         if (heading == null) return;
         mob.setYRot(heading);
         mob.setYBodyRot(heading);
@@ -417,6 +436,11 @@ public final class Life {
     void end(final String why) {
         unlog(why);
         quietly(() -> mind.end(why));
+        if (rising != null) {
+            played(rising);
+            rising.out(); // what it leaves behind is not to lie in the ground
+            rising = null;
+        }
         letGo();
         show();
     }
@@ -427,7 +451,7 @@ public final class Life {
      * Plays a clip from a tick of it on, for everyone who sees it. One that plays already and is asked for from its start goes
      * on, whichever state asked for it first. Gives the age at which the clip is at its start.
      */
-    int play(final Tasks.Running who, final String name, final int from) {
+    int play(final Object who, final String name, final int from) {
         final Tree.Clip c = grown.tree().body.clips.get(name);
         if (from > 0 || !clip.equals(name) || age - clipAt >= c.ticks()) {
             clip = name;
@@ -440,7 +464,7 @@ public final class Life {
         return clipAt;
     }
 
-    boolean plays(final Tasks.Running who) {
+    boolean plays(final Object who) {
         return plays == who;
     }
 
@@ -455,7 +479,7 @@ public final class Life {
     }
 
     /** Its task is over. The clip ends with this tick, unless another task has taken it over by then. */
-    void played(final Tasks.Running who) {
+    void played(final Object who) {
         if (plays != who) return;
         plays = null;
         shown = false;
@@ -488,6 +512,7 @@ public final class Life {
     /** It leaves the level, and may be back: what lasts is kept, and its tasks let go. */
     void leave() {
         kept.mind = save();
+        kept.rising = rising;
         kept.life = null;
         unlog("it left");
         letGo();

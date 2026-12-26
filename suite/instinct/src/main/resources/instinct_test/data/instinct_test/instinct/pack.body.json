@@ -24,6 +24,10 @@
         "hook": 18,
         "hook_end": 20
       }
+    },
+    "rise": {
+      "ticks": 10,
+      "marks": {}
     }
   }
 }
