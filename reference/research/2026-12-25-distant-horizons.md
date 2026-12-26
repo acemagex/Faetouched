@@ -94,8 +94,20 @@ Hidden client, shaders on, view 16, one glide at height 230: new land westwards 
 
 - **Real land falls behind.** The client's own land reached 96 blocks ahead over new land without DH and 32 to 48 with it (middle of the seconds). On the way back at 45 it was drawn 224 blocks ahead without DH; with it the nearest land was mostly not drawn yet. The player also met the edge of the land and was held there: 1,811 blocks instead of 2,207 in the same 72 seconds.
 - **Far land as stored:** 0 blocks ahead over new land at both speeds, 2,272 on the way back.
-- **Why, open:** DH's own workers took 3 to 5 processors in flight, the computer was full, and C2ME's fell from 5.7 to 4.1 at 33 blocks a second. But a flight with `threadPriority` 2 (20:51) made hardly more land: 22 chunks a second at 33 and 37 at 45, with C2ME at 4.6 and 5.9 processors. Whether the priority was in force was not logged. How much is Unium's missing help is still to be flown.
-- Each of the two flights with DH had single pictures of 425 to 755 ms over new land, with a different mod's work behind each; the two without stayed under 210 ms there. Too few to blame DH for.
+- **Two more flights (2026-12-26, 03:28 and 03:37): without DH and Unium, and with DH held to two threads.** The computer was not quiet: other programs, Windows' virus scanner, Edge and the Claude app first among them, took 35 to 48% of the processor in the first and 23 to 29% in the second (10 to 20% in the earlier flights), so their chunks a second are too low to set beside the others. What a chunk costs the workers is a fairer measure (chunks a second divided by C2ME's processors in use, at 33 and at 45 blocks a second):
+
+| Flight | Chunks a second | C2ME's processors | Chunks per processor-second |
+|---|---|---|---|
+| Without DH, with Unium (two) | 39, 36 / 50, 48 | 5.9, 5.7 / 6.5, 6.3 | 6.6, 6.3 / 7.7, 7.6 |
+| Without DH, without Unium | 16 / 23 | 3.3 / 4.3 | 4.7 / 5.3 |
+| With DH, default | 20 / 36 | 4.1 / 5.9 | 4.9 / 6.1 |
+| With DH, `threadPriority` 2 | 22 / 37 | 4.6 / 5.9 | 4.8 / 6.3 |
+| With DH, two threads | 19 / 30 | 4.0 / 5.6 | 4.8 / 5.3 |
+
+- **Why, most likely both:** at 33 blocks a second a chunk costs the workers about a third more beside DH, as much as with Unium taken out, which fits Unium's missing shortcuts (a full processor makes each worker slower too, so this is no proof). The rest is the time that DH's own threads and the drawing take from the workers. No DH setting changes the first part: even with all of the workers' time back, 4.8 times 5.9 is 28 chunks a second, not 36 to 39.
+- **Two threads mend the hitches, not the land:** the longest picture over new land was 63 ms at 33 and 47 ms at 45 (119 to 206 ms without DH), with 25 and 12 missed 60 Hz refreshes a minute (24 to 31 without). Over known land it was not better: 44 and 56 a minute (29 to 39 without). The file can't set this beside Chunky and C2ME; it needs a call to DH's API at every start.
+- **What a mend for Unium would take** (read in 2.0.1's source and 2.1's classes, not built): `Companion.dhFixes` holds the choice, is empty until first asked, and `FixesMixinPlugin` could set it to false before Unium's own plugin asks: some 30 lines, a check of Unium's version, a test start and this flight again. Unium's author left the shortcuts out because DH's own land generation competed for the workers on another pack, which doesn't hold with generation off. The order in which the two plugins load is unread.
+- The two first flights with DH had single pictures of 425 to 755 ms over new land. The longest is EMI building its list, once, some minutes after joining; the flight without DH and Unium had the same one (643 ms). It is not DH's doing.
 
 ## Still to do
 
