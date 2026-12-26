@@ -335,6 +335,13 @@ public final class FelledLog extends Entity {
         return by == null ? whole.move(position()) : new AABB(position(), by.position()).inflate(ABOUT + (timber == null || grip() != Grip.SHOULDER ? 0 : timber.length()));
     }
 
+    /** All of it is drawn as light as it is at this one place. Held that is where its holder's eyes are: its own may be in a block it is pulled through, and there it is dark. */
+    @Override
+    public Vec3 getLightProbePosition(final float partialTick) {
+        final Entity by = holder();
+        return by == null ? super.getLightProbePosition(partialTick) : by.getLightProbePosition(partialTick);
+    }
+
     @Override
     public boolean shouldRenderAtSqrDistance(final double far) {
         final double most = SEEN * getViewScale();

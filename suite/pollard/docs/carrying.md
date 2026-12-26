@@ -64,7 +64,7 @@ So an oak length 2 blocks long and one thick leaves 80 percent of the speed, and
 
 ## What Players See
 
-`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so the end they hold neither lags nor shakes; the other goes over 3 ticks to where the server says. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends a little ahead of their eyes, or it would hide the way. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks.
+`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so the end they hold neither lags nor shakes; the other goes over 3 ticks to where the server says. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends a little ahead of their eyes, or it would hide the way. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks. While it is held it is as light as it is at their eyes, since its other end may be inside a block it is pulled through, where it is dark.
 
 ## What It Costs
 
