@@ -386,15 +386,20 @@ public final class Engine implements Stints, StintRecords {
     }
 
     /**
-     * 0.14.0: whether a record's target is a station: a block that is a target alone ({@code heddle:block}), which its
-     * sequence leaves standing. Such a block is somebody's table or anvil, not ore: a touch must not shut it for good.
+     * 0.14.0: whether a record's target is a station: a block that is a target alone ({@code heddle:block}; since 0.23.0
+     * also one another mod's kind finds, such as a tree by its foot), which its sequence leaves standing. Such a block is
+     * somebody's table or anvil, not ore: a touch must not shut it for good.
      */
     boolean station(final Rec r) {
-        return r.identity().kind().equals(STATION) && data().target(r.file)
+        return alone(r.identity(), r.target.members().size()) && data().target(r.file)
                 .flatMap(tf -> data().sequence(r.sequence != null ? r.sequence : tf.sequence())).filter(s -> !s.harvest()).isPresent();
     }
 
     private static final ResourceLocation STATION = ResourceLocation.fromNamespaceAndPath("heddle", "block");
+
+    static boolean alone(final TargetIdentity target, final int members) {
+        return target.kind().equals(STATION) || !target.kind().getNamespace().equals(STATION.getNamespace()) && target.id() instanceof TargetId.AtBlock && members == 1;
+    }
 
     Optional<TargetSpec> spec(final Rec r) {
         return data().target(r.file).map(TargetFile::spec);
@@ -1275,6 +1280,26 @@ public final class Engine implements Stints, StintRecords {
         return act(player, target, step, act, ActSource.SERVER);
     }
 
+    @Override
+    public ActResult trace(final ServerPlayer player, final TargetIdentity target, final String step, final int stroke, final net.minecraft.world.phys.Vec3 at) {
+        return act(player, target, step, new dev.acemagex.stint.step.TraceStep.Sample(stroke, at));
+    }
+
+    @Override
+    public void recheck(final TargetIdentity target) {
+        file().get(target).ifPresent(r -> recheck.put(r.identity().asKey(), r.identity()));
+    }
+
+    @Override
+    public void unpaid(final TargetIdentity target) {
+        file().get(target).filter(r -> r.paying).ifPresent(r -> r.unpaid = true);
+    }
+
+    @Override
+    public ActResult strike(final ServerPlayer player, final TargetIdentity target, final String step, final String prop) {
+        return act(player, target, step, new dev.acemagex.stint.step.HammerStep.Blow(prop));
+    }
+
     public ActResult act(final ServerPlayer player, final TargetIdentity target, final String step, final Object act, final ActSource source) {
         return act(player, target, step, act, source, false);
     }
@@ -1847,11 +1872,23 @@ public final class Engine implements Stints, StintRecords {
     private void completeNow(final Rec r, final Optional<ServerPlayer> player) {
         if (r.paying) return;
         r.paying = true;
+        r.payee = player.map(ServerPlayer::getUUID).orElse(null);
         try {
             pay(r, player);
         } finally {
             r.paying = false;
+            r.payee = null;
         }
+    }
+
+    /**
+     * 0.23.0: whether this player may take the target now because their stint on it pays with it: a sequence that harvests
+     * nothing leaves the target to its own yield (a tree that falls), and that is asked for while the record still stands.
+     */
+    boolean mayTakeAsPay(final Rec r, final ServerPlayer p) {
+        if (!r.paying || !p.getUUID().equals(r.payee)) return false;
+        final SequenceFile seq = sequenceOf(r);
+        return seq != null && !seq.harvest();
     }
 
     private void pay(final Rec r, final Optional<ServerPlayer> player) {
@@ -1905,6 +1942,7 @@ public final class Engine implements Stints, StintRecords {
             else ob.item(st);
         }
         final Outputs outputs = ob.build();
+        r.unpaid = false;
         // a craft that made nothing runs none: its inputs go back, so an outcome that acts on the world could be had for free
         for (final YieldDef y : allBack ? List.<YieldDef>of() : seq.yields()) {
             final RuleContext.Builder b = ctx.toBuilder();
@@ -1915,8 +1953,19 @@ public final class Engine implements Stints, StintRecords {
             } catch (final RuntimeException ex) {
                 LOG.error("Stint: a yield outcome of {} threw: {}", r.identity().asKey(), ex.toString());
             }
+            if (r.unpaid && !seq.harvest()) break;
         }
-        if (made && !seq.results().isEmpty()) {
+        final boolean unpaid = r.unpaid && !seq.harvest();
+        // 0.23.0: as with nobody there to harvest, the record waits, every required step resolved, for the next touch
+        if (unpaid && alive(r) && !r.released && r.plays == play) {
+            r.inputs.addAll(used);
+            file().setDirty();
+            listener.changed(r);
+            return;
+        }
+        // an outcome that said so and ended the stint in one go: nothing is made of it, and all that was put in goes back
+        final boolean gives = made && !unpaid;
+        if (gives && !seq.results().isEmpty()) {
             final List<ItemStack> spent = new ArrayList<>(placed.spent());
             used.stream().filter(in -> in.returns() == InputReturn.NEVER).map(Rec.Input::stack).forEach(spent::add);
             try {
@@ -1926,13 +1975,13 @@ public final class Engine implements Stints, StintRecords {
             }
         }
         final List<ItemStack> give = new ArrayList<>(outputs.items().subList(0, h.drops().size()));
-        if (made) {
+        if (gives) {
             for (final ItemStack st : outputs.items().subList(h.drops().size(), outputs.items().size())) give.addAll(stacks(st));
             for (final String n : outputs.names()) outputs.item(n).ifPresent(st -> give.addAll(stacks(st)));
         } else if (allBack) {
             LOG.warn("Stint: {} was not taken whole, or was ended meanwhile, so {} gives no result, and its inputs go back", r.identity().asKey(), seq.id());
         }
-        for (final Rec.Input in : used) if (allBack || in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
+        for (final Rec.Input in : used) if (allBack || unpaid || in.returns() == InputReturn.ON_COMPLETE) give.add(in.stack().copy());
         for (final ItemStack st : give) giveTo(p, st);
         if (h.experience() > 0) ExperienceOrb.award(p.serverLevel(), p.position(), h.experience());
         if (seq.handOff().isPresent()) for (final Target t : h.handedOff()) handOff(level.get(), t, seq.handOff().get());

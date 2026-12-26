@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.acemagex.heddle.api.FindContext;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.MadeEvent;
 import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.StillThere;
@@ -21,6 +22,7 @@ import dev.acemagex.pollard.rules.Lean;
 import dev.acemagex.pollard.tree.FellOutcome;
 import dev.acemagex.pollard.tree.TreeKind;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,9 +32,11 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -55,12 +59,14 @@ public final class Rows {
     /** The whole oak of the wood rows: 8 blocks of trunk and four limbs of 3, 12 logs and 5 sticks when chopped. */
     private static final int LIMB_UP = 4;
     /** One of Dynamic Trees' own oaks, as it writes the shape of a tree. */
-    private static final String GROWN = "JOJOOOJx+XfbPyy9xPvj+b0np9uZ9p+beePz98MP0yOJXU8xOPnkj9WJvWWJXWXvtv";
+    static final String GROWN = "JOJOOOJx+XfbPyy9xPvj+b0np9uZ9p+beePz98MP0yOJXU8xOPnkj9WJvWWJXWXvtv";
 
     private static boolean listening;
     /** While set, the guard of the tests refuses every touch, or the break event is called off. */
     private static boolean guarded;
     private static boolean calledOff;
+    /** How many things whoever grades wood was told of since the row began, by how it was said to be. */
+    private static final Map<ResourceLocation, Integer> TOLD = new HashMap<>();
 
     static {
         ROWS.put("finds", Rows::finds);
@@ -75,6 +81,10 @@ public final class Rows {
         ROWS.put("grown", Rows::grown);
         ROWS.put("commanded", Rows::commanded);
         ROWS.put("chopped", Rows::chopped);
+        FellRows.add(ROWS);
+        LogRows.add(ROWS);
+        CarryRows.add(ROWS);
+        LeanRows.add(ROWS);
     }
 
     private Rows() {
@@ -94,9 +104,13 @@ public final class Rows {
             NeoForge.EVENT_BUS.addListener(BlockEvent.BreakEvent.class, e -> {
                 if (calledOff) e.setCanceled(true);
             });
+            NeoForge.EVENT_BUS.addListener(MadeEvent.class, e -> {
+                if (e.process().getNamespace().equals("pollard")) TOLD.merge(e.process(), e.outputs().items().stream().mapToInt(ItemStack::getCount).sum(), Integer::sum);
+            });
         }
         guarded = false;
         calledOff = false;
+        TOLD.clear();
         final Scene s = new Scene(level, name);
         s.guard(() -> s.lay(() -> row.accept(s)));
         return true;
@@ -105,6 +119,18 @@ public final class Rows {
     /** The tests' own touch guard, registered under the test switch only. */
     public static Verdict guard(final TouchQuery query) {
         return guarded ? Verdict.no(Component.literal("a test says no")) : Verdict.yes();
+    }
+
+    static void guarded(final boolean on) {
+        guarded = on;
+    }
+
+    static Map<ResourceLocation, Integer> told() {
+        return TOLD;
+    }
+
+    static void calledOff(final boolean on) {
+        calledOff = on;
     }
 
     // ---- what the rows ask -----------------------------------------------------------------------------------------
@@ -127,15 +153,20 @@ public final class Rows {
 
     /** Fells the row's tree through the outcome, as a stint's end would. */
     private static void fell(final Scene s, final String toward, @Nullable final Player actor) {
+        fell(s, toward, false, actor);
+    }
+
+    static void fell(final Scene s, final String toward, final boolean lies, @Nullable final Player actor) {
         final JsonObject json = new JsonObject();
         json.addProperty("type", FellOutcome.ID.toString());
         json.addProperty("toward", toward);
+        if (lies) json.addProperty("log", true);
         final TargetIdentity tree = TargetIdentity.of(TreeKind.ID, s.level.dimension(), new TargetId.AtBlock(s.base));
         HeddleApi.rules().outcome(json).getOrThrow(why -> new IllegalStateException("the outcome was refused: " + why))
                 .apply(RuleContext.of(s.level).target(TargetView.of(tree, Map.of())).actor(actor).build(), Outputs.none());
     }
 
-    private static void wholeOak(final Scene s) {
+    static void wholeOak(final Scene s) {
         s.trunk(OAK, 8, 8);
         for (final Direction out : Direction.Plane.HORIZONTAL) s.limb(OAK, LIMB_UP, out, 3, 5);
     }

@@ -11,7 +11,7 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const { checkDocs } = require('./check-docs');
 const { generateAll, run: runGen, shortSummary } = require('./gen-docs-index');
-const { scanText } = require('./id-check');
+const { checkIds, scanText } = require('./id-check');
 const { checkHygiene } = require('./check-repo-hygiene');
 const { checkMods } = require('./check-mods');
 const { exportRef } = require('./prepare-public');
@@ -166,6 +166,38 @@ async function runTests() {
     assert.strictEqual(hits[0].id, 'feywild:fake_item');
   });
 
+  await test('id-check tells what our resource files for other mods name and nothing has', () => {
+    const d = mkTmp();
+    const file = (rel, o) => write(d, `minecraft/kubejs/assets/${rel}`, JSON.stringify(o, null, 2));
+    const told = () => checkIds(d).errors.map((e) => `${path.basename(e.file)}:${e.line} ${e.id}`).sort();
+    try {
+      write(d, 'reference/modlist.csv', '"name","mod_ids","version","enabled"\n"Trees","trees","1","True"\n"Gone","gone","1","False"\n');
+      write(d, 'reference/dumps/block.txt', 'trees:fir_leaves\r\ntrees:pot/fir\r\n');
+      write(d, 'reference/dumps/item.txt', 'trees:fir_seed\n');
+      write(d, 'reference/dumps/entity_type.txt', 'trees:falling_tree\n');
+      write(d, 'reference/dumps/extra-assets.txt', '# trees-1.jar\ntrees:models/block/fir.json\ntrees:textures/block/fir.png\n');
+      file('trees/lang/en_us.json', { 'block.trees.fir_leaves': 'Fir Leaves', 'block.trees.pot.fir': 'Potted Fir', 'item.trees.fir_seed.tooltip': 'Plant it', 'entity.trees.falling_tree': 'Falling Tree', 'key.trees.fell': 'Fell' });
+      file('trees/models/block/fir_crumbs.json', { parent: 'trees:block/fir', textures: { particle: 'trees:block/fir', side: '#particle' } });
+      file('trees/blockstates/fir_leaves.json', { variants: { '': [{ model: 'trees:block/fir_crumbs', y: 90 }] } });
+      file('faetouched/lang/en_us.json', { 'block.faetouched.made_by_a_script': 'Ours' });
+      assert.deepStrictEqual(told(), []);
+      file('trees/lang/en_us.json', { 'block.trees.fir_leaves': 'Fir Leaves', 'block.trees.fir_leafs': 'Fir Leaves' });
+      file('trees/models/block/fir_crumbs.json', { parent: 'trees:block/fur', textures: { particle: 'trees:block/furs' } });
+      file('trees/blockstates/fir_leaf.json', { multipart: [{ apply: { model: 'trees:block/fir_crumb' } }] });
+      file('gone/lang/en_us.json', {});
+      assert.deepStrictEqual(told(), [
+        'en_us.json:1 gone',
+        'en_us.json:3 block.trees.fir_leafs',
+        'fir_crumbs.json:2 trees:models/block/fur.json',
+        'fir_crumbs.json:4 trees:textures/block/furs.png',
+        'fir_leaf.json:1 trees:fir_leaf',
+        'fir_leaf.json:5 trees:models/block/fir_crumb.json',
+      ]);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
   await test('check-repo-hygiene catches hardcoded machine path, secret token, and oversized AGENTS.md', async () => {
     const d = mkTmp();
     try {
@@ -240,6 +272,26 @@ async function runTests() {
       assert(res.errors.some((e) => e.includes("requires 'gamma', which is missing")), 'should catch missing dep');
       assert(res.errors.some((e) => e.includes('missing entry in reference/testpack-tiers.json')), 'should catch missing tier');
       assert(res.warnings.some((w) => w.includes('untracked .pw.toml')), 'should warn on untracked .pw.toml');
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  await test('check-mods says when our own mods are built against another version than the pack has', () => {
+    const d = mkTmp();
+    try {
+      write(d, 'reference/modlist.csv', ['"name","mod_ids","version","enabled","file"', '"Alpha","alpha","1.0","True","alpha-1.0.jar"'].join('\n'));
+      write(d, 'reference/mod-meta.json', JSON.stringify([{ name: 'Alpha', mod_ids: ['alpha'], enabled: true, file: 'alpha-1.0.jar', requires: [], bundled_ids: [] }]));
+      write(d, 'reference/testpack-tiers.json', JSON.stringify({ schemaVersion: 1, mods: { alpha: { tier: 'light' } } }));
+      write(d, 'mmc-pack.json', JSON.stringify({ components: [{ uid: 'net.minecraft', version: '1.21.1' }, { uid: 'net.neoforged', version: '21.1.2' }] }));
+      write(d, 'minecraft/mods/.index/alpha.pw.toml', "filename = 'alpha-1.0.jar'\r\n[update.modrinth]\r\nmod-id = 'PROJ'\r\nversion = 'NEW'\r\n");
+      const said = (suite) => {
+        write(d, 'suite/gradle.properties', suite);
+        return checkMods(d, { ci: true }).warnings.filter((w) => w.startsWith('gradle.properties'));
+      };
+      assert.deepStrictEqual(said('neo_version=21.1.2\nalpha_modrinth_coord=maven.modrinth:PROJ:NEW\nother_modrinth_coord=maven.modrinth:NOTHERE:X\n'), []);
+      const [both] = said('neo_version=21.1.1\r\nalpha_modrinth_coord=maven.modrinth:PROJ:OLD\r\n');
+      assert(both.includes('suite: neo_version 21.1.1, the pack has 21.1.2') && both.includes('suite: alpha OLD, the pack has NEW'), both);
     } finally {
       fs.rmSync(d, { recursive: true, force: true });
     }

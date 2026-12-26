@@ -16,12 +16,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.stream.Stream;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 /**
- * An assets folder on disk ({@code <root>/<namespace>/...}) looked through for effect and layer files written since the last
+ * An assets folder on disk ({@code <root>/<namespace>/...}) looked through for effect, layer and spell files written since the last
  * look, so that a file saved while the game runs is played without a resource reload. One thread. Internal.
  */
 public final class LiveFolder {
@@ -32,13 +34,27 @@ public final class LiveFolder {
     /**
      * What a look found: files written since the last one, and those gone (empty).
      *
-     * @param broken files that are not JSON, or whose name no effect can have, with the reason, by their path
+     * @param spells the projects of spell files ({@link SpellFile})
+     * @param broken files that are not JSON or no project, or whose name no effect can have, with the reason, by their path
      */
-    public record Change(Map<ResourceLocation, Optional<JsonElement>> effects, Map<ResourceLocation, Optional<JsonElement>> layers, Map<String, String> broken) {
+    public record Change(Map<ResourceLocation, Optional<JsonElement>> effects, Map<ResourceLocation, Optional<JsonElement>> layers, Map<ResourceLocation, Optional<CompoundTag>> spells,
+                         Map<String, String> broken) {
         public boolean none() {
-            return effects.isEmpty() && layers.isEmpty() && broken.isEmpty();
+            return effects.isEmpty() && layers.isEmpty() && spells.isEmpty() && broken.isEmpty();
         }
     }
+
+    /** One kind of file: the folder it lies in, how its name ends, and how it is read; what can't be read is a JsonParseException. */
+    private record Kind<T>(String folder, String ending, Function<String, T> read, Function<Change, Map<ResourceLocation, Optional<T>>> into) {
+        boolean is(final Path file) {
+            return file.getFileName().toString().endsWith(ending);
+        }
+    }
+
+    private static final Kind<JsonElement> EFFECT = new Kind<>(EFFECTS, ".json", LiveFolder::object, Change::effects);
+    private static final Kind<JsonElement> LAYER = new Kind<>(LAYERS, ".json", LiveFolder::object, Change::layers);
+    private static final Kind<CompoundTag> SPELL = new Kind<>(EFFECTS, SpellFile.ENDING, t -> SpellFile.parse(t).getOrThrow(JsonParseException::new), Change::spells);
+    private static final List<Kind<?>> KINDS = List.of(EFFECT, LAYER, SPELL);
 
     private record Stamp(long time, long size) { }
 
@@ -57,26 +73,25 @@ public final class LiveFolder {
 
     /** What has changed since the last look; at the first, every file there is. */
     public Change look() throws IOException {
-        final Change out = new Change(new TreeMap<>(), new TreeMap<>(), new TreeMap<>());
+        final Change out = new Change(new TreeMap<>(), new TreeMap<>(), new TreeMap<>(), new TreeMap<>());
         final Set<Path> here = new HashSet<>();
         for (final Path namespace : folders(root)) {
-            look(namespace, EFFECTS, out.effects(), out, here);
-            look(namespace, LAYERS, out.layers(), out, here);
+            for (final Kind<?> k : KINDS) look(namespace, k, out, here);
         }
         for (final Path gone : List.copyOf(read.keySet())) {
             if (here.contains(gone)) continue;
             read.remove(gone);
             final Path namespace = root.resolve(root.relativize(gone).getName(0));
             final String folder = namespace.relativize(gone).getName(0).toString();
-            id(namespace, folder, gone).ifPresent(id -> (folder.equals(EFFECTS) ? out.effects() : out.layers()).put(id, Optional.empty()));
+            for (final Kind<?> k : KINDS) if (k.folder().equals(folder) && k.is(gone)) id(namespace, k, gone).ifPresent(id -> k.into().apply(out).put(id, Optional.empty()));
         }
         unsure.keySet().retainAll(here);
         return out;
     }
 
-    private void look(final Path namespace, final String folder, final Map<ResourceLocation, Optional<JsonElement>> into, final Change out, final Set<Path> here) throws IOException {
-        for (final Path file : files(namespace.resolve(folder))) {
-            final Optional<ResourceLocation> id = id(namespace, folder, file);
+    private <T> void look(final Path namespace, final Kind<T> kind, final Change out, final Set<Path> here) throws IOException {
+        for (final Path file : files(namespace.resolve(kind.folder()), kind)) {
+            final Optional<ResourceLocation> id = id(namespace, kind, file);
             if (id.isEmpty()) {
                 here.add(file);
                 if (read.put(file, NAMED) == null) out.broken().put(shown(file), "its name may hold only small letters, digits, _ - and .");
@@ -94,9 +109,7 @@ public final class LiveFolder {
                 continue;
             }
             try {
-                final JsonElement json = strict(text.startsWith(String.valueOf((char) 0xFEFF)) ? text.substring(1) : text);
-                if (!json.isJsonObject()) throw new JsonParseException("the file is no object");
-                into.put(id.get(), Optional.of(json));
+                kind.into().apply(out).put(id.get(), Optional.of(kind.read().apply(text.startsWith(String.valueOf((char) 0xFEFF)) ? text.substring(1) : text)));
                 read.put(file, stamp);
                 unsure.remove(file);
             } catch (final JsonParseException e) {
@@ -106,6 +119,12 @@ public final class LiveFolder {
                 out.broken().put(shown(file), String.valueOf(e.getMessage()));
             }
         }
+    }
+
+    private static JsonElement object(final String text) {
+        final JsonElement json = strict(text);
+        if (!json.isJsonObject()) throw new JsonParseException("the file is no object");
+        return json;
     }
 
     /** Read as the game reads its packs, so that nothing plays here that a reload would refuse. */
@@ -126,9 +145,9 @@ public final class LiveFolder {
         return root.relativize(file).toString().replace('\\', '/');
     }
 
-    private static Optional<ResourceLocation> id(final Path namespace, final String folder, final Path file) {
-        final String path = namespace.resolve(folder).relativize(file).toString().replace('\\', '/');
-        return Optional.ofNullable(ResourceLocation.tryBuild(namespace.getFileName().toString(), path.substring(0, path.length() - ".json".length())));
+    private static Optional<ResourceLocation> id(final Path namespace, final Kind<?> kind, final Path file) {
+        final String path = namespace.resolve(kind.folder()).relativize(file).toString().replace('\\', '/');
+        return Optional.ofNullable(ResourceLocation.tryBuild(namespace.getFileName().toString(), path.substring(0, path.length() - kind.ending().length())));
     }
 
     private static List<Path> folders(final Path in) throws IOException {
@@ -138,10 +157,10 @@ public final class LiveFolder {
         }
     }
 
-    private static List<Path> files(final Path in) throws IOException {
+    private static List<Path> files(final Path in, final Kind<?> kind) throws IOException {
         if (!Files.isDirectory(in)) return List.of();
         try (Stream<Path> s = Files.walk(in)) {
-            return s.filter(p -> p.getFileName().toString().endsWith(".json") && Files.isRegularFile(p)).toList();
+            return s.filter(p -> kind.is(p) && Files.isRegularFile(p)).toList();
         } catch (final UncheckedIOException e) {
             throw e.getCause();
         }

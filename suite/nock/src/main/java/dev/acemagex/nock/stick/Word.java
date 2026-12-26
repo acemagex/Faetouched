@@ -29,7 +29,11 @@ public enum Word {
     /** The same, and it bends unevenly. */
     STRUNG_CROOKED(false, 50),
     /** By the grip: it has, but was bent well past it. */
-    STRAINED(true, 60);
+    STRAINED(true, 60),
+    /** By the string: the bow is finished, and takes nothing but a string. */
+    WANTS_STRING(false, 50),
+    /** By the grip: a finished bow has a string again. */
+    RESTRUNG(false, 50);
 
     /** Told in red. */
     public final boolean warns;
@@ -60,6 +64,6 @@ public enum Word {
 
     /** Whether it stands by the grip: there is no bow any more. */
     public boolean ofGrip() {
-        return this == CRACKED || this == STRUNG || this == STRUNG_NEARLY || this == STRUNG_CROOKED || this == STRAINED;
+        return this == CRACKED || this == STRUNG || this == STRUNG_NEARLY || this == STRUNG_CROOKED || this == STRAINED || this == RESTRUNG;
     }
 }

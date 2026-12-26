@@ -530,7 +530,7 @@ BlockEvents.rightClicked(function (e) {
 
 function scLabel(server, x, y, z, text) {
   twCmd(server, SC_DIM, 'summon minecraft:text_display ' + (x + 0.5) + ' ' + y + ' ' + (z + 0.5)
-    + ' {billboard:"center",Tags:["showcase_entity"],text:\'"' + text.replace(/"/g, '') + '"\'}')
+    + ' {billboard:"center",alignment:"center",Tags:["showcase_entity"],text:\'"' + text.replace(/"/g, '') + '"\'}')
 }
 
 function scSet(server, x, y, z, block) {

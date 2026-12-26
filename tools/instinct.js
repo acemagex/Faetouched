@@ -10,6 +10,7 @@
 //   node tools/instinct.js replay <log>                          a log's facts again
 //   node tools/instinct.js ask <log> <state> <tick>              why it did or did not go there then
 //   node tools/instinct.js shelf                                 every kind of fact, task and aspect
+//   node tools/instinct.js way [lands] [folder]                  the long trial of way-finding (100 lands of each kind: a minute)
 //
 // It builds nothing: with no jar it says to run `node tools/suite.js build`, and it warns when Instinct's source is
 // newer than its jar (a check against an old checker). Exit codes are the tool's: 0 good, 1 refused or wrong, 2 used wrongly.
@@ -47,9 +48,11 @@ function main() {
   const heddle = jarOf('heddle')
   if (!heddle) console.error("instinct: warning: Heddle is not built, so Heddle's rule names cannot be checked")
   const cp = [instinct, heddle].filter(Boolean).join(path.delimiter)
+  const args = process.argv.slice(2)
+  if (args[0] === 'way' && args.length < 3) args.splice(1, 1, args[1] || '100', path.join(ROOT, 'prototypes', 'way-finding', 'real-land'))
   const jdk = findJdk()
   const java = path.join(jdk.home, 'bin', process.platform === 'win32' ? 'java.exe' : 'java')
-  const r = spawnSync(java, ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', cp, 'dev.acemagex.instinct.tool.Main', ...process.argv.slice(2)], { stdio: 'inherit' })
+  const r = spawnSync(java, ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', cp, 'dev.acemagex.instinct.tool.Main', ...args], { stdio: 'inherit' })
   if (r.error) {
     console.log(`instinct: cannot run ${java}: ${r.error.message}`)
     return 2

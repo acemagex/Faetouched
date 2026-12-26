@@ -258,6 +258,8 @@ public final class Sessions {
                     && holds(player.get(), r.get())) {
                 return Verdict.yes();
             }
+            // 0.23.0: what a stint without a harvest pays with may be its target, whoever's outcome takes it, for the player paid; a blast takes none
+            if (player.isPresent() && !q.asker().equals(GameCauses.EXPLOSION) && engine.mayTakeAsPay(r.get(), player.get())) return Verdict.yes();
             if (player.isPresent() && player.get().isCreative() && q.origin() == TouchOrigin.GAME && q.asker().equals(GameCauses.BREAK)) {
                 engine.recheckAt(q.level(), q.pos());
                 return Verdict.yes();

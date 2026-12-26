@@ -54,9 +54,14 @@ public final class TestEnv {
         TYPES.put(dev.acemagex.stint.step.HammerStep.ID, new dev.acemagex.stint.step.HammerStep());
         TYPES.put(dev.acemagex.stint.step.SoundStep.ID, new dev.acemagex.stint.step.SoundStep());
         TYPES.put(dev.acemagex.stint.step.TraceStep.ID, new dev.acemagex.stint.step.TraceStep(id -> id.equals(dev.acemagex.stint.step.WebSource.ID)
-                ? Optional.of(dev.acemagex.stint.step.WebSource.INSTANCE) : Optional.empty()));
+                ? Optional.of(dev.acemagex.stint.step.WebSource.INSTANCE) : points(id)));
         TYPES.put(dev.acemagex.stint.step.ChiselStep.ID, new dev.acemagex.stint.step.ChiselStep(id -> id.equals(dev.acemagex.stint.step.WebSource.ID)
-                ? Optional.of(dev.acemagex.stint.step.WebSource.INSTANCE) : Optional.empty()));
+                ? Optional.of(dev.acemagex.stint.step.WebSource.INSTANCE) : points(id)));
+        TYPES.put(dev.acemagex.stint.step.CarveStep.ID, new dev.acemagex.stint.step.CarveStep());
+    }
+
+    private static Optional<dev.acemagex.stint.api.TracePathSource> points(final ResourceLocation id) {
+        return id.equals(dev.acemagex.stint.step.PointsSource.ID) ? Optional.of(dev.acemagex.stint.step.PointsSource.INSTANCE) : Optional.empty();
     }
 
     public static final Readers.Env ENV = new Readers.Env(RULES, id -> Optional.ofNullable(TYPES.get(id)), TestEnv::target);
@@ -117,6 +122,11 @@ public final class TestEnv {
         @Override
         public Class<Unit> actType() {
             return Unit.class;
+        }
+
+        @Override
+        public Map<String, Double> numbers(final Unit settings, final Integer state) {
+            return Map.of("told", (double) state);
         }
 
         @Override

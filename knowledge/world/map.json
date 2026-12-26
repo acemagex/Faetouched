@@ -57,6 +57,22 @@
         "knowledge/guides/tester-pack.md"
       ]
     },
+    "fixes/docs/far-land-shaders.md": {
+      "id": "fixes/docs/far-land-shaders.md",
+      "title": "Faetouched Fixes: Shaders beside Distant Horizons",
+      "summary": "Chunks Fade In, while switched off, no longer makes Iris turn all shaders off beside Distant Horizons.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/chunksfadein/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
     "fixes/docs/flywheel-helpers.md": {
       "id": "fixes/docs/flywheel-helpers.md",
       "title": "Faetouched Fixes: Flywheel's Helper Threads",
@@ -97,10 +113,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.26.0): 18 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.29.0): 22 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -131,6 +147,28 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/less-memory.md": {
+      "id": "fixes/docs/less-memory.md",
+      "title": "Faetouched Fixes: Less Memory Asked For",
+      "summary": "The two fixes that make mods ask Java for less memory: Lithostitched's biome lookup and juxtui's check for its full version.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/juxtui/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/juxtui/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/LeanLookup.java",
+        "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/LeanParameters.java",
+        "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/IdentityMemo.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "fixes/docs/worldgen-and-c2me.md"
+      ]
+    },
     "fixes/docs/runtime-and-ui.md": {
       "id": "fixes/docs/runtime-and-ui.md",
       "title": "Faetouched Fixes: Runtime, Startup & UI Patches",
@@ -158,17 +196,18 @@
     "fixes/docs/worldgen-and-c2me.md": {
       "id": "fixes/docs/worldgen-and-c2me.md",
       "title": "Faetouched Fixes: Worldgen, Unium & C2ME Patches",
-      "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 3 parked worldgen fixes.",
+      "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, Better Caves' floor, dormant C2ME OpenCL translators, and 2 parked worldgen fixes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/structurify/**",
-        "fixes/src/main/java/net/faetouched/fixes/fix/unium/**"
+        "fixes/src/main/java/net/faetouched/fixes/fix/unium/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/bettercaves/**"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"
@@ -693,7 +732,8 @@
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
-        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**"
       ],
       "depends_on": [
         "knowledge/gameplay/gases/index.md"
@@ -705,7 +745,7 @@
     "knowledge/gameplay/gases/index.md": {
       "id": "knowledge/gameplay/gases/index.md",
       "title": "Gases",
-      "summary": "Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link.",
+      "summary": "The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -713,6 +753,7 @@
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**",
         "mbd2/machines/gas_vent.json"
       ],
       "depends_on": [],
@@ -724,7 +765,7 @@
     "knowledge/gameplay/gases/machines-and-gear.md": {
       "id": "knowledge/gameplay/gases/machines-and-gear.md",
       "title": "Gases — Machines, Airflow, Gear & Heddle Bridge",
-      "summary": "Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.",
+      "summary": "Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-20",
@@ -732,6 +773,9 @@
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
         "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/server_scripts/faetouched_gas_vent.js",
+        "minecraft/kubejs/server_scripts/faetouched_gas_fans.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**",
         "mbd2/machines/gas_vent.json",
         "minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm"
       ],
@@ -754,7 +798,8 @@
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
-        "minecraft/kubejs/server_scripts/faetouched_gases.js"
+        "minecraft/kubejs/server_scripts/faetouched_gases.js",
+        "minecraft/kubejs/data/faetouched/effluvia/**"
       ],
       "depends_on": [
         "knowledge/gameplay/gases/index.md"
@@ -767,7 +812,7 @@
     "knowledge/gameplay/gases/testing-and-open-items.md": {
       "id": "knowledge/gameplay/gases/testing-and-open-items.md",
       "title": "Gases — Testing & Open Items",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.",
+      "summary": "Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.",
       "kind": "guide",
       "status": "active",
       "updated": "2026-12-24",
@@ -814,7 +859,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -969,7 +1014,7 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1005,7 +1050,7 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1014,6 +1059,7 @@
       "relates_to": [
         "knowledge/gameplay/professions/craft-designs.md",
         "knowledge/gameplay/professions/bows-by-the-bend.md",
+        "knowledge/gameplay/professions/grades-by-craft.md",
         "knowledge/gameplay/professions/vein-by-ear.md"
       ]
     },
@@ -1043,7 +1089,7 @@
       "summary": "Design for what a grade does in use, one short table each for the bow and arrow, blade, tool head and felled log. A staff has none.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1092,23 +1138,6 @@
         "knowledge/gameplay/textiles.md",
         "knowledge/gameplay/suite-roadmap/index.md",
         "knowledge/gameplay/processing/index.md"
-      ]
-    },
-    "knowledge/gameplay/professions/leaning-trees-drawn.md": {
-      "id": "knowledge/gameplay/professions/leaning-trees-drawn.md",
-      "title": "Leaning Trees, Drawn (Trial)",
-      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-24",
-      "depth": 2,
-      "covers": [],
-      "depends_on": [
-        "knowledge/gameplay/professions/felling-by-the-lean.md"
-      ],
-      "relates_to": [
-        "knowledge/lessons/client-drawing.md",
-        "suite/pollard/docs/index.md"
       ]
     },
     "knowledge/gameplay/professions/reusable-patterns.md": {
@@ -1339,7 +1368,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1421,10 +1450,10 @@
     "knowledge/gameplay/suite-roadmap/index.md": {
       "id": "knowledge/gameplay/suite-roadmap/index.md",
       "title": "Systems Suite Roadmap",
-      "summary": "Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
+      "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2166,7 +2195,7 @@
       "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",
@@ -2185,7 +2214,7 @@
       "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2265,6 +2294,25 @@
         "knowledge/lessons/suite-and-testing.md",
         "knowledge/guides/testing/headless-server.md",
         "knowledge/guides/testing/how-much-is-tested.md"
+      ]
+    },
+    "knowledge/lessons/server-rows.md": {
+      "id": "knowledge/lessons/server-rows.md",
+      "title": "Lessons: Writing Server Rows & Planted Faults",
+      "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/main/java/**/test/**",
+        "suite/*/src/test/java/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/suite-and-testing.md"
       ]
     },
     "knowledge/lessons/shells-and-git.md": {
@@ -2534,6 +2582,7 @@
         "reference/research/2026-12-23-performance-profile.md",
         "reference/research/2026-12-24-spark-and-thread-ranks.md",
         "reference/research/2026-12-25-frame-limit-and-vsync.md",
+        "reference/research/2026-12-25-java-memory-measured.md",
         "knowledge/lessons/measuring.md"
       ]
     },
@@ -2651,10 +2700,10 @@
     "knowledge/technical/mods/client-resources.md": {
       "id": "knowledge/technical/mods/client-resources.md",
       "title": "Client Resource Warnings & Overrides",
-      "summary": "Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
+      "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -2662,6 +2711,11 @@
         "minecraft/kubejs/assets/regions_unexplored/**",
         "minecraft/kubejs/assets/bits_n_bobs/**",
         "minecraft/kubejs/assets/struts/**",
+        "minecraft/kubejs/assets/betterend/**",
+        "minecraft/kubejs/assets/dtbwg/**",
+        "minecraft/kubejs/assets/framedblocks/**",
+        "minecraft/kubejs/assets/*/lang/en_us.json",
+        "reference/dumps/extra-assets.txt",
         "tools/missing-assets.js",
         "tools/missing-assets.json"
       ],
@@ -3432,8 +3486,8 @@
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
-        "minecraft/config/streamsreflowing-client.properties",
-        "minecraft/config/streamsreflowing.properties"
+        "minecraft/config/reflowing-client.properties",
+        "minecraft/config/reflowing.properties"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3504,6 +3558,23 @@
       "covers": [],
       "depends_on": [],
       "relates_to": []
+    },
+    "knowledge/technical/photon-effects.md": {
+      "id": "knowledge/technical/photon-effects.md",
+      "title": "Photon as the Effects Backbone",
+      "summary": "How spell visuals are built on Photon, which Cantrip requires: an editor of ours that extends Photon's, what Heddle plays, and the build order.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-25",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "suite/heddle/docs/effect-files.md",
+        "suite/cantrip/docs/looks-and-sounds.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/magic.md"
+      ]
     },
     "knowledge/technical/scripting/create-and-mod-hooks.md": {
       "id": "knowledge/technical/scripting/create-and-mod-hooks.md",
@@ -3585,13 +3656,34 @@
         "knowledge/technical/mbd2/index.md"
       ]
     },
+    "knowledge/technical/suite-bridges/cantrip-log-to-cast.md": {
+      "id": "knowledge/technical/suite-bridges/cantrip-log-to-cast.md",
+      "title": "Cantrip: From a Log to a Cast (Placeholders)",
+      "summary": "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/server_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/client_scripts/faetouched_staff_making.js",
+        "minecraft/kubejs/data/faetouched/stint/sequence/staff/**",
+        "minecraft/kubejs/data/faetouched/stint/target/staff/**",
+        "minecraft/kubejs/data/faetouched/stint/pattern/**"
+      ],
+      "depends_on": [
+        "suite/cantrip/docs/data-formats-making.md"
+      ],
+      "relates_to": []
+    },
     "knowledge/technical/suite-bridges/index.md": {
       "id": "knowledge/technical/suite-bridges/index.md",
       "title": "Suite Pack Integration Bridges",
       "summary": "Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3600,14 +3692,15 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
-        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js"
+        "minecraft/kubejs/startup_scripts/faetouched_cantrip.js",
+        "prototypes/magic/pack-slice.js"
       ],
       "depends_on": [
         "suite/cantrip/docs/index.md"
@@ -3636,10 +3729,10 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.27.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.28.1), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -3742,7 +3835,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-24",
@@ -4259,10 +4352,10 @@
     "suite/cantrip/docs/architecture.md": {
       "id": "suite/cantrip/docs/architecture.md",
       "title": "Cantrip Architecture & Invariants",
-      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v4 payloads, configs, and public API.",
+      "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -4293,14 +4386,15 @@
     "suite/cantrip/docs/data-formats-making.md": {
       "id": "suite/cantrip/docs/data-formats-making.md",
       "title": "Cantrip Data Formats: Making Staves & Gems",
-      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; what each refuses; the broken staff item.",
+      "summary": "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; two conditions that ask before the work; the broken staff.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java",
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Asking.java",
         "suite/cantrip/schemas/rules.schema.json"
       ],
       "depends_on": [
@@ -4314,7 +4408,7 @@
       "summary": "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/element.schema.json",
@@ -4334,7 +4428,7 @@
       "summary": "Schema-validated JSON formats for Cantrip glyph pairs, frames, woods, enchantments, named effects, curios, statuses, control groups, recharge, and boons.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/pair.schema.json",
@@ -4368,10 +4462,10 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.17.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4383,15 +4477,16 @@
     "suite/cantrip/docs/looks-and-sounds.md": {
       "id": "suite/cantrip/docs/looks-and-sounds.md",
       "title": "Cantrip Data Formats: Looks & Sounds",
-      "summary": "The look key of a Cantrip spell or element: its sound and effect at each moment, whose word counts where one is left out, and how to have none.",
+      "summary": "The look key of a Cantrip spell or element: a sound and an effect for each moment or one effect for all, whose word counts, and how to have none.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/cantrip/schemas/common.schema.json",
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/data/Look.java",
-        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/WindUp.java"
       ],
       "depends_on": [
         "suite/cantrip/docs/data-formats-spells.md"
@@ -4404,7 +4499,7 @@
       "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -4456,7 +4551,7 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -4520,10 +4615,10 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.27.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.28.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -4569,7 +4664,7 @@
       "summary": "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
@@ -4669,7 +4764,7 @@
       "summary": "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -4685,10 +4780,10 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.27.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.28.1), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -4849,7 +4944,7 @@
       "summary": "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/effect.schema.json",
@@ -4924,6 +5019,25 @@
       ],
       "depends_on": [
         "suite/heddle/docs/scripts-rules.md"
+      ],
+      "relates_to": []
+    },
+    "suite/heddle/docs/spell-files.md": {
+      "id": "suite/heddle/docs/spell-files.md",
+      "title": "Heddle Spell Files: a Spell's Visuals Made in Photon",
+      "summary": "Spell files (.spellfx, 0.28.0): Photon projects with a cast's moments and gem and wood colours, how Heddle plays them, and the plain mark.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellFile.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellColour.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/SpellEffects.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/photon/client/PhotonSpells.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/effect-files.md"
       ],
       "relates_to": []
     },
@@ -5942,7 +6056,7 @@
       "summary": "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -5973,7 +6087,7 @@
       "summary": "Schema-validated JSON formats for Trellis species, crossbreed pairs, pests, weeds, 11 tiers, and garden settings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/schemas/**"
@@ -5989,7 +6103,7 @@
       "summary": "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -6002,10 +6116,10 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -6025,7 +6139,8 @@
       "covers": [
         "suite/trellis/src/test/java/**",
         "suite/trellis/testing/**",
-        "tools/trellis-mutants.js"
+        "tools/trellis-mutants.js",
+        "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"
       ],
       "depends_on": [
         "suite/trellis/docs/architecture.md"
@@ -6038,7 +6153,7 @@
       "summary": "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/data/trellis_test/**"

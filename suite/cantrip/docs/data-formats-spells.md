@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Elements, Gems, Spells & Glyphs"
 summary: "Schema-validated JSON formats for Cantrip elements, tags, gem types, spells, effect piece calls, and glyphs."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-24
 covers:
   - suite/cantrip/schemas/element.schema.json
   - suite/cantrip/schemas/tag.schema.json
@@ -62,7 +62,7 @@ An element needs a tag of kind `element` under the same ID (see the next section
 
 ## A tag: `data/<namespace>/cantrip/tag/<path>.json`
 
-A name a spell can carry. Cantrip ships the eight element tags and seven delivery tags (`projectile`, `line`, `area`, `zone`, `summon`, `movement`, `self`).
+A name a spell can carry. Cantrip ships the eight element tags and eight delivery tags (`projectile`, `line`, `area`, `zone`, `pool`, `summon`, `movement`, `self`).
 
 <!-- schema: cantrip_tag -->
 ```json
@@ -91,12 +91,12 @@ A raw gem is cut into one spell its type allows. The cuts of a type are the spel
 {
   "format": 1,
   "gem": "cantrip_test:j4",
-  "tags": ["cantrip_test:ritualism", "cantrip:zone", "cantrip:poison"],
+  "tags": ["cantrip_test:ritualism", "cantrip:pool", "cantrip:poison"],
   "damage_types": ["cantrip:poison"],
   "level": 2,
   "stats": { "damage": 3, "range": 16, "radius": 2.5, "duration": 160, "pulse": 20, "max_charges": 4, "cooldown": 60, "recovery": 10 },
   "recharge": "cantrip_test:heavy",
-  "cast": { "piece": "cantrip:zone", "each_pulse": [ { "piece": "cantrip:damage" } ] }
+  "cast": { "piece": "cantrip:pool", "each_pulse": [ { "piece": "cantrip:damage" } ] }
 }
 ```
 
@@ -104,15 +104,15 @@ A raw gem is cut into one spell its type allows. The cuts of a type are the spel
 - `tags`: tag IDs, each a tag file (required; the list may be empty).
 - `damage_types`: element IDs the spell deals. Each must also be in `tags`. A `cantrip:damage` piece with no `element` hits once for each of them, in this order.
 - `level`: a whole number, 0 to 100; 1 if left out.
-- `stats`: the spell's base stats, a stat to a number. The stats are `damage`, `range`, `radius`, `duration`, `max_charges`, `cooldown`, `recovery`, `num_targets`, `num_projectiles`, `num_summons`, `minion_health`, `minion_damage`, `minion_duration`, `pulse`, `speed`, `knockback`, `cast_time`, `heal` and `ward`. Any other name refuses the file. A stat the spell does not list does not exist on it: a bonus to it does nothing, and a source that asks for it (`has_stat`) does not answer. So write an area's `radius` here, not in its piece, if a wood or a curio should find it. A volley has at most `bolt_cap` bolts, a setting of `cantrip-server.toml` (`64`, a placeholder), whatever `num_projectiles` comes to, and `range`, `radius`, `speed` and `knockback` reach no further than a piece may write them (256, or 128 for a blink; 32; 10; 16, or -16 for a pull). Every stat is rounded up to a whole number once the staff's bonuses are summed, but `radius`, `speed` and `knockback`, kept to 0.01.
+- `stats`: the spell's base stats, a stat to a number. The stats are `damage`, `range`, `radius`, `duration`, `max_charges`, `cooldown`, `recovery`, `num_targets`, `num_projectiles`, `num_summons`, `minion_health`, `minion_damage`, `minion_duration`, `pulse`, `speed`, `knockback`, `cast_time`, `heal` and `ward`. Any other name refuses the file. A stat the spell does not list does not exist on it: a bonus to it does nothing, and a source that asks for it (`has_stat`) does not answer. So write an area's `radius` here, not in its piece, if a wood or a curio should find it. A volley has at most `bolt_cap` bolts, a setting of `cantrip-server.toml` (`64`), whatever `num_projectiles` comes to, and `range`, `radius`, `speed` and `knockback` reach no further than a piece may write them (256, or 128 for a blink; 32; 10; 16, or -16 for a pull). Every stat is rounded up to a whole number once the staff's bonuses are summed, but `radius`, `speed` and `knockback`, kept to 0.01.
 - `recharge`: the recharge profile file that says how its charges come back (required).
 - `cast`: the root of the spell's tree (required). See "A piece call" below.
 - `look`: how it looks and sounds, else as its element does ([looks-and-sounds.md](looks-and-sounds.md)).
-- `channel`: how a spell with the stat `cast_time` is held (0.5.0). `"windup"`, the default: the button or key is held for `cast_time` ticks and the spell is then cast; let go before, nothing happens and nothing is spent. `"stream"`: it is cast at once and again every `pulse` ticks for as long as it is held, `cast_time` at most (60 by 10 is six times), for one charge; it needs the stat `pulse`, and its tree may hold nothing a pulse may not ("Pulses" below). Its first pulse is an ordinary hit, the later ones count as a zone's pulses do for `include_periodic`. Without `cast_time` the key is refused. A pair that gives a spell a `cast_time` makes it a wind-up.
+- `channel`: how a spell with the stat `cast_time` is held (0.5.0). `"windup"`, the default: the button or key is held for `cast_time` ticks and the spell is then cast; let go before, nothing happens and nothing is spent. `"stream"`: it is cast at once and again every `pulse` ticks for as long as it is held, `cast_time` at most (60 by 10 is six times), for one charge; it needs the stat `pulse`, and its tree may hold nothing a pulse may not ("Pulses" below). Its first pulse is an ordinary hit, the later ones count as a zone's do for `include_periodic`. Without `cast_time` the key is refused. A pair that gives a spell a `cast_time` makes it a wind-up.
 
 ## A piece call
 
-A spell is a tree of pieces: a delivery (a bolt, a line, a burst, a zone, a summon, a blink) at the root and the effects it runs on what it reaches. One call is an object with `"piece"` (the piece's ID), the piece's settings as further keys, and the child lists the piece runs, each a list of piece calls.
+A spell is a tree of pieces: a delivery (a bolt, a line, a burst, a zone, a pool, a summon, a blink) at the root and the effects it runs on what it reaches. One call is an object with `"piece"` (the piece's ID), the piece's settings as further keys, and the child lists the piece runs, each a list of piece calls.
 
 <!-- schema: cantrip_spell -->
 ```json
@@ -136,7 +136,7 @@ Cantrip's built-in pieces, with the settings they read and the child lists they 
 | `cantrip:bolt` | `speed`*, `range`, `gravity`*, `pierce`*, `spread`* | `on_hit`+ |
 | `cantrip:line` | `range`, `width`*, `max_targets`, `who` | `on_hit`+ |
 | `cantrip:burst` | `range`, `radius`, `needs_surface`, `who` | `on_hit`+ |
-| `cantrip:zone` | `range`, `radius`*, `duration`*, `pulse`*, `who` | `each_pulse`+, `on_end` |
+| `cantrip:zone`, which lies where it is laid, in the air or not; `cantrip:pool`, always [on the ground](playable-core.md#zones-and-pools) | `range`, `radius`*, `duration`*, `pulse`*, `who` | `each_pulse`+, `on_end` |
 | `cantrip:chain` | `targets`* (default 3), `range`* (blocks a jump, default 5) | `on_hit`+ |
 | `cantrip:summon` | `entity` (required), `element`, `max_active` | none |
 | `cantrip:blink` | `range` | none |
@@ -159,7 +159,7 @@ Cantrip's built-in pieces, with the settings they read and the child lists they 
 
 **A free cast** (`cantrip:cast`) comes `from` the `target` this piece acts on, from the `point` where it happened (a burst's middle) or from the `caster`. Its `aim` is `nearest_enemy` (left out: that), `away` (the farthest) or `random`, each within `range` blocks (1 to 128; left out: 12) of where it comes from, with a clear way there, and never the one this piece acts on, whom its bolt or line goes through (a burst reaches it like anyone); or `at_target`: just that one, however far, but never the caster. Left out, `from` is `target`, and `caster` for a cast `at_target`.
 
-**Pulses.** A pulse spends none of the engine's budgets, so the pieces `cantrip:cast`, `cantrip:zone`, `cantrip:summon` and `cantrip:blink` are refused inside a status's `pulse.do`, a zone's `each_pulse`, the whole `cast` of a spell whose `channel` is `"stream"`, and the results of a named effect that pulses, at any depth below them.
+**Pulses.** A pulse spends none of the engine's budgets, so the pieces `cantrip:cast`, `zone`, `pool`, `summon` and `blink` are refused inside a status's `pulse.do`, an `each_pulse`, the whole `cast` of a spell whose `channel` is `"stream"`, and the results of a named effect that pulses, at any depth below them.
 
 ## A glyph: `data/<namespace>/cantrip/glyph/<path>.json`
 

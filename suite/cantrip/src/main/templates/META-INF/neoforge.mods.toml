@@ -26,11 +26,12 @@ ordering="NONE"
 side="BOTH"
 
 # The one suite mod Cantrip depends on (tools/suite.js check: only Heddle). 0.11 is the first that says what a player wears;
-# 0.21 since Cantrip 0.5.1: keys in either spelling (Spelling, issue 40).
+# 0.21 since Cantrip 0.5.1: keys in either spelling (Spelling, issue 40). 0.26 since 0.14: effect files with a spell's moments, and
+# a second colour, the wood's. 0.28 since 0.17: it plays a spell's effects made in Photon.
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.21,)"
+versionRange="[0.28,)"
 ordering="AFTER"
 side="BOTH"
 
@@ -63,5 +64,15 @@ side="BOTH"
 modId="ldlib2"
 type="required"
 versionRange="[2.2.49,)"
+ordering="AFTER"
+side="BOTH"
+
+# Spells are drawn by it (from 0.17.0; the author: "The spell system, breaking initial intention, should use photon as a
+# required dependency."). Heddle plays them, so no class here names it (tools/suite.js check). BOTH, though a server draws
+# nothing: one without Photon turns away every client that has it.
+[[dependencies.${mod_id}]]
+modId="photon"
+type="required"
+versionRange="[2.2.13,)"
 ordering="AFTER"
 side="BOTH"

@@ -11,6 +11,10 @@
 //   sr-off    Unium out, Streams Reflowing with no streams or lakes: the ceiling for any optimization of it
 //             (different terrain: compare speed only)
 //   sr-low    Unium out, Streams Reflowing's cheaper settings (adaptiveGridRead=false, terrainAccuracyLevel=LOW)
+//   lean-*    the pack as installed, but with the Faetouched Fixes jar built in this checkout: its litho_lean_lookup
+//             on, off or in verify mode
+//   fastnoise-biome-off, fastnoise-biome-on   the pack as installed, with and without Fast Noise writing out biomes
+//             itself (mixin.perf.biome; issue 381)
 //   b111-*    the chunk generation speed additions of B-111 (Faetouched Fixes): Unium and the installed Faetouched
 //             Fixes jar out, the jar built in this checkout's fixes/build/libs in, each addition switched on, off
 //             or to verify mode by its own Java property (the b111() table below)
@@ -58,14 +62,14 @@ function mainFolder() {
 // since headless-test.js's config edits know .toml only). One of overlay and properties per setup.
 // The sr-* setups measure Streams Reflowing with Unium out: sr-off is the most any Streams Reflowing optimization
 // could save (no streams or lakes at all, so different terrain: compare speed only), sr-low its own cheaper settings.
-const SR_FILE = 'config/streamsreflowing.properties';
+const SR_FILE = 'config/reflowing.properties';
 // B-111's additions, by their fix id in Faetouched Fixes: each has an off switch (-Dfaetouched.fixes.<id>=false) and
 // a verify mode (-Dfaetouched.fixes.<id>.verify=true: the old answer is computed too and compared). A b111 setup
 // names every switch, so it never depends on a default. fixesJar: the jar built in this checkout (node
 // tools/fixes.js build) goes in with --extra-mod; jvmProps: -D switches for the server's Java.
 // Only fixes in the jar's list (Fixes.ALL) belong here: a switch for a parked one does nothing, so a setup naming it
-// would measure the wrong thing. A1 (litho_density_memo, litho_cellular_cells) and A3 (surface_stored_biomes) are
-// parked; the setups that measured A1 on 2026-12-13 are in git history (577e6b7b).
+// would measure the wrong thing. A1's litho_cellular_cells and A3 (surface_stored_biomes) are parked, and A1's
+// litho_density_memo is part of litho_lean_lookup (the lean-* setups); the setups that measured A1 on 2026-12-13 are in git history (577e6b7b).
 const ORDER = 'litho_parameter_order';
 const B111_FIXES = [ORDER];
 function b111(on, verify = []) {
@@ -96,6 +100,12 @@ function b231(on, verify = false) {
     def.tomlAppend = [{ file: 'config/c2me.toml', text: '[openclAccel]\n\tallowIncompatibilityFallback = true\n' }];
   }
   return def;
+}
+const FASTNOISE_FILE = 'config/zfastnoise.mixin.properties';
+// The author's pack (Unium in) with this checkout's Faetouched Fixes; the setups differ in the one switch.
+function lean(on, verify = false) {
+  const id = 'faetouched.fixes.litho_lean_lookup';
+  return { dropMods: ['faetouched_fixes'], fixesJar: true, keepLogs: true, jvmProps: [`${id}=${on}`, `${id}.verify=${verify}`] };
 }
 const VARIANTS = {
   'b231-off': b231(false),
@@ -146,6 +156,11 @@ const VARIANTS = {
   'unium-order-on': { keepLogs: true, jvmProps: [`faetouched.fixes.${ORDER}=true`] },
   'unium-order-off': { keepLogs: true, jvmProps: [`faetouched.fixes.${ORDER}=false`] },
   nochunky: { overlay: 'overlay-nochunky' },
+  'lean-on': lean(true),
+  'lean-off': lean(false),
+  'lean-verify': lean(true, true),
+  'fastnoise-biome-on': { properties: [{ file: FASTNOISE_FILE, set: { 'mixin.perf.biome': 'true' } }] },
+  'fastnoise-biome-off': { properties: [{ file: FASTNOISE_FILE, set: { 'mixin.perf.biome': 'false' } }] },
   'sr-off': { dropMods: ['unium'], properties: [{ file: SR_FILE, set: { generateStreams: 'false', generateLakes: 'false' } }] },
   'sr-low': { dropMods: ['unium'], properties: [{ file: SR_FILE, set: { adaptiveGridRead: 'false', terrainAccuracyLevel: 'LOW' } }] },
 };

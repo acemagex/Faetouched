@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.acemagex.pollard.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockStateMixin",
+    "ChipsMixin",
+    "OutlineMixin",
+    "PickMixin",
+    "SolidBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

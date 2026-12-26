@@ -9,6 +9,10 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
+# Client-only mixins, by which a tree's blocks are drawn, picked and outlined as the tree leans (docs/leaning.md).
+[[mixins]]
+config="pollard.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
@@ -31,8 +35,20 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
+modId="stint"
+type="required"
+versionRange="[0.23,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
 modId="dynamictrees"
 type="required"
 versionRange="[1.7.2,)"
 ordering="AFTER"
 side="BOTH"
+
+# Lithium looks for what a mover bumps into among whole entities of certain classes, never among the parts a felled log is
+# walked on by. Without its lists by class that search is the game's own, and the rest of Lithium stays as it is.
+["lithium:options"]
+"mixin.chunk.entity_class_groups" = false

@@ -3,7 +3,7 @@ title: "Heddle Effect Files: Layers, Moments & Live Editing"
 summary: "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/heddle/schemas/layered_effect.schema.json
   - suite/heddle/schemas/layer.schema.json
@@ -14,7 +14,7 @@ depends_on:
 ---
 # Making effects
 
-An effect is a small text file. Save it while the game runs and the new form plays within a second, with no reload.
+An effect is a small text file. Save it while the game runs and the new form plays within a second, with no reload. A spell's effects can also be made in Photon: [spell-files.md](spell-files.md). Where both are there under one name, the spell file plays.
 
 ## Start here
 
@@ -30,7 +30,7 @@ The visualizer's **Effect editor** tab does the same with forms: it copies an ex
 | `/heddle effects preview <effect> [<gem> [<wood>]]` | Shows it over and over, in two colours of six hex digits (`9b4dff c98a4b`). `<effect>/<moment>` shows one moment. Saved files are read live from here on |
 | `/heddle effects stop` | Ends the preview |
 | `/heddle effects cost <effect>` | What each moment costs at its most |
-| `/heddle effects list` | The layered effects there are, with their moments |
+| `/heddle effects list` | The layered effects and spell files there are, with their moments, and the spell files that can't be played, with why |
 | `/heddle effects live on\|off` | Reads saved files at once, or only at a resource reload |
 
 `/tick rate 5` shows everything at a quarter of its speed; `/tick rate 20` is the usual. A **new picture** is seen after F3+T; everything else at once.
@@ -58,7 +58,7 @@ A file has `moments`, for a spell, or simply `layers`, for anything else. Each i
 | `linger` | while a zone lies there | `x:bolt/linger` |
 | `fade` | by itself, once: after the `linger`, or after the impact where the file has no `linger` | (follows) |
 
-Each moment is an effect of its own, so whatever plays effects by ID names a moment directly. A moment the file leaves out plays nothing. A file with `layers` plays under its own ID.
+Each moment is an effect of its own, so whatever plays effects by ID names a moment directly. A moment the file leaves out plays nothing. A moment of a file that is not there shows the [plain mark](spell-files.md#when-it-cant-be-played) (0.28.0). A file with `layers` plays under its own ID.
 
 A bolt's `flight` and a zone's `linger` are held for as long as the bolt or the zone is there. Give their layers a `rate`, or a `burst` with `every`: a bare `burst` shows once and is gone.
 
