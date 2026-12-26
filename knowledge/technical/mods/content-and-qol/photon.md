@@ -10,7 +10,7 @@ covers:
 
 # Photon
 
-**Mod ID:** `photon` `2.2.13` (`photon-neoforge-1.21.1-2.2.13-all.jar`)
+**Mod ID:** `photon` `2.2.14` (`photon-neoforge-1.21.1-2.2.14-all.jar`)
 
 ## What it adds
 
@@ -23,9 +23,9 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 
 ## Dependencies
 
-- **Requires:** [LDLib2](../core-and-tooling/ldlib2.md). KilaGraph is bundled inside the jar.
+- **Requires:** [LDLib2](../core-and-tooling/ldlib2.md) (2.2.52 or later). KilaGraph is bundled inside the jar.
 - **Required by:** the suite's [Cantrip](../../suite-bridges/suite-cantrip.md), from its 0.17.0 (2.2.13 or later, on servers too).
-- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle ([its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
+- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle (2.2.14 or later: [its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
 
 ## Config
 
@@ -47,5 +47,5 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 
 ## Sources
 
-- Installed jar `photon-neoforge-1.21.1-2.2.13-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Installed jar `photon-neoforge-1.21.1-2.2.14-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
 - Tracked pack files: `minecraft/config/photon-client.toml`.

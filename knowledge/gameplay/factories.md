@@ -47,7 +47,7 @@ Settled by the author (2026-10-22 & 2026-10-23):
 
 Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 2026-12-19):
 
-- **Use [Multiblocked2](../technical/mods/core-and-tooling/mbd2.md) (`21.1.3` + LDLib2 `2.2.51` + Photon `2.2.13`)** for any machine that is **recipe-shaped and only needs to run while chunk-loaded** — including both large factory modules and smaller animated kinetic machines (such as textile scutchers, hacklers, fulling mills, and Jacquard looms).
+- **Use [Multiblocked2](../technical/mods/core-and-tooling/mbd2.md) (`21.1.3` + LDLib2 `2.2.52` + Photon `2.2.14`)** for any machine that is **recipe-shaped and only needs to run while chunk-loaded** — including both large factory modules and smaller animated kinetic machines (such as textile scutchers, hacklers, fulling mills, and Jacquard looms).
 - **Use planned [Hand and Hearth](suite-roadmap/hand-and-hearth.md)** for interactive or world-process blocks needing **multiple clickable parts, player-read physical states, or progression while unloaded**.
 
 ## Implementation Architecture (`Multiblocked2` + `Create`)
