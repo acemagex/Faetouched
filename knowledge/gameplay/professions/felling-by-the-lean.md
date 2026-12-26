@@ -4,7 +4,7 @@ summary: Short design for felling Dynamic Trees by hand, read by how each tree l
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-25
+updated: 2026-12-26
 depends_on:
   - suite/pollard/docs/index.md
 relates_to:
@@ -50,7 +50,7 @@ Each tree leans one way by 0 to 7 degrees, worked out from where it stands. The 
 
 **How a player reads it:**
 
-1. **The tree stands tilted,** by the drawing. The blocks stay where they are ([how it is built](../../../suite/pollard/docs/leaning.md)).
+1. **The tree stands tilted,** by the drawing, and is outlined and clicked where it is seen. The blocks stay where they are, for walking, falling and arrows ([how it is built](../../../suite/pollard/docs/leaning.md)).
 2. **A plumb line.** Hung on a trunk it drops straight, and the gap at its foot shows which way the tree leans and how hard. It works without the drawing, and for players who can't judge a slope by eye.
 3. **A strip on the ground** once the notch is begun: it lies where the trunk will lie, as long as the tree is tall. If the lean may still win, a second, fainter strip shows where it would pull the tree. The faint one fades as the notch gets better.
 
@@ -117,7 +117,7 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 ## Smallest Version First
 
-**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**, then **moving a length by hand**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all five; no player has tried them yet.
+**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**, then **moving a length by hand**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all five. The author has played among the tilted trees; no player has reported on the rest yet.
 
 ## Tests Without the Author
 

@@ -1,6 +1,6 @@
 package dev.acemagex.pollard.client.lean;
 
-import dev.acemagex.pollard.client.lean.Leaning.Slant;
+import dev.acemagex.pollard.rules.Askew;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  */
 final class SlantedWood extends BakedModelWrapper<BakedModel> {
 
-    private static final ModelProperty<Slant> SLANT = new ModelProperty<>();
+    private static final ModelProperty<Askew> ASKEW = new ModelProperty<>();
     private static final ModelProperty<FlatLight> LIGHT = new ModelProperty<>();
 
     private SlantedWood(final BakedModel wood) {
@@ -53,9 +53,9 @@ final class SlantedWood extends BakedModelWrapper<BakedModel> {
     @Override
     public ModelData getModelData(final BlockAndTintGetter level, final BlockPos at, final BlockState state, final ModelData data) {
         final ModelData own = super.getModelData(level, at, state, data);
-        final Optional<Slant> slant = Leaning.INSTANCE.slant(state, level, at);
-        if (slant.isEmpty()) return own;
-        final ModelData.Builder leaning = own.derive().with(SLANT, slant.get());
+        final Optional<Askew> askew = Leaning.INSTANCE.askew(state, level, at);
+        if (askew.isEmpty()) return own;
+        final ModelData.Builder leaning = own.derive().with(ASKEW, askew.get());
         if (!Minecraft.useAmbientOcclusion()) leaning.with(LIGHT, FlatLight.of(state, level, at));
         return leaning.build();
     }
@@ -63,11 +63,11 @@ final class SlantedWood extends BakedModelWrapper<BakedModel> {
     @Override
     public List<BakedQuad> getQuads(@Nullable final BlockState state, @Nullable final Direction side, final RandomSource random, final ModelData data, @Nullable final RenderType type) {
         final List<BakedQuad> faces = super.getQuads(state, side, random, data, type);
-        final Slant slant = data.get(SLANT);
-        if (slant == null || faces.isEmpty()) return faces;
+        final Askew askew = data.get(ASKEW);
+        if (askew == null || faces.isEmpty()) return faces;
         final FlatLight light = data.get(LIGHT);
         return faces.stream().map(upright -> {
-            final BakedQuad slanted = Shear.moved(upright, slant::at);
+            final BakedQuad slanted = Shear.moved(upright, askew::slant);
             return light == null ? slanted : light.on(slanted, upright);
         }).toList();
     }
