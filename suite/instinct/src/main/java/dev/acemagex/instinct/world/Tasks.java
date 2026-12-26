@@ -407,12 +407,15 @@ final class Tasks {
         private static final int TRIES = 10;
         private static final int LONGEST = 600;
         private static final int AGAIN = 20;
+        /** Home is one place, maybe far and with no way to it: a second look would find what the first found. */
+        private static final int HOME_AGAIN = 200;
         private final boolean once;
         private final Vec3 from;
         private final int began;
         private int tried = -AGAIN;
         /** Places it may yet try before it rests from trying. */
         private int tries;
+        private int rests = AGAIN;
         private boolean goes;
         private boolean waits;
 
@@ -442,7 +445,7 @@ final class Tasks {
             if (once && (goes && there || life.age - began >= LONGEST)) return Ended.DONE;
             if (!there) return null;
             if (tries == 0) {
-                if (life.age - tried < AGAIN) return null;
+                if (life.age - tried < rests) return null;
                 tries = TRIES;
             }
             if (!life.mayLook()) return null;
@@ -457,8 +460,9 @@ final class Tasks {
         private boolean pick(final Vec3 round, final double within) {
             final Mob mob = life.mob;
             final Vec3 home = life.homeward();
+            rests = home != null ? HOME_AGAIN : AGAIN;
             while (tries > 0) {
-                tries--;
+                tries = home != null && mob.onGround() ? 0 : tries - 1; // in the air the game looks for none
                 final double turn = mob.getRandom().nextDouble() * Math.PI * 2;
                 final double far = within * Math.sqrt(mob.getRandom().nextDouble());
                 final BlockPos at = home != null ? BlockPos.containing(home) : BlockPos.containing(round.x + Math.cos(turn) * far, mob.getY(), round.z + Math.sin(turn) * far);
