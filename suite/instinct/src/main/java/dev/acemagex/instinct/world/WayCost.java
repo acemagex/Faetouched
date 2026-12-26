@@ -8,6 +8,7 @@ import dev.acemagex.instinct.way.Follower;
 import dev.acemagex.instinct.way.Leg;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Surface;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -280,6 +281,27 @@ final class WayCost {
         return n;
     }
 
+    /** The bare land as a creature with an area of 48 reads it, a chunk in a tick, each timed; and the surface asked over a place. Microseconds. */
+    private void land() {
+        final Surface surface = new Surface(middle.getX(), middle.getZ(), 48, null);
+        final Bare bare = new Bare(level);
+        final List<Long> chunks = new ArrayList<>();
+        final StringBuilder begins = new StringBuilder();
+        while (surface.unread() > 0) {
+            final long gone = collected();
+            final long t0 = System.nanoTime();
+            surface.more(bare);
+            chunks.add(System.nanoTime() - t0);
+            slow("a chunk of bare land", chunks.getLast(), gone);
+            if (chunks.size() <= 10) begins.append(String.format(Locale.ROOT, " %.0f", chunks.getLast() / 1e3));
+        }
+        double low = 0;
+        final long t0 = System.nanoTime();
+        for (int i = 0; i < 1000; i++) low += surface.lowest(middle.getX() + i % 40, middle.getZ() - i % 30);
+        final long t = System.nanoTime() - t0;
+        say("bare land", spot.name, chunks.size(), mean(chunks), at(chunks, 0.5), at(chunks, 1), t / 1e6, "begins" + begins, low / 1000);
+    }
+
     /** Every cube round here, each timed: the first time this maker sees such land, and again. Microseconds. */
     private void cubes(final String pass) {
         final List<Long> mixed = new ArrayList<>();
@@ -489,6 +511,7 @@ final class WayCost {
         maker = new Cubes(level);
         all = new Long2ObjectOpenHashMap<>();
         blocks = new Long2ObjectOpenHashMap<>();
+        land();
         cubes("first");
         cubes("again");
         final List<BooleanSupplier> steps = new ArrayList<>();
