@@ -140,6 +140,15 @@ Hidden client `far-settings`, 2026-12-26 04:57 to 05:08, 33 blocks a second to a
 - **The rough pass doesn't match the land:** the hills west of x -1,600 are bare snow and stone in it and a dense golden forest once the game has made them (pictures `west-d128` and `west-d256high`). Making far land for three minutes and switching it off is therefore no good choice.
 - The one long picture of the run (557 ms, first pass) is EMI building its item list once, as in the flights above.
 
+## Trees, far against near
+
+Hidden client `far-trees`, 2026-12-26 05:16 to 05:27, shaders on, four forests, the game's own land cut off at 96 blocks. Each place was pictured as DH makes it (finished land only, `CHUNKS_ONLY`), with the real land, and as far land taken from the real land.
+
+- **Dynamic Trees come out right:** kind, place, height and crown match block for block, in far land made by DH as in far land taken from real chunks. Leaves are paler and flatter, and flowers and small plants turn into specks of colour on the ground.
+- **Some trunks take the colour of leaves** (a blue one under a purple crown, dark green ones), in both kinds of far land. Cause not looked into.
+- **Leaning is not shown far off:** Pollard draws every tree with a small lean, while the blocks stand straight, and DH reads blocks. Far trees stand upright; in these pictures the difference can't be seen. Pollard was 0.5.0 here.
+- **DH's own making leaves gaps:** in Terralith's jungle the giant stone arches are floating pieces, and in the rainforest some far trees are of other kinds than the real ones. Far land taken from the real chunks has them right, but for pieces not yet replaced 15 seconds later.
+
 ## Still to do
 
 On the updated pack, as one start with it and one without: shaders with the mend; far land before, through and after a portal; trees far and near; the same flight timed; memory of Java and of the graphics card; a world opened after the mod is removed. Scenes: `prototypes/performance/scenes/far-prepare.txt`, `far-look.txt`, `far-trees.txt`, `far-fly.txt`, `far-fill.txt`, `far-settings.txt`.
