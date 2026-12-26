@@ -122,7 +122,7 @@ Read in Heddle 0.27.0 and Cantrip 0.15.0, after the author made Photon a require
 # 7. Not checked
 
 - Trails, beams, meshes, force fields, post effects and the timeline as part of a cast: the proof's scenes hold only particles and one light.
-- Turning an effect, a line between two points, a wind-up's length, the plain mark for a file that fails, and the refusals: the design has them, the proof does not. It drops objects under no moment and keeps the last of two alike without a word.
+- What the design has and this proof does not: turning an effect, a line between two points, a wind-up's length, the plain mark and the refusals. Heddle's player has them, and its own scene tries them ([README](../../prototypes/photon-effects/README.md)). The proof drops objects under no moment and keeps the last of two alike without a word.
 - Photon beside Immersive Portals, Distant Horizons and Vivecraft; more than one player; other shader packs than Complementary Reimagined r5.6.1.
 - The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris, and an empty world.
 - What a light, a trail or a beam costs, and many small emitters in place of four large ones. Photon's config grants the shadows of its lights up to 2 ms (`voxel_budget_ms`).

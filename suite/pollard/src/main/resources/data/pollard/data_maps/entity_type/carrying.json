@@ -1,0 +1,9 @@
+{
+  "values": {
+    "pollard:felled_log": {
+      "shoulder_length": 2,
+      "shoulder": { "slows": 0.1, "least": 0.4 },
+      "drag": { "slows": 0.08, "least": 0.25 }
+    }
+  }
+}

@@ -57,6 +57,22 @@
         "knowledge/guides/tester-pack.md"
       ]
     },
+    "fixes/docs/far-land-shaders.md": {
+      "id": "fixes/docs/far-land-shaders.md",
+      "title": "Faetouched Fixes: Shaders beside Distant Horizons",
+      "summary": "Chunks Fade In, while switched off, no longer makes Iris turn all shaders off beside Distant Horizons.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/chunksfadein/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
     "fixes/docs/flywheel-helpers.md": {
       "id": "fixes/docs/flywheel-helpers.md",
       "title": "Faetouched Fixes: Flywheel's Helper Threads",
@@ -97,7 +113,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.27.0): 20 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.28.0): 21 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-25",
@@ -3469,8 +3485,8 @@
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
-        "minecraft/config/streamsreflowing-client.properties",
-        "minecraft/config/streamsreflowing.properties"
+        "minecraft/config/reflowing-client.properties",
+        "minecraft/config/reflowing.properties"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3712,10 +3728,10 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.27.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.28.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -4598,10 +4614,10 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.27.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.28.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -4647,7 +4663,7 @@
       "summary": "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
@@ -4747,7 +4763,7 @@
       "summary": "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -4763,10 +4779,10 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.27.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.28.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -4927,7 +4943,7 @@
       "summary": "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/effect.schema.json",
@@ -5002,6 +5018,25 @@
       ],
       "depends_on": [
         "suite/heddle/docs/scripts-rules.md"
+      ],
+      "relates_to": []
+    },
+    "suite/heddle/docs/spell-files.md": {
+      "id": "suite/heddle/docs/spell-files.md",
+      "title": "Heddle Spell Files: a Spell's Visuals Made in Photon",
+      "summary": "Spell files (.spellfx, 0.28.0): Photon projects with a cast's moments and gem and wood colours, how Heddle plays them, and the plain mark.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellFile.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellColour.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/SpellEffects.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/compat/photon/client/PhotonSpells.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/effect-files.md"
       ],
       "relates_to": []
     },

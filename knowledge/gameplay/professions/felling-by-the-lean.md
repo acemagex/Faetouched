@@ -35,7 +35,7 @@ A feller reads a tree by how it leans, then puts it down where they want it. Thr
   - Big trees may still be chopped the ordinary way.
   - A felled log lies until somebody works on it. It doesn't rot.
   - Cut branches give all their wood, and the ones that broke in the fall give sticks. So a fall that spares the branches pays.
-  - A length is moved by hand, "Shoulder or drag": one of 1 or 2 blocks goes on the shoulder and slows whoever carries it, and a longer one is dragged.
+  - A length is moved by hand, "Shoulder or drag": one of 1 or 2 blocks goes on the shoulder and slows whoever carries it, and a longer one is dragged ([how it is built](../../../suite/pollard/docs/carrying.md)).
 
 ## The Lean
 
@@ -114,11 +114,10 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 1. Stint's carving on a standing tree. It works only on its own workpiece, so the notch is two traced strokes with the cut drawn dark, not chips taken out.
 2. One held step for all crafts. Pollard's back cut is its own, as [tillering a bow](bows-by-the-bend.md) is. If the two come out alike, Stint may take them over.
-3. Moving a length by hand. It is settled (above) and not built.
 
 ## Smallest Version First
 
-**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all four; no player has tried them yet.
+**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**, then **moving a length by hand**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all five; no player has tried them yet.
 
 ## Tests Without the Author
 

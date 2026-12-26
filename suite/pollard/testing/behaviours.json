@@ -146,6 +146,31 @@
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Handling.java"
     },
     {
+      "name": "carried-on-a-shoulder",
+      "says": "a short trimmed log is taken up with an empty hand, goes along with whoever carries it and slows them, and is put down where they click, the same wood",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java"
+    },
+    {
+      "name": "pulled-by-an-end",
+      "says": "a longer one is pulled by its nearer end, its other end follows on the ground, and let go it lies between the two",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java"
+    },
+    {
+      "name": "let-go-it-is-there-once",
+      "says": "whatever becomes of whoever moves a log, it lies there once, all of it, where they were or where they fell from, and they are no longer slow",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java"
+    },
+    {
+      "name": "one-carries-it",
+      "says": "nobody takes, cuts or chops what another carries, nobody carries two, and what is worked on, has limbs or is kept by a guard is neither taken nor put down",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java"
+    },
+    {
+      "name": "saved-it-lies",
+      "says": "saved while somebody moves it, a log is read back lying where they were, held by nobody",
+      "file": "pollard/src/main/java/dev/acemagex/pollard/log/FelledLog.java"
+    },
+    {
       "name": "wood-is-graded",
       "says": "wood of a tree let down on its hinge is told of as sound, or clear where the notch was true, whenever some comes off; other wood is not, and there is as much of each",
       "file": "pollard/src/main/java/dev/acemagex/pollard/tree/Graded.java"

@@ -575,13 +575,13 @@
         "mod_ids":  [
                         "amendments"
                     ],
-        "version":  "1.21-2.3.6",
+        "version":  "1.21-2.3.7",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "6iTJugQR",
-        "file":  "amendments-1.21-2.3.6-neoforge.jar",
+        "file":  "amendments-1.21-2.3.7-neoforge.jar",
         "description":  "Many tweaks to Vanilla Blocks",
         "authors":  "MehVahdJukaar, Plantkillable",
         "license":  "Supplementaries Team License v.1.6",
@@ -1589,13 +1589,13 @@
         "mod_ids":  [
                         "baguettelib"
                     ],
-        "version":  "2.0.7",
+        "version":  "2.0.9",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "OfKzpbRU",
-        "file":  "baguettelib-1.21.1-NeoForge-2.0.7.jar",
+        "file":  "baguettelib-1.21.1-NeoForge-2.0.9.jar",
         "description":  "A library mod about adding more events into the modding API (and more stuff)",
         "authors":  "Leclowndu93150",
         "license":  "MIT",
@@ -2857,6 +2857,7 @@
 
                      ],
         "optional":  [
+                         "distanthorizons",
                          "iris",
                          "sodium"
                      ],
@@ -3327,13 +3328,13 @@
         "mod_ids":  [
                         "collective"
                     ],
-        "version":  "9.2",
+        "version":  "9.8",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "e0M1UDsY",
-        "file":  "collective-1.21.1-9.2.jar",
+        "file":  "collective-1.21.1-9.8.jar",
         "description":  "Collective is a shared library with common code for all of Serilum's mods.",
         "authors":  "Serilum",
         "license":  "All Rights Reserved",
@@ -4610,13 +4611,13 @@
         "mod_ids":  [
                         "createdeco"
                     ],
-        "version":  "2.1.3",
+        "version":  "2.2.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "sMvUb4Rb",
-        "file":  "createdeco-2.1.3.jar",
+        "file":  "createdeco-2.2.0.jar",
         "description":  "Decorative options for your Create factory",
         "authors":  "Kayla, Talrey, Ordana, Cassian",
         "license":  "All Rights Reserved",
@@ -4638,8 +4639,7 @@
                                 "c",
                                 "create",
                                 "createdeco",
-                                "minecraft",
-                                "sable"
+                                "minecraft"
                             ],
         "nested_jars":  [
 
@@ -4653,7 +4653,7 @@
         "recipe_types_used":  {
                                   "create:pressing":  10,
                                   "minecraft:blasting":  8,
-                                  "minecraft:crafting_shaped":  293,
+                                  "minecraft:crafting_shaped":  296,
                                   "minecraft:crafting_shapeless":  85,
                                   "minecraft:smelting":  8,
                                   "minecraft:stonecutting":  1315
@@ -5833,13 +5833,13 @@
         "mod_ids":  [
                         "cupboard"
                     ],
-        "version":  "4.2",
+        "version":  "4.4",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "server",
         "source":  "curseforge",
         "project_id":  "326652",
-        "file":  "cupboard-1.21.1-4.2.jar",
+        "file":  "cupboard-1.21.1-4.4.jar",
         "description":  "Cupboard library for utilities and configs",
         "authors":  "Someaddon",
         "license":  "ARR",
@@ -6029,13 +6029,13 @@
         "mod_ids":  [
                         "cyclopscore"
                     ],
-        "version":  "1.30.4",
+        "version":  "1.30.6",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "Z9DM0LJ4",
-        "file":  "cyclopscore-1.21.1-neoforge-1.30.4-1307.jar",
+        "file":  "cyclopscore-1.21.1-neoforge-1.30.6-1353.jar",
         "description":  "Coremod for Integrated Dynamics, EvilCraft and others.",
         "authors":  "",
         "license":  "MIT",
@@ -6227,6 +6227,74 @@
                      }
     },
     {
+        "name":  "Distant Horizons",
+        "mod_ids":  [
+                        "distanthorizons"
+                    ],
+        "version":  "3.5.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "both",
+        "source":  "modrinth",
+        "project_id":  "uCdwusMi",
+        "file":  "DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar",
+        "description":  "This mod generates and renders simplified terrain beyond the normal view distance at a low performance cost. Allowing you to see much farther without turning your game into a slideshow.",
+        "authors":  "",
+        "license":  "LGPL",
+        "display_url":  "https://modrinth.com/mod/distanthorizons",
+        "issues_url":  "https://gitlab.com/distant-horizons-team/distant-horizons/-/issues",
+        "requires":  [
+
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+                       "DistantHorizons.fabric.mixins.json",
+                       "DistantHorizons.neoforge.mixins.json"
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+                        "minecraft/config/DistantHorizons.toml"
+                    ],
+        "modrinth":  {
+                         "slug":  "distanthorizons",
+                         "title":  "Distant Horizons",
+                         "summary":  "Massively increase render distance without harming performance.",
+                         "categories":  [
+                                            "optimization",
+                                            "utility"
+                                        ],
+                         "client_side":  "optional",
+                         "server_side":  "optional",
+                         "source_url":  "https://gitlab.com/distant-horizons-team/distant-horizons",
+                         "wiki_url":  "https://gitlab.com/distant-horizons-team/distant-horizons/-/wikis/home"
+                     }
+    },
+    {
         "name":  "Do a Barrel Roll",
         "mod_ids":  [
                         "do_a_barrel_roll"
@@ -6299,13 +6367,13 @@
         "mod_ids":  [
                         "doubledoors"
                     ],
-        "version":  "7.5",
+        "version":  "7.6",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "JrvR9OHr",
-        "file":  "doubledoors-1.21.1-7.5.jar",
+        "file":  "doubledoors-1.21.1-7.6.jar",
         "description":  "Adds the ability for identical double doors, trapdoors and fence gates to be opened simultaneously via click or pressure plates and buttons.",
         "authors":  "Serilum",
         "license":  "All Rights Reserved",
@@ -6946,13 +7014,13 @@
         "mod_ids":  [
                         "dtbetterend"
                     ],
-        "version":  "2.4.0h2",
+        "version":  "2.5.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "hsutGSf2",
-        "file":  "dtbetterend-1.21.1-2.4.0h2.jar",
+        "file":  "dtbetterend-1.21.1-2.5.0.jar",
         "description":  "Compatibility addon between Dynamic Trees and BetterEnd",
         "authors":  "dannykim",
         "license":  "MIT",
@@ -7020,13 +7088,13 @@
         "mod_ids":  [
                         "dtbetternether"
                     ],
-        "version":  "2.4.0h2",
+        "version":  "2.5.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "STvBgZH8",
-        "file":  "dtbetternether-1.21.1-2.4.0h2.jar",
+        "file":  "dtbetternether-1.21.1-2.5.0.jar",
         "description":  "Compatibility between Dynamic Trees and BetterNether",
         "authors":  "dannykim",
         "license":  "MIT",
@@ -7363,13 +7431,13 @@
         "mod_ids":  [
                         "easy_model_entities"
                     ],
-        "version":  "2.7.0",
+        "version":  "2.8.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "ngLoLP1P",
-        "file":  "easy_model_entities-neoforge-1.21.1-2.7.0.jar",
+        "file":  "easy_model_entities-neoforge-1.21.1-2.8.0.jar",
         "description":  "Turn Blockbench models into simple Minecraft entities without writing Java code.",
         "authors":  "Markus Bordihn",
         "license":  "MIT",
@@ -7385,7 +7453,7 @@
 
                         ],
         "compat":  [
-
+                       "jei"
                    ],
         "data_namespaces":  [
                                 "easy_model_entities",
@@ -7435,13 +7503,13 @@
         "mod_ids":  [
                         "easy_npc"
                     ],
-        "version":  "7.22.2",
+        "version":  "7.25.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "Epm6R3P2",
-        "file":  "easy_npc-neoforge-1.21.1-7.22.2.jar",
+        "file":  "easy_npc-neoforge-1.21.1-7.25.0.jar",
         "description":  "Create easily NPCs for your world or for your mods.",
         "authors":  "Markus Bordihn",
         "license":  "MIT",
@@ -7509,13 +7577,13 @@
         "mod_ids":  [
                         "easy_npc_bundle"
                     ],
-        "version":  "7.22.2",
+        "version":  "7.25.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "CgGEe1h3",
-        "file":  "easy_npc_bundle-neoforge-1.21.1-7.22.2.jar",
+        "file":  "easy_npc_bundle-neoforge-1.21.1-7.25.0.jar",
         "description":  "Bundle version of Easy NPC that automatically includes both the core mod and config UI mod using Jar-in-Jar technology. This bundle contains: - Easy NPC Core: Provides all NPC functionality - Easy NPC Config UI: Provides configuration interface for NPCs Users only need to install this single file to get both mods.",
         "authors":  "Markus Bordihn",
         "license":  "MIT",
@@ -7576,13 +7644,13 @@
         "mod_ids":  [
                         "easy_npc_config_ui"
                     ],
-        "version":  "7.22.2",
+        "version":  "7.25.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "uTGjf7vA",
-        "file":  "easy_npc_config_ui-neoforge-1.21.1-7.22.2.jar",
+        "file":  "easy_npc_config_ui-neoforge-1.21.1-7.25.0.jar",
         "description":  "Create easily NPCs for your world or for your mods.",
         "authors":  "Markus Bordihn",
         "license":  "MIT",
@@ -7602,7 +7670,7 @@
 
                    ],
         "data_namespaces":  [
-                                "easy_npc_config_ui"
+
                             ],
         "nested_jars":  [
 
@@ -7839,6 +7907,67 @@
                          "source_url":  "https://github.com/Requios/effortless-building-multi",
                          "wiki_url":  null
                      }
+    },
+    {
+        "name":  "Effortless Building Expanded",
+        "mod_ids":  [
+                        "effortlessbuildingexpanded"
+                    ],
+        "version":  "7.1.1",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "server",
+        "source":  "curseforge",
+        "project_id":  "1414718",
+        "file":  "effortlessbuildingexpanded-neoforge-1.21.1-7.1.1.jar",
+        "description":  "Advanced building tools with mirror, array, and shape-based placement modes. Based on Effortless Building.",
+        "authors":  "Requios, Navrelis",
+        "license":  "LGPL-3.0-only",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+
+                     ],
+        "optional":  [
+                         "sophisticatedbackpacks",
+                         "sophisticatedcore"
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+                                "effortlessbuildingexpanded",
+                                "sophisticatedbackpacks"
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+                               "sophisticatedbackpacks"
+                           ],
+        "recipe_types_used":  {
+                                  "minecraft:crafting_shaped":  16,
+                                  "minecraft:crafting_shapeless":  4
+                              },
+        "mixins":  [
+                       "effortlessbuildingexpanded.mixins.json",
+                       "effortlessbuildingexpanded.neoforge.mixins.json"
+                   ],
+        "registry":  {
+                         "item":  16
+                     },
+        "configs":  [
+                        "minecraft/config/effortlessbuildingexpanded-client.toml",
+                        "minecraft/config/effortlessbuildingexpanded-common.toml",
+                        "minecraft/config/effortlessbuildingexpanded-server.toml"
+                    ],
+        "modrinth":  null
     },
     {
         "name":  "EMI",
@@ -8473,13 +8602,13 @@
         "mod_ids":  [
                         "entityjs"
                     ],
-        "version":  "1.5.3",
+        "version":  "1.5.5",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "OvPZ16yX",
-        "file":  "entityjs-1.5.3.jar",
+        "file":  "entityjs-1.5.5.jar",
         "description":  "Entity Registry Addon Mod For KubeJS",
         "authors":  "Liopyu,Too Much Mail",
         "license":  "GNU General Public License Version 3",
@@ -8542,18 +8671,18 @@
         "mod_ids":  [
                         "explorerscompass"
                     ],
-        "version":  "1.21.1-neoforge-2.0.01",
+        "version":  "1.21.1-neoforge-2.1.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "server",
         "source":  "curseforge",
         "project_id":  "1649198",
-        "file":  "Explorer's Compass Enhance-1.21.1-neoforge-2.0.1.jar",
+        "file":  "Explorer-s-Compass-Enhance-1.21.1-neoforge-2.1.0.jar",
         "description":  "Search for and locate structures anywhere in the world.",
         "authors":  "ChaosTheDude,xinian",
         "license":  "CC BY-NC-SA 4.0",
-        "display_url":  "https://github.com/MattCzyr/ExplorersCompass",
-        "issues_url":  "https://github.com/MattCzyr/ExplorersCompass/issues",
+        "display_url":  "https://github.com/dreamforSh/ExplorersCompass",
+        "issues_url":  "https://github.com/dreamforSh/ExplorersCompass/issues",
         "requires":  [
 
                      ],
@@ -8564,7 +8693,7 @@
 
                         ],
         "compat":  [
-
+                       "twilightforest"
                    ],
         "data_namespaces":  [
                                 "explorerscompass"
@@ -8582,7 +8711,8 @@
                                   "minecraft:crafting_shaped":  1
                               },
         "mixins":  [
-                       "explorerscompass.mixins.json"
+                       "explorerscompass.mixins.json",
+                       "explorerscompass.twilightforest.mixins.json"
                    ],
         "registry":  {
                          "item":  1
@@ -9834,13 +9964,13 @@
         "mod_ids":  [
                         "ftbquests"
                     ],
-        "version":  "2101.1.41",
+        "version":  "2101.1.42",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "server",
         "source":  "curseforge",
         "project_id":  "289412",
-        "file":  "ftb-quests-neoforge-2101.1.41.jar",
+        "file":  "ftb-quests-neoforge-2101.1.42.jar",
         "description":  "Lets you easily create and play with quests",
         "authors":  "FTB Team",
         "license":  "All Rights Reserved",
@@ -10807,7 +10937,7 @@
 
                      },
         "configs":  [
-
+                        "minecraft/config/helve-client.toml"
                     ],
         "modrinth":  null
     },
@@ -11362,13 +11492,13 @@
         "mod_ids":  [
                         "immersive_paintings"
                     ],
-        "version":  "0.8.2",
+        "version":  "0.8.3",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "6txNkua3",
-        "file":  "immersive_paintings-neoforge-1.21.1-0.8.2.jar",
+        "file":  "immersive_paintings-neoforge-1.21.1-0.8.3.jar",
         "description":  "Use your own paintings!",
         "authors":  "Luke100000",
         "license":  "GPL-3.0-only",
@@ -11510,13 +11640,13 @@
         "mod_ids":  [
                         "incontrol"
                     ],
-        "version":  "1.21-10.4.0",
+        "version":  "1.21-10.5.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "KpICtuVx",
-        "file":  "incontrol-1.21-10.4.0.jar",
+        "file":  "incontrol-1.21-10.5.0.jar",
         "description":  "Be in control of spawns",
         "authors":  "",
         "license":  "MIT License https://github.com/McJtyMods/InControl/blob/1.21_neo/LICENSE",
@@ -12058,13 +12188,13 @@
         "mod_ids":  [
                         "xercapaint"
                     ],
-        "version":  "1.21.1-2.0.1",
+        "version":  "1.21.1-3.0.0",
         "enabled":  true,
         "loader":  "neoforge",
-        "side":  "both",
+        "side":  "",
         "source":  "modrinth",
         "project_id":  "YOs4tZea",
-        "file":  "xercapaint-neoforge-1.21.1-2.0.1.jar",
+        "file":  "xercapaint-neoforge-1.21.1-3.0.0.jar",
         "description":  "Express yourself with paint, canvas and easel",
         "authors":  "xerca",
         "license":  "GPL-3.0",
@@ -12098,7 +12228,7 @@
                                   "minecraft:crafting_shaped":  4,
                                   "xercapaint:crafting_special_canvas_cloning":  1,
                                   "xercapaint:crafting_special_palette_filling":  1,
-                                  "xercapaint:crafting_tagless_shaped":  10
+                                  "xercapaint:crafting_tagless_shaped":  164
                               },
         "mixins":  [
                        "xercapaint.mixins.json"
@@ -12359,13 +12489,13 @@
         "mod_ids":  [
                         "justenoughstructures"
                     ],
-        "version":  "1.3.1",
+        "version":  "1.4.1-neoforge-1.21.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "FLDP7V2S",
-        "file":  "JustEnoughStructures-neoforge-1.21.1-1.3.1.jar",
+        "file":  "JustEnoughStructures-neoforge-1.21.1-1.4.1.jar",
         "description":  "Browse every structure in the game, spin it around in 3D and open its chests to see what they can hold.",
         "authors":  "FinnDog",
         "license":  "LGPL-3.0-or-later",
@@ -12387,7 +12517,7 @@
                        "jei"
                    ],
         "data_namespaces":  [
-
+                                "justenoughstructures"
                             ],
         "nested_jars":  [
 
@@ -13653,13 +13783,13 @@
         "mod_ids":  [
                         "ldlib2"
                     ],
-        "version":  "2.2.51",
+        "version":  "2.2.52",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "B1CBVXHX",
-        "file":  "ldlib2-neoforge-1.21.1-2.2.51-all.jar",
+        "file":  "ldlib2-neoforge-1.21.1-2.2.52-all.jar",
         "description":  "Low Drag Lib2, a library for rendering, gui, particles, synchronize",
         "authors":  "KilaBash",
         "license":  "LGPL-3.0 license",
@@ -14488,7 +14618,7 @@
         "side":  "",
         "source":  "modrinth",
         "project_id":  "7tEfOcA7",
-        "file":  "mezz_config-1.21.1-neoforge-0.7.4-standalone.jar",
+        "file":  "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
         "description":  "",
         "authors":  "",
         "license":  "",
@@ -14510,7 +14640,7 @@
 
                             ],
         "nested_jars":  [
-                            "mezz_config-1.21.1-neoforge-0.7.4.jar"
+                            "mezz_config-1.21.1-neoforge-0.7.6.jar"
                         ],
         "bundled_ids":  [
                             "mezz_config"
@@ -14615,13 +14745,13 @@
         "mod_ids":  [
                         "modernfix"
                     ],
-        "version":  "5.28.0+mc1.21.1",
+        "version":  "5.29.1+mc1.21.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "nmDcB62a",
-        "file":  "modernfix-neoforge-5.28.0+mc1.21.1.jar",
+        "file":  "modernfix-neoforge-5.29.1+mc1.21.1.jar",
         "description":  "Egregious, yet effective performance improvements for modern Minecraft",
         "authors":  "embeddedt",
         "license":  "GNU LGPL 3.0",
@@ -14757,13 +14887,13 @@
         "mod_ids":  [
                         "moonlight"
                     ],
-        "version":  "1.21.1-3.9.6",
+        "version":  "1.21.1-3.9.7",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "twkfQtEc",
-        "file":  "moonlight-1.21.1-3.9.6-neoforge.jar",
+        "file":  "moonlight-1.21.1-3.9.7-neoforge.jar",
         "description":  "A small library with many cool unique features, from dynamic asset generation to dynamic villager schedules, data driven trades and Map Markers, simple multi loader utilities and more",
         "authors":  "MehVahdJukaar",
         "license":  "Supplementaries Team License v.1.6",
@@ -15879,13 +16009,13 @@
         "mod_ids":  [
                         "photon"
                     ],
-        "version":  "2.2.13",
+        "version":  "2.2.14",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "gzevkJbM",
-        "file":  "photon-neoforge-1.21.1-2.2.13-all.jar",
+        "file":  "photon-neoforge-1.21.1-2.2.14-all.jar",
         "description":  "Photon, a VFX library",
         "authors":  "KilaBash",
         "license":  "GPL-3.0 license",
@@ -15907,7 +16037,7 @@
 
                             ],
         "nested_jars":  [
-                            "kilagraph-neoforge-1.21.1-21.1.0.18.jar"
+                            "kilagraph-neoforge-1.21.1-21.1.0.20.jar"
                         ],
         "bundled_ids":  [
                             "kilagraph"
@@ -16194,7 +16324,7 @@
 
                      },
         "configs":  [
-
+                        "minecraft/config/pollard-client.toml"
                     ],
         "modrinth":  null
     },
@@ -17443,13 +17573,13 @@
         "mod_ids":  [
                         "smoothloadingscreen"
                     ],
-        "version":  "1.1.3+1.21.1",
+        "version":  "1.1.5+1.21.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "LkxC6kKT",
-        "file":  "smoothloadingscreen-1.1.3+1.21.1-neoforge.jar",
+        "file":  "smoothloadingscreen-1.1.5+1.21.1-neoforge.jar",
         "description":  "Minecraft's loading screen reimagined.",
         "authors":  "TechyTechster",
         "license":  "No License",
@@ -17471,7 +17601,7 @@
 
                             ],
         "nested_jars":  [
-                            "juxtui-core-neoforge-1.4.3+1.21.1.jar"
+                            "juxtui-core-neoforge-1.4.6+1.21.1.jar"
                         ],
         "bundled_ids":  [
                             "fasterscreenshots",
@@ -17793,78 +17923,17 @@
                      }
     },
     {
-        "name":  "Sophisticated Building",
-        "mod_ids":  [
-                        "effortlessbuildingexpanded"
-                    ],
-        "version":  "7.1.0",
-        "enabled":  true,
-        "loader":  "neoforge",
-        "side":  "server",
-        "source":  "curseforge",
-        "project_id":  "1414718",
-        "file":  "effortlessbuildingexpanded-neoforge-1.21.1-7.1.0.jar",
-        "description":  "Advanced building tools with mirror, array, and shape-based placement modes. Based on Effortless Building.",
-        "authors":  "Requios, Navrelis",
-        "license":  "LGPL-3.0-only",
-        "display_url":  "",
-        "issues_url":  "",
-        "requires":  [
-
-                     ],
-        "optional":  [
-                         "sophisticatedbackpacks",
-                         "sophisticatedcore"
-                     ],
-        "required_by":  [
-
-                        ],
-        "compat":  [
-
-                   ],
-        "data_namespaces":  [
-                                "effortlessbuildingexpanded",
-                                "sophisticatedbackpacks"
-                            ],
-        "nested_jars":  [
-
-                        ],
-        "bundled_ids":  [
-
-                        ],
-        "condition_mods":  [
-                               "sophisticatedbackpacks"
-                           ],
-        "recipe_types_used":  {
-                                  "minecraft:crafting_shaped":  16,
-                                  "minecraft:crafting_shapeless":  4
-                              },
-        "mixins":  [
-                       "effortlessbuildingexpanded.mixins.json",
-                       "effortlessbuildingexpanded.neoforge.mixins.json"
-                   ],
-        "registry":  {
-                         "item":  16
-                     },
-        "configs":  [
-                        "minecraft/config/effortlessbuildingexpanded-client.toml",
-                        "minecraft/config/effortlessbuildingexpanded-common.toml",
-                        "minecraft/config/effortlessbuildingexpanded-server.toml"
-                    ],
-        "modrinth":  null
-    },
-    {
         "name":  "Sophisticated Core",
         "mod_ids":  [
                         "sophisticatedcore"
                     ],
-        "version":  "1.5.49",
+        "version":  "1.5.53",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "nmoqTijg",
-        "file":  "sophisticatedcore-1.21.1-1.5.49.2524.jar",
+        "file":  "sophisticatedcore-1.21.1-1.5.53.2551.jar",
         "description":  "A library / shared functionality mod for Sophisticated Storage and Backpacks",
         "authors":  "P3pp3rF1y",
         "license":  "All Rights Reserved",
@@ -18332,6 +18401,7 @@
                          "block":  2
                      },
         "configs":  [
+                        "minecraft/config/stint-client.toml",
                         "minecraft/config/stint-server.toml"
                     ],
         "modrinth":  null
@@ -18407,13 +18477,13 @@
         "mod_ids":  [
                         "streamsreflowing"
                     ],
-        "version":  "2.17.5",
+        "version":  "3.0.0-pre218",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "oLS8HdJ1",
-        "file":  "StreamsReflowing-1.21.1-neoforge-2.17.5.jar",
+        "file":  "StreamsReflowing-1.21.1-neoforge-3.0.0-pre218.jar",
         "description":  "Adds flowing streams, rivers and lakes to any terrain.",
         "authors":  "nicejohn",
         "license":  "All Rights Reserved",
@@ -18432,16 +18502,13 @@
 
                    ],
         "data_namespaces":  [
-                                "c",
-                                "forge",
-                                "minecraft",
                                 "streamsreflowing"
                             ],
         "nested_jars":  [
-
+                            "ReflowingCore-1.21.1-neoforge-3.0.0-pre218.jar"
                         ],
         "bundled_ids":  [
-
+                            "reflowing"
                         ],
         "condition_mods":  [
 
@@ -18450,7 +18517,7 @@
                                   "minecraft:crafting_shaped":  2
                               },
         "mixins":  [
-                       "streamsreflowing.mixins.json"
+                       "streamsreflowing.streams.mixins.json"
                    ],
         "registry":  {
                          "block":  1,
@@ -18536,13 +18603,13 @@
         "mod_ids":  [
                         "structure_layout_optimizer"
                     ],
-        "version":  "1.0.13",
+        "version":  "1.0.14",
         "enabled":  true,
         "loader":  "neoforge",
-        "side":  "server",
+        "side":  "",
         "source":  "modrinth",
         "project_id":  "ayPU0OHc",
-        "file":  "structure_layout_optimizer-neoforge-1.0.13.jar",
+        "file":  "structure_layout_optimizer-neoforge-1.0.14.jar",
         "description":  "An attempt at optimizing jigsaw generation",
         "authors":  "TelepathicGrunt",
         "license":  "MIT",
@@ -18740,13 +18807,13 @@
         "mod_ids":  [
                         "supplementaries"
                     ],
-        "version":  "1.21.1-4.1.7",
+        "version":  "1.21.1-4.1.8",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "fFEIiSDQ",
-        "file":  "supplementaries-1.21.1-4.1.7-neoforge.jar",
+        "file":  "supplementaries-1.21.1-4.1.8-neoforge.jar",
         "description":  "Many functional and useful Vanilla+ blocks",
         "authors":  "MehVahdJukaar, Plantkillable",
         "license":  "Supplementaries Team License v.1.6",
