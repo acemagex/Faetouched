@@ -10,11 +10,12 @@ import dev.acemagex.cantrip.cast.Messages.FaceView;
 import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.cast.Timings;
 import dev.acemagex.cantrip.data.Look;
+import dev.acemagex.cantrip.engine.AreaKind;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.world.Aim;
 import dev.acemagex.cantrip.world.Shows;
-import dev.acemagex.cantrip.world.SpellZone;
+import dev.acemagex.cantrip.world.SpellArea;
 import dev.acemagex.heddle.api.EffectRun;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.InputClaims;
@@ -65,10 +66,10 @@ final class CastClient {
     private static long castAt = Long.MIN_VALUE / 2;
     private static long droppedAt = Long.MIN_VALUE / 2;
 
-    /** A zone's ring shown until the real one is here. */
-    private record Ring(ResourceKey<Level> in, Vec3 at, double radius, int colour, long until) { }
+    /** A zone's or a pool's dust shown until the real one is here. */
+    private record Laid(AreaKind kind, ResourceKey<Level> in, Vec3 at, double radius, int colour, long until) { }
 
-    private static final List<Ring> RINGS = new ArrayList<>();
+    private static final List<Laid> LAID = new ArrayList<>();
 
     private CastClient() {
     }
@@ -222,27 +223,31 @@ final class CastClient {
         held().ifPresent(p::swing);
         final var s = view.get().shape();
         final int colour = view.get().colour();
+        final Shows.Hues hues = new Shows.Hues(colour, HAND.wood());
         final ResourceKey<Level> in = p.level().dimension();
         final Vec3 eye = p.getEyePosition();
         final Vec3 way = p.getLookAngle();
         final Look look = view.get().spell().map(CantripItems.sentParts()::look).orElse(Look.NONE);
         final Look.Cue cast = look.cue(Look.Moment.CAST);
         CastSounds.of(look, s.kind()).ifPresent(x -> sound(p, x, eye));
-        cast.seen().ifPresent(e -> play(Shows.at(in, e, Shows.hand(eye, way), 1, colour)));
+        cast.seen().ifPresent(e -> play(Shows.at(in, e, Shows.hand(eye, way), 1, hues)));
         switch (s.kind()) {
-            case LINE -> Shows.line(in, eye, Aim.toBlock(p.level(), eye, way, s.range()).at(), look, colour).ifPresent(CastClient::play);
+            case LINE -> Shows.line(in, eye, Aim.toBlock(p.level(), eye, way, s.range()).at(), look, hues).ifPresent(CastClient::play);
             case BURST -> {
-                final Vec3 centre = Aim.ray(p.level(), p, eye, way, s.range(), Aim.ASSIST).centre();
-                Shows.burst(in, centre, s.radius(), look, colour).ifPresent(CastClient::play);
+                final Vec3 centre = Aim.point(p.level(), p, eye, way, s.range());
+                Shows.burst(in, centre, s.radius(), look, hues).ifPresent(CastClient::play);
                 look.cue(Look.Moment.HIT).heard().ifPresent(x -> sound(p, CastSounds.of(x), centre));
             }
-            // A zone with an effect of its own shows nothing before it: the effect would begin twice.
+            // One with an effect of its own shows nothing before it: the effect would begin twice.
             case ZONE -> {
-                if (look.cue(Look.Moment.ZONE).effect().isEmpty()) Aim.place(p.level(), p, eye, way, s.range()).ifPresent(at -> RINGS.add(new Ring(in, at, s.radius(), colour, ticks + 10)));
+                if (look.cue(Look.Moment.ZONE).effect().isEmpty()) LAID.add(new Laid(AreaKind.ZONE, in, Aim.point(p.level(), p, eye, way, s.range()), s.radius(), colour, ticks + 10));
+            }
+            case POOL -> {
+                if (look.cue(Look.Moment.POOL).effect().isEmpty()) Aim.place(p.level(), p, eye, way, s.range()).ifPresent(at -> LAID.add(new Laid(AreaKind.POOL, in, at, s.radius(), colour, ticks + 10)));
             }
             case BOLT -> {
                 if (cast.effect().isEmpty()) flash(p, eye, way, colour);
-                if (press > 0) view.get().spell().ifPresent(x -> Ghosts.shoot(p, press, s, x, eye, way, colour));
+                if (press > 0) view.get().spell().ifPresent(x -> Ghosts.shoot(p, press, s, x, eye, way, hues));
             }
             case BLINK -> {
                 if (cast.effect().isEmpty()) for (int i = 0; i < 12; i++) p.level().addParticle(ParticleTypes.PORTAL, p.getRandomX(1), p.getRandomY(), p.getRandomZ(1), 0, 0, 0);
@@ -325,6 +330,7 @@ final class CastClient {
         fresh = 0;
         HAND.lapse(ticks);
         Ghosts.tick();
+        OwnWindUp.tick(mc.player);
         HeldSpell.look();
         // Ours until the server's copy says the same, and long enough that it is this word and not an earlier one it says.
         if (selected >= 0 && ticks - selectedAt > 40 && CantripItems.CASTER.get(mc.player).selected() == selected) selected = -1;
@@ -333,8 +339,8 @@ final class CastClient {
             waiting = -1;
             if (held().isPresent() && mc.screen == null) key(face, waitingSince);
         }
-        RINGS.removeIf(r -> ticks > r.until() || r.in() != mc.level.dimension());
-        for (final Ring r : RINGS) SpellZone.ring(mc.level, r.at(), r.radius(), r.colour(), 3 + (int) Math.ceil(r.radius() * 3));
+        LAID.removeIf(r -> ticks > r.until() || r.in() != mc.level.dimension());
+        for (final Laid r : LAID) SpellArea.dust(r.kind(), mc.level, r.at(), r.radius(), r.colour());
         TimingCommand.tick();
     }
 
@@ -342,7 +348,8 @@ final class CastClient {
         HAND.clear();
         HeldSpell.clear();
         Ghosts.clear();
-        RINGS.clear();
+        OwnWindUp.clear();
+        LAID.clear();
         selected = -1;
         waiting = -1;
         fresh = 0;

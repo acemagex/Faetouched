@@ -59,7 +59,7 @@ class PagesTest {
     @Test
     void thereIsAPageForEachPartWhoeverReads() {
         final Map<Kind, List<String>> all = Pages.all(SENT).stream().collect(Collectors.groupingBy(Page::kind, TreeMap::new, Collectors.mapping(p -> p.of().getPath(), Collectors.toList())));
-        assertEquals(Map.of(Kind.CUT, List.of("s1", "s7", "s2", "s3", "s8", "s4", "s6", "s5"), Kind.FRAME, List.of("f1", "f2"), Kind.WOOD, List.of("w1", "w2"),
+        assertEquals(Map.of(Kind.CUT, List.of("s1", "s7", "s2", "s9", "s3", "s8", "s4", "s6", "s5"), Kind.FRAME, List.of("f1", "f2"), Kind.WOOD, List.of("w1", "w2"),
                 Kind.ENCHANTMENT, List.of("n1", "n2", "n3"), Kind.GLYPH, List.of("l1", "l2", "l3", "l4", "l5", "l6")), all, "a gem type's cuts together, the lightest first");
         assertEquals(List.of(), Pages.all(new Pages.Sent(PartsValue.EMPTY, PairWords.EMPTY, MadeParts.EMPTY)));
         assertEquals(List.of(ResourceLocation.parse("minecraft:amethyst_shard")), page(Kind.CUT, "s1").from().orElseThrow().ids(), "its gem type uncut");

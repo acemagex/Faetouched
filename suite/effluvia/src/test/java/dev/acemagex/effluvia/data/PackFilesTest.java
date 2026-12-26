@@ -17,9 +17,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * The pack's own files, as tools/effluvia-export.js wrote them, against the tables the live script ran with when the traces
- * were recorded. Both are read here by separate code, so a field lost on the way shows. The recording holds the gases, the
- * reactions and the bleach entries; the other kinds are only counted here, and the exporter's --check holds their values.
+ * The pack's files as they were when the traces were recorded, against the tables the script engine ran with then. Both are
+ * read here by separate code, so a field lost on the way shows. The recording holds the gases, the reactions and the bleach
+ * entries; the other kinds are only counted here.
  */
 class PackFilesTest {
 
