@@ -31,10 +31,12 @@ public final class Kept {
     @Nullable Vec3 home;
     /** The world it was in: a place in another is none here. */
     @Nullable String world;
-    /** Where it last stood on dry ground, for one that comes back fresh. */
+    /** Where it last stood well ({@link Stands}), for one that comes back fresh. */
     @Nullable Vec3 stood;
     /** It was read from the disk and has not been put back yet. */
     boolean loaded;
+    /** It is whole again and in a wall, until its home can be looked at. */
+    boolean waits;
     final Set<String> told = new LinkedHashSet<>();
     @Nullable UUID caller;
     /** Who called it in, for one that came by a `summon`; and for how many ticks it stays once neither of them hunts anybody. */

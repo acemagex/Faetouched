@@ -3,7 +3,7 @@ title: Territorial Boss Guardians
 summary: Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
 kind: spec
 status: draft
-updated: 2026-12-22
+updated: 2026-12-26
 relates_to:
   - knowledge/world/creatures/leshy-design.md
   - knowledge/world/creatures/index.md
@@ -25,6 +25,7 @@ relates_to:
 - **Guardian tree-felling:** A guardian may fell trees inside its own territory using standard breaking behaviour; felled trees do not auto-replant.
 - **Permanent liberation on defeat:** Once the guardian is killed, the territory is unlocked permanently for all players.
 - **Chunk persistence & leash:** Unloading chunks stores the guardian's **last standing position** (not merely its home origin). On chunk reload, it respawns at that last valid spot (falling back to home if obstructed) at **full health**. It never leaves its territory, and quickly de-aggros and regenerates whenever no player remains inside.
+- **Never out, not even to pursue (author call, 2026-12-26):** a chase past the edge would feel better, but out there players can build and break, and would cheat the fight with it. The chase is given up for that reason, in the author's words "unfortunately that's the reason for that sacrifice". It is no oversight to mend: the edge stops the guardian, whoever it hunts.
 
 ## Defaults to Approve or Change
 

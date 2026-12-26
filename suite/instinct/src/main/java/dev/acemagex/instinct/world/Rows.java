@@ -28,6 +28,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.DoubleFunction;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -45,6 +46,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -99,6 +101,7 @@ final class Rows {
         rows.put("clip", this::clip);
         rows.put("own", this::own);
         rows.put("area", this::area);
+        rows.put("edge", this::edge);
         rows.put("cross", this::cross);
         rows.put("cross-not", this::crossNot);
         rows.put("cross-halt", this::crossHalt);
@@ -735,27 +738,48 @@ final class Rows {
         });
     }
 
-    /** One that comes back fresh: from the start, whole, where it last stood. */
+    /**
+     * One that comes back fresh: from the start, whole, where it last stood well. Where that is blocked now, at home; where home is
+     * too, beside it; and never outside its area.
+     */
     private void fresh(final Script s) {
         final Plot plot = s.plot;
-        final Mob[] sheep = new Mob[1];
-        final Vec3[] stood = new Vec3[1];
-        s.run(() -> sheep[0] = plot.put(EntityType.SHEEP, 9)).after(20, () -> {
-            stood[0] = sheep[0].position();
+        final Mob[] sheep = new Mob[4];
+        final double[] homes = {3, 9, 23, 37};
+        s.run(() -> {
+            for (int i = 0; i < 4; i++) sheep[i] = plot.put(EntityType.SHEEP, homes[i]);
+        }).after(20, () -> {
+            place(plot, sheep[0], 6);
+            place(plot, sheep[1], 14);
+            place(plot, sheep[2], 21);
+            place(plot, sheep[3], 28); // a block beyond its area
             minds.tell(sheep[0], "stand", true);
-        }).when("it to stand", 25, () -> state(sheep[0]).equals("stood"), () -> {
+        }).when("it to stand", 25, () -> state(sheep[0]).equals("stood"), () -> { }).after(25, () -> {
             minds.tell(sheep[0], "stand", false);
             sheep[0].setHealth(2);
-            sheep[0].setNoGravity(true);
-            sheep[0].teleportTo(stood[0].x + 2, stood[0].y + 4, stood[0].z);
+            for (int i = 0; i < 3; i++) {
+                sheep[i].setNoGravity(true);
+                sheep[i].teleportTo(sheep[i].getX() + 2, sheep[i].getY() + 8, sheep[i].getZ());
+            }
+            plot.fill(12, 16, 1, 5, Blocks.STONE); // where the second stood
+            plot.fill(19, 26, 1, 5, Blocks.STONE); // where the third stood, and its home
             plot.force(false);
         }).when("the plot to unload", 2400, () -> !plot.anyLoaded(), () -> { }).after(60, () -> plot.force(true))
-                .when("it to come back", 400, () -> plot.ticking() && plot.level.getEntity(sheep[0].getUUID()) != null, () -> { }).after(5, () -> {
-            final Mob now = (Mob) plot.level.getEntity(sheep[0].getUUID());
-            check(now != sheep[0], () -> "it was only out of sight");
-            check(state(now).equals("calm"), () -> "it came back in " + state(now));
-            check(now.getHealth() == now.getMaxHealth(), () -> "it came back with " + now.getHealth() + " health");
-            check(now.position().distanceTo(stood[0]) < 0.6, () -> "it came back at " + now.position() + ", and last stood at " + stood[0]);
+                .when("them to come back", 400, () -> plot.ticking() && Stream.of(sheep).allMatch(m -> plot.level.getEntity(m.getUUID()) != null), () -> { }).after(5, () -> {
+            final Mob[] now = Stream.of(sheep).map(m -> (Mob) plot.level.getEntity(m.getUUID())).toArray(Mob[]::new);
+            check(now[0] != sheep[0], () -> "it was only out of sight");
+            check(state(now[0]).equals("calm"), () -> "it came back in " + state(now[0]));
+            check(now[0].getHealth() == now[0].getMaxHealth(), () -> "it came back with " + now[0].getHealth() + " health");
+            check(now[0].position().distanceTo(plot.at(6)) < 0.6, () -> "it came back at " + now[0].position().subtract(plot.at(0)) + ", and last stood at 6");
+            final List<String> wrong = new ArrayList<>(); // all three are told: each shows another fault
+            for (int i = 1; i < 4; i++) {
+                final String where = " came back at " + now[i].position().subtract(plot.at(0));
+                final AABB box = now[i].getBoundingBox().deflate(0.01);
+                if (!plot.level.noBlockCollision(null, box)) wrong.add(i + where + ", in a wall");
+                else if (plot.level.noBlockCollision(null, box.move(0, -0.1, 0))) wrong.add(i + where + ", in the air");
+                else if (now[i].position().distanceTo(plot.at(homes[i])) > (i == 2 ? 6 : 0.6)) wrong.add(i + where + ", and its home is at " + homes[i]);
+            }
+            check(wrong.isEmpty(), () -> String.join("; ", wrong));
         });
     }
 
@@ -942,7 +966,7 @@ final class Rows {
         }).when("its own goal to run", 25, greedy, () -> minds.tell(golem[0], "free", false)).when("it to be calm", 25, () -> state(golem[0]).equals("calm"), () -> { }).after(4, () -> check(!greedy.getAsBoolean(), () -> "its own goal runs on"));
     }
 
-    /** Whoever is outside its area is nobody, near as they are: beyond its edge, or too far below the surface. */
+    /** Whoever is outside its area is nobody, near as they are: beyond its edge, too high above it, or too far below the surface. */
     private void area(final Script s) {
         final Plot plot = s.plot;
         final Mob[] pig = new Mob[1];
@@ -952,6 +976,13 @@ final class Rows {
             p[0] = plot.join("at the edge", 19);
         }).after(20, () -> {
             check(state(pig[0]).equals("calm"), () -> "it sees one 10 blocks off, 2 beyond its area");
+            p[0].player.setNoGravity(true);
+            p[0].player.setDeltaMovement(Vec3.ZERO); // one that stands is always about to fall
+            p[0].player.teleportTo(plot.at(12).x, Y + 9, plot.at(12).z);
+        }).after(20, () -> {
+            check(p[0].player.position().distanceTo(plot.at(9)) > 8.3, () -> "they are not above its area, so this shows nothing: " + plot.say());
+            check(!state(pig[0]).equals("sees"), () -> "it sees one 8 blocks up and 3 aside, half a block beyond its area: " + plot.say()); // by now it is alone
+            p[0].player.setNoGravity(false);
             look(plot, p[0], 15);
         }).when("it to see them inside", 20, () -> state(pig[0]).equals("sees"), () -> { })
                 // who is in its area is looked for every ten ticks, so it may know them before it counts them
@@ -959,6 +990,56 @@ final class Rows {
                 .after(1, () -> plot.fill(14, 16, 10, 10, Blocks.STONE)).when("them to be too deep", 20, () -> state(pig[0]).equals("calm"), () -> plot.fill(14, 16, 10, 10, Blocks.AIR))
                 .when("it to see them again", 20, () -> state(pig[0]).equals("sees"), () -> look(plot, p[0], 19)).when("it to let go of who steps out", 20, () -> state(pig[0]).equals("calm"), () -> { })
                 .after(20, () -> check(!state(pig[0]).equals("alone"), () -> "it takes its area for empty at once")).when("it to know that it is alone", 60, () -> state(pig[0]).equals("alone"), () -> { });
+    }
+
+    /** It never leaves its area: not by a way that leads round outside, nor by a push. Only whoever calls it by command leads it out. */
+    private void edge(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] pig = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] n = new int[1];
+        final Runnable inside = () -> {
+            final double off = pig[0].position().distanceTo(plot.at(9));
+            check(off <= 8, () -> "it is " + off + " blocks from home, and its area is 8 round it; " + plot.say());
+        };
+        s.run(() -> {
+            plot.yard(30);
+            // the way round its end leads a block and more outside
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(11, 1, -11), plot.origin.offset(11, 3, 12))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            pig[0] = plot.put(EntityType.PIG, 9);
+            p[0] = plot.join("behind the wall", 14);
+            p[0].player.teleportTo(plot.at(13).x, Y + 1, plot.at(13).z + 5.5);
+        }).after(5, () -> {
+            pig[0].moveTo(plot.at(9).x, Y + 1, plot.at(9).z + 5.5, -90, 0);
+            minds.tell(pig[0], "go", true);
+        }).when("it to see that no way leads there inside", 200, () -> {
+            inside.run();
+            return state(pig[0]).equals("stuck");
+        }, () -> {
+            final net.minecraft.world.level.pathfinder.Path round = pig[0].getNavigation().createPath(p[0].player, 1);
+            check(round != null && round.canReach(), () -> "the game knows no way round, so this shows nothing: " + plot.say());
+            minds.tell(pig[0], "go", false);
+            final Entity cart = EntityType.MINECART.create(plot.level);
+            cart.moveTo(plot.at(5));
+            plot.level.addFreshEntity(cart);
+            check(!pig[0].startRiding(cart, true), () -> "a cart may take it anywhere");
+            cart.discard();
+            place(plot, pig[0], 16);
+        }).after(3, () -> pig[0].setDeltaMovement(1.5, 0.4, 0)).when("it to land", 60, () -> {
+            inside.run();
+            return ++n[0] > 5 && pig[0].onGround();
+        }, () -> {
+            place(plot, pig[0], 13);
+            p[0].player.teleportTo(plot.at(14.6).x, Y + 1, plot.at(14.6).z + 5.6); // inside by less than a tenth, and a straight way ends outside
+            minds.tell(pig[0], "go", true);
+        }).when("it to come to one just inside", 120, () -> {
+            check(!state(pig[0]).equals("stuck"), () -> "it takes one just inside for one it cannot get at: " + plot.say());
+            return pig[0].distanceTo(p[0].player) < 2.6;
+        }, () -> {
+            minds.tell(pig[0], "go", false);
+            look(plot, p[0], 26);
+            minds.call(pig[0], p[0].player);
+        }).when("it to come out to who calls it", 300, () -> pig[0].getX() - plot.at(0).x > 22, () -> { });
     }
 
     /** A test creature's leap: 8 blocks ahead in 16 ticks, from the edge. It counts how often it is told that it is over. */

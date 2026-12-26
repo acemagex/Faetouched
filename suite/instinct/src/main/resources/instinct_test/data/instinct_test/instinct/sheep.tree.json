@@ -3,6 +3,10 @@
   "creature": "minecraft:sheep",
   "says": "The test creature that comes back fresh.",
   "body": "plain.body.json",
+  "area": {
+    "radius": 8,
+    "under": 5
+  },
   "comes_back": "fresh",
   "start": "calm",
   "facts": {

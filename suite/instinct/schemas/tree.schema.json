@@ -12,7 +12,7 @@
     "body": { "type": "string", "minLength": 1, "description": "The body file beside it: paces, boxes, clips with their lengths and marks." },
     "area": {
       "type": "object",
-      "description": "Only for one that guards a place and never leaves it: radius round its home, and under (it lives on the surface) or free (it lives below), in blocks.",
+      "description": "Only for one that guards a place and never leaves it: a sphere of this radius round its home, and under (it lives on the surface) or free (it lives below), in blocks.",
       "required": ["radius"],
       "additionalProperties": false,
       "properties": {

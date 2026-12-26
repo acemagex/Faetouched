@@ -30,6 +30,7 @@
   {"id":"mind-clip","watches":["instinct/clip"],"cmd":"instinct test clip","waitFor":"\\[instinct-test\\] clip ok","failOn":"\\[instinct-test\\] clip FAIL","timeoutMin":2},
   {"id":"mind-own","watches":["instinct/own-goals-run"],"cmd":"instinct test own","waitFor":"\\[instinct-test\\] own ok","failOn":"\\[instinct-test\\] own FAIL","timeoutMin":2},
   {"id":"mind-area","watches":["instinct/area","instinct/area-empty"],"cmd":"instinct test area","waitFor":"\\[instinct-test\\] area ok","failOn":"\\[instinct-test\\] area FAIL","timeoutMin":2},
+  {"id":"mind-edge","watches":["instinct/never-leaves"],"cmd":"instinct test edge","waitFor":"\\[instinct-test\\] edge ok","failOn":"\\[instinct-test\\] edge FAIL","timeoutMin":2},
   {"id":"mind-cross","watches":["instinct/cross","instinct/cross-last","instinct/cross-over"],"cmd":"instinct test cross","waitFor":"\\[instinct-test\\] cross ok","failOn":"\\[instinct-test\\] cross FAIL","timeoutMin":2},
   {"id":"mind-cross-not","watches":["instinct/cross-gives-up","instinct/cross-area","instinct/cross-halt-ends","instinct/cross-comes-on","instinct/cross-goes-on"],"cmd":"instinct test cross-not","waitFor":"\\[instinct-test\\] cross-not ok","failOn":"\\[instinct-test\\] cross-not FAIL","timeoutMin":2},
   {"id":"mind-cross-halt","watches":["instinct/cross-halt"],"cmd":"instinct test cross-halt","waitFor":"\\[instinct-test\\] cross-halt ok","failOn":"\\[instinct-test\\] cross-halt FAIL","timeoutMin":2},
