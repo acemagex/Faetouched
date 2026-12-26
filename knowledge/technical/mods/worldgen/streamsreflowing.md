@@ -42,7 +42,7 @@ No pack-specific role decided yet. **The wands stay on for now** (the author's c
 - [Create](../core-and-tooling/create.md): a mixin, `neoforge/mixin/CreateDrainMixin`, patches Create's `FluidDrainingBehaviour`.
 - [Dynamic Trees](dynamictrees.md): `compat/DynamicTreesCompat` hooks Dynamic Trees' ground finder during worldgen so its trees are not planted in stream and lake water.
 - [Iris](../performance/iris.md): a mixin, `WorldRenderingSettingsMixin`, references Iris's `WorldRenderingSettings`.
-- [Oh The Biomes We've Gone](biomeswevegone.md): `worldgen/StreamsWorldgen` names its noise-sphere feature, and the NeoForge config's default stream biome blacklist includes `biomeswevegone:crag_gardens`, so no streams are carved there (the pack's [world config](../../../../minecraft/config/streamsreflowing.properties) keeps that default).
+- [Oh The Biomes We've Gone](biomeswevegone.md): `worldgen/StreamsWorldgen` names its noise-sphere feature, and the NeoForge config's default stream biome blacklist includes `biomeswevegone:crag_gardens`, so no streams are carved there (the pack's [world config](../../../../minecraft/config/reflowing.properties) keeps that default).
 - [Sodium](../performance/sodium.md): a mixin, `SodiumWaterFamilyMixin`, patches Sodium's `DefaultFluidRenderer`.
 - [Waystones](../../../archive/mods-legacy/waystones.md): its placed-feature tag `biome_boost_excluded` lists Waystones' wild waystone features (`waystones:waystone` and its five stone variants) as optional entries, leaving them out of its biome boost.
 - Also has compat for Flowing Fluids, Particular, Physics Mod, ReTerraForged, and Sable, which are not in the pack, and for Distant Horizons, which is on trial.
