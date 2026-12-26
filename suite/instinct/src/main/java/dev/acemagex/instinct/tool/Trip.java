@@ -78,14 +78,19 @@ public final class Trip {
 
     /** One tick as the follower wants it. */
     public void tick(final Follower f) {
-        turned += Math.abs(Math.IEEEremainder(f.yaw() - yaw, 360));
-        yaw = f.yaw();
-        high = f.pose().high();
+        tick(f.yaw(), f.course(), f.pace(), f.pose().high());
+    }
+
+    /** One tick: it looks there, goes so many blocks along a course, and its box is so high. */
+    public void tick(final double looks, final double course, final double pace, final double box) {
+        turned += Math.abs(Math.IEEEremainder(looks - yaw, 360));
+        yaw = looks;
+        high = box;
         ticks++;
         if (hits(x, y, z)) inside++;
-        final double way = Math.toRadians(f.course());
-        final double dx = -Math.sin(way) * f.pace();
-        final double dz = Math.cos(way) * f.pace();
+        final double way = Math.toRadians(course);
+        final double dx = -Math.sin(way) * pace;
+        final double dz = Math.cos(way) * pace;
         final double x0 = x;
         final double z0 = z;
         final boolean along = goes(dx, 0);

@@ -2,7 +2,7 @@
   "commands": "rows.json",
   "jvmProps": ["instinct.test=true"],
   "faults": [
-    {"name":"a pace taken as the speed attribute itself","key":"instinct/pace","row":"mind-hunt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"final double want = Math.sqrt(blocks * 0.454 / 0.98);","to":"final double want = blocks;"},
+    {"name":"a pace taken as the speed attribute itself","key":"instinct/pace","row":"mind-hunt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java","from":"final double want = Math.sqrt(blocks * (1 - KEEPS) / PUSH);","to":"final double want = blocks;"},
     {"name":"a way never looked at again","key":"instinct/go-to","row":"mind-hunt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"looked = life.age;\n","to":"looked = life.age + 100000;\n"},
     {"name":"turning the head and not the body","key":"instinct/face","row":"mind-hunt","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"turned = Mth.approachDegrees(mob.getYRot(), want, turn(mob));","to":"turned = mob.getYRot();"},
     {"name":"behind it as before it","key":"instinct/crouching","row":"mind-sense","file":"instinct/src/main/java/dev/acemagex/instinct/world/Senses.java","from":"off(l.mob, p.position()) > 90 ? behind : crouches","to":"crouches"},
@@ -133,6 +133,12 @@
     {"name":"its seat stays taken","key":"instinct/summon-unload","row":"mind-summon-unload","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"            e.getEntity().discard(); // out of its seat too: what it rode counts it as a rider already\n","to":""},
     {"name":"a name keeps nobody","key":"instinct/summon-kept","row":"mind-summon-unload","file":"instinct/src/main/java/dev/acemagex/instinct/world/Summons.java","from":"mob.hasCustomName() || mob.mayBeLeashed()","to":"mob.mayBeLeashed()"},
     {"name":"a kind that no mod has is taken","key":"instinct/summon-kind","row":"mind-summon-not","file":"instinct/src/main/java/dev/acemagex/instinct/world/Trees.java","from":"if (k.type.equals(\"summon\") && called(k) == null)","to":"if (k.type.equals(\"summon\") && k.settings.isEmpty())"},
-    {"name":"its seat stays in its hand","key":"instinct/grip-seat","row":"mind-grip","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (seat != null) seat.discard();","to":"if (seat == null) return;"}
+    {"name":"its seat stays in its hand","key":"instinct/grip-seat","row":"mind-grip","file":"instinct/src/main/java/dev/acemagex/instinct/world/Grip.java","from":"if (seat != null) seat.discard();","to":"if (seat == null) return;"},
+    {"name":"goes its way: a body that asks for its own way-finding gets the game's","key":"instinct/way-own","row":"mind-way-own","file":"instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java","from":"l.grown.tree().body.way == null ? new GoTo(l, s) : new Walks(l, s)","to":"new GoTo(l, s)"},
+    {"name":"goes its way: a blow does not throw it","key":"instinct/way-flung","row":"mind-way-own","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"        if (flung) return null;\n","to":""},
+    {"name":"goes its way: it waits for the answer, however long that takes","key":"instinct/way-start","row":"mind-way-start","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"ticks - begun >= SOON","to":"ticks - begun >= 400"},
+    {"name":"goes its way: it takes up the answer as if it still stood where it asked","key":"instinct/way-start","row":"mind-way-start","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"z - asked.z0()) > Follower.THERE","to":"z - asked.z0()) > 99"},
+    {"name":"goes its way: with no way there it looks on and on","key":"instinct/way-none","row":"mind-way-none","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"        again = ticks + wait;\n","to":"        again = ticks;\n"},
+    {"name":"goes its way: with no way there it never looks again","key":"instinct/way-none","row":"mind-way-none","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"        if (follower == null) return true;\n","to":"        if (follower == null) return now != Now.NO_WAY;\n"}
   ]
 }

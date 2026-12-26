@@ -16,7 +16,7 @@ relates_to:
 
 # Way-finding
 
-The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **No creature uses it yet:** in the game `go_to` still goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but for the cubes of a map, which are never changed once made.
+The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **No creature of the pack uses it yet:** one does whose body file asks for it ([going by it](way-finding-walk.md)), and every other goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but for the cubes of a map, which are never changed once made.
 
 ## The parts
 
@@ -28,6 +28,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 | `Search` | looks for a way, a little at a time |
 | `Route`, `Leg` | what it found: straight legs, each with its way, pace, ticks, room and the ground along it; or why there is none |
 | `Follower` | takes the body along a route, a tick at a time |
+| `Journey`, `Joins` | from the first look to the goal: when it looks, sets out and looks again ([going by it](way-finding-walk.md)) |
 | `Budget` | one sum of time in a tick for all who look for a way: they stand in a line and have a short turn each |
 | `Line` | a straight way over land it is told of: what the game uses today |
 
@@ -70,17 +71,17 @@ Each tick it is told where the body is and where it looks, and says `GOES` (turn
 
 ## What the game must hand over
 
-The first three are there, and no creature uses them yet: `world.Finder` begins a search for one and takes it on in every tick.
+All but the moves is there: `world.Finder` begins a search for a creature and takes it on in every tick, `world.Walks` makes its body and moves it, and `Journey` asks again. The rest of the table says what whoever uses the package owes it.
 
 | What | How |
 |---|---|
 | The land | a `Cube` for each 16 blocks asked for, made from the blocks' real shapes: what is solid, what harms this body, water; the part of its block that a thin thing fills. `GONE` for a chunk that is not loaded, which must never be loaded for it. `world.Cubes` makes them, `world.Land` keeps them for all creatures of a level |
 | Changes | another cube in place of the old one when a block changes: `Land.View.renew()`, which takes all of a map's cubes anew bit by bit, so that a change is in it within twenty ticks |
 | Its share of a tick | `work(places)` a little at a time, as long as its turn in the `Budget` lasts ([what it costs](way-finding-cost.md)) |
-| The body | a `Body` from the body file, whose keys for it are still to be written (`paces` and `boxes` are there) |
-| The moves | the real ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, until it is told `crossed()` |
+| The body | a `Body` from the body file's paces and `way`, the box that is laid about the creature, and the step it takes |
+| The moves (not there yet) | the real ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, until it is told `crossed()` |
 | The movement | the body moved along `course()` at `pace()` while it looks along `yaw()`, its box as `pose()` says, and where it came to told back the next tick |
-| When to ask again | on `ASKS` and `cut()`, with a longer wait after each failure, and a new route taken only if it is clearly better |
+| When to ask again | on `ASKS` and `cut()`, with a longer wait after each failure |
 
 ## Not built
 

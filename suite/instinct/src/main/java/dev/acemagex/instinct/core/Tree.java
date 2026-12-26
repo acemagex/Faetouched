@@ -104,6 +104,8 @@ public final class Tree {
         public double[] steep;
         /** Where its picture is closed, seen from the front: from [0] to [1] blocks aside of its middle, on either side; null for its whole box. */
         public double[] front;
+        /** It goes by Instinct's own way-finding, with these of its numbers given; null for by the game's. */
+        public Map<String, Double> way;
     }
 
     /** @param carries blocks a tick it takes the body straight ahead */
