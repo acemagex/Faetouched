@@ -85,9 +85,10 @@ In the two runs 35 single steps, a cube or a bit of a search, took longer than h
 
 ## Going the ways
 
-Every way found is then gone by a creature of the game, with the game's own collisions. In each run 415 of 416 came there, and nobody touched anything that harms.
+Every way found is then gone by a creature of the game, with the game's own collisions. In four runs 415 of 416 came there, in a fifth 414. Nobody touches anything that harms, and nobody is inside a block at any tick.
 
-- **The one that did not** is a hound in the lush cave, whose way was gone when it set out. The land there probably changes by itself.
+- **The one that never does** is a hound in the lush cave. Between the search and its turn to set out, lava flows over its way, so a new search rightly finds none (the line `no way now` names the blocks that changed).
+- **The other,** once in the five runs, is a humanoid in the same cave, walled in where it was to begin. Its land was not compared, so the cause is unproven.
 - **They run against something** in 1 tick of 160, two thirds of that in the lush cave, and nearly all of it in the air: on a stair down under a low roof the head meets the roof's edge until the body has fallen far enough, about four ticks a stair. The search takes a step down to be done at once.
 
 ## What it does not say

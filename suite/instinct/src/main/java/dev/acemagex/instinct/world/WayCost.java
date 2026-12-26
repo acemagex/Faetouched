@@ -19,9 +19,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -48,6 +50,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -117,6 +120,8 @@ final class WayCost {
     private BlockPos middle;
     private Cubes maker;
     private Long2ObjectOpenHashMap<Floors.Cube> all;
+    /** The blocks as they were when the land was read. */
+    private Long2ObjectOpenHashMap<PalettedContainer<BlockState>> blocks;
     private long since;
     private int waited;
     private boolean first;
@@ -297,6 +302,7 @@ final class WayCost {
                     final long t = System.nanoTime() - t0;
                     slow("a cube", t, gone);
                     all.put(SectionPos.asLong(cx, cy, cz), c);
+                    if (pass.equals("again")) blocks.put(SectionPos.asLong(cx, cy, cz), level.getChunk(cx, cz).getSection(level.getSectionIndexFromSectionY(cy)).getStates().copy());
                     if (c == Floors.Cube.AIR) air++;
                     else if (c == Cubes.ROCK) rock++;
                     if (c == Floors.Cube.AIR || c == Cubes.ROCK) {
@@ -332,8 +338,12 @@ final class WayCost {
     }
 
     private Floors full(final Search.Ask a) {
+        return full(all, a);
+    }
+
+    private Floors full(final Long2ObjectOpenHashMap<Floors.Cube> kept, final Search.Ask a) {
         final Floors m = map(a);
-        for (int y = m.y0; y < m.y0 + m.high; y++) for (int z = m.z0; z < m.z0 + m.deep; z++) for (int x = m.x0; x < m.x0 + m.wide; x++) m.set(x, y, z, cube(all, x, y, z));
+        for (int y = m.y0; y < m.y0 + m.high; y++) for (int z = m.z0; z < m.z0 + m.deep; z++) for (int x = m.x0; x < m.x0 + m.wide; x++) m.set(x, y, z, cube(kept, x, y, z));
         return m;
     }
 
@@ -479,6 +489,7 @@ final class WayCost {
     private boolean measure() {
         maker = new Cubes(level);
         all = new Long2ObjectOpenHashMap<>();
+        blocks = new Long2ObjectOpenHashMap<>();
         cubes("first");
         cubes("again");
         final List<BooleanSupplier> steps = new ArrayList<>();
@@ -515,6 +526,7 @@ final class WayCost {
         steps.add(() -> {
             force(false);
             all = null;
+            blocks = null;
             maker = null;
             return true;
         });
@@ -601,6 +613,7 @@ final class WayCost {
 
     /** Goes every way that was found. */
     private boolean walks(final List<Case> of) {
+        final Long2ObjectOpenHashMap<Floors.Cube> was = new Long2ObjectOpenHashMap<>(all);
         all.clear(); // the land may have changed since: leaves decay, and water and lava flow
         int there = 0;
         int again = 0;
@@ -634,6 +647,7 @@ final class WayCost {
                     s.work(Integer.MAX_VALUE);
                     if (!s.route().found()) {
                         end = "then no way, " + s.route().why();
+                        if (ask == c.ask) say("no way now", spot.name, c.body.name, c.far, changes(was, c));
                         break;
                     }
                     f = new Follower(map, c.body, ask, s.route());
@@ -685,6 +699,29 @@ final class WayCost {
         goer = null;
         say("walks", spot.name, of.size(), there, again, bumps, inside, harmed, ticks, moves);
         return true;
+    }
+
+    /** Whether the land as it was still has that way, and which blocks along it are others now. */
+    private String changes(final Long2ObjectOpenHashMap<Floors.Cube> was, final Case c) {
+        final Search s = new Search(full(was, c.ask), c.body, c.ask);
+        s.work(Integer.MAX_VALUE);
+        if (!s.route().found()) return "none on the land as it was either, " + s.route().why();
+        final Set<BlockPos> others = new LinkedHashSet<>();
+        final double wide = c.body.wide / 2 + 1;
+        for (final Leg leg : s.route().legs()) {
+            final AABB box = new AABB(leg.x0(), leg.y0(), leg.z0(), leg.x1(), leg.y1(), leg.z1()).inflate(wide, 1, wide).expandTowards(0, c.body.paces.get(0).high(), 0);
+            for (final BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+                if (before(p) != null && before(p) != level.getBlockState(p)) others.add(p.immutable());
+            }
+        }
+        final StringBuilder t = new StringBuilder("the land as it was has one, and " + others.size() + " blocks along it are others now:");
+        others.stream().limit(6).forEach(p -> t.append(' ').append(p.toShortString()).append(' ').append(before(p)).append(" -> ").append(level.getBlockState(p)).append(';'));
+        return t.toString();
+    }
+
+    private BlockState before(final BlockPos p) {
+        final PalettedContainer<BlockState> c = blocks.get(SectionPos.asLong(p));
+        return c == null ? null : c.get(p.getX() & 15, p.getY() & 15, p.getZ() & 15);
     }
 
     /** What the body touches, but for the ground it stands on. */
