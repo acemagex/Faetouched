@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -58,6 +59,12 @@ public final class Timber {
         private Block joined(final Direction face, final int thick) {
             final int shift = A_FACE * face.get3DDataValue();
             return new Block(at, radius, joins & ~(THICK << shift) | thick << shift, kind, limb);
+        }
+
+        private Block turned(final Rotation by) {
+            int all = 0;
+            for (final Direction face : Direction.values()) all |= joined(face) << A_FACE * by.rotate(face).get3DDataValue();
+            return new Block(at.rotate(by), radius, all, kind, limb);
         }
     }
 
@@ -244,6 +251,13 @@ public final class Timber {
     /** All of it, limbs too. */
     public AABB whole() {
         return blocks.stream().map(this::box).reduce(AABB::minmax).orElseThrow();
+    }
+
+    /** The same log laid another way, turned about its butt: the same side of it is down. */
+    public Timber turned(final Direction way) {
+        if (way == toward) return this;
+        final Rotation by = Arrays.stream(Rotation.values()).filter(r -> r.rotate(toward) == way).findFirst().orElseThrow(() -> new IllegalArgumentException("a log lies along the ground, not " + way));
+        return new Timber(species, way, soundness, blocks.stream().map(b -> b.turned(by)).toList(), before);
     }
 
     // ---- cutting ---------------------------------------------------------------------------------------------------------

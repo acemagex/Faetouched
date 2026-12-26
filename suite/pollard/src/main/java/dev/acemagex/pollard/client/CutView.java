@@ -99,7 +99,8 @@ final class CutView implements StepClient<CutStep.Hold>, SceneListener {
     void tick(final ClientLevel level, final Player player) {
         for (final Work work : works.values()) {
             if (work.log == null || work.log.isRemoved() || work.log.level() != level) work.log = log(level, work.id);
-            final Timber timber = work.log == null ? null : work.log.timber().orElse(null);
+            // what somebody carries off shows no cuts, and nothing on it is taken hold of
+            final Timber timber = work.log == null || work.log.held() ? null : work.log.timber().orElse(null);
             final boolean wedge = work.splitter.filter(tool -> tool.is(player.getOffhandItem())).isPresent();
             if (work.stale || timber != work.drawn || wedge != work.wedge) {
                 work.stale = false;
