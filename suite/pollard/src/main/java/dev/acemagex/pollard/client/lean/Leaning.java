@@ -1,6 +1,7 @@
 package dev.acemagex.pollard.client.lean;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.pollard.rules.Askew;
 import dev.acemagex.pollard.rules.Bark;
 import dev.acemagex.pollard.rules.Bend;
 import dev.acemagex.pollard.rules.Lean;
@@ -23,22 +24,11 @@ import org.slf4j.Logger;
 
 /**
  * Where each block of a leaning tree is drawn (docs/leaning.md). It is worked out when a map section is built, on the threads
- * that build it, and costs nothing in a frame.
+ * that build it, and for the few blocks before the crosshair.
  */
-public final class Leaning implements LeanHook.Asked {
+public final class Leaning implements LeanHook.Asked, SeenPick.Trees {
 
     public static final Leaning INSTANCE = new Leaning();
-
-    /** Wood within one block: the bend of its tree, and how high above the foot its lower end is. */
-    record Slant(Bend bend, double low) {
-
-        /** How far wood this high within its block is askew of its lower end. */
-        Vec3 at(final double high) {
-            return bend.between(low, low + high);
-        }
-    }
-
-    private record Drawn(Bend bend, double up) { }
 
     /** What one thread found of late: a tree does not change its foot, but one may be felled or grow thicker. */
     private static final class Found {
@@ -118,12 +108,25 @@ public final class Leaning implements LeanHook.Asked {
 
     @Override
     public Vec3 offset(final BlockState state, final BlockGetter level, final BlockPos at) {
-        return drawn(state, level, at).map(d -> d.bend.at(d.up)).orElse(Vec3.ZERO);
+        return askew(state, level, at).map(Askew::low).orElse(Vec3.ZERO);
     }
 
-    /** How the wood of this block is askew within it; none for wood of no tree, and where trees stand upright. */
-    Optional<Slant> slant(final BlockState state, final BlockGetter level, final BlockPos at) {
-        return drawn(state, level, at).map(d -> new Slant(d.bend, d.up));
+    @Override
+    public boolean strays(final BlockState state) {
+        return moves(state) || Rooted.isShell(state.getBlock());
+    }
+
+    @Override
+    public boolean solid(final BlockState state) {
+        return wood(state) || Rooted.isShell(state.getBlock());
+    }
+
+    /** The game keeps a block for each piece of a thick trunk's bark; the trunk is drawn by the one in its middle. */
+    @Override
+    public Optional<Askew> seen(final BlockState state, final BlockGetter level, final BlockPos at) {
+        if (!Rooted.isShell(state.getBlock())) return askew(state, level, at);
+        final BlockPos middle = level instanceof final Level world ? Rooted.middle(world, at) : at;
+        return askew(level.getBlockState(middle), level, middle);
     }
 
     /** How far beside its place the bark is drawn at this height above the foot. */
@@ -135,14 +138,15 @@ public final class Leaning implements LeanHook.Asked {
         return Bend.of(Lean.at(foot.base()), foot.radius());
     }
 
-    private Optional<Drawn> drawn(final BlockState state, final BlockGetter asked, final BlockPos at) {
+    /** Where a block is drawn; none for one of no tree, and where trees stand upright. */
+    Optional<Askew> askew(final BlockState state, final BlockGetter asked, final BlockPos at) {
         if (!shown) return Optional.empty();
         try {
             // whoever builds a section walks through it with one position that changes
             final BlockPos pos = at.immutable();
             return level(asked, pos, state).flatMap(level -> {
                 final Found f = found.get().in(level);
-                return Rooted.of(level, pos, state, f.feet).flatMap(on -> bend(level, on.foot(), f).map(bend -> new Drawn(bend, on.up())));
+                return Rooted.of(level, pos, state, f.feet).flatMap(on -> bend(level, on.foot(), f).map(bend -> wood(state) ? bend.wood(on.up()) : bend.whole(on.up())));
             });
         } catch (final RuntimeException ex) {
             // a chunk may be written while it is read here, and what stops a section from being built stops the game
