@@ -48,7 +48,12 @@ A tree that has an [`area`](writing-a-creature.md) keeps its creature to a spher
 
 ## Cost
 
-Measured by `/instinct test way-cost` on eight kinds of land of a real server (GitHub's machine, 2026-12-26): a chunk takes 3 to 10 µs at the median and 31 at the most. The whole land of a guardian is about half a millisecond, spread over 64 ticks. Asking for the surface over a place takes 0.1 to 0.3 µs.
+Measured on eight kinds of land of a plain server (GitHub's machines, 2026-12-26; again by `/instinct test way-cost`):
+
+- **A tick reads one chunk:** 1 to 11 µs at the median, and 59 µs at the most of 20,480 readings.
+- **The whole land of a guardian** takes 0.1 to 0.7 ms, spread over 64 ticks.
+- **Asking for the surface** over a place takes 0.1 to 0.5 µs.
+- **Three of some 2,000 readings in two other runs took about 3 ms,** one of them on land read twice just before. The cause is not proven. It was probably the machine, which took the thread off its processor.
 
 ## Tests
 
