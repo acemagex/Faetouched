@@ -273,7 +273,7 @@ public final class Minds {
     private void settleIn(final Mob mob) {
         final Life life = of(mob);
         if (life == null || mob.isRemoved()) return;
-        life.kept.up();
+        life.kept.up(mob);
         for (final Entity rider : List.copyOf(mob.getPassengers())) {
             if (Grip.seat(rider)) rider.discard(); // whoever sat there was in its hand as the world was last saved
             else if (rider instanceof Mob) rider.stopRiding();
@@ -358,7 +358,7 @@ public final class Minds {
             if (next != null) begin(mob, next);
         } else if (next == null) {
             life.leave(); // what lasts is kept: the files may come back
-            life.kept.up();
+            life.kept.up(mob);
             packs.gone(life, false);
             life.show();
             release(mob);

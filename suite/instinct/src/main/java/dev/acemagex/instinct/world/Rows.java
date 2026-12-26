@@ -2201,7 +2201,8 @@ final class Rows {
 
     /**
      * Before the same two on an open yard with nowhere to hide: they come up out of the ground, a little each tick, on their feet
-     * and unhurt, and until they are out they have no mind, no group and no way of their own. Not through planks: nobody comes.
+     * and unhurt, and until they are out they have no mind, no group and no way of their own. Whatever throws one aside in the
+     * ground doesn't bury it. Not through planks: nobody comes.
      */
     private void summonRises(final Script s) {
         final Plot plot = s.plot;
@@ -2231,6 +2232,10 @@ final class Rows {
                 check(minds.hands().clip(o).endsWith(" rise"), () -> "it plays " + minds.hands().clip(o));
                 check(now.x == e.getValue().x && now.z == e.getValue().z && now.y >= e.getValue().y && now.y - e.getValue().y < 0.1, () -> "one went from " + e.getValue() + " to " + now + " in a tick");
                 e.setValue(now);
+                if (took.get(o) != 5) continue;
+                final Vec3 stands = Kept.read(life(o).kept.write()).rises;
+                check(stands != null && stands.distanceTo(new Vec3(now.x, Y + 1, now.z)) < 0.01, () -> "saved in the ground it would come back there, and not at " + stands);
+                o.setPos(now.add(0, 0, 1.2)); // a hard blow, into the earth beside
             }
             return over && were.keySet().stream().allMatch(o -> life(o).rising == null);
         };

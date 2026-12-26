@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-26",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-25",
@@ -37,18 +49,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-25",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "biomes-and-injectors",

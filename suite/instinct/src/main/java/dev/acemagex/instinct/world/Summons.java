@@ -63,6 +63,40 @@ final class Summons {
         private final List<Place> places = new ArrayList<>();
         /** Those the game's own way-finding leads from, farther off or near by, whether or not one can walk straight. */
         private final List<Place> led = new ArrayList<>();
+        /** Those farther off that nobody sees now. */
+        private final Arrival.Places<Place> out = new Arrival.Places<>() {
+            @Override
+            public Place free() {
+                return first(led, false, this::fits);
+            }
+
+            @Override
+            public boolean taken() {
+                return first(led, true, this::fits) != null;
+            }
+
+            private boolean fits(final Place p) {
+                return p.far() > within() && unseen(p.at()) && new Ground(next).room(p.at().x, p.at().y, p.at().z);
+            }
+        };
+        /** Those near by, in sight or not, with ground to come up out of. */
+        private final Arrival.Places<Place> under = new Arrival.Places<>() {
+            @Override
+            public Place free() {
+                sort();
+                final Place to = first(places, false, this::fits);
+                return to != null ? to : first(led, false, this::fits);
+            }
+
+            @Override
+            public boolean taken() {
+                return first(places, true, this::fits) != null || first(led, true, this::fits) != null;
+            }
+
+            private boolean fits(final Place p) {
+                return p.far() <= within() && soft(p.at());
+            }
+        };
         /** The way it looks along first, in turns: not the same each time. */
         private final double first;
         private int looked;
@@ -115,11 +149,9 @@ final class Summons {
                 look(Math.cos(turn), Math.sin(turn), within(), false);
             }
             if (life.age < due) return null;
-            final Arrival.Next<Place> how = arrival.next(looks, () -> near(looks), this::out, this::under);
+            final Arrival.Next<Place> how = arrival.next(looks, () -> near(looks), out, under);
             switch (how.step()) {
-                case NEAR -> arrives(how.at(), 0);
-                case FAR -> arrives(how.at(), 0);
-                case GROUND -> arrives(how.at(), rises());
+                case NEAR, FAR, GROUND -> arrives(how.step(), how.at());
                 case SEEK_FAR -> {
                     if (led.size() < life.number(settings.get("many"), 1)) seek(within(), farther(), this::unseen);
                 }
@@ -132,16 +164,15 @@ final class Summons {
             return null;
         }
 
-        /** @param rise ticks in which it comes up out of the ground there; 0: it stands there at once */
-        private void arrives(final Place to, final int rise) {
+        private void arrives(final Arrival.Step by, final Place to) {
             final boolean straight = !led.remove(to);
             if (straight) {
                 places.remove(to);
                 last = to;
             }
-            if (!comes(next, to.at(), rise)) return;
+            if (!comes(to.at(), by == Arrival.Step.GROUND ? rises() : 0)) return;
             if (!straight) led.add(to); // the next may come from there too, once this one is off
-            next = null;
+            arrival.came(by);
             came++;
             reach = Double.MAX_VALUE;
             due = life.age + (int) life.number(settings.get("every"), 10);
@@ -154,20 +185,16 @@ final class Summons {
             return to != null || looks ? to : behind();
         }
 
-        /** One farther off that nobody sees now. */
+        /** The first of these places that would do now, with somebody in it or with nobody. */
         @Nullable
-        private Place out() {
-            for (final Place p : led) if (p.far() > within() && clear(p.at()) && unseen(p.at())) return p;
+        private Place first(final List<Place> of, final boolean taken, final Predicate<Place> fits) {
+            for (final Place p : of) if (clear(p.at()) && taken(p.at()) == taken && fits.test(p)) return p;
             return null;
         }
 
-        /** One near by, in sight or not, with ground to come up out of. */
-        @Nullable
-        private Place under() {
-            sort();
-            for (final Place p : places) if (clear(p.at()) && soft(p.at())) return p;
-            for (final Place p : led) if (p.far() <= within() && clear(p.at()) && soft(p.at())) return p;
-            return null;
+        private boolean taken(final Vec3 at) {
+            next.moveTo(at.x, at.y, at.z, 0, 0);
+            return !life.level().isUnobstructed(next);
         }
 
         private boolean soft(final Vec3 at) {
@@ -278,14 +305,20 @@ final class Summons {
             return Summons.off(life.level(), at);
         }
 
-        /** Puts it there, if the place is still free. */
-        private boolean comes(final Mob one, final Vec3 at, final int rise) {
+        /**
+         * Puts the next one there, if the place is still free.
+         *
+         * @param rise ticks in which it comes up out of the ground; 0: it stands there at once
+         */
+        private boolean comes(final Vec3 at, final int rise) {
+            final Mob one = next;
             final Vec3 to = life.mob.position();
             final float yaw = (float) (Math.toDegrees(Math.atan2(to.z - at.z, to.x - at.x)) - 90);
             one.moveTo(at.x, at.y, at.z, yaw, 0);
             one.setYBodyRot(yaw);
             one.setYHeadRot(yaw);
             if (!clear(at) || !new Ground(one).room(at.x, at.y, at.z) || !life.level().isUnobstructed(one)) return false;
+            next = null; // it comes, or another mod keeps it out: then the next one is another
             one.setPersistenceRequired(); // when it goes is said here
             EventHooks.finalizeMobSpawn(one, life.level(), life.level().getCurrentDifficultyAt(one.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
             final Rising rising = rise > 0 ? new Rising(one, at, rise) : null;

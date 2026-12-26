@@ -16,13 +16,22 @@ class SoilTest {
     private static final double HALF = 0.4;
     private static final double HIGH = 0.95;
     private final Map<List<Integer>, Fill> put = new HashMap<>();
+    /** Where a roof lies, and at which height. */
+    private final Map<List<Integer>, Integer> roofs = new HashMap<>();
+    private final Soil.Land land = new Soil.Land() {
+        @Override
+        public Fill at(final int x, final int y, final int z) {
+            return put.getOrDefault(List.of(x, y, z), y < 10 ? Fill.EARTH : Fill.OPEN);
+        }
 
-    private Fill at(final int x, final int y, final int z) {
-        return put.getOrDefault(List.of(x, y, z), y < 10 ? Fill.EARTH : Fill.OPEN);
-    }
+        @Override
+        public boolean roofed(final int x, final int y, final int z) {
+            return roofs.getOrDefault(List.of(x, z), y) > y;
+        }
+    };
 
     private String refuses(final double y) {
-        return Soil.refuses(this::at, 0.5, y, 0.5, HALF, HIGH);
+        return Soil.refuses(land, 0.5, y, 0.5, HALF, HIGH);
     }
 
     @Test
@@ -39,6 +48,30 @@ class SoilTest {
         assertTrue(refuses(10).contains("no natural ground"));
         put.clear();
         put.put(List.of(2, 9, 0), Fill.OTHER); // two blocks off
+        assertNull(refuses(10));
+    }
+
+    private void layer(final int y, final Fill of) {
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) put.put(List.of(x, y, z), of);
+    }
+
+    @Test
+    void notOutOfStoneThatWasLaid() {
+        layer(9, Fill.STONE);
+        assertEquals("stone was laid on the earth there", refuses(10));
+        layer(8, Fill.STONE);
+        assertEquals("stone was laid on the earth there", refuses(10));
+        layer(7, Fill.STONE);
+        assertNull(refuses(10), "a bare mountain");
+        layer(9, Fill.EARTH);
+        assertNull(refuses(10), "earth on stone, as the land has it");
+    }
+
+    @Test
+    void notInAHouse() {
+        roofs.put(List.of(1, 1), 14);
+        assertEquals("there is a roof over it", refuses(10));
+        roofs.put(List.of(1, 1), 10);
         assertNull(refuses(10));
     }
 
@@ -76,8 +109,8 @@ class SoilTest {
 
     @Test
     void whoIsHigherNeedsMore() {
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) put.put(List.of(x, 13, z), Fill.OTHER); // a roof
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) put.put(List.of(x, 13, z), Fill.OTHER); // leaves
         assertNull(refuses(10));
-        assertEquals("it has no room there", Soil.refuses(this::at, 0.5, 10, 0.5, 0.5, 4.95));
+        assertEquals("it has no room there", Soil.refuses(land, 0.5, 10, 0.5, 0.5, 4.95));
     }
 }

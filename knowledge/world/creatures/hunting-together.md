@@ -82,9 +82,9 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 
 1. **Near, out of everybody's sight:** behind trees and hills, at the back of whoever looks elsewhere, and in the open behind one of the Leshy's legs. They are in the hunt at once.
 2. **Else from farther off,** out of everybody's sight too, and they run in. Before two players who both watch it nothing near is hidden: so it waits a second for one to look away, and then calls from there.
-3. **Else out of the ground,** near it and in plain sight: a short rise, with earth flying up round the hound and the sound of digging. Until it is out it neither bites nor follows. Only out of natural earth or stone, so not through floors, paths or water.
+3. **Else out of the ground,** near it and in plain sight: a short rise, with earth flying up round the hound and the sound of digging. Until it is out it neither bites nor follows. Only out of level natural earth or stone under open sky, leaves aside: not in a house, on a path or a stone floor laid on earth, or in water. Stone that somebody laid three deep it can't tell from a mountain.
 
- A howl brings fewer or none only where no ground is fit either. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
+A howl brings fewer or none only where it finds no fit ground either. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
 
 | Number | Value |
 |---|---|

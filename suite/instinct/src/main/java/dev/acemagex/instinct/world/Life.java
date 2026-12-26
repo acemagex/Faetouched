@@ -512,7 +512,10 @@ public final class Life {
     /** It leaves the level, and may be back: what lasts is kept, and its tasks let go. */
     void leave() {
         kept.mind = save();
-        kept.rising = rising;
+        if (rising != null) {
+            played(rising);
+            kept.rising = rising;
+        }
         kept.life = null;
         unlog("it left");
         letGo();

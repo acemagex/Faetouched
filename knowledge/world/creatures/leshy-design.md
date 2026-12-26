@@ -3,7 +3,7 @@ title: "The Leshy: Design, Locomotion & Fight"
 summary: Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_leshy.js
   - minecraft/kubejs/server_scripts/faetouched_leshy.js
@@ -53,7 +53,7 @@ relates_to:
 `data/faetouched/instinct/leshy.tree.json` says what it does and when, and holds every number; [Instinct](../../../suite/instinct/docs/index.md) plays it. `leshy.body.json` repeats the paces, boxes and clip lengths of the gait file (`tools/test-leshy-moves.js` compares them).
 
 - **Hunts** whom it senses in its area, 48 blocks round where it was put down and 15 below the surface: turns to them, walks, jogs, goes on all fours beyond 8 blocks, and does not slow as it comes near. On stairs and round obstacles it jogs.
-- **Howls for its hounds** as it begins a new hunt (author call, 2026-12-25), at most every half minute while its land stays loaded, and stands about two seconds for it. They run off once the hunt is over: [how many come, when, and how they go](hunting-together.md#howl-and-answer).
+- **Howls for its hounds** as it begins a new hunt (author call, 2026-12-25), at most every half minute while its land stays loaded, and stands about two seconds for it, a second or two longer where nothing near hides them. They come near by unseen, else from farther off, else out of the ground (author call, 2026-12-26), and run off once the hunt is over: [how many come, when, and how they go](hunting-together.md#howl-and-answer).
 - **Gores** out of its sprint: one blow as its antlers hook, at the sprint's pace. It **shows it 18 ticks, about 0.9 seconds, before it strikes** (author call, 2026-12-24): its head goes down and stays down while it charges straight on, so whoever gets 2.8 blocks to the side in time is spared: 13 of the 18 ticks at a walk, 10 at a sprint. The blow itself begins 5 blocks from them (the author's figure), so the head goes down about 9 blocks from one who stands, later for one who runs away. It throws them along its way, runs on past, stops before a wall or a drop, and turns back. Damage (8), reach (4.5, and 2.8 to a side) and push (1.1) are placeholders.
 - **Stuns whom it gores** with the status `faetouched:gored`: they cannot walk, jump or cast for **1.5 seconds** (30 ticks; author call, 2026-12-23).
 - **Broken** (its guard, by [Cantrip](../../../suite/cantrip/docs/index.md)) it staggers: it stands and does nothing until its guard is back, in the middle of a gore too, but never in the air. Without Cantrip 0.6.0 it gores with neither stun nor stagger.

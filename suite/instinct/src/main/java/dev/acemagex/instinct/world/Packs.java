@@ -236,12 +236,12 @@ final class Packs {
         }
         if (in.led()) return;
         Band to = callers(m);
-        if (to != null && to != in) {
+        if (to == in) return;
+        if (to != null) {
             in.leave(m, false);
             to.join(m);
             return;
         }
-        to = null;
         for (final Band b : bands) {
             if (b == in || b.of != in.of || b.pack.lost() >= 0 || b.off(m) > b.of.group().together()) continue;
             if ((b.led() || b.before(in)) && (to == null || b.led() && !to.led())) to = b;

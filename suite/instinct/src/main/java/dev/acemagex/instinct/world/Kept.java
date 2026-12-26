@@ -14,6 +14,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
@@ -45,8 +46,10 @@ public final class Kept {
     /** Whether that is over and it runs off, and for how many ticks it has. Not saved: it does not come back with its land. */
     boolean leaves;
     int ran;
-    /** It came up out of the ground as it left the level or lost its files, and is still in it. Not saved. */
+    /** It came up out of the ground as it left the level or lost its files, and is still in it. */
     @Nullable Rising rising;
+    /** Where it was to stand, for one that was saved in the ground. */
+    @Nullable Vec3 rises;
     @Nullable Life life;
 
     /** Memory of nobody has no value to write: its name stands in this list. */
@@ -68,10 +71,12 @@ public final class Kept {
         return AttachmentType.builder(() -> new Kept()).serialize(SERIALIZER).build();
     }
 
-    /** Puts one that was left in the ground on it, or it would fall out of the world. */
-    void up() {
+    /** Puts one that was left in the ground on it, or it would smother there or fall out of the world. */
+    void up(final Mob mob) {
         if (rising != null) rising.out();
+        else if (rises != null) mob.setPos(rises);
         rising = null;
+        rises = null;
     }
 
     CompoundTag write() {
@@ -80,6 +85,8 @@ public final class Kept {
         if (m != null) out.put("mind", write(m));
         if (home != null) out.put("home", place(home));
         if (stood != null) out.put("stood", place(stood));
+        final Rising up = life != null ? life.rising : rising;
+        if (up != null || rises != null) out.put("rises", place(up != null ? up.where() : rises));
         if (world != null) out.putString("world", world);
         if (!told.isEmpty()) out.put("told", texts(told));
         if (caller != null) out.putUUID("caller", caller);
@@ -97,6 +104,7 @@ public final class Kept {
         if (tag.contains("mind", Tag.TAG_COMPOUND)) k.mind = readMind(tag.getCompound("mind"));
         k.home = place(tag.getList("home", Tag.TAG_DOUBLE));
         k.stood = place(tag.getList("stood", Tag.TAG_DOUBLE));
+        k.rises = place(tag.getList("rises", Tag.TAG_DOUBLE));
         if (tag.contains("world", Tag.TAG_STRING)) k.world = tag.getString("world");
         k.loaded = true;
         for (final Tag t : tag.getList("told", Tag.TAG_STRING)) k.told.add(t.getAsString());

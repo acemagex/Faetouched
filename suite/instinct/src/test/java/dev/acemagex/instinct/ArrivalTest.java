@@ -7,6 +7,7 @@ import dev.acemagex.instinct.way.Arrival;
 import dev.acemagex.instinct.way.Arrival.Step;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /** Three kinds of places, each there or not; what is looked for is found at a look that the test names. */
@@ -14,13 +15,31 @@ class ArrivalTest {
     private String near;
     private String out;
     private String under;
+    /** Whether somebody stands in those two. */
+    private boolean taken;
+    /** Whether one who is given a place comes there. */
+    private boolean comes = true;
     private final List<Step> steps = new ArrayList<>();
+
+    private Arrival.Places<String> places(final Supplier<String> of) {
+        return new Arrival.Places<>() {
+            @Override
+            public String free() {
+                return taken ? null : of.get();
+            }
+
+            @Override
+            public boolean taken() {
+                return taken && of.get() != null;
+            }
+        };
+    }
 
     /** Goes on until one comes or nobody does. Gives by which step. */
     private Step come(final Arrival a) {
         steps.clear();
         while (steps.size() < 200) {
-            final Arrival.Next<String> n = a.next(false, () -> near, () -> out, () -> under);
+            final Arrival.Next<String> n = a.next(false, () -> near, places(() -> out), places(() -> under));
             steps.add(n.step());
             switch (n.step()) {
                 case NEAR -> assertEquals(near, n.at());
@@ -32,6 +51,9 @@ class ArrivalTest {
                     continue;
                 }
             }
+            if (n.step() == Step.NOBODY) return n.step();
+            if (!comes && n.step() == Step.NEAR) continue;
+            a.came(n.step());
             return n.step();
         }
         throw new AssertionError("a call that never ends: " + steps);
@@ -55,9 +77,9 @@ class ArrivalTest {
         out = "out";
         under = "under";
         final Arrival a = new Arrival(true, true);
-        for (int i = 0; i < 50; i++) assertEquals(Step.WAIT, a.next(true, () -> near, () -> out, () -> under).step());
+        for (int i = 0; i < 50; i++) assertEquals(Step.WAIT, a.next(true, () -> near, places(() -> out), places(() -> under)).step());
         near = "near";
-        assertEquals(Step.NEAR, a.next(true, () -> near, () -> out, () -> under).step());
+        assertEquals(Step.NEAR, a.next(true, () -> near, places(() -> out), places(() -> under)).step());
     }
 
     @Test
@@ -105,6 +127,39 @@ class ArrivalTest {
         assertEquals(Arrival.WAITS + 1, steps.size());
         assertEquals(Step.GROUND, come(new Arrival(false, true)));
         assertEquals(Step.FAR, come(new Arrival(true, false)));
+    }
+
+    @Test
+    void aNearPlaceWhereNobodyCanComeHoldsNobodyUp() {
+        near = "behind a leg, where a cow stands";
+        comes = false;
+        assertEquals(Step.NOBODY, come(new Arrival(false, false)));
+        assertEquals(Arrival.WAITS, count(Step.NEAR));
+        assertEquals(2 * Arrival.WAITS + 1, steps.size());
+        out = "out";
+        final Arrival a = new Arrival(true, true);
+        assertEquals(Step.FAR, come(a));
+        assertEquals(Step.FAR, come(a));
+        assertEquals(1, steps.size(), "it is tried anew for each");
+    }
+
+    @Test
+    void whoeverStandsInTheLastPlaceIsWaitedForAWhile() {
+        out = "out";
+        under = "under";
+        final Arrival a = new Arrival(true, true);
+        come(a);
+        taken = true;
+        for (int i = 0; i < Arrival.STANDS; i++) assertEquals(Step.WAIT, a.next(false, () -> near, places(() -> out), places(() -> under)).step());
+        assertEquals(Step.NOBODY, come(a), "it waits for ever");
+        assertEquals(Arrival.SEEKS, count(Step.SEEK_GROUND), "it gives up without a look for ground");
+        taken = false;
+        assertEquals(Step.FAR, come(a));
+        out = null;
+        taken = true;
+        assertEquals(Step.WAIT, a.next(false, () -> near, places(() -> out), places(() -> under)).step(), "it waits no more once one has come");
+        taken = false;
+        assertEquals(Step.GROUND, come(a));
     }
 
     @Test

@@ -10,12 +10,15 @@ public final class Soil {
     private Soil() {
     }
 
-    /** What is in a block's place: a whole block of earth or stone as the land has it, nothing that holds a body or wets it, or anything else. */
-    public enum Fill { EARTH, OPEN, OTHER }
+    /** What is in a block's place: a whole block of earth or of stone as the land has it, nothing that holds a body or wets it, or anything else. */
+    public enum Fill { EARTH, STONE, OPEN, OTHER }
 
     /** The blocks of the land. */
     public interface Land {
         Fill at(int x, int y, int z);
+
+        /** Whether anything but leaves lies anywhere over that height there. */
+        boolean roofed(int x, int y, int z);
     }
 
     /** Blocks below the ground at which one so high begins, out of sight. */
@@ -38,7 +41,15 @@ public final class Soil {
         for (int bx = floor(x - 2 * half); bx <= floor(x + 2 * half); bx++) {
             for (int bz = floor(z - 2 * half); bz <= floor(z + 2 * half); bz++) {
                 for (int i = 0; i < room; i++) if (land.at(bx, top + i, bz) != Fill.OPEN) return "it has no room there";
-                for (int i = 1; i <= layers; i++) if (land.at(bx, top - i, bz) != Fill.EARTH) return "there is no natural ground " + layers + " blocks deep";
+                if (land.roofed(bx, top + room, bz)) return "there is a roof over it";
+                Fill over = Fill.OPEN;
+                for (int i = 1; i <= layers; i++) {
+                    final Fill fill = land.at(bx, top - i, bz);
+                    if (fill != Fill.EARTH && fill != Fill.STONE) return "there is no natural ground " + layers + " blocks deep";
+                    // the land has its earth on its stone: the other way round somebody laid a floor
+                    if (fill == Fill.EARTH && over == Fill.STONE) return "stone was laid on the earth there";
+                    over = fill;
+                }
             }
         }
         return null;

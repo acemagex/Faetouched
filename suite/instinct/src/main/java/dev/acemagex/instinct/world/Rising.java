@@ -9,10 +9,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,7 +57,18 @@ final class Rising {
     static String refuses(final Mob one, final Vec3 at) {
         final ServerLevel level = (ServerLevel) one.level();
         if (!new Ground(one).room(at.x, at.y, at.z)) return "it has no room there";
-        return Soil.refuses((x, y, z) -> fill(level, new BlockPos(x, y, z)), at.x, at.y, at.z, one.getBbWidth() / 2, one.getBbHeight());
+        final Soil.Land land = new Soil.Land() {
+            @Override
+            public Soil.Fill at(final int x, final int y, final int z) {
+                return fill(level, new BlockPos(x, y, z));
+            }
+
+            @Override
+            public boolean roofed(final int x, final int y, final int z) {
+                return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > y;
+            }
+        };
+        return Soil.refuses(land, at.x, at.y, at.z, one.getBbWidth() / 2, one.getBbHeight());
     }
 
     private static Soil.Fill fill(final ServerLevel level, final BlockPos p) {
@@ -63,7 +76,8 @@ final class Rising {
         final BlockState s = level.getBlockState(p);
         if (!s.getFluidState().isEmpty()) return Soil.Fill.OTHER;
         if (s.getCollisionShape(level, p).isEmpty()) return Soil.Fill.OPEN;
-        return s.is(EARTH) && s.isCollisionShapeFullBlock(level, p) ? Soil.Fill.EARTH : Soil.Fill.OTHER;
+        if (!s.is(EARTH) || !s.isCollisionShapeFullBlock(level, p)) return Soil.Fill.OTHER;
+        return s.is(BlockTags.BASE_STONE_OVERWORLD) ? Soil.Fill.STONE : Soil.Fill.EARTH;
     }
 
     private void put() {
@@ -72,9 +86,12 @@ final class Rising {
         one.setDeltaMovement(Vec3.ZERO);
     }
 
-    /** After its body's own tick, in which it falls a little. Gives whether it is out, or was moved elsewhere: then it is let go there. */
+    /**
+     * After its body's own tick, in which it falls a little. Gives whether it is out, or was moved elsewhere: then it is let go
+     * there. A hard blow throws it into the earth beside it, where it has no room: from there it goes on where it was.
+     */
     boolean tick() {
-        if (one.position().distanceToSqr(at) > MOVED * MOVED) {
+        if (one.position().distanceToSqr(at) > MOVED * MOVED && new Ground(one).room(one.getX(), one.getY(), one.getZ())) {
             one.noPhysics = false;
             return true;
         }
@@ -84,6 +101,11 @@ final class Rising {
         if (age < ticks) return false;
         out();
         return true;
+    }
+
+    /** Where it will stand. */
+    Vec3 where() {
+        return out;
     }
 
     /** Stands where it was to come out, at once. */
