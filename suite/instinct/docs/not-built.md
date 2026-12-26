@@ -25,6 +25,7 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 | task `shoot` | something sent flying at a mark of a clip | `throw`, for one it holds |
 | task `float_ahead` | one who leads the way | nothing |
 | task `give` | a Heddle outcome run once | the `then` of a `hit` |
+| `wade` among the `ways` | going through shallow water | it goes round |
 | fact `spot` | a place near by where a Heddle condition holds | `home`, or a wall by `wall_near` |
 | fact `dry_ground` | leaving deep water: the trial's Leshy has a state for it, `flounder` | it keeps out of water, and does not swim out of what it is pushed into |
 
@@ -40,8 +41,9 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 ## The way and the area
 
 - **Walking by Instinct's own way-finding** (step 7), with [what that still lacks](way-finding.md#not-built).
-- **Routes that keep to the area,** some two blocks inside its edge. Today a route may lead out, and [the edge stops the creature](in-the-game.md#facts).
+- **Routes that keep to the area,** some two blocks inside its edge. Today one that leads out [counts as none](in-the-game.md#facts), though a longer one inside may be there.
 - **The area by bare land:** the surface is to be the lowest bare land within 8 blocks. Today it is the game's height map at the place itself, which counts trunks and whatever is built. How to learn the bare land is still to be chosen.
+- **A floor that holds.** One that walks down a deep cave leaves its area by the floor, nothing stops it there, and it goes home only once it is further from home than the radius. By the height map the floor would be a wall under every high limb, so it waits for the bare land.
 - **A way home from where it last stood:** its floor, room and area are looked at, not whether a way leads home from there.
 - **Judging a place, and a map kept for an area** (note 1, step 8).
 - **An area that opens** while its guardian can stand nowhere in it. Today the creature stays where it is, and the log says so. This and all else of the area belongs to [the guardians](../../../knowledge/world/creatures/guardians.md).

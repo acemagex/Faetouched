@@ -102,7 +102,7 @@ A fox that rests by day, roams round its den by night, runs home from a player, 
 | `format` | 1 |
 | `creature`, `says` | the entity, and one line in plain words |
 | `body` | the file beside it with this creature's own paces, boxes, and clips with their lengths and marks: take those names from it |
-| `area` | only for one that guards a place and never leaves it: `{ "radius": 48, "under": 15 }`, a sphere round its home, down to 15 blocks under the surface; or `"free": 5` in place of `under`, for one that lives below and leaves the top 5. Whoever is outside is nobody to it, and it strolls to no place outside. Its edge holds it, and a `go_to` that leads out ends there with `no_way`. Only a command calls it out: give it a door home for then, by the distance to `home` |
+| `area` | only for one that guards a place and never leaves it: `{ "radius": 48, "under": 15 }`, a sphere round its home, down to 15 blocks under the surface; or `"free": 5` in place of `under`, for one that lives below and leaves the top 5. Whoever is outside is nobody to it, and it strolls to no place outside. Its edge holds it, and to a `go_to` that would lead out `going` is `no_way`. Only a command calls it out: give it a door home for then, by the distance to `home` |
 | `comes_back` | `"fresh"`: after its land was unloaded it begins at `start`, with full health, where it last stood well, or at home if that is blocked. Left out, it comes back as it was |
 | `start` | the state it begins in |
 | `numbers` | what the author may turn: `"grab_range": { "value": 3, "unit": "blocks", "says": "blocks off at which it grabs" }`. `unit` may be left out |

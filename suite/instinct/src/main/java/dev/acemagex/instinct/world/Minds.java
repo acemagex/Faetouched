@@ -234,7 +234,12 @@ public final class Minds {
         if (e.getLevel().isClientSide()) return;
         if (e.isDismounting()) return;
         if (of(e.getEntityBeingMounted()) != null && e.getEntityMounting() instanceof Mob) e.setCanceled(true);
-        if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);
+        if (of(e.getEntityMounting()) != null && refuses(of(e.getEntityMounting()), e.getEntityBeingMounted())) e.setCanceled(true);
+    }
+
+    /** What a creature with a mind does not board: a boat, which stops its goals. One with an area boards nothing, for it could be taken out. */
+    private static boolean refuses(final Life who, final Entity what) {
+        return what instanceof Boat || who.grown.tree().area != null;
     }
 
     /** Who holds them in its hand, or null. */
@@ -288,7 +293,7 @@ public final class Minds {
             if (Grip.seat(rider)) rider.discard(); // whoever sat there was in its hand as the world was last saved
             else if (rider instanceof Mob) rider.stopRiding();
         }
-        if (mob.getVehicle() instanceof Boat) mob.stopRiding();
+        if (mob.getVehicle() != null && refuses(life, mob.getVehicle())) mob.stopRiding();
         final Kept k = life.kept;
         if (k.loaded && life.grown.tree().fresh) {
             if (!((ServerLevel) mob.level()).isPositionEntityTicking(mob.blockPosition())) {
@@ -296,7 +301,12 @@ public final class Minds {
                 return;
             }
             mob.setHealth(mob.getMaxHealth());
-            final Vec3 back = new Stands(life).back();
+            final Stands stands = new Stands(life);
+            final Vec3 back = stands.back();
+            if (back == null && !stands.homeKnown()) {
+                arrived.add(mob);
+                return;
+            }
             if (back == null) LOG.warn("Instinct: {} ({}) can stand neither where it last stood nor near its home at {}: it stays where it is", mob.getType(), mob.getStringUUID(), k.home);
             else if (back.distanceTo(mob.position()) > 0.5) mob.teleportTo(back.x, back.y, back.z);
         }

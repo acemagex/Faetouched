@@ -207,7 +207,7 @@
     },
     {
       "name": "never-leaves",
-      "says": "neither its way nor a push takes a creature out of its area; only whoever calls it by command does",
+      "says": "neither its way, a push nor a cart takes a creature out over the edge of its area; only whoever calls it by command does",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
     },
     {

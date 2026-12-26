@@ -43,7 +43,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 
 `area_empty` 1, from a look for players every 10. `clear_ahead` 2. `ahead` 1: `open` on a straight way, `steep` within so many blocks of a steep stretch of one, `round` where the game's way-finding leads, or before the edge of what it means to cross. `crossing`, `stage`, `landed` 1. `my_turn`, `my_part`, `my_place`, `leader`, `group_size`, `helpers`, `leader_lost`, `since_call`, `dismissed` 1. `way_off` 10: the same place until it is nearly there, no way leads there, or a player has come nearer to it. `in_hand`, `hurt_by` 1. `wall_near` 20: the foot of the nearest wall so high that it can walk up to in a straight line, of the six nearest.
 
-**An area** is a sphere round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already; it strolls to no place outside, and no crossing lands there. **Its edge holds it,** whatever leads or pushes it out: the step over is taken back, and `going` is `no_way` for a second. Not so for one whom a command calls (`caller`), or who was called in and runs off; and one that is outside already walks as it likes.
+**An area** is a sphere round the creature's home, and its floor or roof goes with the surface over each place. Whoever is outside is nobody to `player_near`, even one it hunts already; it strolls to no place outside, and no crossing lands there. **It does not go out over its edge:** a way of the game's that leads out counts as none (`going` is `no_way`), though a longer one inside may be there, and a step or a push over the edge is taken back. It boards nothing that could carry it off. Not so for one whom a command calls (`caller`), or who was called in and runs off; and one that is outside already walks as it likes.
 
 **One that comes back `fresh`** is put where it last stood well: on dry ground out of harm, in its area, with room for the largest box of its body file. If that is blocked now it comes back at home, else at the nearest such place within 8 blocks of home; if there is none it stays where it is, and the log says so.
 
@@ -96,7 +96,7 @@ Each tick. With no player within 64 blocks, every tenth, unless it is in a state
 
 ## Saving
 
-The attachment `instinct:mind` holds the mind as the engine saves it, its world and home, what it was told and who called it. One that `comes_back: fresh` also keeps where it last stood on dry ground, and is healed and put there as its land loads. In another world it forgets every place it remembered.
+The attachment `instinct:mind` holds the mind as the engine saves it, its world and home, what it was told and who called it. One that `comes_back: fresh` also keeps where it last stood well, and is healed and [put back](#facts) as its land loads. In another world it forgets every place it remembered.
 
 ## When something goes wrong
 

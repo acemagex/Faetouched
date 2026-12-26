@@ -46,6 +46,11 @@ final class Stands {
         return Double.isNaN(y) || !land.room(at.x, y, at.z) || !life.inArea(there) ? null : there;
     }
 
+    /** Whether the land at its home can be looked at yet. */
+    boolean homeKnown() {
+        return land.known(life.kept.home);
+    }
+
     /**
      * Where it is to be as its land is back: where it last stood well, for as long as that holds; else at home; else at the
      * nearest place to it. Null where there is none.
@@ -55,11 +60,11 @@ final class Stands {
         final Vec3 stood = life.kept.stood;
         final Vec3 there = stood == null ? null : on(stood, 1);
         if (there != null) return there;
-        if (stood == null || !land.known(stood)) { // there is no word of it, or its land is not back: it stays, if it can
+        if (stood == null || !land.known(stood) || !homeKnown()) { // no word of it, or that land is not back: it stays, if it can
             final Vec3 here = on(life.mob.position(), 1);
             if (here != null) return here;
         }
-        for (final Vec3 step : NEAREST) {
+        if (homeKnown()) for (final Vec3 step : NEAREST) {
             final Vec3 near = on(life.kept.home.add(step), step.equals(Vec3.ZERO) ? 1 : 0.5);
             if (near != null) return near;
         }

@@ -2,6 +2,7 @@ package dev.acemagex.instinct.way;
 
 import java.util.Map;
 import java.util.function.DoubleSupplier;
+import java.util.function.IntFunction;
 
 /**
  * The land a creature keeps to: a sphere round its home, cut off by the surface. One that lives on the surface has it down to
@@ -24,6 +25,24 @@ public record Area(double x, double y, double z, double radius, double under, do
         if (!near(px, py, pz)) return false;
         final double top = surface.getAsDouble();
         return Double.isNaN(under) ? py < top - free : py >= top - under;
+    }
+
+    /**
+     * The last point by which a way leads out over its edge: one outside that follows on one inside, or its end. -1 for a way that
+     * does not, as one that comes in from outside.
+     *
+     * @param at the x, y and z of a point of the way
+     */
+    public int leaves(final int points, final IntFunction<double[]> at) {
+        boolean next = false;
+        for (int i = points - 1; i >= 0; i--) {
+            final double[] p = at.apply(i);
+            final boolean in = near(p[0], p[1], p[2]);
+            if (!in && i == points - 1) return i;
+            if (in && next) return i + 1;
+            next = !in;
+        }
+        return -1;
     }
 
     /** Whether a step leads out over its edge to one side. One straight down does not, however deep: nothing could hold who falls. */

@@ -749,6 +749,7 @@ final class Rows {
         s.run(() -> {
             for (int i = 0; i < 4; i++) sheep[i] = plot.put(EntityType.SHEEP, homes[i]);
         }).after(20, () -> {
+            place(plot, sheep[0], 6);
             place(plot, sheep[1], 14);
             place(plot, sheep[2], 21);
             place(plot, sheep[3], 28); // a block beyond its area
@@ -769,7 +770,7 @@ final class Rows {
             check(now[0] != sheep[0], () -> "it was only out of sight");
             check(state(now[0]).equals("calm"), () -> "it came back in " + state(now[0]));
             check(now[0].getHealth() == now[0].getMaxHealth(), () -> "it came back with " + now[0].getHealth() + " health");
-            check(now[0].position().distanceTo(plot.at(3)) < 0.6, () -> "it came back at " + now[0].position().subtract(plot.at(0)) + ", and last stood at 3");
+            check(now[0].position().distanceTo(plot.at(6)) < 0.6, () -> "it came back at " + now[0].position().subtract(plot.at(0)) + ", and last stood at 6");
             final List<String> wrong = new ArrayList<>(); // all three are told: each shows another fault
             for (int i = 1; i < 4; i++) {
                 final String where = " came back at " + now[i].position().subtract(plot.at(0));
@@ -976,6 +977,7 @@ final class Rows {
         }).after(20, () -> {
             check(state(pig[0]).equals("calm"), () -> "it sees one 10 blocks off, 2 beyond its area");
             p[0].player.setNoGravity(true);
+            p[0].player.setDeltaMovement(Vec3.ZERO); // one that stands is always about to fall
             p[0].player.teleportTo(plot.at(12).x, Y + 9, plot.at(12).z);
         }).after(20, () -> {
             check(state(pig[0]).equals("calm"), () -> "it sees one 8 blocks up and 3 aside, half a block beyond its area");
@@ -1009,12 +1011,18 @@ final class Rows {
         }).after(5, () -> {
             pig[0].moveTo(plot.at(9).x, Y + 1, plot.at(9).z + 5.5, -90, 0);
             minds.tell(pig[0], "go", true);
-        }).when("it to set out", 40, () -> state(pig[0]).equals("goes"), () -> { }).when("it to find no way", 200, () -> {
+        }).when("it to see that no way leads there inside", 200, () -> {
             inside.run();
             return state(pig[0]).equals("stuck");
         }, () -> {
-            check(pig[0].getZ() - plot.at(0).z > 6.5, () -> "it did not come near the edge, so this shows nothing: " + plot.say());
+            final net.minecraft.world.level.pathfinder.Path round = pig[0].getNavigation().createPath(p[0].player, 1);
+            check(round != null && round.canReach(), () -> "the game knows no way round, so this shows nothing: " + plot.say());
             minds.tell(pig[0], "go", false);
+            final Entity cart = EntityType.MINECART.create(plot.level);
+            cart.moveTo(plot.at(5));
+            plot.level.addFreshEntity(cart);
+            check(!pig[0].startRiding(cart, true), () -> "a cart may take it anywhere");
+            cart.discard();
             place(plot, pig[0], 16);
         }).after(3, () -> pig[0].setDeltaMovement(1.5, 0.4, 0)).when("it to land", 60, () -> {
             inside.run();

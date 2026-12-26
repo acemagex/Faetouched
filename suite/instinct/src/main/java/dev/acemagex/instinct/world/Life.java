@@ -20,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import org.jetbrains.annotations.Nullable;
@@ -40,8 +41,6 @@ public final class Life {
     private static final int FAULTS_WITHIN = 1200;
     /** Blocks in one tick beyond which it did not go there: something put it elsewhere. */
     private static final double STEP = 4;
-    /** Ticks for which its way counts as none once the edge of its area held it: longer than from one thought to the next. */
-    private static final int HELD = 2 * SELDOM;
 
     public final Mob mob;
     final Kept kept;
@@ -105,8 +104,9 @@ public final class Life {
     int asked;
     /** When a player was last in its area. */
     private int visited;
-    /** When the edge of its area last held it. */
-    private int edgeAt = -999;
+    /** The way of the game's that was last looked at, and the last point of it by which it leads out of its area; else -1. */
+    @Nullable private Path seen;
+    private int leaves;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
     @Nullable Float heading;
 
@@ -205,6 +205,7 @@ public final class Life {
     }
 
     private void feel() {
+        keepsIn(); // a piston moves it between two of its ticks
         final Vec3 now = mob.position();
         moved = now.subtract(last);
         speed = moved.length();
@@ -272,19 +273,32 @@ public final class Life {
         return area == null || area.holds(at.x, at.y, at.z, () -> level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)));
     }
 
-    /**
-     * The edge of its area holds it, whatever leads or pushes it out: a step over it is taken back, and its way ends there. Not
-     * one who is called by command, or runs off once it was sent away; nor one in a crossing, whose end lies inside.
-     */
+    /** The area whose edge holds it now, or null: not one who is called by command, or runs off once it was sent away. */
+    @Nullable
+    private Area holdsIt() {
+        return kept.leaves || someone(String.valueOf(kept.caller)) != null ? null : area();
+    }
+
+    /** Whether the game's way that it is on leads out of its area. */
+    private boolean leadsOut() {
+        final Path path = mob.getNavigation().getPath();
+        final Area area = path == null || path.isDone() ? null : holdsIt();
+        if (area == null || !area.near(mob.getX(), mob.getY(), mob.getZ())) return false;
+        if (path != seen) {
+            seen = path;
+            leaves = area.leaves(path.getNodeCount(), i -> new double[] {path.getNode(i).x + 0.5, path.getNode(i).y, path.getNode(i).z + 0.5});
+        }
+        return path.getNextNodeIndex() <= leaves;
+    }
+
+    /** The edge of its area holds it, whatever pushes or carries it out: a step over it is taken back. One in a crossing lands inside. */
     private void keepsIn() {
-        final Area area = area();
-        if (area == null || crossing != null || kept.leaves || mob.isPassenger() || someone(String.valueOf(kept.caller)) != null) return;
+        final Area area = crossing != null || mob.isPassenger() ? null : holdsIt();
+        if (area == null) return;
         final Vec3 now = mob.position();
         if (now.distanceTo(last) > STEP || !area.over(last.x, last.y, last.z, now.x, now.y, now.z)) return;
         mob.setPos(last.x, Math.max(last.y, now.y), last.z);
         mob.setDeltaMovement(0, mob.getDeltaMovement().y, 0);
-        mob.getNavigation().stop();
-        edgeAt = age;
     }
 
     private void live() {
@@ -660,7 +674,7 @@ public final class Life {
     String going() {
         for (final Tasks.Running r : running.values()) {
             final String is = r.going();
-            if (is != null) return age - edgeAt < HELD && !is.equals("arrived") ? "no_way" : is;
+            if (is != null) return is.equals("under_way") && leadsOut() ? "no_way" : is;
         }
         return "idle";
     }

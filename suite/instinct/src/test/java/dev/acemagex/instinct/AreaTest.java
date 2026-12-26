@@ -51,6 +51,21 @@ class AreaTest {
         }));
     }
 
+    private static int leaves(final double... x) {
+        return SURFACE.leaves(x.length, i -> new double[] {x[i], 64, 0});
+    }
+
+    @Test
+    void aWayLeadsOutByTheLastPointThatDoes() {
+        assertEquals(-1, leaves(0, 20, 47), "inside");
+        assertEquals(2, leaves(20, 47, 49, 50, 47, 20), "round outside, and in again");
+        assertEquals(4, leaves(47, 49, 47, 20, 49, 47), "out twice");
+        assertEquals(2, leaves(20, 47, 49), "to a place outside");
+        assertEquals(0, leaves(60), "straight to one");
+        assertEquals(-1, leaves(60, 50, 47, 20), "home from outside");
+        assertEquals(-1, leaves(), "no way at all");
+    }
+
     @Test
     void aStepOverTheEdgeIsOneToASide() {
         assertTrue(SURFACE.over(47.9, 64, 0, 48.2, 64, 0), "out");
