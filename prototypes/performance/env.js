@@ -14,7 +14,7 @@ const prism = path.resolve(main, '../..');
 function setting(key) {
   const f = path.join(main, 'instance.cfg');
   const l = fs.existsSync(f) && fs.readFileSync(f, 'utf8').split(/\r?\n/).find((x) => x.startsWith(key + '='));
-  return l ? l.slice(key.length + 1).trim() : null;
+  return l ? l.slice(key.length + 1).trim().replace(/^"(.*)"$/, '$1') : null; // Prism puts a value that holds an = in quotation marks
 }
 
 function fail(text) {

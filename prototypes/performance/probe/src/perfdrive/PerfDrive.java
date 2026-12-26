@@ -329,6 +329,9 @@ public class PerfDrive {
                 }
                 LOG.info("SCREEN {}", mc.screen == null ? null : mc.screen.getClass().getName());
             }
+            case "f3" -> { // f3 on|off: the debug screen, for a picture of what mods write there
+                if (mc.getDebugOverlay().showDebugScreen() != rest.equals("on")) mc.getDebugOverlay().toggleOverlay();
+            }
             case "window" -> {
                 switch (w[0]) {
                     case "hide" -> GLFW.glfwHideWindow(window);

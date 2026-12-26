@@ -88,6 +88,9 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
 | `allocations.txt` | nothing: Java's flight recorder counts who asks for memory over new land, known land and standing still. Then `JfrReport.java <file> alloc` |
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
+| `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, and the places of two forests in its log (`PLACE`) |
+| `far-look.txt` | nothing timed: pictures of far land with and without shaders, through a portal and back, and of trees far and near |
+| `far-fly.txt` | a far-land mod in and out, in separate runs: standing, new land, the way back, standing still |
 
 ```bash
 node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14

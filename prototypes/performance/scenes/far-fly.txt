@@ -1,0 +1,32 @@
+# A flight for pairs with and without a far-land mod: standing at the start, new land, the way back over it, standing still at the end.
+# --world far (from far-prepare.txt), at the author's settings, shaders as they have them. About 6 minutes. Read with collectors.js and pace.js.
+open far
+waitworld
+window active
+opt maxFps 260
+opt vsync off
+opt renderDistance 16
+opt simulationDistance 12
+fly on
+cmd execute in minecraft:overworld run tp @s -300 230 3000
+look 90 20
+settle 25
+sleep 20
+state start
+measure stand 30
+forward on
+sprint on
+measure newland 80
+shot newland
+look -90 20
+sleep 1
+measure known 60
+shot known
+forward off
+sprint off
+sleep 2
+measure still 30
+state end
+gc end
+sleep 2
+quit

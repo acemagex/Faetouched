@@ -1,0 +1,95 @@
+# A far-land mod seen with the whole pack: shaders on and off, a portal from both sides and the way back, the same trees far and near.
+# --world far (from far-prepare.txt), --set FOREST="x y z" --set TWILIGHT="x y z": places about 330 blocks north of a forest, 110 above it. No times are taken.
+open far
+waitworld
+window active
+opt hideGui on
+opt maxFps 60
+fly on
+shaders on
+cmd execute in minecraft:overworld run tp @s 1601.0 202 0.5
+look 0 5
+settle 60
+sleep 75
+state home
+shot 01-home-shaders
+look 90 8
+sleep 3
+shot 02-west-shaders
+shaders off
+sleep 12
+shot 03-west-plain
+f3 on
+opt hideGui off
+sleep 2
+shot 04-west-f3
+f3 off
+opt hideGui on
+look 0 5
+sleep 2
+shot 05-home-plain
+fly off
+forward on
+sleep 1.6
+forward off
+sleep 25
+state nether
+shot 06-nether-plain
+look 180 5
+sleep 4
+shot 07-nether-portal-plain
+shaders on
+sleep 12
+shot 08-nether-portal-shaders
+look 0 5
+sleep 2
+shot 09-nether-shaders
+look 180 5
+sleep 1
+forward on
+sleep 2.5
+forward off
+sleep 1
+state back
+shot 10-back-1s
+look 90 8
+sleep 20
+shot 11-back-west-shaders
+shaders off
+sleep 12
+shot 12-back-west-plain
+fly on
+cmd execute in minecraft:overworld run tp @s $FOREST
+look 0 18
+settle 90
+sleep 75
+state forest
+shot 13-forest-16
+opt renderDistance 6
+sleep 15
+shot 14-forest-6
+opt renderDistance 24
+settle 90
+sleep 10
+shot 15-forest-24
+opt renderDistance 16
+shaders on
+sleep 15
+shot 16-forest-shaders
+f3 on
+opt hideGui off
+sleep 2
+shot 17-forest-f3
+f3 off
+opt hideGui on
+cmd execute in minecraft:overworld run tp @s $TWILIGHT
+settle 90
+sleep 75
+state twilight
+shot 18-twilight-shaders
+opt renderDistance 6
+sleep 15
+shot 19-twilight-6
+gc look
+sleep 2
+quit

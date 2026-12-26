@@ -47,6 +47,7 @@ Only the file names were checked, not their contents.
 - [Iris](/mods/iris.md): compat code and an Iris mixin config; Iris is an optional dependency.[^meta][^jar]
 - [Sodium](/mods/sodium.md): compat code, Sodium mixin configs and a page in Sodium's settings screen. Sodium is declared optional, but the dependency's reason says Sodium or Embeddium is required for Chunks Fade In.[^meta][^jar]
 - Also has compat for Distant Horizons (installed but disabled), Embeddium, Monocle and Sable, which are not in the pack.[^jar]
+- **Beside Distant Horizons 3.5.0 the shaders fail** (3.0.30, seen 2026-12-25): switched off by `mod-enabled = false`, it still hands Iris an empty piece of far-land shader ([research](../../../reference/research/2026-12-25-distant-horizons.md#shaders)).
 
 # Test pack
 

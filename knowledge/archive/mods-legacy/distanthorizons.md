@@ -26,6 +26,10 @@ files: [../../../minecraft/config/DistantHorizons.toml]
 
 Removed by the author in his mod revamp of 2026-12-17: "I've finalized the mods for this version." This page describes the mod as it was at version 3.3.3, the last the pack had. Its jar and `.index` entry are gone, so the `jar` source no longer exists. It was already disabled (see "Why it's disabled").
 
+# Tried again: 3.5.0
+
+[Distant Horizons 3.5.0 with the whole pack](../../../reference/research/2026-12-25-distant-horizons.md) (2026-12-25, unfinished): the pack starts and joins with it, but Chunks Fade In makes the shaders fail beside it. It also has the settings for a first try and what the mod leaves in a world.
+
 # What it adds
 
 - Generates and renders simplified terrain beyond the normal view distance, so players can see much farther without a large performance cost.[^jar]
