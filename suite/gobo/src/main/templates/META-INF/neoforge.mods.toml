@@ -1,0 +1,49 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+# It registers nothing and sends nothing, so a server with it, or without it, takes players either way.
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+# 0.29.0 answers an editor of spell files (SpellFiles).
+[[dependencies.${mod_id}]]
+modId="heddle"
+type="required"
+versionRange="[0.29,)"
+ordering="AFTER"
+side="BOTH"
+
+# The editor that Gobo extends, and what its elements are part of. CLIENT: on a server Gobo does nothing.
+[[dependencies.${mod_id}]]
+modId="photon"
+type="required"
+versionRange="[2.2.14,)"
+ordering="AFTER"
+side="CLIENT"
+
+# The windows, menus and rows that Photon's editor is made of.
+[[dependencies.${mod_id}]]
+modId="ldlib2"
+type="required"
+versionRange="[2.2.52,)"
+ordering="AFTER"
+side="CLIENT"

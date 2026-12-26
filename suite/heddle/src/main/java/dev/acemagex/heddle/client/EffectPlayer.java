@@ -67,6 +67,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     private final LayeredEffects layered = new LayeredEffects(ClientConfig::effectSprites, new Handles(), spells);
     private final LiveEffects fromDisk = new LiveEffects(spells::read, this::changed);
     private final Preview preview = new Preview(layered, (at, scale) -> (fx, argb) -> photonAt(at, scale, fx, argb));
+    private final SpellFileService spellFiles = new SpellFileService(spells, this::liveFolders, () -> readLive(true));
     private boolean liveBegun;
     /** Why files were refused at the last live change: told again only for a file saved again, or for another reason. */
     private Map<ResourceLocation, String> whyBefore = Map.of();
@@ -195,8 +196,17 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
             fromDisk.stop();
             return;
         }
+        fromDisk.start(liveFolders());
+    }
+
+    private java.util.List<java.nio.file.Path> liveFolders() {
         final java.nio.file.Path game = Minecraft.getInstance().gameDirectory.toPath();
-        fromDisk.start(ClientConfig.liveEffectFolders().stream().map(game::resolve).toList());
+        return ClientConfig.liveEffectFolders().stream().map(game::resolve).toList();
+    }
+
+    /** For an editor of spell files (0.29.0). */
+    SpellFileService spellFiles() {
+        return spellFiles;
     }
 
     /** What Photon does for the layered effects, whose layers may be Photon's. */
