@@ -31,7 +31,7 @@
 
 - `suite/heddle/docs/index.md` (router, 5 KB): Canonical standalone technical documentation for Heddle (0.27.0), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**]
 
-- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
+- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.16.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
 
 ## Decisions Router
 
@@ -43,7 +43,7 @@
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 4 KB): Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 5 KB): Faetouched pack integration notes for Cantrip (0.16.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
 
 - `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 4 KB): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 
@@ -63,7 +63,7 @@
 
 ## Gameplay & Systems Routers (read index.md for leaves)
 
-- `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js]
+- `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned. [covers: suite/README.md, tools/suite.js]
 
 - `knowledge/gameplay/story/index.md` (router, 2 KB): The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.
 
@@ -77,7 +77,7 @@
 
 - `knowledge/gameplay/index.md` (router, 3 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 
-- `knowledge/gameplay/gases/index.md` (router, 5 KB): Live dual-form KubeJS gas engine (17 fluids + replaceable cloud blocks), 40 reactions, Create airflow, gear, Heddle medium bridge, and Phase 3a Effluvia link. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
+- `knowledge/gameplay/gases/index.md` (router, 5 KB): The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
 
 - `knowledge/gameplay/diegetic-ui/index.md` (router, 3 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.
 
@@ -115,7 +115,7 @@
 
 - `knowledge/technical/mbd2/index.md` (router, 2 KB): Factory machine design, KubeJS events, JSON-to-NBT generator format, NBT compound schemas, and Create kinetic machines for Multiblocked2 21.1.3.
 
-- `knowledge/technical/index.md` (router, 1 KB): Pack scripting APIs, Multiblocked2 formats, custom suite integration bridges, and curated third-party mod technical notes.
+- `knowledge/technical/index.md` (router, 2 KB): Pack scripting APIs, Multiblocked2 formats, custom suite integration bridges, and curated third-party mod technical notes.
 
 ## Vision Router
 

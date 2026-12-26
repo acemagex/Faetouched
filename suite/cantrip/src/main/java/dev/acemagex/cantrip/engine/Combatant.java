@@ -48,6 +48,14 @@ public interface Combatant {
 
     Vec3 position();
 
+    /** Whether a block is at most so far under its feet, or under what carries it. */
+    boolean groundWithin(double under);
+
+    /** The middle of its body, which what is aimed at it goes for. */
+    default Vec3 middle() {
+        return position();
+    }
+
     /** [contract 2.4] step 7: the game's own hurt with Cantrip's source. Returns what was taken and whether it died. */
     Taken receive(ResourceLocation element, int amount, CastRecord record, Vec3 impact);
 
