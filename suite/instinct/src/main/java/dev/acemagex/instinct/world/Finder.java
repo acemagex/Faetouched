@@ -3,6 +3,8 @@ package dev.acemagex.instinct.world;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Budget;
+import dev.acemagex.instinct.way.Floors;
+import dev.acemagex.instinct.way.Journey;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Search;
 import java.util.HashSet;
@@ -27,9 +29,11 @@ final class Finder {
     private static final long TURN = 30_000;
     /** Places looked at between two looks at the clock. */
     private static final int BIT = 10;
+    /** Places a look has seen before anybody sets out by it: in a crowd its first turn may come late, and nothing leads anywhere yet. A placeholder. */
+    private static final int FEW = 20;
 
     private final Map<ServerLevel, Land> lands = new IdentityHashMap<>();
-    private final LongSupplier clock;
+    private LongSupplier clock;
     private final Budget budget;
     /** Faults that were told already: one block that throws would be told of by every look that comes near it. */
     private final Set<String> told = new HashSet<>();
@@ -41,7 +45,12 @@ final class Finder {
     /** @param clock nanoseconds */
     Finder(final LongSupplier clock) {
         this.clock = clock;
-        budget = new Budget(clock, TURN);
+        budget = new Budget(() -> this.clock.getAsLong(), TURN);
+    }
+
+    /** For a row: another clock, or null for the real one. */
+    void clock(@Nullable final LongSupplier other) {
+        clock = other == null ? System::nanoTime : other;
     }
 
     Land land(final ServerLevel level) {
@@ -95,13 +104,19 @@ final class Finder {
     }
 
     /** A look for a way that goes on in each tick. */
-    final class Seek implements Budget.Looks {
+    final class Seek implements Budget.Looks, Journey.Look {
         final Land.View view;
-        private final Search search;
+        /** Null once it is done: it holds far more than its answer. */
+        @Nullable private Search search;
         private final double weight;
         private final BooleanSupplier far;
         private Search.Now now = Search.Now.LOOKS;
         private boolean broken;
+        private Route route;
+        private int looked;
+        /** Whether somebody asked for the best way so far, and that. */
+        private boolean asked;
+        @Nullable private Route soFar;
 
         private Seek(final Land.View view, final Body body, final Search.Ask ask, final double weight, final BooleanSupplier far) {
             this.view = view;
@@ -112,9 +127,13 @@ final class Finder {
 
         @Override
         public boolean go(final long nanos) {
-            if (broken) return true;
+            if (done()) return true;
             final long until = clock.getAsLong() + nanos;
             try {
+                if (asked && soFar == null && search.looked() >= FEW) { // as dear as a turn, so it is one
+                    soFar = search.route();
+                    return false;
+                }
                 view.renew(() -> clock.getAsLong() >= until);
                 do {
                     if (now == Search.Now.WANTS) {
@@ -122,6 +141,11 @@ final class Finder {
                         now = Search.Now.LOOKS;
                     } else now = search.work(BIT);
                 } while (now != Search.Now.DONE && clock.getAsLong() < until);
+                looked = search.looked();
+                if (now == Search.Now.DONE) {
+                    route = search.route();
+                    search = null;
+                }
             } catch (final RuntimeException | LinkageError ex) { // another mod's block may throw as it is asked for its shape
                 broke(ex);
             }
@@ -132,6 +156,7 @@ final class Finder {
         private void broke(final Throwable ex) {
             if (told.add(ex.toString())) LOG.error("Instinct: a look for a way broke off; told once", ex);
             broken = true;
+            search = null;
         }
 
         @Override
@@ -149,21 +174,47 @@ final class Finder {
             }
         }
 
-        boolean done() {
+        @Override
+        public boolean done() {
             return broken || now == Search.Now.DONE;
         }
 
-        /** What it found; before it is done the first steps toward the nearest place so far, which costs as much as a turn. Null where it broke off. */
+        /** What it found; null before it is done, and where it broke off. */
+        @Override
         @Nullable
-        Route route() {
-            return broken ? null : search.route();
+        public Route route() {
+            return route;
+        }
+
+        /** The first steps toward the nearest place so far. The first call asks for them, and they are there after its next turn. */
+        @Override
+        @Nullable
+        public Route soFar() {
+            asked = true;
+            return soFar;
+        }
+
+        @Override
+        public Floors land() {
+            return view.map;
+        }
+
+        @Override
+        public void give(final int... cube) {
+            view.give(cube);
+        }
+
+        @Override
+        public void renew() {
+            view.renew(() -> false);
         }
 
         int looked() {
-            return search.looked();
+            return looked;
         }
 
-        void stop() {
+        @Override
+        public void stop() {
             budget.remove(l -> l == this);
         }
     }

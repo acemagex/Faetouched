@@ -297,7 +297,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         for (final Tree.State s : tree.states.values()) {
             for (final Tree.TaskSpec k : s.tasks) if (!Tasks.known(k.type)) out.add("states." + s.name + ".do: \"" + k.type + "\" cannot be done in the game yet");
             for (final Map.Entry<String, Object> h : s.holds.entrySet()) {
-                final String no = Aspects.cannot(h.getKey(), h.getValue());
+                final String no = Aspects.cannot(h.getKey(), h.getValue(), tree.body);
                 if (no != null) out.add("states." + s.name + ".while." + h.getKey() + ": " + no);
             }
         }

@@ -31,5 +31,6 @@ The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.inst
 | [groups.md](groups.md) | reference | creatures that hunt together, and one that calls others in |
 | [engine.md](engine.md) | reference | the tick's order, saving and reloading, the host's seams, the packages |
 | [way-finding.md](way-finding.md) | reference | how a body finds and follows a way, what the game must hand over, what is not built |
+| [way-finding-walk.md](way-finding-walk.md) | reference | how a creature goes by it: on the best way so far, until it knows better; and what it can't do yet |
 | [not-built.md](not-built.md) | reference | what is decided for these creatures and not built, and what happens until then |
 | [way-finding-cost.md](way-finding-cost.md) | reference | what way-finding costs on a real server, and how to measure it again |
