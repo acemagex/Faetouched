@@ -96,7 +96,7 @@ public final class Follower {
     private double yaw;
     private double course;
     private double pace;
-    /** The room over the ground where it is and where it goes next, in blocks. */
+    /** The room it has where it is, which may be in the air, and over the ground where it goes next, in blocks. */
     private double room;
 
     // where it aims
@@ -168,15 +168,17 @@ public final class Follower {
         return pace;
     }
 
-    /** The pace whose box it takes there: the highest that fits under the roof, of those as fast as it goes. So nobody stoops for going slowly. */
+    /** The pace whose box it takes there: the highest that fits under the roof, of those as fast as it goes, so nobody stoops for going slowly; the lowest if none fits. */
     public Body.Pace pose() {
         Body.Pace fits = null;
+        Body.Pace low = body.paces.get(0);
         for (int i = 0; i < going.paces(); i++) { // from the slowest
             final Body.Pace p = body.paces.get(i);
+            if (p.high() < low.high()) low = p;
             if (p.high() > room + 1e-6) continue;
             if (fits == null || fits.speed() < pace - 1e-6 || p.high() > fits.high()) fits = p;
         }
-        return fits == null ? body.paces.get(0) : fits;
+        return fits == null ? low : fits;
     }
 
     public Why why() {
@@ -396,7 +398,7 @@ public final class Follower {
             wants = sweep.wants;
             return feet;
         }
-        room = (sweep.roof - (double) sweep.top) / 16;
+        room = sweep.roof / 16.0 - Math.max(y, sweep.top / 16.0);
         return sweep.top;
     }
 

@@ -29,5 +29,7 @@ public final class TestPack {
             throw new IllegalStateException("a planned fault");
         });
         new Rows(minds).register(game);
+        WayRows.register(game);
+        new WayCost().register(game);
     }
 }

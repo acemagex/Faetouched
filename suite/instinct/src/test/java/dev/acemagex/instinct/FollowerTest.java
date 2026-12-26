@@ -99,6 +99,19 @@ class FollowerTest {
         assertTrue(Math.abs(w.trip.z - 24) < 0.3, "it strayed to " + w.trip.z);
     }
 
+    @Test
+    void inTheAirItTakesABoxForTheRoomItHasThere() {
+        final Walk w = new Walk(SearchTest.flat((x, y, z) -> y < GROUND + 5 ? 9 : Floors.SOLID), LESHY, ask(8, 24, 40, 24), 90);
+        w.follower.tick(8, GROUND, 24, 90);
+        assertEquals("walk", w.follower.pose().name(), "it turns on the spot, with room to stand up");
+        w.follower.tick(8, GROUND + 0.4, 24, 90);
+        assertEquals("jog", w.follower.pose().name(), "a little over the ground");
+        w.follower.tick(8, GROUND + 1.2, 24, 90);
+        assertEquals("sprint", w.follower.pose().name(), "well over it");
+        w.follower.tick(8, GROUND + 1.7, 24, 90);
+        assertEquals("sprint", w.follower.pose().name(), "with room for none of them, the lowest");
+    }
+
     /** A corridor two wide with a corner: along x, then along z. */
     private static final Lands.Drawn CORNER = SearchTest.flat((x, y, z) -> y < GROUND || y >= GROUND + 6 || x >= 6 && x < 32 && z >= 9 && z < 11 || x >= 30 && x < 32 && z >= 9 && z < 40 ? 9 : Floors.SOLID);
 
