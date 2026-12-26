@@ -8,6 +8,7 @@ import dev.acemagex.heddle.api.RuleTypes;
 import dev.acemagex.instinct.core.Checker;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.Vocabulary;
+import dev.acemagex.instinct.core.group.Group;
 import dev.acemagex.instinct.core.json.Json;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -27,6 +28,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -38,6 +40,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     public static final String FOLDER = "instinct";
     private static final String TREE = ".tree.json";
     private static final String DECLARES = ".declares.json";
+    private static final String GROUP = ".group.json";
     private static final Logger LOG = LogUtils.getLogger();
 
     /** A tree that runs, and the texts it was read from: its own, and by name those beside it that it was read with. */
@@ -52,6 +55,22 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         }
     }
 
+    /** A group that is in force, and the texts it was read from: two of the same texts are the same. */
+    public record Grouped(ResourceLocation file, Group group, String text, Map<String, String> beside) {
+        @Override
+        public boolean equals(final Object o) {
+            return o instanceof Grouped g && file.equals(g.file) && text.equals(g.text) && beside.equals(g.beside);
+        }
+
+        @Override
+        public int hashCode() {
+            return file.hashCode();
+        }
+    }
+
+    private Map<ResourceLocation, Grouped> groupFiles = Map.of();
+    /** By each kind of creature that may belong to one. */
+    private Map<String, Grouped> groups = Map.of();
     private Map<ResourceLocation, Grown> byFile = Map.of();
     private volatile Map<ResourceLocation, Grown> byCreature = Map.of();
     private final Runnable after;
@@ -69,6 +88,8 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     void clear() {
         byFile = Map.of();
         byCreature = Map.of();
+        groupFiles = Map.of();
+        groups = Map.of();
         files = Map.of();
     }
 
@@ -76,6 +97,10 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     public Grown of(final EntityType<?> type) {
         final Map<ResourceLocation, Grown> now = byCreature;
         return now.isEmpty() ? null : now.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+    }
+
+    Map<String, Grouped> groups() {
+        return groups;
     }
 
     public List<Grown> all() {
@@ -129,9 +154,77 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         }
         byFile = grown;
         byCreature = Map.copyOf(creatures);
-        LOG.info("Instinct: {} tree(s) loaded, {} refused", grown.size(), told.size());
+        groups(files, told);
+        LOG.info("Instinct: {} tree(s) and {} group(s) loaded, {} refused", grown.size(), groupFiles.size(), told.size());
         after.run();
         return told;
+    }
+
+    /** The groups of these files, as with trees: one with a fault is refused whole, and what it said before goes on. */
+    private void groups(final Map<ResourceLocation, String> files, final List<String> told) {
+        final Map<ResourceLocation, Grouped> read = new LinkedHashMap<>();
+        final Map<String, Grouped> kinds = new LinkedHashMap<>();
+        for (final Map.Entry<ResourceLocation, String> e : new TreeMap<>(files).entrySet()) {
+            final ResourceLocation file = e.getKey();
+            if (!file.getPath().endsWith(GROUP)) continue;
+            final String folder = file.getPath().substring(0, file.getPath().lastIndexOf('/') + 1);
+            final Map<String, String> beside = new TreeMap<>();
+            final Group.Result r = Group.check(e.getValue(), name -> {
+                final ResourceLocation at = ResourceLocation.tryBuild(file.getNamespace(), folder + name);
+                final String found = at == null ? null : files.get(at);
+                if (found != null) beside.put(name, found);
+                return found;
+            });
+            final List<String> faults = new ArrayList<>(r.errors());
+            if (r.group() != null) {
+                for (final String k : r.group().kinds()) {
+                    final ResourceLocation id = ResourceLocation.tryParse(k);
+                    if (id == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(id)) faults.add("members." + k + ": there is no such creature in this game");
+                    if (kinds.containsKey(k)) faults.add("members." + k + ": belongs to a group already: " + kinds.get(k).file());
+                }
+            }
+            Grouped g = faults.isEmpty() ? new Grouped(file, r.group(), e.getValue(), beside) : null;
+            if (g == null) {
+                final Grouped before = groupFiles.get(file);
+                if (before != null && before.group().kinds().stream().noneMatch(kinds::containsKey)) g = before;
+                final String text = file + " is refused" + (g != null ? ", and its creatures go on by what it said before" : "") + ":\n  " + String.join("\n  ", faults);
+                LOG.error("Instinct: {}", text);
+                told.add(text);
+            }
+            if (g == null) continue;
+            read.put(file, g);
+            for (final String k : g.group().kinds()) kinds.put(k, g);
+        }
+        for (final Grown t : byCreature.values()) {
+            final Grouped g = kinds.get(t.creature().toString());
+            for (final Tree.State s : t.tree().states.values()) {
+                for (final Tree.TaskSpec k : s.tasks) {
+                    if (!k.type.equals("summon")) continue;
+                    if (g == null || !g.group().kinds().contains(called(k).toString()) || !byCreature.containsKey(called(k))) LOG.warn("Instinct: {} calls in {}, which has no tree, or is in no group with it: nobody comes", t.file(), called(k));
+                }
+            }
+            if (g == null) continue;
+            for (final String a : attacks(t.tree())) {
+                if (g.group().attack(t.creature().toString(), a) == null) LOG.warn("Instinct: {} asks for its turn to \"{}\", which {} does not name for it: it always has it", t.file(), a, g.file());
+            }
+        }
+        groupFiles = read;
+        groups = Map.copyOf(kinds);
+    }
+
+    /** The kind of creature that a `summon` calls in, or null where the game has none of that name. */
+    @Nullable
+    private static ResourceLocation called(final Tree.TaskSpec summon) {
+        final ResourceLocation id = ResourceLocation.tryParse(String.valueOf(summon.settings.get("kind")));
+        return id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id) ? id : null;
+    }
+
+    /** The attacks a tree asks for a turn to. */
+    private static Set<String> attacks(final Tree tree) {
+        final Set<String> out = new LinkedHashSet<>();
+        for (final Json.Obj f : tree.facts.values()) if ("my_turn".equals(f.get("type"))) out.add(String.valueOf(f.get("attack")));
+        for (final Tree.State s : tree.states.values()) for (final Tree.TaskSpec k : s.tasks) if (k.type.equals("hold_turn")) out.add(String.valueOf(k.settings.get("attack")));
+        return out;
     }
 
     /** Heddle's rule names and every mod's that registered with it, as a tree may write them. */
@@ -182,12 +275,20 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
                 (kind.equals("condition") ? rules0.condition(json).error() : rules0.quantity(json).error()).ifPresent(e -> faults.add("facts." + f.getKey() + "." + kind + ": " + e.message()));
             }
         }
+        for (final Tree.State s : r.tree().states.values()) {
+            for (final Tree.TaskSpec k : s.tasks) {
+                if (k.type.equals("summon") && called(k) == null) faults.add("states." + k.at + ".kind: there is no creature " + k.settings.get("kind") + " in this game");
+                if (!k.type.equals("hit") || k.settings.get("then") == null) continue;
+                HeddleApi.rules(registries).outcome(JsonParser.parseString(Json.write(k.settings.get("then")))).error().ifPresent(e -> faults.add("states." + k.at + ".then: " + e.message()));
+            }
+        }
         return faults.isEmpty() ? new Grown(file, creature, r.tree(), text, beside) : null;
     }
 
     /** What the tree asks for that the shelf names and the game side does not do yet. */
     static List<String> cannot(final Tree tree) {
         final List<String> out = new ArrayList<>();
+        if (!attacks(tree).isEmpty() && tree.states.values().stream().noneMatch(s -> s.holds.containsKey("hunts"))) out.add("states: it asks for its turn, and no state says whom it \"hunts\": in a group it would never have it");
         for (final Map.Entry<String, Json.Obj> f : tree.facts.entrySet()) {
             final String type = String.valueOf(f.getValue().get("type"));
             if (Boolean.TRUE.equals(tree.vocabulary.facts().get(type).get("own"))) continue;

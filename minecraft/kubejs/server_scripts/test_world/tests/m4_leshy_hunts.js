@@ -81,6 +81,7 @@ TEST_WORLD_TESTS['M4'] = {
       mob.setBodyYaw(-90)
       mob.setYHeadRot(-90)
       level.addFreshEntity(mob)
+      Mind.tell(mob, 'alone', true) // it calls no hounds: M12 has those
     }
     function here(c) { return run('positioned ' + Number(mob.getX()).toFixed(1) + ' 151 ' + Number(mob.getZ()).toFixed(1) + ' run leshy ' + c) }
 
@@ -118,18 +119,18 @@ TEST_WORLD_TESTS['M4'] = {
         if (order[order.length - 1] != s) { order.push(s); held = 0 }
         var pace = s.split('.')[1]
         if (++held > 6 && seen[pace] != null) { seen[pace].push(leshyMotion(mob).speed); boxes[pace] = high() }
-      }, function () { return state() == 'hunt.caught' }, function (there, n) {
+      }, function () { return state() == 'gore' }, function (there, n) {
         data.hunts = { ticks: n, order: order.join(' '), boxes: boxes, gap: Number(mob.distanceToEntity(me.player)) }
         check('hunts', function () {
-          if (!there || !/hunt\.walk hunt\.jog hunt\.sprint hunt\.caught$/.test(order.join(' '))) return order.join(' ')
+          if (!there || !/hunt\.walk hunt\.jog hunt\.sprint gore$/.test(order.join(' '))) return order.join(' ')
           var low = Math.min.apply(null, seen.sprint), want = Number(LeshyPaces.sprint.blocksPerTick), most = Math.max.apply(null, seen.sprint)
           data.hunts.sprint = [seen.sprint.length, low, most]
           if (seen.sprint.length < 15 || most > want * 1.03 || seen.sprint[seen.sprint.length - 1] < want * 0.97) return 'it sprints at ' + low.toFixed(4) + ' to ' + most.toFixed(4) + ' in ' + seen.sprint.length + ' ticks'
           if (Math.abs(boxes.sprint - 3.4) > 0.01) return 'on all fours it is ' + boxes.sprint.toFixed(2) + ' high'
-          return data.hunts.gap < 4 ? true : 'it caught them ' + data.hunts.gap.toFixed(1) + ' blocks off'
-        }, 'a player 27 blocks off: it walks, jogs, sprints at its clip\'s pace with the low box, and stands over them')
+          return data.hunts.gap < 9.6 && data.hunts.gap > 8.4 ? true : 'it gores ' + data.hunts.gap.toFixed(1) + ' blocks off'
+        }, 'a player 27 blocks off: it walks, jogs, sprints at its clip\'s pace with the low box, and gores (M7 has the rest)')
         mode('creative')
-        watch(20, nothing, function () { return /^calm/.test(state()) }, function (calm) {
+        watch(60, nothing, function () { return /^calm/.test(state()) }, function (calm) {
           check('creative', function () { return calm ? true : 'it is in ' + state() }, 'it lets go of a player it cannot hurt')
           stay()
         })
@@ -145,6 +146,7 @@ TEST_WORLD_TESTS['M4'] = {
         if (n > 12 && !/^calm/.test(state())) odd = state()
       }, function () { return false }, function () {
         here('auto')
+        Mind.tell(mob, 'alone', true) // auto lets it howl again too, and that is M12's
         watch(30, nothing, function () { return /^hunt/.test(state()) }, function (hunts) {
           check('stay, auto', function () { return odd == '' && hunts ? true : 'told to stay it went to "' + odd + '"; let go it is in ' + state() }, 'told to stay it hunts nobody; let go again it does')
           shown()

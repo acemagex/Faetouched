@@ -1,0 +1,2 @@
+# The placeholder hound (issue 45): the entity type registered by minecraft/kubejs/startup_scripts/faetouched_hound.js, with no spawn egg
+faetouched:hound

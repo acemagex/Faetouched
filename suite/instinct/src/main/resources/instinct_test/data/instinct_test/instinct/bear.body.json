@@ -1,0 +1,30 @@
+{
+  "note": "The body of the test creature that leads and calls others in: clips no model has, and two legs with a gap between them.",
+  "paces": {
+    "still": 0,
+    "walk": 0.08,
+    "run": 0.2
+  },
+  "boxes": {},
+  "front": [0.2, 0.7],
+  "clips": {
+    "bite": {
+      "ticks": 14,
+      "marks": {
+        "snap": 8,
+        "snap_end": 10
+      }
+    },
+    "howl": {
+      "ticks": 24,
+      "marks": {}
+    },
+    "gore": {
+      "ticks": 30,
+      "marks": {
+        "hook": 18,
+        "hook_end": 20
+      }
+    }
+  }
+}

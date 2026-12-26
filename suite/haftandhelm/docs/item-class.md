@@ -12,7 +12,7 @@ covers:
 
 # The item class
 
-`dev.acemagex.haftandhelm.api.item.WearingItem` is a tool whose parts wear and which nothing uses up. The mod registers no item of its own. A pack registers each one, under its own ID, and names it in a [tool file](data-files.md):
+`dev.acemagex.haftandhelm.api.item.WearingItem` is a tool whose parts wear and which nothing uses up. For what is worn on a body there is `WearingArmor`: [Armour](armour.md). The mod registers no item of its own. A pack registers each one, under its own ID, and names it in a [tool file](data-files.md):
 
 ```js
 event.createCustom('mypack:axe', function () {
@@ -42,9 +42,9 @@ In the stack's component `haftandhelm:wear`, by the part's place: `{"edge": {"we
 
 | Command | Level | Returns | What |
 |---|---|---|---|
-| `/haftandhelm list` | 0 | tool files | The parts, tools, mends and causes loaded, and each refused file with its reason |
-| `/haftandhelm held` | 0 | parts | Each part of the held tool, its state, its wear, the metal it has lost and its marks |
-| `/haftandhelm wear <part> <amount>` | 2 | 1 if it has that part | Wears that part of the held tool; below 0 mends it |
+| `/haftandhelm list` | 0 | tool files | The parts, tools, pieces, builds, mends and causes loaded, and each refused file with its reason |
+| `/haftandhelm held` | 0 | parts | Each part of the held tool or garment, its state, its wear, the metal it has lost and its marks, and the pieces it is made of |
+| `/haftandhelm wear <part> <amount>` | 2 | 1 if it has that part | Wears that part of the held tool or garment; below 0 mends it |
 
 ## What other mods make of it
 

@@ -8,11 +8,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +65,13 @@ final class StandIn {
         }
     }
 
+    /** Past the three seconds in which the game lets nothing hurt one who has just joined, and with what they wear counted, but not worn by a second gone by. */
+    void settles() {
+        for (int i = 0; i < 60; i++) player.tick();
+        player.tickCount = 1;                                                              // the level counts, not the player: it stands at 0, as at each full second
+        tick(1);
+    }
+
     /** The next look at what they have lying on benches, and one at which they are told of no room. */
     void looks() {
         player.tickCount = 99;
@@ -67,11 +79,16 @@ final class StandIn {
         tick(1);
     }
 
-    /** The lines shown over the hotbar since the last time. */
+    /** The first words of a line in the tooltip's dark grey, which is lost over the world. */
+    static Optional<String> dark(final Component line) {
+        return line.visit((style, text) -> TextColor.fromLegacyFormat(ChatFormatting.DARK_GRAY).equals(style.getColor()) ? Optional.of(text) : Optional.empty(), Style.EMPTY);
+    }
+
+    /** The lines shown over the hotbar since the last time, and of one that is not to be read there, that it is not. */
     List<String> told() {
         final List<String> out = new ArrayList<>();
         for (Object sent = channel.readOutbound(); sent != null; sent = channel.readOutbound()) {
-            if (sent instanceof ClientboundSystemChatPacket line && line.overlay()) out.add(line.content().getString());
+            if (sent instanceof ClientboundSystemChatPacket line && line.overlay()) out.add((dark(line.content()).isPresent() ? "in the dark: " : "") + line.content().getString());
         }
         return out;
     }

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "name": "Fine edge",
+  "states": [
+    { "id": "keen", "name": "keen", "from": 0 },
+    { "id": "worn", "name": "worn", "from": 20 },
+    { "id": "dull", "name": "dull", "from": 40, "fault": true }
+  ],
+  "most": 60
+}
