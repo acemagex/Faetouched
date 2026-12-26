@@ -219,7 +219,8 @@ const SUITE_MODS = [
   // server Gobo does nothing.
   { id: 'gobo', name: 'Gobo', requires: ['heddle'], optional: {}, compileAgainst: ['photon', 'ldlib2'], license: 'GPL-3.0-only',
     requiresOutside: { photon: { prefixes: ['com/lowdragmc/photon/'], clientPrefixes: ['com/lowdragmc/photon/'] },
-      ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'] } },
+      // taffy and yoga: the layout libraries nested in LDLib2's jar that LDLib2's own signatures name
+      ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } },
     notInstalled: 'the author has not seen it yet' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
