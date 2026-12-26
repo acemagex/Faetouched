@@ -90,7 +90,9 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
 | `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, and the places of two forests in its log (`PLACE`) |
 | `far-look.txt` | nothing timed: pictures of far land with and without shaders, through a portal and back, and of trees far and near |
-| `far-fly.txt` | a far-land mod in and out, in separate runs: standing, new land, the way back, standing still |
+| `far-trees.txt` | nothing timed: trees of four mods from one spot each, made far, near, and seen far |
+| `far-fly.txt` | a far-land mod in and out, in separate runs: a real glide over new land at 33 and 45 blocks a second, back over it, standing |
+| `far-fill.txt`, `far-settings.txt` | far land made while the player stands; then five settings of Distant Horizons in turn over it. Written by `make-far.js` |
 
 ```bash
 node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14

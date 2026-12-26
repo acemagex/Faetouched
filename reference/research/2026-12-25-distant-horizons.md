@@ -16,8 +16,7 @@ Seen: Iris tried five times to build the shaders, for the overworld and the Neth
 
 The trace leads through `DHTerrainTransformer.handler$can000$chunksfadein$modifyTransform`. Read in the class `DHTerrainTransformerMixin` of `chunksfadein-neoforge-3.0.30-1.21.jar`: it adds pieces of code to the far-land shader without asking whether the mod is on, while the code that writes those pieces (`FadeShader`) does ask. The pack has `mod-enabled = false` in `chunksfadein.properties`, so a piece comes out empty, and Iris' reader fails on an empty piece.
 
-- **Likely mend:** take the jar out. The mod is off in the pack anyway. **Not proven:** the client without it was withdrawn before it started.
-- **Other ways, untried:** turn the mod on, or a fix of ours that skips the hook while it is off.
+- **Mend:** Faetouched Fixes 1.28.0 (`chunksfadein_far_land_shaders`), not yet proven when this was written. Taking the jar out was never tried: that client was withdrawn before it started.
 - Iris issue 3346 (shaders fail beside DH 3.3.0) is another fault, reported as mended in DH 3.3.1. Issue 3352 (the first shader build of a session doesn't know that DH is there, until R is pressed) was reported for Minecraft 1.21.11 and is still to be looked for here.
 
 ## Settings for a first try
@@ -45,20 +44,38 @@ The trace leads through `DHTerrainTransformer.handler$can000$chunksfadein$modify
 
 - Merge request 85 ("Add immersive portals support") was closed, not merged. DH has a small answer of its own: `MixinImmersivePortalsRenderStates` keeps the player's real world and camera, and `AbstractImmersivePortalsAccessor` stops far land from being drawn while a portal's view is drawn.
 - So land of the wrong dimension is not expected, and far land through a portal is not possible. Seen in the log: "Immersive Portals detected: some DH features will be disabled or may only partially function." How it looks is untested.
-- The run also had Immersive Portals' own errors in the Nether ("Chunk loading failure", "Reset the client stable timer"). Whether they come without DH too is unknown: there is no run to compare with.
+- The run also had Immersive Portals' own errors in the Nether ("Chunk loading failure", "Reset the client stable timer"). They come without DH too: the author's own log from before it has 134 lines of "Chunk loading failure".
 
 ## World generation
 
-- **Unium:** "Distant Horizons is installed: C2ME keeps the chunk scheduling, Unium only adds its fixes" (seen). Its climate memory, waiting-free flight and loading ahead are off then, whatever DH's own settings are. A fix of ours could bring some back. Not measured.
+- **Unium:** "Distant Horizons is installed: C2ME keeps the chunk scheduling, Unium only adds its fixes" (seen). What single player loses by that, whatever DH's own settings are: the climate memory (a surface biome lookup took 48.0 µs without it and 13.5 to 14.3 µs with it, 2026-12-16) and some 45 small shortcuts. It does **not** lose loading ahead (`prefetch`), which never runs beside C2ME, nor anything for Elytra and wings: Unium's wait-free flight is only for creative and spectator flying (`FlightZone.qualifies`). An older Unium with 21 of the shortcuts [showed no measurable gain](../../knowledge/archive/v1-snapshots/mods/unium.md) in single player. Unium 2.1 has no switch to keep them beside DH (2.0 had `-Dunium.distantHorizonsMode`). Not measured.
 - **C2ME:** DH's quick surface generator can't use C2ME's compiled land formulas (`ClassCastException: DhCachedFunction cannot be cast to IFastCacheLike`). It catches this and says "falling back to slower uncached version". Seen once at the start of the overworld.
 - **Twilight Forest:** `UndergroundPlantFeature` failed once on a DH thread (a neighbouring chunk was missing). DH logged it and went on.
 - **Structurify:** C2ME issue 609 is about `/locate` beside DH: its overlap check makes the threads wait for each other. Slow, not stuck; closed as not C2ME's.
 - DH stops generating while the camera moves fast, while the chunk builder's queue is over 1,000, and while the server is behind.
 - **Trees, as read:** DH asks for a block's shift only at one fixed place, so our leaning trees should stand upright far off. Dynamic Trees' own features should run in `FEATURES`. Neither was seen yet.
 
+## At flying speed, as read
+
+| How | Blocks a second, level or nearly |
+|---|---|
+| Hang glider | about 13 |
+| Creative, sprinting | 21.6 |
+| Icarus' wings, height held (looking 5 degrees up) | 26 |
+| Rockets | 33 |
+| Icarus' wings, looking straight ahead (sinks 2.7) | 40 |
+| Icarus' wings, diving at 20 to 40 degrees | 49 to 55 |
+
+Worked out from the game's gliding formula with each mod's push, not measured.
+
+- **DH stops making far land above 20 blocks a second** (`pauseIfMovingQuickly`, `ThreadPoolUtil.cameraMovingFast`), and stops passing on changes too. So at every real flying speed it makes nothing new, and the far edge of what exists comes nearer. The work comes back on landing.
+- What can cost while flying is therefore: drawing the far land, building its pieces anew as the player moves, reading them from the database, turning each new real chunk into far land, and what Unium no longer does.
+- **Settings that bear on that:** distance, horizontal and vertical quality, generation on or off, and how far the second, dear pass of generation reaches (`surfaceRegenMaxDistancePercent`). Threads don't, since they are overruled. The graphics card pays for transparency, ambient occlusion and block models.
+- Distance, quality and generation can be changed while the game runs, through DH's programming interface (`DhApi.Delayed.configs`).
+
 ## Still to do
 
-On the updated pack, as one start with it and one without: shaders without Chunks Fade In; far land before, through and after a portal; trees far and near; the same flight timed; memory of Java and of the graphics card; a world opened after the mod is removed. Scenes: `prototypes/performance/scenes/far-prepare.txt`, `far-look.txt`, `far-fly.txt`.
+On the updated pack, as one start with it and one without: shaders with the mend; far land before, through and after a portal; trees far and near; the same flight timed; memory of Java and of the graphics card; a world opened after the mod is removed. Scenes: `prototypes/performance/scenes/far-prepare.txt`, `far-look.txt`, `far-trees.txt`, `far-fly.txt`, `far-fill.txt`, `far-settings.txt`.
 
 ## Sources
 

@@ -7,11 +7,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,6 +64,7 @@ public class PerfDrive {
     private float spin;
     private long spinLast;
     private Recording jfr;
+    private double glide, glideHeight;
     private boolean measuring;
 
     public PerfDrive() throws Exception {
@@ -147,6 +150,7 @@ public class PerfDrive {
             mc.player.getAbilities().flying = true;
             mc.player.onUpdateAbilities();
         }
+        if (glide > 0 && mc.player != null) glide(mc.player);
         if (mc.getOverlay() != null) return;
         if (wait > 0) {
             wait--;
@@ -174,6 +178,77 @@ public class PerfDrive {
             pc++;
             tries = 0;
         }
+    }
+
+    /**
+     * Real gliding on an Elytra in survival, at an even speed and height, the way the player looks. Creative flying is no stand-in for it:
+     * Unium and others treat the two differently. The speed is set after each of the player's ticks, the game's own gliding goes on top.
+     */
+    private void glide(LocalPlayer p) {
+        if (!p.isFallFlying()) {
+            // the server puts the Elytra on; until then, and on the ground, this is refused
+            if (!p.getAbilities().mayfly && p.tryToStartFallFlying()) {
+                p.connection.send(new ServerboundPlayerCommandPacket(p, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+                LOG.info("GLIDING from {}", p.position());
+            }
+            if (!p.isFallFlying()) return;
+        }
+        double yaw = Math.toRadians(p.getYRot()), v = glide / 20, up = Math.max(-0.5, Math.min(0.5, (glideHeight - p.getY()) * 0.2)) + 0.02;
+        p.setDeltaMovement(-Math.sin(yaw) * v, up, Math.cos(yaw) * v);
+    }
+
+    /** One of Distant Horizons' settings through its own programming interface: it applies at once, and the file is left alone. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void distantHorizons(String name, String value) throws Exception {
+        String[] path = switch (name) {
+            case "distance" -> new String[]{"graphics", "chunkRenderDistance"};
+            case "quality" -> new String[]{"graphics", "horizontalQuality"};
+            case "vertical" -> new String[]{"graphics", "verticalQuality"};
+            case "rendering" -> new String[]{"graphics", "renderingEnabled"};
+            case "plan" -> new String[]{"worldGenerator", "GeneratorPlan"};
+            default -> throw new IllegalArgumentException("no such setting: " + name);
+        };
+        Field f = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed").getField("configs");
+        Object at = f.get(null);
+        Class<?> type = f.getType();
+        for (String part : path) {
+            var m = type.getMethod(part);
+            at = m.invoke(at);
+            type = m.getReturnType();
+        }
+        Object old = type.getMethod("getValue").invoke(at);
+        Object now = old instanceof Enum<?> e ? Enum.valueOf((Class) e.getDeclaringClass(), value) : old instanceof Boolean ? (Object) value.equals("on") : (Object) Integer.valueOf(value);
+        Object done = type.getMethod("setValue", Object.class).invoke(at, now);
+        LOG.info("DH {} {} -> {} (accepted {}, now {})", name, old, value, done, type.getMethod("getValue").invoke(at));
+    }
+
+    /** Above the edge of the nearest such biome, looking to where most of it lies. */
+    private static void overlook(IntegratedServer server, String biome, int above) {
+        ServerPlayer p = me(server);
+        ServerLevel level = p.serverLevel();
+        ResourceLocation id = ResourceLocation.parse(biome);
+        var hit = level.findClosestBiome3d(h -> h.is(id), p.blockPosition(), 6400, 32, 64);
+        if (hit == null) {
+            LOG.error("STEP FAILED overlook {}: none within 6400", biome);
+            return;
+        }
+        BlockPos at = hit.getFirst();
+        int best = -1, yaw = 0;
+        for (int turn = 0; turn < 360; turn += 30) {
+            int n = 0;
+            for (int far = 64; far <= 512; far += 32) {
+                double r = Math.toRadians(turn);
+                if (level.getUncachedNoiseBiome((int) (at.getX() - Math.sin(r) * far) >> 2, at.getY() >> 2, (int) (at.getZ() + Math.cos(r) * far) >> 2).is(id)) n++;
+            }
+            if (n > best) {
+                best = n;
+                yaw = turn;
+            }
+        }
+        level.getChunk(at);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + above;
+        command(server, "tp @s " + at.getX() + " " + y + " " + at.getZ() + " " + yaw + " 15");
+        LOG.info("PLACE {} {} {} {} looking {}, {} of 15 points ahead lie in it", biome, at.getX(), y, at.getZ(), yaw, best);
     }
 
     private static ServerPlayer me(IntegratedServer s) {
@@ -301,6 +376,26 @@ public class PerfDrive {
                 mc.player.getAbilities().flying = keepFlying;
                 mc.player.onUpdateAbilities();
             }
+            case "glide" -> { // glide <blocks a second>|off: on an Elytra in survival, at the height it begins at; off is creative flying again
+                if (rest.equals("off")) {
+                    glide = 0;
+                    server.execute(() -> command(server, "gamemode creative @s"));
+                    keepFlying = true;
+                } else {
+                    if (glide == 0) {
+                        glideHeight = mc.player.getY();
+                        keepFlying = false;
+                        server.execute(() -> {
+                            command(server, "item replace entity @s armor.chest with minecraft:elytra[minecraft:unbreakable={}]");
+                            command(server, "effect give @s minecraft:resistance infinite 255 true");
+                            command(server, "gamemode survival @s");
+                        });
+                    }
+                    glide = Double.parseDouble(rest);
+                }
+            }
+            case "dh" -> distantHorizons(w[0], w[1]); // dh distance|quality|vertical|rendering|plan <value>
+            case "overlook" -> onServer(server, () -> overlook(server, w[0], Integer.parseInt(w[1]))); // overlook <biome> <blocks above ground>
             case "forward" -> mc.options.keyUp.setDown(rest.equals("on"));
             case "autojump" -> mc.options.autoJump().set(rest.equals("on"));
             case "sprint" -> {
