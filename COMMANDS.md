@@ -195,8 +195,10 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct log <creature>` | Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it. | op 2 |
 | `/instinct tell <creature> <word> [true\|false]` | Tells a creature a word its file listens for, or takes it back. | op 2 |
 | `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
+| `/instinct groups <true\|false>` | Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs. | op 2 |
+| `/instinct rise <creature>` | It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only out of solid blocks. Example: `/instinct rise @n[type=faetouched:hound]` | op 2 |
 | `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
-| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 
 ## Check Stint and Lode
 
@@ -347,9 +349,12 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
 | `/leshy jump` | The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not. | op 2 |
 | `/leshy gore\|grab\|miss` | Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held. | op 2 |
+| `/leshy course [off]` | Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away. | op 2 |
 | `/leshy auto` | It does as it likes again: hunts, comes to whom it was called by, or strolls. | op 2 |
+| `/leshy alone` | The nearest Leshy calls no hounds as it begins to hunt, until auto. | op 2 |
 | `/leshy info` | Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
-| `/leshy remove` | Removes every Leshy within 64 blocks. | op 2 |
+| `/leshy hounds [count]` | Puts three placeholder hounds beside the nearest Leshy, or up to eight. | op 2 |
+| `/leshy remove` | Removes every Leshy within 64 blocks, and every hound. | op 2 |
 | `/fttrees` | Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on. | op 2 |
 | `/structuredev save\|list <structure>` | Saves a Structure Dev structure's pieces to disk, or lists them. | op 2 |
 | `/testworld start [<tests>]` | Runs the test world's tests (`all`, one id, or several joined by commas). | op 2 |

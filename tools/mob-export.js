@@ -255,11 +255,14 @@ function buildOver(name, spec, loopClip, bones, dir, modelPath) {
   for (const [n, [a, b]] of Object.entries(way.clips)) if (a < way.plain + way.stride && b + way.stride / 8 > way.plain) throw new Error(`${src.path}: its plain stride, frames ${way.plain} to ${way.plain + way.stride}, runs into the clip "${n}", ${a} to ${b}`);
   const { read } = paceTools.poser(bones, bones.map((b) => b.name), channelAt), clips = {}, report = {};
   const once = o.loops && overlay.layLoop(bones, o, (i) => read(loopClip, i / fps), (f) => read(whole, f / fps), { loop: way.stride, plain: way.plain, from: way.clips[src.clip][0] });
+  const perTick = fps / 20, notice = (o.notice ?? 0) * perTick, later = (notice * o.starts) / way.stride, until = way.marks && Object.values(way.marks)[0];
+  if (notice && (!Number.isInteger(later) || !until)) throw new Error(`${name}: a notice is whole ${20 * way.stride / fps / o.starts}ths of ticks, before the scene's first mark`);
   for (let k = 0; k < o.starts; k++) {
-    const tail = k === 0 ? '' : `.${k}`, from = (k * way.stride) / o.starts, frames = o.loops ? [from, from + way.stride] : way.clips[src.clip + tail];
-    if (!frames) throw new Error(`${src.path} has no clip "${src.clip + tail}"`);
-    if (frames[0] % way.stride !== (k * way.stride) / o.starts) throw new Error(`${src.path}: "${src.clip + tail}" does not start at ${k}/${o.starts} of the stride`);
-    const { poses, report: r } = once ? { poses: Array.from({ length: way.stride + 1 }, (_, i) => once.poses[(from + i) % way.stride]), report: once.report } : overlay.layClip(bones, o, (i) => read(loopClip, i / fps), (f) => read(whole, f / fps), { loop: way.stride, plain: way.plain, from: frames[0], to: frames[1] });
+    // with a notice, the scene's stride that is in step with the loop once the notice is over
+    const own = (k + later) % o.starts, tail = k === 0 ? '' : `.${k}`, taken = src.clip + (own === 0 ? '' : `.${own}`), from = (k * way.stride) / o.starts, frames = o.loops ? [from, from + way.stride] : way.clips[taken];
+    if (!frames) throw new Error(`${src.path} has no clip "${taken}"`);
+    if (frames[0] % way.stride !== (own * way.stride) / o.starts) throw new Error(`${src.path}: "${taken}" does not start at ${own}/${o.starts} of the stride`);
+    const { poses, report: r } = once ? { poses: Array.from({ length: way.stride + 1 }, (_, i) => once.poses[(from + i) % way.stride]), report: once.report } : overlay.layClip(bones, o, (i) => read(loopClip, i / fps), (f) => read(whole, f / fps), { loop: way.stride, plain: way.plain, from: frames[0], to: frames[1], phase: from, notice, until });
     const out = {};
     // the loop's bones, each named whole, and those taken from the scene
     for (const [bone, channels] of Object.entries({ ...Object.fromEntries((o.taken || []).map((b) => [b, { rotation: {} }])), ...loopClip.bones })) {
@@ -269,11 +272,10 @@ function buildOver(name, spec, loopClip, bones, dir, modelPath) {
         out[bone][ch] = Object.fromEntries(simplifyTrack(poses.map((p, i) => ({ time: i / fps, value: p[bone][at] })), tol).map((q) => [timeKey(q.time), { vector: q.value.map((v) => clean(Math.round(v * places) / places)) }]));
       }
     }
-    clips[name + tail] = { loop: o.loops ? true : 'hold_on_last_frame', animation_length: clean((frames[1] - frames[0]) / fps), bones: out };
+    clips[name + tail] = { loop: o.loops ? true : 'hold_on_last_frame', animation_length: clean((frames[1] - frames[0] + notice) / fps), bones: out };
     report[name + tail] = r;
   }
-  const perTick = fps / 20;
-  return { source: src.gltf, clips, report, marks: Object.fromEntries(Object.entries(way.marks).map(([m, f]) => [m, clean(f / perTick)])), ticks: clean((way.clips[src.clip][1] - way.clips[src.clip][0]) / perTick) };
+  return { source: src.gltf, clips, report, marks: Object.fromEntries(Object.entries(way.marks).map(([m, f]) => [m, clean((f + notice) / perTick)])), ticks: clean((way.clips[src.clip][1] - way.clips[src.clip][0] + notice) / perTick) };
 }
 
 // How fast the ground goes by under the planted foot, toes included. At each moment the foot that reaches lowest carries the

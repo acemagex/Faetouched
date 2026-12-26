@@ -1,5 +1,6 @@
 package dev.acemagex.instinct.world;
 
+import dev.acemagex.instinct.Instinct;
 import java.util.function.Supplier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,15 +26,18 @@ public final class Look {
     /** Its box, in blocks; 0 for the size it was registered with. */
     public final float wide;
     public final float high;
+    /** Whether it holds whoever rides it in its hand. */
+    public final boolean grips;
     /** The height last laid on this side; 0 before the first. */
     float laid;
 
-    Look(final String clip, final long began, final int number, final float wide, final float high) {
+    Look(final String clip, final long began, final int number, final float wide, final float high, final boolean grips) {
         this.clip = clip;
         this.began = began;
         this.number = number;
         this.wide = wide;
         this.high = high;
+        this.grips = grips;
     }
 
     static final AttachmentSyncHandler<Look> SYNC = new AttachmentSyncHandler<>() {
@@ -49,22 +53,29 @@ public final class Look {
             buf.writeVarInt(l.number);
             buf.writeFloat(l.wide);
             buf.writeFloat(l.high);
+            buf.writeBoolean(l.grips);
         }
 
         @Override
         public Look read(final IAttachmentHolder holder, final RegistryFriendlyByteBuf buf, @Nullable final Look before) {
-            final Look l = new Look(buf.readUtf(), buf.readVarLong(), buf.readVarInt(), buf.readFloat(), buf.readFloat());
+            final Look l = new Look(buf.readUtf(), buf.readVarLong(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readBoolean());
             if (before != null) l.laid = before.laid;
             return l;
         }
     };
 
     public static AttachmentType<Look> type() {
-        return AttachmentType.builder(() -> new Look("", 0, 0, 0, 0)).sync(SYNC).build();
+        return AttachmentType.builder(() -> new Look("", 0, 0, 0, 0, false)).sync(SYNC).build();
+    }
+
+    /** Whether it holds whoever rides it in its hand, on either side. */
+    public static boolean grips(final Entity e) {
+        final AttachmentType<Look> type = Instinct.look();
+        return e.hasData(type) && e.getData(type).grips;
     }
 
     boolean same(final Look o) {
-        return clip.equals(o.clip) && began == o.began && number == o.number && wide == o.wide && high == o.high;
+        return clip.equals(o.clip) && began == o.began && number == o.number && wide == o.wide && high == o.high && grips == o.grips;
     }
 
     /** Takes over how high the box was laid: one that follows another goes on from there. */

@@ -54,6 +54,7 @@
   "entity.faetouched.cantrip_e4": "Test E4",
   "entity.faetouched.cantrip_minion": "Test Minion",
   "block.faetouched.h12_machine": "H12 Test Machine",
+  "entity.faetouched.hound": "Hound",
   "entity.faetouched.leshy": "Leshy",
   "generator.faetouched.structure_dev": "Structure Dev",
   "generator.faetouched.test_world": "Faetouched Test",

@@ -3957,7 +3957,7 @@
       "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -3995,7 +3995,7 @@
       "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
@@ -4033,7 +4033,9 @@
         "minecraft/kubejs/server_scripts/test_world/tests/m2_leshy_leap.js",
         "tools/test-mob-export.js",
         "tools/test-mob-paces.js",
-        "tools/test-leshy-leap.js"
+        "tools/test-leshy-leap.js",
+        "tools/test-leshy-moves.js",
+        "tools/test-hound-moves.js"
       ],
       "depends_on": [
         "suite/tendon/docs/data-formats.md"
