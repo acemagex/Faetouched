@@ -13,9 +13,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * What the crosshair is on: the tree block that is seen there. While the game looks whether a creature is nearer it knows the
- * place that is seen; what it keeps is the hit on the block as it stands.
+ * place that is seen; what it keeps is the hit on the block as it stands. It comes after the mods that change what is given
+ * back, as Cut Through does, since one of them may put back the hit that was seen.
  */
-@Mixin(GameRenderer.class)
+@Mixin(value = GameRenderer.class, priority = 1500)
 abstract class PickMixin {
 
     @Unique

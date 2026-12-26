@@ -19,9 +19,12 @@ public final class SeenBlock {
     private SeenBlock() {
     }
 
-    /** Puts what is drawn next about this block, as it stands seen from this camera, on it as it is seen; true if the pose is to be popped after. */
+    /**
+     * Puts what is drawn next about this block, as it stands seen from this camera, on it as it is seen; true if the pose is to
+     * be popped after. Where the crosshair goes by the blocks as they stand, the outline does too.
+     */
     public static boolean outline(final PoseStack pose, @Nullable final BlockGetter level, final BlockState state, final BlockPos at, final double x, final double y, final double z) {
-        final Optional<Askew> by = seen(level, state, at);
+        final Optional<Askew> by = SeenPick.bySight() ? seen(level, state, at) : Optional.empty();
         by.ifPresent(askew -> onto(pose, askew.about(at.getX() - x, at.getY() - y, at.getZ() - z)));
         return by.isPresent();
     }

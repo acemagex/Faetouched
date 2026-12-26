@@ -3,7 +3,7 @@ title: "Pollard: Trees Drawn as They Lean"
 summary: "How a leaning tree is drawn and clicked: how far each part goes, which block is under the crosshair, what stays upright, the player's switch, what is not right."
 kind: spec
 status: active
-updated: 2026-12-26
+updated: 2026-12-25
 covers:
   - suite/pollard/src/main/java/dev/acemagex/pollard/client/lean/**
   - suite/pollard/src/main/java/dev/acemagex/pollard/client/mixin/**
@@ -80,17 +80,18 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 - `client/mixin/PickMixin` sits in the game's own look for the crosshair, and `client/lean/SeenPick` puts its hit right. It asks the blocks the ray passes and the eight beside each, for no part goes farther than a block, each with the ray moved back by as much as the block is seen beside its place.
 - **The hit that goes out is an ordinary one:** the block, the side, and the place on the block as it stands. The server knows nothing of the lean.
 - **No hand reaches farther.** Both the place that is seen and the block as it stands must be within reach. High on a hard lean this costs up to a block of reach on the side the tree leans to.
-- **Whether a creature is nearer** goes by the place that is seen.
-- **With the head inside seen wood,** as on a ladder on the side the tree leans to, the blocks are found where they stand. Leaves only seen round the head are looked through.
+- **Whether a creature is nearer** goes by the place that is seen. Cut Through looks on for creatures with a ray of its own, past what one can walk through; wood that is seen hides them from it too. `PickMixin` comes after it, whichever loads first.
+- **With the head inside seen wood,** as on a ladder on the side the tree leans to, the blocks are found and outlined where they stand. Leaves only seen round the head are looked through.
 - `OutlineMixin` slants the outline with the wood, and `ChipsMixin` moves the chips that fly. The cracks are drawn with the block's own model and so go along.
 
-If another mod keeps the first of these out, upright blocks are picked, as without Pollard.
+If another mod keeps the first of these out, upright blocks are picked and outlined, as without Pollard. Chips fly from the seen wood all the same.
 
 **What stays upright:**
 
 - **Walking, falling, climbing and arrows.** The switch is each player's own: if it moved what one bumps into, the player's game and the server would disagree.
 - **What is placed against a tree** stands in the place beside the upright block, since blocks have no places between. High up on the side the tree leans to, it stands partly within the wood that is seen.
-- **Whatever looks along a ray of its own:** buckets, the commands under `/pollard`, the debug screen's "Targeted Block", trees seen through a portal, and Jade's tooltip where the crosshair is on nothing. There Jade still names the trunk that stands unseen; on seen wood it names the right one.
+- **Whatever looks along a ray of its own:** buckets, the commands under `/pollard`, the debug screen's "Targeted Block", trees seen through a portal, and Heddle, for its scenes and for the server's look at what a player clicks.
+- **Jade's tooltip:** its ray goes to the place of the hit. Where an unseen upright trunk is in the way, it names the trunk, and not what is seen behind it.
 
 ## The Switch
 
@@ -110,7 +111,7 @@ If another mod keeps the first of these out, upright blocks are picked, as witho
 
 ## What It Costs
 
-- **A frame:** for standing trees, one look along the crosshair's ray, at the few blocks beside it: 0.5 microseconds with no tree near, 0.9 at a trunk, 2.4 in a crown (measured outside the game, with the game's own blocks; its own look takes 0.1 to 0.2). Nothing in a tick. A falling tree has its faces made anew each frame until it has turned by 45 degrees.
+- **A frame:** for standing trees, one look along the crosshair's ray, at the few blocks beside it: 0.5 microseconds with no tree near, 0.9 at a trunk, 2.4 in a crown (measured outside the game, without the search for the foot, which is kept for half a second; the game's own look takes 0.1 to 0.2). Nothing in a tick. A falling tree has its faces made anew each frame until it has turned by 45 degrees.
 - **Building a section:** a look for the foot for each tree block. What is found is kept for half a second for each building thread. The server row `rooted` writes how long a whole oak takes. A leaf with neither wood nor better leaves beside it is the dearest: it looks through up to 729 places.
 - **The sides drawn beside leaning wood** add 0.04% to what Sodium holds, in a wood of 324 trees on flat ground, and nothing to a frame. On a steep slope it is more.
 - **Measured on 2026-12-25,** with Sodium and Iris, in a wood of 324 trees with 141 sections in view. **A frame:** 0.358 ms instead of 0.346, and with shaders no difference. **Building all sections anew:** 45 ms instead of 34, and with shaders 127 instead of 118. **In the whole pack** (283 mods, with shaders) no cost could be told from chance, standing in a grown forest or flying over new land.

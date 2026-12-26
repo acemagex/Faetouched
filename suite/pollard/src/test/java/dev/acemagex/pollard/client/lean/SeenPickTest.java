@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -46,7 +47,6 @@ class SeenPickTest {
     private static final BlockPos FOOT = new BlockPos(0, GROUND, 0);
     /** As hard as a tree leans, to the east. */
     private static final Bend EAST = Bend.of(new Lean(Lean.MOST, 1, 0), 8);
-    private static final int THICK = 12;
 
     private static BlockState wood;
     private static BlockState leaves;
@@ -73,6 +73,7 @@ class SeenPickTest {
         private final Map<BlockPos, BlockState> blocks = new HashMap<>();
         private final Map<BlockPos, Bend> bends = new HashMap<>();
         private boolean leaning = true;
+        private double thick;
 
         private World put(final BlockPos at, final BlockState state) {
             blocks.put(at, state);
@@ -137,8 +138,7 @@ class SeenPickTest {
                 public VoxelShape getBlockShape(final BlockState state, final BlockGetter level, final BlockPos at) {
                     if (state != bark && state != middle) return super.getBlockShape(state, level, at);
                     // each piece of the bark has the shape of the whole trunk
-                    final double half = THICK / 16.0;
-                    return Shapes.create(0.5 - half, 0, 0.5 - half, 0.5 + half, 1, 0.5 + half).move(FOOT.getX() - at.getX(), 0, FOOT.getZ() - at.getZ());
+                    return Shapes.create(0.5 - thick, 0, 0.5 - thick, 0.5 + thick, 1, 0.5 + thick).move(FOOT.getX() - at.getX(), 0, FOOT.getZ() - at.getZ());
                 }
             };
         }
@@ -236,6 +236,23 @@ class SeenPickTest {
         is(at, Direction.WEST, world.look(west.add(0.2, 0, 0), middle(at)));
     }
 
+    /** The game looks for creatures up to the wood, but with Cut Through it looks on, past wood that leans off its place. */
+    @Test
+    void aCreatureBehindTheWoodThatIsSeenIsNotStruck() {
+        final World world = new World().tree(FOOT, 12, EAST);
+        final BlockPos at = FOOT.above(8);
+        final Vec3 seen = middle(at).add(EAST.at(8.5));
+        final Vec3 eye = seen.add(0, 0, -2);
+        final HitResult wood = world.seen(eye, seen);
+        final HitResult behind = new EntityHitResult(null, seen.add(0, 0, 0.7));
+        final HitResult before = new EntityHitResult(null, seen.add(0, 0, -0.7));
+        is(at, Direction.NORTH, (BlockHitResult) SeenPick.stands(SeenPick.nearer(behind, wood, eye), eye, REACH));
+        assertSame(before, SeenPick.stands(SeenPick.nearer(before, wood, eye), eye, REACH));
+        // what was found on no creature stays, whatever it is
+        final HitResult nothing = BlockHitResult.miss(seen.add(0, 0, 2), Direction.SOUTH, at);
+        assertSame(nothing, SeenPick.nearer(nothing, wood, eye));
+    }
+
     // ---- an eye inside of what is seen ----
 
     /** On a ladder on the side a trunk leans to, one's head is in wood that is seen only: there the trunk is found where it stands. */
@@ -264,18 +281,24 @@ class SeenPickTest {
     /** All nine blocks of it have the shape of the whole trunk; the server refuses a place more than a block from the middle of the one that is named. */
     @Test
     void ofAThickTrunkTheBlockThatHoldsThePlaceIsPicked() {
-        final World world = new World();
-        final Bend bend = Bend.of(new Lean(Lean.MOST, 0.8, 0.6), THICK);
-        for (int up = 0; up < 10; up++) {
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) world.part(FOOT.offset(x, up, z), x == 0 && z == 0 ? middle : bark, bend);
+        // the sides of the thickest lie on the edges of its blocks
+        for (final int thick : new int[] {12, 24}) {
+            final double half = thick / 16.0;
+            final World world = new World();
+            world.thick = half;
+            final Bend bend = Bend.of(new Lean(Lean.MOST, 0.8, 0.6), thick);
+            for (int up = 0; up < 10; up++) {
+                for (int x = -1; x <= 1; x++) {
+                    for (int z = -1; z <= 1; z++) world.part(FOOT.offset(x, up, z), x == 0 && z == 0 ? middle : bark, bend);
+                }
             }
-        }
-        final Vec3 by = bend.at(6.5);
-        for (final double x : new double[] {-0.2, -0.05, 0.1, 0.5, 0.9, 1.05, 1.2}) {
-            final Vec3 seen = new Vec3(x, GROUND + 6.5, -0.25).add(by);
-            final BlockHitResult hit = world.look(seen.add(1.5, 0.6, -2), seen);
-            is(new BlockPos(Math.floorDiv((int) Math.floor(x * 100), 100), GROUND + 6, -1), Direction.NORTH, hit);
+            final Vec3 by = bend.at(6.5);
+            for (double x = 0.53 - half; x < 0.5 + half; x += 0.1) {
+                final Vec3 seen = new Vec3(x, GROUND + 6.5, 0.5 - half).add(by);
+                is(new BlockPos((int) Math.floor(x), GROUND + 6, -1), Direction.NORTH, world.look(seen.add(1.5, 0.6, -2), seen));
+                final Vec3 other = new Vec3(0.5 + half, GROUND + 6.5, x).add(by);
+                is(new BlockPos(1, GROUND + 6, (int) Math.floor(x)), Direction.EAST, world.look(other.add(2, 0.6, -1.5), other));
+            }
         }
     }
 

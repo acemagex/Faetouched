@@ -4,7 +4,7 @@ summary: Short design for felling Dynamic Trees by hand, read by how each tree l
 kind: proposal
 status: draft
 date: 2026-12-23
-updated: 2026-12-26
+updated: 2026-12-25
 depends_on:
   - suite/pollard/docs/index.md
 relates_to:

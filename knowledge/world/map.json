@@ -1033,7 +1033,7 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-26",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [

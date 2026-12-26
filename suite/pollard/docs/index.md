@@ -3,7 +3,7 @@ title: "Pollard Documentation"
 summary: "Technical documentation for Pollard (0.7.0): Dynamic Trees that lean and are felled by hand, the way they fall, the log left, and how good its wood is."
 kind: router
 status: active
-updated: 2026-12-26
+updated: 2026-12-25
 covers:
   - suite/pollard/gradle.properties
   - suite/pollard/build.gradle
