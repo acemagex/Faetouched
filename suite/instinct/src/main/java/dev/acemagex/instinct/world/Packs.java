@@ -621,7 +621,12 @@ final class Packs {
             public boolean stands(final UUID who, final Pack.Spot at) {
                 final Life life = in.get(who).life;
                 final double high = floor(at, life.mob.getY());
-                return !Double.isNaN(high) && life.inArea(new Vec3(at.x(), high, at.z()));
+                return !Double.isNaN(high) && keeps(life, at, high);
+            }
+
+            /** Whether a place is inside its area. One that is outside itself may go anywhere: it is on its way in. */
+            private boolean keeps(final Life life, final Pack.Spot at, final double high) {
+                return life.inArea(new Vec3(at.x(), high, at.z())) || !life.inArea(life.mob.position());
             }
 
             @Override
@@ -632,6 +637,7 @@ final class Packs {
                 final double x = at.x() - mob.getX();
                 final double z = at.z() - mob.getZ();
                 final double gap = Math.hypot(x, z);
+                if (!keeps(m.life, at, high)) return false;
                 if (gap < 1) return true;
                 final Line.Seen seen = new Ground(mob).look(x / gap, z / gap, gap, Line.Steep.NEVER);
                 if (seen.far() >= gap - 0.01 && Math.abs(seen.y() - high) < 1.5) return true;

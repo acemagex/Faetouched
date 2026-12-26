@@ -1030,9 +1030,9 @@ final class Rows {
             return ++n[0] > 5 && pig[0].onGround();
         }, () -> {
             place(plot, pig[0], 13);
-            p[0].player.teleportTo(plot.at(16.9).x, Y + 1, plot.at(16.9).z + 0.6); // inside by less than a tenth, in a block that is not
+            p[0].player.teleportTo(plot.at(14.6).x, Y + 1, plot.at(14.6).z + 5.6); // inside by less than a tenth, and a straight way ends outside
             minds.tell(pig[0], "go", true);
-        }).when("it to come to one just inside", 60, () -> {
+        }).when("it to come to one just inside", 120, () -> {
             check(!state(pig[0]).equals("stuck"), () -> "it takes one just inside for one it cannot get at: " + plot.say());
             return pig[0].distanceTo(p[0].player) < 2.6;
         }, () -> {
