@@ -63,7 +63,7 @@
 
 ## Gameplay & Systems Routers (read index.md for leaves)
 
-- `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat). [covers: suite/README.md, tools/suite.js]
+- `knowledge/gameplay/suite-roadmap/index.md` (router, 6 KB): Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned. [covers: suite/README.md, tools/suite.js]
 
 - `knowledge/gameplay/story/index.md` (router, 2 KB): The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.
 
@@ -115,7 +115,7 @@
 
 - `knowledge/technical/mbd2/index.md` (router, 2 KB): Factory machine design, KubeJS events, JSON-to-NBT generator format, NBT compound schemas, and Create kinetic machines for Multiblocked2 21.1.3.
 
-- `knowledge/technical/index.md` (router, 1 KB): Pack scripting APIs, Multiblocked2 formats, custom suite integration bridges, and curated third-party mod technical notes.
+- `knowledge/technical/index.md` (router, 2 KB): Pack scripting APIs, Multiblocked2 formats, custom suite integration bridges, and curated third-party mod technical notes.
 
 ## Vision Router
 
