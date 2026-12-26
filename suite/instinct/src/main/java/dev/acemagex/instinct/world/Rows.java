@@ -980,7 +980,8 @@ final class Rows {
             p[0].player.setDeltaMovement(Vec3.ZERO); // one that stands is always about to fall
             p[0].player.teleportTo(plot.at(12).x, Y + 9, plot.at(12).z);
         }).after(20, () -> {
-            check(state(pig[0]).equals("calm"), () -> "it sees one 8 blocks up and 3 aside, half a block beyond its area");
+            check(p[0].player.position().distanceTo(plot.at(9)) > 8.3, () -> "they are not above its area, so this shows nothing: " + plot.say());
+            check(!state(pig[0]).equals("sees"), () -> "it sees one 8 blocks up and 3 aside, half a block beyond its area: " + plot.say()); // by now it is alone
             p[0].player.setNoGravity(false);
             look(plot, p[0], 15);
         }).when("it to see them inside", 20, () -> state(pig[0]).equals("sees"), () -> { })
@@ -1028,6 +1029,14 @@ final class Rows {
             inside.run();
             return ++n[0] > 5 && pig[0].onGround();
         }, () -> {
+            place(plot, pig[0], 13);
+            p[0].player.teleportTo(plot.at(16.9).x, Y + 1, plot.at(16.9).z + 0.6); // inside by less than a tenth, in a block that is not
+            minds.tell(pig[0], "go", true);
+        }).when("it to come to one just inside", 60, () -> {
+            check(!state(pig[0]).equals("stuck"), () -> "it takes one just inside for one it cannot get at: " + plot.say());
+            return pig[0].distanceTo(p[0].player) < 2.6;
+        }, () -> {
+            minds.tell(pig[0], "go", false);
             look(plot, p[0], 26);
             minds.call(pig[0], p[0].player);
         }).when("it to come out to who calls it", 300, () -> pig[0].getX() - plot.at(0).x > 22, () -> { });

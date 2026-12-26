@@ -106,6 +106,7 @@ public final class Life {
     private int visited;
     /** The way of the game's that was last looked at, and the last point of it by which it leads out of its area; else -1. */
     @Nullable private Path seen;
+    private boolean ends;
     private int leaves;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
     @Nullable Float heading;
@@ -276,17 +277,22 @@ public final class Life {
     /** The area whose edge holds it now, or null: not one who is called by command, or runs off once it was sent away. */
     @Nullable
     private Area holdsIt() {
-        return kept.leaves || someone(String.valueOf(kept.caller)) != null ? null : area();
+        return kept.leaves || kept.caller != null && someone(kept.caller.toString()) != null ? null : area();
     }
 
-    /** Whether the game's way that it is on leads out of its area. */
-    private boolean leadsOut() {
-        final Path path = mob.getNavigation().getPath();
+    /** Whether a way of the game's leads it out of its area to a goal. */
+    boolean leadsOut(@Nullable final Path path, @Nullable final Vec3 goal) {
         final Area area = path == null || path.isDone() ? null : holdsIt();
         if (area == null || !area.near(mob.getX(), mob.getY(), mob.getZ())) return false;
-        if (path != seen) {
+        // a way ends at a corner of its goal's block, which may lie outside though the goal does not
+        final boolean inside = goal != null && area.near(goal.x, goal.y, goal.z);
+        if (path != seen || inside != ends) {
             seen = path;
-            leaves = area.leaves(path.getNodeCount(), i -> new double[] {path.getNode(i).x + 0.5, path.getNode(i).y, path.getNode(i).z + 0.5});
+            ends = inside;
+            leaves = area.leaves(path.getNodeCount() - (inside ? 1 : 0), i -> {
+                final Vec3 at = path.getEntityPosAtNode(mob, i);
+                return new double[] {at.x, at.y, at.z};
+            });
         }
         return path.getNextNodeIndex() <= leaves;
     }
@@ -674,7 +680,7 @@ public final class Life {
     String going() {
         for (final Tasks.Running r : running.values()) {
             final String is = r.going();
-            if (is != null) return is.equals("under_way") && leadsOut() ? "no_way" : is;
+            if (is != null) return is.equals("under_way") && leadsOut(mob.getNavigation().getPath(), where(r.settings.get("to"))) ? "no_way" : is;
         }
         return "idle";
     }

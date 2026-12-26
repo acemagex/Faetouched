@@ -46,6 +46,12 @@ final class Stands {
         return Double.isNaN(y) || !land.room(at.x, y, at.z) || !life.inArea(there) ? null : there;
     }
 
+    /** Whether it has no room where it is, and its home cannot be looked at yet. Elsewhere it goes home by itself. */
+    boolean waits() {
+        final Vec3 at = life.mob.position();
+        return !homeKnown() && !land.room(at.x, at.y, at.z);
+    }
+
     /** Whether the land at its home can be looked at yet. */
     boolean homeKnown() {
         return land.known(life.kept.home);

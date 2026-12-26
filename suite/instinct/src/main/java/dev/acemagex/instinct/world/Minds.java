@@ -300,15 +300,16 @@ public final class Minds {
                 arrived.add(mob); // nor does it do anything until then
                 return;
             }
-            mob.setHealth(mob.getMaxHealth());
+            if (!k.waits) mob.setHealth(mob.getMaxHealth());
             final Stands stands = new Stands(life);
             final Vec3 back = stands.back();
-            if (back == null && !stands.homeKnown()) {
+            k.waits = back == null && stands.waits();
+            if (k.waits) {
                 arrived.add(mob);
                 return;
             }
-            if (back == null) LOG.warn("Instinct: {} ({}) can stand neither where it last stood nor near its home at {}: it stays where it is", mob.getType(), mob.getStringUUID(), k.home);
-            else if (back.distanceTo(mob.position()) > 0.5) mob.teleportTo(back.x, back.y, back.z);
+            if (back == null && stands.homeKnown()) LOG.warn("Instinct: {} ({}) can stand neither where it last stood nor near its home at {}: it stays where it is", mob.getType(), mob.getStringUUID(), k.home);
+            else if (back != null && back.distanceTo(mob.position()) > 0.5) mob.teleportTo(back.x, back.y, back.z);
         }
         k.loaded = false;
     }

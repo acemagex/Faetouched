@@ -619,7 +619,9 @@ final class Packs {
             /** Asked for first by whoever would stand there, so the floor found is kept for the questions after it. */
             @Override
             public boolean stands(final UUID who, final Pack.Spot at) {
-                return !Double.isNaN(floor(at, in.get(who).life.mob.getY()));
+                final Life life = in.get(who).life;
+                final double high = floor(at, life.mob.getY());
+                return !Double.isNaN(high) && life.inArea(new Vec3(at.x(), high, at.z()));
             }
 
             @Override
