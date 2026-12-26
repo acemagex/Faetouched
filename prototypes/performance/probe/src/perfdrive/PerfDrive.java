@@ -277,6 +277,7 @@ public class PerfDrive {
             case "vertical" -> new String[]{"graphics", "verticalQuality"};
             case "rendering" -> new String[]{"graphics", "renderingEnabled"};
             case "plan" -> new String[]{"worldGenerator", "GeneratorPlan"};
+            case "threads" -> new String[]{"multiThreading", "threadCount"};
             default -> throw new IllegalArgumentException("no such setting: " + name);
         };
         Field f = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed").getField("configs");
@@ -465,7 +466,7 @@ public class PerfDrive {
                     glide = Double.parseDouble(rest);
                 }
             }
-            case "dh" -> distantHorizons(w[0], w[1]); // dh distance|quality|vertical|rendering|plan <value>
+            case "dh" -> distantHorizons(w[0], w[1]); // dh distance|quality|vertical|rendering|plan|threads <value>
             case "far" -> far(mc.player, rest); // far <name>: how far Distant Horizons holds land in the line of sight
             case "overlook" -> onServer(server, () -> overlook(server, w[0], Integer.parseInt(w[1]))); // overlook <biome> <blocks above ground>
             case "forward" -> mc.options.keyUp.setDown(rest.equals("on"));
@@ -624,6 +625,12 @@ public class PerfDrive {
 
     private static void state(Minecraft mc, IntegratedServer server, String name) {
         LOG.info("STATE {} client pos={} dim={} {} fps={}", name, mc.player.position(), mc.level.dimension().location(), mc.levelRenderer.getSectionStatistics(), mc.getFps());
+        Map<String, Integer> ranks = new TreeMap<>(); // threads that make land: how many of each name, and their Java priority
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+            String who = t.getName().replaceAll("[-_ #]*\\[?\\d+\\]?$", "");
+            if (who.startsWith("DH-") || who.startsWith("cme") || who.toLowerCase().startsWith("c2me")) ranks.merge(who + " at " + t.getPriority(), 1, Integer::sum);
+        }
+        LOG.info("RANKS {} {}", name, ranks);
         server.execute(() -> {
             ServerPlayer p = me(server);
             ServerLevel l = p.serverLevel();

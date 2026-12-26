@@ -70,8 +70,32 @@ Worked out from the game's gliding formula with each mod's push, not measured.
 
 - **DH stops making far land above 20 blocks a second** (`pauseIfMovingQuickly`, `ThreadPoolUtil.cameraMovingFast`), and stops passing on changes too. So at every real flying speed it makes nothing new, and the far edge of what exists comes nearer. The work comes back on landing.
 - What can cost while flying is therefore: drawing the far land, building its pieces anew as the player moves, reading them from the database, turning each new real chunk into far land, and what Unium no longer does.
-- **Settings that bear on that:** distance, horizontal and vertical quality, generation on or off, and how far the second, dear pass of generation reaches (`surfaceRegenMaxDistancePercent`). Threads don't, since they are overruled. The graphics card pays for transparency, ambient occlusion and block models.
+- **Settings that bear on that:** distance, horizontal and vertical quality, generation on or off, and how far the second, dear pass of generation reaches (`surfaceRegenMaxDistancePercent`). The graphics card pays for transparency, ambient occlusion and block models.
 - Distance, quality and generation can be changed while the game runs, through DH's programming interface (`DhApi.Delayed.configs`).
+
+- **Threads:** with Chunky and C2ME there, DH sets its thread count to C2ME's (8 here) and `threadRunTimeRatio` to 1.0 at every start (`AbstractModInitializer`), whatever the file says. `threadPriority` stays the file's: 5 by default, one above C2ME's 4, so far land goes before real land. Windows has one step for 3 and 4, so giving way to C2ME takes 2. It needs a restart.
+
+## Flown: with and without
+
+Hidden client, shaders on, view 16, one glide at height 230: new land westwards at 33 and 45 blocks a second, back over it, standing. DH at distance 128 with generation off. Two flights without DH, one with it (2026-12-25, 19:39, 20:21 and 20:29). The two without lie close together.
+
+| | Without DH (two flights) | With DH |
+|---|---|---|
+| Middle picture standing | 8.1, 8.1 ms | 12.4 ms |
+| New land at 33: middle picture | 7.8, 7.8 ms | 10.0 ms |
+| New land at 33: 60 Hz refreshes without a new picture, a minute | 24, 26 | 92 (one picture of 690 ms, EMI's list being built, is part of it) |
+| New land at 45: the same | 29, 31 | 24 |
+| Back at 45: the same | 29, 31 | 39 |
+| Back at 33: the same | 39, 32 | 72 |
+| New land made at 33, chunks a second | 39, 36 | 20 |
+| New land made at 45 | 50, 48 | 36 |
+| Processors in use at 33, standing at the end | 9.7 to 14.5, 3.7 | 15.3 to 15.6, 11.0 |
+| Java memory in use at the end, after a collection | 3.4, 3.3 GB | 4.0 GB |
+
+- **Real land falls behind.** The client's own land reached 96 blocks ahead over new land without DH and 32 to 48 with it (middle of the seconds). On the way back at 45 it was drawn 224 blocks ahead without DH; with it the nearest land was mostly not drawn yet. The player also met the edge of the land and was held there: 1,811 blocks instead of 2,207 in the same 72 seconds.
+- **Far land as stored:** 0 blocks ahead over new land at both speeds, 2,272 on the way back.
+- **Why, open:** DH's own workers took 3 to 5 processors in flight, the computer was full, and C2ME's fell from 5.7 to 4.1 at 33 blocks a second. But a flight with `threadPriority` 2 (20:51) made hardly more land: 22 chunks a second at 33 and 37 at 45, with C2ME at 4.6 and 5.9 processors. Whether the priority was in force was not logged. How much is Unium's missing help is still to be flown.
+- Each of the two flights with DH had single pictures of 425 to 755 ms over new land, with a different mod's work behind each; the two without stayed under 210 ms there. Too few to blame DH for.
 
 ## Still to do
 
