@@ -10,7 +10,7 @@ updated: 2026-12-25
 
 # Mod Catalog
 
-Enabled mods: **291** | Disabled mods: **6** | Curated third-party notes: **53**
+Enabled mods: **292** | Disabled mods: **6** | Curated third-party notes: **53**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -53,7 +53,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Biomes O' Plenty](../technical/mods/worldgen/biomesoplenty.md) | `biomesoplenty` | 21.1.0.14 | modrinth |
 | Bookshelf | `bookshelf` | 21.1.81 | modrinth |
 | Caelus API | `caelus` | 7.0.1+1.21.1 | modrinth |
-| [Cantrip](../../suite/cantrip/docs/index.md) | `cantrip` | 0.15.0 | manual |
+| [Cantrip](../../suite/cantrip/docs/index.md) | `cantrip` | 0.17.0 | manual |
 | Chimes | `chimes` | 2.1.1 | curseforge |
 | Chunks Fade In | `chunksfadein` | 3.0.30-1.21 | modrinth |
 | Chunky | `chunky` | 1.4.23 | modrinth |
@@ -137,7 +137,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.5 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.1.0 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.28.0 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.29.1 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -159,13 +159,14 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [GeckoLib 4](../technical/mods/core-and-tooling/geckolib.md) | `geckolib` | 4.9.6 | modrinth |
 | GeckolibBetterFPS | `gbf` | 1.1.0 | modrinth |
 | GlitchCore | `glitchcore` | 2.1.0.2 | modrinth |
+| [Gobo](../../suite/gobo/docs/index.md) | `gobo` | 0.1.0 | manual |
 | Gravestone Curios Compatibility | `gravestonecurioscompat` | 4.2.1 | modrinth |
 | Gravestone Mod | `gravestone` | 1.21.1-1.0.40 | modrinth |
-| [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.2.0 | manual |
+| [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.5.0 | manual |
 | [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.7.1 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.27.0 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.29.0 | manual |
 | [Helve](../../suite/helve/docs/index.md) | `helve` | 0.6.0 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |
@@ -178,7 +179,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Immersive Paintings | `immersive_paintings` | 0.8.3 | modrinth |
 | Immersive Portals for (Neo)Forge | `immersive_portals_core`, `q_misc_util`, `imm_ptl` | 6.0.7 | modrinth |
 | [InControl](../technical/mods/core-and-tooling/incontrol.md) | `incontrol` | 1.21-10.5.0 | modrinth |
-| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.2.0 | manual |
+| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.11.0 | manual |
 | Inventory Essentials | `inventoryessentials` | 21.1.20 | modrinth |
 | [Iris](../technical/mods/performance/iris.md) | `iris` | 1.8.14-beta.1+mc1.21.1 | modrinth |
 | Item Obliterator | `item_obliterator` | 2.3.0 | modrinth |
@@ -242,7 +243,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Placebo | `placebo` | 9.9.4 | modrinth |
 | Platform | `platform` | 1.4.2 | modrinth |
 | playerAnimator | `playeranimator` | 2.0.4+1.21.1 | modrinth |
-| [Pollard](../../suite/pollard/docs/index.md) | `pollard` | 0.5.0 | manual |
+| [Pollard](../../suite/pollard/docs/index.md) | `pollard` | 0.7.1 | manual |
 | Polymorph | `polymorph` | 1.2.0+1.21.1 | modrinth |
 | Ponder for KubeJS | `ponderjs` | 1.21.1-2.4.0 | modrinth |
 | Prickle | `prickle` | 21.1.11 | modrinth |
@@ -272,7 +273,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Sparkweave Engine | `sparkweave` | 0.510.0 | modrinth |
 | Spice of Life Onion | `solonion` | 1.5.7 | modrinth |
 | Steppy | `steppy` | 1.21.1-1.3.1 | modrinth |
-| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.23.0 | manual |
+| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.24.0 | manual |
 | Stony Cliffs Are Cool | `stonycliffs` | 1.1.2 | modrinth |
 | [StreamsReflowing](../technical/mods/worldgen/streamsreflowing.md) | `streamsreflowing` | 3.0.0-pre218 | modrinth |
 | [Structure Generation Improver](../technical/mods/worldgen/structure_generation_improver.md) | `structure_generation_improver` | 2.1.3 | curseforge |

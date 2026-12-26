@@ -2719,13 +2719,13 @@
         "mod_ids":  [
                         "cantrip"
                     ],
-        "version":  "0.15.0",
+        "version":  "0.17.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "cantrip-0.15.0.jar",
+        "file":  "cantrip-0.17.0.jar",
         "description":  "A magic mod of the systems suite: a carved staff whose four gems are spells, each changed by a glyph, with charges, statuses, crowd control that always ends, resistances, triggers and curios that combine. At a workstation a player cuts raw gems into the spells they know, swaps gems and compares two staves; worn curios work together; and some spells are held.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -2733,7 +2733,8 @@
         "issues_url":  "",
         "requires":  [
                          "heddle",
-                         "ldlib2"
+                         "ldlib2",
+                         "photon"
                      ],
         "optional":  [
                          "emi",
@@ -8802,13 +8803,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.28.0",
+        "version":  "1.29.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.28.0.jar",
+        "file":  "faetouched_fixes-1.29.1.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -10413,6 +10414,63 @@
                      }
     },
     {
+        "name":  "Gobo",
+        "mod_ids":  [
+                        "gobo"
+                    ],
+        "version":  "0.1.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "gobo-0.1.0.jar",
+        "description":  "The spell editor: Photon's own effects editor, extended by the moments of a cast, the colours of its gem and wood, and files as text that Heddle plays.",
+        "authors":  "acemagex",
+        "license":  "GPL-3.0-only",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+                         "heddle",
+                         "ldlib2",
+                         "photon"
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+
+                    ],
+        "modrinth":  null
+    },
+    {
         "name":  "Gravestone Curios Compatibility",
         "mod_ids":  [
                         "gravestonecurioscompat"
@@ -10557,13 +10615,13 @@
         "mod_ids":  [
                         "haftandhelm"
                     ],
-        "version":  "0.2.0",
+        "version":  "0.5.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "haftandhelm-0.2.0.jar",
+        "file":  "haftandhelm-0.5.0.jar",
         "description":  "Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -10814,13 +10872,13 @@
         "mod_ids":  [
                         "heddle"
                     ],
-        "version":  "0.27.0",
+        "version":  "0.29.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "heddle-0.27.0.jar",
+        "file":  "heddle-0.29.0.jar",
         "description":  "The library under the suite's mods: shared registries of conditions, quantities and outcomes, and the services several mods must reach.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -10840,6 +10898,7 @@
                             "cantrip",
                             "cotter",
                             "effluvia",
+                            "gobo",
                             "haftandhelm",
                             "handandhearth",
                             "helve",
@@ -11710,13 +11769,13 @@
         "mod_ids":  [
                         "instinct"
                     ],
-        "version":  "0.2.0",
+        "version":  "0.11.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "instinct-0.2.0.jar",
+        "file":  "instinct-0.11.0.jar",
         "description":  "How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. A wrong file is refused with its place and its cure, and a creature can be tried in text before it is met.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -11735,7 +11794,7 @@
 
                    ],
         "data_namespaces":  [
-
+                                "instinct"
                             ],
         "nested_jars":  [
 
@@ -13803,6 +13862,7 @@
                      ],
         "required_by":  [
                             "cantrip",
+                            "gobo",
                             "mbd2",
                             "photon"
                         ],
@@ -16028,7 +16088,8 @@
 
                      ],
         "required_by":  [
-
+                            "cantrip",
+                            "gobo"
                         ],
         "compat":  [
                        "iris"
@@ -16276,13 +16337,13 @@
         "mod_ids":  [
                         "pollard"
                     ],
-        "version":  "0.5.0",
+        "version":  "0.7.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "pollard-0.5.0.jar",
+        "file":  "pollard-0.7.1.jar",
         "description":  "Felling and trimming Dynamic Trees by hand.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -16294,13 +16355,13 @@
                          "stint"
                      ],
         "optional":  [
-
+                         "jade"
                      ],
         "required_by":  [
 
                         ],
         "compat":  [
-
+                       "jade"
                    ],
         "data_namespaces":  [
                                 "pollard"
@@ -18351,13 +18412,13 @@
         "mod_ids":  [
                         "stint"
                     ],
-        "version":  "0.23.0",
+        "version":  "0.24.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "stint-0.23.0.jar",
+        "file":  "stint-0.24.0.jar",
         "description":  "A library for stints: sequences of physical actions a player takes on a target in the world to obtain a resource. Records kept for the world and sent to every watching player, steps and sessions on the world's clock, failing, yields, and a public api system mods build on.",
         "authors":  "acemagex",
         "license":  "MIT",

@@ -1,0 +1,63 @@
+# A far-land mod seen with the whole pack: shaders on and off, a portal from both sides and the way back.
+# --world far (from far-prepare.txt). No times are taken.
+open far
+waitworld
+window active
+opt hideGui on
+opt maxFps 60
+fly on
+shaders on
+cmd execute in minecraft:overworld run tp @s 1601.0 202 0.5
+look 0 5
+settle 60
+sleep 75
+state home
+shot 01-home-shaders
+look 90 8
+sleep 3
+shot 02-west-shaders
+shaders off
+sleep 12
+shot 03-west-plain
+f3 on
+opt hideGui off
+sleep 2
+shot 04-west-f3
+f3 off
+opt hideGui on
+look 0 5
+sleep 2
+shot 05-home-plain
+forward on
+sleep 0.8
+forward off
+sleep 25
+state nether
+shot 06-nether-plain
+look 180 5
+sleep 4
+shot 07-nether-portal-plain
+shaders on
+sleep 12
+shot 08-nether-portal-shaders
+look 0 5
+sleep 2
+shot 09-nether-shaders
+look 180 5
+sleep 1
+forward on
+sleep 1.0
+forward off
+sleep 1
+state back
+shot 10-back-1s
+look 90 8
+sleep 20
+shot 11-back-west-shaders
+shaders off
+sleep 12
+shot 12-back-west-plain
+fly on
+gc look
+sleep 2
+quit
