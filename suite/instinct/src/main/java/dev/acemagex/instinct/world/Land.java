@@ -91,7 +91,9 @@ final class Land {
     /** Throws away what nobody used for a minute, now and then. */
     void tick() {
         final int now = now();
-        if (now % SWEEP == 0 && !plots.isEmpty()) plots.values().removeIf(p -> now - p.used > KEPT);
+        if (now % SWEEP != 0) return;
+        plots.values().removeIf(p -> now - p.used > KEPT);
+        reaches.tidies();
     }
 
     int kept() {

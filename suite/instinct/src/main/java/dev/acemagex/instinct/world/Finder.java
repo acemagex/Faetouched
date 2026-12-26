@@ -105,7 +105,7 @@ final class Finder {
 
     String say() {
         final int cubes = lands.values().stream().mapToInt(Land::kept).sum();
-        final long bytes = lands.values().stream().mapToLong(Land::size).sum();
+        final long bytes = lands.values().stream().mapToLong(l -> l.size() + l.reaches.size()).sum();
         final int reaches = lands.values().stream().mapToInt(l -> l.reaches.kept()).sum();
         final long served = lands.values().stream().mapToLong(l -> l.reaches.served()).sum();
         return String.format(Locale.ROOT, "%d look for a way now; %d cubes of land are kept, %.1f MB; from %d places it is known how far one comes, which was of use %d times", waiting(), cubes, bytes / 1e6, reaches, served);

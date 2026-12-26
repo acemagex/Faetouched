@@ -29,7 +29,7 @@ public final class Budget {
             return 1;
         }
 
-        /** Whether it does nothing with a turn now, since it waits for another's look: its turn passes, and it keeps its place in the line. */
+        /** Whether it does nothing with a turn now, since it waits for another's look: its turn passes, and it keeps its place in the line. Whoever is far is not asked: its turns are so few that it would only come later. */
         default boolean waits() {
             return false;
         }
@@ -91,7 +91,7 @@ public final class Budget {
             for (int passed = 0; passed < line.size();) {
                 final Place p = line.poll();
                 final int every = p.who.every();
-                if ((far ? tick - p.had < every : every > 1) || p.who.waits()) {
+                if ((far ? tick - p.had < every : every > 1) || every <= 1 && p.who.waits()) {
                     line.add(p);
                     passed++; // once all were passed over there is nobody left
                     continue;

@@ -79,6 +79,8 @@ public final class Search {
     /** Of what is known already it looks through so many places in one piece of work, and so many of them cost as much as a column read. */
     private static final int PART = 512;
     private static final int LIGHT = 4;
+    /** Goals so many blocks apart count as the same: a pack that hunts one player asks a little one after the other. A placeholder. */
+    private static final int SAME = 8;
 
     private enum Stage {
         BEGIN, SEEK, PULL, DONE
@@ -149,6 +151,8 @@ public final class Search {
     private int through;
     private int nearest;
     private double nearestOff;
+    /** The land on which one was: whether a way leads there is another matter, for one that fell into a pit of that land, say. */
+    private Reach on;
     /** Whether none was, so that it goes to that nearest one; and why no way led on, as the other knew. */
     private boolean aims;
     private Route.Why knew;
@@ -334,9 +338,9 @@ public final class Search {
         nearestOff = Double.MAX_VALUE;
     }
 
-    /** Whether it goes by what another knew. */
+    /** Whether nothing that others know is news: it was told that no way leads to its goal, or that its goal is on their land, and it can come to where they began. */
     boolean knows() {
-        return aims || known != null;
+        return aims || known != null || on != null && came(on.x(0), on.y(0), on.z(0));
     }
 
     /** Looks through all those places. If none is near enough to its goal it goes to the nearest of them and to no other; if one is, it goes on as if it knew nothing. */
@@ -356,6 +360,7 @@ public final class Search {
             final boolean there = there(px, py, pz);
             if (!there && off >= nearestOff || area != null && !area.holds(here.middle(px), py / 16.0, here.middle(pz))) continue; // the land is asked last: it is the dearest
             if (there) {
+                on = known;
                 known = null;
                 return;
             }
@@ -384,9 +389,16 @@ public final class Search {
         stage = Stage.BEGIN;
     }
 
-    /** Whether it looks over the same land as another: it has come to where that one began, or to the place nearest to its goal so far. One that looks as well as this will most likely learn the same. */
+    /**
+     * Whether it looks for about the same as another, over the same land: it has come to where that one began, or to the place nearest to
+     * its goal so far. Then mostly both find a way or neither does. Where only this one does, it waits as long as the other looks.
+     */
     boolean meets(final Search other) {
         if (first < 0 || other.first < 0) return false;
+        final double dx = ask.x1() - other.ask.x1();
+        final double dy = ask.y1() - other.ask.y1();
+        final double dz = ask.z1() - other.ask.z1();
+        if (dx * dx + dy * dy + dz * dz > SAME * SAME) return false;
         return came(other.x(other.first), other.y(other.first), other.z(other.first)) || came(other.x(other.best), other.y(other.best), other.z(other.best));
     }
 

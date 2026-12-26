@@ -61,11 +61,11 @@ public final class Scout {
     }
 
     /**
-     * Whether its turn would be lost time: another like it began before, is still at it, and looks over the same land. Once that one is
-     * done this goes on, with what is known then.
+     * Whether its turn would be lost time: another like it began before, is still at it, and looks over the same land for about the same
+     * goal. Once that one is done this goes on, with what is known then.
      */
     public boolean waits() {
-        if (!told || search == null || search.knows()) return false;
+        if (!told || search == null || search.knows() || heard != reaches.learnt()) return false; // it hears of news in a turn of its own
         final int now = reaches.now();
         if (sought != now) {
             sought = now;

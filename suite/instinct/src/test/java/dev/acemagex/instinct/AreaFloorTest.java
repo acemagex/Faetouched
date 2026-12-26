@@ -79,11 +79,25 @@ class AreaFloorTest {
             final Route any = find(PASSAGE, ask);
             assertTrue(any.found() && !inside(any, area), "the shortest leads through the passage");
             final Route sphere = find(PASSAGE, ask.in(new Area(24.5, GROUND, 24.5, 40, 3, Double.NaN)));
-            assertEquals(any.legs(), sphere.legs(), "with no land read nothing is cut off");
+            assertEquals(any.legs(), sphere.legs(), "with no land to go by nothing is cut off");
+            final Route unread = find(PASSAGE, ask.in(new Area(24.5, GROUND, 24.5, 40, 3, Double.NaN).on(new Surface(24.5, 24.5, 40, null))));
+            assertEquals(any.legs(), unread.legs(), "nor with none of it read");
             final Route r = find(PASSAGE, ask.in(area));
             assertTrue(r.found(), r.why().toString());
             assertTrue(inside(r, area) && r.ticks() > any.ticks(), "it leads under its floor");
         }
+    }
+
+    /** With no way round the wall above, the passage is none either. */
+    @Test
+    void whereOnlyAWayUnderItLeadsItStaysAbove() {
+        final Lands.Drawn wall = (x, y, z) -> x == 24 && z >= 42 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : PASSAGE.at(x, y, z);
+        final Area area = new Area(24.5, GROUND, 24.5, 22, 3, Double.NaN).on(read(PASSAGE, 48, 48, 24.5, 24.5, 22));
+        final Search.Ask ask = new Search.Ask(8.5, GROUND, 24.5, 38.5, GROUND, 30.5);
+        assertTrue(find(wall, ask).found());
+        final Route r = find(wall, ask.in(area));
+        assertEquals(Route.Why.KEPT_IN, r.why());
+        assertTrue(inside(r, area) && !r.legs().isEmpty());
     }
 
     /** Nobody is met under its floor, and that is known before it has looked all over its land. */
@@ -126,6 +140,10 @@ class AreaFloorTest {
         final Route r = find(cave, ask.in(area));
         assertTrue(r.found() && inside(r, area), r.why().toString());
         assertTrue(r.legs().stream().noneMatch(l -> l.z1() < 18), "it comes nearer than two blocks to where the valley counts");
+        final Route to = find(cave, new Search.Ask(16.5, 10, 22.5, 16.5, 10, 6.5).in(area));
+        assertEquals(Route.Why.KEPT_IN, to.why());
+        final double z = to.legs().get(to.legs().size() - 1).z1();
+        assertTrue(z >= 18 && z < 19, "the last height of the valley is read at 8, and it stands at " + z);
     }
 
     /** Over made-up hills and caverns: no way leads under the floor, and where the shortest stays well above it there is one. */

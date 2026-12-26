@@ -181,6 +181,7 @@ class ReachTest {
         final Body.Maker[] others = {
             Body.walker("wider", 0.9).pace("run", 0.2, 1.95), Body.walker("higher", 0.6).pace("run", 0.2, 2.5), Body.walker("steps less", 0.6).pace("run", 0.2, 1.95).step(0.6),
             Body.walker("wades more", 0.6).pace("run", 0.2, 1.95).wade(1.8), Body.walker("falls deeper", 0.6).pace("run", 0.2, 1.95).drop(9), Body.walker("climbs", 0.6).pace("run", 0.2, 1.95).way(new Ways.Climb(3, 50)),
+            Body.walker("has a foot", 0.6).pace("run", 0.2, 1.95).limb(1, 0, 1, 1, 1),
         };
         for (final Body.Maker m : others) assertFalse(toldAfterAMan(m.done(), ask), m.done().name);
         assertFalse(toldAfterAMan(MAN, ask.in(new Area(8.5, GROUND, 24.5, 30, 99, Double.NaN))), "one that keeps to an area");
@@ -279,12 +280,94 @@ class ReachTest {
         assertEquals(0, k.reaches.kept());
     }
 
-    /** A leap leads only nearer to its goal, so what one with leaps found says nothing of another goal. */
+    /** A leap leads only nearer to its goal, so what one with leaps found says nothing of another goal. And how far a move reads over the end of its map nobody knows but the move. */
     @Test
-    void ofABodyThatLeapsNothingIsKept() {
+    void ofABodyThatDoesMoreThanWalkNothingIsKept() {
         final Kept k = new Kept(SearchTest.flat((x, y, z) -> x >= 20 && x < 36 && y > 0 ? Lands.AIR : 9));
-        assertFalse(k.look(Bodies.hound(), ask(8.5, 24.5, 40.5, 24.5)).found());
-        assertEquals(0, k.reaches.kept());
+        for (final Body b : List.of(Bodies.hound(), Body.walker("climbs", 0.6).pace("run", 0.2, 1.95).way(new Ways.Climb(3, 50)).done(), Body.walker("lets itself down", 0.6).pace("run", 0.2, 1.95).way(new Ways.Down(4, 35)).done())) {
+            assertFalse(k.look(b, ask(8.5, 24.5, 40.5, 24.5)).found());
+            assertEquals(0, k.reaches.kept(), b.name);
+        }
+    }
+
+    /** Open ground whose map ends to every side, with a tower that nobody gets up to. Whoever sees farther to any of them looks for itself. */
+    @Test
+    void whoeverSeesFartherToAnySideLooksForItself() {
+        for (int side = 0; side < 6; side++) {
+            final int ground = side == 3 ? 46 : 33; // its head, or what is under its feet, is near the end of the map
+            final Kept k = new Kept(Lands.floors((x, y, z) -> y < ground || x >= 70 && x < 73 && z >= 70 && z < 73 && y < ground + 9 ? Floors.SOLID : Lands.AIR, 144, 96, 144));
+            final Search.Ask up = new Search.Ask(60.5, ground, 60.5, 71.5, ground + 9, 71.5);
+            final int[] box = {3, 2, 3, 3, 1, 3};
+            assertFalse(k.look(MAN, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5])).found());
+            assertTrue(k.reaches.kept() == 1 && k.looked > 1000, side + ": " + k.looked);
+            k.look(MAN, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5]));
+            assertTrue(k.told, side + ": the same map");
+            final int axis = new int[] {0, 0, 1, 1, 2, 2}[side];
+            if (side % 2 == 0) box[axis]--;
+            box[axis + 3]++;
+            k.look(MAN, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5]));
+            assertFalse(k.told, "a larger map to side " + side);
+        }
+    }
+
+    /** A foot that hangs over the end of the map finds no hold, so the last place it can stand on lies well before that. */
+    @Test
+    void whereAFootHungOverTheEndOfTheMapItMayGoOn() {
+        final Kept k = new Kept(Lands.floors((x, y, z) -> y < GROUND || x >= 10 && x < 13 && z > 40 && z < 44 && y < GROUND + 16 || x == 30 && z > 4 && z < 40 && y < GROUND + 4 ? Floors.SOLID : Lands.AIR, 96, 48, 48));
+        for (final double[] l : new double[][] {{1.2, 0.6}, {2.5, 1.5}, {4, 0.5}}) {
+            final Body b = Body.walker("feet " + l[0] + " ahead", 0.9).pace("run", 0.2, 1.5).limb(l[0], 0.5, l[1], 1, 1).limb(l[0], -0.5, l[1], 1, 1).done();
+            assertFalse(k.look(b, new Search.Ask(20.5, GROUND, 20.5, 11.5, GROUND + 16, 42.5), new Floors(0, 0, 0, 3, 3, 3)).found());
+            final Route r = k.look(b, ask(20.5, 24.5, 80.5, 24.5), new Floors(0, 0, 0, 6, 3, 3));
+            assertTrue(r.found() && !k.told, b.name + ": " + r.why());
+        }
+    }
+
+    /** With limbs it is not quite certain what is known: so somebody looks anew after a while, however often it is asked for. */
+    @Test
+    void whatIsKnownOfABodyWithLimbsIsLookedAtAnew() {
+        final Search.Ask ask = ask(8.5, 24.5, 40.5, 24.5);
+        for (final Body b : List.of(MAN, Body.walker("feet", 0.6).pace("run", 0.2, 1.95).limb(0.5, 0, 0.8, 1, 1).done())) {
+            final Kept k = new Kept(RIVER);
+            k.look(b, ask);
+            for (k.tick = 20; k.tick <= 200; k.tick += 20) {
+                k.look(b, ask);
+                assertTrue(k.told, b.name + " in tick " + k.tick);
+            }
+            k.look(b, ask);
+            assertEquals(b == MAN, k.told, b.name);
+        }
+    }
+
+    /** Maps lie no more than 32 cubes wide. */
+    @Test
+    void whatWouldMakeItsMapTooWideItIsNotTold() {
+        final Lands.Drawn way = (x, y, z) -> y < 9 || x >= 315 && x < 318 && y < 20 ? Floors.SOLID : Lands.AIR;
+        final Kept k = new Kept(Lands.floors(way, 512, 32, 16));
+        final Search.Ask over = new Search.Ask(300.5, 9, 8.5, 330.5, 9, 8.5);
+        assertFalse(k.look(MAN, over, new Floors(0, 0, 0, 21, 2, 1)).found());
+        assertEquals(1, k.reaches.kept());
+        assertFalse(k.look(MAN, over, new Floors(15, 0, 0, 18, 2, 1)).found());
+        assertFalse(k.told, "33 cubes");
+        assertFalse(k.look(MAN, over, new Floors(15, 0, 0, 17, 2, 1)).found());
+        assertTrue(k.told, "32 cubes");
+    }
+
+    @Test
+    void noMoreThanEightAreKept() {
+        final Kept k = new Kept(RIVER);
+        for (int i = 0; i < 11; i++) k.look(Body.walker("falls " + (2 + i), 0.6).pace("run", 0.2, 1.95).drop(2 + i).done(), ask(8.5, 24.5, 40.5, 24.5));
+        assertEquals(8, k.reaches.kept());
+    }
+
+    /** In the same tick in which it was learnt, the land may be another already. */
+    @Test
+    void whatWasLearntIsHeldAgainstTheLandAtOnce() {
+        final Kept k = new Kept(RIVER);
+        final Search.Ask ask = ask(8.5, 24.5, 40.5, 24.5);
+        k.look(MAN, ask);
+        final Floors bridge = SearchTest.map(SearchTest.flat((x, y, z) -> x >= 24 && x < 27 && y > 8 && (z != 40 || y != GROUND - 1) ? Lands.AIR : 9));
+        k.land.set(1, 1, 2, bridge.get(1, 1, 2));
+        assertTrue(k.look(MAN, ask).found() && !k.told);
     }
 
     @Test
@@ -413,15 +496,44 @@ class ReachTest {
             while (!b.go(1)) assertFalse(b.waits());
             assertEquals(Route.Why.TOO_FAR, b.scout.route().why());
         }
-        final Kept k = new Kept(RIVER);
-        final One a = new One(k, MAN, ask);
-        final One b = new One(k, MAN, ask(40.5, 24.5, 8.5, 24.5));
-        for (int i = 0; i < 60; i++) {
+        for (final Search.Ask other : List.of(ask(40.5, 24.5, 8.5, 24.5), ask(6.5, 26.5, 40.5, 34.5))) { // on the other bank; and another goal: its way may be there
+            final Kept k = new Kept(RIVER);
+            final One a = new One(k, MAN, ask);
+            final One b = new One(k, MAN, other);
+            for (int i = 0; i < 60; i++) {
+                k.tick++;
+                a.go(1);
+                assertFalse(b.waits(), other + "");
+                b.go(1);
+            }
+        }
+    }
+
+    /** What is learnt it hears at once, though a third one is still at it; and once it knows that a way is there it waits for nobody. */
+    @Test
+    void whoeverWaitsHearsWhatIsNew() {
+        final Lands.Drawn walled = SearchTest.flat((x, y, z) -> x >= 24 && x < 27 && y > 8 ? Lands.AIR : x == 14 && z > 2 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Kept k = new Kept(walled);
+        final Search.Ask round = ask(10.5, 44.5, 18.5, 44.5); // a long way, over land that others know
+        final One a = new One(k, MAN, round);
+        final One b = new One(k, MAN, ask(9.5, 43.5, 18.5, 43.5));
+        for (int i = 0; i < 40; i++) {
             k.tick++;
             a.go(1);
-            assertFalse(b.waits(), "on the other bank");
-            b.go(1);
+            if (!b.waits()) b.go(1);
         }
+        assertTrue(b.waits() && !b.scout.route().found());
+        assertFalse(k.look(MAN, ask(10.5, 43.5, 40.5, 24.5)).found());
+        k.tick++;
+        a.go(1);
+        assertFalse(b.waits(), "something was learnt");
+        for (boolean done = false; !done; ) {
+            done = b.go(1);
+            k.tick++;
+            if (!done) a.go(1);
+            assertFalse(b.waits(), "it knows that a way is there");
+        }
+        assertTrue(b.scout.route().found());
     }
 
     /** Two whose goals lie over a long wall: both find their way round, though one waited for the other. */
@@ -458,6 +570,32 @@ class ReachTest {
         assertTrue(!k.told && r.found(), "round its source: " + r.why());
     }
 
+    /** One that saw less, and is done later, leaves what is known in its place. */
+    @Test
+    void whatKnowsLessDoesNotTakeThePlaceOfWhatKnowsMore() {
+        final Kept k = new Kept(Lands.floors(SearchTest.flat((x, y, z) -> x >= 24 && x < 27 && y > 8 ? Lands.AIR : 9), 48, 48, 80));
+        final Search.Ask ask = ask(8.5, 24.5, 40.5, 24.5);
+        final Scout small = new Scout(k.reaches, filled(k.land, new Floors(0, 0, 0, 3, 3, 3)), MAN, ask);
+        assertEquals(Search.Now.LOOKS, small.work(20));
+        assertFalse(k.look(MAN, ask, new Floors(0, 0, 0, 3, 3, 5)).found());
+        assertEquals(Search.Now.DONE, small.work(Integer.MAX_VALUE));
+        assertEquals(2, k.reaches.kept());
+        k.look(MAN, ask, new Floors(0, 0, 0, 3, 3, 5));
+        assertTrue(k.told);
+    }
+
+    @Test
+    void whereNobodyLooksAnyMoreNothingIsHeld() {
+        final Kept k = new Kept(RIVER);
+        k.look(MAN, ask(8.5, 24.5, 40.5, 24.5));
+        k.tick = 1000;
+        k.reaches.tidies();
+        assertTrue(k.reaches.kept() == 1 && k.reaches.size() > 0);
+        k.tick = 1300;
+        k.reaches.tidies();
+        assertTrue(k.reaches.kept() == 0 && k.reaches.size() == 0);
+    }
+
     /** Down in a pit it knows of the pit, though it might have come there from all over the land. */
     @Test
     void whoeverFellIntoAPitKnowsThatItLeadsNowhere() {
@@ -474,7 +612,29 @@ class ReachTest {
         assertTrue(k.told && k.looked < 60 && k.reaches.kept() == 2, "and up there they know of all of it still");
     }
 
-    /** Over all kinds of land, many asks one after the other: each finds a way where it would have found one alone, and comes as near where not. */
+    /** Others know the land about a pit, and that a goal up there is on it. For those who sit in the pit that is no way: they look over it once, not each for itself. */
+    @Test
+    void thoseInAPitDoNotTakeTheLandAboveForAWay() {
+        final Lands.Drawn pit = SearchTest.flat((x, y, z) -> x >= 3 && x < 45 && z >= 3 && z < 32 && y >= GROUND - 3 ? Lands.AIR : x >= 40 && x < 43 && z >= 40 && z < 43 && y < GROUND + 9 ? Floors.SOLID : 9);
+        final Kept k = new Kept(pit);
+        assertFalse(k.look(MAN, new Search.Ask(8.5, GROUND, 40.5, 41.5, GROUND + 9, 41.5)).found());
+        assertEquals(1, k.reaches.kept());
+        final List<One> all = new ArrayList<>();
+        for (int i = 0; i < 12; i++) all.add(new One(k, MAN, new Search.Ask(8.5 + i % 4 * 4, GROUND - 3, 8.5 + i / 4 * 4, 24.5, GROUND, 40.5)));
+        look(k, all, 33);
+        int sum = 0;
+        int flood = 0;
+        for (final One o : all) {
+            final Route would = alone(SearchTest.map(pit), MAN, o.ask);
+            assertEquals(would.why(), o.scout.route().why());
+            flood = Math.max(flood, would.looked());
+            sum += o.scout.looked();
+        }
+        assertTrue(flood > 1000, "it is a small pit: " + flood);
+        assertTrue(sum < flood + 12 * 250, sum + " places, and one alone looks at " + flood);
+    }
+
+    /** Over four kinds of land, for bodies without limbs, on whole maps and on small ones: each finds a way where it would have found one alone, and comes as near where not. */
     @Test
     void overWildLandItIsNeverToldAnythingWrong() {
         final Map<String, IntFunction<Lands.Drawn>> kinds = Map.of("terraces", seed -> Lands.drawn(Lands.trial().get("terraces 3 high").apply(seed)), "houses", Lands::houses,
@@ -487,19 +647,21 @@ class ReachTest {
                 final Kept k = new Kept(land);
                 final Random random = new Random(seed * 31L);
                 for (final Body body : List.of(MAN, Body.walker("hound", 0.9).pace("gallop", 0.35, 0.95).done())) {
-                    for (int i = 0; i < 12; i++) {
+                    for (int i = 0; i < 20; i++) {
                         final double[] a = stands(land, random);
                         final double[] b = stands(land, random);
                         if (a == null || b == null) continue;
                         final Search.Ask ask = new Search.Ask(a[0], a[1], a[2], b[0], b[1], b[2], 1 + random.nextInt(3), null, null, 20000, 0.75);
-                        final Route would = alone(land, body, ask);
+                        final Floors map = i % 2 == 0 ? k.whole() : about(land, a, b);
+                        final Route would = alone(filled(land, map), body, ask);
                         if (would.why() == Route.Why.ADRIFT) continue;
-                        final Route is = k.look(body, ask);
+                        final Route is = k.look(body, ask, map);
                         final String where = kind.getKey() + " " + seed + ", " + body.name + ", " + ask;
-                        assertEquals(would.found(), is.found(), where + ": " + would.why() + ", and with what is known " + is.why());
-                        if (would.found()) continue;
+                        assertTrue(is.found() || !would.found(), where + ": " + would.why() + ", and with what is known " + is.why());
+                        if (is.found()) continue;
                         vain++;
-                        assertEquals(off(would, ask), off(is, ask), 0.75, where);
+                        if (i % 2 == 0) assertEquals(off(would, ask), off(is, ask), 0.75, where);
+                        else assertTrue(off(is, ask) < off(would, ask) + 0.75, where + ": it knows of more land than its own map holds, and comes less near");
                         if (k.told) served++;
                     }
                 }
@@ -539,6 +701,26 @@ class ReachTest {
             }
         }
         assertTrue(vain > 100 && waited > 30, "it shows little: " + waited + " of " + vain + " that found nothing were told of it as they looked");
+    }
+
+    /** The same map with all its cubes. */
+    private static Floors filled(final Floors land, final Floors map) {
+        final Floors full = new Floors(map.x0, map.y0, map.z0, map.wide, map.high, map.deep);
+        for (int y = map.y0; y < map.y0 + map.high; y++) for (int z = map.z0; z < map.z0 + map.deep; z++) for (int x = map.x0; x < map.x0 + map.wide; x++) full.set(x, y, z, land.get(x, y, z));
+        return full;
+    }
+
+    /** A map that ends at the cubes of both places. */
+    private static Floors about(final Floors land, final double[] a, final double[] b) {
+        final int[] least = new int[3];
+        final int[] many = new int[3];
+        for (int i = 0; i < 3; i++) {
+            least[i] = (int) Math.min(a[i], b[i]) >> 4;
+            many[i] = ((int) Math.max(a[i], b[i]) >> 4) - least[i] + 1;
+        }
+        least[1] = Math.max(0, least[1] - 1); // under its feet and over its head
+        many[1] = Math.min(land.high - least[1], many[1] + 2);
+        return new Floors(least[0], least[1], least[2], many[0], many[1], many[2]);
     }
 
     /** The highest ground somewhere. */

@@ -51,6 +51,7 @@ One [whose body file asks for it](way-finding-walk.md) finds its ways inside, by
 - **To a goal under its floor** it comes as near as it may, and knows that after a few dozen places.
 - **Land that is not read yet** cuts off nothing: the first ticks after it is put down, there is only the edge.
 - **One whose home lies below its own floor** is held by the edge alone here too.
+- **The floor costs** a search 5 to 12 % more time, and 22 % for a humanoid among fences (made-up lands, 2026-12-26).
 
 ## Where it stands when it comes back
 

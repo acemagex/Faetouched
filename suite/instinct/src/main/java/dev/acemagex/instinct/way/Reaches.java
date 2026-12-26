@@ -20,16 +20,24 @@ public final class Reaches {
     static final int MOST = 8;
     private static final int KEPT = 1200;
     private static final int SURE = 10;
+    /** Where it is not {@link Reach.Kind#sure}, somebody looks anew after so many ticks, however often it was of use. A placeholder. */
+    private static final int UNSURE = 200;
 
     private static final class Kept {
         final Reach reach;
+        final int made;
         int used;
         int seen;
 
         Kept(final Reach reach, final int now) {
             this.reach = reach;
+            made = now;
             used = now;
             seen = now - SURE; // the land may have changed while it was looked at
+        }
+
+        boolean over(final int now) {
+            return now - used > KEPT || !reach.kind.sure() && now - made > UNSURE;
         }
     }
 
@@ -73,7 +81,7 @@ public final class Reaches {
         Kept best = null;
         for (final Iterator<Kept> it = all.iterator(); it.hasNext(); ) {
             final Kept k = it.next();
-            if (now - k.used > KEPT) {
+            if (k.over(now)) {
                 it.remove();
                 continue;
             }
@@ -93,10 +101,15 @@ public final class Reaches {
         return best.reach;
     }
 
+    /** Now and then, so that nothing is held where nobody looks any more. */
+    public void tidies() {
+        all.removeIf(k -> k.over(now()));
+        longOnes.removeIf(l -> now() - l.had() > KEPT); // whoever forgot to stop
+    }
+
     // ---- the looks that take long ----
 
     void begins(final Scout s) {
-        longOnes.removeIf(l -> now() - l.had() > KEPT); // whoever forgot to stop
         longOnes.add(s);
     }
 

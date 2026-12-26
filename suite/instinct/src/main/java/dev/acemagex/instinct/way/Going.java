@@ -86,12 +86,11 @@ final class Going {
         wadeShare = share;
     }
 
-    /** What decides where it can come to; null for a body with dear ways, which it looks for only where they lead nearer to its goal. */
+    /** What decides where it can come to; null for a body that does more than walk, wade and step off: what those moves read of the land is not told, and the dear ones lead only nearer to a goal. */
     Reach.Kind kind() {
         if (!dear.isEmpty()) return null;
-        final List<Way> moves = new ArrayList<>(near);
-        moves.removeIf(w -> w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop);
-        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), moves, body.limbs, edge, edge == null ? 0 : edge.unread());
+        for (final Way w : near) if (!(w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop)) return null;
+        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), body.limbs, edge, edge == null ? 0 : edge.unread());
     }
 
     /** How many of the body's paces it may go now, from the slowest. */
