@@ -34,7 +34,11 @@ Each item below is intentionally deferred until its first real consumer arrives:
 
 ## 2. Planned Compatibility & System Mods (Unbuilt)
 
-Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, and FTB Teams stay optional hooks inside each suite mod; **separate compatibility mods** exist only where version-pinned mixins or hard hooks touch a large external mod:
+Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, and FTB Teams stay optional hooks inside each suite mod; **separate compatibility mods** exist only where version-pinned mixins or hard hooks touch a large external mod.
+
+**Two exceptions, by the author's choice (2026-12-25). The first: the spell system requires Photon.** "The spell system, breaking initial intention, should use photon as a required dependency." So Cantrip gives up standing without it, on clients and servers alike; the entry comes with [the player for spell files](../../technical/photon-effects.md). For Heddle, and so for every mod that isn't about spells, Photon stays optional. The second: the planned editor for spell effects is a mod of its own that extends Photon's, so it requires Photon and LDLib2, and has GPL-3.0 as its licence where the suite has MIT.
+
+The compatibility mods:
 
 - **Cotter (`cotter`, Create `6.0.10`, [design](cotter.md)):** Built and held out of the game: gas from open pipe ends (`0.1.0`), and grades carried through Create's machines (`0.2.0`), in place of the rejected 3×3 generated recipe variants. Planned: (1) the rest of Effluvia's Create half (fans, nozzles); later (2) an *"at least X"* Qualia attribute for Create's filter and Factory Gauge, and (3) blending where fluids of differing grades meet in tanks and pipes. The kinetic gas vent stays a Multiblocked2 machine.
 - **Pollard (`pollard`, [#52](https://github.com/acemagex/Faetouched/issues/52)):** One mod for woodcutting, in place of the two planned before. It requires Heddle, Stint and Dynamic Trees, and brings the tree as a target, its lean, the 4-way branch rule, the felling steps and the log a felled tree leaves, limbed, cut into lengths and carried or dragged away ([Felling by the Lean](../professions/felling-by-the-lean.md)). Later: the Carpenter's reading of timber (`bole`, `crook`, `fork`, `burl`).

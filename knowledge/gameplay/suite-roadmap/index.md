@@ -1,6 +1,6 @@
 ---
 title: Systems Suite Roadmap
-summary: Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).
+summary: Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.
 kind: router
 status: active
 updated: 2026-12-25
@@ -48,7 +48,7 @@ Enforced across `suite/` via `node tools/suite.js check`:
 
 - **Professions are data (3-layer contract):** **Data** holds definitions, structure, curves, windows, and `condition/quantity/outcome` rules (no loops/variables); **KubeJS callbacks** handle server-side settling/custom outcomes only (never ticking/drawing); **Java registries** hold reusable step types, effect pieces, block kinds, renderers, and target providers.
 - **Amended Decision 9 (content boundary, 2026-12-20):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, `trellis:*`, `cantrip:spell_bolt`, broken staff) so every mod plays standalone without KubeJS; all pack-themed content stays `faetouched:`.
-- **Enforced dependency tiers (`tools/suite.js`):** Shared libraries (`heddle`, `stint`, `helve`), one standalone exception (`tendon`, zero suite deps), and three required outside mods (`cantrip`: LDLib2, `pollard`: Dynamic Trees, `cotter`: Create). All other bridges (KubeJS, EMI, Jade, Curios, Photon, GeckoLib, FTB Teams) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
+- **Enforced dependency tiers (`tools/suite.js`):** Shared libraries (`heddle`, `stint`, `helve`), one standalone exception (`tendon`, zero suite deps), and required outside mods (`cantrip`: LDLib2 and soon [Photon](deferred-and-compat.md), `pollard`: Dynamic Trees, `cotter`: Create). All other bridges (KubeJS, EMI, Jade, Curios, GeckoLib, FTB Teams; Photon in Heddle) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
 - **Fit-to-publish & parity bar:** MIT license, standalone docs & JSON schemas (`suite-schemas.js`), dedicated-server & single-player parity, EntityJS + scripts + suite mods for creatures, zero existing-world migration burden, market integration excluded ([Economy](../economy.md)), and full agent parity under [ADR 0019](../../decisions/0019-equal-agent-parity.md).
 
 ## Sources

@@ -1433,7 +1433,7 @@
     "knowledge/gameplay/suite-roadmap/index.md": {
       "id": "knowledge/gameplay/suite-roadmap/index.md",
       "title": "Systems Suite Roadmap",
-      "summary": "Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
+      "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-25",
@@ -3542,6 +3542,23 @@
       "depends_on": [],
       "relates_to": []
     },
+    "knowledge/technical/photon-effects.md": {
+      "id": "knowledge/technical/photon-effects.md",
+      "title": "Photon as the Effects Backbone",
+      "summary": "How spell visuals are built on Photon, which Cantrip requires: an editor of ours that extends Photon's, what Heddle plays, and the build order.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-25",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "suite/heddle/docs/effect-files.md",
+        "suite/cantrip/docs/looks-and-sounds.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/magic.md"
+      ]
+    },
     "knowledge/technical/scripting/create-and-mod-hooks.md": {
       "id": "knowledge/technical/scripting/create-and-mod-hooks.md",
       "title": "Create & Mod Scripting Hooks",
@@ -3658,7 +3675,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.15.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.16.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-25",
@@ -4428,10 +4445,10 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.15.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.16.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4465,7 +4482,7 @@
       "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -4517,7 +4534,7 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
