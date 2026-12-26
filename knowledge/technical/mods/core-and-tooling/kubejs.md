@@ -41,6 +41,7 @@ KubeJS 7's class filter allows `net.minecraft` (only `net.minecraft.Util` blocke
 
 - Most KubeJS examples online target older versions. Check syntax against the KubeJS 7 docs.
 - `config/web_server.json` holds a local auth token and is git-ignored.
+- KubeJS's local web server keeps one whole processor busy for as long as the game runs: its thread (`KubeJS ... build`) asks for new connections in a loop without waiting (`HTTPServer.run` in the nested `tiny-java-server-1.0.0-build.33.jar`; 1.0 of 16 processors in every stretch of three flights, 2026-12-25).
 
 ## Dependencies
 

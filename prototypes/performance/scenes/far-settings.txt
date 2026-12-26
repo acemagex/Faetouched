@@ -1,0 +1,98 @@
+# Distant Horizons' distance and quality, five states in turn, gliding at 33 blocks a second to and fro over the same known land.
+# --world filled --set WORLD=filled (from far-fill.txt), shaders on, generation off. About 13 minutes. node alternate.js <label> --a off --b d256, and so on: only the second pass counts, since the game makes its own near land during the first.
+# Written by make-far.js: change it there.
+open $WORLD
+waitworld
+window active
+opt hideGui on
+opt maxFps 260
+opt vsync off
+opt renderDistance 16
+opt simulationDistance 12
+shaders on
+fly on
+cmd execute in minecraft:overworld run tp @s -300 230 3000
+look 90 5
+dh plan DISABLED
+settle 60
+glide 33
+sleep 50
+look -90 5
+dh rendering off
+sleep 10
+measure off 40
+shot east-off
+look 90 5
+dh rendering on
+dh distance 128
+dh quality MEDIUM
+dh vertical MEDIUM
+sleep 10
+measure d128 40
+shot west-d128
+look -90 5
+dh rendering on
+dh distance 256
+dh quality MEDIUM
+dh vertical MEDIUM
+sleep 10
+measure d256 40
+shot east-d256
+look 90 5
+dh rendering on
+dh distance 256
+dh quality LOW
+dh vertical LOW
+sleep 10
+measure d256low 40
+shot west-d256low
+look -90 5
+dh rendering on
+dh distance 256
+dh quality HIGH
+dh vertical HIGH
+sleep 10
+measure d256high 40
+shot east-d256high
+look 90 5
+dh rendering on
+dh distance 256
+dh quality HIGH
+dh vertical HIGH
+sleep 10
+measure d256high 40
+shot west-d256high
+look -90 5
+dh rendering on
+dh distance 256
+dh quality LOW
+dh vertical LOW
+sleep 10
+measure d256low 40
+shot east-d256low
+look 90 5
+dh rendering on
+dh distance 256
+dh quality MEDIUM
+dh vertical MEDIUM
+sleep 10
+measure d256 40
+shot west-d256
+look -90 5
+dh rendering on
+dh distance 128
+dh quality MEDIUM
+dh vertical MEDIUM
+sleep 10
+measure d128 40
+shot east-d128
+look 90 5
+dh rendering off
+sleep 10
+measure off 40
+shot west-off
+glide off
+state end
+gc end
+sleep 2
+quit

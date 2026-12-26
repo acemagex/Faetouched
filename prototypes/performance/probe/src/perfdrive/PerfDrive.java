@@ -7,11 +7,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -62,6 +65,8 @@ public class PerfDrive {
     private float spin;
     private long spinLast;
     private Recording jfr;
+    private double glide, glideHeight;
+    private long aheadLast;
     private boolean measuring;
 
     public PerfDrive() throws Exception {
@@ -147,6 +152,13 @@ public class PerfDrive {
             mc.player.getAbilities().flying = true;
             mc.player.onUpdateAbilities();
         }
+        if (glide > 0 && mc.player != null) {
+            glide(mc.player);
+            if (System.nanoTime() - aheadLast >= 1_000_000_000L) {
+                aheadLast = System.nanoTime();
+                ahead(mc);
+            }
+        }
         if (mc.getOverlay() != null) return;
         if (wait > 0) {
             wait--;
@@ -174,6 +186,141 @@ public class PerfDrive {
             pc++;
             tries = 0;
         }
+    }
+
+    /**
+     * Real gliding on an Elytra in survival, at an even speed and height, the way the player looks. Creative flying is no stand-in for it:
+     * Unium and others treat the two differently. The speed is set after each of the player's ticks, the game's own gliding goes on top.
+     */
+    private void glide(LocalPlayer p) {
+        if (!p.isFallFlying()) {
+            // the server puts the Elytra on; until then, and on the ground, this is refused
+            if (!p.getAbilities().mayfly && p.tryToStartFallFlying()) {
+                p.connection.send(new ServerboundPlayerCommandPacket(p, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+                LOG.info("GLIDING from {}", p.position());
+            }
+            if (!p.isFallFlying()) return;
+        }
+        double yaw = Math.toRadians(p.getYRot()), v = glide / 20, up = Math.max(-0.5, Math.min(0.5, (glideHeight - p.getY()) * 0.2)) + 0.02;
+        p.setDeltaMovement(-Math.sin(yaw) * v, up, Math.cos(yaw) * v);
+    }
+
+    /**
+     * How far the game's own land reaches along the line of sight, in blocks: "there" is land the client has, "drawn" is land whose surface
+     * is built for the picture, both without a gap from the player on; "last" is the farthest drawn piece behind any gap.
+     */
+    private static void ahead(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        double yaw = Math.toRadians(p.getYRot()), dx = -Math.sin(yaw) * 16, dz = Math.cos(yaw) * 16;
+        int there = 0, drawn = 0, last = 0;
+        boolean gapThere = false, gapDrawn = false;
+        for (int i = 0; i <= mc.options.getEffectiveRenderDistance(); i++) {
+            BlockPos at = BlockPos.containing(p.getX() + dx * i, 0, p.getZ() + dz * i);
+            var chunk = mc.level.getChunkSource().getChunk(at.getX() >> 4, at.getZ() >> 4, ChunkStatus.FULL, false);
+            boolean seen = chunk != null && mc.levelRenderer.isSectionCompiled(at.atY(chunk.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX() & 15, at.getZ() & 15)));
+            if (chunk == null) gapThere = true;
+            else if (!gapThere) there = (i + 1) * 16;
+            if (!seen) gapDrawn = true;
+            else {
+                last = (i + 1) * 16;
+                if (!gapDrawn) drawn = last;
+            }
+        }
+        LOG.info("AHEAD there={} drawn={} last={} x={}", there, drawn, last, (int) p.getX());
+    }
+
+    /**
+     * How far Distant Horizons holds land along the line of sight, looked up every 32 blocks to 8192: without a gap, and the farthest piece.
+     * It reads the mod's database, so it belongs between measured stretches, never inside one.
+     */
+    private void far(LocalPlayer p, String name) {
+        double x = p.getX(), z = p.getZ(), yaw = Math.toRadians(p.getYRot()), dx = -Math.sin(yaw), dz = Math.cos(yaw);
+        busy = true;
+        new Thread(() -> {
+            try {
+                long t = System.nanoTime();
+                Class<?> api = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed");
+                Field worlds = api.getField("worldProxy"), repos = api.getField("terrainRepo");
+                Object level = worlds.getType().getMethod("getSinglePlayerLevel").invoke(worlds.get(null)), repo = repos.get(null);
+                Object cache = repos.getType().getMethod("createSoftCache").invoke(repo);
+                var ask = java.util.Arrays.stream(repos.getType().getMethods()).filter(m -> m.getName().equals("getColumnDataAtBlockPos")).findFirst().orElseThrow();
+                int whole = 0, last = 0, pieces = 0, refused = 0;
+                boolean gap = false;
+                for (int d = 0; d < 8192; d += 32) {
+                    Object r = ask.invoke(repo, level, (int) Math.floor(x + dx * d), (int) Math.floor(z + dz * d), cache);
+                    Object column = r.getClass().getField("payload").get(r);
+                    if (!r.getClass().getField("success").getBoolean(r)) refused++;
+                    if (column == null || java.lang.reflect.Array.getLength(column) == 0) gap = true;
+                    else {
+                        pieces++;
+                        last = d + 32;
+                        if (!gap) whole = last;
+                    }
+                }
+                LOG.info("FAR {} whole={} last={} pieces={} of 256, refused={}, in {} ms", name, whole, last, pieces, refused, (System.nanoTime() - t) / 1_000_000);
+            } catch (ClassNotFoundException none) {
+                LOG.info("FAR {} no Distant Horizons", name);
+            } catch (Throwable t) {
+                LOG.error("STEP FAILED far {}", name, t);
+            } finally {
+                busy = false;
+            }
+        }, "perfdrive-far").start();
+    }
+
+    /** One of Distant Horizons' settings through its own programming interface: it applies at once, and the file is left alone. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void distantHorizons(String name, String value) throws Exception {
+        String[] path = switch (name) {
+            case "distance" -> new String[]{"graphics", "chunkRenderDistance"};
+            case "quality" -> new String[]{"graphics", "horizontalQuality"};
+            case "vertical" -> new String[]{"graphics", "verticalQuality"};
+            case "rendering" -> new String[]{"graphics", "renderingEnabled"};
+            case "plan" -> new String[]{"worldGenerator", "GeneratorPlan"};
+            case "threads" -> new String[]{"multiThreading", "threadCount"};
+            default -> throw new IllegalArgumentException("no such setting: " + name);
+        };
+        Field f = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed").getField("configs");
+        Object at = f.get(null);
+        Class<?> type = f.getType();
+        for (String part : path) {
+            var m = type.getMethod(part);
+            at = m.invoke(at);
+            type = m.getReturnType();
+        }
+        Object old = type.getMethod("getValue").invoke(at);
+        Object now = old instanceof Enum<?> e ? Enum.valueOf((Class) e.getDeclaringClass(), value) : old instanceof Boolean ? (Object) value.equals("on") : (Object) Integer.valueOf(value);
+        Object done = type.getMethod("setValue", Object.class).invoke(at, now);
+        LOG.info("DH {} {} -> {} (accepted {}, now {})", name, old, value, done, type.getMethod("getValue").invoke(at));
+    }
+
+    /** Above the edge of the nearest such biome, looking to where most of it lies. */
+    private static void overlook(IntegratedServer server, String biome, int above) {
+        ServerPlayer p = me(server);
+        ServerLevel level = p.serverLevel();
+        ResourceLocation id = ResourceLocation.parse(biome);
+        var hit = level.findClosestBiome3d(h -> h.is(id), p.blockPosition(), 6400, 32, 64);
+        if (hit == null) {
+            LOG.error("STEP FAILED overlook {}: none within 6400", biome);
+            return;
+        }
+        BlockPos at = hit.getFirst();
+        int best = -1, yaw = 0;
+        for (int turn = 0; turn < 360; turn += 30) {
+            int n = 0;
+            for (int far = 64; far <= 512; far += 32) {
+                double r = Math.toRadians(turn);
+                if (level.getUncachedNoiseBiome((int) (at.getX() - Math.sin(r) * far) >> 2, at.getY() >> 2, (int) (at.getZ() + Math.cos(r) * far) >> 2).is(id)) n++;
+            }
+            if (n > best) {
+                best = n;
+                yaw = turn;
+            }
+        }
+        level.getChunk(at);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + above;
+        command(server, "tp @s " + at.getX() + " " + y + " " + at.getZ() + " " + yaw + " 15");
+        LOG.info("PLACE {} {} {} {} looking {}, {} of 15 points ahead lie in it", biome, at.getX(), y, at.getZ(), yaw, best);
     }
 
     private static ServerPlayer me(IntegratedServer s) {
@@ -301,6 +448,27 @@ public class PerfDrive {
                 mc.player.getAbilities().flying = keepFlying;
                 mc.player.onUpdateAbilities();
             }
+            case "glide" -> { // glide <blocks a second>|off: on an Elytra in survival, at the height it begins at; off is creative flying again
+                if (rest.equals("off")) {
+                    glide = 0;
+                    server.execute(() -> command(server, "gamemode creative @s"));
+                    keepFlying = true;
+                } else {
+                    if (glide == 0) {
+                        glideHeight = mc.player.getY();
+                        keepFlying = false;
+                        server.execute(() -> {
+                            command(server, "item replace entity @s armor.chest with minecraft:elytra[minecraft:unbreakable={}]");
+                            command(server, "effect give @s minecraft:resistance infinite 255 true");
+                            command(server, "gamemode survival @s");
+                        });
+                    }
+                    glide = Double.parseDouble(rest);
+                }
+            }
+            case "dh" -> distantHorizons(w[0], w[1]); // dh distance|quality|vertical|rendering|plan|threads <value>
+            case "far" -> far(mc.player, rest); // far <name>: how far Distant Horizons holds land in the line of sight
+            case "overlook" -> onServer(server, () -> overlook(server, w[0], Integer.parseInt(w[1]))); // overlook <biome> <blocks above ground>
             case "forward" -> mc.options.keyUp.setDown(rest.equals("on"));
             case "autojump" -> mc.options.autoJump().set(rest.equals("on"));
             case "sprint" -> {
@@ -328,6 +496,9 @@ public class PerfDrive {
                     default -> LOG.error("STEP FAILED unknown screen {}", rest);
                 }
                 LOG.info("SCREEN {}", mc.screen == null ? null : mc.screen.getClass().getName());
+            }
+            case "f3" -> { // f3 on|off: the debug screen, for a picture of what mods write there
+                if (mc.getDebugOverlay().showDebugScreen() != rest.equals("on")) mc.getDebugOverlay().toggleOverlay();
             }
             case "window" -> {
                 switch (w[0]) {
@@ -454,6 +625,12 @@ public class PerfDrive {
 
     private static void state(Minecraft mc, IntegratedServer server, String name) {
         LOG.info("STATE {} client pos={} dim={} {} fps={}", name, mc.player.position(), mc.level.dimension().location(), mc.levelRenderer.getSectionStatistics(), mc.getFps());
+        Map<String, Integer> ranks = new TreeMap<>(); // threads that make land: how many of each name, and their Java priority
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+            String who = t.getName().replaceAll("[-_ #]*\\[?\\d+\\]?$", "");
+            if (who.startsWith("DH-") || who.startsWith("cme") || who.toLowerCase().startsWith("c2me")) ranks.merge(who + " at " + t.getPriority(), 1, Integer::sum);
+        }
+        LOG.info("RANKS {} {}", name, ranks);
         server.execute(() -> {
             ServerPlayer p = me(server);
             ServerLevel l = p.serverLevel();

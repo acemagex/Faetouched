@@ -26,6 +26,15 @@ files: [../../../minecraft/config/DistantHorizons.toml]
 
 Removed by the author in his mod revamp of 2026-12-17: "I've finalized the mods for this version." This page describes the mod as it was at version 3.3.3, the last the pack had. Its jar and `.index` entry are gone, so the `jar` source no longer exists. It was already disabled (see "Why it's disabled").
 
+# On trial again: 3.5.0
+
+Added by the author on 2026-12-25 as a trial. Measured with the whole pack in [Distant Horizons 3.5.0 with the whole pack](../../../reference/research/2026-12-25-distant-horizons.md):
+
+- It works with shaders (since Faetouched Fixes 1.28.0) and with Immersive Portals. Far Dynamic Trees look right.
+- Flight over new land is not as smooth as without it at any setting tried. The best: its own land making off, distance 128, two threads, and Faetouched Fixes 1.30.0 (`fixes/docs/beside-distant-horizons.md`).
+- Its updater is on by default (`enableAutoUpdater`); the pack wants it off.
+- The rest of this page describes version 3.3.3.
+
 # What it adds
 
 - Generates and renders simplified terrain beyond the normal view distance, so players can see much farther without a large performance cost.[^jar]
@@ -47,7 +56,7 @@ Reason not recorded. The mod is disabled in the pack (its jar file ends in .disa
 # Open questions
 
 - Why it is disabled: reason not recorded.
-- Whether it should come back, and with what settings, is undecided.
+- Whether it stays after the trial is undecided.
 
 [^jar]: Installed jar DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar.disabled, mod metadata.
 [^modrinth]: Modrinth project summary for distanthorizons, as stored in reference/mod-meta.json.
