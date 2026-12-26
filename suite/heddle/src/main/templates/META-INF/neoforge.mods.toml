@@ -35,7 +35,8 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="photon"
 type="optional"
-versionRange="[2.2,)"
+# 2.2.14 since 0.28.1: the first that takes an exact place, far from the world's origin too.
+versionRange="[2.2.14,)"
 ordering="NONE"
 side="CLIENT"
 
