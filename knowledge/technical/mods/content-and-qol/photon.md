@@ -10,12 +10,12 @@ covers:
 
 # Photon
 
-**Mod ID:** `photon` `2.2.13` (`photon-neoforge-1.21.1-2.2.13-all.jar`)
+**Mod ID:** `photon` `2.2.14` (`photon-neoforge-1.21.1-2.2.14-all.jar`)
 
 ## What it adds
 
 - A visual effects library: particle and effect systems authored in an editor, which mods built on it can play.
-- It bundles KilaGraph 21.1.0.18; Multiblocked2 bundles 21.1.0.16 (`reference/mod-meta.json`). Which copy the game loads is unchecked in a log.
+- It bundles KilaGraph 21.1.0.20, and Multiblocked2 21.1.0.16; the game loads the newer one (seen 2026-12-25).
 
 ## Role in the pack
 
@@ -23,8 +23,9 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 
 ## Dependencies
 
-- **Requires:** [LDLib2](../core-and-tooling/ldlib2.md). KilaGraph is bundled inside the jar.
-- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle ([its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
+- **Requires:** [LDLib2](../core-and-tooling/ldlib2.md) (2.2.52 or later). KilaGraph is bundled inside the jar.
+- **Required by:** the suite's [Cantrip](../../suite-bridges/suite-cantrip.md), from its 0.17.0 (2.2.13 or later, on servers too).
+- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle (2.2.14 or later: [its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
 
 ## Config
 
@@ -33,18 +34,18 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 ## Integration points
 
 - [Iris](../performance/iris.md): a shader compatibility bridge (`client/compat/iris`).
-- [Heddle's effect files](../../../../suite/heddle/docs/effect-files.md): a layer of a spell's effect may be a Photon effect. What Photon's editor, files and licence allow, beside the other ways of making effects: [effect authoring research](../../../../reference/research/2026-12-24-effect-authoring.md).
+- [Heddle's effect files](../../../../suite/heddle/docs/effect-files.md): a layer of a spell's effect may be a Photon effect. What Photon's editor, files and licence allow: [the evidence](../../../../reference/research/2026-12-25-photon-backbone.md); how spell visuals are to be built on it: [Photon as the Effects Backbone](../../photon-effects.md).
 
 ## Test pack
 
-`full`: an optional effects library; no enabled mod requires it.
+`test`: the suite's Cantrip, which is in the test pack, requires it from 0.17.0. Its own file marks it for the client only, so a headless server leaves it out until a mod it loads needs it.
 
 ## Open questions
 
 - Whether factory testing in the light pack should keep Photon, once machines use its effects.
-- Its cost with Iris shaders on, once effects are used.
+- What its lights, trails and beams cost. Sprites are measured, without and with Complementary: [the evidence](../../../../reference/research/2026-12-25-photon-backbone.md), section 5.
 
 ## Sources
 
-- Installed jar `photon-neoforge-1.21.1-2.2.13-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Installed jar `photon-neoforge-1.21.1-2.2.14-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
 - Tracked pack files: `minecraft/config/photon-client.toml`.

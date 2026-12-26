@@ -126,9 +126,10 @@ const LIBRARY = 'heddle';
 // SUITE_LIBRARIES below and Heddle always (B-144: a system mod may require Stint as well, by the author's allowance),
 // except for a mod marked `standalone: true` (B-214), which requires none and is checked to name none;
 // `requiresOutside` (B-144), an outside mod the mod may require, given by the author by name for that mod alone
-// (Cantrip's LDLib2), never a general loosening: `{ <mod id>: { prefixes: [...], clientPrefixes: [...] } }`, the class
+// (Cantrip's LDLib2 and Photon), never a general loosening: `{ <mod id>: { prefixes: [...], clientPrefixes: [...] } }`, the class
 // prefixes it brings (each a package path of three segments or more, ending in "/") and those of them that are
-// client-only, which rule 4 then holds to client code; its jar, found in the main folder's reference/modlist.csv as
+// client-only, which rule 4 then holds to client code (or, with `named: false`, the prefixes that nothing in the mod's
+// jar may hold: it requires that mod and names nothing of it); its jar, found in the main folder's reference/modlist.csv as
 // compileAgainst's are, joins every bare server round of the mod; `optional` the mods it may declare as optional
 // dependencies, with the class prefixes each brings: mods from outside, and a suite mod of SUITE_OPTIONAL below, which
 // brings its api package alone and which its build names with `compileOnly project(':<mod>')`, not in compileAgainst. Heddle's KubeJS plugin (B-096) names
@@ -142,11 +143,12 @@ const LIBRARY = 'heddle';
 const SUITE_MODS = [
   // Heddle 0.10.0 (B-141) adds two client hooks, each a class under compat/<mod>/client/ that Heddle's client loads by
   // name from META-INF/heddle/hooks.properties only when that mod is present (rule 4's hooks file, checked below):
-  // Photon plays its effect files, GeckoLib draws props with bones. LDLib2 is compiled against only, for the supertypes
-  // of Photon's classes; no Heddle class names it, so it is not an optional mod of Heddle's.
+  // Photon plays its effect files, GeckoLib draws props with bones. LDLib2, which Photon stands on, is compiled against
+  // for the supertypes of Photon's classes, and since 0.28.0 named beside them (its registries and gradients), as Rhino is
+  // beside KubeJS: it is there wherever Photon is.
   // Heddle 0.11.0 (B-152) adds a common hook for Curios, under compat/curios/ (no client segment), loaded on both sides
   // from META-INF/heddle/common-hooks.properties only when Curios is present (rule 4's common hooks file, checked below).
-  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios'] },
+  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios'] },
   // Qualia's KubeJS binding (B-097) names KubeJS and Rhino, the same way as Heddle's plugin; its Jade plugin (B-098)
   // names Jade's api, found by Jade through its @WailaPlugin annotation; its EMI plugin (B-108, Qualia 0.8.0) names
   // EMI's api, found by EMI through its @EmiEntrypoint annotation in the mods' scan data, under compat/emi/client/.
@@ -163,10 +165,14 @@ const SUITE_MODS = [
   // required dependency anyways", the author, 2026-12-11). Taffy is the layout library inside LDLib2's jar, which LDLib2's own
   // signatures name. gui/holder/ holds the menu beside the client's screens, so it is no client prefix: common code that named one
   // of those screens would be caught by the bare server alone.
+  // Photon draws its spells since 0.17.0 ("The spell system, breaking initial intention, should use photon as a required
+  // dependency.", the author, 2026-12-25). Heddle plays them, so Cantrip names nothing of Photon's, and so it stays MIT beside
+  // Photon's licence (knowledge/technical/photon-effects.md).
   // Instinct, for the creatures its trees drive, is optional: Cantrip runs without it (0.11.0).
   { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: { jade: ['snownee/jade/'], emi: ['dev/emi/emi/'], instinct: ['dev/acemagex/instinct/api/'] }, compileAgainst: ['ldlib2', 'jade', 'emi'],
     requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'],
-      clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] } } },
+      clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] },
+      photon: { prefixes: ['com/lowdragmc/photon/'], named: false } } },
   // Trellis (B-163): the gardening mod, the first that requires Stint, and the first that requires Helve; only its wiring names either (its own ArchitectureTest).
   { id: 'trellis', name: 'Trellis', requires: ['heddle', 'stint', 'helve'], optional: {}, compileAgainst: [] },
   // Lode (B-166, 0.1.0: the vein generator; B-173, 0.2.0: the dowsing rod): requires only Heddle; no optional mod and no outside mod.
@@ -683,6 +689,8 @@ function tableProblems(mods) {
         else if (p.startsWith(`${ROOT_PACKAGE}/`) || ALLOWED_PREFIXES.some((a) => p.startsWith(a) || a.startsWith(p))) say(`gives the outside mod ${id} the prefix ${p}, which overlaps the suite's own or an always-allowed library`);
       }
       for (const p of clientPrefixes) if (!prefixes.some((q) => p.startsWith(q))) say(`gives the outside mod ${id} the client prefix ${p}, outside its prefixes`);
+      if (allowance.named !== undefined && allowance.named !== false) say(`gives the outside mod ${id} a "named" other than false`);
+      if (allowance.named === false && clientPrefixes.length) say(`says that nothing names the outside mod ${id}, and gives it client prefixes`);
     }
   }
   // patches: the one exception to the mixin rules (tools/suite-patches.js), for a mod that requires the one it patches.
@@ -801,6 +809,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   const outsidePrefixes = Object.values(outside).flatMap((a) => (a && a.prefixes) || []);
   // An outside mod's client-only packages (B-144): client code too, held to client packages as Minecraft's are.
   const outsideClient = Object.values(outside).flatMap((a) => (a && a.clientPrefixes) || []);
+  // The outside mods it requires and names nothing of: [mod ID, a package of it, with slashes or dots].
+  const unnamed = Object.entries(outside).filter(([, a]) => a && a.named === false).flatMap(([id, a]) => a.prefixes.flatMap((p) => [[id, p], [id, p.split('/').join('.')]]));
   const allowed = [...ALLOWED_PREFIXES, own, ...Object.values(mod.optional).flat(), ...outsidePrefixes, ...requiredApis];
   // The suite mods it may name from its own compat/<mod>/ alone (SUITE_OPTIONAL).
   const optionalSuite = Object.keys(mod.optional).filter((id) => SUITE_OPTIONAL[id]);
@@ -881,6 +891,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (/faetouched:/i.test(t)) say(`${e.name}: holds the pack's namespace "faetouched:"`);
       if (/faetouched_fixes/i.test(t)) say(`${e.name}: names Faetouched Fixes ("faetouched_fixes")`);
     }
+    // Rule 2: an outside mod it requires and never names, in a class (reflection too) or a resource.
+    for (const [id, pkg] of unnamed) if (texts.some((t) => t.includes(pkg))) say(`${e.name}: names ${pkg} from ${id}, which ${mod.id} requires and may name nothing of`);
     // Rule 2: another suite mod, named by slashes or dots, in a class or a resource.
     const seen = new Set();
     for (const t of texts) {
@@ -1258,8 +1270,11 @@ const MUTANTS = [
   { rule: '2 Cantrip names Instinct outside its api', mod: 'cantrip', add: [J('dev.acemagex.cantrip.compat.instinct', 'Inside', 'final class Inside {\n    static Class<?> mod() { return dev.acemagex.instinct.Instinct.class; }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/compat\/instinct\/Inside\.class: names dev\/acemagex\/instinct\/Instinct, another suite mod outside/m },
   { rule: '2 Cantrip requires Instinct', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="instinct"\ntype="required"\nversionRange="[0.2,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^cantrip: mods\.toml declares a dependency on the suite mod instinct: cantrip may depend only on heddle, as required, and on instinct, as optional/m },
   { rule: '2 Instinct names Cantrip in return', mod: 'instinct', add: [J('dev.acemagex.instinct', 'Back', 'final class Back {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.cantrip.api.RegisterCantripEvent"); }\n}')], expect: /^instinct: dev\/acemagex\/instinct\/Back\.class: names dev\.acemagex\.cantrip\.api, another suite mod outside heddle's api package/m },
-  // B-220: LDLib2 is Cantrip's by the author's allowance, and nothing else is; and its client classes are for client code.
-  { rule: '2 Cantrip requires another outside mod than LDLib2', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="photon"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^cantrip: mods\.toml requires photon, which is not one of its declared dependencies/m },
+  // B-220: LDLib2 and Photon are Cantrip's by the author's allowance, and nothing else is; LDLib2's client classes are for
+  // client code, and Photon's for nobody.
+  { rule: '2 Cantrip requires another outside mod than LDLib2 and Photon', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="geckolib"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^cantrip: mods\.toml requires geckolib, which is not one of its declared dependencies/m },
+  { rule: '2 Cantrip names Photon, which it requires and may not name (by reflection)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Sparks', 'final class Sparks {\n    static Object find() throws Exception { return Class.forName("com.lowdragmc.photon.Photon"); }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Sparks\.class: names com\.lowdragmc\.photon\. from photon, which cantrip requires and may name nothing of/m },
+  { rule: '2 Cantrip no longer requires Photon', mod: 'cantrip', replace: ['templates/META-INF/neoforge.mods.toml', 'modId="photon"', 'modId="neoforge"'], expect: /^cantrip: mods\.toml does not require photon$/m },
   { rule: '4 LDLib2 client class in common code (Cantrip)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Paint', 'final class Paint {\n    static Class<?> brush() { return com.lowdragmc.lowdraglib2.gui.ui.rendering.GUIContext.class; }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Paint\.class/m },
   { rule: '3 namespace in a resource (Cantrip)', mod: 'cantrip', resource: ['cantrip/mutant.json', '{ "spell": "faetouched:bolt" }\n'], expect: /^cantrip: cantrip\/mutant\.json: holds the pack's namespace "faetouched:"/m },
   { rule: '4 client class in common code (Cantrip)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Screen', 'final class Screen {\n    static Object game() { return net.minecraft.client.Minecraft.getInstance(); }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Screen\.class: common code names the client-only class net\/minecraft\/client\/Minecraft/m },

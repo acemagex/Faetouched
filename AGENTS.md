@@ -1,6 +1,6 @@
 # Faetouched — Agent Guide
 
-Faetouched is a Minecraft 1.21.1 NeoForge (21.1.265) modpack paired with a standalone suite of custom NeoForge mods (`suite/`) and compatibility patches (`fixes/`).
+Faetouched is a Minecraft 1.21.1 NeoForge (21.1.268) modpack paired with a standalone suite of custom NeoForge mods (`suite/`) and compatibility patches (`fixes/`).
 
 This file is the universal contract for **every AI coding agent** (Claude Code, Antigravity, Cursor, Codex, Copilot, or community agents). Keep this file concise; deep rules live in scoped `AGENTS.md` files and [llms.txt](llms.txt).
 

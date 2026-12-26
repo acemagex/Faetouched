@@ -34,5 +34,23 @@
         "type": "event"
       }
     ]
+  },
+  "heave": {
+    "subtitle": "subtitles.pollard.heave",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.place",
+        "type": "event"
+      }
+    ]
+  },
+  "drag": {
+    "subtitle": "subtitles.pollard.drag",
+    "sounds": [
+      {
+        "name": "minecraft:block.rooted_dirt.step",
+        "type": "event"
+      }
+    ]
   }
 }

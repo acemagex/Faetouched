@@ -67,6 +67,17 @@ A stint's open steps are asked before it begins (0.21.0). When each refuses (its
 - **One step is enough.** Of several open from the start, the stint begins with those that can. Once one has begun, those after it are asked anew, so a step may need what an optional one before it drew.
 - **A mark has begun.** After `stint:mark` the stint is under way, so a second step that refuses waits for the next touch, and the player holds the target. Where a craft must not be held without its tool or its material, let that step be the first.
 
+## The tool asked again
+
+A step type may ask for the tool again at each act of a player's (0.24.0, `StepType.handAtEveryAct`); of Stint's own `stint:carve` does. Only what reads the main-hand stack alone is asked again: a `heddle:item_is` or `heddle:tool_can` with no `subject`, a rule of another mod that says so of itself (`readsStackAlone`), or those of them that an `all` joins with others. A chance, an input, `placed_from` or a script's condition is asked once, when the step begins.
+
+- **Give it a `reason`.** A player who holds something else reads it beside the work, before it has begun and after. One given to the `all` is read of each.
+- **Refused before the step hears of it,** an act takes no cell, scores nothing and is no failure. The player keeps the stint and may put the piece aside.
+- **The client asks the same rules itself,** sent with what the step shows, so without the tool no chip is shown as cut. Chips cut just before it left the hand reach the server after that: for five ticks and the player's ping they still count.
+- **Don't draw the tool itself as an `input`.** The held stack is drawn first, so a player with one of it would have none in hand from the first chip on.
+- **Several files for one piece** that ask equally much of it but name different tools: nothing is said of a tool before the work has begun. One that asks more speaks for the piece, though it may then refuse it for its size. Say [which workpieces](#which-workpieces-a-target-file-is-for) each is for.
+- **A worker that replays a recording** ([acts and replay](acts-and-replay.md)) must hold the tool too.
+
 ## Which workpieces a target file is for
 
 Every workpiece is the same block, so by `blocks` alone the first file by ID takes them all. Since 0.21.0 a file can say which it is for:

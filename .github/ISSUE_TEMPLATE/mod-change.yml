@@ -26,7 +26,7 @@ body:
     id: version_deps
     attributes:
       label: NeoForge 1.21.1 Version & Dependencies
-      description: Confirm Minecraft 1.21.1 + NeoForge 21.1.265 support and list any required library mods.
+      description: Confirm Minecraft 1.21.1 + NeoForge 21.1.268 support and list any required library mods.
       placeholder: e.g. v6.0.x (requires Flywheel, Ponder)
     validations:
       required: true

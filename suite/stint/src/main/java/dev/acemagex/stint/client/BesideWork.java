@@ -87,20 +87,24 @@ final class BesideWork {
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return null;
         final BlockPos at = hit.getBlockPos();
         final Optional<Workpiece.Entity> piece = Workpiece.at(mc.level, at);
-        final WorkWords.Work work = WorkWords.Work.of(piece.map(Workpiece.Entity::next), records.apply(at), p.getUUID());
-        final Component words = work.mine() && chip != null && System.currentTimeMillis() < chipUntil ? chip
-                : text(WorkWords.of(work, WordsConfig.SIZE_KNOWN.get(), piece.filter(Workpiece.Entity::liftable).isPresent() && HalfWorked.lifting(p)));
+        final Optional<ClientRecord> record = records.apply(at);
+        final WorkWords.Work work = WorkWords.Work.of(piece.map(Workpiece.Entity::next), record, p.getUUID());
+        final Optional<Component> tool = ToolInHand.INSTANCE.lacks(WorkWords.tool(piece.map(Workpiece.Entity::tool), record));
+        final Component words = tool.isEmpty() && work.mine() && chip != null && System.currentTimeMillis() < chipUntil ? chip
+                : text(WorkWords.of(work, WordsConfig.SIZE_KNOWN.get(), piece.filter(Workpiece.Entity::liftable).isPresent() && HalfWorked.lifting(p), tool.isPresent()), tool);
         if (words == null) return null;
         final BlockPos foot = piece.map(e -> e.getBlockPos()).orElse(at);
         return new Looked(new AABB(foot).expandTowards(0, piece.filter(e -> CarveStep.tall(e.grid())).isPresent() ? 1 : 0, 0), words);
     }
 
-    private static Component text(final WorkWords.Say say) {
+    /** {@code tool}: why what the player holds will not do, in the words of the rule that asks for the tool. */
+    private static Component text(final WorkWords.Say say, final Optional<Component> tool) {
         return switch (say) {
             case NOTHING -> null;
             case START -> Component.translatable("stint.words.start", use());
             case GO_ON -> Component.translatable("stint.words.go_on", use());
             case SIZE -> Component.translatable("stint.words.size");
+            case TOOL -> tool.orElseThrow();
         };
     }
 

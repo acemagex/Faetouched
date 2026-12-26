@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes: Worldgen, Unium & C2ME Patches"
-summary: "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, dormant C2ME OpenCL translators, and 2 parked worldgen fixes."
+summary: "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, Better Caves' floor, dormant C2ME OpenCL translators, and 2 parked worldgen fixes."
 kind: reference
 status: active
 updated: 2026-12-25
@@ -10,13 +10,14 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/minecraft/**
   - fixes/src/main/java/net/faetouched/fixes/fix/structurify/**
   - fixes/src/main/java/net/faetouched/fixes/fix/unium/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/bettercaves/**
 depends_on:
   - fixes/docs/architecture.md
 ---
 
 # Worldgen, Unium & C2ME Fixes
 
-Covers the 3 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked fixes kept in `fixes/src/` outside `Fixes.ALL`. How Lithostitched's biome lookup asks for less memory is in [less-memory.md](less-memory.md).
+Covers the 4 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked fixes kept in `fixes/src/` outside `Fixes.ALL`. How Lithostitched's biome lookup asks for less memory is in [less-memory.md](less-memory.md).
 
 ## Active Fixes
 
@@ -52,6 +53,13 @@ Covers the 3 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked f
 - **Seen in a log as:** `Applied` with `HeightCacheMixin`, only once a structure has asked for a height (the class loads then, on a generation thread). `armed` at the start says only that the version matched.
 - **Measured on a server** (163 of the pack's jars, seed 4242, 900 chunks made, 2026-12-24), off and on: 266 and 41 unfinished chunk objects left, 7.3 MB less in memory (about 33 KB for each kept chunk, so roughly 8 MB for every 1,000 chunks made), and the same 3 structures piece by piece. Far less than in issue 98; the full pack and a long journey are not measured.
 - **Remove when:** Structurify's cache lets chunks go (`structurifysOwnCacheKeepsEveryChunk` fails then).
+
+### `bettercaves_world_floor` (both sides)
+
+- **Targets:** `bettercaves 1.21.1-NeoForge-3.1.7`.
+- **Problem:** a chunk of new Twilight Forest land fails (`Error upgrading chunk ... to "minecraft:carvers"`, `IndexOutOfBoundsException: bitIndex < 0` in `CarvingMask.set`), and the server waits for it without end. Better Caves adds its caves to every biome of `#minecraft:is_overworld`. The pack puts twelve Twilight biomes into that tag, and the Twilight dimension uses the same biomes. Its floor is -32, while the caves reach down to -63 (`bottom_y`), and the carving mask counts from the floor. The dimension is closed, but a command or an old portal still leads there.
+- **Fix:** `carveBlock` does nothing below the chunk's own floor. In the overworld (floor -64) nothing changes.
+- **Remove when:** Better Caves stops at the dimension's floor itself.
 
 ## Dormant Fix (In `Fixes.ALL`, Target Disabled)
 

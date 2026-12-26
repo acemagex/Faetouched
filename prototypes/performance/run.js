@@ -23,7 +23,7 @@
 //   node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js ...
 // With FAETOUCHED_PERF_END (milliseconds since 1970) it starts no run that cannot be over by then, and ends one that is not.
 // It never writes into the author's game, starts nothing while another game client runs, and closes its own client at once when
-// the author starts theirs (Prism runs it as javaw.exe; ours is java.exe with -Dfaetouched.perf=<label>).
+// the author starts theirs (Prism runs it as javaw.exe; ours is java.exe with -Dfaetouched.perf=<label>). Shipbreaker.exe counts too.
 // Exit code 6: the author's game or another client runs or was opened, 7: a program too big to measure beside. Then no further run starts.
 'use strict';
 const fs = require('fs');
@@ -44,6 +44,11 @@ const mine = (p) => p.cmd.includes('-Dfaetouched.perf=');
 // another program's name is only for trying "watch" out: a javaw.exe of ours would make other sessions close their clients
 const GAME = process.env.FAETOUCHED_PERF_GAME || 'javaw.exe';
 const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq ' + GAME, '/NH'], { encoding: 'utf8' }).stdout || '').toLowerCase().includes(GAME);
+
+// The line lets this one pass, since ShipCoop's test runs start it too; those never run while a flight holds the whole computer.
+const GAMES = [GAME.toLowerCase(), 'shipbreaker.exe'];
+/** The author's game that is open, or ''. It throws when Windows gives no list, so a failed look never reads as "none". */
+const gameOpen = (list = others.processes()) => GAMES.find((g) => list.some((p) => p.name.toLowerCase() + '.exe' === g)) || '';
 
 function copy() {
   if (listJavaProcesses().some(mine)) env.fail('one of our clients is running');
@@ -141,8 +146,10 @@ function prepare(o) {
 /** What Prism's own launcher hands to Java, from the installer and the metadata it downloaded. */
 function commandLine(o) {
   const lib = env.libraries;
-  const version = fs.readdirSync(path.join(env.prism, 'libraries/net/neoforged/neoforge')).includes('21.1.265') ? '21.1.265' : env.fail('NeoForge 21.1.265 is not in Prism\'s libraries');
-  const cache = path.join(work, 'neoforge-version.json');
+  // the version the author's instance is set to, so that an update of NeoForge needs no change here
+  const { version } = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged');
+  if (!fs.existsSync(path.join(lib, 'net/neoforged/neoforge', version))) env.fail(`NeoForge ${version} is not in Prism's libraries: start the instance once`);
+  const cache = path.join(work, `neoforge-version-${version}.json`);
   if (!fs.existsSync(cache)) {
     const r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', path.join(lib, `net/neoforged/neoforge/${version}/neoforge-${version}-installer.jar`), 'version.json'], { cwd: work });
     if (r.status !== 0) env.fail('could not read the installer\'s version.json');
@@ -206,7 +213,7 @@ const took = new Map(); // seconds the last run of a scene took, with everything
 async function one(o) {
   const begun = Date.now(), needs = took.get(o.scene) || Number(o.minutes) * 60 * 0.8;
   if (begun + needs * 1000 > turnEnd) { console.log(`${clock()} ${o.label}: LEFT OUT, it needs about ${Math.round(needs)} s and the turn has ${Math.round((turnEnd - begun) / 1000)} s left`); return true; }
-  if (authorPlays() || listJavaProcesses().some((p) => isClient(p))) { console.log(`${o.label}: NOT STARTED, a game client is running`); process.exitCode = 6; return false; }
+  if (gameOpen() || listJavaProcesses().some((p) => isClient(p))) { console.log(`${o.label}: NOT STARTED, a game client is running (${gameOpen() || 'java.exe'})`); process.exitCode = 6; return false; }
   const large = others.big();
   if (large.length) { console.log(`${o.label}: NOT STARTED, too big to measure beside: ${large.join('; ')}`); process.exitCode = 7; return false; }
   const changed = prepare(o);
@@ -214,7 +221,7 @@ async function one(o) {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   const q = Number(o.quiet) > 0 ? await quiet(Number(o.quiet)) : { quiet: null, seen: [] };
-  if (authorPlays()) { console.log(`${o.label}: NOT STARTED, the author's game is running`); process.exitCode = 6; return false; }
+  if (gameOpen()) { console.log(`${o.label}: NOT STARTED, the author's game is running (${gameOpen()})`); process.exitCode = 6; return false; }
   console.log(`${clock()} ${o.label}: start (${q.quiet === null ? 'not timed' : q.quiet ? 'processor quiet' : 'PROCESSOR NOT QUIET'}; ${q.seen.join(' ')})${changed.length ? ' ' + changed.join(', ') : ''}`);
   const who = otherPrograms(path.join(out, 'programs.csv')), queue = machine(path.join(out, 'machine.csv'));
   const t0 = Date.now();
@@ -224,7 +231,7 @@ async function one(o) {
   const guard = setInterval(() => { // one look at the list of programs answers both
     let list;
     try { list = others.processes(); } catch (e) { return; } // the next look comes in ten seconds
-    if (list.some((p) => p.name.toLowerCase() + '.exe' === GAME)) stop('the author started the game');
+    if (gameOpen(list)) stop(`the author started the game (${gameOpen(list)})`);
     const opened = others.big({ list, quick: true, mine: [java.pid] });
     if (opened.length) stop('opened beside the run: ' + opened.join('; '));
   }, 10000);
@@ -253,7 +260,7 @@ async function one(o) {
   const log = fs.existsSync(path.join(out, 'latest.log')) ? fs.readFileSync(path.join(out, 'latest.log'), 'utf8').split(/\r?\n/) : [];
   const failed = log.filter((l) => l.includes('STEP FAILED'));
   const lost = [...new Set(log.map((l) => l.split('minecraft:item]: create:')[1]).filter(Boolean).map((l) => l.split(/[^a-z0-9_]/)[0]))]; // Create loses an item at some starts (fixes/docs/runtime-and-ui.md)
-  fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify({ label: o.label, scene: path.basename(o.scene), options: o, changed, start: new Date(t0).toISOString(), seconds: Math.round((Date.now() - t0) / 1000),
+  fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify({ label: o.label, scene: path.basename(o.scene), options: o, java: env.jvmArgs, changed, start: new Date(t0).toISOString(), seconds: Math.round((Date.now() - t0) / 1000),
     exit: code, stopped: why, quiet: q.quiet, before: q.seen, failed: failed.length, lost, stamp: fs.readFileSync(path.join(work, 'mods.txt'), 'utf8').split('\n').length - 1 }, null, 1));
   console.log(`${clock()} ${o.label}: exit ${code} after ${Math.round((Date.now() - t0) / 1000)} s${why ? ', STOPPED: ' + why : ''}, ${failed.length} failed steps${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}${lost.length ? ', CREATE LOST ' + lost.join(' ') : ''}`);
   failed.slice(0, 8).forEach((l) => console.log('   ' + l.slice(0, 260)));

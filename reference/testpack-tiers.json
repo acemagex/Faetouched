@@ -4,7 +4,7 @@
   "updated": "2026-12-25",
   "counts": {
     "light": 35,
-    "test": 134,
+    "test": 135,
     "full": 121
   },
   "mods": {
@@ -679,6 +679,17 @@
       "tier": "full",
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, utility)."
+    },
+    "distanthorizons": {
+      "title": "Distant Horizons",
+      "tier": "full",
+      "integrates": [
+        "chunksfadein",
+        "immersive_portals_core",
+        "iris",
+        "unium"
+      ],
+      "reason": "`full`: adds no blocks, items, fluids or entities; draws far land. On trial since 2026-12-25 (the author added it)."
     },
     "do_a_barrel_roll": {
       "title": "Do a Barrel Roll",
@@ -1738,11 +1749,11 @@
     },
     "photon": {
       "title": "Photon",
-      "tier": "full",
+      "tier": "test",
       "integrates": [
         "iris"
       ],
-      "reason": "`full`: an optional effects library; no enabled mod requires it."
+      "reason": "`test`: the suite's Cantrip, which is in the test pack, requires it from 0.17.0."
     },
     "placebo": {
       "title": "Placebo",

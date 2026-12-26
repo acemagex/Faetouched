@@ -37,7 +37,7 @@ Only the file names were checked, not their contents.
 ## Integration points
 
 - [Sodium](sodium.md): a `compat/sodium` package with about 20 mixins into Sodium's renderer and an `IrisConfig` class for Sodium's config.
-- Also has compat for Distant Horizons, which is not enabled in the pack, and compat mixins for Immersive Engineering, Mekanism, Just Dire Things and Cable Facades, which are not in the pack.
+- Also has compat for Distant Horizons, which is on trial (with [a fix of ours](../../../../fixes/docs/far-land-shaders.md) for Chunks Fade In beside it), and compat mixins for Immersive Engineering, Mekanism, Just Dire Things and Cable Facades, which are not in the pack.
 
 ## Known fault: marks on flat items vanish with shaders on
 
