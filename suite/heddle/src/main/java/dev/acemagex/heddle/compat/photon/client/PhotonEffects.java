@@ -14,6 +14,7 @@ import com.lowdragmc.photon.client.gameobject.emitter.beam.BeamEmitter;
 import com.lowdragmc.photon.client.gameobject.emitter.data.number.NumberFunction;
 import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleEmitter;
 import dev.acemagex.heddle.client.EffectHook;
+import dev.acemagex.heddle.client.effect.SpellHook;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -37,6 +38,13 @@ import org.joml.Vector3f;
  * are on (on by default since 0.13.0). Internal.
  */
 public final class PhotonEffects implements EffectHook {
+
+    private final PhotonSpells spells = new PhotonSpells();
+
+    @Override
+    public SpellHook spells() {
+        return spells;
+    }
 
     @Override
     public boolean has(final ResourceLocation fx) {
