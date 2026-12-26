@@ -14,17 +14,18 @@ relates_to:
 
 # Photon as the Effects Backbone
 
-The author's choice (2026-12-25): "Photon should be our effects backbone. The effects editor it has should be what we are making modifications to for our own effects editor." This is the design for that. Nothing of it is in the pack; the evidence, the licence texts and the proofs are in [the research page](../../reference/research/2026-12-25-photon-backbone.md), the proofs' code in [`prototypes/photon-effects/`](../../prototypes/photon-effects/README.md). **The proofs ran on 2026-12-25 in a small client; all 30 checks held:** both elements of ours in Photon's editor with no mixin, the text file, and a cast of six moments in two gem colours. Marked **not tried** below is what they leave open.
+The author's choice (2026-12-25): "Photon should be our effects backbone. The effects editor it has should be what we are making modifications to for our own effects editor." This is the design for that. **Package 1, the player, is built** ([Spell files](../../suite/heddle/docs/spell-files.md), Heddle 0.28.0), and no spell uses it yet. The evidence, the licence texts and the proofs are in [the research page](../../reference/research/2026-12-25-photon-backbone.md), the proofs' code in [`prototypes/photon-effects/`](../../prototypes/photon-effects/README.md). **The proofs ran on 2026-12-25 in a small client; all 30 checks held:** both elements of ours in Photon's editor with no mixin, the text file, and a cast of six moments in two gem colours. The player was tried so too. Marked **not tried** below is what both leave open.
 
 **In one paragraph:** one file holds one spell. It is made in Photon's editor, opened as an editor of ours that adds what a spell needs: its moments, the gem's and the wood's colour, a target to aim at, and a budget. The file is text in `kubejs/assets`, so git shows what changed. In the game Heddle reads it, puts in the colours of the cast, and hands Photon plain effects, under the same effect IDs as today. So nothing changes for Stint or in the rules of magic, and spells move over one at a time.
 
 ## What the author decided
 
-Asked on 2026-12-25, after the proofs:
+Asked on 2026-12-25:
 
 1. **Two mods.** Heddle plays; a small new client mod under GPL-3.0 holds the editor.
 2. **Photon is required for spells:** "The spell system, breaking initial intention, should use photon as a required dependency." So nothing stands in for a spell on a client without Photon: there is none.
 3. **The licence question** to Photon's author: "Don't ask for now."
+4. **When Photon can't play a spell's file:** "A plain mark and a message." One simple mark in the spell's colour, the same for every spell, with the reason in the chat and in the log.
 
 Everything else here is ours to propose. Four things are **our working assumption**, not answers of theirs: we go by the stricter reading of the licence, GPL-3.0; "the spell system" is Cantrip, so Heddle goes on without Photon; the visualizer's effect editor stays until the spell editor is complete; Photon 2.2.14 comes when the author updates the whole pack themselves.
 
@@ -52,8 +53,8 @@ No mixin and no change to its jar: Photon and LDLib2 take new elements from any 
 |---|---|
 | **The moments of a cast** | A **Spell moment** object in the hierarchy: `charge`, `release`, `flight`, `impact`, `linger`, `fade`, Heddle's words. Everything below it plays in that moment, from a clock that starts at 0 |
 | **Colour from gem and wood** | A **Spell colour** kind in the dropdown of every colour field: of the gem or the wood, how white it begins, how it fades, how it glows. Before Photon reads a file, Heddle puts a gradient of Photon's own in its place, once for each pair of colours, so it costs nothing while the effect plays. It reaches trails, beams and lights; the glow reaches sprites and lights only |
-| **Its place and direction** | The player turns a moment to the anchor's direction, a flight to where it moves, and spans a line spell from the hand to its far end, as it does for a layered effect. Moving is seen; turning and spanning are **not tried** |
-| **The length of a wind-up** | A `charge` has a length in the editor and is played faster or slower, so that it is full as the spell is cast. **Not tried** |
+| **Its place and direction** | The player turns a moment to the anchor's direction, a flight to where it moves, and spans a line spell from the hand to its far end, as it does for a layered effect. A line's sprites keep their size: only where they begin is stretched |
+| **The length of a wind-up** | A `charge` has a length in the editor and is played faster or slower, so that it is full as the spell is cast |
 | **The size of a zone or a pool** | The whole moment is scaled by the radius. An emitter set to Photon's scaling mode `Shape` then covers a wider area with sprites of the same size. A light's range and a beam's width don't grow with it in Photon: the player sets the range, the width stays |
 | **A preview of the whole spell** | A **Cast** panel: play one moment or the whole cast from a hand to a creature that stands in the preview, in any gem's and wood's colour |
 | **A budget** | "Most particles" on each Spell moment, shared among its emitters when it starts (package 1); and Heddle's cap over all effects together, thinned by distance as today (package 6). Lights, trails and beams count as a fixed number each |
@@ -62,14 +63,7 @@ No mixin and no change to its jar: Photon and LDLib2 take new elements from any 
 | **Files for git** | `assets/<namespace>/heddle_effects/<path>.spellfx`, beside the layered files: the project as sorted text, about 20 KB and 800 lines for each emitter, since Photon saves every setting; saving again changes nothing. Photon's binary `.fx` is not used, and its Export is taken out of our editor's menu, since Photon alone can't read our elements |
 | **The pack's folders** | LDLib2 can give a namespace another home: `faetouched` is `minecraft/kubejs/assets/faetouched` in the editor too |
 
-**What a spell file may not hold** (the refusals are **not tried**). The editor says so while the effect is made, and the player refuses the file, never in silence (below):
-
-- An object under no Spell moment, or a second moment of the same kind. A moment's own place and turn count for all that is under it.
-- Another `.fx` placed inside it: the file keeps only its name, and Photon reads that one past Heddle, without our colours.
-- A sub-emitter that points into another moment.
-- Sections of the timeline: they belong to the whole project, not to a moment.
-
-**Timeline tracks** go with the moment of the object they move. In a control track that is each clip's own object. Sounds, post effects and signals have no object: they go by the track group they lie in, one for each moment.
+**What a spell file may not hold,** and which moment a timeline's track goes with: [Spell files](../../suite/heddle/docs/spell-files.md). The editor says so while the effect is made, and the player refuses the file, never in silence.
 
 **What Photon still can't do for us:** the few plain colours inside a material take no spell colour, and a colour curve on the timeline doesn't either. A file opened in Photon's own editor *without our mod* loses our elements when saved; so it has a type of its own, which Photon's editor doesn't list.
 
@@ -77,16 +71,9 @@ No mixin and no change to its jar: Photon and LDLib2 take new elements from any 
 
 For `x:firebolt/impact` Heddle plays a plain effect file of that very ID if there is one. Otherwise **one file answers all of `x:firebolt`**: the spell file if there is one, else the layered file. It plays its own `fade` once, after its linger or impact. **A moment that file lacks shows nothing, and no word is said:** that is its maker's choice. `/heddle effects list` names the moments a file has, and the assignment table (package 8) will say which are missing.
 
-**When Photon can't play a file, the spell shows a plain mark** (our proposal, **not tried**): one small effect of Heddle's own for every spell, in the cast's colour, like the game's purple-and-black square for a missing picture. The player's chat and the log name the file and the reason, once until the files are read again. With Heddle's cap at 0 only the words are left.
+**When Photon can't play a file, the spell shows a plain mark** (the author's decision): one small effect of Heddle's own for every spell, in the cast's colour, like the game's purple-and-black square for a missing picture. The player's chat and the log name the file and the reason, once until the files are read again. With Heddle's cap at 0 only the words are left. [The reasons, one by one](../../suite/heddle/docs/spell-files.md#when-it-cant-be-played).
 
-| What fails | Shows |
-|---|---|
-| The file can't be read, or holds what it may not | The mark, and the words |
-| No file answers the ID of a moment: a slip in `look`, or a file never made | The mark, and the words. An ID that names no moment is no spell's: one line in the log, as today |
-| Photon no longer knows an object or a value in it, which it would leave out, or read as 0, without a word | The mark, and the words: the player compares what it handed over with what Photon made of it |
-| It can't be read after a save, while it is being made | Its last good form plays on, and the words, as for layers today |
-| Photon throws as the effect starts, or isn't there (Heddle without Cantrip) | The mark, and the words |
-| Photon throws **while** the effect plays | The game stops with a crash report, as for any particle: Photon's run in the game's own particle engine, and we found no way to catch it there without a mixin (read, not seen) |
+One failure has no mark: what Photon throws **while** an effect plays stops the game with a crash report, as for any particle. It runs in the game's own particle engine, and we found no way to catch it there without a mixin (read, not seen).
 
 Heddle's switch `photon_colour` has no say over spell files (our proposal): it was made for calls nobody had seen, and off it would leave every spell with the mark.
 
@@ -134,7 +121,7 @@ Sizes: **S** an evening of one session, **M** a night, **L** more. Each package 
 
 | | Package | Holds | Size | After |
 |---|---|---|---|---|
-| 1 | **The player** (Heddle) | Reads `.spellfx`, brought up to date by Photon's own fixer where an older version wrote it; splits by moment, with the timeline's rules; colours; place, direction, far end, size, length; the cap of a moment; the refusals, the order of answers and the plain mark; live reading as for layers. Splitting and colouring name no class of Photon's, so they are tested without it. `tools/suite.js` allows Heddle LDLib2's classes beside Photon's, as Rhino's beside KubeJS's | L | |
+| 1, built | **The player** (Heddle) | Reads `.spellfx`, brought up to date by Photon's own fixer where an older version wrote it; splits by moment, with the timeline's rules; colours; place, direction, far end, size, length; the cap of a moment; the refusals, the order of answers and the plain mark; live reading as for layers. Splitting and colouring name no class of Photon's, so they are tested without it. `tools/suite.js` allows Heddle LDLib2's classes beside Photon's, as Rhino's beside KubeJS's | L | |
 | 2 | **Photon required** (Cantrip) | The entry in its `neoforge.mods.toml`, the allowance and its planted fault in `tools/suite.js`, Photon in the test pack's tier beside Cantrip, Cantrip's pages | S | 1 |
 | 3 | **A check after the pack's update** | Photon 2.2.14, with LDLib2 2.2.52, comes with the author's own update of the pack (our assumption); it mends precision far from the world's origin. We follow it: both coordinates in `suite/gradle.properties`, so that GitHub tests what is installed, and a look at the player, the editor and the machines (Multiblocked2 stands on LDLib2) | S | the update, 1 |
 | 4 | **The spell editor** (new mod) | The window and its command, the two elements, the text file type, the warnings, the pack's folder as the namespace's home, a new spell with its six moments ready. It lies in `suite/` with exceptions of its own: Photon and LDLib2 required, and GPL-3.0 in place of MIT, in its `LICENSE` and the root's scope note | M | 1 |

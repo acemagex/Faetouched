@@ -66,6 +66,14 @@ public final class MomentRun {
     private boolean replaced;
     /** Whether its end has been seen to, and its fade begun. */
     boolean faded;
+    /** What Photon plays of it, when it is a spell file's; null for any other, and where Photon failed (0.28.0). */
+    SpellHook.@Nullable Played spell;
+    /** How many ticks a spell file's moment goes on that isn't held; 0 for any other run. */
+    int lasts;
+    /** How many ticks ago Photon was told to let nothing more go. */
+    int after;
+    /** Whether it shows the plain mark, since what was asked for can't be played. */
+    boolean mark;
 
     MomentRun(final Ask ask, final ClientLevel level, final List<EffectLayer> layers, final Place first, final EffectBudget.@Nullable Meter meter) {
         this.ask = ask;
@@ -112,6 +120,14 @@ public final class MomentRun {
         return before;
     }
 
+    /** Where it is between the last tick and this one. */
+    Place at(final float partial) {
+        if (partial >= 1) return now;
+        final Vector3f way = new Vector3f(before.way()).lerp(now.way(), partial);
+        return new Place(before.at().lerp(now.at(), partial), way.lengthSquared() > 1.0E-6F ? way.normalize() : now.way(),
+                now.to().map(to -> before.to().orElse(to).lerp(to, partial)));
+    }
+
     /** How many ticks a layer has been on; below 0 before it starts. */
     int age(final EffectLayer layer) {
         return age - layer.start();
@@ -130,8 +146,14 @@ public final class MomentRun {
     boolean over() {
         if (stopped || ask.ticks() > 0 && age >= ask.ticks()) return true;
         if (ask.ticks() > 0) return false;
+        if (lasts > 0 && age < lasts) return false;
         for (final EffectLayer l : layers) if (!over(l)) return false;
         return true;
+    }
+
+    /** The ticks a run that is held has yet to go on. */
+    int toCome() {
+        return Math.max(1, ask.ticks() - Math.max(0, age));
     }
 
     int left() {

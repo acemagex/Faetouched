@@ -13,8 +13,10 @@ import dev.acemagex.heddle.client.effect.LayeredEffects;
 import dev.acemagex.heddle.client.effect.LiveEffects;
 import dev.acemagex.heddle.client.effect.MomentRun;
 import dev.acemagex.heddle.client.effect.Preview;
+import dev.acemagex.heddle.client.effect.SpellEffects;
 import dev.acemagex.heddle.effect.LayeredEffect;
 import dev.acemagex.heddle.effect.LiveFolder;
+import dev.acemagex.heddle.effect.SpellFile;
 import dev.acemagex.heddle.scene.EffectFile;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,9 +29,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.RandomSource;
@@ -43,7 +47,7 @@ import org.slf4j.Logger;
  * The effect slot on the client (H7; api-sketch-0.10.md, section 9): effect files from {@code heddle_effects/}, read at
  * each resource reload; a call played through Photon when Photon is present, its hook on and the file names a Photon
  * effect Photon has, else as vanilla particles. An unknown effect, or a file or particle that fails to read, is logged
- * once and plays nothing. Client thread only. Internal.
+ * once and plays nothing; a moment of a spell shows the plain mark and says why (0.28.0). Client thread only. Internal.
  */
 final class EffectPlayer extends SimpleJsonResourceReloadListener implements ClientEffects {
 
@@ -58,8 +62,10 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     private final Set<String> logged = new HashSet<>();
     private final RandomSource random = RandomSource.create();
     // 0.26.0: the layered files (format 2), read beside the plain ones, and live from disk while somebody makes them
-    private final LayeredEffects layered = new LayeredEffects(ClientConfig::effectSprites, new Handles());
-    private final LiveEffects fromDisk = new LiveEffects(this::changed);
+    // 0.28.0: the spell files (.spellfx), which Photon plays whatever photon_colour says: that switch is about calls nobody had seen
+    private final SpellEffects spells = new SpellEffects(() -> hooks().effects().map(EffectHook::spells), EffectPlayer::unplayable);
+    private final LayeredEffects layered = new LayeredEffects(ClientConfig::effectSprites, new Handles(), spells);
+    private final LiveEffects fromDisk = new LiveEffects(spells::read, this::changed);
     private final Preview preview = new Preview(layered, (at, scale) -> (fx, argb) -> photonAt(at, scale, fx, argb));
     private boolean liveBegun;
     /** Why files were refused at the last live change: told again only for a file saved again, or for another reason. */
@@ -67,6 +73,8 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     private Map<ResourceLocation, JsonElement> packFiles = Map.of();
     private Map<ResourceLocation, JsonElement> packLayers = Map.of();
     private volatile Map<ResourceLocation, JsonElement> layersRead = Map.of();
+    private Map<ResourceLocation, DataResult<SpellFile>> packSpells = Map.of();
+    private volatile Map<ResourceLocation, DataResult<CompoundTag>> projectsRead = Map.of();
 
     EffectPlayer(final ClientEntities entities, final Hooks hooks) {
         super(new com.google.gson.Gson(), FOLDER);
@@ -79,20 +87,50 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         final Map<ResourceLocation, JsonElement> layers = new HashMap<>();
         scanDirectory(manager, LiveFolder.LAYERS, new com.google.gson.Gson(), layers);
         layersRead = layers;
+        final Map<ResourceLocation, DataResult<CompoundTag>> projects = new HashMap<>();
+        SPELLS.listMatchingResources(manager).forEach((path, resource) -> projects.put(SPELLS.fileToId(path), project(resource)));
+        projectsRead = projects;
         return super.prepare(manager, profiler);
+    }
+
+    private static DataResult<CompoundTag> project(final Resource from) {
+        try (java.io.BufferedReader r = from.openAsReader()) {
+            return SpellFile.parse(r.lines().collect(java.util.stream.Collectors.joining("\n")));
+        } catch (final java.io.IOException | RuntimeException e) {   // one file must not end the whole reload
+            return DataResult.error(() -> "it could not be opened: " + e.getMessage());
+        }
+    }
+
+    private Hooks hooks() {
+        return hooks;
+    }
+
+    /** Told once of each effect until the files are read again; what is seen meanwhile is the plain mark. */
+    private static void unplayable(final ResourceLocation effect, final String why) {
+        LOG.error("Heddle: effect {} can't be played, so a plain mark shows: {} (it belongs in assets/{}/{}/{}, as {} or .json)", effect, why, effect.getNamespace(), FOLDER, effect.getPath(), SpellFile.ENDING);
+        chat(effect + " can't be played, so a plain mark shows: " + why);
+    }
+
+    private static void chat(final String text) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("[heddle] " + text), false);
     }
 
     @Override
     protected void apply(final Map<ResourceLocation, JsonElement> read, final ResourceManager manager, final ProfilerFiller profiler) {
         packFiles = read;
         packLayers = layersRead;
+        final Map<ResourceLocation, DataResult<SpellFile>> projects = new HashMap<>();
+        projectsRead.forEach((id, p) -> projects.put(id, p.flatMap(spells::read)));
+        projectsRead = Map.of();   // not held in memory beside what was made of them
+        packSpells = projects;
         fromDisk.reloaded();
         settle(false);
         anew();
-        LOG.info("Heddle: {} effect files, {} of them layered", files.size() + layered.files().size(), layered.files().size());
+        LOG.info("Heddle: {} effect files, {} of them layered; {} spell files", files.size() + layered.files().size(), layered.files().size(), spells.files().size());
     }
 
-    /** Reads every file as it is now, the packs' with what is live over them; the layered ones refused, with why. */
+    /** Reads every file as it is now, the packs' with what is live over them; the layered ones and the spell files refused, with why. */
     private Map<ResourceLocation, String> settle(final boolean keep) {
         final Map<ResourceLocation, JsonElement> two = new HashMap<>();
         final Map<ResourceLocation, EffectFile> out = new HashMap<>();
@@ -116,6 +154,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         files = Map.copyOf(out);
         particles.clear();
         refused.putAll(layered.read(two, fromDisk.layersOver(packLayers), keep).refused());
+        refused.putAll(spells.files(fromDisk.spellsOver(packSpells), keep));
         return refused;
     }
 
@@ -125,24 +164,22 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         preview.again();
     }
 
-    /** Whether a call is for a layered effect. A plain file under the very ID goes before a moment of another. */
+    /** Whether a call is for a layered effect or a spell's moment. A plain file under the very ID goes before a moment of another. */
     private boolean isLayered(final EffectCall call) {
-        return !files.containsKey(call.effect()) && layered.has(call.effect());
+        return !files.containsKey(call.effect()) && (layered.has(call.effect()) || dev.acemagex.heddle.effect.EffectMoment.split(call.effect()).isPresent());
     }
 
     /** Files saved while the game runs: read, and what is held or shown in the preview begun anew with them. */
     private void changed(final LiveFolder.Change c) {
         final Map<ResourceLocation, String> refused = settle(true);
-        LOG.info("Heddle: read live: effects {}, layers {}, not read: {}", c.effects().keySet(), c.layers().keySet(), c.broken().size() + refused.size());
+        LOG.info("Heddle: read live: effects {}, layers {}, spells {}, not read: {}", c.effects().keySet(), c.layers().keySet(), c.spells().keySet(), c.broken().size() + refused.size());
         anew();
         refused.forEach(preview::refused);
         final String whys = java.util.stream.Stream.concat(c.broken().entrySet().stream().map(e -> e.getKey() + ": " + e.getValue()),
-                refused.entrySet().stream().filter(e -> c.effects().containsKey(e.getKey()) || !e.getValue().equals(whyBefore.get(e.getKey()))).map(e -> e.getKey() + ": " + e.getValue()))
+                refused.entrySet().stream().filter(e -> c.effects().containsKey(e.getKey()) || c.spells().containsKey(e.getKey()) || !e.getValue().equals(whyBefore.get(e.getKey()))).map(e -> e.getKey() + ": " + e.getValue()))
                 .collect(java.util.stream.Collectors.joining("; "));
         whyBefore = refused;
-        if (whys.isEmpty()) return;
-        final Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("[heddle] Not read, so the last good form plays on: " + whys), false);
+        if (!whys.isEmpty()) chat("Not read, and what was read of it before plays on: " + whys);
     }
 
     LayeredEffects layered() {
@@ -599,6 +636,9 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
     private void once(final String key, final String message, final Object... args) {
         if (logged.add(key)) LOG.warn(message, args);
     }
+
+    /** Spell files' paths: {@code assets/<ns>/heddle_effects/<path>.spellfx}. */
+    private static final FileToIdConverter SPELLS = new FileToIdConverter(FOLDER, SpellFile.ENDING);
 
     /** Effect files' paths: {@code assets/<ns>/heddle_effects/<path>.json}. */
     static final FileToIdConverter FILES = FileToIdConverter.json(FOLDER);

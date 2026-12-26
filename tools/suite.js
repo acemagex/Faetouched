@@ -142,11 +142,12 @@ const LIBRARY = 'heddle';
 const SUITE_MODS = [
   // Heddle 0.10.0 (B-141) adds two client hooks, each a class under compat/<mod>/client/ that Heddle's client loads by
   // name from META-INF/heddle/hooks.properties only when that mod is present (rule 4's hooks file, checked below):
-  // Photon plays its effect files, GeckoLib draws props with bones. LDLib2 is compiled against only, for the supertypes
-  // of Photon's classes; no Heddle class names it, so it is not an optional mod of Heddle's.
+  // Photon plays its effect files, GeckoLib draws props with bones. LDLib2, which Photon stands on, is compiled against
+  // for the supertypes of Photon's classes, and since 0.28.0 named beside them (its registries and gradients), as Rhino is
+  // beside KubeJS: it is there wherever Photon is.
   // Heddle 0.11.0 (B-152) adds a common hook for Curios, under compat/curios/ (no client segment), loaded on both sides
   // from META-INF/heddle/common-hooks.properties only when Curios is present (rule 4's common hooks file, checked below).
-  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios'] },
+  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios'] },
   // Qualia's KubeJS binding (B-097) names KubeJS and Rhino, the same way as Heddle's plugin; its Jade plugin (B-098)
   // names Jade's api, found by Jade through its @WailaPlugin annotation; its EMI plugin (B-108, Qualia 0.8.0) names
   // EMI's api, found by EMI through its @EmiEntrypoint annotation in the mods' scan data, under compat/emi/client/.
