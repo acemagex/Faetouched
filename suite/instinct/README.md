@@ -12,6 +12,8 @@ How a creature behaves, written as a file of states: what it knows, what it does
 - **the log**: why each change happened and what was refused, in sentences, enough to play the run again;
 - **stories**: tests of a creature in text. Two whole creatures, a hunter and a wisp, are its test creatures (`src/test/resources/creatures/`).
 
+**Way-finding** (`way`) finds a way for a body of any size over a map of floors, caves too, and takes the body along it: walking, wading, dropping, climbing, leaping. It runs in tests and on the command line; no creature in the game uses it yet ([docs/way-finding.md](docs/way-finding.md)).
+
 It agrees with the trial it replaces (`prototypes/state-tree/`): every story's log is the trial's line for line, and the random run finds what the trial's found, draw for draw (`AgreementTest`; `node tools/instinct-compare.js` keeps the trial's in the test resources).
 
 ## Pages
@@ -22,6 +24,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/data-formats.md](docs/data-formats.md) | the body, declarations, groups, stories and the log |
 | [docs/in-the-game.md](docs/in-the-game.md) | where files go in a data pack, what is done in the game so far, the commands, the cost |
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
+| [docs/way-finding.md](docs/way-finding.md) | how a body finds and follows a way, what the game must hand over for it, the figures |
 | [schemas/](schemas/) | the JSON Schemas of the five kinds of file (in the jar too, under `META-INF/instinct/schemas/`) |
 
 ## The command line
@@ -34,6 +37,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
     node tools/instinct.js replay <log>                          a log's facts again: does the same come out?
     node tools/instinct.js ask <log> <state> <tick>              why it did or did not go to that state at that tick
     node tools/instinct.js shelf                                 every kind of fact, task and aspect
+    node tools/instinct.js way [lands] [folder]                  the long trial of way-finding: figures over made-up lands and the pack's own (a minute)
 
 It runs the built jar (`node tools/suite.js build` first), with Heddle's beside it for the names of Heddle's rules, and warns when the source is newer than the jar. A `*.declares.json` beside a tree is read with it. Exit 0 good, 1 refused or wrong, 2 used wrongly.
 
@@ -41,11 +45,11 @@ It runs the built jar (`node tools/suite.js build` first), with Heddle's beside 
 
 What each package holds and what it may name: [How the mind works](docs/engine.md).
 
-`ArchitectureTest` holds `core` and `tool` to the JDK (so the command line runs on the bare jar) and every class to no other suite mod, but for Heddle's `api` in `world`.
+`ArchitectureTest` holds `core`, `tool` and `way` to the JDK (so the command line runs on the bare jar), `way` to itself besides, and every class to no other suite mod, but for Heddle's `api` in `world`.
 
 ## Tests and mutants
 
-Plain JUnit, run by every build: `AgreementTest` (the trial's logs and random runs), `CheckerTest` (every fault of the trial's tests with its words, and 0.1.0's own), `MindTest` (the engine's rules, the dice, reload, death), `SourceTest` (facts read as they are asked for, ticks left out, a log begun in mid-life), `StoriesTest` (every story, replayed from its log, with controls), `WildTest` (random fights on both creatures: nothing stuck), `TroubleTest` (a host that throws or calls the mind from inside its own calls, files that change under a creature), `LineTest` (a straight way walked in thought), `GroupTest` (creatures that hunt together: the file, turns, parts, and 200 whole fights held to the rules), `ExprTest`, `DocsTest` (the examples in `docs/`), `ArchitectureTest`.
+Plain JUnit, run by every build: `AgreementTest` (the trial's logs and random runs), `CheckerTest` (every fault of the trial's tests with its words, and 0.1.0's own), `MindTest` (the engine's rules, the dice, reload, death), `SourceTest` (facts read as they are asked for, ticks left out, a log begun in mid-life), `StoriesTest` (every story, replayed from its log, with controls), `WildTest` (random fights on both creatures: nothing stuck), `TroubleTest` (a host that throws or calls the mind from inside its own calls, files that change under a creature), `LineTest` (a straight way walked in thought), `FloorsTest`, `SearchTest` and `FollowerTest` (way-finding: the map, the search, the body on its way), `WayAgreementTest` (its results beside the trial's in JavaScript, and beside a flood over the blocks in caves), `GroupTest` (creatures that hunt together: the file, turns, parts, and 200 whole fights held to the rules), `ExprTest`, `DocsTest` (the examples in `docs/`), `ArchitectureTest`.
 
     node tools/instinct-mutants.js --clean                  the plain tests alone, in seconds, without Gradle
     node tools/instinct-mutants.js [--only <name prefix>]   each mutant one planted fault that a named test class must catch
