@@ -165,7 +165,7 @@ public final class CutStep implements StepType<CutStep.Settings, Cutting, CutSte
         if (ctx.player().isEmpty() || cut.isEmpty()) {
             // whoever goes is heard to go, so this hold outlived its server, and nobody knows how long it lasted
             ctx.state(state.unheld());
-        } else if (!armed(ctx) || state.at() == Cuts.ALONG && !wedge(ctx)) {
+        } else if (!armed(ctx) || log.get().held() || state.at() == Cuts.ALONG && !wedge(ctx)) {
             left(ctx);
         } else if (state.done(state.at(), ctx.now()) >= cut.get().ticks()) {
             through(ctx, log.get(), cut.get(), state.at());

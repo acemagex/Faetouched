@@ -31,6 +31,7 @@ Which rows get a planted fault, and when full sets run: [How Much Is Tested](../
 - **A control must fail for its own reason:** one of those three runs was the control and "failed as it should", at row 1 like the others. Read which row failed and what it says before counting it. (2026-12-25)
 - **A rule that says "never" is worked out, not tried on a few seeds:** Anneal took a furnace if a key held down lost the metal in 8 random burns, and a test of 300 furnaces with one burn each agreed. A reviewer found accepted furnaces where 3 burns in 10 gave metal. A bound in a few lines replaced it, and the test now burns 20 charges in each. (2026-12-24)
 - **`optionalFieldOf(key, default)` writes no key for the default value:** a row of Anneal's looked for `drift` in the save of a fire whose drift was 0, and could never have passed. Give such a test a value that is not the default. (2026-12-24)
+- **NeoForge's stand-in player never rides:** `FakePlayer.startRiding` answers no to everything, so a row that mounts one tests nothing: let a subclass's `getVehicle` answer. Moved with `moveTo` it keeps its old foothold until `setOnGround(true)` is called again. (2026-12-25)
 
 ## Test Clients
 

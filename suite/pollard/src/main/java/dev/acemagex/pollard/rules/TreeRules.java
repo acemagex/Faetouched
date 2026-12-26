@@ -23,18 +23,12 @@ public record TreeRules(int minRadius, int minHeight, Set<ResourceLocation> spec
 
     private static final Set<String> KEYS = Set.of("min_radius", "min_height", "species", "with", "sneaking");
     private static final Codec<TreeRules> CODEC = RecordCodecBuilder.create(i -> i.group(
-            whole(THICKEST).optionalFieldOf("min_radius", 5).forGetter(TreeRules::minRadius),
-            whole(TALLEST).optionalFieldOf("min_height", 3).forGetter(TreeRules::minHeight),
+            Keys.whole(1, THICKEST).optionalFieldOf("min_radius", 5).forGetter(TreeRules::minRadius),
+            Keys.whole(1, TALLEST).optionalFieldOf("min_height", 3).forGetter(TreeRules::minHeight),
             ResourceLocation.CODEC.listOf().<Set<ResourceLocation>>xmap(Set::copyOf, List::copyOf).optionalFieldOf("species", Set.of()).forGetter(TreeRules::species),
             Tool.CODEC.optionalFieldOf("with").forGetter(TreeRules::with),
             Codec.BOOL.optionalFieldOf("sneaking", false).forGetter(TreeRules::sneaking)
     ).apply(i, TreeRules::new));
-
-    /** A whole number from 1 to this. The game's own codec cuts a fraction off without a word. */
-    private static Codec<Integer> whole(final int most) {
-        return Codec.DOUBLE.comapFlatMap(n -> n == Math.rint(n) && n >= 1 && n <= most ? DataResult.success(n.intValue())
-                : DataResult.error(() -> n + " is not a whole number from 1 to " + most), Integer::doubleValue);
-    }
 
     public static DataResult<TreeRules> read(final JsonObject json) {
         return Keys.read(json, KEYS, CODEC);

@@ -482,4 +482,30 @@ class TimberTest {
             assertEquals(2, stem.grain(0).size());
         }
     }
+
+    // ---- laid another way ------------------------------------------------------------------------------------------------
+
+    /** Turned it is the same log with the same side down: every block of it lies where it did, seen from its butt along its stem. */
+    @Test
+    void turnedItIsTheSameLogAnotherWay() {
+        for (final Direction from : Direction.Plane.HORIZONTAL) {
+            final Timber log = trimmed(from);
+            final Timber limbed = felled(from);
+            assertEquals(log.write(), log.turned(from).write());
+            for (final Direction way : Direction.Plane.HORIZONTAL) {
+                final Timber turned = log.turned(way);
+                assertEquals(way, turned.toward());
+                assertEquals(log.length(), turned.length());
+                assertEquals(log.rests(), turned.rests(), NEAR);
+                assertEquals(Arrays.stream(log.voxels(b -> true)).sum(), Arrays.stream(turned.voxels(b -> true)).sum());
+                assertEquals(log.write(), turned.turned(from).write(), "turned back it is as it was");
+                // as if it had fallen that way: its stem has no side of its own
+                final List<AABB> want = trimmed(way).boxes(4);
+                for (int i = 0; i < 4; i++) near(want.get(i), turned.boxes(4).get(i), "box " + i + " from " + from + " to " + way);
+                assertEquals(limbed.rests(), limbed.turned(way).rests(), NEAR, "with limbs the same side is down");
+                assertEquals(limbed.write(), limbed.turned(way).turned(from).write());
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> trimmed(Direction.NORTH).turned(Direction.UP));
+    }
 }
