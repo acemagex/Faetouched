@@ -22,9 +22,10 @@ final class Going {
     /** The body's ways over dry ground and through water. */
     final Way walks;
     final Way wades;
-    /** The land that its ways keep to, or null. */
+    /** The land that none of its ways leads out of, or null; and the part of it that they keep to where they can, and always end in. */
+    final Area edge;
     final Area area;
-    /** Ways keep so many blocks inside the edge of an area, for what a body swings out as it turns, and for a push. */
+    /** That part lies so many blocks inside the edge, for what a body swings out as it turns, and for a push. */
     private static final double INSIDE = 2;
     private final double[] speeds;
     private final int[] highs;
@@ -34,14 +35,11 @@ final class Going {
         this(body, ways, top, null);
     }
 
-    /** For ways that begin at a place, and keep to an area; null for one that has none. */
-    Going(final Body body, final Set<String> ways, final String top, final Area area, final double x, final double y, final double z) {
-        this(body, ways, top, area == null ? null : area.keeps(x, y, z, INSIDE));
-    }
-
-    private Going(final Body body, final Set<String> ways, final String top, final Area area) {
+    /** @param edge the land it keeps to, null for one that goes anywhere */
+    Going(final Body body, final Set<String> ways, final String top, final Area edge) {
         this.body = body;
-        this.area = area;
+        this.edge = edge;
+        area = edge == null ? null : edge.inside(INSIDE);
         int n = body.paces.size();
         if (top != null) {
             n = 0;

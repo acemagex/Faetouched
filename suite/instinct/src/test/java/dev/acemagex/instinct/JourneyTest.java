@@ -767,7 +767,11 @@ class JourneyTest {
     }
 
     private static double off(final Walk w) {
-        return Math.hypot(w.trip.x - AREA.x(), w.trip.z - AREA.z());
+        return off(w, AREA);
+    }
+
+    private static double off(final Walk w, final Area area) {
+        return Math.hypot(w.trip.x - area.x(), w.trip.z - area.z());
     }
 
     /** Whom it follows runs out of its area, on along it, and back in. */
@@ -796,6 +800,14 @@ class JourneyTest {
         w.tick();
         assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 200), w.at());
         w.ran();
+        w.goal = kept(28.5, 24.5);
+        w.tick();
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 200), w.at());
+        for (int i = 0; i < 100; i++) { // on to half a block beyond the edge: near enough to them would be a block and a half inside
+            w.goal = kept(Math.min(35.1, 28.5 + 0.2 * i), 24.5);
+            w.tick();
+            assertTrue(off(w) <= 12.1, "it is " + off(w) + " from home, " + w.at());
+        }
     }
 
     /** Called away it goes wherever it is led; let go again it keeps to its area from then on. */
@@ -814,6 +826,42 @@ class JourneyTest {
             assertTrue(off(w) <= 12.5, "it is " + off(w) + " from home, " + w.at());
         }
         assertEquals(Journey.Now.NO_WAY, w.journey.now());
+    }
+
+    /** Its way leads round a wall beyond where its area lets it go, and its goal moves on: that way is not made longer, but left. */
+    @Test
+    void anAreaThatHoldsItAgainEndsTheWayThatLeadsOut() {
+        final Walk w = new Walk(flat((x, y, z) -> x == 24 && z >= 15 && z < 38 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9), MAN, 16.5, GROUND, 30.5, goal(32.5, 30.5, 2), AT_ONCE);
+        for (int i = 0; i < 12; i++) w.tick();
+        w.goal = new Journey.Goal(32.5, GROUND, 26.5, 2, "run", new Area(24.5, GROUND, 24.5, 14, 99, Double.NaN));
+        for (int i = 0; i < 400 && w.journey.now() != Journey.Now.ARRIVED; i++) {
+            w.tick();
+            assertTrue(off(w, w.goal.area()) <= 12.1, "it is " + off(w, w.goal.area()) + " from home, " + w.at());
+        }
+        assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+    }
+
+    /** After it stood before its edge for long, a call has it off in the same tick. */
+    @Test
+    void calledAwayItDoesNotWaitOutItsTurn() {
+        final Walk w = new Walk(OPEN, MAN, 10.5, GROUND, 24.5, kept(44.5, 24.5), AT_ONCE);
+        for (int i = 0; i < 700; i++) w.tick();
+        assertEquals(Journey.Now.NO_WAY, w.journey.now(), w.at());
+        final int before = w.looks.size();
+        w.goal = goal(44.5, 24.5, 2);
+        w.tick();
+        w.tick();
+        assertEquals(before + 1, w.looks.size(), w.at());
+    }
+
+    /** Set down outside, beside whom it is after: it goes in, though that leads away from them. */
+    @Test
+    void fromOutsideItComesInWhereverItsGoalIs() {
+        final Walk w = new Walk(OPEN, MAN, 40.5, GROUND, 24.5, kept(44.5, 24.5), AT_ONCE);
+        for (int i = 0; i < 200; i++) w.tick();
+        assertTrue(off(w) <= 12.1, w.at());
+        assertEquals(Journey.Now.NO_WAY, w.journey.now(), w.at());
+        assertTrue(w.looks.size() < 8, w.looks.size() + " looks");
     }
 
     /** Over made-up hills and caverns, with looks so long that it nearly always sets out on a guess: it comes to where a look that is waited for says one can. */

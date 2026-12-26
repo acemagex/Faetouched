@@ -68,11 +68,8 @@ class AreaTest {
 
     @Test
     void aWayKeepsInsideItsEdge() {
-        assertEquals(46, SURFACE.keeps(10, 64, 0, 2).radius(), "two blocks inside");
-        assertEquals(47.5, SURFACE.keeps(47.5, 64, 0, 2).radius(), "as far out as it begins");
-        assertEquals(46, SURFACE.keeps(60, 64, 0, 2).radius(), "for one who comes in from outside");
-        assertEquals(1.5, Area.of(Map.of("radius", 3.0, "under", 5.0), 0, 64, 0).keeps(0, 64, 0, 2).radius(), "half of a small one");
-        assertTrue(SURFACE.keeps(31.3, 71.7, 34.1, 2).near(31.3, 71.7, 34.1), "wherever it stands inside, its way may begin there");
+        assertEquals(new Area(0, 64, 0, 46, 15, Double.NaN), SURFACE.inside(2), "two blocks inside");
+        assertEquals(1.5, Area.of(Map.of("radius", 3.0, "under", 5.0), 0, 64, 0).inside(2).radius(), "half of a small one");
     }
 
     @Test
