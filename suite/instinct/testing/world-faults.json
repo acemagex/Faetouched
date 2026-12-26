@@ -25,6 +25,7 @@
     {"name":"looks for ways: land kept for good","key":"instinct/way-kept","row":"way-kept","file":"instinct/src/main/java/dev/acemagex/instinct/world/Land.java","from":"if (old == null || is != old.print) {","to":"if (old == null) {"},
     {"name":"looks for ways: they load the land","key":"instinct/way-edge","row":"way-edge","file":"instinct/src/main/java/dev/acemagex/instinct/world/Land.java","from":"level.getChunkSource().getChunkNow(x, z)","to":"level.getChunk(x, z)"},
     {"name":"looks for ways: a crowd has all the time it wants","key":"instinct/way-crowd","row":"way-crowd","file":"instinct/src/main/java/dev/acemagex/instinct/world/Finder.java","from":"budget.tick(Math.min((long) (MOMENT * Settings.time()), left))","to":"budget.tick(left)"},
+    {"name":"looks for ways: a setting gives them no more time","key":"instinct/way-crowd","row":"way-crowd","file":"instinct/src/main/java/dev/acemagex/instinct/world/Finder.java","from":"MOMENT * Settings.time()","to":"MOMENT * 1"},
     {"name":"one that was put away left so","key":"instinct/wakes-up","row":"mind-back","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"if (life.kept.life == null) {","to":"if (life.kept == null) {"},
     {"name":"jockeys left where they sit","key":"instinct/sets-down","row":"mind-ride","file":"instinct/src/main/java/dev/acemagex/instinct/world/Minds.java","from":"else if (rider instanceof Mob) rider.stopRiding();","to":"else if (rider == null) rider.stopRiding();"},
     {"name":"a fall reckoned from nought","key":"instinct/fell","row":"mind-fell","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"        this.top = last.y;\n","to":""},
@@ -142,6 +143,7 @@
     {"name":"goes its way: with no way there it never looks again","key":"instinct/way-none","row":"mind-way-none","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"        if (follower == null) return true;\n","to":"        if (follower == null) return now != Now.NO_WAY;\n"},
     {"name":"goes its way: it looks anew instead of taking its end along","key":"instinct/way-led","row":"mind-way-led","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"if (stands && able > 0) keepsUp(","to":"if (stands && able > 99) keepsUp("},
     {"name":"goes its way: how far it may look is not read","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"file.way.containsKey(\"search\")","to":"file.way.containsKey(\"searches\")"},
-    {"name":"goes its way: what the server leaves it changes nothing","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"return m.share(share).done();","to":"return m.done();"}
+    {"name":"goes its way: what the server leaves it changes nothing","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"return m.share(share).done();","to":"return m.done();"},
+    {"name":"goes its way: another setting counts for new creatures only","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":" && share == Settings.precision()) return;","to":") return;"}
   ]
 }

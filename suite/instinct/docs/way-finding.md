@@ -37,7 +37,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 - **Straight first:** before any place it looks at the straight line to the goal, if that is no longer than 64 blocks, and takes it if the whole box can go there in at most 2 − `precision` times as long as over open ground: a quarter longer as shipped.
 - **Precision** (`Ask`, from the [body file](way-finding-walk.md#what-makes-it-quicker)): what is left to go counts 1 + 2 × (1 − `precision`) times, so 1.5 times as shipped, as in the game's own way-finding. Each place is looked at once. Looking again wherever a shorter way to a place turned up cost more than the rest had saved where no way leads there: 6,113 places for 2,902 on terraces.
 - **Eight ways about, from place to place, priced in ticks.** A place is a point where the body's box covers whole columns, on one floor: floors over each other are different places.
-- **Leaps are dear to look for.** They are looked for once every other way is half as long again as the straight line, or there is none; and then only toward a side on which walking is cut short. `Body.Maker.always` looks for them from the start.
+- **Leaps are dear to look for.** They are looked for once the place it would look at next makes a way half as long again as the straight line, or no place is left; and then only toward a side on which walking is cut short. `Body.Maker.always` looks for them from the start.
 - **A leap needs a run-up** clear behind it, but for one from where the route begins, and clear air along its arc.
 - **A turn costs** a quarter of the ticks it takes on the spot (`turns`), so of two ways as long it takes the one with fewer corners.
 - **`work(places)` does so much and no more,** and goes on in the next call with the same result. What counts is columns read, 32 to a place; only the last thing it does in a call may go over, by one line of 64 blocks at the most. `route()` meanwhile gives the first steps towards the nearest place so far. **That is beside the budget** and costs about as much as that one line: ask for it when the body is to set out, not every tick.
@@ -87,56 +87,58 @@ All but the moves is there: `world.Finder` begins a search for a creature and ta
 
 ## Not built
 
-Checked against the code on 2026-12-26. The first six were decided in [the design](../../../knowledge/archive/proposals/state-tree.md) or by [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it.
+Checked against the code on 2026-12-26. All but the last three are in [the design](../../../knowledge/archive/proposals/state-tree.md), [the author's notes](../../../reference/research/2026-12-17-state-tree-survey/12-author-notes.md) on it, or [the survey of movement](../../../reference/research/2026-12-24-creature-movement.md) (coming back from a drop, water, aiming ahead).
 
 - **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
 - **Keeping to an area by its routes:** no search knows of a creature's `area`, so a way may lead out of it.
 - **Coming back from a drop:** it goes down as far as its body may, and does not ask whether a way leads up again. Only on the best way so far does it stop before one.
 - **Water deeper than it wades:** it does not swim, and one that was pushed in finds no way out.
-- **A map kept for a guardian's area, and a judgement of a place** before one is put there (note 1).
+- **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.
+- **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
+- **Footing, room for arms and a slower pace on steep ground for the game's creatures** (note 9): the search and the follower have them, but no body file can name limbs for its `way`.
 - **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way. Nor does anybody aim ahead of one who runs.
 - **Moves:** leaps, climbs and letting itself down are in the search and the follower, but no creature of the game goes by them. A leap is offered only where there is room for a run-up, and the follower stands and turns to it.
+- **Flying, walls and ceilings.**
 - **A long body's tail** at a corner. Its length makes it turn wider and no more.
 - **Steep ground in the search:** its lower pace counts when the way is pulled straight and followed, not when it is chosen.
-- **Flying, walls and ceilings.**
 - **Knowing at once that no way leads there:** no rough plan comes first, nothing looks back from the goal, and a look that finds nothing sees all the land it may. They are the dearest.
 
 ## Figures
 
-`node tools/instinct.js way` prints them. Those below are of 2026-12-25: a hundred drawn lands of each kind, about 70 blocks to go, and a piece of the pack's own land. Times are for a whole search with the pulling straight, the better of two runs, on a computer that did other work.
+`node tools/instinct.js way` prints them. Those below are of 2026-12-26: a hundred drawn lands of each kind, about 70 blocks to go, and a piece of the pack's own land. Times are for a whole search with the pulling straight, the better of two runs, on a computer that did other work.
 
-**Everyone with a way came there: 2,691 walks of 2,691.** One needed a second route: a hound that came down off the top of a fence. Nobody was ever inside anything, or stood where it must not.
+**Everyone with a way came there: 2,692 walks of 2,692.** One needed a second route: a Leshy that got stuck among fences. Nobody was ever inside anything, or stood where it must not.
 
-**Beside the trial in JavaScript,** the same Leshy on the same trips. In each cell this comes first and the trial second:
+**Beside the trial in JavaScript,** the same Leshy on the same trips, with a `precision` of 1. In each cell this comes first and the trial second:
 
 | Land | way found | seconds | legs | moves | bumps | ms |
 |---|---|---|---|---|---|---|
-| open rolling hills | 100, 100 | 11.1, 10.9 | 2.0, 1.0 | 0.00, 0.00 | 0.00, 0.00 | 0.72, 3.94 |
-| steep hills | 100, 100 | 11.8, 11.8 | 3.9, 5.8 | 0.00, 0.00 | 0.09, 1.47 | 0.92, 13.75 |
-| wooded hills | 98, 98 | 11.1, 10.9 | 2.2, 1.6 | 0.00, 0.00 | 0.16, 0.03 | 0.83, 5.30 |
-| terraces 3 high | 100, 100 | 18.7, 18.3 | 9.5, 9.1 | 2.68, 2.61 | 0.46, 1.93 | 7.13, 36.88 |
-| a gorge 7 wide | 100, 100 | 12.7, 12.7 | 3.0, 3.0 | 1.00, 1.00 | 0.00, 0.00 | 2.65, 6.79 |
+| open rolling hills | 100, 100 | 11.1, 10.9 | 2.0, 1.0 | 0.00, 0.00 | 0.00, 0.00 | 0.77, 3.94 |
+| steep hills | 100, 100 | 11.8, 11.8 | 3.9, 5.8 | 0.00, 0.00 | 0.09, 1.47 | 1.04, 13.75 |
+| wooded hills | 98, 98 | 11.1, 10.9 | 2.2, 1.6 | 0.00, 0.00 | 0.16, 0.03 | 0.95, 5.30 |
+| terraces 3 high | 100, 100 | 19.0, 18.3 | 9.6, 9.1 | 2.69, 2.61 | 0.48, 1.93 | 7.83, 36.88 |
+| a gorge 7 wide | 100, 100 | 12.7, 12.7 | 3.0, 3.0 | 1.00, 1.00 | 0.00, 0.00 | 3.03, 6.79 |
 
-It pulls no line longer than 64 blocks, so open ground takes two legs. Its walks take up to 2 in 100 longer, and it runs against far less on steep ground.
+It pulls no line longer than 64 blocks, so open ground takes two legs. Its walks take up to 4 in 100 longer, and it runs against far less on steep ground.
 
-**The three test bodies:** ways found, milliseconds for a search, and in brackets what 95 in 100 stay under:
+**The three test bodies,** with `precision` as shipped: ways found, milliseconds for a search, and in brackets what 95 in 100 stay under:
 
 | Land | Leshy | Humanoid | Hound |
 |---|---|---|---|
-| open rolling hills | 100 of 100, 0.94 ms (1.5) | 100 of 100, 0.47 ms (0.7) | 100 of 100, 0.47 ms (0.7) |
-| steep hills | 100 of 100, 1.77 ms (3.9) | 100 of 100, 0.52 ms (1.0) | 100 of 100, 0.71 ms (1.8) |
-| wooded hills | 98 of 100, 1.07 ms (1.7) | 98 of 100, 0.58 ms (0.8) | 98 of 100, 0.60 ms (1.0) |
-| terraces 3 high | 100 of 100, 9.00 ms (17.0) | 32 of 100, 1.41 ms (3.6) | 32 of 100, 1.90 ms (5.1) |
-| a gorge 7 wide | 100 of 100, 3.88 ms (6.8) | 0 of 100, 1.95 ms (2.1) | 2 of 100, 2.09 ms (2.4) |
-| caverns on three floors | 50 of 100, 15.06 ms (47.3) | 52 of 100, 4.65 ms (10.7) | 52 of 100, 6.19 ms (17.5) |
-| overhangs and a stream | 94 of 100, 4.54 ms (17.3) | 79 of 100, 1.12 ms (4.6) | 82 of 100, 2.03 ms (5.8) |
-| fences, posts and slabs | 100 of 100, 7.01 ms (13.4) | 96 of 100, 1.66 ms (3.1) | 100 of 100, 3.13 ms (6.5) |
-| the pack's own land | 22 of 23, 1.15 ms (1.2) | 20 of 23, 0.75 ms (4.9) | 18 of 23, 2.86 ms (9.1) |
+| open rolling hills | 100 of 100, 0.19 ms (0.4) | 100 of 100, 0.06 ms (0.1) | 100 of 100, 0.06 ms (0.1) |
+| steep hills | 100 of 100, 0.96 ms (2.3) | 100 of 100, 0.15 ms (0.3) | 100 of 100, 0.16 ms (0.4) |
+| wooded hills | 98 of 100, 0.45 ms (1.2) | 98 of 100, 0.17 ms (0.2) | 98 of 100, 0.18 ms (0.2) |
+| terraces 3 high | 100 of 100, 4.46 ms (10.5) | 32 of 100, 1.39 ms (4.0) | 32 of 100, 1.79 ms (5.1) |
+| a gorge 7 wide | 100 of 100, 0.47 ms (1.1) | 0 of 100, 2.20 ms (2.6) | 2 of 100, 2.31 ms (2.7) |
+| caverns on three floors | 50 of 100, 13.87 ms (38.0) | 52 of 100, 4.73 ms (11.9) | 52 of 100, 5.64 ms (14.9) |
+| overhangs and a stream | 95 of 100, 2.35 ms (14.7) | 79 of 100, 0.62 ms (5.2) | 82 of 100, 1.24 ms (5.7) |
+| fences, posts and slabs | 100 of 100, 2.03 ms (3.8) | 96 of 100, 0.65 ms (1.3) | 100 of 100, 0.58 ms (1.3) |
+| the pack's own land | 22 of 23, 1.14 ms (1.1) | 20 of 23, 0.73 ms (5.2) | 18 of 23, 1.68 ms (5.7) |
 
-- **Where it finds no way there is none** that its rules allow: the humanoid and the hound climb no terrace of three, and half the caverns lie apart. Of 601 such searches 92 had stopped at the limit of 20,000 places; with ten times as many, none of the 601 found one.
-- **In a tick:** 100 places take 0.12 ms or less in 99 of 100 calls. The longest were 0.3 ms, but for a few up to 2 ms that came in other places each time.
+- **Where it finds no way there is none** that its rules allow: the humanoid and the hound climb no terrace of three, and half the caverns lie apart. With ten times as many places as the 20,000 it may look at, none of the 600 such searches found one.
+- **In a tick:** 100 places take 0.16 ms or less in 99 of 100 calls, and 0.3 ms at the most.
 - **Memory:** a search takes up to 1 MB while it runs, a map of 96 x 112 x 96 blocks up to 432 KB.
-- **Thin things cost:** among fences, posts and slabs a search takes four to seven times as long as on open hills.
+- **Thin things cost:** among fences, posts and slabs a search takes ten times as long as on open hills, where the straight line mostly does.
 - **On the game's own blocks,** the making of cubes with it: [what it costs](way-finding-cost.md).
 
 The rules are held by `FloorsTest`, `SearchTest`, `FollowerTest` and `WayAgreementTest`. The last one compares it with two others that share no code with it: the trial in JavaScript, on forty of its lands, and a flood over the drawn blocks in caves and under overhangs.

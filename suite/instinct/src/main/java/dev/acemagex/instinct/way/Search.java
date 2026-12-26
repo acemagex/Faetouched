@@ -245,8 +245,14 @@ public final class Search {
 
     // ---- the search ----
 
+    /** Whether it is done with that place, which waits in the line only because it was found more than once. */
+    private boolean past(final int i) {
+        return (mark[i] & SEEN) != 0 && (!far || (mark[i] & (CUT | SEEN_FAR)) != CUT);
+    }
+
     /** Looks at the next place. */
     private void seek() {
+        while (waiting > 0 && past(open[0])) pop();
         if (!far && !going.dear.isEmpty() && (waiting == 0 || cost[open[0]] + rest[open[0]] > farFrom)) {
             far = true;
             for (int i = 0; i < count; i++) if ((mark[i] & (SEEN | CUT)) == (SEEN | CUT)) push(cost[i] + haste * rest[i], i);
@@ -258,7 +264,6 @@ public final class Search {
         final float f = hope[0];
         final int i = pop();
         final boolean seen = (mark[i] & SEEN) != 0;
-        if (seen && (!far || (mark[i] & (CUT | SEEN_FAR)) != CUT)) return;
         final int px = x(i);
         final int py = y(i);
         final int pz = z(i);

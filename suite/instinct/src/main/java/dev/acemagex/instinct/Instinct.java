@@ -38,7 +38,7 @@ public final class Instinct {
 
     public Instinct(final IEventBus bus, final ModContainer container) {
         ATTACHMENTS.register(bus);
-        Settings.register(bus, container);
+        Settings.register(container);
         final Minds minds = new Minds(KEPT, LOOK);
         InstinctApi.set(minds.hands());
         minds.register(NeoForge.EVENT_BUS);

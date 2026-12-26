@@ -336,6 +336,7 @@ final class Rows {
             force(false);
             if (apart) minds.groups(true);
             minds.finder.clock(null);
+            Settings.back();
         }
 
         void apart() {
@@ -812,7 +813,13 @@ final class Rows {
         }).when("it to be there", 100, () -> state(mob[0]).equals("there"), () -> { });
     }
 
-    /** How it looks for its way is as its body file says, and as the server leaves it: one that may see a hundred places finds no way where one leads round. */
+    /** With which numbers it looks for its way now. */
+    private void looksWith(final Mob mob, final double precision, final int search, final double eager) {
+        final Body b = life(mob).walks();
+        check(b != null && b.precision == precision && b.search == search && b.eager == eager, () -> "it looks with " + (b == null ? "nothing" : b.precision + ", " + b.search + ", " + b.eager) + " and not with " + precision + ", " + search + ", " + eager);
+    }
+
+    /** How it looks for its way is as its body file says, and as the server leaves it: one that may see a hundred places finds no way where one leads round. What the server leaves it counts at once. */
     private void waySaid(final Script s) {
         final Plot plot = s.plot;
         final Mob[] mob = new Mob[1];
@@ -830,13 +837,15 @@ final class Rows {
             mob[0] = walker(plot, 8.5);
             plot.join("round the wall", 30);
         }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to find no way", 200, () -> "no_way".equals(life(mob[0]).going()), () -> {
-            final Body whole = Walks.body(life(mob[0]), 0.6, 1.7, 1, 1);
-            check(whole.precision == 0.4 && whole.search == 100 && whole.eager == 0.9, () -> "it looks with " + whole.precision + ", " + whole.search + ", " + whole.eager);
+            looksWith(mob[0], 0.4, 100, 0.9);
             minds.trees.take(were);
         }).after(3, () -> {
-            final Body half = Walks.body(life(mob[0]), 0.6, 1.7, 1, 0.5);
-            check(half.precision == 0.375 && half.search == 10000 && half.eager == 0.5, () -> "a server that leaves it the half gives it " + half.precision + ", " + half.search + ", " + half.eager);
-        }).when("it to be there, as any other", 500, () -> state(mob[0]).equals("there"), () -> { });
+            looksWith(mob[0], 0.75, 20000, 0.5);
+            Settings.tries(1, 0.5);
+        }).after(3, () -> {
+            looksWith(mob[0], 0.375, 10000, 0.5);
+            Settings.back();
+        }).when("it to be there, as any other", 500, () -> state(mob[0]).equals("there"), () -> looksWith(mob[0], 0.75, 20000, 0.5));
     }
 
     /** Moved onto land that is not loaded and met there later, it has its mind still. */

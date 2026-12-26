@@ -43,7 +43,7 @@ final class Mends {
      */
     boolean takes(final Follower on, final double x, final double y, final double z, final Journey.Goal goal, final double near) {
         if (goes(x, (int) Math.round(y * Floors.BLOCK), z, goal, near)) {
-            on.turnsOff(over.land(), -1, 0, line);
+            on.turnsOff(over.land(), x, z, line);
             return true;
         }
         final List<Spot> spots = spots(on, x, z);
@@ -115,7 +115,7 @@ final class Mends {
                 over.give(sweep.land.cubeX(sweep.wants), sweep.land.cubeY(sweep.wants), sweep.land.cubeZ(sweep.wants));
                 continue;
             }
-            if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - goal.y()) >= Search.LEVEL || t > slower * far / sweep.going.speed) return false;
+            if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - goal.y()) >= Search.LEVEL || t > slower * far / sweep.going.speed + 1e-6) return false;
             line = new ArrayList<>();
             sweep.legs(px, pz, toX, toZ, line);
             return true;

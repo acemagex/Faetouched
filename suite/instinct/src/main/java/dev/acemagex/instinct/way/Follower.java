@@ -158,6 +158,12 @@ public final class Follower {
         for (int i = legs.size() - 2; i >= 0; i--) rest[i] = rest[i + 1] + legs.get(i + 1).far();
     }
 
+    /** The same right from where it is, at x, z: what it came on since the last tick is counted before it forgets the leg it is on. */
+    void turnsOff(final Floors over, final double x, final double z, final List<Leg> then) {
+        if (leg() != null) remains = Math.hypot(leg().x1() - x, leg().z1() - z) + rest[at];
+        turnsOff(over, -1, 0, then);
+    }
+
     /**
      * The rest of its route is another from now on, and leads all the way: where it was going has moved. It goes on counting as if that
      * had always been its route, so that whoever does not come on is still found out, however often this happens.

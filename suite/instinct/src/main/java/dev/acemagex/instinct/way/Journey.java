@@ -61,7 +61,7 @@ public final class Journey {
     /** A look may take so long before it sets out on the best way so far, if that is as long as this. */
     static final int SOON = 4;
     private static final double WORTH = 1;
-    /** Ticks between two whole looks: while it goes, for a body half as eager as can be; within so many ticks of the end of a way whose goal has gone on; and after one in vain, twice as long each time up to a most. */
+    /** Ticks between two whole looks: while it goes, for a body half as eager as can be; at the least, and within so many ticks of the end of a way whose goal has gone on; and after one in vain, twice as long each time up to a most. */
     private static final int EVERY = 10;
     private static final int LAST = 2;
     private static final int LEAD = 3;
@@ -115,6 +115,8 @@ public final class Journey {
     /** Whether this look is only for the end of its way, and from where to where. */
     private boolean tail;
     private Search.Ask tailAsk;
+    /** Whether its look began as one for the end of its way, and sees less than a whole one: that it finds nothing says little. */
+    private boolean small;
     /** Where it has been since that look began, x and z: where it began, each bend, and where it is now. */
     private final List<double[]> trail = new ArrayList<>();
     /** When it may look again, and how long it waited after the last one in vain. */
@@ -215,6 +217,7 @@ public final class Journey {
             arrives(off, y, goal);
             return;
         }
+        if (tail && follower != null && follower.cut()) drops(); // the end of a way that leads there no more
         if (look != null && stands) {
             if (!tail) notes(x, z);
             if (look.done()) {
@@ -248,11 +251,7 @@ public final class Journey {
         triedFor = goal;
         final double near = Math.max(0, goal.within - INSIDE);
         if (new Mends(over, new Going(body, null, goal.pace), Search.slower(body.precision)).takes(follower, x, y, z, goal, near)) {
-            if (tail) {
-                look.stop();
-                look = null;
-                tail = false;
-            }
+            if (tail) drops();
             leadsTo(ask(to.x0(), to.y0(), to.z0(), goal, body.search));
             winds = Math.max(1, Math.min(winds, winds(x, z, goal)));
             return;
@@ -263,9 +262,16 @@ public final class Journey {
             return;
         }
         final Leg last = follower.legs().get(follower.legs().size() - 1);
-        tailAsk = ask(last.x1(), last.y1(), last.z1(), goal, SHORT);
+        tailAsk = ask(last.x1(), last.y1(), last.z1(), goal, Math.min(SHORT, body.search));
         tail = true;
         look = looker.look(tailAsk, x, y, z);
+    }
+
+    /** It wants the end of its way no more that is being looked for. */
+    private void drops() {
+        look.stop();
+        look = null;
+        tail = false;
     }
 
     /** Its way leads there now. */
@@ -316,6 +322,7 @@ public final class Journey {
     private void looksFromHere() {
         if (!tail) return;
         tail = false;
+        small = tailAsk.most() < body.search;
         asked = tailAsk;
         begun = ticks;
         told = 0;
@@ -335,7 +342,7 @@ public final class Journey {
         if (ticks < again) return now == Now.NO_WAY && since >= VAIN && moved(goal, asked) >= ELSEWHERE;
         if (follower == null) return true;
         final boolean last = moved(goal, to) >= MOVES && follower.left() < LEAD * went;
-        if (since < (end != Route.Why.NONE ? VAIN : last ? LAST : EVERY * 2 * (1 - body.eager))) return false;
+        if (since < (end != Route.Why.NONE ? VAIN : last ? LAST : Math.max(LAST, EVERY * 2 * (1 - body.eager)))) return false;
         if (since < HELD && !follower.cut() && told >= TOLD && Math.hypot(x - asked.x0(), z - asked.z0()) < Math.min(NOT_ON, told * SHARE)) return false;
         return guess || lost || follower.cut() || !Objects.equals(goal.pace, to.pace()) || longer(x, z, goal);
     }
@@ -344,6 +351,7 @@ public final class Journey {
         asks(x, y, z, goal);
         look = looker.look(asked, x, y, z);
         tail = false;
+        small = false;
         guessed = false;
         trail.clear();
         trail.add(new double[] {x, z});
@@ -400,6 +408,10 @@ public final class Journey {
         triedFor = null;
         if (r != null && r.why() == Route.Why.CHANGED) { // under its eyes: it says nothing
             again = ticks + EVERY;
+            return;
+        }
+        if (small && (r == null || !r.found())) { // a whole look, then
+            again = ticks;
             return;
         }
         final boolean leads = follower != null && !guess && end == Route.Why.NONE && !lost && !follower.cut() && Objects.equals(asked.pace(), to.pace());

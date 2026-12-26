@@ -27,10 +27,10 @@ A creature whose body file has a `way` ([data formats](data-formats.md#the-body)
 1. **It looks:** first whether it can go straight there, then place by place. The search shares [one sum of time](way-finding-cost.md) in a tick with all others, so an answer comes in the next tick, or after some seconds in a crowd or over hard land.
 2. **After 4 ticks without an answer it sets out on the best way so far:** the first steps toward the nearest place found up to then. It needs to have looked at 20 places by then, else it waits for those. Once for each look, and only on foot: before a drop, which it might not get back up, it stands and waits. Less than a block is not worth the going, and after a look that found no way it waits for the answer where it is.
 3. **Once the answer is there it goes over to it from where it is by then** (`way.Joins`): straight to the farthest point of it that its whole box can go straight to, else back by the way it came until it can. So a start that was wrong costs the way back, and no second look. Where neither works, it looks once more from there.
-4. **Its goal moves:** once that is half a block and a tenth of what is left of the way, the end of its way goes along (`way.Mends`), and it goes on as it went. The cheapest that works:
+4. **Its goal moves:** once that is half a block and a tenth of what is left of the way (here and in 5 for a body with `eager` 0.5), the end of its way goes along (`way.Mends`), and it goes on as it went. The cheapest that works:
    - straight there from where it is;
    - by its way up to the first point from which a straight line leads there. These lines are at most 24 blocks long, no more than six are looked at, in every second tick at the most;
-   - by its way to the end, and on by a short look from there (300 places), if at least 8 blocks are left and the goal moved less than half of that.
+   - by its way to the end, and on by a short look from there (300 places), if at least 8 blocks are left and the goal moved less than half of that. If it comes to the end of its way before that look has an answer, it waits for it, and one that finds nothing is followed at once by a whole look.
 5. **It looks for a whole new way** only if none of these works, if the land ahead is cut, if its pace is another, or if its goal has led it about: its way is then 4 blocks and a quarter longer than it was, both against the straight line. It goes on meanwhile, and takes another way in place of a good one only if that takes less than nine tenths of the time, so it does not go to and fro between two. Never twice within 10 ticks, but for the last steps to a goal that goes on: then after 2. **A look that goes on is never thrown away because its goal moved:** its answer is taken along like any other way.
 6. **Where no way leads there** it goes to the nearest place that can be got to, if that is a block nearer than where it stands, and says `no_way`. There it stands and looks again after 1 second, then 2, 4 and at the most 8. It begins anew with 1 as soon as its goal is 3 blocks elsewhere.
 7. **A way that ends at land not loaded,** or where the search came to its limit, is gone to its end, and it looks on from there.
@@ -47,25 +47,25 @@ Three keys of `way` in the creature's body file. Left out, each is as the last c
 |---|---|---|
 | `precision` | 1 looks for the best way there is. With less it looks first where its goal lies, and takes the first way it finds: that may be longer than it need be | 0.75 |
 | `search` | so many places it looks at, at the most, before it goes to the nearest it came to. About two thousand cost a millisecond | 20000 |
-| `eager` | how soon it goes after a goal that moves. 1: once that is half a block. 0: only once it is a fifth of what is left besides | 0.5 |
+| `eager` | how soon it goes after a goal that moves. 1: once that is half a block, with a whole new look every 2 ticks at the most, and as soon as its way winds more than it did. 0: once that is a fifth of what is left besides, with a new look every 20 ticks, and once its way winds by half as much again | 0.5 |
 
 Two settings for the whole server stand over them, in `config/instinct-server.toml`, for a computer that is not quick enough. They count from the moment the file is saved.
 
 | Setting | What | |
 |---|---|---|
-| `way_finding.milliseconds` | what all looks together may take of a tick (0.05 to 20). With less, answers come later, and creatures walk on meanwhile | 1.0 |
-| `way_finding.precision` | the share that each creature gets of its own `precision` and `search` (0 to 1; never fewer than 1,000 places) | 1.0 |
+| `way_finding.milliseconds` | what all looks together may take of a tick (0.05 to 5: they get no more than [looks for crossings](way-finding-cost.md#one-sum-for-all) left of theirs). With less, answers come later, and creatures walk on meanwhile | 1.0 |
+| `way_finding.precision` | the share that each creature gets of its own `precision` and `search` (0 to 1; never fewer than 1,000 places, or its own `search` if that is less) | 1.0 |
 
 What they do, over the lands of the [long trial](way-finding.md#figures), forty of each kind. Time for a look and length of a walk, beside a body with `precision` 1; and ways found of 343:
 
 | | Leshy | Humanoid | Hound |
 |---|---|---|---|
-| `precision` 1 | 1, 1, 320 | 1, 1, 245 | 1, 1, 248 |
-| `precision` 0.75, as shipped | 0.62, 1.015, 321 | 0.89, 1.007, 245 | 0.82, 1.005, 248 |
-| the same with the server's at 0.5 | 0.40, 1.044, 321 | 0.65, 1.027, 245 | 0.65, 1.025, 247 |
-| the same with the server's at 0.25 | 0.32, 1.057, 319 | 0.53, 1.025, 242 | 0.49, 1.021, 244 |
+| `precision` 1 | 1, 1, 319 | 1, 1, 245 | 1, 1, 248 |
+| `precision` 0.75, as shipped | 0.54, 1.016, 321 | 0.77, 1.008, 245 | 0.76, 1.005, 248 |
+| the same with the server's at 0.5 | 0.37, 1.045, 321 | 0.63, 1.028, 245 | 0.63, 1.025, 247 |
+| the same with the server's at 0.25 | 0.27, 1.058, 319 | 0.52, 1.026, 242 | 0.48, 1.021, 244 |
 
-Where a way is there it saves far more than the sums say: on open hills a look takes a tenth of the time, among fences a third. The rest goes on looks that find nothing, which have to see all there is.
+Where a way is there it saves far more than the sums say: on open hills a look takes an eighth to a quarter of the time, among fences a fifth to two fifths. The rest goes on looks that find nothing, which have to see all there is.
 
 ## What a chase costs
 
@@ -73,15 +73,16 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 
 | Land | one Leshy | one humanoid | forty Leshy | forty humanoids | forty hounds |
 |---|---|---|---|---|---|
-| open rolling hills | 0.07 | 0.02 | 2.2 | 0.4 | 0.7 |
+| open rolling hills | 0.06 | 0.01 | 1.8 | 0.4 | 0.7 |
 | steep hills | 0.10 | 0.02 | 3.4 | 0.5 | 1.0 |
-| terraces 3 high | 0.15 | 0.12 | 5.4 | 2.2 | 3.0 |
-| fences, posts and slabs | 0.15 | 0.02 | 4.3 | 0.7 | 1.3 |
-| houses | 0.24 | 0.02 | 5.8 | 0.6 | 1.0 |
-| overhangs and a stream | 0.21 | 0.02 | 5.2 | 0.7 | 20.8 |
+| wooded hills | 0.06 | 0.01 | 1.8 | 0.4 | 0.7 |
+| terraces 3 high | 0.13 | 0.13 | 5.4 | 2.3 | 2.8 |
+| fences, posts and slabs | 0.16 | 0.02 | 4.4 | 0.6 | 1.5 |
+| houses | 0.22 | 0.01 | 5.9 | 0.6 | 1.0 |
+| overhangs and a stream | 0.20 | 0.02 | 5.8 | 0.7 | 20.6 |
 
 - **Looking is a twentieth of it on open land and a fifth among fences,** but more than half where for a while no way leads there. The rest is following: each creature looks at its next step in every tick.
-- **How far behind they are** is as before the end of a way went along: 3 blocks for a humanoid, 5 for a hound, 6 to 9 for a Leshy on open land, more where they have to go round.
+- **How far behind they are:** 3 blocks for a humanoid, 5 for a hound, 6 to 9 for a Leshy on open land, more where they have to go round.
 - **Forty hounds under overhangs** use all of their millisecond in every tick: a quarter of the time no way leads to their prey, and each look for one sees all the land there is.
 
 ## What a tree sees
@@ -112,4 +113,4 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 
 ## Tests
 
-`JourneyTest` moves drawn bodies over drawn lands, with looks as slow as each test wants. On a server the rows are `way-own` (round walls, at its pace, and after a blow), `way-start` (a start that turns out wrong) and `way-none` (no way there, until a bridge is laid). `way-start` hands the search a clock of its own, so that its look takes as long on every computer.
+`JourneyTest` moves drawn bodies over drawn lands, with looks as slow as each test wants. On a server the rows are `way-own` (round walls, at its pace, and after a blow), `way-start` (a start that turns out wrong), `way-none` (no way there, until a bridge is laid), `way-led` (a goal that moves, with one look) and `way-said` (the keys of the body file, and the server's settings from the moment they are saved). `way-start` hands the search a clock of its own, so that its look takes as long on every computer.

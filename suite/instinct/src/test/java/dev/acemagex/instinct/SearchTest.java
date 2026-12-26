@@ -233,6 +233,13 @@ class SearchTest {
         assertEquals(1, s.looked());
     }
 
+    @Test
+    void aStraightWayThroughMuchWaterIsNoAnswer() {
+        final Route r = find(flat((x, y, z) -> x >= 16 && x < 30 && z >= 20 && z < 29 && y == GROUND - 1 ? Floors.WATER : 9), MAN);
+        assertTrue(r.found());
+        assertTrue(r.legs().stream().filter(l -> l.way().name.equals("wade")).mapToDouble(Leg::far).sum() < 5, "it cuts a corner at the most: " + r.legs());
+    }
+
     /** The same land looked over with all precision and with less: ways found, places looked at, ticks of the ways. */
     private static double[] looks(final IntFunction<Lands.Drawn> lands, final Body body, final double precision) {
         final double[] sum = new double[3];

@@ -3,6 +3,7 @@ package dev.acemagex.instinct.world;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Line;
 import dev.acemagex.instinct.way.Share;
 import java.util.ArrayDeque;
@@ -639,6 +640,13 @@ public final class Life {
     String going() {
         for (final Tasks.Running r : running.values()) if (r.going() != null) return r.going();
         return "idle";
+    }
+
+    /** Its body as Instinct's own way-finding has it; null where it goes by the game's. */
+    @Nullable
+    Body walks() {
+        for (final Tasks.Running r : running.values()) if (r instanceof Walks w) return w.body();
+        return null;
     }
 
     // ---- for those who look ----
