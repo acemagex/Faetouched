@@ -109,6 +109,21 @@ Hidden client, shaders on, view 16, one glide at height 230: new land westwards 
 - **What a mend for Unium would take** (read in 2.0.1's source and 2.1's classes, not built): `Companion.dhFixes` holds the choice, is empty until first asked, and `FixesMixinPlugin` could set it to false before Unium's own plugin asks: some 30 lines, a check of Unium's version, a test start and this flight again. Unium's author left the shortcuts out because DH's own land generation competed for the workers on another pack, which doesn't hold with generation off. The order in which the two plugins load is unread.
 - The two first flights with DH had single pictures of 425 to 755 ms over new land. The longest is EMI building its list, once, some minutes after joining; the flight without DH and Unium had the same one (643 ms). It is not DH's doing.
 
+## Far land made while standing still
+
+Hidden client `far-fill`, 2026-12-26 03:55 to 04:06: distance 256, land making on ("surface, then chunks"), nine minutes in one place. Counted in DH's own database, by the step that each section carries:
+
+| | Chunks | Stored per 4 by 4 chunks | When |
+|---|---|---|---|
+| Rough first pass (step -1) | 315,088, the rest of the square of 576 by 576 | 470 bytes | sections there within about three minutes |
+| Finished land (step 9) | 16,672, about 65 chunks each way | 45.7 KB | 35 to 45 a second once the rough pass was over |
+
+- At 40 a second the whole square takes over two hours, a distance of 128 about 20 minutes more, and all of it would take 1 GB of disk or more. The database held 130 MB at the end.
+- **DH's own figures mislead:** the "44 chunks/sec" and "8 h" in its log are its mean time per chunk times its threads (`getEstimatedChunksPerSecond`), not a count.
+- Smoothness while standing: middle picture 14 ms, the longest 727 ms once in the second stretch, 54 and 60 ms in the last two. Java memory after a collection: 3.8 GB.
+- **What the picture shows beyond about 65 chunks is the rough pass**, trees included (`DhRoughFeatureGenerator`), so it proves nothing yet about how real trees look far off.
+- One error and one warning, each logged once and caught by DH: Twilight Forest's `UndergroundPlantFeature` asks for a chunk that DH has not loaded, and Lithostitched's slope condition for one that is not there yet, upon which DH guesses the surface.
+
 ## Still to do
 
 On the updated pack, as one start with it and one without: shaders with the mend; far land before, through and after a portal; trees far and near; the same flight timed; memory of Java and of the graphics card; a world opened after the mod is removed. Scenes: `prototypes/performance/scenes/far-prepare.txt`, `far-look.txt`, `far-trees.txt`, `far-fly.txt`, `far-fill.txt`, `far-settings.txt`.
