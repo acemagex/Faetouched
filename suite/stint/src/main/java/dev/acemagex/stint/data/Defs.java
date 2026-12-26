@@ -90,10 +90,11 @@ public final class Defs {
 
     /**
      * One step of a sequence, with Stint's marks and the type's own settings. {@code failText} (0.22.0): what the player reads
-     * when the step fails its stint, a translation key or plain text; absent, the step type's own.
+     * when the step fails its stint, a translation key or plain text; absent, the step type's own. {@code hand} (0.24.0): the part of
+     * {@code needs} that is about the stack in the hand alone.
      */
     public record StepDef(String id, ResourceLocation typeId, StepType<?, ?, ?> type, Object settings, boolean optional, Optional<Quantity> length,
-                          OnFail onFail, Optional<Condition> needs, List<InputDef> inputs, Optional<String> endedBy, Optional<String> failText) {
+                          OnFail onFail, Optional<Condition> needs, HandRule hand, List<InputDef> inputs, Optional<String> endedBy, Optional<String> failText) {
         /** The first input: the only one of a step that draws for itself. */
         public Optional<InputDef> input() {
             return inputs.stream().findFirst();
@@ -109,6 +110,7 @@ public final class Defs {
             Objects.requireNonNull(length, "length");
             Objects.requireNonNull(onFail, "onFail");
             Objects.requireNonNull(needs, "needs");
+            Objects.requireNonNull(hand, "hand");
             inputs = List.copyOf(inputs);
         }
     }

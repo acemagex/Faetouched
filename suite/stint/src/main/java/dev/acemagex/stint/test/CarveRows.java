@@ -151,10 +151,10 @@ public final class CarveRows {
                 case "carve-drag" -> drag(level, row);
                 case "trace-wall" -> wall(level, row);
                 case "trace-body" -> body(level, row);
-                // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item; 0.16.0: one stroke; 0.20.0: a stint repeated
+                // 0.8.0: the veins' new order; 0.10.0: patterns and the tall workpiece; 0.14.0: a workpiece from an item; 0.16.0: one stroke; 0.20.0: a stint repeated; 0.24.0: a tool at every chip
                 default -> {
                     return VeinRows.run(level, row) || PatternRows.run(level, row) || PieceRows.run(level, row) || CraftRows.run(level, row) || StrokeRows.run(level, row)
-                            || ReplayRows.run(level, row) || BeginRows.run(level, row) || FailRows.run(level, row);
+                            || ReplayRows.run(level, row) || BeginRows.run(level, row) || FailRows.run(level, row) || ToolRows.run(level, row);
                 }
             }
         } catch (final RuntimeException ex) {
@@ -233,7 +233,7 @@ public final class CarveRows {
     }
 
     /** A held sample of chips at a block's face, its hit the first chip's cell. */
-    private static PickSample sample(final BlockPos pos, final Direction face, final List<CellChip> chips, final int millis) {
+    static PickSample sample(final BlockPos pos, final Direction face, final List<CellChip> chips, final int millis) {
         return new PickSample(Optional.of(new Anchor.Face(pos, face, 0.5F, 0.5F)), face, chips.isEmpty() ? 0 : chips.get(0).cell(), millis, chips);
     }
 

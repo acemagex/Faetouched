@@ -227,6 +227,22 @@ test('selectMods: a kept mod pulls back what it needs on the server', () => {
   assert.deepStrictEqual(s.restored.map((d) => d.meta.file).sort(), ['deep.jar', 'lib.jar']);
 });
 
+test('selectMods: a jar given with --extra-mod pulls back what it needs, and stands in for the jar it replaces', () => {
+  // the pack's old magic mod needs nothing; the new one, given by hand, needs effects (client-only by its own word) and lib
+  const metas = [meta('magic-1.jar', ['magic']), meta('effects.jar', ['effects'], [dep('effects', 'deep')], 'says client'), meta('deep.jar', ['deep'], [], 'says client'), meta('lib-1.jar', ['lib']), meta('other.jar', ['other'], [dep('other', 'lib')])];
+  const given = [meta('magic-2.jar', ['magic'], [dep('magic', 'effects'), dep('magic', 'lib')]), meta('lib-2.jar', ['lib'])];
+  const run = (jars) => h.selectMods(metas, {}, { test: [], light: [] }, 'full', { drop: { 'magic-1.jar': 'left out by --drop-mod', 'lib-1.jar': 'left out by --drop-mod' }, keep: {} }, jars);
+  const s = run(given);
+  assert.deepStrictEqual(s.decisions.filter((d) => d.kept).map((d) => d.meta.file).sort(), ['deep.jar', 'effects.jar', 'other.jar']);
+  assert.deepStrictEqual(s.restored.map((d) => `${d.meta.file} for ${d.restoredFor}`), ['effects.jar for magic', 'deep.jar for effects']);
+  // lib is given, so nothing is missing: neither for the new jar nor for the pack's own
+  assert.deepStrictEqual(s.broken, []);
+  // the control: nothing given, so effects stays out, and what needs lib is named
+  const c = run([]);
+  assert.deepStrictEqual(c.decisions.filter((d) => d.kept).map((d) => d.meta.file), ['other.jar']);
+  assert.deepStrictEqual(c.broken, [{ mod: 'other.jar', needs: 'lib' }]);
+});
+
 test('selectMods: the overrides file wins, and a fixed drop is reported, not undone', () => {
   const metas = [meta('crashy-1.jar', ['crashy']), meta('user.jar', ['user'], [dep('user', 'crashy')]), meta('pinned.jar', ['pinned'], [], 'says client')];
   const s = h.selectMods(metas, {}, { test: [], light: [] }, 'full', { drop: { crashy: 'crashes a server' }, keep: { 'pinned.jar': 'works on a server' } });

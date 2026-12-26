@@ -132,7 +132,7 @@ public final class ClientMap implements ClientSink, ClientRecords, StintClientAp
         {
             final ClientChoreography cc = new ClientChoreography(r, id, start, ticks, params);
             for (final ClientStep st : r.steps()) {
-                if (st.state() != dev.acemagex.stint.api.StepState.PENDING || st.shown().isEmpty()) continue;
+                if (st.state() != dev.acemagex.stint.api.StepState.PENDING || !dev.acemagex.stint.data.HandRule.begun(st.shown())) continue;
                 clients.apply(st.type()).ifPresent(cl -> {
                     try {
                         cl.choreography(cc);

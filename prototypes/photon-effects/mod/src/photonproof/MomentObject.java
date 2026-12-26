@@ -68,6 +68,12 @@ public final class MomentObject extends FXObject {
         return new MomentObject(moment, most);
     }
 
+    /** Nothing here is kept in Photon's own space. Without this word (2.2.14) it would hold the whole effect at the world's origin, less exact far away. */
+    @Override
+    protected void shiftFxSpace(final float dx, final float dy, final float dz) {
+        super.shiftFxSpace(dx, dy, dz);
+    }
+
     /** Photon asks every object's parents, so one word here switches the whole folder. */
     @Override
     public boolean isActive() {

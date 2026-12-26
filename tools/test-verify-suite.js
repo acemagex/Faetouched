@@ -277,6 +277,26 @@ async function runTests() {
     }
   });
 
+  await test('check-mods says when our own mods are built against another version than the pack has', () => {
+    const d = mkTmp();
+    try {
+      write(d, 'reference/modlist.csv', ['"name","mod_ids","version","enabled","file"', '"Alpha","alpha","1.0","True","alpha-1.0.jar"'].join('\n'));
+      write(d, 'reference/mod-meta.json', JSON.stringify([{ name: 'Alpha', mod_ids: ['alpha'], enabled: true, file: 'alpha-1.0.jar', requires: [], bundled_ids: [] }]));
+      write(d, 'reference/testpack-tiers.json', JSON.stringify({ schemaVersion: 1, mods: { alpha: { tier: 'light' } } }));
+      write(d, 'mmc-pack.json', JSON.stringify({ components: [{ uid: 'net.minecraft', version: '1.21.1' }, { uid: 'net.neoforged', version: '21.1.2' }] }));
+      write(d, 'minecraft/mods/.index/alpha.pw.toml', "filename = 'alpha-1.0.jar'\r\n[update.modrinth]\r\nmod-id = 'PROJ'\r\nversion = 'NEW'\r\n");
+      const said = (suite) => {
+        write(d, 'suite/gradle.properties', suite);
+        return checkMods(d, { ci: true }).warnings.filter((w) => w.startsWith('gradle.properties'));
+      };
+      assert.deepStrictEqual(said('neo_version=21.1.2\nalpha_modrinth_coord=maven.modrinth:PROJ:NEW\nother_modrinth_coord=maven.modrinth:NOTHERE:X\n'), []);
+      const [both] = said('neo_version=21.1.1\r\nalpha_modrinth_coord=maven.modrinth:PROJ:OLD\r\n');
+      assert(both.includes('suite: neo_version 21.1.1, the pack has 21.1.2') && both.includes('suite: alpha OLD, the pack has NEW'), both);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
   await test('test-editors: which paths call for the editor tests, and which files a branch changed', () => {
     for (const p of ['visualizer/src/shared/magic.ts', 'suite/trellis/schemas/species.schema.json', 'suite/newmod/schemas/a/b.schema.json', 'suite/cantrip/gradle.properties', 'minecraft/kubejs/data', 'tools/test-editors.js', 'tools/editor-tests-trace.mjs']) assert(covered(p), `${p} should call for them`);
     for (const p of ['suite/', 'suite/trellis/build.gradle', 'suite/trellis/docs/schemas/x.md', 'suite/cantrip/gradle.properties.bak', 'knowledge/index.md', 'tools/verify.js', 'minecraft/kubejs/database.txt']) assert(!covered(p), `${p} should not`);
