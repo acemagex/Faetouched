@@ -64,7 +64,9 @@ So an oak length 2 blocks long and one thick leaves 80 percent of the speed, and
 
 ## What Players See
 
-`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so the end they hold neither lags nor shakes; the other goes over 3 ticks to where the server says. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends a little ahead of their eyes, or it would hide the way. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks. While it is held it is as light as it is at their eyes, since its other end may be inside a block it is pulled through, where it is dark.
+`client/Lie` tells where it is drawn, from whoever moves it as they are drawn, so the end they hold neither lags nor shakes; the other goes over 3 ticks to where the server says. On the right shoulder it lies along the way their body faces; to whoever carries it, it ends a little ahead of their eyes, or it would hide the way. Pulled, one end is in their hands and the other on the ground. Taken up or put down it goes there within 5 ticks. Pulled, it is as light as it is at their eyes; on a shoulder or on the ground, as it is at its own place.
+
+**A lesson:** The game lights a whole entity by the light at one point, `getLightProbePosition`, its eyes at its own place. An entity whose place can come inside a block is drawn black there: answer with a point that stays in the open. (2026-12-25, Pollard's dragged log)
 
 ## What It Costs
 
