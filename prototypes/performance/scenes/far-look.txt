@@ -28,9 +28,8 @@ opt hideGui on
 look 0 5
 sleep 2
 shot 05-home-plain
-fly off
 forward on
-sleep 1.3
+sleep 0.8
 forward off
 sleep 25
 state nether
@@ -47,7 +46,7 @@ shot 09-nether-shaders
 look 180 5
 sleep 1
 forward on
-sleep 2.5
+sleep 1.0
 forward off
 sleep 1
 state back
