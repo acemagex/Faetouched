@@ -197,8 +197,8 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
 | `/instinct groups <true\|false>` | Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs. | op 2 |
 | `/instinct rise <creature>` | It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only out of solid blocks. Example: `/instinct rise @n[type=faetouched:hound]` | op 2 |
-| `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
-| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost\|way-blocks` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+| `/instinct cost` | What all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it. | op 2 |
+| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost\|way-blocks\|way-kept\|way-edge\|way-crowd` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 | `/instinct test way-cost` | Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md. | test switch: instinct, op 2 |
 
 ## Check Stint and Lode

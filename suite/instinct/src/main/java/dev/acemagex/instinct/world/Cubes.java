@@ -60,7 +60,11 @@ final class Cubes {
         if (chunk == null) return Floors.Cube.GONE;
         final int i = chunk.getSectionIndexFromSectionY(cy);
         if (i < 0 || i >= chunk.getSectionsCount()) return Floors.Cube.AIR;
-        final LevelChunkSection section = chunk.getSection(i);
+        return make(chunk.getSection(i), cx, cy, cz);
+    }
+
+    /** The cube of a section that lies there. */
+    Floors.Cube make(final LevelChunkSection section, final int cx, final int cy, final int cz) {
         if (section.hasOnlyAir()) return Floors.Cube.AIR;
         if (!section.maybeHas(s -> things.get(s) != SOLID)) return ROCK;
         final Floors.Maker m = new Floors.Maker();

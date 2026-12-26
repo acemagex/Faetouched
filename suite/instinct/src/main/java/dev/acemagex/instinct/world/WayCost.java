@@ -85,8 +85,6 @@ final class WayCost {
     private static final int CROWD = 40;
     private static final double BOSS = 0.3;
     private static final double COMMON = 0.03;
-    /** Milliseconds of a tick for all together. */
-    private static final double SHARED = 1;
     private static final long LONGEST_WAIT = 600_000_000_000L;
 
     /** A kind of land, and where some of it is. */
@@ -118,6 +116,7 @@ final class WayCost {
     private Spot spot;
     private ServerLevel level;
     private BlockPos middle;
+    private final Print print = new Print();
     private Cubes maker;
     private Long2ObjectOpenHashMap<Floors.Cube> all;
     /** The blocks as they were when the land was read. */
@@ -285,7 +284,7 @@ final class WayCost {
     private void cubes(final String pass) {
         final List<Long> mixed = new ArrayList<>();
         final List<Long> plain = new ArrayList<>();
-        final List<Long> copies = new ArrayList<>();
+        final List<Long> prints = new ArrayList<>();
         int rock = 0;
         int air = 0;
         long bytes = 0;
@@ -315,12 +314,12 @@ final class WayCost {
                     most = Math.max(most, c.size());
                     final LevelChunkSection section = level.getChunk(cx, cz).getSection(level.getSectionIndexFromSectionY(cy));
                     final long t1 = System.nanoTime();
-                    section.getStates().copy();
-                    copies.add(System.nanoTime() - t1);
+                    print.of(section);
+                    prints.add(System.nanoTime() - t1);
                 }
             }
         }
-        say("cubes", spot.name, pass, mixed.size() + plain.size(), air, rock, mixed.size(), mean(mixed), at(mixed, 0.5), at(mixed, 0.99), at(mixed, 1), mean(plain), (double) bytes / Math.max(1, mixed.size()), most, mean(copies), at(copies, 0.99), all.size(), bytes);
+        say("cubes", spot.name, pass, mixed.size() + plain.size(), air, rock, mixed.size(), mean(mixed), at(mixed, 0.5), at(mixed, 0.99), at(mixed, 1), mean(plain), (double) bytes / Math.max(1, mixed.size()), most, mean(prints), at(prints, 0.99), all.size(), bytes);
         if (first && pass.equals("first")) say("first cubes", begins.toString().trim());
     }
 
@@ -559,50 +558,53 @@ final class WayCost {
 
     // ---- many at once ----
 
-    /** Forty that begin in the same tick: each with a budget of its own, all out of one, and with none at all. */
+    /**
+     * Forty that begin in the same tick, through the server's own {@link Finder}: on land that nobody asked for yet, and again on
+     * what it keeps by then. Then each takes its cubes anew tick after tick, as it will while it walks.
+     */
     private void crowd(final List<BooleanSupplier> steps) {
-        final List<Case> who = new ArrayList<>();
+        final List<Search.Ask> who = new ArrayList<>();
         final Random random = new Random(40);
         final Body body = Bodies.humanoid();
         for (int i = 0; i < 400 && who.size() < CROWD; i++) {
             final Search.Ask ask = ask(body, 40, random);
-            if (ask != null) who.add(new Case(body, 40, true, ask));
+            if (ask != null) who.add(ask);
         }
-        for (final String how : new String[] {"each its own", "one for all", "none"}) {
-            for (final boolean full : new boolean[] {false, true}) {
-                final List<Run> runs = new ArrayList<>();
-                final List<Double> spent = new ArrayList<>();
-                final List<Integer> answers = new ArrayList<>();
-                final int[] turn = {0};
-                steps.add(() -> {
-                    if (spent.isEmpty()) {
-                        final Long2ObjectOpenHashMap<Floors.Cube> kept = full ? all : new Long2ObjectOpenHashMap<>();
-                        for (final Case c : who) runs.add(new Run(c, kept));
-                    }
-                    final long begun = System.nanoTime();
-                    if (how.equals("one for all")) {
-                        while (!runs.isEmpty() && System.nanoTime() - begun < SHARED * 1e6) {
-                            if (turn[0] >= runs.size()) turn[0] = 0;
-                            if (runs.get(turn[0]).slice((long) (COMMON * 1e6))) {
-                                runs.remove(turn[0]);
-                                answers.add(spent.size() + 1);
-                            } else turn[0]++;
-                        }
-                    } else {
-                        runs.removeIf(r -> {
-                            if (!r.slice(how.equals("none") ? Long.MAX_VALUE : (long) (COMMON * 1e6))) return false;
-                            answers.add(spent.size() + 1);
-                            return true;
-                        });
-                    }
-                    spent.add((System.nanoTime() - begun) / 1e6);
-                    if (!runs.isEmpty()) return false;
-                    final double[] sorted = spent.stream().mapToDouble(d -> d).sorted().toArray();
-                    say("crowd", spot.name, who.size(), how, full ? "kept" : "empty", spent.size(), answers.stream().mapToInt(i -> i).average().orElse(0), answers.get(answers.size() / 2), Sum.mean(spent), sorted[(int) (sorted.length * 0.99)], sorted[sorted.length - 1], spent.stream().mapToDouble(d -> d).sum());
-                    return true;
-                });
-            }
+        if (who.isEmpty()) return;
+        final Finder finder = new Finder();
+        final List<Finder.Seek> seeks = new ArrayList<>();
+        for (final String land : List.of("empty", "kept")) {
+            final List<Double> spent = new ArrayList<>();
+            final List<Integer> answers = new ArrayList<>();
+            steps.add(() -> {
+                if (spent.isEmpty()) {
+                    seeks.clear();
+                    for (final Search.Ask ask : who) seeks.add(finder.seek(level, body, ask, 1, () -> false));
+                }
+                final int before = finder.waiting();
+                final long gone = collected();
+                final long begun = System.nanoTime();
+                finder.tick(level.getServer().getTickCount());
+                final long took = System.nanoTime() - begun;
+                spent.add(took / 1e6);
+                if (took > Finder.MOMENT + 200_000) say("slow", spot.name, "a tick of the crowd", took / 1e6, collected() == gone ? "nothing collected" : "garbage collected");
+                for (int i = finder.waiting(); i < before; i++) answers.add(spent.size());
+                if (finder.waiting() > 0) return false;
+                final double[] sorted = spent.stream().mapToDouble(d -> d).sorted().toArray();
+                final Land kept = finder.land(level);
+                say("crowd", spot.name, who.size(), "one for all", land, spent.size(), answers.stream().mapToInt(i -> i).average().orElse(0), answers.get(answers.size() / 2), Sum.mean(spent), sorted[(int) (sorted.length * 0.99)], sorted[sorted.length - 1], spent.stream().mapToDouble(d -> d).sum(), kept.made, kept.again, kept.kept(), kept.size());
+                return true;
+            });
         }
+        final List<Double> renews = new ArrayList<>();
+        steps.add(() -> {
+            final long begun = System.nanoTime();
+            for (final Finder.Seek s : seeks) s.view.renew();
+            renews.add((System.nanoTime() - begun) / 1e6);
+            if (renews.size() < 100) return false;
+            say("renews", spot.name, seeks.size(), seeks.stream().mapToInt(s -> s.view.cubes()).average().orElse(0), Sum.mean(renews), Sum.max(renews));
+            return true;
+        });
     }
 
     // ---- going there ----

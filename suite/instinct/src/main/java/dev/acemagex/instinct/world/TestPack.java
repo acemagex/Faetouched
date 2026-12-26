@@ -32,6 +32,7 @@ public final class TestPack {
         mod.addListener(RegisterHeddleEvent.class, Rows::registerHeddle);
         new Rows(minds).register(game);
         WayRows.register(game);
+        new LandRows().register(game);
         new WayCost().register(game);
     }
 }
