@@ -1,10 +1,12 @@
 package dev.acemagex.instinct.world;
 
 import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.way.Cover;
 import dev.acemagex.instinct.way.Line;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +18,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -26,8 +27,6 @@ import org.jetbrains.annotations.Nullable;
 final class Summons {
     /** Ways looked along for places, all round whoever calls. Placeholders, all three. */
     static final int WAYS = 16;
-    /** Blocks from which a player may see one come or go. */
-    private static final double SEES = 64;
     /** Ticks between two looks at whether one that was called in may go. */
     private static final int SEEKS = 20;
     /** Ticks it waits for a place that no player sees, for each that is to come. */
@@ -64,6 +63,9 @@ final class Summons {
         private int due;
         /** Ticks since the next one could have come, had it had a place. */
         private int waited;
+        /** Behind which of its legs it looks next, and how far there was room when it last looked there. */
+        private int side = 1;
+        private double reach = Double.MAX_VALUE;
         /** Where one has just come up, or could not: the next may come along the same way, a little nearer. */
         @Nullable private Place last;
         /** One that is not in the world yet, by whose size and steps the ways are looked along. The next to come. */
@@ -104,6 +106,7 @@ final class Summons {
                 next = null;
                 came++;
                 waited = 0;
+                reach = Double.MAX_VALUE;
                 due = life.age + (int) life.number(settings.get("every"), 10);
             }
             return null;
@@ -123,19 +126,24 @@ final class Summons {
         }
 
         /**
-         * With every place in sight: one straight behind whoever calls, as the nearest player sees it now, if its body hides whoever
-         * comes there. No farther than those still to come need to stand one before the other.
+         * With every place in sight: one behind whoever calls, as the nearest player who sees it does now, if its body hides whoever
+         * comes there; one on two legs has a leg to the left and one to the right, looked behind in turns. No farther than those
+         * still to come need to stand one before the other.
          */
         @Nullable
         private Place behind() {
-            final ServerPlayer from = nearest(life.level(), life.mob.position());
-            if (from == null) return null;
-            final Vec3 way = life.mob.position().subtract(from.position()).multiply(1, 0, 1).normalize();
+            final ServerPlayer from = nearest(life.level(), life.mob.position(), p -> sees(p, life.mob, life.mob.position()));
+            if (from == null) return null; // whoever sees those places sees them past it
+            side = -side;
             final double left = life.number(settings.get("many"), 1) - came;
+            final double far = Math.min(reach, Math.min(life.number(settings.get("within"), 16), life.number(settings.get("near"), 8) + left * apart()));
+            final double[] way = Cover.behind(from.getX(), from.getZ(), body(), far, side);
+            final double most = Math.hypot(way[0], way[1]);
             final int had = places.size();
-            look(way.x, way.z, Math.min(life.number(settings.get("within"), 16), life.number(settings.get("near"), 8) + left * apart()), false);
+            look(way[0] / most, way[1] / most, most, false);
             if (places.size() == had) return null;
             final Place to = places.removeLast(); // looked for anew in the next tick: until then they may have moved
+            reach = to.far();
             return unseen(to.at()) ? to : null;
         }
 
@@ -145,18 +153,17 @@ final class Summons {
         }
 
         private boolean unseen(final Vec3 at) {
-            final Vec3 middle = at.add(0, next.getBbHeight() / 2, 0);
-            return life.level().players().stream().noneMatch(p -> sees(p, middle) && !covers(p.getEyePosition(), at));
+            return life.level().players().stream().noneMatch(p -> sees(p, next, at) && !covers(p.getEyePosition(), at));
         }
 
-        /** Whether the body of whoever calls hides one that stands there: both its sides, from its feet to its back. */
+        /** Whether the body of whoever calls hides the next one from there; it comes up facing it, and so shows its front alone. */
         private boolean covers(final Vec3 eye, final Vec3 at) {
-            final AABB body = life.mob.getBoundingBox();
-            final Vec3 side = new Vec3(eye.z - at.z, 0, at.x - eye.x).normalize().scale(next.getBbWidth() / 2);
-            for (final Vec3 edge : List.of(at.add(side), at.subtract(side))) {
-                if (body.clip(eye, edge).isEmpty() || body.clip(eye, edge.add(0, next.getBbHeight(), 0)).isEmpty()) return false;
-            }
-            return true;
+            return Cover.hides(eye.x, eye.y, eye.z, body(), at.x, at.y, at.z, life.member.front(next).to(), next.getBbHeight());
+        }
+
+        private Cover.Body body() {
+            final Mob m = life.mob;
+            return new Cover.Body(m.getX(), m.getY(), m.getZ(), m.getBbHeight(), m.yBodyRot, life.member.front(m));
         }
 
         /** Along one way, so many blocks at the most: the farthest it could walk straight from whoever calls, and so back to them. */
@@ -215,7 +222,7 @@ final class Summons {
             k.leaves = over(life, minds.of(life.someone(String.valueOf(k.summoner))));
         } else {
             k.ran += SEEKS;
-            final boolean seen = seen(life.level(), mob.getBoundingBox().getCenter());
+            final boolean seen = life.level().players().stream().anyMatch(p -> sees(p, mob, mob.position()));
             if (k.ran < k.most && (seen || off(life.level(), mob.position()) < k.beyond)) return;
             if (seen) mob.level().broadcastEntityEvent(mob, EntityEvent.POOF);
             mob.discard();
@@ -250,7 +257,7 @@ final class Summons {
             final Vec3 at = Life.at(String.valueOf(before));
             if (Tasks.flat(mob, at) > within / 3 && off(life.level(), at) >= off(life.level(), here)) return before;
         }
-        final ServerPlayer from = nearest(life.level(), here);
+        final ServerPlayer from = nearest(life.level(), here, p -> true);
         final double away = from == null ? Math.toRadians(mob.getYRot() + 90) : Math.atan2(here.z - from.getZ(), here.x - from.getX());
         final Ground land = new Ground(mob);
         for (int i = 1; i <= TRIES; i++) {
@@ -278,27 +285,35 @@ final class Summons {
         return !Double.isNaN(open) && land.room(x, open, z) ? open : Double.NaN;
     }
 
-    /** The nearest player who is not merely watching. */
+    /** The nearest of these players who is not merely watching. */
     @Nullable
-    private static ServerPlayer nearest(final ServerLevel level, final Vec3 at) {
-        return level.players().stream().filter(p -> !p.isSpectator()).min(Comparator.comparingDouble(p -> p.distanceToSqr(at))).orElse(null);
+    private static ServerPlayer nearest(final ServerLevel level, final Vec3 at, final Predicate<ServerPlayer> of) {
+        return level.players().stream().filter(p -> !p.isSpectator() && of.test(p)).min(Comparator.comparingDouble(p -> p.distanceToSqr(at))).orElse(null);
     }
 
     /** Blocks from a place to them; 999 with none. */
     private static double off(final ServerLevel level, final Vec3 at) {
-        final ServerPlayer p = nearest(level, at);
+        final ServerPlayer p = nearest(level, at, q -> true);
         return p == null ? 999 : Math.sqrt(p.distanceToSqr(at));
     }
 
-    private static boolean seen(final ServerLevel level, final Vec3 at) {
-        return level.players().stream().anyMatch(p -> sees(p, at));
+    /**
+     * Whether they see any of one that stands there: its middle, or either end of it at its feet or its back. A beast is about
+     * twice as long as its box is wide, so a trunk that hides its middle may leave both ends in view.
+     */
+    static boolean sees(final ServerPlayer p, final Mob one, final Vec3 at) {
+        final double sent = p.serverLevel().getServer().getScaledTrackingDistance(one.getType().clientTrackingRange() * 16); // blocks off that it is shown to them at all
+        if (p.isSpectator() || p.position().subtract(at).horizontalDistanceSqr() > sent * sent) return false;
+        final double high = one.getBbHeight();
+        if (sees(p, at.add(0, high / 2, 0))) return true;
+        final Vec3 end = new Vec3(p.getZ() - at.z, 0, at.x - p.getX()).normalize().scale(one.getBbWidth());
+        return sees(p, at.add(end).add(0, high, 0)) || sees(p, at.subtract(end).add(0, high, 0)) || sees(p, at.add(end).add(0, 0.1, 0)) || sees(p, at.subtract(end).add(0, 0.1, 0));
     }
 
     /** Whether they look that way with no block between. */
     private static boolean sees(final ServerPlayer p, final Vec3 at) {
         final Vec3 eye = p.getEyePosition();
-        final Vec3 to = at.subtract(eye);
-        if (p.isSpectator() || to.lengthSqr() > SEES * SEES || to.dot(p.getViewVector(1)) < 0) return false;
+        if (at.subtract(eye).dot(p.getViewVector(1)) < 0) return false;
         return p.level().clip(new ClipContext(eye, at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
     }
 }

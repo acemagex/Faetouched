@@ -78,7 +78,7 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
-**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come up round about, one after another, out of the player's sight: behind trees and hills, at the back of whoever looks elsewhere, and in the open behind the Leshy's own body. Each answers as it runs, so the player hears from where, and is in the hunt at once. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
+**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come up round about, one after another, out of the player's sight: behind trees and hills, at the back of whoever looks elsewhere, and in the open behind one of the Leshy's legs. Each answers as it runs, so the player hears from where, and is in the hunt at once. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
 
 | Number | Value |
 |---|---|

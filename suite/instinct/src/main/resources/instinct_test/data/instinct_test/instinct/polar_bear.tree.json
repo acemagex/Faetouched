@@ -2,7 +2,7 @@
   "format": 1,
   "creature": "minecraft:polar_bear",
   "says": "The test leader: senses a player, stands, and gores where it is when told to.",
-  "body": "pack.body.json",
+  "body": "bear.body.json",
   "start": "calm",
   "facts": {
     "prey": {

@@ -196,6 +196,10 @@ public final class Checker {
                 if (!whole) err(b0, "steep must have rise, within, level and ahead, each a number of blocks");
                 else tree.body.steep = keys.stream().mapToDouble(k -> (Double) s.get(k)).toArray();
             }
+            if (bo.get("front") != null) {
+                if (!(bo.get("front") instanceof List<?> l) || l.size() != 2 || !(l.get(0) instanceof Double from) || !(l.get(1) instanceof Double to) || from < 0 || to <= from) err(b0, "front must be [from, to] in blocks aside of its middle, the second the larger");
+                else tree.body.front = new double[] {from, to};
+            }
         }
 
         // ---- the names a condition may use ----

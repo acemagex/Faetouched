@@ -22,13 +22,14 @@ Five kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also i
 
 ## The body
 
-`steep` (may be left out) says which ground is too steep for the creature to run: a rise or fall of `rise` blocks `within` so many of a straight way. It knows of it `ahead` blocks before, and until fewer than `level` blocks of the climb are left. Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. A clip that moves the body says how many blocks a tick it `carries` it straight ahead. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
+`steep` (may be left out) says which ground is too steep for the creature to run: a rise or fall of `rise` blocks `within` so many of a straight way. It knows of it `ahead` blocks before, and until fewer than `level` blocks of the climb are left. `front` (may be left out) says where its picture is closed, seen from the front: `[0.25, 0.625]` is one on two legs, each from 0.25 to 0.625 blocks aside of its middle. Whoever it [calls in](groups.md#calling-others-in) comes up behind that; left out, it is as wide as its box. Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. A clip that moves the body says how many blocks a tick it `carries` it straight ahead. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
 
 <!-- schema: instinct_body -->
 ```json
 {
   "paces": { "still": 0, "walk": 0.0453, "jog": 0.1576, "sprint": 0.3502 },
   "boxes": { "upright": [1.9, 4.95], "all_fours": [1.9, 3.3] },
+  "front": [0.25, 0.625],
   "clips": {
     "gore": { "ticks": 24, "marks": { "hook": 9, "hook_end": 13 }, "carries": 0.3502 },
     "recover": { "ticks": 24, "marks": {} }

@@ -442,7 +442,7 @@
     },
     {
       "name": "summon-hidden",
-      "says": "with no other place out of sight, whoever is called in comes up behind the body of whoever called it",
+      "says": "with no other place out of sight, whoever is called in comes up behind a leg of whoever called it, not in the gap between two",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Summons.java"
     },
     {

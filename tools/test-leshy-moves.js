@@ -96,6 +96,19 @@ test("its tree's body file says the paces, clips and boxes that are drawn", () =
   assert.deepStrictEqual([body.boxes.upright[1], body.boxes.hunched[1], body.boxes.all_fours[1]], high);
 });
 
+test('seen from before it, its legs are where its body file says: hounds come up behind one', () => {
+  const [from, to] = JSON.parse(text('data/faetouched/instinct/leshy.body.json')).front.map((n) => n * 16);
+  const bones = JSON.parse(text('assets/faetouched/geo/entity/leshy.geo.json'))['minecraft:geometry'][0].bones;
+  for (const side of ['left', 'right']) {
+    const cubes = bones.filter((b) => ['leg', 'shin', 'foot'].some((n) => b.name === `${side}_${n}`)).flatMap((b) => b.cubes);
+    for (let y = 0.5; y < 38; y++) {
+      let closed = 0;
+      for (let x = from + 0.25; x < to; x += 0.5) if (cubes.some((c) => { const at = side === 'left' ? x : -x; return at > c.origin[0] && at < c.origin[0] + c.size[0] && y > c.origin[1] && y < c.origin[1] + c.size[1]; })) closed += 0.5;
+      assert.ok(closed >= 4, `${side}, ${y} pixels up: ${closed} of ${to - from} pixels are closed`); // all of it but at the knee
+    }
+  }
+});
+
 test('it asks for the turn to gore in time for its way to be cleared, and never so early that the turn goes back unused', () => {
   const tree = JSON.parse(text('data/faetouched/instinct/leshy.tree.json')), within = JSON.parse(text('data/faetouched/instinct/leshy.group.json')).begin_within;
   const door = tree.states['hunt.sprint'].go.find((g) => g.to === 'gore').when;

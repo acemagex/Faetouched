@@ -5,7 +5,7 @@
   "together": 14,
   "members": {
     "minecraft:polar_bear": {
-      "body": "pack.body.json",
+      "body": "bear.body.json",
       "attacks": {
         "gore": {
           "weight": "all",

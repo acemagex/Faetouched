@@ -1,7 +1,8 @@
 {
-  "note": "What the Leshy's clips and paces are, from assets/faetouched/gait/leshy.json (tools/test-leshy-moves.js holds the two together). Its boxes are those of startup_scripts/faetouched_leshy.js; steep is a flight it would outrun its own fall on at a sprint. The gore's ticks and marks count the 2 it is blended in for, those of the grab, its miss and the throw the 3; the gore carries at the sprint's pace.",
+  "note": "What the Leshy's clips and paces are, from assets/faetouched/gait/leshy.json (tools/test-leshy-moves.js holds the two together). Its boxes are those of startup_scripts/faetouched_leshy.js; steep is a flight it would outrun its own fall on at a sprint. The gore's ticks and marks count the 2 it is blended in for, those of the grab, its miss and the throw the 3; the gore carries at the sprint's pace. front is where its two legs are, seen from before it: hounds that it howls for come up behind one of them.",
   "paces": { "still": 0, "walk": 0.045297, "jog": 0.157572, "sprint": 0.350217 },
   "boxes": { "upright": [1.9, 4.95], "hunched": [1.9, 4.5], "all_fours": [1.9, 3.4] },
+  "front": [0.25, 0.625],
   "steep": { "rise": 6, "within": 8, "level": 2, "ahead": 12 },
   "clips": {
     "land_feet": { "ticks": 32, "marks": {} },

@@ -2090,24 +2090,32 @@ final class Rows {
             c.over();
             return c.came.size() >= 2;
         }, () -> {
-            for (final Mob o : c.came) check(!c.p.player.hasLineOfSight(o) || hides(c, o), () -> "one came in plain sight, at " + o.position().subtract(plot.at(0)));
+            for (final Mob o : c.came) check(!c.p.player.hasLineOfSight(o) || hides(c, c.p, o), () -> "one came in plain sight, at " + o.position().subtract(plot.at(0)));
+            // straight behind a post its middle is out of sight, and its head and tail are not
+            final Mob one = c.came.get(0);
+            final Vec3 at = plot.at(26.9);
+            for (int y = 1; y <= 4; y++) plot.level.setBlock(plot.origin.offset(27, y, WIDE / 2), Blocks.STONE.defaultBlockState(), 2);
+            check(Summons.sees(c.p.player, one, at), () -> "a post one block wide hides it whole");
+            for (int y = 1; y <= 4; y++) for (int z = -1; z <= 1; z++) plot.level.setBlock(plot.origin.offset(27, y, WIDE / 2 + z), Blocks.STONE.defaultBlockState(), 2);
+            check(!Summons.sees(c.p.player, one, at), () -> "a wall three blocks wide doesn't hide it");
         });
     }
 
     /**
-     * On open ground, before a player who watches it, its body hides them as they come up. To one who has turned away they come
+     * On open ground, before a player who watches it, its legs hide them as they come up, and the gap between them doesn't. To one who has turned away they come
      * up beside it or nearer, never behind it: so they are there for its hunt. With players on two sides nothing hides them, and
-     * nobody comes.
+     * nobody comes. Once the nearer of the two turns away, its legs hide them from the other.
      */
     private void summonWatched(final Script s) {
         final Plot plot = s.plot;
         final Calling c = new Calling(plot);
+        final StandIn[] other = new StandIn[1];
         s.run(() -> {
             plot.yard(LONG - 1);
             c.begin(20, 34);
             faces(c.p, 90);
         }).after(5, c::call).when("its call to be over", 120, () -> c.over(o -> {
-            check(hides(c, o), () -> "one comes in plain sight, at " + o.position().subtract(plot.at(0)));
+            check(hides(c, c.p, o), () -> "one comes in plain sight, at " + o.position().subtract(plot.at(0)));
         }), () -> {
             check(c.came.size() == 3, () -> c.came.size() + " came, and three were called: " + plot.say());
             c.came.forEach(Entity::discard);
@@ -2119,15 +2127,24 @@ final class Rows {
             check(c.came.size() == 3, () -> c.came.size() + " came to the second call, and three were called: " + plot.say());
             c.came.forEach(Entity::discard);
             faces(c.p, 90);
-            final StandIn other = plot.join("watches too", 4);
-            other.player.setGameMode(GameType.CREATIVE);
-            faces(other, -90);
-        }).after(65, c::call).when("a third call to be over", 120, c::over, () -> check(c.came.isEmpty(), () -> c.came.size() + " came between two who watch it: " + plot.say()));
+            other[0] = plot.join("watches too", 2);
+            other[0].player.setGameMode(GameType.CREATIVE);
+            faces(other[0], -90);
+        }).after(65, c::call).when("a third call to be over", 120, c::over, () -> {
+            check(c.came.isEmpty(), () -> c.came.size() + " came between two who watch it: " + plot.say());
+            look(plot, c.p, 36);
+            faces(c.p, -90);
+        }).after(65, c::call).when("a fourth call to be over", 120, () -> c.over(o -> {
+            check(hides(c, other[0], o), () -> "one comes in plain sight of the farther player, at " + o.position().subtract(plot.at(0)));
+        }), () -> check(c.came.size() == 3, () -> c.came.size() + " came with the nearer player turned away, and three were called: " + plot.say()));
     }
 
-    /** Whether its body stands between the player's eyes and the middle of that one. */
-    private static boolean hides(final Calling c, final Mob o) {
-        return c.bear.getBoundingBox().clip(c.p.player.getEyePosition(), o.getBoundingBox().getCenter()).isPresent();
+    /** Whether that one is behind a leg of the bear, as they see it along the strip: bear.body.json has its legs from 0.2 to 0.7 blocks aside. */
+    private static boolean hides(final Calling c, final StandIn p, final Mob o) {
+        final Vec3 eye = p.player.getEyePosition();
+        final double part = (c.bear.getX() - eye.x) / (o.getX() - eye.x);
+        final double aside = Math.abs(eye.z + (o.getZ() - eye.z) * part - c.bear.getZ());
+        return part > 0 && part < 1 && aside > 0.35 && aside < 0.55;
     }
 
     private static void faces(final StandIn p, final float yaw) {

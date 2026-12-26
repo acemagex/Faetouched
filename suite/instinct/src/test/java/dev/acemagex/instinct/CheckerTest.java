@@ -241,6 +241,13 @@ class CheckerTest {
     }
 
     @Test
+    void refusedAFrontThatIsTurnedRound() {
+        final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"front\": [0.6, 0.25],");
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): front must be [from, to] in blocks aside of its middle, the second the larger"), r.errors().toString());
+    }
+
+    @Test
     void refusedADeclarationOfANameTakenAlready() {
         final List<String> faults = new ArrayList<>();
         try {

@@ -36,7 +36,7 @@
     "scatter_for": { "value": 100, "says": "ticks it runs once its leader is dead: as leshy.group.json says" },
     "stand_most": { "value": 80, "says": "ticks it stands in one place at the most: then it runs about and comes to another" },
     "howl_beyond": { "value": 8, "says": "blocks off at the least for it to stop and howl" },
-    "answer_within": { "value": 9, "says": "blocks from its leader at the most for it to stop as it answers: one that comes up farther off, called by it, answers as it runs, or it would be late for the hunt" }
+    "answer_within": { "value": 8, "says": "blocks from its leader at the most for it to stop as it answers. One that came to its howl answers as it runs, or it would be late for the hunt: so this is less than howl_near in leshy.tree.json by the 5 ticks of its run in which it answers" }
   },
 
   "facts": {

@@ -1,7 +1,7 @@
 // The Leshy howls for its hounds on a server.
 //   howl       as it begins to hunt it stands and howls, everyone is told the clip, and no hound is there before howl_ahead is over
 //   come       then as many as a howl brings, one after another, no nearer to it or to the player than its numbers say, and on open
-//              ground, before a player who looks at it, straight behind it; each follows it and hunts with it
+//              ground, before a player who looks at it, behind one of its legs; each follows it and hunts with it
 //   soon       and none is late: each has come within 12 blocks of the player 9 seconds after the howl began
 //   cost       no tick of all the minds takes long while they come. One hound is put down before that and taken away again: the
 //              first of its kind makes the server load what it needs, and what that took stands beside the results
@@ -36,6 +36,7 @@ TEST_WORLD_TESTS['M12'] = {
     var Cost = Java.loadClass('dev.acemagex.instinct.world.Cost')
     var level = t.level, server = t.server, Mind = global.leshyMind(), leshy = null, me = null, data = {}, over = false, X = 4416
     var NUMBERS = JsonIO.read('kubejs/data/faetouched/instinct/leshy.tree.json').numbers
+    var LEG = JsonIO.read('kubejs/data/faetouched/instinct/leshy.body.json').front // blocks aside of its middle, from and to
     function number(name) { return Number(NUMBERS[name].value) }
 
     function check(name, fn, describe) {
@@ -73,6 +74,11 @@ TEST_WORLD_TESTS['M12'] = {
     function state(mob) { return String(Mind.state(mob)) }
     function hunts() { return /^hunt/.test(state(leshy)) }
     function follows(m) { var its = Mind.leader(m); return its != null && String(its) == String(leshy.getStringUuid()) }
+    // How far aside of the Leshy's middle the player sees that one, who stands behind it; -1 for one who doesn't.
+    function aside(m) {
+      var x = Number(me.player.getX()), z = Number(me.player.getZ()), part = (x - Number(leshy.getX())) / (x - Number(m.getX()))
+      return part > 0 && part < 1 ? Math.abs(z + (Number(m.getZ()) - z) * part - Number(leshy.getZ())) : -1
+    }
     function named() { return String(me.player.getGameProfile().getName()) }
     function mode(m) { t.cmd('gamemode ' + m + ' ' + named()) }
     function stand(yaw) { t.cmd('tp ' + named() + ' ' + (X + 48.5) + ' 151 24.5 ' + (yaw == null ? 90 : yaw) + ' 0') } // looks at it, unless told otherwise
@@ -136,7 +142,7 @@ TEST_WORLD_TESTS['M12'] = {
           var id = String(h.getStringUuid())
           if (ids[id]) return
           ids[id] = true
-          came.push({ at: n - began, far: Number(h.distanceToEntity(leshy)), clear: Number(h.distanceToEntity(me.player)), y: Number(h.getY()), behind: Number(h.getX()) < Number(leshy.getX()) && Math.abs(Number(h.getZ()) - Number(leshy.getZ())) < 1 })
+          came.push({ at: n - began, far: Number(h.distanceToEntity(leshy)), clear: Number(h.distanceToEntity(me.player)), y: Number(h.getY()), aside: aside(h) })
         })
       }, function (n) { return began >= 0 && n >= began + 90 }, function (there) {
         var all = hounds(), worst = Number(Cost.report().worst())
@@ -149,7 +155,7 @@ TEST_WORLD_TESTS['M12'] = {
           for (var i = 0; i < came.length; i++) {
             var c = came[i]
             if (i > 0 && c.at - came[i - 1].at < number('howl_apart')) return 'they came at ' + came.map(function (o) { return o.at }).join(' ')
-            if (c.far < number('howl_near') - 1 || c.far > number('howl_within') + 1 || c.clear < number('howl_clear') - 1 || Math.abs(c.y - 151) > 0.1 || !c.behind) return JSON.stringify(c)
+            if (c.far < number('howl_near') - 1 || c.far > number('howl_within') + 1 || c.clear < number('howl_clear') - 1 || Math.abs(c.y - 151) > 0.1 || c.aside < Number(LEG[0]) || c.aside > Number(LEG[1])) return JSON.stringify(c)
           }
           return all.every(follows) && all.every(function (h) { return /^(hunt|bite)/.test(state(h)) }) ? true : JSON.stringify(data.calls)
         }, came.length + ' hounds come up at ' + came.map(function (c) { return c.at }).join(', ') + ' ticks, follow it and hunt')

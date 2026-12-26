@@ -5,6 +5,7 @@ import dev.acemagex.instinct.core.group.Group;
 import dev.acemagex.instinct.core.group.Looks;
 import dev.acemagex.instinct.core.group.Pack;
 import dev.acemagex.instinct.core.group.Turns;
+import dev.acemagex.instinct.way.Cover;
 import dev.acemagex.instinct.way.Line;
 import dev.acemagex.instinct.way.Share;
 import java.util.ArrayDeque;
@@ -338,6 +339,13 @@ final class Packs {
         boolean leads(final EntityType<?> type) {
             final Trees.Grouped of = groups.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
             return of != null && of == groups.get(kind) && trees.of(type) != null;
+        }
+
+        /** What a body of that kind covers seen from the front: as its body file says, else its whole box. */
+        Cover.Front front(final Mob of) {
+            final Trees.Grown g = trees.of(of.getType());
+            final double[] f = g == null ? null : g.tree().body.front;
+            return f == null ? new Cover.Front(0, of.getBbWidth() / 2) : new Cover.Front(f[0], f[1]);
         }
 
         /**

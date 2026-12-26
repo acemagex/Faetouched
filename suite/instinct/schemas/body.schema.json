@@ -30,6 +30,11 @@
         "ahead": { "type": "number", "minimum": 0 }
       }
     },
+    "front": {
+      "type": "array",
+      "description": "Where its picture is closed, seen from the front: from so many blocks aside of its middle to so many, on either side. One on two legs has a gap between them. Left out, it is as wide as its box.",
+      "prefixItems": [{ "type": "number", "minimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }], "minItems": 2, "maxItems": 2
+    },
     "clips": {
       "type": "object",
       "description": "Each clip: its length in ticks, and its marked moments in ticks from its start.",
