@@ -69,7 +69,7 @@ public final class LogKind implements TargetKind {
 
         /** Asked before the work begins. Once it has, whoever clicks takes it up, and is asked before they cut. */
         private static Optional<Component> refusal(final FelledLog log, final ServerPlayer player) {
-            return StintApi.records(player.server).get(identity(log)).isPresent() ? Optional.empty() : Handling.refusal(log, player);
+            return !log.held() && StintApi.records(player.server).get(identity(log)).isPresent() ? Optional.empty() : Handling.refusal(log, player);
         }
 
         /** A log that is no more tells so itself, by leaving its level; one that is not found is not loaded. */

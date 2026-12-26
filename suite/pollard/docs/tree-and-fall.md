@@ -3,7 +3,7 @@ title: "Pollard: The Tree and Its Fall"
 summary: "How Pollard finds a Dynamic Trees tree, works out its lean, fells it one of four ways, breaks its branches and counts the wood; commands and tests."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/pollard/src/main/java/dev/acemagex/pollard/rules/**
   - suite/pollard/src/main/java/dev/acemagex/pollard/tree/**
@@ -100,5 +100,5 @@ Operators only. Each takes the tree looked at, or one at a position, touched any
 ## Tests
 
 - **JUnit** (`node tools/suite.js gradle :pollard:test`): the rules, the settings and the language file. No test loads a Dynamic Trees class.
-- **Server rows** (`testing/world.json`), on a bare server with Dynamic Trees: `node tools/headless-test.js run --bare --jvm-prop heddle.test=true --commands suite/pollard/testing/world.json --wait 60`, with the Dynamic Trees, Heddle, Stint and Pollard jars as `--extra-mod` each. (`tools/suite.js server --bare` only shows that the mods load.) They plant trees block by block, so each count of logs and sticks can be worked out on paper. The rows of felling by hand look for a spot near by whose tree leans as they need, and two stand-ins do each act through Stint's interface. The rows of the log fell a whole oak to the north and work on what it leaves. No server row holds a mouse button: the picks and all that is drawn need a client.
+- **Server rows** (`testing/world.json`), on a bare server with Dynamic Trees: `node tools/headless-test.js run --bare --jvm-prop heddle.test=true --commands suite/pollard/testing/world.json --wait 60`, with the Dynamic Trees, Heddle, Stint and Pollard jars as `--extra-mod` each. (`tools/suite.js server --bare` only shows that the mods load.) They plant trees block by block, so each count of logs and sticks can be worked out on paper. The rows of felling by hand look for a spot near by whose tree leans as they need, and two stand-ins do each act through Stint's interface. The rows of the log fell a whole oak to the north and work on what it leaves; those of moving one lay a bare stem and let a stand-in walk off with it. No server row holds a mouse button: the picks and all that is drawn need a client.
 - **Planted faults** (`testing/world-faults.json`): `node tools/suite.js world-faults --mod pollard`. Each must stop at its own row.

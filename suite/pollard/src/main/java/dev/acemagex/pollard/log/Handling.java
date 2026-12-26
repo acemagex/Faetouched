@@ -48,13 +48,16 @@ final class Handling {
         };
     }
 
-    /** Why this player may not cut it up; asked before the work begins, before each cut, and at a blow. */
+    /** Why this player may not cut it up or take it; asked before the work begins, before each cut, at a blow, and before it is lifted. */
     static Optional<Component> refusal(final FelledLog log, final ServerPlayer player) {
+        if (log.held()) return Optional.of(Component.translatable("pollard.log.carried"));
         return HeddleApi.actions().mayTouch(new TouchActor.Player(player), player.serverLevel(), log.blockPosition(), TouchKind.BREAK, LogKind.ID).reason();
     }
 
-    private static Set<UUID> workers(final FelledLog log, final ServerPlayer player) {
-        return StintApi.records(player.server).get(LogKind.identity(log)).map(stint -> stint.holders()).orElse(Set.of());
+    /** The same for what is done to all of it at once: nor while another works on it. */
+    static Optional<Component> refused(final FelledLog log, final ServerPlayer player) {
+        final Set<UUID> workers = StintApi.records(player.server).get(LogKind.identity(log)).map(stint -> stint.holders()).orElse(Set.of());
+        return !workers.isEmpty() && !workers.contains(player.getUUID()) ? Optional.of(Component.translatable("pollard.log.worked")) : refusal(log, player);
     }
 
     /** One blow. Blows add up, whoever strikes them, until it comes apart; a creative player is rid of it at once, for nothing. */
@@ -62,8 +65,7 @@ final class Handling {
         final Optional<Timber> wood = log.timber();
         final ItemStack tool = player.getMainHandItem();
         if (wood.isEmpty() || log.isRemoved() || !player.isCreative() && !tool.is(ItemTags.AXES)) return;
-        final Set<UUID> workers = workers(log, player);
-        final Optional<Component> no = !workers.isEmpty() && !workers.contains(player.getUUID()) ? Optional.of(Component.translatable("pollard.log.worked")) : refusal(log, player);
+        final Optional<Component> no = refused(log, player);
         if (no.isPresent()) {
             player.displayClientMessage(no.get(), true);
             return;

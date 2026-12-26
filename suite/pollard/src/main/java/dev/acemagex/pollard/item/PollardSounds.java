@@ -22,6 +22,11 @@ public final class PollardSounds {
     /** A wedge that is set or struck, higher the tighter it sits. */
     public static final Supplier<SoundEvent> WEDGE = sound("wedge");
 
+    /** A log lifted, or put down. */
+    public static final Supplier<SoundEvent> HEAVE = sound("heave");
+    /** The far end of a log that is pulled along. */
+    public static final Supplier<SoundEvent> DRAG = sound("drag");
+
     private PollardSounds() {
     }
 
