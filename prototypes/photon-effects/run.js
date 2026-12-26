@@ -6,7 +6,7 @@
 //   --work <folder>                       results and the small game folder (default ~/faetouched-photon-proof)
 //
 // The client needs a turn of the whole computer:
-//   node tools/line.js add --what "..." -- node tools/headless-test.js whole --minutes 8 -- node prototypes/photon-effects/run.js
+//   node tools/line.js add --kind whole --what "..." -- node tools/headless-test.js whole --minutes 8 --what "..." -- node prototypes/photon-effects/run.js
 // Nothing is written into the author's game. Exit code 6: Minecraft, Shipbreaker or another client is open; 7: too little free memory.
 'use strict';
 const fs = require('fs');

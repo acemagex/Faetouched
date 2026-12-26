@@ -11,17 +11,18 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Earth from height 10 down, air above it, and what a test puts in; a hound is to come up in the middle of block 0, 0. */
+/** Solid from height 10 down, air above it, and what a test puts in; a hound is to come up in the middle of block 0, 0. */
 class SoilTest {
     private static final double HALF = 0.4;
     private static final double HIGH = 0.95;
+    private static final String NOT_SOLID = "the ground there is not solid 2 blocks deep";
     private final Map<List<Integer>, Fill> put = new HashMap<>();
     /** Where a roof lies, and at which height it ends. */
     private final Map<List<Integer>, Integer> roofs = new HashMap<>();
     private final Soil.Land land = new Soil.Land() {
         @Override
         public Fill at(final int x, final int y, final int z) {
-            return put.getOrDefault(List.of(x, y, z), y < 10 ? Fill.EARTH : Fill.OPEN);
+            return put.getOrDefault(List.of(x, y, z), y < 10 ? Fill.SOLID : Fill.OPEN);
         }
 
         @Override
@@ -35,36 +36,20 @@ class SoilTest {
     }
 
     @Test
-    void openNaturalGroundWillDo() {
+    void openGroundWillDo() {
         assertNull(refuses(10));
     }
 
     @Test
-    void notOutOfWhatSomebodyBuilt() {
-        put.put(List.of(0, 9, 0), Fill.OTHER); // a floor of planks
-        assertTrue(refuses(10).contains("no natural ground"));
+    void notOutOfWhatIsNotSolid() {
+        put.put(List.of(0, 9, 0), Fill.OTHER); // leaves
+        assertEquals(NOT_SOLID, refuses(10));
         put.clear();
-        put.put(List.of(-1, 9, 1), Fill.OTHER); // beside a path of theirs: its tail would lie on it
-        assertTrue(refuses(10).contains("no natural ground"));
+        put.put(List.of(-1, 9, 1), Fill.OTHER); // beside a slab: its tail would show in it
+        assertEquals(NOT_SOLID, refuses(10));
         put.clear();
         put.put(List.of(2, 9, 0), Fill.OTHER); // two blocks off
         assertNull(refuses(10));
-    }
-
-    private void layer(final int y, final Fill of) {
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) put.put(List.of(x, y, z), of);
-    }
-
-    @Test
-    void notOutOfStoneThatWasLaid() {
-        layer(9, Fill.STONE);
-        assertEquals("stone was laid on the earth there", refuses(10));
-        layer(8, Fill.STONE);
-        assertEquals("stone was laid on the earth there", refuses(10));
-        layer(7, Fill.STONE);
-        assertNull(refuses(10), "a bare mountain");
-        layer(9, Fill.EARTH);
-        assertNull(refuses(10), "earth on stone, as the land has it");
     }
 
     @Test
@@ -76,16 +61,16 @@ class SoilTest {
     }
 
     @Test
-    void notOutOfAFloorOverARoom() {
-        for (int depth = 1; depth <= 3; depth++) {
+    void onlyOutOfWhatHidesIt() {
+        for (int depth = 1; depth <= 2; depth++) {
             put.clear();
             put.put(List.of(0, 10 - depth, 0), Fill.OPEN);
-            assertTrue(refuses(10).contains("no natural ground"), "a room " + depth + " blocks below");
+            assertEquals(NOT_SOLID, refuses(10), "a room " + depth + " blocks below");
         }
         put.clear();
-        put.put(List.of(0, 6, 0), Fill.OPEN);
-        assertNull(refuses(10), "a cave farther down");
-        assertTrue(Math.ceil(Soil.deep(HIGH)) < 3, "it begins deeper than was looked");
+        put.put(List.of(0, 7, 0), Fill.OPEN);
+        assertNull(refuses(10), "a floor two blocks thick hides it from the room below too");
+        assertTrue(Soil.deep(HIGH) <= 2, "it begins deeper than was looked");
         assertTrue(Soil.deep(HIGH) > 1.125, "its ears show before it begins: hound.geo.json is 1.125 blocks high");
     }
 
@@ -94,11 +79,11 @@ class SoilTest {
         put.put(List.of(0, 10, 0), Fill.OTHER); // water
         assertEquals("it has no room there", refuses(10));
         put.clear();
-        put.put(List.of(1, 10, 1), Fill.EARTH); // a step up
+        put.put(List.of(1, 10, 1), Fill.SOLID); // a step up
         assertEquals("it has no room there", refuses(10));
         put.clear();
         put.put(List.of(0, 9, 0), Fill.OTHER); // the bed of a brook, filled to its brim
-        assertTrue(refuses(10).contains("no natural ground"));
+        assertEquals(NOT_SOLID, refuses(10));
     }
 
     @Test

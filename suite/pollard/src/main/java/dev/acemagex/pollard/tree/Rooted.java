@@ -50,6 +50,16 @@ public final class Rooted {
                 || block instanceof FruitBlock || block instanceof PodBlock || block instanceof CocoaBlock || block == Blocks.BEE_NEST;
     }
 
+    /** Whether it is the bark of a trunk thicker than a block, which Dynamic Trees keeps in the blocks round its middle. */
+    public static boolean isShell(final Block block) {
+        return block instanceof TrunkShellBlock;
+    }
+
+    /** The wood in the middle of a thick trunk, for a block of its bark. */
+    public static BlockPos middle(final Level level, final BlockPos bark) {
+        return TreeHelper.dereferenceTrunkShell(level, bark);
+    }
+
     /**
      * Where this block belongs, if on a tree at all. A cactus or a giant mushroom of Dynamic Trees Plus is no tree, as for {@link Trunk}.
      *
@@ -121,7 +131,7 @@ public final class Rooted {
 
         /** The wood in the middle of a thick trunk for a block of its bark; any other place itself. */
         private BlockPos core(final BlockPos at) {
-            return state(at).getBlock() instanceof TrunkShellBlock ? TreeHelper.dereferenceTrunkShell(level, at) : at;
+            return isShell(state(at).getBlock()) ? middle(level, at) : at;
         }
 
         @Override

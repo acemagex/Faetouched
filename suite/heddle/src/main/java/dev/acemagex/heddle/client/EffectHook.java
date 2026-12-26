@@ -46,6 +46,9 @@ public interface EffectHook {
     /** Aims a beam again by its transform (each frame). */
     void aim(Object beam, Vec3 from, Vec3 to);
 
+    /** What Photon does for spell files (0.28.0). */
+    dev.acemagex.heddle.client.effect.SpellHook spells();
+
     /** Whether a handle's effect still plays. */
     boolean alive(Object handle);
 

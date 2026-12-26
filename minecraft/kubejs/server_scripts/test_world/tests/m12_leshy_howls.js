@@ -14,7 +14,7 @@
 //              a ridge, and run in to it and its hunt
 //   ground     the same with no ridge: they come up out of the ground near it, and none is led or has a state until it is out
 // One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About three and a half minutes.
-// Needs Instinct 0.9.0, and -Dcantrip.standin=true for the players, who stand there and are healed every tick.
+// Needs Instinct 0.11.0, and -Dcantrip.standin=true for the players, who stand there and are healed every tick.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 var TW_M12_KEY = 'tw_m12_leshy_howls'
@@ -284,7 +284,7 @@ TEST_WORLD_TESTS['M12'] = {
 
     function ground() {
       t.cmd('fill ' + (X + 9) + ' 151 0 ' + (X + 13) + ' 153 47 minecraft:air')
-      t.cmd('fill ' + X + ' 148 0 ' + (X + 63) + ' 149 47 minecraft:stone') // one layer is a floor over nothing, and none comes out of that
+      t.cmd('fill ' + X + ' 148 0 ' + (X + 63) + ' 149 47 minecraft:stone') // one layer of it would not hide them
       two(34.5, 10.5, 58.5, function (h) { return { far: Number(h.distanceToEntity(leshy)), y: Number(h.getY()), clear: gap(h), state: state(h), led: Mind.leader(h) != null } }, number('howl_rise') + 40, function (came, all) {
         data.ground = { came: came, states: all.map(state).join(' '), y: all.map(function (h) { return Number(h.getY()) }), health: all.map(function (h) { return Number(h.getHealth()) }) }
         check('ground', function () {

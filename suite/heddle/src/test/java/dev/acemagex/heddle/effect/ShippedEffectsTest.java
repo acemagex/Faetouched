@@ -28,7 +28,8 @@ class ShippedEffectsTest {
         final var files = c.effects().entrySet().stream().filter(e -> LayeredEffect.is(e.getValue().orElseThrow())).collect(Collectors.toMap(e -> e.getKey(), e -> e.getValue().orElseThrow()));
         final LayeredEffect.Library l = LayeredEffect.Library.read(files, layers);
         assertTrue(l.refused().isEmpty(), l.refused().toString());
-        assertEquals(3, l.effects().size());
+        assertEquals(4, l.effects().size());
+        assertEquals(java.util.Set.of(EffectMoment.values()), l.effects().get(net.minecraft.resources.ResourceLocation.parse("heddle:plain_mark")).moments().keySet(), "the mark stands in for every moment");
         l.effects().forEach((id, e) -> {
             if (e.moments().isEmpty()) cheap(id.toString(), e.plain(), 0);
             e.moments().forEach((m, of) -> cheap(id + " " + m, of, 200));

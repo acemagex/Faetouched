@@ -25,8 +25,6 @@ import org.jetbrains.annotations.Nullable;
 final class Rising {
     /** The clip that is played meanwhile, for a body file that has one. */
     static final String CLIP = "rise";
-    /** What one may come out of: the land's own earth and stone. A data pack may add to it. */
-    private static final TagKey<Block> EARTH = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("instinct", "rises_from"));
     /** What may lie over it, as leaves may: the boughs of a tree. */
     private static final TagKey<Block> NO_ROOF = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("instinct", "no_roof"));
     /** Ticks from one sound of digging to the next. A placeholder, as all of {@link #cover}. */
@@ -39,7 +37,7 @@ final class Rising {
     private final Vec3 out;
     private final int ticks;
     /** The block it comes through. */
-    private final BlockState earth;
+    private final BlockState ground;
     private Vec3 at;
     private int age;
 
@@ -48,7 +46,7 @@ final class Rising {
         this.one = one;
         this.out = out;
         this.ticks = ticks;
-        earth = one.level().getBlockState(BlockPos.containing(out.x, out.y - 0.5, out.z));
+        ground = one.level().getBlockState(BlockPos.containing(out.x, out.y - 0.5, out.z));
         one.noPhysics = true; // no block holds it, pushes it out or smothers it
         one.setOnGround(false);
         put();
@@ -83,8 +81,7 @@ final class Rising {
         final BlockState s = level.getBlockState(p);
         if (!s.getFluidState().isEmpty()) return Soil.Fill.OTHER;
         if (s.getCollisionShape(level, p).isEmpty()) return Soil.Fill.OPEN;
-        if (!s.is(EARTH) || !s.isCollisionShapeFullBlock(level, p)) return Soil.Fill.OTHER;
-        return s.is(BlockTags.BASE_STONE_OVERWORLD) ? Soil.Fill.STONE : Soil.Fill.EARTH;
+        return s.isCollisionShapeFullBlock(level, p) && !s.is(BlockTags.LEAVES) ? Soil.Fill.SOLID : Soil.Fill.OTHER;
     }
 
     private void put() {
@@ -95,7 +92,7 @@ final class Rising {
 
     /**
      * After its body's own tick, in which it falls a little. Gives whether it is out, or was moved elsewhere: then it is let go
-     * there. A hard blow throws it into the earth beside it, where it has no room: from there it goes on where it was.
+     * there. A hard blow throws it into the ground beside it, where it has no room: from there it goes on where it was.
      */
     boolean tick() {
         if (one.position().distanceToSqr(at) > MOVED * MOVED && new Ground(one).room(one.getX(), one.getY(), one.getZ())) {
@@ -131,11 +128,11 @@ final class Rising {
         for (final ServerPlayer p : level.players()) {
             if (p.distanceToSqr(out) > Life.FAR * Life.FAR) continue;
             // forced: the game shows no other farther off than 32 blocks, or to one who has turned them down
-            level.sendParticles(p, new BlockParticleOption(ParticleTypes.BLOCK, earth), true, out.x, out.y + up, out.z, 20, wide, up / 2 + 0.05, wide, 0.1);
-            level.sendParticles(p, new BlockParticleOption(ParticleTypes.DUST_PILLAR, earth), true, out.x, out.y + 0.1, out.z, 6, wide, 0, wide, 0.1);
+            level.sendParticles(p, new BlockParticleOption(ParticleTypes.BLOCK, ground), true, out.x, out.y + up, out.z, 20, wide, up / 2 + 0.05, wide, 0.1);
+            level.sendParticles(p, new BlockParticleOption(ParticleTypes.DUST_PILLAR, ground), true, out.x, out.y + 0.1, out.z, 6, wide, 0, wide, 0.1);
         }
         if (age % DIGS != 1) return;
-        final var sound = earth.getSoundType(level, BlockPos.containing(out.x, out.y - 0.5, out.z), one).getBreakSound();
+        final var sound = ground.getSoundType(level, BlockPos.containing(out.x, out.y - 0.5, out.z), one).getBreakSound();
         level.playSound(null, out.x, out.y, out.z, sound, SoundSource.HOSTILE, 1.5f, 0.7f + one.getRandom().nextFloat() * 0.2f);
     }
 }

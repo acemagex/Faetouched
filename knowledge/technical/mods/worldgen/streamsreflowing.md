@@ -6,13 +6,13 @@ status: active
 updated: 2026-12-25
 covers:
   - minecraft/config/streamsreflowing/**
-  - minecraft/config/streamsreflowing-client.properties
-  - minecraft/config/streamsreflowing.properties
+  - minecraft/config/reflowing-client.properties
+  - minecraft/config/reflowing.properties
 ---
 
 # Streams Reflowing
 
-**Mod ID:** `streamsreflowing` `2.17.5` (`StreamsReflowing-1.21.1-neoforge-2.17.5.jar`)
+**Mod ID:** `streamsreflowing` `3.0.0-pre218` (`StreamsReflowing-1.21.1-neoforge-3.0.0-pre218.jar`). Its blocks, fluids and world data sit in a mod inside its jar, `reflowing` (Reflowing Core), and keep their `streamsreflowing:` names.
 
 ## What it adds
 
@@ -28,8 +28,11 @@ No pack-specific role decided yet. **The wands stay on for now** (the author's c
 ## Config
 
 - [minecraft/config/streamsreflowing/](../../../../minecraft/config/streamsreflowing/)
-- [minecraft/config/streamsreflowing-client.properties](../../../../minecraft/config/streamsreflowing-client.properties) - client settings
-- [minecraft/config/streamsreflowing.properties](../../../../minecraft/config/streamsreflowing.properties) - world settings. 2.17.3 added `wands` (true: the wand recipes load), `streamDimensions` (`minecraft:overworld`: the only dimension that gets streams and lakes) and `alignReadPoints` (true); the first launch on 2.17.5 wrote them with these defaults (2026-11-26).
+- [minecraft/config/reflowing-client.properties](../../../../minecraft/config/reflowing-client.properties) - client settings
+- [minecraft/config/reflowing.properties](../../../../minecraft/config/reflowing.properties) - world settings. 3.0 takes them over from `streamsreflowing.properties` at its first start and renames that file `.imported`. Three old defaults change on the way: `widthScale` 1.0 to 0.75 (new worlds only), `helpRegionsAtOnce` 3 to `auto`, `vesselDriftSpeed` 30 to 1 (Sable vessels, not in the pack).
+- **Worlds made before 3.0 keep their old streams:** new banks, bends, widths, splits and lakes come in new worlds only. In every world, new land gets plunge pools, alcoves behind falls and bank scenery.
+- **Large rivers and erosion do nothing here:** they need Rivers Reflowing and Earth Reflowing, which are not in the pack, though their settings stand in the file.
+- **`playersHelpServer=true` logs one error for each world** (`streamsreflowing-helper`: `Registry loading errors`, on `twilightforest:raw_biome_noise`): the helper can't read Twilight Forest's world data. Streams come out all the same, since the game does the work without it.
 - `streamsreflowing/bank_styles/` holds the bank style guide and examples, rewritten by 2.17.x: each ring now has a single reach (out from the water plus up), older files still load, and new fields include `steepness`, `wander_across`, `wander_along`, `shore_reach`, `claims_banks` and `blob_size`. Bank and stream changes reach new land only.
 - **Proposed, not applied:** `adaptiveGridRead=true` -> `false` (the log showed it reading 64-100% of the blended grid nodes for real on Terralith's rugged terrain, so its saving mostly vanishes) and `terrainAccuracyLevel` MEDIUM -> LOW (about 64% as many points, inferred from bytecode); both apply to new land only ([findings](../../../../reference/research/2026-11-19-chunkgen-profile.md)). The config still has `adaptiveGridRead=true` and `terrainAccuracyLevel=MEDIUM`.
 
@@ -39,10 +42,10 @@ No pack-specific role decided yet. **The wands stay on for now** (the author's c
 - [Create](../core-and-tooling/create.md): a mixin, `neoforge/mixin/CreateDrainMixin`, patches Create's `FluidDrainingBehaviour`.
 - [Dynamic Trees](dynamictrees.md): `compat/DynamicTreesCompat` hooks Dynamic Trees' ground finder during worldgen so its trees are not planted in stream and lake water.
 - [Iris](../performance/iris.md): a mixin, `WorldRenderingSettingsMixin`, references Iris's `WorldRenderingSettings`.
-- [Oh The Biomes We've Gone](biomeswevegone.md): `worldgen/StreamsWorldgen` names its noise-sphere feature, and the NeoForge config's default stream biome blacklist includes `biomeswevegone:crag_gardens`, so no streams are carved there (the pack's [world config](../../../../minecraft/config/streamsreflowing.properties) keeps that default).
+- [Oh The Biomes We've Gone](biomeswevegone.md): `worldgen/StreamsWorldgen` names its noise-sphere feature, and the NeoForge config's default stream biome blacklist includes `biomeswevegone:crag_gardens`, so no streams are carved there (the pack's [world config](../../../../minecraft/config/reflowing.properties) keeps that default).
 - [Sodium](../performance/sodium.md): a mixin, `SodiumWaterFamilyMixin`, patches Sodium's `DefaultFluidRenderer`.
 - [Waystones](../../../archive/mods-legacy/waystones.md): its placed-feature tag `biome_boost_excluded` lists Waystones' wild waystone features (`waystones:waystone` and its five stone variants) as optional entries, leaving them out of its biome boost.
-- Also has compat for Flowing Fluids, Particular, Physics Mod, ReTerraForged, Sable and Distant Horizons, which are not in the pack (Distant Horizons is disabled).
+- Also has compat for Flowing Fluids, Particular, Physics Mod, ReTerraForged, and Sable, which are not in the pack, and for Distant Horizons, which is on trial.
 
 ## Test pack
 
@@ -55,5 +58,5 @@ No pack-specific role decided yet. **The wands stay on for now** (the author's c
 
 ## Sources
 
-- Installed jar `StreamsReflowing-1.21.1-neoforge-2.17.5.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
-- Tracked pack files: `minecraft/config/streamsreflowing/**`, `minecraft/config/streamsreflowing-client.properties`, `minecraft/config/streamsreflowing.properties`.
+- Installed jar `StreamsReflowing-1.21.1-neoforge-3.0.0-pre218.jar`, its changelog on Modrinth, a hidden client on a copy of the author's world (2026-12-25) (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Tracked pack files: `minecraft/config/streamsreflowing/**`, `minecraft/config/reflowing-client.properties`, `minecraft/config/reflowing.properties`.

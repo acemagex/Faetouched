@@ -8,7 +8,7 @@
 //   scatter    the hounds follow the Leshy again, and it dies: every hound runs, and nobody bites for as long as that lasts
 //   disorder   then each hunts for itself, and one bites at a time
 // One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About three minutes.
-// Needs Instinct 0.9.0, and -Dcantrip.standin=true for the player, who stands there and is healed every tick.
+// Needs Instinct 0.11.0, and -Dcantrip.standin=true for the player, who stands there and is healed every tick.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 var TW_M9_KEY = 'tw_m9_pack'

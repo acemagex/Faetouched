@@ -1,0 +1,202 @@
+package dev.acemagex.instinct.way;
+
+/** The common ways of going. Each is built from its limits, in blocks, and what it takes, in ticks. */
+public final class Ways {
+    private Ways() {
+    }
+
+    /** Over dry ground, a stride up or down at each step. */
+    static final class Walk extends Way {
+        Walk() {
+            super("walk", true, false);
+        }
+
+        @Override
+        protected void look(final Here here) {
+            for (int d = 0; d < 8; d++) {
+                if (here.shut[d] || here.wet[d] > 0 || here.over[d] - here.to[d] > here.going.step) continue;
+                here.go(d, Here.far(d) / here.going.speed(here.room[d], false, false));
+            }
+        }
+    }
+
+    /** Through water no deeper than {@code deep}, at a share of its pace. */
+    static final class Wade extends Way {
+        final double deep;
+        final double share;
+
+        Wade(final double deep, final double share) {
+            super("wade", true, false);
+            this.deep = deep;
+            this.share = share;
+        }
+
+        @Override
+        protected void look(final Here here) {
+            for (int d = 0; d < 8; d++) {
+                if (here.shut[d] || here.wet[d] == 0 || here.wet[d] > here.going.wade || here.over[d] - here.to[d] > here.going.step) continue;
+                here.go(d, Here.far(d) / here.going.speed(here.room[d], false, true));
+            }
+        }
+    }
+
+    /** Off an edge deeper than a stride, falling free. */
+    static final class Drop extends Way {
+        final int most;
+
+        Drop(final double most) {
+            super("drop", false, false);
+            this.most = Going.units(most);
+        }
+
+        @Override
+        protected void look(final Here here) {
+            for (int d = 0; d < 8; d++) {
+                if (here.shut[d] || here.wet[d] > here.going.wade) continue;
+                final int deep = here.over[d] - here.to[d];
+                if (deep <= here.going.step || deep > most) continue;
+                here.go(d, Here.far(d) / here.going.speed(here.room[d], false, false) + falls(deep / 16.0));
+            }
+        }
+    }
+
+    /** Ticks that the game takes to let something fall so many blocks. */
+    public static double falls(final double blocks) {
+        return Math.sqrt(Math.max(0, blocks) / 0.04);
+    }
+
+    /** Lets itself down a ledge straight ahead, too deep to step off and no deeper than {@code most}. */
+    public static final class Down extends Way {
+        private final int most;
+        private final double ticks;
+
+        public Down(final double most, final double ticks) {
+            super("down", false, false);
+            this.most = Going.units(most);
+            this.ticks = ticks;
+        }
+
+        @Override
+        protected void look(final Here here) {
+            for (int d = 0; d < 8; d += 2) {
+                if (!here.cut(d)) continue;
+                final int px = here.x + Here.DX[d] * here.cells;
+                final int pz = here.z + Here.DZ[d] * here.cells;
+                final int ground = here.ground(px, pz, here.y, most);
+                if (ground == Here.NOWHERE || here.y - ground <= here.going.step || !here.clear(px, pz, here.y, here.going.low)) continue;
+                here.offer(px, ground, pz, ticks);
+            }
+        }
+    }
+
+    /** Pulls itself up a ledge straight ahead, too high for a stride and no higher than {@code up}. */
+    public static final class Climb extends Way {
+        private final int up;
+        private final double ticks;
+
+        public Climb(final double up, final double ticks) {
+            super("climb", false, false);
+            this.up = Going.units(up);
+            this.ticks = ticks;
+        }
+
+        @Override
+        protected void look(final Here here) {
+            for (int d = 0; d < 8; d += 2) {
+                if (!here.cut(d)) continue;
+                final int px = here.x + Here.DX[d] * here.cells;
+                final int pz = here.z + Here.DZ[d] * here.cells;
+                final int ground = here.ground(px, pz, here.y + up, up);
+                if (ground == Here.NOWHERE || ground - here.y <= here.going.step) continue;
+                // over the edge with its whole box, and nothing above it on the way up
+                if (!here.clear(px, pz, ground, here.going.low) || !here.open(ground + here.going.low)) continue;
+                here.offer(px, ground, pz, ticks);
+            }
+        }
+    }
+
+    /** What a leap takes, in ticks. */
+    public interface Price {
+        /** @param far blocks over the ground; @param up blocks it ends higher, less than 0 for lower */
+        double ticks(double far, double up);
+    }
+
+    /**
+     * Through the air along an arc, from where it can run up to where it can stand: longer than {@code near}, no longer than
+     * {@code far}, no more than {@code up} higher or {@code down} lower. {@code run} blocks behind it must be clear to run up,
+     * and its arc for a box {@code high} blocks high.
+     */
+    public static final class Leap extends Way {
+        /** How much higher than the higher end the arc rises, in blocks. */
+        private static final double RISE = 2;
+        private static final int ABOUT = 16;
+        private static final int LENGTHS = 4;
+        private final int up;
+        private final int down;
+        private final double run;
+        private final int high;
+        private final Price price;
+        /** Sixteen ways about, four lengths each: where to, and how far; 0 for a length that came before. */
+        private final int[] dx = new int[ABOUT * LENGTHS];
+        private final int[] dz = new int[ABOUT * LENGTHS];
+        private final double[] gap = new double[ABOUT * LENGTHS];
+
+        public Leap(final double near, final double far, final double up, final double down, final double run, final double high, final Price price) {
+            super("leap", false, true);
+            this.up = Going.units(up);
+            this.down = Going.units(down);
+            this.run = run;
+            this.high = Going.units(high);
+            this.price = price;
+            int before = -1;
+            for (int k = 0; k < LENGTHS; k++) {
+                final int length = (int) Math.floor(near + 1 + (far - near - 1) * k / (LENGTHS - 1) + 1e-9);
+                for (int a = 0; a < ABOUT; a++) {
+                    final int i = a * LENGTHS + k;
+                    dx[i] = (int) Math.floor(Math.cos(a * 2 * Math.PI / ABOUT) * length + 0.5);
+                    dz[i] = (int) Math.floor(Math.sin(a * 2 * Math.PI / ABOUT) * length + 0.5);
+                    gap[i] = length == before ? 0 : Math.hypot(dx[i], dz[i]);
+                }
+                before = length;
+            }
+        }
+
+        @Override
+        protected void look(final Here here) {
+            for (int a = 0; a < ABOUT; a++) {
+                if (!here.cut(a / 2) && !here.cut((a + 1) / 2 % 8)) continue; // only over what cuts it short
+                int runs = here.first || run <= 0 ? 1 : 0; // 0 while not looked at, 1 yes, -1 no
+                for (int i = a * LENGTHS; i < (a + 1) * LENGTHS && runs >= 0; i++) {
+                    if (gap[i] == 0) continue;
+                    final int px = here.x + dx[i];
+                    final int pz = here.z + dz[i];
+                    if (!here.nearer(px, pz)) continue; // never away from where it is going
+                    int limit = here.y + up;
+                    for (int tries = 0; tries < 3 && limit >= here.y - down && runs >= 0; tries++) { // one ground may lie under another
+                        final int ground = here.ground(px, pz, limit, limit - (here.y - down));
+                        limit = here.below();
+                        if (ground == Here.NOWHERE) continue;
+                        final double ticks = price.ticks(gap[i], (ground - here.y) / 16.0);
+                        if (!here.sooner(px, ground, pz, ticks)) continue;
+                        if (runs == 0) runs = here.runUp(dx[i] / gap[i], dz[i] / gap[i], run) ? 1 : -1;
+                        if (runs > 0 && arc(here, px, pz, ground, gap[i])) here.offer(px, ground, pz, ticks);
+                    }
+                }
+            }
+        }
+
+        private boolean arc(final Here here, final int px, final int pz, final int ground, final double far) {
+            final double x0 = here.middle(here.x);
+            final double z0 = here.middle(here.z);
+            final double y0 = here.y;
+            final double lift = 4 * (Math.max(y0, ground) + RISE * 16 - (y0 + ground) / 2);
+            final int n = (int) Math.ceil(far * 2);
+            for (int i = 1; i < n; i++) {
+                final double s = (double) i / n;
+                final int height = (int) Math.floor(y0 + (ground - y0) * s + lift * s * (1 - s) + 0.2);
+                if (!here.free(x0 + (px - here.x) * s, z0 + (pz - here.z) * s, height, high)) return false;
+            }
+            return true;
+        }
+    }
+}

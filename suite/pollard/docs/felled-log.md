@@ -3,7 +3,7 @@ title: "Pollard: The Felled Log"
 summary: "The log a tree felled by hand leaves: how good its wood is, limbing, cutting into lengths, splitting into staves, chopping to pieces, what it costs."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/pollard/src/main/java/dev/acemagex/pollard/log/**
   - suite/pollard/src/main/java/dev/acemagex/pollard/rules/Timber.java
@@ -40,7 +40,7 @@ A tree felled by hand leaves its stem on the ground, with the limbs that did not
 - **The ground under it is loaded:** a falling tree moves only while the chunks are loaded for 32 blocks around it.
 - **No room at all:** its wood drops, as when it is chopped without Fortune.
 - **It bears** whatever walks or falls on it, and no block can be set inside it. When the ground under it goes, it sinks to the next ground within a second, and logs on top of it sink with it. Under the world it is gone.
-- **Nothing else moves or hurts it:** no piston, explosion, fire or water.
+- **Only hands move it:** [on the shoulder or by one end](carrying.md). No piston, explosion, fire or water moves or hurts it.
 
 ## Worked Up
 
@@ -124,4 +124,4 @@ While nobody fells a tree: nothing each tick, and nothing for each tree. **For e
 
 Every figure on this page, the sounds, what a stem is split into, and that an axe is what limbs, cuts and splits. The sound is `pollard:chop` in `src/main/resources/assets/pollard/sounds.json`. Nothing here needs a model or a texture of its own.
 
-**Not built:** moving a log or a length, floating in water, driving the wedges of a split one by one, and reading the wood for what is in it.
+**Not built:** floating in water, driving the wedges of a split one by one, and reading the wood for what is in it.

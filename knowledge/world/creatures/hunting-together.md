@@ -78,11 +78,11 @@ The group gives each member on its hunt one part, and looks again every 10 ticks
 | Bark | whoever feints, as it snaps | no bite |
 | Whine | all | the leader is dead |
 
-**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come, one after another. Each answers as it runs, so the player hears from where. Where they come has three tiers (author call, 2026-12-26):
+**The Leshy howls for them** (author call, 2026-12-25): as it begins a new hunt, with no more than one hound left, it stands, crouches, rises to its full height and howls. A little over a second later its hounds come, one after another. Each answers as it runs, so the player hears from where. Where they come has three tiers (author call, 2026-12-25):
 
 1. **Near, out of everybody's sight:** behind trees and hills, at the back of whoever looks elsewhere, and in the open behind one of the Leshy's legs. They are in the hunt at once.
 2. **Else from farther off,** out of everybody's sight too, and they run in. Before two players who both watch it nothing near is hidden: so it waits a second for one to look away, and then calls from there.
-3. **Else out of the ground,** near it and in plain sight: a short rise, with earth flying up round the hound and the sound of digging. Until it is out it neither bites nor follows. Only out of level natural earth or stone under open sky or a tree: not in a house, on a path or a stone floor laid on earth, or in water. Stone that somebody laid three deep it can't tell from a mountain, nor a roof of logs from a tree.
+3. **Else out of the ground,** near it and in plain sight: a short rise, with earth flying up round the hound and the sound of digging. Until it is out it neither bites nor follows. Out of any solid block (author call, 2026-12-25), so out of a floor that somebody laid too: level, two blocks deep, and under open sky or a tree. Not out of leaves, slabs, panes, paths or water, and not in a house, though a roof of logs passes for a tree.
 
 A howl brings fewer or none only where it finds no fit ground either. Every number is a placeholder (`howl_…` in `leshy.tree.json`):
 

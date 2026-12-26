@@ -4,6 +4,7 @@ import com.dtteam.dynamictrees.block.branch.BranchBlock;
 import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.dtteam.dynamictrees.tree.species.Species;
 import dev.acemagex.pollard.Pollard;
+import dev.acemagex.pollard.rules.Carrying;
 import dev.acemagex.pollard.rules.Split;
 import dev.acemagex.pollard.rules.Timber;
 import dev.acemagex.pollard.rules.WoodShare;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -24,6 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.datamaps.DataMapType;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /** Pollard's felled logs: their kind of entity, and what Dynamic Trees knows of their wood. */
 public final class Logs {
@@ -34,11 +38,15 @@ public final class Logs {
     public static final Supplier<EntityType<FelledLog>> FELLED_LOG = ENTITIES.register(NAME, () -> EntityType.Builder.<FelledLog>of(FelledLog::new, MobCategory.MISC)
             .sized(0.5F, 0.5F).fireImmune().clientTrackingRange(10).updateInterval(20).setShouldReceiveVelocityUpdates(false).build(NAME));
 
+    /** How a log is moved by hand ({@code data/pollard/data_maps/entity_type/carrying.json}); with no entry for it nobody can move one. */
+    static final DataMapType<EntityType<?>, Carrying> CARRYING = DataMapType.builder(ResourceLocation.fromNamespaceAndPath(Pollard.MOD_ID, "carrying"), Registries.ENTITY_TYPE, Carrying.CODEC).build();
+
     private Logs() {
     }
 
     public static void register(final IEventBus modBus) {
         ENTITIES.register(modBus);
+        modBus.addListener(RegisterDataMapTypesEvent.class, e -> e.register(CARRYING));
     }
 
     /** Its wood as a block of a branch: what splinters fly, and what a tool is measured against. */

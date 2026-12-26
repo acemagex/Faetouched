@@ -57,8 +57,14 @@ public record Bend(Lean lean, double most) {
         return Math.clamp((upright - STRAIGHT) / (1 - STRAIGHT), 0, 1);
     }
 
-    /** From the lower of two heights to the upper: how far wood that begins at the one is askew at the other. */
-    public Vec3 between(final double low, final double high) {
-        return at(high).subtract(at(low));
+    /** A block of wood whose lower end is this high above the foot: each end is where the tree is there, so one meets the next. */
+    public Askew wood(final double up) {
+        return new Askew(at(up), at(up + 1));
+    }
+
+    /** Leaves and what hangs on a tree, which go with this height above the foot: moved whole. */
+    public Askew whole(final double up) {
+        final Vec3 by = at(up);
+        return new Askew(by, by);
     }
 }

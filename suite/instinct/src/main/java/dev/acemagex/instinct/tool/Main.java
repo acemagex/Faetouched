@@ -30,6 +30,8 @@ public final class Main {
               replay <log>                          a log's facts again: does the same come out?
               ask <log> <state> <tick>              why it did or did not go to that state at that tick
               shelf                                 every kind of fact, task and aspect there is
+              way [lands] [folder]                  the long trial of way-finding: figures over so many made-up lands of
+                                                    each kind (100), and over the pack's own land in that folder
             A *.declares.json beside the tree is read with it; --declares names another.""";
 
     private Main() {
@@ -58,7 +60,7 @@ public final class Main {
         final int wants = switch (cmd) {
             case "check", "picture", "play", "stories", "wild", "replay" -> 1;
             case "ask" -> 3;
-            case "shelf" -> 0;
+            case "shelf", "way" -> 0;
             default -> -1;
         };
         if (wants < 0) {
@@ -147,6 +149,12 @@ public final class Main {
                 case "ask":
                     out.println(Stories.why(Path.of(args.get(1)), args.get(2), Integer.parseInt(args.get(3)), declares));
                     return 0;
+                case "way":
+                    try {
+                        return WayTrial.run(args.size() > 1 ? Integer.parseInt(args.get(1)) : 100, args.size() > 2 ? Path.of(args.get(2)) : null, out);
+                    } catch (final IOException ex) {
+                        throw new UncheckedIOException(ex);
+                    }
                 default: // shelf
                     out.print(Load.vocabulary(null, declares, new ArrayList<>()).print());
                     return 0;

@@ -24,11 +24,11 @@ The mind never touches the world. What it knows arrives as named facts, and what
 | `dev.acemagex.instinct` | the mod's entry | NeoForge |
 | `dev.acemagex.instinct.world` | the mind's host in the game ([its page](in-the-game.md)) | the game, NeoForge, Heddle's `api` |
 | `dev.acemagex.instinct.api` | what a script or another mod may ask and tell | the game |
-| `dev.acemagex.instinct.way` | a straight way walked in thought (`Line`), over land it is told of; looks for a way shared out among all who ask (`Share`); one who was thrown, watched until a wall stops them (`Flight`); the look of one who is held, turned and given back (`View`) | the JDK alone |
+| `dev.acemagex.instinct.way` | a straight way walked in thought (`Line`), over land it is told of; [way-finding](way-finding.md) over a map of floors; looks for a way shared out among all who ask (`Share`); one who was thrown, watched until a wall stops them (`Flight`); the look of one who is held, turned and given back (`View`); how one that is called in comes (`Arrival`, `Soil`) | the JDK alone |
 | `dev.acemagex.instinct.core` | the condition language (`Expr`), the vocabulary (`Vocabulary`, the jar's `shelf.json`), the checker (`Checker`, `Interval`), the tree as checked (`Tree`), the engine (`Mind`) | the JDK alone |
 | `dev.acemagex.instinct.core.group` | creatures that hunt together: the file (`Group`), whose turn it is (`Turns`), the parts and calls (`Pack`) | `core`, the JDK |
 | `dev.acemagex.instinct.core.json` | a JSON reader that keeps key order and finds keys written twice, with line and column | the JDK alone |
-| `dev.acemagex.instinct.tool` | the command line, stories and their logs, the random run, the picture | `core`, the JDK |
+| `dev.acemagex.instinct.tool` | the command line, stories and their logs, the random run, the picture, the long trial of way-finding | `core`, `way`, the JDK |
 
 `ArchitectureTest` reads the built classes and holds these to it, by a list of what is allowed.
 

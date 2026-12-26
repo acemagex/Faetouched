@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.27.0): 20 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.28.0): 21 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-25
@@ -11,23 +11,24 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.27.0`)
+# Faetouched Fixes (`1.28.0`)
 
-Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
+Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faetouched.fixes`). Settled policy lives in [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
 ## Documentation Map
 
 | Doc | Kind | Scope |
 |---|---|---|
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
-| [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime, UI and startup patches, the lock and check for Create's items among them |
-| [item-losses.md](item-losses.md) | reference | Mods that delete players' items, and how to show a loss |
-| [cancelled-hits.md](cancelled-hits.md) | reference | Hits that a mod cancels, which NeoForge leaves in the creature's memory |
+| [runtime-and-ui.md](runtime-and-ui.md) | reference | 10 active runtime, UI and startup patches |
+| [item-losses.md](item-losses.md) | reference | Mods that delete players' items |
+| [cancelled-hits.md](cancelled-hits.md) | reference | Cancelled hits a creature remembers |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | 3 active worldgen and preview patches, 1 dormant, 2 parked |
-| [less-memory.md](less-memory.md) | reference | 2 fixes for mods that ask Java for much memory |
+| [less-memory.md](less-memory.md) | reference | 2 fixes for mods that use much memory |
 | [immersive-portals.md](immersive-portals.md) | reference | 7 fixes for Immersive Portals `6.0.7`; what stays broken |
-| [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads at a higher priority, `/flywheel_helpers` to compare, what was measured |
-| [development.md](development.md) | guide | Adding, building, testing, updating and installing fixes |
+| [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads, `/flywheel_helpers` |
+| [far-land-shaders.md](far-land-shaders.md) | reference | Shaders beside Distant Horizons |
+| [development.md](development.md) | guide | Building, testing and installing fixes |
 
 ## Fix Status Matrix (`Fixes.java`)
 
@@ -49,6 +50,7 @@ Pack-owned NeoForge 1.21.1 compatibility and performance patch mod (`faetouched_
 | `litho_parameter_order` | both | **Active** | `lithostitched 1.8.1` | [worldgen-and-c2me](worldgen-and-c2me.md) |
 | `litho_lean_lookup` | both | **Active** | `lithostitched 1.8.1` | [less-memory](less-memory.md) |
 | `juxtui_full_ui_check` | client | **Active** | `juxtui_core 1.4.3 / 1.4.6` | [less-memory](less-memory.md) |
+| `chunksfadein_far_land_shaders` | client | **Active** | `chunksfadein 3.0.30-1.21`, `iris 1.8.14-beta.1`, `distanthorizons 3.5.0` | [page](far-land-shaders.md) |
 | `unium_dt_preview` | both | **Active** | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [worldgen-and-c2me](worldgen-and-c2me.md) |
 | `structurify_height_cache` | both | **Active** | `structurify 2.0.43` | [worldgen-and-c2me](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | **Active** | `neoforge 21.1.265 / 21.1.268` | [cancelled-hits](cancelled-hits.md) |

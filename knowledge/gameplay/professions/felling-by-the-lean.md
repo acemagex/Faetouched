@@ -35,7 +35,7 @@ A feller reads a tree by how it leans, then puts it down where they want it. Thr
   - Big trees may still be chopped the ordinary way.
   - A felled log lies until somebody works on it. It doesn't rot.
   - Cut branches give all their wood, and the ones that broke in the fall give sticks. So a fall that spares the branches pays.
-  - A length is moved by hand, "Shoulder or drag": one of 1 or 2 blocks goes on the shoulder and slows whoever carries it, and a longer one is dragged.
+  - A length is moved by hand, "Shoulder or drag": one of 1 or 2 blocks goes on the shoulder and slows whoever carries it, and a longer one is dragged ([how it is built](../../../suite/pollard/docs/carrying.md)).
 
 ## The Lean
 
@@ -50,7 +50,7 @@ Each tree leans one way by 0 to 7 degrees, worked out from where it stands. The 
 
 **How a player reads it:**
 
-1. **The tree stands tilted,** by the drawing. The blocks stay where they are ([how it is built](../../../suite/pollard/docs/leaning.md)).
+1. **The tree stands tilted,** by the drawing, and is outlined and clicked where it is seen. The blocks stay where they are, for walking, falling and arrows ([how it is built](../../../suite/pollard/docs/leaning.md)).
 2. **A plumb line.** Hung on a trunk it drops straight, and the gap at its foot shows which way the tree leans and how hard. It works without the drawing, and for players who can't judge a slope by eye.
 3. **A strip on the ground** once the notch is begun: it lies where the trunk will lie, as long as the tree is tall. If the lean may still win, a second, fainter strip shows where it would pull the tree. The faint one fades as the notch gets better.
 
@@ -114,11 +114,10 @@ Sneak and right-click it with an axe, as with the tree. It is held and cut in th
 
 1. Stint's carving on a standing tree. It works only on its own workpiece, so the notch is two traced strokes with the cut drawn dark, not chips taken out.
 2. One held step for all crafts. Pollard's back cut is its own, as [tillering a bow](bows-by-the-bend.md) is. If the two come out alike, Stint may take them over.
-3. Moving a length by hand. It is settled (above) and not built.
 
 ## Smallest Version First
 
-**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all four; no player has tried them yet.
+**The rules and a command,** then **the three acts with the plumb line and the strip**, then **the log on the ground**, then **the trees drawn tilted**, then **moving a length by hand**: all [built](../../../suite/pollard/docs/index.md). Test clients have shown all five. The author has played among the tilted trees; no player has reported on the rest yet.
 
 ## Tests Without the Author
 

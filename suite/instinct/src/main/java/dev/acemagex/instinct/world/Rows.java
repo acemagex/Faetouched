@@ -2202,7 +2202,8 @@ final class Rows {
     /**
      * Before the same two on an open yard with nowhere to hide: they come up out of the ground, a little each tick, on their feet
      * and unhurt, and until they are out they have no mind, no group and no way of their own. Whatever throws one aside in the
-     * ground doesn't bury it. Not through planks: nobody comes. Nor under a roof, but under the boughs of a tree.
+     * ground doesn't bury it. Not out of leaves: nobody comes. Out of a floor that somebody laid they do. Nor under a roof, but under
+     * the boughs of a tree.
      */
     private void summonRises(final Script s) {
         final Plot plot = s.plot;
@@ -2240,15 +2241,15 @@ final class Rows {
             return over && were.keySet().stream().allMatch(o -> life(o).rising == null);
         };
         s.run(() -> {
-            floor.accept(Blocks.OAK_PLANKS);
+            floor.accept(Blocks.OAK_LEAVES);
             c.begin(14, 2);
             faces(c.p, -90);
             other[0] = plot.join("watches too", 26);
             other[0].player.setGameMode(GameType.CREATIVE);
             faces(other[0], 90);
         }).after(5, c::call).when("its call to be over", 160, c::over, () -> {
-            check(c.came.isEmpty(), () -> c.came.size() + " came through planks: " + plot.say());
-            floor.accept(Blocks.STONE);
+            check(c.came.isEmpty(), () -> c.came.size() + " came out of leaves: " + plot.say());
+            floor.accept(Blocks.OAK_PLANKS);
         }).after(65, c::call).when("three of them to be out", 160, rise, () -> {
             check(c.came.size() == 3 && c.at.get(0) >= 40, () -> c.came.size() + " came at " + c.at + " ticks, and three were to come once every other place was looked for: " + plot.say());
             for (final Mob o : c.came) {
