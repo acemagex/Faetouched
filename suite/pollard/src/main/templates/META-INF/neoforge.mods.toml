@@ -9,7 +9,7 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
-# Two client-only mixins, by which a tree's blocks are drawn as the tree leans (docs/leaning.md).
+# Client-only mixins, by which a tree's blocks are drawn, picked and outlined as the tree leans (docs/leaning.md).
 [[mixins]]
 config="pollard.mixins.json"
 
@@ -47,6 +47,14 @@ type="required"
 versionRange="[1.7.2,)"
 ordering="AFTER"
 side="BOTH"
+
+# Optional: its tooltip names what is seen beside a leaning tree. No range: a version the hook doesn't fit must not keep the
+# game from starting, and the log says so (compat/jade/).
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+ordering="NONE"
+side="CLIENT"
 
 # Lithium looks for what a mover bumps into among whole entities of certain classes, never among the parts a felled log is
 # walked on by. Without its lists by class that search is the game's own, and the rest of Lithium stays as it is.

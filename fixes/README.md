@@ -1,6 +1,6 @@
 # Faetouched Fixes
 
-Targeted runtime compatibility and performance patches for the Faetouched NeoForge 1.21.1 modpack (`faetouched_fixes`, package `net.faetouched.fixes`, version `1.28.0`, [MIT](../LICENSE); the Immersive Portals parts are adapted from Apache-2.0 code, see [the notice](src/main/resources/META-INF/licenses/immersive_portals.txt)).
+Targeted runtime compatibility and performance patches for the Faetouched NeoForge 1.21.1 modpack (`faetouched_fixes`, package `net.faetouched.fixes`, version `1.29.1`, [MIT](../LICENSE); the Immersive Portals parts are adapted from Apache-2.0 code, see [the notice](src/main/resources/META-INF/licenses/immersive_portals.txt)).
 
 Each fix arms **only** when every target mod it declares is loaded at a tested version, logs `Fix <id> armed` or `Fix <id> skipped (<reason>)` at startup, and can be toggled off via `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`.
 

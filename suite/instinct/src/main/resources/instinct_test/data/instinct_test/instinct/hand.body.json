@@ -1,0 +1,23 @@
+{
+  "note": "The body of the test creature that has a hand: clips no model has.",
+  "paces": {
+    "still": 0,
+    "walk": 0.08,
+    "run": 0.2
+  },
+  "boxes": {},
+  "clips": {
+    "grab": {
+      "ticks": 14,
+      "marks": {
+        "shut": 6
+      }
+    },
+    "fling": {
+      "ticks": 14,
+      "marks": {
+        "let_go": 6
+      }
+    }
+  }
+}

@@ -13,15 +13,14 @@ import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleConfig;
 import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleEmitter;
 import com.lowdragmc.photon.client.gameobject.light.LightObject;
 import com.lowdragmc.photon.gui.editor.FXProject;
+import dev.acemagex.gobo.client.SpellColour;
+import dev.acemagex.gobo.client.SpellMoment;
+import dev.acemagex.gobo.client.SpellMoment.Moment;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
-import photonproof.MomentObject.Moment;
 
 /** A stand-in bolt with all six moments, made in code. No art: vanilla's round glow in every place. */
 final class Bolt {
-
-    /** Spell colours in it: one for each emitter, and the light that flies along. */
-    static final int COLOURS = 7;
 
     static <P extends FXProject> P fill(final P project) {
         final List<IFXObject> to = project.getFx().getFxData().objects();
@@ -42,7 +41,7 @@ final class Bolt {
     }
 
     private static void moment(final List<IFXObject> to, final Moment when, final int most, final FXObject... children) {
-        final MomentObject m = new MomentObject(when, most);
+        final SpellMoment m = new SpellMoment(when, most, 0);
         to.add(m);
         for (final FXObject c : children) {
             c.transform().parent(m.transform(), false);

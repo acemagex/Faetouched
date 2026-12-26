@@ -102,9 +102,12 @@ public final class Tree {
         public final Map<String, Clip> clips = new LinkedHashMap<>();
         /** What is steep to it: a rise of [0] blocks within [1] of the way, over when fewer than [2] are left, known [3] ahead; null for nothing. */
         public double[] steep;
+        /** Where its picture is closed, seen from the front: from [0] to [1] blocks aside of its middle, on either side; null for its whole box. */
+        public double[] front;
     }
 
-    public record Clip(int ticks, Map<String, Integer> marks) {
+    /** @param carries blocks a tick it takes the body straight ahead */
+    public record Clip(int ticks, Map<String, Integer> marks, double carries) {
     }
 
     /** The state a name lies inside, or null. */

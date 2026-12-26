@@ -21,7 +21,7 @@
 
 - `suite/tendon/docs/index.md` (router, 2 KB): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance. [covers: suite/tendon/src/**, suite/tendon/schemas/**]
 
-- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.23.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
+- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.24.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
 
 - `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.11.2), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
 
@@ -29,9 +29,9 @@
 
 - `suite/knack/docs/index.md` (router, 2 KB): Canonical standalone technical documentation for Knack (0.4.4), data-driven tool abilities with unused-right-click activation. [covers: suite/knack/gradle.properties, suite/knack/src/main/java/dev/acemagex/knack/api/**]
 
-- `suite/heddle/docs/index.md` (router, 5 KB): Canonical standalone technical documentation for Heddle (0.28.0), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**]
+- `suite/heddle/docs/index.md` (router, 5 KB): Canonical standalone technical documentation for Heddle (0.29.0), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**]
 
-- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.16.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
+- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.17.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
 
 ## Decisions Router
 
@@ -39,15 +39,15 @@
 
 ## Faetouched Fixes Router
 
-- `fixes/docs/index.md` (router, 6 KB): Router and status matrix for Faetouched Fixes (1.28.0): 21 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 6 KB): Router and status matrix for Faetouched Fixes (1.29.1): 23 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 5 KB): Faetouched pack integration notes for Cantrip (0.16.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 5 KB): Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
 
-- `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 4 KB): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
+- `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 11 KB): How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 
-- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 5 KB): Faetouched pack integration notes for Heddle (0.28.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 5 KB): Faetouched pack integration notes for Heddle (0.29.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md]
 
 - `knowledge/technical/suite-bridges/suite-knack.md` (reference, 3 KB): Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo. [covers: suite/knack/gradle.properties, minecraft/kubejs/data/faetouched/knack/**]
 
@@ -55,7 +55,7 @@
 
 - `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4 KB): Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
 
-- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.23.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
+- `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.24.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
 
 - `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 3 KB): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
 
@@ -135,11 +135,11 @@
 
 - `knowledge/world/creatures/guardians.md` (spec, 6 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
 
-- `knowledge/world/creatures/hunting-together.md` (spec, 8 KB): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
+- `knowledge/world/creatures/hunting-together.md` (spec, 14 KB): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 
-- `knowledge/world/creatures/leshy-design.md` (spec, 8 KB): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
+- `knowledge/world/creatures/leshy-design.md` (spec, 12 KB): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
 
-- `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 6 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...]
+- `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 7 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...]
 
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 5 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
 

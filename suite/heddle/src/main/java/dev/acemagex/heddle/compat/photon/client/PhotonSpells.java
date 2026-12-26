@@ -48,7 +48,16 @@ final class PhotonSpells implements SpellHook {
 
     @Override
     public Object ready(final CompoundTag fx, final int gem, final int wood) {
-        SpellColour.bind(fx, gem, wood, PhotonSpells::gradient);
+        SpellColour.bind(fx, gem, wood, this::gradient);
+        return read(fx);
+    }
+
+    @Override
+    public void known(final CompoundTag fx) {
+        read(fx);
+    }
+
+    private static FX read(final CompoundTag fx) {
         final HolderLookup.Provider registries = Platform.getFrozenRegistry();
         final FX made = new FX();
         made.deserializeNBT(registries, fx);
@@ -84,7 +93,8 @@ final class PhotonSpells implements SpellHook {
         return into;
     }
 
-    private static CompoundTag gradient(final SpellColour.End start, final SpellColour.End end) {
+    @Override
+    public CompoundTag gradient(final SpellColour.End start, final SpellColour.End end) {
         final GradientColor g = new GradientColor();
         g.getAP().clear();
         g.getRgbP().clear();
@@ -163,7 +173,7 @@ final class PhotonSpells implements SpellHook {
             final float size = where.scale();
             final Vector3f span = p.to().map(to -> to.subtract(p.at()).toVector3f()).orElse(null);
             final float far = span == null ? 0 : Math.max(1.0E-3F, span.length());
-            root.updatePos(p.at().toVector3f());
+            root.setWorldPosition(p.at().x, p.at().y, p.at().z);   // exact: a float is off by up to 1/64 of a block 300,000 blocks out
             root.updateRotation(new Quaternionf().rotationTo(UP, span == null || far <= 1.0E-3F ? p.way() : span.div(far)));
             root.updateScale(new Vector3f(size, span == null ? size : far, size));
         }

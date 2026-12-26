@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "BlockStateMixin",
+    "ChipsMixin",
+    "OutlineMixin",
+    "PickMixin",
     "SolidBlockMixin"
   ],
   "injectors": {

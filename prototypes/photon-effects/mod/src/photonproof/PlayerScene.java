@@ -3,6 +3,8 @@ package photonproof;
 import com.google.gson.JsonObject;
 import com.lowdragmc.photon.client.fx.FXRuntime;
 import com.lowdragmc.photon.client.gameobject.light.LightObject;
+import dev.acemagex.gobo.client.SpellMoment;
+import dev.acemagex.gobo.client.SpellProject;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.EffectCall;
 import dev.acemagex.heddle.api.EffectRun;
@@ -74,10 +76,10 @@ final class PlayerScene {
             save("frozen", frozen);
             // a moment switched off, as Photon itself saves it
             final SpellProject off = Bolt.fill(new SpellProject());
-            off.getFx().getFxData().objects().stream().filter(o -> o instanceof final MomentObject m && m.getName().equals("linger")).forEach(o -> ((MomentObject) o).setEnabled(false));
+            off.getFx().getFxData().objects().stream().filter(o -> o instanceof final SpellMoment m && m.moment() == SpellMoment.Moment.linger).forEach(o -> ((SpellMoment) o).setEnabled(false));
             final java.io.File saved = new java.io.File("shots/off.spellfx");
             SpellProject.TYPE.saveProjectToFile(off, saved);
-            save("off", SpellProject.read(saved));
+            save("off", SpellProject.read(saved.toPath()));
             Files.writeString(LIVE.resolve("broken.spellfx"), "{ data: { fx: ");
             empty = Driver.shot("7-empty");
         });
@@ -162,6 +164,36 @@ final class PlayerScene {
         d.client(() -> Driver.check("sparks that hardly age are still there after 200 ticks: " + sprites(), sprites() > 0));
         d.ticks(230);
         d.client(() -> Driver.check("and taken away after some 400", runs().isEmpty()));
+        far(d);
+    }
+
+    /** 300,000 blocks out, at a place that a float can't hold: Photon 2.2.14 gives the effect an origin of its own there. */
+    private static void far(final Driver d) {
+        final Vec3 at = new Vec3(300000.51, -58.5, 300006.01);
+        d.command("tp @s 300000.5 -60 300000.5 0 0");
+        d.ticks(20);
+        d.until(() -> Minecraft.getInstance().player.getX() > 299999 && Minecraft.getInstance().level.hasChunkAt(net.minecraft.core.BlockPos.containing(at)));
+        d.command("fill 299988 -61 300008 300012 -50 300008 minecraft:black_concrete");
+        d.ticks(60);
+        final double[][] dark = new double[1][];
+        d.client(() -> {
+            dark[0] = Driver.shot("7-far-empty");
+            held = HeddleClientApi.effects().start(EffectRun.timed(call("bolt/flight", at, VIOLET, 1), 60));
+        });
+        d.ticks(20);
+        d.client(() -> {
+            final org.joml.Vector3d is = runtime().getRoot().getWorldPosition(new org.joml.Vector3d());
+            final double off = is.distance(at.x, at.y, at.z), rough = Math.hypot((float) at.x - at.x, (float) at.z - at.z);
+            Driver.check("far out an effect stands where it was put: off by " + off + ", a float by " + rough, off < 1.0E-6 && rough > 0.005);
+            Driver.check("and has an origin of its own: " + runtime().getOrigin().x, Math.abs(runtime().getOrigin().x - at.x) < 4096);
+            final double[] seen = Driver.shot("7-far");
+            Driver.check("and is seen there", sprites() > 0 && seen[0] + seen[1] + seen[2] > dark[0][0] + dark[0][1] + dark[0][2] + 0.05);
+        });
+        gone(d, "the far flight");
+        d.command("tp @s 0.5 -60 0.5 0 0");
+        d.ticks(20);
+        d.until(() -> Minecraft.getInstance().player.getX() < 100 && Minecraft.getInstance().level.hasChunkAt(net.minecraft.core.BlockPos.containing(HIT)));
+        d.ticks(40);
     }
 
     private static void cast(final Driver d, final String gem, final int argb) {
@@ -206,11 +238,11 @@ final class PlayerScene {
 
     // ---- the files --------------------------------------------------------------------------------------------------
 
-    /** The bolt as the editor saves it, with a length for its wind-up, which the proof's own moment has no field for. */
+    /** The bolt as the editor saves it, with a length for its wind-up. */
     private static CompoundTag bolt() throws Exception {
         final java.io.File f = new java.io.File("shots/bolt.spellfx");
         if (!f.exists()) SpellProject.TYPE.saveProjectToFile(Bolt.fill(new SpellProject()), f);
-        final CompoundTag tag = SpellProject.read(f);
+        final CompoundTag tag = SpellProject.read(f.toPath());
         for (final Tag t : objects(tag)) {
             final CompoundTag data = ((CompoundTag) t).getCompound("data");
             if (data.getString("moment").equals("charge")) data.putInt("length", 40);
@@ -279,7 +311,7 @@ final class PlayerScene {
         return (FXRuntime) field(runs().stream().map(r -> field(r, "spell")).filter(java.util.Objects::nonNull).findFirst().orElseThrow(), "runtime");
     }
 
-    private static boolean chat(final String part) {
+    static boolean chat(final String part) {
         final List<?> said = (List<?>) field(Minecraft.getInstance().gui.getChat(), "allMessages");
         return said.stream().anyMatch(m -> ((net.minecraft.client.GuiMessage) m).content().getString().contains(part));
     }

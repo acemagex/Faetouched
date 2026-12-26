@@ -1,0 +1,44 @@
+// Gobo: Photon's editor extended by ours. It requires Heddle and may name only its api package (tools/suite.js check enforces it on
+// the built classes), and Photon and LDLib2, whose classes it extends: compiled against, never shipped, and none of their code is
+// copied. Shared settings are in suite/build.gradle; this file holds only what is Gobo's own.
+
+// Plain Java tests (no game): run by every build. They get the mod's own classpath.
+configurations {
+    ldlib2Shell { transitive = false }
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+// LDLib2 carries its two layout libraries as nested jars: extracted for compileOnly, never shipped.
+def ldlib2Inside = layout.buildDirectory.dir('ldlib2-inside')
+def unpackLdlib2 = tasks.register('unpackLdlib2', Sync) {
+    from(zipTree(provider { configurations.ldlib2Shell.singleFile })) {
+        include 'META-INF/jarjar/*taffy*.jar', 'META-INF/jarjar/*yoga*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into ldlib2Inside
+}
+
+dependencies {
+    implementation project(':heddle')
+    compileOnly modDep('photonJar', photon_modrinth_coord)
+    ldlib2Shell modDep('ldlib2Jar', ldlib2_modrinth_coord)
+    compileOnly modDep('ldlib2Jar', ldlib2_modrinth_coord)
+    compileOnly fileTree(ldlib2Inside) { include '*.jar'; builtBy unpackLdlib2 }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Its licence goes with every copy of it.
+tasks.named('jar', Jar) {
+    from('LICENSE') { into 'META-INF' }
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}

@@ -6,6 +6,7 @@ import dev.acemagex.heddle.api.CellChanges;
 import dev.acemagex.heddle.api.CellGrid;
 import dev.acemagex.heddle.api.CellShapes;
 import dev.acemagex.stint.Stint;
+import dev.acemagex.stint.data.HandRule;
 import dev.acemagex.stint.run.Engine;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -329,6 +330,8 @@ public final class Workpiece {
         private static final String NEXT = "next";
         /** Client only: what the server last said of {@link #next}. */
         private Next toldNext = Next.NOTHING;
+        /** Client only: what the server last said of {@link #tool}. */
+        private List<String> toldTool = List.of();
         /** Client only: cells this client has chipped and the server has not yet confirmed, with when. Client thread. */
         private final java.util.Map<Integer, Long> predicted = new java.util.HashMap<>();
         /** The changes since the last update packet was built (the server's half): sent beside the whole grid. */
@@ -401,6 +404,30 @@ public final class Workpiece {
             if (level != null && level.isClientSide()) return toldNext;
             final Engine engine = Stint.engine();
             return engine == null ? Next.NOTHING : Next.of(!from.isEmpty(), used, work == null && grid.solidCount() == grid.size(), () -> engine.takes(this));
+        }
+
+        /**
+         * What that right-click asks of the hand (0.24.0), for the words beside it: rules as text ({@link HandRule}),
+         * none when any stack will do. On a client, as last told.
+         */
+        public List<String> tool() {
+            if (level != null && level.isClientSide()) return toldTool;
+            final Engine engine = Stint.engine();
+            return engine == null || next() == Next.NOTHING ? List.of() : engine.tool(this);
+        }
+
+        /** Server: what clients are told of it beside its cells. */
+        private void tell(final CompoundTag tag) {
+            tag.putBoolean(LIFTABLE, liftable());
+            tag.putByte(NEXT, (byte) next().ordinal());
+            HandRule.put(tag, tool());
+        }
+
+        /** Client: what {@link #tell} wrote. */
+        private void hear(final CompoundTag tag) {
+            told = tag.getBoolean(LIFTABLE);
+            toldNext = Next.read(tag.getByte(NEXT));
+            toldTool = HandRule.get(tag);
         }
 
         /** Server: it did not go after all. */
@@ -499,8 +526,7 @@ public final class Workpiece {
             from = tag.contains(FROM) ? ItemStack.parseOptional(registries, tag.getCompound(FROM)) : ItemStack.EMPTY;
             used = tag.getBoolean(USED);
             work = tag.contains(WORK, Tag.TAG_COMPOUND) ? tag.getCompound(WORK).copy() : null;
-            told = tag.getBoolean(LIFTABLE);
-            toldNext = Next.read(tag.getByte(NEXT));
+            hear(tag);
             final Tag t = tag.get("cells");
             if (t == null) return;
             CellGrid.CODEC.parse(NbtOps.INSTANCE, t).resultOrPartial(e -> LOG.warn("Stint: a workpiece's cells at {} did not read ({}); it reads as whole", worldPosition, e))
@@ -525,8 +551,7 @@ public final class Workpiece {
             tag.remove(FROM);
             tag.remove(USED);
             tag.remove(WORK);
-            tag.putBoolean(LIFTABLE, liftable());
-            tag.putByte(NEXT, (byte) next().ordinal());
+            tell(tag);
             return tag;
         }
 
@@ -544,8 +569,7 @@ public final class Workpiece {
             for (final CellChanges c : recent) CellChanges.CODEC.encodeStart(NbtOps.INSTANCE, c).ifSuccess(list::add);
             recent.clear();
             tag.put("changes", list);
-            tag.putBoolean(LIFTABLE, liftable());
-            tag.putByte(NEXT, (byte) next().ordinal());
+            tell(tag);
             return tag;
         }
 
@@ -557,8 +581,7 @@ public final class Workpiece {
         @Override
         public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket pkt, final HolderLookup.Provider registries) {
             final CompoundTag tag = pkt.getTag();
-            told = tag.getBoolean(LIFTABLE);
-            toldNext = Next.read(tag.getByte(NEXT));
+            hear(tag);
             final List<CellChanges> changes = new ArrayList<>();
             for (final Tag t : tag.getList("changes", Tag.TAG_COMPOUND)) CellChanges.CODEC.parse(NbtOps.INSTANCE, t).result().ifPresent(changes::add);
             final Tag whole = tag.get("cells");

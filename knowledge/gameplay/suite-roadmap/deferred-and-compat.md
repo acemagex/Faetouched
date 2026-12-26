@@ -23,7 +23,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 
 | Mod | Deferred Features & Triggering Consumer |
 |---|---|
-| **Heddle (`0.28.0`)** | Station hold & station-stint contract (Phase 4); rooms & spatial fields (Phase 4 Iron Shadow / seasoning sheds); Better Combat stand-down switch (first knack on a Better Combat weapon); `H-C7` block placement as player; combat notice (second combat-event mod); rule-watch client sync; chunked `SyncChannel` > 1 MB. |
+| **Heddle (`0.29.0`)** | Station hold & station-stint contract (Phase 4); rooms & spatial fields (Phase 4 Iron Shadow / seasoning sheds); Better Combat stand-down switch (first knack on a Better Combat weapon); `H-C7` block placement as player; combat notice (second combat-event mod); rule-watch client sync; chunked `SyncChannel` > 1 MB. |
 | **Qualia (`0.11.2`)** | Placed non-suite blocks as carriers (Phase 3a/3b); MBD2 recipe condition running arbitrary Heddle rules; Create filter/gauge & Tailor carry hooks (Create compat mod); GeckoLib entity tint/overlay compat; Curios effect slots; item tinting; JEI plugin; time-varying item qualia (Phase 3b/4). |
 | **Knack (`0.4.4`)** | Survival knack acquisition loop (Enchanter script/outcomes); Enchantment Ledger & vanilla enchanting retirement ([Enchanting & Mining](../enchanting-and-mining.md)); worn/nested-part knack resolution ([Haft and Helm](haft-and-helm.md)); balance/feel pass on `Momentum` & `Surge`. *(Retired: `Tempo` archived in `suite/archive/tempo/`; `Sequenced` & `Astral` mining deprecated 2026-12-20.)* |
 | **Stint (`0.13.2`)** | Entity-mounted carving (felled logs); dedicated tracing station block & `TraceView` 6-side zoomed camera layer; station target kind (Phase 4); `B-236` vein sounding + plug-and-feather wedges; `B-238` blacksmithing stints; remaining third-party vein block-remover audits. |
@@ -36,7 +36,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 
 Per settled compatibility policy: KubeJS, EMI, Jade, Curios, Photon, GeckoLib, and FTB Teams stay optional hooks inside each suite mod; **separate compatibility mods** exist only where version-pinned mixins or hard hooks touch a large external mod.
 
-**Two exceptions, by the author's choice (2026-12-25). The first: the spell system requires Photon.** "The spell system, breaking initial intention, should use photon as a required dependency." So Cantrip gives up standing without it, on clients and servers alike; the entry comes with [the player for spell files](../../technical/photon-effects.md). For Heddle, and so for every mod that isn't about spells, Photon stays optional. The second: the planned editor for spell effects is a mod of its own that extends Photon's, so it requires Photon and LDLib2, and has GPL-3.0 as its licence where the suite has MIT.
+**Two exceptions, by the author's choice (2026-12-25). The first: the spell system requires Photon.** "The spell system, breaking initial intention, should use photon as a required dependency." So Cantrip gives up standing without it, on clients and servers alike, from its 0.17.0 ([the design](../../technical/photon-effects.md)). For Heddle, and so for every mod that isn't about spells, Photon stays optional. The second: the planned editor for spell effects is a mod of its own that extends Photon's, so it requires Photon and LDLib2, and has GPL-3.0 as its licence where the suite has MIT.
 
 The compatibility mods:
 

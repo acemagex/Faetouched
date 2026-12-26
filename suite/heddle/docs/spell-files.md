@@ -9,12 +9,13 @@ covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/effect/SpellColour.java
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/effect/SpellEffects.java
   - suite/heddle/src/main/java/dev/acemagex/heddle/compat/photon/client/PhotonSpells.java
+  - suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SpellFiles.java
 depends_on:
   - suite/heddle/docs/effect-files.md
 ---
 # Spell files
 
-A spell file is one spell's effects, made in Photon: `assets/<namespace>/heddle_effects/<path>.spellfx`. It is a project of Photon's editor saved as text (SNBT), with two elements of its own, and Heddle plays it in Photon. **The editor that writes these elements is not built yet**; Photon's own editor doesn't know them, and loses them when it saves. Layers, which need no Photon, are in [effect-files.md](effect-files.md).
+A spell file is one spell's effects, made in Photon: `assets/<namespace>/heddle_effects/<path>.spellfx`. It is a project of Photon's editor saved as text (SNBT), with two elements of its own, and Heddle plays it in Photon. **The editor that writes them is [Gobo](../../gobo/README.md)**; without it Photon's own editor doesn't know the two elements, and loses them when it saves. A game that only plays spells needs no Gobo. Layers, which need no Photon, are in [effect-files.md](effect-files.md).
 
 ## What is in it
 
@@ -39,10 +40,11 @@ A spell file is one spell's effects, made in Photon: `assets/<namespace>/heddle_
 
 ## How it plays
 
-- **By ID, as a layered file:** `x:firebolt/impact` plays the `impact` of `x/heddle_effects/firebolt.spellfx`. A plain effect file under the very ID goes first, then the spell file, then a layered file of the same name. One file answers for the whole spell: a moment it leaves out shows nothing, and no word is said.
+- **By ID, as a layered file:** `x:firebolt/impact` plays the `impact` of `x/heddle_effects/firebolt.spellfx`. A plain effect file under the very ID goes first, then the spell file, then a layered file of the same name. One file answers for the whole spell: a moment it leaves out, or has empty, shows nothing, and no word is said. A file in which every moment is empty can't be played.
 - **`charge`, `flight` and `linger`** are held for as long as the caller says, and `fade` follows by itself after the `linger`, or after the `impact` where there is no `linger`. What is in the air at the end lives out its life, for 20 seconds at most: Photon would keep a sprite that a file has frozen for ever.
 - **A `charge` with a `length`** is played faster or slower, so that it is full as the wind-up ends.
 - **Timeline tracks** go with the moment of the object they move, in a control track each clip by its own object. A sound, a post effect or a signal moves none, so it lies in a track group named after its moment, which the file must have.
+- **Far from the world's origin** it stands exactly where the caller says, and moves without a jitter: Photon 2.2.14, the least that Heddle takes, gives each effect an origin of its own there.
 - **After a resource reload,** which throws every particle away, a held moment begins again.
 - `photon_colour` has no say over spell files.
 
@@ -60,7 +62,7 @@ A spell never shows nothing without a word. In place of a moment that can't be p
 
 While files are read live, one that was read before and can't be now plays on in its last good form, and the chat says why.
 
-**What a spell file may not hold:** an object under no Spell moment; two Spell moments for one moment, or one under another object; another effect placed inside it, also in a sub-emitter, since that would play past the spell's colours; anything that points at an object of another moment; a track that moves the whole project; sections or a release point of the timeline, which belong to the whole project. What is switched off or muted counts as not there.
+**What a spell file may not hold:** an object under no Spell moment; two Spell moments for one moment, or one under another object; another effect placed inside it, also in a sub-emitter, since that would play past the spell's colours; anything that points at an object of another moment; a track that moves the whole project; sections or a release point of the timeline, which belong to the whole project. What is switched off or muted counts as not there, and so does a moment that holds nothing else.
 
 ## Making and looking
 
@@ -70,4 +72,6 @@ The commands of [effect-files.md](effect-files.md) work for both kinds: `/heddle
 
 ## For code
 
-Nothing changes for a caller: `EffectCall` with the gem's colour and `withSecond` for the wood's, a timed `EffectRun` for what lasts. `SpellFile` and `SpellColour` read and colour a file without Photon, and are tested so. Only `compat/photon/client/PhotonSpells` names Photon's and LDLib2's classes; what it throws ends in `SpellEffects`. What Photon throws **while** it plays comes from the game's own particle engine and stops the game, as for any particle.
+**An editor of spell files** asks `HeddleClientApi.spellFiles()` (`SpellFiles`, 0.29.0), so that it warns of what a cast would be refused for and shows the colours a cast is given: `parse` a text, `refusal` and `unread` of a project, `colour` in place of every Spell colour, the `folders` that are read live, and `readLive` to begin.
+
+Nothing changes for a caller of effects: `EffectCall` with the gem's colour and `withSecond` for the wood's, a timed `EffectRun` for what lasts. `SpellFile` and `SpellColour` read and colour a file without Photon, and are tested so. Only `compat/photon/client/PhotonSpells` names Photon's and LDLib2's classes; what it throws ends in `SpellEffects`. What Photon throws **while** it plays comes from the game's own particle engine and stops the game, as for any particle.

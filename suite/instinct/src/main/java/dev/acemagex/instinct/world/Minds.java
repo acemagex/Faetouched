@@ -2,6 +2,7 @@ package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.api.InstinctApi;
+import dev.acemagex.instinct.way.Share;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -29,6 +30,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -49,8 +52,13 @@ import org.slf4j.Logger;
 public final class Minds {
     private static final Logger LOG = LogUtils.getLogger();
 
+    /** Looks for a way in one tick, by all creatures together: past that the next waits a tick. A placeholder. */
+    static final int WAYS = 5;
+
     private final Supplier<AttachmentType<Kept>> kept;
+    final Share ways = new Share(WAYS);
     public final Trees trees = new Trees(this::loaded);
+    final Packs packs;
     /** Types already told of: thinking with the game's Brain, or with goals nothing holds still. */
     private final Set<EntityType<?>> told = new HashSet<>();
     private boolean again;
@@ -62,12 +70,20 @@ public final class Minds {
     public Minds(final Supplier<AttachmentType<Kept>> kept, final Supplier<AttachmentType<Look>> looks) {
         this.kept = kept;
         this.looks = looks;
+        packs = new Packs(ways, trees, kept);
     }
 
     public void register(final IEventBus bus) {
         bus.addListener(AddReloadListenerEvent.class, e -> {
             trees.registries = e.getServerResources().getRegistryLookup();
             e.addListener(trees);
+        });
+        // who was called in does not come back with its land: whoever called it may call again
+        bus.addListener(EventPriority.HIGHEST, false, EntityJoinLevelEvent.class, e -> {
+            if (!e.loadedFromDisk() || !e.getEntity().hasData(kept) || e.getEntity().getData(kept).summoner == null) return;
+            if (e.getEntity() instanceof Mob mob && Summons.owned(mob)) return;
+            e.getEntity().discard(); // out of its seat too: what it rode counts it as a rider already
+            e.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, e -> {
             if (e.getEntity() instanceof Mob mob && !e.getLevel().isClientSide()) join(mob);
@@ -77,37 +93,54 @@ public final class Minds {
         });
         bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
             final Life life = of(e.getEntity());
-            if (life != null) life.end("it died");
+            if (life == null) return;
+            life.end("it died"); // its turn ends with its tasks, and then it is gone from its group
+            packs.gone(life, true);
         });
         bus.addListener(LivingDamageEvent.Post.class, e -> {
             final Life life = of(e.getEntity());
-            if (life != null && e.getNewDamage() > 0) life.hurt();
+            if (life != null && e.getNewDamage() > 0) {
+                life.hurt();
+                if (e.getSource().getEntity() != null && e.getSource().getEntity() == life.grip.who()) life.grip.dealt(e.getNewDamage());
+            }
         });
         bus.addListener(LivingIncomingDamageEvent.class, e -> {
             final Life life = of(e.getEntity());
             if (life != null && life.holds("untouchable") && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setCanceled(true);
             // its eyes stay where they are when its box is low: under a roof that its box fits, it is not walled in
-            if (e.getSource().is(DamageTypes.IN_WALL) && Look.low(e.getEntity(), looks)) e.setCanceled(true);
+            if (e.getSource().is(DamageTypes.IN_WALL) && (Look.low(e.getEntity(), looks) || holder(e.getEntity()) != null)) e.setCanceled(true);
         });
         bus.addListener(EntityTickEvent.Post.class, e -> {
             Look.lay(e.getEntity(), looks); // on both sides
             final Life life = e.getEntity().level().isClientSide() ? null : of(e.getEntity());
-            if (life != null) life.moved();
+            if (life == null) return;
+            life.moved();
+            Summons.go(life, this);
         });
         bus.addListener(EntityMountEvent.class, Minds.this::onMount);
+        // the game saves what a player rides with them, and takes it out of the world as they leave
+        bus.addListener(EventPriority.HIGHEST, false, PlayerEvent.PlayerLoggedOutEvent.class, e -> free(e.getEntity()));
+        bus.addListener(ServerStoppingEvent.class, e -> e.getServer().getPlayerList().getPlayers().forEach(this::free));
         bus.addListener(ServerTickEvent.Pre.class, e -> {
+            ways.turn();
             if (again) bind(e.getServer());
             if (!arrived.isEmpty()) {
                 final List<Mob> now = List.copyOf(arrived);
                 arrived.clear();
                 now.forEach(this::settleIn);
             }
+            packs.tick(e.getServer().getTickCount());
         });
         bus.addListener(ServerTickEvent.Post.class, e -> Cost.turn());
-        bus.addListener(ServerAboutToStartEvent.class, e -> Cost.reset());
+        bus.addListener(ServerAboutToStartEvent.class, e -> {
+            Cost.reset();
+            packs.files(trees.groups()); // the first files are read before there is a server to bind
+        });
         bus.addListener(ServerStoppedEvent.class, e -> {
             again = false;
             arrived.clear();
+            ways.clear();
+            packs.clear();
             trees.clear();
         });
     }
@@ -169,6 +202,17 @@ public final class Minds {
             }
 
             @Override
+            public void crosses(final String type, @Nullable final InstinctApi.Look look, @Nullable final InstinctApi.Move move) {
+                Crossings.set(type, look, move);
+            }
+
+            @Override
+            public String leader(final Entity creature) {
+                final Life life = of(creature);
+                return life == null || life.member == null ? null : life.member.leader();
+            }
+
+            @Override
             public boolean boxed(final Entity e) {
                 return e.hasData(looks) && e.getData(looks).high > 0;
             }
@@ -177,9 +221,22 @@ public final class Minds {
 
     /** The game takes MOVE and LOOK from every goal while a mob rides, and JUMP in a boat: the mind's goal would stop. */
     private void onMount(final EntityMountEvent e) {
-        if (!e.isMounting() || e.getLevel().isClientSide()) return;
+        if (e.getLevel().isClientSide()) return;
+        if (e.isDismounting()) return;
         if (of(e.getEntityBeingMounted()) != null && e.getEntityMounting() instanceof Mob) e.setCanceled(true);
         if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);
+    }
+
+    /** Who holds them in its hand, or null. */
+    @Nullable
+    private Life holder(final Entity e) {
+        final Life by = e.isPassenger() ? of(e.getRootVehicle()) : null;
+        return by != null && by.grip.who() == e ? by : null;
+    }
+
+    private void free(final Entity e) {
+        final Life by = holder(e);
+        if (by != null) by.grip.leaves();
     }
 
     // ---- joining and leaving ----
@@ -196,8 +253,9 @@ public final class Minds {
         }
         release(mob); // one that left a level and joined again still has the goals of its last life
         final Kept k = mob.getData(kept.get());
-        k.life = new Life(mob, k, grown, looks);
+        k.life = new Life(mob, k, grown, looks, ways);
         arrived.add(mob);
+        packs.add(k.life);
         first(mob.goalSelector, new Hush(k.life));
         mob.goalSelector.addGoal(Integer.MIN_VALUE, new MindGoal(k.life));
         first(mob.targetSelector, new Hush(k.life));
@@ -215,7 +273,11 @@ public final class Minds {
     private void settleIn(final Mob mob) {
         final Life life = of(mob);
         if (life == null || mob.isRemoved()) return;
-        for (final Entity rider : List.copyOf(mob.getPassengers())) if (rider instanceof Mob) rider.stopRiding();
+        life.kept.up(mob);
+        for (final Entity rider : List.copyOf(mob.getPassengers())) {
+            if (Grip.seat(rider)) rider.discard(); // whoever sat there was in its hand as the world was last saved
+            else if (rider instanceof Mob) rider.stopRiding();
+        }
         if (mob.getVehicle() instanceof Boat) mob.stopRiding();
         final Kept k = life.kept;
         if (k.loaded && life.grown.tree().fresh) {
@@ -234,7 +296,9 @@ public final class Minds {
 
     private void leave(final Mob mob) {
         final Life life = of(mob);
-        if (life != null) life.leave();
+        if (life == null) return;
+        life.leave();
+        packs.gone(life, false);
     }
 
     /** Its own goals have run and shall no more: each is stopped, and the mind's take their flags at the next look. */
@@ -266,6 +330,12 @@ public final class Minds {
 
     // ---- files loaded anew ----
 
+    /** Whether creatures hunt together; without it each hunts as one that has no group. */
+    void groups(final boolean on) {
+        packs.let(on);
+        again |= on;
+    }
+
     private void loaded() {
         again = ServerLifecycleHooks.getCurrentServer() != null;
         told.clear();
@@ -273,6 +343,7 @@ public final class Minds {
 
     private void bind(final MinecraftServer server) {
         again = false;
+        packs.files(trees.groups());
         for (final ServerLevel level : server.getAllLevels()) {
             final List<Mob> mobs = new ArrayList<>();
             for (final Entity e : level.getAllEntities()) if (e instanceof Mob mob && mob.isAlive()) mobs.add(mob);
@@ -287,9 +358,14 @@ public final class Minds {
             if (next != null) begin(mob, next);
         } else if (next == null) {
             life.leave(); // what lasts is kept: the files may come back
+            life.kept.up(mob);
+            packs.gone(life, false);
             life.show();
             release(mob);
-        } else if (!next.same(life.grown)) life.reload(next);
+        } else {
+            if (!next.same(life.grown)) life.reload(next);
+            packs.add(life);
+        }
     }
 
     // ---- the goals ----
@@ -335,6 +411,7 @@ public final class Minds {
         public void tick() {
             if (life.kept.life == null) {
                 life.back();
+                packs.add(life);
                 again = true; // its files may have changed meanwhile
             }
             life.tick();

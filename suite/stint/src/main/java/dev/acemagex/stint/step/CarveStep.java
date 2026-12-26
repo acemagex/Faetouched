@@ -268,6 +268,12 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
 
     public static final PropPose POSE = PropPose.DEFAULT;
 
+    /** 0.24.0, as the author decided on 2026-12-25: a cut is made with the right tool in hand, every one of them. */
+    @Override
+    public boolean handAtEveryAct() {
+        return true;
+    }
+
     /**
      * Where a workpiece's grid stands: a single one's as any grid; a tall one's on its lower block's own top, let down a
      * block. Heddle measures a hit's reach at the anchor's face, and from the floor under a two-block log the hits on its

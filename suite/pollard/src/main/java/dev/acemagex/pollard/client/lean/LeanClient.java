@@ -10,6 +10,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -38,6 +39,7 @@ public final class LeanClient {
         container.registerConfig(ModConfig.Type.CLIENT, SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(() -> Leaning.INSTANCE.begin(LEANING.get())));
+        modBus.addListener(FMLLoadCompleteEvent.class, e -> e.enqueueWork(SeenAgain::tell));
         modBus.addListener(ModConfigEvent.Reloading.class, e -> {
             if (e.getConfig().getSpec() == SPEC && Leaning.INSTANCE.want(LEANING.get())) Minecraft.getInstance().execute(LeanClient::drawAnew);
         });

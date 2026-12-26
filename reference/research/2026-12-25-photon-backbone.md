@@ -126,5 +126,24 @@ Read in Heddle 0.27.0 and Cantrip 0.15.0, after the author made Photon a require
 - Photon beside Immersive Portals, Distant Horizons and Vivecraft; more than one player; other shader packs than Complementary Reimagined r5.6.1.
 - The whole pack: the proof's client holds only Photon, LDLib2, Heddle, Sodium and Iris, and an empty world.
 - What a light, a trail or a beam costs, and many small emitters in place of four large ones. Photon's config grants the shadows of its lights up to 2 ms (`voxel_budget_ms`).
-- Effects by day. The editor under a real hand: the test sent its presses straight to the dropdown and its rows.
-- Whether an update to 2.2.14 changes any of this.
+- Effects by day. The editor under a real hand: the test sent its presses straight to buttons, the dropdown and its rows. An object dragged onto a moment, a file picked in the Open window, copy and paste of our two elements, and the editor in a window of its own were only read in the code.
+- Whether a post effect made in Photon's editor keeps all its settings when saved. As the editor opens, LDLib2 warns that the values of `PassSize` and `PassSource` in Photon's post-effect graph "will not persist" (seen with 2.2.13 and 2.2.14).
+- With Photon 2.2.14: the costs of section 5 again, trails with its new sampling between ticks, and a spell file saved by 2.2.13 in its editor.
+
+# 8. Photon 2.2.14 and LDLib2 2.2.52 (2026-12-25)
+
+Read by comparing each jar's classes with the version before, and in Photon's source of 2.2.14 (commit 09fef42):
+
+- **Nothing that we name is gone.** Photon lost one class and two methods, inside its trails and its particle emitter, and LDLib2 nothing. The form of a saved effect stays 10.
+- **Each effect has an origin of its own** 4,096 blocks or more from the world's, in steps of 4,096, and is worked out around it. `updatePos` still takes a place as floats, 1/32 of a block apart at 300,000 blocks. Only `setWorldPosition` is exact, so Heddle 0.28.1 calls that one.
+- **An object from another mod holds its whole effect at the world's origin,** as before, unless its class overrides `shiftFxSpace`. The spell editor's Spell moment must, or its preview and Photon's own commands are less exact far out. Heddle hands Photon none of ours.
+
+**Seen** in the small client (NeoForge 21.1.268, Heddle 0.28.1; 103 checks, all held): the editor, the cast and the player as before; a flight 300,000 blocks out, off by nothing where a float would be off by 0.014; the gas vent of Multiblocked2 21.1.3 read from its file, turned by Create's shaft and drawn, its own screen, and its editor. With Photon's KilaGraph 21.1.0.20 beside Multiblocked2's 21.1.0.16 the game loads the newer. On GitHub, Cantrip's and Heddle's server rows passed with the same jars.
+
+# 9. The editor as a mod of its own (Gobo 0.1.0, Heddle 0.29.0; 2026-12-26)
+
+**Seen** in the small client (NeoForge 21.1.268, Photon 2.2.14, LDLib2 2.2.52; 133 checks, all held): the whole way from `/gobo new` to a changed file in the next cast, tabs, undo, the questions before a file is replaced, and the two kinds of file that it refuses to open. The player's scene held with it, up to the flight 300,000 blocks out.
+
+- **LDLib2 ticks only what is in view.** In the run before, our panel was a tab behind the hierarchy, and stood still: six checks failed on it. It lies under the hierarchy since.
+- **The editor of 2.2.14 opens and saves a spell file whole:** what it saves reads back the same, and saving again writes the same text.
+- **A refusal costs nothing:** a name with no file, a file from a newer Photon and one with something unknown in it each gave the plain mark and a line in the chat, and the game went on.

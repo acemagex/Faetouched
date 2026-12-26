@@ -168,6 +168,31 @@ class CheckerTest {
     }
 
     @Test
+    void aClipCarriesItsBodyByANumber() {
+        final String body = Creatures.text("leshy.body.json").replace("\"gore\": { \"ticks\": 24,", "\"gore\": { \"ticks\": 24, \"carries\": \"far\",");
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): clips.gore.carries must be a number of blocks a tick, 0 or more"), r.errors().toString());
+    }
+
+    @Test
+    void aBlowThatCouldNeverFallIsRefused() {
+        final String text = Creatures.text("leshy.tree.json");
+        final String back = text.replace("\"at\": \"hook\", \"until\": \"hook_end\"", "\"at\": \"hook_end\", \"until\": \"hook\"");
+        final Checker.Result r = Checker.check("leshy.tree.json", back, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? Creatures.text(n) : null);
+        assertTrue(r.errors().stream().anyMatch(e -> e.contains("comes before \"hook_end\", so it would never act")), r.errors().toString());
+        final String body = Creatures.text("leshy.body.json").replace("\"hook\": 9, \"hook_end\": 13", "\"hook\": 0, \"hook_end\": 0");
+        final Checker.Result s = Checker.check("leshy.tree.json", text, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(s.errors().stream().anyMatch(e -> e.contains("its last mark is where the clip begins")), s.errors().toString());
+    }
+
+    @Test
+    void everyRuleInAListIsLookedAt() {
+        final String text = Creatures.text("leshy.tree.json").replace("{ \"type\": \"cantrip:stun\", \"ticks\": 30 }", "[{ \"type\": \"nobody:has_this\" }]");
+        final Checker.Result r = Checker.check("leshy.tree.json", text, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? Creatures.text(n) : null);
+        assertTrue(r.warnings().stream().anyMatch(w -> w.contains(".then[1]") && w.contains("nobody:has_this")), r.warnings().toString());
+    }
+
+    @Test
     void seenARuleWhoseNameNobodyHereKnows() {
         final Json.Obj t = Creatures.raw("wisp.tree.json");
         ((Json.Obj) t.get("facts")).put("light", o("{\"type\": \"rule\", \"quantity\": {\"type\": \"faetouched:light_level\"}, \"range\": [0, 15]}"));
@@ -213,6 +238,13 @@ class CheckerTest {
         final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"steep\": { \"rise\": 6, \"within\": 8 },");
         final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
         assertTrue(r.errors().contains("body (leshy.body.json): steep must have rise, within, level and ahead, each a number of blocks"), r.errors().toString());
+    }
+
+    @Test
+    void refusedAFrontThatIsTurnedRound() {
+        final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"front\": [0.6, 0.25],");
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): front must be [from, to] in blocks aside of its middle, the second the larger"), r.errors().toString());
     }
 
     @Test

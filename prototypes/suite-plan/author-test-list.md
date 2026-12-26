@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.27.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.23.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Cantrip 0.15.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.5.0, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Faetouched Fixes 1.27.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.29.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.11.0, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.29.1, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -32,7 +32,7 @@ Known, no need to report: gas that stood in collectors from before the switch is
 
 Beside any tree with a trunk of about a block. Run `/function faetouched:try/felling`.
 
-1. Trees stand leaning a little, each its own way. Hang the plumb line on a trunk with a right-click: it shows which way and how hard.
+1. Trees stand leaning a little, each its own way, and the outline and the crosshair follow the wood you see. Hang the plumb line on a trunk with a right-click: it shows which way and how hard.
 2. Sneak and right-click the trunk with the axe on the side it leans to. Cut the notch along the two lines, then hold on the far side and let go when the trunk creaks: it falls towards the notch.
 3. Fell one against its lean: it asks for wedges first, and then falls your way too.
 4. Sneak and right-click the log with the axe: hold on limbs to take them off, then hold on the stem to cut it in two.
@@ -57,7 +57,7 @@ Run `/function faetouched:try/staff` and place what it gives you.
 3. Follow the line on the study: you learn a spell.
 4. At the workstation, cut the raw gem, set it and attune the staff. Then cast.
 
-Known: shapes, recipes and the spell are placeholders. Carving still goes on with an empty hand; the next Stint needs the tool for every chip.
+Known: shapes, recipes and the spell are placeholders. Every chip now needs the carving tool in hand.
 
 ### NN. A garden, from staking to harvest (Trellis)
 
@@ -85,6 +85,38 @@ Run `/vein ear tin`: a tin vein grows above your head. Tap it with the left butt
 
 **Choose:** should every stone tin vein work like this from now on? A. Yes. B. Not yet, and say what is missing.
 
+### QQ. The Leshy hunts with its hounds (Instinct)
+
+On open ground with a few trees or hills, in survival. Run `/leshy spawn`.
+
+1. As it begins to hunt it stands up and howls, and a little over a second later three hounds come: from behind something near, running in from farther off, or, where nothing hides them, up out of the ground.
+2. Get away over ledges and gaps: it climbs and leaps after you by itself.
+3. When it grabs you, your view is turned to it. Then it throws you.
+4. Get out of its reach until the hunt is over (about ten seconds without seeing you): the hounds run off.
+
+Known: every look, sound and number is a placeholder. A hound's muzzle is dark for a moment as it comes out of the ground.
+
+### RR. Tools and armour put together from pieces (Haft and Helm)
+
+Run `/haftandhelm kit pieces`, `/haftandhelm kit armour` and `/haftandhelm kit cloth`, and place the mending bench.
+
+1. Lay a pickaxe head, a handle and a wedge on the bench, in any order: they become a pickaxe. Flint takes it apart again.
+2. Lay the doublet's cloth, a lining and string on it: they become a doublet. A plate or mail goes over it.
+3. Take the lining out with a stick, and put a dyed one in: the doublet says in its tooltip what it gives now.
+4. Wear a doublet through a few fights or falls: its parts wear one by one, and what is worn can be mended on the bench.
+
+Known: no recipes yet, all looks are placeholders, and garments for legs and feet are not made yet.
+
+### SS. The spell effects editor (Gobo)
+
+Run `/gobo new mypack:sparks`.
+
+1. The editor opens with a spell of six moments. Put an effect under one of them, and give it the colour "Gem or wood".
+2. The panel "Spell" under the list says whether the game can play it, and plays one moment alone.
+3. Save, close, and open it again with `/gobo open mypack:sparks`: it is as you left it.
+
+Known: what isn't saved is lost if you close the game, or die, with the editor minimised.
+
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
@@ -99,10 +131,7 @@ Each arrives as one pass.
 
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
-- **Mending with gold, once more:** the seam lies on the haft without flickering. (Haft and Helm)
-- **The Leshy's gore with a stun:** after the hunt. (Cantrip 0.6.0)
 - **Placing a workpiece and taking it back in survival.** (Stint 0.14.0)
-- **The Leshy's ledge climb:** its clips are made and wait for Instinct, which gives it the way up. (B-224)
 - **The chiselled vein's last checks** change nothing you see. (B-206)
 
 ## Only if you switch far land on

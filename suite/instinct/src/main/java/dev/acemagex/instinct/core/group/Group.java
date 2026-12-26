@@ -24,7 +24,7 @@ public final class Group {
     /** An attack's weight that fills any room, and needs it empty. */
     public static final double ALL = Double.POSITIVE_INFINITY;
 
-    private static final List<String> TOP = List.of("format", "says", "leads", "members", "room", "between", "pause", "begin_within", "openings", "places", "parts", "keep_part", "disorder", "calls");
+    private static final List<String> TOP = List.of("format", "says", "leads", "together", "members", "room", "between", "pause", "begin_within", "openings", "places", "parts", "keep_part", "disorder", "calls");
     private static final Pattern ID = Pattern.compile("^[a-z0-9_.-]+:[a-z0-9_./-]+$");
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9_]*$");
 
@@ -45,6 +45,8 @@ public final class Group {
     }
 
     String leads;
+    double together;
+    double heard = 16;
     final Map<String, Map<String, Attack>> members = new LinkedHashMap<>();
     double room;
     double roomAngry;
@@ -71,6 +73,16 @@ public final class Group {
     /** The kind of creature that leads, or null: then the first to join does. */
     public String leads() {
         return leads;
+    }
+
+    /** Blocks from the leader within which one joins it. */
+    public double together() {
+        return together;
+    }
+
+    /** Blocks at which its calls can still be heard. */
+    public double heard() {
+        return heard;
     }
 
     /** The kinds of creature that may belong to it. */
@@ -168,6 +180,7 @@ public final class Group {
             keys(raw, "the file", TOP);
             if (!Double.valueOf(1).equals(raw.get("format"))) err("format", "must be 1");
             if (!(raw.get("says") instanceof String s) || s.isEmpty()) err("says", "is missing: one line in plain words");
+            g.together = number(raw, "together", "", 1, 128);
             members(raw);
             times(raw);
             parts(raw);
@@ -289,8 +302,10 @@ public final class Group {
         void calls(final Json.Obj raw) {
             final List<String> allowed = new ArrayList<>(CALLS);
             allowed.add("answer_after");
+            allowed.add("heard");
             final Json.Obj c = obj(raw, "calls", "calls", allowed);
             for (final String n : CALLS) if (c.containsKey(n)) g.calls.put(n, id(c.get(n), "calls." + n));
+            if (c.containsKey("heard")) g.heard = number(c, "heard", "calls", 1, 256);
             g.answers = c.containsKey("answer") || c.containsKey("answer_after") ? span(c, "answer_after", "calls") : new Span(0, 0);
         }
     }

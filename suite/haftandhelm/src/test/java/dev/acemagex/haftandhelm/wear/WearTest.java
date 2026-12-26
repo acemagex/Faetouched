@@ -7,11 +7,13 @@ import com.mojang.serialization.JsonOps;
 import dev.acemagex.haftandhelm.TestEnv;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Cause;
+import dev.acemagex.haftandhelm.data.Symptoms;
 import dev.acemagex.haftandhelm.data.Tool;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,15 @@ class WearTest {
         assertEquals(29, edge(1e9, -1));
         assertEquals(0, edge(1, -5));
         assertEquals(3, edge(3, Double.NaN));
+    }
+
+    /** So a part mended to new, or taken off, leaves no trace that would keep two like stacks apart. */
+    @Test
+    void aPartAsNewIsNotKept() {
+        final Wear worn = Wear.NONE.with("edge", worn(3)).with("haft", worn(0));
+        assertEquals(Map.of("edge", worn(3)), worn.parts());
+        assertEquals(Wear.NONE, worn.without("edge"));
+        assertEquals(Wear.NONE, worn.without("edge").without("gone"));
     }
 
     @Test
@@ -79,6 +90,19 @@ class WearTest {
         assertEquals(0, worn(-3).wear());
         assertEquals(0, worn(Double.NaN).wear());
         assertEquals(0, Wear.CODEC.parse(JsonOps.INSTANCE, TestEnv.json("{'edge':{}}")).getOrThrow().part("edge").wear());
+    }
+
+    @Test
+    void aPieceIsGoneOnlyWhileThePartThatHeldItHasLetGo() {
+        final Catalog c = TestEnv.catalog(line -> { },
+                "part/joint", "{'format':1,'name':'Joint','most':20,'states':[{'id':'tight','name':'tight','from':0},{'id':'off','name':'off','from':10,'symptoms':{'works':false,"
+                        + "'flies':{'piece':'top','shows':'my:head','back_to':'tight'}}}]}",
+                "part/pin", "{'format':1,'name':'Pin','most':20,'states':[{'id':'in','name':'in','from':0},{'id':'out','name':'out','from':10,'symptoms':{'flies':{'shows':'my:wedge','back_to':'in'}}}]}",
+                "tool/bow", "{'format':1,'items':'my:bow','parts':{'head':'my:joint','pin':'my:pin'}}");
+        final Tool bow = tool(c, "my:bow");
+        assertEquals(Set.of(), Symptoms.gone(bow, Wear.NONE.with("head", worn(9))));
+        assertEquals(Set.of("top"), Symptoms.gone(bow, Wear.NONE.with("head", worn(10))));
+        assertEquals(Set.of(), Symptoms.gone(bow, Wear.NONE.with("pin", worn(10))));
     }
 
     /** What is saved must also fit what is sent, or a client could never be shown the stack; and what cannot be read is as new. */

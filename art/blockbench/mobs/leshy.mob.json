@@ -54,6 +54,7 @@
       "over": {
         "loop": "animation.leshy.sprint",
         "starts": 8,
+        "notice": 12,
         "trunk": ["stomach", "upper_body"],
         "neck": ["neck", "head"],
         "arms": [
