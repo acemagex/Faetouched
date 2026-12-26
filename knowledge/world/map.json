@@ -856,17 +856,32 @@
       "depends_on": [],
       "relates_to": []
     },
+    "knowledge/gameplay/lobby-trials.md": {
+      "id": "knowledge/gameplay/lobby-trials.md",
+      "title": "The Lobby World: What the Trials Showed",
+      "summary": "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-26",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/lobby-world.md"
+      ]
+    },
     "knowledge/gameplay/lobby-world.md": {
       "id": "knowledge/gameplay/lobby-world.md",
       "title": "The Lobby World",
       "summary": "A walkable fae castle in place of the title menu, running beside the world that loads. Chosen: the lobby's server in a process of its own, with an off switch.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "depth": 1,
       "covers": [],
       "depends_on": [],
       "relates_to": [
+        "knowledge/gameplay/lobby-trials.md",
         "knowledge/ideas.md"
       ]
     },
