@@ -57,6 +57,22 @@
         "knowledge/guides/tester-pack.md"
       ]
     },
+    "fixes/docs/far-land-shaders.md": {
+      "id": "fixes/docs/far-land-shaders.md",
+      "title": "Faetouched Fixes: Shaders beside Distant Horizons",
+      "summary": "Chunks Fade In, while switched off, no longer makes Iris turn all shaders off beside Distant Horizons.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-25",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/chunksfadein/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
     "fixes/docs/flywheel-helpers.md": {
       "id": "fixes/docs/flywheel-helpers.md",
       "title": "Faetouched Fixes: Flywheel's Helper Threads",
@@ -97,7 +113,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.27.0): 20 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.28.0): 21 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-25",
@@ -3469,8 +3485,8 @@
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
-        "minecraft/config/streamsreflowing-client.properties",
-        "minecraft/config/streamsreflowing.properties"
+        "minecraft/config/reflowing-client.properties",
+        "minecraft/config/reflowing.properties"
       ],
       "depends_on": [],
       "relates_to": []

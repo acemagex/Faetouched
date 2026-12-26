@@ -39,7 +39,7 @@
 
 ## Faetouched Fixes Router
 
-- `fixes/docs/index.md` (router, 6 KB): Router and status matrix for Faetouched Fixes (1.27.0): 20 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 6 KB): Router and status matrix for Faetouched Fixes (1.28.0): 21 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
@@ -103,7 +103,7 @@
 
 - `knowledge/technical/mods/worldgen/index.md` (router, 2 KB): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
 
-- `knowledge/technical/mods/performance/index.md` (router, 5 KB): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
+- `knowledge/technical/mods/performance/index.md` (router, 6 KB): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 
 - `knowledge/technical/mods/mobs-and-combat/index.md` (router, 1 KB): Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).
 
