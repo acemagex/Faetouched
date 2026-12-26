@@ -80,7 +80,7 @@ When the client starts, all of it is tried on one block. **If another mod keeps 
 - `client/mixin/PickMixin` sits in the game's own look for the crosshair, and `client/lean/SeenPick` puts its hit right. It asks the blocks the ray passes and the eight beside each, for no part goes farther than a block, each with the ray moved back by as much as the block is seen beside its place.
 - **The hit that goes out is an ordinary one:** the block, the side, and the place on the block as it stands. The server knows nothing of the lean.
 - **No hand reaches farther.** Both the place that is seen and the block as it stands must be within reach. High on a hard lean this costs up to a block of reach on the side the tree leans to.
-- **Whether a creature is nearer** goes by the place that is seen. Cut Through looks on for creatures with a ray of its own, past what one can walk through; wood that is seen hides them from it too. `PickMixin` comes after it, whichever loads first.
+- **Whether a creature is nearer** goes by the place that is seen. Cut Through looks on for creatures with a ray of its own, past what one can walk through; so where a creature is found, one more look asks whether wood is seen before it. `PickMixin` comes after it, whichever loads first.
 - **With the head inside seen wood,** as on a ladder on the side the tree leans to, the blocks are found and outlined where they stand. Leaves only seen round the head are looked through.
 - `OutlineMixin` slants the outline with the wood, and `ChipsMixin` moves the chips that fly. The cracks are drawn with the block's own model and so go along.
 

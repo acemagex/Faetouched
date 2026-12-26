@@ -58,9 +58,9 @@ public final class SeenPick {
 
     /** Whether {@link #stands} is at work: without it a hit would go out with the place where the block is seen. */
     private static boolean answered;
-    /** What the look that is under way, or the last one, found on a tree as it is seen. */
+    /** What the look that is under way, or the last one, gave the game; none where blocks are drawn as they stand. */
     @Nullable
-    private static Hit last;
+    private static HitResult given;
 
     private SeenPick() {
     }
@@ -69,32 +69,28 @@ public final class SeenPick {
 
     /** What is looked at, by the place where it is seen: the game's own hit, but where a tree that leans has a say. */
     public static HitResult seen(final HitResult own, final Entity who, final double reach, final float partial, final boolean fluids) {
-        last = null;
+        given = null;
         if (!answered || !Leaning.INSTANCE.shown()) return own;
         final Vec3 eye = who.getEyePosition(partial);
         final ClipContext ray = new ClipContext(eye, eye.add(who.getViewVector(partial).scale(reach)), ClipContext.Block.OUTLINE,
                 fluids ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, who);
-        final HitResult seen = of(who.level(), ray, own, Leaning.INSTANCE);
-        if (seen instanceof final Hit hit) last = hit;
-        return seen;
+        given = of(who.level(), ray, own, Leaning.INSTANCE);
+        return given;
     }
 
     /** What the game goes by from here on: the hit on the block as it stands, if a hand reaches that too. */
     public static HitResult stands(final HitResult found, final Entity who, final double reach, final float partial) {
         answered = true;
+        if (given == null) return found;
         final Vec3 eye = who.getEyePosition(partial);
-        return stands(last != null && stops(last, who) ? nearer(found, last, eye) : found, eye, reach);
+        if (found.getType() != HitResult.Type.ENTITY) return stands(found, eye, reach);
+        final ClipContext way = new ClipContext(eye, found.getLocation(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who);
+        return creature(found, given, who.level(), way, Leaning.INSTANCE, reach);
     }
 
     /** Whether the crosshair is on a tree by where that is seen, so its outline belongs there too. */
     static boolean bySight() {
-        return last != null;
-    }
-
-    /** Cut Through lets a blow pass what one can walk through, such as leaves; that is not ours to change. */
-    private static boolean stops(final Hit hit, final Entity who) {
-        final BlockPos at = hit.getBlockPos();
-        return !who.level().getBlockState(at).getCollisionShape(who.level(), at, CollisionContext.of(who)).isEmpty();
+        return given instanceof Hit;
     }
 
     // ---- the pick --------------------------------------------------------------------------------------------------
@@ -115,17 +111,22 @@ public final class SeenPick {
     }
 
     /**
-     * The creature that was found, or the wood if that is seen before it. The game looks for creatures up to the wood only, but
-     * Cut Through looks on to where its own ray meets a block as it stands.
+     * The creature that was found, or what was given before if wood is seen on the way to it. The game looks for creatures up to
+     * the first thing only, but Cut Through looks on, past what one can walk through, to where its own ray meets a block as it
+     * stands.
      */
-    static HitResult nearer(final HitResult found, final HitResult seen, final Vec3 eye) {
-        final boolean hidden = found.getType() == HitResult.Type.ENTITY && seen.getLocation().distanceToSqr(eye) < found.getLocation().distanceToSqr(eye);
-        return hidden ? seen : found;
+    static HitResult creature(final HitResult found, final HitResult given, final BlockGetter level, final ClipContext way, final Trees trees, final double reach) {
+        return of(level, way, level.clip(way), trees) instanceof Hit ? reached(given, way.getFrom(), reach) : found;
     }
 
     static HitResult stands(final HitResult seen, final Vec3 eye, final double reach) {
-        if (!(seen instanceof final Hit hit)) return seen;
-        if (hit.stands.getLocation().closerThan(eye, reach) && seen.getLocation().closerThan(eye, reach)) return hit.stands;
+        return seen instanceof Hit ? reached(seen, eye, reach) : seen;
+    }
+
+    /** The hit on the block as it stands, or none, as the game has it, where a hand doesn't reach that or the place that is seen. */
+    private static HitResult reached(final HitResult seen, final Vec3 eye, final double reach) {
+        final HitResult stands = seen instanceof final Hit hit ? hit.stands : seen;
+        if (stands.getLocation().closerThan(eye, reach) && seen.getLocation().closerThan(eye, reach)) return stands;
         final Vec3 way = seen.getLocation().subtract(eye);
         return BlockHitResult.miss(seen.getLocation(), Direction.getNearest(way.x, way.y, way.z), BlockPos.containing(seen.getLocation()));
     }

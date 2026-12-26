@@ -23,6 +23,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -51,6 +52,7 @@ class SeenPickTest {
     private static BlockState wood;
     private static BlockState leaves;
     private static BlockState stone;
+    private static BlockState vine;
     /** Stands for the bark of a trunk thicker than a block, whose middle is a block of {@link #middle}. */
     private static BlockState bark;
     private static BlockState middle;
@@ -63,6 +65,7 @@ class SeenPickTest {
         wood = Blocks.OAK_LOG.defaultBlockState();
         leaves = Blocks.OAK_LEAVES.defaultBlockState();
         stone = Blocks.STONE.defaultBlockState();
+        vine = Blocks.VINE.defaultBlockState().setValue(VineBlock.SOUTH, true);
         bark = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
         middle = Blocks.SPRUCE_LOG.defaultBlockState();
     }
@@ -117,7 +120,7 @@ class SeenPickTest {
 
         @Override
         public boolean strays(final BlockState state) {
-            return solid(state) || state == leaves;
+            return solid(state) || state == leaves || state == vine;
         }
 
         @Override
@@ -129,11 +132,15 @@ class SeenPickTest {
         public Optional<Askew> seen(final BlockState state, final BlockGetter level, final BlockPos at) {
             if (!leaning) return Optional.empty();
             final double up = at.getY() - GROUND;
-            return Optional.ofNullable(bends.get(at)).map(bend -> state == leaves ? bend.whole(up + 0.5) : bend.wood(up));
+            return Optional.ofNullable(bends.get(at)).map(bend -> solid(state) ? bend.wood(up) : bend.whole(up + 0.5));
         }
 
         private ClipContext ray(final Vec3 eye, final Vec3 to) {
-            return new ClipContext(eye, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty()) {
+            return ray(eye, to, ClipContext.Block.OUTLINE);
+        }
+
+        private ClipContext ray(final Vec3 eye, final Vec3 to, final ClipContext.Block by) {
+            return new ClipContext(eye, to, by, ClipContext.Fluid.NONE, CollisionContext.empty()) {
                 @Override
                 public VoxelShape getBlockShape(final BlockState state, final BlockGetter level, final BlockPos at) {
                     if (state != bark && state != middle) return super.getBlockShape(state, level, at);
@@ -147,6 +154,11 @@ class SeenPickTest {
         private HitResult seen(final Vec3 eye, final Vec3 toward) {
             final ClipContext ray = ray(eye, eye.add(toward.subtract(eye).normalize().scale(REACH)));
             return SeenPick.of(this, ray, clip(ray), this);
+        }
+
+        /** What is struck where a creature was found that far along. */
+        private HitResult creature(final Vec3 eye, final Vec3 toward, final HitResult found) {
+            return SeenPick.creature(found, seen(eye, toward), this, ray(eye, found.getLocation(), ClipContext.Block.COLLIDER), this, REACH);
         }
 
         private BlockHitResult look(final Vec3 eye, final Vec3 toward) {
@@ -236,21 +248,40 @@ class SeenPickTest {
         is(at, Direction.WEST, world.look(west.add(0.2, 0, 0), middle(at)));
     }
 
-    /** The game looks for creatures up to the wood, but with Cut Through it looks on, past wood that leans off its place. */
+    /** The game looks for creatures up to the first thing, but with Cut Through it looks on, past wood that leans off its place. */
     @Test
     void aCreatureBehindTheWoodThatIsSeenIsNotStruck() {
         final World world = new World().tree(FOOT, 12, EAST);
         final BlockPos at = FOOT.above(8);
         final Vec3 seen = middle(at).add(EAST.at(8.5));
-        final Vec3 eye = seen.add(0, 0, -2);
-        final HitResult wood = world.seen(eye, seen);
+        final Vec3 eye = seen.add(0, 0, -2.5);
         final HitResult behind = new EntityHitResult(null, seen.add(0, 0, 0.7));
-        final HitResult before = new EntityHitResult(null, seen.add(0, 0, -0.7));
-        is(at, Direction.NORTH, (BlockHitResult) SeenPick.stands(SeenPick.nearer(behind, wood, eye), eye, REACH));
-        assertSame(before, SeenPick.stands(SeenPick.nearer(before, wood, eye), eye, REACH));
-        // what was found on no creature stays, whatever it is
-        final HitResult nothing = BlockHitResult.miss(seen.add(0, 0, 2), Direction.SOUTH, at);
-        assertSame(nothing, SeenPick.nearer(nothing, wood, eye));
+        final HitResult before = new EntityHitResult(null, seen.add(0, 0, -0.8));
+        is(at, Direction.NORTH, (BlockHitResult) world.creature(eye, seen, behind));
+        assertSame(before, world.creature(eye, seen, before));
+        // a vine on the wood, which one can walk through: it is what is looked at, and the wood behind it hides the creature still
+        world.part(at.north(), vine, EAST);
+        is(at.north(), Direction.NORTH, (BlockHitResult) world.creature(eye, seen, behind));
+        assertSame(before, world.creature(eye, seen, before));
+        // and so with what is of no tree
+        final BlockPos web = BlockPos.containing(seen.add(0, 0, -1));
+        world.put(web, Blocks.COBWEB.defaultBlockState());
+        is(web, Direction.NORTH, (BlockHitResult) world.creature(eye, seen, behind));
+        // where the trunk stands and is not seen, it hides nothing
+        final Vec3 left = new Vec3(0.3, seen.y, 0.5);
+        final HitResult there = new EntityHitResult(null, left.add(0, 0, 0.7));
+        assertSame(there, world.creature(left.add(0, 0, -2.5), left, there));
+    }
+
+    /** The place that is seen may be farther off than the one the server hears of; a hand must reach both. */
+    @Test
+    void whatIsSeenOutOfReachIsNotPicked() {
+        final World world = new World().tree(FOOT, 12, EAST);
+        final Vec3 seen = middle(FOOT.above(8)).add(EAST.at(8.5));
+        final Vec3 eye = seen.add(-3.4, 0, 0);
+        final HitResult hit = world.seen(eye, seen);
+        is(FOOT.above(8), Direction.WEST, (BlockHitResult) SeenPick.stands(hit, eye, 3));
+        assertEquals(HitResult.Type.MISS, SeenPick.stands(hit, eye, 2.5).getType());
     }
 
     // ---- an eye inside of what is seen ----
