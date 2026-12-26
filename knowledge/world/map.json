@@ -1351,7 +1351,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1433,7 +1433,7 @@
     "knowledge/gameplay/suite-roadmap/index.md": {
       "id": "knowledge/gameplay/suite-roadmap/index.md",
       "title": "Systems Suite Roadmap",
-      "summary": "Master map of Faetouched's built NeoForge suite mods, amended suite architecture policies, and unbuilt planned mods (Effluvia, Hand & Hearth, Haft & Helm, compat).",
+      "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-25",
@@ -3541,6 +3541,23 @@
       "covers": [],
       "depends_on": [],
       "relates_to": []
+    },
+    "knowledge/technical/photon-effects.md": {
+      "id": "knowledge/technical/photon-effects.md",
+      "title": "Photon as the Effects Backbone",
+      "summary": "How spell visuals are built on Photon, which Cantrip requires: an editor of ours that extends Photon's, what Heddle plays, and the build order.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-25",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "suite/heddle/docs/effect-files.md",
+        "suite/cantrip/docs/looks-and-sounds.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/magic.md"
+      ]
     },
     "knowledge/technical/scripting/create-and-mod-hooks.md": {
       "id": "knowledge/technical/scripting/create-and-mod-hooks.md",
