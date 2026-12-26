@@ -78,7 +78,7 @@ const QUALIA = s.SUITE_MODS.find((m) => m.id === 'qualia');
 const props = { mod_version: '0.1.0' };
 const dep = (id, type = 'required') => `[[dependencies.\${mod}]]\nmodId="${id}"\ntype="${type}"\nversionRange="[0,)"\nordering="NONE"\nside="BOTH"\n`;
 function toml(mod, deps = ['neoforge', 'minecraft', ...mod.requires].map((d) => dep(d))) {
-  return `modLoader="javafml"\nloaderVersion="[4,)"\nlicense="All Rights Reserved"\n\n[[mods]]\nmodId="${mod.id}"\nversion="0.1.0"\ndisplayName="${mod.name}"\n\n${deps.join('\n').replace(/\$\{mod\}/g, mod.id)}`;
+  return `modLoader="javafml"\nloaderVersion="[4,)"\nlicense="${mod.license || 'MIT'}"\n\n[[mods]]\nmodId="${mod.id}"\nversion="0.1.0"\ndisplayName="${mod.name}"\n\n${deps.join('\n').replace(/\$\{mod\}/g, mod.id)}`;
 }
 function modJar(mod, { stamp = 'abc', tomlText = toml(mod), files = [], api = true } = {}) {
   const root = `dev/acemagex/${mod.id}`;
@@ -295,6 +295,30 @@ test('rule 2 (B-144): an outside mod is required only where the mod\'s entry all
   assert.deepStrictEqual(check(CANTRIP, modJar(CANTRIP, { tomlText: withLd, files: [cls('dev/acemagex/cantrip/Sync', { classes: ['com/lowdragmc/lowdraglib2/syncdata/IManaged'] })] })), []);
 });
 
+test('rule 2: an outside mod marked `named: false` is required, and nothing in the jar may name it', () => {
+  const SPELLS = { ...CANTRIP, requiresOutside: { ...CANTRIP.requiresOutside, photon: { prefixes: ['com/lowdragmc/photon/'], named: false } } };
+  const both = toml(SPELLS, ['neoforge', 'minecraft', 'heddle', 'ldlib2', 'photon'].map((d) => dep(d)));
+  const jar = (...files) => check(SPELLS, modJar(SPELLS, { tomlText: both, files }));
+  assert.deepStrictEqual(jar(cls('dev/acemagex/cantrip/client/Ui', { classes: ['com/lowdragmc/lowdraglib2/gui/ui/ModularUI'] })), []);
+  // required all the same
+  expectOne(check(SPELLS, modJar(SPELLS, { tomlText: toml(SPELLS, ['neoforge', 'minecraft', 'heddle', 'ldlib2'].map((d) => dep(d))) })), /mods\.toml does not require photon$/);
+  // by class, in a signature, by reflection and in a resource; client code is no exception
+  const refused = /names com[./]lowdragmc[./]photon[./] from photon, which cantrip requires and may name nothing of$/;
+  expectOne(jar(cls('dev/acemagex/cantrip/client/Fx', { classes: ['com/lowdragmc/photon/client/fx/FX'] })), refused);
+  expectOne(jar(cls('dev/acemagex/cantrip/Fx', { strings: ['(Lcom/lowdragmc/photon/client/fx/FX;)V'] })), refused);
+  expectOne(jar(cls('dev/acemagex/cantrip/Fx', { strings: ['com.lowdragmc.photon.Photon'] })), refused);
+  expectOne(jar(['cantrip/x.json', Buffer.from('{ "class": "com.lowdragmc.photon.Photon" }')]), refused);
+  // the name of the mod is no class of it: a check that it is loaded may stand
+  assert.deepStrictEqual(jar(cls('dev/acemagex/cantrip/Fx', { strings: ['photon'] })), []);
+});
+
+test('Cantrip\'s entry requires LDLib2 and Photon, and no suite mod lists Photon as optional but Heddle', () => {
+  const own = s.SUITE_MODS.find((m) => m.id === 'cantrip').requiresOutside;
+  assert.deepStrictEqual(Object.keys(own), ['ldlib2', 'photon']);
+  assert.strictEqual(own.photon.named, false);
+  assert.deepStrictEqual(s.SUITE_MODS.filter((m) => m.optional.photon).map((m) => m.id), ['heddle']);
+});
+
 test('rule 4 (B-144): common code never names another mod\'s api.client; client code may', () => {
   expectOne(check(GARDEN, modJar(GARDEN, { files: [cls('dev/acemagex/garden/Hud', { classes: ['dev/acemagex/stint/api/client/ClientRecords'] })] })), /common code names dev\/acemagex\/stint\/api\/client\/ClientRecords, in stint's api\.client package/);
   assert.deepStrictEqual(check(GARDEN, modJar(GARDEN, { files: [cls('dev/acemagex/garden/client/Hud', { classes: ['dev/acemagex/stint/api/client/ClientRecords'] })] })), []);
@@ -358,6 +382,9 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
     [[heddle, m('x', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/'] } } })], /the prefix "com\/": a package path of three segments or more/],
     [[heddle, m('x', ['heddle'], { requiresOutside: { ldlib2: { prefixes: [''] } } })], /the prefix "": a package path/],
     [[heddle, m('x', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['net/minecraft/client/'] } } })], /overlaps the suite's own or an always-allowed library/],
+    [[heddle, m('x', ['heddle'], { requiresOutside: { photon: { prefixes: ['com/lowdragmc/photon/'], named: 'no' } } })], /gives the outside mod photon a "named" other than false/],
+    [[heddle, m('x', ['heddle'], { requiresOutside: { photon: { prefixes: ['com/lowdragmc/photon/'], clientPrefixes: ['com/lowdragmc/photon/client/'], named: false } } })], /says that nothing names the outside mod photon, and gives it client prefixes/],
+    [[heddle, m('x', ['heddle'], { requiresOutside: { photon: { prefixes: [], named: false } } })], /gives the outside mod photon no class prefixes/],
     [[heddle, m('x', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/'], clientPrefixes: ['com/other/thing/'] } } })], /the client prefix com\/other\/thing\/, outside its prefixes/],
   ];
   // Helve is a library like Stint: a mod may require it, it requires libraries alone, and one that is installed needs it installed
@@ -384,6 +411,7 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
   }
   // an allowance with good prefixes, the client one inside them, passes
   assert.deepStrictEqual(s.tableProblems([heddle, m('cantrip', ['heddle'], { requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/gui/'] } } })]), []);
+  assert.deepStrictEqual(s.tableProblems([heddle, m('cantrip', ['heddle'], { requiresOutside: { photon: { prefixes: ['com/lowdragmc/photon/'], named: false } } })]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, stint, m('garden', ['heddle', 'stint'])]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, m('qualia', ['heddle']), m('x', ['heddle'], { optional: { qualia: ['dev/acemagex/qualia/api/'] } })]), []);
   assert.deepStrictEqual(s.tableProblems([heddle, m('instinct', ['heddle']), m('cantrip', ['heddle'], { optional: { instinct: ['dev/acemagex/instinct/api/'] } })]), []);
@@ -419,6 +447,22 @@ test('metadata and stamp', () => {
   const bad = check(HEDDLE, modJar(HEDDLE, { stamp: 'old', tomlText: toml(HEDDLE).replace('version="0.1.0"', 'version="${mod_version}"').replace(/^license=.*$/m, '') }));
   const text = bad.join('\n');
   for (const re of [/does not carry version 0\.1\.0/, /no licence/, /unexpanded/, /source stamp old/]) assert.match(text, re);
+});
+
+test('the licence: the suite\'s for every mod but one that names its own, and that one brings the text', () => {
+  const OWN = { ...QUALIA, license: 'GPL-3.0-only' };
+  const text = (n) => ({ files: [['META-INF/LICENSE', Buffer.alloc(n, 'x')]] });
+  assert.deepStrictEqual(check(OWN, modJar(OWN, text(5000))), []);
+  expectOne(check(OWN, modJar(OWN)), /no META-INF\/LICENSE with the text of its own licence, GPL-3\.0-only/);
+  expectOne(check(OWN, modJar(OWN, text(0))), /no META-INF\/LICENSE/);
+  expectOne(check(OWN, modJar(OWN, { ...text(5000), tomlText: toml(QUALIA) })), /carries the licence MIT, and its entry in tools\/suite\.js says GPL-3\.0-only/);
+  expectOne(check(QUALIA, modJar(QUALIA, { tomlText: toml(OWN) })), /carries the licence GPL-3\.0-only, and the suite is MIT/);
+  // who builds on Photon's classes says so, and no other mod is under another licence than the suite's
+  assert.deepStrictEqual(s.SUITE_MODS.filter((m) => m.license).map((m) => [m.id, m.license]), [['gobo', 'GPL-3.0-only']]);
+  assert.deepStrictEqual(s.SUITE_MODS.filter((m) => (m.requiresOutside || {}).photon && m.requiresOutside.photon.named !== false).map((m) => m.id), ['gobo']);
+  const lib = { id: 'heddle', name: 'Heddle', requires: [], optional: {} };
+  for (const license of ['', 'MIT', 3]) assert.match(s.tableProblems([lib, { id: 'x', name: 'X', requires: ['heddle'], optional: {}, license }]).join('\n'), /has license .*: name it only where it is another than MIT/);
+  assert.match(s.tableProblems([{ ...lib, license: 'GPL-3.0-only' }]).join('\n'), /is a library under GPL-3\.0-only/);
 });
 
 test('every mutant names a mod in the build (or the stand-in) and a pattern, and makes a breach or shares one', () => {
@@ -1551,7 +1595,7 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
       fs.mkdirSync(path.join(src, id, 'src', 'main', 'java', 'dev', 'acemagex', id, 'api'), { recursive: true });
       fs.writeFileSync(path.join(src, id, 'src', 'main', 'java', 'dev', 'acemagex', id, 'api', 'package-info.java'), `package dev.acemagex.${id}.api;\n`);
       fs.mkdirSync(path.join(src, id, 'src', 'main', 'templates', 'META-INF'), { recursive: true });
-      fs.writeFileSync(path.join(src, id, 'src', 'main', 'templates', 'META-INF', 'neoforge.mods.toml'), 'modLoader="javafml"\n');
+      fs.writeFileSync(path.join(src, id, 'src', 'main', 'templates', 'META-INF', 'neoforge.mods.toml'), 'modLoader="javafml"\nlicense="${mod_license}"\n');
       // B-155: each mod's version, which the version-range mutant's range is worked out from (Stint 0.2.0 here).
       fs.writeFileSync(path.join(src, id, 'gradle.properties'), `mod_id=${id}\nmod_version=${id === 'stint' ? '0.2.0' : '0.1.0'}\n`);
       fs.mkdirSync(path.join(src, id, 'build', 'libs'), { recursive: true });
@@ -1573,6 +1617,8 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
       fs.mkdirSync(path.dirname(f), { recursive: true });
       fs.writeFileSync(f, `${texts.join('\n')}\n`);
     }
+    // and Cantrip's entry for Photon, which one breach takes out
+    fs.appendFileSync(path.join(src, 'cantrip', 'src', 'main', 'templates', 'META-INF', 'neoforge.mods.toml'), 'modId="photon"\n');
     fs.mkdirSync(path.join(src, 'spike', 'src'), { recursive: true });
     fs.mkdirSync(path.join(src, '.gradle'), { recursive: true });
     // a Java package named run (Knack's) is source; a mod's top-level run folder is Gradle's output (B-124)
@@ -1597,6 +1643,7 @@ test('makeMutantCopy leaves the spike and build output out, and applies each bre
     assert.ok(fs.existsSync(path.join(dst, 'stintuser', 'src', 'main', 'java', 'dev', 'acemagex', 'stintuser', 'StintUser.java')));
     assert.match(fs.readFileSync(path.join(dst, 'settings.gradle'), 'utf8'), /include 'stintuser'/);
     assert.match(fs.readFileSync(path.join(dst, 'stintuser', 'src', 'main', 'templates', 'META-INF', 'neoforge.mods.toml'), 'utf8'), /modId="stint"\ntype="required"\nversionRange="\[0\.3,\)"/, 'the range is the next minor above the copy\'s Stint 0.2.0 (B-155)');
+    assert.doesNotMatch(fs.readFileSync(path.join(dst, 'cantrip', 'src', 'main', 'templates', 'META-INF', 'neoforge.mods.toml'), 'utf8'), /photon/);
     assert.ok(fs.existsSync(path.join(dst, 'strayfolder', 'gradle.properties')));
     assert.ok(!fs.existsSync(path.join(src, 'stintuser')) && !fs.existsSync(path.join(src, 'strayfolder')));
     assert.doesNotMatch(fs.readFileSync(path.join(src, 'settings.gradle'), 'utf8'), /stintuser/);

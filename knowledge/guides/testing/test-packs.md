@@ -35,6 +35,7 @@ The first matching tier wins (`light` → `test` → `full`): any block, item, f
 ### Dependency Propagation & Headless Keeps
 
 - **Hard dependencies propagate downward:** Any library or mod required by a `light` or `test` mod (`required_by` in `reference/mod-meta.json`) is promoted into the smallest tier that requires it, repeated to a fixed point. A need the mod does not declare is set by hand: `cloth_config` is in `test` for Immersive Portals.
+- **A jar given with `--extra-mod` counts too:** what it requires is put back into the run, also a mod that calls itself client-only, as Photon does.
 - **Headless `keep` list:** Mods kept across all headless tiers regardless of their manifest tier (e.g., `unium`) live in `keep` inside `tools/headless-test.json`. An explicit `--drop-mod <id>` still overrides `keep`.
 - **A suite jar of your own:** Give `--drop-mod <id>` with every `--extra-mod` of a suite mod that `reference/modlist.csv` lists: a jar of a name the pack holds is refused, and only after the run has waited for its slot (2026-12-23).
 

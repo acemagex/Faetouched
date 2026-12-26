@@ -1,6 +1,6 @@
 # Systems Suite — Agent Guide (`suite/`)
 
-This directory is a single multi-project Gradle build (NeoForge 21.1.265, Java 21) producing standalone mods that work inside Faetouched *and* independently in other packs.
+This directory is a single multi-project Gradle build (NeoForge 21.1.268, Java 21) producing standalone mods that work inside Faetouched *and* independently in other packs.
 
 ## Build & Verify
 
@@ -12,6 +12,8 @@ node ../tools/suite.js mutants    # Prove every rule check catches deliberate br
 node ../tools/suite-schemas.js    # Validate JSON Schemas against pack data, doc examples, and negative fixtures
 node ../tools/suite-typings.js    # Validate KubeJS .d.ts typings against Java sources and test scripts
 ```
+
+A Gradle run alone doesn't apply the rules below: Gobo built and passed its tests twice while GitHub's build job refused its jar, for a library class that no entry in `SUITE_MODS` allows (2026-12-26). Run `check` before a push that names a new outside package.
 
 ## Non-Negotiable Architecture Rules (Enforced by `tools/suite.js check`)
 

@@ -58,6 +58,7 @@
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
     "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
+    "gobo": { "src": ["suite/gobo/src/main/java/dev/acemagex/gobo/client/GoboCommand.java"] },
     "snag": { "src": ["suite/snag/src/main/java/dev/acemagex/snag/client/SnagCommand.java"] },
     "structuredev": { "src": ["minecraft/kubejs/server_scripts/structure_dev.js"] },
     "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
@@ -352,6 +353,16 @@
       "commands": [
         { "cmd": "/pollard tree [<x> <y> <z>]", "does": "The tree there: its species, foot, thickness, straight height, and how far and which way it leans.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/pollard fell lean|away|north|east|south|west [<x> <y> <z>]", "does": "Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks.", "side": "server", "op": 2, "use": "check", "example": "/pollard fell lean" }
+      ]
+    },
+    {
+      "id": "gobo",
+      "title": "Make a spell's effect",
+      "blurb": "Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood.",
+      "commands": [
+        { "cmd": "/gobo", "does": "Opens the spell editor, or brings it back as it was when you minimised it.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/gobo new <spell>", "does": "A new spell with its six moments ready, written when you save it.", "side": "client", "op": 0, "use": "check", "example": "/gobo new mypack:sparks" },
+        { "cmd": "/gobo open <spell>", "does": "Opens a spell file, by the ID that a cast names it by.", "side": "client", "op": 0, "use": "check", "example": "/gobo open mypack:sparks" }
       ]
     },
     {

@@ -1,4 +1,4 @@
-package photonproof;
+package dev.acemagex.gobo.client;
 
 import com.lowdragmc.lowdraglib2.configurator.accessors.TypesAccessor;
 import com.lowdragmc.lowdraglib2.configurator.annotation.ConfigNumber;
@@ -18,8 +18,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Offers {@link SpellColour} in the dropdown of every colour field. Photon lists only the kinds that a field's annotation
- * names; this row maker is asked before Photon's (a higher priority) and hands Photon's own dropdown a longer list. No mixin.
+ * Offers {@link SpellColour} in the dropdown of every field that takes a colour over a life. Photon lists only the kinds that a
+ * field's annotation names; this maker of rows is asked before Photon's (a higher priority) and hands Photon's own row a longer
+ * list. No mixin.
  */
 @LDLRegisterClient(name = "spell_colour_choice", registry = "ldlib2:configurator_accessor", priority = 100)
 public final class SpellColourChoice extends TypesAccessor<NumberFunction> {

@@ -9,6 +9,7 @@ import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.client.WorkWords.Say;
 import dev.acemagex.stint.client.WorkWords.Work;
+import dev.acemagex.stint.data.HandRule;
 import dev.acemagex.stint.work.Workpiece.Next;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ class WorkWordsTest {
     }
 
     private static Say said(final Optional<Next> next, final Optional<ClientRecord> record, final boolean sizeKnown) {
-        return WorkWords.of(Work.of(next, record, ME), sizeKnown, false);
+        return WorkWords.of(Work.of(next, record, ME), sizeKnown, false, false);
     }
 
     @Test
@@ -64,9 +65,9 @@ class WorkWordsTest {
     @Test
     void whereTheClickLiftsThePieceOffOnlyTheChipIsSpokenOf() {
         final Optional<Next> start = Optional.of(Next.START);
-        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, Optional.empty(), ME), false, true));
-        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, record(false, List.of(CARVING)), ME), false, true));
-        assertEquals(Say.SIZE, WorkWords.of(Work.of(start, record(false, List.of(CARVING), ME), ME), false, true), "a carver with an empty hand sneaks to scroll");
+        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, Optional.empty(), ME), false, true, false));
+        assertEquals(Say.NOTHING, WorkWords.of(Work.of(start, record(false, List.of(CARVING)), ME), false, true, false));
+        assertEquals(Say.SIZE, WorkWords.of(Work.of(start, record(false, List.of(CARVING), ME), ME), false, true, false), "a carver with an empty hand sneaks to scroll");
     }
 
     @Test
@@ -104,5 +105,40 @@ class WorkWordsTest {
     void whatSomebodyElseWorksSaysNothing() {
         assertEquals(Say.NOTHING, said(true, record(false, List.of(CARVING), YOU), false));
         assertEquals(Say.SIZE, said(true, record(false, List.of(CARVING), YOU, ME), false), "worked together, it is one's own work too");
+    }
+
+    private static Say without(final Optional<Next> next, final Optional<ClientRecord> record, final boolean lifting) {
+        return WorkWords.of(Work.of(next, record, ME), false, lifting, true);
+    }
+
+    @Test
+    void withoutItsToolThatIsWhatTheWorkSays() {
+        final Optional<Next> start = Optional.of(Next.START);
+        final ClientStep waits = waiting("[a saw]");
+        assertEquals(Say.TOOL, without(start, Optional.empty(), false), "ahead of how to start");
+        assertEquals(Say.TOOL, without(start, record(false, List.of(CARVING), ME), false), "ahead of the chip");
+        assertEquals(Say.TOOL, without(Optional.empty(), record(false, List.of(CARVING)), false), "blocks put aside");
+        assertEquals(Say.TOOL, without(start, record(false, List.of(waits), ME), false), "a carving that has yet to begin");
+        assertEquals(Say.TOOL, without(start, record(false, List.of(CARVING), ME), true), "a carver whose hand is empty, though they sneak");
+        assertEquals(Say.NOTHING, without(start, Optional.empty(), true), "one who sneaks to lift it off");
+        assertEquals(Say.NOTHING, without(start, record(false, List.of(CARVING), YOU), false), "somebody else's work");
+        assertEquals(Say.NOTHING, without(Optional.of(Next.NOTHING), Optional.empty(), false), "a ruined piece");
+    }
+
+    private static ClientStep waiting(final String tool) {
+        final CompoundTag t = new CompoundTag();
+        t.putBoolean(HandRule.WAITS, true);
+        HandRule.put(t, List.of(tool));
+        return new ClientStep("b", ResourceLocation.parse("stint:carve"), StepState.PENDING, OptionalDouble.empty(), OptionalLong.empty(), Optional.of(t));
+    }
+
+    @Test
+    void theToolIsTheOneOfTheCarvingUnderWayOrElseThePieces() {
+        final Optional<List<String>> piece = Optional.of(List.of("[a knife]"));
+        assertEquals(List.of("[a knife]"), WorkWords.tool(piece, Optional.empty()));
+        assertEquals(List.of("[a knife]"), WorkWords.tool(piece, record(true, List.of())), "a stint that was reset is not under way");
+        assertEquals(List.of("[a saw]"), WorkWords.tool(piece, record(false, List.of(step("stint:trace", StepState.PASSED, true), waiting("[a saw]")))));
+        assertEquals(List.of(), WorkWords.tool(piece, record(false, List.of(step("stint:trace", StepState.PENDING, true), step("stint:carve", StepState.PENDING, false)))), "a line comes first, and asks for none");
+        assertEquals(List.of(), WorkWords.tool(Optional.empty(), Optional.empty()));
     }
 }

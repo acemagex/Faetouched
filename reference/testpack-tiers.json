@@ -4,7 +4,7 @@
   "updated": "2026-12-25",
   "counts": {
     "light": 35,
-    "test": 134,
+    "test": 135,
     "full": 122
   },
   "mods": {
@@ -1128,6 +1128,12 @@
       "integrates": [],
       "reason": "`test`: required by [Biomes O' Plenty](/mods/biomesoplenty.md), which is in the test pack."
     },
+    "gobo": {
+      "title": "Gobo",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: client-only spell editor, adds no blocks, items, fluids, entities or worldgen."
+    },
     "gravestone": {
       "title": "Gravestone Mod",
       "tier": "test",
@@ -1749,11 +1755,11 @@
     },
     "photon": {
       "title": "Photon",
-      "tier": "full",
+      "tier": "test",
       "integrates": [
         "iris"
       ],
-      "reason": "`full`: an optional effects library; no enabled mod requires it."
+      "reason": "`test`: the suite's Cantrip, which is in the test pack, requires it from 0.17.0."
     },
     "placebo": {
       "title": "Placebo",

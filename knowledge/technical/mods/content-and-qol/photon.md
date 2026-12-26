@@ -10,12 +10,12 @@ covers:
 
 # Photon
 
-**Mod ID:** `photon` `2.2.13` (`photon-neoforge-1.21.1-2.2.13-all.jar`)
+**Mod ID:** `photon` `2.2.14` (`photon-neoforge-1.21.1-2.2.14-all.jar`)
 
 ## What it adds
 
 - A visual effects library: particle and effect systems authored in an editor, which mods built on it can play.
-- It bundles KilaGraph 21.1.0.18; Multiblocked2 bundles 21.1.0.16 (`reference/mod-meta.json`). Which copy the game loads is unchecked in a log.
+- It bundles KilaGraph 21.1.0.20, and Multiblocked2 21.1.0.16; the game loads the newer one (seen 2026-12-25).
 
 ## Role in the pack
 
@@ -23,8 +23,9 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 
 ## Dependencies
 
-- **Requires:** [LDLib2](../core-and-tooling/ldlib2.md). KilaGraph is bundled inside the jar.
-- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle ([its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
+- **Requires:** [LDLib2](../core-and-tooling/ldlib2.md) (2.2.52 or later). KilaGraph is bundled inside the jar.
+- **Required by:** the suite's [Cantrip](../../suite-bridges/suite-cantrip.md), from its 0.17.0 (2.2.13 or later, on servers too).
+- **Optional for:** [Multiblocked2](../core-and-tooling/mbd2.md) and Heddle (2.2.14 or later: [its effects](../../../../suite/heddle/docs/scenes-picking-and-effects.md)).
 
 ## Config
 
@@ -37,7 +38,7 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 
 ## Test pack
 
-`full`: an optional effects library; no enabled mod requires it.
+`test`: the suite's Cantrip, which is in the test pack, requires it from 0.17.0. Its own file marks it for the client only, so a headless server leaves it out until a mod it loads needs it.
 
 ## Open questions
 
@@ -46,5 +47,5 @@ Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd
 
 ## Sources
 
-- Installed jar `photon-neoforge-1.21.1-2.2.13-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Installed jar `photon-neoforge-1.21.1-2.2.14-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
 - Tracked pack files: `minecraft/config/photon-client.toml`.
