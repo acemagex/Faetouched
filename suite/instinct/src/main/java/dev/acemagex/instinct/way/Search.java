@@ -49,6 +49,11 @@ public final class Search {
             return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, land);
         }
 
+        /** The same at another pace. */
+        Ask at(final String other) {
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, other, most, precision, area);
+        }
+
         /** The same as a body asks for it: with its precision, and as many places as it looks at. */
         public Ask as(final Body body) {
             return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, body.search, body.precision, area);

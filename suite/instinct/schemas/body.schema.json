@@ -72,11 +72,11 @@
           "required": ["up"],
           "additionalProperties": false,
           "properties": {
-            "up": { "type": "number", "exclusiveMinimum": 0, "description": "The highest ledge, in blocks." },
+            "up": { "type": "number", "exclusiveMinimum": 0, "description": "The highest ledge, in blocks; with whole, that much higher too." },
             "ticks": { "type": "number", "exclusiveMinimum": 0, "description": "How long a climb takes; left out, 40." },
             "high": { "type": "number", "exclusiveMinimum": 0, "description": "The height of its box as it climbs; left out, the lowest it has." },
             "level": { "type": "number", "minimum": 0, "description": "So many blocks along the edge, and as many inwards, the ledge must lie level, and the ground it begins on too; left out, 0 for wherever it can stand." },
-            "whole": { "type": "number", "minimum": 0, "description": "Only a ledge whose height is within this of a whole number of blocks; left out, one of any height." }
+            "whole": { "type": "number", "minimum": 0, "exclusiveMaximum": 0.5, "description": "Only a ledge whose height is within this of a whole number of blocks; left out, one of any height." }
           }
         }
       }

@@ -280,6 +280,7 @@ class CheckerTest {
         assertEquals(List.of("body (leshy.body.json): way.leap.far must be at least a block more than way.leap.near, which is 1 where it is left out"), way("{ \"leap\": { \"far\": 4.5, \"near\": 4 } }").errors());
         assertTrue(way("{ \"leap\": { \"far\": 12, \"near\": 4, \"level\": 2.9, \"carried\": 2.8 }, \"climb\": { \"up\": 3, \"high\": 5, \"level\": 3, \"whole\": 0 } }").good());
         assertEquals(List.of("body (leshy.body.json): way.leap.carried must be no more than way.leap.near, which is 1 where it is left out: a leap goes through the air first"), way("{ \"leap\": { \"far\": 12, \"carried\": 2 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb.whole must be less than 0.5: no height is farther than that from a whole number of blocks"), way("{ \"climb\": { \"up\": 3, \"whole\": 0.5 } }").errors());
         assertEquals(List.of("body (leshy.body.json): way.climb.high must be a number above 0"), way("{ \"climb\": { \"up\": 3, \"high\": 0 } }").errors());
     }
 

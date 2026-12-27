@@ -32,17 +32,17 @@ Two keys of `way`, each an object. Left out, the creature has no such move on it
 | `up`, `down` | how much higher and lower it may land | 0, 0 |
 | `run` | so many blocks before the edge it stands as it begins, all of them clear | 0 |
 | `high` | the height of its box in the air | that of its box |
-| `level` | so many blocks across the ground must lie level where it comes down; where it begins, half a block round it. On the way nothing may stand within a tenth of a block of its box | 0: wherever it can stand |
+| `level` | so many blocks across the ground must lie level where it comes down; where it begins, half a block round it. On the way nothing may stand within a tenth of a block of its box, and there a fence or a post counts as a whole block | 0: wherever it can stand |
 | `carried` | the last so many blocks of its length it is carried on over the ground, which must lie level; no more than `near` | 0 |
 | `ticks`, `ticks_a_block` | how long one takes, and how much longer for each block of it | 40, 0 |
 
 | `climb` | What | Left out |
 |---|---|---|
-| `up` | the highest ledge | must be there |
+| `up` | the highest ledge; with `whole`, by that much higher too | must be there |
 | `ticks` | how long one takes | 40 |
 | `high` | the height of its box as it climbs | the lowest it has |
 | `level` | so many blocks along the edge, and as many inwards, the ledge must lie level, on some stretch before its box; so must the ground it begins on, with a free block behind it | 0: wherever it can stand |
-| `whole` | only a ledge whose height is within this of a whole number of blocks | of any height |
+| `whole` | only a ledge whose height is within this of a whole number of blocks; less than 0.5 | of any height |
 
 Level is what lies no more than half a block lower, dry and harmless, with nothing above it; the edge itself is all of one height.
 
@@ -52,7 +52,7 @@ The ticks weigh a leap against the way round: they are no clock for the move its
 
 ## From the way to the move
 
-1. **It comes to where the move begins:** `run` blocks before the edge, straight from where it is once it is within 12 blocks of the edge, or of twice `run` if that is more, or back from the edge where it came along that. Where there is no room for it, at the edge itself.
+1. **It comes to where the move begins:** `run` blocks before the edge, straight from where it is once it is within 12 blocks of the edge, or of twice `run` if that is more, or back from the edge where it came along that. Where there is no room for it, at the edge itself; with `level` there is no such leap then.
 2. **The script is asked as it comes,** from 16 blocks before the edge on (one with a longer `run` only where it stands for that), once the last stretch leads into the move within 30 degrees, every 5 ticks: `ask.x()`, `y()` and `z()` say where the move ends, `ask.clear()` how many blocks of its way are left to the edge, and `ask.allows(way)` is true for that one move only. So one that leaps out of its stride can. `ask.later(stand)` has it stand meanwhile or go on; if its next move is another by then, a new look begins. `ask.halt()` is not needed, since it stops where the move begins.
 3. **There it stands and faces it,** and the script is asked on.
 4. **A door takes the offer,** and `cross` plays it. The `go_to` waits and keeps its way: so it must stand in a state around the one that crosses, as it does in the tree of the Leshy, and not beside it.

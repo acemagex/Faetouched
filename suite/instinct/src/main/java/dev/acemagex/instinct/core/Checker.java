@@ -246,6 +246,7 @@ public final class Checker {
                 else out.put(e.getKey(), d);
             }
             if (name.equals("leap") && out.containsKey("far") && out.getOrDefault("near", 1.0) + 1 > out.get("far")) err(b0, "way.leap.far must be at least a block more than way.leap.near, which is 1 where it is left out");
+            if (out.getOrDefault("whole", 0.0) >= 0.5) err(b0, "way.climb.whole must be less than 0.5: no height is farther than that from a whole number of blocks");
             if (out.getOrDefault("carried", 0.0) > out.getOrDefault("near", 1.0)) err(b0, "way.leap.carried must be no more than way.leap.near, which is 1 where it is left out: a leap goes through the air first");
             tree.body.moves.put(name, out);
         }

@@ -1213,6 +1213,87 @@ class JourneyTest {
         }
     }
 
+    /** Up on a step two blocks high: it climbs that at a walk, and at a run goes round by a stair, since that is sooner. */
+    private static Walk upTheStep(final String pace) {
+        final Lands.Drawn step = flat((x, y, z) -> y >= GROUND && y < GROUND + (x >= 24 ? 2 : x == 23 && z >= 33 ? 1 : 0) ? Floors.SOLID : 9);
+        final Body two = Body.walker("two", 0.8).pace("walk", 0.05, 1.8).pace("run", 0.2, 1.8).step(1).drop(1).way(new Ways.Climb(2, 90)).done();
+        return new Walk(step, two, 18.5, GROUND, 24.5, new Journey.Goal(34.5, GROUND + 2, 24.5, 1, pace), AT_ONCE);
+    }
+
+    /** On until it is there, at a pace that is another after so many ticks each; its climb is played in 90. */
+    private static int ticksThere(final Walk w, final int turns) {
+        int n = 0;
+        while (w.journey.now() != Journey.Now.ARRIVED && n < 1500) {
+            final String pace = n / turns % 2 == 0 ? "run" : "walk";
+            w.goal = new Journey.Goal(w.goal.x(), w.goal.y(), w.goal.z(), w.goal.within(), pace);
+            w.able = pace.equals("run") ? 0.2 : 0.05;
+            w.tick();
+            n++;
+            if (!w.journey.ready()) continue;
+            final Leg climb = w.journey.move();
+            w.trip.x = climb.x1();
+            w.trip.y = climb.y1();
+            w.trip.z = climb.z1();
+            w.journey.crossed();
+            n += 90;
+        }
+        return n;
+    }
+
+    /** A tree goes from pace to pace, and each has a best way of its own: it must not turn round each time. */
+    @Test
+    void fromPaceToPaceItDoesNotGoToAndFroBetweenTwoWays() {
+        for (final int turns : new int[] {5, 9}) {
+            final Walk w = upTheStep("run");
+            final int n = ticksThere(w, turns);
+            assertTrue(n < 200, "another pace every " + turns + " ticks: it took " + n + ", " + w.at());
+            assertEquals(1, w.looks.size(), "it keeps its way, and looks for no other");
+        }
+    }
+
+    @Test
+    void aPaceThatItHoldsHasItLookForABetterWayOnce() {
+        final Walk w = upTheStep("walk");
+        for (int i = 0; i < 10; i++) w.tick();
+        assertEquals("climb", w.journey.move().way().name);
+        w.goal = new Journey.Goal(34.5, GROUND + 2, 24.5, 1, "run");
+        w.tick();
+        w.tick();
+        assertEquals(0.2, w.journey.pace(), 1e-9, "it runs at once, by the way it has");
+        assertEquals(1, w.looks.size());
+        for (int i = 0; i < 20; i++) w.tick();
+        assertEquals(null, w.journey.move(), "running, it is there sooner by the stair");
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 200), w::at);
+        assertEquals(2, w.looks.size());
+        final Walk same = new Walk(OPEN, MAN, 8.5, GROUND, 24.5, new Journey.Goal(40.5, GROUND, 24.5, 1, "walk"), AT_ONCE);
+        for (int i = 0; i < 10; i++) same.tick();
+        same.goal = new Journey.Goal(40.5, GROUND, 24.5, 1, "run");
+        for (int i = 0; i < 60; i++) same.tick();
+        assertEquals(2, same.looks.size(), "it finds none better, and that is that");
+    }
+
+    /** Its fast box fits through a gap one block high, its slow one does not; and up a flight it may not run. */
+    @Test
+    void anotherPaceKeepsTheWayOnlyWhereThatHasTheRoomAndIsNotTooSteep() {
+        final Body low = Body.walker("low", 0.8).pace("walk", 0.05, 1.8).pace("run", 0.2, 0.9).step(1).drop(1).done();
+        final Walk w = new Walk(flat((x, y, z) -> x == 28 && z < 40 && y >= GROUND + (z >= 23 && z <= 25 ? 1 : 0) && y < GROUND + 4 ? Floors.SOLID : 9), low, 18.5, GROUND, 24.5, goal(38.5, 24.5, 1), AT_ONCE);
+        for (int i = 0; i < 10; i++) w.tick();
+        assertEquals(1, w.looks.size());
+        w.goal = new Journey.Goal(38.5, GROUND, 24.5, 1, "walk");
+        for (int i = 0; i < 4; i++) w.tick();
+        assertEquals(2, w.looks.size(), "it needs another way, and looks at once");
+        final Body wary = Body.walker("wary", 0.8).pace("walk", 0.05, 1.8).pace("run", 0.2, 1.8).step(1).drop(1).steep(new Line.Steep(2, 4, 1, 4), 0.1).done();
+        final Walk up = new Walk(flat((x, y, z) -> y >= GROUND && y < GROUND + Math.max(0, Math.min(8, x - 26)) ? Floors.SOLID : 9), wary, 24.5, GROUND, 24.5, new Journey.Goal(40.5, GROUND + 8, 24.5, 1, "walk"), AT_ONCE);
+        for (int i = 0; i < 10; i++) up.tick();
+        up.goal = new Journey.Goal(40.5, GROUND + 8, 24.5, 1, "run");
+        double most = 0;
+        for (int i = 0; i < 400 && up.trip.x < 33; i++) {
+            up.tick();
+            if (up.trip.x > 28 && i > 4) most = Math.max(most, up.journey.pace());
+        }
+        assertTrue(up.trip.x >= 33 && most <= 0.1 + 1e-9, "up the flight it ran at " + most + ", " + up.at());
+    }
+
     /** The same three, and it is told to run and to walk by turns: each time that is another way, which begins anew. */
     @Test
     void anotherPaceDoesNotKeepItBehindWhatNoMapKnows() {
