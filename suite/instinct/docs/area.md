@@ -49,10 +49,10 @@ One [whose body file asks for it](way-finding-walk.md) finds its ways inside, by
 - **No way leads over the edge, under the floor,** or for one that lives beneath, up into the top. Each ends [two blocks inside](way-finding.md#the-search), and keeps to that where it can.
 - **Two blocks from the floor** also means as many from where the floor falls: at the foot of a cliff it goes up to six blocks in, not eight.
 - **To a goal under its floor** it comes as near as it may. On open ground it knows that after a few dozen places. Among caves and hills one search in ten looks at some 750 or more, and the longest at 5,753.
-- **One that is outside the edge** knows no floor there, nor a top to leave alone: called away, it comes back in by any way. One that began inside is held by both, also where a step up lifts it a little over the edge.
+- **One that is outside the edge** knows no floor there, nor a top to leave alone: called away, it comes back in by any way. A search that begins inside is held by both, also where a step up lifts it a little over the edge. As it follows or mends its way from such a ledge, a short stretch right beside the edge could still dip under the floor.
 - **Land that is not read yet** cuts off nothing: the first ticks after it is put down, there is only the edge. A way that turns out to lead under the floor is cut there as it walks, and it looks for another. Where that way lets itself fall, or it is under the floor already as the land is read, it goes on, and is put back as above.
 - **One whose home lies below its own floor** is held by the edge alone here too.
-- **The floor costs** a search 2 to 7 % more time for each place it looks at. In caverns that mostly lie at its floor or under it, 30 % for a humanoid and 91 % for a Leshy (made-up lands, 2026-12-26).
+- **The floor costs** a search mostly 2 to 8 % more time for each place it looks at. In caverns that mostly lie at its floor or under it, 82 % for a Leshy (made-up lands, 2026-12-26).
 
 ## Where it stands when it comes back
 
