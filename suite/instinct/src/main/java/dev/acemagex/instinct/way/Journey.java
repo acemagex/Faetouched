@@ -451,7 +451,7 @@ public final class Journey {
     private static boolean nearer(final Route r, final double x, final double y, final double z, final Goal goal) {
         if (r.legs().isEmpty()) return false;
         final Leg last = r.legs().get(r.legs().size() - 1);
-        if (goal.area != null && !goal.area.near(x, y, z) && goal.area.near(last.x1(), last.y1(), last.z1())) return true;
+        if (goal.area != null && !goal.area.holds(x, y, z) && goal.area.holds(last.x1(), last.y1(), last.z1())) return true;
         return far(last.x1(), last.y1(), last.z1(), goal) < far(x, y, z, goal) - NEARER;
     }
 

@@ -24,7 +24,7 @@ A tree that has an [`area`](writing-a-creature.md) keeps its creature to a spher
 
 - **Whoever is outside is nobody** to `player_near`, even one it hunts already.
 - **It goes nowhere outside:** it strolls to no place there, no crossing lands there, and no such place is given to one of a group.
-- **A way of the game's that leads out counts as none:** `going` is `no_way`, though a longer one inside may be there. [Instinct's own way-finding](way-finding-walk.md#how-it-is-moved) finds that one.
+- **A way of the game's that leads out counts as none:** `going` is `no_way`, though a longer one inside may be there. [Its own way-finding](#its-own-way-finding) finds that one.
 
 ## The surface
 
@@ -42,6 +42,18 @@ A tree that has an [`area`](writing-a-creature.md) keeps its creature to a spher
 - **The floor:** one that falls through it is put back where it last stood well, or home if it never has, within half a second after it lands. One whose home lies below its own floor, in a cave say, is held by the edge alone.
 - **Neither holds** one whom a command calls (`caller`), nor one that was called in and runs off. Whom they led out, and a hound that comes up out of the ground there, walks as it likes until it is inside again, and any stroll of its own leads home. If no player is within 64 blocks the floor puts it back too.
 
+## Its own way-finding
+
+One [whose body file asks for it](way-finding-walk.md) finds its ways inside, by the same land:
+
+- **No way leads over the edge, under the floor,** or for one that lives beneath, up into the top. Each ends [two blocks inside](way-finding.md#the-search), and keeps to that where it can.
+- **Two blocks from the floor** also means as many from where the floor falls: at the foot of a cliff it goes up to six blocks in, not eight.
+- **To a goal under its floor** it comes as near as it may. On open ground it knows that after a few dozen places. Among caves and hills one search in ten looks at some 750 or more, and the longest at 5,753.
+- **One that is outside the edge** knows no floor there, nor a top to leave alone: called away, it comes back in by any way. A search that begins inside is held by both, also where a step up lifts it a little over the edge. As it follows or mends its way from such a ledge, a short stretch right beside the edge could still dip under the floor.
+- **Land that is not read yet** cuts off nothing: the first ticks after it is put down, there is only the edge. A way that turns out to lead under the floor is cut there as it walks, and it looks for another. Where that way lets itself fall, or it is under the floor already as the land is read, it goes on, and is put back as above.
+- **One whose home lies below its own floor** is held by the edge alone here too.
+- **The floor costs** a search mostly 2 to 8 % more time for each place it looks at. In caverns that mostly lie at its floor or under it, 82 % for a Leshy (made-up lands, 2026-12-26).
+
 ## Where it stands when it comes back
 
 **One that comes back `fresh`** is put where it last stood well: on dry ground out of harm, in its area, with room for the largest box of its body file. If that is blocked now it comes back at home, else at the nearest such place within 8 blocks of home. If there is none it stays where it is, and the log says so.
@@ -57,4 +69,4 @@ Measured on eight kinds of land of a plain server (GitHub's machines, 2026-12-26
 
 ## Tests
 
-`AreaTest` and `SurfaceTest` hold the shape and the reading. On a server the rows are `area` (its edge and top), `land` (under trees, under a roof built later, under rock, and through its floor), `edge` (a way round outside, a push, a cart, a call) and `fresh` (coming back, with its land kept).
+`AreaTest` and `SurfaceTest` hold the shape and the reading, `AreaFloorTest` and `AreaStepTest` its own ways above the floor. On a server the rows are `area` (its edge and top), `land` (under trees, under a roof built later, under rock, and through its floor), `edge` (a way round outside, a push, a cart, a call), `way-area` and `way-floor` (its own ways) and `fresh` (coming back, with its land kept).

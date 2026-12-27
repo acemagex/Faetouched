@@ -9,7 +9,7 @@ import java.util.List;
  */
 public final class Reach {
     /** What decides where a body can come to: with all of this alike, two bodies come to the same places from the same one. */
-    record Kind(double wide, int low, int step, int wade, int drop, boolean walks, List<Limb> limbs, Area area) {
+    record Kind(double wide, int low, int step, int wade, int drop, boolean walks, List<Limb> limbs, Area area, int unread) {
         /** Not so with limbs: whether a foot finds hold hangs on the side it came from, and that on the goal. A few places more or fewer, and now and then a way. */
         boolean sure() {
             return limbs.isEmpty();

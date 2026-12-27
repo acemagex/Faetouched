@@ -14,7 +14,8 @@ public final class Scout {
     private final Reaches reaches;
     private final Floors map;
     private final Search.Ask ask;
-    private final Reach.Kind kind;
+    /** With how much of its area is read by now; null for one that leaves nothing and is told nothing. */
+    private Reach.Kind kind;
     /** Null once it is done: it holds far more than its answer. */
     private Search search;
     private Route route;
@@ -42,6 +43,7 @@ public final class Scout {
     public Search.Now work(final int places) {
         if (search == null) return Search.Now.DONE;
         had = reaches.now();
+        if (kind != null) kind = search.kind();
         if (kind != null && heard != reaches.learnt() && (heard < 0 || told) && !search.knows()) {
             heard = reaches.learnt();
             final Reach known = reaches.of(kind, ask.x0(), ask.y0(), ask.z0(), map);

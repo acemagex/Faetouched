@@ -90,7 +90,7 @@ final class Going {
     Reach.Kind kind() {
         if (!dear.isEmpty()) return null;
         for (final Way w : near) if (!(w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop)) return null;
-        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), body.limbs, edge);
+        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), body.limbs, edge, edge == null ? 0 : edge.unread());
     }
 
     /** How many of the body's paces it may go now, from the slowest. */

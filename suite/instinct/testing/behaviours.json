@@ -471,6 +471,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/way/Search.java"
     },
     {
+      "name": "way-floor",
+      "says": "nor does its own way-finding lead under the floor of its area, where the shorter way goes",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Life.java"
+    },
+    {
       "name": "way-asked",
       "says": "a way asked for by anyone else changes nothing of where it goes",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tasks.java"
