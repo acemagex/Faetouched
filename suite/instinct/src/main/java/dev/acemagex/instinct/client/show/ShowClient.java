@@ -292,7 +292,7 @@ public final class ShowClient implements ShowNet.Client {
                     if (!l.word().equals(told.what())) continue;
                     choice.set(choice.layers ^ l.bit(), choice.near);
                     final MutableComponent is = Component.translatable("instinct.show.is", name(l), word(shows(l)));
-                    if (shows(l) && pins.isEmpty()) is.append(" ").append(Component.translatable("instinct.show.pin_one", PIN.getTranslatedKeyMessage()));
+                    if (shows(l) && pins.isEmpty()) is.append(". ").append(Component.translatable("instinct.show.pin_one", PIN.getTranslatedKeyMessage()));
                     me.displayClientMessage(is, false);
                 }
             }

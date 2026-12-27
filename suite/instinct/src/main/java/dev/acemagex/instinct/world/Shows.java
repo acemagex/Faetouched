@@ -348,7 +348,7 @@ public final class Shows {
                     return tell(c, ShowNet.Told.PIN, e.getId());
                 })))
                 .then(Commands.literal("cost").executes(c -> {
-                    c.getSource().sendSuccess(() -> Component.literal(cost()), false);
+                    c.getSource().sendSuccess(() -> Component.literal(cost(c.getSource().getServer().getTickCount())), false);
                     return 1;
                 }));
     }
@@ -362,9 +362,10 @@ public final class Shows {
         return 1;
     }
 
-    /** What looking on takes of the server's ticks, over the last ten seconds in which somebody did. */
-    String cost() {
+    /** What looking on takes of the server's ticks, over the last ten seconds in which somebody did; and for how long nothing was done since. */
+    String cost(final int tick) {
         final int n = Math.min(measured, TICKS);
+        if (n == 0) return "Nobody has looked on yet, so nothing was read, kept or sent";
         long sum = 0;
         long worst = 0;
         long all = 0;
@@ -381,7 +382,8 @@ public final class Shows {
             pins += w.pins.size();
             near += w.around.size();
         }
-        return String.format(Locale.ROOT, "%d look on, at %d creatures pinned and %d near; that takes %.3f ms of a tick (at worst %.3f ms) and sends %.0f bytes in one (at most %d), over the last %d ticks in which somebody looked on",
-                watches.size(), pins, near, n == 0 ? 0 : sum / 1e6 / n, worst / 1e6, n == 0 ? 0 : (double) all / n, most, n);
+        final String took = String.format(Locale.ROOT, "%.3f ms of a tick (at worst %.3f ms) and %.0f bytes in one (at most %d), over the last %d ticks in which somebody looked on", sum / 1e6 / n, worst / 1e6, (double) all / n, most, n);
+        if (watches.isEmpty()) return String.format(Locale.ROOT, "Nobody looks on: for %d ticks nothing was read, kept or sent. Before that it took %s", tick - now, took);
+        return String.format(Locale.ROOT, "%d look on, at %d creatures pinned and %d near; that takes %s", watches.size(), pins, near, took);
     }
 }

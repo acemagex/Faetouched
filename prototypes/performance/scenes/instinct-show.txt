@@ -57,11 +57,17 @@ cmd tp @e[type=faetouched:leshy,limit=1] 7.5 -60 14.5
 cmd tp @s 7.5 -60 2.5 0 5
 sleep 1.5
 shot 07-behind-a-wall
+client instinct show senses
+# the key lets go of it too
+cmd tp @s 0.5 -60 0.5 0 5
+cmd tp @e[type=faetouched:leshy,limit=1] 0.5 -60 7.5
+look 0 2
+sleep 0.3
 key 296
 sleep 1
 shot 08-let-go
-client instinct show senses
 # --- a fight: survival, but nothing can kill
+client instinct show off
 client instinct show pack
 client instinct show near
 cmd effect give @s minecraft:resistance infinite 4 true
@@ -99,20 +105,32 @@ shot 18-pack-from-above
 sleep 1
 shot 19-pack
 # --- up a wall: a crossing it is offered, and one it is in
-cmd fill -20 -60 20 -12 -55 28 minecraft:stone
-cmd tp @s -15.5 -54 26.5 135 20
-sleep 2
+client instinct show off
+client instinct show choices
+cmd kill @e[type=faetouched:hound]
+cmd kill @e[type=faetouched:leshy]
+cmd fill -8 -60 30 8 -55 40 minecraft:stone
+cmd tp @s 0.5 -54 32.5 180 30
+sleep 4
+client summon faetouched:leshy 0.5 -60 12.5 {Tags:["c"]}
+client instinct show pin @e[tag=c,limit=1]
+sleep 1
 shot 20-crossing
-sleep 1
+sleep 0.5
 shot 21-crossing
-sleep 1
+sleep 0.5
 shot 22-crossing
-sleep 1
+sleep 0.5
 shot 23-crossing
-sleep 1
+sleep 0.5
 shot 24-crossing
-sleep 1
+sleep 0.5
 shot 25-crossing
+sleep 0.5
+shot 25b-crossing
+sleep 0.5
+shot 25c-crossing
+client instinct show choices
 # --- what it costs: the Leshy and six hounds pinned, every layer on, while they hunt
 client instinct show off
 client instinct show senses

@@ -119,7 +119,7 @@ final class ShowRows {
             }
             told.add(all);
             plot.mobs.clear();
-            if (watched) LogUtils.getLogger().info("[instinct-test] cost of looking on: {}", minds.shows.cost());
+            if (watched) LogUtils.getLogger().info("[instinct-test] cost of looking on: {}", minds.shows.cost(plot.level.getServer().getTickCount()));
             if (watched) may(plot.players.get(0).player, false);
             plot.players.get(0).leave();
             plot.players.clear();

@@ -5,10 +5,14 @@ import dev.acemagex.instinct.core.show.Choices;
 import dev.acemagex.instinct.core.show.Layer;
 import dev.acemagex.instinct.core.show.Sheet;
 import dev.acemagex.instinct.core.show.Shot;
+import dev.acemagex.instinct.core.show.Stack;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -30,6 +34,10 @@ import org.jetbrains.annotations.Nullable;
  */
 final class ShowText {
     private static final int BACK = 0xA0000000;
+    /** Behind the panel: a label that lies there must not be read through it. */
+    private static final int PANEL = 0xD8000000;
+    /** How far it lies before the labels: in the pack their text otherwise shows through it, most likely since ImmediatelyFast gathers the interface's drawing. */
+    private static final int BEFORE = 100;
     private static final int HEAD = 0xFFFFFFFF;
     private static final int PLAIN = 0xFFCCCCCC;
     private static final int GOOD = 0xFF66EE77;
@@ -41,13 +49,17 @@ final class ShowText {
     private static final float[] SIZES = {0.8f, 0.65f, 0.5f};
     private static final int LINE = 10;
     private static final int EDGE = 4;
+    /** Left free under the panel, for the last lines of the chat. */
+    private static final int FOOT = 64;
     private static final int LABEL = 200;
+    /** How a reason names somebody. */
+    private static final Pattern ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
 
     private record Row(int x, FormattedCharSequence text) {
     }
 
-    /** A label's lines, and the place it is laid over. */
-    private record Label(Vec3 at, List<FormattedCharSequence> lines) {
+    /** A label's lines, where it would lie, the size of its letters and how far off its place is. */
+    private record Label(Stack.Box box, float size, double far, List<FormattedCharSequence> lines) {
     }
 
     private final ShowClient view;
@@ -56,6 +68,8 @@ final class ShowText {
     private List<Row> panel = List.of();
     private float size = 1;
     private int wide;
+    /** Those of this frame. */
+    private final List<Label> labels = new ArrayList<>();
 
     ShowText(final ShowClient view, final ShowLines lines) {
         this.view = view;
@@ -87,7 +101,7 @@ final class ShowText {
             text.add(coloured(I18n.get("instinct.show.changes"), HEAD));
             indents.add(0);
             for (int i = shot.changes().size() - 1; i >= 0; i--) {
-                text.add(coloured(shot.changes().get(i), FAINT));
+                text.add(coloured(named(mc.level, shot.changes().get(i)), FAINT));
                 indents.add(1);
             }
         }
@@ -99,7 +113,7 @@ final class ShowText {
         for (final float s : SIZES) {
             size = s;
             wide = (int) (across / s);
-            final int fits = (int) ((mc.getWindow().getGuiScaledHeight() - 2 * EDGE) / s / LINE);
+            final int fits = (int) ((mc.getWindow().getGuiScaledHeight() - EDGE - FOOT) / s / LINE);
             final List<Row> rows = new ArrayList<>();
             for (int i = 0; i < text.size(); i++) {
                 final int in = indents.get(i) * 8;
@@ -112,6 +126,10 @@ final class ShowText {
             panel = rows.size() <= fits ? rows : rows.subList(0, Math.max(0, fits));
             if (rows.size() <= fits) return;
         }
+    }
+
+    private static String named(final ClientLevel level, final String said) {
+        return ID.matcher(said).replaceAll(m -> Matcher.quoteReplacement(new Words(level).who(m.group())));
     }
 
     private static MutableComponent coloured(final String s, final int colour) {
@@ -157,16 +175,36 @@ final class ShowText {
             final Entity who = mc.level.getEntity(e.getKey());
             if (who != null) label(to, mc, who, e.getValue(), view.pinned(e.getKey()), part);
         }
+        labels(to, mc.font);
         panel(to, mc.font);
+    }
+
+    /** The nearest lies where it belongs, and others make way for it. */
+    private void labels(final GuiGraphics to, final Font font) {
+        labels.sort(Comparator.comparingDouble(Label::far));
+        final List<Stack.Box> boxes = Stack.up(labels.stream().map(Label::box).toList());
+        final PoseStack pose = to.pose();
+        for (int n = boxes.size() - 1; n >= 0; n--) {
+            final Stack.Box box = boxes.get(n);
+            final Label l = labels.get(n);
+            pose.pushPose();
+            pose.translate(box.x(), box.y(), 0);
+            pose.scale(l.size(), l.size(), 1);
+            final int across = (int) Math.round(box.wide() / l.size());
+            to.fill(0, 0, across, l.lines().size() * LINE + 2, BACK);
+            for (int i = 0; i < l.lines().size(); i++) to.drawString(font, l.lines().get(i), (across - font.width(l.lines().get(i))) / 2, 2 + i * LINE, HEAD, false);
+            pose.popPose();
+        }
+        labels.clear();
     }
 
     private void panel(final GuiGraphics to, final Font font) {
         if (panel.isEmpty()) return;
         final PoseStack pose = to.pose();
         pose.pushPose();
-        pose.translate(to.guiWidth() - wide * size - EDGE, EDGE, 0);
+        pose.translate(EDGE, EDGE, BEFORE); // to the left: a minimap lies at the right
         pose.scale(size, size, 1);
-        to.fill(0, 0, wide, panel.size() * LINE + 4, BACK);
+        to.fill(0, 0, wide, panel.size() * LINE + 4, PANEL);
         for (int i = 0; i < panel.size(); i++) to.drawString(font, panel.get(i).text(), 4 + panel.get(i).x(), 3 + i * LINE, HEAD, false);
         pose.popPose();
     }
@@ -200,7 +238,7 @@ final class ShowText {
         if (now.still() != null) out.add(coloured(now.still().equals(Shot.RISES) ? I18n.get("instinct.show.rises") : I18n.get("instinct.show.stands_still", now.still()), BAD).getVisualOrderText());
         if (now.state() != null) out.add(coloured(I18n.get("instinct.show.state", now.state(), Math.max(0, mc.level.getGameTime() - now.clock() - now.since())), HEAD).getVisualOrderText());
         if (pinned && now.why() != null) {
-            final List<FormattedCharSequence> why = mc.font.split(coloured(I18n.get("instinct.show.because", now.why()), PLAIN), LABEL);
+            final List<FormattedCharSequence> why = mc.font.split(coloured(I18n.get("instinct.show.because", named(mc.level, now.why())), PLAIN), LABEL);
             out.addAll(why.subList(0, Math.min(3, why.size())));
         }
         return out;
@@ -211,15 +249,9 @@ final class ShowText {
         final double @Nullable [] at = lines.at(place);
         if (at == null || text.isEmpty() || at[0] < -0.2 || at[0] > 1.2 || at[1] < -0.2 || at[1] > 1.2) return;
         final float s = (float) Mth.clamp(14 / Math.max(1, at[2]), 0.5, 0.9);
-        final PoseStack pose = to.pose();
-        pose.pushPose();
-        pose.translate(at[0] * to.guiWidth(), at[1] * to.guiHeight(), 0);
-        pose.scale(s, s, 1);
-        int across = 0;
-        for (final FormattedCharSequence l : text) across = Math.max(across, font.width(l));
-        final int top = -text.size() * LINE;
-        to.fill(-across / 2 - 2, top - 2, across / 2 + 2, 0, BACK);
-        for (int i = 0; i < text.size(); i++) to.drawString(font, text.get(i), -font.width(text.get(i)) / 2, top + i * LINE, HEAD, false);
-        pose.popPose();
+        int across = 4;
+        for (final FormattedCharSequence l : text) across = Math.max(across, font.width(l) + 4);
+        final double high = (text.size() * LINE + 2) * s;
+        labels.add(new Label(new Stack.Box(at[0] * to.guiWidth() - across * s / 2, at[1] * to.guiHeight() - high, across * s, high), s, at[2], text));
     }
 }

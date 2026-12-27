@@ -121,7 +121,7 @@ Known: what isn't saved is lost if you close the game, or die, with the editor m
 
 On open ground, in creative. Run `/leshy spawn`.
 
-1. Look at it and press F7: its state and the reason for it stand over its head, and a panel at the right edge shows what it is waiting for, green where a part holds and red where not.
+1. Look at it and press F7: its state and the reason for it stand over its head, and a panel at the left edge shows what it is waiting for, green where a part holds and red where not.
 2. Run `/instinct show senses`: rings on the ground show how far it senses you, and a green line the edge of its area.
 3. Go into survival and let it hunt you: the blue line is the way it follows, a pink arc a leap or a climb.
 4. Run `/instinct show pack` once its hounds are there: each one's part, its place, and whose turn it is.

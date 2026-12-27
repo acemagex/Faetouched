@@ -14,6 +14,7 @@ import dev.acemagex.instinct.core.show.Choices;
 import dev.acemagex.instinct.core.show.Reading;
 import dev.acemagex.instinct.core.show.Sheet;
 import dev.acemagex.instinct.core.show.Shot;
+import dev.acemagex.instinct.core.show.Stack;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -308,5 +309,13 @@ class ShowTest {
         final List<String[]> out = new ArrayList<>();
         for (final int[] m : methods) out.add(new String[] {(String) pool.get((Integer) pool.get(m[0])), (String) pool.get((Integer) pool.get(m[1]))});
         return out;
+    }
+
+    /** Three over one another go up in turn, clear of all before them; one beside them stays. */
+    @Test
+    void labelsKeepClear() {
+        final List<Stack.Box> out = Stack.up(List.of(new Stack.Box(0, 100, 50, 10), new Stack.Box(40, 95, 50, 10), new Stack.Box(45, 104, 50, 20), new Stack.Box(200, 100, 50, 10)));
+        assertEquals(List.of(100.0, 89.0, 68.0, 100.0), out.stream().map(Stack.Box::y).toList());
+        assertEquals(List.of(0.0, 40.0, 45.0, 200.0), out.stream().map(Stack.Box::x).toList());
     }
 }
