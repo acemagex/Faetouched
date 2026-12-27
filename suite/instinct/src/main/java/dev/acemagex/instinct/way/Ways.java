@@ -160,9 +160,15 @@ public final class Ways {
                 final int length = (int) Math.floor(near + 1 + (far - near - 1) * k / (LENGTHS - 1) + 1e-9);
                 for (int a = 0; a < ABOUT; a++) {
                     final int i = a * LENGTHS + k;
-                    dx[i] = (int) Math.floor(Math.cos(a * 2 * Math.PI / ABOUT) * length + 0.5);
-                    dz[i] = (int) Math.floor(Math.sin(a * 2 * Math.PI / ABOUT) * length + 0.5);
-                    gap[i] = length == before ? 0 : Math.hypot(dx[i], dz[i]);
+                    final double ax = Math.cos(a * 2 * Math.PI / ABOUT) * length;
+                    final double az = Math.sin(a * 2 * Math.PI / ABOUT) * length;
+                    dx[i] = (int) Math.floor(ax + 0.5);
+                    dz[i] = (int) Math.floor(az + 0.5);
+                    if (Math.hypot(dx[i], dz[i]) > far + 1e-9) { // the nearest place there is too far: the one before it
+                        dx[i] = (int) ax;
+                        dz[i] = (int) az;
+                    }
+                    gap[i] = length == before || Math.hypot(dx[i], dz[i]) <= near ? 0 : Math.hypot(dx[i], dz[i]);
                 }
                 before = length;
             }

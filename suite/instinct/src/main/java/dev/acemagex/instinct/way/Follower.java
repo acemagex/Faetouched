@@ -75,7 +75,7 @@ public final class Follower {
     private static final double CORNER = 20;
     private static final double PART = 0.5;
 
-    /** From so near a move it looks whether it can go straight to where that begins, every so many ticks; and a leg leads straight into a move if that goes on within so many degrees of it. */
+    /** From so near a move, or twice as far as that begins before the edge, it looks whether it can go straight to where that is, every so many ticks; and a leg leads straight into a move if that goes on within so many degrees of it. */
     private static final double RUNS = 12;
     private static final int TRIES = 5;
     private static final double INTO = 30;
@@ -314,6 +314,26 @@ public final class Follower {
         if (legs.get(at + 1) != move || !on.way().foot) return false;
         final double dot = (on.x1() - on.x0()) * (move.x1() - move.x0()) + (on.z1() - on.z0()) * (move.z1() - move.z0());
         return dot >= Math.cos(Math.toRadians(INTO)) * on.far() * move.far();
+    }
+
+    /** It did not go in this tick, for whoever plays the next move had it stand: that tick does not count as one in which it did not come on. */
+    void held() {
+        told = Math.max(0, told - pace);
+        since = Math.max(0, since - 1);
+        idle = Math.max(0, idle - 1);
+        pace = 0;
+    }
+
+    /** Whether a body there is nearer to where its next move ends than to the edge where that leaves the ground. */
+    boolean across(final double x, final double y, final double z) {
+        final Leg move = move();
+        if (move == null) return false;
+        final double part = move == runs ? before / Math.max(1e-6, move.far()) : 0;
+        return off(move.x1() - x, move.y1() - y, move.z1() - z) < off(move.x(part * move.far()) - x, move.y0() - y, move.z(part * move.far()) - z);
+    }
+
+    private static double off(final double x, final double y, final double z) {
+        return x * x + y * y + z * z;
     }
 
     /** It is in another box from now on. False where its way may not have the room for that: then it needs another. */
@@ -589,7 +609,11 @@ public final class Follower {
         remains = leg.far() + rest[at];
         if (nowhere()) return asks(Why.STUCK);
         final double want = turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), looks);
-        if (Math.abs(want) < 1) return lands(leg) ? Now.CROSSES : wants >= 0 ? waits() : asks(Why.CHANGED);
+        if (Math.abs(want) < 1) {
+            if (!lands(leg)) return wants >= 0 ? waits() : asks(Why.CHANGED);
+            idle = 0; // how long it stands there is for whoever plays that to say
+            return Now.CROSSES;
+        }
         yaw = turns(want);
         return Now.GOES;
     }
@@ -621,7 +645,7 @@ public final class Follower {
         final Leg move = move();
         if (move == null || move == runs || move.way().begins() <= 0) return;
         final int i = legs.indexOf(move);
-        if (i > at + 1 || i == at + 1 && (!legs.get(at).way().foot || ticks % TRIES != 0 || Math.hypot(move.x0() - x, move.z0() - z) > RUNS)) return;
+        if (i > at + 1 || i == at + 1 && (!legs.get(at).way().foot || ticks % TRIES != 0 || Math.hypot(move.x0() - x, move.z0() - z) > Math.max(RUNS, 2 * move.way().begins()))) return;
         final double far = Math.max(1e-6, move.far());
         final double bx = move.x0() - (move.x1() - move.x0()) / far * move.way().begins();
         final double bz = move.z0() - (move.z1() - move.z0()) / far * move.way().begins();
@@ -644,7 +668,10 @@ public final class Follower {
         measure();
         back = -1;
         cut = -1;
-        remains = legs.get(at).far() + rest[at];
+        final double more = legs.get(at).far() + rest[at] - remains;
+        remains += more;
+        nearest += more; // the way back for its run-up is no way that it did not come on
+        helped += more;
         fresh();
     }
 

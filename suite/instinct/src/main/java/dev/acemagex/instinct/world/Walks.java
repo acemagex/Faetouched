@@ -35,16 +35,18 @@ final class Walks extends Tasks.Running {
     private static final double PUSHED = 0.1;
     /** The ways its {@code walk} stands for: what it needs nobody else for. */
     private static final Set<String> AFOOT = Set.of("walk", "wade", "drop");
+    /** Blocks of its way before a move from which on that is looked for. */
+    private static final double FROM = 16;
     /** Ticks between two looks for a move, how many may be in vain from where that begins, and how many times one may be broken off, before it looks for a way without. */
     private static final int LOOKS = 5;
     private static final int TRIES = 5;
     private static final int BREAKS = 2;
     /** Ticks a move takes where the body file does not say. */
     private static final double TAKES = 40;
-
-    private String going = "looking";
     /** Blocks of water it may be in and still find its way out along the bottom. */
     private static final int DEEP = 16;
+
+    private String going = "looking";
     /** It is in water deeper than it goes into: until it is out of that, no water is too deep for it. */
     private boolean sunk;
     /** The last pace it held that is one to go at: standing, it looks for no way at another. Null for as fast as it can. */
@@ -52,6 +54,8 @@ final class Walks extends Tasks.Running {
     private boolean waits;
     /** Its way, for the body it has now; and what that was made of. */
     @Nullable private Journey journey;
+    /** The one before it: what came to nothing then is not tried again at once. */
+    @Nullable private Journey before;
     @Nullable private Body body;
     @Nullable private Trees.Grown grown;
     private double wide;
@@ -64,6 +68,9 @@ final class Walks extends Tasks.Running {
     private boolean flung;
     /** Whether somebody plays its kind's moves. */
     private boolean plays;
+    /** The ways it may go now, and what its state said of them. */
+    @Nullable private Set<String> allowed;
+    @Nullable private Object said;
     /** The move it last looked for, when, and how many looks were in vain; what it was offered, and how many in a row were broken off. */
     @Nullable private Leg move;
     private int looked;
@@ -100,9 +107,11 @@ final class Walks extends Tasks.Running {
         given = Vec3.ZERO;
         if (on) return; // it waits for the move of its own way
         final Crossings.Offer was = offer;
+        final Vec3 at = life.mob.position();
+        final boolean over = was.done && journey.across(at.x, at.y, at.z);
         offer = null;
         move = null;
-        if (was.done) {
+        if (over) {
             broken = 0;
             journey.crossed();
             given = life.mob.getDeltaMovement().multiply(1, 0, 1); // the move's last step: nobody pushed it
@@ -126,13 +135,19 @@ final class Walks extends Tasks.Running {
 
     @Override
     void stop() {
-        if (journey != null) journey.stop();
+        ends();
         journey = null;
         given = Vec3.ZERO;
         flung = false;
         offer = null;
         move = null;
         life.thinks = -999; // nor does whoever goes somewhere next go on with this one's look
+    }
+
+    private void ends() {
+        if (journey == null) return;
+        journey.stop();
+        before = journey;
     }
 
     @Override
@@ -161,10 +176,10 @@ final class Walks extends Tasks.Running {
         journey.tick(mob.getX(), sunk && !mob.onGround() ? bottom() : mob.getY(), mob.getZ(), mob.getYRot(), able, stands, goal(to));
         going = journey.now().name().toLowerCase(Locale.ROOT);
         if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
-        if (!stands) life.thinks = life.thinks == life.age - 1 ? life.age : life.thinks; // no move begins in the air: its look waits
-        else if (asks()) return null;
         life.steered = life.age;
         life.heading = (float) journey.yaw();
+        if (!stands) life.thinks = life.thinks == life.age - 1 ? life.age : life.thinks; // no move begins in the air: its look waits
+        else if (asks()) return null;
         final double way = Math.toRadians(journey.course());
         given = new Vec3(-Math.sin(way) * journey.pace(), 0, Math.cos(way) * journey.pace());
         // what is set before a creature moves is how far it goes in the tick: drag comes after
@@ -181,9 +196,12 @@ final class Walks extends Tasks.Running {
     private Set<String> ways() {
         final Set<String> moves = life.grown.tree().body.moves.keySet();
         if (!plays || moves.isEmpty()) return null;
-        final Set<String> out = new HashSet<>(AFOOT);
-        if (life.held("ways") instanceof List<?> held) for (final String m : moves) if (held.contains(m)) out.add(m);
-        return out;
+        final Object now = life.held("ways");
+        if (allowed != null && now == said) return allowed;
+        said = now;
+        allowed = new HashSet<>(AFOOT);
+        if (now instanceof List<?> held) for (final String m : moves) if (held.contains(m)) allowed.add(m);
+        return allowed;
     }
 
     /**
@@ -191,20 +209,24 @@ final class Walks extends Tasks.Running {
      * where that begins. What is offered the tree takes or leaves in this very tick. Gives whether it is to stand meanwhile.
      */
     private boolean asks() {
-        final Leg next = journey.move();
+        final Leg next = journey.toMove() > FROM && !journey.ready() ? null : journey.move();
         if (next == null) {
             move = null;
             return false;
         }
-        final boolean goesOn = move != null && life.thinks == life.age - 1;
-        if (move == null) {
+        if (move == null || !same(move, next)) {
+            life.thinks = -999; // what was looked for until now was another
             looked = life.age - LOOKS;
             vain = 0;
         }
+        final boolean goesOn = life.thinks == life.age - 1;
         move = next;
         if (!goesOn && life.age - looked < LOOKS) return false;
         offer = life.offer = Crossings.look(life, new Vec3(next.x1(), next.y1(), next.z1()), journey.toMove(), next.way().name);
-        if (life.thinks == life.age) return life.stands;
+        if (life.thinks == life.age) {
+            if (life.stands) journey.held();
+            return life.stands;
+        }
         looked = life.age;
         // one that is offered and not taken is in vain too
         if (journey.ready() && ++vain > TRIES) {
@@ -224,6 +246,11 @@ final class Walks extends Tasks.Running {
             if (falls > -1) return box.minY + falls;
         }
         return mob.getY();
+    }
+
+    /** Whether two legs are the same move: where one begins may have been settled meanwhile. */
+    private static boolean same(final Leg a, final Leg b) {
+        return a.way().name.equals(b.way().name) && a.x1() == b.x1() && a.y1() == b.y1() && a.z1() == b.z1();
     }
 
     /** Its motion without what is left of its own steps. */
@@ -265,7 +292,8 @@ final class Walks extends Tasks.Running {
             journey.wears(body);
             return;
         }
-        if (journey != null) journey.stop();
+        ends();
+        allowed = null;
         if (grown != life.grown) pace = null; // which may have no pace of that name
         grown = life.grown;
         wide = w;
@@ -283,6 +311,8 @@ final class Walks extends Tasks.Running {
             if (notes != null) notes.begins(look, life.looks, now, ask.area());
             return look;
         });
+        if (before != null) journey.remembers(before);
+        before = null;
     }
 
     /** Its way there, for whoever looks on; null while it goes nowhere. */

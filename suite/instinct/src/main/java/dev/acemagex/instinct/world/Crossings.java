@@ -5,10 +5,12 @@ import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.Tree;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -46,6 +48,8 @@ final class Crossings {
     }
 
     private static final Map<String, By> KNOWN = new HashMap<>();
+    /** The name of each type, which is asked for in every tick. */
+    private static final Map<EntityType<?>, String> TYPES = new IdentityHashMap<>();
     /** What looks may take of one tick, in nanoseconds, by all creatures together: past that they go on in the next. A tenth of a tick, a placeholder. */
     static final long MOMENT = 5_000_000;
     /** Ticks one look may go on for; past that it was in vain. */
@@ -70,7 +74,7 @@ final class Crossings {
     }
 
     private static String type(final Life life) {
-        return BuiltInRegistries.ENTITY_TYPE.getKey(life.mob.getType()).toString();
+        return TYPES.computeIfAbsent(life.mob.getType(), t -> BuiltInRegistries.ENTITY_TYPE.getKey(t).toString());
     }
 
     /** Whether its state allows more than walking now, and someone knows how. */
@@ -167,7 +171,8 @@ final class Crossings {
 
                 @Override
                 public boolean offer(final String way, final String plan, final double x, final double y, final double z) {
-                    if (!allows(way) || !life.inArea(new Vec3(x, y, z))) return false;
+                    // a way of its own leads out only where it may leave: it is called, say
+                    if (!allows(way) || !life.inArea(new Vec3(x, y, z)) && (only == null || life.holdsIt() != null)) return false;
                     got[0] = new Offer(way, plan);
                     life.lands = new Vec3(x, y, z);
                     return true;

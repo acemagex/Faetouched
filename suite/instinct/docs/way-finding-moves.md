@@ -25,7 +25,7 @@ Two keys of `way`, each an object. Left out, the creature has no such move on it
 
 | `leap` | What | Left out |
 |---|---|---|
-| `far` | the longest, in blocks from where it leaves the ground to where it lands | must be there |
+| `far` | the longest, in blocks from where it leaves the ground to where it lands; at least a block more than `near` | must be there |
 | `near` | every leap is longer than this | 1 |
 | `up`, `down` | how much higher and lower it may land | 0, 0 |
 | `run` | so many blocks before the edge it stands as it begins, all of them clear | 0 |
@@ -41,22 +41,22 @@ The ticks weigh a leap against the way round: they are no clock for the move its
 
 ## From the way to the move
 
-1. **It comes to where the move begins:** `run` blocks before the edge, straight from where it is once it is within 12 blocks, or back from the edge where it came along that. Where there is no room for it, at the edge itself.
-2. **The script is asked as it comes,** once the last stretch leads into the move within 30 degrees, every 5 ticks: `ask.x()`, `y()` and `z()` say where the move ends, `ask.clear()` how many blocks of its way are left to the edge, and `ask.allows(way)` is true for that one move only. So one that leaps out of its stride can. `ask.later(stand)` has it stand meanwhile or go on. `ask.halt()` is not needed, since it stops where the move begins.
+1. **It comes to where the move begins:** `run` blocks before the edge, straight from where it is once it is within 12 blocks of the edge, or of twice `run` if that is more, or back from the edge where it came along that. Where there is no room for it, at the edge itself.
+2. **The script is asked as it comes,** from 16 blocks before the edge on (one with a longer `run` only where it stands for that), once the last stretch leads into the move within 30 degrees, every 5 ticks: `ask.x()`, `y()` and `z()` say where the move ends, `ask.clear()` how many blocks of its way are left to the edge, and `ask.allows(way)` is true for that one move only. So one that leaps out of its stride can. `ask.later(stand)` has it stand meanwhile or go on; if its next move is another by then, a new look begins. `ask.halt()` is not needed, since it stops where the move begins.
 3. **There it stands and faces it,** and the script is asked on.
-4. **A door takes the offer,** and `cross` plays it. The `go_to` around it waits and keeps its way.
+4. **A door takes the offer,** and `cross` plays it. The `go_to` waits and keeps its way: so it must stand in a state around the one that crosses, as it does in the tree of the Leshy, and not beside it.
 5. **It goes on by the same way,** at its pace from the next tick on, from wherever the move left it: to the farthest corner that it can go straight to. Only if it sees none it looks anew.
 
 ## When nothing comes of it
 
 - **Six looks in vain from where the move begins,** or offers that no door takes: it looks for a way without that kind of move.
-- **Broken off,** it looks anew from where it is. The second time in a row it looks for a way without.
-- **Without** lasts 100 ticks, and on until it or its goal is 3 blocks elsewhere. If no other way leads there, it goes as near as it can and says `no_way`.
+- **Broken off,** it looks anew from where it is. The second time in a row it looks for a way without. A move that is `done` and left it nearer to the edge than to where it ends counts as broken off.
+- **Without** lasts 100 ticks, the next time 200 and then 400, until it has been there or made such a move. It lasts on until it or its goal is 3 blocks elsewhere, and on a way round until it is 16 blocks from there. No pause ends it. If no other way leads there, it goes as near as it can and says `no_way`.
 - **Where nobody plays its kind's moves,** its body has none, whatever its file says.
 - **A state that stops allowing a move** has it look for another way at once.
 
-It keeps to its [area](area.md): its way has no leap over the edge, and an offer that lands outside is refused as for every creature.
+It keeps to its [area](area.md): its way has no leap over the edge, and an offer that lands outside is refused as for every creature. Only one that may leave, since somebody called it, leaps out on its way. One that is outside already leaps only back in.
 
 ## Tests
 
-`JourneyTest` has the run-up, the wait, the landing elsewhere, the way without, and the box that changes. On a server `way-moves` leads the test creature over a gap out of its stride and up a ledge, with one look for all of it; and `way-moves-not` has nobody offer the leap, and then each broken off: both times it comes round by the bridge.
+`JourneyTest` has the run-up, the wait, the landing elsewhere, the way without and how long that lasts, and the box that changes. On a server `way-moves` leads the test creature over a gap out of its stride and up a ledge, with one look for all of it; and `way-moves-not` has a long look for the leap that offers none, and then one leap broken off and one that leads nowhere: both times it comes round by the bridge.

@@ -108,8 +108,10 @@ public final class Journey {
     /** Its trail is noted wherever it left a straight line by more than this: it went round corners by a hair. And so far it may have gone before the best way so far begins too far behind it. */
     private static final double BENDS = 0.005;
     private static final double GONE = 0.5;
-    /** For so many ticks it looks for no way with a kind of move that came to nothing, and on for as long as it and its goal are about where they were. */
+    /** For so many ticks it looks for no way with a kind of move that came to nothing, twice as many each time that this happens again before it is there, but no more than so often; and on for as long as it and its goal are about where they were. While it goes a way round, that is until it is so far from there. */
     private static final int FORGETS = 100;
+    private static final int TWICE = 2;
+    private static final double AWAY = 16;
 
     private Body body;
     private final Looker looker;
@@ -161,12 +163,15 @@ public final class Journey {
     /** The ways that its last look, and the way it is on, were allowed by whoever sent it. */
     private Set<String> askedBy;
     private Set<String> toBy;
-    /** Kinds of moves that came to nothing; when that was, where it stood, and where it was going. */
+    /** Kinds of moves that came to nothing; how often that happened since it was last there; and the last time, where it stood or waits since, and where it was going. */
     private final Set<String> refused = new HashSet<>();
+    private int refusals;
     private int refusedAt;
     private double refusedX;
     private double refusedZ;
     private Goal refusedFor;
+    /** Whether a way round leads there since: it does not turn back near where that was. */
+    private boolean round;
 
     private double yaw;
     private double course;
@@ -222,8 +227,10 @@ public final class Journey {
     public void crossed() {
         ready = false;
         if (follower == null) return;
+        final Leg made = follower.move();
+        if (made != null) refused.remove(made.way().name); // of another kind this says nothing
+        if (refused.isEmpty()) forgets();
         follower.crossed();
-        refused.clear();
         fails = 0;
         if (look == null) return;
         drops(); // it began on the other side
@@ -231,17 +238,47 @@ public final class Journey {
         again = ticks;
     }
 
+    /** Whether a body there has made the next move: it is nearer to where that ends than to the edge where it leaves the ground. */
+    public boolean across(final double x, final double y, final double z) {
+        return follower != null && follower.across(x, y, z);
+    }
+
     /** Nothing comes of the next move: for a while it goes no way that has such a one. */
     public void refuses(final double x, final double z, final Goal goal) {
         final Leg move = follower == null ? null : follower.move();
         if (move == null) return;
         refused.add(move.way().name);
+        refusals++;
         refusedAt = ticks;
         refusedX = x;
         refusedZ = z;
         refusedFor = goal;
+        round = false;
         stop();
         again = ticks;
+    }
+
+    private void forgets() {
+        refused.clear();
+        refusals = 0;
+        round = false;
+    }
+
+    /** What came to nothing for the one before this comes to nothing for this one, for as long as it would have for that. */
+    public void remembers(final Journey before) {
+        refused.addAll(before.refused);
+        refusals = before.refusals;
+        refusedAt = before.refusedAt - before.ticks;
+        refusedX = before.refusedX;
+        refusedZ = before.refusedZ;
+        refusedFor = before.refusedFor;
+        round = before.round;
+    }
+
+    /** It did not go as it was told in this tick: whoever plays its next move has it stand. */
+    public void held() {
+        pace = 0;
+        if (follower != null) follower.held();
     }
 
     /** Its box is another from now on: it goes on by its way where that has the room, and what it looks for it looks for anew. */
@@ -253,10 +290,10 @@ public final class Journey {
             begun = ticks - VAIN;
             again = Math.min(again, ticks);
         }
-        if (follower == null || follower.wears(now, to)) return;
+        if (follower != null && follower.wears(now, to)) return;
         follower = null;
         over = null;
-        again = ticks;
+        again = ticks; // one that stands may have the room by now
     }
 
     // ---- for somebody who looks on: what it has written down, and nothing worked out ----
@@ -325,6 +362,7 @@ public final class Journey {
             again = ticks;
         }
         if (level && off <= goal.within) {
+            forgets();
             arrives(off, y, goal);
             return;
         }
@@ -484,11 +522,20 @@ public final class Journey {
 
     private void asks(final double x, final double y, final double z, final Goal goal) {
         if (asked != null && (moved(goal, asked) >= ELSEWHERE || !Objects.equals(goal.area, asked.area()))) wait = 0;
-        if (!refused.isEmpty() && ticks - refusedAt >= FORGETS && (Math.hypot(x - refusedX, z - refusedZ) >= ELSEWHERE || Math.hypot(goal.x - refusedFor.x, goal.z - refusedFor.z) >= ELSEWHERE)) refused.clear();
+        if (follower != null && follower.cut()) round = false; // that way leads there no more
+        if (!refused.isEmpty() && triesAgain(x, z, goal)) refused.clear();
         asked = ask(x, y, z, goal, body.search);
         askedBy = goal.ways;
         begun = ticks;
         told = 0;
+    }
+
+    /** Whether what came to nothing may be tried once more. */
+    private boolean triesAgain(final double x, final double z, final Goal goal) {
+        if (ticks - refusedAt < FORGETS << Math.min(TWICE, refusals - 1)) return false;
+        final double off = Math.hypot(x - refusedX, z - refusedZ);
+        if (round) return off >= AWAY;
+        return off >= ELSEWHERE || Math.hypot(goal.x - refusedFor.x, goal.z - refusedFor.z) >= ELSEWHERE;
     }
 
     private Search.Ask ask(final double x, final double y, final double z, final Goal goal, final int places) {
@@ -592,6 +639,7 @@ public final class Journey {
         triedFor = null;
         winds = Math.max(1, follower.left() / Math.max(1, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0())));
         now = Now.UNDER_WAY;
+        round |= why == Route.Why.NONE && !refused.isEmpty();
     }
 
     private void follows(final double x, final double y, final double z, final double looks, final double able, final Goal goal) {
@@ -607,8 +655,10 @@ public final class Journey {
             case THERE -> {
                 follower = null;
                 looksFromHere();
-                if (moved(goal, to) < MOVES && to.near() <= goal.within) arrives(Math.hypot(goal.x - x, goal.z - z), y, goal);
-                else again = ticks;
+                if (moved(goal, to) < MOVES && to.near() <= goal.within) {
+                    forgets();
+                    arrives(Math.hypot(goal.x - x, goal.z - z), y, goal);
+                } else again = ticks;
             }
             case CROSSES -> ready = true; // it stands until somebody has played that
             case ASKS -> {
@@ -633,6 +683,9 @@ public final class Journey {
 
     /** It is as near as it can come. */
     private void fruitless(final double x, final double y, final double z, final Goal goal) {
+        refusedX = x; // from where it stands now, though that is elsewhere, the same would come to nothing
+        refusedZ = z;
+        round = false;
         final double off = Math.hypot(goal.x - x, goal.z - z);
         if (off <= goal.within) { // right over or under it
             arrives(off, y, goal);
