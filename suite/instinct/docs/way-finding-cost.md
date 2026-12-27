@@ -19,7 +19,7 @@ relates_to:
 
 # What Way-finding Costs
 
-[Way-finding](way-finding.md) on the game's own blocks, on a server with Heddle and Instinct alone. **No creature of the pack uses it yet:** only one [whose body file asks for it](way-finding-walk.md) would, the test rows and `/instinct test way-cost`. The figures are of 2026-12-26, for bodies with `precision` as shipped: those for a cube from two runs with nothing else running on the computer, all others from two later ones, beside which other work ran.
+[Way-finding](way-finding.md) on the game's own blocks, on a server with Heddle and Instinct alone. It is used by a creature [whose body file asks for it](way-finding-walk.md), of the pack's the Leshy, by the test rows and by `/instinct test way-cost`. The figures are of 2026-12-26, for bodies with `precision` as shipped: those for a cube from two runs with nothing else running on the computer, all others from two later ones, beside which other work ran.
 
 ## What it says
 
@@ -90,7 +90,7 @@ A look that finds nothing because it saw every place that its body can come to h
 - **With limbs it is not quite exact:** whether a foot finds hold hangs on the side it came from, and that on the goal. Of 851 looks over made-up land that were told, one stopped a block short of a goal it could have reached, and 16 came up to a block less near. So this is forgotten 200 ticks after it was learnt, however much it is of use. Of 3,143 without limbs none came less near.
 - **It is forgotten** within twenty ticks once a cube that was read for it is another, so a bridge or an open door counts at once; after a minute in which nobody asked; and where eight newer ones are there.
 - **Of a pack that asks at once one looks:** from 100 places on (a placeholder) a look lets its turns pass while an earlier one like it is at work on the same land, for a goal within 8 blocks of its own (a placeholder). It goes on as soon as anything new was learnt, and waits for none that was stopped or has had no turn for four ticks. Whoever is far from every player waits for none.
-- **Not kept:** a look that broke off at its limit of places, one over land that changed meanwhile, one that began outside its area (it is told nothing either: it may go where one inside may not), and those of a body that does more than walk, wade and step off. A leap is looked for toward the goal alone, and how far a climb looks over the end of a map nobody knows but the climb. **In the game no body with a `way` does more yet** (such a tree is refused), but the shipped Leshy and hound are to leap one day, and gain nothing from this then.
+- **Not kept:** a look that broke off at its limit of places, one over land that changed meanwhile, one that began outside its area (it is told nothing either: it may go where one inside may not), and those of a body that does more than walk, wade and step off. A leap is looked for toward the goal alone, and how far a climb looks over the end of a map nobody knows but the climb. **The Leshy is one of those,** since its `way` has a leap and a climb: each of its searches in vain sees all the land there is.
 
 Forty hunt one player over made-up land for a minute (`node tools/instinct.js chase`), their bodies without leaps and climbs, before that and with it. What it changed most:
 
