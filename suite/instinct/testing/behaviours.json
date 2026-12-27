@@ -452,7 +452,7 @@
     },
     {
       "name": "way-water",
-      "says": "it goes round water deeper than it wades, and out of that along the bottom where it was pushed in",
+      "says": "it goes round water deeper than it wades, and where it was pushed into that it comes out on foot, before it has sunk to the bottom",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
     },
     {

@@ -31,6 +31,12 @@ final class Sweep {
     boolean out;
     /** Whether the whole way begins inside the edge: then a line from where a step lifted it over the edge does not come from outside. */
     boolean inside;
+    /** In water deeper than it wades a tick counts for so many: it goes on there only to come out, and mostly by the nearest shore. A placeholder. */
+    static final double SINKS = 10;
+    /** Whether it is in such water, or on a shoal amid it, and on its way out: then a line may lead through that. */
+    boolean adrift;
+    /** Whether something would have led into such water. */
+    boolean deeper;
     private final double half;
     private final Floors.Column col = new Floors.Column();
 
@@ -61,6 +67,7 @@ final class Sweep {
     private int[] ground = new int[256];
     private int[] room = new int[256];
     private boolean[] wet = new boolean[256];
+    private boolean[] deep = new boolean[256];
     private boolean[] steep = new boolean[256];
     /** Where the last line ended, and the least room along it. */
     int y;
@@ -137,12 +144,17 @@ final class Sweep {
 
     /** Whether the body can stand on what was found last. */
     boolean stands() {
-        return fits() && !harm;
+        return fits() && !harm && (adrift || !sinks());
+    }
+
+    /** Whether the water there is deeper than it wades. */
+    boolean sinks() {
+        return top != Floors.NONE && water - top > going.wade;
     }
 
     /** The same, whether it does harm or not. */
     private boolean fits() {
-        return top != Floors.NONE && roof - top >= going.low && water - top <= going.wade;
+        return top != Floors.NONE && roof - top >= going.low;
     }
 
     private static int floor(final double v) {
@@ -154,7 +166,7 @@ final class Sweep {
      *
      * @param from    the ground it stands on
      * @param footing whether every limb must find a foothold all the way
-     * @return the ticks it takes, or NaN where it cannot go (or a cube is missing: {@link #wants})
+     * @return the ticks it takes, those in water too deep for it counted {@link #SINKS} times, or NaN where it cannot go (or a cube is missing: {@link #wants})
      */
     double go(final double ax, final double az, final int from, final double bx, final double bz, final boolean footing) {
         final double gap = Math.hypot(bx - ax, bz - az);
@@ -168,6 +180,7 @@ final class Sweep {
             ground = new int[n + 256];
             room = new int[n + 256];
             wet = new boolean[n + 256];
+            deep = new boolean[n + 256];
             steep = new boolean[n + 256];
         }
         if (!under(ax, az, from + going.step, 2 * going.step, going.tall + going.step)) return Double.NaN;
@@ -201,6 +214,10 @@ final class Sweep {
                 if (!(at <= here - HAIR / 2)) break;
                 for (int e = 0; e < 4; e++) moves(e, at);
                 if (!comes()) return Double.NaN;
+                if (sinks() && !adrift) {
+                    deeper = true;
+                    return Double.NaN;
+                }
                 if (y > reach) reaches = Math.min(reaches, Math.max(at - SHY, (passed + at) / 2));
                 passed = at;
                 if (!harm) flees = -1;
@@ -211,6 +228,7 @@ final class Sweep {
             ground[i] = y;
             room[i] = seen;
             wet[i] = water > y;
+            deep[i] = sinks();
             least = Math.min(least, seen);
             seen = roof - y;
             if (limbs && !holds(ax + ux * here, az + uz * here, y, ux, uz)) return Double.NaN;
@@ -232,7 +250,7 @@ final class Sweep {
         }
         markSteep(gap / n);
         double ticks = 0;
-        for (int i = 1; i <= n; i++) ticks += gap / n / going.speed(room[i], steep[i], wet[i]);
+        for (int i = 1; i <= n; i++) ticks += gap / n / going.speed(room[i], steep[i], wet[i]) * (deep[i] ? SINKS : 1);
         return ticks;
     }
 

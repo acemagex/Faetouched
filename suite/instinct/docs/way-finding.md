@@ -53,7 +53,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 
 | No way, because | |
 |---|---|
-| `ADRIFT` | it stands nowhere itself: in the air, or in something |
+| `ADRIFT` | it stands nowhere itself: in the air, in something, or in deep water without a way out |
 | `TOO_HIGH` | the nearest place is under or over the goal, two blocks or more |
 | `WALLED_IN` | every way out ends at something it cannot pass |
 | `KEPT_IN` | the goal lies outside the land it keeps to, or every way there leads out of that |

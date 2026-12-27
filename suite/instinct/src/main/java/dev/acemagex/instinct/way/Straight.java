@@ -118,6 +118,6 @@ final class Straight {
     }
 
     Route route(final Route.Why why, final int looked) {
-        return new Route(legs, changed ? Route.Why.CHANGED : why, legs.stream().mapToDouble(Leg::ticks).sum(), looked);
+        return new Route(legs, changed ? Route.Why.CHANGED : why, legs.stream().mapToDouble(Leg::ticks).sum(), looked, sweep.adrift);
     }
 }

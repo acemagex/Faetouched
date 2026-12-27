@@ -119,6 +119,8 @@ class JourneyTest {
         Journey.Goal goal;
         double able = 9;
         int ticks;
+        /** Whether it is in deep water, where the game lets a creature steer. */
+        boolean soaked;
         /** Whether whoever plays its next move has it stand. */
         boolean held;
         int guessed;
@@ -147,7 +149,7 @@ class JourneyTest {
         void tick() {
             ticks++;
             final double was = trip.yaw;
-            journey.tick(trip.x, trip.y, trip.z, trip.yaw, able, trip.stands(), goal);
+            journey.tick(trip.x, trip.y, trip.z, trip.yaw, able, trip.stands() || soaked, goal);
             assertTrue(Math.abs(Math.IEEEremainder(journey.yaw() - was, 360)) <= body.turn + 1e-9, "it turned " + (journey.yaw() - was));
             assertTrue(journey.pace() <= able + 1e-9, "it can go " + able + " and was told " + journey.pace());
             if (held) journey.held();
@@ -703,6 +705,84 @@ class JourneyTest {
         }
         assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
         assertTrue(wet < 50, "it waded for " + wet + " ticks, where the way round is much quicker");
+    }
+
+    /** A lake three deep across the land from x 24 on, with a step at its shore. */
+    private static final Lands.Drawn LAKE = flat((x, y, z) -> {
+        final int deep = x < 24 ? 0 : Math.min(3, x - 23);
+        return y >= GROUND || deep == 0 ? 9 : y < GROUND - deep ? Floors.SOLID : Floors.WATER;
+    });
+
+    private static void pushedIn(final Walk w) {
+        w.trip.x = 29.5;
+        w.trip.y = GROUND - 3;
+        w.soaked = true;
+    }
+
+    @Test
+    void pushedIntoDeepWaterItComesOutAndGoesOn() {
+        final Walk w = new Walk(LAKE, MAN, 20.5, GROUND, 8.5, goal(20.5, 40.5, 0.5), AT_ONCE);
+        for (int i = 0; i < 40; i++) w.tick();
+        pushedIn(w);
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 600), w.at());
+        assertTrue(w.trip.y == GROUND && w.trip.x < 24, w.at());
+    }
+
+    /** A lake as wide as the land, seen from its corner: the way leads back out and along the shore, and never straight over. */
+    @Test
+    void outOfDeepWaterItGoesByItsWayAndCutsNoCornerOfIt() {
+        final Lands.Drawn bay = flat((x, y, z) -> {
+            final int deep = x < 12 || z < 12 ? 0 : Math.min(3, Math.min(x, z) - 11);
+            return y >= GROUND || deep == 0 ? 9 : y < GROUND - deep ? Floors.SOLID : Floors.WATER;
+        });
+        for (final int places : new int[] {AT_ONCE, 60}) { // a look that takes long, while the water carries it on
+            final Walk w = new Walk(bay, MAN, 15.5, GROUND - 3, 24.5, goal(24.5, 8.5, 0.5), places);
+            w.soaked = true;
+            int in = 0;
+            while (w.journey.now() != Journey.Now.ARRIVED && w.ticks < 600) {
+                if (w.journey.legs().isEmpty()) w.trip.x += 0.05;
+                w.tick();
+                if (w.trip.y < GROUND - 1) in++;
+            }
+            assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+            assertTrue(in < 45, "it was under water for " + in + " ticks, " + w.at());
+        }
+    }
+
+    @Test
+    void onceOutOfDeepWaterItCutsNoCornerThroughThat() {
+        // the shore falls off at once, by two blocks at a time, which this one takes in its stride
+        final Lands.Drawn bay = flat((x, y, z) -> {
+            final int deep = x < 12 || z < 12 ? 0 : Math.min(4, 2 * (Math.min(x, z) - 11));
+            return y >= GROUND || deep == 0 ? 9 : y < GROUND - deep ? Floors.SOLID : Floors.WATER;
+        });
+        final Walk w = new Walk(bay, Body.walker("long legs", 0.6).pace("run", 0.2, 1.95).step(2).done(), 15.5, GROUND - 4, 24.5, goal(24.5, 8.5, 0.5), AT_ONCE);
+        w.soaked = true;
+        while (w.trip.y < GROUND && w.ticks < 200) w.tick();
+        while (w.journey.now() != Journey.Now.ARRIVED && w.ticks < 400) {
+            w.tick();
+            assertEquals(GROUND, w.trip.y, "it is in the water again: " + w.at());
+        }
+        assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+        assertEquals(1, w.looks.size());
+    }
+
+    @Test
+    void whoWaitedOnTheShoreComesOutAgainAtOnce() {
+        final Walk w = new Walk(LAKE, MAN, 16.5, GROUND, 24.5, goal(40.5, 24.5, 1), AT_ONCE); // whom it hunts swims
+        for (int i = 0; i < 600; i++) w.tick();
+        assertEquals(Journey.Now.NO_WAY, w.journey.now(), w.at());
+        assertTrue(w.trip.y >= GROUND - 1, "it went in of itself: " + w.at());
+        final int looks = w.looks.size();
+        for (int i = 0; i < 170; i++) w.tick();
+        assertTrue(w.looks.size() - looks <= 2, "it looks again and again: " + (w.looks.size() - looks));
+        pushedIn(w);
+        int in = 0;
+        while (w.trip.y < GROUND - 1 && in < 400) {
+            w.tick();
+            in++;
+        }
+        assertTrue(in < 80, "it is out after " + in + " ticks: " + w.at());
     }
 
     /** Whom it hunts runs from side to side, so its way is another every other tick; and something holds it back, so that it comes on at two fifths of what it is told. */

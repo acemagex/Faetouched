@@ -814,16 +814,16 @@ final class Rows {
         });
     }
 
-    /** It goes round deep water; pushed in, it comes out while it still sinks, and from the bottom too, up what steps there are, and goes on, down a ledge. */
+    /** It goes round deep water; pushed in, it comes out while it still sinks, and from the bottom too, over a wide shelf that is a hand too deep for it, and goes on, down a ledge. */
     private void wayWater(final Script s) {
         final Plot plot = s.plot;
         final Mob[] mob = new Mob[1];
         final double[] low = {99};
         s.run(() -> {
             plot.fill(0, 25, 1, 3, Blocks.STONE);
-            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(8, 1, 1), plot.origin.offset(16, 3, 7))) {
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(8, 1, 1), plot.origin.offset(19, 3, 7))) {
                 final int x = b.getX() - plot.origin.getX();
-                if (b.getY() - plot.origin.getY() > x - 14) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2); // two steps at its far end
+                if (b.getY() - plot.origin.getY() > Math.min(2, x - 14)) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2); // a step and a shelf at its far end
             }
             mob[0] = walker(plot, 4);
             mob[0].setPos(plot.at(4).add(0, 3, 0));
@@ -837,14 +837,14 @@ final class Rows {
             low[0] = 99;
         }).when("it to be out", 400, () -> {
             low[0] = Math.min(low[0], mob[0].getY() - Y);
-            return mob[0].getX() - plot.at(0).x > 18;
+            return mob[0].getX() - plot.at(0).x > 21;
         }, () -> {
-            check(low[0] < 2.5 && mob[0].getY() > Y + 3.9, () -> "it was down at " + low[0] + " and is at " + (mob[0].getY() - Y));
+            check(low[0] < 2.9 && low[0] > 1.2 && mob[0].getY() > Y + 3.9, () -> "it was down at " + low[0] + " and is at " + (mob[0].getY() - Y));
             mob[0].setPos(plot.at(9.5));
             low[0] = 99;
         }).when("it to be out from the bottom", 400, () -> {
             low[0] = Math.min(low[0], mob[0].getY() - Y);
-            return mob[0].getX() - plot.at(0).x > 18;
+            return mob[0].getX() - plot.at(0).x > 21;
         }, () -> check(low[0] < 1.1 && mob[0].getY() > Y + 3.9, () -> "it began at " + low[0] + " and is at " + (mob[0].getY() - Y)))
                 .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getY() < Y + 1.1, () -> "it stands at " + (mob[0].getY() - Y)));
     }

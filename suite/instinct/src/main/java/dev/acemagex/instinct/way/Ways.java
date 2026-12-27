@@ -34,7 +34,7 @@ public final class Ways {
         @Override
         protected void look(final Here here) {
             for (int d = 0; d < 8; d++) {
-                if (here.shut[d] || here.wet[d] == 0 || here.wet[d] > here.going.wade || here.over[d] - here.to[d] > here.going.step) continue;
+                if (here.shut[d] || here.wet[d] == 0 || here.over[d] - here.to[d] > here.going.step || here.sinks(d)) continue;
                 here.go(d, Here.far(d) / here.going.speed(here.room[d], false, true));
             }
         }
@@ -52,9 +52,9 @@ public final class Ways {
         @Override
         protected void look(final Here here) {
             for (int d = 0; d < 8; d++) {
-                if (here.shut[d] || here.wet[d] > here.going.wade) continue;
+                if (here.shut[d]) continue;
                 final int deep = here.over[d] - here.to[d];
-                if (deep <= here.going.step || deep > most) continue;
+                if (deep <= here.going.step || deep > most || here.sinks(d)) continue;
                 here.go(d, Here.far(d) / here.going.speed(here.room[d], false, false) + falls(deep / 16.0));
             }
         }
@@ -176,6 +176,7 @@ public final class Ways {
 
         @Override
         protected void look(final Here here) {
+            if (here.sunk) return; // nobody leaps from the bottom of a lake
             for (int a = 0; a < ABOUT; a++) {
                 if (!here.cut(a / 2) && !here.cut((a + 1) / 2 % 8)) continue; // only over what cuts it short
                 int runs = here.first || run <= 0 ? 1 : 0; // 0 while not looked at, 1 yes, -1 no

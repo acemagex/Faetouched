@@ -85,6 +85,20 @@ class ReachTest {
         }
     }
 
+    @Test
+    void whoCameOutOfDeepWaterTellsNobodyWhereThatLed() {
+        // the river is three deep, with steps, and dry land lies on both its sides: only one in it already can come to both
+        final Lands.Drawn river = SearchTest.flat((x, y, z) -> {
+            final int deep = Math.max(0, Math.min(3, Math.min(x - 19, 29 - x)));
+            return y >= GROUND || deep == 0 ? 9 : y < GROUND - deep ? Floors.SOLID : Floors.WATER;
+        });
+        final Kept k = new Kept(river);
+        final Search.Ask nowhere = new Search.Ask(24.5, GROUND - 3, 24.5, 24.5, GROUND + 9, 40.5);
+        assertTrue(k.look(MAN, nowhere).adrift());
+        final Route r = k.look(MAN, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5));
+        assertTrue(!k.told && !r.found(), "it was told " + r);
+    }
+
     /** One of many that look at once, each on a map of its own. */
     private static final class One implements Budget.Looks {
         final Kept k;
