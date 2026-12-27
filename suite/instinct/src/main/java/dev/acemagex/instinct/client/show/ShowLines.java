@@ -8,18 +8,20 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import dev.acemagex.instinct.core.show.Pose;
 import dev.acemagex.instinct.core.show.Shot;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -63,6 +65,9 @@ final class ShowLines {
     private static final int CLIMBS = 0xFFFFE066;
     /** Where it makes for while it does not know yet whether a way leads there. */
     private static final int GUESSED = 0xFFFFCC55;
+    /** Where one stood whom they had pinned, and one whom that one spoke of. */
+    private static final int STOOD = 0xFFFFFFFF;
+    private static final int OTHER = 0xFF999999;
 
     /** Steps of a ring round a creature, and of the edge of its land. */
     private static final int RING = 64;
@@ -89,6 +94,7 @@ final class ShowLines {
     private final ShowPlaces places = new ShowPlaces();
 
     // what is worked out of the land, kept for a while
+    @Nullable private Moment ringsIn;
     private int ringsOf = -1;
     private long ringsAt;
     private final List<Vec3[]> rings = new ArrayList<>();
@@ -110,13 +116,15 @@ final class ShowLines {
     void forget() {
         onto = null;
         ringsOf = -1;
+        ringsIn = null;
         edgeOf = null;
         places.forget();
     }
 
     void render(final RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || own == null || event.getCamera() != own) return;
-        if (view.shots.isEmpty()) {
+        final Moment is = view.moment();
+        if (is.shots().isEmpty()) {
             places.forget();
             return;
         }
@@ -129,15 +137,16 @@ final class ShowLines {
         strips = 0;
         places.begin();
         final float part = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        for (final Map.Entry<Integer, Shot> e : view.shots.entrySet()) {
-            final Entity who = mc.level.getEntity(e.getKey());
-            if (who == null || !view.pinned(e.getKey())) continue;
+        for (final Map.Entry<Integer, Shot> e : is.shots().entrySet()) {
+            final Pose who = is.pinned(e.getKey()) ? is.pose(e.getKey(), part) : null;
+            if (who == null) continue;
             final Shot s = e.getValue();
             places.show(e.getKey(), s);
-            for (final Shot.Track t : s.route()) track(t, who.getPosition(part));
-            for (final Shot.Mate m : s.pack()) mate(mc.level, m, part);
-            if (s.sight() != null) sight(mc.level, who, s.sight(), part, e.getKey() == view.focus());
+            for (final Shot.Track t : s.route()) track(t, feet(who));
+            for (final Shot.Mate m : s.pack()) mate(is, m, part);
+            if (s.sight() != null) sight(mc.level, is, e.getKey(), who, s.sight(), part, e.getKey() == view.focus());
         }
+        if (is != view.live) stood(is);
         if (places.end() | strips > 0) draw(mc, event);
         view.cost.add(since);
     }
@@ -154,6 +163,35 @@ final class ShowLines {
 
     static Vec3 vec(final Shot.Point p) {
         return new Vec3(p.x(), p.y(), p.z());
+    }
+
+    static Vec3 feet(final Pose p) {
+        return new Vec3(p.x(), p.y(), p.z());
+    }
+
+    /** The outline of each as it stood, with a line out of its eyes to where it was turned: the world itself stays as it is now. */
+    private void stood(final Moment is) {
+        final Set<Integer> all = new HashSet<>(is.shots().keySet());
+        for (final Shot s : is.shots().values()) {
+            for (final Shot.Mate m : s.pack()) all.add(m.entity());
+            if (s.sight() != null) all.add(s.sight().prey());
+        }
+        for (final int id : all) {
+            final Pose p = is.pose(id, 1);
+            if (p == null) continue;
+            final int colour = is.pinned(id) ? STOOD : OTHER;
+            final double w = p.wide() / 2;
+            final Vec3 up = new Vec3(0, p.high(), 0);
+            final Vec3[] foot = {feet(p).add(-w, 0, -w), feet(p).add(w, 0, -w), feet(p).add(w, 0, w), feet(p).add(-w, 0, w)};
+            for (int i = 0; i < 4; i++) {
+                line(foot[i], foot[(i + 1) % 4], colour);
+                line(foot[i].add(up), foot[(i + 1) % 4].add(up), colour);
+                line(foot[i], foot[i].add(up), colour);
+            }
+            final double turn = Math.toRadians(p.yaw());
+            final Vec3 eyes = feet(p).add(0, p.eye(), 0);
+            line(eyes, eyes.add(-Math.sin(turn) * (w + 0.6), 0, Math.cos(turn) * (w + 0.6)), colour);
+        }
     }
 
     private void track(final Shot.Track t, final Vec3 who) {
@@ -216,29 +254,31 @@ final class ShowLines {
         return turn == Shot.STRIKES ? PREY : turn == Shot.GIVEN ? TURN : PLACE;
     }
 
-    private void mate(final ClientLevel level, final Shot.Mate m, final float part) {
-        final Entity who = level.getEntity(m.entity());
-        if (m.to() == null || who == null) return;
+    private void mate(final Moment is, final Shot.Mate m, final float part) {
+        final Pose who = m.to() == null ? null : is.pose(m.entity(), part);
+        if (who == null) return;
         final Vec3 to = vec(m.to()).add(0, 0.1, 0);
-        dashed(who.getPosition(part).add(0, who.getBbHeight() / 2, 0), to, turn(m.turn()));
+        dashed(feet(who).add(0, who.high() / 2, 0), to, turn(m.turn()));
         post(to, 1, turn(m.turn()));
     }
 
-    private void sight(final ClientLevel level, final Entity who, final Shot.Sight s, final float part, final boolean whole) {
-        final Entity prey = s.prey() < 0 ? null : level.getEntity(s.prey());
-        if (prey != null) line(who.getEyePosition(part), prey.getPosition(part).add(0, prey.getBbHeight() / 2, 0), PREY);
+    private void sight(final ClientLevel level, final Moment is, final int creature, final Pose who, final Shot.Sight s, final float part, final boolean whole) {
+        final Pose prey = s.prey() < 0 ? null : is.pose(s.prey(), part);
+        if (prey != null) line(feet(who).add(0, who.eye(), 0), feet(prey).add(0, prey.high() / 2, 0), PREY);
         if (!whole) return; // the ranges of seven at once are a tangle
-        final long now = level.getGameTime();
-        if (ringsOf != who.getId() || ringsAt != now) {
-            ringsOf = who.getId();
+        final long now = is.time();
+        if (ringsIn != is || ringsOf != creature || ringsAt != now) {
+            final Pose at = is.pose(creature, 1);
+            ringsIn = is;
+            ringsOf = creature;
             ringsAt = now;
             rings.clear();
             ringColours.clear();
             for (final Shot.Eye e : s.eyes()) {
-                ring(level, who, e.stands(), 0, 360, STANDS);
-                ring(level, who, e.crouches(), -90, 90, CROUCHES);
-                ring(level, who, e.behind(), 90, 270, BEHIND);
-                if (e.keeps() > e.stands()) ring(level, who, e.keeps(), 0, 360, KEEPS);
+                ring(level, at, e.stands(), 0, 360, STANDS);
+                ring(level, at, e.crouches(), -90, 90, CROUCHES);
+                ring(level, at, e.behind(), 90, 270, BEHIND);
+                if (e.keeps() > e.stands()) ring(level, at, e.keeps(), 0, 360, KEEPS);
             }
         }
         for (int i = 0; i < rings.size(); i++) strip(rings.get(i), ringColours.get(i));
@@ -253,16 +293,16 @@ final class ShowLines {
     }
 
     /** Part of a ring round its feet, along the ground where that is near; degrees from where it faces. */
-    private void ring(final ClientLevel level, final Entity who, final double radius, final int from, final int to, final int colour) {
+    private void ring(final ClientLevel level, final Pose who, final double radius, final int from, final int to, final int colour) {
         if (radius <= 0) return;
         final int steps = RING * (to - from) / 360;
         final Vec3[] at = new Vec3[steps + 1];
         for (int i = 0; i <= steps; i++) {
-            final double turn = Math.toRadians(who.getYRot() + from + (double) (to - from) * i / steps);
-            final double x = who.getX() - Math.sin(turn) * radius;
-            final double z = who.getZ() + Math.cos(turn) * radius;
+            final double turn = Math.toRadians(who.yaw() + from + (double) (to - from) * i / steps);
+            final double x = who.x() - Math.sin(turn) * radius;
+            final double z = who.z() + Math.cos(turn) * radius;
             final double ground = ground(level, Mth.floor(x), Mth.floor(z));
-            at[i] = new Vec3(x, (Math.abs(ground - who.getY()) <= SLOPE ? ground : who.getY()) + 0.15, z);
+            at[i] = new Vec3(x, (Math.abs(ground - who.y()) <= SLOPE ? ground : who.y()) + 0.15, z);
         }
         rings.add(at);
         ringColours.add(colour);

@@ -1,9 +1,9 @@
 ---
 title: Instinct's Debug View
-summary: See in the game what a creature thinks, senses and means to do, layer by layer; how to use each, what it costs, and how it stays out of the creature's way.
+summary: See in the game what a creature thinks, senses and means to do, now or up to 30 seconds ago; each layer, the cost, and why it changes nothing.
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/core/show/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/client/show/**
@@ -35,7 +35,7 @@ Shows what a creature with a mind thinks, while it goes on as if nobody looked. 
 | `/instinct show near` | a short label over every creature with a mind within 48 blocks, 32 at the most: its state, and for how long |
 | `/instinct show off` | lets go of everyone and takes the labels away; the layers stay as chosen |
 | `/instinct show pin <creature>` | pins it, or lets go of it, as the key does |
-| `/instinct show cost` | what looking on took of the server's ticks and sent, over the last 200 in which somebody did, and for how long nothing was done since; and what drawing it takes of your own frames |
+| `/instinct show cost` | what looking on took of the server's ticks and sent, over the last 200 in which somebody did, and for how long nothing was done since; and what drawing it takes of your own frames, and keeping it to look back of your own ticks and memory |
 
 The panel, the ranges, the home and the area are shown for one pinned creature: the one last nearest the middle of your view. All else is shown for each. Pins end when the creature dies or unloads, and when you leave the world or change dimension.
 
@@ -62,7 +62,27 @@ A creature that finds [its own way](way-finding-walk.md) shows it stretch by str
 
 Lines are solid in the open and faint through what is before them. Text is always in front. Where labels would lie over one another, those farther off move up. One that would have to go too far from its creature is cut to its first line, and then left out. All keep off the panel, and off the screen's upper right corner, where the pack has its minimap.
 
-**Search and Ground stay empty for a creature that goes by the game's way-finding,** as every creature of the pack does so far; the test creature `walker` finds its own. The past can't be looked at again: `/instinct log` keeps it, and [the command line](../README.md#the-command-line) reads it.
+**Search and Ground stay empty for a creature that goes by the game's way-finding,** as every creature of the pack does so far; the test creature `walker` finds its own.
+
+## Looking back
+
+Your own game keeps the last 30 seconds of what it was told of the pinned creatures. When something odd has happened, press **F8**: the view stops. The panel, the lines and the labels are then those of one tick, the newest at first. The keys stand on the screen while it is stopped, over the hotbar:
+
+| Key | What |
+|---|---|
+| F8 | stops, and goes on |
+| Left, Right | a tick back or on. Held down it goes at the game's own pace, and after two seconds five times as fast |
+| Up, Down | to the change of state before or after this tick; where there is none, to that end of it all |
+
+Over the keys stands how long ago the tick was when you stopped, a line of all that is kept with a green mark at each change of state, and the last change up to there with its reason. They speak of the creature whose panel is shown: look at another one's outline to change to it. All five keys can be changed under Instinct in the key settings; the four arrows do something only while the view is stopped.
+
+- **The world is not rewound,** and goes on meanwhile. A white outline stands where a pinned creature stood, a grey one where one of its pack or whom it hunted stood, each with a short line to where it was turned. Rings and the edge of its area follow the ground as it is now.
+- **Outlines move with every tick, and what it thought every fourth,** as it was sent. So a change can have come up to four ticks before the tick that shows it. Two changes between two looks are one mark; the panel's last changes list both.
+- **Only what was shown is kept.** A layer that was off then has nothing to show; one that you switch off hides its part of the past too.
+- **It goes on being kept while you look back,** so stopping again reaches right up to that moment.
+- **One that died or left can still be looked back at** until its 30 seconds are over. The mark of its death says that its mind ended; what it thought last stands a tick before. When you let go of the last one yourself, or with `/instinct show off`, all of it is thrown away at once, as when you leave the world or change dimension.
+
+What is older or finer than that is in the log: `/instinct log` keeps it, and [the command line](../README.md#the-command-line) reads it.
 
 ## Watching changes nothing
 
@@ -80,7 +100,8 @@ A fact asked for is a fact read: the read looks at the world and may be remember
 - A look is a `Shot`: parts by number (now, values, clocks, changes, sight, pack, route, search, ground). Only the parts that changed go out, and of a route's step only the step. The outline of a tree (`Sheet`) goes once.
 - A search can look at 20,000 places. 4,096 are kept at the most, each as one number of 4 bytes, and 512 more go out with each look (2 KB). Where it can stand is worked out once a second, for one creature in a tick, 1,024 places at the most, and goes out only when it changed. A way has 64 points at the most.
 - **To add a part or a kind of route,** give it the next number. A client passes over a part it does not know, by its length.
-- **A `Shot` never changes once made,** and times in it are the mind's own ticks, so keeping a row of them is enough to look back.
+- **A `Shot` never changes once made,** and times in it are the mind's own ticks, so keeping a row of them is enough to look back: the server does nothing for that and does not know of it (`core.show.Past`, `client.show.ShowPast`).
+- What is kept to look back shares every part that did not change. It takes 8 MB at the most, by its own count, and as much again while you look back; the oldest ticks go first. Tried without a game with a creature as large as the Leshy: seven pinned take about 2 MB for the 30 seconds and sixteen 5 MB. Sixteen that search for a way without an end fill the 8 MB with 10 seconds. The count was never less than what Java's memory grew by. In the pack 30 seconds of the Leshy and fifteen hounds took 2.6 to 3.4 MB, and 23 seconds of the Leshy alone 0.23 MB.
 - While nobody looks on, the server's tick asks one map whether it is empty, and no mind notes anything.
 
 ## Drawing
@@ -107,3 +128,5 @@ What drawing takes of a player's frames, measured on 2026-12-27 in the same pack
 | The worst: seven pinned with every layer on, each after a search over all the land it could come to (one round) | about 0.5 ms | 0.16 ms, and 0.22 ms while the searches came in, at worst 0.5 ms |
 
 Looking on at those seven took 0.11 ms of a server tick, at worst 1.3 ms, and sent 880 bytes in a tick, at most 6.7 KB. `/instinct show cost` tells both of the last 200 ticks and frames.
+
+To look back, measured on 2026-12-27 in the same pack (`prototypes/performance/scenes/instinct-show-past.txt`, one run): keeping it takes 0.04 to 0.05 ms of a tick of the player's own game, at worst 0.23 ms, with one pinned as with sixteen. With sixteen and all 30 seconds kept, stopping made no late picture: the longest around six stops took 13.3 ms, against 20.4 ms while it ran live. None of those searched for a way; with nine that had (`instinct-show-keys.txt`, one run) the longest around six stops took 8.6 ms and around two jumps to a change 5.9 ms, against 18.9 ms live.
