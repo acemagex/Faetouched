@@ -495,11 +495,6 @@ public final class Search {
         looked++;
     }
 
-    /** Whether its surface cuts something off near a place, or did before that. */
-    boolean low(final int i) {
-        return edge != null && edge.land() != null && (mark[i] & WELL) == 0;
-    }
-
     /** Whether each limb finds a foothold at a place, as the body comes there from another. */
     private boolean holds(final int i, final int from) {
         if (going.body.limbs.isEmpty()) return true;
@@ -567,11 +562,12 @@ public final class Search {
 
     /**
      * Whether going to a place of which its land says that leads over the edge of that, by what the edge lets pass, or under its floor. One
-     * who came from beyond either may go anywhere there, and once in not out again.
+     * who came from beyond either may go anywhere there, and once in not out again. Beyond the edge there is no floor: how high that
+     * land lies says nothing, and far out it is not even read.
      */
     private boolean leadsOut(final int from, final int px, final int py, final int pz, final int says) {
         final boolean over = (says & NEAR) == 0 && (sweep.inside ? sweep.strays(here.middle(x(from)), here.middle(z(from)), here.middle(px), py, here.middle(pz)) : (mark[from] & NEAR) != 0);
-        final boolean under = (says & ABOVE) == 0 && (mark[from] & ABOVE) != 0;
+        final boolean under = (says & ABOVE) == 0 && (mark[from] & (NEAR | ABOVE)) == (NEAR | ABOVE);
         if (!over && !under) return false;
         sweep.out = true;
         return true;

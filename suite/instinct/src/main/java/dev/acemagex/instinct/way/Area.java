@@ -81,6 +81,7 @@ public record Area(double x, double y, double z, double radius, double under, do
     /** Whether the surface says the same of every point no farther than so many blocks over the ground from one, between two heights: lets it be there or not. */
     boolean same(final double px, final double pz, final double least, final double most, final double step, final Surface.Hint hint) {
         final double deep = Double.isNaN(under) ? free : under;
+        if (most + deep < land.least()) return true;
         return land.reaches(px, pz, round - step, least + deep, hint) == 1 || land.reaches(px, pz, round + step, most + deep, hint) != 1;
     }
 

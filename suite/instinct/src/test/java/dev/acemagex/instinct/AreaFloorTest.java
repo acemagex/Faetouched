@@ -13,6 +13,7 @@ import dev.acemagex.instinct.way.Leg;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Search;
 import dev.acemagex.instinct.way.Surface;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
@@ -181,6 +182,33 @@ class AreaFloorTest {
         assertTrue(find(bend, up).found());
         final Area area = new Area(24.5, GROUND, 24.5, 40, 5.5, Double.NaN).on(read(bend, 48, 48, 24.5, 24.5, 40));
         assertEquals(Route.Why.KEPT_IN, find(bend, up.in(area)).why());
+    }
+
+    /** Far off, as one that was called away and let go: out there no height is read, so nothing says that it may not be there. Coming nearer it stands on the top that it is to leave alone, and goes on, down into its cave. */
+    @Test
+    void fromFarOutsideItComesInOverTheTop() {
+        final Lands.Drawn cave = SearchTest.flat((x, y, z) -> {
+            final int deep = Math.max(0, Math.min(10, 24 - x));
+            if (deep > 0 && x >= 6 && (z == 25 || x < 13 && z >= 22 && z < 28) && y >= GROUND - deep && y < GROUND - deep + 3) return Lands.AIR;
+            return x == 30 && z < 34 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9;
+        });
+        final Area area = new Area(8.5, GROUND - 10, 24.5, 6, Double.NaN, 5).on(read(cave, 48, 48, 8.5, 24.5, 6));
+        assertTrue(Double.isNaN(area.land().lowest(44.5, 25.5)), "no height is read out there");
+        final Search.Ask in = new Search.Ask(44.5, GROUND, 25.5, 8.5, GROUND - 10, 24.5);
+        assertTrue(find(cave, in).found());
+        final Route r = find(cave, in.in(area));
+        assertTrue(r.found(), r.why().toString());
+    }
+
+    /** One that lives above comes back from there by the only way, a passage that would lie under its floor if it were not outside. */
+    @Test
+    void outsideTheEdgeThereIsNoFloor() {
+        final Lands.Drawn passage = (x, y, z) -> x == 24 && z >= 42 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : PASSAGE.at(x, y, z);
+        final Search.Ask back = new Search.Ask(42.5, GROUND, 24.5, 8.5, GROUND, 24.5);
+        final Area area = new Area(8.5, GROUND, 24.5, 6, 3, Double.NaN).on(read(passage, 48, 48, 8.5, 24.5, 6));
+        final Route r = find(passage, back.in(area));
+        assertTrue(r.found(), r.why().toString());
+        assertTrue(r.legs().stream().anyMatch(l -> Arrays.stream(l.under()).anyMatch(h -> h < (GROUND - 3) * 16)), "another way leads there");
     }
 
     /** The goal itself is just beyond, and a place that is near enough to it is not: that is no goal outside, for which it would stop at the wall before it. */

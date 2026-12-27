@@ -49,7 +49,8 @@ One [whose body file asks for it](way-finding-walk.md) finds its ways inside, by
 - **No way leads over the edge, under the floor,** or for one that lives beneath, up into the top. Each ends [two blocks inside](way-finding.md#the-search), and keeps to that where it can.
 - **Two blocks from the floor** also means as many from where the floor falls: at the foot of a cliff it goes up to six blocks in, not eight.
 - **To a goal under its floor** it comes as near as it may. On open ground it knows that after a few dozen places. Among caves and hills one search in ten looks at some 750 or more, and the longest at 5,753.
-- **Land that is not read yet** cuts off nothing: the first ticks after it is put down, there is only the edge. A way that turns out to lead under the floor ends where it does, and it looks for another.
+- **Outside the edge there is no floor,** nor a top to leave alone: one that was called away comes back in by any way.
+- **Land that is not read yet** cuts off nothing: the first ticks after it is put down, there is only the edge. A way that turns out to lead under the floor is cut there as it walks, and it looks for another. Where that way lets itself fall, or it is under the floor already as the land is read, it goes on, and is put back as above.
 - **One whose home lies below its own floor** is held by the edge alone here too.
 - **The floor costs** a search 2 to 7 % more time for each place it looks at. In caverns that mostly lie at its floor or under it, 30 % for a humanoid and 91 % for a Leshy (made-up lands, 2026-12-26).
 
@@ -68,4 +69,4 @@ Measured on eight kinds of land of a plain server (GitHub's machines, 2026-12-26
 
 ## Tests
 
-`AreaTest` and `SurfaceTest` hold the shape and the reading, `AreaFloorTest` its own ways above the floor. On a server the rows are `area` (its edge and top), `land` (under trees, under a roof built later, under rock, and through its floor), `edge` (a way round outside, a push, a cart, a call), `way-area` and `way-floor` (its own ways) and `fresh` (coming back, with its land kept).
+`AreaTest` and `SurfaceTest` hold the shape and the reading, `AreaFloorTest` and `AreaStepTest` its own ways above the floor. On a server the rows are `area` (its edge and top), `land` (under trees, under a roof built later, under rock, and through its floor), `edge` (a way round outside, a push, a cart, a call), `way-area` and `way-floor` (its own ways) and `fresh` (coming back, with its land kept).
