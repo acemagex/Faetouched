@@ -2,7 +2,7 @@
 # then what drawing it all takes of a frame, with the shader pack on. Creepers have the test creature's mind (instinct.test).
 #   node run.js <label> scenes/instinct-show-ways.txt --add <instinct jar> --jvm -Dinstinct.test=true --minutes 13
 # Read the pictures in shots/, the lines "look on, at" and "drawing it takes" in latest.log, and the frames with
-#   node alternate.js <run> --a unseen --b one        and --b seven
+#   node alternate.js <run> --a unseen --b one        and --a unseen_still --b seven
 flat show_ways
 waitworld
 opt maxFps 260
@@ -46,19 +46,20 @@ sleep 1
 cmd kill @e[tag=w]
 cmd fill -8 -60 12 8 -59 22 minecraft:air
 cmd fill -8 -60 26 8 -59 34 minecraft:stone
-cmd fill -20 -61 16 20 -61 20 minecraft:water
+cmd fill -12 -61 23 12 -61 37 minecraft:water
+cmd fill -8 -61 26 8 -61 34 minecraft:stone
 client summon minecraft:creeper 0.5 -58 30.5 {Tags:["w"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
 sleep 3
 client instinct show pin @e[tag=w,limit=1]
 sleep 1
 client instinct call @e[tag=w,limit=1]
-sleep 0.7
+sleep 1.2
 shot 05-drop-and-wade
 sleep 1.5
 shot 06-drop-and-wade
 client instinct show off
 cmd kill @e[tag=w]
-cmd fill -20 -61 16 20 -61 20 minecraft:grass_block
+cmd fill -12 -61 23 12 -61 37 minecraft:grass_block
 cmd fill -8 -60 26 8 -59 34 minecraft:air
 # --- no way leads there: the player stands within walls, so it looks at all the land there is
 cmd fill -4 -60 -7 4 -56 -7 minecraft:glass
@@ -74,7 +75,12 @@ sleep 0.4
 shot 07-best-so-far
 sleep 0.4
 shot 08-best-so-far
-sleep 6
+sleep 1.5
+client instinct show ground
+sleep 1.5
+shot 09-ground-as-it-goes
+client instinct show ground
+sleep 4
 shot 09-no-way
 cmd tp @s 0.5 -30 -2.5 0 50
 fly on
@@ -103,65 +109,113 @@ sleep 1
 shot 12-labels-at-the-minimap
 client instinct show near
 cmd kill @e[type=faetouched:hound]
-# --- what drawing takes: nothing pinned; one with the layers that are on from the start; and seven that find no way, each with the
-# most places there are, every layer on
+# --- what drawing takes. The game gets faster for minutes after its start, so the first round is thrown away (warm).
+# First one creature that finds no way, with the layers that are on from the start, against nothing pinned.
 client instinct show search
 cmd tp @s 0.5 -52 -2.5 0 30
 fly on
 client summon minecraft:creeper 0.5 -60 24.5 {Tags:["w1"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 4.5 -60 24.5 {Tags:["w2"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -3.5 -60 24.5 {Tags:["w3"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 8.5 -60 24.5 {Tags:["w4"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -7.5 -60 24.5 {Tags:["w5"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 12.5 -60 24.5 {Tags:["w6"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -11.5 -60 24.5 {Tags:["w7"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
 sleep 2
 client instinct call @e[tag=w1,limit=1]
-client instinct call @e[tag=w2,limit=1]
-client instinct call @e[tag=w3,limit=1]
-client instinct call @e[tag=w4,limit=1]
-client instinct call @e[tag=w5,limit=1]
-client instinct call @e[tag=w6,limit=1]
-client instinct call @e[tag=w7,limit=1]
 sleep 9
-repeat 2
+measure warm 8
+client instinct show pin @e[tag=w1,limit=1]
+sleep 3
+measure warm 8
 client instinct show off
+repeat 2
 sleep 4
 measure unseen 8
 client instinct show pin @e[tag=w1,limit=1]
 sleep 3
 measure one 8
 client instinct show cost
-client instinct show search
-client instinct show ground
-client instinct show senses
-client instinct show pack
-client instinct show pin @e[tag=w2,limit=1]
-client instinct show pin @e[tag=w3,limit=1]
-client instinct show pin @e[tag=w4,limit=1]
-client instinct show pin @e[tag=w5,limit=1]
-client instinct show pin @e[tag=w6,limit=1]
-client instinct show pin @e[tag=w7,limit=1]
-# another goal and back: they look anew, and this time it is noted
-cmd tp @s -2.5 -52 -5.5 0 30
-sleep 2
-cmd tp @s 0.5 -52 -2.5 0 30
-sleep 9
-measure seven 8
-measure seven 8
-client instinct show cost
-client instinct cost
-shot 13-seven
-client instinct show search
-client instinct show ground
-client instinct show senses
-client instinct show pack
-client instinct show off
-client instinct show pin @e[tag=w1,limit=1]
-sleep 3
+sleep 1
 measure one 8
 client instinct show off
 sleep 4
 measure unseen 8
 end
+cmd kill @e[tag=w1]
+# Then the worst: seven of seven sizes, since those alike share what one of them found, and seven other sizes in the second round, since that
+# is known for long. Each looks at all the land there is, every layer is on, and the game is held still while their searches are to be seen.
+# Against nothing pinned, held still too.
+client instinct show search
+client instinct show ground
+client instinct show senses
+client instinct show pack
+client summon minecraft:creeper 0.5 -60 24.5 {Tags:["f","f1"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:1}]}
+client summon minecraft:creeper 4.5 -60 24.5 {Tags:["f","f2"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.95}]}
+client summon minecraft:creeper -3.5 -60 24.5 {Tags:["f","f3"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.9}]}
+client summon minecraft:creeper 8.5 -60 24.5 {Tags:["f","f4"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.85}]}
+client summon minecraft:creeper -7.5 -60 24.5 {Tags:["f","f5"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.8}]}
+client summon minecraft:creeper 12.5 -60 24.5 {Tags:["f","f6"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.75}]}
+client summon minecraft:creeper -11.5 -60 24.5 {Tags:["f","f7"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.7}]}
+sleep 2
+client instinct show pin @e[tag=f1,limit=1]
+client instinct show pin @e[tag=f2,limit=1]
+client instinct show pin @e[tag=f3,limit=1]
+client instinct show pin @e[tag=f4,limit=1]
+client instinct show pin @e[tag=f5,limit=1]
+client instinct show pin @e[tag=f6,limit=1]
+client instinct show pin @e[tag=f7,limit=1]
+sleep 1
+client instinct call @e[tag=f1,limit=1]
+client instinct call @e[tag=f2,limit=1]
+client instinct call @e[tag=f3,limit=1]
+client instinct call @e[tag=f4,limit=1]
+client instinct call @e[tag=f5,limit=1]
+client instinct call @e[tag=f6,limit=1]
+client instinct call @e[tag=f7,limit=1]
+sleep 3
+client instinct show cost
+cmd tick freeze
+sleep 2
+shot 13-seven
+measure seven 8
+client instinct show cost
+client instinct show off
+sleep 3
+measure unseen_still 8
+cmd tick unfreeze
+cmd kill @e[tag=f]
+sleep 3
+client summon minecraft:creeper 0.5 -60 24.5 {Tags:["f","f1"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.98}]}
+client summon minecraft:creeper 4.5 -60 24.5 {Tags:["f","f2"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.93}]}
+client summon minecraft:creeper -3.5 -60 24.5 {Tags:["f","f3"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.88}]}
+client summon minecraft:creeper 8.5 -60 24.5 {Tags:["f","f4"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.83}]}
+client summon minecraft:creeper -7.5 -60 24.5 {Tags:["f","f5"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.78}]}
+client summon minecraft:creeper 12.5 -60 24.5 {Tags:["f","f6"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.73}]}
+client summon minecraft:creeper -11.5 -60 24.5 {Tags:["f","f7"],attributes:[{id:"minecraft:generic.step_height",base:1.0},{id:"minecraft:generic.scale",base:0.68}]}
+sleep 2
+cmd tick freeze
+sleep 2
+measure unseen_still 8
+cmd tick unfreeze
+client instinct show pin @e[tag=f1,limit=1]
+client instinct show pin @e[tag=f2,limit=1]
+client instinct show pin @e[tag=f3,limit=1]
+client instinct show pin @e[tag=f4,limit=1]
+client instinct show pin @e[tag=f5,limit=1]
+client instinct show pin @e[tag=f6,limit=1]
+client instinct show pin @e[tag=f7,limit=1]
+sleep 1
+client instinct call @e[tag=f1,limit=1]
+client instinct call @e[tag=f2,limit=1]
+client instinct call @e[tag=f3,limit=1]
+client instinct call @e[tag=f4,limit=1]
+client instinct call @e[tag=f5,limit=1]
+client instinct call @e[tag=f6,limit=1]
+client instinct call @e[tag=f7,limit=1]
+sleep 3
+client instinct show cost
+cmd tick freeze
+sleep 2
+shot 14-seven
+measure seven 8
+client instinct show cost
+client instinct show off
+cmd tick unfreeze
+cmd kill @e[tag=f]
+sleep 3
 quit

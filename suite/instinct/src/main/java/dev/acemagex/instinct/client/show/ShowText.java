@@ -198,12 +198,14 @@ final class ShowText {
         labels.sort(Comparator.comparingDouble(Label::far));
         final List<Label> laid = new ArrayList<>();
         final List<Stack.Box> boxes = new ArrayList<>();
+        final double high = to.guiHeight();
+        final Stack.Corners by = new Stack.Corners(to.guiWidth(), panel.isEmpty() ? 0 : 2 * EDGE + wide * size, panel.isEmpty() ? 0 : 2 * EDGE + panel.size() * LINE * size, high * MAP_WIDE, high * MAP_HIGH);
         for (final Label l : labels) {
             Label is = l;
-            Stack.Box box = lay(to, l, boxes);
+            Stack.Box box = lay(by, l, boxes);
             if (box == null && l.lines().size() > 1) {
                 is = l.first(font);
-                box = lay(to, is, boxes);
+                box = lay(by, is, boxes);
             }
             if (box == null) continue;
             laid.add(is);
@@ -226,12 +228,11 @@ final class ShowText {
         labels.clear();
     }
 
-    /** Where a label can lie near its place, clear of those before it and of a minimap; null where it can't. */
-    private static Stack.@Nullable Box lay(final GuiGraphics to, final Label l, final List<Stack.Box> among) {
-        final double high = to.guiHeight();
-        final Stack.Box box = Stack.up(Stack.beside(l.box(), to.guiWidth(), high * MAP_WIDE, high * MAP_HIGH), among, CLIMBS * LINE * l.size());
+    /** Where a label can lie near its place, clear of those before it, of the panel and of a minimap; null where it can't. */
+    private static Stack.@Nullable Box lay(final Stack.Corners by, final Label l, final List<Stack.Box> among) {
+        final Stack.Box box = Stack.up(Stack.beside(l.box(), by), among, CLIMBS * LINE * l.size());
         if (box == null) return null;
-        final Stack.Box clear = Stack.beside(box, to.guiWidth(), high * MAP_WIDE, high * MAP_HIGH); // it may have come up beside the map
+        final Stack.Box clear = Stack.beside(box, by); // it may have come up beside one of them
         return clear == box ? box : Stack.up(clear, among, 0);
     }
 
@@ -280,8 +281,12 @@ final class ShowText {
     /** What its last search came to: how many places, what of the server's time, over how many ticks, and why it ended. */
     private static FormattedCharSequence search(final Shot.Search s) {
         final boolean looks = s.why().equals("looking");
-        final String said = I18n.get("instinct.show.searched", s.looked(), String.format(Locale.ROOT, "%.1f", s.micros() / 1000.0), s.ticks(), I18n.get("instinct.show.why." + s.why()));
+        final String said = I18n.get("instinct.show.searched", many("places", s.looked()), String.format(Locale.ROOT, "%.1f", s.micros() / 1000.0), many("ticks", s.ticks()), I18n.get("instinct.show.why." + s.why()));
         return coloured(s.told() ? said + ", " + I18n.get("instinct.show.told") : said, looks ? WAIT : s.why().equals("none") ? GOOD : BAD).getVisualOrderText();
+    }
+
+    private static String many(final String of, final int n) {
+        return n == 1 ? I18n.get("instinct.show." + of + ".one") : I18n.get("instinct.show." + of, n);
     }
 
     private static List<FormattedCharSequence> mind(final Minecraft mc, final Shot.Now now, final boolean pinned) {

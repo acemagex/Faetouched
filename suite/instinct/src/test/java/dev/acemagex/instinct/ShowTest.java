@@ -235,6 +235,7 @@ class ShowTest {
         final List<String> ends = new ArrayList<>(List.of("looking", "stopped", "broken"));
         for (final var w : dev.acemagex.instinct.way.Route.Why.values()) ends.add(w.name().toLowerCase(java.util.Locale.ROOT));
         for (final String w : ends) assertTrue(lang.containsKey("instinct.show.why." + w), w);
+        for (final String w : List.of("searched", "places", "places.one", "ticks", "ticks.one", "told")) assertTrue(lang.containsKey("instinct.show." + w), w);
     }
 
     /** As the server sends it: so many places more with each look, and once there are too many, every second of all. */
@@ -298,12 +299,17 @@ class ShowTest {
         assertNull(Stack.up(new Stack.Box(45, 104, 50, 20), out.subList(0, 2), 35));
     }
 
-    /** One that would leave the screen or lie under a minimap in its upper right corner moves to the left; one beneath the map may come to the edge. */
+    /** One that would leave the screen, or lie under a minimap in its upper right corner or the panel in its upper left one, moves aside; one beneath them may come to the edge. */
     @Test
-    void labelsKeepOffTheMinimap() {
-        assertEquals(new Stack.Box(240, 20, 60, 10), Stack.beside(new Stack.Box(270, 20, 60, 10), 400, 100, 120));
-        assertEquals(new Stack.Box(270, 130, 60, 10), Stack.beside(new Stack.Box(270, 130, 60, 10), 400, 100, 120));
-        assertEquals(new Stack.Box(340, 130, 60, 10), Stack.beside(new Stack.Box(380, 130, 60, 10), 400, 100, 120));
-        assertEquals(new Stack.Box(10, 20, 60, 10), Stack.beside(new Stack.Box(10, 20, 60, 10), 400, 100, 120));
+    void labelsKeepOffTheMinimapAndThePanel() {
+        final Stack.Corners by = new Stack.Corners(400, 90, 50, 100, 120);
+        assertEquals(new Stack.Box(240, 20, 60, 10), Stack.beside(new Stack.Box(270, 20, 60, 10), by));
+        assertEquals(new Stack.Box(270, 130, 60, 10), Stack.beside(new Stack.Box(270, 130, 60, 10), by));
+        assertEquals(new Stack.Box(340, 130, 60, 10), Stack.beside(new Stack.Box(380, 130, 60, 10), by));
+        assertEquals(new Stack.Box(110, 20, 60, 10), Stack.beside(new Stack.Box(110, 20, 60, 10), by));
+        assertEquals(new Stack.Box(90, 20, 60, 10), Stack.beside(new Stack.Box(70, 20, 60, 10), by));
+        assertEquals(new Stack.Box(70, 60, 60, 10), Stack.beside(new Stack.Box(70, 60, 60, 10), by));
+        assertEquals(new Stack.Box(0, 60, 60, 10), Stack.beside(new Stack.Box(-20, 60, 60, 10), by));
+        assertEquals(new Stack.Box(90, 20, 250, 10), Stack.beside(new Stack.Box(70, 20, 250, 10), by)); // no room between them
     }
 }

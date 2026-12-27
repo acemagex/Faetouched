@@ -56,11 +56,11 @@ The panel, the ranges, the home and the area are shown for one pinned creature: 
 
 A creature that finds [its own way](way-finding-walk.md) shows it stretch by stretch, in the colour of how it goes there: **blue** walks, **dark blue** wades, **orange** drops or goes down, **yellow** climbs, **pink** leaps. All but walking are named too. While it still looks and has set out on the best way so far, the line is **dashed**, and its goal yellow. Where no way leads there and it stands, a dashed red line runs to the goal.
 
-**Search**, for one that finds its own way: every place its last search looked at, as a small square, from violet for the first over green to red for the last. Over its head stands how many it looked at, what that took of the server's time, over how many ticks, and why it ended ("a way", "walled in", "too far, or its map ended" and so on), in green for a way, in red for any other end, and in yellow while it still looks. "As another found": it knew from another search that no way leads there, and goes to the nearest place that one had found. A long search shows every second place, or every fourth, eighth and so on, so that it is all there and its order too. One that went straight there has no squares: it only tried the line.
+**Search**, for one that finds its own way: every place its last search looked at, as a small square, from violet for the first over green to red for the last. Over its head stands how many it looked at, what that took of the server's time, over how many ticks, and why it ended ("a way", "walled in", "too far, or its map ended" and so on), in green for a way, in red for any other end, and in yellow while it still looks. "As another found": it knew from another search that no way leads there, and goes to the nearest place that one had found. A long search shows every second place, or every fourth, eighth and so on, so that it is all there and its order too. One that went straight there has no squares: it only tried the line. The next search takes the place of the last, often a second later: `/tick freeze` of the game holds both still to be looked at, and `/tick unfreeze` lets them go on.
 
 **Ground**, for one that finds its own way: where its body can stand, up to 12 blocks to each side and 6 up and down, by the land as it knows it: that of its way while it goes, which it looks at again, and that of its last way or search while it stands, however old. Green is free. Red is where only its area lets no way end: beyond it, and in its outermost 2 blocks, which a way may still cross. Where nothing is drawn it doesn't fit, or doesn't know the land.
 
-Lines are solid in the open and faint through what is before them. Text is always in front. Where labels would lie over one another, those farther off move up. One that would have to go too far from its creature is cut to its first line, and then left out. All keep off the screen's upper right corner, where the pack has its minimap.
+Lines are solid in the open and faint through what is before them. Text is always in front. Where labels would lie over one another, those farther off move up. One that would have to go too far from its creature is cut to its first line, and then left out. All keep off the panel, and off the screen's upper right corner, where the pack has its minimap.
 
 **Search and Ground stay empty for a creature that goes by the game's way-finding,** as every creature of the pack does so far; the test creature `walker` finds its own. The past can't be looked at again: `/instinct log` keeps it, and [the command line](../README.md#the-command-line) reads it.
 
@@ -98,3 +98,12 @@ Measured on 2026-12-26 in a client of the full pack: the Leshy and six hounds pi
 | Sent to the one who looks on | about 250 bytes | 1.1 KB |
 
 Once all were let go, nothing was read, kept or sent for the 246 ticks until `/instinct show cost` was asked again.
+
+What drawing takes of a player's frames, measured on 2026-12-27 in the same pack with its shaders on, at about 6 ms a frame (`prototypes/performance/scenes/instinct-show-ways.txt`):
+
+| | A frame longer by | Of that by its own clock |
+|---|---|---|
+| One pinned, the layers that are on from the start (two rounds) | under 0.1 ms | 0.05 to 0.07 ms, at worst 0.25 ms |
+| The worst: seven pinned with every layer on, each after a search over all the land it could come to (one round) | about 0.5 ms | 0.16 ms, and 0.22 ms while the searches came in, at worst 0.5 ms |
+
+Looking on at those seven took 0.11 ms of a server tick, at worst 1.3 ms, and sent 880 bytes in a tick, at most 6.7 KB. `/instinct show cost` tells both of the last 200 ticks and frames.

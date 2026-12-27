@@ -808,7 +808,9 @@ const MUTANTS = [
   { name: 'show: a label climbs out of sight', file: C + 'show/Stack.java',
     from: 'if (box.y - b.y > most) return null;', to: '', expect: 'ShowTest' },
   { name: 'show: a label lies under the minimap', file: C + 'show/Stack.java',
-    from: 'b.y < high ? screen - wide : screen', to: 'screen', expect: 'ShowTest' },
+    from: 'b.y < by.rightHigh ? by.screen - by.right : by.screen', to: 'by.screen', expect: 'ShowTest' },
+  { name: 'show: a label lies under the panel', file: C + 'show/Stack.java',
+    from: 'b.y < by.leftHigh ? by.left : 0', to: '0', expect: 'ShowTest' },
 ];
 
 // Runs the named test classes (all of them for none) and prints "<Class> > <test> FAILED" for each failure.

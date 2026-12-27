@@ -30,10 +30,16 @@ public final class Stack {
         return b;
     }
 
-    /** The same box, moved to the left so that it neither leaves a screen so wide nor lies under what stands in its upper right corner, so wide and high. */
-    public static Box beside(final Box b, final double screen, final double wide, final double high) {
-        final double right = b.y < high ? screen - wide : screen;
-        return b.x + b.wide <= right ? b : new Box(right - b.wide, b.y, b.wide, b.high);
+    /** What else lies on a screen so wide: a panel in its upper left corner and a minimap in its upper right one, each so wide and high. */
+    public record Corners(double screen, double left, double leftHigh, double right, double rightHigh) {
+    }
+
+    /** The same box, moved aside so that it neither leaves the screen nor lies under what stands in its upper corners: where there is no room for it between them, it keeps clear of the left one. */
+    public static Box beside(final Box b, final Corners by) {
+        final double most = (b.y < by.rightHigh ? by.screen - by.right : by.screen) - b.wide;
+        final double least = b.y < by.leftHigh ? by.left : 0;
+        final double x = Math.max(least, Math.min(b.x, most));
+        return x == b.x ? b : new Box(x, b.y, b.wide, b.high);
     }
 
     private static Box met(final Box b, final List<Box> among) {
