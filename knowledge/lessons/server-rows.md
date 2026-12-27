@@ -3,7 +3,7 @@ title: "Lessons: Writing Server Rows & Planted Faults"
 summary: "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/*/testing/**
   - suite/*/src/main/java/**/test/**
@@ -37,3 +37,7 @@ Loaded automatically when working on a suite mod's rows, faults or unit tests. H
 - **A stand-in's blow is a weak one:** a `FakePlayer` never ticks, so its attack strength stays near 0. Set the base of `Attributes.ATTACK_SPEED` to 1024 for the blow, and back to 4. (2026-12-24)
 - **Stint's hammer with nothing to strike ends a tick later, not at once:** it ends through a choreography of 0 ticks. A row that looks in the same tick sees the step still open. (2026-12-24)
 - **A unit test that reads Stint's hammer settings needs the game's registries:** without them it fails with "Not bootstrapped", on GitHub first when nothing is built here. Call `SharedConstants.tryDetectVersion()` and `Bootstrap.bootStrap()` in `@BeforeAll`, with an empty `LoadingModList` before them (Pollard's `ShippedTest`). (2026-12-24)
+- **A row that plays the same twice needs the world to itself:** Instinct's `show-same` failed now and then, with nothing changed. The test pack's cows walk about, the game had spawned a herd 260 blocks beneath the plot, and all creatures share five looks for a way in a tick, so now and then an ocelot got its path a tick later. By turns, 8 rounds alone were all equal, and 4 of 8 with a herd were not. `plot.alone()` stops the spawning and takes everybody else away. (2026-12-27)
+- **An explanation that fits is not yet the cause:** the same row's four ocelots wrote into one log on top of each other, since a log's folder is named by the first eight digits of the UUID and theirs differed only in the last. It was mended and passed four times, and it was not the cause: with the positions noted beside the logs, rounds with the shared file were equal too. Put the suspected cause in and out by turns before calling it found. (2026-12-27)
+- **A unit test that reads class files of the game's side stops every plain planted fault:** `tools/instinct-mutants.js` compiles only the packages that need no game. A test beside the others read `Glimpse.class`, and from then on every run ended with "the clean code's tests fail", while Gradle and GitHub passed. Such a test goes into a package of its own (`world/GlimpseTest`). (2026-12-27)
+- **A map given whole in the test hides what one filled on demand lacks:** the debug view's ground was empty at a quarter of all heights, since it asked for a cube overhead that no search had needed. Every unit test gave it the whole land, and the client scene stood at a height where it worked. A reviewer found it by reading. Fill the map as the game does, at every height. (2026-12-27)

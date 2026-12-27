@@ -92,6 +92,7 @@ final class ShowRows {
         final Set<String> seen = new TreeSet<>();
         final Finder.Seek[] look = new Finder.Seek[1];
         s.run(() -> {
+            plot.alone();
             minds.finder.gone(plot.level); // what one round came to know of the land is news to the next
             plot.join("behind the wall", 35);
         }).after(65, () -> { }).when("the server's count to come round", ROUND + 5, () -> plot.level.getServer().getTickCount() % ROUND == 0, () -> {
@@ -157,6 +158,7 @@ final class ShowRows {
         s.run(() -> {
             minds.groups(false);
             minds.groups(true);
+            plot.alone();
             plot.join("fought over", 24);
         }).after(65, () -> { }).when("the server's count to come round", ROUND + 5, () -> plot.level.getServer().getTickCount() % ROUND == 0, () -> {
             minds.packs.random.setSeed(11);
