@@ -634,6 +634,35 @@ class ReachTest {
         assertTrue(sum < flood + 12 * 250, sum + " places, and one alone looks at " + flood);
     }
 
+    /** Something is learnt in every tick, of other bodies: whoever knows that its goal is on the land about it looks on, and not through that land each time. */
+    @Test
+    void newsOfOthersDoesNotKeepItFromLooking() {
+        final Lands.Drawn pit = SearchTest.flat((x, y, z) -> {
+            if (x >= 3 && x < 33 && z >= 3 && z < 33 && y >= GROUND - 3) return Lands.AIR;
+            final boolean pillar = x >= 72 && x < 75 && z >= 72 && z < 75 && y < GROUND + 9;
+            final boolean pen = x >= 54 && x < 60 && z >= 54 && z < 60 && (x == 54 || x == 59 || z == 54 || z == 59) && y < GROUND + 5;
+            return pillar || pen ? Floors.SOLID : 9;
+        });
+        final Floors land = Lands.floors(pit, 80, 48, 80); // so wide that looking through it takes several turns
+        final Search.Ask up = new Search.Ask(8.5, GROUND - 3, 8.5, 36.5, GROUND, 36.5);
+        final int[] turns = new int[2];
+        for (int news = 0; news < 2; news++) {
+            final Kept k = new Kept(land);
+            assertFalse(k.look(MAN, new Search.Ask(68.5, GROUND, 8.5, 73.5, GROUND + 9, 73.5)).found());
+            final One a = new One(k, MAN, up);
+            for (boolean done = false; !done; done = a.go(1)) {
+                k.tick++;
+                if (news == 0 || a.scout.looked() < 150) continue; // it listens once it takes long
+                final Body other = Body.walker("other", 0.5 + k.tick * 0.0001).pace("run", 0.2, 1.95).done();
+                assertFalse(k.look(other, new Search.Ask(56.5, GROUND, 56.5, 40.5, GROUND, 56.5)).found());
+                assertFalse(k.told, "nothing is learnt in this tick");
+            }
+            assertFalse(a.scout.route().found());
+            turns[news] = a.turns;
+        }
+        assertEquals(turns[0], turns[1], "turns without news and with it");
+    }
+
     /** Over four kinds of land, for bodies without limbs, on whole maps and on small ones: each finds a way where it would have found one alone, and comes as near where not. */
     @Test
     void overWildLandItIsNeverToldAnythingWrong() {

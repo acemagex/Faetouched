@@ -148,6 +148,8 @@ public final class Search {
     private int most;
     /** All the places it can come to, as another found, while it looks through them for one that is near enough: how far it is, and the one that lies nearest to its goal. */
     private Reach known;
+    /** The last it was told of: the same again is no news, and with something learnt in every tick it would do nothing but look through it. */
+    private Reach told;
     private int through;
     private int nearest;
     private double nearestOff;
@@ -331,8 +333,9 @@ public final class Search {
 
     /** It is told where another like it could come to, over the same land ({@link Reaches#of}): any time before it is done. */
     void learns(final Reach reach) {
-        if (knows() || stage != Stage.BEGIN && stage != Stage.SEEK) return;
+        if (reach == told || knows() || stage != Stage.BEGIN && stage != Stage.SEEK) return;
         known = reach;
+        told = reach;
         through = 0;
         nearest = -1;
         nearestOff = Double.MAX_VALUE;
@@ -391,7 +394,7 @@ public final class Search {
 
     /**
      * Whether it looks for about the same as another, over the same land: it has come to where that one began, or to the place nearest to
-     * its goal so far. Then mostly both find a way or neither does. Where only this one does, it waits as long as the other looks.
+     * its goal so far. Then mostly both find a way or neither does. Where only the other does, that one waits as long as this one looks.
      */
     boolean meets(final Search other) {
         if (first < 0 || other.first < 0) return false;
