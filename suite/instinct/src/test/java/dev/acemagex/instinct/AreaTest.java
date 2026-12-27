@@ -43,6 +43,14 @@ class AreaTest {
         holds(BELOW, 0, -11, 0, 64, false, "below it");
     }
 
+    /** Under a roof of rock, or where nothing is known of it. */
+    @Test
+    void withNoSurfaceNothingIsCutOff() {
+        holds(SURFACE, 5, 20, 5, Double.NaN, true, "44 under its home");
+        holds(SURFACE, 5, 10, 5, Double.NaN, false, "54 under it");
+        holds(BELOW, 0, 69, 0, Double.NaN, true, "39 above its home");
+    }
+
     /** The land over a place far away may not be there to be asked. */
     @Test
     void theSurfaceIsAskedOnlyWithinIt() {
@@ -52,7 +60,7 @@ class AreaTest {
     }
 
     private static int leaves(final double... x) {
-        return SURFACE.leaves(x.length, i -> new double[] {x[i], 64, 0});
+        return Area.leaves(x.length, i -> SURFACE.near(x[i], 64, 0));
     }
 
     @Test

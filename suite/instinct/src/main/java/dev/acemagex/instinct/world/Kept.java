@@ -31,7 +31,9 @@ public final class Kept {
     @Nullable Vec3 home;
     /** The world it was in: a place in another is none here. */
     @Nullable String world;
-    /** Where it last stood well ({@link Stands}), for one that comes back fresh. */
+    /** The heights of the bare land about its home, for one with an area ({@link dev.acemagex.instinct.way.Surface}). */
+    int @Nullable [] land;
+    /** Where it last stood well ({@link Stands}), for one that comes back fresh or has an area. */
     @Nullable Vec3 stood;
     /** It was read from the disk and has not been put back yet. */
     boolean loaded;
@@ -87,6 +89,7 @@ public final class Kept {
         if (m != null) out.put("mind", write(m));
         if (home != null) out.put("home", place(home));
         if (stood != null) out.put("stood", place(stood));
+        if (land != null) out.putIntArray("land", land.clone());
         final Rising up = life != null ? life.rising : rising;
         if (up != null || rises != null) out.put("rises", place(up != null ? up.where() : rises));
         if (world != null) out.putString("world", world);
@@ -106,6 +109,7 @@ public final class Kept {
         if (tag.contains("mind", Tag.TAG_COMPOUND)) k.mind = readMind(tag.getCompound("mind"));
         k.home = place(tag.getList("home", Tag.TAG_DOUBLE));
         k.stood = place(tag.getList("stood", Tag.TAG_DOUBLE));
+        if (tag.contains("land", Tag.TAG_INT_ARRAY)) k.land = tag.getIntArray("land").clone();
         k.rises = place(tag.getList("rises", Tag.TAG_DOUBLE));
         if (tag.contains("world", Tag.TAG_STRING)) k.world = tag.getString("world");
         k.loaded = true;

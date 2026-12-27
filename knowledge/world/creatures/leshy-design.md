@@ -63,7 +63,7 @@ relates_to:
 - **Your view is turned to its eyes** for as long as it holds you, always and with no setting (author call, 2026-12-17 and 2026-12-25), eased over a third of a second; then your own view comes back ([how](../../../suite/instinct/docs/in-the-game.md#holding-and-throwing)).
 - **Leads its hounds** ([Hunting Together](hunting-together.md)): with a pack about it, it asks for the room to gore 15 ticks before its head goes down, they clear its way, and none bites meanwhile. Alone it gores as ever.
 - **Out of reach** (author call, 176 A): it stares, looks for a way once, then leaves them be for 20 seconds, unless they hurt it or come near.
-- **Led out of its area** (by `/leshy come`), it jogs home once it is calm.
+- **Led out of its area** (by `/leshy come`), it jogs home once it is calm. Led deep under its land, it strolls home.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh where it last stood well, or at home if that is blocked.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
 - **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else it stops within 5 blocks of the edge and leaps from standing. For 5 seconds it does not land where it last leapt from.
