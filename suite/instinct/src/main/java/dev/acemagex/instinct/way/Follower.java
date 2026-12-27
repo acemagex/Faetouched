@@ -243,11 +243,15 @@ public final class Follower {
     /** Its legs from where it is, each as fast as it may go there at the pace it is asked for; null where one has no room for that, or where nobody noted what is too steep for it. */
     List<Leg> at(final Search.Ask ask) {
         final Going now = new Going(body, ask.ways(), ask.pace(), ask.area());
-        if (going.steep == going.speed && now.steep < now.speed) return null;
+        if (now.speed <= 0 || going.steep == going.speed && now.steep < now.speed) return null;
         final List<Leg> out = new ArrayList<>(legs);
         for (int i = Math.max(0, at); i < out.size(); i++) {
             final Leg l = out.get(i);
-            if (!l.way().foot) continue;
+            if (!goes(l)) continue; // whoever plays that says how fast
+            if (!l.way().foot) {
+                out.set(i, l.over(now.speed));
+                continue;
+            }
             final int room = (int) Math.round(l.room() * Floors.BLOCK);
             final boolean wet = l.way() instanceof Ways.Wade;
             double pace = now.speed(room, false, wet);

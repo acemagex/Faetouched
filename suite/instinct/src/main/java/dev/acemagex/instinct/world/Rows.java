@@ -903,7 +903,7 @@ final class Rows {
                 if (ask.clear() > 1.5) return;
                 if (!ask.goesOn()) {
                     since[0] = m.tickCount;
-                    since[1]++;
+                    if (ask.clear() < 0.01) since[1]++; // from where the leap begins: on its way there none counts
                 }
                 if (m.tickCount - since[0] < 35) ask.later(true);
             }, (m, leg) -> { });
@@ -918,7 +918,7 @@ final class Rows {
         }, () -> {
             check(side[0] < 2, () -> "it came no farther aside than " + side[0] + ": not over the bridge");
             check(life(mob[0]).asked > 3 && life(mob[0]).asked < 30, () -> "it asked " + life(mob[0]).asked + " times for its leap");
-            check(since[1] <= 5, () -> "it was refused " + since[1] + " times before it went another way");
+            check(since[1] > 1 && since[1] <= 4, () -> "it was refused " + since[1] + " times where the leap begins before it went another way");
             minds.call(mob[0], null);
             place(plot, mob[0], 8);
             InstinctApi.crosses("minecraft:creeper", Rows::leap, (m, leg) -> {

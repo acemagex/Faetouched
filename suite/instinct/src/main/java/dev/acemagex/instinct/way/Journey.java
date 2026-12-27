@@ -147,6 +147,10 @@ public final class Journey {
     private String sought;
     private String paced;
     private int pacedAt;
+    /** The pace that its way is gone at now, which may be another: whether that was looked into, and whether the way has no room for the one it is told, or may be too steep for it. */
+    private String gone;
+    private boolean weighed;
+    private boolean tight;
     private Route.Why end;
     private boolean guess;
     /** Whether its end was taken along since it was looked for, whether that could not be done the last time, and when and for where that was tried. */
@@ -303,7 +307,8 @@ public final class Journey {
             begun = ticks - VAIN;
             again = Math.min(again, ticks);
         }
-        if (follower != null && follower.wears(now, to)) return;
+        weighed = false;
+        if (follower != null && follower.wears(now, to.at(gone))) return;
         follower = null;
         over = null;
         again = ticks; // one that stands may have the room by now
@@ -403,20 +408,23 @@ public final class Journey {
         return Math.sqrt(Math.pow(goal.x - since.x1(), 2) + Math.pow(goal.y - since.y1(), 2) + Math.pow(goal.z - since.z1(), 2));
     }
 
-    /** Told another pace, it goes on by the way it is on, each leg of it as fast as it may go there now. */
+    /** Told another pace, it goes on by the way it is on, each leg of it as fast as it may go there now. Where it can't, it needs another way, and goes on as before until it has one. */
     private void paces(final Goal goal) {
         if (!Objects.equals(goal.pace, paced)) {
             paced = goal.pace;
             pacedAt = ticks;
+            weighed = false;
         }
-        if (follower == null || Objects.equals(paced, to.pace())) return;
+        if (follower == null || weighed) return;
+        weighed = true;
         to = to.at(paced);
-        lost |= !follower.paces(to);
+        tight = !Objects.equals(paced, gone) && !follower.paces(to);
+        if (!tight) gone = paced;
     }
 
     /** Its goal has moved: it takes the end of its way along, by straight lines if they lead there, else by a short look; or it is lost, and needs another way. */
     private void keepsUp(final double x, final double y, final double z, final Goal goal, final double went) {
-        if (follower == null || guess || follower.cut() || others(goal) || ticks - tried < TRIES) return;
+        if (follower == null || guess || tight || follower.cut() || others(goal) || ticks - tried < TRIES) return;
         final double left = follower.left();
         final double moved = moved(goal, to);
         final double slack = left < LEAD * went ? MOVES : MOVES + MOVES_FAR * 2 * (1 - body.eager) * left;
@@ -519,7 +527,7 @@ public final class Journey {
         final boolean last = moved(goal, to) >= MOVES && follower.left() < LEAD * went;
         if (since < (end != Route.Why.NONE ? VAIN : last ? LAST : Math.max(LAST, EVERY * 2 * (1 - body.eager)))) return false;
         if (since < HELD && !follower.cut() && told >= TOLD && Math.hypot(x - asked.x0(), z - asked.z0()) < Math.min(NOT_ON, told * SHARE)) return false;
-        return guess || lost || follower.cut() || others(goal) || longer(x, z, goal);
+        return guess || lost || tight || follower.cut() || others(goal) || longer(x, z, goal);
     }
 
     /** Whether its way was looked for by other ways, to keep to other land, or with another pace than the one it has held for a while. */
@@ -662,6 +670,9 @@ public final class Journey {
         over = on;
         to = ask;
         sought = ask.pace();
+        gone = ask.pace();
+        weighed = false;
+        tight = false;
         toBy = askedBy;
         end = why;
         guess = false;

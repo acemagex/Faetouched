@@ -1272,6 +1272,43 @@ class JourneyTest {
         assertEquals(2, same.looks.size(), "it finds none better, and that is that");
     }
 
+    /** Up a flight of whole blocks and down one, another pace every nine ticks: what it was told first must not slow each ledge of it. */
+    @Test
+    void anotherPaceIsThatOfItsFallsAndItsJumpsToo() {
+        final Body hopper = Body.walker("hopper", 0.6).pace("walk", 0.08, 1.8).pace("run", 0.2, 1.8).step(0.6).jump(1.25).drop(3).done();
+        for (final boolean up : new boolean[] {true, false}) {
+            final Lands.Drawn flight = flat((x, y, z) -> y >= GROUND && y < GROUND + Math.max(0, Math.min(6, up ? (x - 12) / 3 : (30 - x) / 3)) ? Floors.SOLID : 9);
+            final int[] took = new int[2];
+            for (int first = 0; first < 2; first++) {
+                final Walk w = new Walk(flight, hopper, 8.5, GROUND + (up ? 0 : 6), 24.5, new Journey.Goal(36.5, GROUND + (up ? 6 : 0), 24.5, 1, first == 0 ? "run" : "walk"), AT_ONCE);
+                while (w.journey.now() != Journey.Now.ARRIVED && w.ticks < 900) {
+                    w.goal = new Journey.Goal(36.5, GROUND + (up ? 6 : 0), 24.5, 1, w.ticks / 9 % 2 == first ? "run" : "walk");
+                    w.tick();
+                }
+                assertEquals(Journey.Now.ARRIVED, w.journey.now(), w::at);
+                took[first] = w.ticks;
+            }
+            assertTrue(took[1] - took[0] <= 12, (up ? "up" : "down") + " the flight it took " + took[1] + " ticks where it walked first, and " + took[0] + " where it ran first");
+        }
+    }
+
+    /** The answer to a look for one pace comes as it is told the other again, and in that very tick its goal has moved. */
+    @Test
+    void aWayThatIsMendedAsThePaceChangesIsGoneAtTheRightPace() {
+        final Walk w = new Walk(OPEN, MAN, 8.5, GROUND, 24.5, new Journey.Goal(30.5, GROUND, 24.5, 1, "walk"), 0);
+        w.tick();
+        w.tick();
+        w.looks.get(0).goes(AT_ONCE);
+        w.goal = new Journey.Goal(42.5, GROUND, 24.5, 1, "run");
+        w.tick();
+        assertEquals(42.5, w.journey.aim().x1(), "its way was mended in that tick");
+        for (int i = 0; i < 6; i++) {
+            w.tick();
+            assertEquals(0.2, w.journey.pace(), 1e-9, "it is told to run, tick " + i);
+        }
+        assertEquals(1, w.looks.size(), "and by no other look");
+    }
+
     /** Its fast box fits through a gap one block high, its slow one does not; and up a flight it may not run. */
     @Test
     void anotherPaceKeepsTheWayOnlyWhereThatHasTheRoomAndIsNotTooSteep() {
@@ -1279,7 +1316,7 @@ class JourneyTest {
         final Walk w = new Walk(flat((x, y, z) -> x == 28 && z < 40 && y >= GROUND + (z >= 23 && z <= 25 ? 1 : 0) && y < GROUND + 4 ? Floors.SOLID : 9), low, 18.5, GROUND, 24.5, goal(38.5, 24.5, 1), AT_ONCE);
         for (int i = 0; i < 10; i++) w.tick();
         assertEquals(1, w.looks.size());
-        w.goal = new Journey.Goal(38.5, GROUND, 24.5, 1, "walk");
+        w.goal = new Journey.Goal(38.5, GROUND, 25.5, 1, "walk"); // the end of its way could be taken along: that is not enough
         for (int i = 0; i < 4; i++) w.tick();
         assertEquals(2, w.looks.size(), "it needs another way, and looks at once");
         final Body wary = Body.walker("wary", 0.8).pace("walk", 0.05, 1.8).pace("run", 0.2, 1.8).step(1).drop(1).steep(new Line.Steep(2, 4, 1, 4), 0.1).done();
