@@ -22,22 +22,22 @@ cmd fill -8 -60 12 -8 -59 22 minecraft:stone_bricks
 cmd fill 8 -60 12 8 -59 22 minecraft:stone_bricks
 client instinct show search
 client instinct show ground
-client summon minecraft:creeper -13.5 -60 30.5 {Tags:["w1"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -11.5 -60 30.5 {Tags:["w2"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -9.5 -60 30.5 {Tags:["w3"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -7.5 -60 30.5 {Tags:["w4"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -5.5 -60 30.5 {Tags:["w5"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -3.5 -60 30.5 {Tags:["w6"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -1.5 -60 30.5 {Tags:["w7"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 0.5 -60 30.5 {Tags:["w8"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 2.5 -60 30.5 {Tags:["w9"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 4.5 -60 30.5 {Tags:["w10"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 6.5 -60 30.5 {Tags:["w11"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 8.5 -60 30.5 {Tags:["w12"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 10.5 -60 30.5 {Tags:["w13"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 12.5 -60 30.5 {Tags:["w14"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 14.5 -60 30.5 {Tags:["w15"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper 16.5 -60 30.5 {Tags:["w16"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -13.5 -60 30.5 {PersistenceRequired:1b,Tags:["w1"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -11.5 -60 30.5 {PersistenceRequired:1b,Tags:["w2"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -9.5 -60 30.5 {PersistenceRequired:1b,Tags:["w3"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -7.5 -60 30.5 {PersistenceRequired:1b,Tags:["w4"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -5.5 -60 30.5 {PersistenceRequired:1b,Tags:["w5"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -3.5 -60 30.5 {PersistenceRequired:1b,Tags:["w6"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -1.5 -60 30.5 {PersistenceRequired:1b,Tags:["w7"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 0.5 -60 30.5 {PersistenceRequired:1b,Tags:["w8"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 2.5 -60 30.5 {PersistenceRequired:1b,Tags:["w9"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 4.5 -60 30.5 {PersistenceRequired:1b,Tags:["w10"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 6.5 -60 30.5 {PersistenceRequired:1b,Tags:["w11"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 8.5 -60 30.5 {PersistenceRequired:1b,Tags:["w12"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 10.5 -60 30.5 {PersistenceRequired:1b,Tags:["w13"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 12.5 -60 30.5 {PersistenceRequired:1b,Tags:["w14"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 14.5 -60 30.5 {PersistenceRequired:1b,Tags:["w15"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 16.5 -60 30.5 {PersistenceRequired:1b,Tags:["w16"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
 sleep 2
 client instinct show pin @e[tag=w1,limit=1]
 sleep 1
