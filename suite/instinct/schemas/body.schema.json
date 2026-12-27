@@ -53,7 +53,7 @@
           "required": ["far"],
           "additionalProperties": false,
           "properties": {
-            "far": { "type": "number", "exclusiveMinimum": 0, "description": "The longest, in blocks from where it leaves the ground to where it lands." },
+            "far": { "type": "number", "exclusiveMinimum": 0, "description": "The longest, in blocks from where it leaves the ground to where it lands; at least a block more than near." },
             "near": { "type": "number", "minimum": 0, "description": "Every leap is longer than this; left out, 1." },
             "up": { "type": "number", "minimum": 0, "description": "How many blocks higher it may land; left out, 0." },
             "down": { "type": "number", "minimum": 0, "description": "How many blocks lower it may land; left out, 0." },

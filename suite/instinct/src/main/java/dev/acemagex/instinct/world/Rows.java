@@ -812,20 +812,25 @@ final class Rows {
         });
     }
 
-    /** Where nobody offers the leap that its way has next, and where each is broken off, it goes the long way round. */
+    /** Where nobody offers the leap that its way has next, however long that is looked for, and where each is broken off or leads nowhere, it goes the long way round. */
     private void wayMovesNot(final Script s) {
         final Plot plot = s.plot;
         final Mob[] mob = new Mob[1];
         final int[] overs = new int[1];
         final double[] side = {99};
+        final int[] since = new int[1];
         s.run(() -> {
-            InstinctApi.crosses("minecraft:creeper", (m, ask) -> { }, (m, leg) -> { });
+            InstinctApi.crosses("minecraft:creeper", (m, ask) -> {
+                if (ask.clear() > 1.5) return;
+                if (!ask.goesOn()) since[0] = m.tickCount;
+                if (m.tickCount - since[0] < 35) ask.later(true);
+            }, (m, leg) -> { });
             plot.fill(14, 18, 0, 0, Blocks.AIR);
             for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(14, 0, 0), plot.origin.offset(18, 0, 1))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
             for (int x = 2; x < 14; x++) wall(plot, x, 2, 2); // the bridge is reached from behind it only
             mob[0] = walker(plot, 8);
             plot.join("over there", 24);
-        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to come round", 600, () -> {
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to come round", 700, () -> {
             side[0] = Math.min(side[0], mob[0].getZ() - plot.origin.getZ());
             return state(mob[0]).equals("there");
         }, () -> {
@@ -833,7 +838,11 @@ final class Rows {
             check(life(mob[0]).asked > 3 && life(mob[0]).asked < 30, () -> "it asked " + life(mob[0]).asked + " times for its leap");
             minds.call(mob[0], null);
             place(plot, mob[0], 8);
-            leaps("minecraft:creeper", overs, 1);
+            InstinctApi.crosses("minecraft:creeper", Rows::leap, (m, leg) -> {
+                if (leg.over()) return;
+                if (++overs[0] == 1) leg.fail("the test breaks it off");
+                else leg.done("feet"); // where it stood
+            });
         }).when("it to be calm", 20, () -> state(mob[0]).equals("calm"), () -> {
             side[0] = 99;
             minds.call(mob[0], plot.players.get(0).player);

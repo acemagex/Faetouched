@@ -119,6 +119,8 @@ class JourneyTest {
         Journey.Goal goal;
         double able = 9;
         int ticks;
+        /** Whether whoever plays its next move has it stand. */
+        boolean held;
         int guessed;
         /** The least of its height while it was on a guess, and the farthest it came along x then. */
         double lowest = 99;
@@ -148,6 +150,7 @@ class JourneyTest {
             journey.tick(trip.x, trip.y, trip.z, trip.yaw, able, trip.stands(), goal);
             assertTrue(Math.abs(Math.IEEEremainder(journey.yaw() - was, 360)) <= body.turn + 1e-9, "it turned " + (journey.yaw() - was));
             assertTrue(journey.pace() <= able + 1e-9, "it can go " + able + " and was told " + journey.pace());
+            if (held) journey.held();
             trip.tick(journey.yaw(), journey.course(), journey.pace(), body.paces.get(0).high());
             if (journey.guesses()) {
                 guessed++;
@@ -186,7 +189,11 @@ class JourneyTest {
     // ---- moves, which somebody else plays ----
 
     private static Body frog(final double high) {
-        return Body.walker("frog", 0.6).pace("run", 0.2, high).step(1).drop(1).way(new Ways.Leap(1, 8, 1, 1, 2, 2, high, (far, up) -> 20)).done();
+        return frog(high, 2);
+    }
+
+    private static Body frog(final double high, final double run) {
+        return Body.walker("frog", 0.6).pace("run", 0.2, high).step(1).drop(1).way(new Ways.Leap(1, 8, 1, 1, run, run, high, (far, up) -> 20)).done();
     }
 
     private static final Body FROG = frog(1.8);
@@ -219,8 +226,8 @@ class JourneyTest {
         assertEquals(leap.x0(), w.trip.x, 0.25);
         assertEquals(-90, Math.IEEEremainder(w.trip.yaw, 360), 1.01, "it faces the gap");
         final double stood = w.trip.x;
-        for (int i = 0; i < 40; i++) w.tick();
-        assertTrue(w.journey.ready() && w.trip.x == stood, "it waits there");
+        for (int i = 0; i < 500; i++) w.tick();
+        assertTrue(w.journey.ready() && w.trip.x == stood, "it waits there, for as long as that takes");
         w.trip.x = leap.x1() + 1.3; // whoever plays it has a say in where it lands
         w.trip.z += 0.6;
         w.journey.crossed();
@@ -271,6 +278,85 @@ class JourneyTest {
     }
 
     @Test
+    void whatCameToNothingIsNotTriedAgainWhileItWaitsThere() {
+        // the edge, where it waits, lies farther from where the leap begins than what counts as elsewhere
+        final Walk w = new Walk(gap(0), frog(1.8, 5), 8.5, GROUND, 24.5, goal(40.5, 24.5, 2), AT_ONCE);
+        ready(w, 200);
+        w.journey.refuses(w.trip.x, w.trip.z, w.goal);
+        assertEquals(Journey.Now.NO_WAY, w.until(Journey.Now.NO_WAY, 100), w::at);
+        for (int i = 0; i < 1500; i++) {
+            w.tick();
+            assertTrue(!w.journey.ready() && w.journey.now() == Journey.Now.NO_WAY, w::at);
+        }
+    }
+
+    @Test
+    void onItsWayRoundItDoesNotTurnBackForTheMoveThatCameToNothing() {
+        final Walk w = frog(gap(2), 8.5);
+        ready(w, 200);
+        w.journey.refuses(w.trip.x, w.trip.z, w.goal);
+        w.able = 0.1;
+        for (int i = 0; i < 120; i++) w.tick();
+        final double z = w.trip.z;
+        assertTrue(z < 20 && z > 10, w::at);
+        final int looks = w.looks.size();
+        final Journey.Goal g = w.goal;
+        w.goal = new Journey.Goal(g.x(), g.y(), g.z(), g.within(), g.pace(), null, Set.of("walk", "wade", "drop", "leap")); // the same, and it looks anew
+        for (int i = 0; i < 40; i++) w.tick();
+        assertEquals(looks + 1, w.looks.size(), w::at);
+        assertTrue(w.trip.z < z - 3, w::at);
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 1200), w::at);
+    }
+
+    @Test
+    void aPauseDoesNotMakeItTryAgainAtOnce() {
+        final Walk was = frog(gap(2), 8.5);
+        ready(was, 200);
+        was.journey.refuses(was.trip.x, was.trip.z, was.goal);
+        for (int i = 0; i < 20; i++) was.tick();
+        was.journey.stop();
+        final Walk w = frog(gap(2), was.trip.x);
+        w.journey.remembers(was.journey);
+        for (int i = 0; i < 600 && w.journey.now() != Journey.Now.ARRIVED; i++) {
+            w.tick();
+            assertFalse(w.journey.ready(), w::at);
+        }
+        assertEquals(Journey.Now.ARRIVED, w.journey.now(), w::at);
+        final Walk clean = frog(gap(2), was.trip.x);
+        ready(clean, 200);
+    }
+
+    @Test
+    void whileItIsHadToStandItIsNotStuck() {
+        final Walk w = frog(gap(0), 8.5);
+        for (int i = 0; i < 200 && w.journey.toMove() > 6; i++) w.tick();
+        final double x = w.trip.x;
+        w.held = true;
+        for (int i = 0; i < 400; i++) w.tick();
+        assertEquals(x, w.trip.x);
+        w.held = false;
+        for (int i = 0; i < 100 && !w.journey.ready(); i++) {
+            w.tick();
+            assertEquals(24.5, w.trip.z, 0.05, "it takes no step aside");
+        }
+        ready(w, 1);
+        assertEquals(1, w.looks.size());
+    }
+
+    @Test
+    void oneThatStoopsBeforeAPassageLooksAtOnce() {
+        final Walk w = new Walk(flat((x, y, z) -> x >= 22 && x < 26 && y >= GROUND + 2 && y < GROUND + 8 ? Floors.SOLID : 9), frog(2.6), 8.5, GROUND, 24.5, goal(40.5, 24.5, 2), AT_ONCE);
+        assertEquals(Journey.Now.NO_WAY, w.until(Journey.Now.NO_WAY, 200), w::at);
+        for (int i = 0; i < 400; i++) w.tick();
+        final int looks = w.looks.size();
+        w.body = frog(1.2);
+        w.journey.wears(w.body);
+        for (int i = 0; i < 3; i++) w.tick();
+        assertEquals(looks + 1, w.looks.size(), w::at);
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 300), w::at);
+    }
+
+    @Test
     void itGoesByNoWayThatItMayNotNow() {
         final Walk w = frog(gap(0), 8.5);
         final Journey.Goal g = w.goal;
@@ -285,7 +371,7 @@ class JourneyTest {
 
     @Test
     void oneThatStoopsOrGetsUpKeepsItsWayWhereThatHasTheRoom() {
-        // a passage one and a half high between z 20 and 30, and open ground round it
+        // a passage two high between z 16 and 34, and open ground round it
         final Lands.Drawn low = flat((x, y, z) -> x >= 22 && x < 26 && z >= 16 && z < 34 && y >= GROUND + 2 && y < GROUND + 6 ? Floors.SOLID : 9);
         for (final boolean roof : new boolean[] {false, true}) {
             final Walk w = new Walk(roof ? low : OPEN, frog(1.2), 8.5, GROUND, 24.5, goal(40.5, 24.5, 2), AT_ONCE);
