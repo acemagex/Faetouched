@@ -83,7 +83,8 @@ const oneLine = (t, max) => {
 
 function mainCheckout() {
   try {
-    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    // Hidden: the background run has no console, so Windows would open a window for git, over a game too.
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim();
     return path.dirname(common);
   } catch { return path.join(__dirname, '..'); }
 }

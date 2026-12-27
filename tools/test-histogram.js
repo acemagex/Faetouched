@@ -3,7 +3,7 @@
 // bad ones), re-queueing a session that went on, day summaries (queued once a day is over and its
 // sessions are all summarised, again when they change), the page's data embedding, and the automatic
 // run (B-093) with a stand-in for Haiku: its rounds, failures, loop guard, hourly due check, lock and
-// meter gate. No test calls a model or starts a process.
+// meter gate. No test calls a model, and the only program started is git, by the last test.
 // Run with: node tools/test-histogram.js
 'use strict';
 // Day keys are local days: pin the zone so the fixtures fall on the same days everywhere (at UTC+14
@@ -15,6 +15,13 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+// Every program that the job starts is written down here, and started as usual.
+const started = [];
+const cp = require('child_process');
+for (const name of ['spawn', 'spawnSync', 'execFileSync']) {
+  const real = cp[name];
+  cp[name] = (cmd, args, opts) => { started.push({ cmd, hidden: !!(opts && opts.windowsHide) }); return real(cmd, args, opts); };
+}
 const h = require('./histogram');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'histogram-test-'));
@@ -332,6 +339,14 @@ test('auto: renews its own lock before each call, and never removes another run\
   assert.ok(fs.existsSync(path.join(out5, 'pending', 'out-01.jsonl')), 'the new owner\'s out file is left alone');
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(out5, 'auto.lock'), 'utf8')).pid, 999999);
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(out4, 'auto.lock'), 'utf8')).pid, 999999, 'the other run keeps its lock');
+});
+
+test('a background run hides what it starts: it has no console, so each program would open a window', () => {
+  started.length = 0;
+  // With the real meter gate, as the hook's run has it: that one looks for the main checkout with git.
+  h.autoBlocked(h.parseArgs(['--root', root, '--out', path.join(tmp, 'out-hidden'), '--if-due']), NOW);
+  assert.ok(started.some(p => p.cmd === 'git'), 'the gate still asks git (else this test looks at nothing)');
+  assert.deepStrictEqual(started.filter(p => !p.hidden), []);
 });
 
 console.log('test-histogram: ' + n + ' passed');
