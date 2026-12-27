@@ -248,14 +248,14 @@ final class LandRows {
             return s[0].looked() * 5 < first[0] ? "" : "the second look saw " + s[0].looked() + " places, and the first had seen " + first[0];
         });
         steps.add(() -> {
-            fill(36, -1, 7, 38, -1, 7, Blocks.STONE.defaultBlockState());
+            fill(36, -1, 2, 38, -1, 2, Blocks.STONE.defaultBlockState()); // aside: a straight line is tried before what is known is asked
             return "";
         });
         rest(Land.SURE + 1);
         asks("a bridge over the gap", 42.5, true);
         final List<Finder.Seek> all = new ArrayList<>();
         steps.add(() -> {
-            fill(36, -1, 7, 38, -1, 7, Blocks.AIR.defaultBlockState());
+            fill(36, -1, 2, 38, -1, 2, Blocks.AIR.defaultBlockState());
             finder.clear();
             for (int i = 0; i < 12; i++) all.add(look(3.5 + 5 * (i % 6), 3.5 + 8 * (i / 6), 42.5));
             return "";

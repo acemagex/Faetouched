@@ -854,6 +854,36 @@ class JourneyTest {
         assertEquals(before + 1, w.looks.size(), w.at());
     }
 
+    /** Its only way leads round a wall that ends a hair before the edge. It cuts the corner there, and does not swing out over the edge. */
+    @Test
+    void roundACornerItKeepsInside() {
+        final Lands.Drawn wall = flat((x, y, z) -> x == 24 && z >= 4 && z < 37 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        for (final double speed : new double[] {0.2, 0.35, 0.5}) {
+            final Body quick = Body.walker("quick", 0.6).pace("run", speed, 1.95).turn(12).done();
+            final Area area = new Area(24.5, GROUND, 24.5, 13.1, 99, Double.NaN);
+            final Walk w = new Walk(wall, quick, 18.5, GROUND, 30.5, new Journey.Goal(30.5, GROUND, 30.5, 1, "run", area), AT_ONCE);
+            for (int i = 0; i < 400 && w.journey.now() != Journey.Now.ARRIVED; i++) {
+                w.tick();
+                assertTrue(off(w, area) <= 13.1, speed + ": it is " + off(w, area) + " from home, " + w.at());
+            }
+            assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+        }
+    }
+
+    /** Pushed a hair over the edge, with a step up before it: on that it is in, lifted out and in again. */
+    @Test
+    void aHairOutsideItGoesUpAStepAndIsIn() {
+        final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
+        final Lands.Drawn stair = (x, y, z) -> y < (x >= 26 ? GROUND : GROUND + 1) || x == 22 && z >= 21 && z < 28 && y < GROUND + 6 ? Floors.SOLID : Lands.AIR; // and no straight line there
+        final double off = Math.hypot(16, 20);
+        for (final double more : new double[] {0.012, 0.03, 0.05, 0.3, -0.05, -0.1, -0.15}) {
+            final Area area = new Area(10.5, GROUND - 20, 24.5, off - more, 99, Double.NaN);
+            final Walk w = new Walk(stair, climber, 26.5, GROUND, 24.5, new Journey.Goal(14.5, GROUND + 1, 24.5, 1, "run", area), AT_ONCE);
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 200), more + " outside: " + w.at());
+            assertTrue(w.looks.size() < 4, more + " outside: " + w.looks.size() + " looks");
+        }
+    }
+
     /** Set down outside, beside whom it is after: it goes in, though that leads away from them. */
     @Test
     void fromOutsideItComesInWhereverItsGoalIs() {
