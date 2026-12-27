@@ -24,7 +24,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 |---|---|
 | `Floors` | the map: for each column of blocks the things in it, so every height a body can stand on and the room above. In cubes of 16, heights in sixteenths of a block. `Cube.AIR` is an empty one, `Cube.GONE` land that is not loaded: the edge of the world |
 | `Body`, `Limb` | what a body says of itself: width, paces each with the height of its box, turn, stride, steep ground, limbs, ways |
-| `Way`, `Ways` | the ways of going: walk, wade, drop, let itself down, climb, leap. A new kind is one more `Way`, whose `look(Here)` offers places and their ticks |
+| `Way`, `Ways` | the ways of going: walk, wade, drop, jump, let itself down, climb, leap. A new kind is one more `Way`, whose `look(Here)` offers places and their ticks |
 | `Search` | looks for a way, a little at a time |
 | `Route`, `Leg` | what it found: straight legs, each with its way, pace, ticks, room and the ground along it; or why there is none |
 | `Follower` | takes the body along a route, a tick at a time |

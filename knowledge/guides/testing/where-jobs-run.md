@@ -3,7 +3,7 @@ title: Where Jobs Run
 summary: One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-27
 covers:
   - tools/jobs.js
   - tools/jobs.json
@@ -41,7 +41,7 @@ node tools/jobs.js github haftandhelm
 
 Run it in the background, from the branch's checkout. It needs only `git` and `gh api`, so a cloud session can use it; its GitHub login must be allowed to start workflows. Nothing runs on this PC.
 
-1. **Before:** bring `main` into the branch (its own `twin.yml` and tools run), commit, push. A checkout with changes, or one that GitHub's branch has moved past, is refused.
+1. **Before:** bring `main` into the branch (its own `twin.yml` and tools run), commit, push. A checkout with changes, or one that GitHub's branch has moved past, is refused, and it looks again after each wait for a machine: work on in another checkout until the run has started (an edit meanwhile ended one with "no result", 2026-12-27).
 2. **It runs the rows** (`rows-<mod>`), on one machine: every command file that `world-faults.json` names, on the code as it is.
 3. **Planted faults only when named:** `--only "<name prefix>"` runs those of a new row, on one machine. The full set is the job `faults-<mod>`, in up to 8 parts, three at a time: [before a release](how-much-is-tested.md).
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.

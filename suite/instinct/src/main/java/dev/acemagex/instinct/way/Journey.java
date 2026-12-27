@@ -179,6 +179,7 @@ public final class Journey {
     private double pace;
     private boolean steep;
     private boolean ready;
+    private boolean jumps;
 
     public Journey(final Body body, final Looker looker) {
         this.body = body;
@@ -200,6 +201,11 @@ public final class Journey {
 
     public double pace() {
         return pace;
+    }
+
+    /** Whether it is to jump in this tick if it stands on the ground, or to rise if it is in water: {@link Follower#jumps}. */
+    public boolean jumps() {
+        return jumps;
     }
 
     /** Whether it is on the best way so far, and does not know yet whether that leads there. */
@@ -355,6 +361,7 @@ public final class Journey {
         told += went;
         pace = 0;
         ready = false;
+        jumps = false;
         final double off = Math.hypot(goal.x - x, goal.z - z);
         final boolean level = Math.abs(goal.y - y) < Search.LEVEL;
         if (now == Now.ARRIVED) {
@@ -566,7 +573,7 @@ public final class Journey {
         final List<Leg> legs = new ArrayList<>();
         double far = 0;
         for (final Leg l : r.legs()) {
-            if (!l.way().foot) break;
+            if (!l.way().foot && !(l.way() instanceof Ways.Jump && body.drops(l.y1() - l.y0()))) break;
             legs.add(l);
             far += l.far();
         }
@@ -652,6 +659,7 @@ public final class Journey {
                 yaw = follower.yaw();
                 course = follower.course();
                 pace = follower.pace();
+                jumps = follower.jumps();
                 if (end == Route.Why.NONE && Math.hypot(x - to.x0(), z - to.z0()) > SAME) wait = 0; // it does come on
             }
             case THERE -> {

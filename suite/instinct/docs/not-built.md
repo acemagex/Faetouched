@@ -40,7 +40,7 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 
 ## The way and the area
 
-- **Instinct's own way-finding for the creatures of the pack** (step 7). It is there for a body file with a `way`, and only the test creature has one. It has [no jump and no swim yet](way-finding-walk.md#what-it-cannot-do-yet), and `wander` and `stroll` go by the game's. The search lacks [some things too](way-finding.md#not-built).
+- **Instinct's own way-finding for the creatures of the pack** (step 7). It is there for a body file with a `way`, and only the test creature has one. It does [not swim yet](way-finding-walk.md#what-it-cannot-do-yet), and `wander` and `stroll` go by the game's. The search lacks [some things too](way-finding.md#not-built).
 - **Routes of the game's that keep to the area.** One that leads out [counts as none](area.md#who-and-what-is-outside), though a longer one inside may be there. Instinct's own way-finding [finds that one](way-finding-walk.md#how-it-is-moved), so a creature with an area is better off with a `way`.
 - **A way home from where it last stood:** its floor, room and area are looked at, not whether a way leads home from there.
 - **Judging a place, and a map kept for an area** (note 1, step 8).

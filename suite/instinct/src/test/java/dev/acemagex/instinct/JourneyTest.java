@@ -121,6 +121,8 @@ class JourneyTest {
         int ticks;
         /** Whether it is in deep water, where the game lets a creature steer. */
         boolean soaked;
+        /** How high the bottom lies, which is what the server says of one that swims over that; not a number for where it is. */
+        double bottom = Double.NaN;
         /** Whether whoever plays its next move has it stand. */
         boolean held;
         int guessed;
@@ -149,11 +151,12 @@ class JourneyTest {
         void tick() {
             ticks++;
             final double was = trip.yaw;
-            journey.tick(trip.x, trip.y, trip.z, trip.yaw, able, trip.stands() || soaked, goal);
+            final boolean swims = !Double.isNaN(bottom) && real.at((int) Math.floor(trip.x), (int) Math.floor(trip.y), (int) Math.floor(trip.z)) == Floors.WATER;
+            journey.tick(trip.x, swims ? bottom : trip.y, trip.z, trip.yaw, able, trip.stands() || soaked, goal);
             assertTrue(Math.abs(Math.IEEEremainder(journey.yaw() - was, 360)) <= body.turn + 1e-9, "it turned " + (journey.yaw() - was));
             assertTrue(journey.pace() <= able + 1e-9, "it can go " + able + " and was told " + journey.pace());
             if (held) journey.held();
-            trip.tick(journey.yaw(), journey.course(), journey.pace(), body.paces.get(0).high());
+            trip.tick(journey.yaw(), journey.course(), journey.pace(), body.paces.get(0).high(), journey.jumps());
             if (journey.guesses()) {
                 guessed++;
                 lowest = Math.min(lowest, trip.y);
@@ -749,6 +752,105 @@ class JourneyTest {
         }
     }
 
+    // ---- up a full block ----
+
+    /** Ground that rises by a block every so many blocks from x 16 on, so many times. */
+    private static Lands.Drawn terraces(final int wide, final int times) {
+        return flat((x, y, z) -> y >= GROUND && y < GROUND + Math.max(0, Math.min(times, (x - 16 + wide) / wide)) && x >= 16 ? Floors.SOLID : 9);
+    }
+
+    @Test
+    void itJumpsUpALedgeOutOfItsStride() {
+        for (final String pace : new String[] {"walk", "run"}) {
+            for (final int wide : new int[] {1, 2, 5}) {
+                final Walk w = new Walk(terraces(wide, 4), SearchTest.COMMON, 8.5, GROUND, 24.5, new Journey.Goal(40.5, GROUND + 4, 24.5, 0.5, pace), AT_ONCE);
+                assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 900), w.at());
+                final double says = w.looks.get(0).route().ticks();
+                w.ran();
+                assertEquals(1, w.looks.size(), "one look for all of it");
+                assertTrue(Math.abs(w.ticks - says) < 0.15 * says, pace + " over steps " + wide + " wide: it says " + says + " ticks and takes " + w.ticks);
+            }
+        }
+    }
+
+    @Test
+    void itComesUpUnderALowRoofAndHoweverSlowAndWideItIs() {
+        // as a stair in a mine: two blocks over each step, and so three before the next
+        final Lands.Drawn mine = (x, y, z) -> {
+            final int floor = GROUND + Math.max(0, Math.min(6, x - 15));
+            return y < floor || y >= floor + 2 && y < floor + 4 && !(y == floor + 2 && x >= 15 && x < 21) ? Floors.SOLID : Lands.AIR;
+        };
+        final Walk m = new Walk(mine, SearchTest.COMMON, 8.5, GROUND, 24.5, new Journey.Goal(36.5, GROUND + 6, 24.5, 0.5, "run"), AT_ONCE);
+        assertEquals(Journey.Now.ARRIVED, m.until(Journey.Now.ARRIVED, 600), m.at());
+        m.ran();
+        for (final double wide : new double[] {0.4, 0.9, 1.4, 2.6}) {
+            final Body slow = Body.walker("slow", wide).pace("creep", 0.04, 1.95).step(0.6).jump(1.25).done();
+            final Walk w = new Walk(terraces(5, 2), slow, 12.5, GROUND, 24.5, new Journey.Goal(30.5, GROUND + 2, 24.5, 0.5, "creep"), AT_ONCE);
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 900), wide + " wide: " + w.at());
+            w.ran();
+        }
+    }
+
+    @Test
+    void outOfAPoolWithSteepBanksItRises() {
+        final Lands.Drawn pool = flat((x, y, z) -> x >= 12 && x < 22 && z >= 20 && z < 28 && y < GROUND && y >= GROUND - 4 ? Floors.WATER : 9);
+        for (final double bottom : new double[] {Double.NaN, GROUND - 4}) {
+            final Walk w = new Walk(pool, SearchTest.COMMON, 16.5, GROUND - 4, 24.5, goal(36.5, 24.5, 0.5), AT_ONCE);
+            w.soaked = true;
+            w.bottom = bottom;
+            while (w.trip.y != GROUND && w.ticks < 200) w.tick();
+            assertTrue(w.ticks < 90, "it is still in there: " + w.at());
+            w.soaked = false;
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 400), w.at());
+            assertEquals(1, w.looks.size());
+        }
+    }
+
+    @Test
+    void onAGuessItJumpsOnlyWhereItCanComeDownAgain() {
+        // one ledge right before it, and a wall far off with a gap at its end: the look for the whole way takes long
+        final Lands.Drawn land = flat((x, y, z) -> x >= 14 && y == GROUND || x == 34 && z < 44 && y > GROUND && y < GROUND + 5 ? Floors.SOLID : 9);
+        for (final double drop : new double[] {3, 0}) {
+            final Body body = Body.walker("common", 0.6).pace("run", 0.2, 1.95).step(0.6).jump(1.25).drop(drop).done();
+            final Walk w = new Walk(land, body, 10.5, GROUND, 24.5, new Journey.Goal(42.5, GROUND + 1, 24.5, 0.5, "run"), 25);
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 900), w.at());
+            assertTrue(w.guessed > 5 && (drop == 0 ? w.farthest < 14 : w.farthest > 16), "with a drop of " + drop + " it came to " + w.farthest + " in " + w.guessed + " ticks on a guess");
+            assertEquals(1, w.looks.size(), "with a drop of " + drop);
+        }
+    }
+
+    @Test
+    void pushedOffTheFootOfALedgeItComesBackToThat() {
+        // it jumps up on one block alone; right before that it is pushed aside, to where the wall is higher
+        final Walk w = new Walk(flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + (z == 24 ? 1 : 3) ? Floors.SOLID : 9), SearchTest.COMMON, 14.5, GROUND, 24.5, new Journey.Goal(34.5, GROUND + 1, 24.5, 0.5, "run"), AT_ONCE);
+        while (w.trip.x < 23.45) w.tick();
+        w.trip.z += 0.9;
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 400), w.at());
+        assertEquals(GROUND + 1, w.trip.y);
+        assertTrue(w.ticks < 180, w.at());
+    }
+
+    @Test
+    void whereTheLedgeGrowsBeforeItItGoesAnotherWay() {
+        // the ledge ends at z 34, and level ground leads up to it there by a slab
+        final Lands.Drawn land = flat((x, y, z) -> x >= 24 && y == GROUND && z < 34 ? Floors.SOLID : x >= 20 && x < 24 && y == GROUND && z == 33 ? Lands.SLAB : 9);
+        final Walk w = new Walk(land, SearchTest.COMMON, 14.5, GROUND, 24.5, new Journey.Goal(34.5, GROUND + 1, 24.5, 0.5, "run"), AT_ONCE);
+        while (w.trip.x < 21) w.tick();
+        w.builds(flat((x, y, z) -> x == 24 && z < 33 && y == GROUND + 1 ? Floors.SOLID : land.at(x, y, z)));
+        assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 400), w.at());
+        w.ran(1);
+        assertTrue(w.ticks < 260, w.at());
+    }
+
+    @Test
+    void whereNothingComesOfAJumpItGivesUp() {
+        final Lands.Drawn told = flat((x, y, z) -> x >= 24 && y == GROUND ? Floors.SOLID : 9);
+        final Walk w = new Walk(told, SearchTest.COMMON, 14.5, GROUND, 24.5, new Journey.Goal(34.5, GROUND + 1, 24.5, 0.5, "run"), AT_ONCE);
+        w.real = flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + 2 ? Floors.SOLID : 9); // which its map does not know
+        assertEquals(Journey.Now.NO_WAY, w.until(Journey.Now.NO_WAY, 500), w.at());
+        assertTrue(w.looks.size() <= 4 && w.trip.y < GROUND + 1.3, w.at());
+    }
+
     @Test
     void onceOutOfDeepWaterItCutsNoCornerThroughThat() {
         // the shore falls off at once, by two blocks at a time, which this one takes in its stride
@@ -1292,7 +1394,7 @@ class JourneyTest {
             for (int seed = 1; seed <= 6; seed++) {
                 final Lands.Drawn land = kind.getValue().apply(seed);
                 final Floors map = Lands.floors(land, Lands.WIDE, 128, Lands.WIDE);
-                for (final Body body : List.of(MAN, Body.walker("wide", 1.9).pace("run", 0.35, 2.4).turn(6).drop(1).done())) {
+                for (final Body body : List.of(MAN, Body.walker("wide", 1.9).pace("run", 0.35, 2.4).turn(6).drop(1).done(), SearchTest.COMMON)) {
                     final Search.Ask ask = WayTrial.between(land, map, body, seed);
                     if (ask == null) continue;
                     final Search s = new Search(map, body, ask);
@@ -1305,7 +1407,7 @@ class JourneyTest {
                     int ticks = 0;
                     for (; ticks < 6000 && w.journey.now() != Journey.Now.ARRIVED && w.journey.now() != Journey.Now.NO_WAY; ticks++) {
                         w.journey.tick(trip.x, trip.y, trip.z, trip.yaw, 9, trip.stands(), goal);
-                        trip.tick(w.journey.yaw(), w.journey.course(), w.journey.pace(), body.paces.get(0).high());
+                        trip.tick(w.journey.yaw(), w.journey.course(), w.journey.pace(), body.paces.get(0).high(), w.journey.jumps());
                         if (!w.looks.isEmpty() && !w.looks.get(w.looks.size() - 1).stopped) w.looks.get(w.looks.size() - 1).goes(w.places);
                         if (w.journey.guesses()) w.guessed++;
                     }

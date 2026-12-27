@@ -134,6 +134,7 @@ final class Rows {
         rows.put("way-floor", this::wayFloor);
         rows.put("way-moves", this::wayMoves);
         rows.put("way-water", this::wayWater);
+        rows.put("way-jumps", this::wayJumps);
         rows.put("way-moves-not", this::wayMovesNot);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
@@ -847,6 +848,38 @@ final class Rows {
             return mob[0].getX() - plot.at(0).x > 21;
         }, () -> check(low[0] < 1.1 && mob[0].getY() > Y + 3.9, () -> "it began at " + low[0] + " and is at " + (mob[0].getY() - Y)))
                 .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getY() < Y + 1.1, () -> "it stands at " + (mob[0].getY() - Y)));
+    }
+
+    /** With the stride of the game's common creatures it jumps up a stair of whole blocks, two of them in a row, by one way; and out of a pool with steep banks, from its top and from its bottom. */
+    private void wayJumps(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final int[] since = new int[2];
+        final double[] high = {0};
+        s.run(() -> {
+            plot.fill(8, 25, 1, 1, Blocks.STONE);
+            plot.fill(10, 25, 2, 2, Blocks.STONE);
+            plot.fill(11, 25, 3, 3, Blocks.STONE);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(16, 1, 1), plot.origin.offset(20, 3, 7))) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2);
+            mob[0] = walker(plot, 4, m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.6));
+            plot.join("past the stair", 34);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to be up the stair", 120, () -> {
+            high[0] = Math.max(high[0], mob[0].getY() - Y);
+            if (mob[0].getX() - plot.at(0).x > 6 && life(mob[0]).age - life(mob[0]).steered > 1) since[1]++;
+            return mob[0].getX() - plot.at(0).x > 12;
+        }, () -> {
+            check(mob[0].getY() > Y + 3.9 && high[0] < 5.4, () -> "it is at " + (mob[0].getY() - Y) + " and was at " + high[0]);
+            check(since[1] == 0, () -> "for " + since[1] + " ticks it did not steer: its own jump counted as a throw");
+            check(life(mob[0]).looks == 1, () -> "it looked " + life(mob[0]).looks + " times for its way");
+        }).when("it to be past the water", 200, () -> mob[0].getX() - plot.at(0).x > 21.5, () -> {
+            mob[0].setPos(plot.at(18.5).add(0, 2, 0));
+            since[0] = life(mob[0]).age;
+        }).when("it to be out of the water", 200, () -> mob[0].getX() - plot.at(0).x > 21.5 && mob[0].onGround(), () -> {
+            check(mob[0].getY() > Y + 3.9, () -> "it is at " + (mob[0].getY() - Y));
+            check(life(mob[0]).age - since[0] < 120, () -> "it took " + (life(mob[0]).age - since[0]) + " ticks from the top");
+            mob[0].setPos(plot.at(18.5));
+        }).when("it to be out from the bottom", 250, () -> mob[0].getX() - plot.at(0).x > 21.5 && mob[0].onGround(), () -> check(mob[0].getY() > Y + 3.9, () -> "it is at " + (mob[0].getY() - Y)))
+                .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getNavigation().isDone(), () -> "it went by the game's navigation"));
     }
 
     /** Where nobody offers the leap that its way has next, however long that is looked for, and where each is broken off or leads nowhere, it goes the long way round. */

@@ -456,6 +456,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
     },
     {
+      "name": "way-jumps",
+      "says": "one with the stride of the game's common creatures jumps up a full block on its own way, and out of deep water up a bank as high as that",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
       "name": "way-moves-not",
       "says": "where nothing comes of the move that its own way has next, or it is broken off again and again, it goes another way",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"

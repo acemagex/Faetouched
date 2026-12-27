@@ -280,6 +280,65 @@ class SearchTest {
         assertTrue(!far.found() && !far.adrift() && under(far) == 0, far.legs().toString());
     }
 
+    // ---- up a full block ----
+
+    /** As the game's common creatures are: a stride of 0.6, and a jump. */
+    static final Body COMMON = Body.walker("common", 0.6).pace("walk", 0.11, 1.95).pace("run", 0.2, 1.95).step(0.6).jump(1.25).done();
+    private static final Body NO_JUMP = Body.walker("common", 0.6).pace("run", 0.2, 1.95).step(0.6).done();
+
+    /** Land that lies so many blocks higher from x 24 on. */
+    private static Lands.Drawn higher(final int high) {
+        return flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + high ? Floors.SOLID : 9);
+    }
+
+    @Test
+    void aCommonCreatureJumpsUpAFullBlockAndNoHigher() {
+        final Search.Ask up = new Search.Ask(12.5, GROUND, 24.5, 36.5, GROUND + 1, 24.5);
+        final Route r = find(higher(1), COMMON, up);
+        assertTrue(r.found(), r.why().toString());
+        assertEquals(List.of("walk", "jump"), ways(r));
+        assertFalse(find(higher(1), NO_JUMP, up).found(), "a stride of 0.6 leads up no block");
+        assertEquals(List.of("walk"), ways(find(higher(1), MAN, up)), "who strides up one needs no jump");
+        assertFalse(find(higher(2), COMMON, new Search.Ask(12.5, GROUND, 24.5, 36.5, GROUND + 2, 24.5)).found(), "two are too high");
+        // on level ground it is no use to anybody
+        assertEquals(find(OPEN, NO_JUMP).legs().toString(), find(OPEN, COMMON).legs().toString());
+    }
+
+    @Test
+    void howHighTheGameLiftsOneThatJumps() {
+        assertEquals(1.2522, Ways.jumps(0.42, 0.08), 1e-4);
+        assertEquals(0, Ways.jumps(0, 0.08));
+        assertTrue(Ways.jumps(0.42, 0) < 100, "where nothing falls it ends all the same");
+    }
+
+    @Test
+    void itJumpsOnlyWhereItsHeadHasRoom() {
+        final Search.Ask up = new Search.Ask(12.5, GROUND, 24.5, 36.5, GROUND + 1, 24.5);
+        for (final int over : new int[] {2, 3}) { // the roof before the ledge, so many blocks over the lower ground; and none over the ledge
+            final Lands.Drawn low = flat((x, y, z) -> x >= 24 ? y >= GROUND && y < GROUND + 1 ? Floors.SOLID : 9 : x >= 20 && y == GROUND + over ? Floors.SOLID : 9);
+            assertEquals(over == 3, find(low, COMMON, up).found(), "a roof " + over + " over it");
+        }
+        // and room to stand on it
+        final Lands.Drawn shut = flat((x, y, z) -> x >= 24 && (y >= GROUND && y < GROUND + 1 || y == GROUND + 2) ? Floors.SOLID : 9);
+        assertFalse(find(shut, COMMON, up).found());
+    }
+
+    @Test
+    void inDeepWaterItRisesToABankAsHighAsThat() {
+        for (final int deep : new int[] {2, 3, 5}) {
+            final Lands.Drawn pool = lake((x, z) -> x >= 20 && x < 28 && z >= 20 && z < 28 ? deep : 0);
+            final Route r = out(pool, COMMON, 24.5, 24.5, 40.5, 24.5);
+            assertTrue(r.found() && r.adrift() && ways(r).contains("jump"), deep + " deep: " + r.why());
+            assertEquals(Route.Why.ADRIFT, out(pool, NO_JUMP, 24.5, 24.5, 40.5, 24.5).why());
+        }
+        // a wall about it, a block higher than the water
+        final Lands.Drawn walled = flat((x, y, z) -> x >= 20 && x < 28 && z >= 20 && z < 28 ? y >= GROUND ? 9 : y >= GROUND - 3 ? Floors.WATER : Floors.SOLID : y == GROUND ? Floors.SOLID : 9);
+        assertFalse(out(walled, COMMON, 24.5, 24.5, 40.5, 24.5).found());
+        // dry, the same pit is too deep for it
+        final Lands.Drawn pit = flat((x, y, z) -> x >= 20 && x < 28 && z >= 20 && z < 28 && y >= GROUND - 3 ? Lands.AIR : 9);
+        assertFalse(out(pit, COMMON, 24.5, 24.5, 40.5, 24.5).found());
+    }
+
     @Test
     void onAShoalThatItCannotLeaveItKeepsOutOfTheDeepWaterInIt() {
         // two bars with a trench between them that is a block deeper; the way round that is long, and no shore is near
