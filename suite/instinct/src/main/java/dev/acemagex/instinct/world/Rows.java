@@ -834,7 +834,7 @@ final class Rows {
             return mob[0].getX() - plot.at(0).x > 11;
         }, () -> {
             check(low[0] > 3.9, () -> "it went into the water, down to " + low[0]);
-            mob[0].setPos(plot.at(9.5).add(0, 2, 0));
+            mob[0].setPos(plot.at(11.5).add(0, 2, 0)); // near enough to the step that it is there before it has sunk, however slowly it finds the way
             low[0] = 99;
         }).when("it to be out", 400, () -> {
             low[0] = Math.min(low[0], mob[0].getY() - Y);
