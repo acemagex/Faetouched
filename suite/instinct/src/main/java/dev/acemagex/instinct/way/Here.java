@@ -110,7 +110,7 @@ public final class Here {
         final double left = sweep.edge == null ? -Double.MAX_VALUE : sweep.edge.left(middle(px), py / 16.0, middle(pz));
         in = sweep.inside || left >= 0;
         beside = Math.abs(left) < STEP + going.step / 16.0;
-        final int deep = going.step + Math.max(going.step, search.deepest);
+        final int deep = going.step + Math.max(going.step, going.drop);
         final Floors land = sweep.land;
         for (int k = 0, i = 0; k < span; k++) {
             for (int j = 0; j < span; j++, i++) {

@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.world;
 
 import dev.acemagex.instinct.way.Floors;
+import dev.acemagex.instinct.way.Reaches;
 import dev.acemagex.instinct.way.Search;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -42,6 +43,8 @@ final class Land {
     private final Cubes cubes;
     private final Print print = new Print();
     private final Long2ObjectOpenHashMap<Plot> plots = new Long2ObjectOpenHashMap<>();
+    /** Where searches that found nothing came to, for the next ones. */
+    final Reaches reaches = new Reaches(this::take, this::now);
     /** How many it made, and how many of them in place of an old one. */
     int made;
     int again;
@@ -72,7 +75,8 @@ final class Land {
         }
         final long is = print.of(section);
         if (old == null || is != old.print) {
-            final Plot p = new Plot(cubes.make(section, x, y, z), is);
+            final Floors.Cube cube = cubes.make(section, x, y, z);
+            final Plot p = new Plot(old != null && old.cube.same(cube) ? old.cube : cube, is); // grass that grows makes no other land
             p.seen = now;
             p.used = now;
             plots.put(at, p);
@@ -87,7 +91,9 @@ final class Land {
     /** Throws away what nobody used for a minute, now and then. */
     void tick() {
         final int now = now();
-        if (now % SWEEP == 0 && !plots.isEmpty()) plots.values().removeIf(p -> now - p.used > KEPT);
+        if (now % SWEEP != 0) return;
+        plots.values().removeIf(p -> now - p.used > KEPT);
+        reaches.tidies();
     }
 
     int kept() {
@@ -99,12 +105,10 @@ final class Land {
         return plots.values().stream().mapToLong(p -> 80 + (p.cube == Cubes.ROCK ? 0 : p.cube.size())).sum();
     }
 
-    /** The land about a way from one place to another, empty yet. Where they lie too far apart it ends short of the goal. */
-    View view(final Search.Ask ask) {
-        return view(ask, ask.x0(), ask.y0(), ask.z0());
-    }
-
-    /** The same, and it holds a body too that stands elsewhere: at x, y, z. */
+    /**
+     * The land about a way from one place to another, empty yet, that holds a body too which stands at bx, by, bz. Where they lie too
+     * far apart it ends short of the goal.
+     */
     View view(final Search.Ask ask, final double bx, final double by, final double bz) {
         final int[] x = span(bx, ask.x0(), ask.x1());
         final int[] y = span(by, ask.y0(), ask.y1());

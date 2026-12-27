@@ -29,6 +29,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 | `Route`, `Leg` | what it found: straight legs, each with its way, pace, ticks, room and the ground along it; or why there is none |
 | `Follower` | takes the body along a route, a tick at a time |
 | `Journey`, `Joins`, `Mends` | from the first look to the goal, also one that moves: when it looks, sets out and looks again ([going by it](way-finding-walk.md)) |
+| `Scout`, `Reaches`, `Reach` | a search among others: it knows what one that found nothing has learnt, and of a pack that asks at once one looks ([in vain](way-finding-cost.md#what-a-look-in-vain-leaves-behind)) |
 | `Budget` | one sum of time in a tick for all who look for a way: they stand in a line and have a short turn each |
 | `Line` | a straight way over land it is told of: what the game uses today |
 
@@ -100,12 +101,12 @@ Checked against the code on 2026-12-26; what creatures lack beside their ways ha
 - **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.
 - **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
 - **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.
-- **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way. Nor does anybody aim ahead of one who runs.
+- **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way, which takes 5 to 70 places. Nor does anybody aim ahead of one who runs.
 - **Moves:** leaps, climbs and letting itself down are in the search and the follower, but no creature of the game goes by them. A leap is offered only where there is room for a run-up, and the follower stands and turns to it.
 - **Flying, walls and ceilings.**
 - **A long body's tail** at a corner. Its length makes it turn wider and no more.
 - **Steep ground in the search:** its lower pace counts when the way is pulled straight and followed, not when it is chosen.
-- **Knowing at once that no way leads there:** no rough plan comes first, nothing looks back from the goal, and a look that finds nothing sees all the land it may. They are the dearest.
+- **Knowing at once that no way leads there:** the first look over a piece of land sees all of it before it says so. No rough plan comes first, and nothing looks back from the goal.
 
 ## Figures
 

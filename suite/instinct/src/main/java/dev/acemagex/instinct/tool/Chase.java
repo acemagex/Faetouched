@@ -5,7 +5,9 @@ import dev.acemagex.instinct.way.Budget;
 import dev.acemagex.instinct.way.Floors;
 import dev.acemagex.instinct.way.Follower;
 import dev.acemagex.instinct.way.Journey;
+import dev.acemagex.instinct.way.Reaches;
 import dev.acemagex.instinct.way.Route;
+import dev.acemagex.instinct.way.Scout;
 import dev.acemagex.instinct.way.Search;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -70,12 +72,12 @@ public final class Chase {
         final Floors map;
         final Budget budget;
         final Sum sum;
-        Search search;
+        final Scout scout;
         Search.Now now = Search.Now.LOOKS;
         boolean asked;
         Route soFar;
 
-        Look(final Floors real, final Body body, final Search.Ask ask, final double x, final double y, final double z, final Budget budget, final Sum sum) {
+        Look(final Floors real, final Body body, final Search.Ask ask, final double x, final double y, final double z, final Budget budget, final Reaches reaches, final Sum sum) {
             this.real = real;
             this.budget = budget;
             this.sum = sum;
@@ -83,7 +85,7 @@ public final class Chase {
             final int[] sy = span(real.y0, real.high, y, ask.y0(), ask.y1());
             final int[] sz = span(real.z0, real.deep, z, ask.z0(), ask.z1());
             map = new Floors(sx[0], sy[0], sz[0], sx[1], sy[1], sz[1]);
-            search = new Search(map, body, ask);
+            scout = new Scout(reaches, map, body, ask);
             sum.looks++;
             budget.add(this);
         }
@@ -97,17 +99,26 @@ public final class Chase {
         @Override
         public boolean go(final long nanos) {
             final long until = System.nanoTime() + nanos;
-            if (asked && soFar == null && search.looked() >= 20) {
-                soFar = search.route();
+            if (setsOut()) {
+                soFar = scout.route();
                 return false;
             }
-            final int before = search.looked();
+            final int before = scout.looked();
             do {
-                if (now == Search.Now.WANTS) give(search.wants());
-                now = search.work(BIT);
+                if (now == Search.Now.WANTS) give(scout.wants());
+                now = scout.work(BIT);
             } while (now != Search.Now.DONE && System.nanoTime() < until);
-            sum.places += search.looked() - before;
+            sum.places += scout.looked() - before;
             return done();
+        }
+
+        private boolean setsOut() {
+            return asked && soFar == null && scout.looked() >= 20;
+        }
+
+        @Override
+        public boolean waits() {
+            return scout.waits() && !setsOut();
         }
 
         @Override
@@ -132,7 +143,7 @@ public final class Chase {
 
         @Override
         public Route route() {
-            return search.route();
+            return scout.route();
         }
 
         @Override
@@ -143,6 +154,7 @@ public final class Chase {
 
         @Override
         public void stop() {
+            scout.stop();
             budget.remove(l -> l == this);
         }
     }
@@ -178,6 +190,8 @@ public final class Chase {
     /** So many hunt whoever goes along that track. */
     static void hunt(final Lands.Drawn land, final Floors map, final Body body, final List<double[]> track, final int many, final int seed, final Sum sum) {
         final Budget budget = new Budget(System::nanoTime, TURN);
+        final int[] tick = new int[1];
+        final Reaches reaches = new Reaches(map::get, () -> tick[0]);
         final Random random = new Random(seed * 104729L);
         final List<Trip> bodies = new ArrayList<>();
         final List<Journey> journeys = new ArrayList<>();
@@ -191,9 +205,10 @@ public final class Chase {
             final double[] at = WayTrial.fits(land, map, body, x, z, 0);
             if (at == null) continue;
             bodies.add(new Trip(land, body, at[0], at[1], at[2], 0));
-            journeys.add(new Journey(body, (ask, bx, by, bz) -> new Look(map, body, ask, bx, by, bz, budget, sum)));
+            journeys.add(new Journey(body, (ask, bx, by, bz) -> new Look(map, body, ask, bx, by, bz, budget, reaches, sum)));
         }
         for (int t = 0; t < track.size(); t++) {
+            tick[0] = t;
             final double[] p = track.get(t);
             final Journey.Goal goal = new Journey.Goal(p[0], p[1], p[2], WITHIN, null);
             long going = 0;
