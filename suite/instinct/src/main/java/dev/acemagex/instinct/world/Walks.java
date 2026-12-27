@@ -34,7 +34,7 @@ final class Walks extends Tasks.Running {
     private static final double RISES = 0.05;
     private static final double PUSHED = 0.1;
     /** The ways its {@code walk} stands for: what it needs nobody else for. */
-    private static final Set<String> AFOOT = Set.of("walk", "wade", "drop");
+    private static final Set<String> AFOOT = Set.of("walk", "wade", "drop", "jump");
     /** Blocks of its way before a move from which on that is looked for. */
     private static final double FROM = 16;
     /** Ticks between two looks for a move, how many may be in vain from where that begins, and how many times one may be broken off, before it looks for a way without. */
@@ -46,6 +46,11 @@ final class Walks extends Tasks.Running {
     /** So far under one that is in water it looks for the bottom, in blocks, and for how many ticks it takes that for true over the same blocks. */
     private static final int DEEP = 64;
     private static final int HOLDS = 20;
+
+    /** So many ticks after it jumped, or rose in water by itself, it may still go up as fast as that without a push. */
+    private static final int LIFTS = 8;
+    /** Blocks a tick that one gains which swims up, as the game has it. */
+    private static final double SWIMS = 0.04;
 
     private String going = "looking";
     /** The last pace it held that is one to go at: standing, it looks for no way at another. Null for as fast as it can. */
@@ -62,7 +67,11 @@ final class Walks extends Tasks.Running {
     /** Its height upright: how deep it wades goes by that, also while it stoops. */
     private double tall;
     private double step;
+    private double jump;
     private double share;
+    /** How fast it went up when it last did so by itself, and when that was. */
+    private double lift;
+    private int lifted = -LIFTS;
     /** What it was told to go in the last tick: the rest of its motion is what pushed it. */
     private Vec3 given = Vec3.ZERO;
     /** Something threw it into the air: until it lands it does not steer. */
@@ -171,7 +180,7 @@ final class Walks extends Tasks.Running {
         final Vec3 push = push();
         given = Vec3.ZERO;
         final boolean stands = mob.onGround() || mob.isInLiquid();
-        final boolean rises = push.y > RISES && !mob.isInLiquid();
+        final boolean rises = push.y > (life.age - lifted <= LIFTS ? lift : RISES) && !mob.isInLiquid();
         flung = rises || (flung || push.horizontalDistance() > PUSHED) && !stands;
         if (flung) return null;
         fits();
@@ -190,7 +199,18 @@ final class Walks extends Tasks.Running {
         given = new Vec3(-Math.sin(way) * journey.pace(), 0, Math.cos(way) * journey.pace());
         // what is set before a creature moves is how far it goes in the tick: drag comes after
         mob.setDeltaMovement(given.x + push.x, push.y, given.z + push.z);
+        if (journey.jumps()) rises();
         return null;
+    }
+
+    /** Up a ledge: off the ground as every creature of the game jumps, and in water as one of them swims up. */
+    private void rises() {
+        final Mob mob = life.mob;
+        if (mob.onGround()) mob.jumpFromGround();
+        else if (mob.isInWater()) mob.setDeltaMovement(mob.getDeltaMovement().add(0, SWIMS, 0));
+        else return;
+        lift = Math.max(mob.getDeltaMovement().y, mob.getAttributeValue(Attributes.JUMP_STRENGTH));
+        lifted = life.age;
     }
 
     private Journey.Goal goal(final Vec3 to) {
@@ -296,8 +316,9 @@ final class Walks extends Tasks.Running {
         final double w = Math.round(box.getXsize() * 1000) / 1000.0;
         final double h = Math.round(box.getYsize() * 1000) / 1000.0;
         final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
+        final double j = Ways.jumps(mob.getAttributeValue(Attributes.JUMP_STRENGTH), mob.getAttributeValue(Attributes.GRAVITY));
         final boolean p = Crossings.known(life);
-        final boolean same = journey != null && grown == life.grown && w == wide && s == step && share == Settings.precision() && p == plays;
+        final boolean same = journey != null && grown == life.grown && w == wide && s == step && j == jump && share == Settings.precision() && p == plays;
         tall = same ? Math.max(tall, h) : h;
         if (same && h == high) return;
         if (same) { // it only stoops, or gets up: its way is the same while there is room over that
@@ -313,6 +334,7 @@ final class Walks extends Tasks.Running {
         wide = w;
         high = h;
         step = s;
+        jump = j;
         share = Settings.precision();
         plays = p;
         body = body(life, w, h, s, share, p);
@@ -348,6 +370,7 @@ final class Walks extends Tasks.Running {
         if (file.way.containsKey("turn")) m.turn(file.way.get("turn"));
         if (file.way.containsKey("length")) m.length(file.way.get("length"));
         if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
+        m.jump(Math.min(jump, file.way.getOrDefault("jump", s < 1 ? jump : 0))); // who strides up a block does not hop of itself
         m.wade(file.way.getOrDefault("wade", tall * Body.WADES));
         if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
         if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());

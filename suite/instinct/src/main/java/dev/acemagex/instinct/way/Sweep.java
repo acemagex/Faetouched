@@ -142,6 +142,11 @@ final class Sweep {
         return true;
     }
 
+    /** Whether something there fills only a part of its column, so that a body may stand beside it. */
+    boolean parts() {
+        return borders[0] != 1 || borders[1] != 1;
+    }
+
     /** Whether the body can stand on what was found last. */
     boolean stands() {
         return fits() && !harm && (adrift || !sinks());

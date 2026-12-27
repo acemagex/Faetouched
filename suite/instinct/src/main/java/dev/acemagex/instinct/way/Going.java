@@ -21,6 +21,8 @@ final class Going {
     final double wadeShare;
     /** The deepest step off an edge, in sixteenths. */
     final int drop;
+    /** The highest ledge it jumps up, in sixteenths; 0 for none. */
+    final int jump;
     /** The body's ways over dry ground and through water. */
     final Way walks;
     final Way wades;
@@ -65,6 +67,7 @@ final class Going {
         step = units(body.step);
         int depth = 0;
         int deep = 0;
+        int high = 0;
         double share = 1;
         Way dry = null;
         Way wet = null;
@@ -78,19 +81,21 @@ final class Going {
                 share = water.share;
             }
             if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
+            if (w instanceof Ways.Jump j) high = Math.max(high, j.most);
         }
         walks = dry;
         wades = wet;
         wade = depth;
         drop = deep;
+        jump = high;
         wadeShare = share;
     }
 
-    /** What decides where it can come to; null for a body that does more than walk, wade and step off: what those moves read of the land is not told, and the dear ones lead only nearer to a goal. */
+    /** What decides where it can come to; null for a body that does more than walk, wade, step off and jump: what those moves read of the land is not told, and the dear ones lead only nearer to a goal. */
     Reach.Kind kind() {
         if (!dear.isEmpty()) return null;
-        for (final Way w : near) if (!(w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop)) return null;
-        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), body.limbs, edge, edge == null ? 0 : edge.unread());
+        for (final Way w : near) if (!(w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop || w instanceof Ways.Jump)) return null;
+        return new Reach.Kind(body.wide, low, step, wade, drop, jump, jump > 0 ? tall : 0, near.contains(walks), body.limbs, edge, edge == null ? 0 : edge.unread());
     }
 
     /** How many of the body's paces it may go now, from the slowest. */

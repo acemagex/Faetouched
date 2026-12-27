@@ -17,6 +17,8 @@ depends_on:
 
 A creature whose body file has a `way` ([going by it](way-finding-walk.md)) leaps and climbs by the same rules as every other: a script says how its kind does it, and a door of its tree takes the offer ([Crossings](in-the-game.md#crossings)). What is another is who finds the place. The game's way-finding knows nothing of leaps, so there a script looks for one wherever a straight line is cut. **Here the way itself has the leap in it,** and the script is asked for that one alone.
 
+**A jump up a ledge is no such move:** a creature with a small stride [does it by itself](way-finding-walk.md#how-it-is-moved), and nobody is asked.
+
 **No creature of the pack goes by this;** the rows' test creature does.
 
 ## What the body file says

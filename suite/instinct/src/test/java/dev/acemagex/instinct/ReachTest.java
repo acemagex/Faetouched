@@ -126,6 +126,26 @@ class ReachTest {
         }
     }
 
+    /** Common creatures come in packs: what one that jumps learnt is told to the next that does, and to no other. */
+    @Test
+    void whoJumpsIsToldWhatOthersWhoJumpKnow() {
+        // two terraces, a block each, and then a wall that nobody comes up
+        final Kept k = new Kept(SearchTest.flat((x, y, z) -> y >= GROUND && y < GROUND + (x < 14 ? 0 : x < 24 ? 1 : x < 27 ? 6 : 1) ? Floors.SOLID : 9));
+        final Search.Ask there = new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND + 1, 24.5);
+        final Route first = k.look(SearchTest.COMMON, there);
+        assertFalse(k.told);
+        final Route next = k.look(SearchTest.COMMON, there);
+        assertTrue(k.told && next.looked() < 60, next.looked() + " places");
+        assertEquals(end(first).x1(), end(next).x1(), 1e-6);
+        assertTrue(end(next).x1() > 22, "it goes up the first and to the wall: " + next.legs());
+        k.look(Body.walker("common", 0.6).pace("run", 0.2, 1.95).step(0.6).done(), there);
+        assertFalse(k.told, "one that does not jump comes to other places");
+        // two that need as little room at the least: one of them needs more to jump
+        k.look(Body.walker("low", 0.6).pace("creep", 0.1, 0.85).pace("run", 0.2, 0.85).step(0.6).jump(1.25).done(), there);
+        k.look(Body.walker("stoops", 0.6).pace("creep", 0.1, 0.85).pace("run", 0.2, 1.95).step(0.6).jump(1.25).done(), there);
+        assertFalse(k.told, "one that is higher jumps in fewer places");
+    }
+
     /** One comes to look for a way through deep water while it already takes long, or does so from its first turn on: whoever looks after it does not wait for it, and nothing breaks. */
     @Test
     void whoLooksForAWayOutOfDeepWaterIsNobodyToWaitFor() {
@@ -364,21 +384,23 @@ class ReachTest {
     /** Open ground whose map ends to every side, with a tower that nobody gets up to. Whoever sees farther to any of them looks for itself. */
     @Test
     void whoeverSeesFartherToAnySideLooksForItself() {
-        for (int side = 0; side < 6; side++) {
-            final int ground = side == 3 ? 46 : 33; // its head, or what is under its feet, is near the end of the map
-            final Kept k = new Kept(Lands.floors((x, y, z) -> y < ground || x >= 70 && x < 73 && z >= 70 && z < 73 && y < ground + 9 ? Floors.SOLID : Lands.AIR, 144, 96, 144));
-            final Search.Ask up = new Search.Ask(60.5, ground, 60.5, 71.5, ground + 9, 71.5);
-            final int[] box = {3, 2, 3, 3, 1, 3};
-            assertFalse(k.look(MAN, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5])).found());
-            assertTrue(k.reaches.kept() == 1 && k.looked > 1000, side + ": " + k.looked);
-            k.look(MAN, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5]));
-            assertTrue(k.told, side + ": the same map");
-            final int axis = new int[] {0, 0, 1, 1, 2, 2}[side];
-            if (side % 2 == 0) box[axis]--;
-            box[axis + 3]++;
-            k.look(MAN, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5]));
-            assertFalse(k.told, "a larger map to side " + side);
-        }
+        for (int side = 0; side < 6; side++) seesFarther(side, MAN, side == 3 ? 46 : 33); // its head, or what is under its feet, is near the end of the map
+        seesFarther(3, SearchTest.COMMON, 45); // and who jumps looks a jump higher
+    }
+
+    private static void seesFarther(final int side, final Body body, final int ground) {
+        final Kept k = new Kept(Lands.floors((x, y, z) -> y < ground || x >= 70 && x < 73 && z >= 70 && z < 73 && y < ground + 9 ? Floors.SOLID : Lands.AIR, 144, 96, 144));
+        final Search.Ask up = new Search.Ask(60.5, ground, 60.5, 71.5, ground + 9, 71.5);
+        final int[] box = {3, 2, 3, 3, 1, 3};
+        assertFalse(k.look(body, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5])).found());
+        assertTrue(k.reaches.kept() == 1 && k.looked > 1000, side + ": " + k.looked);
+        k.look(body, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5]));
+        assertTrue(k.told, side + ": the same map");
+        final int axis = new int[] {0, 0, 1, 1, 2, 2}[side];
+        if (side % 2 == 0) box[axis]--;
+        box[axis + 3]++;
+        k.look(body, up, new Floors(box[0], box[1], box[2], box[3], box[4], box[5]));
+        assertFalse(k.told, "a larger map to side " + side);
     }
 
     /** A foot that hangs over the end of the map finds no hold, so the last place it can stand on lies well before that. */

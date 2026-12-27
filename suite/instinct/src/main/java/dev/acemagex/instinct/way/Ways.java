@@ -60,6 +60,54 @@ public final class Ways {
         }
     }
 
+    /**
+     * Up a ledge straight ahead, too high for a stride and no higher than {@code most}: it jumps as it goes, as the game's common
+     * creatures do. In water deeper than it wades it rises to where that ends, so a bank as high as the water holds nobody.
+     */
+    static final class Jump extends Way {
+        /** Ticks that one takes beside those in which it would have gone as far over the ground, and blocks that it rises in water in a tick. Placeholders. */
+        private static final double TAKES = 2;
+        private static final double RISES = 0.17;
+        final int most;
+
+        Jump(final double most) {
+            super("jump", false, false);
+            this.most = high(most);
+        }
+
+        /** Blocks to sixteenths, rounded down: a little less than that it can do. */
+        static int high(final double blocks) {
+            return (int) Math.floor(blocks * Floors.BLOCK + 1e-6);
+        }
+
+        @Override
+        protected void look(final Here here) {
+            final int up = here.sunk ? Math.max(most, here.sea - here.y) : most;
+            for (int d = 0; d < 8; d += 2) {
+                if (!here.cut(d)) continue;
+                final int px = here.x + Here.DX[d];
+                final int pz = here.z + Here.DZ[d];
+                final int ground = here.ground(px, pz, here.y + up, up);
+                if (ground == Here.NOWHERE || ground - here.y <= here.going.step) continue;
+                // onto it with its whole box, and nothing above it on the way up
+                if (!here.clear(px, pz, ground, here.going.tall) || !here.open(ground + here.going.tall)) continue;
+                final double ticks = 1 / here.going.speed + (here.sunk ? (ground - here.y) / 16.0 / RISES : TAKES);
+                here.offer(px, ground, pz, here.sunk ? ticks * Sweep.SINKS : ticks);
+            }
+        }
+    }
+
+    /** Blocks that the game lifts one who jumps so hard, in blocks a tick, where all falls faster by so much each tick. */
+    public static double jumps(final double hard, final double gravity) {
+        double high = 0;
+        double by = hard;
+        for (int i = 0; i < 100 && by > 0; i++) {
+            high += by;
+            by = (by - gravity) * 0.98;
+        }
+        return high;
+    }
+
     /** Ticks that the game takes to let something fall so many blocks. */
     public static double falls(final double blocks) {
         return Math.sqrt(Math.max(0, blocks) / 0.04);
