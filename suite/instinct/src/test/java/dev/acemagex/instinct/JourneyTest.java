@@ -254,7 +254,7 @@ class JourneyTest {
 
     @Test
     void whereNothingComesOfAMoveItLooksForAWayWithout() {
-        final Walk w = frog(gap(10), 8.5);
+        final Walk w = frog(gap(2), 8.5); // nearer, and it would take the bridge at once
         ready(w, 200);
         w.journey.refuses(w.trip.x, w.trip.z, w.goal);
         assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 600), w::at);
