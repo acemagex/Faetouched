@@ -89,6 +89,8 @@ public final class Journey {
     private static final double SPARE = 4;
     private static final double LONGER = 0.25;
     private static final double CLEARLY = 0.9;
+    /** At another pace it goes on by the same way at once. Only once it has held that for so many ticks does it look for a better one: a tree that goes from pace to pace, each with a best way of its own, would turn it round each time. */
+    private static final int HOLDS = 12;
     /** That it counts as another place. */
     private static final double ELSEWHERE = 3;
     /** A place counts as nearer to the goal if it is so much nearer: else it would go to and fro. */
@@ -141,6 +143,14 @@ public final class Journey {
     private Follower follower;
     private Look over;
     private Search.Ask to;
+    /** The pace that it was last looked for with; the one it is told, and since when. */
+    private String sought;
+    private String paced;
+    private int pacedAt;
+    /** The pace that its way is gone at now, which may be another: whether that was looked into, and whether the way has no room for the one it is told, or may be too steep for it. */
+    private String gone;
+    private boolean weighed;
+    private boolean tight;
     private Route.Why end;
     private boolean guess;
     /** Whether its end was taken along since it was looked for, whether that could not be done the last time, and when and for where that was tried. */
@@ -297,7 +307,8 @@ public final class Journey {
             begun = ticks - VAIN;
             again = Math.min(again, ticks);
         }
-        if (follower != null && follower.wears(now, to)) return;
+        weighed = false;
+        if (follower != null && follower.wears(now, to.at(gone))) return;
         follower = null;
         over = null;
         again = ticks; // one that stands may have the room by now
@@ -374,6 +385,7 @@ public final class Journey {
             arrives(off, y, goal);
             return;
         }
+        paces(goal);
         if (tail && follower != null && follower.cut()) drops(); // the end of a way that leads there no more
         if (look != null && stands) {
             if (!tail) notes(x, z);
@@ -396,9 +408,23 @@ public final class Journey {
         return Math.sqrt(Math.pow(goal.x - since.x1(), 2) + Math.pow(goal.y - since.y1(), 2) + Math.pow(goal.z - since.z1(), 2));
     }
 
+    /** Told another pace, it goes on by the way it is on, each leg of it as fast as it may go there now. Where it can't, it needs another way, and goes on as before until it has one. */
+    private void paces(final Goal goal) {
+        if (!Objects.equals(goal.pace, paced)) {
+            paced = goal.pace;
+            pacedAt = ticks;
+            weighed = false;
+        }
+        if (follower == null || weighed) return;
+        weighed = true;
+        to = to.at(paced);
+        tight = !Objects.equals(paced, gone) && !follower.paces(to);
+        if (!tight) gone = paced;
+    }
+
     /** Its goal has moved: it takes the end of its way along, by straight lines if they lead there, else by a short look; or it is lost, and needs another way. */
     private void keepsUp(final double x, final double y, final double z, final Goal goal, final double went) {
-        if (follower == null || guess || follower.cut() || others(goal) || ticks - tried < TRIES) return;
+        if (follower == null || guess || tight || follower.cut() || others(goal) || ticks - tried < TRIES) return;
         final double left = follower.left();
         final double moved = moved(goal, to);
         final double slack = left < LEAD * went ? MOVES : MOVES + MOVES_FAR * 2 * (1 - body.eager) * left;
@@ -446,7 +472,7 @@ public final class Journey {
         look = null;
         tail = false;
         final Route r = l.route();
-        if (r == null || !r.found()) {
+        if (r == null || !r.found() || !Objects.equals(tailAsk.pace(), to.pace())) {
             lost = true;
             triedFor = null;
             return;
@@ -501,12 +527,12 @@ public final class Journey {
         final boolean last = moved(goal, to) >= MOVES && follower.left() < LEAD * went;
         if (since < (end != Route.Why.NONE ? VAIN : last ? LAST : Math.max(LAST, EVERY * 2 * (1 - body.eager)))) return false;
         if (since < HELD && !follower.cut() && told >= TOLD && Math.hypot(x - asked.x0(), z - asked.z0()) < Math.min(NOT_ON, told * SHARE)) return false;
-        return guess || lost || follower.cut() || others(goal) || longer(x, z, goal);
+        return guess || lost || tight || follower.cut() || others(goal) || longer(x, z, goal);
     }
 
-    /** Whether its way was looked for with another pace, by other ways, or to keep to other land. */
+    /** Whether its way was looked for by other ways, to keep to other land, or with another pace than the one it has held for a while. */
     private boolean others(final Goal goal) {
-        return !Objects.equals(goal.pace, to.pace()) || !Objects.equals(goal.area, to.area()) || !Objects.equals(goal.ways, toBy);
+        return !Objects.equals(paced, sought) && ticks - pacedAt >= HOLDS || !Objects.equals(goal.area, to.area()) || !Objects.equals(goal.ways, toBy);
     }
 
     /** The ways it looks for one by now: those it may go, without the moves that came to nothing just now. */
@@ -596,8 +622,10 @@ public final class Journey {
             again = ticks;
             return;
         }
-        final boolean leads = follower != null && !guess && end == Route.Why.NONE && !lost && !follower.cut() && Objects.equals(asked.pace(), to.pace()) && Objects.equals(asked.area(), to.area()) && Objects.equals(askedBy, toBy);
+        final List<Leg> kept = follower != null && !guess && end == Route.Why.NONE && !lost && !follower.cut() && Objects.equals(asked.area(), to.area()) && Objects.equals(askedBy, toBy) ? follower.at(asked) : null;
+        final boolean leads = kept != null;
         if (leads && (r == null || !r.found())) { // it was only to be a better one
+            sought = asked.pace();
             winds = Math.max(1, winds(x, z, goal));
             return;
         }
@@ -614,7 +642,8 @@ public final class Journey {
                 return;
             }
         }
-        if (leads && legs.stream().mapToDouble(Leg::ticks).sum() + moved(goal, asked) / body.paces.get(body.paces.size() - 1).speed() > CLEARLY * (follower.ticks() + moved(goal, to) / body.paces.get(body.paces.size() - 1).speed())) { // no better: it does not go to and fro between two
+        if (leads && legs.stream().mapToDouble(Leg::ticks).sum() + moved(goal, asked) / body.paces.get(body.paces.size() - 1).speed() > CLEARLY * (follower.ticks(kept) + moved(goal, to) / body.paces.get(body.paces.size() - 1).speed())) { // no better: it does not go to and fro between two
+            sought = asked.pace();
             winds = Math.max(1, winds(x, z, goal));
             return;
         }
@@ -640,6 +669,10 @@ public final class Journey {
         follower = new Follower(on.land(), body, ask, new Route(legs, why, 0, 0, adrift));
         over = on;
         to = ask;
+        sought = ask.pace();
+        gone = ask.pace();
+        weighed = false;
+        tight = false;
         toBy = askedBy;
         end = why;
         guess = false;

@@ -86,6 +86,16 @@ public record Leg(Way way, double x0, double y0, double z0, double x1, double y1
         return way + " from " + x0 + " " + y0 + " " + z0 + " to " + x1 + " " + y1 + " " + z1 + " at " + pace + ", room " + room;
     }
 
+    /** The same, gone at another pace. */
+    Leg at(final double other) {
+        return other == pace ? this : new Leg(way, x0, y0, z0, x1, y1, z1, other, ticks * pace / other, room, under);
+    }
+
+    /** The same off an edge or up one: only the ground that it goes over takes another time, not its fall or its jump. */
+    Leg over(final double other) {
+        return other == pace ? this : new Leg(way, x0, y0, z0, x1, y1, z1, other, ticks + far() / other - far() / pace, room, under);
+    }
+
     /** What is left of it from a point on, which is one where its ground was {@link #looked} at; null at its end. */
     Leg from(final double along) {
         final int last = under.length - 1;

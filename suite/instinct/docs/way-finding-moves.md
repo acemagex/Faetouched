@@ -32,18 +32,27 @@ Two keys of `way`, each an object. Left out, the creature has no such move on it
 | `up`, `down` | how much higher and lower it may land | 0, 0 |
 | `run` | so many blocks before the edge it stands as it begins, all of them clear | 0 |
 | `high` | the height of its box in the air | that of its box |
+| `level` | so many blocks across the ground must lie level where it comes down; where it begins, half a block round it. On the way nothing may stand within a tenth of a block of its box, and there a fence or a post counts as a whole block | 0: wherever it can stand |
+| `carried` | the last so many blocks of its length it is carried on over the ground, which must lie level; no more than `near` | 0 |
 | `ticks`, `ticks_a_block` | how long one takes, and how much longer for each block of it | 40, 0 |
 
 | `climb` | What | Left out |
 |---|---|---|
-| `up` | the highest ledge | must be there |
+| `up` | the highest ledge; with `whole`, by that much higher too | must be there |
 | `ticks` | how long one takes | 40 |
+| `high` | the height of its box as it climbs | the lowest it has |
+| `level` | so many blocks along the edge, and as many inwards, the ledge must lie level, on some stretch before its box; so must the ground it begins on, with a free block behind it | 0: wherever it can stand |
+| `whole` | only a ledge whose height is within this of a whole number of blocks; less than 0.5 | of any height |
 
-The ticks weigh a leap against the way round: they are no clock for the move itself. **The numbers must be those of what the script can do.** With more, its way has leaps in it that nobody offers, and each costs it some seconds; with less, it goes round where it could leap.
+Level is what lies no more than half a block lower, dry and harmless, with nothing above it; the edge itself is all of one height.
+
+The ticks weigh a leap against the way round: they are no clock for the move itself. **The numbers must be those of what the script can do.** With more, its way has leaps in it that nobody offers, and each costs it some seconds; with less, it goes round where it could leap. The Leshy's own script asks for more than a place to stand on: put to it on the stored land, 24 of 34 climbs planned without `level` and `whole` were refused, and none of the 26 planned with them. Over a gorge of 2 to 13 blocks it took 114 of 234 leaps without, and 257 of 258 with `level` and `carried`.
+
+**It leaps only where walking is cut short,** and not over an edge that it could step off. Tried on 400 trips over the pack's land with the Leshy's numbers, such leaps made the ways 0.4 to 3 % quicker at a walk and no quicker at a jog or a sprint, and each search read a third more land. So this isn't built.
 
 ## From the way to the move
 
-1. **It comes to where the move begins:** `run` blocks before the edge, straight from where it is once it is within 12 blocks of the edge, or of twice `run` if that is more, or back from the edge where it came along that. Where there is no room for it, at the edge itself.
+1. **It comes to where the move begins:** `run` blocks before the edge, straight from where it is once it is within 12 blocks of the edge, or of twice `run` if that is more, or back from the edge where it came along that. Where there is no room for it, at the edge itself; with `level` there is no such leap then.
 2. **The script is asked as it comes,** from 16 blocks before the edge on (one with a longer `run` only where it stands for that), once the last stretch leads into the move within 30 degrees, every 5 ticks: `ask.x()`, `y()` and `z()` say where the move ends, `ask.clear()` how many blocks of its way are left to the edge, and `ask.allows(way)` is true for that one move only. So one that leaps out of its stride can. `ask.later(stand)` has it stand meanwhile or go on; if its next move is another by then, a new look begins. `ask.halt()` is not needed, since it stops where the move begins.
 3. **There it stands and faces it,** and the script is asked on.
 4. **A door takes the offer,** and `cross` plays it. The `go_to` waits and keeps its way: so it must stand in a state around the one that crosses, as it does in the tree of the Leshy, and not beside it.
@@ -51,7 +60,7 @@ The ticks weigh a leap against the way round: they are no clock for the move its
 
 ## When nothing comes of it
 
-- **Six looks in vain from where the move begins,** or offers that no door takes: it looks for a way without that kind of move.
+- **Three looks in vain from where the move begins,** or six offers that no door takes: it looks for a way without that kind of move. One that is refused will hardly be offered five ticks later, and a door may have to rest first.
 - **Broken off,** it looks anew from where it is. The second time in a row it looks for a way without. A move that is `done` and left it nearer to the edge than to where it ends counts as broken off.
 - **Without** lasts 100 ticks, the next time 200 and then 400, until it has been there or made such a move. It lasts on until it or its goal is 3 blocks elsewhere, and on a way round until it is 16 blocks from there. No pause ends it. If no other way leads there, it goes as near as it can and says `no_way`.
 - **Where nobody plays its kind's moves,** its body has none, whatever its file says.
@@ -61,4 +70,4 @@ It keeps to its [area](area.md): its way has no leap over the edge, and an offer
 
 ## Tests
 
-`JourneyTest` has the run-up, the wait, the landing elsewhere, the way without and how long that lasts, and the box that changes. On a server `way-moves` leads the test creature over a gap out of its stride and up a ledge, with one look for all of it; and `way-moves-not` has a long look for the leap that offers none, and then one leap broken off and one that leads nowhere: both times it comes round by the bridge.
+`SearchTest` has the ledges and gorges that a climb or a leap for level ground leaves alone and another takes. `JourneyTest` has the run-up, the wait, the landing elsewhere, the way without and how long that lasts, and the box that changes. On a server `way-moves` leads the test creature over a gap out of its stride and up a ledge, with one look for all of it; and `way-moves-not` has a long look for the leap that offers none, and then one leap broken off and one that leads nowhere: both times it comes round by the bridge.

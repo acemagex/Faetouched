@@ -230,6 +230,38 @@ public final class Follower {
         sweep = sweeps();
     }
 
+    /** It may go at another pace from now on, by the same way. False where that has no room for it: then it needs another. */
+    boolean paces(final Search.Ask ask) {
+        final List<Leg> then = at(ask);
+        if (then == null) return false;
+        legs = then;
+        going = new Going(body, ask.ways(), ask.pace(), ask.area());
+        sweep = sweeps();
+        return true;
+    }
+
+    /** Its legs from where it is, each as fast as it may go there at the pace it is asked for; null where one has no room for that, or where nobody noted what is too steep for it. */
+    List<Leg> at(final Search.Ask ask) {
+        final Going now = new Going(body, ask.ways(), ask.pace(), ask.area());
+        if (now.speed <= 0 || going.steep == going.speed && now.steep < now.speed) return null;
+        final List<Leg> out = new ArrayList<>(legs);
+        for (int i = Math.max(0, at); i < out.size(); i++) {
+            final Leg l = out.get(i);
+            if (!goes(l)) continue; // whoever plays that says how fast
+            if (!l.way().foot) {
+                out.set(i, l.over(now.speed));
+                continue;
+            }
+            final int room = (int) Math.round(l.room() * Floors.BLOCK);
+            final boolean wet = l.way() instanceof Ways.Wade;
+            double pace = now.speed(room, false, wet);
+            if (pace <= 0) return null;
+            if (l.pace() < going.speed(room, false, wet) - 1e-9) pace = Math.min(pace, l.pace()); // slower than its roof makes it: it is steep, or lies beside a slow one
+            out.set(i, l.at(pace));
+        }
+        return out;
+    }
+
     /** Its route, and the leg of it that it is on, -1 before the first tick. */
     List<Leg> legs() {
         return legs;
@@ -239,8 +271,8 @@ public final class Follower {
         return at;
     }
 
-    /** Ticks that what is left of its route takes. */
-    double ticks() {
+    /** Ticks that what is left of its route takes, with those legs for its own: the same at another pace. */
+    double ticks(final List<Leg> legs) {
         double t = 0;
         for (int i = Math.max(0, at); i < legs.size(); i++) t += legs.get(i).ticks() * (i == at && legs.get(i).far() > 1e-6 ? Math.min(1, (remains - rest[at]) / legs.get(i).far()) : 1);
         return t;
