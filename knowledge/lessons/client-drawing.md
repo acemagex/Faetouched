@@ -3,7 +3,7 @@ title: "Lessons: Client Drawing & Hidden-Client Trials"
 summary: "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-27
 covers:
   - suite/**/client/**
 relates_to:
@@ -30,5 +30,5 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - **Whether the crosshair is on what is seen, a hidden client can tell by itself:** read the depth of the middle pixels at `AFTER_LEVEL`, turn it into blocks, and compare it with the distance of `Minecraft.hitResult`. A sweep of 160 looks from one place takes 3 seconds, and the game's own `player.pick` in the same frame is the control. Leaves are the exception: the game takes a leaf for a whole block, and the picture has holes. (2026-12-25)
 - Let the driver look for its viewpoint (air between the eye and the bark), rather than a place reckoned from the size of a tree: one set 3.4 blocks from the middle of a thick trunk stood inside a limb, and what it saw there no player can see. (2026-12-25)
 - **A client is sent two height maps only, `WORLD_SURFACE` and `MOTION_BLOCKING`:** `level.getHeight` for any other type gives the world's floor (-64) in every column that hasn't changed since it loaded, without a warning. Instinct's debug view asked for the one without leaves, so its rings lay flat and the edge of an area was never drawn (a reviewer found it). Take `MOTION_BLOCKING` and step down through the leaves. A flat trial world hides it, since its ground lies four blocks above that floor: look at what follows the ground on a hill. (2026-12-26)
-- **A key held down clicks on and on:** the game calls `KeyMapping.click` for each repeat too, so `while (consumeClick())` runs a switch about 30 times a second. Take one press for each time the key goes down. (2026-12-26)
+- **A key held down clicks on and on:** the game calls `KeyMapping.click` for each repeat too, so `while (consumeClick())` runs a switch about 30 times a second. And NeoForge tells a mapping of the release only while its context is active, so one whose context ends meanwhile stays "down". For a key that is held or pressed fast, count the presses of `InputEvent.Key` (Instinct's `core.show.Strokes`): read once a tick, F8 held for half a second stopped and went on by turns, an arrow stuck and fast presses got lost. A trial that only taps shows none of it (a reviewer found it): hold keys with the scene steps `press` and `release`. (2026-12-26, -27)
 - **In the pack, what the interface draws later does not always lie on top:** the text of labels stood bright in a panel that was drawn after them, over its background. The likely cause is ImmediatelyFast, which gathers the interface's drawing (`hud_batching` is on); not tried without it. Give what must cover the rest a depth of its own (`pose.translate(x, y, 100)`; NeoForge keeps 200 between two layers). (2026-12-26)
