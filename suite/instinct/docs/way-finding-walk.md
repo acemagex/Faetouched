@@ -101,7 +101,7 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 - **Its way says where it faces.** A `face` in the same state turns it only while it stands.
 - **At a pace of 0** it stands, and looks for no other way until it may go.
 - **What pushes it still does:** a blow, a crowd, a current. One that lifts it off the ground, or throws it while it is in the air, has it for itself: it steers again once it has landed, and goes on from there.
-- **It keeps to its `area`,** [two blocks inside the edge](way-finding.md#the-search), by a longer way where the shortest leads out. To whoever stands outside, or in the last block before the edge, it comes as near as that lets it, and says `no_way` there; if they go along outside, it goes along inside. Set down outside itself, it comes in, wherever its goal is. When a command calls it, or it runs off after a call, nothing keeps it; within ten ticks of the end of that it looks for a way inside again. [The edge](in-the-game.md#facts) holds it besides, against a push.
+- **It keeps to its `area`,** [two blocks inside the edge](way-finding.md#the-search), by a longer way where the shortest leads out. To whoever stands outside, or in the last block before the edge, it comes as near as that lets it, and says `no_way` there; if they go along outside, it goes along inside. Set down outside itself, it comes in, wherever its goal is. When a command calls it, or it runs off after a call, nothing keeps it; within ten ticks of the end of that it looks for a way inside again. [The edge](area.md#what-holds-it) holds it besides, against a push.
 - **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards.
 
 ## What it cannot do yet
@@ -110,6 +110,7 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 - **No jumping.** A common creature's own step is 0.6 blocks, so it goes up slabs and stairs but no full block. It needs a step height of 1 for that, by its attribute or by a jump that is still to be built.
 - **No swimming.** It wades as deep as its body file says, and from deeper water it finds no way.
 - **`wander` and `stroll`** still go by the game's.
+- **No keeping above the floor of its area.** Its ways keep inside the edge, but only [the floor itself](area.md#what-holds-it) holds it, and puts it back once it has gone through. So give no `way` to a creature with an `area` yet.
 - **A box lower than the one it has now** is not thought of: a way that could be gone crouching is none.
 
 ## Tests
