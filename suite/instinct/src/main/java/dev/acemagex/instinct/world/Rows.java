@@ -588,6 +588,7 @@ final class Rows {
     }
 
     private static Map<ResourceLocation, String> with(final Map<ResourceLocation, String> files, final ResourceLocation file, final String text) {
+        check(!text.equals(files.get(file)), () -> "nothing in " + file + " is as this row wants to change it");
         final Map<ResourceLocation, String> out = new LinkedHashMap<>(files);
         out.put(file, text);
         return out;
@@ -952,7 +953,7 @@ final class Rows {
                 wall(plot, x, 7, 7);
             }
             were.putAll(minds.trees.files);
-            minds.trees.take(with(were, file, were.get(file).replace("\"way\": {}", "\"way\": { \"precision\": 0.4, \"search\": 100, \"eager\": 0.9 }")));
+            minds.trees.take(with(were, file, were.get(file).replace("\"way\": {", "\"way\": { \"precision\": 0.4, \"search\": 100, \"eager\": 0.9,")));
             mob[0] = walker(plot, 14);
             plot.join("round the wall", 35);
         }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to find no way", 200, () -> "no_way".equals(life(mob[0]).going()), () -> {

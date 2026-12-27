@@ -302,8 +302,11 @@ class JourneyTest {
         final int looks = w.looks.size();
         final Journey.Goal g = w.goal;
         w.goal = new Journey.Goal(g.x(), g.y(), g.z(), g.within(), g.pace(), null, Set.of("walk", "wade", "drop", "leap")); // the same, and it looks anew
-        for (int i = 0; i < 40; i++) w.tick();
+        for (int i = 0; i < 20; i++) w.tick();
         assertEquals(looks + 1, w.looks.size(), w::at);
+        w.journey.stop(); // nor after a pause
+        for (int i = 0; i < 20; i++) w.tick();
+        assertEquals(looks + 2, w.looks.size(), w::at);
         assertTrue(w.trip.z < z - 3, w::at);
         assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 1200), w::at);
     }
@@ -341,6 +344,48 @@ class JourneyTest {
         }
         ready(w, 1);
         assertEquals(1, w.looks.size());
+    }
+
+    @Test
+    void hadToStandNowAndThenItIsStuckAllTheSame() {
+        final Walk w = frog(gap(0), 8.5);
+        final Lands.Drawn land = w.real;
+        w.real = (x, y, z) -> x == 18 && y >= GROUND && y < GROUND + 3 ? Floors.SOLID : land.at(x, y, z); // a wall that no map knows
+        for (int i = 0; i < 1500 && w.journey.now() != Journey.Now.NO_WAY; i++) {
+            w.held = i % 9 < 4;
+            w.tick();
+        }
+        assertEquals(Journey.Now.NO_WAY, w.journey.now(), w::at);
+    }
+
+    @Test
+    void aLongRunUpIsGoneBackToAsWell() {
+        final Walk w = new Walk(gap(0), frog(1.8, 17), 16.5, GROUND, 24.5, goal(40.5, 24.5, 2), AT_ONCE);
+        ready(w, 200);
+        assertEquals(17, w.journey.toMove(), 0.2, w::at);
+        assertTrue(w.trip.x < 8, w::at);
+    }
+
+    @Test
+    void itHasMadeAMoveOnceItIsNearerToItsEndThanToTheEdge() {
+        // it begins farther before the edge than the leap is long
+        final Walk w = new Walk(gap(0), frog(1.8, 8), 12.5, GROUND, 24.5, goal(40.5, 24.5, 2), AT_ONCE);
+        ready(w, 200);
+        final Leg move = w.journey.move();
+        final double edge = w.trip.x + w.journey.toMove();
+        assertTrue(!w.journey.across(edge - 0.3, GROUND, 24.5) && !w.journey.across(edge + 1, GROUND, 24.5));
+        assertTrue(w.journey.across(move.x1(), GROUND, 24.5) && w.journey.across(move.x1() - 1, GROUND, 24.5));
+    }
+
+    @Test
+    void noLeapIsLongerThanItsBodySays() {
+        for (final double far : new double[] {3, 4, 5.5, 8, 12}) {
+            final Walk w = new Walk(flat((x, y, z) -> x >= 24 && x < 26 && y >= 3 || z >= 30 && z < 32 && y >= 3 ? Lands.AIR : 9), Body.walker("frog", 0.6).pace("run", 0.2, 1.8).step(1)
+                    .way(new Ways.Leap(1, far, 1, 1, 0, 0, 1.8, (l, up) -> 20)).done(), 8.5, GROUND, 14.5, goal(40.5, 44.5, 2), AT_ONCE);
+            for (int i = 0; i < 400 && !w.journey.ready(); i++) w.tick();
+            assertTrue(w.journey.ready(), w::at);
+            for (final Leg leg : w.journey.legs()) if (!leg.way().foot) assertTrue(leg.far() <= far + 1e-9, () -> leg.far() + " of " + far);
+        }
     }
 
     @Test

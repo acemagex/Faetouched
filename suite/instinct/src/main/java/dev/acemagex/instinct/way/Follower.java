@@ -316,11 +316,24 @@ public final class Follower {
         return dot >= Math.cos(Math.toRadians(INTO)) * on.far() * move.far();
     }
 
-    /** It did not go in this tick, for whoever plays the next move had it stand: that does not count as not coming on. */
+    /** It did not go in this tick, for whoever plays the next move had it stand: that tick does not count as one in which it did not come on. */
     void held() {
+        told = Math.max(0, told - pace);
+        since = Math.max(0, since - 1);
+        idle = Math.max(0, idle - 1);
         pace = 0;
-        idle = 0;
-        fresh();
+    }
+
+    /** Whether a body there is nearer to where its next move ends than to the edge where that leaves the ground. */
+    boolean across(final double x, final double y, final double z) {
+        final Leg move = move();
+        if (move == null) return false;
+        final double part = move == runs ? before / Math.max(1e-6, move.far()) : 0;
+        return off(move.x1() - x, move.y1() - y, move.z1() - z) < off(move.x(part * move.far()) - x, move.y0() - y, move.z(part * move.far()) - z);
+    }
+
+    private static double off(final double x, final double y, final double z) {
+        return x * x + y * y + z * z;
     }
 
     /** It is in another box from now on. False where its way may not have the room for that: then it needs another. */

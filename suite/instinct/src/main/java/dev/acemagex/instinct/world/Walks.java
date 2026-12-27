@@ -100,7 +100,8 @@ final class Walks extends Tasks.Running {
         given = Vec3.ZERO;
         if (on) return; // it waits for the move of its own way
         final Crossings.Offer was = offer;
-        final boolean over = was.done && move != null && across(move);
+        final Vec3 at = life.mob.position();
+        final boolean over = was.done && journey.across(at.x, at.y, at.z);
         offer = null;
         move = null;
         if (over) {
@@ -113,12 +114,6 @@ final class Walks extends Tasks.Running {
             stop();
             going = "looking";
         } else refuses();
-    }
-
-    /** Whether it is nearer to where a move ends than to where that began. */
-    private boolean across(final Leg leg) {
-        final Vec3 at = life.mob.position();
-        return at.distanceToSqr(leg.x1(), leg.y1(), leg.z1()) < at.distanceToSqr(leg.x0(), leg.y0(), leg.z0());
     }
 
     /** Nothing comes of the move it has before it: it looks for a way without. */
@@ -207,7 +202,7 @@ final class Walks extends Tasks.Running {
      * where that begins. What is offered the tree takes or leaves in this very tick. Gives whether it is to stand meanwhile.
      */
     private boolean asks() {
-        final Leg next = journey.toMove() > FROM ? null : journey.move();
+        final Leg next = journey.toMove() > FROM && !journey.ready() ? null : journey.move();
         if (next == null) {
             move = null;
             return false;
