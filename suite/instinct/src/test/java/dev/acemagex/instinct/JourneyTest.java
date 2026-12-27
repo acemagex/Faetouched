@@ -854,6 +854,22 @@ class JourneyTest {
         assertEquals(before + 1, w.looks.size(), w.at());
     }
 
+    /** Its only way leads round a wall that ends a hair before the edge. It cuts the corner there, and does not swing out over the edge. */
+    @Test
+    void roundACornerItKeepsInside() {
+        final Lands.Drawn wall = flat((x, y, z) -> x == 24 && z >= 4 && z < 37 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        for (final double speed : new double[] {0.2, 0.35, 0.5}) {
+            final Body quick = Body.walker("quick", 0.6).pace("run", speed, 1.95).turn(12).done();
+            final Area area = new Area(24.5, GROUND, 24.5, 13.1, 99, Double.NaN);
+            final Walk w = new Walk(wall, quick, 18.5, GROUND, 30.5, new Journey.Goal(30.5, GROUND, 30.5, 1, "run", area), AT_ONCE);
+            for (int i = 0; i < 400 && w.journey.now() != Journey.Now.ARRIVED; i++) {
+                w.tick();
+                assertTrue(off(w, area) <= 13.1, speed + ": it is " + off(w, area) + " from home, " + w.at());
+            }
+            assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+        }
+    }
+
     /** Set down outside, beside whom it is after: it goes in, though that leads away from them. */
     @Test
     void fromOutsideItComesInWhereverItsGoalIs() {

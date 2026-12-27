@@ -20,6 +20,11 @@ public record Area(double x, double y, double z, double radius, double under, do
         return off(px, py, pz) <= radius;
     }
 
+    /** Blocks from a place to its edge; less than 0 outside. */
+    double left(final double px, final double py, final double pz) {
+        return radius - off(px, py, pz);
+    }
+
     private double off(final double px, final double py, final double pz) {
         return Math.sqrt((px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z));
     }

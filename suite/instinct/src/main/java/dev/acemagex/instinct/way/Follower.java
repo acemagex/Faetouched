@@ -144,7 +144,7 @@ public final class Follower {
     public Follower(final Floors land, final Body body, final Search.Ask ask, final Route route) {
         this.land = land;
         this.body = body;
-        going = new Going(body, ask.ways(), ask.pace());
+        going = new Going(body, ask.ways(), ask.pace(), ask.area()); // it leaves its way by a little: not over the edge
         sweep = new Sweep(land, going);
         legs = new ArrayList<>(route.legs());
         leads = route.found();
