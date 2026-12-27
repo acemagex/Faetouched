@@ -894,6 +894,7 @@ class SearchTest {
         for (final boolean other : new boolean[] {true, false}) {
             final Lands.Drawn land = flat((x, y, z) -> {
                 if (y == GROUND && (x == 24 && z == 36 || x == 23 && z == 37)) return Floors.SOLID;
+                if (x == 22 && z == 37 && y >= GROUND && y < GROUND + 4) return Floors.SOLID; // or it would go over the farther bump straight toward home
                 final boolean door = z == 36 || z == 37 || other && z == 12;
                 return x == 24 && !door && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9;
             });
@@ -941,6 +942,38 @@ class SearchTest {
         assertEquals(Route.Why.KEPT_IN, find(lane, climber, pushed.in(area(24.5, GROUND + 20, 24.5, 22.8))).why());
     }
 
+    /**
+     * A block higher toward its home it is outside, by a hand, and one step on it is in again. That way it may go, but no other from there:
+     * nor round a wall, however little farther that leads out, nor down on the other side of a ledge.
+     */
+    @Test
+    void whereAStepLiftedItOverTheEdgeItGoesOnlyHomeward() {
+        final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
+        final double off = Math.hypot(16, 20);
+        for (final int until : new int[] {27, 99}) {
+            final Lands.Drawn land = (x, y, z) -> y < (x >= 26 ? GROUND : GROUND + 1) || x == 22 && z >= (until == 27 ? 21 : 14) && z <= until && y < GROUND + 6 ? Floors.SOLID : Lands.AIR;
+            for (final double x : new double[] {26.35, 26.5}) { // off the grid too: its first place is where it was lifted to
+                final Search.Ask home = new Search.Ask(x, GROUND, 24.5, 14.5, GROUND + 1, 24.5);
+                final Area area = area(10.5, GROUND - 20, 24.5, x == 26.5 ? off + 0.05 : off - 0.05);
+                assertTrue(find(land, climber, home.in(area(10.5, GROUND - 20, 24.5, off + 9))).found());
+                final Route r = find(land, climber, home.in(area));
+                assertEquals(until == 27 ? Route.Why.NONE : Route.Why.KEPT_IN, r.why(), "from " + x);
+                assertEquals(0, leaves(r, area, climber));
+                if (!r.legs().isEmpty()) assertTrue(off(area, r.legs().get(r.legs().size() - 1), 1) <= area.radius(), "it ends outside");
+            }
+        }
+        final Body cat = Body.walker("cat", 0.6).pace("run", 0.2, 1.95).step(1).drop(4).done();
+        for (final int down : new int[] {0, 3}) { // up beside a wall, along a ledge as long as it leads homeward, and off that
+            final Lands.Drawn ledge = (x, y, z) -> {
+                if (y < (z >= 25 ? GROUND - down : x >= 26 ? GROUND : GROUND + 1)) return Floors.SOLID;
+                return y < GROUND + 6 && (z < 22 || z < 25 && x <= 24 || z >= 23 && z < 25 && x >= 26) ? Floors.SOLID : Lands.AIR;
+            };
+            final Search.Ask by = new Search.Ask(26.5, GROUND, 22.5, 14.5, GROUND - down, 28.5);
+            assertTrue(find(ledge, cat, by.in(area(10.5, GROUND - 20, 24.5, off + 9))).found());
+            assertEquals(Route.Why.KEPT_IN, find(ledge, cat, by.in(area(10.5, GROUND - 20, 24.5, off + 0.13))).why(), down + " down");
+        }
+    }
+
     /** What ends inside may leave it on the way: past the ledge that it falls from, or up in the air. There it would be taken back, again and again. */
     @Test
     void noFallAndNoLeapGoesOverTheEdgeOnItsWay() {
@@ -955,6 +988,20 @@ class SearchTest {
         one("leap", gap, frog, over, 21);
         final Route home = find(gap, frog, new Search.Ask(21.5, GROUND - 3, 24.5, 11.5, GROUND - 1, 24.5).in(area(14.5, GROUND - 20, 24.5, 21.5)));
         assertTrue(home.found(), "the other way about the leap leads toward its home, and it comes in by itself: " + home.why());
+    }
+
+    /** Its home lies high above a trench, the only way round a wall: what it falls into there is outside, though the first step on is in again. */
+    @Test
+    void noFallEndsBelowTheEdge() {
+        final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).drop(6).done();
+        final Lands.Drawn trench = (x, y, z) -> {
+            if (x == 24 && z < 36 && y < GROUND + 5) return Floors.SOLID;
+            return y < (z < 36 || x >= 28 ? GROUND : x < 24 ? GROUND - 5 : GROUND - 28 + x) ? Floors.SOLID : Lands.AIR;
+        };
+        final Search.Ask round = ask(18.5, 30.5, 30.5, 30.5);
+        final Route wide = find(trench, climber, round.in(area(24.5, GROUND + 20, 24.5, 28)));
+        assertTrue(wide.found() && ways(wide).contains("drop"), wide.why() + " " + ways(wide));
+        assertEquals(Route.Why.KEPT_IN, find(trench, climber, round.in(area(24.5, GROUND + 20, 24.5, 27.5))).why());
     }
 
     private static void one(final String way, final Lands.Drawn land, final Body body, final Search.Ask ask, final double radius) {

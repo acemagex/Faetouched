@@ -57,7 +57,7 @@ public final class Here {
     double tight;
     /** The ways about that have been gone, a bit each: where one is missing, going on foot is cut short. */
     private int gone;
-    /** Whether it is inside the edge of its land; and whether it is so near to that that a step may lead over it. */
+    /** Whether it is inside the edge of its land, or was only lifted over it; and whether it is so near to that that a step may lead over it. */
     private boolean in;
     private boolean beside;
     /** The way being asked, and the place's number in the search. */
@@ -108,7 +108,7 @@ public final class Here {
         first = isFirst;
         gone = 0;
         final double left = sweep.edge == null ? -Double.MAX_VALUE : sweep.edge.left(middle(px), py / 16.0, middle(pz));
-        in = left >= 0;
+        in = sweep.inside || left >= 0;
         beside = Math.abs(left) < STEP + going.step / 16.0;
         final int deep = going.step + Math.max(going.step, search.deepest);
         final Floors land = sweep.land;

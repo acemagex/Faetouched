@@ -145,6 +145,7 @@ public final class Search {
         going = new Going(body, ask.ways(), ask.pace(), ask.area());
         sweep = new Sweep(land, going);
         edge = going.edge;
+        sweep.inside = edge != null && edge.near(ask.x0(), ask.y0(), ask.z0());
         area = going.area;
         int deep = 0;
         for (final Way w : going.near) if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
@@ -362,7 +363,10 @@ public final class Search {
         else if (off(x(best), z(best)) <= near + 1 && Math.abs(y(best) / 16.0 - ask.y1()) >= LEVEL) said = Route.Why.TOO_HIGH;
         else if (looked >= ask.most()) said = Route.Why.TOO_FAR;
         else said = unloaded ? Route.Why.NOT_LOADED : ended ? Route.Why.TOO_FAR : none || sweep.out ? Route.Why.KEPT_IN : Route.Why.WALLED_IN;
-        begins(best, said);
+        if (sweep.inside && !inside(edge, x(best), y(best), z(best))) { // its first place, where a step lifted it: it stays inside
+            route = new Route(List.of(), said, 0, looked);
+            stage = Stage.DONE;
+        } else begins(best, said);
     }
 
     private void begins(final int end, final Route.Why said) {
@@ -389,9 +393,10 @@ public final class Search {
         return land.near(here.middle(px), py / 16.0, here.middle(pz));
     }
 
-    /** Whether going there leads over the edge of its land. From outside it may go anywhere. */
+    /** Whether going there leads over the edge of its land, by what that lets pass; one who came from outside may go anywhere there, and once in not out again. */
     private boolean leadsOut(final int from, final int px, final int py, final int pz) {
-        if (edge == null || inside(edge, px, py, pz) || !inside(edge, x(from), y(from), z(from))) return false;
+        if (edge == null || inside(edge, px, py, pz)) return false;
+        if (sweep.inside ? !sweep.strays(here.middle(x(from)), here.middle(z(from)), here.middle(px), py, here.middle(pz)) : !inside(edge, x(from), y(from), z(from))) return false;
         sweep.out = true;
         return true;
     }

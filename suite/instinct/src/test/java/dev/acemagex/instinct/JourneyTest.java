@@ -874,9 +874,9 @@ class JourneyTest {
     @Test
     void aHairOutsideItGoesUpAStepAndIsIn() {
         final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
-        final Lands.Drawn stair = (x, y, z) -> y < (x >= 26 ? GROUND : GROUND + 1) ? Floors.SOLID : Lands.AIR;
+        final Lands.Drawn stair = (x, y, z) -> y < (x >= 26 ? GROUND : GROUND + 1) || x == 22 && z >= 21 && z < 28 && y < GROUND + 6 ? Floors.SOLID : Lands.AIR; // and no straight line there
         final double off = Math.hypot(16, 20);
-        for (final double more : new double[] {0.012, 0.03, 0.05, 0.3, -0.05}) {
+        for (final double more : new double[] {0.012, 0.03, 0.05, 0.3, -0.05, -0.1, -0.15}) {
             final Area area = new Area(10.5, GROUND - 20, 24.5, off - more, 99, Double.NaN);
             final Walk w = new Walk(stair, climber, 26.5, GROUND, 24.5, new Journey.Goal(14.5, GROUND + 1, 24.5, 1, "run", area), AT_ONCE);
             assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 200), more + " outside: " + w.at());
