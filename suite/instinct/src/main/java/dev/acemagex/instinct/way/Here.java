@@ -211,9 +211,9 @@ public final class Here {
         return (d & 1) == 0 ? 1 : Math.sqrt(2);
     }
 
-    /** Whether water keeps it from a step: it is deeper than it wades, and it is not on its way out of such water. */
+    /** Whether water keeps it from a step: it is deeper than it wades, and it neither goes along the bottom nor is on its way out of such water. */
     boolean sinks(final int d) {
-        if (wet[d] <= going.wade || sweep.adrift) return false;
+        if (wet[d] <= going.wade || sweep.adrift || going.dives) return false;
         sweep.deeper = true;
         return true;
     }
@@ -222,7 +222,7 @@ public final class Here {
     void go(final int d, final double ticks) {
         gone |= 1 << d;
         if ((beside || low) && strays(d)) return;
-        final double counts = sunk || wet[d] > going.wade ? ticks * Sweep.SINKS : ticks;
+        final double counts = sunk || wet[d] > going.wade ? ticks * going.deep : ticks;
         search.offer(from, asked, x + DX[d], to[d], z + DZ[d], counts, counts * (tight + (hurts[d] ? HURTS : 0)));
     }
 

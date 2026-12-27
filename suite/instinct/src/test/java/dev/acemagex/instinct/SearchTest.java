@@ -280,6 +280,38 @@ class SearchTest {
         assertTrue(!far.found() && !far.adrift() && under(far) == 0, far.legs().toString());
     }
 
+    // ---- along the bottom ----
+
+    /** One that goes through deep water of itself, where a block counts so many times as much as in shallow water. */
+    private static Body dives(final double times) {
+        return Body.walker("goes along the bottom", 0.6).pace("walk", 0.1, 1.95).dives(times).done();
+    }
+
+    @Test
+    void whoGoesAlongTheBottomComesToWhomeverIsInDeepWater() {
+        final Lands.Drawn lake = lake((x, z) -> shelving(x, 44));
+        final Route in = find(lake, dives(3), new Search.Ask(8.5, GROUND, 24.5, 26.5, GROUND - 3, 24.5));
+        assertTrue(in.found() && !in.adrift() && last(in).y1() == GROUND - 3, in.why() + ": " + in.legs());
+        // from the bottom on to another place there, and to either shore, however long it is under water for that
+        for (final double x : new double[] {36.5, 46.5, 8.5}) {
+            final Route on = find(lake, dives(10), new Search.Ask(26.5, GROUND - 3, 24.5, x, x == 36.5 ? GROUND - 3 : GROUND, 24.5));
+            assertTrue(on.found() && !on.adrift(), x + ": " + on.why() + ": " + on.legs());
+        }
+        // on a pillar in the lake nobody comes to them: as near as it can get, which is no shore
+        final Route near = find((x, y, z) -> x == 30 && z == 24 && y < GROUND + 5 ? Floors.SOLID : lake.at(x, y, z), dives(3), new Search.Ask(26.5, GROUND - 3, 24.5, 30.5, GROUND + 5, 24.5));
+        assertTrue(!near.found() && last(near).x1() > 26 && last(near).y1() == GROUND - 3, near.why() + ": " + near.legs());
+        // where it may not wade now, it does not go in at all
+        assertFalse(find(lake, dives(3), new Search.Ask(8.5, GROUND, 24.5, 26.5, GROUND - 3, 24.5, 0.75, Set.of("walk"), null, 20000)).found());
+    }
+
+    @Test
+    void howFarItGoesRoundDeepWaterItsBodySays() {
+        final Lands.Drawn lake = lake((x, z) -> z < 8 ? 0 : shelving(x, 30));
+        final Search.Ask over = ask(8.5, 24.5, 33.5, 24.5);
+        assertTrue(under(find(lake, dives(1), over)) > 10, "straight through is sooner");
+        assertEquals(0, under(find(lake, dives(4), over)), "the way round is worth it");
+    }
+
     // ---- up a full block ----
 
     /** As the game's common creatures are: a stride of 0.6, and a jump. */

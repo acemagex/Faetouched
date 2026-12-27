@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "creature": "minecraft:wither_skeleton",
+  "says": "The test creature that goes along the bottom of deep water, to whoever calls it.",
+  "body": "diver.body.json",
+  "start": "calm",
+  "facts": {
+    "caller": {
+      "type": "caller"
+    },
+    "going": {
+      "type": "going"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "come",
+          "when": "has(caller)"
+        }
+      ]
+    },
+    "come": {
+      "says": "Goes to whoever calls it.",
+      "stays": true,
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ]
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller",
+          "within": 2
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived'"
+        },
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        }
+      ]
+    },
+    "stuck": {
+      "says": "No way leads there: stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    },
+    "there": {
+      "says": "Is there.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    }
+  }
+}

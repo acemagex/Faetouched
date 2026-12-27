@@ -92,7 +92,7 @@ public final class Ways {
                 // onto it with its whole box, and nothing above it on the way up
                 if (!here.clear(px, pz, ground, here.going.tall) || !here.open(ground + here.going.tall)) continue;
                 final double ticks = 1 / here.going.speed + (here.sunk ? (ground - here.y) / 16.0 / RISES : TAKES);
-                here.offer(px, ground, pz, here.sunk ? ticks * Sweep.SINKS : ticks);
+                here.offer(px, ground, pz, here.sunk ? ticks * here.going.deep : ticks);
             }
         }
     }

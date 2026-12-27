@@ -23,6 +23,9 @@ final class Going {
     final int drop;
     /** The highest ledge it jumps up, in sixteenths; 0 for none. */
     final int jump;
+    /** Whether it goes through water deeper than it wades as through any other; and how many times as long as in shallow water that counts, for others on their way out of it. */
+    final boolean dives;
+    final double deep;
     /** The body's ways over dry ground and through water. */
     final Way walks;
     final Way wades;
@@ -89,13 +92,15 @@ final class Going {
         drop = deep;
         jump = high;
         wadeShare = share;
+        dives = body.dives > 0 && wet != null && near.contains(wet);
+        this.deep = dives ? body.dives : Sweep.SINKS;
     }
 
     /** What decides where it can come to; null for a body that does more than walk, wade, step off and jump: what those moves read of the land is not told, and the dear ones lead only nearer to a goal. */
     Reach.Kind kind() {
         if (!dear.isEmpty()) return null;
         for (final Way w : near) if (!(w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop || w instanceof Ways.Jump)) return null;
-        return new Reach.Kind(body.wide, low, step, wade, drop, jump, jump > 0 ? tall : 0, near.contains(walks), body.limbs, edge, edge == null ? 0 : edge.unread());
+        return new Reach.Kind(body.wide, low, step, dives ? Integer.MAX_VALUE : wade, drop, jump, jump > 0 ? tall : 0, near.contains(walks), body.limbs, edge, edge == null ? 0 : edge.unread());
     }
 
     /** How many of the body's paces it may go now, from the slowest. */

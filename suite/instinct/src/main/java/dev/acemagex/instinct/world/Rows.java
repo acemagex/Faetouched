@@ -134,6 +134,7 @@ final class Rows {
         rows.put("way-floor", this::wayFloor);
         rows.put("way-moves", this::wayMoves);
         rows.put("way-water", this::wayWater);
+        rows.put("way-dives", this::wayDives);
         rows.put("way-jumps", this::wayJumps);
         rows.put("way-moves-not", this::wayMovesNot);
         rows.put("pack-lost", this::packLost);
@@ -857,6 +858,41 @@ final class Rows {
             return mob[0].getX() - plot.at(0).x > 21;
         }, () -> check(low[0] < 1.1 && mob[0].getY() > Y + 4.9, () -> "it began at " + low[0] + " and is at " + (mob[0].getY() - Y)))
                 .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getY() < Y + 1.1, () -> "it stands at " + (mob[0].getY() - Y)));
+    }
+
+    /** One that goes along the bottom comes to whoever is in deep water: to where they stand, and under them where they swim. It comes out after them, and is calm once they are gone. */
+    private void wayDives(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final Vec3[] at = new Vec3[1];
+        final BooleanSupplier comes = () -> { // they stay where they are, whatever the water does with them
+            p[0].player.teleportTo(at[0].x, at[0].y, at[0].z);
+            return state(mob[0]).equals("there") && mob[0].onGround();
+        };
+        s.run(() -> {
+            plot.fill(0, 34, 1, 4, Blocks.STONE);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(10, 1, 1), plot.origin.offset(27, 4, 7))) {
+                final int x = b.getX() - plot.origin.getX();
+                if (b.getY() - plot.origin.getY() > Math.max(0, Math.max(12 - x, x - 24))) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2); // down by steps at either end
+            }
+            mob[0] = plot.put(EntityType.WITHER_SKELETON, plot.at(6).add(0, 4, 0), m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1));
+            p[0] = plot.join("in the water", 15);
+            at[0] = plot.at(15);
+        }).after(5, () -> minds.call(mob[0], p[0].player)).when("it to stand by them on the bottom", 400, comes, () -> {
+            check(mob[0].getY() < Y + 1.1 && Math.abs(mob[0].getX() - at[0].x) < 2.6, () -> "it is not with them on the bottom: " + plot.say());
+            minds.call(mob[0], null);
+            at[0] = plot.at(22).add(0, 3.2, 0);
+        }).after(3, () -> minds.call(mob[0], p[0].player)).when("it to stand under them as they swim", 300, comes, () -> {
+            check(mob[0].getY() < Y + 1.1 && Math.abs(mob[0].getX() - at[0].x) < 2.6, () -> "it is not under them: " + plot.say());
+            minds.call(mob[0], null);
+            at[0] = plot.at(32).add(0, 4, 0);
+        }).after(3, () -> minds.call(mob[0], p[0].player)).when("it to be out after them", 300, comes, () -> {
+            check(mob[0].getY() > Y + 4.9, () -> "it did not come out: " + plot.say());
+            minds.call(mob[0], null);
+            at[0] = plot.at(15);
+        }).after(3, () -> minds.call(mob[0], p[0].player)).when("it to be on its way down", 200, () -> !comes.getAsBoolean() && mob[0].getY() < Y + 3.5, () -> p[0].leave())
+                .when("it to know that they are gone", 20, () -> state(mob[0]).equals("calm"), () -> { });
     }
 
     /** With the stride of the game's common creatures it jumps up a stair of whole blocks, two of them in a row, by one way; and out of a pool with steep banks, from its top and from its bottom. */
