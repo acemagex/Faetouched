@@ -825,7 +825,8 @@ final class Rows {
                 final int x = b.getX() - plot.origin.getX();
                 if (b.getY() - plot.origin.getY() > x - 14) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2); // two steps at its far end
             }
-            mob[0] = walker(plot, 4, m -> m.setPos(m.position().add(0, 3, 0)));
+            mob[0] = walker(plot, 4);
+            mob[0].setPos(plot.at(4).add(0, 3, 0));
             plot.join("past the water", 33);
         }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to be beside the water", 200, () -> {
             low[0] = Math.min(low[0], mob[0].getY() - Y);
