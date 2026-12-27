@@ -1,0 +1,349 @@
+package dev.acemagex.instinct.client.show;
+
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import dev.acemagex.instinct.core.show.Shot;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+/**
+ * The lines of the debug view, drawn once the level is finished, a shader pack's last pass included: solid where nothing is
+ * before them, faint through what is. Each is a strip turned to the eye, as wide on the screen near and far, and drawn with the
+ * game's plain colour shader, which no shader pack replaces.
+ */
+final class ShowLines {
+    /** Half a line's width, as a share of the picture's height. */
+    private static final double HALF = 0.0013;
+    /** How much of a line's colour shows through what is before it. */
+    private static final float FAINT = 0.22f;
+    private static final int GL_DEPTH_TEST = 0x0B71;
+    private static final int GL_LEQUAL = 0x0203;
+
+    private static final int WAY = 0xFF33CCFF;
+    private static final int GONE = 0xFF1F5566;
+    private static final int LINE = 0xFFFFFFFF;
+    private static final int LEAP = 0xFFFF66FF;
+    private static final int GOAL = 0xFF44EE66;
+    private static final int SHORT = 0xFFFF4444;
+    private static final int STANDS = 0xFFFFE066;
+    private static final int CROUCHES = 0xFFFF9933;
+    private static final int BEHIND = 0xFFBB6622;
+    private static final int KEEPS = 0xFF888888;
+    private static final int PREY = 0xFFFF3333;
+    private static final int HOME = 0xFFFFCC00;
+    private static final int LAND = 0xFF55DD88;
+    private static final int PLACE = 0xFFBB88FF;
+    private static final int TURN = 0xFFFFAA33;
+
+    /** Steps of a ring round a creature, and of the edge of its land. */
+    private static final int RING = 64;
+    private static final int EDGE = 160;
+    /** Blocks the ground may lie above or below its feet for a ring to follow it. */
+    private static final double SLOPE = 12;
+    /** Blocks looked down through a tree for the ground, at the most. */
+    private static final int CROWN = 48;
+    /** Ticks for which the edge of its land is kept as it was worked out. */
+    private static final int KEPT = 40;
+
+    private final ShowClient view;
+    /** The player's own camera, as the frame began: Immersive Portals draws other views as whole levels in between. */
+    @Nullable private Camera own;
+    private Vec3 eye = Vec3.ZERO;
+    private double wide;
+    /** From a place beside the eye to where it is on the screen, as the level was last drawn; null before that. */
+    @Nullable private Matrix4f onto;
+
+    // the corners of this frame's strips, and one colour for every four
+    private float[] corners = new float[4096];
+    private int[] colours = new int[512];
+    private int strips;
+
+    // what is worked out of the land, kept for a while
+    private int ringsOf = -1;
+    private long ringsAt;
+    private final List<Vec3[]> rings = new ArrayList<>();
+    private final List<Integer> ringColours = new ArrayList<>();
+    private Shot.@Nullable Land edgeOf;
+    private long edgeAt;
+    private Vec3[] edge = {};
+
+    ShowLines(final ShowClient view) {
+        this.view = view;
+    }
+
+    void frame() {
+        own = Minecraft.getInstance().gameRenderer.getMainCamera();
+        onto = null;
+    }
+
+    void forget() {
+        onto = null;
+        ringsOf = -1;
+        edgeOf = null;
+    }
+
+    void render(final RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || view.shots.isEmpty() || own == null || event.getCamera() != own) return;
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.options.hideGui) return;
+        eye = own.getPosition();
+        onto = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
+        wide = HALF * 2 / event.getProjectionMatrix().m11();
+        strips = 0;
+        final float part = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        for (final Map.Entry<Integer, Shot> e : view.shots.entrySet()) {
+            final Entity who = mc.level.getEntity(e.getKey());
+            if (who == null || !view.pinned(e.getKey())) continue;
+            final Shot s = e.getValue();
+            for (final Shot.Track t : s.route()) track(t, who.getPosition(part));
+            for (final Shot.Mate m : s.pack()) mate(mc.level, m, part);
+            if (s.sight() != null) sight(mc.level, who, s.sight(), part, e.getKey() == view.focus());
+        }
+        if (strips > 0) draw(mc, event);
+    }
+
+    /** Where a place is on the screen, in parts of its width and height from the upper left; null for one behind the eye, or before a level was drawn. */
+    @Nullable
+    double[] at(final Vec3 place) {
+        if (onto == null) return null;
+        final Vector4f p = new Vector4f((float) (place.x - eye.x), (float) (place.y - eye.y), (float) (place.z - eye.z), 1).mul(onto);
+        return p.w <= 0.05f ? null : new double[] {(p.x / p.w + 1) / 2, (1 - p.y / p.w) / 2, place.distanceTo(eye)};
+    }
+
+    // ---- the layers ----
+
+    static Vec3 vec(final Shot.Point p) {
+        return new Vec3(p.x(), p.y(), p.z());
+    }
+
+    private void track(final Shot.Track t, final Vec3 who) {
+        final List<Vec3> p = new ArrayList<>();
+        for (final Shot.Point q : t.points()) p.add(vec(q).add(0, 0.1, 0));
+        if (t.kind() == Shot.CROSSING && p.size() == 2) {
+            arc(p.get(0), p.get(1), LEAP, !t.reaches());
+            post(p.get(1), 0.6, LEAP);
+            return;
+        }
+        final int colour = t.kind() == Shot.STRAIGHT ? LINE : WAY;
+        for (int i = 1; i < p.size(); i++) if (i != t.at()) line(p.get(i - 1), p.get(i), i < t.at() ? GONE : colour);
+        if (t.at() > 0 && t.at() < p.size()) line(p.get(t.at() - 1), who.add(0, 0.1, 0), GONE);
+        if (t.at() < p.size()) {
+            line(who.add(0, 0.1, 0), p.get(t.at()), colour);
+            for (int i = t.at(); i < p.size(); i++) cross(p.get(i), i == t.at() ? 0.3 : 0.12, colour);
+        }
+        if (t.goal() == null) return;
+        final Vec3 goal = vec(t.goal()).add(0, 0.1, 0);
+        post(goal, 1.5, t.reaches() ? GOAL : SHORT);
+        if (!t.reaches() && !p.isEmpty()) dashed(p.get(p.size() - 1), goal, SHORT);
+    }
+
+    static int turn(final int turn) {
+        return turn == Shot.STRIKES ? PREY : turn == Shot.GIVEN ? TURN : PLACE;
+    }
+
+    private void mate(final ClientLevel level, final Shot.Mate m, final float part) {
+        final Entity who = level.getEntity(m.entity());
+        if (m.to() == null || who == null) return;
+        final Vec3 to = vec(m.to()).add(0, 0.1, 0);
+        dashed(who.getPosition(part).add(0, who.getBbHeight() / 2, 0), to, turn(m.turn()));
+        post(to, 1, turn(m.turn()));
+    }
+
+    private void sight(final ClientLevel level, final Entity who, final Shot.Sight s, final float part, final boolean whole) {
+        final Entity prey = s.prey() < 0 ? null : level.getEntity(s.prey());
+        if (prey != null) line(who.getEyePosition(part), prey.getPosition(part).add(0, prey.getBbHeight() / 2, 0), PREY);
+        if (!whole) return; // the ranges of seven at once are a tangle
+        final long now = level.getGameTime();
+        if (ringsOf != who.getId() || ringsAt != now) {
+            ringsOf = who.getId();
+            ringsAt = now;
+            rings.clear();
+            ringColours.clear();
+            for (final Shot.Eye e : s.eyes()) {
+                ring(level, who, e.stands(), 0, 360, STANDS);
+                ring(level, who, e.crouches(), -90, 90, CROUCHES);
+                ring(level, who, e.behind(), 90, 270, BEHIND);
+                if (e.keeps() > e.stands()) ring(level, who, e.keeps(), 0, 360, KEEPS);
+            }
+        }
+        for (int i = 0; i < rings.size(); i++) strip(rings.get(i), ringColours.get(i));
+        if (s.home() != null) post(vec(s.home()), 3, HOME);
+        if (s.land() == null) return;
+        if (!s.land().equals(edgeOf) || now - edgeAt >= KEPT || now < edgeAt) {
+            edgeOf = s.land();
+            edgeAt = now;
+            edge = edge(level, s.land());
+        }
+        strip(edge, LAND);
+    }
+
+    /** Part of a ring round its feet, along the ground where that is near; degrees from where it faces. */
+    private void ring(final ClientLevel level, final Entity who, final double radius, final int from, final int to, final int colour) {
+        if (radius <= 0) return;
+        final int steps = RING * (to - from) / 360;
+        final Vec3[] at = new Vec3[steps + 1];
+        for (int i = 0; i <= steps; i++) {
+            final double turn = Math.toRadians(who.getYRot() + from + (double) (to - from) * i / steps);
+            final double x = who.getX() - Math.sin(turn) * radius;
+            final double z = who.getZ() + Math.cos(turn) * radius;
+            final double ground = ground(level, Mth.floor(x), Mth.floor(z));
+            at[i] = new Vec3(x, (Math.abs(ground - who.getY()) <= SLOPE ? ground : who.getY()) + 0.15, z);
+        }
+        rings.add(at);
+        ringColours.add(colour);
+    }
+
+    /** The top of the ground as it lies there now, leaves passed over: a client is sent no such map, only the one that counts them. */
+    private static int ground(final ClientLevel level, final int x, final int z) {
+        final int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, top - 1, z);
+        while (at.getY() > level.getMinBuildHeight() && top - at.getY() < CROWN && !Heightmap.Types.MOTION_BLOCKING_NO_LEAVES.isOpaque().test(level.getBlockState(at))) at.move(0, -1, 0);
+        return at.getY() + 1;
+    }
+
+    /** Where the ground leaves the sphere it keeps to; for one that lives beneath, the sphere's middle. */
+    private static Vec3[] edge(final ClientLevel level, final Shot.Land land) {
+        final Vec3 home = vec(land.home());
+        final Vec3[] at = new Vec3[EDGE + 1];
+        for (int i = 0; i <= EDGE; i++) {
+            final double turn = Math.PI * 2 * i / EDGE;
+            double r = land.radius();
+            double y = home.y;
+            for (int again = 0; again < 3 && !Double.isNaN(land.under()); again++) {
+                final int x = Mth.floor(home.x + Math.cos(turn) * r);
+                final int z = Mth.floor(home.z + Math.sin(turn) * r);
+                if (!level.hasChunk(x >> 4, z >> 4)) break;
+                y = ground(level, x, z);
+                r = Math.sqrt(Math.max(0, land.radius() * land.radius() - (y - home.y) * (y - home.y)));
+            }
+            at[i] = new Vec3(home.x + Math.cos(turn) * r, y + 0.15, home.z + Math.sin(turn) * r);
+        }
+        return at;
+    }
+
+    // ---- shapes ----
+
+    private void strip(final Vec3[] at, final int colour) {
+        for (int i = 1; i < at.length; i++) line(at[i - 1], at[i], colour);
+    }
+
+    private void cross(final Vec3 at, final double half, final int colour) {
+        line(at.add(-half, 0, 0), at.add(half, 0, 0), colour);
+        line(at.add(0, 0, -half), at.add(0, 0, half), colour);
+    }
+
+    private void post(final Vec3 at, final double high, final int colour) {
+        line(at, at.add(0, high, 0), colour);
+        cross(at, 0.4, colour);
+    }
+
+    private void dashed(final Vec3 a, final Vec3 b, final int colour) {
+        final double far = a.distanceTo(b);
+        final int n = Mth.clamp((int) Math.ceil(far * 1.5), 1, 60);
+        for (int i = 0; i < n; i++) line(a.lerp(b, (double) i / n), a.lerp(b, (i + 0.55) / n), colour);
+    }
+
+    private void arc(final Vec3 a, final Vec3 b, final int colour, final boolean dashed) {
+        final double high = Math.max(1, a.distanceTo(b) * 0.25);
+        final int n = 24;
+        for (int i = 0; i < n; i++) if (!dashed || i % 2 == 0) line(bow(a, b, high, (double) i / n), bow(a, b, high, (i + 1.0) / n), colour);
+    }
+
+    private static Vec3 bow(final Vec3 a, final Vec3 b, final double high, final double part) {
+        return a.lerp(b, part).add(0, 4 * high * part * (1 - part), 0);
+    }
+
+    /** A strip that shows its flat side to the eye. */
+    private void line(final Vec3 from, final Vec3 to, final int colour) {
+        final Vec3 a = from.subtract(eye);
+        final Vec3 b = to.subtract(eye);
+        final Vec3 way = b.subtract(a);
+        final Vec3 atA = way.cross(a);
+        final Vec3 atB = way.cross(b);
+        if (way.lengthSqr() < 1e-8 || atA.lengthSqr() < 1e-10 || atB.lengthSqr() < 1e-10) return;
+        final Vec3 sideA = atA.normalize().scale(wide * Math.max(1, a.length()));
+        final Vec3 sideB = atB.normalize().scale(wide * Math.max(1, b.length()));
+        if (strips == colours.length) {
+            colours = Arrays.copyOf(colours, strips * 2);
+            corners = Arrays.copyOf(corners, colours.length * 12);
+        }
+        if (corners.length < colours.length * 12) corners = Arrays.copyOf(corners, colours.length * 12);
+        colours[strips] = colour;
+        int i = strips++ * 12;
+        for (final Vec3 p : new Vec3[] {a.subtract(sideA), a.add(sideA), b.add(sideB), b.subtract(sideB)}) {
+            corners[i++] = (float) p.x;
+            corners[i++] = (float) p.y;
+            corners[i++] = (float) p.z;
+        }
+    }
+
+    // ---- drawing ----
+
+    private void draw(final Minecraft mc, final RenderLevelStageEvent event) {
+        final Matrix4f projection = RenderSystem.getProjectionMatrix();
+        final VertexSorting sorting = RenderSystem.getVertexSorting();
+        final Matrix4fStack model = RenderSystem.getModelViewStack();
+        final boolean tested = GlStateManager._getInteger(GL_DEPTH_TEST) != 0;
+        model.pushMatrix();
+        try {
+            model.mul(event.getModelViewMatrix());
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+            mc.getMainRenderTarget().bindWrite(false);
+            RenderSystem.depthMask(false);
+            RenderSystem.disableCull();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            RenderSystem.disableDepthTest();
+            RenderSystem.setShaderColor(1, 1, 1, FAINT);
+            pour();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(GL_LEQUAL);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            pour();
+        } finally {
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            RenderSystem.disableBlend();
+            RenderSystem.enableCull();
+            RenderSystem.depthMask(true);
+            if (!tested) RenderSystem.disableDepthTest();
+            model.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(projection, sorting);
+        }
+    }
+
+    private void pour() {
+        final BufferBuilder to = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        final Vector3f p = new Vector3f();
+        for (int i = 0; i < strips * 4; i++) {
+            p.set(corners[i * 3], corners[i * 3 + 1], corners[i * 3 + 2]);
+            to.addVertex(p.x, p.y, p.z).setColor(colours[i / 4]);
+        }
+        BufferUploader.drawWithShader(to.buildOrThrow());
+    }
+}

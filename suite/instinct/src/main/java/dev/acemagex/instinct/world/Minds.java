@@ -69,6 +69,8 @@ public final class Minds {
     private final List<Mob> arrived = new ArrayList<>();
 
     final Supplier<AttachmentType<Look>> looks;
+    /** For those who look on. */
+    public final Shows shows = new Shows(this);
 
     public Minds(final Supplier<AttachmentType<Kept>> kept, final Supplier<AttachmentType<Look>> looks) {
         this.kept = kept;

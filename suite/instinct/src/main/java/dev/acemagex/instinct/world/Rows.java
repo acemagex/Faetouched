@@ -153,6 +153,7 @@ final class Rows {
         rows.put("throw", this::flung);
         rows.put("throw-aslant", this::flungAslant);
         rows.put("cost", this::cost);
+        new ShowRows(this, minds).into(rows);
     }
 
     void register(final IEventBus game) {
@@ -183,14 +184,14 @@ final class Rows {
         }
     }
 
-    private static void check(final boolean right, final Supplier<String> why) {
+    static void check(final boolean right, final Supplier<String> why) {
         if (!right) throw new Failed(why.get());
     }
 
     private record Stage(String what, int timeout, BooleanSupplier until, Runnable then) {
     }
 
-    private static final class Script {
+    static final class Script {
         final String row;
         final Plot plot;
         final Deque<Stage> stages = new ArrayDeque<>();
@@ -252,7 +253,7 @@ final class Rows {
     }
 
     /** A strip of stone in the air, its chunks kept loaded, and who stands on it. */
-    private final class Plot {
+    final class Plot {
         final ServerLevel level;
         final BlockPos origin;
         final List<ChunkPos> chunks = new ArrayList<>();
@@ -352,7 +353,7 @@ final class Rows {
         }
     }
 
-    private Life life(final Mob mob) {
+    Life life(final Mob mob) {
         final Life l = minds.of(mob);
         if (l == null) throw new Failed(mob.getType().toShortString() + " has no mind");
         return l;

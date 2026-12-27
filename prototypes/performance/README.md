@@ -88,6 +88,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
 | `allocations.txt` | nothing: Java's flight recorder counts who asks for memory over new land, known land and standing still. Then `JfrReport.java <file> alloc` |
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
+| `instinct-show.txt` | nothing timed: a picture of each layer of Instinct's debug view with shaders, and what looking on takes of the server |
 | `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, a forest, and the start of the flight |
 | `far-look.txt` | nothing timed: pictures of far land with and without shaders, the seam to the near land, a portal and the way back |
 | `far-trees.txt` | nothing timed: trees of four mods from one spot each, made far, near, and seen far |

@@ -95,7 +95,7 @@ const MUTANTS = [
     from: 'i < tree.states.size(); i++', to: 'i < 9; i++', expect: 'TroubleTest' },
   // ---- facts read as they are asked for ----
   { name: 'a fact is read again for every door', file: MIND,
-    from: 'readNow.add(name)) facts.put(', to: '(readNow.add(name) || true)) facts.put(', expect: 'SourceTest' },
+    from: 'readNow.add(name)) {', to: '(readNow.add(name) || true)) {', expect: 'SourceTest' },
   { name: 'a fact read is not rounded', file: MIND,
     from: 'facts.put(name, round(source.read(name)));', to: 'facts.put(name, source.read(name));', expect: 'SourceTest' },
   { name: 'a fact is read once in a life', file: MIND,

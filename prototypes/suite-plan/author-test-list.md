@@ -117,6 +117,18 @@ Run `/gobo new mypack:sparks`.
 
 Known: what isn't saved is lost if you close the game, or die, with the editor minimised.
 
+### TT. What the Leshy thinks (Instinct's debug view)
+
+On open ground, in creative. Run `/leshy spawn`.
+
+1. Look at it and press F7: its state and the reason for it stand over its head, and a panel at the left edge shows what it is waiting for, green where a part holds and red where not.
+2. Run `/instinct show senses`: rings on the ground show how far it senses you, and a green line the edge of its area.
+3. Go into survival and let it hunt you: the blue line is the way it follows, a pink arc a leap or a climb.
+4. Run `/instinct show pack` once its hounds are there: each one's part, its place, and whose turn it is.
+5. Press F7 on it again, or run `/instinct show off`: all of it is gone.
+
+Known: `~` before a value means that the Leshy hasn't looked lately, and `?` after it that it hasn't looked since you watch. All commands: `suite/instinct/docs/debug-view.md`.
+
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
