@@ -134,7 +134,7 @@ final class Aspects {
     static String cannot(final String name, final Object value, final Tree.Body body) {
         if (!KNOWN.containsKey(name)) return "\"" + name + "\" cannot be held in the game yet";
         if (name.equals("ways") && value instanceof List<?> l) for (final Object way : l) if (!WAYS.contains(way)) return "a creature cannot " + way + " in the game yet";
-        if (name.equals("ways") && body.way != null && value instanceof List<?> l) for (final Object way : l) if (!way.equals("walk")) return "a creature whose body file has a \"way\" cannot " + way + " yet";
+        if (name.equals("ways") && body.way != null && value instanceof List<?> l) for (final Object way : l) if (!way.equals("walk") && !body.moves.containsKey(String.valueOf(way))) return "a creature whose body file has a \"way\" needs a \"" + way + "\" in it to " + way;
         return null;
     }
 

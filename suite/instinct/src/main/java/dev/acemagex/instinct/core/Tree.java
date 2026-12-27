@@ -106,6 +106,8 @@ public final class Tree {
         public double[] front;
         /** It goes by Instinct's own way-finding, with these of its numbers given; null for by the game's. */
         public Map<String, Double> way;
+        /** The moves it has on such a way, "leap" and "climb", each with those of its numbers that are given. */
+        public Map<String, Map<String, Double>> moves = Map.of();
     }
 
     /** @param carries blocks a tick it takes the body straight ahead */

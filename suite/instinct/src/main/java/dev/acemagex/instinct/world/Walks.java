@@ -2,10 +2,14 @@ package dev.acemagex.instinct.world;
 
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.way.Body;
-import dev.acemagex.instinct.way.Follower;
 import dev.acemagex.instinct.way.Journey;
+import dev.acemagex.instinct.way.Leg;
+import dev.acemagex.instinct.way.Ways;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -17,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code go_to} for a creature whose body file has a {@code way}: by Instinct's own way-finding ({@link Journey}), which walks, wades
- * and drops. It moves the body itself, at the pace the state holds; what pushes the creature still does.
+ * and drops. It moves the body itself, at the pace the state holds; what pushes the creature still does. Where its way has a leap or
+ * a climb in it, it asks for that one ({@link Crossings}), and goes on by the same way once the tree has had it done.
  */
 final class Walks extends Tasks.Running {
     /** How many blocks ahead a corner is told of, where the body file does not say how far ahead it knows of a steep slope. */
@@ -25,6 +30,14 @@ final class Walks extends Tasks.Running {
     /** Motion upward from which on it was flung, and motion aside that says so of one in the air. */
     private static final double RISES = 0.05;
     private static final double PUSHED = 0.1;
+    /** The ways its {@code walk} stands for: what it needs nobody else for. */
+    private static final Set<String> AFOOT = Set.of("walk", "wade", "drop");
+    /** Ticks between two looks for a move, how many may be in vain from where that begins, and how many times one may be broken off, before it looks for a way without. */
+    private static final int LOOKS = 5;
+    private static final int TRIES = 5;
+    private static final int BREAKS = 2;
+    /** Ticks a move takes where the body file does not say. */
+    private static final double TAKES = 40;
 
     private String going = "looking";
     /** The last pace it held that is one to go at: standing, it looks for no way at another. Null for as fast as it can. */
@@ -42,6 +55,14 @@ final class Walks extends Tasks.Running {
     private Vec3 given = Vec3.ZERO;
     /** Something threw it into the air: until it lands it does not steer. */
     private boolean flung;
+    /** Whether somebody plays its kind's moves. */
+    private boolean plays;
+    /** The move it last looked for, when, and how many looks were in vain; what it was offered, and how many in a row were broken off. */
+    @Nullable private Leg move;
+    private int looked;
+    private int vain;
+    @Nullable private Crossings.Offer offer;
+    private int broken;
 
     Walks(final Life life, final Tree.TaskSpec spec) {
         super(life, spec);
@@ -64,7 +85,35 @@ final class Walks extends Tasks.Running {
     @Override
     void pause(final boolean on) {
         waits = on;
-        stop(); // it may stand elsewhere when it goes on
+        if (offer == null || !offer.begun || journey == null) {
+            stop(); // it may stand elsewhere when it goes on
+            going = "looking";
+            return;
+        }
+        given = Vec3.ZERO;
+        if (on) return; // it waits for the move of its own way
+        final Crossings.Offer was = offer;
+        offer = null;
+        move = null;
+        if (was.done) {
+            broken = 0;
+            journey.crossed();
+            given = life.mob.getDeltaMovement().multiply(1, 0, 1); // the move's last step: nobody pushed it
+            return;
+        }
+        if (++broken < BREAKS) {
+            stop();
+            going = "looking";
+        } else refuses();
+    }
+
+    /** Nothing comes of the move it has before it: it looks for a way without. */
+    private void refuses() {
+        broken = 0;
+        move = null;
+        final Vec3 to = life.where(settings.get("to"));
+        if (to == null) stop();
+        else journey.refuses(life.mob.getX(), life.mob.getZ(), goal(to));
         going = "looking";
     }
 
@@ -74,6 +123,9 @@ final class Walks extends Tasks.Running {
         journey = null;
         given = Vec3.ZERO;
         flung = false;
+        offer = null;
+        move = null;
+        life.thinks = -999; // nor does whoever goes somewhere next go on with this one's look
     }
 
     @Override
@@ -99,9 +151,11 @@ final class Walks extends Tasks.Running {
         final Object held = life.held("pace");
         if (held == null) pace = null;
         else if (life.grown.tree().body.paces.getOrDefault(String.valueOf(held), 0.0) > 0) pace = String.valueOf(held);
-        journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, new Journey.Goal(to.x, to.y, to.z, life.number(settings.get("within"), 2), pace, life.keepsTo()));
+        journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, goal(to));
         going = journey.now().name().toLowerCase(Locale.ROOT);
         if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
+        if (!stands) life.thinks = life.thinks == life.age - 1 ? life.age : life.thinks; // no move begins in the air: its look waits
+        else if (asks()) return null;
         life.steered = life.age;
         life.heading = (float) journey.yaw();
         final double way = Math.toRadians(journey.course());
@@ -109,6 +163,49 @@ final class Walks extends Tasks.Running {
         // what is set before a creature moves is how far it goes in the tick: drag comes after
         mob.setDeltaMovement(given.x + push.x, push.y, given.z + push.z);
         return null;
+    }
+
+    private Journey.Goal goal(final Vec3 to) {
+        return new Journey.Goal(to.x, to.y, to.z, life.number(settings.get("within"), 2), pace, life.keepsTo(), ways());
+    }
+
+    /** The ways it may go now, or null for one whose body has no moves: all it has then. */
+    @Nullable
+    private Set<String> ways() {
+        final Set<String> moves = life.grown.tree().body.moves.keySet();
+        if (!plays || moves.isEmpty()) return null;
+        final Set<String> out = new HashSet<>(AFOOT);
+        if (life.held("ways") instanceof List<?> held) for (final String m : moves) if (held.contains(m)) out.add(m);
+        return out;
+    }
+
+    /**
+     * Has the next move of its way looked for by who plays it: as it comes to that, so that it may go into it without a stop, and
+     * where that begins. What is offered the tree takes or leaves in this very tick. Gives whether it is to stand meanwhile.
+     */
+    private boolean asks() {
+        final Leg next = journey.move();
+        if (next == null) {
+            move = null;
+            return false;
+        }
+        final boolean goesOn = move != null && life.thinks == life.age - 1;
+        if (move == null) {
+            looked = life.age - LOOKS;
+            vain = 0;
+        }
+        move = next;
+        if (!goesOn && life.age - looked < LOOKS) return false;
+        offer = life.offer = Crossings.look(life, new Vec3(next.x1(), next.y1(), next.z1()), journey.toMove(), next.way().name);
+        if (life.thinks == life.age) return life.stands;
+        looked = life.age;
+        // one that is offered and not taken is in vain too
+        if (journey.ready() && ++vain > TRIES) {
+            offer = life.offer = null;
+            refuses();
+            return true;
+        }
+        return false;
     }
 
     /** Its motion without what is left of its own steps. */
@@ -139,7 +236,15 @@ final class Walks extends Tasks.Running {
         final double w = Math.round(box.getXsize() * 1000) / 1000.0;
         final double h = Math.round(box.getYsize() * 1000) / 1000.0;
         final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
-        if (journey != null && grown == life.grown && w == wide && h == high && s == step && share == Settings.precision()) return;
+        final boolean p = Crossings.known(life);
+        final boolean same = journey != null && grown == life.grown && w == wide && s == step && share == Settings.precision() && p == plays;
+        if (same && h == high) return;
+        if (same) { // it only stoops, or gets up: its way is the same while there is room over that
+            high = h;
+            body = body(life, w, h, s, share, p);
+            journey.wears(body);
+            return;
+        }
         if (journey != null) journey.stop();
         if (grown != life.grown) pace = null; // which may have no pace of that name
         grown = life.grown;
@@ -147,11 +252,12 @@ final class Walks extends Tasks.Running {
         high = h;
         step = s;
         share = Settings.precision();
-        final Body now = body(life, w, h, s, share);
-        body = now;
-        journey = new Journey(now, (ask, x, y, z) -> {
+        plays = p;
+        body = body(life, w, h, s, share, p);
+        journey = new Journey(body, (ask, x, y, z) -> {
             life.looks++;
             final Notes notes = life.notes;
+            final Body now = body;
             final Finder.Seek look = life.finder.seek(life.level(), now, ask, x, y, z, 1, life::far, Notes.trace(notes, ask, now));
             if (notes != null) notes.begins(look, life.looks, now, ask.area());
             return look;
@@ -170,8 +276,8 @@ final class Walks extends Tasks.Running {
         return body;
     }
 
-    /** The body of a creature in such a box, as its file says and the server leaves it. */
-    private static Body body(final Life life, final double w, final double h, final double s, final double share) {
+    /** The body of a creature in such a box, as its file says and the server leaves it. Moves it has only where somebody plays them. */
+    private static Body body(final Life life, final double w, final double h, final double s, final double share, final boolean plays) {
         final Tree.Body file = life.grown.tree().body;
         final Body.Maker m = Body.walker(life.mob.getType().toShortString(), w).step(s).steep(life.steep(), Double.MAX_VALUE);
         for (final Map.Entry<String, Double> p : file.paces.entrySet()) if (p.getValue() > 0) m.pace(p.getKey(), p.getValue(), h);
@@ -182,6 +288,18 @@ final class Walks extends Tasks.Running {
         if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
         if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());
         if (file.way.containsKey("eager")) m.eager(file.way.get("eager"));
+        for (final Map.Entry<String, Map<String, Double>> e : file.moves.entrySet()) {
+            if (!plays) break;
+            final Map<String, Double> n = e.getValue();
+            final double ticks = n.getOrDefault("ticks", TAKES);
+            if (e.getKey().equals("climb")) {
+                m.way(new Ways.Climb(n.get("up"), ticks));
+                continue;
+            }
+            final double run = n.getOrDefault("run", 0.0);
+            final double each = n.getOrDefault("ticks_a_block", 0.0);
+            m.way(new Ways.Leap(n.getOrDefault("near", 1.0), n.get("far"), n.getOrDefault("up", 0.0), n.getOrDefault("down", 0.0), run, run, n.getOrDefault("high", h), (far, up) -> ticks + each * far));
+        }
         return m.share(share).done();
     }
 }

@@ -18,6 +18,11 @@ public abstract class Way {
         this.dear = dear;
     }
 
+    /** How many blocks before the place it leads from the body stands as it begins: its run-up. Only for a crossing. */
+    double begins() {
+        return 0;
+    }
+
     /** Offers every place this way leads to from here ({@link Here#offer}). */
     protected abstract void look(Here here);
 
