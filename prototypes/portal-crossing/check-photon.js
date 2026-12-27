@@ -38,7 +38,7 @@ function judge(on, off) {
   say(seen(on.crossed, N), 'fix on: after a walk through the portal the same effect goes on and is seen', on.crossed);
   const e = on.ended;
   say(e && e.client === O && e.held > 0 && e.left === 0 && e.own > 0, 'fix on: a world that ends takes its effects along, and only its own', e);
-  const errors = Object.values(on).reduce((n, r) => n + (r.glErrors || 0), 0);
+  const errors = Object.entries(on).reduce((n, [k, r]) => n + (/-shaders$/.test(k) ? 0 : r.glErrors || 0), 0);
   say(Object.keys(on).length && errors === 0, `fix on: OpenGL refused nothing (${errors} errors)`, on.own);
   return out;
 }
@@ -70,6 +70,7 @@ function selfTest() {
   t('the player\'s own were taken too', (a) => { a.ended.own = 0; }, 1);
   t('nothing was there to take', (a) => { a.ended.held = 0; }, 1);
   t('a refused copy', (a) => { a.wall.glErrors = 12; }, 1);
+  t('shader pictures are not judged', (a) => { a['behind-shaders'] = r({ middle: 20, glErrors: 1 }); }, 0);
   t('a part is missing', (a) => { delete a.behind; }, 1);
   process.exit(bad ? 1 : 0);
 }
@@ -83,7 +84,9 @@ function main() {
   const failed = logs.map((t) => (t.match(/STEP FAILED/g) || []).length), over = logs.map((t) => t.includes('scene over'));
   all.push({ ok: !failed.some(Boolean) && over.every(Boolean), name: 'every scene was played to its end and no step failed', row: `${failed} / ${over}` });
   for (const x of all) console.log(x.ok ? 'PASS' : 'FAIL', x.name, '|', x.row);
-  // not judged: whether this graphics driver refuses Photon's own copies
+  // not judged: the fix promises nothing about shader packs
+  for (const [k, r] of Object.entries(on).filter(([n]) => /-shaders$/.test(n))) console.log('LOOK', k, Math.abs(r.middle) < NOTHING ? 'nothing seen' : r.middle > SEEN ? 'seen' : 'unclear', '|', JSON.stringify(r));
+  // nor whether this graphics driver refuses Photon's own copies
   console.log('OpenGL errors with the fix off:', Object.entries(off).map(([k, r]) => `${k} ${r.glErrors}`).join(', '));
   const wrong = all.filter((x) => !x.ok).length;
   console.log(wrong ? `NOT PASSED: ${wrong} of ${all.length}` : `ALL ${all.length} PASSED`);

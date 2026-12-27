@@ -88,6 +88,9 @@ final class PhotonScene {
         cross.client(() -> other.destroy(true));
         part("behind", () -> dot(own(), 0.5, 7.5, 2));
         crossing();
+        cross.walk(180, 45);
+        cross.home(); // for the view: towards the portal again
+        underShaders();
         ended();
     }
 
@@ -100,9 +103,31 @@ final class PhotonScene {
         picturesOf("crossed");
     }
 
+    /** The same with the pack's shader pack, under which Immersive Portals draws portals another way. Only looked at, not judged. */
+    private void underShaders() {
+        cross.client(() -> shaders(true));
+        cross.ticks(100);
+        part("own-shaders", () -> dot(own(), 0.5, 3.5, 1));
+        part("through-shaders", () -> dot(nether(), 0.5, 7.5, 2));
+        part("behind-shaders", () -> dot(own(), 0.5, 7.5, 2));
+        cross.client(() -> shaders(false));
+        cross.ticks(40);
+    }
+
+    /** By name, so that the test mod also loads without Iris. */
+    private static void shaders(final boolean on) {
+        try {
+            final Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            final Object iris = api.getMethod("getInstance").invoke(null), config = api.getMethod("getConfig").invoke(iris);
+            Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(config, on);
+            if ((boolean) api.getMethod("isShaderPackInUse").invoke(iris) != on) throw new IllegalStateException("the shader pack is not " + (on ? "on" : "off"));
+        } catch (final ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** The far world ends while the player is at home: its effects are gone from the engine, the player's own stay. */
     private void ended() {
-        cross.walk(180, 45);
         final int[] counted = new int[2];
         cross.client(() -> {
             playing = dot(nether(), 0.5, 7.5, 2);

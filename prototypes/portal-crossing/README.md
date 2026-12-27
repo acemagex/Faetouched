@@ -32,7 +32,7 @@ A hidden client walks, rides and throws things through a portal of Immersive Por
 
 ## Photon's effects beside portals
 
-`node prototypes/portal-crossing/run.js --scenes photon`, two clients of about two minutes, for the fix `immersive_portals_photon`. The effect is one still green spot, photographed with it and just after it has ended; only the difference counts. The pictures are kept in the run's `shots/`. Each part fails when:
+`node prototypes/portal-crossing/run.js --scenes photon`, two clients of two to three minutes and a heap of 3 GB, for the fix `immersive_portals_photon`. The effect is one still green spot, photographed with it and just after it has ended; only the difference counts. The pictures are kept in the run's `shots/`. Each part fails when:
 
 - **The fault** (fix off): a spot before the player or beyond a portal is seen, so there was nothing to mend.
 - **Seen, and through a portal** (fix on): the same spots are not seen.
@@ -43,4 +43,8 @@ A hidden client walks, rides and throws things through a portal of Immersive Por
 - **Crossed:** the player walks through, and the same effect is gone or not seen.
 - **A world that ends:** the client is told the nether is gone, and the engine still holds its effects, or has lost the player's own.
 
-It also counts what OpenGL refuses, and says it for the run without the fix. Not tried: two other worlds near a portal at once, shader packs, another graphics card.
+It also counts what OpenGL refuses, and says it for the run without the fix.
+
+**With the pack's shaders** (Iris and the shader pack chosen in the pack) the first client takes three pictures more: before the player, through the portal, behind it. The judge says what they show and passes no judgement, since the fix promises nothing there.
+
+Not tried: two other worlds near a portal at once, another graphics card.

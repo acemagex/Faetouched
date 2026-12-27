@@ -28,7 +28,7 @@ const game = path.join(work, 'game');
 const scenes = argv.includes('--scenes') ? argv[argv.indexOf('--scenes') + 1] : '';
 if (!['', 'stint', 'photon'].includes(scenes)) env.fail('--scenes wants stint or photon');
 const onlyStint = scenes === 'stint', photon = scenes === 'photon';
-const NEEDS_GB = 7.5; // 2 of heap, about 1.5 beside it, 4 to spare
+const NEEDS_GB = 7.5; // 2 of heap (3 with the shader pack), about 1.5 beside it, the rest to spare
 const MINUTES = 7;
 const slash = (p) => p.split(path.sep).join('/');
 
@@ -51,6 +51,7 @@ const jars = {
 for (const j of Object.values(jars)) if (j && !fs.existsSync(j)) env.fail('no such jar: ' + j);
 const fromPack = ['immersive_portals-', 'cloth-config-', 'sodium-neoforge-'].map(packJar);
 const photonJars = ['photon-neoforge-', 'ldlib2-neoforge-'].map(packJar);
+const iris = photon ? [packJar('iris-neoforge-')] : [];
 
 function build() {
   const artifacts = path.join(env.main, 'suite/heddle/build/moddev/artifacts');
@@ -94,8 +95,15 @@ function prepare(mods) {
   fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true',
     'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:5', 'maxFps:60', ''].join('\n'));
   fs.writeFileSync(path.join(game, 'config/immersive_portals.json'), JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2));
-  // the pack's own choice of how effects are laid over the picture
-  if (photon) fs.copyFileSync(path.join(env.main, 'minecraft/config/photon-client.toml'), path.join(game, 'config/photon-client.toml'));
+  if (!photon) return;
+  // the pack's own choice of how effects are laid over the picture, and its shader pack, off until the scene switches it on
+  const pack = path.join(env.main, 'minecraft');
+  fs.copyFileSync(path.join(pack, 'config/photon-client.toml'), path.join(game, 'config/photon-client.toml'));
+  const set = fs.readFileSync(path.join(pack, 'config/iris.properties'), 'utf8'), chosen = (/^shaderPack=(.+)$/m.exec(set) || [])[1];
+  if (!chosen || !fs.existsSync(path.join(pack, 'shaderpacks', chosen.trim()))) env.fail('the pack has no shader pack chosen');
+  fs.writeFileSync(path.join(game, 'config/iris.properties'), set.replace(/^enableShaders=.*$/m, 'enableShaders=false'));
+  fs.mkdirSync(path.join(game, 'shaderpacks'), { recursive: true });
+  for (const f of [chosen.trim(), chosen.trim() + '.txt']) if (fs.existsSync(path.join(pack, 'shaderpacks', f))) fs.copyFileSync(path.join(pack, 'shaderpacks', f), path.join(game, 'shaderpacks', f));
 }
 
 /** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
@@ -119,7 +127,7 @@ function commandLine(label, props) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx2g', '-Dportalcross.run=' + label, '-Dstint.test=true', ...props, ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx' + (photon ? 3 : 2) + 'g', '-Dportalcross.run=' + label, '-Dstint.test=true', ...props, ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'PortalTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -161,7 +169,7 @@ async function play(label, mods, props) {
   const test = build();
   if (argv[0] === 'build') return;
   if (photon) {
-    const mods = [...fromPack, ...photonJars, jars.fixes, test], scene = '-Dportalcross.scenes=photon';
+    const mods = [...fromPack, ...photonJars, ...iris, jars.fixes, test], scene = '-Dportalcross.scenes=photon';
     const on = await play('photon-on', mods, [scene]);
     const off = await play('photon-off', mods, [scene, '-Dportalcross.short=true', '-Dfaetouched.fixes.immersive_portals_photon=false']);
     process.exitCode = spawnSync(process.execPath, [path.join(__dirname, 'check-photon.js'), on, off], { stdio: 'inherit' }).status;
