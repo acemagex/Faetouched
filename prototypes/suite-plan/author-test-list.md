@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.29.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.11.0, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.29.1, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.29.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.19.0, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.29.1, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -128,6 +128,17 @@ On open ground, in creative. Run `/leshy spawn`.
 5. Press F7 on it again, or run `/instinct show off`: all of it is gone.
 
 Known: `~` before a value means that the Leshy hasn't looked lately, and `?` after it that it hasn't looked since you watch. All commands: `suite/instinct/docs/debug-view.md`.
+
+### UU. The Leshy keeps to its land (Instinct)
+
+On open ground, in survival. Run `/leshy spawn`. With `/instinct show senses` (pass TT) a green line marks the edge of its land.
+
+1. Let it hunt you and run more than 48 blocks from where it stood: it stops at the edge and never crosses it, though it sees you.
+2. Build a roof high over a place in its land and stand under it: it still hunts you.
+3. Go into a cave more than 15 blocks under open ground in its land: it leaves you be.
+4. Out of its land run `/leshy come`, and once it is there `/leshy stay`: it comes, stands a while, then strolls home by itself.
+
+Known: one that stood in your world before this version measures its land the first time it loads again.
 
 ### The Magic tab in the visualizer (B-234)
 
