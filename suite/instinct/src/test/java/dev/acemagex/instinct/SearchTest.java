@@ -281,6 +281,18 @@ class SearchTest {
     }
 
     @Test
+    void onAShoalThatItCannotLeaveItKeepsOutOfTheDeepWaterInIt() {
+        // two bars with a trench between them that is a block deeper; the way round that is long, and no shore is near
+        final Lands.Drawn bars = lake((x, z) -> x >= 10 && x < 34 && z >= 18 && z < 27 ? z == 22 && x < 31 ? 2 : 1 : 4);
+        final Search s = new Search(map(bars), MAN, new Search.Ask(11.5, GROUND - 1, 19.5, 11.5, GROUND, 40.5));
+        while (s.work(5) != Search.Now.DONE) assertEquals(0, under(s.route()), "it sets out through the trench: " + s.route().legs());
+        final Route r = s.route();
+        assertTrue(r.why() == Route.Why.TOO_FAR && !r.adrift(), "it is told " + r.why());
+        assertEquals(0, under(r), r.legs().toString());
+        assertTrue(last(r).z1() > 26, "it goes round, as near to its goal as it can: " + r.legs());
+    }
+
+    @Test
     void outOfAPoolWithSteepBanksItClimbsAndNeverLeaps() {
         final Lands.Drawn pool = lake((x, z) -> x >= 20 && x < 28 && z >= 20 && z < 28 ? 3 : 0);
         final Route none = out(pool, MAN, 24.5, 24.5, 40.5, 24.5);

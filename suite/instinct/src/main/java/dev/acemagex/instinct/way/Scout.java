@@ -23,7 +23,7 @@ public final class Scout {
     /** How much was known as it last asked what is; and the tick of its last turn. */
     private int heard = -1;
     private int had;
-    /** Whether the others know that it takes long. */
+    /** Whether the others know that it takes long: never without a kind. */
     private boolean told;
     /** Whom it waits for, and the tick in which it looked for one. */
     private Scout leader;
@@ -56,6 +56,11 @@ public final class Scout {
         }
         final Search.Now now = search.work(places);
         looked = search.looked();
+        kind = kind == null ? null : search.kind();
+        if (told && kind == null) { // it goes on through deep water, where no other may follow: nobody waits for that
+            told = false;
+            reaches.ends(this);
+        }
         if (now == Search.Now.DONE) {
             route = search.route();
             reaches.keeps(search.reach());

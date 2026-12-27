@@ -540,6 +540,7 @@ public final class Search {
     /** All that it can come to lies in water, amid deeper water: it is on a shoal, and looks for a way off that. False for any other. */
     private boolean strands() {
         if (sweep.adrift || ashore || !sweep.deeper) return false;
+        stays = straight(best, Integer.MAX_VALUE);
         drifts = sweep.adrift = true;
         bears = BEARS;
         bestOff = WET; // only for dry land does it leave the place there that lies nearest to its goal
@@ -553,7 +554,7 @@ public final class Search {
     /** No way leads there: the best is the nearest place that was come to; or, for one in deep water, the one where it is soonest out of that. */
     private void ends() {
         if (sweep.adrift && !out) {
-            if (bestOff == Double.MAX_VALUE) {
+            if (stays == null) {
                 nowhere(Route.Why.ADRIFT);
                 return;
             }
@@ -580,7 +581,7 @@ public final class Search {
     private void begins(final int end, final Route.Why said) {
         why = said;
         last = end;
-        pull = straight(end, Integer.MAX_VALUE);
+        pull = stays != null && !sweep.adrift ? stays : straight(end, Integer.MAX_VALUE);
         stage = Stage.PULL;
     }
 
@@ -596,6 +597,8 @@ public final class Search {
     private boolean out;
     private double bears = Double.MAX_VALUE;
     private boolean ashore;
+    /** For one on a shoal: the way to where it stays on that, as it was before deep water was open to it. A cheaper one may lead through that since. */
+    private Straight stays;
 
     /** Called by what looks about: the map ends there, or the land that is loaded does. */
     void ends(final boolean notLoaded) {
@@ -736,12 +739,13 @@ public final class Search {
     }
 
     /**
-     * The route: as found once it is done, before that the first steps towards the nearest place so far. These it pulls straight in
+     * The route: as found once it is done, before that the first steps towards the nearest place so far, but none through deep water
+     * while no way out of that is known. These it pulls straight in
      * this call, beside any budget: about what the largest single thing in {@link #work} costs. So ask when it is to set out, not every tick.
      */
     public Route route() {
         if (stage == Stage.DONE) return route;
-        if (first < 0) return new Route(List.of(), Route.Why.LOOKING, 0, looked, false);
+        if (first < 0 || sweep.adrift && !out) return new Route(List.of(), Route.Why.LOOKING, 0, looked, false);
         final int waits = sweep.wants;
         final Straight s = straight(best, SO_FAR);
         while (!s.done()) {
