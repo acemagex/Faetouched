@@ -72,7 +72,7 @@ relates_to:
 
 ## Its Own Way (Built)
 
-It finds its way by [Instinct's own way-finding](../../../suite/instinct/docs/way-finding-walk.md), not the game's. **The author's word, 2026-12-27:** "Yes, new rules", for this way-finding together with two changed rules. The hounds stay with the game's ("Fix the pond first").
+It finds its way by [Instinct's own way-finding](../../../suite/instinct/docs/way-finding-walk.md), not the game's. **The author's word, 2026-12-27:** "Yes, new rules", for this way-finding together with two changed rules. The hounds go [by it too](hunting-together.md#the-hound).
 
 - **It jogs and sprints along a bend.** On a way of its own it faces along the way, not at whom it goes to. So it takes a faster pace while they are less than 90 degrees off, and falls back to a walk beyond 100. Straight at them within 3 degrees (called) or 15 (hunting) was the rule before, and kept it at a walk.
 - **It steps down two blocks at the most.** From three it lands hard, in a clip of 32 ticks, and sets off anew.

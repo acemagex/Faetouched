@@ -12,7 +12,7 @@ How a creature behaves, written as a file of states: what it knows, what it does
 - **the log**: why each change happened and what was refused, in sentences, enough to play the run again;
 - **stories**: tests of a creature in text. Two whole creatures, a hunter and a wisp, are its test creatures (`src/test/resources/creatures/`).
 
-**Way-finding** (`way`) finds a way for a body of any size over a map of floors, caves too, and takes the body along it: walking, wading, dropping, climbing, leaping. In the game a creature goes by it whose body file says so, as one of the pack's does ([docs/way-finding-walk.md](docs/way-finding-walk.md)).
+**Way-finding** (`way`) finds a way for a body of any size over a map of floors, caves too, and takes the body along it: walking, wading, dropping, climbing, leaping. In the game a creature goes by it whose body file says so, as two of the pack's do ([docs/way-finding-walk.md](docs/way-finding-walk.md)).
 
 It agrees with the trial it replaces (`prototypes/state-tree/`): every story's log is the trial's line for line, and the random run finds what the trial's found, draw for draw (`AgreementTest`; `node tools/instinct-compare.js` keeps the trial's in the test resources).
 

@@ -19,7 +19,7 @@ depends_on:
 
 # Going by Its Own Way-finding
 
-A creature whose body file has a `way` ([data formats](data-formats.md#the-body)) does its `go_to` by Instinct's own [way-finding](way-finding.md), and not by the game's. **Of the pack's creatures the Leshy has one** ([since 2026-12-27, with its figures](../../../knowledge/world/creatures/leshy-design.md#its-own-way-built)), and so does the rows' test creature. The hounds do not: [deep water](not-built.md#the-way-and-the-area) comes first. Every other creature goes as [the game page](in-the-game.md#tasks-and-aspects) says, and nothing here touches it.
+A creature whose body file has a `way` ([data formats](data-formats.md#the-body)) does its `go_to` by Instinct's own [way-finding](way-finding.md), and not by the game's. **Of the pack's creatures two have one:** the [Leshy](../../../knowledge/world/creatures/leshy-design.md#its-own-way-built) and its [hounds](../../../knowledge/world/creatures/hunting-together.md#the-hound). The rows' test creatures have one too. Every other creature goes as [the game page](in-the-game.md#tasks-and-aspects) says, and nothing here touches it.
 
 `way.Journey` holds the rules below and names no game class. `world.Walks` is the task in the game: it moves the creature.
 
@@ -109,7 +109,7 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 
 ## Along the bottom of deep water
 
-A creature that breathes water may go through it as today's hounds do: it sinks, and walks on the bottom. `dives` in its `way` says so, and how dear that is: with `4` a tick there counts four in shallow water, so it goes round a pond where the way round is not much longer, and through where it is. Its way may end down there, at whoever stands or swims in the water: under them, where they swim. It comes out at a bank that it can step up, climb, or jump up. **Without `dives` nothing changes:** it keeps out of water deeper than it wades. Nobody looks to its air, so only a creature that can stay under should have it. What one that dives finds out is told to others that dive, and to no one else.
+A creature that breathes water may go through it as the pack's hounds do: it sinks, and walks on the bottom. `dives` in its `way` says so, and how dear that is: with `4` a tick there counts four in shallow water, so it goes round a pond where the way round is not much longer, and through where it is. Its way may end down there, at whoever stands or swims in the water: under them, where they swim. It comes out at a bank that it can step up, climb, or jump up. **Without `dives` nothing changes:** it keeps out of water deeper than it wades. Nobody looks to its air, so only a creature that can stay under should have it. What one that dives finds out is told to others that dive, and to no one else.
 
 ## What it cannot do yet
 

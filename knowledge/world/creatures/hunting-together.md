@@ -3,7 +3,7 @@ title: "Hunting Together: Packs, Turns & the Hound"
 summary: How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 kind: spec
 status: draft
-updated: 2026-12-26
+updated: 2026-12-27
 date: 2026-12-24
 depends_on:
   - knowledge/world/creatures/leshy-design.md
@@ -122,6 +122,7 @@ The tree still decides what each creature does; the group only answers its quest
 
 - **Comes only to a Leshy's howl,** or by `/leshy hounds [count]` beside one, `/summon` and the test world; `/leshy alone` keeps a Leshy from howling. It never spawns naturally. Ordinary wolves don't change.
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
+- **Its way** is [Instinct's own](../../../suite/instinct/docs/way-finding-walk.md), not the game's: `way` in `hound.body.json`. It goes [along the bottom of deep water](../../../suite/instinct/docs/way-finding-walk.md#along-the-bottom-of-deep-water) where that is shorter. Measured on 13 trips over the pack's land, two rounds each: it reaches 12, as by the game's way-finding, in 62 seconds and not 76, and one at the bottom of a pond in 10.4 and not 13.4.
 - **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at, and goes on with that once the Leshy's gore is over.
 - **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. It guards 48 blocks round where it was put down.
 - **Tied to its leader:** 24 blocks off it leaves the hunt and goes back to it, and hunts on once it is within 16; with nobody to hunt, 14 blocks off.
@@ -144,7 +145,7 @@ Until the sound files exist, the group file names the game's own wolf sounds.
 
 ## Cost
 
-Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read only for a creature that could strike now. Each hound finds its own way; one shared map of arrows for the pack is the cure if the measurement asks for it.
+Speed comes first. The group thinks once for all its members, every 10 ticks, and only while it hunts. Openings are read only for a creature that could strike now. Each hound looks for a way by itself; one shared map of arrows for the pack is the cure if the measurement asks for it.
 
 **The measurement:** server time per tick of a Leshy and six hounds, beside the same seven creatures hunting with no group, in the same place, in one run.
 
