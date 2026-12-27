@@ -364,6 +364,14 @@ class JourneyTest {
         ready(w, 200);
         assertEquals(17, w.journey.toMove(), 0.2, w::at);
         assertTrue(w.trip.x < 8, w::at);
+        // one that comes from behind that stops there, and does not run past it first
+        final Walk from = new Walk(gap(0), frog(1.8, 17), 2.5, GROUND, 24.5, goal(40.5, 24.5, 2), AT_ONCE);
+        double most = 0;
+        for (int i = 0; i < 200 && !from.journey.ready(); i++) {
+            from.tick();
+            most = Math.max(most, from.trip.x);
+        }
+        assertTrue(from.journey.ready() && most < 8, "it came as far as " + most + ", " + from.at());
     }
 
     @Test
