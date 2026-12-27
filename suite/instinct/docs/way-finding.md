@@ -16,7 +16,7 @@ relates_to:
 
 # Way-finding
 
-The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **No creature of the pack uses it yet:** one does whose body file asks for it ([going by it](way-finding-walk.md)), and every other goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but for the cubes of a map, which are never changed once made.
+The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **One uses it whose body file asks for it,** of the pack's creatures the Leshy ([going by it](way-finding-walk.md)); every other goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but for the cubes of a map, which are never changed once made.
 
 ## The parts
 
