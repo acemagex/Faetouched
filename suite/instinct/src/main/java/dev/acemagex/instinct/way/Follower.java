@@ -600,10 +600,16 @@ public final class Follower {
         return Math.hypot(last.x1() - x, last.z1() - z) <= 1 && Math.abs(y - last.ground(last.far())) <= going.step;
     }
 
-    /** Whether it was thrown off the line of a jump or a fall, along which nobody looks at the ground, and cannot go straight to its end from where it is. */
+    /**
+     * Whether it was thrown off the line of a jump or a fall, between which and its end nobody looks at the ground. Not where it can go
+     * straight to that end, nor beside that line within a block of clear ground: a current or a crowd that pushes it there all the while
+     * would send it back for ever.
+     */
     private boolean astray(final Leg leg, final double x, final int y, final double z) {
         final double along = leg.along(x, z);
-        return Math.hypot(leg.x(along) - x, leg.z(along) - z) > THERE && !(straight(x, y, z, leg.x1(), leg.z1(), false) && level(leg, leg.far()));
+        final double off = Math.hypot(leg.x(along) - x, leg.z(along) - z);
+        if (off <= THERE || straight(x, y, z, leg.x1(), leg.z1(), false) && level(leg, leg.far())) return false;
+        return !(along > 0 && off <= 1 && straight(x, y, z, leg.x(along), leg.z(along), false));
     }
 
     /** Off an edge: straight to where it lands, all the way down. */

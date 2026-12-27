@@ -890,6 +890,46 @@ class JourneyTest {
         }
     }
 
+    /** Ground that rises or falls by a block at x 24. */
+    private static Lands.Drawn ledge(final int up) {
+        return flat((x, y, z) -> x < 24 ? 9 : y < GROUND + up ? Floors.SOLID : Lands.AIR);
+    }
+
+    @Test
+    void whatPushesItAsideAllTheWhileKeepsItFromNoJumpOrFall() {
+        for (final int up : new int[] {1, -1}) {
+            final Walk w = new Walk(ledge(up), SearchTest.COMMON, 18.5, GROUND, 24.5, new Journey.Goal(32.5, GROUND + up, 24.5, 1, "walk"), AT_ONCE);
+            while (w.journey.now() != Journey.Now.ARRIVED && w.ticks < 600) {
+                w.tick();
+                if (w.trip.x > 21 && w.trip.x < 25.5 && !w.trip.hits(w.trip.x, w.trip.y, w.trip.z + 0.09)) w.trip.z += 0.09; // one that leans on it
+            }
+            assertEquals(Journey.Now.ARRIVED, w.journey.now(), "leaned on, " + up + ": " + w.at());
+        }
+        for (final int deep : new int[] {1, 4}) { // a current along the bank
+            final Lands.Drawn pool = flat((x, y, z) -> x >= 12 && x < 22 && z >= 8 && z < 60 && y < GROUND && y >= GROUND - deep ? Floors.WATER : 9);
+            final Walk w = new Walk(pool, SearchTest.COMMON, 19.5, GROUND - deep, 20.5, goal(36.5, 24.5, 0.5), AT_ONCE);
+            w.soaked = true;
+            w.bottom = GROUND - deep;
+            while (w.trip.y < GROUND - 0.01 && w.ticks < 300) {
+                w.tick();
+                if (w.trip.y < GROUND - 0.1 && !w.trip.hits(w.trip.x, w.trip.y, w.trip.z + 0.07)) w.trip.z += 0.07;
+            }
+            assertTrue(w.ticks < 150, "in water " + deep + " deep: " + w.at());
+        }
+    }
+
+    @Test
+    void thrownBackFromAJumpOrAFallItGoesThereAgain() {
+        for (final int up : new int[] {1, -1}) for (final double[] by : new double[][] {{-1.2, 0}, {-0.9, 0.8}, {0, 0.8}}) {
+            final Walk w = new Walk(ledge(up), SearchTest.COMMON, 18.5, GROUND, 24.5, new Journey.Goal(32.5, GROUND + up, 24.5, 1, "run"), AT_ONCE);
+            while (w.ticks < 300 && (w.journey.at() < 0 || w.journey.legs().get(w.journey.at()).way().foot)) w.tick();
+            w.trip.x += by[0];
+            w.trip.z += by[1];
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 300), w.at());
+            assertEquals(1, w.looks.size(), "thrown by " + by[0] + " " + by[1] + " it looked for another way: " + w.at());
+        }
+    }
+
     @Test
     void whereTheLedgeGrowsBeforeItItGoesAnotherWay() {
         // the ledge ends at z 34, and level ground leads up to it there by a slab
