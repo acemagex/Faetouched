@@ -6,6 +6,7 @@
 //   --fixes <jar> --heddle <jar> --stint <jar>   default: this checkout's own build
 //   --stint-before <jar>                         a Stint that still forgets a player at a crossing, to show that fault (a third client)
 //   --scenes stint                               only the crossing beside a stint, with the fix on
+//   --scenes photon                              Photon's effects beside portals, with immersive_portals_photon on and off (check-photon.js)
 //   --work <folder>                              results and the small game folder (default ~/faetouched-portal-crossing)
 //
 // The clients need a turn of the whole computer:
@@ -24,7 +25,9 @@ const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : 
 const work = option('work') || path.join(os.homedir(), 'faetouched-portal-crossing');
 if (path.resolve(work).startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const game = path.join(work, 'game');
-const onlyStint = /^stint$/.test(argv[argv.indexOf('--scenes') + 1] || '') && argv.includes('--scenes');
+const scenes = argv.includes('--scenes') ? argv[argv.indexOf('--scenes') + 1] : '';
+if (!['', 'stint', 'photon'].includes(scenes)) env.fail('--scenes wants stint or photon');
+const onlyStint = scenes === 'stint', photon = scenes === 'photon';
 const NEEDS_GB = 7.5; // 2 of heap, about 1.5 beside it, 4 to spare
 const MINUTES = 7;
 const slash = (p) => p.split(path.sep).join('/');
@@ -33,25 +36,33 @@ function built(folder, name) {
   const version = /^mod_version=(.+)$/m.exec(fs.readFileSync(path.join(env.repo, folder, 'gradle.properties'), 'utf8'))[1].trim();
   return path.join(env.repo, folder, 'build/libs', `${name}-${version}.jar`);
 }
-const jars = {
-  fixes: option('fixes') || built('fixes', 'faetouched_fixes'),
-  heddle: option('heddle') || built('suite/heddle', 'heddle'),
-  stint: option('stint') || built('suite/stint', 'stint'),
-  before: option('stint-before'),
-};
-for (const j of Object.values(jars)) if (j && !fs.existsSync(j)) env.fail('no such jar: ' + j);
 function packJar(start) {
   const hit = fs.readdirSync(path.join(env.main, 'minecraft/mods')).filter((f) => f.startsWith(start) && f.endsWith('.jar'));
   if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);
   return path.join(env.main, 'minecraft/mods', hit[0]);
 }
+// for Photon's scene our two mods are only compiled against, so the pack's own jars will do
+const jars = {
+  fixes: option('fixes') || built('fixes', 'faetouched_fixes'),
+  heddle: option('heddle') || (photon ? packJar('heddle-') : built('suite/heddle', 'heddle')),
+  stint: option('stint') || (photon ? packJar('stint-') : built('suite/stint', 'stint')),
+  before: option('stint-before'),
+};
+for (const j of Object.values(jars)) if (j && !fs.existsSync(j)) env.fail('no such jar: ' + j);
 const fromPack = ['immersive_portals-', 'cloth-config-', 'sodium-neoforge-'].map(packJar);
+const photonJars = ['photon-neoforge-', 'ldlib2-neoforge-'].map(packJar);
 
 function build() {
   const artifacts = path.join(env.main, 'suite/heddle/build/moddev/artifacts');
   const merged = fs.existsSync(artifacts) && fs.readdirSync(artifacts).find((f) => f.endsWith('-merged.jar'));
   if (!merged) env.fail(`no *-merged.jar in ${artifacts}: run "node tools/suite.js gradle :heddle:compileJava" in the main checkout first`);
-  const cp = [path.join(artifacts, merged), fromPack[0], jars.heddle, jars.stint];
+  // LDLib2 keeps libraries inside its jar, and its classes name them
+  const inner = path.join(work, 'inner');
+  fs.rmSync(inner, { recursive: true, force: true });
+  fs.mkdirSync(inner, { recursive: true });
+  for (const j of photonJars) spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', j, 'META-INF/jarjar'], { cwd: inner });
+  const nested = path.join(inner, 'META-INF/jarjar');
+  const cp = [path.join(artifacts, merged), fromPack[0], jars.heddle, jars.stint, ...photonJars, ...fs.readdirSync(nested).filter((f) => f.endsWith('.jar')).map((f) => path.join(nested, f))];
   const walk = (d) => {
     for (const e of fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []) {
       const p = path.join(d, e.name);
@@ -60,7 +71,7 @@ function build() {
     }
   };
   for (const d of ['org/lwjgl', 'org/slf4j', 'org/joml', 'it/unimi/dsi/fastutil', 'net/neoforged/bus', 'net/neoforged/fancymodloader', 'net/neoforged/mergetool', 'net/fabricmc/sponge-mixin',
-    'com/mojang/authlib', 'com/mojang/brigadier', 'com/mojang/datafixerupper', 'com/mojang/logging', 'io/netty', 'com/google/guava', 'com/google/code/gson', 'org/jetbrains']) walk(path.join(env.libraries, d));
+    'com/mojang/authlib', 'com/mojang/brigadier', 'com/mojang/datafixerupper', 'com/mojang/logging', 'io/netty', 'com/google/guava', 'com/google/code/gson', 'com/github/oshi', 'org/apache/maven', 'org/jetbrains']) walk(path.join(env.libraries, d));
   const out = path.join(work, 'classes'), src = path.join(__dirname, 'mod/src/portalcross'), args = path.join(work, 'javac.args'), jar = path.join(work, 'portalcross.jar');
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
@@ -83,6 +94,8 @@ function prepare(mods) {
   fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true',
     'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:5', 'maxFps:60', ''].join('\n'));
   fs.writeFileSync(path.join(game, 'config/immersive_portals.json'), JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2));
+  // the pack's own choice of how effects are laid over the picture
+  if (photon) fs.copyFileSync(path.join(env.main, 'minecraft/config/photon-client.toml'), path.join(game, 'config/photon-client.toml'));
 }
 
 /** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
@@ -137,7 +150,7 @@ async function play(label, mods, props) {
   clearInterval(guard);
   clearTimeout(limit);
   process.off('exit', end);
-  for (const f of ['logs/latest.log', 'logs/debug.log', 'crash-reports']) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
+  for (const f of ['logs/latest.log', 'logs/debug.log', 'crash-reports', 'shots']) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
   console.log(`${label}: exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}${fs.existsSync(path.join(out, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
   if (/author/.test(why)) process.exit(6);
   return out;
@@ -147,6 +160,13 @@ async function play(label, mods, props) {
   fs.mkdirSync(work, { recursive: true });
   const test = build();
   if (argv[0] === 'build') return;
+  if (photon) {
+    const mods = [...fromPack, ...photonJars, jars.fixes, test], scene = '-Dportalcross.scenes=photon';
+    const on = await play('photon-on', mods, [scene]);
+    const off = await play('photon-off', mods, [scene, '-Dportalcross.short=true', '-Dfaetouched.fixes.immersive_portals_photon=false']);
+    process.exitCode = spawnSync(process.execPath, [path.join(__dirname, 'check-photon.js'), on, off], { stdio: 'inherit' }).status;
+    return;
+  }
   const base = [...fromPack, jars.fixes, jars.heddle, test];
   const runs = [await play('on', [...base, jars.stint], onlyStint ? ['-Dportalcross.scenes=stint'] : [])];
   if (!onlyStint) runs.push(await play('off', [...base, jars.stint], ['-Dportalcross.scenes=events', '-Dfaetouched.fixes.immersive_portals_crossing_events=false']));
