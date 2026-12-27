@@ -562,12 +562,12 @@ public final class Search {
 
     /**
      * Whether going to a place of which its land says that leads over the edge of that, by what the edge lets pass, or under its floor. One
-     * who came from beyond either may go anywhere there, and once in not out again. Beyond the edge there is no floor: how high that
-     * land lies says nothing, and far out it is not even read.
+     * who came from beyond either may go anywhere there, and once in not out again. For one who began beyond the edge there is no floor
+     * out there: how high that land lies says nothing, and far out it is not even read.
      */
     private boolean leadsOut(final int from, final int px, final int py, final int pz, final int says) {
         final boolean over = (says & NEAR) == 0 && (sweep.inside ? sweep.strays(here.middle(x(from)), here.middle(z(from)), here.middle(px), py, here.middle(pz)) : (mark[from] & NEAR) != 0);
-        final boolean under = (says & ABOVE) == 0 && (mark[from] & (NEAR | ABOVE)) == (NEAR | ABOVE);
+        final boolean under = (says & ABOVE) == 0 && (mark[from] & ABOVE) != 0 && (sweep.inside || (mark[from] & NEAR) != 0);
         if (!over && !under) return false;
         sweep.out = true;
         return true;

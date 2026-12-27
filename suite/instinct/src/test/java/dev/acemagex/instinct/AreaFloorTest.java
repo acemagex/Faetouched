@@ -211,6 +211,24 @@ class AreaFloorTest {
         assertTrue(r.legs().stream().anyMatch(l -> Arrays.stream(l.under()).anyMatch(h -> h < (GROUND - 3) * 16)), "another way leads there");
     }
 
+    /** It begins inside, and a ledge toward home lifts it over the edge, which that lets pass. Behind it a shaft leads down under its floor: that holds it there all the same. */
+    @Test
+    void liftedOverTheEdgeItIsStillAboveItsFloor() {
+        final Lands.Drawn shaft = (x, y, z) -> {
+            if (x < 1 || z < 1 || z >= 47) return Floors.SOLID;
+            if (x < 15) return y < 4 ? Floors.SOLID : Lands.AIR;
+            if (z == 25 && (x <= 24 && y >= GROUND - 5 && y < GROUND - 2 || x == 24 && y >= GROUND - 5)) return Lands.AIR;
+            if (x >= 23 && x < 40 && (z == 24 || z == 26 || x == 23 || x == 39)) return y < GROUND + 7 ? Floors.SOLID : Lands.AIR;
+            return y < (x == 25 ? GROUND + 1 : GROUND) ? Floors.SOLID : Lands.AIR;
+        };
+        final Body falls = Body.walker("falls", 0.6).pace("run", 0.2, 1.95).step(1).drop(12).done();
+        final Search.Ask down = new Search.Ask(26.5, GROUND, 25.5, 10.5, 4, 25.5);
+        assertTrue(find(shaft, falls, down).found());
+        final Area area = new Area(10.5, 4, 25.5, 22.65, 3, Double.NaN).on(read(shaft, 48, 48, 10.5, 25.5, 22.65));
+        assertTrue(area.holds(26.5, GROUND, 25.5) && !area.near(25.5, GROUND + 1, 25.5) && area.near(24.5, GROUND - 5, 25.5), "the ledge alone is outside the edge");
+        assertEquals(Route.Why.KEPT_IN, find(shaft, falls, down.in(area)).why());
+    }
+
     /** The goal itself is just beyond, and a place that is near enough to it is not: that is no goal outside, for which it would stop at the wall before it. */
     @Test
     void aGoalJustBeyondItIsReachedAllTheSame() {

@@ -189,7 +189,7 @@ final class Sweep {
         }
         final boolean limbs = footing && !going.body.limbs.isEmpty();
         boolean in = inside || edge != null && edge.near(ax, top / 16.0, az); // from outside it may go anywhere, and once in it stays
-        boolean above = edge != null && edge.holds(ax, top / 16.0, az, hint); // and so with its floor, once it has been inside the edge as well
+        boolean above = in && edge.lets(ax, top / 16.0, az, 0, hint); // and so with its floor, once it has been inside the edge as well
         double flees = harm ? FLEES : -1;
         int seen = roof - top;
         double passed = 0;
@@ -217,13 +217,12 @@ final class Sweep {
             if (edge != null) {
                 final double px = ax + ux * here;
                 final double pz = az + uz * here;
-                final boolean near = edge.near(px, y / 16.0, pz);
-                if (near) in = true;
+                if (edge.near(px, y / 16.0, pz)) in = true;
                 else if (in && strays(ax + ux * came, az + uz * came, px, y, pz)) {
                     out = true;
                     return Double.NaN;
                 }
-                if (edge.lets(px, y / 16.0, pz, 0, hint)) above |= near;
+                if (edge.lets(px, y / 16.0, pz, 0, hint)) above |= in;
                 else if (above) {
                     out = true;
                     return Double.NaN;
