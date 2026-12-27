@@ -133,6 +133,7 @@ final class Rows {
         rows.put("way-area", this::wayArea);
         rows.put("way-floor", this::wayFloor);
         rows.put("way-moves", this::wayMoves);
+        rows.put("way-water", this::wayWater);
         rows.put("way-moves-not", this::wayMovesNot);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
@@ -810,6 +811,33 @@ final class Rows {
             check(life(mob[0]).looks == 1, () -> "it looked for " + life(mob[0]).looks + " ways: it did not go on by the one it had");
             InstinctApi.crosses("minecraft:creeper", null, null);
         });
+    }
+
+    /** It goes round deep water; pushed in, it comes out along the bottom, up what steps there are, and goes on, down a ledge. */
+    private void wayWater(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final double[] low = {99};
+        s.run(() -> {
+            plot.fill(0, 25, 1, 3, Blocks.STONE);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(8, 1, 1), plot.origin.offset(16, 3, 7))) {
+                final int x = b.getX() - plot.origin.getX();
+                if (b.getY() - plot.origin.getY() > x - 14) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2); // two steps at its far end
+            }
+            mob[0] = walker(plot, 4, m -> m.setPos(m.position().add(0, 3, 0)));
+            plot.join("past the water", 33);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to be beside the water", 200, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 11;
+        }, () -> {
+            check(low[0] > 3.9, () -> "it went into the water, down to " + low[0]);
+            mob[0].setPos(plot.at(9.5).add(0, 2, 0));
+            low[0] = 99;
+        }).when("it to be out", 400, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 18;
+        }, () -> check(low[0] < 2 && mob[0].getY() > Y + 3.9, () -> "it was down at " + low[0] + " and is at " + (mob[0].getY() - Y)))
+                .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getY() < Y + 1.1, () -> "it stands at " + (mob[0].getY() - Y)));
     }
 
     /** Where nobody offers the leap that its way has next, and where each is broken off, it goes the long way round. */

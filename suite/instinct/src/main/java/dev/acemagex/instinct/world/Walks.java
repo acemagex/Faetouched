@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -40,6 +43,10 @@ final class Walks extends Tasks.Running {
     private static final double TAKES = 40;
 
     private String going = "looking";
+    /** Blocks of water it may be in and still find its way out along the bottom. */
+    private static final int DEEP = 16;
+    /** It is in water deeper than it goes into: until it is out of that, no water is too deep for it. */
+    private boolean sunk;
     /** The last pace it held that is one to go at: standing, it looks for no way at another. Null for as fast as it can. */
     @Nullable private String pace;
     private boolean waits;
@@ -151,7 +158,7 @@ final class Walks extends Tasks.Running {
         final Object held = life.held("pace");
         if (held == null) pace = null;
         else if (life.grown.tree().body.paces.getOrDefault(String.valueOf(held), 0.0) > 0) pace = String.valueOf(held);
-        journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, goal(to));
+        journey.tick(mob.getX(), sunk && !mob.onGround() ? bottom() : mob.getY(), mob.getZ(), mob.getYRot(), able, stands, goal(to));
         going = journey.now().name().toLowerCase(Locale.ROOT);
         if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
         if (!stands) life.thinks = life.thinks == life.age - 1 ? life.age : life.thinks; // no move begins in the air: its look waits
@@ -208,6 +215,17 @@ final class Walks extends Tasks.Running {
         return false;
     }
 
+    /** The bottom under one that sinks: it goes as if it stood there already. */
+    private double bottom() {
+        final Mob mob = life.mob;
+        for (int down = 0; down < DEEP; down++) {
+            final AABB box = mob.getBoundingBox().move(0, -down, 0);
+            final double falls = Shapes.collide(Direction.Axis.Y, box, mob.level().getBlockCollisions(mob, box.expandTowards(0, -1, 0)), -1);
+            if (falls > -1) return box.minY + falls;
+        }
+        return mob.getY();
+    }
+
     /** Its motion without what is left of its own steps. */
     private Vec3 push() {
         final Vec3 is = life.mob.getDeltaMovement();
@@ -237,7 +255,9 @@ final class Walks extends Tasks.Running {
         final double h = Math.round(box.getYsize() * 1000) / 1000.0;
         final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
         final boolean p = Crossings.known(life);
-        final boolean same = journey != null && grown == life.grown && w == wide && s == step && share == Settings.precision() && p == plays;
+        final double wades = life.grown.tree().body.way.getOrDefault("wade", h * Body.WADES);
+        final boolean in = mob.getFluidHeight(FluidTags.WATER) > wades;
+        final boolean same = journey != null && grown == life.grown && w == wide && s == step && share == Settings.precision() && p == plays && in == sunk;
         if (same && h == high) return;
         if (same) { // it only stoops, or gets up: its way is the same while there is room over that
             high = h;
@@ -253,6 +273,7 @@ final class Walks extends Tasks.Running {
         step = s;
         share = Settings.precision();
         plays = p;
+        sunk = in;
         body = body(life, w, h, s, share, p);
         journey = new Journey(body, (ask, x, y, z) -> {
             life.looks++;
@@ -277,14 +298,15 @@ final class Walks extends Tasks.Running {
     }
 
     /** The body of a creature in such a box, as its file says and the server leaves it. Moves it has only where somebody plays them. */
-    private static Body body(final Life life, final double w, final double h, final double s, final double share, final boolean plays) {
+    private Body body(final Life life, final double w, final double h, final double s, final double share, final boolean plays) {
         final Tree.Body file = life.grown.tree().body;
         final Body.Maker m = Body.walker(life.mob.getType().toShortString(), w).step(s).steep(life.steep(), Double.MAX_VALUE);
         for (final Map.Entry<String, Double> p : file.paces.entrySet()) if (p.getValue() > 0) m.pace(p.getKey(), p.getValue(), h);
         if (file.way.containsKey("turn")) m.turn(file.way.get("turn"));
         if (file.way.containsKey("length")) m.length(file.way.get("length"));
         if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
-        if (file.way.containsKey("wade")) m.wade(file.way.get("wade"));
+        if (sunk) m.wade(DEEP);
+        else if (file.way.containsKey("wade")) m.wade(file.way.get("wade"));
         if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
         if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());
         if (file.way.containsKey("eager")) m.eager(file.way.get("eager"));
