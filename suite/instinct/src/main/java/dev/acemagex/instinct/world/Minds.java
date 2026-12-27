@@ -23,6 +23,7 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -233,7 +234,12 @@ public final class Minds {
         if (e.getLevel().isClientSide()) return;
         if (e.isDismounting()) return;
         if (of(e.getEntityBeingMounted()) != null && e.getEntityMounting() instanceof Mob) e.setCanceled(true);
-        if (of(e.getEntityMounting()) != null && e.getEntityBeingMounted() instanceof Boat) e.setCanceled(true);
+        if (of(e.getEntityMounting()) != null && refuses(of(e.getEntityMounting()), e.getEntityBeingMounted())) e.setCanceled(true);
+    }
+
+    /** What a creature with a mind does not board: a boat, which stops its goals. One with an area boards nothing, for it could be taken out. */
+    private static boolean refuses(final Life who, final Entity what) {
+        return what instanceof Boat || who.grown.tree().area != null;
     }
 
     /** Who holds them in its hand, or null. */
@@ -277,7 +283,7 @@ public final class Minds {
 
     /**
      * What waits until it is wholly there: who mounted before it had a mind is set down, and one that comes back fresh is
-     * healed and put where it last stood.
+     * healed and put where it can stand well, once the land about it can be looked at.
      */
     private void settleIn(final Mob mob) {
         final Life life = of(mob);
@@ -287,11 +293,23 @@ public final class Minds {
             if (Grip.seat(rider)) rider.discard(); // whoever sat there was in its hand as the world was last saved
             else if (rider instanceof Mob) rider.stopRiding();
         }
-        if (mob.getVehicle() instanceof Boat) mob.stopRiding();
+        if (mob.getVehicle() != null && refuses(life, mob.getVehicle())) mob.stopRiding();
         final Kept k = life.kept;
         if (k.loaded && life.grown.tree().fresh) {
-            mob.setHealth(mob.getMaxHealth());
-            if (k.stood != null && k.stood.distanceTo(mob.position()) > 0.5 && mob.level().isLoaded(BlockPos.containing(k.stood))) mob.teleportTo(k.stood.x, k.stood.y, k.stood.z);
+            if (!((ServerLevel) mob.level()).isPositionEntityTicking(mob.blockPosition())) {
+                arrived.add(mob); // nor does it do anything until then
+                return;
+            }
+            if (!k.waits) mob.setHealth(mob.getMaxHealth());
+            final Stands stands = new Stands(life);
+            final Vec3 back = stands.back();
+            k.waits = back == null && stands.waits();
+            if (k.waits) {
+                arrived.add(mob);
+                return;
+            }
+            if (back == null && stands.homeKnown()) LOG.warn("Instinct: {} ({}) can stand neither where it last stood nor near its home at {}: it stays where it is", mob.getType(), mob.getStringUUID(), k.home);
+            else if (back != null && back.distanceTo(mob.position()) > 0.5) mob.teleportTo(back.x, back.y, back.z);
         }
         k.loaded = false;
     }

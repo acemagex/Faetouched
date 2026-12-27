@@ -39,6 +39,18 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
     },
     {
+      "id": "guardians",
+      "category": "world",
+      "date": "2026-12-26",
+      "title": "Territorial Boss Guardians",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/guardians.md",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
+    },
+    {
       "id": "leshy-design",
       "category": "world",
       "date": "2026-12-26",
@@ -673,18 +685,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes."
-    },
-    {
-      "id": "guardians",
-      "category": "world",
-      "date": "2026-12-22",
-      "title": "Territorial Boss Guardians",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/guardians.md",
-      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "0002-okf-knowledge-base",

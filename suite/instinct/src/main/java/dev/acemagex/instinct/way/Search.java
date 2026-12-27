@@ -1,5 +1,6 @@
 package dev.acemagex.instinct.way;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -27,21 +28,35 @@ public final class Search {
      * @param ways the ways it may go now; null for all its body has
      * @param pace the fastest pace it may go now; null for its fastest
      * @param most places it may look at in all
+     * @param precision from 1, the best way there is, to 0, soon any that will do: the less, the more it makes straight for its goal
      */
-    public record Ask(double x0, double y0, double z0, double x1, double y1, double z1, double near, Set<String> ways, String pace, int most) {
+    public record Ask(double x0, double y0, double z0, double x1, double y1, double z1, double near, Set<String> ways, String pace, int most, double precision) {
         public Ask(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1) {
             this(x0, y0, z0, x1, y1, z1, 0.75, null, null, 20000);
+        }
+
+        public Ask(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1, final double near, final Set<String> ways, final String pace, final int most) {
+            this(x0, y0, z0, x1, y1, z1, near, ways, pace, most, 1);
+        }
+
+        /** The same as a body asks for it: with its precision, and as many places as it looks at. */
+        public Ask as(final Body body) {
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, body.search, body.precision);
         }
     }
 
     /** It is there within so many blocks above or below. */
     public static final double LEVEL = 2;
-    /** How much longer than the straight line the cheap ways must be before the dear ones are looked for. */
+    /** How much longer than the straight line the cheap ways must be before the dear ones are looked for. With 1.25 a gorge takes a Leshy less than half the time, and fences a quarter more. */
     private static final double FAR_ROUND = 1.5;
     /** A share of a tick for each block off the straight line, so that of two ways as long the straighter comes first. */
     private static final double ASIDE = 0.001;
     /** Steps of the way so far that a route is given of while it is still looked for: as far as a follower looks ahead. With 24 it costs four times as much. */
     private static final int SO_FAR = 12;
+    /** How much more what is left to go weighs than what it cost to come there, with no precision at all: 1 more at the half of it. */
+    private static final double HASTE = 2;
+    /** No straight line there is tried that is longer than so many blocks. */
+    private static final double LONGEST = 64;
     /** So many columns read count as a place looked at, whatever they were read for: that is what costs. */
     private static final int READ = 32;
     /** A place is one number: nine bits each for x and z, thirteen for the height in sixteenths. */
@@ -97,6 +112,8 @@ public final class Search {
     /** Whether the dear ways are looked for by now, and the ticks from which they are. */
     private boolean far;
     private final double farFrom;
+    /** What is left to go weighs so much. */
+    private final float haste;
     /** How close is there: what was asked, but no less than the way from the goal to the place nearest to it. */
     private final double near;
     private boolean ended;
@@ -115,6 +132,7 @@ public final class Search {
         ky = land.y0 * Floors.CUBE;
         kz = land.z0 * 16;
         far = body.always;
+        haste = (float) (1 + HASTE * (1 - ask.precision()));
         final double off = here.middle(0);
         near = Math.max(ask.near(), Math.hypot(Math.round(ask.x1() - off) + off - ask.x1(), Math.round(ask.z1() - off) + off - ask.z1()) + 1e-6);
         farFrom = FAR_ROUND * Math.max(0, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0()) - near) / going.speed;
@@ -165,7 +183,30 @@ public final class Search {
 
     // ---- where it begins ----
 
+    /** Straight there, where nothing is in the way and it is not much slower than open ground: no search finds a way so much better that it is worth its time. True where that is all, or a cube is missing. */
+    private boolean straight() {
+        final double gap = Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0());
+        final double far = gap - ask.near();
+        if (far <= 0 || far > LONGEST || !going.near.contains(going.walks)) return false;
+        final double toX = ask.x0() + (ask.x1() - ask.x0()) * far / gap;
+        final double toZ = ask.z0() + (ask.z1() - ask.z0()) * far / gap;
+        final double t = sweep.go(ask.x0(), ask.z0(), (int) Math.round(ask.y0() * Floors.BLOCK), toX, toZ, true);
+        if (sweep.wants >= 0) return true;
+        if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - ask.y1()) >= LEVEL || t > slower(ask.precision()) * far / going.speed + 1e-6) return false;
+        final List<Leg> legs = new ArrayList<>();
+        sweep.legs(ask.x0(), ask.z0(), toX, toZ, legs);
+        route = new Route(legs, Route.Why.NONE, legs.stream().mapToDouble(Leg::ticks).sum(), looked = 1);
+        stage = Stage.DONE;
+        return true;
+    }
+
+    /** How many times as long as over open ground a straight line may take before a way round is looked for. */
+    static double slower(final double precision) {
+        return 2 - precision;
+    }
+
     private void begin() {
+        if (straight()) return;
         final double off = here.cells % 2 == 0 ? 0 : 0.5;
         final int y = (int) Math.round(ask.y0() * Floors.BLOCK);
         final int gx = (int) Math.floor(ask.x0() - off);
@@ -198,17 +239,23 @@ public final class Search {
         mark[first] = FIRM;
         prev[first] = -1;
         best = first;
-        push(rest[first], first);
+        push(haste * rest[first], first);
         stage = Stage.SEEK;
     }
 
     // ---- the search ----
 
+    /** Whether it is done with that place, which waits in the line only because it was found more than once. */
+    private boolean past(final int i) {
+        return (mark[i] & SEEN) != 0 && (!far || (mark[i] & (CUT | SEEN_FAR)) != CUT);
+    }
+
     /** Looks at the next place. */
     private void seek() {
-        if (!far && !going.dear.isEmpty() && (waiting == 0 || hope[0] > farFrom)) {
+        while (waiting > 0 && past(open[0])) pop();
+        if (!far && !going.dear.isEmpty() && (waiting == 0 || cost[open[0]] + rest[open[0]] > farFrom)) {
             far = true;
-            for (int i = 0; i < count; i++) if ((mark[i] & (SEEN | CUT)) == (SEEN | CUT)) push(cost[i] + rest[i], i);
+            for (int i = 0; i < count; i++) if ((mark[i] & (SEEN | CUT)) == (SEEN | CUT)) push(cost[i] + haste * rest[i], i);
         }
         if (waiting == 0 || looked >= ask.most()) {
             ends();
@@ -217,7 +264,6 @@ public final class Search {
         final float f = hope[0];
         final int i = pop();
         final boolean seen = (mark[i] & SEEN) != 0;
-        if (seen && (!far || (mark[i] & (CUT | SEEN_FAR)) != CUT)) return;
         final int px = x(i);
         final int py = y(i);
         final int pz = z(i);
@@ -352,8 +398,10 @@ public final class Search {
         took[n] = (float) ticks;
         prev[n] = from;
         by[n] = (byte) going.body.ways.indexOf(way);
+        // looked at already, it is not looked at again: with less than all precision that costs more than it finds, most of all where there is no way
+        if ((mark[n] & (SEEN | FIRM)) == (SEEN | FIRM)) return;
         mark[n] &= FIRM;
-        push(c + rest[n], n);
+        push(c + haste * rest[n], n);
     }
 
     // ---- the way it came ----

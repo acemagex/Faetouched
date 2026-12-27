@@ -32,10 +32,12 @@ final class Walks extends Tasks.Running {
     private boolean waits;
     /** Its way, for the body it has now; and what that was made of. */
     @Nullable private Journey journey;
+    @Nullable private Body body;
     @Nullable private Trees.Grown grown;
     private double wide;
     private double high;
     private double step;
+    private double share;
     /** What it was told to go in the last tick: the rest of its motion is what pushed it. */
     private Vec3 given = Vec3.ZERO;
     /** Something threw it into the air: until it lands it does not steer. */
@@ -137,24 +139,40 @@ final class Walks extends Tasks.Running {
         final double w = Math.round(box.getXsize() * 1000) / 1000.0;
         final double h = Math.round(box.getYsize() * 1000) / 1000.0;
         final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
-        if (journey != null && grown == life.grown && w == wide && h == high && s == step) return;
+        if (journey != null && grown == life.grown && w == wide && h == high && s == step && share == Settings.precision()) return;
         if (journey != null) journey.stop();
         if (grown != life.grown) pace = null; // which may have no pace of that name
         grown = life.grown;
         wide = w;
         high = h;
         step = s;
-        final Tree.Body file = grown.tree().body;
-        final Body.Maker m = Body.walker(mob.getType().toShortString(), w).step(s).steep(life.steep(), Double.MAX_VALUE);
+        share = Settings.precision();
+        final Body now = body(life, w, h, s, share);
+        body = now;
+        journey = new Journey(now, (ask, x, y, z) -> {
+            life.looks++;
+            return life.finder.seek(life.level(), now, ask, x, y, z, 1, life::far);
+        });
+    }
+
+    /** Its body as it goes by it now; null before it first went. */
+    @Nullable
+    Body body() {
+        return body;
+    }
+
+    /** The body of a creature in such a box, as its file says and the server leaves it. */
+    private static Body body(final Life life, final double w, final double h, final double s, final double share) {
+        final Tree.Body file = life.grown.tree().body;
+        final Body.Maker m = Body.walker(life.mob.getType().toShortString(), w).step(s).steep(life.steep(), Double.MAX_VALUE);
         for (final Map.Entry<String, Double> p : file.paces.entrySet()) if (p.getValue() > 0) m.pace(p.getKey(), p.getValue(), h);
         if (file.way.containsKey("turn")) m.turn(file.way.get("turn"));
         if (file.way.containsKey("length")) m.length(file.way.get("length"));
         if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
         if (file.way.containsKey("wade")) m.wade(file.way.get("wade"));
-        final Body body = m.done();
-        journey = new Journey(body, ask -> {
-            life.looks++;
-            return life.finder.seek(life.level(), body, ask, 1, life::far);
-        });
+        if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
+        if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());
+        if (file.way.containsKey("eager")) m.eager(file.way.get("eager"));
+        return m.share(share).done();
     }
 }
