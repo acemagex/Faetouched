@@ -109,7 +109,7 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 ## What it cannot do yet
 
 - **No jumping.** A common creature's own step is 0.6 blocks, so it goes up slabs and stairs but no full block. It needs a step height of 1 for that, by its attribute or by a jump that is still to be built.
-- **No swimming.** It wades as deep as its body file says, and goes round deeper water. One that was pushed into that sinks, as every creature with a mind does, and walks out along the bottom: until it stands in water no deeper than it wades, none is too deep for it, up to 16 blocks. It gets no air for that.
+- **No swimming.** It wades as deep as its body file says, and goes round deeper water. One that was pushed into that sinks slowly, as every creature with a mind does, and makes for the shore all the while, along the bottom once it stands there: until it stands in water no deeper than it wades, none is too deep for it, up to 16 blocks. It gets no air for that.
 - **`wander` and `stroll`** still go by the game's.
 - **A box lower than the one it has now** is not thought of: a way that could be gone crouching is none.
 
