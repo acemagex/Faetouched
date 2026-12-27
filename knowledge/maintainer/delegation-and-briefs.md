@@ -3,7 +3,7 @@ title: Delegation, Budgets & Briefs
 summary: Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 covers:
   - tools/out-file.js
   - tools/test-out-file.js
@@ -58,6 +58,7 @@ Any delegated session, subagent, or headless run starts with zero chat history. 
 - **Check mod names on both Modrinth and CurseForge** before proposing a new custom mod name (query `https://api.modrinth.com/v2/project/<slug>` + `/v2/search`, and web-search CurseForge, whose pages answer scripts with 403). Search each name alone, then again with what the mod does: `Kerf` looked free until a search with "tree felling" found CurseForge's "Kerfwood", a mod with the same idea (2026-12-22).
 - **Blind effort/model comparisons:** Run before committing the fix (or from a pre-fix worktree) because every subagent sees recent git commit subjects.
 - **Scratch folders & no heredocs:** Create any named scratch subfolder before launching a reviewer, and instruct agents to write scripts via files or `out-file.js` rather than Bash heredocs.
+- **Give a reviewer a commit ID, not a checkout:** ask them to read by it (`git show <id>:<path>`), and leave that checkout's code alone until they answer. One review of Instinct broke off as the checkout moved on under it. (2026-12-26)
 - **Long single-line edits (`now.md`):** Use `node tools/knowledge-edit.js` (`outline`, `find`, `slice`, `replace`, `stamp`) rather than replacing whole files when editing dense lines.
 
 ## Safe Output Files (`tools/out-file.js`)
