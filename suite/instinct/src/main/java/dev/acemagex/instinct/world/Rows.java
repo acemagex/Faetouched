@@ -44,6 +44,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Ocelot;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -261,6 +262,8 @@ final class Rows {
         final List<Mob> mobs = new ArrayList<>();
         /** Creatures hunt each for itself until it is over. */
         private boolean apart;
+        /** The game spawns nobody until it is over. */
+        private boolean alone;
 
         Plot(final ServerLevel level) {
             this.level = level;
@@ -343,6 +346,7 @@ final class Rows {
             for (final Mob m : mobs) if (level.getEntity(m.getUUID()) instanceof Entity e) e.discard();
             force(false);
             if (apart) minds.groups(true);
+            if (alone) spawns(true);
             minds.finder.clock(null);
             Settings.back();
         }
@@ -350,6 +354,22 @@ final class Rows {
         void apart() {
             apart = true;
             minds.groups(false);
+        }
+
+        /**
+         * Nobody else is in the world, for a row that plays the same twice: the cows that the game spawns walk about by a tree of the
+         * test pack, however far off, and all creatures share so many looks for a way in a tick.
+         */
+        void alone() {
+            alone = true;
+            spawns(false);
+            final List<Entity> others = new ArrayList<>();
+            for (final Entity e : level.getAllEntities()) if (e instanceof Mob m && !mobs.contains(m)) others.add(e);
+            others.forEach(Entity::discard);
+        }
+
+        private void spawns(final boolean on) {
+            level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(on, level.getServer());
         }
     }
 
@@ -706,11 +726,18 @@ final class Rows {
 
     /** The creature that goes by it, which takes a block in its stride. */
     private static Mob walker(final Plot plot, final double x) {
-        return plot.put(EntityType.CREEPER, x, m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1));
+        return walker(plot, x, m -> { });
+    }
+
+    static Mob walker(final Plot plot, final double x, final Consumer<Mob> first) {
+        return plot.put(EntityType.CREEPER, x, m -> {
+            m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1);
+            first.accept(m);
+        });
     }
 
     /** One wall across the strip, three high, from one block of its width to another. */
-    private static void wall(final Plot plot, final int x, final int fromZ, final int toZ) {
+    static void wall(final Plot plot, final int x, final int fromZ, final int toZ) {
         for (final BlockPos p : BlockPos.betweenClosed(plot.origin.offset(x, 1, fromZ), plot.origin.offset(x, 3, toZ))) plot.level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
     }
 

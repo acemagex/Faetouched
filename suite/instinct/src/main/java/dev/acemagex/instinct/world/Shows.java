@@ -55,6 +55,8 @@ public final class Shows {
     /** Ticks between two looks at one that is pinned, and at one that is only near. */
     private static final int EVERY = 4;
     private static final int NEAR_EVERY = 10;
+    /** Ticks between two looks at where a pinned one can stand; and only one of them in a tick for each player. */
+    private static final int GROUND = 20;
     /** Looks in one tick at those pinned, and as many at those near. */
     private static final int AT_ONCE = 4;
     /** Bytes for one player in one tick, after which the others wait. */
@@ -75,6 +77,7 @@ public final class Shows {
         Life life;
         Shot sent = Shot.NONE;
         int looked = Integer.MIN_VALUE / 2;
+        int grounded = Integer.MIN_VALUE / 2;
         @Nullable private Object crossing;
         @Nullable Glimpse.Leap leap;
         private int leapt;
@@ -102,6 +105,8 @@ public final class Shows {
         int layers;
         boolean near;
         int anew;
+        /** When it last looked at where one can stand. */
+        int grounded = Integer.MIN_VALUE / 2;
         final Map<Integer, Eyed> pins = new LinkedHashMap<>();
         final Map<Integer, Eyed> around = new LinkedHashMap<>();
         /** The outlines it has. */
@@ -122,6 +127,8 @@ public final class Shows {
     private final Map<Tree, Known> known = new IdentityHashMap<>();
     /** Whose minds keep when they read what: those whose choices somebody looks at. */
     private final Set<Life> marked = new HashSet<>();
+    /** Whose way-finding notes what it does: those whose searches or ground somebody looks at. */
+    private final Set<Life> noted = new HashSet<>();
     private int numbers;
     private int now;
     private final long[] nanos = new long[TICKS];
@@ -142,6 +149,7 @@ public final class Shows {
             watches.clear();
             known.clear();
             marked.clear();
+            noted.clear();
             measured = 0;
             looks = 0;
         });
@@ -174,7 +182,10 @@ public final class Shows {
         w.near = ask.near();
         if (w.anew != ask.anew()) {
             w.anew = ask.anew();
-            for (final Eyed e : w.pins.values()) e.sent = Shot.NONE;
+            for (final Eyed e : w.pins.values()) {
+                e.sent = Shot.NONE;
+                e.grounded = Integer.MIN_VALUE / 2;
+            }
             for (final Eyed e : w.around.values()) e.sent = Shot.NONE;
         }
         final Set<Integer> wanted = new HashSet<>(ask.pins());
@@ -218,6 +229,16 @@ public final class Shows {
         for (final Life l : marked) if (!next.contains(l)) l.mind().watched(false);
         marked.clear();
         marked.addAll(next);
+        next.clear();
+        for (final Watch w : watches.values()) if (Layer.SEARCH.in(w.layers) || Layer.GROUND.in(w.layers)) for (final Eyed e : w.pins.values()) next.add(e.life);
+        for (final Life l : noted) {
+            if (next.contains(l)) continue;
+            l.notes.ends();
+            l.notes = null;
+        }
+        for (final Life l : next) if (l.notes == null) l.notes = new Notes(l.walker());
+        noted.clear();
+        noted.addAll(next);
     }
 
     // ---- a tick ----
@@ -250,6 +271,7 @@ public final class Shows {
                 send(who, new ShowNet.Gone(e.id, true));
                 continue;
             }
+            if (life != e.life) e.sent = Shot.NONE; // another one begins anew, its counts too
             e.life = life;
             if (Layer.ROUTE.in(w.layers)) e.notice(now);
         }
@@ -295,12 +317,22 @@ public final class Shows {
             send(who, new ShowNet.Sheet(of.number, of.written));
             sent += of.written.length;
         }
-        final Shot is = Glimpse.of(e.life, layers, of == null ? null : of.sheet, of == null ? 0 : of.number, pinned && tells(w, e), e.leap, e.sent);
+        final boolean ground = Layer.GROUND.in(layers) && now - e.grounded >= GROUND && w.grounded != now;
+        if (ground) e.grounded = w.grounded = now;
+        final Shot is = Glimpse.of(e.life, layers, of == null ? null : of.sheet, of == null ? 0 : of.number, pinned && tells(w, e), e.leap, ground, e.sent);
         final byte[] news = is.since(e.sent);
         if (news == null) return sent;
         send(who, new ShowNet.Seen(e.id, e.sent == Shot.NONE, news));
         e.sent = is;
         return sent + news.length;
+    }
+
+    /** What was last sent of a creature to one who has it pinned, for a test; null where it was not. */
+    @Nullable
+    Shot seen(final UUID who, final Mob mob) {
+        final Watch w = watches.get(who);
+        final Eyed e = w == null ? null : w.pins.get(mob.getId());
+        return e == null ? null : e.sent;
     }
 
     /** A group is told of once, with the first of it that is pinned. */
@@ -349,6 +381,7 @@ public final class Shows {
                 })))
                 .then(Commands.literal("cost").executes(c -> {
                     c.getSource().sendSuccess(() -> Component.literal(cost(c.getSource().getServer().getTickCount())), false);
+                    if (c.getSource().getEntity() instanceof ServerPlayer who) send(who, new ShowNet.Told(ShowNet.Told.COST, 0));
                     return 1;
                 }));
     }

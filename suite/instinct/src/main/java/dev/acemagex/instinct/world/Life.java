@@ -61,6 +61,8 @@ public final class Life {
     final Finder finder;
 
     int age;
+    /** Where its way-finding notes what it does; null while nobody looks at that ({@link Shows}). */
+    @Nullable Notes notes;
     /** How often it has thought, for a test to count. */
     int thoughts;
     /** How often it looked for a way, for a test to count. */
@@ -762,7 +764,14 @@ public final class Life {
     /** Its body as Instinct's own way-finding has it; null where it goes by the game's, or nowhere. */
     @Nullable
     Body walks() {
-        for (final Tasks.Running r : running.values()) if (r instanceof Walks w) return w.body();
+        final Walks w = walker();
+        return w == null ? null : w.body();
+    }
+
+    /** Who takes it along a way of its own; null as above. */
+    @Nullable
+    Walks walker() {
+        for (final Tasks.Running r : running.values()) if (r instanceof Walks w) return w;
         return null;
     }
 

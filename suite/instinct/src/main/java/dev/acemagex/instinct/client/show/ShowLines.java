@@ -57,6 +57,12 @@ final class ShowLines {
     private static final int LAND = 0xFF55DD88;
     private static final int PLACE = 0xFFBB88FF;
     private static final int TURN = 0xFFFFAA33;
+    /** The ways of going of one that finds its own way, beside walking; any other is a leap. */
+    private static final int WADES = 0xFF4477FF;
+    private static final int DROPS = 0xFFFF9933;
+    private static final int CLIMBS = 0xFFFFE066;
+    /** Where it makes for while it does not know yet whether a way leads there. */
+    private static final int GUESSED = 0xFFFFCC55;
 
     /** Steps of a ring round a creature, and of the edge of its land. */
     private static final int RING = 64;
@@ -80,6 +86,7 @@ final class ShowLines {
     private float[] corners = new float[4096];
     private int[] colours = new int[512];
     private int strips;
+    private final ShowPlaces places = new ShowPlaces();
 
     // what is worked out of the land, kept for a while
     private int ringsOf = -1;
@@ -97,32 +104,42 @@ final class ShowLines {
     void frame() {
         own = Minecraft.getInstance().gameRenderer.getMainCamera();
         onto = null;
+        view.cost.frame();
     }
 
     void forget() {
         onto = null;
         ringsOf = -1;
         edgeOf = null;
+        places.forget();
     }
 
     void render(final RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || view.shots.isEmpty() || own == null || event.getCamera() != own) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || own == null || event.getCamera() != own) return;
+        if (view.shots.isEmpty()) {
+            places.forget();
+            return;
+        }
+        final long since = System.nanoTime();
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.options.hideGui) return;
         eye = own.getPosition();
         onto = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
         wide = HALF * 2 / event.getProjectionMatrix().m11();
         strips = 0;
+        places.begin();
         final float part = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (final Map.Entry<Integer, Shot> e : view.shots.entrySet()) {
             final Entity who = mc.level.getEntity(e.getKey());
             if (who == null || !view.pinned(e.getKey())) continue;
             final Shot s = e.getValue();
+            places.show(e.getKey(), s);
             for (final Shot.Track t : s.route()) track(t, who.getPosition(part));
             for (final Shot.Mate m : s.pack()) mate(mc.level, m, part);
             if (s.sight() != null) sight(mc.level, who, s.sight(), part, e.getKey() == view.focus());
         }
-        if (strips > 0) draw(mc, event);
+        if (places.end() | strips > 0) draw(mc, event);
+        view.cost.add(since);
     }
 
     /** Where a place is on the screen, in parts of its width and height from the upper left; null for one behind the eye, or before a level was drawn. */
@@ -147,6 +164,10 @@ final class ShowLines {
             post(p.get(1), 0.6, LEAP);
             return;
         }
+        if (t.kind() == Shot.OWN || t.kind() == Shot.GUESS) {
+            own(t, p, who.add(0, 0.1, 0));
+            return;
+        }
         final int colour = t.kind() == Shot.STRAIGHT ? LINE : WAY;
         for (int i = 1; i < p.size(); i++) if (i != t.at()) line(p.get(i - 1), p.get(i), i < t.at() ? GONE : colour);
         if (t.at() > 0 && t.at() < p.size()) line(p.get(t.at() - 1), who.add(0, 0.1, 0), GONE);
@@ -158,6 +179,37 @@ final class ShowLines {
         final Vec3 goal = vec(t.goal()).add(0, 0.1, 0);
         post(goal, 1.5, t.reaches() ? GOAL : SHORT);
         if (!t.reaches() && !p.isEmpty()) dashed(p.get(p.size() - 1), goal, SHORT);
+    }
+
+    /** One stretch of a way that it found itself, in the colour of how it goes there; dashed while it is only the best so far. */
+    private void own(final Shot.Track t, final List<Vec3> p, final Vec3 who) {
+        final boolean guess = t.kind() == Shot.GUESS;
+        final int colour = way(t.word());
+        for (int i = 1; i < p.size(); i++) if (i != t.at()) piece(p.get(i - 1), p.get(i), i < t.at() ? GONE : colour, guess);
+        if (t.at() > 0 && t.at() < p.size()) { // the one that it is on
+            line(p.get(t.at() - 1), who, GONE);
+            piece(who, p.get(t.at()), colour, guess);
+            cross(p.get(t.at()), 0.3, colour);
+        }
+        if (t.goal() == null) return;
+        final Vec3 goal = vec(t.goal()).add(0, 0.1, 0);
+        post(goal, 1.5, t.reaches() ? GOAL : guess ? GUESSED : SHORT);
+        if (!t.reaches() && !guess) dashed(p.isEmpty() ? who : p.get(p.size() - 1), goal, SHORT);
+    }
+
+    private void piece(final Vec3 from, final Vec3 to, final int colour, final boolean dashed) {
+        if (dashed) dashed(from, to, colour);
+        else line(from, to, colour);
+    }
+
+    static int way(final String word) {
+        return switch (word) {
+            case "walk" -> WAY;
+            case "wade" -> WADES;
+            case "drop", "down" -> DROPS;
+            case "climb" -> CLIMBS;
+            default -> LEAP;
+        };
     }
 
     static int turn(final int turn) {
@@ -320,10 +372,12 @@ final class ShowLines {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             RenderSystem.disableDepthTest();
             RenderSystem.setShaderColor(1, 1, 1, FAINT);
+            places.draw(eye, true);
             pour();
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(GL_LEQUAL);
             RenderSystem.setShaderColor(1, 1, 1, 1);
+            places.draw(eye, false);
             pour();
         } finally {
             RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -338,6 +392,7 @@ final class ShowLines {
     }
 
     private void pour() {
+        if (strips == 0) return;
         final BufferBuilder to = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         final Vector3f p = new Vector3f();
         for (int i = 0; i < strips * 4; i++) {

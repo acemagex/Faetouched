@@ -23,7 +23,7 @@ public final class Floors {
     static final int NONE = Integer.MIN_VALUE / 2;
     static final int SKY = Integer.MAX_VALUE / 2;
     /** A thing may stand half a block out of its cube, as a fence does. */
-    private static final int OVER = 8;
+    static final int OVER = 8;
     private static final int WHOLE = -1;
 
     /** Things of 16 x 16 x 16 blocks, column by column. Never changed once made, so any thread may read it. */

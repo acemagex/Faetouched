@@ -66,7 +66,7 @@ node prototypes/performance/analyze.js --hitches "fly-a*"
 node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread server
 ```
 
-On a busy computer two separate runs differ by more than most causes do. What can be switched while the game runs is compared within one run instead: a scene with `repeat` puts the two states in the order A B B A, over and over, so both see the same load.
+On a busy computer two separate runs differ by more than most causes do. What can be switched while the game runs is compared within one run instead: a scene with `repeat` puts the two states in the order A B B A, over and over, so both see the same load. The game still gets faster for minutes after its start: in one scene the frames of the very same state fell from 7.6 to 6.8 ms, and one creature drawn seemed dearer than seven. So the first round is thrown away, measured under a name of its own (`warm`). Where two rounds disagree, look at the parts of a frame that the change can't touch, such as the sky, and at `machine.csv` and `programs.csv` for those seconds: once another program had taken the whole processor for ten of them.
 
 | Scene | What takes turns |
 |---|---|

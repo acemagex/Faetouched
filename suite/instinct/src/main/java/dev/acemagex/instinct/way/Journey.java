@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.way;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -180,6 +181,35 @@ public final class Journey {
     public boolean guesses() {
         return follower != null && guess;
     }
+
+    // ---- for somebody who looks on: what it has written down, and nothing worked out ----
+
+    /** Its way, leg by leg; none while it stands. */
+    public List<Leg> legs() {
+        return follower == null ? List.of() : Collections.unmodifiableList(follower.legs());
+    }
+
+    /** The leg it is on; -1 before its first tick on that way. */
+    public int at() {
+        return follower == null ? -1 : follower.at();
+    }
+
+    /** Whether its way leads to its goal, as far as it knows. */
+    public boolean leads() {
+        return follower != null && end == Route.Why.NONE;
+    }
+
+    /** What it was last asked for: the goal of its way, or while it stands that of its last look; null before the first. */
+    public Search.Ask aim() {
+        return follower == null ? asked : to;
+    }
+
+    /** The land it goes over, as it knows it; null while it stands. */
+    public Floors land() {
+        return over == null ? null : over.land();
+    }
+
+    // ---- as it goes on ----
 
     /** What is hardest of the next blocks of its way. */
     public Follower.Ahead ahead(final double far) {

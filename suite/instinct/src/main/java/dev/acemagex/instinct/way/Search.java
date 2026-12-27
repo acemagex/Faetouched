@@ -133,6 +133,8 @@ public final class Search {
     private int last;
     private double bestOff = Double.MAX_VALUE;
     private int looked;
+    /** Where it notes what it looks at, for somebody who looks on; null where nobody does. Nothing here reads it. */
+    private Trace trace;
     /** Whether the dear ways are looked for by now, and the ticks from which they are. */
     private boolean far;
     private final double farFrom;
@@ -219,6 +221,17 @@ public final class Search {
             }
         }
         return true;
+    }
+
+    /** What it looks at from now on is noted there. */
+    void notes(final Trace to) {
+        trace = to;
+    }
+
+    /** It has looked at a place. */
+    private void looks(final int i) {
+        looked++;
+        if (trace != null) trace.looks(x(i), y(i), z(i));
     }
 
     /** Goes on looking, at so many places at the most: it reads no more than {@link #READ} columns for each, but for the last thing it does, which it finishes. */
@@ -382,6 +395,7 @@ public final class Search {
             return;
         }
         aims = true;
+        if (trace != null) trace.told();
         knew = none ? Route.Why.KEPT_IN : known.why;
         aimX = here.middle(known.x(nearest));
         aimY = known.y(nearest) / 16.0;
@@ -466,7 +480,7 @@ public final class Search {
                     else { // no foothold there, as it comes: nobody goes on from it, but from another side it may do
                         mark[i] |= SEEN;
                         cost[i] = Float.MAX_VALUE;
-                        looked++;
+                        looks(i);
                     }
                     return;
                 }
@@ -479,7 +493,7 @@ public final class Search {
                 best = i;
             }
             if (in && (aims ? here.middle(px) == aimX && here.middle(pz) == aimZ && py == aimY * 16 : there(px, py, pz))) {
-                looked++;
+                looks(i);
                 begins(i, aims ? says(aimX, py, aimZ, knew) : Route.Why.NONE);
                 return;
             }
@@ -492,7 +506,7 @@ public final class Search {
             return;
         }
         mark[i] |= SEEN | (here.cut() ? CUT : 0) | (far ? SEEN_FAR : 0);
-        looked++;
+        looks(i);
     }
 
     /** Whether each limb finds a foothold at a place, as the body comes there from another. */

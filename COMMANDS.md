@@ -198,11 +198,11 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct groups <true\|false>` | Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs. | op 2 |
 | `/instinct rise <creature>` | It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only out of solid blocks. Example: `/instinct rise @n[type=faetouched:hound]` | op 2 |
 | `/instinct show` | The debug view: which layers are on, and how many creatures are pinned. F7 pins the creature you look at. Page: suite/instinct/docs/debug-view.md. | op 2 |
-| `/instinct show mind\|choices\|senses\|pack\|route` | Switches a layer of the debug view on or off, for you alone; your own game remembers it. | op 2 |
+| `/instinct show mind\|choices\|senses\|pack\|route\|search\|ground` | Switches a layer of the debug view on or off, for you alone; your own game remembers it. | op 2 |
 | `/instinct show near` | A short label over every creature with a mind near you, on or off. | op 2 |
 | `/instinct show off` | Lets go of every pinned creature and takes the labels away. | op 2 |
 | `/instinct show pin <creature>` | Pins a creature for the debug view, or lets go of it, as F7 does. | op 2 |
-| `/instinct show cost` | What looking on took of the server's ticks, and how much was sent. | op 2 |
+| `/instinct show cost` | What looking on took of the server's ticks, how much was sent, and what drawing it takes of your frames. | op 2 |
 | `/instinct cost` | What all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it. | op 2 |
 | `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost\|way-blocks\|way-kept\|way-edge\|way-crowd` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 | `/instinct test way-cost` | Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md. | test switch: instinct, op 2 |

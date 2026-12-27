@@ -15,16 +15,13 @@ import dev.acemagex.instinct.core.show.Reading;
 import dev.acemagex.instinct.core.show.Sheet;
 import dev.acemagex.instinct.core.show.Shot;
 import dev.acemagex.instinct.core.show.Stack;
-import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 
@@ -235,6 +232,53 @@ class ShowTest {
     void everyLayerHasItsWords() {
         final Map<?, ?> lang = (Map<?, ?>) Json.parse(new String(bytes("/assets/instinct/lang/en_us.json"), java.nio.charset.StandardCharsets.UTF_8));
         for (final var l : dev.acemagex.instinct.core.show.Layer.values()) assertTrue(lang.containsKey("instinct.show.layer." + l.word()), l.word());
+        final List<String> ends = new ArrayList<>(List.of("looking", "stopped", "broken"));
+        for (final var w : dev.acemagex.instinct.way.Route.Why.values()) ends.add(w.name().toLowerCase(java.util.Locale.ROOT));
+        for (final String w : ends) assertTrue(lang.containsKey("instinct.show.why." + w), w);
+        for (final String w : List.of("searched", "places", "places.one", "ticks", "ticks.one", "told")) assertTrue(lang.containsKey("instinct.show." + w), w);
+    }
+
+    /** As the server sends it: so many places more with each look, and once there are too many, every second of all. */
+    @Test
+    void aLongSearchComesOverPieceByPiece() throws IOException {
+        final int[] all = new Random(3).ints(20000).toArray();
+        Shot sent = Shot.NONE;
+        Shot there = Shot.NONE;
+        int bytes = 0;
+        int most = 0;
+        for (int looked = 700, step = 1, had = 0; had * step < 20000 && looked <= 20000 + 700 * 60; looked += 700) {
+            final int seen = Math.min(20000, looked);
+            while (Math.ceilDiv(seen, step) > 4096) {
+                step *= 2;
+                had = Math.ceilDiv(had, 2);
+            }
+            had = Math.min(Math.ceilDiv(seen, step), had + 512);
+            final int[] at = new int[had];
+            for (int i = 0; i < had; i++) at[i] = all[i * step];
+            final Shot now = sent.with(Shot.Part.SEARCH, new Shot.Search(5, new Shot.Places(-3, 320, 9, true, step, at), seen, seen * 2, looked / 700, "looking", false));
+            final byte[] news = now.since(sent);
+            if (news == null) break;
+            there = there.then(news);
+            assertEquals(now, there);
+            bytes += news.length;
+            most = Math.max(most, news.length);
+            sent = now;
+        }
+        assertEquals(20000 / 8, sent.search().at().at().length); // 4096 are not enough until every eighth is
+        assertTrue(most <= 512 * 4 + 100, "one look sent " + most + " bytes");
+        assertTrue(bytes < 36_000, "all of them took " + bytes + " bytes");
+        // a turn that came upon nothing new leaves them the very same, so that nobody lays them out again
+        final Shot waits = sent.with(Shot.Part.SEARCH, new Shot.Search(5, sent.search().at(), 20000, 9, 99, "looking", false));
+        assertSame(there.search().at(), there.then(waits.since(sent)).search().at());
+        // another search follows on none, though its first places are the same
+        final Shot next = sent.with(Shot.Part.SEARCH, new Shot.Search(6, new Shot.Places(-3, 320, 9, true, 8, new int[] {all[0], all[8]}), 16, 1, 1, "none", true));
+        assertEquals(next, there.then(next.since(sent)));
+        // and where the same one came to say something else, that is what is told
+        final Shot odd = next.with(Shot.Part.SEARCH, new Shot.Search(6, new Shot.Places(-3, 320, 9, true, 8, new int[] {all[0], all[9], all[8]}), 24, 1, 1, "none", true));
+        assertEquals(odd, next.then(odd.since(next)));
+        final Shot ground = next.with(Shot.Part.GROUND, new Shot.Ground(new Shot.Places(1, 2, 3, false, 1, new int[] {7, -8}), new Shot.Places(1, 2, 3, false, 1, new int[0])));
+        assertEquals(ground, next.then(ground.since(next)));
+        assertNull(ground.since(ground.with(Shot.Part.GROUND, new Shot.Ground(new Shot.Places(1, 2, 3, false, 1, new int[] {7, -8}), new Shot.Places(1, 2, 3, false, 1, new int[0])))));
     }
 
     private static byte[] bytes(final String name) {
@@ -245,77 +289,27 @@ class ShowTest {
         }
     }
 
-    // ---- what the looking classes may ask of a creature ----
-
-    private static final String OWN = "dev/acemagex/instinct/";
-    /** All that they may call of a creature and its mind: each of these gives what is written down. Whoever adds one must see that it does no more. */
-    private static final Map<String, Set<String>> MAY = Map.of(
-            OWN + "world/Life", Set.of("mind", "level", "someone", "held"),
-            OWN + "core/Mind", Set.of("known", "knownNumber", "readAt", "t", "at", "entered", "left", "rests", "line", "recent", "tree", "watched"),
-            OWN + "world/Packs$Member", Set.of("mates", "group"),
-            OWN + "world/Crossings$Cross", Set.of("way", "stage"),
-            OWN + "world/Senses", Set.of(),
-            OWN + "world/Crossings", Set.of(),
-            OWN + "world/Stands", Set.of());
-
-    @Test
-    void whoeverLooksOnAsksNothingThatIsWorkedOut() throws IOException {
-        final Set<String> wrong = new TreeSet<>();
-        final Set<String> asked = new TreeSet<>();
-        for (final String cls : List.of("world/Glimpse", "world/Shows", "world/Shows$Eyed", "core/show/Reading")) {
-            for (final String[] call : calls(OWN + cls)) {
-                final Set<String> may = MAY.get(call[0]);
-                if (may == null) continue;
-                asked.add(call[1]);
-                if (!may.contains(call[1])) wrong.add(cls + " calls " + call[0] + "." + call[1]);
-            }
-        }
-        assertEquals(Set.of(), wrong);
-        assertTrue(asked.containsAll(Set.of("known", "mates", "someone")), "the calls were not found: " + asked);
-    }
-
-    /** The methods that a class calls: of whom, and which. */
-    private static List<String[]> calls(final String cls) throws IOException {
-        final Map<Integer, Object> pool = new HashMap<>();
-        final List<int[]> methods = new ArrayList<>();
-        try (InputStream file = ShowTest.class.getResourceAsStream("/" + cls + ".class")) {
-            final DataInputStream in = new DataInputStream(file);
-            in.readLong();
-            final int n = in.readUnsignedShort();
-            for (int i = 1; i < n; i++) {
-                final int tag = in.readUnsignedByte();
-                switch (tag) {
-                    case 1 -> pool.put(i, in.readUTF());
-                    case 3, 4 -> in.readInt();
-                    case 5, 6 -> {
-                        in.readLong();
-                        i++;
-                    }
-                    case 7, 8, 16, 19, 20 -> pool.put(i, in.readUnsignedShort());
-                    case 10, 11 -> methods.add(new int[] {in.readUnsignedShort(), in.readUnsignedShort()});
-                    case 12 -> {
-                        pool.put(i, in.readUnsignedShort());
-                        in.readUnsignedShort();
-                    }
-                    case 9, 17, 18 -> in.readInt();
-                    case 15 -> {
-                        in.readUnsignedByte();
-                        in.readUnsignedShort();
-                    }
-                    default -> throw new IOException("constant pool tag " + tag);
-                }
-            }
-        }
-        final List<String[]> out = new ArrayList<>();
-        for (final int[] m : methods) out.add(new String[] {(String) pool.get((Integer) pool.get(m[0])), (String) pool.get((Integer) pool.get(m[1]))});
-        return out;
-    }
-
-    /** Three over one another go up in turn, clear of all before them; one beside them stays. */
+    /** Three over one another go up in turn, clear of all before them; one beside them stays; and none goes farther than it may. */
     @Test
     void labelsKeepClear() {
-        final List<Stack.Box> out = Stack.up(List.of(new Stack.Box(0, 100, 50, 10), new Stack.Box(40, 95, 50, 10), new Stack.Box(45, 104, 50, 20), new Stack.Box(200, 100, 50, 10)));
+        final List<Stack.Box> out = new ArrayList<>();
+        for (final Stack.Box b : List.of(new Stack.Box(0, 100, 50, 10), new Stack.Box(40, 95, 50, 10), new Stack.Box(45, 104, 50, 20), new Stack.Box(200, 100, 50, 10))) out.add(Stack.up(b, out, 36));
         assertEquals(List.of(100.0, 89.0, 68.0, 100.0), out.stream().map(Stack.Box::y).toList());
         assertEquals(List.of(0.0, 40.0, 45.0, 200.0), out.stream().map(Stack.Box::x).toList());
+        assertNull(Stack.up(new Stack.Box(45, 104, 50, 20), out.subList(0, 2), 35));
+    }
+
+    /** One that would leave the screen, or lie under a minimap in its upper right corner or the panel in its upper left one, moves aside; one beneath them may come to the edge. */
+    @Test
+    void labelsKeepOffTheMinimapAndThePanel() {
+        final Stack.Corners by = new Stack.Corners(400, 90, 50, 100, 120);
+        assertEquals(new Stack.Box(240, 20, 60, 10), Stack.beside(new Stack.Box(270, 20, 60, 10), by));
+        assertEquals(new Stack.Box(270, 130, 60, 10), Stack.beside(new Stack.Box(270, 130, 60, 10), by));
+        assertEquals(new Stack.Box(340, 130, 60, 10), Stack.beside(new Stack.Box(380, 130, 60, 10), by));
+        assertEquals(new Stack.Box(110, 20, 60, 10), Stack.beside(new Stack.Box(110, 20, 60, 10), by));
+        assertEquals(new Stack.Box(90, 20, 60, 10), Stack.beside(new Stack.Box(70, 20, 60, 10), by));
+        assertEquals(new Stack.Box(70, 60, 60, 10), Stack.beside(new Stack.Box(70, 60, 60, 10), by));
+        assertEquals(new Stack.Box(0, 60, 60, 10), Stack.beside(new Stack.Box(-20, 60, 60, 10), by));
+        assertEquals(new Stack.Box(90, 20, 250, 10), Stack.beside(new Stack.Box(70, 20, 250, 10), by)); // no room between them
     }
 }

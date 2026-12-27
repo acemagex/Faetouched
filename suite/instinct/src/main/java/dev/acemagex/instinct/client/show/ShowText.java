@@ -9,6 +9,7 @@ import dev.acemagex.instinct.core.show.Stack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -52,6 +53,11 @@ final class ShowText {
     /** Left free under the panel, for the last lines of the chat. */
     private static final int FOOT = 64;
     private static final int LABEL = 200;
+    /** How far a label moves up out of the way of others, in heights of a line: one that would have to go farther is cut to its first line, and then left out. */
+    private static final int CLIMBS = 6;
+    /** What a minimap takes of the upper right corner, as shares of the screen's height: JourneyMap's, at the size it comes with, and its words under it. */
+    private static final double MAP_WIDE = 0.36;
+    private static final double MAP_HIGH = 0.46;
     /** How a reason names somebody. */
     private static final Pattern ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
 
@@ -60,6 +66,12 @@ final class ShowText {
 
     /** A label's lines, where it would lie, the size of its letters and how far off its place is. */
     private record Label(Stack.Box box, float size, double far, List<FormattedCharSequence> lines) {
+        /** Its first line alone, over the same place. */
+        Label first(final Font font) {
+            final double wide = (font.width(lines.get(0)) + 4) * size;
+            final double high = (LINE + 2) * size;
+            return new Label(new Stack.Box(box.x() + (box.wide() - wide) / 2, box.y() + box.high() - high, wide, high), size, far, lines.subList(0, 1));
+        }
     }
 
     private final ShowClient view;
@@ -170,6 +182,7 @@ final class ShowText {
     void render(final GuiGraphics to, final DeltaTracker time) {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || view.shots.isEmpty() || mc.options.hideGui) return;
+        final long since = System.nanoTime();
         final float part = time.getGameTimeDeltaPartialTick(false);
         for (final Map.Entry<Integer, Shot> e : view.shots.entrySet()) {
             final Entity who = mc.level.getEntity(e.getKey());
@@ -177,12 +190,29 @@ final class ShowText {
         }
         labels(to, mc.font);
         panel(to, mc.font);
+        view.cost.add(since);
     }
 
     /** The nearest lies where it belongs, and others make way for it. */
     private void labels(final GuiGraphics to, final Font font) {
         labels.sort(Comparator.comparingDouble(Label::far));
-        final List<Stack.Box> boxes = Stack.up(labels.stream().map(Label::box).toList());
+        final List<Label> laid = new ArrayList<>();
+        final List<Stack.Box> boxes = new ArrayList<>();
+        final double high = to.guiHeight();
+        final Stack.Corners by = new Stack.Corners(to.guiWidth(), panel.isEmpty() ? 0 : 2 * EDGE + wide * size, panel.isEmpty() ? 0 : 2 * EDGE + panel.size() * LINE * size, high * MAP_WIDE, high * MAP_HIGH);
+        for (final Label l : labels) {
+            Label is = l;
+            Stack.Box box = lay(by, l, boxes);
+            if (box == null && l.lines().size() > 1) {
+                is = l.first(font);
+                box = lay(by, is, boxes);
+            }
+            if (box == null) continue;
+            laid.add(is);
+            boxes.add(box);
+        }
+        labels.clear();
+        labels.addAll(laid);
         final PoseStack pose = to.pose();
         for (int n = boxes.size() - 1; n >= 0; n--) {
             final Stack.Box box = boxes.get(n);
@@ -196,6 +226,14 @@ final class ShowText {
             pose.popPose();
         }
         labels.clear();
+    }
+
+    /** Where a label can lie near its place, clear of those before it, of the panel and of a minimap; null where it can't. */
+    private static Stack.@Nullable Box lay(final Stack.Corners by, final Label l, final List<Stack.Box> among) {
+        final Stack.Box box = Stack.up(Stack.beside(l.box(), by), among, CLIMBS * LINE * l.size());
+        if (box == null) return null;
+        final Stack.Box clear = Stack.beside(box, by); // it may have come up beside one of them
+        return clear == box ? box : Stack.up(clear, among, 0);
     }
 
     private void panel(final GuiGraphics to, final Font font) {
@@ -212,7 +250,10 @@ final class ShowText {
     private void label(final GuiGraphics to, final Minecraft mc, final Entity who, final Shot shot, final boolean pinned, final float part) {
         final Vec3 at = who.getPosition(part);
         final Shot.Now now = shot.now();
-        if (now != null && (!pinned || view.shows(Layer.MIND))) over(to, mc.font, at.add(0, who.getBbHeight() + 0.5, 0), mind(mc, now, pinned));
+        final List<FormattedCharSequence> head = new ArrayList<>();
+        if (now != null && (!pinned || view.shows(Layer.MIND))) head.addAll(mind(mc, now, pinned));
+        if (shot.search() != null) head.add(search(shot.search()));
+        over(to, mc.font, at.add(0, who.getBbHeight() + 0.5, 0), head);
         for (final Shot.Mate m : shot.pack()) {
             final Entity mate = mc.level.getEntity(m.entity());
             if (mate == null) continue;
@@ -224,6 +265,10 @@ final class ShowText {
             if (m.to() != null) over(to, mc.font, ShowLines.vec(m.to()).add(0, 1.3, 0), List.of(coloured(m.part(), ShowLines.turn(m.turn())).getVisualOrderText()));
         }
         for (final Shot.Track t : shot.route()) {
+            if ((t.kind() == Shot.OWN || t.kind() == Shot.GUESS) && t.at() < t.points().size() && !t.word().equals("walk")) { // how it goes there, over the middle of that stretch
+                final Vec3 from = ShowLines.vec(t.points().get(0));
+                over(to, mc.font, from.lerp(ShowLines.vec(t.points().get(t.points().size() - 1)), 0.5).add(0, 0.6, 0), List.of(coloured(t.word(), ShowLines.way(t.word())).getVisualOrderText()));
+            }
             if (t.kind() != Shot.CROSSING || t.points().isEmpty()) continue;
             final String said = I18n.get(t.reaches() ? "instinct.show.crosses" : "instinct.show.offered", t.word());
             over(to, mc.font, ShowLines.vec(t.points().get(t.points().size() - 1)).add(0, 1, 0), List.of(coloured(said, 0xFF99FF).getVisualOrderText()));
@@ -231,6 +276,17 @@ final class ShowText {
         if (shot.sight() != null && shot.sight().home() != null && who.getId() == view.focus()) {
             over(to, mc.font, ShowLines.vec(shot.sight().home()).add(0, 3.3, 0), List.of(coloured(I18n.get("instinct.show.home"), 0xFFCC00).getVisualOrderText()));
         }
+    }
+
+    /** What its last search came to: how many places, what of the server's time, over how many ticks, and why it ended. */
+    private static FormattedCharSequence search(final Shot.Search s) {
+        final boolean looks = s.why().equals("looking");
+        final String said = I18n.get("instinct.show.searched", many("places", s.looked()), String.format(Locale.ROOT, "%.1f", s.micros() / 1000.0), many("ticks", s.ticks()), I18n.get("instinct.show.why." + s.why()));
+        return coloured(s.told() ? said + ", " + I18n.get("instinct.show.told") : said, looks ? WAIT : s.why().equals("none") ? GOOD : BAD).getVisualOrderText();
+    }
+
+    private static String many(final String of, final int n) {
+        return n == 1 ? I18n.get("instinct.show." + of + ".one") : I18n.get("instinct.show." + of, n);
     }
 
     private static List<FormattedCharSequence> mind(final Minecraft mc, final Shot.Now now, final boolean pinned) {

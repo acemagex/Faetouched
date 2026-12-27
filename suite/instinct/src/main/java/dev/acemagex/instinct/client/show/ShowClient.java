@@ -77,6 +77,7 @@ public final class ShowClient implements ShowNet.Client {
     private boolean might;
     private boolean held;
     @Nullable private ClientLevel level;
+    final ShowCost cost = new ShowCost();
     private final ShowLines lines = new ShowLines(this);
     private final ShowText text = new ShowText(this, lines);
 
@@ -287,6 +288,7 @@ public final class ShowClient implements ShowNet.Client {
                 me.displayClientMessage(Component.translatable("instinct.show.is", Component.translatable("instinct.show.near"), word(choice.near)), false);
             }
             case ShowNet.Told.PIN -> pin(told.creature());
+            case ShowNet.Told.COST -> me.displayClientMessage(cost.say(), false);
             default -> {
                 for (final Layer l : Layer.values()) {
                     if (!l.word().equals(told.what())) continue;
@@ -315,6 +317,8 @@ public final class ShowClient implements ShowNet.Client {
             case SENSES -> "instinct.show.layer.senses";
             case PACK -> "instinct.show.layer.pack";
             case ROUTE -> "instinct.show.layer.route";
+            case SEARCH -> "instinct.show.layer.search";
+            case GROUND -> "instinct.show.layer.ground";
         });
     }
 
