@@ -321,6 +321,12 @@ class SearchTest {
         // and room to stand on it
         final Lands.Drawn shut = flat((x, y, z) -> x >= 24 && (y >= GROUND && y < GROUND + 1 || y == GROUND + 2) ? Floors.SOLID : 9);
         assertFalse(find(shut, COMMON, up).found());
+        // a low one that jumps far higher than itself: nothing may hang halfway up either
+        final Body frog = Body.walker("frog", 0.5).pace("hop", 0.2, 0.5).step(0.5).jump(2.25).done();
+        for (final boolean plate : new boolean[] {false, true}) {
+            final Lands.Drawn two = flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + 2 || plate && x == 23 && y == GROUND + 1 ? Floors.SOLID : 9);
+            assertEquals(!plate, find(two, frog, new Search.Ask(12.5, GROUND, 24.5, 36.5, GROUND + 2, 24.5)).found(), "a plate: " + plate);
+        }
     }
 
     @Test

@@ -846,8 +846,6 @@ const MUTANTS = [
     from: 'jumps = y * Floors.BLOCK > feet + AIR || !straight(', to: 'jumps = y * Floors.BLOCK > feet + AIR || wants > 9999 && !straight(', expect: 'JourneyTest' },
   { name: 'jump: off the bottom it rises no more', file: WAY + 'Follower.java',
     from: 'jumps = leg() != null && leg().way() instanceof Ways.Jump && y < leg().y1();', to: '', expect: 'JourneyTest' },
-  { name: 'jump: pushed aside it goes on against the wall', file: WAY + 'Follower.java',
-    from: '&& beside(leg, x, z) > THERE)', to: '&& beside(leg, x, z) > 9999)', expect: 'JourneyTest' },
   { name: 'jump: it tries on and on', file: WAY + 'Follower.java',
     from: 'under && ++below > TRIES_UP', to: 'under && ++below > 9999', expect: 'JourneyTest' },
   { name: 'jump: on a guess it jumps where it cannot come down again', file: WAY + 'Journey.java',

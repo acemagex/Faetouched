@@ -425,10 +425,6 @@ public final class Follower {
                 back = -1;
                 continue;
             }
-            if (leg.way() instanceof Ways.Jump && leg.ground(leg.far()) - feet > going.step && y * Floors.BLOCK <= feet + AIR && beside(leg, x, z) > THERE) { // pushed off its line: from its beginning, then
-                if (returns(x, feet, z, leg)) continue;
-                return wants >= 0 ? waits() : asks(Why.LOST);
-            }
             break;
         }
         remains = left + rest[at];
@@ -605,12 +601,6 @@ public final class Follower {
         yaw = turns(want);
         if (Math.abs(want) <= TURNS) toward(leg.x1() - x, leg.z1() - z, Math.min(leg.pace(), most));
         return Now.GOES;
-    }
-
-    /** How far aside of a leg a point is, in blocks. */
-    private static double beside(final Leg leg, final double x, final double z) {
-        final double along = leg.along(x, z);
-        return Math.hypot(leg.x(along) - x, leg.z(along) - z);
     }
 
     /** Up a ledge: to its foot, off the ground shortly before that, and straight on to where it lands. */
