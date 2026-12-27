@@ -57,9 +57,10 @@ public final class Here {
     double tight;
     /** The ways about that have been gone, a bit each: where one is missing, going on foot is cut short. */
     private int gone;
-    /** Whether it is inside the edge of its land, or was only lifted over it; and whether it is so near to that that a step may lead over it. */
+    /** Whether it is inside the edge of its land, or was only lifted over it; and whether it is so near to that, and to its floor, that a step may lead through there. */
     private boolean in;
     private boolean beside;
+    private boolean low;
     /** The way being asked, and the place's number in the search. */
     private Way asked;
     private int from;
@@ -110,6 +111,7 @@ public final class Here {
         final double left = sweep.edge == null ? -Double.MAX_VALUE : sweep.edge.left(middle(px), py / 16.0, middle(pz));
         in = sweep.inside || left >= 0;
         beside = Math.abs(left) < STEP + going.step / 16.0;
+        low = sweep.edge != null && sweep.edge.land() != null && !same(py - Math.max(going.step, going.drop), py + going.step);
         final int deep = going.step + Math.max(going.step, going.drop);
         final Floors land = sweep.land;
         for (int k = 0, i = 0; k < span; k++) {
@@ -199,11 +201,11 @@ public final class Here {
     /** A step on foot, one of the eight ways about. */
     void go(final int d, final double ticks) {
         gone |= 1 << d;
-        if (beside && strays(d)) return;
+        if ((beside || low) && strays(d)) return;
         search.offer(from, asked, x + DX[d], to[d], z + DZ[d], ticks, ticks * (tight + (hurts[d] ? HURTS : 0)));
     }
 
-    /** Whether a step leads over the edge of its land on its way, though it ends inside: level first and then up, over something high, or down from there. */
+    /** Whether a step leads out of its land on its way, though it ends inside: level first and then up, over something high, or down from there. */
     private boolean strays(final int d) {
         final double mx = middle(x);
         final double mz = middle(z);
@@ -211,11 +213,17 @@ public final class Here {
         final double pz = middle(z + DZ[d]);
         if (!asked.foot) return leaves(mx, mz, px, over[d], pz);
         final Area edge = sweep.edge;
-        final double low = Math.min(y, to[d]) / 16.0;
+        final double least = Math.min(y, to[d]) / 16.0;
         final double high = over[d] / 16.0;
         // the land is a ball: where all corners of what the step may go through lie in it, the step does
-        if (in && edge.near(px, high, pz) && edge.near(mx, high, mz) && edge.near(mx, low, mz) && edge.near(px, low, pz)) return false;
+        final boolean whole = !beside || in && edge.near(px, high, pz) && edge.near(mx, high, mz) && edge.near(mx, least, mz) && edge.near(px, least, pz);
+        if (whole && (!low || same(Math.min(y, to[d]), over[d]))) return false;
         return Double.isNaN(sweep.go(mx, mz, y, px, pz, false));
+    }
+
+    /** Whether its surface says the same of all that a step between two heights may touch. */
+    private boolean same(final int least, final int most) {
+        return sweep.edge.same(middle(x), middle(z), least / 16.0, most / 16.0, STEP, sweep.hint);
     }
 
     /** Whether it leaves the land it keeps to by going through the air from over one spot to a point. Never for one that is out of that already. */

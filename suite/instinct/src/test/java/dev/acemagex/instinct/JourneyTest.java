@@ -16,6 +16,7 @@ import dev.acemagex.instinct.way.Journey;
 import dev.acemagex.instinct.way.Line;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Surface;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -868,6 +869,55 @@ class JourneyTest {
             }
             assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
         }
+    }
+
+    private static final Body CLIMBER = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
+
+    /** An area three blocks deep over the land with the passage. */
+    private static Area deep(final Surface surface) {
+        return new Area(24.5, GROUND, 24.5, 40, 3, Double.NaN).on(surface);
+    }
+
+    /** It sets out while nothing of its land is read, by a passage under a wall. Once that is read it leads under its floor, and it goes round above. */
+    @Test
+    void onceItsLandIsReadItLooksAnew() {
+        for (final int after : new int[] {1, 10}) {
+            final Surface surface = new Surface(24.5, 24.5, 40, null);
+            final Walk w = new Walk(AreaFloorTest.PASSAGE, CLIMBER, 8.5, GROUND, 30.5, new Journey.Goal(40.5, GROUND, 30.5, 1, "run", deep(surface)), AT_ONCE);
+            for (int i = 0; i < after; i++) w.tick();
+            AreaFloorTest.reads(surface, AreaFloorTest.PASSAGE, 48, 48);
+            double least = 99;
+            for (int i = 0; i < 600 && w.journey.now() != Journey.Now.ARRIVED; i++) {
+                w.tick();
+                least = Math.min(least, w.trip.y);
+            }
+            assertEquals(Journey.Now.ARRIVED, w.journey.now(), w.at());
+            assertTrue(least >= GROUND - 3, "it went down to " + least);
+        }
+    }
+
+    /** Its goal goes down into the passage, not as deep as its floor: its way is not taken along to there, but ends two blocks before that. */
+    @Test
+    void itsWayIsNotTakenAlongDownToItsFloor() {
+        final Area area = deep(AreaFloorTest.read(AreaFloorTest.PASSAGE, 48, 48, 24.5, 24.5, 40));
+        final Walk w = new Walk(AreaFloorTest.PASSAGE, CLIMBER, 4.5, GROUND, 30.5, new Journey.Goal(11.5, GROUND, 30.5, 0.5, "run", area), AT_ONCE);
+        for (int i = 0; i < 10; i++) w.tick();
+        w.goal = new Journey.Goal(14.9, GROUND - 2, 30.5, 0.5, "run", area);
+        for (int i = 0; i < 300; i++) {
+            w.tick();
+            assertTrue(w.trip.y >= GROUND - 1.5, w.at());
+        }
+        assertTrue(w.trip.x > 12.5, w.at());
+    }
+
+    /** It fell under its floor, and who it is after is nowhere it can come to: it comes up all the same, though that leads away from them. */
+    @Test
+    void fromUnderItsFloorItComesUpWhereverItsGoalIs() {
+        final Area area = deep(AreaFloorTest.read(AreaFloorTest.PASSAGE, 48, 48, 24.5, 24.5, 40));
+        final Walk w = new Walk(AreaFloorTest.PASSAGE, CLIMBER, 24.5, GROUND - 8, 30.5, new Journey.Goal(24.5, GROUND - 14, 36.5, 1, "run", area), AT_ONCE);
+        for (int i = 0; i < 400; i++) w.tick();
+        assertTrue(w.trip.y >= GROUND - 1.5, w.at());
+        assertEquals(Journey.Now.NO_WAY, w.journey.now(), w.at());
     }
 
     /** Pushed a hair over the edge, with a step up before it: on that it is in, lifted out and in again. */

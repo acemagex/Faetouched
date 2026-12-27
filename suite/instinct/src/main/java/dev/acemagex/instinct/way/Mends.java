@@ -116,7 +116,7 @@ final class Mends {
                 continue;
             }
             if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - goal.y()) >= Search.LEVEL || t > slower * far / sweep.going.speed + 1e-6) return false;
-            if (sweep.going.area != null && !sweep.going.area.near(toX, sweep.y / 16.0, toZ)) return false;
+            if (sweep.going.area != null && !sweep.going.area.holds(toX, sweep.y / 16.0, toZ)) return false;
             line = new ArrayList<>();
             sweep.legs(px, pz, toX, toZ, line);
             return true;

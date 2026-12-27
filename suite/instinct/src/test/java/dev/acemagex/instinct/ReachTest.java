@@ -15,6 +15,7 @@ import dev.acemagex.instinct.way.Reaches;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Scout;
 import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Surface;
 import dev.acemagex.instinct.way.Ways;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -230,6 +231,75 @@ class ReachTest {
         final Route next = k.look(MAN, in);
         assertTrue(k.told && k.looked < 60, k.looked + " places");
         assertEquals(off(first, in), off(next, in), 1e-6);
+    }
+
+    /** Its floor goes by the land that is read by now, and with more of it that may lie elsewhere. Whoever has read the same is told. */
+    @Test
+    void whoeverHasReadOtherLandLooksForItself() {
+        final Kept k = new Kept(SearchTest.flat((x, y, z) -> x == 28 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9));
+        final Surface.Land flat = new Surface.Land() {
+            @Override
+            public boolean ready(final int cx, final int cz) {
+                return true;
+            }
+
+            @Override
+            public int top(final int x, final int z) {
+                return GROUND;
+            }
+        };
+        final Surface surface = new Surface(24.5, 24.5, 14, null);
+        for (int i = 0; i < 3; i++) surface.more(flat);
+        final Area home = new Area(24.5, GROUND, 24.5, 14, 9, Double.NaN);
+        final Search.Ask over = ask(24.5, 24.5, 34.5, 24.5);
+        assertFalse(k.look(MAN, over.in(home.on(surface))).found());
+        k.look(MAN, over.in(home.on(surface)));
+        assertTrue(k.told);
+        k.look(MAN, over.in(home.on(new Surface(24.5, 24.5, 14, surface.heights().clone()))));
+        assertTrue(k.told, "one that was called in, and has its caller's land");
+        final int[] lower = surface.heights().clone();
+        for (int i = 0; i < lower.length; i++) if (lower[i] == GROUND) lower[i]--;
+        k.look(MAN, over.in(home.on(new Surface(24.5, 24.5, 14, lower))));
+        assertFalse(k.told, "one that has read other heights there, as much of them");
+        final Scout late = new Scout(k.reaches, SearchTest.map(SearchTest.flat((x, y, z) -> x == 28 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9)), MAN, over.in(home.on(surface)));
+        surface.more(flat);
+        final long served = k.reaches.served();
+        late.work(20);
+        assertEquals(served, k.reaches.served(), "more was read before it began to look");
+        k.look(MAN, over.in(home));
+        assertFalse(k.told, "one whose floor nothing cuts off");
+        surface.more(flat);
+        k.look(MAN, over.in(home.on(surface)));
+        assertFalse(k.told, "more of it is read");
+        final int before = k.reaches.kept();
+        surface.more(flat);
+        final Scout s = new Scout(k.reaches, SearchTest.map(SearchTest.flat((x, y, z) -> x == 28 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9)), MAN, over.in(home.on(surface)));
+        assertEquals(Search.Now.LOOKS, s.work(20));
+        surface.more(flat);
+        assertEquals(Search.Now.DONE, s.work(Integer.MAX_VALUE));
+        assertEquals(before, k.reaches.kept(), "more was read while it looked");
+    }
+
+    /** A burrow leads into a cliff, down under its floor, and ends there: it looks into it as far as it may, and is told of that; but it stays only where its floor is two blocks off, told or not. */
+    @Test
+    void ofPlacesBesideTheFloorItIsNotTold() {
+        final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
+        final Lands.Drawn burrow = SearchTest.flat((x, y, z) -> {
+            final int deep = x > 12 && x < 21 ? Math.min(4, x - 12) : 0;
+            if (deep > 0 && z >= 28 && z < 33 && y >= GROUND - deep && y < GROUND - deep + 3) return Lands.AIR;
+            return x >= 14 && y < GROUND + 5 ? Floors.SOLID : 9;
+        });
+        final Kept k = new Kept(burrow);
+        final Search.Ask in = new Search.Ask(8.5, GROUND, 30.5, 20.5, GROUND - 3, 30.5).in(new Area(24.5, GROUND, 24.5, 22, 3, Double.NaN).on(AreaFloorTest.read(burrow, 48, 48, 24.5, 24.5, 22)));
+        int alone = 0;
+        for (int i = 0; i < 2; i++) {
+            final Route r = k.look(climber, in);
+            assertEquals(i > 0, k.told, "it looked at " + k.looked);
+            if (i == 0) alone = k.looked;
+            else assertTrue(k.looked < alone / 4, "told it goes right to where it can stay, and looks at " + k.looked + " and not at " + alone);
+            assertTrue(!r.found() && !r.legs().isEmpty(), r.why().toString());
+            assertEquals(GROUND - 1, r.legs().get(r.legs().size() - 1).y1(), "told: " + k.told);
+        }
     }
 
     /** From outside it may go where one that is inside may not: that says nothing to those. */

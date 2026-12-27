@@ -76,8 +76,10 @@ class AreaTest {
 
     @Test
     void aWayKeepsInsideItsEdge() {
-        assertEquals(new Area(0, 64, 0, 46, 15, Double.NaN), SURFACE.inside(2), "two blocks inside");
-        assertEquals(1.5, Area.of(Map.of("radius", 3.0, "under", 5.0), 0, 64, 0).inside(2).radius(), "half of a small one");
+        assertEquals(new Area(0, 64, 0, 46, 13, Double.NaN, null, 6), SURFACE.inside(2), "two blocks inside, and as many from its floor");
+        assertEquals(new Area(0, 30, 0, 38, Double.NaN, 7, null, 10), BELOW.inside(2), "and from its top");
+        final Area small = Area.of(Map.of("radius", 3.0, "under", 3.0), 0, 64, 0).inside(2);
+        assertTrue(small.radius() == 1.5 && small.under() == 1.5, "half of a small one");
     }
 
     @Test

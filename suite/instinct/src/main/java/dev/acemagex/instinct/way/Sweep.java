@@ -29,7 +29,7 @@ final class Sweep {
     final Area edge;
     /** Whether something would have led out of it. */
     boolean out;
-    /** Whether the whole way begins inside: then a line from where a step lifted it over the edge does not come from outside. */
+    /** Whether the whole way begins inside the edge: then a line from where a step lifted it over the edge does not come from outside. */
     boolean inside;
     private final double half;
     private final Floors.Column col = new Floors.Column();
@@ -73,6 +73,8 @@ final class Sweep {
      */
     int reach = Integer.MAX_VALUE;
     double reaches;
+    /** For whoever asks its land about places along its way. */
+    final Surface.Hint hint = new Surface.Hint();
     /** Looks made in all, for whoever counts what this costs. */
     long looks;
 
@@ -187,6 +189,7 @@ final class Sweep {
         }
         final boolean limbs = footing && !going.body.limbs.isEmpty();
         boolean in = inside || edge != null && edge.near(ax, top / 16.0, az); // from outside it may go anywhere, and once in it stays
+        boolean above = in && edge.lets(ax, top / 16.0, az, 0, hint); // and so with its floor, once it has been inside the edge as well
         double flees = harm ? FLEES : -1;
         int seen = roof - top;
         double passed = 0;
@@ -219,6 +222,11 @@ final class Sweep {
                     out = true;
                     return Double.NaN;
                 }
+                if (edge.lets(px, y / 16.0, pz, 0, hint)) above |= in;
+                else if (above) {
+                    out = true;
+                    return Double.NaN;
+                }
             }
             came = here;
         }
@@ -228,7 +236,7 @@ final class Sweep {
         return ticks;
     }
 
-    /** Whether one that has been inside leaves its land by going on from over one spot to a point: {@link Area#strays}. A stride may lift it over the edge. */
+    /** Whether one that has been inside the edge of its land leaves it by going on from over one spot to a point: {@link Area#strays}. A stride may lift it over the edge. */
     boolean strays(final double fromX, final double fromZ, final double px, final int height, final double pz) {
         return edge.strays(fromX, fromZ, px, height / 16.0, pz, going.step / 16.0 + HAIR);
     }

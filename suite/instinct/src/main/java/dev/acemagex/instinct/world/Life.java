@@ -321,6 +321,13 @@ public final class Life {
         return kept.leaves || kept.caller != null && someone(kept.caller.toString()) != null ? null : area();
     }
 
+    /** The same for its own way-finding, cut off by the land that is read. One whose home lies beyond its own floor is held by its edge alone ({@link #mayBe}). */
+    @Nullable
+    Area keepsTo() {
+        final Area area = holdsIt();
+        return area == null || roofed() || !cut(area, kept.home) ? area : area.on(land());
+    }
+
     /** Its home, if it stands outside its area and nobody has it there: that is where it strolls then. Else null. */
     @Nullable
     Vec3 homeward() {

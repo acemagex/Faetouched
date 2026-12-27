@@ -2312,7 +2312,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -2461,7 +2461,7 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "depth": 1,
       "covers": [
         "tools/out-file.js",
