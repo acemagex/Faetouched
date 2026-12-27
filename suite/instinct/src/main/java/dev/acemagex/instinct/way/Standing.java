@@ -29,12 +29,24 @@ public record Standing(int[] stands, int[] out, boolean middle) {
                 for (int dx = -ring; dx <= ring; dx += Math.abs(dz) == ring || ring == 0 ? 1 : 2 * ring) {
                     final int least = y - high * Floors.BLOCK;
                     int limit = y + high * Floors.BLOCK;
+                    int low = least; // how far down it is asked: not as far as a cube that is missing there
+                    int then = limit; // and from where on beneath that one
                     while (limit >= least) {
-                        if (!sweep.under(x + dx + off, z + dz + off, limit, limit - least, going.tall)) {
-                            limit = map.cubeY(sweep.wants) * 16 * Floors.BLOCK - going.tall - 1; // on with what does not reach into that cube
+                        if (limit < low) {
+                            limit = then;
+                            low = least;
                             continue;
                         }
-                        if (sweep.top < least) break;
+                        if (!sweep.under(x + dx + off, z + dz + off, limit, limit - low, going.tall)) {
+                            final int cube = map.cubeY(sweep.wants) * Floors.CUBE;
+                            then = cube - going.tall - 1;
+                            low = Math.min(limit + 1, cube + Floors.CUBE + Floors.OVER + 1);
+                            continue;
+                        }
+                        if (sweep.top < low) {
+                            limit = low - 1;
+                            continue;
+                        }
                         limit = sweep.top - 1;
                         if (!sweep.stands()) continue;
                         if (n[0] + n[1] == most) return new Standing(Arrays.copyOf(found[0], n[0]), Arrays.copyOf(found[1], n[1]), off > 0);

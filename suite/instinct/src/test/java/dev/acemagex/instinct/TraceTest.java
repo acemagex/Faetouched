@@ -232,6 +232,20 @@ class TraceTest {
         }
     }
 
+    /** Beside a drop a wide body's box hangs over land that nobody asked for: it stands on the edge all the same. */
+    @Test
+    void theEdgeOfADropIsToldThoughWhatLiesBelowIsNotKnown() {
+        for (int ground = 33; ground <= 38; ground++) {
+            final int g = ground;
+            final Floors land = Lands.floors((x, y, z) -> y < (x < 26 ? g : 5) ? Floors.SOLID : Lands.AIR, 48, 64, 48);
+            final Floors map = new Floors(0, 0, 0, 3, 4, 3);
+            for (int i = 0; i < 18; i++) map.set(i % 3, 2 + i / 9, i / 3 % 3, land.get(i % 3, 2 + i / 9, i / 3 % 3));
+            final int[] stands = Standing.about(map, LESHY, null, 24, g * 16, 24, 5, 6, 1000).stands();
+            assertArrayEquals(Standing.about(land, LESHY, null, 24, g * 16, 24, 5, 6, 1000).stands(), stands, "at the height of " + g);
+            assertTrue(Arrays.stream(stands).anyMatch(p -> Trace.alongX(p) == 2), "nobody stands on the edge");
+        }
+    }
+
     /** A line through its points keeps by the ground, and flat ground needs no more than two. */
     @Test
     void aLegIsDrawnAlongItsGround() {
