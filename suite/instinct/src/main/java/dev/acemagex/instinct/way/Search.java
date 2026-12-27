@@ -215,7 +215,7 @@ public final class Search {
         if (beyond < -Math.sqrt(2) && area.land() == null) return false; // so much of the two circles is common to both that a place lies in it
         for (int px = (int) Math.ceil(ask.x1() - near - off); px + off <= ask.x1() + near; px++) {
             for (int pz = (int) Math.ceil(ask.z1() - near - off); pz + off <= ask.z1() + near; pz++) {
-                if (Math.hypot(px + off - ask.x1(), pz + off - ask.z1()) <= near && area.near(px + off, area.y() + up, pz + off) && area.lets(px + off, ask.y1(), pz + off, LEVEL)) return false;
+                if (Math.hypot(px + off - ask.x1(), pz + off - ask.z1()) <= near && area.near(px + off, area.y() + up, pz + off) && area.lets(px + off, ask.y1(), pz + off, LEVEL, sweep.hint)) return false;
             }
         }
         return true;
@@ -367,7 +367,7 @@ public final class Search {
             final int pz = known.z(through);
             final double off = left(px, py, pz);
             final boolean there = there(px, py, pz);
-            if (!there && off >= nearestOff || area != null && !area.holds(here.middle(px), py / 16.0, here.middle(pz))) continue; // the land is asked last: it is the dearest
+            if (!there && off >= nearestOff || area != null && !area.holds(here.middle(px), py / 16.0, here.middle(pz), sweep.hint)) continue; // the land is asked last: it is the dearest
             if (there) {
                 on = known;
                 known = null;
@@ -495,7 +495,7 @@ public final class Search {
         looked++;
     }
 
-    /** Whether its surface lets a place be there only by a little, so that a step from it may lead through where that does not. */
+    /** Whether its surface cuts something off near a place, or did before that. */
     boolean low(final int i) {
         return edge != null && edge.land() != null && (mark[i] & WELL) == 0;
     }
@@ -560,8 +560,8 @@ public final class Search {
         asked = key;
         final double mx = here.middle(px);
         final double mz = here.middle(pz);
-        answer = (edge.near(mx, py / 16.0, mz) ? NEAR : 0) | (edge.lets(mx, py / 16.0, mz, 0) ? ABOVE : 0);
-        if (answer == (NEAR | ABOVE) && area.holds(mx, py / 16.0, mz)) answer |= WELL;
+        answer = (edge.near(mx, py / 16.0, mz) ? NEAR : 0) | (edge.lets(mx, py / 16.0, mz, 0, sweep.hint) ? ABOVE : 0);
+        if (answer == (NEAR | ABOVE) && area.holds(mx, py / 16.0, mz, sweep.hint)) answer |= WELL;
         return answer;
     }
 

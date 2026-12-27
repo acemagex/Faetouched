@@ -23,7 +23,7 @@ class AreaFloorTest {
     private static final int GROUND = 20;
     private static final Body CLIMBER = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
     /** A wall across the land that is open far to the south, and a passage under it, eight deep, whose mouths alone are open to the sky. No height is read over those. */
-    private static final Lands.Drawn PASSAGE = SearchTest.flat((x, y, z) -> {
+    static final Lands.Drawn PASSAGE = SearchTest.flat((x, y, z) -> {
         final int deep = Math.max(0, Math.min(8, Math.min(x - 12, 36 - x)));
         if (deep > 0 && z >= 28 && z < 33 && y >= GROUND - deep && y < GROUND - deep + 3) return Lands.AIR;
         return x == 24 && z < 42 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9;
@@ -32,6 +32,12 @@ class AreaFloorTest {
     /** Reads all the land about a home, as wide as it is drawn; beyond that it goes on as at its end. */
     static Surface read(final Lands.Drawn land, final int wide, final int high, final double x, final double z, final double radius) {
         final Surface s = new Surface(x, z, radius, null);
+        reads(s, land, wide, high);
+        return s;
+    }
+
+    /** Reads all of it that is still to be read. */
+    static void reads(final Surface s, final Lands.Drawn land, final int wide, final int high) {
         while (s.unread() > 0) {
             s.more(new Surface.Land() {
                 @Override
@@ -47,11 +53,14 @@ class AreaFloorTest {
                 }
             });
         }
-        return s;
     }
 
     private static Route find(final Lands.Drawn land, final Search.Ask ask) {
-        final Search s = new Search(SearchTest.map(land), CLIMBER, ask);
+        return find(land, CLIMBER, ask);
+    }
+
+    private static Route find(final Lands.Drawn land, final Body body, final Search.Ask ask) {
+        final Search s = new Search(SearchTest.map(land), body, ask);
         s.work(Integer.MAX_VALUE);
         return s.route();
     }
@@ -112,6 +121,79 @@ class AreaFloorTest {
         assertTrue(r.looked() < 100, r.looked() + " places");
     }
 
+    /** Its goal lies a block above its floor, and a straight line leads there: it ends before that all the same, as every way. */
+    @Test
+    void straightThereItKeepsOffTheFloorToo() {
+        final Area area = new Area(24.5, GROUND, 24.5, 40, 3, Double.NaN).on(read(PASSAGE, 48, 48, 24.5, 24.5, 40));
+        final Search.Ask in = new Search.Ask(8.5, GROUND, 30.5, 14.5, GROUND - 2, 30.5, 0, null, null, 20000);
+        assertTrue(find(PASSAGE, in).found());
+        final Route r = find(PASSAGE, in.in(area));
+        assertTrue(!r.found() && !r.legs().isEmpty(), r.why().toString());
+        assertEquals(GROUND - 1, r.legs().get(r.legs().size() - 1).y1(), "half of the three blocks is as deep as it may stay");
+    }
+
+    /** It stands under its floor already, as one that fell: it comes up by any way, straight if that leads up. */
+    @Test
+    void fromUnderItItComesUpStraight() {
+        final Area area = new Area(24.5, GROUND, 24.5, 40, 3, Double.NaN).on(read(PASSAGE, 48, 48, 24.5, 24.5, 40));
+        final Route r = find(PASSAGE, new Search.Ask(24.5, GROUND - 8, 30.5, 8.5, GROUND, 30.5).in(area));
+        assertTrue(r.found(), r.why().toString());
+        assertEquals(1, r.looked(), "a line leads straight there");
+    }
+
+    /** A hole beside it leads down into a cave and out of that by stairs: it does not let itself fall there, though it stands well above its floor. */
+    @Test
+    void itDoesNotLetItselfFallUnderIt() {
+        final Body falls = Body.walker("falls", 0.6).pace("run", 0.2, 1.95).step(1).drop(4).done();
+        final Lands.Drawn cave = SearchTest.flat((x, y, z) -> {
+            final int deep = x == 13 ? 4 : x > 13 && x < 36 ? Math.min(4, 36 - x) : 0;
+            if (deep > 0 && z >= 28 && z < 33 && y >= GROUND - deep && y < (x == 13 ? GROUND : GROUND - deep + 3)) return Lands.AIR;
+            return x == 24 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9;
+        });
+        final Area area = new Area(24.5, GROUND, 24.5, 40, 3, Double.NaN).on(read(cave, 48, 48, 24.5, 24.5, 40));
+        final Search.Ask ask = new Search.Ask(8.5, GROUND, 30.5, 40.5, GROUND, 30.5);
+        assertTrue(find(cave, falls, ask).legs().stream().anyMatch(l -> l.way().name.equals("drop")), "the one way to the other side leads down the hole");
+        final Route r = find(cave, falls, ask.in(area));
+        assertTrue(!r.found() && inside(r, area), r.why().toString());
+    }
+
+    /** Deep under level ground, between two shafts: near to either it may be there, and between two places side by side it is near to neither. That is no step, and no sign that the land has changed. */
+    @Test
+    void betweenTwoPlacesItMayNotBeEither() {
+        final Lands.Drawn shafts = SearchTest.flat((x, y, z) -> y >= GROUND - 6 && (y < GROUND - 3 && z == 25 && x >= 10 && x < 40 || z == 24 && (x == 16 || x == 32)) ? Lands.AIR : 9);
+        final Search.Ask through = new Search.Ask(18.5, GROUND - 6, 25.5, 30.5, GROUND - 6, 25.5);
+        assertTrue(find(shafts, through).found());
+        final Area area = new Area(24.5, GROUND, 24.5, 40, 5, Double.NaN).on(read(shafts, 48, 48, 24.5, 24.5, 40));
+        assertTrue(area.holds(23.5, GROUND - 6, 25.5) && area.holds(24.5, GROUND - 6, 25.5) && !area.holds(24, GROUND - 6, 25.5));
+        assertEquals(Route.Why.KEPT_IN, find(shafts, through.in(area)).why());
+    }
+
+    /** Half a block under its floor, past a corner with a slab on either side: over those it is inside for a moment, and then out again. That is no step, and no sign that the land has changed. */
+    @Test
+    void fromUnderItNoStepLeadsInAndOutAgain() {
+        final Lands.Drawn bend = SearchTest.flat((x, y, z) -> {
+            final int deep = z == 25 && x >= 10 && x < 20 ? 6 : z == 26 && x >= 20 && x < 35 ? Math.min(6, 35 - x) : 0;
+            if (deep > 0 && y >= GROUND - deep && y < GROUND - deep + 3) return Lands.AIR;
+            if (x == 20 && z == 25 || x == 19 && z == 26) return y == GROUND - 6 ? Lands.SLAB : y > GROUND - 6 && y < GROUND - 3 ? Lands.AIR : 9;
+            return 9;
+        });
+        final Search.Ask up = new Search.Ask(12.5, GROUND - 6, 25.5, 38.5, GROUND, 26.5);
+        assertTrue(find(bend, up).found());
+        final Area area = new Area(24.5, GROUND, 24.5, 40, 5.5, Double.NaN).on(read(bend, 48, 48, 24.5, 24.5, 40));
+        assertEquals(Route.Why.KEPT_IN, find(bend, up.in(area)).why());
+    }
+
+    /** The goal itself is just beyond, and a place that is near enough to it is not: that is no goal outside, for which it would stop at the wall before it. */
+    @Test
+    void aGoalJustBeyondItIsReachedAllTheSame() {
+        final Lands.Drawn above = SearchTest.flat((x, y, z) -> x == 24 && z >= 14 && z < 35 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        final Area up = new Area(24.5, GROUND, 24.5, 40, 1, Double.NaN).on(read(above, 48, 48, 24.5, 24.5, 40));
+        assertEquals(Route.Why.NONE, find(above, new Search.Ask(18.5, GROUND, 24.5, 25, GROUND - 1.6, 24.5).in(up)).why());
+        final Lands.Drawn room = (x, y, z) -> y >= 18 || y >= 10 && y < 14 && x >= 4 && x < 44 && z >= 4 && z < 44 && (x != 24 || z < 14 || z >= 35) ? Lands.AIR : Floors.SOLID;
+        final Area under = new Area(24.5, 10, 24.5, 40, Double.NaN, 5).on(read(room, 48, 48, 24.5, 24.5, 40));
+        assertEquals(Route.Why.NONE, find(room, new Search.Ask(18.5, 10, 24.5, 25, 11.6, 24.5).in(under)).why());
+    }
+
     /** At the foot of a cliff a gallery leads in: as far as the open ground counts as its surface it may go, and it stops two blocks before that. */
     @Test
     void intoACliffItGoesAsFarAsTheOpenGroundReaches() {
@@ -132,8 +214,12 @@ class AreaFloorTest {
             final boolean room = x >= 4 && x < 44 && z >= 4 && z < 44 && y >= 10 && y < 14;
             return room && (x != 24 || z >= 6 && z < 9 || z >= 38 && z < 41) ? Lands.AIR : Floors.SOLID;
         };
-        final int[] heights = read(cave, 48, 48, 24.5, 24.5, 40).heights().clone(); // as they are saved with it
-        final Area area = new Area(24.5, 10, 24.5, 40, Double.NaN, 9).on(new Surface(24.5, 24.5, 40, heights));
+        final Surface own = read(cave, 48, 48, 24.5, 24.5, 40);
+        for (final Surface surface : List.of(own, new Surface(24.5, 24.5, 40, own.heights().clone()))) beneath(cave, surface); // read by itself, and as it is saved with it
+    }
+
+    private static void beneath(final Lands.Drawn cave, final Surface surface) {
+        final Area area = new Area(24.5, 10, 24.5, 40, Double.NaN, 9).on(surface);
         final Search.Ask ask = new Search.Ask(16.5, 10, 22.5, 32.5, 10, 22.5);
         final Route any = find(cave, ask);
         assertTrue(any.found() && any.legs().stream().anyMatch(l -> l.z1() < 12), "the shorter way leads by the door under the valley");

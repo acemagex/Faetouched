@@ -63,15 +63,25 @@ public record Area(double x, double y, double z, double radius, double under, do
 
     /** Whether a place is inside, as far as its land is read. */
     public boolean holds(final double px, final double py, final double pz) {
-        return near(px, py, pz) && lets(px, py, pz, 0);
+        return holds(px, py, pz, new Surface.Hint());
+    }
+
+    boolean holds(final double px, final double py, final double pz, final Surface.Hint hint) {
+        return near(px, py, pz) && lets(px, py, pz, 0, hint);
     }
 
     /** Whether the surface lets a place be inside, or one no more than so many blocks above or beneath it. */
-    boolean lets(final double px, final double py, final double pz, final double within) {
+    boolean lets(final double px, final double py, final double pz, final double within, final Surface.Hint hint) {
         if (land == null) return true;
-        if (!Double.isNaN(under)) return land.reaches(px, pz, round, py + within + under) != 0;
+        if (!Double.isNaN(under)) return land.reaches(px, pz, round, py + within + under, hint) != 0;
         final double top = py - within + free;
-        return top < land.least() || land.reaches(px, pz, round, top) != 1;
+        return top < land.least() || land.reaches(px, pz, round, top, hint) != 1;
+    }
+
+    /** Whether the surface says the same of every point no farther than so many blocks over the ground from one, between two heights: lets it be there or not. */
+    boolean same(final double px, final double pz, final double least, final double most, final double step, final Surface.Hint hint) {
+        final double deep = Double.isNaN(under) ? free : under;
+        return land.reaches(px, pz, round - step, least + deep, hint) == 1 || land.reaches(px, pz, round + step, most + deep, hint) != 1;
     }
 
     /** How much of its land is still to be read: another count, and it may hold other places than before. */

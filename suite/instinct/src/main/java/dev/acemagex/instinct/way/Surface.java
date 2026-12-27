@@ -107,8 +107,16 @@ public final class Surface {
         return least;
     }
 
+    /** The height that answered last, for whoever asks about one place after another: mostly it answers again. */
+    static final class Hint {
+        private int x;
+        private int z;
+        private int height = UNREAD;
+    }
+
     /** Whether some of the land within so many blocks of a place is no higher than that: 1 if so, 0 if all of it is higher, and -1 where none is read. Open ground answers with the first height that is looked at. */
-    int reaches(final double px, final double pz, final double round, final double height) {
+    int reaches(final double px, final double pz, final double round, final double height, final Hint hint) {
+        if (hint.height <= height && (hint.x - px) * (hint.x - px) + (hint.z - pz) * (hint.z - pz) <= round * round) return 1;
         boolean read = false;
         final int fromZ = Math.ceilDiv((int) Math.ceil(pz - round), EVERY) * EVERY;
         for (int x = Math.ceilDiv((int) Math.ceil(px - round), EVERY) * EVERY; x <= px + round; x += EVERY) {
@@ -116,7 +124,12 @@ public final class Surface {
                 if ((x - px) * (x - px) + (z - pz) * (z - pz) > round * round) continue;
                 final int h = at(x, z);
                 if (h == UNREAD) continue;
-                if (h <= height) return 1;
+                if (h <= height) {
+                    hint.x = x;
+                    hint.z = z;
+                    hint.height = h;
+                    return 1;
+                }
                 read = true;
             }
         }

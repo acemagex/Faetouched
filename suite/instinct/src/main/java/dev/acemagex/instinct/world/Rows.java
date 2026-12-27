@@ -893,7 +893,7 @@ final class Rows {
         }).when("it to come out to who calls it", 300, () -> pig[0].getX() - plot.at(0).x > 22, () -> minds.trees.take(were));
     }
 
-    /** Nor under its floor: a passage under a wall is shorter, and leads four blocks down where its area goes three. It walks round the wall above. */
+    /** Nor under its floor: a passage under a wall is shorter, and leads four blocks down where its area goes three. It walks round the wall above. One whose home lies down there is held by the edge alone, and takes the passage. */
     private void wayFloor(final Script s) {
         final Plot plot = s.plot;
         final Mob[] pig = new Mob[1];
@@ -928,9 +928,20 @@ final class Rows {
             check(!state(pig[0]).equals("stuck"), () -> "it finds no way, though one leads there above: " + plot.say());
             return pig[0].distanceTo(p[0].player) < 2.3;
         }, () -> {
-            minds.trees.take(were);
             check(life(pig[0]).walks() != null, () -> "it goes by the game's navigation, so this shows nothing");
             check(lowest[0] > 5, () -> "it went down to " + lowest[0] + ", and its floor lies at 5");
+            pig[0].discard();
+            pig[0] = plot.put(EntityType.PIG, plot.at(11.5).add(0, 3, 2), m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1));
+        }).when("the land of the other to be read", 60, () -> life(pig[0]).land != null && life(pig[0]).land.unread() == 0, () -> {
+            pig[0].moveTo(plot.at(5.5).x, Y + 8, plot.at(5.5).z + 2, -90, 0);
+            minds.tell(pig[0], "go", true);
+            lowest[0] = Double.MAX_VALUE;
+        }).when("the other to come by the passage", 500, () -> {
+            lowest[0] = Math.min(lowest[0], pig[0].getY() - Y);
+            return pig[0].distanceTo(p[0].player) < 2.3;
+        }, () -> {
+            minds.trees.take(were);
+            check(lowest[0] < 5, () -> "its home lies under its own floor, and it keeps above that: it went no lower than " + lowest[0]);
         });
     }
 

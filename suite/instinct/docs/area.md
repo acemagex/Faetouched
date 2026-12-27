@@ -48,10 +48,10 @@ One [whose body file asks for it](way-finding-walk.md) finds its ways inside, by
 
 - **No way leads over the edge, under the floor,** or for one that lives beneath, up into the top. Each ends [two blocks inside](way-finding.md#the-search), and keeps to that where it can.
 - **Two blocks from the floor** also means as many from where the floor falls: at the foot of a cliff it goes up to six blocks in, not eight.
-- **To a goal under its floor** it comes as near as it may, and knows that after a few dozen places.
-- **Land that is not read yet** cuts off nothing: the first ticks after it is put down, there is only the edge.
+- **To a goal under its floor** it comes as near as it may. On open ground it knows that after a few dozen places. Among caves and hills one search in ten looks at some 750 or more, and the longest at 5,753.
+- **Land that is not read yet** cuts off nothing: the first ticks after it is put down, there is only the edge. A way that turns out to lead under the floor ends where it does, and it looks for another.
 - **One whose home lies below its own floor** is held by the edge alone here too.
-- **The floor costs** a search 5 to 12 % more time, and 22 % for a humanoid among fences (made-up lands, 2026-12-26).
+- **The floor costs** a search 2 to 7 % more time for each place it looks at. In caverns that mostly lie at its floor or under it, 30 % for a humanoid and 91 % for a Leshy (made-up lands, 2026-12-26).
 
 ## Where it stands when it comes back
 

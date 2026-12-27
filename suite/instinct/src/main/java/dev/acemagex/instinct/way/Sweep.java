@@ -73,6 +73,8 @@ final class Sweep {
      */
     int reach = Integer.MAX_VALUE;
     double reaches;
+    /** For whoever asks its land about places along its way. */
+    final Surface.Hint hint = new Surface.Hint();
     /** Looks made in all, for whoever counts what this costs. */
     long looks;
 
@@ -187,7 +189,7 @@ final class Sweep {
         }
         final boolean limbs = footing && !going.body.limbs.isEmpty();
         boolean in = inside || edge != null && edge.near(ax, top / 16.0, az); // from outside it may go anywhere, and once in it stays
-        boolean above = edge != null && edge.lets(ax, top / 16.0, az, 0); // and so with its floor
+        boolean above = edge != null && edge.lets(ax, top / 16.0, az, 0, hint); // and so with its floor
         double flees = harm ? FLEES : -1;
         int seen = roof - top;
         double passed = 0;
@@ -220,7 +222,7 @@ final class Sweep {
                     out = true;
                     return Double.NaN;
                 }
-                if (edge.lets(px, y / 16.0, pz, 0)) above = true;
+                if (edge.lets(px, y / 16.0, pz, 0, hint)) above = true;
                 else if (above) {
                     out = true;
                     return Double.NaN;

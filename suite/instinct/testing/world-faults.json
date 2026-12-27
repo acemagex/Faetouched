@@ -154,6 +154,7 @@
     {"name":"goes its way: what the server leaves it changes nothing","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"return m.share(share).done();","to":"return m.done();"},
     {"name":"goes its way: another setting counts for new creatures only","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":" && share == Settings.precision()) return;","to":") return;"},
     {"name":"goes its way: it does not know of its area","key":"instinct/way-area","row":"mind-way-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"pace, life.keepsTo()));","to":"pace, null));"},
-    {"name":"goes its way: it does not know of its floor","key":"instinct/way-floor","row":"mind-way-floor","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"return area == null || roofed() || !cut(area, kept.home) ? area : area.on(land());","to":"return area;"}
+    {"name":"goes its way: it does not know of its floor","key":"instinct/way-floor","row":"mind-way-floor","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"return area == null || roofed() || !cut(area, kept.home) ? area : area.on(land());","to":"return area;"},
+    {"name":"goes its way: one whose home lies under its floor is held above that","key":"instinct/way-floor","row":"mind-way-floor","file":"instinct/src/main/java/dev/acemagex/instinct/world/Life.java","from":"return area == null || roofed() || !cut(area, kept.home) ? area : area.on(land());","to":"return area == null || roofed() ? area : area.on(land());"}
   ]
 }
