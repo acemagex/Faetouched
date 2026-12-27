@@ -288,7 +288,7 @@ final class Walks extends Tasks.Running {
         return bottom == Double.NEGATIVE_INFINITY ? mob.getY() : bottom;
     }
 
-    /** One that goes along the bottom comes to whoever swims by standing under them: where the bottom lies there. */
+    /** One that goes along the bottom comes to whoever swims by standing under them: where the bottom lies there. No way leads to where they are, and it would look all over its land for one. */
     private double under(final Vec3 to) {
         final BlockPos in = BlockPos.containing(to);
         if (in.asLong() != underOf || life.age - underAt >= HOLDS) {

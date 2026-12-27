@@ -13,6 +13,7 @@ import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.tool.Stories;
 import dev.acemagex.instinct.way.Body;
+import dev.acemagex.instinct.way.Journey;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
@@ -866,8 +867,16 @@ final class Rows {
         final Mob[] mob = new Mob[1];
         final StandIn[] p = new StandIn[1];
         final Vec3[] at = new Vec3[1];
-        final BooleanSupplier comes = () -> { // they stay where they are, whatever the water does with them
-            p[0].player.teleportTo(at[0].x, at[0].y, at[0].z);
+        final boolean[] leads = new boolean[1];
+        final Runnable stays = () -> p[0].player.teleportTo(at[0].x, at[0].y, at[0].z); // where they are, whatever the water does with them
+        final Runnable calls = () -> {
+            stays.run();
+            minds.call(mob[0], p[0].player);
+        };
+        final BooleanSupplier comes = () -> {
+            stays.run();
+            final Walks w = life(mob[0]).walker();
+            if (w != null && w.journey() != null && w.journey().now() == Journey.Now.UNDER_WAY) leads[0] = w.journey().leads();
             return state(mob[0]).equals("there") && mob[0].onGround();
         };
         s.run(() -> {
@@ -879,19 +888,20 @@ final class Rows {
             mob[0] = plot.put(EntityType.WITHER_SKELETON, plot.at(6).add(0, 4, 0), m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1));
             p[0] = plot.join("in the water", 15);
             at[0] = plot.at(15);
-        }).after(5, () -> minds.call(mob[0], p[0].player)).when("it to stand by them on the bottom", 400, comes, () -> {
+        }).after(5, calls).when("it to stand by them on the bottom", 400, comes, () -> {
             check(mob[0].getY() < Y + 1.1 && Math.abs(mob[0].getX() - at[0].x) < 2.6, () -> "it is not with them on the bottom: " + plot.say());
             minds.call(mob[0], null);
             at[0] = plot.at(22).add(0, 3.2, 0);
-        }).after(3, () -> minds.call(mob[0], p[0].player)).when("it to stand under them as they swim", 300, comes, () -> {
+        }).after(3, calls).when("it to stand under them as they swim", 300, comes, () -> {
+            check(leads[0], () -> "its way did not lead there: it looked for one all over its land");
             check(mob[0].getY() < Y + 1.1 && Math.abs(mob[0].getX() - at[0].x) < 2.6, () -> "it is not under them: " + plot.say());
             minds.call(mob[0], null);
             at[0] = plot.at(32).add(0, 4, 0);
-        }).after(3, () -> minds.call(mob[0], p[0].player)).when("it to be out after them", 300, comes, () -> {
+        }).after(3, calls).when("it to be out after them", 300, comes, () -> {
             check(mob[0].getY() > Y + 4.9, () -> "it did not come out: " + plot.say());
             minds.call(mob[0], null);
             at[0] = plot.at(15);
-        }).after(3, () -> minds.call(mob[0], p[0].player)).when("it to be on its way down", 200, () -> !comes.getAsBoolean() && mob[0].getY() < Y + 3.5, () -> p[0].leave())
+        }).after(3, calls).when("it to be on its way down", 200, () -> !comes.getAsBoolean() && mob[0].getY() < Y + 3.5, () -> p[0].leave())
                 .when("it to know that they are gone", 20, () -> state(mob[0]).equals("calm"), () -> { });
     }
 
