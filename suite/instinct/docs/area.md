@@ -3,7 +3,7 @@ title: "Instinct: The Area a Creature Keeps To"
 summary: "The land a creature with an area guards: its shape, where its surface comes from, what its edge and floor do, and where one that comes back fresh stands."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Area.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Surface.java
@@ -30,11 +30,26 @@ A tree that has an [`area`](writing-a-creature.md) keeps its creature to a spher
 
 **It is the bare land, read from the blocks themselves as the creature is put down** (the author's choice, 2026-12-26). So streams and land that structures raise are in it. What was built there before counts as land, and nothing that is built later does.
 
-- **How it is read:** a height at every fourth block, 8 blocks beyond the radius to every side. In each column it is the topmost block that a body can't pass, without trees and water, frozen or not. The block tag `instinct:not_land` names what is no land though a body can't pass it: logs, leaves, warts, big mushrooms, mangrove roots, bamboo, ice. A pack adds its own there, as this one does with other mods' mushrooms.
+- **How it is read:** a height at every fourth block, 8 blocks beyond the radius to every side. In each column it is the topmost block that a body can't pass, without trees and water, frozen or not. The block tag `instinct:not_land` names what is no land though a body can't pass it: logs, leaves, warts, big mushrooms, mangrove roots, bamboo, ice. A pack [adds its own](#a-block-that-is-no-land) there, as this one does with other mods' mushrooms.
 - **When:** one chunk in a tick, the nearest first, some 64 for a radius of 48. Land that isn't loaded is read once it is. Until a place is read, the game's own height map stands in for it, which counts trunks.
 - **Over a place the surface is the lowest of it within 8 blocks.** Else the face of a cliff would count as deep under its top. So a pit or a ravine open to the sky belongs to the area down to its ground, and 8 blocks round it are as deep. A slit less than four blocks wide can lie between two of the heights and be missed.
 - **It is kept with the creature** and saved with it, 4 KB for a radius of 48. Whoever is called in takes over the caller's. It is read anew only in another world, or when the radius in the file has changed.
 - **In a world with a roof,** such as the Nether, there is no surface, and the sphere is whole.
+
+### A block that is no land
+
+A line in the tag file `data/instinct/tags/block/not_land.json` of a data pack. This pack's is [`minecraft/kubejs/data/instinct/tags/block/not_land.json`](../../../minecraft/kubejs/data/instinct/tags/block/not_land.json): add to its list. The game joins it with the mod's own, so neither repeats the other. `"required": false` keeps the tag whole where the other mod is missing.
+
+<!-- schema: none: a block tag, the game's own format -->
+```json
+{
+  "values": [
+    { "id": "biomesoplenty:toadstool_block", "required": false }
+  ]
+}
+```
+
+It counts for land that is read from then on. A creature that already stands keeps the surface it has.
 
 ## What holds it
 

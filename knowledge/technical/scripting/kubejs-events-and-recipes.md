@@ -3,7 +3,7 @@ title: KubeJS Events & Recipes
 summary: Core KubeJS 7 block, item, entity, level, and recipe event hooks, automation behavior, level/position traps, and recipe viewer integration.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-27
 covers:
   - reference/dumps/recipe_type.txt
 relates_to:
@@ -39,7 +39,34 @@ Verified from the installed KubeJS 7 (`2101.7.2-build.381`) and NeoForge `21.1.2
 | `EntityEvents.death`, `beforeHurt`, `afterHurt`, `checkSpawn`, `spawned`, `drops` | `entity`, damage source, drops | Results on all except `afterHurt`. |
 | `LevelEvents.tick` (per dimension), `beforeExplosion`, `afterExplosion` | `level`, `explosion` | Keep per-tick polls cheap. No native weather-change or lightning event: compare `level.raining` / `level.thundering` on tick and catch lightning via `EntityEvents.spawned('minecraft:lightning_bolt')`. |
 | `PlayerEvents.tick`, `inventoryChanged`, `loggedOut`, `stageAdded` | `player` | `loggedOut` fires `SimplePlayerKubeEvent` (`e.player`); always clear held references to block entities on logout. |
+| `ServerEvents.commandRegistry` | `register` | Adds a command: [below](#adding-a-command). |
 | `ServerEvents.tick` | `server` | Global per-tick poll. Fires as `MinecraftServer.tickServer` returns, after every `ServerTickEvent.Post` listener, so a timer in such a listener misses all scripts. |
+
+## Adding a Command
+
+In a server script, as `faetouched_vein_command.js` and `structure_dev.js` do:
+
+```js
+var MyRootCommands = Java.loadClass('net.minecraft.commands.Commands')
+ServerEvents.commandRegistry(event => {
+  event.register(MyRootCommands.literal('myroot')
+    .requires(src => src.hasPermission(2))
+    .then(MyRootCommands.literal('thing').executes(ctx => {
+      ctx.source.sendSystemMessage(Text.of('Done'))
+      return 1
+    })))
+})
+```
+
+- **Name the class in a variable that ends in `Commands`.** `tools/commands.js` finds commands by that spelling: one written with `event.commands.literal(...)` is not seen, and the check passes without it.
+- **List it in `visualizer/commands.json`:** the root under `roots`, with its script, and a line for each command in a group under `groups` (the pack's own are in `pack`). `op` is the level the code asks for:
+
+```json
+"myroot": { "src": ["minecraft/kubejs/server_scripts/my_script.js"] }
+{ "cmd": "/myroot thing", "does": "Says that it is done.", "side": "server", "op": 2, "use": "check" }
+```
+
+- **Then** run `node tools/commands.js`, which writes `COMMANDS.md`, and `node tools/commands.js --check`, which says what is missing. `node tools/verify.js`, with or without `--changed`, runs that check too.
 
 ## Recipe Hooks
 

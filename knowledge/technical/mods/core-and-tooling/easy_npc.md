@@ -3,12 +3,12 @@ title: "Easy NPC: Core"
 summary: "NPC entities with dialogs, actions, trades and conditions, set up in game; the core of the Easy NPC set."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-27
 ---
 
 # Easy NPC: Core
 
-**Mod ID:** `easy_npc` `7.22.2` (`easy_npc-neoforge-1.21.1-7.22.2.jar`)
+**Mod ID:** `easy_npc` `7.25.0` (`easy_npc-neoforge-1.21.1-7.25.0.jar`); this page was read in `7.22.2`
 
 ## What it adds
 

@@ -3,7 +3,7 @@ title: Unium
 summary: Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-27
 covers:
   - minecraft/config/unium-common.toml
 relates_to:
@@ -38,9 +38,23 @@ One mod must own chunk scheduling when [C2ME](c2me.md) (`0.4.0-alpha.0.124+1.21.
   - `[compat]`: game-rule cache, vanilla lookup cache.
 - **Active pack integrations:** [C2ME](c2me.md), Chunky, [ModernFix](modernfix.md) (`ProtoDropMap`, `UnloadPacing`, `SkyCells`, `BiomeZoomGrid`), Balm (`BalmConfigMixin`), [Lithium](lithium.md), [Sodium](sodium.md), and JourneyMap. (`FlywheelPageBoundsMixin` is pinned to Flywheel 1.0.4 while Create 6.0.10 bundles 1.0.6, so it stays inactive; Iris has no Unium preview hook.)
 - **[Immersive Portals](immersive_portals.md):** replaces the client chunk store, so the far land disappears in every world beside it. [Faetouched Fixes](../../../../fixes/docs/immersive-portals.md) `1.20.0` brings it back (`immersive_portals_far_land`).
-- **Distant Horizons (switched off):** beside it Unium 2.1 "only adds its fixes": climate memo and most shortcuts are off ([research](../../../../reference/research/2026-12-25-distant-horizons.md#world-generation)).
+- **Distant Horizons:** switched off ([below](#far-land-both-ways-are-off)).
 - **Dynamic Trees distant previews (fixed):** Unium's built-in previewer sketches trees from vanilla features (which Dynamic Trees strips), leaving far Dynamic Trees forests bare. [Faetouched Fixes](../../../../fixes/docs/worldgen-and-c2me.md) (`unium_dt_preview`, added in `1.12.0`, verified on Unium `2.1`) injects Dynamic Trees' own placements into Unium previews.
 - **Lithostitched variance & combined speed:** After Faetouched Fixes `1.10.0` fixed Lithostitched's per-launch injector ordering (`B-111`), full-pack headless generation with Unium stabilized at `5.48 ± 0.23` chunks per CPU-second (+72% over unfixed baseline).
+
+## Far Land: Both Ways Are Off
+
+The pack shows no land beyond the normal view distance, by the author's choice both times:
+
+- **Unium's previews** (`distantPreviews = false`, 2026-12-23) draw land that is not finished yet.
+- **Distant Horizons 3.5.0** (its jar disabled, 2026-12-26): no setting flew over new land as smoothly as without it ([what was measured](../../../../reference/research/2026-12-25-distant-horizons.md)).
+
+Before switching Distant Horizons on again:
+
+- **Settings:** [the best that were found](../../../../reference/research/2026-12-25-distant-horizons.md#settings), with its own land making and its updater off.
+- **Shaders** run beside it by [a fix of ours](../../../../fixes/docs/far-land-shaders.md), for exactly the versions named there.
+- **Unium 2.1 "only adds its fixes" beside it:** climate memo and most shortcuts are off ([why](../../../../reference/research/2026-12-25-distant-horizons.md#world-generation)). The fix that keeps them, and lets its thread setting count, is what the research calls Fixes 1.30.0. It was never merged: it waits in the closed [pull request 429](https://github.com/acemagex/Faetouched/pull/429).
+- **The mod list** follows as after any change of mods ([refresh reference](../../../guides/refresh-reference.md)).
 
 ## Test Pack
 
