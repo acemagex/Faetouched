@@ -19,15 +19,29 @@ final class Going {
     /** How deep it wades, in sixteenths: 0 where it does not. */
     final int wade;
     final double wadeShare;
+    /** The deepest step off an edge, in sixteenths. */
+    final int drop;
     /** The body's ways over dry ground and through water. */
     final Way walks;
     final Way wades;
+    /** The land that none of its ways leads out of, or null; and the part of it that they keep to where they can, and always end in. */
+    final Area edge;
+    final Area area;
+    /** That part lies so many blocks inside the edge, for what a body swings out as it turns, and for a push. */
+    private static final double INSIDE = 2;
     private final double[] speeds;
     private final int[] highs;
 
     /** @param ways those allowed, null for all it has; @param top the fastest pace allowed, null for its fastest */
     Going(final Body body, final Set<String> ways, final String top) {
+        this(body, ways, top, null);
+    }
+
+    /** @param edge the land it keeps to, null for one that goes anywhere */
+    Going(final Body body, final Set<String> ways, final String top, final Area edge) {
         this.body = body;
+        this.edge = edge;
+        area = edge == null ? null : edge.inside(INSIDE);
         int n = body.paces.size();
         if (top != null) {
             n = 0;
@@ -50,6 +64,7 @@ final class Going {
         steep = Math.min(speed, body.steepPace);
         step = units(body.step);
         int depth = 0;
+        int deep = 0;
         double share = 1;
         Way dry = null;
         Way wet = null;
@@ -62,11 +77,20 @@ final class Going {
                 depth = units(water.deep);
                 share = water.share;
             }
+            if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
         }
         walks = dry;
         wades = wet;
         wade = depth;
+        drop = deep;
         wadeShare = share;
+    }
+
+    /** What decides where it can come to; null for a body that does more than walk, wade and step off: what those moves read of the land is not told, and the dear ones lead only nearer to a goal. */
+    Reach.Kind kind() {
+        if (!dear.isEmpty()) return null;
+        for (final Way w : near) if (!(w instanceof Ways.Walk || w instanceof Ways.Wade || w instanceof Ways.Drop)) return null;
+        return new Reach.Kind(body.wide, low, step, wade, drop, near.contains(walks), body.limbs, edge);
     }
 
     /** How many of the body's paces it may go now, from the slowest. */

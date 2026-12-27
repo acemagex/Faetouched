@@ -319,7 +319,7 @@ public final class Life {
 
     /** The area whose edge holds it now, or null: not one who is called by command, or runs off once it was sent away. */
     @Nullable
-    private Area holdsIt() {
+    Area holdsIt() {
         return kept.leaves || kept.caller != null && someone(kept.caller.toString()) != null ? null : area();
     }
 

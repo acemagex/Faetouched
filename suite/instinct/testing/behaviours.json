@@ -41,6 +41,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Finder.java"
     },
     {
+      "name": "way-known",
+      "says": "where a look for a way that found none has been, the next one knows it until the land is another, and of many who ask at once one looks while the others wait",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Finder.java"
+    },
+    {
       "name": "creative",
       "says": "a player who cannot be hurt is not hunted",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
@@ -459,6 +464,11 @@
       "name": "way-said",
       "says": "how well and how far it looks for its way is as its body file says, and as the server leaves it",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
+      "name": "way-area",
+      "says": "its own way-finding keeps inside a creature's area, by a longer way where the shortest leads out",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/way/Search.java"
     },
     {
       "name": "way-asked",

@@ -21,6 +21,8 @@ public record Route(List<Leg> legs, Why why, double ticks, int looked) {
         TOO_HIGH,
         /** Every way out ends at something it cannot pass. */
         WALLED_IN,
+        /** It lies outside the land it keeps to, or every way there leads out of that. */
+        KEPT_IN,
         /** It ran out of places it may look at, or came to the end of its map. */
         TOO_FAR,
         /** It came to land that is not loaded. */

@@ -25,6 +25,12 @@ final class Sweep {
 
     final Floors land;
     final Going going;
+    /** The land that no line leads out of: the ground may rise out of it between two ends that lie inside. */
+    final Area edge;
+    /** Whether something would have led out of it. */
+    boolean out;
+    /** Whether the whole way begins inside: then a line from where a step lifted it over the edge does not come from outside. */
+    boolean inside;
     private final double half;
     private final Floors.Column col = new Floors.Column();
 
@@ -74,6 +80,7 @@ final class Sweep {
         this.land = land;
         this.going = going;
         half = going.body.wide / 2;
+        edge = going.edge;
     }
 
     /**
@@ -179,6 +186,7 @@ final class Sweep {
             next(e);
         }
         final boolean limbs = footing && !going.body.limbs.isEmpty();
+        boolean in = inside || edge != null && edge.near(ax, top / 16.0, az); // from outside it may go anywhere, and once in it stays
         double flees = harm ? FLEES : -1;
         int seen = roof - top;
         double passed = 0;
@@ -203,12 +211,26 @@ final class Sweep {
             least = Math.min(least, seen);
             seen = roof - y;
             if (limbs && !holds(ax + ux * here, az + uz * here, y, ux, uz)) return Double.NaN;
+            if (edge != null) {
+                final double px = ax + ux * here;
+                final double pz = az + uz * here;
+                if (edge.near(px, y / 16.0, pz)) in = true;
+                else if (in && strays(ax + ux * came, az + uz * came, px, y, pz)) {
+                    out = true;
+                    return Double.NaN;
+                }
+            }
             came = here;
         }
         markSteep(gap / n);
         double ticks = 0;
         for (int i = 1; i <= n; i++) ticks += gap / n / going.speed(room[i], steep[i], wet[i]);
         return ticks;
+    }
+
+    /** Whether one that has been inside leaves its land by going on from over one spot to a point: {@link Area#strays}. A stride may lift it over the edge. */
+    boolean strays(final double fromX, final double fromZ, final double px, final int height, final double pz) {
+        return edge.strays(fromX, fromZ, px, height / 16.0, pz, going.step / 16.0 + HAIR);
     }
 
     /** Finds the next border an edge comes to. */

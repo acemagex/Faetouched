@@ -48,6 +48,11 @@ public final class Floors {
             this.foot = foot;
         }
 
+        /** Whether there is the same in another. */
+        public boolean same(final Cube o) {
+            return o == this || Arrays.equals(first, o.first) && Arrays.equals(low, o.low) && Arrays.equals(high, o.high) && Arrays.equals(kind, o.kind) && Arrays.equals(foot, o.foot);
+        }
+
         /** Bytes it takes, about. */
         public int size() {
             return 100 + first.length * 2 + low.length * (foot == null ? 5 : 9);
@@ -128,14 +133,16 @@ public final class Floors {
         int wants;
     }
 
-    /** The first cube on each axis, and how many there are. */
-    public final int x0;
-    public final int y0;
-    public final int z0;
-    public final int wide;
-    public final int high;
-    public final int deep;
-    private final Cube[] cubes;
+    /** The first cube on each axis, and how many there are. Only {@link #grow} makes them others. */
+    public int x0;
+    public int y0;
+    public int z0;
+    public int wide;
+    public int high;
+    public int deep;
+    private Cube[] cubes;
+    /** How often a cube was given in place of another. */
+    int changes;
 
     /** An empty map: the first cube on each axis, in cubes, and how many it holds along x, y and z. */
     public Floors(final int x0, final int y0, final int z0, final int wide, final int high, final int deep) {
@@ -160,12 +167,59 @@ public final class Floors {
     /** Gives a cube, or gives one anew once its land has changed; null takes it back. */
     public void set(final int x, final int y, final int z, final Cube cube) {
         if (!within(x, y, z)) throw new IllegalArgumentException("no cube " + x + " " + y + " " + z + " in this map");
-        cubes[index(x, y, z)] = cube;
+        final int i = index(x, y, z);
+        if (cubes[i] != null && cubes[i] != cube) changes++;
+        cubes[i] = cube;
     }
 
     /** The cube there, or null for one not given yet or beyond the map. */
     public Cube get(final int x, final int y, final int z) {
         return within(x, y, z) ? cubes[index(x, y, z)] : null;
+    }
+
+    /** The same map with the same cubes, which stays as it is now. */
+    Floors copy() {
+        final Floors out = new Floors(x0, y0, z0, wide, high, deep);
+        System.arraycopy(cubes, 0, out.cubes, 0, cubes.length);
+        return out;
+    }
+
+    /** Whether another's land is all on this map. */
+    boolean holds(final Floors o) {
+        return o.x0 >= x0 && o.y0 >= y0 && o.z0 >= z0 && o.x0 + o.wide <= x0 + wide && o.y0 + o.high <= y0 + high && o.z0 + o.deep <= z0 + deep;
+    }
+
+    /** Whether it could grow by another's land, and would not be too large. */
+    boolean fits(final Floors o) {
+        return Math.max(x0 + wide, o.x0 + o.wide) - Math.min(x0, o.x0) <= MOST && Math.max(y0 + high, o.y0 + o.high) - Math.min(y0, o.y0) <= MOST && Math.max(z0 + deep, o.z0 + o.deep) - Math.min(z0, o.z0) <= MOST;
+    }
+
+    /** From now on it is a map of another's land too, and keeps the cubes that it was given. Whoever counts places by its corner must begin anew. */
+    void grow(final Floors o) {
+        if (holds(o)) return;
+        final Floors was = copy();
+        x0 = Math.min(x0, o.x0);
+        y0 = Math.min(y0, o.y0);
+        z0 = Math.min(z0, o.z0);
+        wide = Math.max(was.x0 + wide, o.x0 + o.wide) - x0;
+        high = Math.max(was.y0 + high, o.y0 + o.high) - y0;
+        deep = Math.max(was.z0 + deep, o.z0 + o.deep) - z0;
+        cubes = new Cube[wide * high * deep];
+        was.all((x, y, z, cube) -> {
+            cubes[index(x, y, z)] = cube;
+            return true;
+        });
+    }
+
+    /** What may be asked of a cube: where it lies, in cubes, and the cube. */
+    interface Asks {
+        boolean ask(int x, int y, int z, Cube cube);
+    }
+
+    /** Whether something is so of every cube that was given. */
+    boolean all(final Asks is) {
+        for (int i = 0; i < cubes.length; i++) if (cubes[i] != null && !is.ask(cubeX(i), cubeY(i), cubeZ(i), cubes[i])) return false;
+        return true;
     }
 
     /** Bytes that the cubes in it take, about. */
