@@ -213,16 +213,25 @@ TEST_WORLD_TESTS['M1'] = {
       })
     }
 
+    // Set back, and called anew. Its last way ends first: one that is moved while it goes by a way of Instinct's keeps to that, and
+    // getNavigation().stop() ends only the game's. For 40 ticks after a call it answers no other.
+    function anew(from, to, then) {
+      run('positioned 3224 151 24 run leshy stay')
+      watch(45, function () {}, function () { return false }, function () {
+        mob.setPosition(from[0], from[1], from[2])
+        stand.setPosition(to[0], to[1], to[2])
+        run('as ' + stand.getStringUuid() + ' at @s run leshy come')
+        then()
+      })
+    }
+
     // A wall across its way, and the target behind it. Not a long one: vanilla's path finder looks at no more blocks than
     // sixteen times the follow range, and stops at a wall it cannot see round within them.
     function wall() {
       t.cmd('fill 3200 151 0 3220 151 47 minecraft:air')
       t.cmd('fill 3226 151 4 3226 156 20 minecraft:stone')
-      mob.getNavigation().stop()
-      mob.setPosition(3208.5, 151, 12.5)
-      stand.setPosition(3243.5, 151, 12.5)
       var sprinted = 0, ran = 0
-      watch(2400, function () {
+      anew([3208.5, 151, 12.5], [3243.5, 151, 12.5], function () { watch(2400, function () {
         if (leshyPace(mob) == 'sprint' && Number(mob.getX()) < 3226) sprinted++
         if (mob.horizontalCollision) ran++
       }, function () { return gap() <= TW_M1_STOP }, function (there, n) {
@@ -232,7 +241,7 @@ TEST_WORLD_TESTS['M1'] = {
         }, 'found the way round and never ran into the wall')
         t.cmd('fill 3226 151 0 3226 156 47 minecraft:air')
         stairs()
-      })
+      }) })
     }
 
     // Twelve steps along x from 3214, then level ground at that height. It may sprint on the level; counted are the ticks on
@@ -242,14 +251,11 @@ TEST_WORLD_TESTS['M1'] = {
       t.cmd('fill 3226 151 18 3246 162 30 minecraft:stone')
       var top = [3243.5, 163, 24.5], foot = [3202.5, 151, 24.5], sprinted = 0, jogged = 0, where = []
       var go = function (from, to, then) {
-        mob.getNavigation().stop()
-        mob.setPosition(from[0], from[1], from[2])
-        stand.setPosition(to[0], to[1], to[2])
-        watch(1200, function () {
+        anew(from, to, function () { watch(1200, function () {
           if (Number(mob.getY()) < 153 || Number(mob.getY()) > 161) return
           if (leshyPace(mob) == 'sprint') { sprinted++; where.push(there.length + ' ' + Number(mob.getX()).toFixed(1) + ' ' + Number(mob.getY()).toFixed(1)) }
           if (leshyPace(mob) == 'jog') jogged++
-        }, function () { return gap() <= TW_M1_STOP }, then)
+        }, function () { return gap() <= TW_M1_STOP }, then) })
       }
       var legs = [[foot, top], [top, foot], [foot, top], [top, foot], [top, foot], [top, foot]], there = []
       var next = function (arrived) {
