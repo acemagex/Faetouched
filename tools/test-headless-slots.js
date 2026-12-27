@@ -6,7 +6,15 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn, spawnSync } = require('child_process');
+const cp = require('child_process');
+const { spawn, spawnSync } = cp;
+// While caught is a list, what the tool starts is written down there and not started.
+let caught = null;
+cp.spawnSync = (cmd, args, opts) => {
+  if (!caught) return spawnSync(cmd, args, opts);
+  caught.push({ cmd, hidden: !!(opts && opts.windowsHide) });
+  return { status: 0, stdout: '', stderr: '' };
+};
 const s = require('./headless-slots.js');
 
 let passed = 0;
@@ -1019,6 +1027,14 @@ s.acquireSlot({ scratch, noWait: true }, { kind, command: 'run', heapGb: kind ==
       assert.match(r.find((x) => x.err).err, /memory: the headless servers and builds would reserve 9\.3 GB, over the budget of 8\.5 GB/);
     }
     assert.strictEqual(holders(await race(tmp(), 'mutex', ['pack', 'bare'], 16.5)), 2, 'with the mutex off both should pass the memory rule');
+  });
+
+  // line.js's runner is detached and has no console, so each program it starts would open a window.
+  await test('the list of processes is read without a window', () => {
+    const seen = caught = [];
+    try { s.listProcesses(); } finally { caught = null; }
+    assert.strictEqual(seen.length, 1);
+    if (process.platform === 'win32') assert.deepStrictEqual(seen, [{ cmd: 'powershell', hidden: true }]);
   });
 
   for (const d of roots) fs.rmSync(d, { recursive: true, force: true });

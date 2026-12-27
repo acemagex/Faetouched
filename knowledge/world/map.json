@@ -2585,7 +2585,7 @@
       "summary": "Extracting Claude Code session transcripts with session-digest.js, running batch knowledge audits, and serving the /timeline activity chart via histogram.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-27",
       "depth": 1,
       "covers": [
         "tools/session-digest.js",
