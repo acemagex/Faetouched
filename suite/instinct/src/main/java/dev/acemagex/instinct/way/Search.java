@@ -29,8 +29,9 @@ public final class Search {
      * @param pace the fastest pace it may go now; null for its fastest
      * @param most places it may look at in all
      * @param precision from 1, the best way there is, to 0, soon any that will do: the less, the more it makes straight for its goal
+     * @param area the land it keeps to, some way inside its edge; null for one that goes anywhere
      */
-    public record Ask(double x0, double y0, double z0, double x1, double y1, double z1, double near, Set<String> ways, String pace, int most, double precision) {
+    public record Ask(double x0, double y0, double z0, double x1, double y1, double z1, double near, Set<String> ways, String pace, int most, double precision, Area area) {
         public Ask(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1) {
             this(x0, y0, z0, x1, y1, z1, 0.75, null, null, 20000);
         }
@@ -39,9 +40,18 @@ public final class Search {
             this(x0, y0, z0, x1, y1, z1, near, ways, pace, most, 1);
         }
 
+        public Ask(final double x0, final double y0, final double z0, final double x1, final double y1, final double z1, final double near, final Set<String> ways, final String pace, final int most, final double precision) {
+            this(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, null);
+        }
+
+        /** The same for one that keeps to an area. */
+        public Ask in(final Area land) {
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, land);
+        }
+
         /** The same as a body asks for it: with its precision, and as many places as it looks at. */
         public Ask as(final Body body) {
-            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, body.search, body.precision);
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, body.search, body.precision, area);
         }
     }
 
@@ -57,6 +67,10 @@ public final class Search {
     private static final double HASTE = 2;
     /** No straight line there is tried that is longer than so many blocks. */
     private static final double LONGEST = 64;
+    /** Of a goal outside the land it keeps to it comes to within so many blocks of the nearest that this allows. */
+    private static final double AS_NEAR = 1.5;
+    /** Beside the edge of that land a step costs so many times as much: it goes there only where every other way is far longer, or none. A placeholder. */
+    private static final double BESIDE = 8;
     /** So many columns read count as a place looked at, whatever they were read for: that is what costs. */
     private static final int READ = 32;
     /** A place is one number: nine bits each for x and z, thirteen for the height in sixteenths. */
@@ -118,12 +132,21 @@ public final class Search {
     private final double near;
     private boolean ended;
     private boolean unloaded;
+    /** The land it never leaves, or null, and the part of that it keeps to; and whether no place of that part would do. */
+    private final Area edge;
+    private final Area area;
+    private final boolean none;
+    /** Places it looks at in all: fewer than it was asked for once it is as near as its land lets it come. */
+    private int most;
 
     public Search(final Floors land, final Body body, final Ask ask) {
         this.land = land;
         this.ask = ask;
-        going = new Going(body, ask.ways(), ask.pace());
+        going = new Going(body, ask.ways(), ask.pace(), ask.area());
         sweep = new Sweep(land, going);
+        edge = going.edge;
+        sweep.inside = edge != null && edge.near(ask.x0(), ask.y0(), ask.z0());
+        area = going.area;
         int deep = 0;
         for (final Way w : going.near) if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
         deepest = deep;
@@ -135,8 +158,24 @@ public final class Search {
         haste = (float) (1 + HASTE * (1 - ask.precision()));
         final double off = here.middle(0);
         near = Math.max(ask.near(), Math.hypot(Math.round(ask.x1() - off) + off - ask.x1(), Math.round(ask.z1() - off) + off - ask.z1()) + 1e-6);
+        none = area != null && none(off);
+        most = ask.most();
         farFrom = FAR_ROUND * Math.max(0, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0()) - near) / going.speed;
         Arrays.fill(table, -1);
+    }
+
+    /** Whether no place of the land it keeps to is near enough to the goal, whatever stands there. */
+    private boolean none(final double off) {
+        final double up = Math.signum(ask.y1() - area.y()) * Math.max(0, Math.abs(ask.y1() - area.y()) - LEVEL); // of the heights that would do the best
+        final double beyond = Math.hypot(Math.max(0, Math.hypot(ask.x1() - area.x(), ask.z1() - area.z()) - near), up) - area.radius();
+        if (beyond > 0) return true;
+        if (beyond < -Math.sqrt(2)) return false; // so much of the two circles is common to both that a place lies in it
+        for (int px = (int) Math.ceil(ask.x1() - near - off); px + off <= ask.x1() + near; px++) {
+            for (int pz = (int) Math.ceil(ask.z1() - near - off); pz + off <= ask.z1() + near; pz++) {
+                if (Math.hypot(px + off - ask.x1(), pz + off - ask.z1()) <= near && area.near(px + off, area.y() + up, pz + off)) return false;
+            }
+        }
+        return true;
     }
 
     /** Goes on looking, at so many places at the most: it reads no more than {@link #READ} columns for each, but for the last thing it does, which it finishes. */
@@ -187,12 +226,13 @@ public final class Search {
     private boolean straight() {
         final double gap = Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0());
         final double far = gap - ask.near();
-        if (far <= 0 || far > LONGEST || !going.near.contains(going.walks)) return false;
+        if (far <= 0 || far > LONGEST || none || !going.near.contains(going.walks)) return false;
         final double toX = ask.x0() + (ask.x1() - ask.x0()) * far / gap;
         final double toZ = ask.z0() + (ask.z1() - ask.z0()) * far / gap;
         final double t = sweep.go(ask.x0(), ask.z0(), (int) Math.round(ask.y0() * Floors.BLOCK), toX, toZ, true);
         if (sweep.wants >= 0) return true;
         if (Double.isNaN(t) || Math.abs(sweep.y / 16.0 - ask.y1()) >= LEVEL || t > slower(ask.precision()) * far / going.speed + 1e-6) return false;
+        if (area != null && !area.near(toX, sweep.y / 16.0, toZ)) return false;
         final List<Leg> legs = new ArrayList<>();
         sweep.legs(ask.x0(), ask.z0(), toX, toZ, legs);
         route = new Route(legs, Route.Why.NONE, legs.stream().mapToDouble(Leg::ticks).sum(), looked = 1);
@@ -257,7 +297,7 @@ public final class Search {
             far = true;
             for (int i = 0; i < count; i++) if ((mark[i] & (SEEN | CUT)) == (SEEN | CUT)) push(cost[i] + haste * rest[i], i);
         }
-        if (waiting == 0 || looked >= ask.most()) {
+        if (waiting == 0 || looked >= most) {
             ends();
             return;
         }
@@ -284,16 +324,18 @@ public final class Search {
                 }
                 mark[i] |= FIRM;
             }
+            final boolean in = area == null || inside(area, px, py, pz);
             final double off = left(px, py, pz);
-            if (off < bestOff) {
+            if (in && off < bestOff) {
                 bestOff = off;
                 best = i;
             }
-            if (off(px, pz) <= near && Math.abs(py / 16.0 - ask.y1()) < LEVEL) {
+            if (in && off(px, pz) <= near && Math.abs(py / 16.0 - ask.y1()) < LEVEL) {
                 looked++;
                 begins(i, Route.Why.NONE);
                 return;
             }
+            if (in && none && off(px, pz) <= asNear(py)) most = Math.min(most, looked + 1);
         }
         for (final Way w : going.near) here.ask(w); // also where it was seen before: that says where walking is cut short
         if (far && (seen || here.cut())) for (final Way w : going.dear) here.ask(w);
@@ -317,10 +359,14 @@ public final class Search {
     /** No way leads there: the best is the nearest place that was come to. */
     private void ends() {
         final Route.Why said;
-        if (off(x(best), z(best)) <= near + 1 && Math.abs(y(best) / 16.0 - ask.y1()) >= LEVEL) said = Route.Why.TOO_HIGH;
+        if (most < ask.most()) said = Route.Why.KEPT_IN; // as near as its land lets it come
+        else if (off(x(best), z(best)) <= near + 1 && Math.abs(y(best) / 16.0 - ask.y1()) >= LEVEL) said = Route.Why.TOO_HIGH;
         else if (looked >= ask.most()) said = Route.Why.TOO_FAR;
-        else said = unloaded ? Route.Why.NOT_LOADED : ended ? Route.Why.TOO_FAR : Route.Why.WALLED_IN;
-        begins(best, said);
+        else said = unloaded ? Route.Why.NOT_LOADED : ended ? Route.Why.TOO_FAR : none || sweep.out ? Route.Why.KEPT_IN : Route.Why.WALLED_IN;
+        if (sweep.inside && !inside(edge, x(best), y(best), z(best))) { // its first place, where a step lifted it: it stays inside
+            route = new Route(List.of(), said, 0, looked);
+            stage = Stage.DONE;
+        } else begins(best, said);
     }
 
     private void begins(final int end, final Route.Why said) {
@@ -341,6 +387,30 @@ public final class Search {
     void ends(final boolean notLoaded) {
         if (notLoaded) unloaded = true;
         else ended = true;
+    }
+
+    private boolean inside(final Area land, final int px, final int py, final int pz) {
+        return land.near(here.middle(px), py / 16.0, here.middle(pz));
+    }
+
+    /** Whether going there leads over the edge of its land, by what that lets pass; one who came from outside may go anywhere there, and once in not out again. */
+    private boolean leadsOut(final int from, final int px, final int py, final int pz) {
+        if (edge == null || inside(edge, px, py, pz)) return false;
+        if (sweep.inside ? !sweep.strays(here.middle(x(from)), here.middle(z(from)), here.middle(px), py, here.middle(pz)) : !inside(edge, x(from), y(from), z(from))) return false;
+        sweep.out = true;
+        return true;
+    }
+
+    /** What going there costs beside the ticks it takes: for a turn, and beside the edge of its land. */
+    private double beside(final int from, final int px, final int py, final int pz, final double ticks) {
+        return turn(from, px, pz) + (area == null || inside(area, px, py, pz) ? 0 : (BESIDE - 1) * ticks);
+    }
+
+    /** How near over the ground it is to come to a goal outside the land it keeps to: about as near as that goes at such a height. */
+    private double asNear(final int py) {
+        final double up = py / 16.0 - area.y();
+        final double wide = Math.sqrt(Math.max(0, area.radius() * area.radius() - up * up));
+        return Math.max(0, Math.hypot(ask.x1() - area.x(), ask.z1() - area.z()) - wide) + AS_NEAR;
     }
 
     /** Blocks over the ground from a place to where it is going. */
@@ -382,16 +452,16 @@ public final class Search {
 
     /** Whether coming to a place in so many ticks from another would be sooner than any way there so far. */
     boolean sooner(final int from, final int px, final int py, final int pz, final double ticks) {
-        if (!within(px, pz) || py < ky) return false;
+        if (!within(px, pz) || py < ky || leadsOut(from, px, py, pz)) return false;
         final int n = known(px, py, pz);
-        return n < 0 || cost[from] + ticks + turn(from, px, pz) < cost[n] - 1e-4f;
+        return n < 0 || cost[from] + ticks + beside(from, px, py, pz, ticks) < cost[n] - 1e-4f;
     }
 
     /** @param more what is added to the price of it, beside the ticks it takes */
     void offer(final int from, final Way way, final int px, final int py, final int pz, final double ticks, final double more) {
-        if (!within(px, pz) || py < ky) return;
+        if (!within(px, pz) || py < ky || leadsOut(from, px, py, pz)) return;
         final int n = place(px, py, pz);
-        final float c = (float) (cost[from] + ticks + more + turn(from, px, pz));
+        final float c = (float) (cost[from] + ticks + more + beside(from, px, py, pz, ticks));
         if (c >= cost[n] - 1e-4f) return;
         if ((mark[n] & FIRM) != 0 && !holds(n, from)) return; // others went on from there as it was come to: that stays good
         cost[n] = c;

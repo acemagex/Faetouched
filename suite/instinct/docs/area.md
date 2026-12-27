@@ -24,7 +24,7 @@ A tree that has an [`area`](writing-a-creature.md) keeps its creature to a spher
 
 - **Whoever is outside is nobody** to `player_near`, even one it hunts already.
 - **It goes nowhere outside:** it strolls to no place there, no crossing lands there, and no such place is given to one of a group.
-- **A way of the game's that leads out counts as none:** `going` is `no_way`, though a longer one inside may be there.
+- **A way of the game's that leads out counts as none:** `going` is `no_way`, though a longer one inside may be there. [Instinct's own way-finding](way-finding-walk.md#how-it-is-moved) finds that one.
 
 ## The surface
 
@@ -38,7 +38,7 @@ A tree that has an [`area`](writing-a-creature.md) keeps its creature to a spher
 
 ## What holds it
 
-- **The edge:** a step or a push over it is taken back. It boards nothing that could carry it off.
+- **The edge:** a step or a push over it is taken back if it leads farther from home over the ground. One toward home passes, as up a step that lifts it out: going on so it is in again. It boards nothing that could carry it off.
 - **The floor:** one that falls through it is put back where it last stood well, or home if it never has, within half a second after it lands. One whose home lies below its own floor, in a cave say, is held by the edge alone.
 - **Neither holds** one whom a command calls (`caller`), nor one that was called in and runs off. Whom they led out, and a hound that comes up out of the ground there, walks as it likes until it is inside again, and any stroll of its own leads home. If no player is within 64 blocks the floor puts it back too.
 

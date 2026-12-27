@@ -129,6 +129,7 @@ final class Rows {
         rows.put("way-none", this::wayNone);
         rows.put("way-led", this::wayLed);
         rows.put("way-said", this::waySaid);
+        rows.put("way-area", this::wayArea);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
         rows.put("pack-alone", this::packAlone);
@@ -852,6 +853,43 @@ final class Rows {
             Settings.back();
         }).after(3, () -> looksWith(mob[0], 0.75, 20000, 0.5))
                 .when("it to be there, as any other", 500, () -> state(mob[0]).equals("there"), () -> { });
+    }
+
+    /** One with an area goes the longer way inside it where the shorter leads out, and keeps off its edge; called by command it goes wherever that leads. */
+    private void wayArea(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] pig = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final double[] most = new double[1];
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>();
+        final ResourceLocation body = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/plain.body.json");
+        final ResourceLocation tree = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/pig.tree.json");
+        s.run(() -> {
+            were.putAll(minds.trees.files);
+            // a body with a way of its own leaps nowhere, and the pig's tree allows a leap
+            final Map<ResourceLocation, String> walks = with(were, tree, were.get(tree).replaceFirst("\"walk\",\\s*\"leap\"", "\"walk\""));
+            final List<String> told = minds.trees.take(with(walks, body, were.get(body).replace("\"clips\": {}", "\"clips\": {}, \"way\": {}")));
+            check(told.isEmpty(), () -> "its files are refused: " + told);
+            plot.yard(30);
+            wall(plot, 11, 1, 11); // round its far end it is half as long, and more than its 8 blocks from home
+            pig[0] = plot.put(EntityType.PIG, 9);
+            p[0] = plot.join("behind the wall", 14);
+            p[0].player.teleportTo(plot.at(13).x, Y + 1, plot.at(13).z + 4);
+        }).after(5, () -> {
+            place(plot, pig[0], 9);
+            pig[0].moveTo(plot.at(9).x, Y + 1, plot.at(9).z + 4, -90, 0);
+            minds.tell(pig[0], "go", true);
+        }).when("it to come round inside", 500, () -> {
+            most[0] = Math.max(most[0], pig[0].position().distanceTo(plot.at(9)));
+            check(!state(pig[0]).equals("stuck"), () -> "it finds no way, though one leads there inside: " + plot.say());
+            return pig[0].distanceTo(p[0].player) < 2.3;
+        }, () -> {
+            check(life(pig[0]).walks() != null, () -> "it goes by the game's navigation, so this shows nothing");
+            check(most[0] < 6.5, () -> "it came as far as " + most[0] + " blocks from home, and its edge is at 8");
+            minds.tell(pig[0], "go", false);
+            look(plot, p[0], 26);
+            minds.call(pig[0], p[0].player);
+        }).when("it to come out to who calls it", 300, () -> pig[0].getX() - plot.at(0).x > 22, () -> minds.trees.take(were));
     }
 
     /** Moved onto land that is not loaded and met there later, it has its mind still. */

@@ -22,12 +22,24 @@ final class Going {
     /** The body's ways over dry ground and through water. */
     final Way walks;
     final Way wades;
+    /** The land that none of its ways leads out of, or null; and the part of it that they keep to where they can, and always end in. */
+    final Area edge;
+    final Area area;
+    /** That part lies so many blocks inside the edge, for what a body swings out as it turns, and for a push. */
+    private static final double INSIDE = 2;
     private final double[] speeds;
     private final int[] highs;
 
     /** @param ways those allowed, null for all it has; @param top the fastest pace allowed, null for its fastest */
     Going(final Body body, final Set<String> ways, final String top) {
+        this(body, ways, top, null);
+    }
+
+    /** @param edge the land it keeps to, null for one that goes anywhere */
+    Going(final Body body, final Set<String> ways, final String top, final Area edge) {
         this.body = body;
+        this.edge = edge;
+        area = edge == null ? null : edge.inside(INSIDE);
         int n = body.paces.size();
         if (top != null) {
             n = 0;

@@ -99,7 +99,7 @@ final class Walks extends Tasks.Running {
         final Object held = life.held("pace");
         if (held == null) pace = null;
         else if (life.grown.tree().body.paces.getOrDefault(String.valueOf(held), 0.0) > 0) pace = String.valueOf(held);
-        journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, new Journey.Goal(to.x, to.y, to.z, life.number(settings.get("within"), 2), pace));
+        journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, new Journey.Goal(to.x, to.y, to.z, life.number(settings.get("within"), 2), pace, life.holdsIt()));
         going = journey.now().name().toLowerCase(Locale.ROOT);
         if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
         life.steered = life.age;

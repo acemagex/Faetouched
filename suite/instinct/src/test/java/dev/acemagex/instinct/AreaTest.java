@@ -75,6 +75,12 @@ class AreaTest {
     }
 
     @Test
+    void aWayKeepsInsideItsEdge() {
+        assertEquals(new Area(0, 64, 0, 46, 15, Double.NaN), SURFACE.inside(2), "two blocks inside");
+        assertEquals(1.5, Area.of(Map.of("radius", 3.0, "under", 5.0), 0, 64, 0).inside(2).radius(), "half of a small one");
+    }
+
+    @Test
     void aStepOverTheEdgeIsOneToASide() {
         assertTrue(SURFACE.over(47.9, 64, 0, 48.2, 64, 0), "out");
         assertTrue(SURFACE.over(47.9, 64, 0, 48.2, 64.4, 0), "out, thrown up a little");

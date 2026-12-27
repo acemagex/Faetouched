@@ -150,6 +150,7 @@
     {"name":"goes its way: it looks anew instead of taking its end along","key":"instinct/way-led","row":"mind-way-led","file":"instinct/src/main/java/dev/acemagex/instinct/way/Journey.java","from":"if (stands && able > 0) keepsUp(","to":"if (stands && able > 99) keepsUp("},
     {"name":"goes its way: how far it may look is not read","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"file.way.containsKey(\"search\")","to":"file.way.containsKey(\"searches\")"},
     {"name":"goes its way: what the server leaves it changes nothing","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"return m.share(share).done();","to":"return m.done();"},
-    {"name":"goes its way: another setting counts for new creatures only","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":" && share == Settings.precision()) return;","to":") return;"}
+    {"name":"goes its way: another setting counts for new creatures only","key":"instinct/way-said","row":"mind-way-said","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":" && share == Settings.precision()) return;","to":") return;"},
+    {"name":"goes its way: it does not know of its area","key":"instinct/way-area","row":"mind-way-area","file":"instinct/src/main/java/dev/acemagex/instinct/world/Walks.java","from":"pace, life.holdsIt()));","to":"pace, null));"}
   ]
 }
