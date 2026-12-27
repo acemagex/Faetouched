@@ -385,6 +385,7 @@ final class Packs {
             k.beyond = beyond;
             k.most = most;
             k.home = life.kept.home;
+            k.land = life.kept.land == null ? null : life.kept.land.clone(); // as it was before anybody built there
             if (!life.level().addFreshEntity(one)) return false;
             if (k.life == null) { // a kind that no tree can drive
                 if (rising != null) rising.out();

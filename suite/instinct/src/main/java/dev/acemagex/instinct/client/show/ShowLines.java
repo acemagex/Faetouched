@@ -216,7 +216,7 @@ final class ShowLines {
         ringColours.add(colour);
     }
 
-    /** The height that the server calls the surface there, leaves passed over: a client is sent no such map, only the one that counts them. */
+    /** The top of the ground as it lies there now, leaves passed over: a client is sent no such map, only the one that counts them. */
     private static int ground(final ClientLevel level, final int x, final int z) {
         final int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, top - 1, z);

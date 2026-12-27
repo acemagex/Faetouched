@@ -44,7 +44,7 @@ The panel, the ranges, the home and the area are shown for one pinned creature: 
 - Behind each name in a condition stands its value in brackets. Each part is **green** where it helps the door open and **red** where it keeps it shut. A door's name is green if it would open, red if not, and yellow where its condition holds but the state behind it rests or lacks something.
 - `~` before a value: not read in the last 20 ticks. `?` after it: not read since you look on, so it is what an earlier door saw. A mind reads a fact only when a door asks, so behind the first red part of a condition old values are the rule.
 
-**Senses**, rings on the ground: how far it senses one who stands (yellow), crouches (orange) and crouches behind it (brown), and how far it keeps to whom it hunts (grey). A red line goes to whom it hunts, a yellow post stands at its home, and a green line runs along the edge of its area.
+**Senses**, rings on the ground: how far it senses one who stands (yellow), crouches (orange) and crouches behind it (brown), and how far it keeps to whom it hunts (grey). A red line goes to whom it hunts, a yellow post stands at its home, and a green line runs where one on the ground leaves [its area](area.md) to the side. The floor of the area is not drawn.
 
 **Pack**: at each member's feet its part, whether it leads, and whether it has its turn or strikes (orange). A line goes to the place it was given.
 

@@ -101,16 +101,25 @@ final class Land {
 
     /** The land about a way from one place to another, empty yet. Where they lie too far apart it ends short of the goal. */
     View view(final Search.Ask ask) {
-        final int[] x = span(ask.x0(), ask.x1());
-        final int[] y = span(ask.y0(), ask.y1());
-        final int[] z = span(ask.z0(), ask.z1());
+        return view(ask, ask.x0(), ask.y0(), ask.z0());
+    }
+
+    /** The same, and it holds a body too that stands elsewhere: at x, y, z. */
+    View view(final Search.Ask ask, final double bx, final double by, final double bz) {
+        final int[] x = span(bx, ask.x0(), ask.x1());
+        final int[] y = span(by, ask.y0(), ask.y1());
+        final int[] z = span(bz, ask.z0(), ask.z1());
         return new View(new Floors(x[0], y[0], z[0], x[1], y[1], z[1]));
     }
 
-    /** The first cube and how many. */
-    private static int[] span(final double from, final double to) {
+    /** The first cube and how many: all three with a margin, or as far as they go from the first on. */
+    private static int[] span(final double from, final double by, final double to) {
         final int a = (int) Math.floor(from) >> 4;
         final int b = (int) Math.floor(to) >> 4;
+        final int c = (int) Math.floor(by) >> 4;
+        final int least = Math.min(a, Math.min(b, c));
+        final int greatest = Math.max(a, Math.max(b, c));
+        if (greatest - least + 1 + 2 * MARGIN <= Floors.MOST) return new int[] {least - MARGIN, greatest - least + 1 + 2 * MARGIN};
         final int many = Math.min(Floors.MOST, Math.abs(b - a) + 1 + 2 * MARGIN);
         return new int[] {a <= b ? a - MARGIN : a + MARGIN - many + 1, many};
     }

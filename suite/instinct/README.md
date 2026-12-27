@@ -2,7 +2,7 @@
 
 How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. The design is [the pack's state tree](../../knowledge/archive/proposals/state-tree.md).
 
-**In the game** a creature whose type has a file in a data pack is driven by it: it senses, walks, faces, keeps a pace, is saved and loaded, and says why it did what it did ([docs/in-the-game.md](docs/in-the-game.md)). It strolls and hunts only in its area, runs in straight lines and shows clips and boxes. It leaps where a pack or another mod says how. Blows are not done there yet: a file that asks for one is refused.
+**In the game** a creature whose type has a file in a data pack is driven by it: it senses, walks, faces, keeps a pace, is saved and loaded, and says why it did what it did ([docs/in-the-game.md](docs/in-the-game.md)). It strolls and hunts only in its area, runs in straight lines and shows clips and boxes. It leaps where a pack or another mod says how. It strikes, and it grabs and throws. A file that asks for what is not done there yet is refused ([the list](docs/not-built.md)).
 
 **The mind itself** names no game class, and runs on the command line and in tests:
 
@@ -24,6 +24,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/data-formats.md](docs/data-formats.md) | the body, declarations, groups, stories and the log |
 | [docs/in-the-game.md](docs/in-the-game.md) | where files go in a data pack, what is done in the game so far, the commands, the cost |
 | [docs/debug-view.md](docs/debug-view.md) | seeing in the game what a creature thinks, senses and means to do (`/instinct show`, F7) |
+| [docs/area.md](docs/area.md) | the land a creature guards: its shape and surface, its edge and floor |
 | [docs/groups.md](docs/groups.md) | creatures that hunt together, and one that calls others in |
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
 | [docs/way-finding.md](docs/way-finding.md) | how a body finds and follows a way, what the game must hand over for it, the figures |
@@ -41,7 +42,8 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
     node tools/instinct.js replay <log>                          a log's facts again: does the same come out?
     node tools/instinct.js ask <log> <state> <tick>              why it did or did not go to that state at that tick
     node tools/instinct.js shelf                                 every kind of fact, task and aspect
-    node tools/instinct.js way [lands] [folder]                  the long trial of way-finding: figures over made-up lands and the pack's own (a minute)
+    node tools/instinct.js way [lands] [folder] [--precision <p>]  the long trial of way-finding: figures over made-up lands and the pack's own (a minute)
+    node tools/instinct.js chase [lands]                         what it costs to hunt one who runs, one and forty at once (half a minute)
 
 It runs the built jar (`node tools/suite.js build` first), with Heddle's beside it for the names of Heddle's rules, and warns when the source is newer than the jar. A `*.declares.json` beside a tree is read with it. Exit 0 good, 1 refused or wrong, 2 used wrongly.
 

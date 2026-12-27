@@ -130,7 +130,7 @@ public final class WayTrial {
                 break;
             }
             sum.again++;
-            asked = new Search.Ask(trip.x, trip.y, trip.z, ask.x1(), ask.y1(), ask.z1(), ask.near(), ask.ways(), ask.pace(), ask.most());
+            asked = new Search.Ask(trip.x, trip.y, trip.z, ask.x1(), ask.y1(), ask.z1(), ask.near(), ask.ways(), ask.pace(), ask.most(), ask.precision());
             final Search next = new Search(map, body, asked);
             next.work(Integer.MAX_VALUE);
             route = next.route();
@@ -159,6 +159,12 @@ public final class WayTrial {
         return new Search.Ask(10, top(h, 10, az), az, 82, top(h, 82, bz), bz, 0.75, null, null, 20000);
     }
 
+    /** As that body asks for it, or with another precision than its own; not a number for its own. */
+    private static Search.Ask as(final Search.Ask a, final Body body, final double precision) {
+        final Search.Ask b = a.as(body);
+        return Double.isNaN(precision) ? b : new Search.Ask(b.x0(), b.y0(), b.z0(), b.x1(), b.y1(), b.z1(), b.near(), b.ways(), b.pace(), b.most(), precision);
+    }
+
     /** From where to where on a land of floors: two places far apart that the body fits in, on whichever floors they have. */
     public static Search.Ask between(final Lands.Drawn land, final Floors map, final Body body, final int seed) {
         final double[] a = fits(land, map, body, 8, 8 + seed * 37 % 78, seed);
@@ -167,7 +173,7 @@ public final class WayTrial {
     }
 
     /** The nearest place to a column where the body stands free, on the floor of that number. */
-    private static double[] fits(final Lands.Drawn land, final Floors map, final Body body, final int x, final int z, final int floor) {
+    static double[] fits(final Lands.Drawn land, final Floors map, final Body body, final int x, final int z, final int floor) {
         final double off = Math.ceil(body.wide) % 2 == 0 ? 0 : 0.5;
         for (int far = 0; far < 12; far++) {
             for (int dz = -far; dz <= far; dz++) {
@@ -185,7 +191,7 @@ public final class WayTrial {
     }
 
     /** Runs it all: so many lands of each kind for each body, and the real land if its folder is given. 0 if everyone with a way came there unhurt. */
-    public static int run(final int lands, final Path real, final PrintStream out) throws IOException {
+    public static int run(final int lands, final Path real, final double precision, final PrintStream out) throws IOException {
         int wrong = 0;
         int lost = 0;
         int few = 0;
@@ -202,7 +208,7 @@ public final class WayTrial {
                 final Sum sum = new Sum();
                 for (int seed = 1; seed <= lands; seed++) {
                     final Lands.Heights h = kind.getValue().apply(seed);
-                    one(Lands.drawn(h), Lands.floors(h, HIGH), body, across(h, seed), kind.getKey() + " " + seed, sum);
+                    one(Lands.drawn(h), Lands.floors(h, HIGH), body, as(across(h, seed), body, precision), kind.getKey() + " " + seed, sum);
                 }
                 out.println(sum.line(kind.getKey()));
                 if (body == bodies[0] && sum.few()) few++;
@@ -219,7 +225,7 @@ public final class WayTrial {
                     final Lands.Drawn land = kind.getValue().apply(seed);
                     final Floors map = Lands.floors(land, Lands.WIDE, HIGH, Lands.WIDE);
                     final Search.Ask ask = between(land, map, body, seed);
-                    if (ask != null) one(land, map, body, ask, kind.getKey() + " " + seed, sum);
+                    if (ask != null) one(land, map, body, as(ask, body, precision), kind.getKey() + " " + seed, sum);
                 }
                 out.println(sum.line(kind.getKey()));
                 notes.addAll(sum.notes);
@@ -230,7 +236,7 @@ public final class WayTrial {
             if (real != null) {
                 final Real land = Real.read(real);
                 final Sum sum = new Sum();
-                for (final double[] c : land.cases) one(land, land.map, body, new Search.Ask(c[0], c[1], c[2], c[3], c[4], c[5], 3, null, null, 20000), String.format(Locale.ROOT, "real land to %.0f %.0f %.0f", c[3], c[4], c[5]), sum);
+                for (final double[] c : land.cases) one(land, land.map, body, as(new Search.Ask(c[0], c[1], c[2], c[3], c[4], c[5], 3, null, null, 20000), body, precision), String.format(Locale.ROOT, "real land to %.0f %.0f %.0f", c[3], c[4], c[5]), sum);
                 out.println(sum.line("the pack's own land"));
                 notes.addAll(sum.notes);
                 faults.addAll(sum.faults);

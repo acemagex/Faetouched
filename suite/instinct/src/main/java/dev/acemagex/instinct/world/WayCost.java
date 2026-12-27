@@ -8,6 +8,7 @@ import dev.acemagex.instinct.way.Follower;
 import dev.acemagex.instinct.way.Leg;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Surface;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -83,8 +84,6 @@ final class WayCost {
     private static final int WITH = 6;
     private static final int WITHOUT = 2;
     private static final int CROWD = 40;
-    private static final double BOSS = 0.3;
-    private static final double COMMON = 0.03;
     private static final long LONGEST_WAIT = 600_000_000_000L;
 
     /** A kind of land, and where some of it is. */
@@ -280,6 +279,27 @@ final class WayCost {
         return n;
     }
 
+    /** The bare land as a creature with an area of 48 reads it, a chunk in a tick, each timed; and the surface asked over a place. Microseconds. */
+    private void land() {
+        final Surface surface = new Surface(middle.getX(), middle.getZ(), 48, null);
+        final Bare bare = new Bare(level);
+        final List<Long> chunks = new ArrayList<>();
+        final StringBuilder begins = new StringBuilder();
+        while (surface.unread() > 0) {
+            final long gone = collected();
+            final long t0 = System.nanoTime();
+            surface.more(bare);
+            chunks.add(System.nanoTime() - t0);
+            slow("a chunk of bare land", chunks.getLast(), gone);
+            if (chunks.size() <= 10) begins.append(String.format(Locale.ROOT, " %.0f", chunks.getLast() / 1e3));
+        }
+        double low = 0;
+        final long t0 = System.nanoTime();
+        for (int i = 0; i < 1000; i++) low += surface.lowest(middle.getX() + i % 40, middle.getZ() - i % 30);
+        final long t = System.nanoTime() - t0;
+        say("bare land", spot.name, chunks.size(), mean(chunks), at(chunks, 0.5), at(chunks, 1), t / 1e6, "begins" + begins, low / 1000);
+    }
+
     /** Every cube round here, each timed: the first time this maker sees such land, and again. Microseconds. */
     private void cubes(final String pass) {
         final List<Long> mixed = new ArrayList<>();
@@ -385,7 +405,7 @@ final class WayCost {
         final double way = random.nextDouble() * Math.PI * 2;
         final Vec3 b = stands(body, (int) Math.floor(a.x + Math.cos(way) * far), (int) Math.floor(a.z + Math.sin(way) * far), random);
         if (b == null || Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - far) > 8) return null;
-        return new Search.Ask(a.x, a.y, a.z, b.x, b.y, b.z);
+        return new Search.Ask(a.x, a.y, a.z, b.x, b.y, b.z).as(body);
     }
 
     // ---- searches ----
@@ -489,6 +509,7 @@ final class WayCost {
         maker = new Cubes(level);
         all = new Long2ObjectOpenHashMap<>();
         blocks = new Long2ObjectOpenHashMap<>();
+        land();
         cubes("first");
         cubes("again");
         final List<BooleanSupplier> steps = new ArrayList<>();
@@ -533,15 +554,14 @@ final class WayCost {
         return true;
     }
 
-    /** One after another, each over as many ticks as its budget needs. */
+    /** One after another, each with all of what a tick has for looks for ways, as one that is alone has it. */
     private void searches(final List<BooleanSupplier> steps, final List<Case> of, final boolean full) {
         final Sum sum = new Sum();
-        final double budget = of.get(0).body.name.equals("leshy") ? BOSS : COMMON;
         for (final Case c : of) {
             final Run[] r = new Run[1];
             steps.add(() -> {
                 if (r[0] == null) r[0] = new Run(c, full ? all : new Long2ObjectOpenHashMap<>());
-                if (!r[0].slice((long) (budget * 1e6))) return false;
+                if (!r[0].slice(Finder.MOMENT)) return false;
                 if (r[0].route.found() == c.found) sum.add(r[0]);
                 else say("changed", spot.name, c.body.name, from(c.ask)); // leaves decay and water flows meanwhile
                 r[0] = null;
@@ -551,7 +571,7 @@ final class WayCost {
         steps.add(() -> {
             final Case c = of.get(0);
             final int n = Math.max(1, sum.ticks.size());
-            say("search", spot.name, c.body.name, c.far, c.found ? "way" : "none", full ? "kept" : "empty", sum.ticks.size(), sum.asked / n, sum.made / n, sum.places / n, sum.most, Sum.mean(sum.look), Sum.max(sum.look), Sum.mean(sum.make), Sum.max(sum.make), budget, Sum.mean(sum.ticks), Sum.max(sum.ticks), sum.worst / 1e6, sum.longest / 1e6, sum.bytes, sum.map);
+            say("search", spot.name, c.body.name, c.far, c.found ? "way" : "none", full ? "kept" : "empty", sum.ticks.size(), sum.asked / n, sum.made / n, sum.places / n, sum.most, Sum.mean(sum.look), Sum.max(sum.look), Sum.mean(sum.make), Sum.max(sum.make), Finder.MOMENT / 1e6, Sum.mean(sum.ticks), Sum.max(sum.ticks), sum.worst / 1e6, sum.longest / 1e6, sum.bytes, sum.map);
             return true;
         });
     }
@@ -666,7 +686,7 @@ final class WayCost {
                         end = "asked again and again, " + f.why();
                         break;
                     }
-                    ask = new Search.Ask(mob.getX(), mob.getY(), mob.getZ(), c.ask.x1(), c.ask.y1(), c.ask.z1());
+                    ask = new Search.Ask(mob.getX(), mob.getY(), mob.getZ(), c.ask.x1(), c.ask.y1(), c.ask.z1()).as(c.body);
                     f = null;
                     continue;
                 }

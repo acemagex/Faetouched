@@ -80,8 +80,12 @@ final class LandRows {
             LOG.info("[instinct-test] {} {}", row, said.isEmpty() ? "ok" : "FAIL " + said);
             finder.clear();
             clear();
+            Settings.back();
         });
-        game.addListener(ServerStoppingEvent.class, e -> steps.clear());
+        game.addListener(ServerStoppingEvent.class, e -> {
+            steps.clear();
+            Settings.back();
+        });
     }
 
     private void begin(final ServerLevel on, final String name) {
@@ -240,6 +244,18 @@ final class LandRows {
             }
             LOG.info("[instinct-test] {} looked at {} places in {} ticks", row, looked[0], took.size());
             return took.size() < 2 ? "all " + CROWD + " had their answers in one tick, after " + looked[0] + " places" : "";
+        });
+        final long[] most = new long[1];
+        steps.add(() -> {
+            Settings.tries(3, 1); // the server gives them three times as much of a tick
+            for (int i = 0; i < CROWD; i++) look(i % 2 == 0 ? 3.5 : 14.5, i % 2 == 0 ? 40.5 : 44.5);
+            return "";
+        });
+        steps.add(() -> {
+            most[0] = Math.max(most[0], spent);
+            if (spent > 3 * Finder.MOMENT + OVER) return "with 3 ms of a tick they took " + spent + " ns";
+            if (finder.waiting() > 0) return null;
+            return most[0] > 2 * Finder.MOMENT ? "" : "with 3 ms of a tick they took no more than " + most[0] + " ns";
         });
     }
 }
