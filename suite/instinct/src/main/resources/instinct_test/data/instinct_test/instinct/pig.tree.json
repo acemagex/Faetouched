@@ -30,6 +30,10 @@
     "go": {
       "type": "told",
       "word": "go"
+    },
+    "strolls": {
+      "type": "told",
+      "word": "stroll"
     }
   },
   "states": {
@@ -51,6 +55,10 @@
         {
           "to": "sees",
           "when": "has(prey)"
+        },
+        {
+          "to": "strolls",
+          "when": "strolls"
         },
         {
           "to": "alone",
@@ -91,8 +99,31 @@
           "when": "has(caller)"
         },
         {
+          "to": "strolls",
+          "when": "strolls"
+        },
+        {
           "to": "calm",
           "when": "empty < 40"
+        }
+      ]
+    },
+    "strolls": {
+      "says": "Strolls while it is told.",
+      "while": {
+        "pace": "walk"
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "wander",
+          "within": 2
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not strolls"
         }
       ]
     },

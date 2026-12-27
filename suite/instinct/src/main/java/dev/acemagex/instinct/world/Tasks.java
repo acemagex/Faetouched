@@ -407,12 +407,15 @@ final class Tasks {
         private static final int TRIES = 10;
         private static final int LONGEST = 600;
         private static final int AGAIN = 20;
+        /** Home is one place, maybe far and with no way to it: a second look would find what the first found. */
+        private static final int HOME_AGAIN = 200;
         private final boolean once;
         private final Vec3 from;
         private final int began;
         private int tried = -AGAIN;
         /** Places it may yet try before it rests from trying. */
         private int tries;
+        private int rests = AGAIN;
         private boolean goes;
         private boolean waits;
 
@@ -442,7 +445,7 @@ final class Tasks {
             if (once && (goes && there || life.age - began >= LONGEST)) return Ended.DONE;
             if (!there) return null;
             if (tries == 0) {
-                if (life.age - tried < AGAIN) return null;
+                if (life.age - tried < rests) return null;
                 tries = TRIES;
             }
             if (!life.mayLook()) return null;
@@ -453,17 +456,19 @@ final class Tasks {
             return null;
         }
 
-        /** Sets out for a place at random. One way is searched for in a tick and no more: ten in one would hold the server up. */
+        /** Sets out for a place at random, or home if it stands outside its area. One way is searched for in a tick and no more: ten in one would hold the server up. */
         private boolean pick(final Vec3 round, final double within) {
             final Mob mob = life.mob;
+            final Vec3 home = life.homeward();
+            rests = home != null ? HOME_AGAIN : AGAIN;
             while (tries > 0) {
-                tries--;
+                tries = home != null && mob.onGround() ? 0 : tries - 1; // in the air the game looks for none
                 final double turn = mob.getRandom().nextDouble() * Math.PI * 2;
                 final double far = within * Math.sqrt(mob.getRandom().nextDouble());
-                final BlockPos at = BlockPos.containing(round.x + Math.cos(turn) * far, mob.getY(), round.z + Math.sin(turn) * far);
-                if (!mob.level().isLoaded(at) || !Ground.ready(mob.level(), at.getX() >> 4, at.getZ() >> 4) || !life.inArea(Vec3.atBottomCenterOf(at))) continue;
+                final BlockPos at = home != null ? BlockPos.containing(home) : BlockPos.containing(round.x + Math.cos(turn) * far, mob.getY(), round.z + Math.sin(turn) * far);
+                if (!mob.level().isLoaded(at) || !Ground.ready(mob.level(), at.getX() >> 4, at.getZ() >> 4) || home == null && !life.inArea(Vec3.atBottomCenterOf(at))) continue;
                 final Path path = mob.getNavigation().createPath(at, 1);
-                return path != null && path.getNodeCount() > 1 && within >= flat(path.getTarget(), round) && !life.leadsOut(path, Vec3.atBottomCenterOf(at)) && mob.getNavigation().moveTo(path, 1.0);
+                return path != null && path.getNodeCount() > 1 && (home != null || within >= flat(path.getTarget(), round)) && !life.leadsOut(path, Vec3.atBottomCenterOf(at)) && mob.getNavigation().moveTo(path, 1.0);
             }
             return false;
         }
