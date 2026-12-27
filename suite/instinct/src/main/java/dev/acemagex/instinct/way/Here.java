@@ -53,6 +53,9 @@ public final class Here {
     /** Whether that way it is still in what harms: only where it stands in it already. */
     private final boolean[] hurts = new boolean[8];
     private boolean harmed;
+    /** Whether it stands in water, and in water deeper than it wades. */
+    boolean soaked;
+    boolean sunk;
     /** What a tight place adds to each step out of it, as a share. */
     double tight;
     /** The ways about that have been gone, a bit each: where one is missing, going on foot is cut short. */
@@ -130,7 +133,13 @@ public final class Here {
             }
         }
         harmed = false;
-        for (final int i : own) harmed |= harm[i] && top[i] > y - 8;
+        int sea = Floors.NONE;
+        for (final int i : own) {
+            harmed |= harm[i] && top[i] > y - 8;
+            sea = Math.max(sea, water[i]);
+        }
+        soaked = sea > y;
+        sunk = sea - y > going.wade;
         for (int d = 0; d < 8; d++) step(d);
         tight = 0;
         if (body.side > cells / 2.0) {
@@ -198,11 +207,19 @@ public final class Here {
         return (d & 1) == 0 ? 1 : Math.sqrt(2);
     }
 
+    /** Whether water keeps it from a step: it is deeper than it wades, and it is not on its way out of such water. */
+    boolean sinks(final int d) {
+        if (wet[d] <= going.wade || sweep.adrift) return false;
+        sweep.deeper = true;
+        return true;
+    }
+
     /** A step on foot, one of the eight ways about. */
     void go(final int d, final double ticks) {
         gone |= 1 << d;
         if ((beside || low) && strays(d)) return;
-        search.offer(from, asked, x + DX[d], to[d], z + DZ[d], ticks, ticks * (tight + (hurts[d] ? HURTS : 0)));
+        final double counts = sunk || wet[d] > going.wade ? ticks * Sweep.SINKS : ticks;
+        search.offer(from, asked, x + DX[d], to[d], z + DZ[d], counts, counts * (tight + (hurts[d] ? HURTS : 0)));
     }
 
     /** Whether a step leads out of its land on its way, though it ends inside: level first and then up, over something high, or down from there. */
@@ -250,10 +267,10 @@ public final class Here {
 
     /**
      * The ground at a place no higher than {@code limit}, if the body can stand on it; {@link #NOWHERE} if not, or if there is
-     * none as deep as {@code down} below.
+     * none as deep as {@code down} below. Under water deeper than it wades it can only where it is in such water itself.
      */
     public int ground(final int px, final int pz, final int limit, final int down) {
-        if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null) || !sweep.stands() || limit - sweep.top > down) return NOWHERE;
+        if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null) || !sweep.stands() || limit - sweep.top > down || sweep.sinks() && !sunk) return NOWHERE;
         return sweep.top;
     }
 

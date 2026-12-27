@@ -85,6 +85,20 @@ class ReachTest {
         }
     }
 
+    @Test
+    void whoCameOutOfDeepWaterTellsNobodyWhereThatLed() {
+        // the river is three deep, with steps, and dry land lies on both its sides: only one in it already can come to both
+        final Lands.Drawn river = SearchTest.flat((x, y, z) -> {
+            final int deep = Math.max(0, Math.min(3, Math.min(x - 19, 29 - x)));
+            return y >= GROUND || deep == 0 ? 9 : y < GROUND - deep ? Floors.SOLID : Floors.WATER;
+        });
+        final Kept k = new Kept(river);
+        final Search.Ask nowhere = new Search.Ask(24.5, GROUND - 3, 24.5, 24.5, GROUND + 9, 40.5);
+        assertTrue(k.look(MAN, nowhere).adrift());
+        final Route r = k.look(MAN, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5));
+        assertTrue(!k.told && !r.found(), "it was told " + r);
+    }
+
     /** One of many that look at once, each on a map of its own. */
     private static final class One implements Budget.Looks {
         final Kept k;
@@ -109,6 +123,32 @@ class ReachTest {
         @Override
         public boolean waits() {
             return scout.waits();
+        }
+    }
+
+    /** One comes to look for a way through deep water while it already takes long, or does so from its first turn on: whoever looks after it does not wait for it, and nothing breaks. */
+    @Test
+    void whoLooksForAWayOutOfDeepWaterIsNobodyToWaitFor() {
+        // a lake three deep on one side, with a shoal in it that is one deep; dry land on the other, behind a cliff
+        final Lands.Drawn land = SearchTest.flat((x, y, z) -> {
+            if (x >= 30) return 9;
+            final int deep = x >= 6 && x < 20 && z >= 10 && z < 30 ? 1 : 3;
+            return y >= GROUND ? 9 : y < GROUND - deep ? Floors.SOLID : Floors.WATER;
+        });
+        for (final double x : new double[] {12.5, 26.5}) { // on the shoal, and on the bottom
+            for (final int places : new int[] {7, 150}) {
+                final Kept k = new Kept(land);
+                final Scout first = new Scout(k.reaches, k.land, MAN, new Search.Ask(x, x < 20 ? GROUND - 1 : GROUND - 3, 20.5, x, GROUND + 9, 40.5));
+                final Scout second = new Scout(k.reaches, k.land, MAN, new Search.Ask(40.5, GROUND, 20.5, 40.5, GROUND + 9, 40.5));
+                int both = 0;
+                for (boolean one = false, two = false; !one || !two; ) {
+                    k.tick++;
+                    if (!one) one = first.work(places) == Search.Now.DONE;
+                    if (!two && !second.waits()) two = second.work(places) == Search.Now.DONE;
+                    if (!one && !two && second.looked() > 100 && first.looked() > 100) both++;
+                }
+                assertTrue(both > 0, "they never looked at the same time");
+            }
         }
     }
 

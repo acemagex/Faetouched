@@ -84,6 +84,8 @@ public final class Follower {
     private Body body;
     private Going going;
     private Sweep sweep;
+    /** Whether its way leads out of deep water. */
+    private final boolean adrift;
     private List<Leg> legs;
     private boolean leads;
     /** Blocks from the end of each leg to the end of the route. */
@@ -155,12 +157,19 @@ public final class Follower {
         this.land = land;
         this.body = body;
         going = new Going(body, ask.ways(), ask.pace(), ask.area()); // it leaves its way by a little: not over the edge
-        sweep = new Sweep(land, going);
+        adrift = route.adrift();
+        sweep = sweeps();
         legs = new ArrayList<>(route.legs());
         leads = route.found();
         measure();
         rad = Math.toRadians(body.turn);
         remains = legs.isEmpty() ? 0 : rest[0] + legs.get(0).far();
+    }
+
+    private Sweep sweeps() {
+        final Sweep s = new Sweep(land, going);
+        s.adrift = adrift;
+        return s;
     }
 
     private void measure() {
@@ -210,7 +219,7 @@ public final class Follower {
         cut = -1;
         if (over == land) return;
         land = over;
-        sweep = new Sweep(land, going);
+        sweep = sweeps();
     }
 
     /** Its route, and the leg of it that it is on, -1 before the first tick. */
@@ -342,7 +351,7 @@ public final class Follower {
         for (int i = Math.max(0, at); i < legs.size(); i++) if (legs.get(i).room() * Floors.BLOCK < next.low) return false;
         body = now;
         going = next;
-        sweep = new Sweep(land, going);
+        sweep = sweeps();
         rad = Math.toRadians(body.turn);
         return true;
     }
@@ -376,6 +385,7 @@ public final class Follower {
             return Now.GOES;
         }
         air = 0;
+        if (sweep.adrift && sweep.water <= sweep.top && legs.stream().skip(Math.max(0, at)).noneMatch(l -> l.way() instanceof Ways.Wade)) sweep.adrift = false; // out for good: it keeps out of deep water as ever
         course = looks;
         pace = 0;
         shuffles = false;

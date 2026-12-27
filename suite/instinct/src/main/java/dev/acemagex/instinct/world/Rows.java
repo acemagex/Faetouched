@@ -133,6 +133,7 @@ final class Rows {
         rows.put("way-area", this::wayArea);
         rows.put("way-floor", this::wayFloor);
         rows.put("way-moves", this::wayMoves);
+        rows.put("way-water", this::wayWater);
         rows.put("way-moves-not", this::wayMovesNot);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
@@ -811,6 +812,50 @@ final class Rows {
             check(life(mob[0]).looks == 1, () -> "it looked for " + life(mob[0]).looks + " ways: it did not go on by the one it had");
             InstinctApi.crosses("minecraft:creeper", null, null);
         });
+    }
+
+    /** It goes a long way round deep water; put in without a way it comes out while it still sinks, and from the bottom too, over a wide shelf that is a hand too deep for it, and goes on, down two ledges. */
+    private void wayWater(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final double[] low = {99};
+        s.run(() -> {
+            plot.fill(0, 25, 1, 4, Blocks.STONE);
+            plot.fill(26, 28, 1, 2, Blocks.STONE);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(10, 1, 1), plot.origin.offset(19, 4, 7))) {
+                final int x = b.getX() - plot.origin.getX();
+                final int bed = x < 12 ? 1 : Math.max(0, Math.min(3, x - 14)); // no deeper at its near end than it falls; steps and a shelf at its far end
+                if (b.getY() - plot.origin.getY() > bed) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2);
+            }
+            for (int y = 5; y <= 7; y++) { // round it leads only a way that begins behind it: through the water would be sooner, for one that may
+                for (int x = 2; x <= 9; x++) plot.level.setBlock(plot.origin.offset(x, y, 1), Blocks.STONE.defaultBlockState(), 2);
+                plot.level.setBlock(plot.origin.offset(9, y, 8), Blocks.STONE.defaultBlockState(), 2);
+            }
+            mob[0] = walker(plot, 8);
+            mob[0].setPos(plot.at(8).add(0, 4, 0));
+            plot.join("past the water", 33);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to be beside the water", 300, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 13;
+        }, () -> {
+            check(low[0] > 4.9, () -> "it went into the water, down to " + low[0]);
+            minds.call(mob[0], null); // one that is under way keeps to its course in the water, wherever that leads
+        }).when("it to be calm", 20, () -> state(mob[0]).equals("calm"), () -> {
+            mob[0].setPos(plot.at(12.5).add(0, 3, 0));
+            low[0] = 99;
+            minds.call(mob[0], plot.players.get(0).player);
+        }).when("it to be out", 400, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 21;
+        }, () -> {
+            check(low[0] < 3.9 && low[0] > 2 && mob[0].getY() > Y + 4.9, () -> "it was down at " + low[0] + " and is at " + (mob[0].getY() - Y));
+            mob[0].setPos(plot.at(12.5));
+            low[0] = 99;
+        }).when("it to be out from the bottom", 400, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 21;
+        }, () -> check(low[0] < 1.1 && mob[0].getY() > Y + 4.9, () -> "it began at " + low[0] + " and is at " + (mob[0].getY() - Y)))
+                .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getY() < Y + 1.1, () -> "it stands at " + (mob[0].getY() - Y)));
     }
 
     /** Where nobody offers the leap that its way has next, however long that is looked for, and where each is broken off or leads nowhere, it goes the long way round. */

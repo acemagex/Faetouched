@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -40,6 +43,9 @@ final class Walks extends Tasks.Running {
     private static final int BREAKS = 2;
     /** Ticks a move takes where the body file does not say. */
     private static final double TAKES = 40;
+    /** So far under one that is in water it looks for the bottom, in blocks, and for how many ticks it takes that for true over the same blocks. */
+    private static final int DEEP = 64;
+    private static final int HOLDS = 20;
 
     private String going = "looking";
     /** The last pace it held that is one to go at: standing, it looks for no way at another. Null for as fast as it can. */
@@ -53,6 +59,8 @@ final class Walks extends Tasks.Running {
     @Nullable private Trees.Grown grown;
     private double wide;
     private double high;
+    /** Its height upright: how deep it wades goes by that, also while it stoops. */
+    private double tall;
     private double step;
     private double share;
     /** What it was told to go in the last tick: the rest of its motion is what pushed it. */
@@ -70,6 +78,11 @@ final class Walks extends Tasks.Running {
     private int vain;
     @Nullable private Crossings.Offer offer;
     private int broken;
+    /** The bottom it last saw under it, without end where there was none; over which blocks, from corner to corner, and when. */
+    private double bottom;
+    private long bottomFrom;
+    private long bottomTo;
+    private int bottomAt = -HOLDS;
 
     Walks(final Life life, final Tree.TaskSpec spec) {
         super(life, spec);
@@ -166,7 +179,7 @@ final class Walks extends Tasks.Running {
         final Object held = life.held("pace");
         if (held == null) pace = null;
         else if (life.grown.tree().body.paces.getOrDefault(String.valueOf(held), 0.0) > 0) pace = String.valueOf(held);
-        journey.tick(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), able, stands, goal(to));
+        journey.tick(mob.getX(), mob.isInWater() && !mob.onGround() ? bottom() : mob.getY(), mob.getZ(), mob.getYRot(), able, stands, goal(to));
         going = journey.now().name().toLowerCase(Locale.ROOT);
         if (journey.now() != Journey.Now.UNDER_WAY || able <= 0) return null;
         life.steered = life.age;
@@ -230,6 +243,26 @@ final class Walks extends Tasks.Running {
         return false;
     }
 
+    /** The bottom under one that sinks: it goes as if it stood there already, and so comes out sooner than it would sink. */
+    private double bottom() {
+        final Mob mob = life.mob;
+        final AABB is = mob.getBoundingBox();
+        final long from = BlockPos.containing(is.minX, 0, is.minZ).asLong();
+        final long to = BlockPos.containing(is.maxX, 0, is.maxZ).asLong();
+        if (from != bottomFrom || to != bottomTo || life.age - bottomAt >= HOLDS || mob.getY() < bottom) {
+            bottomFrom = from;
+            bottomTo = to;
+            bottomAt = life.age;
+            bottom = Double.NEGATIVE_INFINITY;
+            for (int down = 0; down < DEEP && bottom == Double.NEGATIVE_INFINITY; down++) {
+                final AABB box = is.move(0, -down, 0);
+                final double falls = Shapes.collide(Direction.Axis.Y, box, mob.level().getBlockCollisions(mob, box.expandTowards(0, -1, 0)), -1);
+                if (falls > -1) bottom = box.minY + falls;
+            }
+        }
+        return bottom == Double.NEGATIVE_INFINITY ? mob.getY() : bottom;
+    }
+
     /** Whether two legs are the same move: where one begins may have been settled meanwhile. */
     private static boolean same(final Leg a, final Leg b) {
         return a.way().name.equals(b.way().name) && a.x1() == b.x1() && a.y1() == b.y1() && a.z1() == b.z1();
@@ -265,6 +298,7 @@ final class Walks extends Tasks.Running {
         final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
         final boolean p = Crossings.known(life);
         final boolean same = journey != null && grown == life.grown && w == wide && s == step && share == Settings.precision() && p == plays;
+        tall = same ? Math.max(tall, h) : h;
         if (same && h == high) return;
         if (same) { // it only stoops, or gets up: its way is the same while there is room over that
             high = h;
@@ -307,14 +341,14 @@ final class Walks extends Tasks.Running {
     }
 
     /** The body of a creature in such a box, as its file says and the server leaves it. Moves it has only where somebody plays them. */
-    private static Body body(final Life life, final double w, final double h, final double s, final double share, final boolean plays) {
+    private Body body(final Life life, final double w, final double h, final double s, final double share, final boolean plays) {
         final Tree.Body file = life.grown.tree().body;
         final Body.Maker m = Body.walker(life.mob.getType().toShortString(), w).step(s).steep(life.steep(), Double.MAX_VALUE);
         for (final Map.Entry<String, Double> p : file.paces.entrySet()) if (p.getValue() > 0) m.pace(p.getKey(), p.getValue(), h);
         if (file.way.containsKey("turn")) m.turn(file.way.get("turn"));
         if (file.way.containsKey("length")) m.length(file.way.get("length"));
         if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
-        if (file.way.containsKey("wade")) m.wade(file.way.get("wade"));
+        m.wade(file.way.getOrDefault("wade", tall * Body.WADES));
         if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
         if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());
         if (file.way.containsKey("eager")) m.eager(file.way.get("eager"));

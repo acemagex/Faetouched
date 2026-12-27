@@ -195,6 +195,114 @@ class SearchTest {
         assertTrue(find(shelving, Body.walker("tall", 0.6).pace("walk", 0.1, 1.95).wade(2).done()).found());
     }
 
+    /** Water so many blocks deep in each column, 0 for dry land. */
+    private static Lands.Drawn lake(final Lands.Heights deep) {
+        return flat((x, y, z) -> deep.at(x, z) == 0 || y >= GROUND ? 9 : y < GROUND - deep.at(x, z) ? Floors.SOLID : Floors.WATER);
+    }
+
+    /** A lake from x 12 on, three deep but for a step at each of its shores. */
+    private static int shelving(final int x, final int until) {
+        return x < 12 || x >= until ? 0 : Math.min(3, Math.min(x - 11, until - x));
+    }
+
+    /** From the bottom of such a lake. */
+    private static Route out(final Lands.Drawn land, final Body body, final double x0, final double z0, final double x1, final double z1) {
+        int y = GROUND;
+        while (land.at((int) x0, y - 1, (int) z0) != Floors.SOLID) y--;
+        return find(land, body, new Search.Ask(x0, y, z0, x1, GROUND, z1));
+    }
+
+    /** Blocks of it with more than one block of water over them. */
+    private static double under(final Route r) {
+        return r.legs().stream().mapToDouble(l -> l.far() * java.util.Arrays.stream(l.under()).filter(u -> u < (GROUND - 1) * 16).count() / l.under().length).sum();
+    }
+
+    private static Leg last(final Route r) {
+        return r.legs().get(r.legs().size() - 1);
+    }
+
+    @Test
+    void whoWasPushedIntoDeepWaterComesOutByTheNearestShore() {
+        // across the lake is nearest, but it goes back three blocks and round it on dry land
+        final Route round = out(lake((x, z) -> z < 8 ? 0 : shelving(x, 30)), MAN, 16.5, 24.5, 44.5, 24.5);
+        assertTrue(round.found() && round.adrift(), round.why().toString());
+        assertTrue(under(round) < 5, "it goes " + under(round) + " blocks under water: " + round.legs());
+        // no way round: it crosses that much, for there is no other way
+        final Route over = out(lake((x, z) -> shelving(x, 26)), MAN, 16.5, 24.5, 44.5, 24.5);
+        assertTrue(over.found(), over.why().toString());
+        // but not so far that it would drown: out of the water first, on the side where it fell in
+        final Route wide = out(lake((x, z) -> shelving(x, 44)), MAN, 16.5, 24.5, 46.5, 24.5);
+        assertFalse(wide.found());
+        assertTrue(wide.adrift() && last(wide).x1() < 12 && last(wide).y1() == GROUND, wide.legs().toString());
+    }
+
+    @Test
+    void noWayEndsInDeepWater() {
+        final Lands.Drawn lake = lake((x, z) -> shelving(x, 40));
+        for (final double y : new double[] {GROUND, GROUND - 3}) { // whom it hunts swims, or stands on the bottom
+            final Route r = find(lake, MAN, new Search.Ask(16.5, GROUND - 3, 24.5, 26.5, y, 24.5));
+            assertFalse(r.found());
+            assertTrue(last(r).x1() < 12, r.legs().toString());
+        }
+        final Route shore = find(lake, MAN, ask(8.5, 24.5, 26.5, 24.5));
+        assertFalse(shore.found() || shore.adrift());
+        assertTrue(under(shore) == 0 && last(shore).x1() < 13, "from dry land it goes no deeper than it wades: " + shore.legs());
+    }
+
+    @Test
+    void howDeepWaterIsTheSearchAloneSays() {
+        // the game's water in a whole block is 0.889 high, which this one wades; here it counts as a whole one, which it does not
+        final Body body = Body.walker("a little too low", 0.6).pace("walk", 0.1, 1.7).done();
+        final Lands.Drawn shelf = lake((x, z) -> x < 12 ? 0 : x < 20 ? 1 : x < 21 ? 2 : 3);
+        assertTrue(out(shelf, body, 17.5, 24.5, 4.5, 24.5).found(), "out over a shelf that is eight wide");
+        assertTrue(out(shelf, body, 24.5, 24.5, 4.5, 24.5).found(), "and from beyond it");
+        assertTrue(out(shelf, Body.walker("dry", 0.6).pace("walk", 0.1, 1.95).wade(0).done(), 17.5, 24.5, 4.5, 24.5).found(), "one that never goes into water comes out of it all the same");
+    }
+
+    @Test
+    void aShoalInTheMiddleOfALakeIsNoPlaceToStay() {
+        final Lands.Heights shoal = (x, z) -> x >= 20 && x < 22 && z >= 23 && z < 26 ? 1 : shelving(x, 48);
+        final Route off = out(lake(shoal), MAN, 21.5, 24.5, 4.5, 24.5);
+        assertTrue(off.found() && off.adrift(), "from the shoal, which is no deeper than it wades: " + off.why());
+        final Route past = out(lake(shoal), MAN, 24.5, 24.5, 4.5, 24.5);
+        assertTrue(past.found(), "and it does not end there on its way to the shore: " + past.why());
+        // nobody to go to: ashore all the same, for from there it can go on
+        final Route dry = out(lake(shoal), MAN, 21.5, 24.5, 40.5, 24.5);
+        assertTrue(!dry.found() && dry.adrift() && last(dry).x1() < 12, dry.legs().toString());
+        // who leaps may leap to the shore, but not into deep water
+        final Body leaps = Body.walker("leaps", 0.6).pace("run", 0.2, 1.95).way(new Ways.Leap(1, 8, 4, 4, 0, 1.95, (far, up) -> 5)).done();
+        for (final int far : new int[] {6, 14}) {
+            final Route r = out(lake((x, z) -> x >= 25 ? 2 : x >= 23 ? 1 : x < 24 - far ? 0 : Math.min(5, x - 23 + far)), leaps, 23.5, 24.5, 4.5, 24.5);
+            assertEquals(far == 6, r.found(), r.legs().toString());
+        }
+        // no shore near enough: it stays, and does not wander about on the bottom
+        final Route far = out(lake((x, z) -> x >= 23 && x < 25 && z >= 23 && z < 26 ? 1 : 3), MAN, 24.5, 24.5, 4.5, 24.5);
+        assertTrue(!far.found() && !far.adrift() && under(far) == 0, far.legs().toString());
+    }
+
+    @Test
+    void onAShoalThatItCannotLeaveItKeepsOutOfTheDeepWaterInIt() {
+        // two bars with a trench between them that is a block deeper; the way round that is long, and no shore is near
+        final Lands.Drawn bars = lake((x, z) -> x >= 10 && x < 34 && z >= 18 && z < 27 ? z == 22 && x < 31 ? 2 : 1 : 4);
+        final Search s = new Search(map(bars), MAN, new Search.Ask(11.5, GROUND - 1, 19.5, 11.5, GROUND, 40.5));
+        while (s.work(5) != Search.Now.DONE) assertEquals(0, under(s.route()), "it sets out through the trench: " + s.route().legs());
+        final Route r = s.route();
+        assertTrue(r.why() == Route.Why.TOO_FAR && !r.adrift(), "it is told " + r.why());
+        assertEquals(0, under(r), r.legs().toString());
+        assertTrue(last(r).z1() > 26, "it goes round, as near to its goal as it can: " + r.legs());
+    }
+
+    @Test
+    void outOfAPoolWithSteepBanksItClimbsAndNeverLeaps() {
+        final Lands.Drawn pool = lake((x, z) -> x >= 20 && x < 28 && z >= 20 && z < 28 ? 3 : 0);
+        final Route none = out(pool, MAN, 24.5, 24.5, 40.5, 24.5);
+        assertTrue(none.why() == Route.Why.ADRIFT && none.legs().isEmpty(), none.toString());
+        final Ways.Leap leap = new Ways.Leap(1, 8, 4, 1, 0, 1.95, (far, up) -> 5);
+        assertFalse(out(pool, Body.walker("leaps", 0.6).pace("run", 0.2, 1.95).way(leap).done(), 24.5, 24.5, 40.5, 24.5).found());
+        final Route up = out(pool, Body.walker("climbs", 0.6).pace("run", 0.2, 1.95).way(leap).way(new Ways.Climb(3, 50)).done(), 24.5, 24.5, 40.5, 24.5);
+        assertTrue(up.found() && ways(up).contains("climb") && !ways(up).contains("leap"), ways(up).toString());
+    }
+
     @Test
     void itGoesOverADryBridgeWhereThatIsSooner() {
         final Lands.Drawn bridge = (x, y, z) -> z == 28 && y < GROUND ? Floors.SOLID : river(1).at(x, y, z);

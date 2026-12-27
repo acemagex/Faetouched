@@ -53,7 +53,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 
 | No way, because | |
 |---|---|
-| `ADRIFT` | it stands nowhere itself: in the air, or in something |
+| `ADRIFT` | it stands nowhere itself: in the air, in something, or in deep water without a way out |
 | `TOO_HIGH` | the nearest place is under or over the goal, two blocks or more |
 | `WALLED_IN` | every way out ends at something it cannot pass |
 | `KEPT_IN` | the goal lies outside the land it keeps to, or every way there leads out of that |
@@ -97,7 +97,7 @@ Checked against the code on 2026-12-26; what creatures lack beside their ways ha
 
 - **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
 - **Coming back from a drop:** it goes down as far as its body may, and does not ask whether a way leads up again. Only on the best way so far does it stop before one.
-- **Water deeper than it wades:** it does not swim, and one that was pushed in finds no way out.
+- **Swimming:** one that was pushed into deep water [walks out along the bottom](way-finding-walk.md#what-it-cannot-do-yet).
 - **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.
 - **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
 - **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.

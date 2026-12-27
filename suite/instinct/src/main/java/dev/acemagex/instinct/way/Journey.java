@@ -169,6 +169,7 @@ public final class Journey {
     private int refusedAt;
     private double refusedX;
     private double refusedZ;
+    private double refusedY;
     private Goal refusedFor;
     /** Whether a way round leads there since: it does not turn back near where that was. */
     private boolean round;
@@ -375,7 +376,7 @@ public final class Journey {
             }
         }
         if (stands && able > 0) keepsUp(x, y, z, goal, went);
-        if (look == null && stands && now != Now.ARRIVED && (able > 0 || follower == null) && due(x, z, goal, went)) begins(x, y, z, goal);
+        if (look == null && stands && now != Now.ARRIVED && (able > 0 || follower == null) && due(x, y, z, goal, went)) begins(x, y, z, goal);
         if (look != null && follower == null && !guessed && now != Now.NO_WAY && ticks - begun >= SOON) setsOut(x, z);
         if (follower == null) return;
         over.renew();
@@ -486,9 +487,9 @@ public final class Journey {
     }
 
     /** Whether another way is to be looked for. */
-    private boolean due(final double x, final double z, final Goal goal, final double went) {
+    private boolean due(final double x, final double y, final double z, final Goal goal, final double went) {
         final int since = ticks - begun;
-        if (ticks < again) return now == Now.NO_WAY && (since >= VAIN && moved(goal, asked) >= ELSEWHERE || !Objects.equals(goal.area, asked.area()) || !Objects.equals(goal.ways, askedBy));
+        if (ticks < again) return now == Now.NO_WAY && (y < refusedY - body.step || since >= VAIN && moved(goal, asked) >= ELSEWHERE || !Objects.equals(goal.area, asked.area()) || !Objects.equals(goal.ways, askedBy));
         if (follower == null) return true;
         final boolean last = moved(goal, to) >= MOVES && follower.left() < LEAD * went;
         if (since < (end != Route.Why.NONE ? VAIN : last ? LAST : Math.max(LAST, EVERY * 2 * (1 - body.eager)))) return false;
@@ -570,7 +571,7 @@ public final class Journey {
             far += l.far();
         }
         if (far < WORTH) return;
-        goes(legs, look, asked, Route.Why.LOOKING);
+        goes(legs, look, asked, Route.Why.LOOKING, r.adrift());
         guess = true;
     }
 
@@ -599,7 +600,7 @@ public final class Journey {
         }
         List<Leg> legs = r.legs();
         if (Math.hypot(x - asked.x0(), z - asked.z0()) > Follower.THERE) {
-            legs = new Joins(l.land(), new Going(body, asked.ways(), asked.pace(), asked.area()), l::give, legs, trail).from(x, y, z);
+            legs = new Joins(l.land(), new Going(body, asked.ways(), asked.pace(), asked.area()), l::give, legs, r.adrift(), trail).from(x, y, z);
             if (legs == null) { // from where it is now, then; meanwhile it goes on as it went, if it knew where to
                 if (guess) follower = null;
                 again = ticks;
@@ -610,12 +611,13 @@ public final class Journey {
             winds = Math.max(1, winds(x, z, goal));
             return;
         }
-        goes(legs, l, asked, r.why());
+        goes(legs, l, asked, r.why(), r.adrift());
     }
 
-    /** Whether a way that does not lead there ends so much nearer to the goal than it stands now that it is worth going; or leads into its area from outside. */
+    /** Whether a way that does not lead there ends so much nearer to the goal than it stands now that it is worth going; or leads into its area from outside, or out of deep water. */
     private static boolean nearer(final Route r, final double x, final double y, final double z, final Goal goal) {
         if (r.legs().isEmpty()) return false;
+        if (r.adrift()) return true;
         final Leg last = r.legs().get(r.legs().size() - 1);
         if (goal.area != null && !goal.area.holds(x, y, z) && goal.area.holds(last.x1(), last.y1(), last.z1())) return true;
         return far(last.x1(), last.y1(), last.z1(), goal) < far(x, y, z, goal) - NEARER;
@@ -627,8 +629,8 @@ public final class Journey {
 
     // ---- going ----
 
-    private void goes(final List<Leg> legs, final Look on, final Search.Ask ask, final Route.Why why) {
-        follower = new Follower(on.land(), body, ask, new Route(legs, why, 0, 0));
+    private void goes(final List<Leg> legs, final Look on, final Search.Ask ask, final Route.Why why, final boolean adrift) {
+        follower = new Follower(on.land(), body, ask, new Route(legs, why, 0, 0, adrift));
         over = on;
         to = ask;
         toBy = askedBy;
@@ -685,6 +687,7 @@ public final class Journey {
     private void fruitless(final double x, final double y, final double z, final Goal goal) {
         refusedX = x; // from where it stands now, though that is elsewhere, the same would come to nothing
         refusedZ = z;
+        refusedY = y;
         round = false;
         final double off = Math.hypot(goal.x - x, goal.z - z);
         if (off <= goal.within) { // right over or under it

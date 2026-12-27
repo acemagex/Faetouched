@@ -68,11 +68,14 @@ public final class Body {
         for (final Pace p : paces) high = Math.max(high, p.high());
         final List<Way> all = new ArrayList<>();
         all.add(new Ways.Walk());
-        all.add(new Ways.Wade(m.wade < 0 ? high * 0.55 : m.wade, 0.5));
+        all.add(new Ways.Wade(m.wade < 0 ? high * WADES : m.wade, 0.5));
         if (m.drop > step) all.add(new Ways.Drop(m.drop));
         all.addAll(m.ways);
         ways = List.copyOf(all);
     }
+
+    /** How deep a body goes into water of itself, as a share of its height. */
+    public static final double WADES = 0.55;
 
     public static Maker walker(final String name, final double wide) {
         return new Maker(name, wide);

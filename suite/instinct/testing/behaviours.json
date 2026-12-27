@@ -451,6 +451,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
     },
     {
+      "name": "way-water",
+      "says": "it goes round water deeper than it wades, and where it was pushed into that it comes out on foot, before it has sunk to the bottom",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
       "name": "way-moves-not",
       "says": "where nothing comes of the move that its own way has next, or it is broken off again and again, it goes another way",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"

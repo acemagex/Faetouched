@@ -7,15 +7,17 @@ import java.util.List;
  *
  * @param ticks  what it takes in all
  * @param looked how many places were looked at for it
+ * @param adrift whether it begins in water deeper than the body wades, or on a shoal amid that, and may lead through it: one that does
+ *               not lead all the way leads out of that water, and no farther
  */
-public record Route(List<Leg> legs, Why why, double ticks, int looked) {
+public record Route(List<Leg> legs, Why why, double ticks, int looked, boolean adrift) {
     /** Why no way leads there. */
     public enum Why {
         /** One does. */
         NONE,
         /** It is still being looked for. */
         LOOKING,
-        /** It stands nowhere itself: in the air, or in something. */
+        /** It stands nowhere itself: in the air, or in something; or in deep water that it finds no way out of. */
         ADRIFT,
         /** The nearest place is right under or over it. */
         TOO_HIGH,
