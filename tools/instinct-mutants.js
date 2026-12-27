@@ -658,6 +658,8 @@ const MUTANTS = [
     from: ' || heard != reaches.learnt()) return false;', to: ') return false;', expect: 'ReachTest' },
   { name: 'reach: one that knows that a way is there waits all the same', file: WAY + 'Search.java',
     from: '                on = known;\n', to: '', expect: 'ReachTest' },
+  { name: 'reach: it looks through the same land at each piece of news', file: WAY + 'Search.java',
+    from: 'if (reach == told || knows()', to: 'if (knows()', expect: 'ReachTest' },
   { name: 'reach: one in a pit takes the land above it for a way', file: WAY + 'Search.java',
     from: 'on != null && came(on.x(0), on.y(0), on.z(0));', to: 'on != null;', expect: 'ReachTest' },
   { name: 'reach: one that is far lets its few turns pass', file: BUDGET,
