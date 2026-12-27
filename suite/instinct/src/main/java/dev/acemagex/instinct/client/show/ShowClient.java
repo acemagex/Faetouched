@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.Instinct;
 import dev.acemagex.instinct.core.show.Layer;
+import dev.acemagex.instinct.core.show.Pose;
 import dev.acemagex.instinct.core.show.Sheet;
 import dev.acemagex.instinct.core.show.Shot;
 import dev.acemagex.instinct.world.ShowNet;
@@ -35,6 +36,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -52,7 +54,7 @@ import org.slf4j.Logger;
 @Mod(value = Instinct.MOD_ID, dist = Dist.CLIENT)
 public final class ShowClient implements ShowNet.Client {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final KeyMapping PIN = new KeyMapping("key.instinct.show.pin", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_F7, "key.categories.instinct");
+    static final KeyMapping PIN = new KeyMapping("key.instinct.show.pin", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_F7, "key.categories.instinct");
     /** Blocks from which a creature can be pinned. */
     private static final double REACH = 64;
     /** The cosine of how far off the middle of the screen a pinned creature may be to be the one looked at. */
@@ -77,15 +79,26 @@ public final class ShowClient implements ShowNet.Client {
     private boolean might;
     private boolean held;
     @Nullable private ClientLevel level;
+    final Moment live = new Live();
+    final ShowPast past = new ShowPast(this);
     final ShowCost cost = new ShowCost();
     private final ShowLines lines = new ShowLines(this);
     private final ShowText text = new ShowText(this, lines);
 
     public ShowClient(final IEventBus bus) {
         ShowNet.client = this;
-        bus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(PIN));
+        bus.addListener(RegisterKeyMappingsEvent.class, e -> {
+            e.register(PIN);
+            ShowPast.register(e);
+        });
         bus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Instinct.MOD_ID, "show"), text::render));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
+        NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> {
+            if (e.getAction() == InputConstants.PRESS) past.press(InputConstants.getKey(e.getKey(), e.getScanCode()));
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Post.class, e -> {
+            if (e.getAction() == InputConstants.PRESS) past.press(InputConstants.Type.MOUSE.getOrCreate(e.getButton()));
+        });
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> lines.frame());
         // before Heddle, which clears the depth at the same stage
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, RenderLevelStageEvent.class, lines::render);
@@ -98,13 +111,49 @@ public final class ShowClient implements ShowNet.Client {
         return layer.in(choice.layers);
     }
 
-    boolean pinned(final int creature) {
-        return pins.contains(creature);
+    int layers() {
+        return choice.layers;
+    }
+
+    /** What is drawn: now, or the tick that they look back at. */
+    Moment moment() {
+        final Moment then = past.then();
+        return then == null ? live : then;
     }
 
     /** The one looked at, once something is known of it; else -1. */
     int focus() {
-        return shots.containsKey(focus) && pins.contains(focus) ? focus : -1;
+        final Moment is = moment();
+        return is.shots().containsKey(focus) && is.pinned(focus) ? focus : -1;
+    }
+
+    /** The one last looked at, though it may not be there in this tick. */
+    int last() {
+        return focus;
+    }
+
+    private final class Live implements Moment {
+        @Override
+        public Map<Integer, Shot> shots() {
+            return shots;
+        }
+
+        @Override
+        public boolean pinned(final int creature) {
+            return pins.contains(creature);
+        }
+
+        @Override
+        @Nullable
+        public Pose pose(final int creature, final float part) {
+            final Entity e = level == null ? null : level.getEntity(creature);
+            return e == null ? null : ShowPast.pose(e, part);
+        }
+
+        @Override
+        public long time() {
+            return level == null ? 0 : level.getGameTime();
+        }
     }
 
     @Nullable
@@ -116,6 +165,7 @@ public final class ShowClient implements ShowNet.Client {
         pins.clear();
         shots.clear();
         sheets.clear();
+        past.clear();
         sent = null;
         focus = -1;
         level = null;
@@ -140,8 +190,10 @@ public final class ShowClient implements ShowNet.Client {
         final boolean may = me.hasPermissions(MAY);
         if (may && !might) sent = null; // refused before, or never asked
         might = may;
+        if (past.keys() && past.stopped() != null && !past.stopped().knows(focus)) focus = past.stopped().last();
         look(me);
         ask(me);
+        past.tick(level);
         text.tick();
     }
 
@@ -156,19 +208,20 @@ public final class ShowClient implements ShowNet.Client {
         return ask == null || !ask.near() && ask.pins().isEmpty();
     }
 
-    /** Whichever pinned creature is nearest the middle of the screen is the one looked at, and stays it until another is. */
+    /** Whichever pinned creature is nearest the middle of the screen, where it stands or where it stood, is the one looked at, and stays it until another is. */
     private void look(final LocalPlayer me) {
+        final Moment is = moment();
         double best = LOOKS_AT;
         final Vec3 eye = me.getEyePosition();
         final Vec3 way = me.getLookAngle();
-        for (final int id : pins) {
-            final Entity e = level.getEntity(id);
-            final double off = e == null ? -1 : e.getBoundingBox().getCenter().subtract(eye).normalize().dot(way);
+        for (final int id : is == live ? pins : is.shots().keySet()) {
+            final Pose p = is.pose(id, 1);
+            final double off = p == null ? -1 : new Vec3(p.x(), p.y() + p.high() / 2, p.z()).subtract(eye).normalize().dot(way);
             if (off <= best) continue;
             best = off;
             focus = id;
         }
-        if (!pins.contains(focus)) focus = pins.isEmpty() ? -1 : List.copyOf(pins).get(pins.size() - 1);
+        if (is == live && !pins.contains(focus)) focus = pins.isEmpty() ? -1 : List.copyOf(pins).get(pins.size() - 1);
     }
 
     // ---- pinning ----
@@ -207,13 +260,14 @@ public final class ShowClient implements ShowNet.Client {
         final Component name = name(creature);
         if (pins.remove(creature)) {
             shots.remove(creature);
+            if (pins.isEmpty()) past.clear(); // nobody looks on any more
             say(Component.translatable("instinct.show.let_go", name));
         } else if (pins.size() >= ShowNet.PINS) say(Component.translatable("instinct.show.full", ShowNet.PINS));
         else {
             pins.add(creature);
             shots.remove(creature); // what is known of it as one near is told anew
             anew++;
-            focus = creature;
+            if (past.stopped() == null) focus = creature; // else it was not known of then
             say(Component.translatable("instinct.show.pinned", name));
         }
     }
@@ -223,7 +277,7 @@ public final class ShowClient implements ShowNet.Client {
         return e == null ? Component.translatable("instinct.show.someone") : e.getName();
     }
 
-    private static void say(final Component what) {
+    static void say(final Component what) {
         Minecraft.getInstance().gui.setOverlayMessage(what, false);
     }
 
@@ -235,6 +289,7 @@ public final class ShowClient implements ShowNet.Client {
             if (sheets.size() >= SHEETS) {
                 final Set<Integer> used = new HashSet<>();
                 for (final Shot s : shots.values()) if (s.values() != null) used.add(s.values().sheet());
+                past.sheets(used);
                 sheets.keySet().retainAll(used);
             }
             sheets.put(sheet.number(), Sheet.read(sheet.is()));
@@ -261,7 +316,9 @@ public final class ShowClient implements ShowNet.Client {
     @Override
     public void gone(final ShowNet.Gone gone) {
         final boolean known = shots.remove(gone.creature()) != null;
-        if (gone.left() && pins.remove(gone.creature())) say(Component.translatable(known ? "instinct.show.left" : "instinct.show.no_mind", name(gone.creature())));
+        if (!gone.left() || !pins.remove(gone.creature())) return;
+        if (known) say(Component.translatable("instinct.show.left", past.name(gone.creature()) == null ? name(gone.creature()) : past.name(gone.creature()), ShowPast.STOP.getTranslatedKeyMessage()));
+        else say(Component.translatable("instinct.show.no_mind", name(gone.creature())));
     }
 
     @Override
@@ -272,6 +329,7 @@ public final class ShowClient implements ShowNet.Client {
             case ShowNet.Told.REFUSED -> {
                 pins.clear();
                 shots.clear();
+                past.clear();
                 sent = new ShowNet.Ask(choice.layers, choice.near, List.of(), anew); // it is not asked for again until something else is wanted
                 say(Component.translatable("instinct.show.refused"));
             }
@@ -279,6 +337,7 @@ public final class ShowClient implements ShowNet.Client {
             case ShowNet.Told.OFF -> {
                 pins.clear();
                 shots.clear();
+                past.clear();
                 anew++;
                 choice.set(choice.layers, false);
                 me.displayClientMessage(Component.translatable("instinct.show.all_off"), false);
@@ -288,7 +347,10 @@ public final class ShowClient implements ShowNet.Client {
                 me.displayClientMessage(Component.translatable("instinct.show.is", Component.translatable("instinct.show.near"), word(choice.near)), false);
             }
             case ShowNet.Told.PIN -> pin(told.creature());
-            case ShowNet.Told.COST -> me.displayClientMessage(cost.say(), false);
+            case ShowNet.Told.COST -> {
+                me.displayClientMessage(cost.say("instinct.show.drew"), false);
+                me.displayClientMessage(past.say(), false);
+            }
             default -> {
                 for (final Layer l : Layer.values()) {
                     if (!l.word().equals(told.what())) continue;
@@ -307,7 +369,7 @@ public final class ShowClient implements ShowNet.Client {
         on.add(Component.translatable("instinct.show.is", Component.translatable("instinct.show.near"), word(choice.near)));
         final MutableComponent all = Component.empty();
         for (final Component c : on) all.append(c).append("\n");
-        me.displayClientMessage(all.append(Component.translatable("instinct.show.status", pins.size(), PIN.getTranslatedKeyMessage())), false);
+        me.displayClientMessage(all.append(Component.translatable("instinct.show.status", pins.size(), PIN.getTranslatedKeyMessage(), ShowPast.STOP.getTranslatedKeyMessage())), false);
     }
 
     private static Component name(final Layer layer) {
