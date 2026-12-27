@@ -3,12 +3,12 @@ title: FTB Quests
 summary: "A quest book with chapters, tasks and rewards, edited in game; the planned home of the pack's contracts and story choices."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-27
 ---
 
 # FTB Quests
 
-**Mod ID:** `ftbquests` `2101.1.41` (`ftb-quests-neoforge-2101.1.41.jar`)
+**Mod ID:** `ftbquests` `2101.1.42` (`ftb-quests-neoforge-2101.1.42.jar`)
 
 ## What it adds
 

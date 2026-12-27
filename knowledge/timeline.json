@@ -3,6 +3,30 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "stage-mechanics-reference",
+      "category": "gameplay",
+      "date": "2026-12-27",
+      "title": "Stage & Quest Mechanics Reference",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
+      "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-27",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+    },
+    {
       "id": "lobby-trials",
       "category": "gameplay",
       "date": "2026-12-26",
@@ -73,18 +97,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/magic.md",
       "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
-    },
-    {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-25",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
       "id": "biomes-and-injectors",
@@ -913,18 +925,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/progression/contracts-and-choices.md",
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
-    },
-    {
-      "id": "stage-mechanics-reference",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Stage & Quest Mechanics Reference",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
-      "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
     },
     {
       "id": "merchant-and-delivery",
