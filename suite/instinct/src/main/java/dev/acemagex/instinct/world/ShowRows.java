@@ -2,6 +2,7 @@ package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.show.Layer;
+import dev.acemagex.instinct.core.show.Shot;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -10,11 +11,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import org.jetbrains.annotations.Nullable;
 
 /** The rows of the debug view (test switch only): a fight goes the same way watched and unwatched, and only whoever may looks on. */
 final class ShowRows {
@@ -35,6 +39,7 @@ final class ShowRows {
     void into(final Map<String, Consumer<Rows.Script>> all) {
         all.put("show-same", this::same);
         all.put("show-may", this::may);
+        all.put("show-way", this::way);
     }
 
     /** One fight of a pack, three times with the same chance: twice alone, to see that it can be the same, then watched with every layer on. */
@@ -58,6 +63,78 @@ final class ShowRows {
             Rows.check(minds.shows.looks - looks[0] > FIGHT, () -> "it was looked at only " + (minds.shows.looks - looks[0]) + " times");
             differ(told.get(0), told.get(2), "unwatched and watched");
         });
+    }
+
+    /** One that finds its own way, into a dead end and out of it, three times: twice alone, then watched with every layer on. */
+    private void way(final Rows.Script s) {
+        final List<List<String>> told = new ArrayList<>();
+        s.run(() -> {
+            Rows.wall(s.plot, 26, 1, 7);
+            for (int x = 1; x < 26; x++) {
+                Rows.wall(s.plot, x, 1, 1);
+                Rows.wall(s.plot, x, 7, 7);
+            }
+            Rows.wall(s.plot, 10, 2, 4);
+            Rows.wall(s.plot, 14, 4, 6);
+        });
+        goes(s, false, told);
+        goes(s, false, told);
+        s.run(() -> differ(told.get(0), told.get(1), "alone and alone again, so that this can tell nothing"));
+        goes(s, true, told);
+        s.run(() -> differ(told.get(0), told.get(2), "unwatched and watched"));
+    }
+
+    private void goes(final Rows.Script s, final boolean watched, final List<List<String>> told) {
+        final Rows.Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final long[] clock = new long[1];
+        final List<String> all = new ArrayList<>();
+        final Set<String> seen = new TreeSet<>();
+        s.run(() -> {
+            minds.finder.gone(plot.level); // what one round came to know of the land is news to the next
+            plot.join("behind the wall", 35);
+        }).after(65, () -> { }).when("the server's count to come round", ROUND + 5, () -> plot.level.getServer().getTickCount() % ROUND == 0, () -> {
+            minds.finder.clock(() -> clock[0] += 300_000); // two turns in each tick, on any computer; were it asked once more in a turn, there would be only one
+            mob[0] = Rows.walker(plot, 8.5, m -> known(m, 9));
+        }).after(2, () -> {
+            final ServerPlayer p = plot.players.get(0).player;
+            if (watched) {
+                may(p, true);
+                minds.shows.ask(p, new ShowNet.Ask(Layer.ALL, true, List.of(mob[0].getId()), 0));
+            }
+            minds.call(mob[0], p);
+        }).when("it to be there", 800, () -> {
+            final Life life = rows.life(mob[0]);
+            all.add(mob[0].position() + " " + mob[0].getYRot() + " " + life.going() + " " + life.looks + " " + minds.finder.waiting());
+            if (watched) sees(minds.shows.seen(plot.players.get(0).player.getUUID(), mob[0]), seen);
+            else Rows.check(life.notes == null, () -> "nobody looks on, and it takes notes");
+            return "there".equals(life.mind().at());
+        }, () -> {
+            told.add(all);
+            if (!watched) return;
+            Rows.check(seen.equals(Set.of("places", "still looking", "a way", "ground", "best so far", "its way")), () -> "of all that is shown they saw only " + seen);
+            LogUtils.getLogger().info("[instinct-test] cost of looking on at a way: {}", minds.shows.cost(plot.level.getServer().getTickCount()));
+            minds.shows.ask(plot.players.get(0).player, new ShowNet.Ask(Layer.ALL, true, List.of(), 0));
+        }).after(2, () -> {
+            Rows.check(rows.life(mob[0]).notes == null, () -> "nobody looks on any more, and it still takes notes");
+            if (watched) may(plot.players.get(0).player, false);
+            mob[0].discard();
+            plot.mobs.clear();
+            plot.players.get(0).leave();
+            plot.players.clear();
+        }).after(20, () -> { });
+    }
+
+    private static void sees(@Nullable final Shot is, final Set<String> seen) {
+        if (is == null) return;
+        if (is.search() != null) {
+            if (is.search().at().at().length > 0) seen.add("places");
+            if (is.search().why().equals("looking")) seen.add("still looking");
+            if (is.search().why().equals("none")) seen.add("a way");
+        }
+        if (is.ground() != null && is.ground().stands().at().length > 20) seen.add("ground");
+        if (is.route() == null) return;
+        for (final Shot.Track t : is.route()) seen.add(t.kind() == Shot.GUESS ? "best so far" : t.kind() == Shot.OWN ? "its way" : "a way of the kind " + t.kind());
     }
 
     private static void differ(final List<String> one, final List<String> other, final String what) {

@@ -649,6 +649,11 @@
       "name": "show-same",
       "says": "a creature that somebody looks on at does what it does unwatched",
       "file": "instinct/src/main/java/dev/acemagex/instinct/core/show/Reading.java"
+    },
+    {
+      "name": "show-way",
+      "says": "one that finds its own way goes the same way while somebody looks on at its search, and takes notes for nobody else",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Notes.java"
     }
   ]
 }

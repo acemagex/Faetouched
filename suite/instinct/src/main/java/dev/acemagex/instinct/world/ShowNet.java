@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 /** What goes between a server and one who looks on. Either side may be without it: it is only sent to who can hear it. */
 public final class ShowNet {
     /** Raise it when what is sent is read another way. */
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final int MOST = 262_144;
     /** Creatures one player can have pinned. */
     public static final int PINS = 16;
@@ -88,6 +88,8 @@ public final class ShowNet {
         public static final String NEAR = "near";
         public static final String OFF = "off";
         public static final String PIN = "pin";
+        /** What its own drawing takes. */
+        public static final String COST = "cost";
         /** It may not see any of this. */
         public static final String REFUSED = "refused";
         static final Type<Told> TYPE = named("show_told");

@@ -8,6 +8,7 @@ import dev.acemagex.instinct.way.Journey;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Scout;
 import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Trace;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Locale;
@@ -36,6 +37,8 @@ final class Finder {
     private final Map<ServerLevel, Land> lands = new IdentityHashMap<>();
     private LongSupplier clock;
     private final Budget budget;
+    /** Ticks so far, for what a look tells of itself. */
+    private int tick;
     /** Faults that were told already: one block that throws would be told of by every look that comes near it. */
     private final Set<String> told = new HashSet<>();
 
@@ -71,7 +74,12 @@ final class Finder {
 
     /** The same for a body that stands elsewhere, at x, y, z, and will go over the land of this look. */
     Seek seek(final ServerLevel level, final Body body, final Search.Ask ask, final double x, final double y, final double z, final double weight, final BooleanSupplier far) {
-        final Seek s = new Seek(land(level).view(ask, x, y, z), body, ask, weight, far);
+        return seek(level, body, ask, x, y, z, weight, far, null);
+    }
+
+    /** @param trace where it notes what it does, for somebody who looks on; null where nobody does */
+    Seek seek(final ServerLevel level, final Body body, final Search.Ask ask, final double x, final double y, final double z, final double weight, final BooleanSupplier far, @Nullable final Trace trace) {
+        final Seek s = new Seek(land(level).view(ask, x, y, z), body, ask, weight, far, trace);
         budget.add(s);
         return s;
     }
@@ -83,6 +91,7 @@ final class Finder {
      * @return those that they took
      */
     long tick(final long left) {
+        tick++;
         lands.values().forEach(Land::tick);
         return budget.waiting() > 0 ? budget.tick(Math.min((long) (MOMENT * Settings.time()), left)) : 0;
     }
@@ -122,16 +131,32 @@ final class Finder {
         /** Whether somebody asked for the best way so far, and that. */
         private boolean asked;
         @Nullable private Route soFar;
+        /** For somebody who looks on, else null; the ticks in which it began and in which it was over; and whether nobody wanted it any more. */
+        @Nullable final Trace trace;
+        private final int began = tick;
+        private int over = -1;
+        private boolean stopped;
 
-        private Seek(final Land.View view, final Body body, final Search.Ask ask, final double weight, final BooleanSupplier far) {
+        private Seek(final Land.View view, final Body body, final Search.Ask ask, final double weight, final BooleanSupplier far, @Nullable final Trace trace) {
             this.view = view;
             this.weight = weight;
             this.far = far;
             scout = new Scout(view.land().reaches, view.map, body, ask);
+            this.trace = trace;
+            if (trace != null) scout.notes(trace);
         }
 
         @Override
         public boolean go(final long nanos) {
+            if (trace == null) return goes(nanos);
+            final long from = System.nanoTime(); // not the clock that its turns are measured by: a row has one that goes on whenever it is asked
+            final boolean done = goes(nanos);
+            trace.took(System.nanoTime() - from);
+            if (done) over = tick;
+            return done;
+        }
+
+        private boolean goes(final long nanos) {
             if (done()) return true;
             final long until = clock.getAsLong() + nanos;
             try {
@@ -223,8 +248,21 @@ final class Finder {
             return scout.looked();
         }
 
+        /** Ticks from where it began until it was over, or until now: 1 for one that had its answer in the tick that it was asked in. */
+        int ticks() {
+            return Math.max(1, (over < 0 ? tick : over) - began);
+        }
+
+        /** How it stands, in a word: why it ended, as {@link Route.Why} has it, or "looking", "stopped" or "broken". */
+        String said() {
+            final Route r = route();
+            return r != null ? r.why().name().toLowerCase(Locale.ROOT) : done() ? "broken" : stopped ? "stopped" : "looking";
+        }
+
         @Override
         public void stop() {
+            if (!stopped && over < 0) over = tick;
+            stopped = true;
             scout.stop();
             budget.remove(l -> l == this);
         }

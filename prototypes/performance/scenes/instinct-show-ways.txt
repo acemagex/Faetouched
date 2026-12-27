@@ -1,0 +1,166 @@
+# Instinct's debug view of one that finds its own way: a look at the route, the search and the ground, and at labels that lie close;
+# then what drawing it all takes of a frame, with the shader pack on. Creepers have the test creature's mind (instinct.test).
+#   node run.js <label> scenes/instinct-show-ways.txt --add <instinct jar> --jvm -Dinstinct.test=true --minutes 20
+# Read the pictures in shots/, the lines "look on, at" and "drawing it takes" in latest.log, and the frames with
+#   node alternate.js <run> --a unseen --b seen
+flat show_ways
+waitworld
+opt maxFps 260
+opt vsync off
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule mobGriefing false
+cmd time set 5000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+shaders on
+settle 60
+sleep 10
+# a dead end that opens to the creature, on its straight way; the player looks on from above, beyond it
+cmd fill -8 -60 12 8 -59 12 minecraft:stone_bricks
+cmd fill -8 -60 12 -8 -59 22 minecraft:stone_bricks
+cmd fill 8 -60 12 8 -59 22 minecraft:stone_bricks
+cmd fill 3 -60 28 7 -60 32 minecraft:stone
+cmd tp @s 0.5 -48 -2.5 0 38
+fly on
+client summon minecraft:creeper 0.5 -60 30.5 {Tags:["w"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+sleep 3
+client instinct show search
+client instinct show ground
+client instinct show pin @e[tag=w,limit=1]
+sleep 2
+shot 01-ground
+client instinct call @e[tag=w,limit=1]
+sleep 0.3
+shot 02-search
+sleep 1.5
+client instinct show ground
+sleep 0.5
+shot 03-way
+sleep 2
+shot 04-way
+client instinct call @e[tag=w,limit=1] false
+sleep 1
+# --- down from a height, through water, and up again
+cmd kill @e[tag=w]
+cmd fill -8 -60 12 8 -59 22 minecraft:air
+cmd fill -8 -60 26 8 -59 34 minecraft:stone
+cmd fill -20 -61 16 20 -61 20 minecraft:water
+client summon minecraft:creeper 0.5 -58 30.5 {Tags:["w"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+sleep 3
+client instinct show pin @e[tag=w,limit=1]
+sleep 1
+client instinct call @e[tag=w,limit=1]
+sleep 0.7
+shot 05-drop-and-wade
+sleep 1.5
+shot 06-drop-and-wade
+client instinct show off
+cmd kill @e[tag=w]
+cmd fill -20 -61 16 20 -61 20 minecraft:grass_block
+cmd fill -8 -60 26 8 -59 34 minecraft:air
+# --- no way leads there: the player stands within walls, so it looks at all the land there is
+cmd fill -4 -60 -7 4 -56 -7 minecraft:glass
+cmd fill -4 -60 1 4 -56 1 minecraft:glass
+cmd fill -4 -60 -7 -4 -56 1 minecraft:glass
+cmd fill 4 -60 -7 4 -56 1 minecraft:glass
+client summon minecraft:creeper 0.5 -60 24.5 {Tags:["w"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+sleep 3
+client instinct show pin @e[tag=w,limit=1]
+sleep 1
+client instinct call @e[tag=w,limit=1]
+sleep 0.4
+shot 07-best-so-far
+sleep 0.4
+shot 08-best-so-far
+sleep 6
+shot 09-no-way
+cmd tp @s 0.5 -30 -2.5 0 50
+fly on
+sleep 1
+shot 10-no-way-from-above
+client instinct show off
+cmd kill @e[tag=w]
+# --- a dense pack, and the minimap's corner
+cmd tp @s 0.5 -60 -2.5 0 5
+fly off
+cmd summon faetouched:hound 0.5 -60 14.5
+cmd summon faetouched:hound 1.5 -60 14.5
+cmd summon faetouched:hound 2.5 -60 14.5
+cmd summon faetouched:hound -0.5 -60 14.5
+cmd summon faetouched:hound -1.5 -60 14.5
+cmd summon faetouched:hound 0.5 -60 15.5
+cmd summon faetouched:hound 1.5 -60 15.5
+cmd summon faetouched:hound -0.5 -60 15.5
+cmd summon faetouched:hound -1.5 -60 15.5
+cmd summon faetouched:hound 0.5 -60 16.5
+client instinct show near
+sleep 2
+shot 11-dense-labels
+look -28 25
+sleep 1
+shot 12-labels-at-the-minimap
+client instinct show near
+cmd kill @e[type=faetouched:hound]
+# --- what drawing takes: seven that find no way, each with the most places there are, every layer on
+client instinct show ground
+client instinct show senses
+client instinct show pack
+cmd tp @s 0.5 -52 -2.5 0 30
+fly on
+client summon minecraft:creeper 0.5 -60 24.5 {Tags:["w1"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 4.5 -60 24.5 {Tags:["w2"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -4.5 -60 24.5 {Tags:["w3"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 8.5 -60 24.5 {Tags:["w4"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -8.5 -60 24.5 {Tags:["w5"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 12.5 -60 24.5 {Tags:["w6"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -12.5 -60 24.5 {Tags:["w7"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+sleep 2
+client instinct call @e[tag=w1,limit=1]
+client instinct call @e[tag=w2,limit=1]
+client instinct call @e[tag=w3,limit=1]
+client instinct call @e[tag=w4,limit=1]
+client instinct call @e[tag=w5,limit=1]
+client instinct call @e[tag=w6,limit=1]
+client instinct call @e[tag=w7,limit=1]
+sleep 12
+repeat 3
+client instinct show off
+sleep 5
+measure unseen 10
+client instinct show pin @e[tag=w1,limit=1]
+client instinct show pin @e[tag=w2,limit=1]
+client instinct show pin @e[tag=w3,limit=1]
+client instinct show pin @e[tag=w4,limit=1]
+client instinct show pin @e[tag=w5,limit=1]
+client instinct show pin @e[tag=w6,limit=1]
+client instinct show pin @e[tag=w7,limit=1]
+# another goal and back: they look anew, and this time it is noted
+cmd tp @s 0.5 -52 -5.5 0 30
+sleep 2
+cmd tp @s 0.5 -52 -2.5 0 30
+sleep 10
+measure seen 10
+client instinct show cost
+measure seen 10
+client instinct show off
+sleep 5
+measure unseen 10
+end
+client instinct show pin @e[tag=w1,limit=1]
+client instinct show pin @e[tag=w2,limit=1]
+client instinct show pin @e[tag=w3,limit=1]
+client instinct show pin @e[tag=w4,limit=1]
+client instinct show pin @e[tag=w5,limit=1]
+client instinct show pin @e[tag=w6,limit=1]
+client instinct show pin @e[tag=w7,limit=1]
+cmd tp @s 0.5 -52 -5.5 0 30
+sleep 2
+cmd tp @s 0.5 -52 -2.5 0 30
+sleep 10
+shot 13-seven
+client instinct show cost
+client instinct cost
+sleep 1
+quit

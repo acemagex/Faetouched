@@ -706,11 +706,18 @@ final class Rows {
 
     /** The creature that goes by it, which takes a block in its stride. */
     private static Mob walker(final Plot plot, final double x) {
-        return plot.put(EntityType.CREEPER, x, m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1));
+        return walker(plot, x, m -> { });
+    }
+
+    static Mob walker(final Plot plot, final double x, final Consumer<Mob> first) {
+        return plot.put(EntityType.CREEPER, x, m -> {
+            m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1);
+            first.accept(m);
+        });
     }
 
     /** One wall across the strip, three high, from one block of its width to another. */
-    private static void wall(final Plot plot, final int x, final int fromZ, final int toZ) {
+    static void wall(final Plot plot, final int x, final int fromZ, final int toZ) {
         for (final BlockPos p : BlockPos.betweenClosed(plot.origin.offset(x, 1, fromZ), plot.origin.offset(x, 3, toZ))) plot.level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
     }
 

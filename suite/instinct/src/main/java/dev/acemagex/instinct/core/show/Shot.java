@@ -6,6 +6,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -37,10 +38,16 @@ public final class Shot {
     /** What {@link Now#still} says of one that comes up out of the ground. */
     public static final String RISES = "rises";
 
-    /** Of the kinds of a track: by the game's way-finding, in one straight line, and a crossing. Others are to come. */
+    /**
+     * Of the kinds of a track: by the game's way-finding, in one straight line, and a crossing. Then one stretch of a way that it
+     * found itself, whose word is its {@code way.Way}, and the same of the best way so far while it still looks. The last stretch
+     * has the goal, and one without points is a goal that no way leads to.
+     */
     public static final int BY_GAME = 0;
     public static final int STRAIGHT = 1;
     public static final int CROSSING = 2;
+    public static final int OWN = 3;
+    public static final int GUESS = 4;
 
     public record Point(double x, double y, double z) {
         public Point {
@@ -94,9 +101,59 @@ public final class Shot {
     public record Track(int kind, List<Point> points, int at, Point goal, boolean reaches, String word) {
     }
 
+    /**
+     * Places, each a number as {@code way.Trace} has it, counted from one (y in sixteenths of a block). Never changed once made.
+     *
+     * @param middle whether a place is the middle of a block, and not a corner
+     * @param step how many there were for each of these
+     */
+    public record Places(int x, int y, int z, boolean middle, int step, int[] at) {
+        @Override
+        public boolean equals(final Object o) {
+            return o == this || o instanceof Places p && x == p.x && y == p.y && z == p.z && middle == p.middle && step == p.step && Arrays.equals(at, p.at);
+        }
+
+        @Override
+        public int hashCode() {
+            return Arrays.hashCode(at) * 31 + x;
+        }
+
+        @Override
+        public String toString() {
+            return at.length + " places, one of every " + step + ", from " + x + " " + y + " " + z;
+        }
+
+        /** How many of the first of these another had already, which may have kept more of them. */
+        private int had(final Places o) {
+            if (o == null || x != o.x || y != o.y || z != o.z || middle != o.middle || step % o.step != 0) return 0;
+            final int every = step / o.step;
+            final int n = Math.min(at.length, Math.ceilDiv(o.at.length, every));
+            for (int i = 0; i < n; i++) if (at[i] != o.at[i * every]) return 0;
+            return n;
+        }
+    }
+
+    /**
+     * Its last search for a way.
+     *
+     * @param number tells it from the one before
+     * @param at where it looked, in that order, as far as was sent yet
+     * @param looked how many places it looked at in all
+     * @param micros what it took of the server's time
+     * @param ticks from its beginning to its end, or to now
+     * @param why why it ended, as {@code way.Route.Why} has it, or "looking", "stopped" or "broken"
+     * @param told whether it goes where another search had come to
+     */
+    public record Search(int number, Places at, int looked, int micros, int ticks, String why, boolean told) {
+    }
+
+    /** @param stands where its box can stand; @param out where only its area forbids it */
+    public record Ground(Places stands, Places out) {
+    }
+
     /** What a look holds. A new part goes last; one that is not known is passed over, so that either side may be the older. */
     public enum Part {
-        NOW, VALUES, CLOCKS, CHANGES, SIGHT, PACK, ROUTE
+        NOW, VALUES, CLOCKS, CHANGES, SIGHT, PACK, ROUTE, SEARCH, GROUND
     }
 
     private final Map<Part, Object> parts;
@@ -144,6 +201,14 @@ public final class Shot {
     @SuppressWarnings("unchecked")
     public List<Track> route() {
         return (List<Track>) parts.getOrDefault(Part.ROUTE, List.of());
+    }
+
+    public Search search() {
+        return (Search) parts.get(Part.SEARCH);
+    }
+
+    public Ground ground() {
+        return (Ground) parts.get(Part.GROUND);
     }
 
     @Override
@@ -280,7 +345,52 @@ public final class Shot {
                     out.writeUTF(t.word);
                 }
             }
+            case SEARCH -> {
+                final Search s = (Search) is;
+                out.writeInt(s.number);
+                out.writeInt(s.looked);
+                out.writeInt(s.micros);
+                out.writeInt(s.ticks);
+                out.writeUTF(s.why);
+                out.writeBoolean(s.told);
+                places(out, s.at, was instanceof Search o && o.number == s.number ? o.at : null);
+            }
+            case GROUND -> {
+                final Ground g = (Ground) is;
+                places(out, g.stands, null);
+                places(out, g.out, null);
+            }
         }
+    }
+
+    /** Places, but for the first of them that whoever reads this has. */
+    private static void places(final DataOutputStream out, final Places is, final Places was) throws IOException {
+        out.writeInt(is.x);
+        out.writeInt(is.y);
+        out.writeInt(is.z);
+        out.writeBoolean(is.middle);
+        out.writeInt(is.step);
+        final int had = is.had(was);
+        out.writeShort(had);
+        out.writeShort(is.at.length - had);
+        for (int i = had; i < is.at.length; i++) out.writeInt(is.at[i]);
+    }
+
+    private static Places places(final DataInputStream in, final Places was) throws IOException {
+        final int x = in.readInt();
+        final int y = in.readInt();
+        final int z = in.readInt();
+        final boolean middle = in.readBoolean();
+        final int step = in.readInt();
+        final int had = in.readUnsignedShort();
+        final int[] at = new int[had + in.readUnsignedShort()];
+        if (had > 0) {
+            final int every = was == null ? 0 : step / was.step;
+            if (every < 1 || Math.ceilDiv(was.at.length, every) < had) throw new IOException("places that follow none");
+            for (int i = 0; i < had; i++) at[i] = was.at[i * every];
+        }
+        for (int i = had; i < at.length; i++) at[i] = in.readInt();
+        return new Places(x, y, z, middle, step, at);
     }
 
     @SuppressWarnings("unchecked")
@@ -330,6 +440,17 @@ public final class Shot {
                 }
                 yield List.copyOf(l);
             }
+            case SEARCH -> {
+                final Search old = (Search) was;
+                final int number = in.readInt();
+                final int looked = in.readInt();
+                final int micros = in.readInt();
+                final int ticks = in.readInt();
+                final String why = in.readUTF();
+                final boolean told = in.readBoolean();
+                yield new Search(number, places(in, old == null || old.number != number ? null : old.at), looked, micros, ticks, why, told);
+            }
+            case GROUND -> new Ground(places(in, null), places(in, null));
         };
     }
 }

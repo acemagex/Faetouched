@@ -151,8 +151,17 @@ final class Walks extends Tasks.Running {
         body = now;
         journey = new Journey(now, (ask, x, y, z) -> {
             life.looks++;
-            return life.finder.seek(life.level(), now, ask, x, y, z, 1, life::far);
+            final Notes notes = life.notes;
+            final Finder.Seek look = life.finder.seek(life.level(), now, ask, x, y, z, 1, life::far, Notes.trace(notes, ask, now));
+            if (notes != null) notes.begins(look, life.looks, now, ask.area());
+            return look;
         });
+    }
+
+    /** Its way there, for whoever looks on; null while it goes nowhere. */
+    @Nullable
+    Journey journey() {
+        return journey;
     }
 
     /** Its body as it goes by it now; null before it first went. */

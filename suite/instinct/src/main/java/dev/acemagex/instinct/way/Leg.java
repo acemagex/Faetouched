@@ -1,6 +1,8 @@
 package dev.acemagex.instinct.way;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * One straight piece of a route: which way it goes, from where to where, the fastest it may go there in blocks a tick, the ticks it
@@ -14,7 +16,7 @@ public record Leg(Way way, double x0, double y0, double z0, double x1, double y1
     }
 
     /** How far along it a point is, in blocks: 0 before it begins, all of it past its end. */
-    double along(final double x, final double z) {
+    public double along(final double x, final double z) {
         final double far = far();
         return far < 1e-6 ? 0 : Math.max(0, Math.min(far, ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / far));
     }
@@ -35,6 +37,37 @@ public record Leg(Way way, double x0, double y0, double z0, double x1, double y1
     /** The ground at so many blocks along it, in sixteenths. */
     int ground(final double along) {
         return under[(int) Math.round(share(along) * (under.length - 1))];
+    }
+
+    /**
+     * Points along it, its two ends with them, so that a line through them is nowhere farther than so many blocks above or beneath the
+     * ground it goes over: x, y and z each. To draw it, for a straight line from end to end would cut through every hill.
+     */
+    public List<double[]> points(final double within) {
+        final List<double[]> out = new ArrayList<>();
+        final int last = under.length - 1;
+        out.add(new double[] {x0, y0, z0});
+        int from = 0;
+        double least = -Double.MAX_VALUE; // how steep a line from there may be at the least, and at the most, to come by all since
+        double most = Double.MAX_VALUE;
+        for (int i = 1; i < last; i++) {
+            final double rise = (under[i] - under[from]) / 16.0;
+            if (rise / (i - from) < least || rise / (i - from) > most) { // the last one still did
+                from = i - 1;
+                out.add(new double[] {x0 + (x1 - x0) * from / last, under[from] / 16.0, z0 + (z1 - z0) * from / last});
+                least = -Double.MAX_VALUE;
+                most = Double.MAX_VALUE;
+            }
+            final double by = (under[i] - under[from]) / 16.0;
+            least = Math.max(least, (by - within) / (i - from));
+            most = Math.min(most, (by + within) / (i - from));
+        }
+        if (last > 1) { // the end is a point whatever lies before it
+            final double by = (y1 - under[from] / 16.0) / (last - from);
+            if ((by < least || by > most) && last - 1 > from) out.add(new double[] {x0 + (x1 - x0) * (last - 1) / last, under[last - 1] / 16.0, z0 + (z1 - z0) * (last - 1) / last});
+        }
+        out.add(new double[] {x1, y1, z1});
+        return out;
     }
 
     /** Two legs are the same if they say the same, their ground too: a record would only ask whether it is one and the same array. */
