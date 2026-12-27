@@ -169,6 +169,7 @@ public final class Search {
         going = new Going(body, ask.ways(), ask.pace(), ask.area());
         sweep = new Sweep(land, going);
         edge = going.edge;
+        sweep.inside = edge != null && edge.near(ask.x0(), ask.y0(), ask.z0());
         area = going.area;
         here = new Here(this, sweep);
         corner();
@@ -320,7 +321,7 @@ public final class Search {
 
     /** What decides where its body can come to; null where it leaves nothing for others, and can't be told anything ({@link Going#kind}). */
     Reach.Kind kind() {
-        return going.kind();
+        return edge == null || sweep.inside ? going.kind() : null; // from outside it may go where one inside may not
     }
 
     /** It is told where another like it could come to, over the same land ({@link Reaches#of}): any time before it is done. */
@@ -413,7 +414,7 @@ public final class Search {
      * that. Null for any other, and where the land changed meanwhile.
      */
     Reach reach() {
-        final Reach.Kind kind = whole && land.changes == changes ? going.kind() : null;
+        final Reach.Kind kind = whole && land.changes == changes ? kind() : null;
         return kind == null ? null : new Reach(kind, why(), land, here.cells, at, mark, table, count);
     }
 
@@ -493,8 +494,12 @@ public final class Search {
     /** No way leads there: the best is the nearest place that was come to. */
     private void ends() {
         final boolean kept = most < ask.most(); // as near as its land lets it come
-        whole = waiting == 0 && !kept && (edge == null || inside(edge, x(first), y(first), z(first))); // from outside it may go where one inside may not
-        begins(best, kept ? Route.Why.KEPT_IN : says(here.middle(x(best)), y(best), here.middle(z(best)), waiting > 0 ? Route.Why.TOO_FAR : none ? Route.Why.KEPT_IN : why()));
+        whole = waiting == 0 && !kept;
+        final Route.Why said = kept ? Route.Why.KEPT_IN : says(here.middle(x(best)), y(best), here.middle(z(best)), waiting > 0 ? Route.Why.TOO_FAR : none ? Route.Why.KEPT_IN : why());
+        if (sweep.inside && !inside(edge, x(best), y(best), z(best))) { // its first place, where a step lifted it: it stays inside
+            route = new Route(List.of(), said, 0, looked);
+            stage = Stage.DONE;
+        } else begins(best, said);
     }
 
     /** Why it can come no farther, where it looked at all there is. */
@@ -531,9 +536,10 @@ public final class Search {
         return land.near(here.middle(px), py / 16.0, here.middle(pz));
     }
 
-    /** Whether going there leads over the edge of its land. From outside it may go anywhere. */
+    /** Whether going there leads over the edge of its land, by what that lets pass; one who came from outside may go anywhere there, and once in not out again. */
     private boolean leadsOut(final int from, final int px, final int py, final int pz) {
-        if (edge == null || inside(edge, px, py, pz) || !inside(edge, x(from), y(from), z(from))) return false;
+        if (edge == null || inside(edge, px, py, pz)) return false;
+        if (sweep.inside ? !sweep.strays(here.middle(x(from)), here.middle(z(from)), here.middle(px), py, here.middle(pz)) : !inside(edge, x(from), y(from), z(from))) return false;
         sweep.out = true;
         return true;
     }

@@ -25,6 +25,16 @@ public record Area(double x, double y, double z, double radius, double under, do
         return radius - off(px, py, pz);
     }
 
+    /**
+     * Whether one that has been inside leaves it by going on from over one spot to a point: as {@link #over}, where that is farther from
+     * home over the ground. A step up toward home may lift it over the edge for a moment, and going on it comes in by itself; more than
+     * so many blocks beyond it is no step.
+     */
+    boolean strays(final double fromX, final double fromZ, final double px, final double py, final double pz, final double most) {
+        final double left = left(px, py, pz);
+        return left < 0 && (left < -most || Math.hypot(px - x, pz - z) > Math.hypot(fromX - x, fromZ - z));
+    }
+
     private double off(final double px, final double py, final double pz) {
         return Math.sqrt((px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z));
     }
