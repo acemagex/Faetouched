@@ -3,7 +3,7 @@ title: Performance & Rendering Mods
 summary: Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 kind: router
 status: active
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Performance & Rendering Mods
@@ -24,6 +24,8 @@ Research: [every performance mod for 1.21.1](../../../../reference/research/2026
 | [Sodium](sodium.md) | Rendering engine replacement that improves frame rates and reduces lag spikes. |
 | [Structure Layout Optimizer](structure_layout_optimizer.md) | Speeds up vanilla jigsaw layout and the placing of big structure NBT pieces, meant to leave what generates unchanged. |
 | [Unium](unium.md) | Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false. |
+
+**Far land** beyond the view distance: [off, and how to bring it back](unium.md#far-land-both-ways-are-off).
 
 ## Settings Kept for Smoothness
 

@@ -3,7 +3,7 @@ title: "Qualia (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/."
 kind: reference
 status: active
-updated: 2026-12-23
+updated: 2026-12-27
 covers:
   - suite/qualia/gradle.properties
   - suite/qualia/docs/index.md
@@ -29,7 +29,7 @@ Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.2`, network versi
 
 ## Faetouched Pack Integration & Mod Interactions
 
-- **Where qualia are lost:** Unmodified vanilla/Create recipes without carry rules, placing non-suite blocks, buckets, fluids/settling gases placed in-world, and Create crushing wheels deleting rejected stacks.
+- **Where qualia are lost:** Vanilla and Create recipes without a carry rule (which of Create's machines can have one: [Cotter](../../../suite/cotter/docs/grades.md#which-machines); the pack has no such rule yet), placing non-suite blocks, buckets, fluids/settling gases placed in-world, and Create crushing wheels deleting rejected stacks.
 - **Create `6.0.10` storage behaviour (accepted for now):**
   - Stock keepers split entries per exact component combination (up to 303 lines for two-quale ore).
   - Factory gauges count only exact component matches (cannot query `"at least X"` until a Create compat filter is built).

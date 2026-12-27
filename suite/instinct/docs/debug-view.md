@@ -21,7 +21,7 @@ depends_on:
 
 # The Debug View
 
-Shows what a creature with a mind thinks, while it goes on as if nobody looked. For operators (level 2).
+Shows what a creature with a mind thinks, while it goes on as if nobody looked. For operators (level 2). **Search**, **Ground** and the stretches of its own way need Instinct 0.20.0, and [looking back](#looking-back) needs 0.22.0; which version the pack has installed is in [the mod catalog](../../../knowledge/generated/mod-catalog.md).
 
 ## Using it
 
