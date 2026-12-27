@@ -559,6 +559,33 @@ class SearchTest {
         });
     }
 
+    /** As the pack's Leshy leaps, and climbs three blocks. */
+    private static Body.Maker leapsUp(final double most) {
+        return Body.walker("leaps up", 1.9).pace("run", 0.35, 3.4).drop(2).way(new Ways.Leap(8, 16, most, 8, 1.3, 1.3, 4.95, 2.8, 2.9, (far, up) -> 60 + 1.5 * far));
+    }
+
+    @Test
+    void upALedgeItLeapsFromSomeBlocksBefore() {
+        final Ways.Climb climb = new Ways.Climb(3, 70, 4.95, 3, 0.1);
+        for (final int high : new int[] {2, 3, 4, 5, 6}) {
+            final Lands.Drawn ledge = flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + high ? Floors.SOLID : 9);
+            for (final double z : new double[] {24, 34}) { // straight at it, and aslant
+                final Search.Ask up = new Search.Ask(8, GROUND, 24, 40, GROUND + high, z);
+                final Route r = find(ledge, leapsUp(5).done(), up);
+                assertEquals(high <= 5, r.found(), high + " high: " + r.why());
+                if (high > 5) continue;
+                final Leg leap = r.legs().stream().filter(l -> l.way().name.equals("leap")).findFirst().orElseThrow();
+                assertTrue(leap.x0() < 21.5 && leap.y0() == GROUND && leap.x1() > 25, "it needs room for its arc: " + r.legs());
+                assertEquals(high > 3 ? "leap" : "climb", ways(find(ledge, leapsUp(5).way(climb).done(), up)).get(1), "what it climbs it does not leap up, " + high + " high");
+            }
+        }
+        // ground like a chessboard leaves it no place to begin, and a roof no room to fly
+        final Search.Ask up = new Search.Ask(8, GROUND, 24, 40, GROUND + 4, 24);
+        final Lands.Drawn four = flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + 4 ? Floors.SOLID : 9);
+        assertFalse(find((x, y, z) -> x >= 10 && x < 24 && y == GROUND - 1 && (x + z) % 2 == 0 ? Lands.AIR : four.at(x, y, z), leapsUp(5).done(), up).found(), "no level ground before it");
+        assertFalse(find((x, y, z) -> y >= GROUND + 9 ? Floors.SOLID : four.at(x, y, z), leapsUp(5).done(), up).found(), "too low over it");
+    }
+
     @Test
     void itClimbsThroughNothingAndLetsItselfDownThroughNothing() {
         final Body cat = Body.walker("cat", 0.6).pace("walk", 0.2, 0.9).drop(0).way(new Ways.Climb(3, 20)).way(new Ways.Down(3, 15)).done();

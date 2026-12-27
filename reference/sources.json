@@ -2787,9 +2787,9 @@
       "id": "instinct",
       "dir": "instinct",
       "name": "Instinct",
-      "version": "0.19.0",
-      "file": "instinct-0.19.0.jar",
-      "resolved_at": "2026-12-27T06:25:02Z",
+      "version": "0.26.0",
+      "file": "instinct-0.26.0.jar",
+      "resolved_at": "2026-12-27T20:29:47Z",
       "repo": null,
       "match": "own",
       "how": "own mod: suite/instinct/ in this repository"

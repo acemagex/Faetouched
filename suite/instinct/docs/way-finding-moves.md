@@ -50,6 +50,8 @@ The ticks weigh a leap against the way round: they are no clock for the move its
 
 **It leaps only where walking is cut short,** and not over an edge that it could step off. Tried on 400 trips over the pack's land with the Leshy's numbers, such leaps made the ways 0.4 to 3 % quicker at a walk and no quicker at a jog or a sprint, and each search read a third more land. So this isn't built.
 
+**Up a ledge higher than it climbs it begins some blocks before it.** From the foot of a wall no arc comes over its edge. So once the search stands there, it offers the leap from a place that it came by: the nearest at which the arc is over the ledge by the time it is there, or one block farther back. With the Leshy's numbers that is two to five blocks before a ledge of four or five. What it can climb it does not leap up. On the 343 trips of the long trial (`node tools/instinct.js way 40`, the Leshy's old numbers) no way is another than without this, and a look takes as long.
+
 ## From the way to the move
 
 1. **It comes to where the move begins:** `run` blocks before the edge, straight from where it is once it is within 12 blocks of the edge, or of twice `run` if that is more, or back from the edge where it came along that. Where there is no room for it, at the edge itself; with `level` there is no such leap then.
@@ -70,4 +72,4 @@ It keeps to its [area](area.md): its way has no leap over the edge, and an offer
 
 ## Tests
 
-`SearchTest` has the ledges and gorges that a climb or a leap for level ground leaves alone and another takes. `JourneyTest` has the run-up, the wait, the landing elsewhere, the way without and how long that lasts, and the box that changes. On a server `way-moves` leads the test creature over a gap out of its stride and up a ledge, with one look for all of it; and `way-moves-not` has a long look for the leap that offers none, and then one leap broken off and one that leads nowhere: both times it comes round by the bridge.
+`SearchTest` has the ledges and gorges that a climb or a leap for level ground leaves alone and another takes, and the leaps up ledges of two to six blocks, straight and aslant. `JourneyTest` has the run-up, the wait, the landing elsewhere, the way without and how long that lasts, and the box that changes. On a server `way-moves` leads the test creature over a gap out of its stride and up a ledge, with one look for all of it; and `way-moves-not` has a long look for the leap that offers none, and then one leap broken off and one that leads nowhere: both times it comes round by the bridge.
