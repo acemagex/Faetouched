@@ -264,6 +264,28 @@ public final class Here {
         return search.sooner(from, toX, toY, toZ, ticks);
     }
 
+    /** The same from another place that it came by, and offered from there. */
+    boolean sooner(final int start, final int toX, final int toY, final int toZ, final double ticks) {
+        return search.sooner(start, toX, toY, toZ, ticks);
+    }
+
+    void offer(final int start, final int toX, final int toY, final int toZ, final double ticks) {
+        search.offer(start, asked, toX, toY, toZ, ticks, 0);
+    }
+
+    /** The number of a place as high as this one, if it was looked at already; or less than 0. */
+    int cameBy(final int px, final int pz) {
+        return search.cameBy(px, y, pz);
+    }
+
+    /** How much higher the ground lies right past what cuts it short that way: more than it climbs or steps, and no more than {@code most}; else 0. */
+    int rises(final int d, final int most) {
+        final int least = Math.max(going.step, going.climb);
+        if (most <= least) return 0;
+        final int ground = ground(x + DX[d] * cells, z + DZ[d] * cells, y + most, most - least);
+        return ground == NOWHERE || ground - y <= least ? 0 : ground - y;
+    }
+
     /** Whether a place lies nearer to where it is going than this one, or as near. */
     public boolean nearer(final int toX, final int toZ) {
         return search.off(toX, toZ) <= search.off(x, z);
@@ -355,11 +377,11 @@ public final class Here {
         return sweep.over((int) Math.floor(mx - round + HAIR), (int) Math.floor(mz - round + HAIR), (int) Math.floor(mx + round - HAIR), (int) Math.floor(mz + round - HAIR), height, 0, tall, null) && sweep.roof - height >= tall;
     }
 
-    /** Whether it can run up to this place in a straight line of so many blocks, along (ux, uz). */
-    public boolean runUp(final double ux, final double uz, final double blocks) {
-        final double bx = middle(x) - ux * blocks;
-        final double bz = middle(z) - uz * blocks;
-        // from here backwards: what can be gone one way in a stride can be gone the other
-        return !Double.isNaN(sweep.go(middle(x), middle(z), y, bx, bz, false));
+    /** Whether it can run up to a place as high as this one in a straight line of so many blocks, along (ux, uz). */
+    boolean runUp(final int px, final int pz, final double ux, final double uz, final double blocks) {
+        final double bx = middle(px) - ux * blocks;
+        final double bz = middle(pz) - uz * blocks;
+        // from there backwards: what can be gone one way in a stride can be gone the other
+        return !Double.isNaN(sweep.go(middle(px), middle(pz), y, bx, bz, false));
     }
 }
