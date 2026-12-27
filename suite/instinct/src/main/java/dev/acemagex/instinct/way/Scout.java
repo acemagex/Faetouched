@@ -39,9 +39,9 @@ public final class Scout {
         had = reaches.now();
     }
 
-    /** What it looks at is noted there, for somebody who looks on: to be said before it begins. */
+    /** What it looks at is noted there, for somebody who looks on: to be said before it begins, or null once nobody does. */
     public void notes(final Trace to) {
-        search.notes(to);
+        if (search != null) search.notes(to);
     }
 
     /** Goes on looking: {@link Search#work}. */

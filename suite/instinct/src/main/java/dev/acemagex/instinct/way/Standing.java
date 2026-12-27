@@ -4,10 +4,11 @@ import java.util.Arrays;
 
 /**
  * Where a body can stand about a place, by the map that one of its searches was given: for somebody who looks on. It asks that map
- * and the body's own numbers and changes neither, and a cube that the map does not hold stays unknown.
+ * and the body's own numbers and changes neither. A cube that the map does not hold stays unknown, and so does whatever reaches into
+ * it; what lies beneath is told all the same, since a search asks for no more of the sky than its body needs.
  *
  * @param stands the places where its box can stand, as {@link Trace#pack} has them, the nearest first
- * @param out    those where only the land it keeps to forbids it
+ * @param out    those where only the land it keeps to forbids it to stay: beyond that, and in its outermost blocks, which a way may cross but not end in
  * @param middle whether a place is the middle of a block, and not a corner
  */
 public record Standing(int[] stands, int[] out, boolean middle) {
@@ -27,8 +28,14 @@ public record Standing(int[] stands, int[] out, boolean middle) {
             for (int dz = -ring; dz <= ring; dz++) {
                 for (int dx = -ring; dx <= ring; dx += Math.abs(dz) == ring || ring == 0 ? 1 : 2 * ring) {
                     final int least = y - high * Floors.BLOCK;
-                    for (int limit = y + high * Floors.BLOCK; limit >= least; limit = sweep.top - 1) {
-                        if (!sweep.under(x + dx + off, z + dz + off, limit, limit - least, going.tall) || sweep.top < least) break;
+                    int limit = y + high * Floors.BLOCK;
+                    while (limit >= least) {
+                        if (!sweep.under(x + dx + off, z + dz + off, limit, limit - least, going.tall)) {
+                            limit = map.cubeY(sweep.wants) * 16 * Floors.BLOCK - going.tall - 1; // on with what does not reach into that cube
+                            continue;
+                        }
+                        if (sweep.top < least) break;
+                        limit = sweep.top - 1;
                         if (!sweep.stands()) continue;
                         if (n[0] + n[1] == most) return new Standing(Arrays.copyOf(found[0], n[0]), Arrays.copyOf(found[1], n[1]), off > 0);
                         final int is = area == null || going.area.holds(x + dx + off, sweep.top / 16.0, z + dz + off, sweep.hint) ? 0 : 1;

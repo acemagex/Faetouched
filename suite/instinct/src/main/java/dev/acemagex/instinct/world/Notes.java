@@ -14,21 +14,32 @@ final class Notes {
     /** Its last search, by the count of all it began, and null before the first since somebody looks on. What a search before that came upon is gone. */
     @Nullable Finder.Seek look;
     int number;
-    /** The land it was given last, for the body and the area it had then; null before it knew any. It keeps it once it stands. */
+    /** The land it goes over, or went over last, or while it stands that of its last search; with the body and the area it had then. Null before it knew any. */
     @Nullable Floors map;
     @Nullable Body body;
     @Nullable Area area;
 
     /** What it goes over as somebody begins to look on. */
     Notes(@Nullable final Walks walks) {
+        goes(walks);
+    }
+
+    /** What it goes over now, if it is under way: a search that begins meanwhile may be one from the far end of its way, and know nothing of the land about it. */
+    void goes(@Nullable final Walks walks) {
         if (walks == null || walks.journey() == null || walks.journey().land() == null) return;
         map = walks.journey().land();
         body = walks.body();
         area = walks.journey().aim().area();
     }
 
-    /** It begins a search, over land that it is given bit by bit. */
+    /** Nobody looks on any more. */
+    void ends() {
+        if (look != null) look.forgets();
+    }
+
+    /** It begins a search, over land that it is given bit by bit. Only the last one is looked at. */
     void begins(final Finder.Seek seek, final int count, final Body goes, @Nullable final Area keepsTo) {
+        ends();
         look = seek;
         number = count;
         map = seek.land();

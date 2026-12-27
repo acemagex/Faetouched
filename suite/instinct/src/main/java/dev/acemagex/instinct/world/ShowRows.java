@@ -90,6 +90,7 @@ final class ShowRows {
         final long[] clock = new long[1];
         final List<String> all = new ArrayList<>();
         final Set<String> seen = new TreeSet<>();
+        final Finder.Seek[] look = new Finder.Seek[1];
         s.run(() -> {
             minds.finder.gone(plot.level); // what one round came to know of the land is news to the next
             plot.join("behind the wall", 35);
@@ -106,8 +107,10 @@ final class ShowRows {
         }).when("it to be there", 800, () -> {
             final Life life = rows.life(mob[0]);
             all.add(mob[0].position() + " " + mob[0].getYRot() + " " + life.going() + " " + life.looks + " " + minds.finder.waiting());
-            if (watched) sees(minds.shows.seen(plot.players.get(0).player.getUUID(), mob[0]), seen);
-            else Rows.check(life.notes == null, () -> "nobody looks on, and it takes notes");
+            if (watched) {
+                sees(minds.shows.seen(plot.players.get(0).player.getUUID(), mob[0]), seen);
+                look[0] = life.notes.look;
+            } else Rows.check(life.notes == null, () -> "nobody looks on, and it takes notes");
             return "there".equals(life.mind().at());
         }, () -> {
             told.add(all);
@@ -117,6 +120,7 @@ final class ShowRows {
             minds.shows.ask(plot.players.get(0).player, new ShowNet.Ask(Layer.ALL, true, List.of(), 0));
         }).after(2, () -> {
             Rows.check(rows.life(mob[0]).notes == null, () -> "nobody looks on any more, and it still takes notes");
+            Rows.check(!watched || look[0] != null && look[0].trace == null, () -> "nobody looks on any more, and what its last search noted is still kept");
             if (watched) may(plot.players.get(0).player, false);
             mob[0].discard();
             plot.mobs.clear();
@@ -169,6 +173,7 @@ final class ShowRows {
                     throw new UncheckedIOException(ex);
                 }
             }
+            Rows.check(Set.copyOf(logs.values()).size() == logs.size(), () -> "some of them write into one and the same log");
             if (watched) {
                 final ServerPlayer p = plot.players.get(0).player;
                 may(p, true);
@@ -188,7 +193,7 @@ final class ShowRows {
             for (final Map.Entry<Mob, Path> e : logs.entrySet()) {
                 Rows.check(rows.life(e.getKey()).unlog("the round is over"), () -> "its log had ended by itself");
                 try {
-                    all.addAll(Files.readAllLines(e.getValue().resolve("log.txt")));
+                    for (final String line : Files.readAllLines(e.getValue().resolve("log.txt"))) all.add((e.getKey().getId() - IDS) + ": " + line);
                 } catch (final IOException ex) {
                     throw new UncheckedIOException(ex);
                 }
@@ -206,7 +211,7 @@ final class ShowRows {
     /** The same creature in every round, as far as chance and the game's counting go. */
     private static void known(final Mob m, final int n) {
         m.setId(IDS + n);
-        m.setUUID(new UUID(77, n));
+        m.setUUID(new UUID(77L + n << 32, n)); // the first digits differ: a log's folder is named by them
         m.getRandom().setSeed(1000 + n);
     }
 

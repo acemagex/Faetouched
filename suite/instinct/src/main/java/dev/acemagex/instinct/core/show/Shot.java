@@ -390,6 +390,8 @@ public final class Shot {
             for (int i = 0; i < had; i++) at[i] = was.at[i * every];
         }
         for (int i = had; i < at.length; i++) at[i] = in.readInt();
+        // the very same, where nothing came: whoever draws them needs to do nothing then
+        if (was != null && had == at.length && had == was.at.length && step == was.step) return was;
         return new Places(x, y, z, middle, step, at);
     }
 

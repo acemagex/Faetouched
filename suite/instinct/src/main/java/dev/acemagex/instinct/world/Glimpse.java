@@ -166,7 +166,9 @@ final class Glimpse {
     @Nullable
     private static Shot.Ground ground(final Life life, @Nullable final Shot.Ground before) {
         final Notes notes = life.notes;
-        if (notes == null || notes.map == null || notes.body == null) return null;
+        if (notes == null) return null;
+        notes.goes(life.walker());
+        if (notes.map == null || notes.body == null) return null;
         int x = Mth.floor(life.mob.getX());
         int y = (int) Math.round(life.mob.getY() * 16);
         int z = Mth.floor(life.mob.getZ());

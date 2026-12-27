@@ -231,7 +231,11 @@ public final class Shows {
         marked.addAll(next);
         next.clear();
         for (final Watch w : watches.values()) if (Layer.SEARCH.in(w.layers) || Layer.GROUND.in(w.layers)) for (final Eyed e : w.pins.values()) next.add(e.life);
-        for (final Life l : noted) if (!next.contains(l)) l.notes = null;
+        for (final Life l : noted) {
+            if (next.contains(l)) continue;
+            l.notes.ends();
+            l.notes = null;
+        }
         for (final Life l : next) if (l.notes == null) l.notes = new Notes(l.walker());
         noted.clear();
         noted.addAll(next);
@@ -267,6 +271,7 @@ public final class Shows {
                 send(who, new ShowNet.Gone(e.id, true));
                 continue;
             }
+            if (life != e.life) e.sent = Shot.NONE; // another one begins anew, its counts too
             e.life = life;
             if (Layer.ROUTE.in(w.layers)) e.notice(now);
         }

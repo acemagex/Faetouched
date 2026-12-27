@@ -1,8 +1,8 @@
 # Instinct's debug view of one that finds its own way: a look at the route, the search and the ground, and at labels that lie close;
 # then what drawing it all takes of a frame, with the shader pack on. Creepers have the test creature's mind (instinct.test).
-#   node run.js <label> scenes/instinct-show-ways.txt --add <instinct jar> --jvm -Dinstinct.test=true --minutes 20
+#   node run.js <label> scenes/instinct-show-ways.txt --add <instinct jar> --jvm -Dinstinct.test=true --minutes 13
 # Read the pictures in shots/, the lines "look on, at" and "drawing it takes" in latest.log, and the frames with
-#   node alternate.js <run> --a unseen --b seen
+#   node alternate.js <run> --a unseen --b one        and --b seven
 flat show_ways
 waitworld
 opt maxFps 260
@@ -103,19 +103,18 @@ sleep 1
 shot 12-labels-at-the-minimap
 client instinct show near
 cmd kill @e[type=faetouched:hound]
-# --- what drawing takes: seven that find no way, each with the most places there are, every layer on
-client instinct show ground
-client instinct show senses
-client instinct show pack
+# --- what drawing takes: nothing pinned; one with the layers that are on from the start; and seven that find no way, each with the
+# most places there are, every layer on
+client instinct show search
 cmd tp @s 0.5 -52 -2.5 0 30
 fly on
 client summon minecraft:creeper 0.5 -60 24.5 {Tags:["w1"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
 client summon minecraft:creeper 4.5 -60 24.5 {Tags:["w2"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -4.5 -60 24.5 {Tags:["w3"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -3.5 -60 24.5 {Tags:["w3"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
 client summon minecraft:creeper 8.5 -60 24.5 {Tags:["w4"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -8.5 -60 24.5 {Tags:["w5"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -7.5 -60 24.5 {Tags:["w5"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
 client summon minecraft:creeper 12.5 -60 24.5 {Tags:["w6"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
-client summon minecraft:creeper -12.5 -60 24.5 {Tags:["w7"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -11.5 -60 24.5 {Tags:["w7"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
 sleep 2
 client instinct call @e[tag=w1,limit=1]
 client instinct call @e[tag=w2,limit=1]
@@ -124,12 +123,19 @@ client instinct call @e[tag=w4,limit=1]
 client instinct call @e[tag=w5,limit=1]
 client instinct call @e[tag=w6,limit=1]
 client instinct call @e[tag=w7,limit=1]
-sleep 12
-repeat 3
+sleep 9
+repeat 2
 client instinct show off
-sleep 5
-measure unseen 10
+sleep 4
+measure unseen 8
 client instinct show pin @e[tag=w1,limit=1]
+sleep 3
+measure one 8
+client instinct show cost
+client instinct show search
+client instinct show ground
+client instinct show senses
+client instinct show pack
 client instinct show pin @e[tag=w2,limit=1]
 client instinct show pin @e[tag=w3,limit=1]
 client instinct show pin @e[tag=w4,limit=1]
@@ -137,30 +143,25 @@ client instinct show pin @e[tag=w5,limit=1]
 client instinct show pin @e[tag=w6,limit=1]
 client instinct show pin @e[tag=w7,limit=1]
 # another goal and back: they look anew, and this time it is noted
-cmd tp @s 0.5 -52 -5.5 0 30
+cmd tp @s -2.5 -52 -5.5 0 30
 sleep 2
 cmd tp @s 0.5 -52 -2.5 0 30
-sleep 10
-measure seen 10
-client instinct show cost
-measure seen 10
-client instinct show off
-sleep 5
-measure unseen 10
-end
-client instinct show pin @e[tag=w1,limit=1]
-client instinct show pin @e[tag=w2,limit=1]
-client instinct show pin @e[tag=w3,limit=1]
-client instinct show pin @e[tag=w4,limit=1]
-client instinct show pin @e[tag=w5,limit=1]
-client instinct show pin @e[tag=w6,limit=1]
-client instinct show pin @e[tag=w7,limit=1]
-cmd tp @s 0.5 -52 -5.5 0 30
-sleep 2
-cmd tp @s 0.5 -52 -2.5 0 30
-sleep 10
-shot 13-seven
+sleep 9
+measure seven 8
+measure seven 8
 client instinct show cost
 client instinct cost
-sleep 1
+shot 13-seven
+client instinct show search
+client instinct show ground
+client instinct show senses
+client instinct show pack
+client instinct show off
+client instinct show pin @e[tag=w1,limit=1]
+sleep 3
+measure one 8
+client instinct show off
+sleep 4
+measure unseen 8
+end
 quit

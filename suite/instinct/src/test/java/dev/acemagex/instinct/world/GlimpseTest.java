@@ -18,33 +18,45 @@ import org.junit.jupiter.api.Test;
 class GlimpseTest {
     private static final String OWN = "dev/acemagex/instinct/";
     /** All that they may call of a creature and its mind: each of these gives what is written down. Whoever adds one must see that it does no more. */
-    private static final Map<String, Set<String>> MAY = Map.of(
-            OWN + "world/Life", Set.of("mind", "level", "someone", "held", "walker"),
-            OWN + "core/Mind", Set.of("known", "knownNumber", "readAt", "t", "at", "entered", "left", "rests", "line", "recent", "tree", "watched"),
-            OWN + "world/Packs$Member", Set.of("mates", "group"),
-            OWN + "world/Crossings$Cross", Set.of("way", "stage"),
-            OWN + "world/Senses", Set.of(),
-            OWN + "world/Crossings", Set.of(),
-            OWN + "world/Stands", Set.of(),
-            OWN + "world/Walks", Set.of("journey", "body"),
-            OWN + "way/Journey", Set.of("now", "guesses", "legs", "at", "leads", "aim", "land"));
-    /** The same of a look for a way: a turn of it is not ours to give. */
-    private static final Set<String> MAY_LOOK = Set.of("looked", "ticks", "said", "land");
+    private static final Map<String, Set<String>> MAY = Map.ofEntries(
+            Map.entry("world/Minds", Set.of("of")),
+            Map.entry("world/Life", Set.of("mind", "level", "someone", "held", "walker")),
+            Map.entry("world/Trees$Grown", Set.of("tree")),
+            Map.entry("core/Mind", Set.of("known", "knownNumber", "readAt", "t", "at", "entered", "left", "rests", "line", "recent", "tree", "watched")),
+            Map.entry("core/json/Json$Obj", Set.of("get")),
+            Map.entry("world/Packs$Member", Set.of("mates", "group")),
+            Map.entry("world/Crossings$Cross", Set.of("way", "stage")),
+            Map.entry("world/Crossings$Offer", Set.of("way")),
+            Map.entry("world/Walks", Set.of("journey", "body")),
+            Map.entry("way/Journey", Set.of("now", "guesses", "legs", "at", "leads", "aim", "land")),
+            // a look for a way: a turn of it is not ours to give
+            Map.entry("world/Finder$Seek", Set.of("looked", "ticks", "said", "land", "forgets")),
+            Map.entry("way/Search$Ask", Set.of("x0", "y0", "z0", "x1", "y1", "z1", "area")),
+            Map.entry("way/Leg", Set.of("along", "points", "way", "x0", "z0")),
+            Map.entry("way/Body", Set.of("cells")),
+            Map.entry("way/Area", Set.of("holds")),
+            // where it can stand is asked of a map with a sweep of our own; neither gives the map a cube
+            Map.entry("way/Floors", Set.of("cubeY")),
+            Map.entry("way/Going", Set.of("<init>")),
+            Map.entry("way/Sweep", Set.of("<init>", "under", "stands")));
+    /** The view's own, which hold nothing of a creature. */
+    private static final List<String> OURS = List.of("core/show/", "world/Glimpse", "world/Show", "world/Notes", "way/Trace", "way/Standing");
 
     @Test
     void whoeverLooksOnAsksNothingThatIsWorkedOut() throws IOException {
         final Set<String> wrong = new TreeSet<>();
         final Set<String> asked = new TreeSet<>();
-        for (final String cls : List.of("world/Glimpse", "world/Shows", "world/Shows$Eyed", "world/Notes", "core/show/Reading")) {
+        for (final String cls : List.of("world/Glimpse", "world/Shows", "world/Shows$Eyed", "world/Notes", "core/show/Reading", "way/Standing", "way/Trace")) {
             for (final String[] call : calls(OWN + cls)) {
-                final Set<String> may = call[0].equals(OWN + "world/Finder$Seek") ? MAY_LOOK : MAY.get(call[0]);
-                if (may == null) continue;
+                if (!call[0].startsWith(OWN)) continue;
+                final String of = call[0].substring(OWN.length());
+                if (OURS.stream().anyMatch(of::startsWith)) continue;
                 asked.add(call[1]);
-                if (!may.contains(call[1])) wrong.add(cls + " calls " + call[0] + "." + call[1]);
+                if (!MAY.getOrDefault(of, Set.of()).contains(call[1])) wrong.add(cls + " calls " + of + "." + call[1]);
             }
         }
         assertEquals(Set.of(), wrong);
-        assertTrue(asked.containsAll(Set.of("known", "mates", "someone", "legs", "said")), "the calls were not found: " + asked);
+        assertTrue(asked.containsAll(Set.of("known", "mates", "someone", "legs", "said", "under")), "the calls were not found: " + asked);
     }
 
     /** The methods that a class calls: of whom, and which. */

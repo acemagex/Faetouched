@@ -132,7 +132,7 @@ final class Finder {
         private boolean asked;
         @Nullable private Route soFar;
         /** For somebody who looks on, else null; the ticks in which it began and in which it was over; and whether nobody wanted it any more. */
-        @Nullable final Trace trace;
+        @Nullable Trace trace;
         private final int began = tick;
         private int over = -1;
         private boolean stopped;
@@ -154,6 +154,13 @@ final class Finder {
             trace.took(System.nanoTime() - from);
             if (done) over = tick;
             return done;
+        }
+
+        /** Nobody looks on at it any more: what it noted is gone, though a way that it found may be followed for long, and it notes nothing more. */
+        void forgets() {
+            if (trace == null) return;
+            trace = null;
+            scout.notes(null);
         }
 
         private boolean goes(final long nanos) {

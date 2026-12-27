@@ -212,6 +212,26 @@ class TraceTest {
         for (int i = 0; i < 27; i++) assertNull(empty.get(i % 3, i / 3 % 3, i / 9));
     }
 
+    /** A search is given no more of the land than it asks for, so at some heights the sky within reach of the view is in a cube that nobody asked for. */
+    @Test
+    void whatASearchCameToKnowIsEnoughAtEveryHeight() {
+        for (int ground = 17; ground <= 33; ground++) {
+            final int g = ground;
+            final Floors land = Lands.floors((x, y, z) -> y < g || x == 26 && y < g + 4 && z > 17 ? Floors.SOLID : Lands.AIR, 48, 64, 48);
+            final Floors map = new Floors(0, 0, 0, 3, 4, 3);
+            final Search.Ask ask = new Search.Ask(24.5, g, 24.5, 29.5, g, 24.5);
+            final Scout s = new Scout(new Reaches(land::get, () -> 0), map, MAN, ask);
+            for (Search.Now now = s.work(50); now != Search.Now.DONE; now = s.work(50)) {
+                if (now != Search.Now.WANTS) continue;
+                final int[] c = s.wants();
+                map.set(c[0], c[1], c[2], land.get(c[0], c[1], c[2]));
+            }
+            assertTrue(s.route().found());
+            final int[] stands = Standing.about(map, MAN, null, 24, g * 16, 24, 5, 6, 1000).stands();
+            assertEquals(110, Arrays.stream(stands).filter(p -> Trace.up(p) == 0).count(), "at the height of " + g); // all but where the wall is
+        }
+    }
+
     /** A line through its points keeps by the ground, and flat ground needs no more than two. */
     @Test
     void aLegIsDrawnAlongItsGround() {

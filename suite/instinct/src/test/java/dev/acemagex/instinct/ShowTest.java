@@ -266,6 +266,9 @@ class ShowTest {
         assertEquals(20000 / 8, sent.search().at().at().length); // 4096 are not enough until every eighth is
         assertTrue(most <= 512 * 4 + 100, "one look sent " + most + " bytes");
         assertTrue(bytes < 36_000, "all of them took " + bytes + " bytes");
+        // a turn that came upon nothing new leaves them the very same, so that nobody lays them out again
+        final Shot waits = sent.with(Shot.Part.SEARCH, new Shot.Search(5, sent.search().at(), 20000, 9, 99, "looking", false));
+        assertSame(there.search().at(), there.then(waits.since(sent)).search().at());
         // another search follows on none, though its first places are the same
         final Shot next = sent.with(Shot.Part.SEARCH, new Shot.Search(6, new Shot.Places(-3, 320, 9, true, 8, new int[] {all[0], all[8]}), 16, 1, 1, "none", true));
         assertEquals(next, there.then(next.since(sent)));
