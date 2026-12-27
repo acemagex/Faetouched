@@ -16,6 +16,9 @@ public final class Here {
     private static final double STEP = 1.5;
     /** No ground to stand on. */
     public static final int NOWHERE = Integer.MIN_VALUE;
+    /** So much lower than the rest, in sixteenths, ground still counts as level. */
+    private static final int LEVEL = 8;
+    private static final double HAIR = 1e-6;
 
     /** The place. y is in sixteenths of a block. */
     public int x;
@@ -53,6 +56,10 @@ public final class Here {
     /** Whether that way it is still in what harms: only where it stands in it already. */
     private final boolean[] hurts = new boolean[8];
     private boolean harmed;
+    /** How high the water stands that it is in; whether it stands in any, and in some deeper than it wades. */
+    int sea;
+    boolean soaked;
+    boolean sunk;
     /** What a tight place adds to each step out of it, as a share. */
     double tight;
     /** The ways about that have been gone, a bit each: where one is missing, going on foot is cut short. */
@@ -130,7 +137,13 @@ public final class Here {
             }
         }
         harmed = false;
-        for (final int i : own) harmed |= harm[i] && top[i] > y - 8;
+        sea = Floors.NONE;
+        for (final int i : own) {
+            harmed |= harm[i] && top[i] > y - 8;
+            sea = Math.max(sea, water[i]);
+        }
+        soaked = sea > y;
+        sunk = sea - y > going.wade;
         for (int d = 0; d < 8; d++) step(d);
         tight = 0;
         if (body.side > cells / 2.0) {
@@ -198,11 +211,19 @@ public final class Here {
         return (d & 1) == 0 ? 1 : Math.sqrt(2);
     }
 
+    /** Whether water keeps it from a step: it is deeper than it wades, and it is not on its way out of such water. */
+    boolean sinks(final int d) {
+        if (wet[d] <= going.wade || sweep.adrift) return false;
+        sweep.deeper = true;
+        return true;
+    }
+
     /** A step on foot, one of the eight ways about. */
     void go(final int d, final double ticks) {
         gone |= 1 << d;
         if ((beside || low) && strays(d)) return;
-        search.offer(from, asked, x + DX[d], to[d], z + DZ[d], ticks, ticks * (tight + (hurts[d] ? HURTS : 0)));
+        final double counts = sunk || wet[d] > going.wade ? ticks * Sweep.SINKS : ticks;
+        search.offer(from, asked, x + DX[d], to[d], z + DZ[d], counts, counts * (tight + (hurts[d] ? HURTS : 0)));
     }
 
     /** Whether a step leads out of its land on its way, though it ends inside: level first and then up, over something high, or down from there. */
@@ -250,10 +271,13 @@ public final class Here {
 
     /**
      * The ground at a place no higher than {@code limit}, if the body can stand on it; {@link #NOWHERE} if not, or if there is
-     * none as deep as {@code down} below.
+     * none as deep as {@code down} below. Under water deeper than it wades it can only where it is in such water itself. Where a
+     * thing fills only a part of its column it is what the box itself stands on in the middle of the place, as whoever goes there finds it.
      */
     public int ground(final int px, final int pz, final int limit, final int down) {
-        if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null) || !sweep.stands() || limit - sweep.top > down) return NOWHERE;
+        if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null)) return NOWHERE;
+        if (sweep.parts() && !sweep.under(middle(px), middle(pz), limit, down, going.tall)) return NOWHERE;
+        if (!sweep.stands() || limit - sweep.top > down || sweep.sinks() && !sunk) return NOWHERE;
         return sweep.top;
     }
 
@@ -275,6 +299,60 @@ public final class Here {
     /** Whether the box is clear of everything in the middle of (mx, mz), {@code tall} high with its feet at {@code height}. */
     public boolean free(final double mx, final double mz, final int height, final int tall) {
         return sweep.under(mx, mz, height, 0, tall) && sweep.roof - height >= tall;
+    }
+
+    /** Whether the ground {@code round} blocks to every side of a point lies level at that height, dry and harmless, with {@code tall} free over it. */
+    public boolean level(final double mx, final double mz, final double round, final int height, final int tall) {
+        return level((int) Math.floor(mx - round + HAIR), (int) Math.floor(mz - round + HAIR), (int) Math.floor(mx + round - HAIR), (int) Math.floor(mz + round - HAIR), height, LEVEL, tall);
+    }
+
+    /** The same for whole columns, none of them more than {@code lower} beneath that height. */
+    private boolean level(final int x0, final int z0, final int x1, final int z1, final int height, final int lower, final int tall) {
+        for (int cz = z0; cz <= z1; cz++) {
+            for (int cx = x0; cx <= x1; cx++) {
+                sweep.looks++;
+                if (!sweep.land.column(cx, cz, height, lower, tall, null, col)) {
+                    sweep.wants = col.wants;
+                    return false;
+                }
+                if (col.top == Floors.NONE || col.harm || col.water > col.top || col.roof - height < tall) return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Whether it stands level before a ledge that way, one of the four straight ones, whose top lies level too: {@code wide} blocks
+     * along the edge and as many inwards, on some stretch before its box, with room for it up to there and over the edge, and for a
+     * little step back: whoever plays the climb begins it where that wants to, not on a place of the grid.
+     */
+    boolean ledge(final int d, final int wide, final int height, final int tall) {
+        if (!level(x - back, z - back, x - back + cells - 1, z - back + cells - 1, y, LEVEL, height - y + tall)) return false;
+        final int more = Math.max(0, wide - cells);
+        final int last = cells + more - 1;
+        for (int s = -more; s <= 0; s++) {
+            if (ledge(d, 0, 0, s, s + last, height, 0, tall) && ledge(d, 1, last, s, s + last, height, LEVEL, tall) && ledge(d, -cells - 1, -1, s, s + last, y, -1, height - y + tall)) return true;
+        }
+        return false;
+    }
+
+    /** Whether columns lie level: rows from its box inwards, 0 for the first one past it, and along the edge from its own first; only free where {@code lower} is less than 0. */
+    private boolean ledge(final int d, final int from, final int to, final int a, final int b, final int height, final int lower, final int tall) {
+        final boolean alongX = DX[d] == 0;
+        final int first = (alongX ? z : x) - back;
+        final boolean up = DX[d] + DZ[d] > 0;
+        final int r0 = up ? first + cells + from : first - 1 - to;
+        final int r1 = up ? first + cells + to : first - 1 - from;
+        final int x0 = alongX ? x - back + a : r0;
+        final int z0 = alongX ? r0 : z - back + a;
+        final int x1 = alongX ? x - back + b : r1;
+        final int z1 = alongX ? r1 : z - back + b;
+        return lower < 0 ? sweep.over(x0, z0, x1, z1, height, 0, tall, null) && sweep.roof - height >= tall : level(x0, z0, x1, z1, height, lower, tall);
+    }
+
+    /** The same for whole columns, {@code round} blocks to every side of that point. */
+    boolean free(final double mx, final double mz, final double round, final int height, final int tall) {
+        return sweep.over((int) Math.floor(mx - round + HAIR), (int) Math.floor(mz - round + HAIR), (int) Math.floor(mx + round - HAIR), (int) Math.floor(mz + round - HAIR), height, 0, tall, null) && sweep.roof - height >= tall;
     }
 
     /** Whether it can run up to this place in a straight line of so many blocks, along (ux, uz). */

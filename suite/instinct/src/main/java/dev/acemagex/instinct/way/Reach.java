@@ -8,8 +8,12 @@ import java.util.List;
  * of them. It holds for as long as the land does that was read for it. Never changed once made.
  */
 public final class Reach {
-    /** What decides where a body can come to: with all of this alike, two bodies come to the same places from the same one. */
-    record Kind(double wide, int low, int step, int wade, int drop, boolean walks, List<Limb> limbs, Area area, int unread) {
+    /**
+     * What decides where a body can come to: with all of this alike, two bodies come to the same places from the same one.
+     *
+     * @param tall the room that it needs to jump; 0 for one that does not
+     */
+    record Kind(double wide, int low, int step, int wade, int drop, int jump, int tall, boolean walks, List<Limb> limbs, Area area, int unread) {
         /** Not so with limbs: whether a foot finds hold hangs on the side it came from, and that on the goal. A few places more or fewer, and now and then a way. */
         boolean sure() {
             return limbs.isEmpty();
@@ -48,7 +52,7 @@ public final class Reach {
         // what is read about a place, by the body and by its feet, to each side, down and up
         int feet = 0;
         int down = Math.max(kind.step, kind.drop) + Floors.BLOCK;
-        int up = kind.step + kind.low;
+        int up = Math.max(kind.step + kind.low, kind.jump + kind.tall);
         for (final Limb l : kind.limbs) {
             feet = Math.max(feet, (int) Math.ceil(Math.hypot(l.ahead(), l.left()) + l.reach()));
             down = Math.max(down, Going.units(l.down()) + Floors.BLOCK);

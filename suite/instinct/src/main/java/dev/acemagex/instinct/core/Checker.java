@@ -21,12 +21,16 @@ public final class Checker {
     private static final List<String> TOP = List.of("format", "creature", "says", "body", "area", "comes_back", "start", "numbers", "facts", "memory", "anytime", "states");
     private static final List<String> STATE = List.of("says", "needs", "rest", "set", "while", "do", "start", "go", "ignores", "commits", "stays", "most", "then", "otherwise");
     /** What a body file may say of how it goes, beside its box and its paces. */
-    private static final List<String> WAY = List.of("turn", "length", "drop", "wade", "precision", "search", "eager");
+    private static final List<String> WAY = List.of("turn", "length", "drop", "jump", "wade", "precision", "search", "eager");
+    /** The moves among that, each with its numbers; the first of each must be there. */
+    private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "level", "carried", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks", "high", "level", "whole"));
     /** Places it may look at for a way at the least and the most. */
     private static final int MOST_LEAST = 100;
     private static final int MOST_MOST = 100000;
     /** Those of them that are a share. */
     private static final List<String> WAY_SHARE = List.of("precision", "eager");
+    /** The numbers of a move that may be 0, but for the first of each. */
+    private static final List<String> MOVE_NONE = List.of("near", "up", "down", "run", "level", "carried", "whole", "ticks_a_block");
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9_]*$");
     private static final Pattern STATE_NAME = Pattern.compile("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$");
 
@@ -209,17 +213,42 @@ public final class Checker {
             }
             if (bo.get("way") != null) {
                 tree.body.way = new LinkedHashMap<>();
+                tree.body.moves = new LinkedHashMap<>();
                 if (!(bo.get("way") instanceof Json.Obj)) err(b0, "way must be an object: {} for a body as its box and its paces say");
                 for (final Map.Entry<String, Object> e : obj(bo.get("way")).entrySet()) {
+                    if (MOVES.containsKey(e.getKey())) {
+                        move(b0, e.getKey(), e.getValue());
+                        continue;
+                    }
                     final boolean share = WAY_SHARE.contains(e.getKey());
-                    final boolean none = share || e.getKey().equals("drop") || e.getKey().equals("wade"); // what it may do not at all
-                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), WAY));
+                    final boolean none = share || List.of("drop", "jump", "wade").contains(e.getKey()); // what it may do not at all
+                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), java.util.stream.Stream.concat(WAY.stream(), MOVES.keySet().stream().sorted()).toList()));
                     else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way." + e.getKey() + " must be a number " + (share ? "from 0 to 1" : none ? "of blocks, 0 or more" : "above 0"));
                     else if (e.getKey().equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST + ": about two thousand cost a millisecond");
                     else tree.body.way.put(e.getKey(), d);
                 }
                 if (tree.body.paces.values().stream().noneMatch(p -> p > 0)) err(b0, "way needs a pace above 0");
             }
+        }
+
+        /** A move of its own way-finding: how far, how high and how long it is. */
+        private void move(final String b0, final String name, final Object value) {
+            final List<String> keys = MOVES.get(name);
+            final Map<String, Double> out = new LinkedHashMap<>();
+            if (!(value instanceof Json.Obj o) || !(o.get(keys.get(0)) instanceof Double)) {
+                err(b0, "way." + name + " must be an object with \"" + keys.get(0) + "\", a number of blocks");
+                return;
+            }
+            for (final Map.Entry<String, Object> e : o.entrySet()) {
+                final boolean none = MOVE_NONE.contains(e.getKey()) && !e.getKey().equals(keys.get(0));
+                if (!keys.contains(e.getKey())) err(b0, "way." + name + "." + e.getKey() + " is not known" + near(e.getKey(), keys));
+                else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none) err(b0, "way." + name + "." + e.getKey() + " must be a number " + (none ? "0 or above" : "above 0"));
+                else out.put(e.getKey(), d);
+            }
+            if (name.equals("leap") && out.containsKey("far") && out.getOrDefault("near", 1.0) + 1 > out.get("far")) err(b0, "way.leap.far must be at least a block more than way.leap.near, which is 1 where it is left out");
+            if (out.getOrDefault("whole", 0.0) >= 0.5) err(b0, "way.climb.whole must be less than 0.5: no height is farther than that from a whole number of blocks");
+            if (out.getOrDefault("carried", 0.0) > out.getOrDefault("near", 1.0)) err(b0, "way.leap.carried must be no more than way.leap.near, which is 1 where it is left out: a leap goes through the air first");
+            tree.body.moves.put(name, out);
         }
 
         // ---- the names a condition may use ----

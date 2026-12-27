@@ -2078,7 +2078,7 @@
       "summary": "One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-27",
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2227,7 +2227,7 @@
       "summary": "Path-scoped KubeJS 7, Rhino method resolution, classfilter, EventExit, and script-reload traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-27",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/**",

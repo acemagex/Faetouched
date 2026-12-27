@@ -3,7 +3,7 @@ title: "Instinct: Going by Its Own Way-finding"
 summary: "How a creature whose body file has a way goes: from the first look to a goal that moves, the settings that make it quicker, and what a chase costs."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Journey.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Joins.java
@@ -13,6 +13,7 @@ covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Walks.java
 depends_on:
   - suite/instinct/docs/way-finding.md
+  - suite/instinct/docs/way-finding-moves.md
   - suite/instinct/docs/in-the-game.md
 ---
 
@@ -25,13 +26,13 @@ A creature whose body file has a `way` ([data formats](data-formats.md#the-body)
 ## From the look to the goal
 
 1. **It looks:** first whether it can go straight there, then place by place. The search shares [one sum of time](way-finding-cost.md) in a tick with all others, so an answer comes in the next tick, or after some seconds in a crowd or over hard land.
-2. **After 4 ticks without an answer it sets out on the best way so far:** the first steps toward the nearest place found up to then. It needs to have looked at 20 places by then, else it waits for those. Once for each look, and only on foot: before a drop, which it might not get back up, it stands and waits. Less than a block is not worth the going, and after a look that found no way it waits for the answer where it is.
+2. **After 4 ticks without an answer it sets out on the best way so far:** the first steps toward the nearest place found up to then. It needs to have looked at 20 places by then, else it waits for those. Once for each look, and only by steps that it can take back: on foot, and up a ledge that it may step down again. Before a drop, which it might not get back up, it stands and waits. Less than a block is not worth the going, and after a look that found no way it waits for the answer where it is.
 3. **Once the answer is there it goes over to it from where it is by then** (`way.Joins`): straight to the farthest point of it that its whole box can go straight to, else back by the way it came until it can. So a start that was wrong costs the way back, and no second look. Where neither works, it looks once more from there.
 4. **Its goal moves:** once that is half a block and a tenth of what is left of the way (here and in 5 for a body with `eager` 0.5), the end of its way goes along (`way.Mends`), and it goes on as it went. The cheapest that works:
    - straight there from where it is;
    - by its way up to the first point from which a straight line leads there. These lines are at most 24 blocks long, no more than six are looked at, in every second tick at the most;
    - by its way to the end, and on by a short look from there (300 places), if at least 8 blocks are left and the goal moved less than half of that. If it comes to the end of its way before that look has an answer, it waits for it as in 2, and one that finds nothing is followed by a whole look.
-5. **It looks for a whole new way** only if none of these works, if the land ahead is cut, if its pace is another, or if its goal has led it about: its way is then 4 blocks and a quarter longer than it was, both against the straight line. It goes on meanwhile, and takes another way in place of a good one only if that takes less than nine tenths of the time, so it does not go to and fro between two. Never twice within 10 ticks, but for the last steps to a goal that goes on: then after 2. **A look that goes on is never thrown away because its goal moved:** its answer is taken along like any other way.
+5. **It looks for a whole new way** only if none of these works, if the land ahead is cut, if it has held another pace for 12 ticks, or if its goal has led it about: its way is then 4 blocks and a quarter longer than it was, both against the straight line. It goes on meanwhile, and takes another way in place of a good one only if that takes less than nine tenths of the time, so it does not go to and fro between two. **Told another pace, it goes on at that by the same way at once,** and only where that has no room for its box, or may be too steep for it, it looks anew without waiting: a tree goes from pace to pace, each of them can have a best way of its own, and it would turn round each time. Never twice within 10 ticks, but for the last steps to a goal that goes on: then after 2. **A look that goes on is never thrown away because its goal moved:** its answer is taken along like any other way.
 6. **Where no way leads there** it goes to the nearest place that can be got to, if that is a block nearer than where it stands, and says `no_way`. There it stands and looks again after 1 second, then 2, 4 and at the most 8. It begins anew with 1 as soon as its goal is 3 blocks elsewhere.
 7. **A way that ends at land not loaded,** or where the search came to its limit, is gone to its end, and it looks on from there.
 8. **It cannot get on** (stuck, or pushed to where it does not see its way): it looks anew. The third time within 2 blocks counts as no way.
@@ -97,21 +98,22 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 ## How it is moved
 
 - **It goes exactly its pace** in blocks a tick, and turns no faster than its body does, where the game's way-finding slows it at each corner. A potion of slowness or soul sand caps it, and it doesn't take that for being stuck. Nothing makes it faster than its pace.
-- **Its box is the one that is laid about it,** and it takes the steps the game lets it take. When either changes it looks anew, with the body it has now.
+- **Its box is the one that is laid about it,** and it takes the steps the game lets it take. One that stoops or gets up keeps its way while there is room over that; with another width or step it looks anew.
+- **It jumps up a ledge** higher than its stride by itself, as the game's common creatures do, whose stride is 0.6 blocks: out of its run, with no script and no picture of its own. How high says the game (1.25 blocks for most) or [`jump`](data-formats.md#the-body) of its body file, if that is less. One whose stride is a block or more does it only if its file says so. It goes only straight up to a ledge, and where its box has room over it. After about 50 ticks at the foot of one it looks anew.
+- **It leaps and climbs** where its body file and its state say so, and somebody plays that for its kind: [moves on its way](way-finding-moves.md).
 - **Its way says where it faces.** A `face` in the same state turns it only while it stands.
 - **At a pace of 0** it stands, and looks for no other way until it may go.
 - **What pushes it still does:** a blow, a crowd, a current. One that lifts it off the ground, or throws it while it is in the air, has it for itself: it steers again once it has landed, and goes on from there.
 - **It keeps to its `area`,** [two blocks inside the edge](way-finding.md#the-search) and [its floor](area.md#its-own-way-finding), by a longer way where the shortest leads out. To whoever stands outside, or in the last block before the edge, it comes as near as that lets it, and says `no_way` there; if they go along outside, it goes along inside. Set down outside itself, it comes in, wherever its goal is. When a command calls it, or it runs off after a call, nothing keeps it; within ten ticks of the end of that it looks for a way inside again. [The edge](area.md#what-holds-it) holds it besides, against a push.
-- **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards.
+- **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards; but for a move of its own way, after which it goes on.
 
 ## What it cannot do yet
 
-- **No leaping and climbing:** a tree that allows them for a body with a `way` is refused as it loads.
-- **No jumping.** A common creature's own step is 0.6 blocks, so it goes up slabs and stairs but no full block. It needs a step height of 1 for that, by its attribute or by a jump that is still to be built.
-- **No swimming.** It wades as deep as its body file says, and from deeper water it finds no way.
+- **No jumping over anything.** It jumps up, not over a gap or a fence: a [leap](way-finding-moves.md) is for that.
+- **No swimming.** It wades as deep as its body file says, and goes round deeper water; its search counts water in whole blocks. One that was pushed into deeper water comes out on foot: it sinks slowly, as every creature with a mind does, and goes as if it stood on the bottom already, up to 64 blocks under it. A tick there counts ten, so it mostly takes the nearest shore, and then goes round. No way ends in deep water: where none leads to its goal it goes to the nearest dry land, and from there as near as it can. Off a shoal it does the same, also where it waded there by itself; with no dry land to come to, it stays there, and one in deep water goes to the nearest shoal. It does not go through more of it than half a breath lasts, but to the nearest shore. It gets no air, and needs a bank that it can step up, climb, or jump up: one that jumps rises there and comes up any bank no higher than the water. Beside its goal it stays, however deep it stands.
 - **`wander` and `stroll`** still go by the game's.
 - **A box lower than the one it has now** is not thought of: a way that could be gone crouching is none.
 
 ## Tests
 
-`JourneyTest` moves drawn bodies over drawn lands, with looks as slow as each test wants. On a server the rows are `way-own` (round walls, at its pace, and after a blow), `way-start` (a start that turns out wrong), `way-none` (no way there, until a bridge is laid), `way-led` (a goal that moves, with two looks at the most), `way-said` (the keys of the body file, and that a server's setting counts at once), `way-area` (the longer way inside its area, and out of it when called) and `way-floor` (the longer way above, where the shorter leads under its floor). `way-start` hands the search a clock of its own, so that its look takes as long on every computer.
+`JourneyTest` moves drawn bodies over drawn lands, with looks as slow as each test wants. On a server the rows are `way-own` (round walls, at its pace, and after a blow), `way-start` (a start that turns out wrong), `way-none` (no way there, until a bridge is laid), `way-led` (a goal that moves, with two looks at the most), `way-said` (the keys of the body file, and that a server's setting counts at once), `way-water` (a long way round a deep pool, and out of it, with no way before), `way-jumps` (up a stair of whole blocks, and out of a pool with steep banks), `way-area` (the longer way inside its area, and out of it when called) and `way-floor` (the longer way above, where the shorter leads under its floor). `way-start` hands the search a clock of its own, so that its look takes as long on every computer.

@@ -215,7 +215,7 @@ final class Tasks {
             if (life.thinks != life.age - 1) ended = mob.getNavigation().isDone(); // as the look begins: it may have it stand
             if (turns) toEdge(to, gap);
             turns = false;
-            life.offer = Crossings.look(life, to, clear);
+            life.offer = Crossings.look(life, to, clear, null);
             if (life.thinks == life.age) { // it is not done: until then it goes on as it went, so that a look can tell where it will be
                 open = clear > (open ? 7 : 12);
                 if (life.stands || clear < 1) mob.getNavigation().stop();

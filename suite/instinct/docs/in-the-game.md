@@ -3,7 +3,7 @@ title: "Instinct: The Mind in the Game"
 summary: "Where a creature's files go in a data pack, what a tree takes over, how facts, tasks and aspects are done, saving, faults, the commands and the cost."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/**
 depends_on:
@@ -59,7 +59,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 
 A pack's script or another mod says how a type leaps or climbs, by `InstinctApi.crosses(type, look, move)`; without that a creature only walks.
 
-- **When it looks:** a state allows `leap` or `climb`, a straight line is cut, and walking leads nowhere or half as far again. It keeps to the line up to the edge and calls `look` 5 ticks after the last one ended. `ahead` stays `open` while there is room to keep its stride. After six looks in vain at the edge, or where its last steps ended just short of it, or offers that no door takes, it gives up: it takes the way round if one leads there, however long, or says `no_way`. Right under whom it goes to, it is not `arrived` until it has given up. It tries again after 100 ticks, if walking leads nowhere and it or its goal has moved 3 blocks.
+- **When it looks** (one with a `way` [otherwise](way-finding-moves.md)): a state allows `leap` or `climb`, a straight line is cut, and walking leads nowhere or half as far again. It keeps to the line up to the edge and calls `look` 5 ticks after the last one ended. `ahead` stays `open` while there is room to keep its stride. After six looks in vain at the edge, or where its last steps ended just short of it, or offers that no door takes, it gives up: it takes the way round if one leads there, however long, or says `no_way`. Right under whom it goes to, it is not `arrived` until it has given up. It tries again after 100 ticks, if walking leads nowhere and it or its goal has moved 3 blocks.
 - **An offer holds for one tick.** `look` gives a plan of its own by `ask.offer(way, plan, x, y, z)`, refused where it would land outside the area. A door that asks `crossing == 'leap'`, or `'climb'`, takes it into a state that commits and does `cross`.
 - **A long look is spread over ticks:** all creatures' looks together have 5 ms of a tick (a placeholder), in equal shares. `look` makes one small step after another, and once `ask.late()` is true calls `ask.later(stand)` and keeps what it has: it is asked again in the next tick on the ground, up to 100 of them, and `ask.goesOn()` is true. Meanwhile the creature stands, or runs on along the same line, so a look can be made for the place it runs to: `ask.stepX()` and `ask.stepZ()` say how far it comes in a tick. When its goal moves 3 blocks aside of that line it turns to it, and the next look is a new one, as when its goal comes over.
 - **For a crossing that begins from standing,** `look` calls `ask.halt()` while the creature is too fast: it stands where it is, and the next look finds it slower. It is held once, and again each time it has come 1.5 blocks nearer the edge, so never for good.

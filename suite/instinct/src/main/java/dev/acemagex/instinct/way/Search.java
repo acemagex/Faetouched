@@ -49,6 +49,11 @@ public final class Search {
             return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, most, precision, land);
         }
 
+        /** The same at another pace. */
+        Ask at(final String other) {
+            return new Ask(x0, y0, z0, x1, y1, z1, near, ways, other, most, precision, area);
+        }
+
         /** The same as a body asks for it: with its precision, and as many places as it looks at. */
         public Ask as(final Body body) {
             return new Ask(x0, y0, z0, x1, y1, z1, near, ways, pace, body.search, body.precision, area);
@@ -71,6 +76,10 @@ public final class Search {
     private static final double AS_NEAR = 1.5;
     /** Beside the edge of that land a step costs so many times as much: it goes there only where every other way is far longer, or none. A placeholder. */
     private static final double BESIDE = 8;
+    /** So long it goes through water deeper than it wades to get out of it, as that counts, or as long as the nearest way out takes: half of what a breath lasts. A placeholder. */
+    private static final double BEARS = 150 * Sweep.SINKS;
+    /** Coming out of that it would rather stand on dry land than in water that is less deep, however far that is. */
+    private static final double WET = 1e6;
     /** So many columns read count as a place looked at, whatever they were read for: that is what costs. */
     private static final int READ = 32;
     /** A place is one number: nine bits each for x and z, thirteen for the height in sixteenths. */
@@ -295,7 +304,7 @@ public final class Search {
         final List<Leg> legs = new ArrayList<>();
         sweep.legs(ask.x0(), ask.z0(), toX, toZ, legs);
         why = aims ? says(toX, sweep.y, toZ, knew) : Route.Why.NONE;
-        route = new Route(legs, why, legs.stream().mapToDouble(Leg::ticks).sum(), ++looked);
+        route = new Route(legs, why, legs.stream().mapToDouble(Leg::ticks).sum(), ++looked, sweep.adrift);
         stage = Stage.DONE;
         return true;
     }
@@ -306,9 +315,11 @@ public final class Search {
     }
 
     private void begin() {
+        final int y = (int) Math.round(ask.y0() * Floors.BLOCK);
+        if (!sweep.under(ask.x0(), ask.z0(), y + going.step, 2 * going.step, going.tall)) return;
+        drifts = sweep.adrift = sweep.sinks();
         if (straight()) return;
         final double off = here.cells % 2 == 0 ? 0 : 0.5;
-        final int y = (int) Math.round(ask.y0() * Floors.BLOCK);
         final int gx = (int) Math.floor(ask.x0() - off);
         final int gz = (int) Math.floor(ask.z0() - off);
         int found = -1;
@@ -329,8 +340,7 @@ public final class Search {
             fy = sweep.y;
         }
         if (found < 0) {
-            route = new Route(List.of(), Route.Why.ADRIFT, 0, looked);
-            stage = Stage.DONE;
+            nowhere(Route.Why.ADRIFT);
             return;
         }
         first = place(gx + (found & 1), fy, gz + (found >> 1));
@@ -343,11 +353,17 @@ public final class Search {
         stage = Stage.SEEK;
     }
 
+    /** It stays where it is. */
+    private void nowhere(final Route.Why said) {
+        route = new Route(List.of(), said, 0, looked, false);
+        stage = Stage.DONE;
+    }
+
     // ---- what others know ----
 
-    /** What decides where its body can come to; null where it leaves nothing for others, and can't be told anything ({@link Going#kind}). */
+    /** What decides where its body can come to; null where it leaves nothing for others, and can't be told anything ({@link Going#kind}): one on its way out of deep water goes where no other may. */
     Reach.Kind kind() {
-        return among ? going.kind() : null;
+        return among && !drifts ? going.kind() : null;
     }
 
     /** It is told where another like it could come to, over the same land ({@link Reaches#of}): any time before it is done. */
@@ -460,7 +476,7 @@ public final class Search {
             for (int i = 0; i < count; i++) if ((mark[i] & (SEEN | CUT)) == (SEEN | CUT)) push(cost[i] + haste * rest[i], i);
         }
         if (waiting == 0 || looked >= most) {
-            ends();
+            if (waiting > 0 || !strands()) ends();
             return;
         }
         final float f = hope[0];
@@ -471,6 +487,11 @@ public final class Search {
         final int pz = z(i);
         if (!here.at(px, py, pz, i, i == first)) {
             push(f, i); // a cube is missing: the same place comes first in the next call
+            return;
+        }
+        if (here.sunk && cost[i] > bears) {
+            mark[i] |= SEEN;
+            looks(i);
             return;
         }
         if (!seen) {
@@ -486,11 +507,14 @@ public final class Search {
                 }
                 mark[i] |= FIRM;
             }
-            final boolean in = area == null || (mark[i] & WELL) != 0;
-            final double off = left(px, py, pz);
+            ashore |= !here.soaked;
+            if (!here.sunk) bears = BEARS;
+            final boolean in = !here.sunk && (area == null || (mark[i] & WELL) != 0); // no way ends in deep water
+            final double off = sweep.adrift ? cost[i] + (here.soaked ? WET : 0) : left(px, py, pz);
             if (in && off < bestOff) {
                 bestOff = off;
                 best = i;
+                out = sweep.adrift;
             }
             if (in && (aims ? here.middle(px) == aimX && here.middle(pz) == aimZ && py == aimY * 16 : there(px, py, pz))) {
                 looks(i);
@@ -518,14 +542,34 @@ public final class Search {
         return sweep.holds(here.middle(x(i)), here.middle(z(i)), y(i), bx / gap, bz / gap);
     }
 
-    /** No way leads there: the best is the nearest place that was come to. */
+    /** All that it can come to lies in water, amid deeper water: it is on a shoal, and looks for a way off that. False for any other. */
+    private boolean strands() {
+        if (sweep.adrift || ashore || !sweep.deeper) return false;
+        stays = straight(best, Integer.MAX_VALUE);
+        drifts = sweep.adrift = true;
+        bears = BEARS;
+        bestOff = WET; // only for dry land does it leave the place there that lies nearest to its goal
+        for (int i = 0; i < count; i++) {
+            mark[i] &= ~(SEEN | CUT | SEEN_FAR);
+            if (cost[i] < Float.MAX_VALUE) push(cost[i] + haste * rest[i], i);
+        }
+        return true;
+    }
+
+    /** No way leads there: the best is the nearest place that was come to; or, for one in deep water, the one where it is soonest out of that. */
     private void ends() {
+        if (sweep.adrift && !out) {
+            if (stays == null) {
+                nowhere(Route.Why.ADRIFT);
+                return;
+            }
+            sweep.adrift = false; // it stays on its shoal
+        }
         final boolean kept = most < ask.most(); // as near as its land lets it come
         whole = waiting == 0 && !kept;
         final Route.Why said = kept ? Route.Why.KEPT_IN : says(here.middle(x(best)), y(best), here.middle(z(best)), waiting > 0 ? Route.Why.TOO_FAR : none ? Route.Why.KEPT_IN : why());
         if (sweep.inside && (mark[best] & NEAR) == 0) { // its first place, where a step lifted it: it stays inside
-            route = new Route(List.of(), said, 0, looked);
-            stage = Stage.DONE;
+            nowhere(said);
         } else begins(best, said);
     }
 
@@ -542,7 +586,7 @@ public final class Search {
     private void begins(final int end, final Route.Why said) {
         why = said;
         last = end;
-        pull = straight(end, Integer.MAX_VALUE);
+        pull = stays != null && !sweep.adrift ? stays : straight(end, Integer.MAX_VALUE);
         stage = Stage.PULL;
     }
 
@@ -552,6 +596,14 @@ public final class Search {
         route = pull.route(why, looked);
         stage = Stage.DONE;
     }
+
+    /** Whether it has looked for a way out of deep water; whether it found one; what one may cost while it is still in there; and whether it can come to dry land. */
+    private boolean drifts;
+    private boolean out;
+    private double bears = Double.MAX_VALUE;
+    private boolean ashore;
+    /** For one on a shoal: the way to where it stays on that, as it was before deep water was open to it. A cheaper one may lead through that since. */
+    private Straight stays;
 
     /** Called by what looks about: the map ends there, or the land that is loaded does. */
     void ends(final boolean notLoaded) {
@@ -692,12 +744,13 @@ public final class Search {
     }
 
     /**
-     * The route: as found once it is done, before that the first steps towards the nearest place so far. These it pulls straight in
+     * The route: as found once it is done, before that the first steps towards the nearest place so far, but none through deep water
+     * while no way out of that is known. These it pulls straight in
      * this call, beside any budget: about what the largest single thing in {@link #work} costs. So ask when it is to set out, not every tick.
      */
     public Route route() {
         if (stage == Stage.DONE) return route;
-        if (first < 0) return new Route(List.of(), Route.Why.LOOKING, 0, looked);
+        if (first < 0 || sweep.adrift && !out) return new Route(List.of(), Route.Why.LOOKING, 0, looked, false);
         final int waits = sweep.wants;
         final Straight s = straight(best, SO_FAR);
         while (!s.done()) {

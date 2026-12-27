@@ -74,7 +74,7 @@ final class Senses implements Mind.Source {
         KNOWN.put("home", new Sense(20, (l, f, was) -> l.kept.home == null ? null : Life.place(l.kept.home)));
         KNOWN.put("going", new Sense(1, (l, f, was) -> l.going()));
         KNOWN.put("ahead", new Sense(1, (l, f, was) -> l.ahead()));
-        KNOWN.put("crossing", new Sense(1, (l, f, was) -> l.offer == null ? "none" : l.offer.way()));
+        KNOWN.put("crossing", new Sense(1, (l, f, was) -> l.offer == null ? "none" : l.offer.way));
         KNOWN.put("stage", new Sense(1, (l, f, was) -> l.stage()));
         KNOWN.put("landed", new Sense(1, (l, f, was) -> l.landed));
         KNOWN.put("clear_ahead", new Sense(2, (l, f, was) -> {

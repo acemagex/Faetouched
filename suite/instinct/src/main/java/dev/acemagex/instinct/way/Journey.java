@@ -2,8 +2,10 @@ package dev.acemagex.instinct.way;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * One body on its way to one goal, which may move: it has a way looked for and follows it. As the goal moves it keeps its way and
@@ -44,8 +46,12 @@ public final class Journey {
         Look look(Search.Ask ask, double x, double y, double z);
     }
 
-    /** Where it is to go: to within so many blocks of a point, at no more than a pace of its body's (null for its fastest), and by land it keeps to (null for one that goes anywhere). */
-    public record Goal(double x, double y, double z, double within, String pace, Area area) {
+    /** Where it is to go: to within so many blocks of a point, at no more than a pace of its body's (null for its fastest), by land it keeps to (null for one that goes anywhere), and by the ways it may go now (null for all its body has). */
+    public record Goal(double x, double y, double z, double within, String pace, Area area, Set<String> ways) {
+        public Goal(final double x, final double y, final double z, final double within, final String pace, final Area area) {
+            this(x, y, z, within, pace, area, null);
+        }
+
         public Goal(final double x, final double y, final double z, final double within, final String pace) {
             this(x, y, z, within, pace, null);
         }
@@ -83,6 +89,8 @@ public final class Journey {
     private static final double SPARE = 4;
     private static final double LONGER = 0.25;
     private static final double CLEARLY = 0.9;
+    /** At another pace it goes on by the same way at once. Only once it has held that for so many ticks does it look for a better one: a tree that goes from pace to pace, each with a best way of its own, would turn it round each time. */
+    private static final int HOLDS = 12;
     /** That it counts as another place. */
     private static final double ELSEWHERE = 3;
     /** A place counts as nearer to the goal if it is so much nearer: else it would go to and fro. */
@@ -102,8 +110,12 @@ public final class Journey {
     /** Its trail is noted wherever it left a straight line by more than this: it went round corners by a hair. And so far it may have gone before the best way so far begins too far behind it. */
     private static final double BENDS = 0.005;
     private static final double GONE = 0.5;
+    /** For so many ticks it looks for no way with a kind of move that came to nothing, twice as many each time that this happens again before it is there, but no more than so often; and on for as long as it and its goal are about where they were. While it goes a way round, that is until it is so far from there. */
+    private static final int FORGETS = 100;
+    private static final int TWICE = 2;
+    private static final double AWAY = 16;
 
-    private final Body body;
+    private Body body;
     private final Looker looker;
     private Now now = Now.LOOKING;
     private int ticks;
@@ -131,6 +143,14 @@ public final class Journey {
     private Follower follower;
     private Look over;
     private Search.Ask to;
+    /** The pace that it was last looked for with; the one it is told, and since when. */
+    private String sought;
+    private String paced;
+    private int pacedAt;
+    /** The pace that its way is gone at now, which may be another: whether that was looked into, and whether the way has no room for the one it is told, or may be too steep for it. */
+    private String gone;
+    private boolean weighed;
+    private boolean tight;
     private Route.Why end;
     private boolean guess;
     /** Whether its end was taken along since it was looked for, whether that could not be done the last time, and when and for where that was tried. */
@@ -150,10 +170,26 @@ public final class Journey {
     private double failZ;
     private int fails;
 
+    /** The ways that its last look, and the way it is on, were allowed by whoever sent it. */
+    private Set<String> askedBy;
+    private Set<String> toBy;
+    /** Kinds of moves that came to nothing; how often that happened since it was last there; and the last time, where it stood or waits since, and where it was going. */
+    private final Set<String> refused = new HashSet<>();
+    private int refusals;
+    private int refusedAt;
+    private double refusedX;
+    private double refusedZ;
+    private double refusedY;
+    private Goal refusedFor;
+    /** Whether a way round leads there since: it does not turn back near where that was. */
+    private boolean round;
+
     private double yaw;
     private double course;
     private double pace;
     private boolean steep;
+    private boolean ready;
+    private boolean jumps;
 
     public Journey(final Body body, final Looker looker) {
         this.body = body;
@@ -177,9 +213,105 @@ public final class Journey {
         return pace;
     }
 
+    /** Whether it is to jump in this tick if it stands on the ground, or to rise if it is in water: {@link Follower#jumps}. */
+    public boolean jumps() {
+        return jumps;
+    }
+
     /** Whether it is on the best way so far, and does not know yet whether that leads there. */
     public boolean guesses() {
         return follower != null && guess;
+    }
+
+    // ---- the moves of its way: somebody else plays them ----
+
+    /** The next move of its way, once it goes straight into that or stands before it; null for none so near. */
+    public Leg move() {
+        return follower == null || !follower.straightIn() ? null : follower.move();
+    }
+
+    /** Blocks of its way to where the next move leaves the ground; more than any for none. */
+    public double toMove() {
+        return follower == null ? Double.MAX_VALUE : follower.toMove();
+    }
+
+    /** Whether it stands where that begins and faces along it, as of its last tick. */
+    public boolean ready() {
+        return ready;
+    }
+
+    /** The next move is over, and it goes on from wherever that left it. */
+    public void crossed() {
+        ready = false;
+        if (follower == null) return;
+        final Leg made = follower.move();
+        if (made != null) refused.remove(made.way().name); // of another kind this says nothing
+        if (refused.isEmpty()) forgets();
+        follower.crossed();
+        fails = 0;
+        if (look == null) return;
+        drops(); // it began on the other side
+        triedFor = null;
+        again = ticks;
+    }
+
+    /** Whether a body there has made the next move: it is nearer to where that ends than to the edge where it leaves the ground. */
+    public boolean across(final double x, final double y, final double z) {
+        return follower != null && follower.across(x, y, z);
+    }
+
+    /** Nothing comes of the next move: for a while it goes no way that has such a one. */
+    public void refuses(final double x, final double z, final Goal goal) {
+        final Leg move = follower == null ? null : follower.move();
+        if (move == null) return;
+        refused.add(move.way().name);
+        refusals++;
+        refusedAt = ticks;
+        refusedX = x;
+        refusedZ = z;
+        refusedFor = goal;
+        round = false;
+        stop();
+        again = ticks;
+    }
+
+    private void forgets() {
+        refused.clear();
+        refusals = 0;
+        round = false;
+    }
+
+    /** What came to nothing for the one before this comes to nothing for this one, for as long as it would have for that. */
+    public void remembers(final Journey before) {
+        refused.addAll(before.refused);
+        refusals = before.refusals;
+        refusedAt = before.refusedAt - before.ticks;
+        refusedX = before.refusedX;
+        refusedZ = before.refusedZ;
+        refusedFor = before.refusedFor;
+        round = before.round;
+    }
+
+    /** It did not go as it was told in this tick: whoever plays its next move has it stand. */
+    public void held() {
+        pace = 0;
+        if (follower != null) follower.held();
+    }
+
+    /** Its box is another from now on: it goes on by its way where that has the room, and what it looks for it looks for anew. */
+    public void wears(final Body now) {
+        body = now;
+        if (look != null) {
+            lost = follower != null;
+            drops();
+            begun = ticks - VAIN;
+            again = Math.min(again, ticks);
+        }
+        weighed = false;
+        if (follower != null && follower.wears(now, to.at(gone))) return;
+        follower = null;
+        over = null;
+        again = ticks; // one that stands may have the room by now
     }
 
     // ---- for somebody who looks on: what it has written down, and nothing worked out ----
@@ -239,6 +371,8 @@ public final class Journey {
         final double went = pace;
         told += went;
         pace = 0;
+        ready = false;
+        jumps = false;
         final double off = Math.hypot(goal.x - x, goal.z - z);
         final boolean level = Math.abs(goal.y - y) < Search.LEVEL;
         if (now == Now.ARRIVED) {
@@ -247,9 +381,11 @@ public final class Journey {
             again = ticks;
         }
         if (level && off <= goal.within) {
+            forgets();
             arrives(off, y, goal);
             return;
         }
+        paces(goal);
         if (tail && follower != null && follower.cut()) drops(); // the end of a way that leads there no more
         if (look != null && stands) {
             if (!tail) notes(x, z);
@@ -259,7 +395,7 @@ public final class Journey {
             }
         }
         if (stands && able > 0) keepsUp(x, y, z, goal, went);
-        if (look == null && stands && now != Now.ARRIVED && (able > 0 || follower == null) && due(x, z, goal, went)) begins(x, y, z, goal);
+        if (look == null && stands && now != Now.ARRIVED && (able > 0 || follower == null) && due(x, y, z, goal, went)) begins(x, y, z, goal);
         if (look != null && follower == null && !guessed && now != Now.NO_WAY && ticks - begun >= SOON) setsOut(x, z);
         if (follower == null) return;
         over.renew();
@@ -272,9 +408,23 @@ public final class Journey {
         return Math.sqrt(Math.pow(goal.x - since.x1(), 2) + Math.pow(goal.y - since.y1(), 2) + Math.pow(goal.z - since.z1(), 2));
     }
 
+    /** Told another pace, it goes on by the way it is on, each leg of it as fast as it may go there now. Where it can't, it needs another way, and goes on as before until it has one. */
+    private void paces(final Goal goal) {
+        if (!Objects.equals(goal.pace, paced)) {
+            paced = goal.pace;
+            pacedAt = ticks;
+            weighed = false;
+        }
+        if (follower == null || weighed) return;
+        weighed = true;
+        to = to.at(paced);
+        tight = !Objects.equals(paced, gone) && !follower.paces(to);
+        if (!tight) gone = paced;
+    }
+
     /** Its goal has moved: it takes the end of its way along, by straight lines if they lead there, else by a short look; or it is lost, and needs another way. */
     private void keepsUp(final double x, final double y, final double z, final Goal goal, final double went) {
-        if (follower == null || guess || follower.cut() || others(goal) || ticks - tried < TRIES) return;
+        if (follower == null || guess || tight || follower.cut() || others(goal) || ticks - tried < TRIES) return;
         final double left = follower.left();
         final double moved = moved(goal, to);
         final double slack = left < LEAD * went ? MOVES : MOVES + MOVES_FAR * 2 * (1 - body.eager) * left;
@@ -322,7 +472,7 @@ public final class Journey {
         look = null;
         tail = false;
         final Route r = l.route();
-        if (r == null || !r.found()) {
+        if (r == null || !r.found() || !Objects.equals(tailAsk.pace(), to.pace())) {
             lost = true;
             triedFor = null;
             return;
@@ -370,19 +520,28 @@ public final class Journey {
     }
 
     /** Whether another way is to be looked for. */
-    private boolean due(final double x, final double z, final Goal goal, final double went) {
+    private boolean due(final double x, final double y, final double z, final Goal goal, final double went) {
         final int since = ticks - begun;
-        if (ticks < again) return now == Now.NO_WAY && (since >= VAIN && moved(goal, asked) >= ELSEWHERE || !Objects.equals(goal.area, asked.area()));
+        if (ticks < again) return now == Now.NO_WAY && (y < refusedY - body.step || since >= VAIN && moved(goal, asked) >= ELSEWHERE || !Objects.equals(goal.area, asked.area()) || !Objects.equals(goal.ways, askedBy));
         if (follower == null) return true;
         final boolean last = moved(goal, to) >= MOVES && follower.left() < LEAD * went;
         if (since < (end != Route.Why.NONE ? VAIN : last ? LAST : Math.max(LAST, EVERY * 2 * (1 - body.eager)))) return false;
         if (since < HELD && !follower.cut() && told >= TOLD && Math.hypot(x - asked.x0(), z - asked.z0()) < Math.min(NOT_ON, told * SHARE)) return false;
-        return guess || lost || follower.cut() || others(goal) || longer(x, z, goal);
+        return guess || lost || tight || follower.cut() || others(goal) || longer(x, z, goal);
     }
 
-    /** Whether its way was looked for with another pace, or to keep to other land. */
+    /** Whether its way was looked for by other ways, to keep to other land, or with another pace than the one it has held for a while. */
     private boolean others(final Goal goal) {
-        return !Objects.equals(goal.pace, to.pace()) || !Objects.equals(goal.area, to.area());
+        return !Objects.equals(paced, sought) && ticks - pacedAt >= HOLDS || !Objects.equals(goal.area, to.area()) || !Objects.equals(goal.ways, toBy);
+    }
+
+    /** The ways it looks for one by now: those it may go, without the moves that came to nothing just now. */
+    private Set<String> ways(final Goal goal) {
+        if (refused.isEmpty()) return goal.ways;
+        final Set<String> out = new HashSet<>();
+        for (final Way w : body.ways) if (goal.ways == null || goal.ways.contains(w.name)) out.add(w.name);
+        out.removeAll(refused);
+        return out;
     }
 
     private void begins(final double x, final double y, final double z, final Goal goal) {
@@ -397,13 +556,24 @@ public final class Journey {
 
     private void asks(final double x, final double y, final double z, final Goal goal) {
         if (asked != null && (moved(goal, asked) >= ELSEWHERE || !Objects.equals(goal.area, asked.area()))) wait = 0;
+        if (follower != null && follower.cut()) round = false; // that way leads there no more
+        if (!refused.isEmpty() && triesAgain(x, z, goal)) refused.clear();
         asked = ask(x, y, z, goal, body.search);
+        askedBy = goal.ways;
         begun = ticks;
         told = 0;
     }
 
+    /** Whether what came to nothing may be tried once more. */
+    private boolean triesAgain(final double x, final double z, final Goal goal) {
+        if (ticks - refusedAt < FORGETS << Math.min(TWICE, refusals - 1)) return false;
+        final double off = Math.hypot(x - refusedX, z - refusedZ);
+        if (round) return off >= AWAY;
+        return off >= ELSEWHERE || Math.hypot(goal.x - refusedFor.x, goal.z - refusedFor.z) >= ELSEWHERE;
+    }
+
     private Search.Ask ask(final double x, final double y, final double z, final Goal goal, final int places) {
-        return new Search.Ask(x, y, z, goal.x, goal.y, goal.z, Math.max(0, goal.within - INSIDE), null, goal.pace, places, body.precision, goal.area);
+        return new Search.Ask(x, y, z, goal.x, goal.y, goal.z, Math.max(0, goal.within - INSIDE), ways(goal), goal.pace, places, body.precision, goal.area);
     }
 
     private void notes(final double x, final double z) {
@@ -429,12 +599,12 @@ public final class Journey {
         final List<Leg> legs = new ArrayList<>();
         double far = 0;
         for (final Leg l : r.legs()) {
-            if (!l.way().foot) break;
+            if (!l.way().foot && !(l.way() instanceof Ways.Jump && body.drops(l.y1() - l.y0()))) break;
             legs.add(l);
             far += l.far();
         }
         if (far < WORTH) return;
-        goes(legs, look, asked, Route.Why.LOOKING);
+        goes(legs, look, asked, Route.Why.LOOKING, r.adrift());
         guess = true;
     }
 
@@ -452,8 +622,10 @@ public final class Journey {
             again = ticks;
             return;
         }
-        final boolean leads = follower != null && !guess && end == Route.Why.NONE && !lost && !follower.cut() && Objects.equals(asked.pace(), to.pace()) && Objects.equals(asked.area(), to.area());
+        final List<Leg> kept = follower != null && !guess && end == Route.Why.NONE && !lost && !follower.cut() && Objects.equals(asked.area(), to.area()) && Objects.equals(askedBy, toBy) ? follower.at(asked) : null;
+        final boolean leads = kept != null;
         if (leads && (r == null || !r.found())) { // it was only to be a better one
+            sought = asked.pace();
             winds = Math.max(1, winds(x, z, goal));
             return;
         }
@@ -463,23 +635,25 @@ public final class Journey {
         }
         List<Leg> legs = r.legs();
         if (Math.hypot(x - asked.x0(), z - asked.z0()) > Follower.THERE) {
-            legs = new Joins(l.land(), new Going(body, asked.ways(), asked.pace(), asked.area()), l::give, legs, trail).from(x, y, z);
+            legs = new Joins(l.land(), new Going(body, asked.ways(), asked.pace(), asked.area()), l::give, legs, r.adrift(), trail).from(x, y, z);
             if (legs == null) { // from where it is now, then; meanwhile it goes on as it went, if it knew where to
                 if (guess) follower = null;
                 again = ticks;
                 return;
             }
         }
-        if (leads && legs.stream().mapToDouble(Leg::ticks).sum() + moved(goal, asked) / body.paces.get(body.paces.size() - 1).speed() > CLEARLY * (follower.ticks() + moved(goal, to) / body.paces.get(body.paces.size() - 1).speed())) { // no better: it does not go to and fro between two
+        if (leads && legs.stream().mapToDouble(Leg::ticks).sum() + moved(goal, asked) / body.paces.get(body.paces.size() - 1).speed() > CLEARLY * (follower.ticks(kept) + moved(goal, to) / body.paces.get(body.paces.size() - 1).speed())) { // no better: it does not go to and fro between two
+            sought = asked.pace();
             winds = Math.max(1, winds(x, z, goal));
             return;
         }
-        goes(legs, l, asked, r.why());
+        goes(legs, l, asked, r.why(), r.adrift());
     }
 
-    /** Whether a way that does not lead there ends so much nearer to the goal than it stands now that it is worth going; or leads into its area from outside. */
+    /** Whether a way that does not lead there ends so much nearer to the goal than it stands now that it is worth going; or leads into its area from outside, or out of deep water. */
     private static boolean nearer(final Route r, final double x, final double y, final double z, final Goal goal) {
         if (r.legs().isEmpty()) return false;
+        if (r.adrift()) return true;
         final Leg last = r.legs().get(r.legs().size() - 1);
         if (goal.area != null && !goal.area.holds(x, y, z) && goal.area.holds(last.x1(), last.y1(), last.z1())) return true;
         return far(last.x1(), last.y1(), last.z1(), goal) < far(x, y, z, goal) - NEARER;
@@ -491,10 +665,15 @@ public final class Journey {
 
     // ---- going ----
 
-    private void goes(final List<Leg> legs, final Look on, final Search.Ask ask, final Route.Why why) {
-        follower = new Follower(on.land(), body, ask, new Route(legs, why, 0, 0));
+    private void goes(final List<Leg> legs, final Look on, final Search.Ask ask, final Route.Why why, final boolean adrift) {
+        follower = new Follower(on.land(), body, ask, new Route(legs, why, 0, 0, adrift));
         over = on;
         to = ask;
+        sought = ask.pace();
+        gone = ask.pace();
+        weighed = false;
+        tight = false;
+        toBy = askedBy;
         end = why;
         guess = false;
         mended = false;
@@ -502,6 +681,7 @@ public final class Journey {
         triedFor = null;
         winds = Math.max(1, follower.left() / Math.max(1, Math.hypot(ask.x1() - ask.x0(), ask.z1() - ask.z0())));
         now = Now.UNDER_WAY;
+        round |= why == Route.Why.NONE && !refused.isEmpty();
     }
 
     private void follows(final double x, final double y, final double z, final double looks, final double able, final Goal goal) {
@@ -512,15 +692,18 @@ public final class Journey {
                 yaw = follower.yaw();
                 course = follower.course();
                 pace = follower.pace();
+                jumps = follower.jumps();
                 if (end == Route.Why.NONE && Math.hypot(x - to.x0(), z - to.z0()) > SAME) wait = 0; // it does come on
             }
             case THERE -> {
                 follower = null;
                 looksFromHere();
-                if (moved(goal, to) < MOVES && to.near() <= goal.within) arrives(Math.hypot(goal.x - x, goal.z - z), y, goal);
-                else again = ticks;
+                if (moved(goal, to) < MOVES && to.near() <= goal.within) {
+                    forgets();
+                    arrives(Math.hypot(goal.x - x, goal.z - z), y, goal);
+                } else again = ticks;
             }
-            case CROSSES -> fails(x, y, z, goal); // it has no moves: no way asks for one
+            case CROSSES -> ready = true; // it stands until somebody has played that
             case ASKS -> {
                 if (follower.why() != Follower.Why.SHORT) fails(x, y, z, goal);
                 else if (look != null || guess || end == Route.Why.TOO_FAR || end == Route.Why.NOT_LOADED) { // it waits for an answer; or the land the last look knew ended here, and the next goes on
@@ -543,6 +726,10 @@ public final class Journey {
 
     /** It is as near as it can come. */
     private void fruitless(final double x, final double y, final double z, final Goal goal) {
+        refusedX = x; // from where it stands now, though that is elsewhere, the same would come to nothing
+        refusedZ = z;
+        refusedY = y;
+        round = false;
         final double off = Math.hypot(goal.x - x, goal.z - z);
         if (off <= goal.within) { // right over or under it
             arrives(off, y, goal);

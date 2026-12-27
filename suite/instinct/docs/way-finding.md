@@ -3,7 +3,7 @@ title: "Instinct: Way-finding"
 summary: "How a body finds and follows a way over a map of floors, without the game: the map, the body, the search, the follower, what the game must hand over, the figures."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/tool/WayTrial.java
@@ -24,7 +24,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 |---|---|
 | `Floors` | the map: for each column of blocks the things in it, so every height a body can stand on and the room above. In cubes of 16, heights in sixteenths of a block. `Cube.AIR` is an empty one, `Cube.GONE` land that is not loaded: the edge of the world |
 | `Body`, `Limb` | what a body says of itself: width, paces each with the height of its box, turn, stride, steep ground, limbs, ways |
-| `Way`, `Ways` | the ways of going: walk, wade, drop, let itself down, climb, leap. A new kind is one more `Way`, whose `look(Here)` offers places and their ticks |
+| `Way`, `Ways` | the ways of going: walk, wade, drop, jump, let itself down, climb, leap. A new kind is one more `Way`, whose `look(Here)` offers places and their ticks |
 | `Search` | looks for a way, a little at a time |
 | `Route`, `Leg` | what it found: straight legs, each with its way, pace, ticks, room and the ground along it; or why there is none |
 | `Follower` | takes the body along a route, a tick at a time |
@@ -53,7 +53,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 
 | No way, because | |
 |---|---|
-| `ADRIFT` | it stands nowhere itself: in the air, or in something |
+| `ADRIFT` | it stands nowhere itself: in the air, in something, or in deep water without a way out |
 | `TOO_HIGH` | the nearest place is under or over the goal, two blocks or more |
 | `WALLED_IN` | every way out ends at something it cannot pass |
 | `KEPT_IN` | the goal lies outside the land it keeps to, or every way there leads out of that |
@@ -79,7 +79,7 @@ Each tick it is told where the body is and where it looks, and says `GOES` (turn
 
 ## What the game must hand over
 
-All but the moves is there: `world.Finder` begins a search for a creature and takes it on in every tick, `world.Walks` makes its body and moves it, and `Journey` asks again. The rest of the table says what whoever uses the package owes it.
+All of it is there: `world.Finder` begins a search for a creature and takes it on in every tick, `world.Walks` makes its body and moves it, and `Journey` asks again. The table says what whoever uses the package owes it.
 
 | What | How |
 |---|---|
@@ -87,7 +87,7 @@ All but the moves is there: `world.Finder` begins a search for a creature and ta
 | Changes | another cube in place of the old one when a block changes: `Land.View.renew()`, which takes all of a map's cubes anew bit by bit, so that a change is in it within twenty ticks |
 | Its share of a tick | `work(places)` a little at a time, as long as its turn in the `Budget` lasts ([what it costs](way-finding-cost.md)) |
 | The body | a `Body` from the body file's paces and `way`, the box that is laid about the creature, and the step it takes |
-| The moves (not there yet) | the real ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, until it is told `crossed()` |
+| [The moves](way-finding-moves.md) | the ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, or before, until it is told `crossed()` |
 | The movement | the body moved along `course()` at `pace()` while it looks along `yaw()`, its box as `pose()` says, and where it came to told back the next tick |
 | When to ask again | on `ASKS` and `cut()`, with a longer wait after each failure |
 
@@ -97,12 +97,12 @@ Checked against the code on 2026-12-26; what creatures lack beside their ways ha
 
 - **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
 - **Coming back from a drop:** it goes down as far as its body may, and does not ask whether a way leads up again. Only on the best way so far does it stop before one.
-- **Water deeper than it wades:** it does not swim, and one that was pushed in finds no way out.
+- **Swimming:** one that was pushed into deep water [walks out along the bottom](way-finding-walk.md#what-it-cannot-do-yet).
 - **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.
 - **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
 - **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.
 - **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way, which takes 5 to 70 places. Nor does anybody aim ahead of one who runs.
-- **Moves:** leaps, climbs and letting itself down are in the search and the follower, but no creature of the game goes by them. A leap is offered only where there is room for a run-up, and the follower stands and turns to it.
+- **Letting itself down** is in the search and the follower, but no creature of the game does it.
 - **Flying, walls and ceilings.**
 - **A long body's tail** at a corner. Its length makes it turn wider and no more.
 - **Steep ground in the search:** its lower pace counts when the way is pulled straight and followed, not when it is chosen.

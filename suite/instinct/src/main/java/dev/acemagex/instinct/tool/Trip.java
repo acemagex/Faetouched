@@ -26,7 +26,11 @@ public final class Trip {
     public double yaw;
     /** The height of its box now. */
     private double high;
+    /** Blocks it fell in the last tick; less than 0 while it rises, 0 where it stands. */
     private double falls;
+    /** What the game gives one that jumps, and one that is to rise in water, in blocks a tick. */
+    private static final double JUMPS = 0.42;
+    private static final double RISES = 0.175;
 
     /** Ticks it took, crossings too, and those in which it ran into something. */
     public double ticks;
@@ -78,16 +82,25 @@ public final class Trip {
 
     /** One tick as the follower wants it. */
     public void tick(final Follower f) {
-        tick(f.yaw(), f.course(), f.pace(), f.pose().high());
+        tick(f.yaw(), f.course(), f.pace(), f.pose().high(), f.jumps());
     }
 
     /** One tick: it looks there, goes so many blocks along a course, and its box is so high. */
     public void tick(final double looks, final double course, final double pace, final double box) {
+        tick(looks, course, pace, box, false);
+    }
+
+    /** @param jumps whether it jumps if it stands, or rises if it is in water */
+    public void tick(final double looks, final double course, final double pace, final double box, final boolean jumps) {
         turned += Math.abs(Math.IEEEremainder(looks - yaw, 360));
         yaw = looks;
         high = box;
         ticks++;
         if (hits(x, y, z)) inside++;
+        final boolean wet = land.at(floor(x), floor(y + HAIR), floor(z)) == Floors.WATER;
+        if (jumps && (wet || falls == 0 && top(x, y, z) == y)) falls = -(wet ? RISES : JUMPS) / 0.98 - 0.08;
+        final boolean rises = falls < 0;
+        if (rises) falls(); // the game moves it up before it goes on
         final double way = Math.toRadians(course);
         final double dx = -Math.sin(way) * pace;
         final double dz = Math.cos(way) * pace;
@@ -96,11 +109,11 @@ public final class Trip {
         final boolean along = goes(dx, 0);
         final boolean across = goes(0, dz);
         if (!along || !across) {
-            if (falls > 0) brushes++;
+            if (falls != 0) brushes++;
             else bumps++;
         }
         gone += Math.hypot(x - x0, z - z0);
-        falls();
+        if (!rises) falls();
         if (harm()) harmed++;
     }
 
@@ -122,7 +135,7 @@ public final class Trip {
             return true;
         }
         // up onto what is in its way, if that is no more than a stride and there is room
-        final double up = falls > 0 ? y : top(x + dx, y + body.step, z + dz);
+        final double up = falls != 0 ? y : top(x + dx, y + body.step, z + dz);
         if (up > y && !hits(x, up, z) && !hits(x + dx, up, z + dz)) {
             x += dx;
             z += dz;
@@ -142,12 +155,22 @@ public final class Trip {
     /** Down onto what is beneath it, as things fall in the game: it goes on meanwhile. */
     private void falls() {
         final double ground = top(x, y, z);
-        if (y <= ground) {
+        if (falls >= 0 && y <= ground) {
             falls = 0;
             return;
         }
-        if (falls == 0) from = y;
+        if (falls <= 0) from = y;
         falls = (falls + 0.08) * 0.98;
+        if (falls < 0) {
+            for (double up = -falls; up > 0; up -= 1 / 64.0) {
+                if (hits(x, y + up, z)) continue; // its head is at the roof
+                y += up;
+                if (up < -falls) falls = HAIR;
+                return;
+            }
+            falls = HAIR;
+            return;
+        }
         y = Math.max(ground, y - falls);
         if (y > ground) return;
         fell = Math.max(fell, from - y);

@@ -68,14 +68,25 @@ public final class Body {
         for (final Pace p : paces) high = Math.max(high, p.high());
         final List<Way> all = new ArrayList<>();
         all.add(new Ways.Walk());
-        all.add(new Ways.Wade(m.wade < 0 ? high * 0.55 : m.wade, 0.5));
+        all.add(new Ways.Wade(m.wade < 0 ? high * WADES : m.wade, 0.5));
         if (m.drop > step) all.add(new Ways.Drop(m.drop));
+        if (m.jump > step) all.add(new Ways.Jump(m.jump));
         all.addAll(m.ways);
         ways = List.copyOf(all);
     }
 
+    /** How deep a body goes into water of itself, as a share of its height. */
+    public static final double WADES = 0.55;
+
     public static Maker walker(final String name, final double wide) {
         return new Maker(name, wide);
+    }
+
+    /** Whether it goes down so many blocks at once of itself. */
+    boolean drops(final double blocks) {
+        if (blocks <= step) return true;
+        for (final Way w : ways) if (w instanceof Ways.Drop d && Going.units(blocks) <= d.most) return true;
+        return false;
     }
 
     /** Columns that its box covers in a row where it stands in the middle of them. */
@@ -95,6 +106,7 @@ public final class Body {
         private double turns = 0.25;
         private double step = 1;
         private double drop = 3;
+        private double jump;
         private double wade = -1;
         private Line.Steep steep = Line.Steep.NEVER;
         private double steepPace = Double.MAX_VALUE;
@@ -141,6 +153,12 @@ public final class Body {
         /** How far it steps off an edge and falls; no more than its stride for never. */
         public Maker drop(final double blocks) {
             drop = blocks;
+            return this;
+        }
+
+        /** How high it jumps up a ledge as it goes, as the game lets it; no more than its stride for never. */
+        public Maker jump(final double blocks) {
+            jump = blocks;
             return this;
         }
 

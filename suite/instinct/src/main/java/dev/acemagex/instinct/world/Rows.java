@@ -132,6 +132,10 @@ final class Rows {
         rows.put("way-said", this::waySaid);
         rows.put("way-area", this::wayArea);
         rows.put("way-floor", this::wayFloor);
+        rows.put("way-moves", this::wayMoves);
+        rows.put("way-water", this::wayWater);
+        rows.put("way-jumps", this::wayJumps);
+        rows.put("way-moves-not", this::wayMovesNot);
         rows.put("pack-lost", this::packLost);
         rows.put("pack-beside", this::packBeside);
         rows.put("pack-alone", this::packAlone);
@@ -586,6 +590,7 @@ final class Rows {
     }
 
     private static Map<ResourceLocation, String> with(final Map<ResourceLocation, String> files, final ResourceLocation file, final String text) {
+        check(!text.equals(files.get(file)), () -> "nothing in " + file + " is as this row wants to change it");
         final Map<ResourceLocation, String> out = new LinkedHashMap<>(files);
         out.put(file, text);
         return out;
@@ -771,6 +776,168 @@ final class Rows {
         });
     }
 
+    /** Over a gap and up a ledge: whoever plays its moves is asked for the one that its way has next, and it goes on by the same way, out of its stride. */
+    private void wayMoves(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final int[] overs = new int[1];
+        s.run(() -> {
+            final InstinctApi.Move flies = flies(overs, -1);
+            InstinctApi.crosses("minecraft:creeper", (m, ask) -> {
+                if (ask.allows("leap") == ask.allows("climb")) throw new IllegalStateException("it is not asked for the one move that comes next");
+                if (ask.allows("leap")) leap(m, ask);
+                else if (ask.clear() < 0.3 && ask.speed() < 0.02) ask.offer("climb", ask.x() + " " + ask.y() + " " + ask.z(), ask.x(), ask.y(), ask.z());
+            }, (m, leg) -> {
+                final String[] to = leg.plan().split(" ");
+                if (to.length < 3) {
+                    flies.move(m, leg);
+                    return;
+                }
+                if (leg.over() || leg.age() < 10) return;
+                m.setPos(Double.parseDouble(to[0]), Double.parseDouble(to[1]), Double.parseDouble(to[2]));
+                leg.done("feet");
+            });
+            plot.fill(20, 24, 0, 0, Blocks.AIR);
+            plot.fill(32, LONG - 1, 1, 3, Blocks.STONE);
+            mob[0] = walker(plot, 3);
+            plot.join("up the ledge", 37).player.setPos(plot.at(37).add(0, 3, 0));
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to leap", 200, () -> state(mob[0]).equals("come.over"), () -> {
+            check(life(mob[0]).senses.read("crossing").equals("leap"), () -> "it leapt on the offer of a " + life(mob[0]).senses.read("crossing"));
+            check(life(mob[0]).speed > 0.15, () -> "it goes " + life(mob[0]).speed + " blocks a tick as it leaps, not out of its stride");
+        }).when("it to go on", 30, () -> state(mob[0]).equals("come.on"), () -> {
+            check(overs[0] == 1 && mob[0].getX() - plot.at(0).x > 24, () -> "it is at " + (mob[0].getX() - plot.at(0).x) + ", not across");
+        }).after(3, () -> check(life(mob[0]).speed > 0.17 && life(mob[0]).speed < 0.22, () -> "it goes on with " + life(mob[0]).speed + " blocks a tick, not with 0.2")).when("it to climb", 200, () -> state(mob[0]).equals("come.over"), () -> {
+            check(life(mob[0]).senses.read("crossing").equals("climb"), () -> "it climbs on the offer of a " + life(mob[0]).senses.read("crossing"));
+        }).when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> {
+            check(mob[0].getY() > Y + 3.9, () -> "it stands at height " + (mob[0].getY() - Y));
+            check(life(mob[0]).looks == 1, () -> "it looked for " + life(mob[0]).looks + " ways: it did not go on by the one it had");
+            InstinctApi.crosses("minecraft:creeper", null, null);
+        });
+    }
+
+    /** It goes a long way round deep water; put in without a way it comes out while it still sinks, and from the bottom too, over a wide shelf that is a hand too deep for it, and goes on, down two ledges. */
+    private void wayWater(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final double[] low = {99};
+        s.run(() -> {
+            plot.fill(0, 25, 1, 4, Blocks.STONE);
+            plot.fill(26, 28, 1, 2, Blocks.STONE);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(10, 1, 1), plot.origin.offset(19, 4, 7))) {
+                final int x = b.getX() - plot.origin.getX();
+                final int bed = x < 12 ? 1 : Math.max(0, Math.min(3, x - 14)); // no deeper at its near end than it falls; steps and a shelf at its far end
+                if (b.getY() - plot.origin.getY() > bed) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2);
+            }
+            for (int y = 5; y <= 7; y++) { // round it leads only a way that begins behind it: through the water would be sooner, for one that may
+                for (int x = 2; x <= 9; x++) plot.level.setBlock(plot.origin.offset(x, y, 1), Blocks.STONE.defaultBlockState(), 2);
+                plot.level.setBlock(plot.origin.offset(9, y, 8), Blocks.STONE.defaultBlockState(), 2);
+            }
+            mob[0] = walker(plot, 8);
+            mob[0].setPos(plot.at(8).add(0, 4, 0));
+            plot.join("past the water", 33);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to be beside the water", 300, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 13;
+        }, () -> {
+            check(low[0] > 4.9, () -> "it went into the water, down to " + low[0]);
+            minds.call(mob[0], null); // one that is under way keeps to its course in the water, wherever that leads
+        }).when("it to be calm", 20, () -> state(mob[0]).equals("calm"), () -> {
+            mob[0].setPos(plot.at(12.5).add(0, 3, 0));
+            low[0] = 99;
+            minds.call(mob[0], plot.players.get(0).player);
+        }).when("it to be out", 400, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 21;
+        }, () -> {
+            check(low[0] < 3.9 && low[0] > 2 && mob[0].getY() > Y + 4.9, () -> "it was down at " + low[0] + " and is at " + (mob[0].getY() - Y));
+            mob[0].setPos(plot.at(12.5));
+            low[0] = 99;
+        }).when("it to be out from the bottom", 400, () -> {
+            low[0] = Math.min(low[0], mob[0].getY() - Y);
+            return mob[0].getX() - plot.at(0).x > 21;
+        }, () -> check(low[0] < 1.1 && mob[0].getY() > Y + 4.9, () -> "it began at " + low[0] + " and is at " + (mob[0].getY() - Y)))
+                .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getY() < Y + 1.1, () -> "it stands at " + (mob[0].getY() - Y)));
+    }
+
+    /** With the stride of the game's common creatures it jumps up a stair of whole blocks, two of them in a row, by one way; and out of a pool with steep banks, from its top and from its bottom. */
+    private void wayJumps(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final int[] since = new int[2];
+        final double[] high = {0};
+        s.run(() -> {
+            plot.fill(8, 25, 1, 1, Blocks.STONE);
+            plot.fill(10, 25, 2, 2, Blocks.STONE);
+            plot.fill(11, 25, 3, 3, Blocks.STONE);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(16, 1, 1), plot.origin.offset(20, 3, 7))) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2);
+            mob[0] = walker(plot, 4, m -> m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.6));
+            plot.join("past the stair", 34);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to be up the stair", 120, () -> {
+            high[0] = Math.max(high[0], mob[0].getY() - Y);
+            if (mob[0].getX() - plot.at(0).x > 6 && life(mob[0]).age - life(mob[0]).steered > 1) since[1]++;
+            return mob[0].getX() - plot.at(0).x > 12;
+        }, () -> {
+            check(mob[0].getY() > Y + 3.9 && high[0] < 5.4, () -> "it is at " + (mob[0].getY() - Y) + " and was at " + high[0]);
+            check(since[1] == 0, () -> "for " + since[1] + " ticks it did not steer: its own jump counted as a throw");
+            check(life(mob[0]).looks == 1, () -> "it looked " + life(mob[0]).looks + " times for its way");
+        }).when("it to be past the water", 200, () -> mob[0].getX() - plot.at(0).x > 21.5, () -> {
+            mob[0].setPos(plot.at(18.5).add(0, 2, 0));
+            since[0] = life(mob[0]).age;
+        }).when("it to be out of the water", 200, () -> mob[0].getX() - plot.at(0).x > 21.5 && mob[0].onGround(), () -> {
+            check(mob[0].getY() > Y + 3.9, () -> "it is at " + (mob[0].getY() - Y));
+            check(life(mob[0]).age - since[0] < 120, () -> "it took " + (life(mob[0]).age - since[0]) + " ticks from the top");
+            mob[0].setPos(plot.at(18.5));
+        }).when("it to be out from the bottom", 250, () -> mob[0].getX() - plot.at(0).x > 21.5 && mob[0].onGround(), () -> check(mob[0].getY() > Y + 3.9, () -> "it is at " + (mob[0].getY() - Y)))
+                .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getNavigation().isDone(), () -> "it went by the game's navigation"));
+    }
+
+    /** Where nobody offers the leap that its way has next, however long that is looked for, and where each is broken off or leads nowhere, it goes the long way round. */
+    private void wayMovesNot(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final int[] overs = new int[1];
+        final double[] side = {99};
+        final int[] since = new int[2];
+        s.run(() -> {
+            InstinctApi.crosses("minecraft:creeper", (m, ask) -> {
+                if (ask.clear() > 1.5) return;
+                if (!ask.goesOn()) {
+                    since[0] = m.tickCount;
+                    if (ask.clear() < 0.01) since[1]++; // from where the leap begins: on its way there none counts
+                }
+                if (m.tickCount - since[0] < 35) ask.later(true);
+            }, (m, leg) -> { });
+            plot.fill(14, 18, 0, 0, Blocks.AIR);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(14, 0, 0), plot.origin.offset(18, 0, 1))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            for (int x = 2; x < 14; x++) wall(plot, x, 2, 2); // the bridge is reached from behind it only
+            mob[0] = walker(plot, 8);
+            plot.join("over there", 24);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to come round", 700, () -> {
+            side[0] = Math.min(side[0], mob[0].getZ() - plot.origin.getZ());
+            return state(mob[0]).equals("there");
+        }, () -> {
+            check(side[0] < 2, () -> "it came no farther aside than " + side[0] + ": not over the bridge");
+            check(life(mob[0]).asked > 3 && life(mob[0]).asked < 30, () -> "it asked " + life(mob[0]).asked + " times for its leap");
+            check(since[1] > 1 && since[1] <= 4, () -> "it was refused " + since[1] + " times where the leap begins before it went another way");
+            minds.call(mob[0], null);
+            place(plot, mob[0], 8);
+            InstinctApi.crosses("minecraft:creeper", Rows::leap, (m, leg) -> {
+                if (leg.over()) return;
+                if (++overs[0] == 1) leg.fail("the test breaks it off");
+                else leg.done("feet"); // where it stood
+            });
+        }).when("it to be calm", 20, () -> state(mob[0]).equals("calm"), () -> {
+            side[0] = 99;
+            minds.call(mob[0], plot.players.get(0).player);
+        }).when("it to come round again", 600, () -> {
+            side[0] = Math.min(side[0], mob[0].getZ() - plot.origin.getZ());
+            return state(mob[0]).equals("there");
+        }, () -> {
+            check(side[0] < 2 && overs[0] == 2, () -> "it was broken off " + overs[0] + " times, and came as far aside as " + side[0]);
+            InstinctApi.crosses("minecraft:creeper", null, null);
+        });
+    }
+
     /** A look that takes long: it sets out on the best way so far, into a dead end, and once the answer is there it turns back by itself. */
     private void wayStart(final Script s) {
         final Plot plot = s.plot;
@@ -868,7 +1035,7 @@ final class Rows {
                 wall(plot, x, 7, 7);
             }
             were.putAll(minds.trees.files);
-            minds.trees.take(with(were, file, were.get(file).replace("\"way\": {}", "\"way\": { \"precision\": 0.4, \"search\": 100, \"eager\": 0.9 }")));
+            minds.trees.take(with(were, file, were.get(file).replace("\"way\": {", "\"way\": { \"precision\": 0.4, \"search\": 100, \"eager\": 0.9,")));
             mob[0] = walker(plot, 14);
             plot.join("round the wall", 35);
         }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to find no way", 200, () -> "no_way".equals(life(mob[0]).going()), () -> {
@@ -1382,13 +1549,15 @@ final class Rows {
 
     /** A test creature's leap: 8 blocks ahead in 16 ticks, from the edge. It counts how often it is told that it is over. */
     private static void leaps(final String type, final int[] overs, final int breaksAt) {
-        InstinctApi.crosses(type, (mob, ask) -> {
-            if (ask.clear() > 2.5) return;
-            final double far = Math.hypot(ask.x() - mob.getX(), ask.z() - mob.getZ());
-            final double dx = (ask.x() - mob.getX()) / far;
-            final double dz = (ask.z() - mob.getZ()) / far;
-            ask.offer("leap", dx + " " + dz, mob.getX() + dx * 8, mob.getY(), mob.getZ() + dz * 8);
-        }, flies(overs, breaksAt));
+        InstinctApi.crosses(type, Rows::leap, flies(overs, breaksAt));
+    }
+
+    private static void leap(final Mob mob, final InstinctApi.Ask ask) {
+        if (ask.clear() > 2.5) return;
+        final double far = Math.hypot(ask.x() - mob.getX(), ask.z() - mob.getZ());
+        final double dx = (ask.x() - mob.getX()) / far;
+        final double dz = (ask.z() - mob.getZ()) / far;
+        ask.offer("leap", dx + " " + dz, mob.getX() + dx * 8, mob.getY(), mob.getZ() + dz * 8);
     }
 
     private static InstinctApi.Move flies(final int[] overs, final int breaksAt) {

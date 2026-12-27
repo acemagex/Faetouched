@@ -71,22 +71,39 @@ public final class Follower {
     /** Ticks without coming any nearer to the end, and degrees turned meanwhile, from which on it is stuck whatever it does. */
     private static final int NOWHERE = 200;
     private static final double ROUND = 720;
+    /** It jumps so many ticks before it comes to a ledge: the game has lifted it by a whole block in the third. A placeholder. */
+    private static final double BEFORE = 2;
+    /** So many ticks it tries to come up a ledge, and so many more for each block of that: in deep water it rises slowly. */
+    private static final int TRIES_UP = 45;
+    private static final int TRIES_MORE = 10;
     /** Two legs that meet in fewer degrees go straight on; and how far apart, in blocks, the ground ahead is looked at for how steep it is. */
     private static final double CORNER = 20;
     private static final double PART = 0.5;
 
+    /** From so near a move, or twice as far as that begins before the edge, it looks whether it can go straight to where that is, every so many ticks; and a leg leads straight into a move if that goes on within so many degrees of it. */
+    private static final double RUNS = 12;
+    private static final int TRIES = 5;
+    private static final double INTO = 30;
+
     private Floors land;
-    private final Body body;
-    private final Going going;
+    private Body body;
+    private Going going;
     private Sweep sweep;
+    /** Whether its way leads out of deep water. */
+    private final boolean adrift;
     private List<Leg> legs;
     private boolean leads;
     /** Blocks from the end of each leg to the end of the route. */
     private double[] rest;
-    private final double rad;
+    private double rad;
 
     /** The leg it is on; -1 before the first tick. */
     private int at = -1;
+    /** A move is just over: it goes on with whichever of the legs after it leads on from where that left it. */
+    private boolean landed;
+    /** The move of which it was settled where its run-up begins, and how many blocks before the edge that is. */
+    private Leg runs;
+    private double before;
     /** Blocks of the route still before it. */
     private double remains;
     private int ticks;
@@ -99,6 +116,9 @@ public final class Follower {
     private double yaw;
     private double course;
     private double pace;
+    /** Whether it is to jump, or to rise where it is in water; and the ticks for which it has been at the foot of the ledge that it is on now. */
+    private boolean jumps;
+    private int below;
     /** The room it has where it is, which may be in the air, and over the ground where it goes next, in blocks. */
     private double room;
 
@@ -145,12 +165,19 @@ public final class Follower {
         this.land = land;
         this.body = body;
         going = new Going(body, ask.ways(), ask.pace(), ask.area()); // it leaves its way by a little: not over the edge
-        sweep = new Sweep(land, going);
+        adrift = route.adrift();
+        sweep = sweeps();
         legs = new ArrayList<>(route.legs());
         leads = route.found();
         measure();
         rad = Math.toRadians(body.turn);
         remains = legs.isEmpty() ? 0 : rest[0] + legs.get(0).far();
+    }
+
+    private Sweep sweeps() {
+        final Sweep s = new Sweep(land, going);
+        s.adrift = adrift;
+        return s;
     }
 
     private void measure() {
@@ -200,7 +227,39 @@ public final class Follower {
         cut = -1;
         if (over == land) return;
         land = over;
-        sweep = new Sweep(land, going);
+        sweep = sweeps();
+    }
+
+    /** It may go at another pace from now on, by the same way. False where that has no room for it: then it needs another. */
+    boolean paces(final Search.Ask ask) {
+        final List<Leg> then = at(ask);
+        if (then == null) return false;
+        legs = then;
+        going = new Going(body, ask.ways(), ask.pace(), ask.area());
+        sweep = sweeps();
+        return true;
+    }
+
+    /** Its legs from where it is, each as fast as it may go there at the pace it is asked for; null where one has no room for that, or where nobody noted what is too steep for it. */
+    List<Leg> at(final Search.Ask ask) {
+        final Going now = new Going(body, ask.ways(), ask.pace(), ask.area());
+        if (now.speed <= 0 || going.steep == going.speed && now.steep < now.speed) return null;
+        final List<Leg> out = new ArrayList<>(legs);
+        for (int i = Math.max(0, at); i < out.size(); i++) {
+            final Leg l = out.get(i);
+            if (!goes(l)) continue; // whoever plays that says how fast
+            if (!l.way().foot) {
+                out.set(i, l.over(now.speed));
+                continue;
+            }
+            final int room = (int) Math.round(l.room() * Floors.BLOCK);
+            final boolean wet = l.way() instanceof Ways.Wade;
+            double pace = now.speed(room, false, wet);
+            if (pace <= 0) return null;
+            if (l.pace() < going.speed(room, false, wet) - 1e-9) pace = Math.min(pace, l.pace()); // slower than its roof makes it: it is steep, or lies beside a slow one
+            out.set(i, l.at(pace));
+        }
+        return out;
     }
 
     /** Its route, and the leg of it that it is on, -1 before the first tick. */
@@ -212,8 +271,8 @@ public final class Follower {
         return at;
     }
 
-    /** Ticks that what is left of its route takes. */
-    double ticks() {
+    /** Ticks that what is left of its route takes, with those legs for its own: the same at another pace. */
+    double ticks(final List<Leg> legs) {
         double t = 0;
         for (int i = Math.max(0, at); i < legs.size(); i++) t += legs.get(i).ticks() * (i == at && legs.get(i).far() > 1e-6 ? Math.min(1, (remains - rest[at]) / legs.get(i).far()) : 1);
         return t;
@@ -232,6 +291,11 @@ public final class Follower {
     /** Blocks it goes along {@link #course} this tick: 0 while it turns where it stands. */
     public double pace() {
         return pace;
+    }
+
+    /** Whether it jumps in this tick if it stands on the ground, or rises if it is in water: a ledge is right before it. */
+    public boolean jumps() {
+        return jumps;
     }
 
     /** The pace whose box it takes there: the highest that fits under the roof, of those as fast as it goes, so nobody stoops for going slowly; the lowest if none fits. */
@@ -271,10 +335,70 @@ public final class Follower {
         return leg();
     }
 
-    /** The move is over: it goes on from where that leg ends. */
+    /** The move is over: it goes on from where that left it. It may have begun before the body stood right before it. */
     public void crossed() {
-        at++;
+        final Leg move = move();
+        if (move == null) return;
+        at = legs.indexOf(move) + 1;
+        landed = true;
+        back = -1;
         fresh();
+    }
+
+    /** The next move of its way, played as one: the one it stands before, or a later one; null for none. */
+    Leg move() {
+        for (int i = Math.max(0, at); i < legs.size(); i++) if (!goes(legs.get(i))) return legs.get(i);
+        return null;
+    }
+
+    /** Blocks of its way to where that move leaves the ground, as it was after the last tick; more than any for none. */
+    double toMove() {
+        final Leg move = move();
+        if (move == null) return Double.MAX_VALUE;
+        final int i = legs.indexOf(move);
+        return Math.max(0, remains - rest[i] - move.far()) + (move == runs ? before : 0);
+    }
+
+    /** Whether it goes straight into that move, on the last leg before it; or stands before it. */
+    boolean straightIn() {
+        final Leg on = leg();
+        final Leg move = move();
+        if (on == null || move == null) return false;
+        if (on == move) return true;
+        if (legs.get(at + 1) != move || !on.way().foot) return false;
+        final double dot = (on.x1() - on.x0()) * (move.x1() - move.x0()) + (on.z1() - on.z0()) * (move.z1() - move.z0());
+        return dot >= Math.cos(Math.toRadians(INTO)) * on.far() * move.far();
+    }
+
+    /** It did not go in this tick, for whoever plays the next move had it stand: that tick does not count as one in which it did not come on. */
+    void held() {
+        told = Math.max(0, told - pace);
+        since = Math.max(0, since - 1);
+        idle = Math.max(0, idle - 1);
+        pace = 0;
+    }
+
+    /** Whether a body there is nearer to where its next move ends than to the edge where that leaves the ground. */
+    boolean across(final double x, final double y, final double z) {
+        final Leg move = move();
+        if (move == null) return false;
+        final double part = move == runs ? before / Math.max(1e-6, move.far()) : 0;
+        return off(move.x1() - x, move.y1() - y, move.z1() - z) < off(move.x(part * move.far()) - x, move.y0() - y, move.z(part * move.far()) - z);
+    }
+
+    private static double off(final double x, final double y, final double z) {
+        return x * x + y * y + z * z;
+    }
+
+    /** It is in another box from now on. False where its way may not have the room for that: then it needs another. */
+    boolean wears(final Body now, final Search.Ask ask) {
+        final Going next = new Going(now, ask.ways(), ask.pace(), ask.area());
+        for (int i = Math.max(0, at); i < legs.size(); i++) if (legs.get(i).room() * Floors.BLOCK < next.low) return false;
+        body = now;
+        going = next;
+        sweep = sweeps();
+        rad = Math.toRadians(body.turn);
+        return true;
     }
 
     /** A cube of the map it came upon that is missing, x, y and z in cubes, or null. Where its next step would lead there, it stands until it is given. */
@@ -292,6 +416,7 @@ public final class Follower {
         most = able;
         yaw = looks;
         wants = -1;
+        jumps = false;
         if (why != Why.NONE) return asks(why);
         if (!Double.isFinite(x + y + z + looks)) return asks(Why.LOST);
         final double turned = Double.isNaN(looked) ? 0 : Math.abs(Math.IEEEremainder(looks - looked, 360));
@@ -303,13 +428,19 @@ public final class Follower {
         if (feet == Floors.NONE) { // nothing under it: on to where its leg ends, at the pace it has, until it lands
             if (at < 0 || ++air >= FALLS) return asks(Why.LOST);
             if (leg() != null) toward(leg().x1() - x, leg().z1() - z, pace); // in the air nothing slows it
+            if (leg() != null && leg().way() instanceof Ways.Jump) {
+                below++;
+                jumps = y < leg().y1();
+            }
             return Now.GOES;
         }
         air = 0;
+        if (sweep.adrift && sweep.water <= sweep.top && legs.stream().skip(Math.max(0, at)).noneMatch(l -> l.way() instanceof Ways.Wade)) sweep.adrift = false; // out for good: it keeps out of deep water as ever
         course = looks;
         pace = 0;
         shuffles = false;
-        if (at < 0) join(x, feet, z);
+        if (at < 0 || landed) join(x, feet, z);
+        runsUp(x, feet, z);
         Leg leg;
         double left;
         while (true) {
@@ -321,10 +452,15 @@ public final class Follower {
                 if (aside <= EARLY && returns(x, feet, z, leg)) continue; // a little aside before its move: first to where that begins
                 return wants >= 0 ? waits() : asks(Why.LOST);
             }
+            if (!leg.way().foot && astray(leg, x, feet, z)) {
+                if (wants < 0 && Math.hypot(leg.x0() - x, leg.z0() - z) <= EARLY && returns(x, feet, z, leg)) continue;
+                return wants >= 0 ? waits() : asks(Why.LOST);
+            }
             left = Math.hypot(leg.x1() - x, leg.z1() - z);
             if (left < (at + 1 < legs.size() ? EXACT : ends(x, feet, z) ? THERE : HAIR) || at + 1 < legs.size() && legs.get(at + 1).way().foot && beyond(left, x, feet, z)) {
                 if (leg.way() instanceof Ways.Drop && y > leg.y1() + 0.5) break; // still in the air
                 at++;
+                below = 0;
                 back = -1;
                 continue;
             }
@@ -335,6 +471,7 @@ public final class Follower {
         if (cut < 0 && ticks++ % EVERY == 0) look(leg, x, z);
         if (cut >= 0 && remains <= cut) return asks(Why.CHANGED);
         if (leg.way() instanceof Ways.Drop) return drops(leg, x, feet, z);
+        if (leg.way() instanceof Ways.Jump) return jumps(leg, x, y, feet, z);
 
         double toX = leg.x1();
         double toZ = leg.z1();
@@ -495,6 +632,18 @@ public final class Follower {
         return Math.hypot(last.x1() - x, last.z1() - z) <= 1 && Math.abs(y - last.ground(last.far())) <= going.step;
     }
 
+    /**
+     * Whether it was thrown off the line of a jump or a fall, between which and its end nobody looks at the ground. Not where it can go
+     * straight to that end, nor beside that line within a block of clear ground: a current or a crowd that pushes it there all the while
+     * would send it back for ever.
+     */
+    private boolean astray(final Leg leg, final double x, final int y, final double z) {
+        final double along = leg.along(x, z);
+        final double off = Math.hypot(leg.x(along) - x, leg.z(along) - z);
+        if (off <= THERE || straight(x, y, z, leg.x1(), leg.z1(), false) && level(leg, leg.far())) return false;
+        return !(along > 0 && off <= 1 && straight(x, y, z, leg.x(along), leg.z(along), false));
+    }
+
     /** Off an edge: straight to where it lands, all the way down. */
     private Now drops(final Leg leg, final double x, final int y, final double z) {
         if (y - leg.ground(leg.far()) > going.step && !lands(leg)) return wants >= 0 ? waits() : asks(Why.CHANGED);
@@ -503,6 +652,22 @@ public final class Follower {
         yaw = turns(want);
         if (Math.abs(want) <= TURNS) toward(leg.x1() - x, leg.z1() - z, Math.min(leg.pace(), most));
         return Now.GOES;
+    }
+
+    /** Up a ledge: to its foot, off the ground shortly before that, and straight on to where it lands. */
+    private Now jumps(final Leg leg, final double x, final double y, final int feet, final double z) {
+        final boolean under = leg.ground(leg.far()) - feet > going.step;
+        if (under && ++below > TRIES_UP + TRIES_MORE * (leg.y1() - leg.y0())) return asks(Why.STUCK);
+        off = 0;
+        final double want = turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), yaw);
+        yaw = turns(want);
+        if (Math.abs(want) > TURNS) return Now.GOES;
+        toward(leg.x1() - x, leg.z1() - z, Math.min(leg.pace(), most));
+        if (!under) return Now.GOES;
+        final double far = Math.max(1e-6, Math.hypot(leg.x1() - x, leg.z1() - z));
+        final double ahead = Math.min(1, pace * BEFORE / far);
+        jumps = y * Floors.BLOCK > feet + AIR || !straight(x, feet, z, x + (leg.x1() - x) * ahead, z + (leg.z1() - z) * ahead, false);
+        return wants >= 0 ? waits() : Now.GOES;
     }
 
     /** The ground it stands on, or comes down on within a stride or so; NONE if there is none so near. */
@@ -516,9 +681,9 @@ public final class Follower {
         return sweep.top;
     }
 
-    /** Whether it goes that leg itself, a tick at a time: on foot, or off an edge. Any other is a move to be played. */
+    /** Whether it goes that leg itself, a tick at a time: on foot, off an edge, or up one. Any other is a move to be played. */
     private static boolean goes(final Leg leg) {
-        return leg.way().foot || leg.way() instanceof Ways.Drop;
+        return leg.way().foot || leg.way() instanceof Ways.Drop || leg.way() instanceof Ways.Jump;
     }
 
     private Now asks(final Why said) {
@@ -538,7 +703,11 @@ public final class Follower {
         remains = leg.far() + rest[at];
         if (nowhere()) return asks(Why.STUCK);
         final double want = turned(leg.x1() - leg.x0(), leg.z1() - leg.z0(), looks);
-        if (Math.abs(want) < 1) return lands(leg) ? Now.CROSSES : wants >= 0 ? waits() : asks(Why.CHANGED);
+        if (Math.abs(want) < 1) {
+            if (!lands(leg)) return wants >= 0 ? waits() : asks(Why.CHANGED);
+            idle = 0; // how long it stands there is for whoever plays that to say
+            return Now.CROSSES;
+        }
         yaw = turns(want);
         return Now.GOES;
     }
@@ -562,13 +731,53 @@ public final class Follower {
         return false;
     }
 
-    /** The body may have gone on while its route was looked for: it begins with the farthest leg whose end it can go straight to. */
+    /**
+     * Before a move that begins with a run-up, that is where it goes, and not to the edge: straight there from where it is, once it
+     * is near; or from the edge back, where it came along that.
+     */
+    private void runsUp(final double x, final int y, final double z) {
+        final Leg move = move();
+        if (move == null || move == runs || move.way().begins() <= 0) return;
+        final int i = legs.indexOf(move);
+        if (i > at + 1 || i == at + 1 && (!legs.get(at).way().foot || ticks % TRIES != 0 || Math.hypot(move.x0() - x, move.z0() - z) > Math.max(RUNS, 2 * move.way().begins()))) return;
+        final double far = Math.max(1e-6, move.far());
+        final double bx = move.x0() - (move.x1() - move.x0()) / far * move.way().begins();
+        final double bz = move.z0() - (move.z1() - move.z0()) / far * move.way().begins();
+        final boolean can = straight(x, y, z, bx, bz, false);
+        final int ground = sweep.y;
+        // where there is no room for that it begins at the edge after all
+        if (!can || Math.abs(ground - move.ground(0)) > going.step) {
+            if (i > at || wants >= 0) return;
+            runs = move;
+            before = 0;
+            return;
+        }
+        final List<Leg> there = new ArrayList<>();
+        sweep.legs(x, z, bx, bz, there);
+        runs = new Leg(move.way(), bx, ground / 16.0, bz, move.x1(), move.y1(), move.z1(), move.pace(), move.ticks(), move.room(), new int[] {ground, move.ground(move.far())});
+        before = move.way().begins();
+        legs.set(i, runs);
+        if (i > at) legs.remove(at);
+        legs.addAll(at, there);
+        measure();
+        back = -1;
+        cut = -1;
+        final double more = legs.get(at).far() + rest[at] - remains;
+        remains += more;
+        nearest += more; // the way back for its run-up is no way that it did not come on
+        helped += more;
+        fresh();
+    }
+
+    /** The body may have gone on while its route was looked for, or a move have left it elsewhere: it goes on with the farthest leg whose end it can go straight to. */
     private void join(final double x, final int y, final double z) {
-        at = 0;
+        at = Math.max(0, at);
+        landed = false;
+        final int from = at;
         double far = 0;
-        for (int i = 0; i < legs.size() && legs.get(i).way().foot && far < JOINS; i++) {
+        for (int i = from; i < legs.size() && legs.get(i).way().foot && far < JOINS; i++) {
             far += legs.get(i).far();
-            if (i > 0 && straight(x, y, z, legs.get(i).x1(), legs.get(i).z1(), true) && level(legs.get(i), legs.get(i).far())) at = i;
+            if (i > from && straight(x, y, z, legs.get(i).x1(), legs.get(i).z1(), true) && level(legs.get(i), legs.get(i).far())) at = i;
         }
         fresh();
     }

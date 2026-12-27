@@ -80,14 +80,14 @@ public final class InstinctApi {
 
     /** What a creature that stands before something it cannot walk asks. */
     public interface Ask {
-        /** Where it wants to get to. */
+        /** Where it wants to get to. For one that goes by Instinct's own way-finding: where the next move of its way ends. */
         double x();
 
         double y();
 
         double z();
 
-        /** Blocks it can still go straight towards that. */
+        /** Blocks it can still go straight towards that; on a way of its own, those left of it to where that move leaves the ground. */
         double clear();
 
         /** Blocks it went over the ground in the last tick. */
@@ -105,7 +105,7 @@ public final class InstinctApi {
         /** Ticks since its state gave it the pace it has. */
         int paced();
 
-        /** Whether its state allows this way of going now. */
+        /** Whether its state allows this way of going now. On a way of its own that is so for its next move only. */
         boolean allows(String way);
 
         /**

@@ -26,10 +26,12 @@ final class Joins {
     /**
      * @param give  puts a cube that is missing into the map: x, y and z, in cubes
      * @param way   the way as found, from where the look began
+     * @param adrift whether that leads out of deep water
      * @param trail where the body has been since: where the look began, each bend, and where it is now
      */
-    Joins(final Floors land, final Going going, final Consumer<int[]> give, final List<Leg> way, final List<double[]> trail) {
+    Joins(final Floors land, final Going going, final Consumer<int[]> give, final List<Leg> way, final boolean adrift, final List<double[]> trail) {
         sweep = new Sweep(land, going);
+        sweep.adrift = adrift;
         this.give = give;
         this.way = way;
         this.trail = trail;
@@ -56,7 +58,7 @@ final class Joins {
         return out;
     }
 
-    /** Straight over to the way, the farthest point of it first; then the rest of it. */
+    /** Straight over to the way, the farthest point of it first; then the rest of it. Out of deep water that way is no detour: the nearest first. */
     private boolean meets(final double px, final int py, final double pz, final List<Leg> out) {
         if (way.isEmpty()) return Math.hypot(trail.get(0)[0] - px, trail.get(0)[1] - pz) < PART / 8; // it was there as the look began
         final List<double[]> spots = new ArrayList<>(); // the leg, and how far along it
@@ -71,7 +73,8 @@ final class Joins {
             }
             spots.add(new double[] {i, l.far()});
         }
-        for (int k = spots.size() - 1; k >= 0; k--) {
+        for (int n = 0; n < spots.size(); n++) {
+            final int k = sweep.adrift ? n : spots.size() - 1 - n;
             final Leg l = way.get((int) spots.get(k)[0]);
             final double s = spots.get(k)[1];
             if (Math.hypot(l.x(s) - px, l.z(s) - pz) > NEAR || !goes(px, py, pz, l.x(s), l.z(s)) || sweep.y != l.ground(s)) continue;

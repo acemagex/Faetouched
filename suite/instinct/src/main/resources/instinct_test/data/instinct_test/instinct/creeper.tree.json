@@ -10,6 +10,9 @@
     },
     "going": {
       "type": "going"
+    },
+    "crossing": {
+      "type": "crossing"
     }
   },
   "states": {
@@ -32,7 +35,9 @@
       "while": {
         "pace": "run",
         "ways": [
-          "walk"
+          "walk",
+          "leap",
+          "climb"
         ]
       },
       "do": [
@@ -43,6 +48,10 @@
         }
       ],
       "go": [
+        {
+          "to": "come.over",
+          "when": "crossing == 'leap' or crossing == 'climb'"
+        },
         {
           "to": "there",
           "when": "going == 'arrived'"
@@ -72,6 +81,17 @@
           "when": "going != 'no_way'"
         }
       ]
+    },
+    "come.over": {
+      "says": "Leaps, or climbs.",
+      "commits": true,
+      "do": [
+        {
+          "type": "cross"
+        }
+      ],
+      "then": "come.on",
+      "otherwise": "come.on"
     },
     "there": {
       "says": "Is there.",

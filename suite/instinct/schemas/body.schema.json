@@ -43,10 +43,42 @@
         "turn": { "type": "number", "exclusiveMinimum": 0, "description": "Degrees it turns in a tick; left out, by its size and its fastest pace." },
         "length": { "type": "number", "exclusiveMinimum": 0, "description": "Its length in blocks where that is more than its width: it turns the wider for it." },
         "drop": { "type": "number", "minimum": 0, "description": "How many blocks it goes down off an edge; left out, 3." },
+        "jump": { "type": "number", "minimum": 0, "description": "How high a ledge it jumps up as it goes, in blocks, and never higher than its jump in the game lifts it; 0 for none. Left out, as high as that (1.25 for most creatures) if its stride is less than a block, and else none." },
         "wade": { "type": "number", "minimum": 0, "description": "How deep it goes into water, in blocks; left out, a little over half its height." },
         "precision": { "type": "number", "minimum": 0, "maximum": 1, "description": "How good a way it looks for: 1 for the best there is, 0 for soon any that will do; left out, 0.75." },
         "search": { "type": "number", "minimum": 100, "maximum": 100000, "description": "Places it looks at before it is content with the nearest that it came to; about two thousand cost a millisecond. Left out, 20000." },
-        "eager": { "type": "number", "minimum": 0, "maximum": 1, "description": "How soon it goes after a goal that moves: 1 for at once, 0 only once that is far off; left out, 0.5." }
+        "eager": { "type": "number", "minimum": 0, "maximum": 1, "description": "How soon it goes after a goal that moves: 1 for at once, 0 only once that is far off; left out, 0.5." },
+        "leap": {
+          "type": "object",
+          "description": "It leaps on its way, where walking leads nowhere or a long way round and its state allows a leap. What a leap looks like, and whether it can be done there, whoever gave its kind its hands says; these say which ones are worth asking for.",
+          "required": ["far"],
+          "additionalProperties": false,
+          "properties": {
+            "far": { "type": "number", "exclusiveMinimum": 0, "description": "The longest, in blocks from where it leaves the ground to where it lands; at least a block more than near." },
+            "near": { "type": "number", "minimum": 0, "description": "Every leap is longer than this; left out, 1." },
+            "up": { "type": "number", "minimum": 0, "description": "How many blocks higher it may land; left out, 0." },
+            "down": { "type": "number", "minimum": 0, "description": "How many blocks lower it may land; left out, 0." },
+            "run": { "type": "number", "minimum": 0, "description": "How many blocks before the edge it stands as it begins, all clear; left out, 0." },
+            "high": { "type": "number", "exclusiveMinimum": 0, "description": "The height of its box in the air; left out, that of the box it has." },
+            "level": { "type": "number", "minimum": 0, "description": "So many blocks across the ground must lie level where it comes down, half a block round it where it begins, and nothing may stand within a tenth of a block of it on the way; left out, 0 for wherever it can stand." },
+            "carried": { "type": "number", "minimum": 0, "description": "The last so many blocks of its length it is carried on over the ground, which must lie level; no more than near. Left out, 0: it stands where it comes down." },
+            "ticks": { "type": "number", "exclusiveMinimum": 0, "description": "How long a leap takes, whatever its length, to weigh it against another way; left out, 40." },
+            "ticks_a_block": { "type": "number", "minimum": 0, "description": "And how much longer for each block of its length; left out, 0." }
+          }
+        },
+        "climb": {
+          "type": "object",
+          "description": "It climbs ledges on its way, as it leaps gaps.",
+          "required": ["up"],
+          "additionalProperties": false,
+          "properties": {
+            "up": { "type": "number", "exclusiveMinimum": 0, "description": "The highest ledge, in blocks; with whole, that much higher too." },
+            "ticks": { "type": "number", "exclusiveMinimum": 0, "description": "How long a climb takes; left out, 40." },
+            "high": { "type": "number", "exclusiveMinimum": 0, "description": "The height of its box as it climbs; left out, the lowest it has." },
+            "level": { "type": "number", "minimum": 0, "description": "So many blocks along the edge, and as many inwards, the ledge must lie level, and the ground it begins on too; left out, 0 for wherever it can stand." },
+            "whole": { "type": "number", "minimum": 0, "exclusiveMaximum": 0.5, "description": "Only a ledge whose height is within this of a whole number of blocks; left out, one of any height." }
+          }
+        }
       }
     },
     "clips": {
