@@ -134,6 +134,7 @@ public final class Ways {
         private final int up;
         private final int down;
         private final double run;
+        private final double begins;
         private final int high;
         private final Price price;
         /** Sixteen ways about, four lengths each: where to, and how far; 0 for a length that came before. */
@@ -142,7 +143,13 @@ public final class Ways {
         private final double[] gap = new double[ABOUT * LENGTHS];
 
         public Leap(final double near, final double far, final double up, final double down, final double run, final double high, final Price price) {
+            this(near, far, up, down, run, 0, high, price);
+        }
+
+        /** @param begins so many blocks before the edge it stands as it begins, no more than {@code run}; 0 for right at the edge */
+        public Leap(final double near, final double far, final double up, final double down, final double run, final double begins, final double high, final Price price) {
             super("leap", false, true);
+            this.begins = begins;
             this.up = Going.units(up);
             this.down = Going.units(down);
             this.run = run;
@@ -153,9 +160,15 @@ public final class Ways {
                 final int length = (int) Math.floor(near + 1 + (far - near - 1) * k / (LENGTHS - 1) + 1e-9);
                 for (int a = 0; a < ABOUT; a++) {
                     final int i = a * LENGTHS + k;
-                    dx[i] = (int) Math.floor(Math.cos(a * 2 * Math.PI / ABOUT) * length + 0.5);
-                    dz[i] = (int) Math.floor(Math.sin(a * 2 * Math.PI / ABOUT) * length + 0.5);
-                    gap[i] = length == before ? 0 : Math.hypot(dx[i], dz[i]);
+                    final double ax = Math.cos(a * 2 * Math.PI / ABOUT) * length;
+                    final double az = Math.sin(a * 2 * Math.PI / ABOUT) * length;
+                    dx[i] = (int) Math.floor(ax + 0.5);
+                    dz[i] = (int) Math.floor(az + 0.5);
+                    if (Math.hypot(dx[i], dz[i]) > far + 1e-9) { // the nearest place there is too far: the one before it
+                        dx[i] = (int) ax;
+                        dz[i] = (int) az;
+                    }
+                    gap[i] = length == before || Math.hypot(dx[i], dz[i]) <= near ? 0 : Math.hypot(dx[i], dz[i]);
                 }
                 before = length;
             }
@@ -183,6 +196,11 @@ public final class Ways {
                     }
                 }
             }
+        }
+
+        @Override
+        double begins() {
+            return begins;
         }
 
         private boolean arc(final Here here, final int px, final int pz, final int ground, final double far) {

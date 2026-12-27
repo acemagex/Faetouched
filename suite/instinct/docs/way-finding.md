@@ -3,7 +3,7 @@ title: "Instinct: Way-finding"
 summary: "How a body finds and follows a way over a map of floors, without the game: the map, the body, the search, the follower, what the game must hand over, the figures."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/tool/WayTrial.java
@@ -79,7 +79,7 @@ Each tick it is told where the body is and where it looks, and says `GOES` (turn
 
 ## What the game must hand over
 
-All but the moves is there: `world.Finder` begins a search for a creature and takes it on in every tick, `world.Walks` makes its body and moves it, and `Journey` asks again. The rest of the table says what whoever uses the package owes it.
+All of it is there: `world.Finder` begins a search for a creature and takes it on in every tick, `world.Walks` makes its body and moves it, and `Journey` asks again. The table says what whoever uses the package owes it.
 
 | What | How |
 |---|---|
@@ -87,7 +87,7 @@ All but the moves is there: `world.Finder` begins a search for a creature and ta
 | Changes | another cube in place of the old one when a block changes: `Land.View.renew()`, which takes all of a map's cubes anew bit by bit, so that a change is in it within twenty ticks |
 | Its share of a tick | `work(places)` a little at a time, as long as its turn in the `Budget` lasts ([what it costs](way-finding-cost.md)) |
 | The body | a `Body` from the body file's paces and `way`, the box that is laid about the creature, and the step it takes |
-| The moves (not there yet) | the real ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, until it is told `crossed()` |
+| [The moves](way-finding-moves.md) | the ticks of a leap or a climb, and what plays one: from where the follower says `CROSSES`, or before, until it is told `crossed()` |
 | The movement | the body moved along `course()` at `pace()` while it looks along `yaw()`, its box as `pose()` says, and where it came to told back the next tick |
 | When to ask again | on `ASKS` and `cut()`, with a longer wait after each failure |
 
@@ -102,7 +102,7 @@ Checked against the code on 2026-12-26; what creatures lack beside their ways ha
 - **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
 - **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.
 - **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way, which takes 5 to 70 places. Nor does anybody aim ahead of one who runs.
-- **Moves:** leaps, climbs and letting itself down are in the search and the follower, but no creature of the game goes by them. A leap is offered only where there is room for a run-up, and the follower stands and turns to it.
+- **Letting itself down** is in the search and the follower, but no creature of the game does it.
 - **Flying, walls and ceilings.**
 - **A long body's tail** at a corner. Its length makes it turn wider and no more.
 - **Steep ground in the search:** its lower pace counts when the way is pulled straight and followed, not when it is chosen.

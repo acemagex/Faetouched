@@ -5,10 +5,12 @@ import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.Tree;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -28,11 +30,26 @@ final class Crossings {
     private record By(InstinctApi.Look look, InstinctApi.Move move) {
     }
 
-    /** A crossing that may be begun in this very tick. */
-    record Offer(String way, String plan) {
+    /** A crossing that may be begun in this very tick; and whether it was, and came to a good end. */
+    static final class Offer {
+        final String way;
+        final String plan;
+        boolean begun;
+        boolean done;
+
+        Offer(final String way, final String plan) {
+            this.way = way;
+            this.plan = plan;
+        }
+
+        String way() {
+            return way;
+        }
     }
 
     private static final Map<String, By> KNOWN = new HashMap<>();
+    /** The name of each type, which is asked for in every tick. */
+    private static final Map<EntityType<?>, String> TYPES = new IdentityHashMap<>();
     /** What looks may take of one tick, in nanoseconds, by all creatures together: past that they go on in the next. A tenth of a tick, a placeholder. */
     static final long MOMENT = 5_000_000;
     /** Ticks one look may go on for; past that it was in vain. */
@@ -57,12 +74,17 @@ final class Crossings {
     }
 
     private static String type(final Life life) {
-        return BuiltInRegistries.ENTITY_TYPE.getKey(life.mob.getType()).toString();
+        return TYPES.computeIfAbsent(life.mob.getType(), t -> BuiltInRegistries.ENTITY_TYPE.getKey(t).toString());
     }
 
     /** Whether its state allows more than walking now, and someone knows how. */
     static boolean may(final Life life) {
-        return life.held("ways") instanceof List<?> ways && ways.stream().anyMatch(w -> !"walk".equals(w)) && KNOWN.containsKey(type(life));
+        return life.held("ways") instanceof List<?> ways && ways.stream().anyMatch(w -> !"walk".equals(w)) && known(life);
+    }
+
+    /** Whether someone knows how its kind crosses. */
+    static boolean known(final Life life) {
+        return KNOWN.containsKey(type(life));
     }
 
     /** Its way in each tick from now on, as fast as in the last: along the line it is sent, which may have been laid in this very tick. */
@@ -73,9 +95,13 @@ final class Crossings {
         return line.normalize().scale(life.overGround);
     }
 
-    /** Looks for a crossing from where it is, or goes on with the look it began: {@link Life#thinks} says whether that is done. */
+    /**
+     * Looks for a crossing from where it is, or goes on with the look it began: {@link Life#thinks} says whether that is done.
+     *
+     * @param only the one way to look for, or null for all that its state allows
+     */
     @Nullable
-    static Offer look(final Life life, final Vec3 to, final double clear) {
+    static Offer look(final Life life, final Vec3 to, final double clear, @Nullable final String only) {
         final Offer[] got = new Offer[1];
         final By by = KNOWN.get(type(life));
         if (by == null) return null;
@@ -140,12 +166,13 @@ final class Crossings {
 
                 @Override
                 public boolean allows(final String way) {
-                    return life.held("ways") instanceof List<?> ways && ways.contains(way);
+                    return (only == null || only.equals(way)) && life.held("ways") instanceof List<?> ways && ways.contains(way);
                 }
 
                 @Override
                 public boolean offer(final String way, final String plan, final double x, final double y, final double z) {
-                    if (!allows(way) || !life.inArea(new Vec3(x, y, z))) return false;
+                    // a way of its own leads out only where it may leave: it is called, say
+                    if (!allows(way) || !life.inArea(new Vec3(x, y, z)) && (only == null || life.holdsIt() != null)) return false;
                     got[0] = new Offer(way, plan);
                     life.lands = new Vec3(x, y, z);
                     return true;
@@ -205,6 +232,7 @@ final class Crossings {
                 ended = Tasks.Ended.failed("nothing is on offer");
                 return;
             }
+            offer.begun = true;
             life.mob.getNavigation().stop();
             life.crosses(this);
             move();
@@ -237,7 +265,7 @@ final class Crossings {
 
         @Override
         public String plan() {
-            return offer == null ? "" : offer.plan();
+            return offer == null ? "" : offer.plan;
         }
 
         @Override
@@ -256,7 +284,7 @@ final class Crossings {
 
         /** "leap", say; "" for one that had nothing to take. */
         String way() {
-            return offer == null ? "" : offer.way();
+            return offer == null ? "" : offer.way;
         }
 
         @Override
@@ -269,6 +297,7 @@ final class Crossings {
         public void done(final String landed) {
             if (!landed.equals("hands") && !landed.equals("feet")) throw new IllegalArgumentException("it lands on its hands or its feet, not its " + landed);
             life.landed = landed;
+            if (offer != null) offer.done = true;
             ended = Tasks.Ended.DONE;
         }
 

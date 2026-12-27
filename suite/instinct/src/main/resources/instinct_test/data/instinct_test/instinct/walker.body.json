@@ -7,5 +7,8 @@
   },
   "boxes": {},
   "clips": {},
-  "way": {}
+  "way": {
+    "leap": { "far": 8, "down": 1, "run": 1, "ticks": 16 },
+    "climb": { "up": 3, "ticks": 12 }
+  }
 }

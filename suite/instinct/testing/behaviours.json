@@ -446,6 +446,16 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
     },
     {
+      "name": "way-moves",
+      "says": "where its own way has a leap or a climb next, whoever plays its moves is asked for that one, and it goes on by the same way after it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
+      "name": "way-moves-not",
+      "says": "where nothing comes of the move that its own way has next, or it is broken off again and again, it goes another way",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
+    },
+    {
       "name": "way-start",
       "says": "where the look for a way takes long it sets out on the best one so far, and puts itself right once the answer is there",
       "file": "instinct/src/main/java/dev/acemagex/instinct/way/Journey.java"

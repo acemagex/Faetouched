@@ -3,7 +3,7 @@ title: "Instinct: Going by Its Own Way-finding"
 summary: "How a creature whose body file has a way goes: from the first look to a goal that moves, the settings that make it quicker, and what a chase costs."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Journey.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Joins.java
@@ -13,6 +13,7 @@ covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Walks.java
 depends_on:
   - suite/instinct/docs/way-finding.md
+  - suite/instinct/docs/way-finding-moves.md
   - suite/instinct/docs/in-the-game.md
 ---
 
@@ -97,16 +98,16 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 ## How it is moved
 
 - **It goes exactly its pace** in blocks a tick, and turns no faster than its body does, where the game's way-finding slows it at each corner. A potion of slowness or soul sand caps it, and it doesn't take that for being stuck. Nothing makes it faster than its pace.
-- **Its box is the one that is laid about it,** and it takes the steps the game lets it take. When either changes it looks anew, with the body it has now.
+- **Its box is the one that is laid about it,** and it takes the steps the game lets it take. One that stoops or gets up keeps its way while there is room over that; with another width or step it looks anew.
+- **It leaps and climbs** where its body file and its state say so, and somebody plays that for its kind: [moves on its way](way-finding-moves.md).
 - **Its way says where it faces.** A `face` in the same state turns it only while it stands.
 - **At a pace of 0** it stands, and looks for no other way until it may go.
 - **What pushes it still does:** a blow, a crowd, a current. One that lifts it off the ground, or throws it while it is in the air, has it for itself: it steers again once it has landed, and goes on from there.
 - **It keeps to its `area`,** [two blocks inside the edge](way-finding.md#the-search) and [its floor](area.md#its-own-way-finding), by a longer way where the shortest leads out. To whoever stands outside, or in the last block before the edge, it comes as near as that lets it, and says `no_way` there; if they go along outside, it goes along inside. Set down outside itself, it comes in, wherever its goal is. When a command calls it, or it runs off after a call, nothing keeps it; within ten ticks of the end of that it looks for a way inside again. [The edge](area.md#what-holds-it) holds it besides, against a push.
-- **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards.
+- **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards; but for a move of its own way, after which it goes on.
 
 ## What it cannot do yet
 
-- **No leaping and climbing:** a tree that allows them for a body with a `way` is refused as it loads.
 - **No jumping.** A common creature's own step is 0.6 blocks, so it goes up slabs and stairs but no full block. It needs a step height of 1 for that, by its attribute or by a jump that is still to be built.
 - **No swimming.** It wades as deep as its body file says, and from deeper water it finds no way.
 - **`wander` and `stroll`** still go by the game's.
