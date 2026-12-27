@@ -870,6 +870,20 @@ class JourneyTest {
         }
     }
 
+    /** Pushed a hair over the edge, with a step up before it: on that it is in, lifted out and in again. */
+    @Test
+    void aHairOutsideItGoesUpAStepAndIsIn() {
+        final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(1).done();
+        final Lands.Drawn stair = (x, y, z) -> y < (x >= 26 ? GROUND : GROUND + 1) ? Floors.SOLID : Lands.AIR;
+        final double off = Math.hypot(16, 20);
+        for (final double more : new double[] {0.012, 0.03, 0.05, 0.3, -0.05}) {
+            final Area area = new Area(10.5, GROUND - 20, 24.5, off - more, 99, Double.NaN);
+            final Walk w = new Walk(stair, climber, 26.5, GROUND, 24.5, new Journey.Goal(14.5, GROUND + 1, 24.5, 1, "run", area), AT_ONCE);
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 200), more + " outside: " + w.at());
+            assertTrue(w.looks.size() < 4, more + " outside: " + w.looks.size() + " looks");
+        }
+    }
+
     /** Set down outside, beside whom it is after: it goes in, though that leads away from them. */
     @Test
     void fromOutsideItComesInWhereverItsGoalIs() {

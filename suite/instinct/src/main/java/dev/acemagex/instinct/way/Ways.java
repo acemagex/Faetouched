@@ -83,7 +83,7 @@ public final class Ways {
                 final int px = here.x + Here.DX[d] * here.cells;
                 final int pz = here.z + Here.DZ[d] * here.cells;
                 final int ground = here.ground(px, pz, here.y, most);
-                if (ground == Here.NOWHERE || here.y - ground <= here.going.step || !here.clear(px, pz, here.y, here.going.low) || here.leaves(here.middle(px), here.y, here.middle(pz))) continue;
+                if (ground == Here.NOWHERE || here.y - ground <= here.going.step || !here.clear(px, pz, here.y, here.going.low) || here.leaves(here.middle(here.x), here.middle(here.z), here.middle(px), here.y, here.middle(pz))) continue;
                 here.offer(px, ground, pz, ticks);
             }
         }
@@ -191,12 +191,16 @@ public final class Ways {
             final double y0 = here.y;
             final double lift = 4 * (Math.max(y0, ground) + RISE * 16 - (y0 + ground) / 2);
             final int n = (int) Math.ceil(far * 2);
+            double wasX = x0;
+            double wasZ = z0;
             for (int i = 1; i < n; i++) {
                 final double s = (double) i / n;
                 final int height = (int) Math.floor(y0 + (ground - y0) * s + lift * s * (1 - s) + 0.2);
                 final double mx = x0 + (px - here.x) * s;
                 final double mz = z0 + (pz - here.z) * s;
-                if (here.leaves(mx, height, mz) || !here.free(mx, mz, height, high)) return false;
+                if (!here.free(mx, mz, height, high) || here.leaves(wasX, wasZ, mx, height, mz)) return false;
+                wasX = mx;
+                wasZ = mz;
             }
             return true;
         }

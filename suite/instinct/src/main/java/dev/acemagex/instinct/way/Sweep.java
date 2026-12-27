@@ -210,12 +210,13 @@ final class Sweep {
             seen = roof - y;
             if (limbs && !holds(ax + ux * here, az + uz * here, y, ux, uz)) return Double.NaN;
             if (edge != null) {
-                final boolean is = edge.near(ax + ux * here, y / 16.0, az + uz * here);
-                if (in && !is) {
+                final double px = ax + ux * here;
+                final double pz = az + uz * here;
+                if (edge.near(px, y / 16.0, pz)) in = true;
+                else if (in && edge.strays(ax + ux * came, az + uz * came, px, y / 16.0, pz, going.step / 16.0 + HAIR)) {
                     out = true;
                     return Double.NaN;
                 }
-                in = is;
             }
             came = here;
         }
