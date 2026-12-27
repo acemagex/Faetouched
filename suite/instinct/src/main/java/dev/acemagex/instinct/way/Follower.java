@@ -396,7 +396,10 @@ public final class Follower {
         if (feet == Floors.NONE) { // nothing under it: on to where its leg ends, at the pace it has, until it lands
             if (at < 0 || ++air >= FALLS) return asks(Why.LOST);
             if (leg() != null) toward(leg().x1() - x, leg().z1() - z, pace); // in the air nothing slows it
-            jumps = leg() != null && leg().way() instanceof Ways.Jump && y < leg().y1();
+            if (leg() != null && leg().way() instanceof Ways.Jump) {
+                below++;
+                jumps = y < leg().y1();
+            }
             return Now.GOES;
         }
         air = 0;
@@ -415,6 +418,10 @@ public final class Follower {
                 final double aside = Math.hypot(leg.x0() - x, leg.z0() - z);
                 if (aside <= THERE && Math.abs(feet - leg.ground(0)) <= going.step) return crosses(leg, looks);
                 if (aside <= EARLY && returns(x, feet, z, leg)) continue; // a little aside before its move: first to where that begins
+                return wants >= 0 ? waits() : asks(Why.LOST);
+            }
+            if (!leg.way().foot && astray(leg, x, feet, z)) {
+                if (wants < 0 && Math.hypot(leg.x0() - x, leg.z0() - z) <= EARLY && returns(x, feet, z, leg)) continue;
                 return wants >= 0 ? waits() : asks(Why.LOST);
             }
             left = Math.hypot(leg.x1() - x, leg.z1() - z);
@@ -591,6 +598,12 @@ public final class Follower {
         if (legs.isEmpty()) return true;
         final Leg last = legs.get(legs.size() - 1);
         return Math.hypot(last.x1() - x, last.z1() - z) <= 1 && Math.abs(y - last.ground(last.far())) <= going.step;
+    }
+
+    /** Whether it was thrown off the line of a jump or a fall, along which nobody looks at the ground, and cannot go straight to its end from where it is. */
+    private boolean astray(final Leg leg, final double x, final int y, final double z) {
+        final double along = leg.along(x, z);
+        return Math.hypot(leg.x(along) - x, leg.z(along) - z) > THERE && !(straight(x, y, z, leg.x1(), leg.z1(), false) && level(leg, leg.far()));
     }
 
     /** Off an edge: straight to where it lands, all the way down. */

@@ -830,6 +830,66 @@ class JourneyTest {
         assertTrue(w.ticks < 180, w.at());
     }
 
+    /** That land in one cube, with a block in it that has a floor so many sixteenths high and a rim about that: a hopper has 11, a cauldron 4. */
+    private static Floors.Cube rimmed(final Lands.Drawn land, final int bx, final int by, final int bz, final int floor) {
+        final Floors.Maker m = new Floors.Maker();
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+                for (int y = 0; y < 16; y++) {
+                    if ((bx & ~15) + x == bx && (by & ~15) + y == by && (bz & ~15) + z == bz) {
+                        m.add(x, z, y * 16 + floor - 1, y * 16 + floor, Floors.SOLID);
+                        m.add(x, z, y * 16 + floor, y * 16 + 16, Floors.SOLID, 0, 0, 2, 16);
+                        m.add(x, z, y * 16 + floor, y * 16 + 16, Floors.SOLID, 14, 0, 16, 16);
+                        m.add(x, z, y * 16 + floor, y * 16 + 16, Floors.SOLID, 2, 0, 14, 2);
+                        m.add(x, z, y * 16 + floor, y * 16 + 16, Floors.SOLID, 2, 14, 14, 16);
+                    } else if (land.at((bx & ~15) + x, (by & ~15) + y, (bz & ~15) + z) == Floors.SOLID) m.add(x, z, y * 16, y * 16 + 16, Floors.SOLID);
+                }
+            }
+        }
+        return m.done();
+    }
+
+    @Test
+    void ontoTheRimOfAHopperNobodyJumpsOrClimbs() {
+        // it stands right before a ledge; where that is a wall two high, its step is far off
+        final Body climbs = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).step(0.6).way(new Ways.Climb(1.25, 12)).done();
+        for (final Body body : new Body[] {SearchTest.COMMON, climbs}) for (final int high : new int[] {1, 2}) for (final int floor : new int[] {11, 4}) {
+            final Lands.Drawn land = flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + high || high == 2 && x == 23 && z == 40 && y == GROUND ? Floors.SOLID : 9);
+            final Walk w = new Walk(land, body, 14.5, GROUND, 24.5, new Journey.Goal(30.5, GROUND + high, 24.5, 0.5, "run"), AT_ONCE);
+            w.map.set(1, 1, 1, rimmed(land, 23, GROUND, 24, floor));
+            w.real = (x, y, z) -> x == 23 && y == GROUND && z == 24 ? Floors.SOLID : land.at(x, y, z);
+            final String says = (body == climbs ? "climbs" : "jumps") + " before " + high + " with a floor at " + floor + ": ";
+            w.tick();
+            w.tick();
+            final Route r = w.looks.get(0).route();
+            assertTrue(r.found() && r.legs().stream().noneMatch(l -> !l.way().foot && l.x1() == 23.5 && l.z1() == 24.5), says + r.legs());
+            if (body == climbs) continue; // nobody plays that here
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 400), says + w.at());
+            assertEquals(1, w.looks.size(), says);
+        }
+    }
+
+    @Test
+    void thrownOffAJumpOrAFallItGoesBackByNoPit() {
+        // its way goes round the corner of a pit, and then up a ledge, or down one
+        for (final int up : new int[] {1, -1}) for (final double[] by : new double[][] {{-1.5, -1.5}, {-2, -1}, {-2, -2}, {-2.2, -2.5}}) {
+            final Lands.Drawn land = flat((x, y, z) -> {
+                if (x >= 26 && z >= 23) return y < GROUND + up ? Floors.SOLID : Lands.AIR;
+                return z < 24 && x >= 24 && x < 40 && y >= 3 ? Lands.AIR : 9;
+            });
+            final Body body = Body.walker("common", 0.6).pace("walk", 0.11, 1.95).step(0.6).jump(1.25).drop(3).done();
+            final Walk w = new Walk(land, body, 23.5, GROUND, 14.5, new Journey.Goal(34.5, GROUND + up, 24.5, 0.5, "walk"), AT_ONCE);
+            w.trip.yaw = 0;
+            final String name = up > 0 ? "jump" : "drop";
+            while (w.ticks < 300 && (w.journey.at() < 0 || !w.journey.legs().get(w.journey.at()).way().name.equals(name))) w.tick();
+            w.trip.x += by[0];
+            w.trip.z += by[1];
+            for (int i = 0; i < 40 && (i < 3 || !w.trip.stands()); i++) w.trip.tick(w.trip.yaw, 0, 0, 1.95);
+            assertEquals(GROUND, w.trip.y, "it was not thrown off the " + name + ": " + w.at());
+            assertEquals(Journey.Now.ARRIVED, w.until(Journey.Now.ARRIVED, 500), "thrown off the " + name + " by " + by[0] + " " + by[1] + ": " + w.at());
+        }
+    }
+
     @Test
     void whereTheLedgeGrowsBeforeItItGoesAnotherWay() {
         // the ledge ends at z 34, and level ground leads up to it there by a slab
@@ -847,6 +907,10 @@ class JourneyTest {
         final Lands.Drawn told = flat((x, y, z) -> x >= 24 && y == GROUND ? Floors.SOLID : 9);
         final Walk w = new Walk(told, SearchTest.COMMON, 14.5, GROUND, 24.5, new Journey.Goal(34.5, GROUND + 1, 24.5, 0.5, "run"), AT_ONCE);
         w.real = flat((x, y, z) -> x >= 24 && y >= GROUND && y < GROUND + 2 ? Floors.SOLID : 9); // which its map does not know
+        while (w.journey.at() < 0 || !w.journey.legs().get(w.journey.at()).way().name.equals("jump")) w.tick();
+        final int began = w.ticks;
+        while (w.looks.size() < 2 && w.ticks < 500) w.tick();
+        assertTrue(w.ticks - began < 75, "it looks anew only " + (w.ticks - began) + " ticks after it came to the foot of it");
         assertEquals(Journey.Now.NO_WAY, w.until(Journey.Now.NO_WAY, 500), w.at());
         assertTrue(w.looks.size() <= 4 && w.trip.y < GROUND + 1.3, w.at());
     }

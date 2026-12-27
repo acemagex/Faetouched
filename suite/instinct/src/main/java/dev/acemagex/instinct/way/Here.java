@@ -268,10 +268,13 @@ public final class Here {
 
     /**
      * The ground at a place no higher than {@code limit}, if the body can stand on it; {@link #NOWHERE} if not, or if there is
-     * none as deep as {@code down} below. Under water deeper than it wades it can only where it is in such water itself.
+     * none as deep as {@code down} below. Under water deeper than it wades it can only where it is in such water itself. Where a
+     * thing fills only a part of its column it is what the box itself stands on in the middle of the place, as whoever goes there finds it.
      */
     public int ground(final int px, final int pz, final int limit, final int down) {
-        if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null) || !sweep.stands() || limit - sweep.top > down || sweep.sinks() && !sunk) return NOWHERE;
+        if (!sweep.over(px - back, pz - back, px - back + cells - 1, pz - back + cells - 1, limit, down, going.tall, null)) return NOWHERE;
+        if (sweep.parts() && !sweep.under(middle(px), middle(pz), limit, down, going.tall)) return NOWHERE;
+        if (!sweep.stands() || limit - sweep.top > down || sweep.sinks() && !sunk) return NOWHERE;
         return sweep.top;
     }
 
