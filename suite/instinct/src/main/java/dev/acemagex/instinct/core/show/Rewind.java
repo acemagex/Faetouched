@@ -7,10 +7,6 @@ import java.util.Objects;
 /** A {@link Past} held as it was when someone stopped, and the tick of it that they look at: the newest at first. */
 public final class Rewind {
     private static final double SECOND = 20;
-    /** A key held down waits so many ticks, then goes a tick in a tick, and after so many faster. */
-    private static final int WAITS = 7;
-    private static final int FAST = 40;
-    private static final int FASTER = 5;
 
     private final List<Past.Frame> frames;
     private final int stopped;
@@ -23,11 +19,6 @@ public final class Rewind {
         frames = past.frames();
         stopped = past.now();
         at = frames.size() - 1;
-    }
-
-    /** How many ticks a key takes one along in the tick for which it is held down, counted from one. */
-    public static int steps(final int held) {
-        return held == 1 ? 1 : held <= WAITS ? 0 : held <= FAST ? 1 : FASTER;
     }
 
     public List<Past.Frame> frames() {

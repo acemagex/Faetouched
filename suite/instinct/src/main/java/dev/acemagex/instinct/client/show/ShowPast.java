@@ -6,6 +6,7 @@ import dev.acemagex.instinct.core.show.Past;
 import dev.acemagex.instinct.core.show.Pose;
 import dev.acemagex.instinct.core.show.Rewind;
 import dev.acemagex.instinct.core.show.Shot;
+import dev.acemagex.instinct.core.show.Strokes;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -45,6 +46,7 @@ final class ShowPast {
     static final KeyMapping ON = key("on", STOPPED, InputConstants.KEY_RIGHT);
     static final KeyMapping EARLIER = key("earlier", STOPPED, InputConstants.KEY_UP);
     static final KeyMapping LATER = key("later", STOPPED, InputConstants.KEY_DOWN);
+    private static final List<KeyMapping> KEYS = List.of(STOP, BACK, ON, EARLIER, LATER);
     /** Names kept of those who were seen, since the dead have none. */
     private static final int NAMES = 512;
 
@@ -78,7 +80,7 @@ final class ShowPast {
             return size() > NAMES;
         }
     };
-    private final Map<KeyMapping, Integer> held = new HashMap<>();
+    private final Map<KeyMapping, Strokes> strokes = new LinkedHashMap<>();
     private final ShowCost cost = new ShowCost();
     @Nullable private Rewind stopped;
     @Nullable private Then then;
@@ -86,6 +88,7 @@ final class ShowPast {
 
     ShowPast(final ShowClient view) {
         this.view = view;
+        for (final KeyMapping k : KEYS) strokes.put(k, new Strokes());
     }
 
     private static KeyMapping key(final String name, final IKeyConflictContext when, final int code) {
@@ -93,7 +96,7 @@ final class ShowPast {
     }
 
     static void register(final RegisterKeyMappingsEvent e) {
-        for (final KeyMapping k : List.of(STOP, BACK, ON, EARLIER, LATER)) e.register(k);
+        for (final KeyMapping k : KEYS) e.register(k);
     }
 
     // ---- what is kept ----
@@ -199,16 +202,19 @@ final class ShowPast {
         stopped = null;
         then = null;
         isStopped = false;
+        strokes.values().forEach(Strokes::clear);
+    }
+
+    /** A key or a button went down. The game's own count takes in the keyboard's repeating as well. */
+    void press(final InputConstants.Key key) {
+        strokes.forEach((k, s) -> {
+            if (k.isActiveAndMatches(key)) s.press();
+        });
     }
 
     /** @return whether it was stopped or let go on in this tick */
     boolean keys() {
-        final boolean stop = steps(STOP) == 1;
-        final int back = steps(BACK);
-        final int on = steps(ON);
-        final boolean earlier = steps(EARLIER) == 1;
-        final boolean later = steps(LATER) == 1;
-        if (stop) {
+        if (strokes.get(STOP).presses() % 2 == 1) {
             if (stopped != null) go();
             else if (past.isEmpty()) ShowClient.say(Component.translatable("instinct.show.no_past", ShowClient.PIN.getTranslatedKeyMessage()));
             else {
@@ -218,19 +224,10 @@ final class ShowPast {
             return true;
         }
         if (stopped == null) return false;
-        if (on != back) stopped.step(on - back);
-        if (earlier != later) stopped.change(earlier ? -1 : 1, view.last());
+        final int by = strokes.get(ON).along(ON.isDown()) - strokes.get(BACK).along(BACK.isDown());
+        if (by != 0) stopped.step(by);
+        for (int n = strokes.get(EARLIER).presses(); n > 0; n--) stopped.change(-1, view.last());
+        for (int n = strokes.get(LATER).presses(); n > 0; n--) stopped.change(1, view.last());
         return false;
-    }
-
-    /** How far a key takes one in this tick; a press between two ticks counts too. */
-    private int steps(final KeyMapping key) {
-        boolean pressed = false;
-        while (key.consumeClick()) pressed = true;
-        if (!key.isDown()) {
-            held.remove(key);
-            return pressed ? 1 : 0;
-        }
-        return Rewind.steps(held.merge(key, 1, Integer::sum));
     }
 }

@@ -1,4 +1,5 @@
-# Nothing timed: looking back in Instinct's debug view (F8, the arrows), with the shader pack on, and what keeping it takes.
+# Looking back in Instinct's debug view (F8, the arrows), with the shader pack on, what keeping it takes,
+# and what the picture costs in which it stops (sixteen pinned).
 # Creepers have the test creature's mind (instinct.test).
 #   node run.js <label> scenes/instinct-show-past.txt --add <instinct jar> --jvm -Dinstinct.test=true --minutes 12 --quiet 0
 # Read the pictures in shots/, and the lines "To look back" and "look on, at" in latest.log.
@@ -136,38 +137,124 @@ sleep 0.5
 client instinct show off
 cmd kill @e[tag=w]
 cmd fill -8 -60 12 8 -59 22 minecraft:air
-# --- what it takes: the Leshy and six hounds for more than thirty seconds, every layer on
+# --- what it takes: as many as can be pinned, the Leshy and fifteen hounds, for more than thirty seconds, every layer on
 cmd tp @s 0.5 -60 0.5 0 5
 fly off
-client summon faetouched:leshy 0.5 -60 22.5 {Tags:["l"]}
-client summon faetouched:hound 3.5 -60 20.5 {Tags:["a"]}
-client summon faetouched:hound -3.5 -60 20.5 {Tags:["b"]}
-client summon faetouched:hound 6.5 -60 20.5 {Tags:["c"]}
-client summon faetouched:hound -6.5 -60 20.5 {Tags:["d"]}
-client summon faetouched:hound 9.5 -60 20.5 {Tags:["e"]}
-client summon faetouched:hound -9.5 -60 20.5 {Tags:["f"]}
+client summon faetouched:leshy 0.5 -60 24.5 {Tags:["m1"]}
+client summon faetouched:hound -13.5 -60 22.5 {Tags:["m2"]}
+client summon faetouched:hound -11.5 -60 20.5 {Tags:["m3"]}
+client summon faetouched:hound -9.5 -60 22.5 {Tags:["m4"]}
+client summon faetouched:hound -7.5 -60 20.5 {Tags:["m5"]}
+client summon faetouched:hound -5.5 -60 22.5 {Tags:["m6"]}
+client summon faetouched:hound -3.5 -60 20.5 {Tags:["m7"]}
+client summon faetouched:hound -1.5 -60 22.5 {Tags:["m8"]}
+client summon faetouched:hound 0.5 -60 20.5 {Tags:["m9"]}
+client summon faetouched:hound 2.5 -60 22.5 {Tags:["m10"]}
+client summon faetouched:hound 4.5 -60 20.5 {Tags:["m11"]}
+client summon faetouched:hound 6.5 -60 22.5 {Tags:["m12"]}
+client summon faetouched:hound 8.5 -60 20.5 {Tags:["m13"]}
+client summon faetouched:hound 10.5 -60 22.5 {Tags:["m14"]}
+client summon faetouched:hound 12.5 -60 20.5 {Tags:["m15"]}
+client summon faetouched:hound 14.5 -60 22.5 {Tags:["m16"]}
 sleep 3
-client instinct show pin @e[tag=l,limit=1]
-client instinct show pin @e[tag=a,limit=1]
-client instinct show pin @e[tag=b,limit=1]
-client instinct show pin @e[tag=c,limit=1]
-client instinct show pin @e[tag=d,limit=1]
-client instinct show pin @e[tag=e,limit=1]
-client instinct show pin @e[tag=f,limit=1]
+client instinct show pin @e[tag=m1,limit=1]
+client instinct show pin @e[tag=m2,limit=1]
+client instinct show pin @e[tag=m3,limit=1]
+client instinct show pin @e[tag=m4,limit=1]
+client instinct show pin @e[tag=m5,limit=1]
+client instinct show pin @e[tag=m6,limit=1]
+client instinct show pin @e[tag=m7,limit=1]
+client instinct show pin @e[tag=m8,limit=1]
+client instinct show pin @e[tag=m9,limit=1]
+client instinct show pin @e[tag=m10,limit=1]
+client instinct show pin @e[tag=m11,limit=1]
+client instinct show pin @e[tag=m12,limit=1]
+client instinct show pin @e[tag=m13,limit=1]
+client instinct show pin @e[tag=m14,limit=1]
+client instinct show pin @e[tag=m15,limit=1]
+client instinct show pin @e[tag=m16,limit=1]
 cmd gamemode survival @s
-sleep 33
+sleep 34
 client instinct show cost
 sleep 1
+# the pictures in which it stops and goes on: phases stopping and going in frames.bin, beside live and held
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase -
 key 297
 sleep 0.5
 key 265
 sleep 1
-shot 20-seven-stopped
+shot 20-sixteen-stopped
 client instinct show cost
 sleep 1
 key 297
+sleep 1
+shot 21-live-again
 client instinct show off
 sleep 1
+shot 22-all-off
 client instinct show cost
 sleep 1
+key 297
+sleep 0.5
+shot 23-nothing-kept
 quit

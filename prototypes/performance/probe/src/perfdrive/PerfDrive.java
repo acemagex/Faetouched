@@ -496,6 +496,7 @@ public class PerfDrive {
             case "screen" -> {
                 switch (rest) {
                     case "inventory" -> mc.setScreen(new InventoryScreen(mc.player));
+                    case "chat" -> mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
                     case "close" -> mc.setScreen(null);
                     default -> LOG.error("STEP FAILED unknown screen {}", rest);
                 }
@@ -505,6 +506,8 @@ public class PerfDrive {
                 mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_PRESS, 0);
                 mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_RELEASE, 0);
             }
+            case "press" -> mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_PRESS, 0); // press <GLFW number>: held down until release
+            case "release" -> mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_RELEASE, 0);
             case "f3" -> { // f3 on|off: the debug screen, for a picture of what mods write there
                 if (mc.getDebugOverlay().showDebugScreen() != rest.equals("on")) mc.getDebugOverlay().toggleOverlay();
             }

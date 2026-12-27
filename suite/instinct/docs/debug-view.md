@@ -80,7 +80,7 @@ Over the keys stands how long ago the tick was when you stopped, a line of all t
 - **Outlines move with every tick, and what it thought every fourth,** as it was sent. So a change can have come up to four ticks before the tick that shows it. Two changes between two looks are one mark; the panel's last changes list both.
 - **Only what was shown is kept.** A layer that was off then has nothing to show; one that you switch off hides its part of the past too.
 - **It goes on being kept while you look back,** so stopping again reaches right up to that moment.
-- **One that died or left can still be looked back at** until its 30 seconds are over. When you let go of the last one yourself, or with `/instinct show off`, all of it is thrown away at once, as when you leave the world or change dimension.
+- **One that died or left can still be looked back at** until its 30 seconds are over. The mark of its death says that its mind ended; what it thought last stands a tick before. When you let go of the last one yourself, or with `/instinct show off`, all of it is thrown away at once, as when you leave the world or change dimension.
 
 What is older or finer than that is in the log: `/instinct log` keeps it, and [the command line](../README.md#the-command-line) reads it.
 
@@ -101,7 +101,7 @@ A fact asked for is a fact read: the read looks at the world and may be remember
 - A search can look at 20,000 places. 4,096 are kept at the most, each as one number of 4 bytes, and 512 more go out with each look (2 KB). Where it can stand is worked out once a second, for one creature in a tick, 1,024 places at the most, and goes out only when it changed. A way has 64 points at the most.
 - **To add a part or a kind of route,** give it the next number. A client passes over a part it does not know, by its length.
 - **A `Shot` never changes once made,** and times in it are the mind's own ticks, so keeping a row of them is enough to look back: the server does nothing for that and does not know of it (`core.show.Past`, `client.show.ShowPast`).
-- What is kept to look back shares every part that did not change. It takes 8 MB at the most, by its own count, and as much again while you look back; the oldest ticks go first. Tried without a game with a creature as large as the Leshy: seven pinned take about 2 MB for the 30 seconds and sixteen 5 MB. Sixteen that search for a way without an end fill the 8 MB with 10 seconds. The count was never less than what Java's memory grew by.
+- What is kept to look back shares every part that did not change. It takes 8 MB at the most, by its own count, and as much again while you look back; the oldest ticks go first. Tried without a game with a creature as large as the Leshy: seven pinned take about 2 MB for the 30 seconds and sixteen 5 MB. Sixteen that search for a way without an end fill the 8 MB with 10 seconds. The count was never less than what Java's memory grew by. In the pack 30 seconds of the Leshy and fifteen hounds took 2.6 to 3.4 MB, and 23 seconds of the Leshy alone 0.23 MB.
 - While nobody looks on, the server's tick asks one map whether it is empty, and no mind notes anything.
 
 ## Drawing
@@ -128,3 +128,5 @@ What drawing takes of a player's frames, measured on 2026-12-27 in the same pack
 | The worst: seven pinned with every layer on, each after a search over all the land it could come to (one round) | about 0.5 ms | 0.16 ms, and 0.22 ms while the searches came in, at worst 0.5 ms |
 
 Looking on at those seven took 0.11 ms of a server tick, at worst 1.3 ms, and sent 880 bytes in a tick, at most 6.7 KB. `/instinct show cost` tells both of the last 200 ticks and frames.
+
+To look back, measured on 2026-12-27 in the same pack (`prototypes/performance/scenes/instinct-show-past.txt`, one run): keeping it takes 0.04 to 0.05 ms of a tick of the player's own game, at worst 0.23 ms, with one pinned as with sixteen. With sixteen and all 30 seconds kept, stopping made no late picture: the longest around six stops took 13.3 ms, against 20.4 ms while it ran live. None of those searched for a way.

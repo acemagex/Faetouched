@@ -10,6 +10,7 @@ import dev.acemagex.instinct.core.show.Past;
 import dev.acemagex.instinct.core.show.Pose;
 import dev.acemagex.instinct.core.show.Rewind;
 import dev.acemagex.instinct.core.show.Shot;
+import dev.acemagex.instinct.core.show.Strokes;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -150,12 +151,50 @@ class PastTest {
     /** A press is one tick; held it waits, goes as the game goes, and then faster. */
     @Test
     void aKeyHeldDownGoesOn() {
-        assertEquals(1, Rewind.steps(1));
-        int gone = 0;
-        for (int held = 1; held <= 20; held++) gone += Rewind.steps(held);
+        final Strokes s = new Strokes();
+        s.press();
+        int gone = s.along(true);
+        assertEquals(1, gone);
+        for (int held = 2; held <= 20; held++) gone += s.along(true);
         assertEquals(14, gone);
-        for (int held = 21; held <= 160; held++) gone += Rewind.steps(held);
+        for (int held = 21; held <= 160; held++) gone += s.along(true);
         assertTrue(gone > Past.TICKS, "all of it in eight seconds: " + gone);
+        assertEquals(0, s.along(false));
+    }
+
+    /** Pressed again before a tick saw it let go, or twice within one: each counts, and none of it is holding. */
+    @Test
+    void everyPressCounts() {
+        final Strokes s = new Strokes();
+        for (int i = 0; i < 30; i++) {
+            s.press();
+            assertEquals(1, s.along(true), "press " + i);
+        }
+        s.press();
+        s.press();
+        assertEquals(2, s.along(false));
+        assertEquals(0, s.along(false));
+    }
+
+    /** One that stops the view or goes to a change does so once, however long it is held. */
+    @Test
+    void holdingIsOnePress() {
+        final Strokes s = new Strokes();
+        s.press();
+        assertEquals(1, s.presses());
+        for (int i = 0; i < 60; i++) assertEquals(0, s.presses());
+    }
+
+    /** The game still takes it for held, since the release never came to it: it goes nowhere until it is pressed anew. */
+    @Test
+    void aKeyThatSticksDoesNothing() {
+        final Strokes s = new Strokes();
+        s.press();
+        for (int i = 0; i < 20; i++) s.along(true);
+        s.clear();
+        for (int i = 0; i < 60; i++) assertEquals(0, s.along(true), "tick " + i);
+        s.press();
+        assertEquals(1, s.along(true));
     }
 
     /**
@@ -194,7 +233,7 @@ class PastTest {
     void itHasItsWords() throws IOException {
         try (InputStream in = PastTest.class.getResourceAsStream("/assets/instinct/lang/en_us.json")) {
             final Map<?, ?> lang = (Map<?, ?>) Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-            for (final String w : List.of("ago", "change", "unchanged", "before_changes", "is_gone", "keys", "keeps", "keeps_nothing", "drew", "drew_nothing", "no_past", "left")) assertTrue(lang.containsKey("instinct.show." + w), w);
+            for (final String w : List.of("ago", "change", "unchanged", "before_changes", "is_gone", "ended", "state", "ticks", "ticks.one", "keys", "keeps", "keeps_nothing", "drew", "drew_nothing", "no_past", "left")) assertTrue(lang.containsKey("instinct.show." + w), w);
             for (final String w : List.of("pin", "stop", "back", "on", "earlier", "later")) assertTrue(lang.containsKey("key.instinct.show." + w), w);
         }
     }

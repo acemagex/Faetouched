@@ -36,6 +36,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -92,6 +93,12 @@ public final class ShowClient implements ShowNet.Client {
         });
         bus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Instinct.MOD_ID, "show"), text::render));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
+        NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> {
+            if (e.getAction() == InputConstants.PRESS) past.press(InputConstants.getKey(e.getKey(), e.getScanCode()));
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Post.class, e -> {
+            if (e.getAction() == InputConstants.PRESS) past.press(InputConstants.Type.MOUSE.getOrCreate(e.getButton()));
+        });
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> lines.frame());
         // before Heddle, which clears the depth at the same stage
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, RenderLevelStageEvent.class, lines::render);
@@ -260,7 +267,7 @@ public final class ShowClient implements ShowNet.Client {
             pins.add(creature);
             shots.remove(creature); // what is known of it as one near is told anew
             anew++;
-            focus = creature;
+            if (past.stopped() == null) focus = creature; // else it was not known of then
             say(Component.translatable("instinct.show.pinned", name));
         }
     }

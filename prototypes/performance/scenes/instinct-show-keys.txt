@@ -1,0 +1,238 @@
+# The keys of Instinct's debug view while it looks back, held and pressed fast, and what a stop costs with sixteen that have searched.
+# Creepers have the test creature's mind (instinct.test).
+#   node run.js <label> scenes/instinct-show-keys.txt --add <instinct jar> --jvm -Dinstinct.test=true --minutes 8 --quiet 0
+# Each picture's name says what the bar has to say. Phases live, stopping, held and going in frames.bin.
+# Keys: 297 F8, 263 left, 262 right, 265 up, 264 down.
+flat show_keys
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule mobGriefing false
+cmd time set 5000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd tp @s 0.5 -48 -2.5 0 38
+fly on
+shaders on
+settle 60
+sleep 10
+cmd fill -8 -60 12 8 -59 12 minecraft:stone_bricks
+cmd fill -8 -60 12 -8 -59 22 minecraft:stone_bricks
+cmd fill 8 -60 12 8 -59 22 minecraft:stone_bricks
+client instinct show search
+client instinct show ground
+client summon minecraft:creeper -13.5 -60 30.5 {Tags:["w1"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -11.5 -60 30.5 {Tags:["w2"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -9.5 -60 30.5 {Tags:["w3"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -7.5 -60 30.5 {Tags:["w4"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -5.5 -60 30.5 {Tags:["w5"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -3.5 -60 30.5 {Tags:["w6"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper -1.5 -60 30.5 {Tags:["w7"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 0.5 -60 30.5 {Tags:["w8"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 2.5 -60 30.5 {Tags:["w9"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 4.5 -60 30.5 {Tags:["w10"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 6.5 -60 30.5 {Tags:["w11"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 8.5 -60 30.5 {Tags:["w12"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 10.5 -60 30.5 {Tags:["w13"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 12.5 -60 30.5 {Tags:["w14"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 14.5 -60 30.5 {Tags:["w15"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+client summon minecraft:creeper 16.5 -60 30.5 {Tags:["w16"],attributes:[{id:"minecraft:generic.step_height",base:1.0}]}
+sleep 2
+client instinct show pin @e[tag=w1,limit=1]
+sleep 1
+client instinct call @e[tag=w1,limit=1]
+sleep 4
+# F8 held for a second and a half stops it once
+press 297
+wait 30
+release 297
+wait 5
+shot 01-stopped-0.00-ago
+# left held for 27 ticks: 1 + 20
+press 263
+wait 27
+release 263
+wait 5
+shot 02-about-1.05-ago
+# right held for 12 ticks: 1 + 5
+press 262
+wait 12
+release 262
+wait 5
+shot 02b-about-0.30-less
+press 265
+wait 30
+release 265
+wait 5
+shot 03-change-1-of-1
+press 264
+wait 30
+release 264
+wait 5
+shot 03b-0.00-ago
+# let go of left only after F8: at the next stop it must not run
+press 263
+wait 12
+key 297
+wait 5
+release 263
+wait 5
+key 297
+wait 60
+shot 04-stopped-0.00-ago
+# three presses at once
+key 263
+key 263
+key 263
+wait 5
+shot 05-stopped-0.15-ago
+# with the inventory or the chat open none of the keys does anything
+screen inventory
+wait 5
+key 263
+key 265
+press 263
+wait 20
+release 263
+key 262
+key 264
+key 297
+wait 5
+shot 05b-inventory-0.15-ago
+screen close
+wait 5
+screen chat
+wait 5
+key 263
+key 265
+press 263
+wait 20
+release 263
+key 262
+key 264
+key 297
+wait 5
+shot 05c-chat-0.15-ago
+screen close
+wait 20
+shot 05d-closed-0.15-ago
+# pinning another while it is stopped: the bar still speaks of the first
+client instinct show pin @e[tag=w16,limit=1]
+wait 10
+shot 06-same-as-05
+key 297
+wait 10
+shot 07-live
+# sixteen that search at once
+client instinct show pin @e[tag=w2,limit=1]
+client instinct show pin @e[tag=w3,limit=1]
+client instinct show pin @e[tag=w4,limit=1]
+client instinct show pin @e[tag=w5,limit=1]
+client instinct show pin @e[tag=w6,limit=1]
+client instinct show pin @e[tag=w7,limit=1]
+client instinct show pin @e[tag=w8,limit=1]
+client instinct show pin @e[tag=w9,limit=1]
+client instinct show pin @e[tag=w10,limit=1]
+client instinct show pin @e[tag=w11,limit=1]
+client instinct show pin @e[tag=w12,limit=1]
+client instinct show pin @e[tag=w13,limit=1]
+client instinct show pin @e[tag=w14,limit=1]
+client instinct show pin @e[tag=w15,limit=1]
+client instinct call @e[tag=w2,limit=1]
+client instinct call @e[tag=w3,limit=1]
+client instinct call @e[tag=w4,limit=1]
+client instinct call @e[tag=w5,limit=1]
+client instinct call @e[tag=w6,limit=1]
+client instinct call @e[tag=w7,limit=1]
+client instinct call @e[tag=w8,limit=1]
+client instinct call @e[tag=w9,limit=1]
+client instinct call @e[tag=w10,limit=1]
+client instinct call @e[tag=w11,limit=1]
+client instinct call @e[tag=w12,limit=1]
+client instinct call @e[tag=w13,limit=1]
+client instinct call @e[tag=w14,limit=1]
+client instinct call @e[tag=w15,limit=1]
+client instinct call @e[tag=w16,limit=1]
+sleep 8
+client instinct show cost
+sleep 1
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase live
+wait 20
+phase stopping
+key 297
+wait 6
+phase held
+wait 20
+phase going
+key 297
+wait 6
+phase -
+key 297
+wait 10
+phase jumping
+key 265
+wait 6
+phase jumped
+wait 20
+phase back
+key 264
+wait 6
+phase -
+shot 08-sixteen
+client instinct show cost
+sleep 1
+client instinct show off
+sleep 1
+shot 09-all-off
+quit

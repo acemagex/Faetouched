@@ -107,13 +107,13 @@ final class ShowText {
         final Moment is = view.moment();
         bar(mc);
         final Shot shot = is.shots().get(view.focus());
-        if (shot == null || shot.now() == null || is.pose(view.focus(), 1) == null || !view.shows(Layer.CHOICES)) return;
+        if (shot == null || shot.now() == null || shot.now().state() == null || is.pose(view.focus(), 1) == null || !view.shows(Layer.CHOICES)) return;
         final Sheet sheet = view.sheet(shot);
         if (sheet == null) return;
         final int t = (int) (is.time() - shot.now().clock());
         final List<MutableComponent> text = new ArrayList<>();
         final List<Integer> indents = new ArrayList<>();
-        text.add(coloured(name(mc.level, view.focus()) + ": " + I18n.get("instinct.show.state", shot.now().state(), Math.max(0, t - shot.now().since())), HEAD).withStyle(ChatFormatting.BOLD));
+        text.add(coloured(name(mc.level, view.focus()) + ": " + I18n.get("instinct.show.state", shot.now().state(), many("ticks", Math.max(0, t - shot.now().since()))), HEAD).withStyle(ChatFormatting.BOLD));
         indents.add(0);
         for (final Choices.Line l : Choices.of(sheet, shot, t, new Words(mc.level, view.past))) {
             final MutableComponent c = Component.empty();
@@ -222,7 +222,7 @@ final class ShowText {
         else {
             final Shot s = r.frames().get(r.changes(creature).get(last)).shots().get(creature);
             final Shot.Now n = s == null ? null : s.now();
-            final String came = n == null ? I18n.get("instinct.show.is_gone") : n.still() != null ? I18n.get("instinct.show.stands_still", n.still()) : String.valueOf(n.state());
+            final String came = n == null ? I18n.get("instinct.show.is_gone") : n.still() != null ? I18n.get("instinct.show.stands_still", n.still()) : n.state() == null ? I18n.get("instinct.show.ended") : n.state();
             text.add(coloured(I18n.get("instinct.show.change", last + 1, marks.size(), who, came), HEAD).getVisualOrderText());
             if (n != null && n.still() == null && n.why() != null) {
                 final List<FormattedCharSequence> why = mc.font.split(coloured(I18n.get("instinct.show.because", named(mc.level, n.why())), PLAIN), BAR - 8);
@@ -396,7 +396,7 @@ final class ShowText {
     private List<FormattedCharSequence> mind(final Minecraft mc, final Moment is, final Shot.Now now, final boolean pinned) {
         final List<FormattedCharSequence> out = new ArrayList<>();
         if (now.still() != null) out.add(coloured(now.still().equals(Shot.RISES) ? I18n.get("instinct.show.rises") : I18n.get("instinct.show.stands_still", now.still()), BAD).getVisualOrderText());
-        if (now.state() != null) out.add(coloured(I18n.get("instinct.show.state", now.state(), Math.max(0, is.time() - now.clock() - now.since())), HEAD).getVisualOrderText());
+        if (now.state() != null) out.add(coloured(I18n.get("instinct.show.state", now.state(), many("ticks", (int) Math.max(0, is.time() - now.clock() - now.since()))), HEAD).getVisualOrderText());
         if (pinned && now.why() != null) {
             final List<FormattedCharSequence> why = mc.font.split(coloured(I18n.get("instinct.show.because", named(mc.level, now.why())), PLAIN), LABEL);
             out.addAll(why.subList(0, Math.min(3, why.size())));
