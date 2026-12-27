@@ -117,6 +117,7 @@ It proves or breaks the door before any mod is written. The kit is there: [proto
 
 - **One door for both:** the `true` door above. The author can begin with this route and add the potion later.
 - **A trap there** (read: `ScaleUtils`): IP notes its own factor of 16 on the player. If a shrinking potion ends inside the room, that factor is left over and the player stands there as a giant. The effect must last until they are out, or both must be undone together.
+- **What goes with being tiny must follow the size** (the other study's point): the door changes only the body's size. A potion that sets a fixed slow walk, low step and small jump would leave a player of normal size inside the room still slow. Those must be worked out anew from the size each time it changes, the camera's mend too.
 - **One build for both:** a room saved for this dimension, shrunk 16 to 1, is a miniature of itself for the normal world, for instance a model of the dungeon at its entrance.
 - **A tiny player before the hole** needs that study's mend for seeing through walls close by.
 
