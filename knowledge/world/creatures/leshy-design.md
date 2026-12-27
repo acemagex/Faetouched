@@ -67,7 +67,7 @@ relates_to:
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh where it last stood well, or at home if that is blocked.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
 - **Leaps by itself** where its way leads over a leap, because walking is cut short or takes longer, hunting or called: out of its sprint with the edge in reach, else from standing. For 5 seconds it does not land where it last leapt from.
-- **Climbs by itself** a ledge two or three blocks up, with its hands, where its way leads over it, hunting or called: it comes up to the ledge, turns square to it, and is up in two to three seconds. A ledge four to six blocks up it leaps, and one of two or three out of a full sprint too, which happens where it comes from far at a slant.
+- **Climbs by itself** a ledge two or three blocks up, with its hands, where its way leads over it, hunting or called: it comes up to the ledge, turns square to it, and is up in two to three seconds. A ledge four or five blocks up it leaps, from two to five blocks before it, and one of two or three out of a full sprint too, which happens where it comes from far at a slant.
 - **Deep water** it goes round, and out of water it is pushed into it comes on foot, by the nearest shore. Whoever is at the bottom of a deep pond it doesn't reach. It does not swim.
 
 ## Its Own Way (Built)
@@ -89,7 +89,7 @@ Measured on 2026-12-27 on the author's stored test land (`prototypes/way-finding
 | Hunting, its own, old rules | 12 of 13 | 59.8 | 0 | 3 | 0.208 | 3.9 |
 | Hunting, its own, new rules | 12 of 13 | 46.9 | 0 | 0 | 0.216 | 4.1 |
 
-The times a tick are rough: the same thing measured twice that day differed by 19 to 29 %. The dearest tick of the called trips is firmer: with the game's way it fell on the same trip both times. No run reaches the goal at the bottom of a pond.
+The times a tick are rough: the same thing measured twice that day differed by 19 to 29 %. The dearest tick of the called trips is firmer: with the game's way it fell on the same trip both times. No run reaches the goal at the bottom of a pond. For leaps up a ledge it needs Instinct 0.26.1, which finds the same ways on this land: none of the trips has such a ledge.
 
 ## Leap System (Built)
 
@@ -112,7 +112,7 @@ The times a tick are rough: the same thing measured twice that day differed by 1
 ## Open Questions
 
 - Drops, sound design (author-owned), remaining fight moves, and final world/biome placement rules.
-- Leaps up from open ground before a rise, which its way never plans: it looks for one only where walking is cut short.
+- A ledge six blocks up: its leap script could play it (`up: 6`), but `way` in its body file says 5, as it was measured, so its way never leads up one.
 
 ## Sources
 

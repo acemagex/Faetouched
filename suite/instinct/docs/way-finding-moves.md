@@ -19,7 +19,7 @@ A creature whose body file has a `way` ([going by it](way-finding-walk.md)) leap
 
 **A jump up a ledge is no such move:** a creature with a small stride [does it by itself](way-finding-walk.md#how-it-is-moved), and nobody is asked.
 
-**No creature of the pack goes by this;** the rows' test creature does.
+**Of the pack's creatures the Leshy goes by this** ([its own way](../../../knowledge/world/creatures/leshy-design.md#its-own-way-built)), and so does the rows' test creature.
 
 ## What the body file says
 
