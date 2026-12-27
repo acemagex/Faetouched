@@ -1,7 +1,6 @@
 package dev.acemagex.instinct.way;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -17,16 +16,12 @@ final class Joins {
     private static final double PART = 4;
     /** Lines it looks at in all before it gives up. A placeholder. */
     private static final int MOST = 96;
-    /** A straight line that takes so many times as long as open ground would is left to a search: there may be a quicker way round. */
-    private static final double SLOW = 1.25;
 
     private final Sweep sweep;
     private final Consumer<int[]> give;
     private final List<Leg> way;
     private final List<double[]> trail;
     private int lines;
-    /** Ticks that the last line takes. */
-    private double took;
 
     /**
      * @param give  puts a cube that is missing into the map: x, y and z, in cubes
@@ -61,14 +56,6 @@ final class Joins {
         return out;
     }
 
-    /** Straight to a point near by, or null where that cannot be gone, comes to another floor, or takes long. */
-    List<Leg> straight(final double x, final double y, final double z, final double toX, final double toY, final double toZ) {
-        if (!goes(x, (int) Math.round(y * Floors.BLOCK), z, toX, toZ) || Math.abs(sweep.y / 16.0 - toY) >= Search.LEVEL || took > SLOW * Math.hypot(toX - x, toZ - z) / sweep.going.speed) return null;
-        final List<Leg> out = new ArrayList<>();
-        sweep.legs(x, z, toX, toZ, out);
-        return out;
-    }
-
     /** Straight over to the way, the farthest point of it first; then the rest of it. */
     private boolean meets(final double px, final int py, final double pz, final List<Leg> out) {
         if (way.isEmpty()) return Math.hypot(trail.get(0)[0] - px, trail.get(0)[1] - pz) < PART / 8; // it was there as the look began
@@ -89,7 +76,7 @@ final class Joins {
             final double s = spots.get(k)[1];
             if (Math.hypot(l.x(s) - px, l.z(s) - pz) > NEAR || !goes(px, py, pz, l.x(s), l.z(s)) || sweep.y != l.ground(s)) continue;
             sweep.legs(px, pz, l.x(s), l.z(s), out);
-            final Leg rest = rest(l, s);
+            final Leg rest = l.from(s);
             if (rest != null) out.add(rest);
             out.addAll(way.subList((int) spots.get(k)[0] + 1, way.size()));
             return true;
@@ -101,18 +88,9 @@ final class Joins {
         while (lines++ < MOST) {
             sweep.wants = -1;
             final double t = sweep.go(px, pz, py, toX, toZ, true);
-            took = t;
             if (sweep.wants < 0) return !Double.isNaN(t);
             give.accept(new int[] {sweep.land.cubeX(sweep.wants), sweep.land.cubeY(sweep.wants), sweep.land.cubeZ(sweep.wants)});
         }
         return false;
-    }
-
-    /** What is left of a leg from a point on, which is one where its ground was looked at; null at its end. */
-    private static Leg rest(final Leg l, final double along) {
-        final int last = l.under().length - 1;
-        final int from = l.far() < 1e-6 ? last : (int) Math.round(along / l.far() * last);
-        if (from >= last) return null;
-        return from == 0 ? l : new Leg(l.way(), l.x(along), l.ground(along) / 16.0, l.z(along), l.x1(), l.y1(), l.z1(), l.pace(), l.ticks() * (1 - along / l.far()), l.room(), Arrays.copyOfRange(l.under(), from, last + 1));
     }
 }

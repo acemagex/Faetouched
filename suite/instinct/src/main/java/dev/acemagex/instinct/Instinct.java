@@ -6,6 +6,7 @@ import dev.acemagex.instinct.world.InstinctCommands;
 import dev.acemagex.instinct.world.Kept;
 import dev.acemagex.instinct.world.Look;
 import dev.acemagex.instinct.world.Minds;
+import dev.acemagex.instinct.world.Settings;
 import dev.acemagex.instinct.world.TestPack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -37,6 +38,7 @@ public final class Instinct {
 
     public Instinct(final IEventBus bus, final ModContainer container) {
         ATTACHMENTS.register(bus);
+        Settings.register(container);
         final Minds minds = new Minds(KEPT, LOOK);
         InstinctApi.set(minds.hands());
         minds.register(NeoForge.EVENT_BUS);

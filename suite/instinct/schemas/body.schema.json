@@ -43,7 +43,10 @@
         "turn": { "type": "number", "exclusiveMinimum": 0, "description": "Degrees it turns in a tick; left out, by its size and its fastest pace." },
         "length": { "type": "number", "exclusiveMinimum": 0, "description": "Its length in blocks where that is more than its width: it turns the wider for it." },
         "drop": { "type": "number", "minimum": 0, "description": "How many blocks it goes down off an edge; left out, 3." },
-        "wade": { "type": "number", "minimum": 0, "description": "How deep it goes into water, in blocks; left out, a little over half its height." }
+        "wade": { "type": "number", "minimum": 0, "description": "How deep it goes into water, in blocks; left out, a little over half its height." },
+        "precision": { "type": "number", "minimum": 0, "maximum": 1, "description": "How good a way it looks for: 1 for the best there is, 0 for soon any that will do; left out, 0.75." },
+        "search": { "type": "number", "minimum": 100, "maximum": 100000, "description": "Places it looks at before it is content with the nearest that it came to; about two thousand cost a millisecond. Left out, 20000." },
+        "eager": { "type": "number", "minimum": 0, "maximum": 1, "description": "How soon it goes after a goal that moves: 1 for at once, 0 only once that is far off; left out, 0.5." }
       }
     },
     "clips": {

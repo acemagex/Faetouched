@@ -19,15 +19,15 @@ relates_to:
 
 # What Way-finding Costs
 
-[Way-finding](way-finding.md) on the game's own blocks, on a server with Heddle and Instinct alone. **No creature of the pack uses it yet:** only one [whose body file asks for it](way-finding-walk.md) would, the test rows and `/instinct test way-cost`. The figures are of 2026-12-26: those for a cube and for one search from two runs with nothing else running on the computer, those for kept land and for forty at once from two later ones, beside which other work may have run.
+[Way-finding](way-finding.md) on the game's own blocks, on a server with Heddle and Instinct alone. **No creature of the pack uses it yet:** only one [whose body file asks for it](way-finding-walk.md) would, the test rows and `/instinct test way-cost`. The figures are of 2026-12-26, for bodies with `precision` as shipped: those for a cube from two runs with nothing else running on the computer, all others from two later ones, beside which other work ran.
 
 ## What it says
 
-- **The search costs more than the land.** Over 70 blocks the making of cubes is a sixth of the Leshy's time, and a third of a humanoid's or a hound's. Over 20 blocks it is a third to a half.
-- **Keep the cubes all the same:** over land whose cubes are there already, common creatures need a quarter to two fifths fewer ticks.
-- **One sum for all creatures beats a small one for each.** Forty that ask at once share 1 ms of a tick and have their answers within 73 ticks. With 0.03 ms each, the last waited up to 251 ticks, and a tick took more: up to 1.7 ms.
-- **0.03 ms is about one cube,** so the first cube it needs uses up so small a share, or overruns it.
-- **The long waits are searches that find nothing.** They mostly look at two to six times as many places as those that find a way.
+- **One creature alone has its answer after a tick or two** where a way is there. Over 70 blocks that is 10 ticks at the most for a humanoid or a hound, and 4 on average for the Leshy.
+- **The long waits are searches that find nothing.** They take 3 to 12 times as long as those that find a way, and the Leshy's over 20 blocks forty times.
+- **Forty that ask at once** share the same millisecond of a tick and have their answers within 65 ticks.
+- **For a humanoid or a hound the land costs about as much as the search:** the making of cubes is a third to three fifths of both where a way is there. Over 70 blocks it is a fifth for the Leshy.
+- **So the cubes are kept:** over land whose cubes are there already a look takes a fifth less time for the Leshy, and half for the others.
 
 ## Making a cube
 
@@ -51,23 +51,23 @@ A cube is 16 blocks each way. Air and solid rock share one ready-made cube, and 
 
 ## One search
 
-It begins with an empty map. Milliseconds in all, and the ticks they take with 0.3 ms of a tick for the Leshy and 0.03 for the others: the mean, and in brackets the longest.
+It begins with an empty map, and nobody else asks. Milliseconds in all, and the ticks they take with [1 ms of a tick](#one-sum-for-all): the mean, and in brackets the longest.
 
 | Body, blocks to go | with a way: search | cubes | ticks | with none: search | cubes | ticks |
 |---|---|---|---|---|---|---|
-| Leshy, 20 | 0.49 (13.6) | 0.22 | 3 (52) | 7.99 (30.5) | 0.82 | 29 (106) |
-| Leshy, 40 | 1.75 (24.9) | 0.43 | 8 (86) | 11.50 (43.5) | 1.12 | 42 (151) |
-| Leshy, 70 | 4.59 (33.8) | 0.87 | 18 (118) | 25.77 (76.9) | 2.13 | 91 (264) |
-| Humanoid, 20 | 0.27 (4.1) | 0.24 | 13 (157) | 0.66 (6.7) | 0.32 | 27 (230) |
-| Humanoid, 40 | 0.41 (1.9) | 0.31 | 19 (79) | 1.93 (9.0) | 0.60 | 71 (317) |
-| Humanoid, 70 | 1.39 (8.3) | 0.72 | 57 (293) | 3.99 (14.9) | 1.15 | 144 (514) |
-| Hound, 20 | 0.38 (5.1) | 0.22 | 16 (173) | 1.77 (9.8) | 0.55 | 64 (324) |
-| Hound, 40 | 1.40 (31.4) | 0.43 | 50 (873) | 2.96 (9.8) | 0.69 | 102 (308) |
-| Hound, 70 | 1.13 (5.0) | 0.56 | 46 (175) | 4.79 (14.7) | 1.10 | 163 (456) |
+| Leshy, 20 | 0.23 (3.0) | 0.22 | 1 (4) | 9.79 (44.4) | 1.11 | 11 (47) |
+| Leshy, 40 | 1.34 (28.0) | 0.38 | 2 (30) | 14.22 (44.3) | 2.03 | 16 (48) |
+| Leshy, 70 | 3.15 (34.7) | 0.76 | 4 (38) | 26.87 (91.4) | 2.41 | 29 (96) |
+| Humanoid, 20 | 0.19 (3.8) | 0.22 | 1 (6) | 0.53 (6.9) | 0.30 | 1 (9) |
+| Humanoid, 40 | 0.21 (1.8) | 0.30 | 1 (3) | 1.68 (6.5) | 0.59 | 3 (9) |
+| Humanoid, 70 | 0.89 (6.1) | 0.68 | 2 (10) | 3.96 (12.4) | 1.36 | 6 (17) |
+| Hound, 20 | 0.30 (6.2) | 0.23 | 1 (8) | 3.06 (12.4) | 0.97 | 5 (16) |
+| Hound, 40 | 1.07 (12.6) | 0.45 | 2 (16) | 3.86 (11.7) | 0.98 | 5 (14) |
+| Hound, 70 | 0.47 (5.1) | 0.45 | 1 (7) | 5.52 (14.3) | 1.41 | 7 (18) |
 
-- **Beside the drawn lands** ([figures](way-finding.md)) the Leshy's search over 70 blocks takes about 1.9 ms on open ground, hills and by a river, twice as long as on drawn hills, and 7 to 10 ms in a village, a dark forest or bamboo.
-- **The longest for a common creature** was a hound's in a village: 13,000 places for a goal 40 blocks away.
-- **The longest tick** is 0.49 ms with 0.3 ms given, and 0.32 ms with 0.03 given, but for two of 3.0 and 3.5 ms in which Java cleared its memory.
+- **By land** the Leshy's search over 70 blocks takes about 1 ms on open ground, hills and by a river, 2 in a dark forest, 6 in a village and 10 in bamboo.
+- **The longest for a common creature** was a hound's in a village: 11,000 places and 12.6 ms for a goal 40 blocks away.
+- **The longest tick** of nine in ten groups of searches is 1.04 to 1.07 ms with 1 ms given. A dozen ticks took over 1.3, up to 8.3 ms, mostly those in which Java cleared its memory.
 - **A search holds** 19 KB to 1 MB while it runs, and its cubes up to 350 KB.
 
 ## The land that is kept
@@ -82,7 +82,7 @@ It begins with an empty map. Milliseconds in all, and the ticks they take with 0
 
 ## One sum for all
 
-All who look for a way stand in one line (`Budget`). Each has a turn of 0.03 ms, a boss a longer one, until 1 ms of the tick is spent, and the next tick goes on where the line was left.
+All who look for a way stand in one line (`Budget`). Each has a turn of 0.03 ms, a boss a longer one, until 1 ms of the tick is spent (`way_finding.milliseconds`, [a setting of the server](way-finding-walk.md#what-makes-it-quicker)), and the next tick goes on where the line was left.
 
 - **What looks for a crossing comes first.** Its 5 ms of a tick stay as they are; way-finding gets no more than they left, but always one short turn.
 - **Far from every player** (64 blocks) a creature waits until the others are done, and then has one turn in ten ticks, ten times as long.
@@ -92,22 +92,28 @@ Forty humanoids, 40 blocks to go, ask in the same tick. The least and the most o
 
 | Land | the last has its answer after | longest tick |
 |---|---|---|
-| nobody asked for it yet | 8 to 73 ticks | 1.4 ms |
-| kept from before | 7 to 61 ticks | 1.2 ms |
+| nobody asked for it yet | 4 to 65 ticks | 3.1 ms |
+| kept from before | 2 to 62 ticks | 1.1 ms |
 
-With no limit one tick took 50 ms (measured with 0.11.1, as the small sums for each).
+All their looks together are up to 65 ms of work, which is what one tick would take with no limit. A small sum for each creature is worse at both ends: with 0.03 ms each (measured with 0.11.1) the last waited up to 251 ticks, and one tick took 1.7 ms.
 
 ## Single slow moments
 
-In the two runs 35 single steps, a cube or a bit of a search, took longer than half a millisecond. During 24 of them Java cleared its memory, which stops whatever runs just then: up to 7.7 ms. The other 11 took up to 2.3 ms, cause unknown. The two later runs had ten: nine while Java cleared its memory, and one tick of the forty that took 1.4 ms in place of 1.
+A single step, a cube or a bit of a search, should take a small part of a millisecond. Those that took more than half of one:
+
+| | while Java cleared its memory | at other times |
+|---|---|---|
+| two runs with nothing beside them | 24, up to 7.7 ms | 11, up to 2.3 ms |
+| the two later ones, beside other work | 15, up to 9.4 ms | 145, up to 36 ms |
+
+Clearing the memory stops whatever runs just then. The cause of the others is unknown. That they are so many more beside other work points to the processor being given to other programs.
 
 ## Going the ways
 
-Every way found is then gone by a creature of the game, with the game's own collisions. In six runs 415 of 416 came there, in a seventh 414. Nobody touches anything that harms, and nobody is inside a block at any tick.
+Every way found is then gone by a creature of the game, with the game's own collisions. In both runs 416 of 416 came there, and one of them looked once more on its way. Nobody touches anything that harms, and nobody is inside a block at any tick.
 
-- **The one that never does** is a hound in the lush cave. Between the search and its turn to set out, lava flows over its way, so a new search rightly finds none (the line `no way now` names the blocks that changed).
-- **The other,** once in the seven runs, is a humanoid in the same cave, walled in where it was to begin. Its land was not compared, so the cause is unproven.
-- **They run against something** in 1 tick of 160, two thirds of that in the lush cave, and nearly all of it in the air: on a stair down under a low roof the head meets the roof's edge until the body has fallen far enough, about four ticks a stair. The search takes a step down to be done at once.
+- **In seven earlier runs one or two did not,** both in the lush cave. A hound finds that lava has flowed over its way between the search and its turn to set out, so a new search rightly finds none (the line `no way now` names the blocks that changed). A humanoid, once, was walled in where it was to begin. Its land was not compared, so the cause is unproven.
+- **They run against something** in 1 tick of 150, two thirds of that in the lush cave, and nearly all of it in the air: on a stair down under a low roof the head meets the roof's edge until the body has fallen far enough, about four ticks a stair. The search takes a step down to be done at once.
 
 ## What it does not say
 
@@ -119,4 +125,4 @@ Every way found is then gone by a creature of the game, with the game's own coll
 
 `node tools/headless-test.js run --bare` with Heddle's and Instinct's jar, `--jvm-prop instinct.test=true` and `--commands suite/instinct/testing/way-cost.json`, inside a turn that has the computer to itself (`headless-test.js whole`). It takes a minute. Each figure is a line `[instinct-way]` in the log. The pack's own land is read from `local/way-land/land.txt` in the server's folder (`prototypes/way-finding/real-land/`, handed in with `--overlay`), and left out without it.
 
-Four rows hold the rules: `way-blocks` what twenty kinds of block are to a body, `way-kept` that a change is seen and nothing is made twice, `way-edge` that no land is loaded, `way-crowd` that forty stay within their sum and have their answers.
+Four rows hold the rules: `way-blocks` what twenty kinds of block are to a body, `way-kept` that a change is seen and nothing is made twice, `way-edge` that no land is loaded, `way-crowd` that forty stay within their sum, use what a setting gives them, and have their answers.

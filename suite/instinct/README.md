@@ -41,7 +41,8 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
     node tools/instinct.js replay <log>                          a log's facts again: does the same come out?
     node tools/instinct.js ask <log> <state> <tick>              why it did or did not go to that state at that tick
     node tools/instinct.js shelf                                 every kind of fact, task and aspect
-    node tools/instinct.js way [lands] [folder]                  the long trial of way-finding: figures over made-up lands and the pack's own (a minute)
+    node tools/instinct.js way [lands] [folder] [--precision <p>]  the long trial of way-finding: figures over made-up lands and the pack's own (a minute)
+    node tools/instinct.js chase [lands]                         what it costs to hunt one who runs, one and forty at once (half a minute)
 
 It runs the built jar (`node tools/suite.js build` first), with Heddle's beside it for the names of Heddle's rules, and warns when the source is newer than the jar. A `*.declares.json` beside a tree is read with it. Exit 0 good, 1 refused or wrong, 2 used wrongly.
 
