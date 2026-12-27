@@ -888,11 +888,14 @@ final class Rows {
         final Mob[] mob = new Mob[1];
         final int[] overs = new int[1];
         final double[] side = {99};
-        final int[] since = new int[1];
+        final int[] since = new int[2];
         s.run(() -> {
             InstinctApi.crosses("minecraft:creeper", (m, ask) -> {
                 if (ask.clear() > 1.5) return;
-                if (!ask.goesOn()) since[0] = m.tickCount;
+                if (!ask.goesOn()) {
+                    since[0] = m.tickCount;
+                    since[1]++;
+                }
                 if (m.tickCount - since[0] < 35) ask.later(true);
             }, (m, leg) -> { });
             plot.fill(14, 18, 0, 0, Blocks.AIR);
@@ -906,6 +909,7 @@ final class Rows {
         }, () -> {
             check(side[0] < 2, () -> "it came no farther aside than " + side[0] + ": not over the bridge");
             check(life(mob[0]).asked > 3 && life(mob[0]).asked < 30, () -> "it asked " + life(mob[0]).asked + " times for its leap");
+            check(since[1] <= 5, () -> "it was refused " + since[1] + " times before it went another way");
             minds.call(mob[0], null);
             place(plot, mob[0], 8);
             InstinctApi.crosses("minecraft:creeper", Rows::leap, (m, leg) -> {

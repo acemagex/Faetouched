@@ -23,12 +23,14 @@ public final class Checker {
     /** What a body file may say of how it goes, beside its box and its paces. */
     private static final List<String> WAY = List.of("turn", "length", "drop", "jump", "wade", "precision", "search", "eager");
     /** The moves among that, each with its numbers; the first of each must be there. */
-    private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks"));
+    private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "level", "carried", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks", "high", "level", "whole"));
     /** Places it may look at for a way at the least and the most. */
     private static final int MOST_LEAST = 100;
     private static final int MOST_MOST = 100000;
     /** Those of them that are a share. */
     private static final List<String> WAY_SHARE = List.of("precision", "eager");
+    /** The numbers of a move that may be 0, but for the first of each. */
+    private static final List<String> MOVE_NONE = List.of("near", "up", "down", "run", "level", "carried", "whole", "ticks_a_block");
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9_]*$");
     private static final Pattern STATE_NAME = Pattern.compile("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$");
 
@@ -238,12 +240,13 @@ public final class Checker {
                 return;
             }
             for (final Map.Entry<String, Object> e : o.entrySet()) {
-                final boolean none = List.of("near", "up", "down", "run", "ticks_a_block").contains(e.getKey()) && !e.getKey().equals(keys.get(0));
+                final boolean none = MOVE_NONE.contains(e.getKey()) && !e.getKey().equals(keys.get(0));
                 if (!keys.contains(e.getKey())) err(b0, "way." + name + "." + e.getKey() + " is not known" + near(e.getKey(), keys));
                 else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none) err(b0, "way." + name + "." + e.getKey() + " must be a number " + (none ? "0 or above" : "above 0"));
                 else out.put(e.getKey(), d);
             }
             if (name.equals("leap") && out.containsKey("far") && out.getOrDefault("near", 1.0) + 1 > out.get("far")) err(b0, "way.leap.far must be at least a block more than way.leap.near, which is 1 where it is left out");
+            if (out.getOrDefault("carried", 0.0) > out.getOrDefault("near", 1.0)) err(b0, "way.leap.carried must be no more than way.leap.near, which is 1 where it is left out: a leap goes through the air first");
             tree.body.moves.put(name, out);
         }
 

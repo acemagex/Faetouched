@@ -499,6 +499,66 @@ class SearchTest {
         assertFalse(find(walled, LESHY, over).found(), "a wall behind it: no six blocks to run up");
     }
 
+    /** One that climbs, and one whose climb wants a ledge three blocks wide and deep that lies level, a whole number of blocks high. */
+    private static final Body CLIMBS = Body.walker("climbs", 1.9).pace("walk", 0.05, 4.95).drop(1).way(new Ways.Climb(3, 50)).done();
+    private static final Body PULLS = Body.walker("pulls itself up", 1.9).pace("walk", 0.05, 4.95).drop(1).way(new Ways.Climb(3, 50, 4.95, 3, 0.1)).done();
+    private static final Search.Ask UP = new Search.Ask(8, GROUND, 24, 40, GROUND + 3, 24);
+
+    /** Ground three higher from x 24 on, and what is laid on it or before it. */
+    private static Lands.Drawn terrace(final Lands.Drawn more) {
+        return flat((x, y, z) -> {
+            final int m = more.at(x, y, z);
+            return m != 9 ? m : x >= 24 && y >= GROUND && y < GROUND + 3 ? Floors.SOLID : 9;
+        });
+    }
+
+    private static void onlyClimbs(final Lands.Drawn land, final Search.Ask ask, final String why) {
+        assertTrue(ways(find(land, CLIMBS, ask)).contains("climb"), why);
+        assertFalse(find(land, PULLS, ask).found(), why);
+    }
+
+    @Test
+    void aClimbThatWantsALevelLedgeIsNotTriedElsewhere() {
+        assertTrue(ways(find(terrace((x, y, z) -> 9), PULLS, UP)).contains("climb"));
+        onlyClimbs(terrace((x, y, z) -> x == 26 && y == GROUND + 3 ? Floors.SOLID : 9), UP, "a step right behind the edge");
+        onlyClimbs(terrace((x, y, z) -> x == 24 && z % 3 == 0 && y == GROUND + 2 ? Lands.AIR : 9), UP, "an edge with teeth");
+        onlyClimbs(terrace((x, y, z) -> x == 21 && y >= GROUND && y < GROUND + 6 && z % 3 == 0 ? Floors.SOLID : 9), UP, "posts right behind where it would begin");
+        onlyClimbs(terrace((x, y, z) -> x < 23 && y == GROUND - 1 ? Lands.AIR : 9), new Search.Ask(8, GROUND - 1, 24, 40, GROUND + 3, 24), "it would begin half on a step");
+    }
+
+    @Test
+    void aClimbThatWantsWholeBlocksLeavesAHalf() {
+        final Floors f = map(OPEN);
+        for (int cx = 0; cx < 3; cx++) for (int cz = 0; cz < 3; cz++) {
+            final Floors.Maker m = new Floors.Maker();
+            for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) m.add(x, z, 0, 4 * 16 + (cx * 16 + x >= 24 ? 40 : 0), Floors.SOLID);
+            f.set(cx, 1, cz, m.done());
+        }
+        for (final Body body : List.of(CLIMBS, PULLS)) {
+            final Search s = new Search(f, body, new Search.Ask(8, GROUND, 24, 40, GROUND + 2.5, 24));
+            s.work(Integer.MAX_VALUE);
+            assertEquals(body == CLIMBS, s.route().found(), "two blocks and a half: " + body.name);
+        }
+    }
+
+    @Test
+    void aLeapThatWantsLevelGroundIsNotTriedElsewhere() {
+        final Body leaps = Body.walker("leaps", 1.9).pace("run", 0.35, 3.4).drop(1).way(new Ways.Leap(6, 14, 4, 8, 1.2, 1.2, 3.4, (far, up) -> 40)).done();
+        final Body lands = Body.walker("lands", 1.9).pace("run", 0.35, 3.4).drop(1).way(new Ways.Leap(6, 14, 4, 8, 1.2, 1.2, 3.4, 2.8, 2.9, (far, up) -> 40)).done();
+        final Search.Ask over = ask(8, 24, 40, 24);
+        assertTrue(ways(find(gorge(6), lands, over)).contains("leap"));
+        final Map<String, Lands.Drawn> rough = Map.of(
+                "stones wherever it could come down", (x, y, z) -> x >= 26 && x % 3 == 0 && z % 3 == 0 && y == GROUND ? Floors.SOLID : gorge(6).at(x, y, z),
+                "room to come down, and a step down right behind it", (x, y, z) -> x >= 31 && x < 40 && y == GROUND - 1 ? Lands.AIR : gorge(6).at(x, y, z),
+                "a step on its run-up", (x, y, z) -> x == 17 && y == GROUND ? Floors.SOLID : gorge(6).at(x, y, z),
+                "it would begin on a slope", (x, y, z) -> x < 19 && y == GROUND - 1 ? Lands.AIR : gorge(6).at(x, y, z),
+                "a lane as wide as itself up to the edge", (x, y, z) -> x >= 14 && x < 20 && z != 24 && z != 23 && y >= GROUND && y < GROUND + 9 ? Floors.SOLID : gorge(6).at(x, y, z));
+        rough.forEach((why, land) -> {
+            assertTrue(ways(find(land, leaps, over)).contains("leap"), why);
+            assertFalse(find(land, lands, over).found(), why);
+        });
+    }
+
     @Test
     void itClimbsThroughNothingAndLetsItselfDownThroughNothing() {
         final Body cat = Body.walker("cat", 0.6).pace("walk", 0.2, 0.9).drop(0).way(new Ways.Climb(3, 20)).way(new Ways.Down(3, 15)).done();

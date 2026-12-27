@@ -274,10 +274,13 @@ class CheckerTest {
         assertEquals(java.util.Map.of("leap", java.util.Map.of("near", 4.0, "far", 12.0, "up", 4.0, "down", 0.0), "climb", java.util.Map.of("up", 3.0, "ticks", 48.0)), r.tree().body.moves);
         assertEquals(List.of("body (leshy.body.json): way.leap must be an object with \"far\", a number of blocks"), way("{ \"leap\": {} }").errors());
         assertEquals(List.of("body (leshy.body.json): way.climb must be an object with \"up\", a number of blocks"), way("{ \"climb\": 3 }").errors());
-        assertEquals(List.of("body (leshy.body.json): way.climb.far is not known. There are: up, ticks"), way("{ \"climb\": { \"up\": 3, \"far\": 2 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb.far is not known. There are: up, ticks, high, level, whole"), way("{ \"climb\": { \"up\": 3, \"far\": 2 } }").errors());
         assertEquals(List.of("body (leshy.body.json): way.climb.up must be a number above 0"), way("{ \"climb\": { \"up\": 0 } }").errors());
         assertEquals(List.of("body (leshy.body.json): way.leap.down must be a number 0 or above"), way("{ \"leap\": { \"far\": 8, \"down\": -1 } }").errors());
         assertEquals(List.of("body (leshy.body.json): way.leap.far must be at least a block more than way.leap.near, which is 1 where it is left out"), way("{ \"leap\": { \"far\": 4.5, \"near\": 4 } }").errors());
+        assertTrue(way("{ \"leap\": { \"far\": 12, \"near\": 4, \"level\": 2.9, \"carried\": 2.8 }, \"climb\": { \"up\": 3, \"high\": 5, \"level\": 3, \"whole\": 0 } }").good());
+        assertEquals(List.of("body (leshy.body.json): way.leap.carried must be no more than way.leap.near, which is 1 where it is left out: a leap goes through the air first"), way("{ \"leap\": { \"far\": 12, \"carried\": 2 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb.high must be a number above 0"), way("{ \"climb\": { \"up\": 3, \"high\": 0 } }").errors());
     }
 
     @Test

@@ -254,8 +254,8 @@ final class Walks extends Tasks.Running {
             return life.stands;
         }
         looked = life.age;
-        // one that is offered and not taken is in vain too
-        if (journey.ready() && ++vain > TRIES) {
+        // one that is offered and not taken is in vain too; one that is refused will hardly be offered at the next look, and counts for two
+        if (journey.ready() && (vain += offer == null ? 2 : 1) > TRIES) {
             offer = life.offer = null;
             refuses();
             return true;
@@ -380,12 +380,12 @@ final class Walks extends Tasks.Running {
             final Map<String, Double> n = e.getValue();
             final double ticks = n.getOrDefault("ticks", TAKES);
             if (e.getKey().equals("climb")) {
-                m.way(new Ways.Climb(n.get("up"), ticks));
+                m.way(new Ways.Climb(n.get("up"), ticks, n.getOrDefault("high", 0.0), (int) Math.ceil(n.getOrDefault("level", 0.0)), n.getOrDefault("whole", 1.0)));
                 continue;
             }
             final double run = n.getOrDefault("run", 0.0);
             final double each = n.getOrDefault("ticks_a_block", 0.0);
-            m.way(new Ways.Leap(n.getOrDefault("near", 1.0), n.get("far"), n.getOrDefault("up", 0.0), n.getOrDefault("down", 0.0), run, run, n.getOrDefault("high", h), (far, up) -> ticks + each * far));
+            m.way(new Ways.Leap(n.getOrDefault("near", 1.0), n.get("far"), n.getOrDefault("up", 0.0), n.getOrDefault("down", 0.0), run, run, n.getOrDefault("high", h), n.getOrDefault("carried", 0.0), n.getOrDefault("level", 0.0), (far, up) -> ticks + each * far));
         }
         return m.share(share).done();
     }
