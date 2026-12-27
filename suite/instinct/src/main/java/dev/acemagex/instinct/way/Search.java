@@ -780,6 +780,13 @@ public final class Search {
         return (at[i] >>> 2 * BITS) + ky;
     }
 
+    /** The number of a place that was looked at already, or -1. */
+    int cameBy(final int px, final int py, final int pz) {
+        if (!within(px, pz) || py < ky) return -1;
+        final int i = known(px, py, pz);
+        return i >= 0 && (mark[i] & SEEN) != 0 && cost[i] < Float.MAX_VALUE ? i : -1;
+    }
+
     /** The number of a place, or -1 if nobody came there yet. */
     private int known(final int px, final int py, final int pz) {
         return find(table, at, key(px, py, pz));

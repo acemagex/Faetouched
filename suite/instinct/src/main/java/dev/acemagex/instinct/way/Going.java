@@ -26,6 +26,8 @@ final class Going {
     /** Whether it goes through water deeper than it wades as through any other; and how many times as long as in shallow water that counts, for others on their way out of it. */
     final boolean dives;
     final double deep;
+    /** The highest ledge it climbs, in sixteenths. */
+    final int climb;
     /** The body's ways over dry ground and through water. */
     final Way walks;
     final Way wades;
@@ -71,6 +73,7 @@ final class Going {
         int depth = 0;
         int deep = 0;
         int high = 0;
+        int hands = 0;
         double share = 1;
         Way dry = null;
         Way wet = null;
@@ -85,12 +88,14 @@ final class Going {
             }
             if (w instanceof Ways.Drop d) deep = Math.max(deep, d.most);
             if (w instanceof Ways.Jump j) high = Math.max(high, j.most);
+            if (w instanceof Ways.Climb c) hands = Math.max(hands, c.up);
         }
         walks = dry;
         wades = wet;
         wade = depth;
         drop = deep;
         jump = high;
+        climb = hands;
         wadeShare = share;
         dives = body.dives > 0 && wet != null && near.contains(wet);
         this.deep = dives ? body.dives : Sweep.SINKS;

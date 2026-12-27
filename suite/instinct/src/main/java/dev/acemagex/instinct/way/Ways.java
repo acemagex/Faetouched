@@ -143,7 +143,7 @@ public final class Ways {
      * are a whole number of blocks high, but for {@code whole}.
      */
     public static final class Climb extends Way {
-        private final int up;
+        final int up;
         private final double ticks;
         private final int high;
         private final int level;
@@ -193,12 +193,15 @@ public final class Ways {
      * {@code far}, no more than {@code up} higher or {@code down} lower. {@code run} blocks behind it must be clear to run up,
      * and its arc for a box {@code high} blocks high. Whoever plays it may ask for more: where it comes down the ground must lie level
      * for {@code level} blocks across, and the last {@code on} blocks it is carried on over level ground.
+     * Up a ledge that it does not climb it begins some blocks before that, where the arc comes over the edge.
      */
     public static final class Leap extends Way {
         /** How much higher than the higher end the arc rises, in blocks. */
         private static final double RISE = 2;
         /** Where it begins, so much round its middle must be level, in blocks. */
         private static final double STANDS = 0.5;
+        /** Before a ledge it begins where the arc comes over the edge, or so many blocks farther back. */
+        private static final int BACK = 2;
         /** Who asks for level ground flies with so much room to every side. */
         private static final double ROOM = 0.1;
         private static final int ABOUT = 16;
@@ -258,6 +261,8 @@ public final class Ways {
         @Override
         protected void look(final Here here) {
             if (here.sunk) return; // nobody leaps from the bottom of a lake
+            int asked = -1;
+            int rise = 0;
             for (int a = 0; a < ABOUT; a++) {
                 if (!here.cut(a / 2) && !here.cut((a + 1) / 2 % 8)) continue; // only over what cuts it short
                 int runs = (here.first || run <= 0) && level <= 0 ? 1 : 0; // 0 while not looked at, 1 yes, -1 no
@@ -273,10 +278,37 @@ public final class Ways {
                         if (ground == Here.NOWHERE) continue;
                         final double ticks = price.ticks(gap[i], (ground - here.y) / 16.0);
                         if (!here.sooner(px, ground, pz, ticks)) continue;
-                        if (runs == 0) runs = runs(here, dx[i] / gap[i], dz[i] / gap[i]) ? 1 : -1;
-                        if (runs > 0 && arc(here, px, pz, ground, gap[i])) here.offer(px, ground, pz, ticks);
+                        if (runs == 0) runs = runs(here, here.x, here.z, dx[i] / gap[i], dz[i] / gap[i]) ? 1 : -1;
+                        if (runs > 0 && arc(here, here.x, here.z, px, pz, ground, gap[i])) here.offer(px, ground, pz, ticks);
                     }
                 }
+                final int d = here.cut(a / 2) ? a / 2 : (a + 1) / 2 % 8;
+                if (d != asked) rise = here.rises(asked = d, up);
+                for (int i = a * LENGTHS; i < (a + 1) * LENGTHS && rise > 0; i++) if (gap[i] > 0) upFrom(here, i, rise);
+            }
+        }
+
+        /** From before the ledge that cuts it short here, over places it came by. */
+        private void upFrom(final Here here, final int i, final int rise) {
+            final double ux = dx[i] / gap[i];
+            final double uz = dz[i] / gap[i];
+            // so far along the arc to a landing as high as the ledge it is over that
+            final double lift = 2 * rise + 4 * RISE * 16;
+            final double over = (rise + lift - Math.sqrt((rise + lift) * (rise + lift) - 4 * lift * rise)) / (2 * lift);
+            final int least = (int) Math.ceil(Math.max(0, gap[i] - on) * over + ROOM);
+            for (int b = least; b < least + BACK; b++) {
+                final int sx = here.x - (int) Math.round(ux * b);
+                final int sz = here.z - (int) Math.round(uz * b);
+                final int px = sx + dx[i];
+                final int pz = sz + dz[i];
+                final int from = here.cameBy(sx, sz);
+                if (from < 0 || !here.nearer(px, pz)) continue;
+                final int ground = here.ground(px, pz, here.y + up, up - rise / 2);
+                if (ground == Here.NOWHERE) continue;
+                final double ticks = price.ticks(gap[i], (ground - here.y) / 16.0);
+                if (!here.sooner(from, px, ground, pz, ticks) || !runs(here, sx, sz, ux, uz) || !arc(here, sx, sz, px, pz, ground, gap[i])) continue;
+                here.offer(from, px, ground, pz, ticks);
+                return;
             }
         }
 
@@ -285,22 +317,22 @@ public final class Ways {
             return begins;
         }
 
-        /** Whether it can run up to here along (ux, uz); where level ground is asked for, from such ground and over nothing that sticks out of it. */
-        private boolean runs(final Here here, final double ux, final double uz) {
+        /** Whether it can run up to a place as high as here along (ux, uz); where level ground is asked for, from such ground and over nothing that sticks out of it. */
+        private boolean runs(final Here here, final int x, final int z, final double ux, final double uz) {
             if (level > 0) {
-                final double mx = here.middle(here.x);
-                final double mz = here.middle(here.z);
+                final double mx = here.middle(x);
+                final double mz = here.middle(z);
                 if (!here.level(mx - ux * begins, mz - uz * begins, STANDS, here.y, high)) return false;
                 for (double s = begins; s > 0; s -= 0.5) if (!here.free(mx - ux * s, mz - uz * s, here.y, high)) return false;
             }
-            return here.first || run <= 0 || here.runUp(ux, uz, run);
+            return here.first || run <= 0 || here.runUp(x, z, ux, uz, run);
         }
 
-        private boolean arc(final Here here, final int px, final int pz, final int ground, final double whole) {
+        private boolean arc(final Here here, final int x, final int z, final int px, final int pz, final int ground, final double whole) {
             final double far = Math.max(0, whole - on); // through the air, and from there on over the ground
             final double share = far / whole;
-            final double x0 = here.middle(here.x);
-            final double z0 = here.middle(here.z);
+            final double x0 = here.middle(x);
+            final double z0 = here.middle(z);
             final double y0 = here.y;
             final double lift = 4 * (Math.max(y0, ground) + RISE * 16 - (y0 + ground) / 2);
             final int n = (int) Math.ceil(far * 2);
@@ -310,16 +342,16 @@ public final class Ways {
             for (int i = level > 0 ? 0 : 1; i < n; i++) {
                 final double s = (double) i / n;
                 final int height = (int) Math.floor(y0 + (ground - y0) * s + lift * s * (1 - s) + 0.2);
-                final double mx = x0 + (px - here.x) * share * s;
-                final double mz = z0 + (pz - here.z) * share * s;
+                final double mx = x0 + (px - x) * share * s;
+                final double mz = z0 + (pz - z) * share * s;
                 if (!(level > 0 ? here.free(mx, mz, wide + ROOM, height, high) : here.free(mx, mz, height, high)) || here.leaves(wasX, wasZ, mx, height, mz)) return false;
                 wasX = mx;
                 wasZ = mz;
             }
             if (on <= 0 && level <= 0) return true;
             for (double s = far; ; s = Math.min(whole, s + 0.5)) {
-                final double mx = x0 + (px - here.x) * s / whole;
-                final double mz = z0 + (pz - here.z) * s / whole;
+                final double mx = x0 + (px - x) * s / whole;
+                final double mz = z0 + (pz - z) * s / whole;
                 if (!here.level(mx, mz, s == far ? Math.max(wide, level / 2) : wide, ground, high) || here.leaves(wasX, wasZ, mx, ground, mz)) return false;
                 if (s >= whole) return true;
                 wasX = mx;
