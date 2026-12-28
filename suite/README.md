@@ -6,7 +6,7 @@ A multi-project Gradle build (NeoForge `21.1.268`, Minecraft `1.21.1`, Gradle `9
 
 | Mod | ID | Version | Depends On | Canonical Docs | Summary |
 |---|---|---|---|---|---|
-| [Heddle](heddle/README.md) | `heddle` | `0.29.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects, spell files played in Photon |
+| [Heddle](heddle/README.md) | `heddle` | `0.30.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects, spell files played in Photon |
 | [Qualia](qualia/README.md) | `qualia` | `0.11.2` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.4` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.24.0` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
@@ -25,6 +25,7 @@ A multi-project Gradle build (NeoForge `21.1.268`, Minecraft `1.21.1`, Gradle `9
 | [Cotter](cotter/README.md) | `cotter` | `0.2.1` | Heddle, Create | [cotter/docs/](cotter/docs/index.md) | Being built: compatibility between the suite and Create. Grades through Create's machines, and gas from open pipe ends to Heddle's medium. Fans and nozzles are not built. |
 | [Snag](snag/README.md) | `snag` | `0.1.1` | Standalone | [snag/docs/](snag/docs/index.md) | Client-side hitch recorder: says afterwards in plain words what stuttered and which mod caused it, and makes a table of what each mod costs |
 | [Gobo](gobo/README.md) | `gobo` | `0.1.0` | Heddle, Photon, LDLib2 | [gobo/docs/](gobo/docs/index.md) | The spell editor, client only, **GPL-3.0**: Photon's own editor with a cast's moments, its gem and wood colours, and files as text that Heddle plays |
+| [Dwindle](dwindle/README.md) | `dwindle` | `0.1.0` | Heddle | [dwindle/docs/](dwindle/docs/index.md) | Makes a player truly small, down to a sixteenth, anywhere: how a body walks, jumps, reaches and sees follows its size, every number can be tried while playing, and growing back always finds room. |
 
 *(Retired `knack:timed_strike` / Tempo code lives in `suite/archive/tempo/`.)*
 

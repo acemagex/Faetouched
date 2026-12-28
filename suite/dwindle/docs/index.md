@@ -1,0 +1,62 @@
+---
+title: "Dwindle Documentation"
+summary: "Standalone technical documentation for Dwindle (0.1.0): a player's body follows its size, commands to try the numbers, growing back finds room."
+kind: router
+status: active
+updated: 2026-12-28
+covers:
+  - suite/dwindle/gradle.properties
+  - suite/dwindle/src/main/java/dev/acemagex/dwindle/**
+---
+
+# Dwindle (`0.1.0`)
+
+The game can make a player a sixteenth as large, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and has the commands to do it.
+
+| Page | What it holds |
+|---|---|
+| [The body](body.md) | Every number of taste, what follows from the size, the camera, how to change the numbers while playing |
+| [Growing back](growing.md) | How room is found, what is saved, death and other worlds |
+
+## Commands
+
+For operators. `/dwindle look` prints one line that the tests read too.
+
+| Command | What it does |
+|---|---|
+| `/dwindle [players]` | Makes them as small as `size` in the file says |
+| `/dwindle grow [players]` | Makes them big again |
+| `/dwindle size <players> <0.0625 to 1>` | Gives them a size of their own |
+| `/dwindle try` | Lists every number: now, as shipped, and what is allowed |
+| `/dwindle try <number> [<value> or back]` | Shows a number, or changes it for everybody at once and in the file |
+| `/dwindle try stay_tiny_after_death <true or false>` | The one setting that is no number |
+| `/dwindle try all back` | Every number as shipped |
+| `/dwindle pace <stately, brisk or quick>` | Walk, sprint, jump and gravity together ([paces](body.md#paces)) |
+| `/dwindle look [player]` | What the server holds: size, box, every factor, both places kept, and what else changes their size |
+
+## For Other Mods
+
+`dev.acemagex.dwindle.api.DwindleApi`, on the server:
+
+| Method | What it does |
+|---|---|
+| `shrink(player)` | As small as the file says |
+| `size(player, size)` | To any size from 0.0625 to 1 |
+| `grow(player)` | Big again |
+| `sizeOf(player)` | The size Dwindle gave them, 1 for none |
+
+The first three give back a `SizeChange`: `DONE`, `MOVED` (a step or two away), `BACK` (where there was room before), `ALREADY`, `STILL_SMALL` (something else keeps them small), `RIDING`, `SLEEPING`, `DEAD` or `SPECTATOR`. Nobody shrinks while riding or asleep; growing ends both.
+
+How small anybody is, whatever the cause, is the game's own `getScale()`. What a length or a push becomes for such a body is Heddle's [`BodySize`](../../heddle/docs/body-size.md).
+
+## How It Is Built
+
+| Package | What it holds |
+|---|---|
+| `rules` | The numbers, the paces and the order of the search for room. Knows nothing of the game, so the unit tests hold it |
+| `body` | The attributes that follow the size (`Body`), shrinking and growing (`Sizes`), what is saved (`Small`), the file (`Settings`) |
+| `net` | The server's numbers, to each player as they join and at each change |
+| `client` | The camera (`Eyes`), and the four mixins: a player's own computer moves them, so pushes without an attribute are mended there |
+| `test` | The server rows, `/dwindle test row <name>` under Heddle's test switch |
+
+**Tests:** the unit tests run with the build; 14 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, dying, leaving and joining with a stand-in player; one planted fault guards what is saved. The mixins can only be looked at in a client.

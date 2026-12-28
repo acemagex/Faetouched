@@ -48,6 +48,7 @@
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
     "nock": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/command/NockCommands.java"] },
     "nockc": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/client/NockClient.java"] },
+    "dwindle": { "src": ["suite/dwindle/src/main/java/dev/acemagex/dwindle/command/DwindleCommands.java"] },
     "pollard": { "src": ["suite/pollard/src/main/java/dev/acemagex/pollard/command/PollardCommands.java"] },
     "cotter": { "src": ["suite/cotter/src/main/java/dev/acemagex/cotter/test/Rows.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
@@ -363,6 +364,22 @@
       "commands": [
         { "cmd": "/pollard tree [<x> <y> <z>]", "does": "The tree there: its species, foot, thickness, straight height, and how far and which way it leans.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/pollard fell lean|away|north|east|south|west [<x> <y> <z>]", "does": "Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks.", "side": "server", "op": 2, "use": "check", "example": "/pollard fell lean" }
+      ]
+    },
+    {
+      "id": "dwindle",
+      "title": "Dwindle: truly small",
+      "blurb": "Become a sixteenth as large and big again, and change how a small body moves while you walk about. Every number changed is kept in config/dwindle-server.toml.",
+      "commands": [
+        { "cmd": "/dwindle [<players>]", "does": "Makes you, or them, small: a sixteenth, unless the number `size` says otherwise.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle grow [<players>]", "does": "Big again. With no room where you are, you come out where there was some.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle size <players> <size>", "does": "A size of their own, from 0.0625 to 1.", "side": "server", "op": 2, "use": "check", "example": "/dwindle size @s 0.125" },
+        { "cmd": "/dwindle pace stately|brisk|quick", "does": "Walking, sprinting, jumping and falling together. `stately` is true proportion, `brisk` is as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle pace stately" },
+        { "cmd": "/dwindle try", "does": "Lists every number: as it is, as shipped, and what is allowed.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle try <number> <value>|back", "does": "Changes a number for everybody at once, or sets it back as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle try walk 0.18" },
+        { "cmd": "/dwindle try all back", "does": "Every number as shipped.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle look [<player>]", "does": "What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle test row <name>", "does": "Runs one of Dwindle's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "heddle" }
       ]
     },
     {
