@@ -11769,13 +11769,13 @@
         "mod_ids":  [
                         "instinct"
                     ],
-        "version":  "0.26.0",
+        "version":  "0.26.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "instinct-0.26.0.jar",
+        "file":  "instinct-0.26.1.jar",
         "description":  "How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. A wrong file is refused with its place and its cure, and a creature can be tried in text before it is met.",
         "authors":  "acemagex",
         "license":  "MIT",
