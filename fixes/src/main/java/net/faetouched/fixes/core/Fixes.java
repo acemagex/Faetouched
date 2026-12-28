@@ -376,6 +376,24 @@ public final class Fixes {
             "A hit that a mod cancels no longer stays in the creature's memory until it unloads (NeoForge forgets to take "
                     + "its record off the stack), so creatures that cancel many hits don't fill the heap");
 
+    /** Needed since the pack has players a sixteenth as large; it asks the picture and knows no mod that makes them so. */
+    public static final Fix IRIS_NEAR_DISTANCE = new Fix(
+            "iris_near_distance",
+            Fix.Side.CLIENT,
+            Map.of("iris", List.of("1.8.14-beta.1+mc1.21.1")),
+            List.of("iris.CameraUniformsMixin", "iris.WorldViewMixin"),
+            "Shaders are told each frame how near to the eyes the picture begins (Iris says 0.05 blocks once, for ever), so "
+                    + "their depths are right for a small player, for whom it begins nearer");
+
+    /** Both sides: a swimmer's own computer moves them, and the server follows by the same rules. */
+    public static final Fix AMENDMENTS_SMALL_SWIMMERS = new Fix(
+            "amendments_small_swimmers",
+            Fix.Side.BOTH,
+            Map.of("amendments", List.of("1.21-2.3.7")),
+            List.of("amendments.SurfaceSwimmingMixin"),
+            "Amendments' rules for swimming measure a small player by their own size, so they float with their head out and "
+                    + "can climb out of water (it asked for 0.3 blocks of water, more than they are tall)");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
@@ -384,6 +402,7 @@ public final class Fixes {
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
+            IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
             IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS, IMMERSIVE_PORTALS_PHOTON);
