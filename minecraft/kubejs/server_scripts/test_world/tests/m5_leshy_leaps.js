@@ -113,25 +113,32 @@ TEST_WORLD_TESTS['M5'] = {
       next()
     })
 
-    function begin(c) {
+    // Instinct may go by the land as it was for 20 ticks more, so the Leshy comes after that.
+    function begin(c, then) {
       if (mob != null) mob.discard()
       clear()
       stone(0, 150, 0, 23, 150, 31)
       c.lay()
       t.cmd('tp ' + String(me.player.getGameProfile().getName()) + ' ' + (X + c.prey) + ' ' + c.up + ' 16.5')
-      mob = level.createEntity('faetouched:leshy')
-      mob.setPosition(X + c.from, 151, 16.5)
-      mob.setYaw(-90)
-      mob.setBodyYaw(-90)
-      mob.setYHeadRot(-90)
-      level.addFreshEntity(mob)
-      Mind.tell(mob, 'alone', true) // it calls no hounds: M12 has those
+      watch(21, function () {}, function () { return false }, function () {
+        mob = level.createEntity('faetouched:leshy')
+        mob.setPosition(X + c.from, 151, 16.5)
+        mob.setYaw(-90)
+        mob.setBodyYaw(-90)
+        mob.setYHeadRot(-90)
+        level.addFreshEntity(mob)
+        Mind.tell(mob, 'alone', true) // it calls no hounds: M12 has those
+        then()
+      })
     }
 
     function next() {
       var c = cases[++at]
       if (c == null) { course(); return }
-      begin(c)
+      begin(c, function () { hunt(c) })
+    }
+
+    function hunt(c) {
       asks = []
       var order = [], leaps = [], plan = null, health = -1, after = -1, slow = 9, was = null
       watch(700, function (n) {
@@ -191,7 +198,10 @@ TEST_WORLD_TESTS['M5'] = {
     }
 
     function broken() {
-      begin(cases[0])
+      begin(cases[0], cutOff)
+    }
+
+    function cutOff() {
       var cut = false, told = ''
       watch(500, function () {
         var f = flight()
