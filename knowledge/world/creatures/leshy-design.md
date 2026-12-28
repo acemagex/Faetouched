@@ -89,7 +89,7 @@ Measured on 2026-12-27 on the author's stored test land (`prototypes/way-finding
 | Hunting, its own, old rules | 12 of 13 | 59.8 | 0 | 3 | 0.208 | 3.9 |
 | Hunting, its own, new rules | 12 of 13 | 46.9 | 0 | 0 | 0.216 | 4.1 |
 
-The times a tick are rough: the same thing measured twice that day differed by 19 to 29 %. The dearest tick of the called trips is firmer: with the game's way it fell on the same trip both times. No run reaches the goal at the bottom of a pond. For leaps up a ledge it needs Instinct 0.26.1, which finds the same ways on this land: none of the trips has such a ledge.
+The times a tick are rough: the same thing measured twice that day differed by 19 to 29 %. Those of its own way leave out the search for ways, which runs outside its own tick: 0.03 ms a tick more with the new rules, 1.6 at the dearest. The dearest tick of the called trips is firmer: with the game's way it fell on the same trip both times. No run reaches the goal at the bottom of a pond. For leaps up a ledge it needs Instinct 0.26.1, which finds the same ways on this land: none of the trips has such a ledge.
 
 ## Leap System (Built)
 
