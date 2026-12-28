@@ -3,7 +3,7 @@ title: "Anneal Documentation"
 summary: "Standalone technical documentation for Anneal (0.1.0), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps its heat."
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 covers:
   - suite/anneal/gradle.properties
   - suite/anneal/build.gradle
@@ -14,6 +14,8 @@ covers:
 Smithing by colour for NeoForge 1.21.1 (`anneal`, `dev.acemagex.anneal`, MIT). Ore becomes a raw lump in the bloomery, hammered clean on the anvil before it is a blade's blank. The piece is heated on the forge hearth, carried over in the hand, struck on the smith's anvil, plunged into the quench trough and tempered beside the hearth, and its colour says when to do each. The piece keeps its own heat and history, so a smith can stop at any moment or hand it to someone else. There is no menu screen.
 
 Requires Heddle `>= 0.21` and Stint `>= 0.16`. Qualia is optional: with it, a finished work carries its Forging, its Temper and its Purity.
+
+**Not to be had in survival yet:** neither the mod nor the pack has a recipe for the stations or the hammer. `/anneal setup` places them.
 
 **Every number, model and sound is a placeholder.** The set shipped is the smallest that uses every feature: one metal (`anneal:iron`), one fire (`anneal:forge_hearth`), two baths (`anneal:water`, `anneal:oil`), two works, one after the other (`anneal:raw_lump`, `anneal:plain_blade`), one furnace (`anneal:bloomery`), one ore (`anneal:bog_iron`), two fuels that burn steadier than the rest (`anneal:charcoal`, `anneal:coal`).
 

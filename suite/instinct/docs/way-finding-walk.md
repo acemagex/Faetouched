@@ -3,7 +3,7 @@ title: "Instinct: Going by Its Own Way-finding"
 summary: "How a creature whose body file has a way goes: from the first look to a goal that moves, the settings that make it quicker, and what a chase costs."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-28
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Journey.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Joins.java
@@ -108,6 +108,8 @@ Where a way is there it saves far more than the sums say: on open hills a look t
 - **While it rides,** or its task is paused, it goes nowhere, and has a new look afterwards; but for a move of its own way, after which it goes on.
 
 ## Along the bottom of deep water
+
+Needs Instinct 0.27.0: an older one refuses the key `dives`. The pack's version is in [the mod catalog](../../../knowledge/generated/mod-catalog.md). No creature of the pack has the key, only the rows' test creature.
 
 A creature that breathes water may go through it as today's hounds do: it sinks, and walks on the bottom. `dives` in its `way` says so, and how dear that is: with `4` a tick there counts four in shallow water, so it goes round a pond where the way round is not much longer, and through where it is. Its way may end down there, at whoever stands or swims in the water: under them, where they swim. It comes out at a bank that it can step up, climb, or jump up. **Without `dives` nothing changes:** it keeps out of water deeper than it wades. Nobody looks to its air, so only a creature that can stay under should have it. What one that dives finds out is told to others that dive, and to no one else.
 

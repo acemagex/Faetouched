@@ -259,6 +259,10 @@
 
 - [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
 
+- [What Makes the Pack Hitch](knowledge/technical/hitches.md): The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.
+
+- [Photon as the Effects Backbone](knowledge/technical/photon-effects.md): How spell visuals are built on Photon, which Cantrip requires: an editor of ours that extends Photon's, what Heddle plays, and the build order.
+
 - [Curated Third-Party Mods](knowledge/technical/mods/index.md): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 
 - [Core & Tooling Mods](knowledge/technical/mods/core-and-tooling/index.md): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).

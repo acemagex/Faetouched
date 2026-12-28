@@ -3,7 +3,7 @@ title: "Instinct: Moves on Its Own Way"
 summary: "How a creature that goes by Instinct's own way-finding leaps and climbs: what its body file says, when its script is asked, and how it goes on."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-28
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Ways.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Walks.java
@@ -51,6 +51,51 @@ The ticks weigh a leap against the way round: they are no clock for the move its
 **It leaps only where walking is cut short,** and not over an edge that it could step off. Tried on 400 trips over the pack's land with the Leshy's numbers, such leaps made the ways 0.4 to 3 % quicker at a walk and no quicker at a jog or a sprint, and each search read a third more land. So this isn't built.
 
 **Up a ledge higher than it climbs it begins some blocks before it.** From the foot of a wall no arc comes over its edge. So once the search stands there, it offers the leap from a place that it came by: the nearest at which the arc is over the ledge by the time it is there, or one block farther back. With the Leshy's numbers that is two to five blocks before a ledge of four or five. What it can climb it does not leap up. On the 343 trips of the long trial (`node tools/instinct.js way 40`, the Leshy's old numbers) no way is another than without this, and a look takes as long.
+
+## An example: over a gap of four blocks
+
+A creature one block wide leaps five blocks from the middle of the last block to the middle of the next, so `far` is at least 5. In the body file:
+
+<!-- schema: none: one key of a body file -->
+```json
+"way": { "leap": { "far": 5, "ticks": 12 } }
+```
+
+In the tree, where `prey` is a fact of its own: the fact `crossing`, the way allowed in the state that goes there, a door, and a state **inside** that one which commits and crosses.
+
+<!-- schema: none: parts of a tree file -->
+```json
+"facts": { "crossing": { "type": "crossing" }, "going": { "type": "going" } }
+
+"hunt": {
+  "while": { "pace": "run", "ways": ["walk", "leap"] },
+  "do": [{ "type": "go_to", "to": "prey", "within": 2 }],
+  "start": "hunt.run",
+  "go": [{ "to": "hunt.leap", "when": "crossing == 'leap'" }]
+},
+"hunt.leap": { "says": "Leaps.", "commits": true, "do": [{ "type": "cross" }], "then": "hunt.run", "otherwise": "hunt.run" }
+```
+
+In a script under `minecraft/kubejs/server_scripts/`, who plays it. A motion set in `move` is how far the creature goes in that tick:
+
+```js
+var Instinct = Java.loadClass('dev.acemagex.instinct.api.InstinctApi')
+Instinct.crosses('minecraft:fox', (mob, ask) => {
+  if (!ask.allows('leap') || ask.clear() > 0.5) return // not yet at the edge: asked again
+  var plan = [ask.x() - mob.getX(), ask.y() - mob.getY(), ask.z() - mob.getZ()].join(' ')
+  ask.offer('leap', plan, ask.x(), ask.y(), ask.z())
+}, (mob, leg) => {
+  if (leg.over()) return // the last call, however it ended: clean up here
+  var by = String(leg.plan()).split(' ').map(Number), ticks = 12, t = Number(leg.age())
+  leg.stage('air')
+  var arc = 4 * 1.5 * (ticks - 1 - 2 * t) / (ticks * ticks) // up 1.5 blocks and down again
+  mob.setMotion(by[0] / ticks, by[1] / ticks + arc, by[2] / ticks)
+  mob.fallDistance = 0
+  if (t == ticks - 1) leg.done('feet')
+})
+```
+
+It follows the leap of the rows' test creature (`Rows.flies`). It lays no box, draws nothing, and does not look whether something has put the creature off its plan, for which it would call `leg.fail(why)`. The Leshy's (`faetouched_leshy.js`, `leshyAsk` and `leshyCross`) does all of that, and climbs. A climb has the same parts, with `climb` for `leap`, `up` for `far`, and a movement that goes up before it goes in.
 
 ## From the way to the move
 

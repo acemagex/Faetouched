@@ -51,3 +51,36 @@ report('speed / 8, jump / 6, gravity / 4', { ...all(1 / 8), jump: 0.07, g: 0.02 
 report('speed / 4, jump / 6, gravity / 4', { ...all(1 / 4), jump: 0.07, g: 0.02 })
 report('trial A by commands', { speed: 0.025, jump: 0.105, g: 0.08 })
 report('trial B by commands', { speed: 0.0125, jump: 0.0525, g: 0.01 })
+
+// The body of page 9, worked out from its size s. Each number has its factor at 1/16; other sizes take the same power of s.
+const at16 = { walk: 1 / 8, sprint: 1 / 4, jump: 1 / 6, gravity: 1 / 4 }
+const power = (f, s) => Math.pow(f, Math.log(s) / Math.log(1 / 16))
+console.log('\nThe body of page 9, with the cut for slow steps (0.003) times the walking factor too')
+for (const s of [1, 1 / 2, 1 / 4, 1 / 8, 1 / 16]) {
+  const walk = power(at16.walk, s), run = power(at16.sprint, s)
+  const o = { speed: 0.1 * walk, jump: 0.42 * power(at16.jump, s), g: 0.08 * power(at16.gravity, s), air: 0.02 * walk, sprintBoost: 0.2 * walk }
+  o.cut = 0.003 * walk
+  const w = steady(o)
+  const j = sim({ ...o, input: 0, jumpAt: 2 }), long = sim({ ...o, jumpAt: 60 })
+  let i = 60
+  while (i < 400 && long.out[i][1] > 0) i++
+  // near plane: nine tenths of the nearest a wall or a ceiling can be, as seen in the picture's corner, never above the game's 0.05
+  const near = d => { const t = Math.tan(d * Math.PI / 360); return Math.min(0.05, 0.9 * Math.min(0.3 * s, 0.18 * s) / Math.hypot(1, t, t * 16 / 9)) }
+  console.log(('size ' + r(s)).padEnd(12), 'walk', w, 'sprint', r(steady({ ...o, speed: 0.1 * run, sprint: true })), 'sneak', r(steady({ ...o, input: 0.3 }) / w), 'of the walk | jump', r(j.peak), '=', r(j.peak / s), 'body cells, air s', (j.landed - 2) / 20,
+    'walking jump', r(long.out[i][0] - long.out[59][0]), '| near at 70', r(near(70)), 'at 90', r(near(90)), 'at 110', r(near(110)))
+}
+// The cut works on each axis alone, so an unmended slow walk bends towards the axis. Which way and how fast one goes when steering at an angle:
+const steer = (speed, deg, cut) => {
+  const a = deg * Math.PI / 180; let x = 0, z = 0, dx = 0, dz = 0
+  for (let t = 0; t < 400; t++) {
+    if (Math.abs(x) < cut) x = 0
+    if (Math.abs(z) < cut) z = 0
+    dx = x += speed * 0.98 * Math.cos(a); dz = z += speed * 0.98 * Math.sin(a)
+    x *= 0.546; z *= 0.546
+  }
+  return r(Math.atan2(dz, dx) * 180 / Math.PI) + ' degrees at ' + r(Math.hypot(dx, dz) * 20)
+}
+for (const d of [5, 20, 45]) console.log('steering', d, 'degrees at 1/16: unmended', steer(0.0125, d, 0.003), '| mended', steer(0.0125, d, 0.003 / 8), '| sneaking unmended', steer(0.00375, d, 0.003))
+// What the game's fixed pushes do under a quarter of gravity: how high they throw a body
+const thrown = (v, g) => { let y = 0, m = 0; for (let i = 0; i < 400; i++) { y += v; m = Math.max(m, y); v = (v - g) * 0.98 } return r(m) }
+for (const [n, v] of [['hop out of water', 0.3], ['the hop / 4', 0.075], ['the hop / 6', 0.05], ['knockback', 0.4], ['wall jump', 0.55]]) console.log(n.padEnd(18), 'full gravity', thrown(v, 0.08), 'a quarter', thrown(v, 0.02))
