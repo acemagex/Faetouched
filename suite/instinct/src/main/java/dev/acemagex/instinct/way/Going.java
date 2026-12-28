@@ -26,6 +26,8 @@ final class Going {
     /** Whether it goes through water deeper than it wades as through any other; and how many times as long as in shallow water that counts, for others on their way out of it. */
     final boolean dives;
     final double deep;
+    /** Off an edge it sinks through so much water besides, in sixteenths: that harms nobody. 0 for one that does not go along the bottom. */
+    final int fathoms;
     /** The highest ledge it climbs, in sixteenths. */
     final int climb;
     /** The body's ways over dry ground and through water. */
@@ -99,6 +101,7 @@ final class Going {
         wadeShare = share;
         dives = body.dives > 0 && wet != null && near.contains(wet);
         this.deep = dives ? body.dives : Sweep.SINKS;
+        fathoms = dives && drop > 0 ? Body.DEEP * Floors.BLOCK : 0;
     }
 
     /** What decides where it can come to; null for a body that does more than walk, wade, step off and jump: what those moves read of the land is not told, and the dear ones lead only nearer to a goal. */

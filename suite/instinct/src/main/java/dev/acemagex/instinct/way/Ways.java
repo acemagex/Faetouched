@@ -40,7 +40,7 @@ public final class Ways {
         }
     }
 
-    /** Off an edge deeper than a stride, falling free. */
+    /** Off an edge deeper than a stride, falling free. For one that goes along the bottom of deep water only the air counts, and not how far it sinks. */
     static final class Drop extends Way {
         final int most;
 
@@ -54,7 +54,7 @@ public final class Ways {
             for (int d = 0; d < 8; d++) {
                 if (here.shut[d]) continue;
                 final int deep = here.over[d] - here.to[d];
-                if (deep <= here.going.step || deep > most || here.sinks(d)) continue;
+                if (deep <= here.going.step || here.falls(d) > most || here.sinks(d)) continue;
                 here.go(d, Here.far(d) / here.going.speed(here.room[d], false, false) + falls(deep / 16.0));
             }
         }
@@ -62,7 +62,8 @@ public final class Ways {
 
     /**
      * Up a ledge straight ahead, too high for a stride and no higher than {@code most}: it jumps as it goes, as the game's common
-     * creatures do. In water deeper than it wades it rises to where that ends, so a bank as high as the water holds nobody.
+     * creatures do. In water deeper than it wades it rises to where that ends, so a bank as high as the water holds nobody. One whose
+     * {@code most} is no more than its stride does only that.
      */
     static final class Jump extends Way {
         /** Ticks that one takes beside those in which it would have gone as far over the ground, and blocks that it rises in water in a tick. Placeholders. */
@@ -82,7 +83,8 @@ public final class Ways {
 
         @Override
         protected void look(final Here here) {
-            final int up = here.sunk ? Math.max(most, here.sea - here.y) : most;
+            if (!here.sunk && most <= here.going.step || !here.cut()) return;
+            final int up = here.sunk ? Math.max(most, here.surface() - here.y) : most;
             for (int d = 0; d < 8; d += 2) {
                 if (!here.cut(d)) continue;
                 final int px = here.x + Here.DX[d];

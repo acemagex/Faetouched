@@ -861,7 +861,7 @@ final class Rows {
                 .when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].getY() < Y + 1.1, () -> "it stands at " + (mob[0].getY() - Y)));
     }
 
-    /** One that goes along the bottom comes to whoever is in deep water: to where they stand, and under them where they swim. It comes out after them, and is calm once they are gone. */
+    /** One that goes along the bottom comes to whoever is in deep water: to where they stand, and under them where they swim. It comes out after them, by steps and by a sheer wall, down which it goes too, and is calm once they are gone. */
     private void wayDives(final Script s) {
         final Plot plot = s.plot;
         final Mob[] mob = new Mob[1];
@@ -899,6 +899,16 @@ final class Rows {
             at[0] = plot.at(32).add(0, 4, 0);
         }).after(3, calls).when("it to be out after them", 300, comes, () -> {
             check(mob[0].getY() > Y + 4.9, () -> "it did not come out: " + plot.say());
+            minds.call(mob[0], null);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(10, 1, 1), plot.origin.offset(27, 4, 7))) plot.level.setBlock(b, Blocks.WATER.defaultBlockState(), 2); // no steps any more: a block deeper than it falls
+            at[0] = plot.at(22);
+        }).after(3, calls).when("it to stand by them under a sheer wall", 400, comes, () -> {
+            check(leads[0], () -> "its way did not lead there");
+            check(mob[0].getY() < Y + 1.1 && Math.abs(mob[0].getX() - at[0].x) < 2.6, () -> "it is not with them under the wall: " + plot.say());
+            minds.call(mob[0], null);
+            at[0] = plot.at(32).add(0, 4, 0);
+        }).after(3, calls).when("it to be out over the sheer wall", 400, comes, () -> {
+            check(mob[0].getY() > Y + 4.9, () -> "it did not come out over the wall: " + plot.say());
             minds.call(mob[0], null);
             at[0] = plot.at(15);
         }).after(3, calls).when("it to be on its way down", 200, () -> !comes.getAsBoolean() && mob[0].getY() < Y + 3.5, () -> p[0].leave())

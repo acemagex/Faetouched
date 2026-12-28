@@ -312,6 +312,52 @@ class SearchTest {
         assertEquals(0, under(find(lake, dives(4), over)), "the way round is worth it");
     }
 
+    /** Off a sheer edge into a pool: {@code drawn} says what stands where the land lies open, from x 20 on. */
+    private static Route into(final Body body, final int floor, final Lands.Drawn drawn) {
+        return find(flat((x, y, z) -> x < 20 || x >= 30 || z < 18 || z >= 30 || y < floor ? 9 : y >= 40 ? Lands.AIR : drawn.at(x, y, z)), body, new Search.Ask(8.5, GROUND, 24.5, 25.5, floor, 24.5));
+    }
+
+    /** Whoever falls into water comes to no harm: only what it falls through the air counts, and what lies under that water however deep. */
+    @Test
+    void whoGoesAlongTheBottomFallsIntoWaterHoweverDeepThatIs() {
+        for (int deep = 1; deep <= 17; deep++) {
+            final int floor = GROUND - deep;
+            final Lands.Drawn full = (x, y, z) -> y < GROUND ? Floors.WATER : Lands.AIR;
+            assertTrue(into(dives(3), floor, full).found(), deep + " deep");
+            if (deep > 1) assertFalse(into(MAN, floor, full).found(), "one that does not dive, " + deep + " deep");
+        }
+        // three blocks down to the water it falls, and not four, however deep that is
+        for (final int deep : new int[] {1, 2, 9}) {
+            for (final int over : new int[] {3, 4}) {
+                final Route r = into(dives(3), GROUND - over - deep, (x, y, z) -> y < GROUND - over ? Floors.WATER : Lands.AIR);
+                assertEquals(over == 3, r.found(), deep + " deep, " + over + " down to it");
+            }
+        }
+        // a sheet of water in the air holds nobody up: it falls on out of that
+        for (final int under : new int[] {3, 4}) {
+            assertEquals(under == 3, into(dives(3), GROUND - 2 - under, (x, y, z) -> y < GROUND && y >= GROUND - 2 ? Floors.WATER : Lands.AIR).found(), under + " of air under the water");
+        }
+        // under water too: from a shelf in the lake down to its bed
+        final Route shelf = into(dives(3), GROUND - 14, (x, y, z) -> y >= GROUND ? Lands.AIR : x < 23 && y < GROUND - 3 ? Floors.SOLID : Floors.WATER);
+        assertTrue(shelf.found() && shelf.legs().stream().filter(l -> l.way().name.equals("drop")).count() <= 2, shelf.why() + ": " + shelf.legs());
+        // what harms lies on the bed
+        assertFalse(into(dives(3), GROUND - 9, (x, y, z) -> y >= GROUND ? Lands.AIR : y == GROUND - 9 ? Floors.HARM : Floors.WATER).found());
+    }
+
+    /** It rises to a bank no higher than the water, though it does not jump; on dry land it goes up no more than its stride. */
+    @Test
+    void whoGoesAlongTheBottomRisesOutOfThat() {
+        for (final int over : new int[] {0, 1}) {
+            for (final int deep : new int[] {2, 5, 14}) {
+                final Lands.Drawn pool = flat((x, y, z) -> x < 20 || x >= 30 || z < 18 || z >= 30 || y < GROUND - over - deep ? 9 : y < GROUND - over ? Floors.WATER : Lands.AIR);
+                final Route r = find(pool, dives(3), new Search.Ask(25.5, GROUND - over - deep, 24.5, 40.5, GROUND, 24.5));
+                assertEquals(over == 0, r.found(), deep + " deep, " + over + " over it: " + r.why());
+            }
+        }
+        final Lands.Drawn step = flat((x, y, z) -> x >= 20 && y >= GROUND && y < GROUND + 2 ? Floors.SOLID : 9);
+        assertFalse(find(step, dives(3), new Search.Ask(8.5, GROUND, 24.5, 30.5, GROUND + 2, 24.5)).found());
+    }
+
     // ---- up a full block ----
 
     /** As the game's common creatures are: a stride of 0.6, and a jump. */

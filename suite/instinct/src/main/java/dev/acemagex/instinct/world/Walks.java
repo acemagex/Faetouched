@@ -44,8 +44,7 @@ final class Walks extends Tasks.Running {
     private static final int BREAKS = 2;
     /** Ticks a move takes where the body file does not say. */
     private static final double TAKES = 40;
-    /** So far under one that is in water it looks for the bottom, in blocks, and for how many ticks it takes that for true over the same blocks. */
-    private static final int DEEP = 64;
+    /** For so many ticks it takes the bottom that it found under one in water for true over the same blocks. */
     private static final int HOLDS = 20;
 
     /** So many ticks after it jumped, or rose in water by itself, it may still go up as fast as that without a push. */
@@ -279,7 +278,7 @@ final class Walks extends Tasks.Running {
             bottomTo = to;
             bottomAt = life.age;
             bottom = Double.NEGATIVE_INFINITY;
-            for (int down = 0; down < DEEP && bottom == Double.NEGATIVE_INFINITY; down++) {
+            for (int down = 0; down < Body.DEEP && bottom == Double.NEGATIVE_INFINITY; down++) {
                 final AABB box = is.move(0, -down, 0);
                 final double falls = Shapes.collide(Direction.Axis.Y, box, mob.level().getBlockCollisions(mob, box.expandTowards(0, -1, 0)), -1);
                 if (falls > -1) bottom = box.minY + falls;
@@ -296,7 +295,7 @@ final class Walks extends Tasks.Running {
             underAt = life.age;
             under = Double.POSITIVE_INFINITY;
             final BlockPos.MutableBlockPos at = in.mutable();
-            for (int down = 0; down < DEEP; down++) {
+            for (int down = 0; down < Body.DEEP; down++) {
                 final BlockState is = life.mob.level().getBlockState(at);
                 if (!is.getFluidState().is(FluidTags.WATER) || !is.getCollisionShape(life.mob.level(), at).isEmpty()) break;
                 under = at.getY();

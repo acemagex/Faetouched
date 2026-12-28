@@ -752,6 +752,68 @@ class JourneyTest {
         }
     }
 
+    // ---- down a sheer wall into deep water ----
+
+    private static final int RIM = 30;
+    /** As the pack's hound is: a stride of a block, no jump, and it breathes water. */
+    private static final Body DIVER = Body.walker("diver", 0.8).pace("walk", 0.1, 0.95).pace("run", 0.32, 0.95).step(1).dives(4).done();
+
+    /** A pool of 6 x 5 blocks, so deep, with sheer walls that end so many blocks over its water. */
+    private static Lands.Drawn sheer(final int deep, final int over) {
+        return (x, y, z) -> {
+            final boolean in = x >= 20 && x < 26 && z >= 22 && z < 27;
+            return in && y >= RIM - over - deep ? y < RIM - over ? Floors.WATER : Lands.AIR : y < RIM ? Floors.SOLID : Lands.AIR;
+        };
+    }
+
+    /** One tick in the water as the server has it: it goes as if it stood on the bottom, and sinks as slowly as the game lets it. */
+    private static void sinks(final Walk w) {
+        final double was = w.trip.y;
+        w.soaked = w.real.at((int) Math.floor(w.trip.x), (int) Math.floor(was), (int) Math.floor(w.trip.z)) == Floors.WATER;
+        w.tick();
+        if (w.soaked) w.trip.y = Math.max(w.trip.y, was - 0.025);
+    }
+
+    @Test
+    void downASheerWallIntoDeepWaterItComesToWhomeverIsThere() {
+        for (final int deep : new int[] {2, 5, 20}) {
+            // at whoever stands on the bottom, or swims over that: the server says where the bottom lies under them
+            final Walk w = new Walk(sheer(deep, 0), DIVER, 10.5, RIM, 24.5, new Journey.Goal(23.5, RIM - deep, 24.5, 1, "run"), AT_ONCE);
+            w.bottom = RIM - deep;
+            for (int i = 0; i < 60 + 45 * deep && (w.journey.now() != Journey.Now.ARRIVED || w.trip.y > RIM - deep); i++) sinks(w);
+            assertEquals(Journey.Now.ARRIVED, w.journey.now(), deep + " deep: " + w.at());
+            assertEquals(RIM - deep, w.trip.y, 1e-6, deep + " deep: " + w.at());
+            assertEquals(1, w.looks.size(), deep + " deep: " + w.at());
+            assertEquals(0, w.trip.bumps + w.trip.inside, deep + " deep: it ran into something"); // its head is under water, which the trial takes for harm
+        }
+    }
+
+    @Test
+    void outOfAPoolWithSheerWallsItRisesThoughItDoesNotJump() {
+        for (final int deep : new int[] {2, 5, 20}) {
+            final Walk w = new Walk(sheer(deep, 0), DIVER, 23.5, RIM - deep, 24.5, new Journey.Goal(36.5, RIM, 24.5, 1, "run"), AT_ONCE);
+            w.bottom = RIM - deep;
+            for (int i = 0; i < 100 + 10 * deep && w.journey.now() != Journey.Now.ARRIVED; i++) sinks(w);
+            assertEquals(Journey.Now.ARRIVED, w.journey.now(), deep + " deep: " + w.at());
+            assertEquals(1, w.looks.size(), deep + " deep: " + w.at());
+        }
+    }
+
+    /** Its walls end a block over the water: it goes in, and does not come out again. There it goes to the side where they are, says that no way leads there, and does not look all over the pool at every turn. */
+    @Test
+    void whereTheWallsEndHigherThanTheWaterItStaysInThere() {
+        final Walk in = new Walk(sheer(5, 1), DIVER, 10.5, RIM, 24.5, new Journey.Goal(23.5, RIM - 6, 24.5, 1, "run"), AT_ONCE);
+        in.bottom = RIM - 6;
+        for (int i = 0; i < 300 && in.journey.now() != Journey.Now.ARRIVED; i++) sinks(in);
+        assertEquals(Journey.Now.ARRIVED, in.journey.now(), in.at());
+        final Walk w = new Walk(sheer(5, 1), DIVER, 21.5, RIM - 6, 24.5, new Journey.Goal(36.5, RIM, 24.5, 1, "run"), AT_ONCE);
+        w.bottom = RIM - 6;
+        for (int i = 0; i < 400; i++) sinks(w);
+        assertEquals(Journey.Now.NO_WAY, w.journey.now(), w.at());
+        assertTrue(w.trip.x > 25 && w.trip.y < RIM - 1, w.at());
+        assertTrue(w.looks.size() <= 6, w.at());
+    }
+
     // ---- up a full block ----
 
     /** Ground that rises by a block every so many blocks from x 16 on, so many times. */

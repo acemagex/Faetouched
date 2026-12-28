@@ -156,7 +156,7 @@ In survival, on the bank of a pond or river at least three blocks deep. Run `/su
 1. Swim out to where it is deep: it runs in after you, sinks, and comes along the bottom. Stay there for half a minute: it doesn't drown.
 2. Get out and run round the corner of a house, a rock or a steep hill: it follows you round in one line. It doesn't run into the wall or stop at the bend.
 
-`/leshy remove` takes it away. Known: hounds don't swim up to you, they stay on the bottom.
+`/leshy remove` takes it away. Known: hounds don't swim up to you, they stay on the bottom. They sink slowly: about ten seconds for five blocks. Where every bank is higher than the water, they can't get out again.
 
 ### The Magic tab in the visualizer (B-234)
 
