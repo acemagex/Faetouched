@@ -73,7 +73,7 @@
 
 - `knowledge/gameplay/processing/index.md` (router, 5 KB): Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques.
 
-- `knowledge/gameplay/materials/index.md` (router, 2 KB): Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
+- `knowledge/gameplay/materials/index.md` (router, 3 KB): Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
 
 - `knowledge/gameplay/index.md` (router, 4 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 

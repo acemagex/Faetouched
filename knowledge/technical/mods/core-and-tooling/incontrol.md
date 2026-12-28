@@ -3,7 +3,7 @@ title: InControl
 summary: Gives control over mob spawns.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 covers:
   - minecraft/config/incontrol-server.toml
   - minecraft/config/incontrol/**
@@ -11,7 +11,7 @@ covers:
 
 # InControl
 
-**Mod ID:** `incontrol` `1.21-10.4.0` (`incontrol-1.21-10.4.0.jar`)
+**Mod ID:** `incontrol` `1.21-10.5.0` (`incontrol-1.21-10.5.0.jar`)
 
 ## What it adds
 
@@ -20,7 +20,32 @@ covers:
 
 ## Role in the pack
 
-No pack-specific role decided yet.
+None today: every rule file is empty. It is one of the two routes for moving Twilight mobs into the pack's own biomes and for trimming overlaps, which is still open ([roster](../../../world/creatures/roster-and-spawns.md#key-overlap--curation-notes-pending-b-022)).
+
+## Stopping a mob from spawning
+
+**Out of some biomes, or all:** NeoForge's own modifier takes it off the biomes' spawn lists. A new file in `minecraft/kubejs/data/faetouched/neoforge/biome_modifier/`, read when a world opens:
+
+<!-- schema: none: a biome modifier, NeoForge's own format -->
+```json
+{ "type": "neoforge:remove_spawns", "biomes": "#minecraft:is_overworld", "entity_types": "minecraft:zombie_villager" }
+```
+
+**Only in one biome, or by height, light or time:** a rule in `minecraft/config/incontrol/spawn.json`, a list read from the top, where the first rule that fits decides:
+
+<!-- schema: none: InControl's own format -->
+```json
+[
+  { "mob": "minecraft:zombie_villager", "biome": "minecraft:swamp", "result": "default" },
+  { "mob": "minecraft:zombie_villager", "result": "deny" }
+]
+```
+
+- `default` leaves the game's own checks (light, room) in force; `allow` passes over them.
+- Left out, `when` is `position`: the check of the place, for natural spawns and for spawner blocks. `onjoin`, `finalize` and `despawn` are the others.
+- A rule limits what already spawns there. It adds a mob to no biome.
+- **`/incontrol reload`** reads the files again without a restart. **`/incontrol debug`** switches a record on, and `/incontrol debug lastfail <mob>` then says why a spawn failed.
+- The visualizer's spawn weights come from the biomes' lists, so they show a modifier but no rule.
 
 ## Dependencies
 
@@ -43,10 +68,9 @@ No pack-specific role decided yet.
 
 ## Open questions
 
-- Which rules the pack sets, if any, is not recorded.
 - What the KubeJS rule conditions are called and how a script sets them has not been read from the code.
 
 ## Sources
 
-- Installed jar `incontrol-1.21-10.4.0.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Installed jar `incontrol-1.21-10.5.0.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
 - Tracked pack files: `minecraft/config/incontrol-server.toml`, `minecraft/config/incontrol/**`.
