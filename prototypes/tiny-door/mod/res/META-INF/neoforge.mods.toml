@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="tinydoor"
+version="1.0.0"
+displayName="Tiny door trial"
+[[mixins]]
+config="tinydoor.mixins.json"
+[[dependencies.tinydoor]]
+modId="immersive_portals_core"
+type="required"
+versionRange="[6.0.7]"
+ordering="AFTER"
+side="CLIENT"
+[[dependencies.tinydoor]]
+modId="iris"
+type="required"
+versionRange="[1.8,)"
+ordering="AFTER"
+side="CLIENT"

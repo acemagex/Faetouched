@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "tinydoor.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["CameraUniformsMixin", "GameRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

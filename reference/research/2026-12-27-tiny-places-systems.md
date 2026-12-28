@@ -2,7 +2,7 @@
 
 Part of [Tiny places behind doors](2026-12-27-tiny-places-behind-doors.md). Each system was looked at alone, in its code: does it work inside such a place, and what happens at and through the door? Nothing was run. **Read** means read in code, **page** on a web page or in an issue, **reasoned** worked out from what was read, **unknown** open. Paths are under `suite/<mod>/src/main/java/dev/acemagex/<mod>/`. "IP" is Immersive Portals 6.0.7.
 
-"Crossing" means the recommended door: a doorway grown to scale 1. "Looking in" means the hole at scale 16.
+"Crossing" was worked out for a doorway grown to scale 1. In the door that the author chose on 2026-12-28 the player shrinks and passes a portal at scale 16, which gives them their size back, so what they carry and what runs on them crosses in the same way. **Two things differ:** whatever flies or moves through is 16 times as fast inside, and before the hole every system meets a player of 1/16 ([the other study](2026-12-27-truly-tiny/4-suite-systems.md)). "Looking in" means the hole at scale 16.
 
 ## In short
 
