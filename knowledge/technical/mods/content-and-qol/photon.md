@@ -3,7 +3,7 @@ title: Photon
 summary: "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-27
 covers:
   - minecraft/config/photon-client.toml
 ---
@@ -20,6 +20,8 @@ covers:
 ## Role in the pack
 
 Installed by the author on 2026-11-20 as [Multiblocked2](../core-and-tooling/mbd2.md)'s optional effects library, so factory machines can show particles and effects. No pack effects exist yet.
+
+Beside [Immersive Portals](../performance/immersive_portals.md) none of its effects show without Faetouched Fixes `1.30.0` ([why](../../../../fixes/docs/immersive-portals.md)).
 
 ## Dependencies
 

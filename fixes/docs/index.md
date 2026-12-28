@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.29.1): 23 active fixes, 7 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.30.0): 23 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
-updated: 2026-12-26
+updated: 2026-12-28
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.29.1`)
+# Faetouched Fixes (`1.30.0`)
 
 Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faetouched.fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -26,7 +26,7 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faeto
 | [cancelled-hits.md](cancelled-hits.md) | reference | Cancelled hits a creature remembers |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Worldgen and previews |
 | [less-memory.md](less-memory.md) | reference | 2 fixes for mods that use much memory |
-| [immersive-portals.md](immersive-portals.md) | reference | 7 fixes for Immersive Portals `6.0.7`; what stays broken |
+| [immersive-portals.md](immersive-portals.md) | reference | 8 fixes for Immersive Portals `6.0.7`; what stays broken |
 | [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads, `/flywheel_helpers` |
 | [far-land-shaders.md](far-land-shaders.md) | reference | Shaders beside Distant Horizons |
 | [development.md](development.md) | guide | Building, testing and installing fixes |
@@ -58,18 +58,19 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`, `net.faeto
 | `structurify_height_cache` | both | **Active** | `structurify 2.0.43` | [page](worldgen-and-c2me.md) |
 | `neoforge_cancelled_hits` | both | **Active** | `neoforge 21.1.265 / 21.1.268` | [cancelled-hits](cancelled-hits.md) |
 | `flywheel_helpers` | client | **Active** | `flywheel 1.0.6` (in Create `6.0.10`) | [flywheel-helpers](flywheel-helpers.md) |
-| `immersive_portals_sodium` | client | **With the mod** | `immersive_portals_core 6.0.7`, `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
-| `immersive_portals_nested` | client | **With the mod** | `immersive_portals_core 6.0.7` | [page](immersive-portals.md) |
-| `immersive_portals_flywheel` | client | **With the mod** | `immersive_portals_core 6.0.7`, `flywheel 1.0.6` | [page](immersive-portals.md) |
-| `immersive_portals_culling` | client | **With the mod** | `immersive_portals_core 6.0.7`, `entityculling 1.12.3` | [page](immersive-portals.md) |
-| `immersive_portals_lightmap` | client | **With the mod** | `immersive_portals_core 6.0.7`, `badoptimizations 3.0.1` | [page](immersive-portals.md) |
-| `immersive_portals_far_land` | both | **With the mod** | `immersive_portals_core 6.0.7`, `unium 2.1` | [page](immersive-portals.md) |
-| `immersive_portals_crossing_events` | both | **With the mod** | `immersive_portals_core 6.0.7` | [page](immersive-portals.md) |
+| `immersive_portals_sodium` | client | **With the mod** | `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
+| `immersive_portals_nested` | client | **With the mod** | that mod alone | [page](immersive-portals.md) |
+| `immersive_portals_flywheel` | client | **With the mod** | `flywheel 1.0.6` | [page](immersive-portals.md) |
+| `immersive_portals_culling` | client | **With the mod** | `entityculling 1.12.3` | [page](immersive-portals.md) |
+| `immersive_portals_lightmap` | client | **With the mod** | `badoptimizations 3.0.1` | [page](immersive-portals.md) |
+| `immersive_portals_photon` | client | **With the mod** | `photon 2.2.14`, `ldlib2 2.2.52` | [page](immersive-portals.md) |
+| `immersive_portals_far_land` | both | **With the mod** | `unium 2.1` | [page](immersive-portals.md) |
+| `immersive_portals_crossing_events` | both | **With the mod** | that mod alone | [page](immersive-portals.md) |
 | `c2me_opencl_lithostitched` | both | **Dormant** | `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl`, `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `litho_cellular_cells` | both | **Parked** | `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `surface_stored_biomes` | both | **Parked** | `minecraft 1.21.1`, `lithostitched 1.8.1`, `biomeswevegone 2.6.3` | [page](worldgen-and-c2me.md) |
 
-**Parked:** out of `Fixes.ALL`. **Retired:** `createbetterfps_sodium_push` (the mod does it itself since `1.1.6`), `emi_accelerator_registry_key` (the mod is gone).
+**With the mod:** also needs `immersive_portals_core 6.0.7`. **Parked:** out of `Fixes.ALL`. **Retired:** `createbetterfps_sodium_push` (the mod does it itself since `1.1.6`), `emi_accelerator_registry_key` (the mod is gone).
 
 ## Sources
 

@@ -51,7 +51,7 @@ import qouteall.imm_ptl.core.portal.PortalManipulation;
 /**
  * Plays a fixed scene in a hidden client and writes one line "PORTALCROSS {json}" for each part of it: the dimension
  * events that were posted, and where the player ended up on the server and on the client. check.js judges the lines.
- * For a test copy of the game only. -Dportalcross.scenes=events,stint chooses the scenes (default: both).
+ * For a test copy of the game only. -Dportalcross.scenes=events,stint chooses the scenes (default: these two; photon needs its mod).
  */
 @Mod(value = "portalcross", dist = Dist.CLIENT)
 public final class PortalCross {
@@ -246,6 +246,7 @@ public final class PortalCross {
         world();
         if (scenes.contains("events")) events();
         if (scenes.contains("stint")) StintScene.add(this);
+        if (scenes.contains("photon")) PhotonScene.add(this);
         client(() -> {
             Minecraft.getInstance().level.disconnect();
             Minecraft.getInstance().disconnect();
