@@ -45,6 +45,6 @@ A hidden client walks, rides and throws things through a portal of Immersive Por
 
 It also counts what OpenGL refuses, and says it for the run without the fix.
 
-**With the pack's shaders** (Iris and the shader pack chosen in the pack) the first client takes three pictures more: before the player, through the portal, behind it. The judge says what they show and passes no judgement, since the fix promises nothing there.
+**With the pack's shaders** (Iris and the shader pack chosen in the pack) both clients take three pictures more: before the player, through the portal, behind it. The judge says what they show and passes no judgement, since the fix promises nothing there. It also names each kind of error that only the log with the fix holds.
 
 Not tried: two other worlds near a portal at once, another graphics card.

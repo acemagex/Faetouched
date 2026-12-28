@@ -80,7 +80,10 @@ final class PhotonScene {
         }
         cross.needPortal();
         part("through", () -> dot(nether(), 0.5, 7.5, 2));
-        if (!whole) return;
+        if (!whole) {
+            underShaders();
+            return;
+        }
         cross.client(() -> other = dot(own(), 3.4, 3.5, 1));
         cross.ticks(12);
         // the spot beside the portal stays for both pictures, so the middle changes only by the one inside it

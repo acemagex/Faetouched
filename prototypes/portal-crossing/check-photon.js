@@ -19,6 +19,14 @@ function rows(text) {
   return out;
 }
 
+/** The kinds of error in one log that the other has not: without times, threads, numbers and addresses. */
+function newErrors(log, other) {
+  const kinds = (t) => new Set(t.split(/\r?\n/).filter((l) => /\/(ERROR|FATAL)\]|OpenGL Error/.test(l) && !l.includes('PORTALCROSS'))
+    .map((l) => l.replace(/^\[[^\]]*\] \[[^\]]*\] /, '').replace(/0x[0-9a-f]+|@[0-9a-f]+|\d+/gi, '#').slice(0, 240)));
+  const known = kinds(other);
+  return [...kinds(log)].filter((k) => !known.has(k));
+}
+
 function judge(on, off) {
   const out = [];
   const say = (ok, name, row) => out.push({ ok: !!ok, name, row: row ? JSON.stringify(row) : 'missing' });
@@ -72,6 +80,11 @@ function selfTest() {
   t('a refused copy', (a) => { a.wall.glErrors = 12; }, 1);
   t('shader pictures are not judged', (a) => { a['behind-shaders'] = r({ middle: 20, glErrors: 1 }); }, 0);
   t('a part is missing', (a) => { delete a.behind; }, 1);
+  const line = (time, text) => `[${time}] [Render thread/ERROR] [some.Class/]: ${text}`;
+  const both = line('28Dec2026 16:00:01.000', 'texture 41 is gone');
+  const same = newErrors(both, line('28Dec2026 16:09:09.999', 'texture 7 is gone')), more = newErrors(`${both}\n${line('x', 'a shader failed')}`, both);
+  if (same.length !== 0 || more.length !== 1) bad++;
+  console.log(same.length === 0 && more.length === 1 ? 'ok ' : 'BAD', 'only a new kind of error in the log is named');
   process.exit(bad ? 1 : 0);
 }
 
@@ -85,7 +98,11 @@ function main() {
   all.push({ ok: !failed.some(Boolean) && over.every(Boolean), name: 'every scene was played to its end and no step failed', row: `${failed} / ${over}` });
   for (const x of all) console.log(x.ok ? 'PASS' : 'FAIL', x.name, '|', x.row);
   // not judged: the fix promises nothing about shader packs
-  for (const [k, r] of Object.entries(on).filter(([n]) => /-shaders$/.test(n))) console.log('LOOK', k, Math.abs(r.middle) < NOTHING ? 'nothing seen' : r.middle > SEEN ? 'seen' : 'unclear', '|', JSON.stringify(r));
+  for (const [fix, part] of [['fix on', on], ['fix off', off]]) {
+    for (const [k, r] of Object.entries(part).filter(([n]) => /-shaders$/.test(n))) console.log('LOOK', fix, k, Math.abs(r.middle) < NOTHING ? 'nothing seen' : r.middle > SEEN ? 'seen' : 'unclear', '|', JSON.stringify(r));
+  }
+  const fresh = newErrors(logs[0], logs[1]);
+  console.log(fresh.length ? 'LOOK kinds of error only in the log with the fix:\n  ' + fresh.join('\n  ') : 'no kind of error only in the log with the fix');
   // nor whether this graphics driver refuses Photon's own copies
   console.log('OpenGL errors with the fix off:', Object.entries(off).map(([k, r]) => `${k} ${r.glErrors}`).join(', '));
   const wrong = all.filter((x) => !x.ok).length;
