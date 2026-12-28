@@ -22,7 +22,7 @@ function rows(text) {
 /** The kinds of error in one log that the other has not: without times, threads, numbers and addresses. */
 function newErrors(log, other) {
   const kinds = (t) => new Set(t.split(/\r?\n/).filter((l) => /\/(ERROR|FATAL)\]|OpenGL Error/.test(l) && !l.includes('PORTALCROSS'))
-    .map((l) => l.replace(/^\[[^\]]*\] \[[^\]]*\] /, '').replace(/0x[0-9a-f]+|@[0-9a-f]+|\d+/gi, '#').slice(0, 240)));
+    .map((l) => l.replace(/^\[[^\]]*\] \[[^\]]*\] /, '').replace(/0x[0-9a-f]+|@[0-9a-f]+|-?\d+/gi, '#').slice(0, 240)));
   const known = kinds(other);
   return [...kinds(log)].filter((k) => !known.has(k));
 }
@@ -114,7 +114,7 @@ function main() {
   for (const x of all) console.log(x.ok ? 'PASS' : 'FAIL', x.name, '|', x.row);
   // not judged: under shaders the portal is laid over an effect in front of it, and Photon's lights are another matter
   for (const [fix, part] of [['fix on', on], ['fix off', off]]) {
-    for (const [k, r] of Object.entries(part).filter(([n]) => /^(front|light)-shaders$/.test(n))) console.log('LOOK', fix, k, Math.abs(r.middle) < NOTHING ? 'nothing seen' : r.middle > SEEN ? 'seen' : 'unclear', '|', JSON.stringify(r));
+    for (const [k, r] of Object.entries(part).filter(([n]) => /^(front|light)-shaders$/.test(n))) console.log('LOOK', fix, k, r[k.startsWith('light') ? 'light' : 'middle'] > SEEN ? 'seen' : 'not seen', '|', JSON.stringify(r));
   }
   const fresh = newErrors(logs[0], logs[1]);
   console.log(fresh.length ? 'LOOK kinds of error only in the log with the fix:\n  ' + fresh.join('\n  ') : 'no kind of error only in the log with the fix');

@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Immersive Portals"
 summary: "Eight fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations, Unium and Photon, and for mods told of a crossing."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-28
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**
@@ -60,8 +60,9 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 - **Fix, late layer:** Photon lays its effects over the finished view (`fx_composite_mode = "LATE"`) and wipes that layer once a frame. It is wiped after each portal's view too, or those effects would be laid down twice.
 - **Fix, time:** Only the tick of the player's own world counts for Photon. Immersive Portals ticks particles once more for each other world near a portal, and Photon takes an effect that seems to miss ticks for gone.
 - **A world that ends** while the game runs on takes its effects with it. Immersive Portals leaves its particles in the engine for good.
-- **Tried:** not in a game yet. [The scene](../../prototypes/portal-crossing/README.md) is ready.
-- **Limits, from the code:** While a portal is in view, a screen effect of Photon's shows only inside it, and lights lose their glow and no longer light Photon's own particles. An effect in a world with no portal within 10 blocks of the player stands still. An effect across a portal's plane is not cut. Shader packs draw portals another way, not looked at.
+- **Tried** on 2026-12-28 in hidden clients, with and without the pack's shaders ([the scene](../../prototypes/portal-crossing/README.md)): effects show before the player, beside a portal and through it, and a wall or a portal hides them. Without the fix all is dark.
+- **Limit under a shader pack:** a portal hides an effect in front of it; only its glow shows past the edge. Immersive Portals then lays portals over the finished picture and asks only the depth, which such an effect doesn't write.
+- **Limits, from the code:** While a portal is in view, a screen effect of Photon's shows only inside it, and lights lose their glow and no longer light Photon's own particles. An effect in a world with no portal within 10 blocks of the player stands still. An effect across a portal's plane is not cut.
 
 ## `immersive_portals_far_land` (both sides)
 

@@ -3,7 +3,7 @@ title: "Faetouched Fixes"
 summary: "Router and status matrix for Faetouched Fixes (1.30.0): 23 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
-updated: 2026-12-27
+updated: 2026-12-28
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
