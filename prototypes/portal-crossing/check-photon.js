@@ -46,7 +46,15 @@ function judge(on, off) {
   say(seen(on.crossed, N), 'fix on: after a walk through the portal the same effect goes on and is seen', on.crossed);
   const e = on.ended;
   say(e && e.client === O && e.held > 0 && e.left === 0 && e.own > 0, 'fix on: a world that ends takes its effects along, and only its own', e);
-  const errors = Object.entries(on).reduce((n, [k, r]) => n + (/-shaders$/.test(k) ? 0 : r.glErrors || 0), 0);
+  const s = (o, k) => o[k + '-shaders'];
+  say(dark(s(off, 'own')), 'the fault under shaders, fix off: an effect before the player is not seen', s(off, 'own'));
+  say(seen(s(on, 'own'), O), 'shaders, fix on: the same effect is seen', s(on, 'own'));
+  say(dark(s(on, 'wall')), 'shaders, fix on: a wall hides it', s(on, 'wall'));
+  const beside = s(on, 'beside');
+  say(beside && beside.client === O && beside.alive && beside.side > SEEN, 'shaders, fix on: one beside a portal is seen', beside);
+  say(seen(s(on, 'through'), O), 'shaders, fix on: one in the nether is seen through the portal', s(on, 'through'));
+  say(dark(s(on, 'behind')), 'shaders, fix on: one behind the portal does not shine through it', s(on, 'behind'));
+  const errors = Object.values(on).reduce((n, r) => n + (r.glErrors || 0), 0);
   say(Object.keys(on).length && errors === 0, `fix on: OpenGL refused nothing (${errors} errors)`, on.own);
   return out;
 }
@@ -56,7 +64,8 @@ function selfTest() {
   const good = () => [{
     own: r({ middle: 20 }), wall: r({}), light: r({ light: 30 }), through: r({ middle: 20 }), both: r({ middle: 21, sideNow: 12 }), behind: r({}), crossed: r({ client: N, middle: 40 }),
     ended: { client: O, glErrors: 0, held: 2, left: 0, own: 2 },
-  }, { own: r({ alive: false }), through: r({ alive: false }) }];
+    'own-shaders': r({ middle: 20 }), 'wall-shaders': r({}), 'beside-shaders': r({ side: 20 }), 'through-shaders': r({ middle: 20 }), 'behind-shaders': r({}),
+  }, { own: r({ alive: false }), through: r({ alive: false }), 'own-shaders': r({ alive: false }) }];
   let bad = 0;
   const t = (name, plant, want) => {
     const [on, off] = good();
@@ -78,7 +87,13 @@ function selfTest() {
   t('the player\'s own were taken too', (a) => { a.ended.own = 0; }, 1);
   t('nothing was there to take', (a) => { a.ended.held = 0; }, 1);
   t('a refused copy', (a) => { a.wall.glErrors = 12; }, 1);
-  t('shader pictures are not judged', (a) => { a['behind-shaders'] = r({ middle: 20, glErrors: 1 }); }, 0);
+  t('shaders: seen without the fix too', (a, b) => { b['own-shaders'].middle = 20; }, 1);
+  t('shaders: not seen with it', (a) => { a['own-shaders'].middle = 0; }, 1);
+  t('shaders: seen through the wall', (a) => { a['wall-shaders'].middle = 20; }, 1);
+  t('shaders: lost beside a portal', (a) => { a['beside-shaders'].side = 0; }, 1);
+  t('shaders: not seen through the portal', (a) => { a['through-shaders'].middle = 0; }, 1);
+  t('shaders: shines through the portal', (a) => { a['behind-shaders'].middle = 15; }, 1);
+  t('shaders: an effect in front of a portal is not judged', (a) => { a['front-shaders'] = r({}); }, 0);
   t('a part is missing', (a) => { delete a.behind; }, 1);
   const line = (time, text) => `[${time}] [Render thread/ERROR] [some.Class/]: ${text}`;
   const both = line('28Dec2026 16:00:01.000', 'texture 41 is gone');
@@ -97,9 +112,9 @@ function main() {
   const failed = logs.map((t) => (t.match(/STEP FAILED/g) || []).length), over = logs.map((t) => t.includes('scene over'));
   all.push({ ok: !failed.some(Boolean) && over.every(Boolean), name: 'every scene was played to its end and no step failed', row: `${failed} / ${over}` });
   for (const x of all) console.log(x.ok ? 'PASS' : 'FAIL', x.name, '|', x.row);
-  // not judged: the fix promises nothing about shader packs
+  // not judged: under shaders the portal is laid over an effect in front of it, and Photon's lights are another matter
   for (const [fix, part] of [['fix on', on], ['fix off', off]]) {
-    for (const [k, r] of Object.entries(part).filter(([n]) => /-shaders$/.test(n))) console.log('LOOK', fix, k, Math.abs(r.middle) < NOTHING ? 'nothing seen' : r.middle > SEEN ? 'seen' : 'unclear', '|', JSON.stringify(r));
+    for (const [k, r] of Object.entries(part).filter(([n]) => /^(front|light)-shaders$/.test(n))) console.log('LOOK', fix, k, Math.abs(r.middle) < NOTHING ? 'nothing seen' : r.middle > SEEN ? 'seen' : 'unclear', '|', JSON.stringify(r));
   }
   const fresh = newErrors(logs[0], logs[1]);
   console.log(fresh.length ? 'LOOK kinds of error only in the log with the fix:\n  ' + fresh.join('\n  ') : 'no kind of error only in the log with the fix');

@@ -47,8 +47,8 @@ import qouteall.imm_ptl.core.portal.Portal;
 final class PhotonScene {
 
     private static final double EYES = 101.62;
-    /** Parts of the picture, in hundredths: left, right, top, bottom. The middle lies wholly inside the portal. */
-    private static final int[] MIDDLE = {40, 60, 35, 65}, SIDE = {80, 97, 35, 65}, ALL = {0, 100, 0, 100};
+    /** Parts of the picture, in hundredths: left, right, top, bottom. The middle lies wholly inside the portal, the side holds a spot at x 3.4. */
+    private static final int[] MIDDLE = {40, 60, 35, 65}, SIDE = {3, 18, 35, 65}, ALL = {0, 100, 0, 100};
 
     private final PortalCross cross;
     private FXRuntime playing, other;
@@ -70,20 +70,10 @@ final class PhotonScene {
         final boolean whole = !Boolean.getBoolean("portalcross.short");
         cross.client(() -> Minecraft.getInstance().options.hideGui = true);
         part("own", () -> dot(own(), 0.5, 3.5, 1));
-        if (whole) {
-            cross.command("execute in minecraft:overworld run fill -5 100 2 5 106 2 minecraft:stone");
-            cross.ticks(20);
-            part("wall", () -> dot(own(), 0.5, 3.5, 1));
-            cross.command("execute in minecraft:overworld run fill -5 100 2 5 106 2 minecraft:air");
-            cross.ticks(20);
-            part("light", () -> play(own(), new LightObject(), 0.5, 2.5));
-        }
-        cross.needPortal();
+        if (whole) wallAndLight("");
+        underShaders(whole);
         part("through", () -> dot(nether(), 0.5, 7.5, 2));
-        if (!whole) {
-            underShaders();
-            return;
-        }
+        if (!whole) return;
         cross.client(() -> other = dot(own(), 3.4, 3.5, 1));
         cross.ticks(12);
         // the spot beside the portal stays for both pictures, so the middle changes only by the one inside it
@@ -92,8 +82,6 @@ final class PhotonScene {
         part("behind", () -> dot(own(), 0.5, 7.5, 2));
         crossing();
         cross.walk(180, 45);
-        cross.home(); // for the view: towards the portal again
-        underShaders();
         ended();
     }
 
@@ -106,11 +94,27 @@ final class PhotonScene {
         picturesOf("crossed");
     }
 
-    /** The same with the pack's shader pack, under which Immersive Portals draws portals another way. Only looked at, not judged. */
-    private void underShaders() {
+    private void wallAndLight(final String shaders) {
+        cross.command("execute in minecraft:overworld run fill -5 100 2 5 106 2 minecraft:stone");
+        cross.ticks(20);
+        part("wall" + shaders, () -> dot(own(), 0.5, 3.5, 1));
+        cross.command("execute in minecraft:overworld run fill -5 100 2 5 106 2 minecraft:air");
+        cross.ticks(20);
+        part("light" + shaders, () -> play(own(), new LightObject(), 0.5, 2.5));
+    }
+
+    /**
+     * The same with the pack's shader pack, first without a portal, then beside one, which stays. Immersive Portals then
+     * lays each portal over the finished picture, and so over an effect in front of it: that part is only looked at.
+     */
+    private void underShaders(final boolean whole) {
         cross.client(() -> shaders(true));
         cross.ticks(100);
         part("own-shaders", () -> dot(own(), 0.5, 3.5, 1));
+        if (whole) wallAndLight("-shaders");
+        cross.needPortal();
+        part("beside-shaders", () -> dot(own(), 3.4, 3.5, 1));
+        part("front-shaders", () -> dot(own(), 0.5, 3.5, 1));
         part("through-shaders", () -> dot(nether(), 0.5, 7.5, 2));
         part("behind-shaders", () -> dot(own(), 0.5, 7.5, 2));
         cross.client(() -> shaders(false));
