@@ -1,0 +1,115 @@
+// Judges a run of run.js.
+//   node check.js <game folder of the run>
+//   node check.js --self-test      each kind of fault planted in good results must be found, alone
+// PASS and FAIL are judged; LOOK lines only say what happened. The pictures in shots/ are for eyes.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const SIZE = 1 / 16, RIM = 1 / 9;
+const FIRST = ['straight', 'along', 'foot', 'ceiling', 'ceiling, ahead'];
+const BEHIND = ['behind, back to the wall', 'behind, along the wall', 'behind, looking up', 'behind, under the ceiling'];
+const near = (a, b, by) => typeof a === 'number' && Math.abs(a - b) <= by;
+
+function judge(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const look = (name, row) => out.push({ kind: 'LOOK', name, row: JSON.stringify(row) || 'missing' });
+  const of = (part, want = {}) => all.filter((o) => o.part === part && Object.entries(want).every(([k, v]) => o[k] === v));
+
+  for (const shaders of [false, true]) {
+    const text = shaders ? 'with shaders' : 'without shaders', row = (v) => [v.what, v.through];
+    const control = of('view', { shaders, control: true }).filter((v) => FIRST.includes(v.what));
+    say(control.length === FIRST.length && control.some((v) => v.through > 0.02), `${text}: at 0.05 one sees through a block (so there is something to mend)`, control.map(row));
+    for (const fov of [70, 110]) {
+      for (const [who, names] of [['with one\'s own eyes', FIRST], ['from behind', BEHIND]]) {
+        const got = of('view', { shaders, control: false, fov }).filter((v) => names.includes(v.what));
+        say(got.length === names.length && got.every((v) => v.through < 0.001), `${text}, a view of ${fov}, ${who}: through no block`, got.map(row));
+      }
+    }
+  }
+  const told = of('view', { shaders: true, control: false });
+  say(told.length === 20 && told.every((v) => near(v.told, v.near, v.near * 0.01)), 'shaders are told where the picture begins', told.slice(0, 1).concat(told.slice(-1)).map((v) => [v.fov, v.near, v.told]));
+
+  for (const sneaks of [false, true]) {
+    const w = of('walk', { sneaks })[0];
+    say(w && w.way > 0.05 && near(w.angle, 20, 0.5), `${sneaks ? 'sneaking' : 'walking'} at 20 degrees goes 20 degrees`, w);
+  }
+
+  const f = of('float')[0];
+  say(f && f.low > -0.1125 && f.high < 0 && f.low + f.eyes > 0, 'held at the surface: feet in the water, eyes out of it', f);
+  if (f) look('how much they bob up and down, in parts of their height', Number(((f.high - f.low) / 0.1125).toFixed(3)));
+  const o = of('out')[0];
+  say(o && o.ticks <= 600 && o.height > -0.01 && o.height < RIM, 'out of the pool, over its rim', o);
+
+  const joined = of('both', { when: 'joined' })[0], grown = of('both', { when: 'grown' })[0];
+  say(joined && near(joined.size, SIZE, 1e-4) && near(joined.sizeThere, SIZE, 1e-4) && joined.moved <= 0.01 && joined.apart <= 0.01, 'left and joined under a ledge: as small, at the same place', joined);
+  say(grown && near(grown.size, 1, 1e-4) && near(grown.sizeThere, 1, 1e-4) && grown.free && grown.apart <= 0.01 && grown.moved < 3, 'grown there: big, in no block, close by, the same on both sides', grown);
+
+  for (const up of [false, true]) {
+    const l = of('lift', { up })[0];
+    say(l && l.on && l.travelled > 12, `on a lift that goes ${up ? 'up' : 'down'} for 23 seconds, and still on it`, l);
+  }
+  look('how far above the lift they are after it turned round (Create moves it to a whole block then)', (of('turned')[0] || {}).above);
+
+  for (const who of ['full-size', 'tiny']) {
+    const c = of('cost', { who })[0];
+    say(c && c.tick < 5000 && c.frame < 3000, `${who}: our lines cost under 5 microseconds a tick and 3 a frame`, c && { tick: c.tick, frame: c.frame });
+  }
+  say(of('over').length === 1, 'the scene was played to its end', of('over')[0]);
+  return out;
+}
+
+function good() {
+  const all = [];
+  for (const shaders of [false, true]) {
+    for (const what of [...FIRST, 'away']) all.push({ part: 'view', what, fov: 70, shaders, control: true, near: 0.0058, through: 0.4 });
+    for (const fov of [70, 110]) for (const what of [...FIRST, 'away', ...BEHIND]) all.push({ part: 'view', what, fov, shaders, control: false, near: 0.0058, told: 0.0058, through: 0 });
+  }
+  for (const sneaks of [false, true]) all.push({ part: 'walk', sneaks, way: 0.3, angle: 20.01 });
+  all.push({ part: 'float', low: -0.08, high: -0.07, eyes: 0.10125 }, { part: 'out', ticks: 120, height: 0, z: -5.9 });
+  all.push({ part: 'both', when: 'joined', size: SIZE, sizeThere: SIZE, apart: 0, moved: 0, free: true });
+  all.push({ part: 'both', when: 'grown', size: 1, sizeThere: 1, apart: 0, moved: 1.2, free: true });
+  for (const up of [false, true]) all.push({ part: 'lift', up, on: true, drift: 0.01, above: 0.01, below: 0, travelled: 14 });
+  for (const who of ['full-size', 'tiny']) all.push({ part: 'cost', who, tick: 400, frame: 100 });
+  all.push({ part: 'over' });
+  return all;
+}
+
+function selfTest() {
+  let bad = 0;
+  const t = (name, plant, want = 1) => {
+    const all = good();
+    plant((part, w = {}) => all.find((o) => o.part === part && Object.entries(w).every(([k, v]) => o[k] === v)), all);
+    const found = judge(all).filter((x) => x.kind === 'FAIL').map((x) => x.name);
+    if (found.length !== want) bad++;
+    console.log(found.length === want ? 'ok ' : 'BAD', name, found.length ? '-> ' + found.join(' / ') : '');
+  };
+  t('good results', () => {}, 0);
+  t('nothing to mend', (o, all) => { for (const v of all) if (v.control && !v.shaders) v.through = 0; });
+  t('through the ceiling at a wide view', (o) => { o('view', { what: 'ceiling', fov: 110, shaders: false, control: false }).through = 0.01; });
+  t('through the wall from behind', (o) => { o('view', { what: 'behind, looking up', fov: 70, shaders: true, control: false }).through = 0.01; });
+  t('a picture is missing', (o, all) => { all.splice(all.findIndex((v) => v.what === 'foot' && !v.control), 1); });
+  t('shaders are told 0.05', (o) => { o('view', { what: 'straight', fov: 110, shaders: true, control: false }).told = 0.05; });
+  t('the way turns toward the axis', (o) => { o('walk', { sneaks: true }).angle = 0; });
+  t('no step at all', (o) => { Object.assign(o('walk', { sneaks: true }), { way: 0, angle: 0 }); });
+  t('leaps out of the water', (o) => { o('float').high = 0.1; });
+  t('eyes under water', (o) => { o('float').low = -0.11; });
+  t('stuck in the pool', (o) => { Object.assign(o('out'), { ticks: 601, height: -0.2 }); });
+  t('moved by joining', (o) => { o('both', { when: 'joined' }).moved = 0.2; });
+  t('big after joining', (o) => { o('both', { when: 'joined' }).size = 1; });
+  t('grown into the ledge', (o) => { o('both', { when: 'grown' }).free = false; });
+  t('server and client apart', (o) => { o('both', { when: 'grown' }).apart = 0.3; });
+  t('fell off the lift', (o) => { o('lift', { up: true }).on = false; });
+  t('too dear', (o) => { o('cost', { who: 'full-size' }).tick = 9000; });
+  t('ended early', (o, all) => { all.pop(); });
+  console.log(bad ? `${bad} BAD` : 'self-test: all found');
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv[2] === '--self-test') selfTest();
+const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const out = judge(lines);
+for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
+const failed = out.filter((x) => x.kind === 'FAIL').length;
+console.log(failed ? `${failed} FAILED` : 'all passed');
+process.exit(failed ? 1 : 0);
