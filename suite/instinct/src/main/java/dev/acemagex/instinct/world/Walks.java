@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -92,6 +93,10 @@ final class Walks extends Tasks.Running {
     private long bottomFrom;
     private long bottomTo;
     private int bottomAt = -HOLDS;
+    /** Where the bottom lies under whoever it goes to; in the water of which block they were, and when it looked. */
+    private double under;
+    private long underOf;
+    private int underAt = -HOLDS;
 
     Walks(final Life life, final Tree.TaskSpec spec) {
         super(life, spec);
@@ -214,7 +219,7 @@ final class Walks extends Tasks.Running {
     }
 
     private Journey.Goal goal(final Vec3 to) {
-        return new Journey.Goal(to.x, to.y, to.z, life.number(settings.get("within"), 2), pace, life.keepsTo(), ways());
+        return new Journey.Goal(to.x, body != null && body.dives > 0 ? under(to) : to.y, to.z, life.number(settings.get("within"), 2), pace, life.keepsTo(), ways());
     }
 
     /** The ways it may go now, or null for one whose body has no moves: all it has then. */
@@ -281,6 +286,24 @@ final class Walks extends Tasks.Running {
             }
         }
         return bottom == Double.NEGATIVE_INFINITY ? mob.getY() : bottom;
+    }
+
+    /** One that goes along the bottom comes to whoever swims by standing under them: where the bottom lies there. No way leads to where they are, and it would look all over its land for one. */
+    private double under(final Vec3 to) {
+        final BlockPos in = BlockPos.containing(to);
+        if (in.asLong() != underOf || life.age - underAt >= HOLDS) {
+            underOf = in.asLong();
+            underAt = life.age;
+            under = Double.POSITIVE_INFINITY;
+            final BlockPos.MutableBlockPos at = in.mutable();
+            for (int down = 0; down < DEEP; down++) {
+                final BlockState is = life.mob.level().getBlockState(at);
+                if (!is.getFluidState().is(FluidTags.WATER) || !is.getCollisionShape(life.mob.level(), at).isEmpty()) break;
+                under = at.getY();
+                at.move(Direction.DOWN);
+            }
+        }
+        return Math.min(to.y, under);
     }
 
     /** Whether two legs are the same move: where one begins may have been settled meanwhile. */
@@ -372,6 +395,7 @@ final class Walks extends Tasks.Running {
         if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
         m.jump(Math.min(jump, file.way.getOrDefault("jump", s < 1 ? jump : 0))); // who strides up a block does not hop of itself
         m.wade(file.way.getOrDefault("wade", tall * Body.WADES));
+        m.dives(file.way.getOrDefault("dives", 0.0));
         if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
         if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());
         if (file.way.containsKey("eager")) m.eager(file.way.get("eager"));

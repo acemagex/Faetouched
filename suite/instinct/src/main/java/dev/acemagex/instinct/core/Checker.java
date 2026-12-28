@@ -21,7 +21,7 @@ public final class Checker {
     private static final List<String> TOP = List.of("format", "creature", "says", "body", "area", "comes_back", "start", "numbers", "facts", "memory", "anytime", "states");
     private static final List<String> STATE = List.of("says", "needs", "rest", "set", "while", "do", "start", "go", "ignores", "commits", "stays", "most", "then", "otherwise");
     /** What a body file may say of how it goes, beside its box and its paces. */
-    private static final List<String> WAY = List.of("turn", "length", "drop", "jump", "wade", "precision", "search", "eager");
+    private static final List<String> WAY = List.of("turn", "length", "drop", "jump", "wade", "dives", "precision", "search", "eager");
     /** The moves among that, each with its numbers; the first of each must be there. */
     private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "level", "carried", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks", "high", "level", "whole"));
     /** Places it may look at for a way at the least and the most. */
@@ -221,9 +221,9 @@ public final class Checker {
                         continue;
                     }
                     final boolean share = WAY_SHARE.contains(e.getKey());
-                    final boolean none = share || List.of("drop", "jump", "wade").contains(e.getKey()); // what it may do not at all
+                    final boolean none = share || List.of("drop", "jump", "wade", "dives").contains(e.getKey()); // what it may do not at all
                     if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), java.util.stream.Stream.concat(WAY.stream(), MOVES.keySet().stream().sorted()).toList()));
-                    else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way." + e.getKey() + " must be a number " + (share ? "from 0 to 1" : none ? "of blocks, 0 or more" : "above 0"));
+                    else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way." + e.getKey() + " must be a number " + (share ? "from 0 to 1" : e.getKey().equals("dives") ? "of times, 0 or more" : none ? "of blocks, 0 or more" : "above 0"));
                     else if (e.getKey().equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST + ": about two thousand cost a millisecond");
                     else tree.body.way.put(e.getKey(), d);
                 }
