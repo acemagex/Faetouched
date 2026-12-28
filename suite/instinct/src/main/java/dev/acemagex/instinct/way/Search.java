@@ -317,7 +317,7 @@ public final class Search {
     private void begin() {
         final int y = (int) Math.round(ask.y0() * Floors.BLOCK);
         if (!sweep.under(ask.x0(), ask.z0(), y + going.step, 2 * going.step, going.tall)) return;
-        drifts = sweep.adrift = sweep.sinks();
+        drifts = sweep.adrift = sweep.sinks() && !going.dives;
         if (straight()) return;
         final double off = here.cells % 2 == 0 ? 0 : 0.5;
         final int gx = (int) Math.floor(ask.x0() - off);
@@ -508,8 +508,8 @@ public final class Search {
                 mark[i] |= FIRM;
             }
             ashore |= !here.soaked;
-            if (!here.sunk) bears = BEARS;
-            final boolean in = !here.sunk && (area == null || (mark[i] & WELL) != 0); // no way ends in deep water
+            if (!here.sunk && !going.dives) bears = BEARS;
+            final boolean in = (!here.sunk || going.dives) && (area == null || (mark[i] & WELL) != 0); // no way ends in deep water, but for one that goes along the bottom
             final double off = sweep.adrift ? cost[i] + (here.soaked ? WET : 0) : left(px, py, pz);
             if (in && off < bestOff) {
                 bestOff = off;

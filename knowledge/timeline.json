@@ -27,6 +27,18 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-27",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design."
+    },
+    {
       "id": "lobby-trials",
       "category": "gameplay",
       "date": "2026-12-26",
@@ -73,18 +85,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/guardians.md",
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-26",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
     },
     {
       "id": "magic",

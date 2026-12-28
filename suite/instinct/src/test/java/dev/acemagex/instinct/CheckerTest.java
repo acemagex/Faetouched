@@ -255,15 +255,16 @@ class CheckerTest {
     @Test
     void aBodySaysHowItGoes() {
         assertTrue(way("{}").good(), () -> way("{}").errors().toString());
-        final Checker.Result r = way("{ \"turn\": 7.5, \"wade\": 0, \"jump\": 0 }");
+        final Checker.Result r = way("{ \"turn\": 7.5, \"wade\": 0, \"jump\": 0, \"dives\": 4 }");
         assertTrue(r.good(), () -> r.errors().toString());
-        assertEquals(java.util.Map.of("turn", 7.5, "wade", 0.0, "jump", 0.0), r.tree().body.way);
+        assertEquals(java.util.Map.of("turn", 7.5, "wade", 0.0, "jump", 0.0, "dives", 4.0), r.tree().body.way);
         assertEquals(List.of("body (leshy.body.json): way.turn must be a number above 0"), way("{ \"turn\": 0 }").errors());
         assertEquals(List.of("body (leshy.body.json): way.drop must be a number of blocks, 0 or more"), way("{ \"drop\": -1 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.dives must be a number of times, 0 or more"), way("{ \"dives\": -1 }").errors());
         assertTrue(way("{ \"precision\": 0, \"search\": 100, \"eager\": 1 }").good());
         assertEquals(List.of("body (leshy.body.json): way.precision must be a number from 0 to 1"), way("{ \"precision\": 1.5 }").errors());
         assertEquals(List.of("body (leshy.body.json): way.search must be a number of places from 100 to 100000: about two thousand cost a millisecond"), way("{ \"search\": 20 }").errors());
-        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, jump, wade, precision, search, eager, climb, leap"), way("{ \"width\": 2 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, jump, wade, dives, precision, search, eager, climb, leap"), way("{ \"width\": 2 }").errors());
         assertEquals(List.of("body (leshy.body.json): way must be an object: {} for a body as its box and its paces say"), way("true").errors());
     }
 

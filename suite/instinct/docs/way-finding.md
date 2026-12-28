@@ -16,7 +16,7 @@ relates_to:
 
 # Way-finding
 
-The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **No creature of the pack uses it yet:** one does whose body file asks for it ([going by it](way-finding-walk.md)), and every other goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but for the cubes of a map, which are never changed once made.
+The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **One uses it whose body file asks for it,** of the pack's creatures the Leshy ([going by it](way-finding-walk.md)); every other goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but for the cubes of a map, which are never changed once made.
 
 ## The parts
 
@@ -97,7 +97,7 @@ Checked against the code on 2026-12-26; what creatures lack beside their ways ha
 
 - **Felling trees at a sprint, and pushing through leaves** (note 10): both are walls to it, and it goes round.
 - **Coming back from a drop:** it goes down as far as its body may, and does not ask whether a way leads up again. Only on the best way so far does it stop before one.
-- **Swimming:** one that was pushed into deep water [walks out along the bottom](way-finding-walk.md#what-it-cannot-do-yet).
+- **Swimming:** one that was pushed into deep water [walks out along the bottom](way-finding-walk.md#what-it-cannot-do-yet), and one that `dives` walks there of its own accord.
 - **A map kept for a guardian's area or a dungeon, and a judgement of a place** before a guardian is put there (notes 1, 2 and 8). The cubes that all creatures share are kept only while somebody uses them.
 - **Searches on another processor core** (notes 2 and 8): all are done on the server's thread. The package is ready for it, as no search reads the world.
 - **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.

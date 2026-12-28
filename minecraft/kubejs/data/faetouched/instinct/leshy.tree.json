@@ -169,15 +169,15 @@
       "says": "Walks to them.",
       "while": { "pace": "walk" },
       "stays": true,
-      "go": [{ "to": "called.jog", "when": "call_gap > 12 and call_off < 3 and time_here >= hold_pace" }]
+      "go": [{ "to": "called.jog", "when": "call_gap > 12 and call_off < 90 and time_here >= hold_pace" }]
     },
     "called.jog": {
       "says": "Jogs to them.",
       "while": { "pace": "jog", "box": "hunched" },
       "stays": true,
       "go": [
-        { "to": "called.walk", "when": "call_off > 45 and ahead == 'open' or call_gap < 8 and time_here >= hold_pace" },
-        { "to": "called.sprint", "when": "call_gap > 24 and call_off < 3 and ahead == 'open' and time_here >= hold_pace" }
+        { "to": "called.walk", "when": "call_off > 100 and ahead == 'open' or call_gap < 8 and time_here >= hold_pace" },
+        { "to": "called.sprint", "when": "call_gap > 24 and call_off < 90 and ahead == 'open' and time_here >= hold_pace" }
       ]
     },
     "called.sprint": {
@@ -185,7 +185,7 @@
       "while": { "pace": "sprint", "box": "all_fours" },
       "stays": true,
       "go": [
-        { "to": "called.walk", "when": "call_off > 45" },
+        { "to": "called.walk", "when": "call_off > 100" },
         { "to": "called.jog", "when": "ahead != 'open' or call_gap < 16 and time_here >= hold_pace" }
       ]
     },
@@ -254,7 +254,7 @@
       "stays": true,
       "go": [
         { "to": "hunt.caught", "when": "gap <= reach and rise < 2" },
-        { "to": "hunt.jog", "when": "off < 15 and time_here > 8" }
+        { "to": "hunt.jog", "when": "off < 90 and time_here > 8" }
       ]
     },
     "hunt.jog": {
@@ -263,8 +263,8 @@
       "stays": true,
       "go": [
         { "to": "hunt.caught", "when": "gap <= reach and rise < 2" },
-        { "to": "hunt.walk", "when": "off > 45 and ahead == 'open'" },
-        { "to": "hunt.sprint", "when": "gap > sprint_beyond and off < 15 and ahead == 'open' and time_here > 8" }
+        { "to": "hunt.walk", "when": "off > 100 and ahead == 'open'" },
+        { "to": "hunt.sprint", "when": "gap > sprint_beyond and off < 90 and ahead == 'open' and time_here > 8" }
       ]
     },
     "hunt.sprint": {
@@ -274,7 +274,7 @@
       "go": [
         { "to": "gore", "when": "closing > 0 and gap - closing * (gore_notice + gore_ask) <= gore_range and since_gore >= gore_rest and rise < 1.5 and rise > -1.5 and off < 10 and ahead == 'open' and gap - closing * gore_notice >= gore_room and turn and gap - closing * gore_notice <= gore_range" },
         { "to": "hunt.caught", "when": "gap <= reach and rise < 2" },
-        { "to": "hunt.walk", "when": "off > 45" },
+        { "to": "hunt.walk", "when": "off > 100" },
         { "to": "hunt.jog", "when": "ahead != 'open'" }
       ]
     },

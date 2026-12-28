@@ -121,7 +121,7 @@
 
 - [Hunting Together: Packs, Turns & the Hound](knowledge/world/creatures/hunting-together.md): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 
-- [The Leshy: Design, Locomotion & Fight](knowledge/world/creatures/leshy-design.md): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and...
+- [The Leshy: Design, Locomotion & Fight](knowledge/world/creatures/leshy-design.md): Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design.
 
 - [The Leshy: Skeleton, Tendon IK & Tests](knowledge/world/creatures/leshy-rig-and-ik.md): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for...
 

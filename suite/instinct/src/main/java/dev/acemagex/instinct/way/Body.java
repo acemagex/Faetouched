@@ -37,6 +37,8 @@ public final class Body {
     public final boolean always;
     /** From 1, the best way there is, to 0, soon any that will do. */
     public final double precision;
+    /** It goes through water deeper than it wades, along the bottom, and so many times as long as through shallow water that counts; 0 for one that keeps out of it. */
+    public final double dives;
     /** Places it looks at before it is content with the nearest that it came to. */
     public final int search;
     /** From 1, right after a goal that moves, to 0, which lets it go far before its way is another. */
@@ -63,6 +65,7 @@ public final class Body {
         always = m.always;
         precision = m.precision;
         search = m.search;
+        dives = m.dives;
         eager = m.eager;
         double high = 0;
         for (final Pace p : paces) high = Math.max(high, p.high());
@@ -108,6 +111,7 @@ public final class Body {
         private double drop = 3;
         private double jump;
         private double wade = -1;
+        private double dives;
         private Line.Steep steep = Line.Steep.NEVER;
         private double steepPace = Double.MAX_VALUE;
         private double side;
@@ -165,6 +169,12 @@ public final class Body {
         /** How deep it goes into water; 0 for never. */
         public Maker wade(final double blocks) {
             wade = blocks;
+            return this;
+        }
+
+        /** It goes through deeper water too, which counts so many times as long; 0 for never. */
+        public Maker dives(final double times) {
+            dives = times;
             return this;
         }
 

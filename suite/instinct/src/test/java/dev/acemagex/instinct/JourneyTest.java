@@ -1422,6 +1422,25 @@ class JourneyTest {
         assertEquals(Follower.Ahead.ROUND, round.journey.ahead(12));
     }
 
+    /** Set back in line with the way it is on, it would go by that as if it stood where that begins, and see nothing of what lies before it. */
+    @Test
+    void oneThatIsSetElsewhereForgetsItsWay() {
+        final Body climber = Body.walker("climber", 0.6).pace("run", 0.2, 1.95).steep(new Line.Steep(3, 6, 1.5, 6), 0.2).done();
+        final Lands.Drawn stairs = flat((x, y, z) -> y >= GROUND && y < GROUND + Math.min(5, 24 - x) ? Floors.SOLID : 9);
+        final Walk w = new Walk(stairs, climber, 26.5, GROUND, 24.5, new Journey.Goal(44.5, GROUND, 24.5, 1, "run"), AT_ONCE);
+        for (int i = 0; i < 30; i++) w.tick();
+        assertEquals(Journey.Now.UNDER_WAY, w.journey.now());
+        w.trip.x = 4.5;
+        w.trip.y = GROUND + 5;
+        double steep = 0;
+        while (w.journey.now() != Journey.Now.ARRIVED && w.ticks < 400) {
+            w.tick();
+            if (steep == 0 && w.journey.ahead(6) == Follower.Ahead.STEEP) steep = w.trip.x;
+        }
+        assertEquals(Journey.Now.ARRIVED, w.journey.now());
+        assertTrue(steep > 4 && steep < 15, "it saw the steps before it as it came to " + steep);
+    }
+
     // ---- in an area ----
 
     private static final Area AREA = new Area(20.5, GROUND, 24.5, 14, 99, Double.NaN);

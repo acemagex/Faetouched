@@ -149,7 +149,7 @@ final class Sweep {
 
     /** Whether the body can stand on what was found last. */
     boolean stands() {
-        return fits() && !harm && (adrift || !sinks());
+        return fits() && !harm && (adrift || going.dives || !sinks());
     }
 
     /** Whether the water there is deeper than it wades. */
@@ -171,7 +171,7 @@ final class Sweep {
      *
      * @param from    the ground it stands on
      * @param footing whether every limb must find a foothold all the way
-     * @return the ticks it takes, those in water too deep for it counted {@link #SINKS} times, or NaN where it cannot go (or a cube is missing: {@link #wants})
+     * @return the ticks it takes, those in water too deep for it counted {@link Going#deep} times, or NaN where it cannot go (or a cube is missing: {@link #wants})
      */
     double go(final double ax, final double az, final int from, final double bx, final double bz, final boolean footing) {
         final double gap = Math.hypot(bx - ax, bz - az);
@@ -219,7 +219,7 @@ final class Sweep {
                 if (!(at <= here - HAIR / 2)) break;
                 for (int e = 0; e < 4; e++) moves(e, at);
                 if (!comes()) return Double.NaN;
-                if (sinks() && !adrift) {
+                if (sinks() && !adrift && !going.dives) {
                     deeper = true;
                     return Double.NaN;
                 }
@@ -255,7 +255,7 @@ final class Sweep {
         }
         markSteep(gap / n);
         double ticks = 0;
-        for (int i = 1; i <= n; i++) ticks += gap / n / going.speed(room[i], steep[i], wet[i]) * (deep[i] ? SINKS : 1);
+        for (int i = 1; i <= n; i++) ticks += gap / n / going.speed(room[i], steep[i], wet[i]) * (deep[i] ? going.deep : 1);
         return ticks;
     }
 

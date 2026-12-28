@@ -45,6 +45,7 @@
         "drop": { "type": "number", "minimum": 0, "description": "How many blocks it goes down off an edge; left out, 3." },
         "jump": { "type": "number", "minimum": 0, "description": "How high a ledge it jumps up as it goes, in blocks, and never higher than its jump in the game lifts it; 0 for none. Left out, as high as that (1.25 for most creatures) if its stride is less than a block, and else none." },
         "wade": { "type": "number", "minimum": 0, "description": "How deep it goes into water, in blocks; left out, a little over half its height." },
+        "dives": { "type": "number", "minimum": 0, "description": "It goes through deeper water too, sinking to the bottom and along that, and so many times as long as through shallow water that counts when it weighs a way round: 4 goes far round, 1 straight through. For one that can breathe there. Left out, 0: it keeps out, and comes out if it was pushed in." },
         "precision": { "type": "number", "minimum": 0, "maximum": 1, "description": "How good a way it looks for: 1 for the best there is, 0 for soon any that will do; left out, 0.75." },
         "search": { "type": "number", "minimum": 100, "maximum": 100000, "description": "Places it looks at before it is content with the nearest that it came to; about two thousand cost a millisecond. Left out, 20000." },
         "eager": { "type": "number", "minimum": 0, "maximum": 1, "description": "How soon it goes after a goal that moves: 1 for at once, 0 only once that is far off; left out, 0.5." },
