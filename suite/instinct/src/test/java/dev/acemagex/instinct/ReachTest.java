@@ -241,7 +241,7 @@ class ReachTest {
         final Body.Maker[] others = {
             Body.walker("wider", 0.9).pace("run", 0.2, 1.95), Body.walker("higher", 0.6).pace("run", 0.2, 2.5), Body.walker("steps less", 0.6).pace("run", 0.2, 1.95).step(0.6),
             Body.walker("wades more", 0.6).pace("run", 0.2, 1.95).wade(1.8), Body.walker("falls deeper", 0.6).pace("run", 0.2, 1.95).drop(9), Body.walker("climbs", 0.6).pace("run", 0.2, 1.95).way(new Ways.Climb(3, 50)),
-            Body.walker("has a foot", 0.6).pace("run", 0.2, 1.95).limb(1, 0, 1, 1, 1),
+            Body.walker("goes along the bottom", 0.6).pace("run", 0.2, 1.95).dives(4), Body.walker("has a foot", 0.6).pace("run", 0.2, 1.95).limb(1, 0, 1, 1, 1),
         };
         for (final Body.Maker m : others) assertFalse(toldAfterAMan(m.done(), ask), m.done().name);
         assertFalse(toldAfterAMan(MAN, ask.in(new Area(8.5, GROUND, 24.5, 30, 99, Double.NaN))), "one that keeps to an area");
@@ -251,6 +251,11 @@ class ReachTest {
         k.look(MAN, ask);
         k.look(Body.walker("falls deeper", 0.6).pace("run", 0.2, 1.95).drop(12).done(), ask);
         assertTrue(k.looked > 1000 && k.reaches.kept() == 2, "each has its own");
+        final Kept wet = new Kept(RIVER);
+        final Body dives = Body.walker("goes along the bottom", 0.6).pace("run", 0.2, 1.95).dives(4).done();
+        wet.look(dives, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.75, Set.of("walk", "drop"), null, 20000));
+        wet.look(dives, ask);
+        assertFalse(wet.told, "one that may go through water now, by one that may not");
     }
 
     private static boolean toldAfterAMan(final Body body, final Search.Ask ask) {

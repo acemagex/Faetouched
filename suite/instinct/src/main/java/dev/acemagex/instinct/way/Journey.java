@@ -91,6 +91,8 @@ public final class Journey {
     private static final double CLEARLY = 0.9;
     /** At another pace it goes on by the same way at once. Only once it has held that for so many ticks does it look for a better one: a tree that goes from pace to pace, each with a best way of its own, would turn it round each time. */
     private static final int HOLDS = 12;
+    /** Farther than this over the ground in one tick no body goes: somebody set it elsewhere. */
+    private static final double SET = 4;
     /** That it counts as another place. */
     private static final double ELSEWHERE = 3;
     /** A place counts as nearer to the goal if it is so much nearer: else it would go to and fro. */
@@ -165,6 +167,9 @@ public final class Journey {
     private double beside;
     private double thereY;
     private double goalY;
+    // where it was in the last tick; not a number before the first, and while a move is played
+    private double wasX = Double.NaN;
+    private double wasZ;
     // where it failed last, and how often
     private double failX = Double.NaN;
     private double failZ;
@@ -243,6 +248,7 @@ public final class Journey {
     /** The next move is over, and it goes on from wherever that left it. */
     public void crossed() {
         ready = false;
+        wasX = Double.NaN;
         if (follower == null) return;
         final Leg made = follower.move();
         if (made != null) refused.remove(made.way().name); // of another kind this says nothing
@@ -373,6 +379,13 @@ public final class Journey {
         pace = 0;
         ready = false;
         jumps = false;
+        if (Math.hypot(x - wasX, z - wasZ) > SET) { // its way, and what it looks for, began elsewhere
+            stop();
+            now = Now.LOOKING;
+            again = ticks;
+        }
+        wasX = x;
+        wasZ = z;
         final double off = Math.hypot(goal.x - x, goal.z - z);
         final boolean level = Math.abs(goal.y - y) < Search.LEVEL;
         if (now == Now.ARRIVED) {
