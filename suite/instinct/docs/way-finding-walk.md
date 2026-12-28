@@ -19,7 +19,7 @@ depends_on:
 
 # Going by Its Own Way-finding
 
-A creature whose body file has a `way` ([data formats](data-formats.md#the-body)) does its `go_to` by Instinct's own [way-finding](way-finding.md), and not by the game's. **No creature of the pack has one;** the rows' test creature does. Every other creature goes as [the game page](in-the-game.md#tasks-and-aspects) says, and nothing here touches it.
+A creature whose body file has a `way` ([data formats](data-formats.md#the-body)) does its `go_to` by Instinct's own [way-finding](way-finding.md), and not by the game's. **Of the pack's creatures the Leshy has one** ([since 2026-12-27, with its figures](../../../knowledge/world/creatures/leshy-design.md#its-own-way-built)), and so does the rows' test creature. The hounds do not: [deep water](not-built.md#the-way-and-the-area) comes first. Every other creature goes as [the game page](in-the-game.md#tasks-and-aspects) says, and nothing here touches it.
 
 `way.Journey` holds the rules below and names no game class. `world.Walks` is the task in the game: it moves the creature.
 

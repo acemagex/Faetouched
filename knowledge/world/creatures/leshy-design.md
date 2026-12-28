@@ -1,9 +1,9 @@
 ---
 title: "The Leshy: Design, Locomotion & Fight"
-summary: Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and fight design.
+summary: Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design.
 kind: spec
 status: active
-updated: 2026-12-26
+updated: 2026-12-27
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_leshy.js
   - minecraft/kubejs/server_scripts/faetouched_leshy.js
@@ -43,7 +43,7 @@ relates_to:
 | Jog | 3.36 blocks / 1.07 s | 3.15 | 0.24 px |
 | Sprint (all fours) | 5.60 blocks / 0.80 s | 7.00 | feet 0.44 px; R palm 0.88 px; L palm 2.76 px |
 
-- **Speed & steering:** Server switches pace via transient `movement_speed` (never saved); client chooses clips from actual displacement. Uses vanilla `SmoothSwimmingMoveControl` on land (max 4°/tick turn, pauses if > 60° off heading), straight one-point paths on clear ground, vanilla pathfinding around obstacles (never sprinting while turning/pathing), and full-block step-ups with no hopping.
+- **Speed & steering:** Server switches pace via transient `movement_speed` (never saved); client chooses clips from actual displacement. Turns at most 4° a tick and steps up a full block with no hopping. Wherever its tree sends it (after its prey, to its caller, home, to a wall with whom it holds) it goes by [a way of its own](#its-own-way-built); strolls and the paces shown by command go by the game's (`SmoothSwimmingMoveControl`, straight one-point paths on clear ground, vanilla pathfinding round obstacles).
 - **8-phase clip copies:** Because GeckoLib blends to frame 0 of the next clip, `mob-export.js` writes 8 phase-shifted copies (`.0`..`.7`) per gait and `tools/mob-paces.js` precomputes optimal phase, delay (≤ 6 ticks), and blend (3–8 ticks) across 16 stride slices with joint-velocity limits. Worst-case transition slide drops from 1.56–4.20 blocks down to **0.32–0.78 blocks** (with 60% hysteresis to stop flickering).
 - **Placeholder recall distances (`/leshy come`):** Sprint > 24 blocks, jog > 12 blocks, walk final 8 blocks.
 - **Its hounds** also come by `/leshy hounds [count]`; `stay`, `come`, `auto` and `remove` act on them too. `alone` keeps it from howling for them, until `auto`.
@@ -66,9 +66,30 @@ relates_to:
 - **Led out of its area** (by `/leshy come`), it jogs home once it is calm. Led deep under its land, it strolls home.
 - **Alone** for 5 seconds it heals, full in ten. Unloaded, it comes back fresh where it last stood well, or at home if that is blocked.
 - **Moves shown by command** (`walk` to `miss`) stand before the hunt: the tree waits in its state `shown`, and the scripts' goals move it.
-- **Leaps by itself** where walking leads nowhere or half as far again, hunting or called: out of its sprint with the edge in reach, else it stops within 5 blocks of the edge and leaps from standing. For 5 seconds it does not land where it last leapt from.
-- **Climbs by itself** a ledge two or three blocks up, with its hands, where walking leads nowhere or half as far again, hunting or called: it comes up to the ledge, turns square to it, and is up in two to three seconds. A ledge four to six blocks up it leaps, and one of two or three out of a full sprint too, which happens where it comes from far at a slant.
-- **Not built:** deep water. It keeps out by way-finding, but does not swim out of water it is pushed into.
+- **Leaps by itself** where its way leads over a leap, because walking is cut short or takes longer, hunting or called: out of its sprint with the edge in reach, else from standing. For 5 seconds it does not land where it last leapt from.
+- **Climbs by itself** a ledge two or three blocks up, with its hands, where its way leads over it, hunting or called: it comes up to the ledge, turns square to it, and is up in two to three seconds. A ledge four or five blocks up it leaps, from two to five blocks before it, and one of two or three out of a full sprint too, which happens where it comes from far at a slant.
+- **Deep water** it goes round, and out of water it is pushed into it comes on foot, by the nearest shore. Whoever is at the bottom of a deep pond it doesn't reach. It does not swim.
+
+## Its Own Way (Built)
+
+It finds its way by [Instinct's own way-finding](../../../suite/instinct/docs/way-finding-walk.md), not the game's. **The author's word, 2026-12-27:** "Yes, new rules", for this way-finding together with two changed rules. The hounds stay with the game's ("Fix the pond first").
+
+- **It jogs and sprints along a bend.** On a way of its own it faces along the way, not at whom it goes to. So it takes a faster pace while they are less than 90 degrees off, and falls back to a walk beyond 100. Straight at them within 3 degrees (called) or 15 (hunting) was the rule before, and kept it at a walk.
+- **It steps down two blocks at the most.** From three it lands hard, in a clip of 32 ticks, and sets off anew.
+- **Its leap and its climb** stand in `way` of its body file, with the numbers of what `faetouched_leshy_leap.js` offers. Change both together, or its way has leaps in it that nobody plays.
+
+Measured on 2026-12-27 on the author's stored test land (`prototypes/way-finding/real-land`), the same trips each time, Instinct 0.26.0, one run each:
+
+| | arrived | seconds, same trips | bumps | falls | ms a tick | dearest tick, ms |
+|---|---|---|---|---|---|---|
+| Called, the game's way | 17 of 19 | 222.4 | 4 | 3 | 0.441 | 43.5 |
+| Called, its own, old rules | 18 of 19 | 222.5 | 1 | 5 | 0.280 | 10.0 |
+| Called, its own, new rules | 18 of 19 | 161.8 | 1 | 1 | 0.268 | 5.9 |
+| Hunting, the game's way | 11 of 13 | 67.4 | 3 | 2 | 0.321 | 12.6 |
+| Hunting, its own, old rules | 12 of 13 | 59.8 | 0 | 3 | 0.208 | 3.9 |
+| Hunting, its own, new rules | 12 of 13 | 46.9 | 0 | 0 | 0.216 | 4.1 |
+
+The times a tick are rough: the same thing measured twice that day differed by 19 to 29 %. The dearest tick of the called trips is firmer: with the game's way it fell on the same trip both times. No run reaches the goal at the bottom of a pond. For leaps up a ledge it needs Instinct 0.26.1, which finds the same ways on this land: none of the trips has such a ledge.
 
 ## Leap System (Built)
 
@@ -91,7 +112,7 @@ relates_to:
 ## Open Questions
 
 - Drops, sound design (author-owned), remaining fight moves, and final world/biome placement rules.
-- Way-finding that looks for a take-off beside its line (27 author terrain test cases saved in `prototypes/way-finding/real-land/README.md`).
+- A ledge six blocks up: its leap script could play it (`up: 6`), but `way` in its body file says 5, as it was measured, so its way never leads up one.
 
 ## Sources
 
