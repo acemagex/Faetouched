@@ -253,9 +253,13 @@ class ReachTest {
         assertTrue(k.looked > 1000 && k.reaches.kept() == 2, "each has its own");
         final Kept wet = new Kept(RIVER);
         final Body dives = Body.walker("goes along the bottom", 0.6).pace("run", 0.2, 1.95).dives(4).done();
-        wet.look(dives, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.75, Set.of("walk", "drop"), null, 20000));
+        wet.look(dives, new Search.Ask(8.5, GROUND, 24.5, 40.5, GROUND, 24.5, 0.75, Set.of("walk", "drop", "jump"), null, 20000));
         wet.look(dives, ask);
         assertFalse(wet.told, "one that may go through water now, by one that may not");
+        final Kept high = new Kept(RIVER); // one that dives always has a jump: here both have the same one
+        high.look(Body.walker("jumps", 0.6).pace("run", 0.2, 1.95).jump(1.25).done(), ask);
+        high.look(Body.walker("jumps, and goes along the bottom", 0.6).pace("run", 0.2, 1.95).jump(1.25).dives(4).done(), ask);
+        assertFalse(high.told, "one that goes along the bottom, by one that jumps as high and keeps out of the water");
     }
 
     /** A pool deeper than the first one's map: that one finds no bed in it. The next, whose map goes down to that, is not told so. */

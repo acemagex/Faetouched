@@ -1044,7 +1044,10 @@ class JourneyTest {
         final int looks = w.looks.size();
         for (int i = 0; i < 170; i++) w.tick();
         assertTrue(w.looks.size() - looks <= 2, "it looks again and again: " + (w.looks.size() - looks));
+        final double shore = w.trip.x;
         pushedIn(w);
+        w.trip.x = shore + 3.5; // thrown in: farther than 4 blocks in a tick it would count as set elsewhere, and look anew for that
+        assertTrue(w.trip.x > 26, "it is not in deep water: " + w.at());
         int in = 0;
         while (w.trip.y < GROUND - 1 && in < 400) {
             w.tick();
