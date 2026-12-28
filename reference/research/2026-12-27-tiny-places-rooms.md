@@ -1,5 +1,7 @@
 # Tiny places: the dimension, the rooms, giants and drawing (2026-12-27)
 
+**Shelved by the author on 2026-12-28,** in favour of [true shrinking](2026-12-27-truly-tiny/README.md); kept as a study ([the decision](2026-12-27-tiny-places-behind-doors.md)).
+
 Part of [Tiny places behind doors](2026-12-27-tiny-places-behind-doors.md), which holds the answer, the door and the build order. **Read** means read in code, **page** on a web page, **reasoned** worked out from what was read, **unknown** open. "IP" is Immersive Portals 6.0.7. Nothing was run.
 
 ## In short
