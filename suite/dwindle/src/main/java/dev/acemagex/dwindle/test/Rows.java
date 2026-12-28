@@ -229,7 +229,17 @@ public final class Rows {
             s.isAt(s.level, at, 1e-6, "where they stood");
             s.check(Small.OF.get(s.who.player()).equals(Small.BIG), "nothing is kept of it");
             s.check(s.types("dwindle grow @") == 0, "one who is big doesn't grow");
-            s.ok();
+            // on the highest block there can be: above it is room too
+            final BlockPos top = s.at.atY(s.level.getMaxBuildHeight() - 1);
+            Scene.fill(s.level, top, top, Blocks.STONE);
+            s.smallAt(s.level, Vec3.atBottomCenterOf(top.above()));
+            s.later(2, () -> {
+                s.types("dwindle grow @");
+                s.bigAndFree();
+                s.isAt(s.level, Vec3.atBottomCenterOf(top.above()), 1e-6, "where they stood, at the build limit");
+                Scene.fill(s.level, top, top, Blocks.AIR);
+                s.ok();
+            });
         });
     }
 
@@ -430,6 +440,12 @@ public final class Rows {
             s.later(5, () -> {
                 tiny(s, now);
                 s.isAt(s.level, at, 1e-6, "where they left");
+                // while they are away again, rock fills their hole
+                s.who.leave();
+                Scene.fill(s.level, hole, hole, Blocks.STONE);
+                s.who = StandIn.join(s.server, before.getScoreboardName());
+                tiny(s, s.who.player());
+                s.isAt(s.level, Vec3.atBottomCenterOf(s.at.offset(4, 0, 3)), 0.4, "at the newest place with room, out of the rock");
                 s.types("dwindle grow @");
                 s.bigAndFree();
                 s.who.leave();
@@ -449,13 +465,17 @@ public final class Rows {
 
     private static void death(final Scene s) {
         final Vec3 at = Vec3.atBottomCenterOf(s.at);
-        s.who.player().setRespawnPosition(Level.OVERWORLD, s.at.offset(4, 0, 4), 0, true, false);
+        final BlockPos bed = s.at.offset(4, 0, 4);
+        s.who.player().setRespawnPosition(Level.OVERWORLD, bed, 0, true, false);
+        // the game wakes people under a flower pot; only a small one fits there
+        Scene.fill(s.level, bed.above(), bed.above(), Blocks.FLOWER_POT);
         s.smallAt(s.level, at);
         s.later(2, () -> {
             s.who.player().kill();
             s.check(s.types("dwindle grow @") == 0, "a dead one doesn't grow");
             s.who.wakes(false);
             s.bigAndFree();
+            s.isAt(s.level, Vec3.atBottomCenterOf(bed.above(2)), 0.01, "in the first room above where the game woke them");
             s.check(Small.OF.get(s.who.player()).equals(Small.BIG), "nothing is kept");
             s.check(s.types("dwindle try stay_tiny_after_death true") == 1, "small after death, if the file says so");
             s.smallAt(s.level, at);

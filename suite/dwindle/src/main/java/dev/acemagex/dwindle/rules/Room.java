@@ -20,6 +20,9 @@ public final class Room {
     /** For the look once a second, which may miss a narrow gap. */
     public static final int COARSE = 4;
 
+    /** Where a straight line is tried to, in parts of the grown body's height: its middle, its head, its feet. One that arrives is enough. */
+    public static final List<Double> SEEN_AT = List.of(0.5, 0.9, 0.1);
+
     private Room() {
     }
 

@@ -377,6 +377,7 @@
         { "cmd": "/dwindle pace stately|brisk|quick", "does": "Walking, sprinting, jumping and falling together. `stately` is true proportion, `brisk` is as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle pace stately" },
         { "cmd": "/dwindle try", "does": "Lists every number: as it is, as shipped, and what is allowed.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle try <number> <value>|back", "does": "Changes a number for everybody at once, or sets it back as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle try walk 0.18" },
+        { "cmd": "/dwindle try stay_tiny_after_death true|false|back", "does": "Whether who dies small wakes small. As shipped they wake big.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle try all back", "does": "Every number as shipped.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle look [<player>]", "does": "What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle test row <name>", "does": "Runs one of Dwindle's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "heddle" }

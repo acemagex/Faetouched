@@ -150,16 +150,22 @@ public final class Sizes implements DwindleApi.Backend {
         put(player, player.serverLevel(), clear(player, player.serverLevel(), body, at), player.getYRot());
     }
 
-    /** This spot, or the first above it with room and a floor, or the first with room at all: above everything there always is some. */
+    /** This spot, or the first room above it. A place outside the world's border has none at any height: then above the world's spawn. */
     private static Vec3 clear(final ServerPlayer player, final ServerLevel level, final EntityDimensions body, final Vec3 from) {
+        return above(player, level, body, from).or(() -> above(player, level, body, Vec3.atBottomCenterOf(level.getSharedSpawnPos()))).orElse(from);
+    }
+
+    /** This spot, or the first above it with room and a floor, or the first with room at all. */
+    private static Optional<Vec3> above(final ServerPlayer player, final ServerLevel level, final EntityDimensions body, final Vec3 from) {
         final LevelGround ground = new LevelGround(level, player, body, from).loads(from.x, from.z);
-        if (ground.free(from.x, from.y, from.z)) return from;
+        if (ground.free(from.x, from.y, from.z)) return Optional.of(from);
         final double x = Mth.floor(from.x) + 0.5;
         final double z = Mth.floor(from.z) + 0.5;
-        double free = level.getMaxBuildHeight();
-        for (int y = level.getMaxBuildHeight(); y >= Math.max(Mth.floor(from.y), level.getMinBuildHeight()); y--) if (ground.free(x, y, z)) free = y;
-        for (int y = (int) free; y <= level.getMaxBuildHeight(); y++) if (ground.fits(x, y, z)) return new Vec3(x, y, z);
-        return new Vec3(x, free, z);
+        final int top = level.getMaxBuildHeight();
+        int free = top + 1;
+        for (int y = top; y >= Math.max(Mth.floor(from.y), level.getMinBuildHeight()); y--) if (ground.free(x, y, z)) free = y;
+        for (int y = free; y <= top; y++) if (ground.fits(x, y, z)) return Optional.of(new Vec3(x, y, z));
+        return free > top ? Optional.empty() : Optional.of(new Vec3(x, free, z));
     }
 
     private static Vec3 vec(final Room.Spot s) {
@@ -171,6 +177,8 @@ public final class Sizes implements DwindleApi.Backend {
         tell(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.teleportTo(level, at.x, at.y, at.z, yaw, player.getXRot());
+        // or, inside a player's own tick, the game puts them back to where the tick began
+        player.connection.resetPosition();
         player.resetFallDistance();
         return player.level() == level && player.position().distanceToSqr(at) < 1e-6;
     }
@@ -193,8 +201,10 @@ public final class Sizes implements DwindleApi.Backend {
         if (is.isSmall() && player.isAlive() && !player.isSpectator()) {
             final Watch w = watched.computeIfAbsent(player.getUUID(), id -> new Watch(player.getScale()));
             final double before = w.size;
-            w.size = player.getScale();
-            if (w.size > before + 1e-6) grownByOthers(player, is, before);
+            final boolean grew = player.getScale() > before + 1e-6;
+            // on a ride the game sees to where they sit: the look comes once they are off it
+            if (!grew || !player.isPassenger()) w.size = player.getScale();
+            if (grew && !player.isPassenger()) grownByOthers(player, is, before);
             if (player.tickCount % LOOKS == 0) looksForRoom(player, is, w);
         }
         Body.follow(player);
@@ -205,7 +215,7 @@ public final class Sizes implements DwindleApi.Backend {
         final EntityDimensions body = body(player, player.getScale());
         final Vec3 at = player.position();
         final Vec3 eyes = at.add(0, body(player, before).eyeHeight(), 0);
-        if (player.isPassenger() || new LevelGround(player.serverLevel(), player, body, eyes).free(at.x, at.y, at.z)) return;
+        if (new LevelGround(player.serverLevel(), player, body, eyes).free(at.x, at.y, at.z)) return;
         settle(player, is, body, eyes, () -> Body.follow(player));
     }
 
@@ -229,8 +239,15 @@ public final class Sizes implements DwindleApi.Backend {
         Body.size(player, is.size());
         watch(player);
         // one who sits in a boat stays there; a boat moves its rider itself
-        if (player.isPassenger()) tell(player);
-        else put(player, player.serverLevel(), player.position(), player.getYRot());
+        if (player.isPassenger()) {
+            tell(player);
+            return;
+        }
+        final Vec3 at = player.position();
+        final EntityDimensions body = body(player, player.getScale());
+        // something may stand there by now, or something else that made them smaller still may be gone
+        if (new LevelGround(player.serverLevel(), player, body, player.getEyePosition()).loads(at.x, at.z).empty(at.x, at.y, at.z)) put(player, player.serverLevel(), at, player.getYRot());
+        else settle(player, is, body, player.getEyePosition(), () -> { });
     }
 
     /** The game made a new body, after a death or the End. What is kept of the old one is on it already. */

@@ -3,10 +3,14 @@ package dev.acemagex.dwindle.test;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
+import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +28,8 @@ final class StandIn {
 
     private final GameProfile profile;
     private final EmbeddedChannel channel;
+    /** Messages of the mods that were sent and not yet asked for. */
+    private final List<CustomPacketPayload> heard = new ArrayList<>();
     private ServerPlayer player;
 
     private StandIn(final GameProfile profile, final ServerPlayer player, final EmbeddedChannel channel) {
@@ -49,9 +55,19 @@ final class StandIn {
         return player;
     }
 
-    /** The half of a player's tick that its connection does. */
+    /** The half of a player's tick that its connection does. It also puts them back to where the tick began, as it does with everybody. */
     void tick() {
-        if (!player.isRemoved()) player.doTick();
+        if (player.isRemoved()) return;
+        player.connection.tick();
+        hears();
+    }
+
+    /** Takes what was sent. Who doesn't answer the server's sign of life is thrown out after half a minute. */
+    private void hears() {
+        for (Object m = channel.readOutbound(); m != null; m = channel.readOutbound()) {
+            if (m instanceof ClientboundCustomPayloadPacket c) heard.add(c.payload());
+            else if (m instanceof ClientboundKeepAlivePacket alive) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(alive.getId()));
+        }
     }
 
     void leave() {
@@ -66,10 +82,10 @@ final class StandIn {
 
     /** The last message of a kind that was sent since last asked, or null; all others are let go. */
     <T extends CustomPacketPayload> T last(final Class<T> kind) {
+        hears();
         T last = null;
-        for (Object m = channel.readOutbound(); m != null; m = channel.readOutbound()) {
-            if (m instanceof ClientboundCustomPayloadPacket c && kind.isInstance(c.payload())) last = kind.cast(c.payload());
-        }
+        for (final CustomPacketPayload m : heard) if (kind.isInstance(m)) last = kind.cast(m);
+        heard.clear();
         return last;
     }
 }

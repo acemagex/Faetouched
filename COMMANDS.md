@@ -321,6 +321,7 @@ Become a sixteenth as large and big again, and change how a small body moves whi
 | `/dwindle pace stately\|brisk\|quick` | Walking, sprinting, jumping and falling together. `stately` is true proportion, `brisk` is as shipped. Example: `/dwindle pace stately` | op 2 |
 | `/dwindle try` | Lists every number: as it is, as shipped, and what is allowed. | op 2 |
 | `/dwindle try <number> <value>\|back` | Changes a number for everybody at once, or sets it back as shipped. Example: `/dwindle try walk 0.18` | op 2 |
+| `/dwindle try stay_tiny_after_death true\|false\|back` | Whether who dies small wakes small. As shipped they wake big. | op 2 |
 | `/dwindle try all back` | Every number as shipped. | op 2 |
 | `/dwindle look [<player>]` | What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size. | op 2 |
 | `/dwindle test row <name>` | Runs one of Dwindle's server test rows. | test switch: heddle, op 2 |

@@ -16,7 +16,7 @@ class RoomTest {
         }
     }
 
-    /** A body of 0.6 by 1.8, seen from a point by a line that is tried in short steps. */
+    /** A body of 0.6 by 1.8, seen from a point by lines that are tried in short steps. */
     private record Land(double ex, double ey, double ez, Wall... walls) implements Room.Ground {
         @Override
         public boolean fits(final double x, final double y, final double z) {
@@ -27,10 +27,14 @@ class RoomTest {
 
         @Override
         public boolean sees(final double x, final double y, final double z) {
+            return Room.SEEN_AT.stream().anyMatch(part -> reaches(x, y + 1.8 * part, z));
+        }
+
+        private boolean reaches(final double x, final double y, final double z) {
             for (int i = 0; i <= 400; i++) {
                 final double t = i / 400.0;
                 final double px = ex + (x - ex) * t;
-                final double py = ey + (y + 0.9 - ey) * t;
+                final double py = ey + (y - ey) * t;
                 final double pz = ez + (z - ez) * t;
                 for (final Wall w : walls) if (w.meets(px, py, pz, px, py, pz)) return false;
             }

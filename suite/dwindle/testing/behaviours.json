@@ -37,7 +37,7 @@
     },
     {
       "name": "off-the-boat-first",
-      "says": "nobody shrinks while riding, and whoever grows leaves the ride first",
+      "says": "nobody shrinks while riding, and whoever grows on a ride is off it afterwards and in no block",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "name": "small-after-joining",
-      "says": "who leaves small joins small, at the same spot, with the same places kept",
+      "says": "who leaves small joins small, at the same spot, with the same places kept; if rock fills that spot by then, at one with room",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Small.java"
     },
     {

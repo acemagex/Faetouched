@@ -29,7 +29,7 @@ The search takes the first of these:
 | 2 | The nearest place within two blocks, in the middle of a block, that a straight line from the small eyes reaches (its middle, its head or its feet) | It is in sight |
 | 3 | The newest place with room | They stood there themselves |
 | 4 | Where they shrank | They were big there |
-| 5 | Where they would wake after a death: bed, anchor or the world's spawn, or the first room above it. An anchor keeps its charge | |
+| 5 | Where they would wake after a death: bed, anchor or the world's spawn, or the first room above it. An anchor keeps its charge. If no height there will do, as outside the world's border, above the world's spawn | |
 
 For 3 to 5 the land is loaded first, since the game calls solid rock free where nothing is loaded. If something forbids the way to another world, the next step counts, and after the last one the first room above them in their own.
 
@@ -37,7 +37,7 @@ A ride ends before the search, and so does sleep. Afterwards speed and fall are 
 
 **The newest place with room** is looked for once a second while a small player stands on the ground, by step 1 with a coarser grid.
 
-**Grown by something else.** If Dwindle made a player small, and their size grows by another cause where there is no room, the same search moves them in that tick. A player whom Dwindle never made small is left alone.
+**Grown by something else.** If Dwindle made a player small, and their size grows by another cause where there is no room, the same search moves them in that tick. On a ride the look comes once they are off it. A player whom Dwindle never made small is left alone.
 
 ## Shrinking
 
@@ -51,7 +51,7 @@ Heddle's player data `dwindle:small`, form 1: `{ size, newest: { dimension, at }
 
 | Moment | What happens |
 |---|---|
-| Joining | The size is set from the state, and the player is stood at their own saved spot |
+| Joining | The size is set from the state, and the player is stood at their own saved spot. If something is in the way there by now, the search finds room for them as they are |
 | Death | The state is empty and they wake big. The game looked for the place with the small body, so Dwindle looks again: if there is no room, the first above it. With `stay_tiny_after_death` they wake as small, without the two places |
 | Back from the End | A new body: the state comes with it, and the size is set again |
 | The Nether, other ways between worlds | The same body, nothing changes. Growing may lead back to a place in another world |

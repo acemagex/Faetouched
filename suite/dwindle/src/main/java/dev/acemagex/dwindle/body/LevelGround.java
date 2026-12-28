@@ -62,8 +62,14 @@ final class LevelGround implements Room.Ground {
     boolean free(final double x, final double y, final double z) {
         final AABB box = box(x, y, z);
         if (box.minY < level.getMinBuildHeight() || !level.getWorldBorder().isWithinBounds(box)) return false;
-        if (!level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) return false;
-        return level.noCollision(player, box.deflate(1e-7)) && !harms(box);
+        // without the heights: with them the game answers no for all that lies above the build limit
+        if (!level.hasChunksAt(Mth.floor(box.minX), Mth.floor(box.minZ), Mth.floor(box.maxX), Mth.floor(box.maxZ))) return false;
+        return empty(x, y, z) && !harms(box);
+    }
+
+    /** Nothing in the way, whatever else is wrong with the place. */
+    boolean empty(final double x, final double y, final double z) {
+        return level.noCollision(player, box(x, y, z).deflate(1e-7));
     }
 
     private boolean harms(final AABB box) {
@@ -91,7 +97,7 @@ final class LevelGround implements Room.Ground {
 
     @Override
     public boolean sees(final double x, final double y, final double z) {
-        for (final double part : new double[] {0.5, 0.9, 0.1}) {
+        for (final double part : Room.SEEN_AT) {
             final Vec3 to = new Vec3(x, y + body.height() * part, z);
             if (level.clip(new ClipContext(eyes, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) return true;
         }
