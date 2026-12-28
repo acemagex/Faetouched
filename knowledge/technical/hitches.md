@@ -3,7 +3,7 @@ title: What Makes the Pack Hitch
 summary: "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-28
 relates_to:
   - reference/research/2026-12-23-performance-profile.md
   - reference/research/2026-12-24-spark-and-thread-ranks.md
@@ -15,6 +15,8 @@ relates_to:
 # What Makes the Pack Hitch
 
 A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms after the one before. The figures, runs and doubts stand in the [performance profile](../../reference/research/2026-12-23-performance-profile.md); this page holds what follows from them. spark, and the ranks of the game's threads, have [a page of their own](../../reference/research/2026-12-24-spark-and-thread-ranks.md).
+
+**To find the cause of one you just had,** type `/snag` in the game: [Snag](../../suite/snag/docs/index.md) records every hitch and names the cause where the evidence shows it.
 
 ## The Causes
 

@@ -29,7 +29,9 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
 | [docs/way-finding.md](docs/way-finding.md) | how a body finds and follows a way, what the game must hand over for it, the figures |
 | [docs/way-finding-walk.md](docs/way-finding-walk.md) | how a creature goes by it: sets out on the best way so far, puts itself right, and what it can't do yet |
+| [docs/way-finding-moves.md](docs/way-finding-moves.md) | how it leaps and climbs on that way, with an example: body file, tree and script |
 | [docs/way-finding-cost.md](docs/way-finding-cost.md) | what it costs on the game's own blocks: a cube, a search, forty at once |
+| [docs/not-built.md](docs/not-built.md) | what is planned and not there |
 | [schemas/](schemas/) | the JSON Schemas of the five kinds of file (in the jar too, under `META-INF/instinct/schemas/`) |
 
 ## The command line
