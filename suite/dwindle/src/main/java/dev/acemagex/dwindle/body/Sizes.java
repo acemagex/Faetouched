@@ -152,13 +152,13 @@ public final class Sizes implements DwindleApi.Backend {
 
     /** This spot, or the first room above it. A place outside the world's border has none at any height: then above the world's spawn. */
     private static Vec3 clear(final ServerPlayer player, final ServerLevel level, final EntityDimensions body, final Vec3 from) {
+        if (new LevelGround(level, player, body, from).loads(from.x, from.z).free(from.x, from.y, from.z)) return from;
         return above(player, level, body, from).or(() -> above(player, level, body, Vec3.atBottomCenterOf(level.getSharedSpawnPos()))).orElse(from);
     }
 
-    /** This spot, or the first above it with room and a floor, or the first with room at all. */
+    /** From this height up the first place with room and a floor, or the first with room at all. */
     private static Optional<Vec3> above(final ServerPlayer player, final ServerLevel level, final EntityDimensions body, final Vec3 from) {
         final LevelGround ground = new LevelGround(level, player, body, from).loads(from.x, from.z);
-        if (ground.free(from.x, from.y, from.z)) return Optional.of(from);
         final double x = Mth.floor(from.x) + 0.5;
         final double z = Mth.floor(from.z) + 0.5;
         final int top = level.getMaxBuildHeight();
@@ -214,7 +214,7 @@ public final class Sizes implements DwindleApi.Backend {
     private void grownByOthers(final ServerPlayer player, final Small is, final double before) {
         final EntityDimensions body = body(player, player.getScale());
         final Vec3 at = player.position();
-        final Vec3 eyes = at.add(0, body(player, before).eyeHeight(), 0);
+        final Vec3 eyes = before > 0 ? at.add(0, body(player, before).eyeHeight(), 0) : player.getEyePosition();
         if (new LevelGround(player.serverLevel(), player, body, eyes).free(at.x, at.y, at.z)) return;
         settle(player, is, body, eyes, () -> Body.follow(player));
     }
@@ -238,16 +238,17 @@ public final class Sizes implements DwindleApi.Backend {
         if (!is.isSmall()) return;
         Body.size(player, is.size());
         watch(player);
-        // one who sits in a boat stays there; a boat moves its rider itself
+        // one who sits in a boat stays there; a boat moves its rider itself. From no size at all: once they are off it there is a look for room
         if (player.isPassenger()) {
+            watched.put(player.getUUID(), new Watch(0));
             tell(player);
             return;
         }
         final Vec3 at = player.position();
-        final EntityDimensions body = body(player, player.getScale());
-        // something may stand there by now, or something else that made them smaller still may be gone
-        if (new LevelGround(player.serverLevel(), player, body, player.getEyePosition()).loads(at.x, at.z).empty(at.x, at.y, at.z)) put(player, player.serverLevel(), at, player.getYRot());
-        else settle(player, is, body, player.getEyePosition(), () -> { });
+        // something may stand there by now, or something else that made them smaller still may be gone. Room to crawl is room, and a spectator needs none
+        final LevelGround low = new LevelGround(player.serverLevel(), player, player.getDimensions(Pose.SWIMMING), player.getEyePosition()).loads(at.x, at.z);
+        if (player.isSpectator() || low.empty(at.x, at.y, at.z)) put(player, player.serverLevel(), at, player.getYRot());
+        else settle(player, is, body(player, player.getScale()), player.getEyePosition(), () -> { });
     }
 
     /** The game made a new body, after a death or the End. What is kept of the old one is on it already. */

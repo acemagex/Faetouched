@@ -1,8 +1,8 @@
 package dev.acemagex.dwindle.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.acemagex.dwindle.client.Eyes;
@@ -37,8 +37,23 @@ abstract class GameRendererMixin {
         dwindle$hand = true;
     }
 
-    @WrapMethod(method = "bobView")
-    private void dwindle$sway(final PoseStack pose, final float partial, final Operation<Void> own) {
-        if (!Eyes.sway(pose, partial, dwindle$hand)) own.call(pose, partial);
+    // number by number and not the method as a whole: Immersive Portals stills the sway beside a portal
+    @ModifyExpressionValue(method = "bobView", at = {
+            @At(value = "FIELD", target = "Lnet/minecraft/world/entity/player/Player;walkDist:F"),
+            @At(value = "FIELD", target = "Lnet/minecraft/world/entity/player/Player;walkDistO:F")})
+    private float dwindle$way(final float own) {
+        return Eyes.way(own);
+    }
+
+    @ModifyExpressionValue(method = "bobView", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(FFF)F"))
+    private float dwindle$strength(final float own) {
+        return Eyes.strength(own);
+    }
+
+    /** The hand is drawn as large as ever, so it shifts as ever. */
+    @WrapOperation(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
+    private void dwindle$shift(final PoseStack pose, final float x, final float y, final float z, final Operation<Void> own) {
+        if (dwindle$hand) own.call(pose, x, y, z);
+        else own.call(pose, Eyes.shift(x), Eyes.shift(y), Eyes.shift(z));
     }
 }

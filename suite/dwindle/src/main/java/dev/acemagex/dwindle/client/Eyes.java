@@ -1,8 +1,6 @@
 package dev.acemagex.dwindle.client;
 
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.acemagex.dwindle.body.Body;
 import dev.acemagex.dwindle.body.Settings;
 import dev.acemagex.dwindle.rules.Num;
@@ -47,24 +45,24 @@ public final class Eyes {
         return Settings.client().near(size, view, (double) window.getWidth() / window.getHeight(), own);
     }
 
-    /**
-     * The sway of a small player's view: as strong as on a full-size walk, one sway to as many of their own steps, and shifting the world
-     * by their own measure. The hand is drawn as large as ever, so it shifts as ever.
-     *
-     * @return false if the game's own will do
-     */
-    public static boolean sway(final PoseStack pose, final float partial, final boolean hand) {
-        if (!(Minecraft.getInstance().getCameraEntity() instanceof Player player) || player.getScale() >= 1) return false;
+    /** The way walked, by which the view sways: one sway to as many of a small player's own steps. */
+    public static float way(final float own) {
+        final double size = size();
+        return size >= 1 ? own : (float) (own / Settings.client().walk(size));
+    }
+
+    /** How strongly the view sways: for a small player as on a full-size walk. */
+    public static float strength(final float own) {
+        final double size = size();
+        if (size >= 1) return own;
         final Numbers n = Settings.client();
-        final double size = player.getScale();
-        final double walk = n.walk(size);
-        final double way = -(player.walkDist + (player.walkDist - player.walkDistO) * partial) / walk * Math.PI;
-        final double strength = n.get(Num.BOB) * Math.min(MOST, Mth.lerp(partial, player.oBob, player.bob) / walk);
-        final double shift = strength * (hand ? 1 : size);
-        pose.translate(Math.sin(way) * shift * 0.5, -Math.abs(Math.cos(way) * shift), 0);
-        pose.mulPose(Axis.ZP.rotationDegrees((float) (Math.sin(way) * strength * 3)));
-        pose.mulPose(Axis.XP.rotationDegrees((float) (Math.abs(Math.cos(way - 0.2) * strength) * 5)));
-        return true;
+        return (float) (n.get(Num.BOB) * Math.min(MOST, own / n.walk(size)));
+    }
+
+    /** How far the sway shifts the world: by a small player's own measure. */
+    public static float shift(final float own) {
+        final double size = size();
+        return size >= 1 ? own : (float) (own * size);
     }
 
     /** The game widens the view with speed, and narrows it for a slow player. A small one is slow by nature: only what else changes their speed counts. */
