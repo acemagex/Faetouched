@@ -8,7 +8,7 @@ updated: 2026-12-28
 
 # Truly Tiny 9: Spec for Step 1, a Body That Works
 
-Part of [Truly tiny](README.md), step 1 of [the build order](8-anywhere.md). It may be built once it has been read; the mod's name is the only answer it waits for.
+Part of [Truly tiny](README.md), step 1 of [the build order](8-anywhere.md). It has been read and may be built (2026-12-28).
 
 **Done when** an operator can make a player 1/16 and big again anywhere, the player walks, jumps, swims and looks around for ten minutes with shaders on without seeing through a wall, the author can change every number below while walking, and no order of shrinking, growing, dying, leaving and joining puts anybody inside a block or at a wrong size.
 
@@ -16,13 +16,13 @@ Part of [Truly tiny](README.md), step 1 of [the build order](8-anywhere.md). It 
 
 | Part | Home | Why there |
 |---|---|---|
-| The body | **A new small suite mod**, here `scantling` until the author has picked | It works in other packs too. It isn't Heddle's: that is a library, and this changes how the game plays |
+| The body | **A new small suite mod, Dwindle** (`dwindle`) | It works in other packs too. It isn't Heddle's: that is a library, and this changes how the game plays |
 | How a length, a speed and a push follow a size | Heddle's `api`, class `BodySize`: plain arithmetic, no state | Cantrip, Anneal and the others need it for their offsets, and may only use a library's `api` |
 | The `near` value told to shaders | Faetouched Fixes, a fix for Iris | The suite may patch the game's own classes only |
 
 The mod requires Heddle and names nobody else. Its patches are client only, in a `client` package (`suite/AGENTS.md`, rules 4 and 5). That is enough: a player's own computer moves them. It also means that server rows can't test the patches.
 
-**Names to pick from:** Scantling, Thimble, Pipkin (question 16). Asked of Modrinth on 2026-12-28; CurseForge wasn't.
+**The name** is the author's pick of 2026-12-28. No other mod was found under it on Modrinth or CurseForge that day.
 
 ## The Numbers
 
@@ -65,21 +65,21 @@ All modifiers are **not saved** (transient), and `add_multiplied_total` but for 
 
 ## Changing the Numbers While Playing
 
-They stand in `config/scantling-server.toml`. NeoForge reads the file again when it changes, but **sends it to players only as they join** [C `ConfigSync`]. So the mod sends the numbers to everybody itself, as they join and at each change, and a client reads only what was sent. The notice of a changed file comes on another thread, and may come twice for our own writing: it only asks the server's thread to take the numbers over (`server.execute`), which sends nothing if they are the same.
+They stand in `config/dwindle-server.toml`. NeoForge reads the file again when it changes, but **sends it to players only as they join** [C `ConfigSync`]. So the mod sends the numbers to everybody itself, as they join and at each change, and a client reads only what was sent. The notice of a changed file comes on another thread, and may come twice for our own writing: it only asks the server's thread to take the numbers over (`server.execute`), which sends nothing if they are the same.
 
 | Command (operators) | What it does |
 |---|---|
-| `/scantling try` | Lists every number: now, and as shipped |
-| `/scantling try <number> <value>` | Changes it at once for everybody, and keeps it in the file |
-| `/scantling try <number> back`, `/scantling try all back` | As shipped |
-| `/scantling pace stately` | True proportion: `walk`, `sprint`, `jump`, `gravity` all 0.0625 |
-| `/scantling pace brisk` | As shipped: 0.125, 0.25, 0.167, 0.25 |
-| `/scantling pace quick` | 0.25, 0.25, 0.167, 0.25 |
-| `/scantling shrink [players]`, `/scantling grow [players]` | To `size`, and back |
-| `/scantling size <players> <0.0625 to 1>` | One player to a size of their own |
-| `/scantling look [player]` | Size, every factor, both safe places, what else changes their size. Tests read this line too |
+| `/dwindle try` | Lists every number: now, and as shipped |
+| `/dwindle try <number> <value>` | Changes it at once for everybody, and keeps it in the file |
+| `/dwindle try <number> back`, `/dwindle try all back` | As shipped |
+| `/dwindle pace stately` | True proportion: `walk`, `sprint`, `jump`, `gravity` all 0.0625 |
+| `/dwindle pace brisk` | As shipped: 0.125, 0.25, 0.167, 0.25 |
+| `/dwindle pace quick` | 0.25, 0.25, 0.167, 0.25 |
+| `/dwindle [players]`, `/dwindle grow [players]` | To `size`, and big again |
+| `/dwindle size <players> <0.0625 to 1>` | One player to a size of their own |
+| `/dwindle look [player]` | Size, every factor, both safe places, what else changes their size. Tests read this line too |
 
-So the author walks about, types `/scantling try walk 0.18`, and feels it. What they like best becomes the shipped value.
+So the author walks about, types `/dwindle try walk 0.18`, and feels it. What they like best becomes the shipped value.
 
 ## The Camera (Client)
 
@@ -125,7 +125,7 @@ Heddle's `PlayerData`, form 1: `{ size, newest: { dimension, position }, shrank:
 | Nether, other portals | The body is the same. Nothing to do, but a test |
 | The mod is taken out | Nothing of ours is in the saved attributes: everybody is big, wherever they stand |
 
-**For other mods,** `dev.acemagex.scantling.api`: `shrink(player)`, `shrink(player, size)`, `grow(player)`, each with a result that names what happened (`DONE`, `MOVED`, `RIDING`, `SLEEPING`, ...). Step 2's potion calls these.
+**For other mods,** `dev.acemagex.dwindle.api`: `shrink(player)`, `shrink(player, size)`, `grow(player)`, each with a result that names what happened (`DONE`, `MOVED`, `RIDING`, `SLEEPING`, ...). Step 2's potion calls these.
 
 ## Tests
 

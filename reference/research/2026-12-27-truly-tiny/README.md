@@ -15,7 +15,8 @@ updated: 2026-12-28
 - **This route, and only this one:** "Since both seem viable, we are committing to just truly tiny fairy scale. The tiny places behind doors dimension solution is no longer a necessary concession, and can be shelved." The [other study](../2026-12-27-tiny-places-behind-doors.md) and its door stay on the shelf.
 - **Anywhere from the start,** not only in places made for it (question 1; my pick was the other).
 - **Ordinary blocks and places** come first, not giant furniture.
-- **Step 1, [a body that works](9-spec-a-body-that-works.md), may be built once its spec has been read.** Nothing after it is approved yet.
+- **Step 1, [a body that works](9-spec-a-body-that-works.md), may be built;** its spec has been read. Nothing after it is approved yet.
+- **The mod is called Dwindle** (question 16, picked from a list of names).
 
 ## The Answer
 
@@ -39,13 +40,7 @@ updated: 2026-12-28
 
 ## Still for the Author to Decide
 
-Numbers stay as they were first given.
-
-**Before step 1 is built: one question.**
-
-| # | Question | Options | My pick |
-|---|---|---|---|
-| 16 | What is the new mod called? It goes into every command and every saved player, so it can't wait | A. **Scantling:** a small cut of timber, and the carpenter's word for the set measures of a piece. B. **Thimble:** the sewing cap, a borrower's bucket. C. **Pipkin:** a small clay cooking pot | **A**: small measures are just what it does. Nothing on Modrinth has that name or C; B is in the title of another project |
+Numbers stay as they were first given. Step 1 waits for none of them.
 
 **After walking about in step 1.** Numbers and switches, judged by playing.
 
