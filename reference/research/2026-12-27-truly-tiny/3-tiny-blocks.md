@@ -3,7 +3,7 @@ title: "Truly tiny 3: tiny blocks"
 summary: "How 1/16 blocks can be stored, drawn, walked on, placed and made to work: three ways compared, the sizes in numbers, and why 16 cells to a block."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Truly Tiny 3: Tiny Blocks
@@ -83,7 +83,7 @@ Doors and gaps are true at 1/16: what you see is what you bump into, unlike the 
 | Tools | None at first, a fixed short time by material | small |
 | Moving a building | The container as an item; Create carries block entities on contraptions, look to be tested [G] | small |
 | Templates | Containers are normal blocks with data, so the game's structure files, the pack's structures and jigsaws carry them. Turning a structure turns states, not data [C `StructureTemplate`]: keep a "turned by" value in the state | small |
-| **The shrink tool** | Build at full size in creative; the tool turns each 16 x 16 x 16 piece into one container. The same build is a dungeon in the sister route's dimension and a miniature here | medium, and the best buy of all |
+| **The shrink tool** | Build at full size in creative; the tool turns each 16 x 16 x 16 piece into one container. So every place can be built and lit at full size first | medium, and the best buy of all |
 | Generated in the world | Nests in roots, rooms under floors, streets in walls: structure pieces with containers, or a processor that swaps some wall blocks | medium |
 
 ## 5. Blocks That Do Something

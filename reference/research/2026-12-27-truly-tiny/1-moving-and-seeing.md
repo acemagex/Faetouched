@@ -3,7 +3,7 @@ title: "Truly tiny 1: moving and seeing"
 summary: What the game does today for a body at 1/16 when it moves and looks, what breaks, how each point is mended and how much work it is.
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Truly Tiny 1: Moving and Seeing
@@ -39,7 +39,7 @@ Figures from [movement.js](movement.js), which replays the game's own arithmetic
 | Falls and damage | Safe to 3 blocks, 27 body heights | Leave it, or raise `safe_fall_distance` so that a table's edge is never deadly. A mouse survives any fall | small | **yes** |
 | Air control and sprint jumps | Fixed in code: 0.02 a tick in the air, 0.2 at a sprint jump [C `Player.java:2208`]. With attributes alone, a sprint jump goes 2.3 blocks instead of 0.23 [W] | Correct the push in `LivingJumpEvent`; one patch on `getFlyingSpeed` | small | no |
 | Friction | A share of the speed, so it scales by itself | none | none | yes |
-| Very small steps | Speeds below 0.003 a tick are set to zero [C `LivingEntity.java:2686-2694`]. At / 16 and / 8, sneaking falls to less than half of what it should be; at / 4 it is right [W]. Position sync and the server's movement check are fine enough | Raise `sneaking_speed` while tiny, or scale the 0.003 | small | no |
+| Very small steps | Speeds below 0.003 a tick are set to zero [C `LivingEntity.java:2686-2694`]. At / 16 and / 8, sneaking falls to less than half of what it should be; at / 4 it is right. The cut works on each axis alone, so a slow walk **bends**: at / 8 you steer 20 degrees and go 9 [W]. Position sync and the server's movement check are fine enough | Scale the 0.003 with the walk | small | no |
 | Squeezing through real blocks | **Collision isn't what you see.** A fence's arms collide as a solid sheet from the ground to 1.5 blocks, though you see gaps between the rails [C `FenceBlock.java:38`]. Glass panes, closed doors and trapdoors have no gap at all. Under stairs, over slabs, through grass and flowers works | For small bodies, let a fence collide as it looks; the game keeps a second shape nearer to the look (`occlusionByIndex`). Mouse holes, gaps under doors and cracks are **built**, from tiny cells | medium | yes at first |
 | Hazards act by whole blocks | Berry bushes, cobwebs, fire, cactus, campfires and portals act anywhere in their block, up to 27 body widths away [C `Entity.checkInsideBlocks`] | A test against the visible shape for small bodies; each block is one case | medium | yes at first |
 | Ladders and vines | Any place in a ladder's block counts as "on it", so a tiny player climbs thin air [C `CommonHooks.isLivingOnLadder`]. The speed is a fixed 0.2 a tick | Near the ladder's plate only, slower | small | no |

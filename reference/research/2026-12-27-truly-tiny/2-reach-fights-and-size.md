@@ -3,7 +3,7 @@ title: "Truly tiny 2: reach, fights and changing size"
 summary: What a 1/16 body reaches, how it is hit and hits, and what happens when it grows, dies, logs out or crosses a portal.
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Truly Tiny 2: Reach, Fights and Changing Size
@@ -47,13 +47,13 @@ Part of [Truly tiny](README.md), which explains the marks [C], [P], [W], [G]. Fi
 | Point | Today, and what breaks | How to adapt | Work |
 |---|---|---|---|
 | The change itself | Setting the attribute resizes the box the same tick, and the eyes follow within a quarter of a second [C `Camera.java:76`]; the server sends it to everybody [C `LivingEntity.java:2513`] | Glide over about a second: the size in small steps, or only the camera. Sound and light by Heddle. **Every step re-sizes the box**, so steps must be few | small |
-| **No room to grow** | The game doesn't check for players. If not even the crawling pose fits, it leaves the pose and you suffocate in the wall [C `Player.updatePlayerPose`, `refreshDimensions`] | Before growing, test the full box; else search the nearest free spot within 2 blocks, on your side of the walls; else refuse, with a visible reason (the light gutters) | small |
-| Where it may happen | Anywhere | See the choice in [the answer](README.md): places made for it first | - |
+| **No room to grow** | The game doesn't check for players. If not even the crawling pose fits, it leaves the pose and you suffocate in the wall [C `Player.updatePlayerPose`, `refreshDimensions`] | Before growing, test the full box; else search the nearest free spot within 2 blocks, on your side of the walls; else the last place where a full-size body fitted; else refuse, with a visible reason (the light gutters) ([the spec](9-spec-a-body-that-works.md)) | medium |
+| Where it may happen | Anywhere | Anywhere from the start (the author, 2026-12-28): [what that asks for](8-anywhere.md) | - |
 | Several players of different size | Each has its own attribute, so it works. Pushing is fixed, and a tiny player can stand on a big one's block but not on the player | Riding a friend's shoulder is an easy later wish: the game's passengers already place a scaled rider [C `LivingEntity.java:3654`] | none |
 | Logging out | Lasting modifiers are saved with the player [C] | On joining, check that the place still allows tiny and that there is room | small |
 | Death, and coming back from the End | A new body is made and **only base values are copied** [C `ServerPlayer.restoreFrom`, `assignBaseValues`]: every modifier is lost, so you come back big, possibly inside a tiny home | Keep the state in our own saved data and set it again at `PlayerEvent.Clone` and on respawn. **Pick: death makes you big**, at a real bed; a tiny bed keeps you tiny | small |
 | Nether and other portals | The body is kept, so the size stays | The room check on arrival | small |
-| Immersive Portals | A portal may scale you too, with a modifier of its own, `iportal:scaling`, on the same attribute [C `ScaleUtils`]. Both multiply, and the floor of 1/16 holds. Body, eyes and third-person distance follow. **Reach, speed, step and jump don't**; it only allows a longer arm through an enlarging portal, and multiplies the speed you have at the moment of crossing [C `BlockManipulationServer.canPlayerReach`; the crossing by the sister study] | Our bundle (speed, step, jump, gravity, reach, near plane) is worked out from `getScale()` and renewed when it changes. A fixed "tiny" bundle would leave you slow and weak inside, where you are size 1. **Never let the shrinking end behind such a door:** the portal's times 16 would stay, and you would be a giant in there [the sister study, `ScaleUtils`]. It lasts until you are out | small |
+| Immersive Portals | A portal may scale you too, with a modifier of its own, `iportal:scaling`, on the same attribute, saved with the player [C `ScaleUtils`]. Both multiply, and the floor of 1/16 holds. Body, eyes and third-person distance follow. **Reach, speed, step and jump don't**; it only allows a longer arm through an enlarging portal, and multiplies the speed you have at the moment of crossing [C `BlockManipulationServer.canPlayerReach`; the crossing by the sister study] | Our bundle (speed, step, jump, gravity, reach, near plane) is worked out from `getScale()` and renewed when it changes. A fixed "tiny" bundle would leave you slow and weak inside, where you are size 1. **Never let the shrinking end behind such a door:** the portal's times 16 would stay, and you would be a giant in there [the sister study, `ScaleUtils`]. It lasts until you are out | small |
 | Qualia | Quales may set the same attribute (three showcase files do) [C]; a doubling quale would half undo tiny | Forbid scale quales on tiny players, or let them stack on purpose | none to small |
 
 **How our code should ask.** One helper in the shared library, "how big is this body", that returns `getScale()`, and one factor per kind of number (length, speed, push, strength). Every mod in the suite asks it. Nothing stores its own copy.
