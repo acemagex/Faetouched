@@ -4,13 +4,14 @@
 //   flees      one who runs from it at a player's sprint is bitten too
 //   aside      one who walks aside once it shows its bite is not
 //   calm       told to be calm, it lets them go
+//   breathes   with its head under water it keeps all of its air, while a wolf beside it loses some
 // One stone floor at y 150 in the overworld, its chunks held loaded and let go at the end. About a minute.
 // Needs Instinct, and -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 var TW_M8_KEY = 'tw_m8_hound'
 var TW_M8_AREA = '3904 0 3967 31'
-TEST_WORLD_RESTORES[TW_M8_KEY] = ['execute in minecraft:overworld run forceload remove ' + TW_M8_AREA]
+TEST_WORLD_RESTORES[TW_M8_KEY] = ['execute in minecraft:overworld run kill @e[type=minecraft:wolf,tag=tw_m8]', 'execute in minecraft:overworld run forceload remove ' + TW_M8_AREA]
 
 TEST_WORLD_TESTS['M8'] = {
   id: 'M8',
@@ -27,7 +28,7 @@ TEST_WORLD_TESTS['M8'] = {
       testRun = Java.loadClass('java.lang.Boolean').getBoolean('cantrip.standin')
     } catch (err) { testRun = false }
     if (!testRun) { t.done('skipped', 'no stand-in player: the server runs without Cantrip or -Dcantrip.standin=true'); return }
-    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, me = null, data = {}, over = false, X = 3904
+    var level = t.level, server = t.server, Mind = global.leshyMind(), mob = null, wolf = null, me = null, data = {}, over = false, X = 3904
     var BITE = JsonIO.read('kubejs/data/faetouched/instinct/hound.body.json').clips.bite.marks
 
     function check(name, fn, describe) {
@@ -43,6 +44,7 @@ TEST_WORLD_TESTS['M8'] = {
       over = true
       if (me != null) try { me.leave() } catch (err) { t.log('leave: ' + err) }
       leshyNear(level, middle()).concat(hounds()).forEach(function (m) { m.discard() })
+      if (wolf != null) wolf.discard()
       clear()
       t.cmd('forceload remove ' + TW_M8_AREA)
       server.persistentData.remove(TW_M8_KEY)
@@ -160,8 +162,30 @@ TEST_WORLD_TESTS['M8'] = {
         Mind.tell(mob, 'calm', true)
         watch(60, function () {}, function () { return false }, function () {
           check('calm', function () { return hunted && state().indexOf('calm') == 0 ? true : 'hunted: ' + hunted + ', then ' + state() }, 'told to be calm it stops hunting')
-          finish()
+          breathes()
         })
+      })
+    }
+
+    // Both stand still on the bottom of the same water, without a mind, so that only their breath can differ.
+    function breathes() {
+      var under = 0
+      t.cmd('fill ' + (X + 9) + ' 151 13 ' + (X + 15) + ' 154 19 minecraft:glass')
+      t.cmd('fill ' + (X + 10) + ' 151 14 ' + (X + 14) + ' 153 18 minecraft:water')
+      mob.discard()
+      mob = level.createEntity('faetouched:hound')
+      wolf = level.createEntity('minecraft:wolf')
+      wolf.addTag('tw_m8')
+      ;[[mob, 11.5], [wolf, 13.5]].forEach(function (one) {
+        one[0].setNoAi(true)
+        one[0].setPosition(X + one[1], 151, 16.5)
+        level.addFreshEntity(one[0])
+      })
+      watch(60, function () { if (mob.isUnderWater() && wolf.isUnderWater()) under++ }, function () { return false }, function () {
+        var full = Number(mob.getMaxAirSupply())
+        data.breathes = { under: under, full: full, hound: Number(mob.getAirSupply()), wolf: Number(wolf.getAirSupply()) }
+        check('breathes', function () { return under >= 50 && data.breathes.hound == full && data.breathes.wolf <= full - 40 ? true : JSON.stringify(data.breathes) }, 'under water for ' + under + ' ticks it has all of its air, a wolf beside it ' + data.breathes.wolf + ' of ' + full)
+        finish()
       })
     }
   }
