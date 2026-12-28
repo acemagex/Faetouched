@@ -315,6 +315,22 @@ public final class Fixes {
             "a crossing through a portal posts NeoForge's events for a change of dimension: the one mods can refuse "
                     + "before it, and the one they act on after it");
 
+    /**
+     * Armed only when both are loaded: without Immersive Portals Photon is left exactly as it is. LDLib2 is named because
+     * Photon copies the screen's depth with a class of it.
+     */
+    public static final Fix IMMERSIVE_PORTALS_PHOTON = new Fix(
+            "immersive_portals_photon",
+            Fix.Side.CLIENT,
+            Map.of("immersive_portals_core", List.of("6.0.7"), "photon", List.of("2.2.14"), "ldlib2", List.of("2.2.52")),
+            List.of("immersiveportals.PhotonObjectMixin", "immersiveportals.PhotonPlaceMixin",
+                    "immersiveportals.PhotonHeartbeatMixin", "immersiveportals.PhotonDepthCopyMixin",
+                    "immersiveportals.PhotonLightCopyMixin", "immersiveportals.PhotonLateLayerMixin",
+                    "immersiveportals.PhotonSnapshotMixin", "immersiveportals.PhotonAfterPortalsMixin",
+                    "immersiveportals.PhotonWorldEndedMixin", "immersiveportals.ParticleEngineAccess"),
+            "Photon's effects show beside Immersive Portals, in the player's world and through portals: it is told the "
+                    + "world and the place Photon keeps for each effect, and Photon the depth the portals leave");
+
     /** Immersive Portals' config and its entries that {@link #IMMERSIVE_PORTALS_SODIUM} replaces. */
     public static final String IMMERSIVE_PORTALS_CONFIG = "imm_ptl_compat.mixins.json";
     public static final Set<String> IMMERSIVE_PORTALS_REPLACED =
@@ -370,7 +386,7 @@ public final class Fixes {
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
-            IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS);
+            IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS, IMMERSIVE_PORTALS_PHOTON);
 
     private Fixes() {
     }

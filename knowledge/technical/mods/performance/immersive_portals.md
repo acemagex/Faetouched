@@ -1,6 +1,6 @@
 ---
 title: Immersive Portals
-summary: See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events.
+summary: See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events, 1.30.0 for Photon.
 kind: reference
 status: active
 updated: 2026-12-25
