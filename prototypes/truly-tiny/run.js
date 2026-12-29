@@ -1,4 +1,4 @@
-// Looks at Dwindle in the game: a player of a sixteenth at walls, in water, on a lift, leaving and joining, in a small hidden, muted client. See README.md.
+// Looks at Dwindle in the game: a player of 1/32 at walls, before far hills, in water, on a lift, leaving and joining, in a small hidden, muted client. See README.md.
 //
 //   node run.js build       compile the test mod only (takes a build slot by itself)
 //   node run.js             compile, play the scene in one client, judge it
@@ -26,7 +26,7 @@ const work = option('work') || path.join(os.homedir(), 'faetouched-truly-tiny');
 const pack = path.join(env.main, 'minecraft');
 if (work.startsWith(pack)) env.fail('the work folder may not be inside the game');
 const NEEDS_GB = 7.5; // 3 of heap, about 1.5 beside it, 3 to spare
-const MINUTES = 14; // the scene itself is about 6
+const MINUTES = 14; // the scene itself is about 8
 const slash = (p) => p.split(path.sep).join('/');
 
 function packJar(start) {

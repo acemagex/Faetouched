@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 # Truly Tiny 8: Anywhere From the Start
 
-Part of [Truly tiny](README.md), which explains the marks [C], [P], [W], [G] and holds the author's decisions. Game files are in `net/minecraft/` (NeoForge 21.1.265).
+Part of [Truly tiny](README.md), which explains the marks [C], [P], [W], [G] and holds the author's decisions. Game files are in `net/minecraft/` (NeoForge 21.1.265). Written for a player of 1/16. At 1/32, the size since 2026-12-29, the body is half as long; jump, reach and paces are the same.
 
 **In short**
 

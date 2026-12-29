@@ -1,11 +1,11 @@
 # Dwindle
 
-Makes a player truly small, down to a sixteenth, anywhere: how a body walks, jumps, reaches and sees follows its size, and growing back always finds room. NeoForge 1.21.1 (`dwindle`, package `dev.acemagex.dwindle`, version `0.2.0`, MIT).
+Makes a player truly small, down to 1/32 and less than a block's pixel tall, anywhere: how a body walks, jumps, reaches and sees follows its size, and growing back always finds room. NeoForge 1.21.1 (`dwindle`, package `dev.acemagex.dwindle`, version `0.2.0`, MIT).
 
 **Status:** players shrink by a drink and grow back by a key, wherever they are. What a tiny body can't do is refused with a sign, creatures don't notice it, and it harms nobody larger. The drink is a stand-in without a recipe.
 
 ```
-/dwindle                          small, as the server's file says (a sixteenth)
+/dwindle                          small, as the server's file says (1/32)
 /dwindle grow                     big again; anybody may type it
 /dwindle try walk 0.18            changes a number for everybody, at once
 /dwindle try all back             as shipped

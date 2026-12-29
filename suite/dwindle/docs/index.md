@@ -11,7 +11,7 @@ covers:
 
 # Dwindle (`0.2.0`)
 
-The game can make a player a sixteenth as large, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that. It lets players shrink by a drink and grow back by a key, and refuses what they are too small for.
+The game can make a player a sixteenth as large and no smaller, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and [goes down to 1/32](body.md#how-small). It lets players shrink by a drink and grow back by a key, and refuses what they are too small for.
 
 | Page | What it holds |
 |---|---|
@@ -25,9 +25,9 @@ For operators, but for `/dwindle grow` without a name: anybody may grow back. `/
 
 | Command | What it does |
 |---|---|
-| `/dwindle [players]` | Makes them as small as `size` in the file says |
+| `/dwindle [players]` | Makes them as small as `tiny_size` in the file says: 1/32 |
 | `/dwindle grow [players]` | Makes them big again |
-| `/dwindle size <players> <0.0625 to 1>` | Gives them a size of their own |
+| `/dwindle size <players> <0.03 to 1>` | Gives them a size of their own |
 | `/dwindle try` | Lists every number: now, as shipped, and what is allowed |
 | `/dwindle try <number> [<value> or back]` | Shows a number, or changes it for everybody at once and in the file |
 | `/dwindle try stay_tiny_after_death <true or false>` | The one setting that is no number |
@@ -42,7 +42,7 @@ For operators, but for `/dwindle grow` without a name: anybody may grow back. `/
 | Method | What it does |
 |---|---|
 | `shrink(player)` | As small as the file says |
-| `size(player, size)` | To any size from 0.0625 to 1 |
+| `size(player, size)` | To any size from 0.03 to 1 |
 | `grow(player)` | Big again |
 | `sizeOf(player)` | The size Dwindle gave them, 1 for none |
 
@@ -61,4 +61,4 @@ How small anybody is, whatever the cause, is the game's own `getScale()`. What a
 | `client` | The camera (`Eyes`), the key, and the mixins: a player's own computer moves them, so pushes without an attribute are mended there |
 | `test` | The server rows, `/dwindle test row <name>` under Heddle's test switch |
 
-**Tests:** the unit tests run with the build; 26 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size; two planted faults guard what is saved and what is refused. The mixins can only be looked at in a client.
+**Tests:** the unit tests run with the build; 31 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size; two planted faults guard what is saved and what is refused. The mixins can only be looked at in a client.

@@ -1,16 +1,18 @@
 # Truly Tiny: Dwindle Seen in the Game
 
-A small hidden, muted client plays one scene as a player of a sixteenth and writes down what happened. It covers what no server row and no unit test can: the picture, the water, a moving lift, leaving and joining. The page it answers to: [the spec](../../reference/research/2026-12-27-truly-tiny/9-spec-a-body-that-works.md).
+A small hidden, muted client plays one scene as a player of 1/32 and writes down what happened. It covers what no server row and no unit test can: the picture, the water, a moving lift, leaving and joining. The page it answers to: [the spec](../../reference/research/2026-12-27-truly-tiny/9-spec-a-body-that-works.md).
 
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 17 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 19 faults in good results and must find each |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
 **What it plays,** with Heddle, Dwindle, Faetouched Fixes, Sodium, Iris with the pack's shader, Immersive Portals, Steppy, Create and Amendments:
 
 - At a wall, a floor and a ceiling with lit magenta behind them, at views of 70 and 110, with one's own eyes and from behind, shaders off and on. Any magenta means the camera saw through a block.
+- Hills 40 to 170 blocks away, at the pack's view distance of 16 chunks: the nearer the picture begins, the less exactly the game tells which of two far things is in front. The same view is taken with the picture's beginning at 0.05 and with ours, and the far half must be the same but for what moves by itself.
+- The body beside a block's pixels, seen by somebody else, at 1/16 and at 1/32.
 - A walk and a sneak at 20 degrees, which must go 20 degrees.
 - Held at the surface of a pool, then out over its rim.
 - Leaving and joining under a ledge, then growing there.
@@ -21,7 +23,7 @@ A small hidden, muted client plays one scene as a player of a sixteenth and writ
 
 **Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`). It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
-**Played on 2026-12-28,** twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
+**Played on 2026-12-28,** at 1/16, twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
 
 **The lift alone, the same day:** in all nine parts the player stayed where they stood, tiny and full-size. In the first run a tiny player had been shoved off the lift, and in the second a full-size one aside. Both times the scene had set them down with the head inside the pulley's block, out of which the game shoves a player by 0.1 blocks a tick. That fits the speeds written down; the fall itself was not played again.
 

@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SIZE = 1 / 16, RIM = 1 / 9;
+const SIZE = 1 / 32, TALL = 1.8 * SIZE, EYES = 1.62 * SIZE, RIM = 1 / 9;
 const FIRST = ['straight', 'along', 'foot', 'ceiling', 'ceiling, ahead'];
 const BEHIND = ['behind, back to the wall', 'behind, along the wall', 'behind, looking up', 'behind, under the ceiling'];
 const near = (a, b, by) => typeof a === 'number' && Math.abs(a - b) <= by;
@@ -30,14 +30,23 @@ function judge(all) {
   const told = of('view', { shaders: true, control: false });
   say(told.length === 20 && told.every((v) => near(v.told, v.near, v.near * 0.01)), 'shaders are told where the picture begins', told.slice(0, 1).concat(told.slice(-1)).map((v) => [v.fov, v.near, v.told]));
 
+  for (const shaders of [false, true]) {
+    for (const fov of [70, 110]) {
+      const h = of('hills', { shaders, fov })[0];
+      say(h && h.mended <= h.apart + 0.02, `${shaders ? 'with shaders' : 'without shaders'}, a view of ${fov}: far hills look as they do when the picture begins at 0.05`, h);
+    }
+  }
+  const pixels = of('pixels', { size: SIZE })[0];
+  say(pixels && near(pixels.tall, 0.9, 1e-3) && near(pixels.eyes, 0.81, 1e-3), 'beside a block they are 0.9 pixels tall, the eyes at 0.81', pixels);
+
   for (const sneaks of [false, true]) {
     const w = of('walk', { sneaks })[0];
     say(w && w.way > 0.05 && near(w.angle, 20, 0.5), `${sneaks ? 'sneaking' : 'walking'} at 20 degrees goes 20 degrees`, w);
   }
 
   const f = of('float')[0];
-  say(f && f.low > -0.1125 && f.high < 0 && f.low + f.eyes > 0, 'held at the surface: feet in the water, eyes out of it', f);
-  if (f) look('how much they bob up and down, in parts of their height', Number(((f.high - f.low) / 0.1125).toFixed(3)));
+  say(f && f.low > -TALL && f.high < 0 && f.low + f.eyes > 0, 'held at the surface: feet in the water, eyes out of it', f);
+  if (f) look('how much they bob up and down, in parts of their height', Number(((f.high - f.low) / TALL).toFixed(3)));
   const o = of('out')[0];
   say(o && o.ticks <= 600 && o.height > -0.01 && o.height < RIM, 'out of the pool, over its rim', o);
 
@@ -68,7 +77,9 @@ function good() {
     for (const fov of [70, 110]) for (const what of [...FIRST, 'away', ...BEHIND]) all.push({ part: 'view', what, fov, shaders, control: false, near: 0.0058, told: 0.0058, through: 0 });
   }
   for (const sneaks of [false, true]) all.push({ part: 'walk', sneaks, way: 0.3, angle: 20.01 });
-  all.push({ part: 'float', low: -0.08, high: -0.07, eyes: 0.10125 }, { part: 'out', ticks: 120, height: 0, z: -5.9 });
+  all.push({ part: 'float', low: -0.7 * TALL, high: -0.6 * TALL, eyes: EYES }, { part: 'out', ticks: 120, height: 0, z: -5.9 });
+  for (const shaders of [false, true]) for (const fov of [70, 110]) all.push({ part: 'hills', shaders, fov, near: 0.0029, apart: 0.01, mended: 0.015 });
+  all.push({ part: 'pixels', size: 2 * SIZE, tall: 1.8, eyes: 1.62, wide: 0.6 }, { part: 'pixels', size: SIZE, tall: 0.9, eyes: 0.81, wide: 0.3 });
   all.push({ part: 'both', when: 'joined', size: SIZE, sizeThere: SIZE, apart: 0, moved: 0, free: true });
   all.push({ part: 'both', when: 'grown', size: 1, sizeThere: 1, apart: 0, moved: 1.2, free: true });
   for (const up of [false, true]) for (const size of [1, 0.25, SIZE]) all.push({ part: 'lift', up, size, on: true, aside: 0.01, apart: 0.01, travelled: size === SIZE ? 14.375 : 1.875 });
@@ -95,7 +106,9 @@ function selfTest() {
   t('the way turns toward the axis', (o) => { o('walk', { sneaks: true }).angle = 0; });
   t('no step at all', (o) => { Object.assign(o('walk', { sneaks: true }), { way: 0, angle: 0 }); });
   t('leaps out of the water', (o) => { o('float').high = 0.1; });
-  t('eyes under water', (o) => { o('float').low = -0.11; });
+  t('eyes under water', (o) => { o('float').low = -0.98 * TALL; });
+  t('far hills flicker', (o) => { o('hills', { shaders: true, fov: 110 }).mended = 0.2; });
+  t('still twice as big', (o) => { o('pixels', { size: SIZE }).tall = 1.8; });
   t('stuck in the pool', (o) => { Object.assign(o('out'), { ticks: 601, height: -0.2 }); });
   t('moved by joining', (o) => { o('both', { when: 'joined' }).moved = 0.2; });
   t('big after joining', (o) => { o('both', { when: 'joined' }).size = 1; });

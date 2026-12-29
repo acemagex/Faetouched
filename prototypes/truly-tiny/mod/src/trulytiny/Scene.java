@@ -20,12 +20,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * One room of the overworld at y 100, with magenta behind its wall, under its floor and above its ceiling; a pool; one
- * overhanging block; and a Create lift beside it. All lengths of the body are for a sixteenth.
+ * overhanging block; and a Create lift beside it. All lengths of the body follow from {@link #SIZE}, which is Dwindle's own as shipped.
  */
 public final class Scene {
 
     static final int LIFT_X = 20, LIFT_Y = 112;
-    static final double SIZE = 0.0625;
+    static final double SIZE = 0.03125;
     private static final int FLOOR = 100, WALL = 4, CEILING = 104;
     private static final double HALF = 0.3 * SIZE, TALL = 1.8 * SIZE, HAIR = 2e-4, WATER = FLOOR - 1 / 9.0;
     /** A block's middle, away from the pool, touching the wall. */
@@ -50,10 +50,13 @@ public final class Scene {
             new Among(d, this).script();
             return;
         }
+        final Outside outside = new Outside(d, this);
         build();
+        outside.build();
         cost("full-size");
         tiny(true);
         cost("tiny");
+        outside.pixels();
         views(false);
         walk(false);
         walk(true);
@@ -62,8 +65,10 @@ public final class Scene {
         d.client(() -> Driver.shaders(true));
         d.ticks(60);
         views(true);
+        outside.hills(true);
         d.client(() -> Driver.shaders(false));
         d.ticks(60);
+        outside.hills(false);
         lift();
     }
 

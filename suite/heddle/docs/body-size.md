@@ -29,7 +29,7 @@ final Vec3 start = player.getEyePosition().add(player.getLookAngle().scale(0.5 *
 final double push = 0.4 * BodySize.factor(0.125, size); // an eighth at 1/16, evenly more up to 1
 ```
 
-**Between the sizes** a factor follows a power of the size: `factor(f, s) = s ^ p`, with `p` so that it is `f` at 1/16. So one number chosen for the smallest body serves every size, without a jump at 1.
+**Between the sizes** a factor follows a power of the size: `factor(f, s) = s ^ p`, with `p` so that it is `f` at 1/16. So one number chosen for a small body serves every size, without a jump at 1. Below a sixteenth the power goes on; whoever wants a pace to stop there asks for `Math.max(size, BodySize.SIXTEENTH)`, as Dwindle does.
 
 Dwindle works a small player's whole movement out this way.
 
