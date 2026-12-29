@@ -2,13 +2,15 @@
 title: Keeper Wisps
 summary: "On death, wisps hold your inventory rows and some experience where you died until you take them back."
 kind: reference
-status: active
-updated: 2026-12-24
+status: deprecated
+updated: 2026-12-29
 covers:
   - minecraft/config/keeper_wisps.json5
 ---
 
 # Keeper Wisps
+
+> **Switched off by the author on 2026-12-29;** its jar stays, disabled. This page describes it as it was in the pack.
 
 **Mod ID:** `keeper_wisps` `1.0.4+1.21.1+neoforge` (`keeper-wisps-1.0.4+1.21.1+neoforge.jar`)
 
@@ -35,16 +37,16 @@ By ZipeStudio and NaffyZacky (the jar's authors field); "All Rights Reserved" in
 
 ## Role in the pack
 
-One of the author's picks from the November [mod-scout](../../../maintainer/mod-scout.md) dry run, as a possible replacement for [Gravestone Mod](../../../archive/mods-legacy/gravestone.md) with its config to be tested. The author installed it on 2026-11-27 and disabled Gravestone and [Gravestone Curios Compatibility](../../../archive/mods-legacy/gravestonecurioscompat.md) the same day. Whether the swap is final has not been said.
+One of the author's picks from the November [mod-scout](../../maintainer/mod-scout.md) dry run, as a possible replacement for [Gravestone Mod](gravestone.md) with its config to be tested. The author installed it on 2026-11-27 and disabled Gravestone and [Gravestone Curios Compatibility](gravestonecurioscompat.md) the same day. Whether the swap is final has not been said.
 
 ## Dependencies
 
 - **Requires:** nothing beyond NeoForge.
-- **Optional / integrates with:** [Curios](../../../archive/mods-legacy/curios.md).
+- **Optional / integrates with:** [Curios](curios.md).
 
 ## Config
 
-- [keeper_wisps.json5](../../../../minecraft/config/keeper_wisps.json5), read at start (changes need a restart), all at defaults:
+- [keeper_wisps.json5](../../../minecraft/config/keeper_wisps.json5), read at start (changes need a restart), all at defaults:
   - `excess_xp_refund` (0.1): the share of the experience above the last wisp's level that the wisps keep, 0.0 to 1.0.
   - `first_wisp_level` (8): the level needed for the first wisp.
   - `levels_per_wisp` (1): extra levels for each next wisp.
@@ -52,7 +54,7 @@ One of the author's picks from the November [mod-scout](../../../maintainer/mod-
 
 ## Integration points
 
-- [Curios](../../../archive/mods-legacy/curios.md): a `CuriosCompat` class, switched on when Curios is loaded (the log: "Enabled curios compat"); by the mod page the second wisp holds accessories with the armour.
+- [Curios](curios.md): a `CuriosCompat` class, switched on when Curios is loaded (the log: "Enabled curios compat"); by the mod page the second wisp holds accessories with the armour.
 - Also has compat for Accessories (and, by its page, Trinkets), neither in the pack.
 
 ## Test pack
@@ -63,7 +65,7 @@ One of the author's picks from the November [mod-scout](../../../maintainer/mod-
 
 - Seen in game: it loads and its Curios compat switches on (2026-11-27). No death has been tried with it.
 - The level gate is the main thing to judge: with defaults a player under level 8 loses items to the ground as in vanilla, where Gravestone kept everything at any level. `first_wisp_level` and `levels_per_wisp` can lower it (whether 0 is accepted was not read).
-- To test, as the scout pick asked: Curios items returning to their slots; a death in lava or the void; a death inside a [ward](../../../gameplay/index.md)'s column or under a gas cloud; wisps against the pack's mob mods (the page says only players can hurt them); what happens to the wisps of a player who dies again before collecting.
+- To test, as the scout pick asked: Curios items returning to their slots; a death in lava or the void; a death inside a [ward](../../gameplay/index.md)'s column or under a gas cloud; wisps against the pack's mob mods (the page says only players can hurt them); what happens to the wisps of a player who dies again before collecting.
 - The wisp is an entity that never despawns: whether it counts toward mob caps or shows in the visualizer's Mobs tab is unknown.
 - The author still has Gravestone's and its Curios addon's jars and configs (disabled); remove or keep is the author's call.
 

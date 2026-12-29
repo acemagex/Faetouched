@@ -2,11 +2,13 @@
 title: Longwings
 summary: "Ambient butterflies and moths in many species, with nets, jars, feeders and lures for keeping them."
 kind: reference
-status: active
-updated: 2026-12-20
+status: deprecated
+updated: 2026-12-29
 ---
 
 # Longwings
+
+> **Switched off by the author on 2026-12-29;** its jar stays, disabled. This page describes it as it was in the pack.
 
 **Mod ID:** `longwings` `0.9.5` (`Longwings-v0.9.5-1.21.1-NeoForge.jar`)
 
@@ -20,7 +22,7 @@ updated: 2026-12-20
 
 ## Role in the pack
 
-Chosen by the author for atmosphere ([0011 Fae and fantasy mobs](../../../decisions/0011-fae-and-fantasy-mobs.md), 2026-10-29): ambient butterflies and moths for the fae realm, standing in for Whisperwoods' moths, which have no 1.21.1 build. Its defaults are kept for now.
+Chosen by the author for atmosphere ([0011 Fae and fantasy mobs](../../decisions/0011-fae-and-fantasy-mobs.md), 2026-10-29): ambient butterflies and moths for the fae realm, standing in for Whisperwoods' moths, which have no 1.21.1 build. Its defaults are kept for now.
 
 ## Dependencies
 
