@@ -29,7 +29,7 @@ Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.17.0`, requiring 
 ## Faetouched Pack Integration Notes
 
 - **Pack-defined schools & Kinds:** Faetouched declares three playstyle school tags (`Summoning`, `Sorcery`, `Ritualism`) and three placeholder Kinds (`k1` to `k3`). `Enchanting` and the four real Kinds (`construct`, `living`, `undead`, `elemental`) come with Segment 5, where the author defines their immunities.
-- **Spared entities (`#cantrip:spared`):** Includes custom NPCs (`easy_npc`), so area spells do not harm merchants, and Keeper Wisps (`keeper_wisps`, off since 2026-12-29); teammates follow the server's PvP setting.
+- **Spared entities (`#cantrip:spared`):** Includes custom NPCs (`easy_npc`), so area spells do not harm merchants; teammates follow the server's PvP setting.
 - **Third-party mod interactions:**
   - **Apothic Attributes (`2.11.0`):** Physical spells and weapons follow Apothic's armour formula; `cantrip:cannot_crit` disables Apothic's 5% base crit on spells; non-Physical spells carry `neoforge:is_magic`.
   - **Better Combat (`2.4.0`):** `StaffItem` uses the one-handed `wand` preset. Never include `battlestaff` in a pack staff ID, or Better Combat assigns its two-handed preset and blocks the off-hand.
