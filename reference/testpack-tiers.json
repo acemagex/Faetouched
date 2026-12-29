@@ -462,9 +462,9 @@
     },
     "coroutil": {
       "title": "CoroUtil",
-      "tier": "test",
+      "tier": "full",
       "integrates": [],
-      "reason": "`test`: required by [Zombie Awareness](/mods/zombieawareness.md), which is in the test pack."
+      "reason": "`full`: only What Are They Up To needs it, which is only in the full pack."
     },
     "cosmeticarmoursmod": {
       "title": "CosmeticArmours",
@@ -622,12 +622,6 @@
       "tier": "test",
       "integrates": [],
       "reason": "`test`: required by [Spice of Life Onion](/mods/solonion.md), which is in the test pack."
-    },
-    "creeperoverhaul": {
-      "title": "Creeper Overhaul",
-      "tier": "test",
-      "integrates": [],
-      "reason": "`test`: adds 17 items, 2 blocks, 16 entity types, no recipe types."
     },
     "cupboard": {
       "title": "Cupboard mod",
@@ -1344,7 +1338,6 @@
       "title": "Just Enough Breeding",
       "tier": "full",
       "integrates": [
-        "creeperoverhaul",
         "emi",
         "jei",
         "supplementaries",
@@ -1364,14 +1357,6 @@
         "jei"
       ],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (a viewer)."
-    },
-    "keeper_wisps": {
-      "title": "Keeper Wisps",
-      "tier": "test",
-      "integrates": [
-        "curios"
-      ],
-      "reason": "`test`: adds 1 entity type."
     },
     "kiwi": {
       "title": "Kiwi Library",
@@ -1509,12 +1494,6 @@
         "yet_another_config_lib_v3"
       ],
       "reason": "`test`: adds 22 items, 22 blocks, no recipe types."
-    },
-    "longwings": {
-      "title": "Longwings",
-      "tier": "test",
-      "integrates": [],
-      "reason": "`test`: adds 25 items, 21 blocks, 2 entity types, no recipe types."
     },
     "mbd2": {
       "title": "Multiblocked2",
@@ -1868,7 +1847,7 @@
       "title": "Resourceful Config",
       "tier": "test",
       "integrates": [],
-      "reason": "`test`: required by [Creeper Overhaul](/mods/creeperoverhaul.md), which is in the test pack."
+      "reason": "`test`: required by [AgriCraft](/mods/agricraft.md) and [Icarus](/mods/icarus.md)."
     },
     "resourcefullib": {
       "title": "Resourceful Lib",
@@ -2300,12 +2279,6 @@
       "tier": "full",
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids or entities."
-    },
-    "zombieawareness": {
-      "title": "Zombie Awareness",
-      "tier": "test",
-      "integrates": [],
-      "reason": "`test`: adds 1 entity type (the invisible scent marker), no blocks, items or recipe types."
     }
   }
 }
