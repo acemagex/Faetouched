@@ -11,6 +11,36 @@ const FIRST = ['straight', 'along', 'foot', 'ceiling', 'ceiling, ahead'];
 const BEHIND = ['behind, back to the wall', 'behind, along the wall', 'behind, looking up', 'behind, under the ceiling'];
 const near = (a, b, by) => typeof a === 'number' && Math.abs(a - b) <= by;
 
+/** A share of sight lines must end beyond 140 blocks, or the far ridge isn't in the picture and nothing is shown. */
+function hills(say, of) {
+  for (const shaders of [false, true]) {
+    for (const fov of [70, 110]) {
+      const h = of('hills', { shaders, fov })[0];
+      say(h && h.far > 0.03 && h.mended <= h.apart + 0.02, `${shaders ? 'with shaders' : 'without shaders'}, a view of ${fov}: hills up to 170 blocks away look as they do when the picture begins at 0.05`, h);
+    }
+  }
+}
+
+function lift(say, look, of) {
+  for (const up of [false, true]) {
+    const row = (l) => l && { on: l.on, aside: l.aside, apart: l.apart, travelled: l.travelled }, text = up ? 'up' : 'down';
+    const l = of('lift', { up, size: SIZE })[0], full = of('lift', { up, size: 1 })[0];
+    say(full && full.on, `a full-size player rides the lift ${text} (the control)`, row(full));
+    say(l && l.on && l.travelled > (up ? 9 : 14), `a tiny one rides it ${text} for ${up ? 15 : 23} seconds`, row(l));
+    look(`at a quarter, ${text}`, row(of('lift', { up, size: 0.25 })[0]));
+  }
+}
+
+/** Only the far hills and the ride on the lift. */
+function judgeOutside(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const of = (part, want = {}) => all.filter((o) => o.part === part && Object.entries(want).every(([k, v]) => o[k] === v));
+  hills(say, of);
+  lift(say, (name, row) => out.push({ kind: 'LOOK', name, row: JSON.stringify(row) || 'missing' }), of);
+  say(of('over').length === 1, 'the scene was played to its end', of('over')[0]);
+  return out;
+}
+
 function judge(all) {
   const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
   const look = (name, row) => out.push({ kind: 'LOOK', name, row: JSON.stringify(row) || 'missing' });
@@ -30,12 +60,7 @@ function judge(all) {
   const told = of('view', { shaders: true, control: false });
   say(told.length === 20 && told.every((v) => near(v.told, v.near, v.near * 0.01)), 'shaders are told where the picture begins', told.slice(0, 1).concat(told.slice(-1)).map((v) => [v.fov, v.near, v.told]));
 
-  for (const shaders of [false, true]) {
-    for (const fov of [70, 110]) {
-      const h = of('hills', { shaders, fov })[0];
-      say(h && h.mended <= h.apart + 0.02, `${shaders ? 'with shaders' : 'without shaders'}, a view of ${fov}: far hills look as they do when the picture begins at 0.05`, h);
-    }
-  }
+  hills(say, of);
   const pixels = of('pixels', { size: SIZE })[0];
   say(pixels && near(pixels.tall, 0.9, 1e-3) && near(pixels.eyes, 0.81, 1e-3), 'beside a block they are 0.9 pixels tall, the eyes at 0.81', pixels);
 
@@ -54,13 +79,7 @@ function judge(all) {
   say(joined && near(joined.size, SIZE, 1e-4) && near(joined.sizeThere, SIZE, 1e-4) && joined.moved <= 0.01 && joined.apart <= 0.01, 'left and joined under a ledge: as small, at the same place', joined);
   say(grown && near(grown.size, 1, 1e-4) && near(grown.sizeThere, 1, 1e-4) && grown.free && grown.apart <= 0.01 && grown.moved < 3, 'grown there: big, in no block, close by, the same on both sides', grown);
 
-  for (const up of [false, true]) {
-    const row = (l) => l && { on: l.on, aside: l.aside, apart: l.apart, travelled: l.travelled }, text = up ? 'up' : 'down';
-    const l = of('lift', { up, size: SIZE })[0], full = of('lift', { up, size: 1 })[0];
-    say(full && full.on, `a full-size player rides the lift ${text} (the control)`, row(full));
-    say(l && l.on && l.travelled > (up ? 9 : 14), `a tiny one rides it ${text} for ${up ? 15 : 23} seconds`, row(l));
-    look(`at a quarter, ${text}`, row(of('lift', { up, size: 0.25 })[0]));
-  }
+  lift(say, look, of);
 
   for (const who of ['full-size', 'tiny']) {
     const c = of('cost', { who })[0];
@@ -78,7 +97,7 @@ function good() {
   }
   for (const sneaks of [false, true]) all.push({ part: 'walk', sneaks, way: 0.3, angle: 20.01 });
   all.push({ part: 'float', low: -0.7 * TALL, high: -0.6 * TALL, eyes: EYES }, { part: 'out', ticks: 120, height: 0, z: -5.9 });
-  for (const shaders of [false, true]) for (const fov of [70, 110]) all.push({ part: 'hills', shaders, fov, near: 0.0029, apart: 0.01, mended: 0.015 });
+  for (const shaders of [false, true]) for (const fov of [70, 110]) all.push({ part: 'hills', shaders, fov, near: 0.0029, apart: 0.01, mended: 0.015, far: 0.1 });
   all.push({ part: 'pixels', size: 2 * SIZE, tall: 1.8, eyes: 1.62, wide: 0.6 }, { part: 'pixels', size: SIZE, tall: 0.9, eyes: 0.81, wide: 0.3 });
   all.push({ part: 'both', when: 'joined', size: SIZE, sizeThere: SIZE, apart: 0, moved: 0, free: true });
   all.push({ part: 'both', when: 'grown', size: 1, sizeThere: 1, apart: 0, moved: 1.2, free: true });
@@ -108,6 +127,7 @@ function selfTest() {
   t('leaps out of the water', (o) => { o('float').high = 0.1; });
   t('eyes under water', (o) => { o('float').low = -0.98 * TALL; });
   t('far hills flicker', (o) => { o('hills', { shaders: true, fov: 110 }).mended = 0.2; });
+  t('the far ridge is hidden', (o) => { o('hills', { shaders: false, fov: 70 }).far = 0; });
   t('still twice as big', (o) => { o('pixels', { size: SIZE }).tall = 1.8; });
   t('stuck in the pool', (o) => { Object.assign(o('out'), { ticks: 601, height: -0.2 }); });
   t('moved by joining', (o) => { o('both', { when: 'joined' }).moved = 0.2; });
@@ -151,7 +171,7 @@ function judgeAmong(all) {
 }
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : judge(lines);
+const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

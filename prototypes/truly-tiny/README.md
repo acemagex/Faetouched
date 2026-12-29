@@ -5,7 +5,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 19 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 20 faults in good results and must find each |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
 **What it plays,** with Heddle, Dwindle, Faetouched Fixes, Sodium, Iris with the pack's shader, Immersive Portals, Steppy, Create and Amendments:
@@ -20,6 +20,8 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 - The time that Dwindle's own lines take in a tick and a frame, full-size and tiny.
 
 **`--lift` plays only the lift,** a minute and a half: set down on it as it moves, then standing on it as it starts, stops, goes up and turns, tiny and full-size, with every tick written down.
+
+**`--outside` plays only the far hills and the ride on the lift.**
 
 **`--among` plays step 2 alone,** about three minutes, with the real keys in survival: digging, placing, a bow, aiming past grass, a wall jump and a glider, first at full size and then after the draught; the key that grows one back in a covered hole; and dying tiny, waking big and emptying the grave.
 

@@ -53,6 +53,10 @@ public final class Scene {
         final Outside outside = new Outside(d, this);
         build();
         outside.build();
+        if ("outside".equals(System.getProperty("trulytiny.only"))) {
+            outside(outside);
+            return;
+        }
         cost("full-size");
         tiny(true);
         cost("tiny");
@@ -65,6 +69,13 @@ public final class Scene {
         d.client(() -> Driver.shaders(true));
         d.ticks(60);
         views(true);
+        d.client(() -> Driver.shaders(false));
+        outside(outside);
+    }
+
+    private void outside(final Outside outside) {
+        d.client(() -> Driver.shaders(true));
+        d.ticks(60);
         outside.hills(true);
         d.client(() -> Driver.shaders(false));
         d.ticks(60);
@@ -352,6 +363,7 @@ public final class Scene {
             if (platform() == null) throw new IllegalStateException("the lift does not run");
             id[0] = platform().getId();
         });
+        d.ticks(80); // until a full-size player stands clear of the pulley's block, out of which the game shoves one
         // Down and then up, each begun anew: as it turns, Create itself moves the lift to a whole block. A full-size player
         // first, to tell what is the lift's own doing.
         for (final boolean up : new boolean[] {false, true}) {

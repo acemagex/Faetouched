@@ -116,14 +116,14 @@ final class Among {
         d.ticks(10);
     }
 
-    /** Tall enough to hide the chest from anybody: only a small one looks past it. */
+    /** Tall enough to hide the chest from anybody: only a small one, with their eyes in it, looks past it. */
     private void grass(final double size) {
         set(GRASS, FLOOR - 1, -2, Blocks.GRASS_BLOCK);
         set(GRASS, FLOOR, -3, Blocks.CHEST);
         set(GRASS, FLOOR, -2, Blocks.SHORT_GRASS);
         hold(Items.AIR, 0);
         final double low = FLOOR + (size < 1 ? 0.1 : 0.4);
-        stand(GRASS + 0.5, size < 1 ? -1.1 : BEFORE, new Vec3(GRASS + 0.5, low, -2.06));
+        stand(GRASS + 0.5, size < 1 ? -1.3 : BEFORE, new Vec3(GRASS + 0.5, low, -2.06));
         d.client(() -> say("aim past grass", size, mc.hitResult instanceof BlockHitResult hit && mc.level.getBlockState(hit.getBlockPos()).is(Blocks.CHEST), null));
         d.client(() -> KeyMapping.click(mc.options.keyUse.getKey()));
         d.ticks(15);

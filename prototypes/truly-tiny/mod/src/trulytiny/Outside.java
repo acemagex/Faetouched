@@ -12,10 +12,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Two things that a closed room doesn't show. Hills 40 to 170 blocks away: the nearer the picture begins, the less exactly the game
@@ -49,7 +53,8 @@ final class Outside {
 
     private static int height(final int x, final int z) {
         if (x < MEADOW) return 99;
-        return 97 + (int) Math.round(9 * Math.sin((x - MEADOW) / 15.0) + 6 * Math.cos(z / 9.0) + (x - MEADOW) * 0.2);
+        // steep enough that the ridge at 160 blocks stands over the one at 63
+        return 97 + (int) Math.round(9 * Math.sin((x - MEADOW) / 15.0) + 6 * Math.cos(z / 9.0) + (x - MEADOW) * 0.45);
     }
 
     private static void column(final ServerLevel level, final int x, final int z) {
@@ -100,6 +105,7 @@ final class Outside {
                 o.addProperty("near", Eyes.near(view, 0.05));
                 o.addProperty("apart", other(seen[0], seen[1]));
                 o.addProperty("mended", other(seen[1], seen[2]));
+                o.addProperty("far", far());
                 Driver.say(o);
             });
         }
@@ -127,6 +133,21 @@ final class Outside {
             if (seen[keep] != null) seen[keep].close();
             seen[keep] = img;
         });
+    }
+
+    /** The share of sight lines into the hills that end on a block more than 140 blocks away. */
+    private double far() {
+        int far = 0, n = 0;
+        final Vec3 from = mc.player.getEyePosition();
+        for (int yaw = -110; yaw <= -70; yaw++) {
+            for (int pitch = -26; pitch <= -2; pitch++) {
+                final Vec3 to = from.add(Vec3.directionFromRotation(pitch, yaw).scale(200));
+                final BlockHitResult hit = mc.level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+                if (hit.getType() == HitResult.Type.BLOCK && hit.getLocation().distanceTo(from) > 140) far++;
+                n++;
+            }
+        }
+        return Driver.round((double) far / n);
     }
 
     /** The share of the far picture in which two pictures differ plainly. */

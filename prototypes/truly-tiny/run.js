@@ -6,6 +6,7 @@
 //   --mods <folder>         the folder that holds suite/, where Dwindle and Heddle are built (default: this checkout)
 //   --lift                  only the lift, tick by tick (about a minute)
 //   --among                 only step 2: what is refused, with the real keys, and the key that grows one back (about a minute)
+//   --outside               only the far hills and the ride on the lift
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //
 // The client needs a turn of the whole computer:
@@ -45,8 +46,8 @@ const among = argv.includes('--among');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
-  // step 2 has a line in these, or Faetouched Fixes has
-  ...(among ? [built('pollard'), built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : [])];
+  // step 2 has a line in Instinct, and Faetouched Fixes in the others; Pollard's line has a row of its own, and it needs Dynamic Trees
+  ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;
@@ -112,7 +113,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -136,7 +137,12 @@ async function play(test) {
   const end = () => java.kill();
   process.on('exit', end);
   let why = '';
-  const guard = setInterval(() => { const g = authorPlays(); if (!why && g && !g.startsWith('unknown')) { why = `the author started a game (${g})`; end(); } }, 5000);
+  const guard = setInterval(() => {
+    const g = authorPlays();
+    if (!why && g && !g.startsWith('unknown')) { why = `the author started a game (${g})`; end(); }
+    // a game whose mods don't load shows that on a screen and never ends by itself
+    else if (!why && fs.existsSync(path.join(game, 'crash-reports'))) { why = 'it wrote a crash report'; setTimeout(end, 2000); }
+  }, 5000);
   const limit = setTimeout(() => {
     why = `over ${MINUTES} minutes`;
     spawnSync(path.join(env.jdk, 'bin/jstack.exe'), [String(java.pid)], { stdio: ['ignore', fs.openSync(path.join(game, 'jstack.txt'), 'w'), 'ignore'] });
@@ -150,6 +156,7 @@ async function play(test) {
   console.log(log.filter((l) => /STEP FAILED|\/(ERROR|FATAL)\]|cannot teleport|Mixin apply failed/.test(l)).slice(0, 25).map((l) => l.slice(0, 300)).join('\n'));
   console.log(`exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}${fs.existsSync(path.join(game, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
   if (/author/.test(why)) process.exit(6);
+  if (/crash report/.test(why)) for (const f of files(path.join(game, 'crash-reports'))) console.log(fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^Description|Failure message|Currently,/.test(l.trim())).slice(0, 20).join('\n'));
   if (!fs.existsSync(path.join(game, 'results.jsonl'))) return 1;
   const judged = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), game], { stdio: 'inherit' }).status;
   return code === 0 ? judged : 1;
