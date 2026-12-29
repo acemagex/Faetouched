@@ -1,0 +1,16 @@
+[
+  { "id": "dwindle-numbers", "watches": ["dwindle/body-follows-its-size", "dwindle/thrown-less"], "cmd": "dwindle test row numbers", "waitFor": "\\[dwindle-test\\] numbers ok", "failOn": "\\[dwindle-test\\] numbers FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-try", "watches": ["dwindle/numbers-change-at-once"], "cmd": "dwindle test row try", "waitFor": "\\[dwindle-test\\] try ok", "failOn": "\\[dwindle-test\\] try FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-open", "watches": ["dwindle/grows-where-it-stands"], "cmd": "dwindle test row grow-open", "waitFor": "\\[dwindle-test\\] grow-open ok", "failOn": "\\[dwindle-test\\] grow-open FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-beside-wall", "watches": ["dwindle/grows-where-it-stands"], "cmd": "dwindle test row grow-beside-wall", "waitFor": "\\[dwindle-test\\] grow-beside-wall ok", "failOn": "\\[dwindle-test\\] grow-beside-wall FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-in-hole", "watches": ["dwindle/grows-where-there-was-room"], "cmd": "dwindle test row grow-in-hole", "waitFor": "\\[dwindle-test\\] grow-in-hole ok", "failOn": "\\[dwindle-test\\] grow-in-hole FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-not-through-wall", "watches": ["dwindle/never-through-a-wall"], "cmd": "dwindle test row grow-not-through-wall", "waitFor": "\\[dwindle-test\\] grow-not-through-wall ok", "failOn": "\\[dwindle-test\\] grow-not-through-wall FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-walled", "watches": ["dwindle/grows-where-there-was-room"], "cmd": "dwindle test row grow-walled", "waitFor": "\\[dwindle-test\\] grow-walled ok", "failOn": "\\[dwindle-test\\] grow-walled FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-far", "watches": ["dwindle/far-land-is-looked-at-first"], "cmd": "dwindle test row grow-far", "waitFor": "\\[dwindle-test\\] grow-far ok", "failOn": "\\[dwindle-test\\] grow-far FAIL", "timeoutMin": 5 },
+  { "id": "dwindle-grow-riding", "watches": ["dwindle/off-the-boat-first"], "cmd": "dwindle test row grow-riding", "waitFor": "\\[dwindle-test\\] grow-riding ok", "failOn": "\\[dwindle-test\\] grow-riding FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grown-by-others", "watches": ["dwindle/freed-when-others-enlarge"], "cmd": "dwindle test row grown-by-others", "waitFor": "\\[dwindle-test\\] grown-by-others ok", "failOn": "\\[dwindle-test\\] grown-by-others FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-kept", "watches": ["dwindle/small-after-joining", "dwindle/nothing-of-ours-in-the-attributes"], "cmd": "dwindle test row kept", "waitFor": "\\[dwindle-test\\] kept ok", "failOn": "\\[dwindle-test\\] kept FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-death", "watches": ["dwindle/big-after-death"], "cmd": "dwindle test row death", "waitFor": "\\[dwindle-test\\] death ok", "failOn": "\\[dwindle-test\\] death FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-end", "watches": ["dwindle/small-in-every-world"], "cmd": "dwindle test row end", "waitFor": "\\[dwindle-test\\] end ok", "failOn": "\\[dwindle-test\\] end FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-nether", "watches": ["dwindle/small-in-every-world"], "cmd": "dwindle test row nether", "waitFor": "\\[dwindle-test\\] nether ok", "failOn": "\\[dwindle-test\\] nether FAIL", "timeoutMin": 3 }
+]

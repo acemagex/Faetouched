@@ -309,6 +309,23 @@ Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
 | `/pollard tree [<x> <y> <z>]` | The tree there: its species, foot, thickness, straight height, and how far and which way it leans. | op 2 |
 | `/pollard fell lean\|away\|north\|east\|south\|west [<x> <y> <z>]` | Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks. Example: `/pollard fell lean` | op 2 |
 
+## Dwindle: truly small
+
+Become a sixteenth as large and big again, and change how a small body moves while you walk about. Every number changed is kept in config/dwindle-server.toml.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/dwindle [<players>]` | Makes you, or them, small: a sixteenth, unless the number `size` says otherwise. | op 2 |
+| `/dwindle grow [<players>]` | Big again. With no room where you are, you come out where there was some. | op 2 |
+| `/dwindle size <players> <size>` | A size of their own, from 0.0625 to 1. Example: `/dwindle size @s 0.125` | op 2 |
+| `/dwindle pace stately\|brisk\|quick` | Walking, sprinting, jumping and falling together. `stately` is true proportion, `brisk` is as shipped. Example: `/dwindle pace stately` | op 2 |
+| `/dwindle try` | Lists every number: as it is, as shipped, and what is allowed. | op 2 |
+| `/dwindle try <number> <value>\|back` | Changes a number for everybody at once, or sets it back as shipped. Example: `/dwindle try walk 0.18` | op 2 |
+| `/dwindle try stay_tiny_after_death true\|false\|back` | Whether who dies small wakes small. As shipped they wake big. | op 2 |
+| `/dwindle try all back` | Every number as shipped. | op 2 |
+| `/dwindle look [<player>]` | What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size. | op 2 |
+| `/dwindle test row <name>` | Runs one of Dwindle's server test rows. | test switch: heddle, op 2 |
+
 ## Make a spell's effect
 
 Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood.
