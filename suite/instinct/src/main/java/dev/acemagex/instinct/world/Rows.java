@@ -1927,7 +1927,7 @@ final class Rows {
         }).when("its bite to be over", 30, () -> {
             stays.getAsBoolean();
             if (round != null && life(fox[0]).clipAge() >= 5) {
-                if (at[1] == null) at[1] = aside(fox[0], at[0].subtract(round));
+                if (at[1] == null) at[1] = aside(fox[0], at[0]);
                 final Vec3 on = at[0].add(at[1]);
                 at[0] = new Vec3(Mth.clamp(on.x, round.x - 1.2, round.x + 1.2), on.y, Mth.clamp(on.z, round.z - 1.2, round.z + 1.2));
             }
@@ -1943,11 +1943,11 @@ final class Rows {
         });
     }
 
-    /** A tick of a walk to the side of it, to where a room has more room for one who stands so far from its middle. */
-    private static Vec3 aside(final Mob from, final Vec3 off) {
+    /** A tick of a walk to the side of it on which they stand already: it may face them slantwise, and across its snout they would be bitten all the same. */
+    private static Vec3 aside(final Mob from, final Vec3 at) {
         final double yaw = Math.toRadians(from.getYRot());
         final Vec3 step = new Vec3(Math.cos(yaw) * 0.2, 0, Math.sin(yaw) * 0.2);
-        return off.dot(step) > 0 ? step.reverse() : step;
+        return at.subtract(from.position()).dot(step) < 0 ? step.reverse() : step;
     }
 
     /** A creature with a hand and a player before it, who can be hurt by now. */
