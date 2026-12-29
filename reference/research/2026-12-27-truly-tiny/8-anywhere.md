@@ -3,12 +3,12 @@ title: "Truly tiny 8: anywhere from the start, and the build order"
 summary: "Being tiny anywhere: the real dangers, what is refused while tiny, the smallest safe first version, the build order up to a dungeon, and the cost."
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Truly Tiny 8: Anywhere From the Start
 
-Part of [Truly tiny](README.md), which explains the marks [C], [P], [W], [G] and holds the author's decisions of 2026-12-28. Game files are in `net/minecraft/` (NeoForge 21.1.265).
+Part of [Truly tiny](README.md), which explains the marks [C], [P], [W], [G] and holds the author's decisions. Game files are in `net/minecraft/` (NeoForge 21.1.265).
 
 **In short**
 
@@ -44,7 +44,9 @@ Powder snow holds and freezes you as well; growing out of it is the answer, and 
 - **Unnoticed is the normal case,** for the game's creatures, other mods' and Instinct's. It stays so when you strike one.
 - **Some are made to notice.** That is data: a tag for any creature, a line in the file of one of Instinct's. So the author adds hunters as content, without code. Pixies are an example of an idea; none is ordered.
 - **No harm means none,** not a small share by the ratio of sizes. Among the tiny, harm stays as it is.
-- **Open:** what else a spell may do to them, full-size players, summons, and whether you can harm those that hunt you ([questions 18 to 21](README.md)).
+- **Spells do nothing to them at all** (2026-12-29: "Tiny spells don't work on large enemies, period"): no damage, push, slowing or fire. Read as covering those that hunt you too.
+- **A full-size player feels a snowball** ("No damage, hit sound, small knockback"), whatever hit them. The game's own snowball is no model: on a player a hit of 0 ends before its sound and its push [C `Player.hurt`]. So the sound and the push are ours.
+- **Open:** summons, and helpful spells on full-size friends ([questions 20 and 22](README.md)).
 
 ## What Looked Dangerous, and by the Code Isn't
 

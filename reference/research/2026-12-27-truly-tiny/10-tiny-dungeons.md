@@ -3,7 +3,7 @@ title: "Truly tiny 10: dungeons, creatures and spells at 1/16"
 summary: "Alice-like places in the normal world: how they are built from tiny blocks, what such a dungeon can and can't do, and what tiny fights and spells need."
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Truly Tiny 10: Dungeons, Creatures and Spells at 1/16
@@ -100,7 +100,7 @@ Unchanged, a tiny caster's burst of radius 3 reaches 48 tiny blocks to every sid
 | **Range, radius, speed and push** | The caster's size as one number handed to Cantrip's engine, used at 10 to 12 places, the same on both sides | **medium** |
 | Effects | The size is passed on to Heddle's effects and to Photon's; whoever writes one keeps to one rule for sizes. Photon's effects first have to show at all, which [pull request 461](https://github.com/acemagex/Faetouched/pull/461) is for | small |
 | Harm | By the rule of fights above | - |
-| A tiny caster in the big world | No harm to full-size creatures. In a dungeon spells must shrink; whether they do outside too, and whether they push, slow or burn there, are [questions 6 and 18](README.md) | a choice |
+| A tiny caster in the big world | Nothing at all to full-size creatures: no harm, push, slowing or fire. In a dungeon spells must shrink; whether they do outside too is [question 6](README.md) | a choice |
 
 ## The Work Together
 

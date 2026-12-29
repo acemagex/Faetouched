@@ -3,7 +3,7 @@ title: "Truly tiny: being 11 cm tall in the normal world"
 summary: "The author's chosen way to fairy scale: the player really is 1/16, anywhere, with tiny blocks and creatures. The design, the risks, what is still to decide."
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Truly Tiny: Being 11 cm Tall in the Normal World
@@ -15,11 +15,21 @@ updated: 2026-12-28
 - **This route, and only this one:** "Since both seem viable, we are committing to just truly tiny fairy scale. The tiny places behind doors dimension solution is no longer a necessary concession, and can be shelved." The [other study](../2026-12-27-tiny-places-behind-doors.md) and its door stay on the shelf.
 - **Anywhere from the start,** not only in places made for it (question 1; my pick was the other).
 - **Ordinary blocks and places** come first, not giant furniture.
-- **Step 1, [a body that works](9-spec-a-body-that-works.md), is built** and may go into their game ("Install it in my game"). **Step 2 is not approved:** offered in the same question, "Build the next step" was left unticked. It is asked again once they have walked about.
+- **Step 1, [a body that works](9-spec-a-body-that-works.md), is built** and in their game.
 - **The mod is called Dwindle** (question 16, picked from a list of names).
 - **Getting tiny: "Something you carry"** (question 9): a potion or food, with a placeholder for the item. The final item is theirs to design.
 - **Growing back: "By yourself, always, free"** (question 12).
 - **Fights** (question 13; none of the options, but their own words): "Monsters that are not designed to notice will not notice, and your spells and weapons are too weak for them to deal damage to full size creatures. There may be creatures like pixies that are full size but smaller, and hunt you for noms when you're small." What follows from it is on [page 8](8-anywhere.md), under "Who Notices You".
+
+## What They Decided After Walking About, 2026-12-29
+
+> "You may build Dwindle's next step. The current settings on Dwindle are fine. Tiny spells don't work on large enemies, period. A tiny player hitting a full size player is the equivalent of a snowball hit, regardless of damage source. No damage, hit sound, small knockback."
+
+- **Step 2 is approved.**
+- **Questions 2, 3, 4, 14 and 10: as shipped.** Quicker walk and quick sprint, 1/16, a reach of 1 block, no harm from falls, and you wake up big after death.
+- **Question 18: none.** A tiny player's spell does nothing at all to a full-size creature: no damage, push, slowing or fire.
+- **Question 19: a snowball's hit,** whatever it comes from (hand, weapon, arrow, spell): no damage, the sound of a hit, a small push.
+- **Question 21, a reading and not their words:** "period" covers creatures made to hunt tiny players too, so those can't be harmed either. You hide, flee or grow.
 
 ## The Answer
 
@@ -43,26 +53,14 @@ updated: 2026-12-28
 
 ## Still for the Author to Decide
 
-Numbers stay as they were first given. Step 1 waits for none of them.
+Numbers stay as they were first given; those answered are gone from here.
 
-**After walking about in step 1.** Numbers and switches, judged by playing.
+**About step 2, the first version for everybody.** Each has a safe answer built in until the author picks.
 
-| # | Question | Shipped as |
+| # | Question | Until then |
 |---|---|---|
-| 2 | How fast? A. True proportion, stately. B. Quicker walk, quick sprint. C. Always quick | **B** |
-| 3 | How small? A. 1/16, Arrietty. B. 1/8, twice that, an easier camera | **A** |
-| 4 | How far does a tiny hand reach? A. 1 block. B. True proportion, 0.3. C. As now | **A** |
-| 14 | Do falls hurt while tiny? A. Never. B. As now, from 3 blocks. C. Less | **A**: a mouse survives any fall |
-| 10 | What does death do? A. You wake up big. B. You stay tiny | **A** |
-
-**Before step 2, the first version for everybody.** All four follow from the answer to question 13. They are open, and nothing is picked.
-
-| # | Question | What it is about |
-|---|---|---|
-| 18 | What else may a tiny player's spell do to a full-size creature? | Pushing, slowing, setting on fire: all, some or none |
-| 19 | A tiny player against a full-size player? | No harm, as with creatures, or as between players now |
-| 20 | What may summons do? | Those you call while tiny (refused at first), and those you called before you shrank |
-| 21 | May a tiny player harm the creatures that hunt them, such as pixies? | They are "full size but smaller", so by the author's words no: then you can only hide, flee or grow. Needed with the first such creature |
+| 20 | What may summons do? | None can be called while tiny. Those called before you shrank stay as they are |
+| 22 | May a tiny player's helpful spells work on full-size friends? | They do, at full strength |
 
 **Later, each with its step.**
 
