@@ -55,7 +55,7 @@ Compare changed `.pw.toml` files against `HEAD` (`git diff --name-only -- minecr
    powershell -ExecutionPolicy Bypass -File tools\import-dumps.ps1
    ```
    Writes sorted `reference/dumps/<registry>.txt`, `reference/dumps/tag-names.txt`, and `reference/dumps/full/tags.txt` (~3.5 MB; lives under `full/` so fast top-level ID scans stay lean). To query which tags hold an ID without dumping huge member lists, use `awk '/<id>/ {print $1, $2}' reference/dumps/full/tags.txt`.
-3. **Audit removed IDs:** Search `minecraft/kubejs/` and `minecraft/config/` for any removed IDs before committing.
+3. **Audit removed IDs:** Search `minecraft/kubejs/` and `minecraft/config/` for any removed IDs before committing. After a mod is removed or switched off, run the full `node tools/verify.js` too: `--changed` reads only the files you changed, so a tag that still names the mod fails only on GitHub (2026-12-29).
    - Dumps contain **no worldgen registries** (no biome IDs or biome tags — read those from `minecraft/local/visualizer/biomes/` or mod jars).
    - Confirmed late-registered or non-dumped IDs (such as vanilla game events) go in `reference/dumps/extra-ids.txt` with a confirmation comment.
 

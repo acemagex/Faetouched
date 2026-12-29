@@ -1,0 +1,24 @@
+# Why a liquid waits for land: one glide west at 45 blocks a second for four minutes over land nobody has seen. Give the seed of the
+# world to look at with --set SEED=<number>. For perfliquid.jar (run.js ... --add <work>/perfliquid.jar), whose lines start
+# with "[perfliquid" in the log. About 7 minutes with the start.
+world newliquid $SEED
+waitworld
+window active
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd time set 6000
+cmd weather clear
+fly on
+cmd tp @s 0 230 0
+look 90 5
+settle 90
+sleep 15
+state start
+measure stand 20
+glide 45
+measure new45 240
+state new45end
+glide off
+sleep 3
+state end
+quit

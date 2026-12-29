@@ -1,9 +1,9 @@
 ---
 title: "0011 Fae and Fantasy Mobs"
-summary: Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in Chaos rejected.
+summary: Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29.
 kind: decision
 status: active
-updated: 2026-12-23
+updated: 2026-12-29
 relates_to:
   - knowledge/world/creatures/roster-and-spawns.md
   - knowledge/world/worldgen/dimensions.md
@@ -23,6 +23,7 @@ Curate fae-fitting and mechanically engaging creatures from existing NeoForge 1.
 - **Longwings:** Ambient butterflies and moths.
 - **Alex's Caves & Zombie Awareness (addendum 2026-11-20):** Added for mechanically interesting creature interactions and AI depth, to be trimmed for ecological overlap under B-022.
 - **Mods that left (addendum 2026-12-17):** Mowzie's Mobs (kept until then for `lantern`, `grottol`, and `foliaath`), Enderman Overhaul, and Rotten Creatures are removed; Alex's Mobs and Critters and Companions are disabled. The will-o'-the-wisp and grottol roles are open again.
+- **The pack's own creatures (addendum 2026-12-29):** the author switched off Zombie Awareness, Creeper Overhaul, Longwings and Keeper Wisps, since "we're building our own behaviour systems and authoring custom mobs alongside removing basically everything vanilla". The curated mods above are a stopgap, not the aim.
 
 ## Alternatives Rejected
 

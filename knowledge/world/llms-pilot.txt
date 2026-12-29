@@ -105,7 +105,7 @@
 
 - `knowledge/technical/mods/performance/index.md` (router, 6 KB): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 
-- `knowledge/technical/mods/mobs-and-combat/index.md` (router, 1 KB): Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).
+- `knowledge/technical/mods/mobs-and-combat/index.md` (router, 1 KB): Curated creature, combat-attribute and melee mods (4 curated docs).
 
 - `knowledge/technical/mods/index.md` (router, 2 KB): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 

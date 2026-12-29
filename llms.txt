@@ -167,7 +167,7 @@
 
 - [0010 Pack Visualizer](knowledge/decisions/0010-pack-visualizer.md): Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data.
 
-- [0011 Fae and Fantasy Mobs](knowledge/decisions/0011-fae-and-fantasy-mobs.md): Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in...
+- [0011 Fae and Fantasy Mobs](knowledge/decisions/0011-fae-and-fantasy-mobs.md): Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29.
 
 - [0012 Disabling Biomes](knowledge/decisions/0012-disabling-biomes.md): Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods.
 
@@ -269,7 +269,7 @@
 
 - [Worldgen Mods](knowledge/technical/mods/worldgen/index.md): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
 
-- [Mobs & Combat Mods](knowledge/technical/mods/mobs-and-combat/index.md): Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).
+- [Mobs & Combat Mods](knowledge/technical/mods/mobs-and-combat/index.md): Curated creature, combat-attribute and melee mods (4 curated docs).
 
 - [Content & QoL Mods](knowledge/technical/mods/content-and-qol/index.md): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).
 

@@ -4044,8 +4044,7 @@
 
                      ],
         "required_by":  [
-                            "watut",
-                            "zombieawareness"
+                            "watut"
                         ],
         "compat":  [
 
@@ -5690,12 +5689,12 @@
                         "creeperoverhaul"
                     ],
         "version":  "4.0.6",
-        "enabled":  true,
+        "enabled":  false,
         "loader":  "neoforge",
         "side":  "both",
         "source":  "modrinth",
         "project_id":  "MI1LWe93",
-        "file":  "CreeperOverhaul-neoforge-1.21.1-4.0.6.jar",
+        "file":  "CreeperOverhaul-neoforge-1.21.1-4.0.6.jar.disabled",
         "description":  "Creeper overhaul adds a variety of different biome-specific creeper types to your world, some friendlier than others :)",
         "authors":  "Artist/Creator - Joosh, Dev - ThatGravyBoat",
         "license":  "All rights reserved",
@@ -10287,7 +10286,6 @@
                      ],
         "required_by":  [
                             "biomeswevegone",
-                            "creeperoverhaul",
                             "entityjs",
                             "gbf",
                             "yungscavebiomes"
@@ -12676,12 +12674,12 @@
                         "keeper_wisps"
                     ],
         "version":  "1.0.4+1.21.1+neoforge",
-        "enabled":  true,
+        "enabled":  false,
         "loader":  "neoforge",
         "side":  "",
         "source":  "modrinth",
         "project_id":  "1l6SUAKR",
-        "file":  "keeper-wisps-1.0.4+1.21.1+neoforge.jar",
+        "file":  "keeper-wisps-1.0.4+1.21.1+neoforge.jar.disabled",
         "description":  "Cute creatures that guard your items and experience after you die.",
         "authors":  "ZipeStudio NaffyZacky",
         "license":  "ARR",
@@ -13825,12 +13823,12 @@
                         "longwings"
                     ],
         "version":  "0.9.5",
-        "enabled":  true,
+        "enabled":  false,
         "loader":  "neoforge",
         "side":  "both",
         "source":  "modrinth",
         "project_id":  "YXWD6pbz",
-        "file":  "Longwings-v0.9.5-1.21.1-NeoForge.jar",
+        "file":  "Longwings-v0.9.5-1.21.1-NeoForge.jar.disabled",
         "description":  "Longwings is a Minecraft mod that introduces Butterflies and Moths in addition to new blocks and items to assist you in all things Butterfly Keeping!",
         "authors":  "CicadaBluw",
         "license":  "ALL RIGHTS RESERVED",
@@ -17163,7 +17161,6 @@
                      ],
         "required_by":  [
                             "agricraft",
-                            "creeperoverhaul",
                             "icarus",
                             "structure_layout_optimizer"
                         ],
@@ -21069,12 +21066,12 @@
                         "zombieawareness"
                     ],
         "version":  "1.21.0-1.13.2",
-        "enabled":  true,
+        "enabled":  false,
         "loader":  "neoforge",
         "side":  "both",
         "source":  "modrinth",
         "project_id":  "mMTOWOaA",
-        "file":  "zombieawareness-neoforge-1.21.0-1.13.2.jar",
+        "file":  "zombieawareness-neoforge-1.21.0-1.13.2.jar.disabled",
         "description":  "Adds sound and smell awareness to mobs",
         "authors":  "Corosus",
         "license":  "All Rights Reserved",
