@@ -10,7 +10,7 @@ updated: 2026-12-28
 
 # Mod Catalog
 
-Enabled mods: **291** | Disabled mods: **7** | Curated third-party notes: **53**
+Enabled mods: **292** | Disabled mods: **7** | Curated third-party notes: **53**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -105,6 +105,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Double Doors | `doubledoors` | 7.6 | modrinth |
 | Dramatic Doors | `dramaticdoors` | 1.21.1-3.3.2 | modrinth |
 | Drippy Loading Screen | `drippyloadingscreen` | 3.2.1 | modrinth |
+| [Dwindle](../../suite/dwindle/docs/index.md) | `dwindle` | 0.1.0 | manual |
 | Dynamic Sound Culling | `soundculling` | 2.1.0 | modrinth |
 | [Dynamic Trees](../technical/mods/worldgen/dynamictrees.md) | `dynamictrees` | 1.7.2 | modrinth |
 | Dynamic Trees - Biomes O' Plenty | `dtbop` |  | modrinth |
@@ -136,7 +137,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.5 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.1.0 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.30.0 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.31.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -165,7 +166,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.7.1 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.29.0 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.30.0 | manual |
 | [Helve](../../suite/helve/docs/index.md) | `helve` | 0.6.0 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |

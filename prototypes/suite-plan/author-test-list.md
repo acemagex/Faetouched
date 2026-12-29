@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.29.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.27.1, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.30.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.30.0, Dwindle 0.1.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.27.1, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.31.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -157,6 +157,27 @@ In survival, on the bank of a pond or river at least three blocks deep. Run `/su
 2. Get out and run round the corner of a house, a rock or a steep hill: it follows you round in one line. It doesn't run into the wall or stop at the bend.
 
 `/leshy remove` takes it away. Known: hounds don't swim up to you, they stay on the bottom. They sink slowly: about ten seconds for five blocks. Where every bank is higher than the water, they can't get out again.
+
+### XX. Eleven centimetres tall (Dwindle)
+
+In creative, beside a pond and a house, shaders off at first. Run `/dwindle`; `/dwindle grow` makes you big again.
+
+1. Walk, sprint and jump over grass and along a wall: you never see into a block you stand against.
+2. Swim, and get out over the pond's rim.
+3. Press F5 in a corner to see yourself from behind: the picture stays inside the room.
+4. Walk under something low, such as a stair or a bed, and run `/dwindle grow`: you come out beside it, in no block.
+5. Dig a hole one block wide and deep, cover it, and grow inside: you are back where you last had room.
+6. Switch the shaders on and look at far hills and water: nothing flickers.
+
+**Choose,** while you walk. `/dwindle try` lists every number, `/dwindle try all back` sets them as they were.
+
+- **Pace:** `/dwindle pace stately` (true to scale), `brisk` (now) or `quick`.
+- **Size:** `/dwindle size @s 0.0625` (now, 11 cm) or `/dwindle size @s 0.125` (twice that).
+- **Reach:** `/dwindle try reach 1` (now), `0.3` (true to scale) or `4.5` (as ever).
+- **Falls:** `/dwindle try falls 0` (never hurt, now) or `1` (as ever).
+- **Death:** `/dwindle try stay_tiny_after_death false` (you wake up big, now) or `true`.
+
+Known: nothing is refused yet while tiny, monsters hunt you as ever, and your strikes keep their strength; that is the next step. A portal's world and tiny blocks have not been looked at.
 
 ### The Magic tab in the visualizer (B-234)
 
