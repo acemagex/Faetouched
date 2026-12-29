@@ -1,0 +1,12 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="perfliquid"
+version="1.0"
+displayName="Faetouched liquid wait probe"
+description="Writes to the log why a liquid made the server wait for land. For scripted runs only. Not part of the pack."
+
+[[mixins]]
+config="perfliquid.mixins.json"
