@@ -1,0 +1,402 @@
+{
+  "format": 1,
+  "creature": "minecraft:fox",
+  "says": "The test creature that hunts alone, by the rules of a pack's hound: made by tools/lone-hound.js, never by hand.",
+  "body": "fox.body.json",
+  "start": "calm",
+  "numbers": {
+    "sense_range": {
+      "value": 30,
+      "says": "blocks at which it senses a player on their feet, as the Leshy"
+    },
+    "sneak_range": {
+      "value": 10,
+      "says": "the same for a crouching player"
+    },
+    "sneak_behind": {
+      "value": 5,
+      "says": "the same for one crouching behind it"
+    },
+    "give_up_range": {
+      "value": 45,
+      "says": "blocks off at which it lets a player go"
+    },
+    "bite_notice": {
+      "value": 12,
+      "says": "ticks its bite shows itself before its teeth shut"
+    },
+    "bite_range": {
+      "value": 1.4,
+      "says": "blocks off at the most as they shut"
+    },
+    "bite_room": {
+      "value": -0.5,
+      "says": "and at the least: below 0 it is just past them"
+    },
+    "bite_rest": {
+      "value": 40,
+      "says": "ticks from one bite of its own to the next, run or standing"
+    },
+    "bite_reach": {
+      "value": 2,
+      "says": "blocks from its middle that its teeth reach"
+    },
+    "bite_wide": {
+      "value": 1,
+      "says": "blocks to either side that they reach"
+    },
+    "bite_damage": {
+      "value": 4,
+      "says": "half hearts a bite takes before armour"
+    },
+    "too_near": {
+      "value": 3,
+      "says": "blocks off below which it has no room for another run at them"
+    },
+    "loose_for": {
+      "value": 40,
+      "says": "ticks it circles before it comes again: no fewer than its bite rests"
+    },
+    "leash": {
+      "value": 24,
+      "says": "blocks from its leader at which it leaves the hunt and goes back to it"
+    }
+  },
+  "facts": {
+    "told_calm": {
+      "type": "told",
+      "word": "calm"
+    },
+    "prey": {
+      "type": "player_near",
+      "stands": "sense_range",
+      "crouches": "sneak_range",
+      "behind": "sneak_behind",
+      "keeps_within": "give_up_range"
+    },
+    "gap": {
+      "type": "distance",
+      "to": "prey"
+    },
+    "closing": {
+      "type": "closing",
+      "to": "prey"
+    },
+    "rise": {
+      "type": "rise",
+      "to": "prey"
+    },
+    "off": {
+      "type": "facing_off",
+      "to": "prey"
+    },
+    "going": {
+      "type": "going"
+    },
+    "turn": {
+      "type": "my_turn",
+      "attack": "bite"
+    },
+    "part": {
+      "type": "my_part"
+    },
+    "leader": {
+      "type": "leader"
+    },
+    "leader_gap": {
+      "type": "distance",
+      "to": "leader"
+    },
+    "since_bite": {
+      "type": "since_state",
+      "state": "bite"
+    },
+    "since_standing": {
+      "type": "since_state",
+      "state": "bite_standing"
+    },
+    "ahead": {
+      "type": "ahead"
+    }
+  },
+  "memory": {
+    "linger": {
+      "is": "number",
+      "says": "ticks it stands before it strolls on"
+    },
+    "chasing": {
+      "is": "number",
+      "says": "1 while it runs after them and was only sent aside: it goes on with that"
+    },
+    "cornered": {
+      "is": "number",
+      "says": "1 after a bite from where it stood: it had no room, and won't look for it so long. -1 while it goes up to them to bite so: a bite begun on that short way would carry it past them"
+    }
+  },
+  "anytime": [
+    {
+      "to": "calm",
+      "when": "told_calm"
+    }
+  ],
+  "states": {
+    "calm": {
+      "says": "Has nobody to hunt.",
+      "while": {
+        "pace": "walk",
+        "ways": [
+          "walk"
+        ]
+      },
+      "start": "calm.stand",
+      "stays": true,
+      "go": [
+        {
+          "to": "hunt",
+          "when": "has(prey) and not told_calm and not (has(leader) and leader_gap > leash)"
+        }
+      ]
+    },
+    "calm.stand": {
+      "says": "Stands a while.",
+      "set": {
+        "linger": "random(40, 160)"
+      },
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm.stroll",
+          "when": "time_here > linger"
+        }
+      ]
+    },
+    "calm.stroll": {
+      "says": "Strolls on.",
+      "do": [
+        {
+          "type": "wander",
+          "within": 12
+        }
+      ],
+      "go": [
+        {
+          "to": "calm.stand",
+          "when": "time_here >= 200"
+        }
+      ]
+    },
+    "hunt": {
+      "says": "Goes for the player it senses.",
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk"
+        ],
+        "hunts": "prey"
+      },
+      "start": [
+        {
+          "to": "hunt.run"
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(prey)"
+        },
+        {
+          "to": "bite",
+          "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and going == 'under_way' and cornered >= 0 and part != 'feint' and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and since_standing >= bite_rest and turn"
+        }
+      ],
+      "otherwise": "calm"
+    },
+    "hunt.run": {
+      "says": "Runs at them: alone, or until its group has a part for it.",
+      "set": {
+        "cornered": "0"
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "prey",
+          "within": 1
+        }
+      ],
+      "go": [
+        {
+          "to": "hunt.loose",
+          "when": "gap - closing * bite_notice < bite_room or going == 'no_way' or going == 'arrived'"
+        }
+      ]
+    },
+    "hunt.loose": {
+      "says": "Runs about near them without biting, until it has room to come again.",
+      "set": {
+        "chasing": "0",
+        "cornered": "max(cornered, 0)"
+      },
+      "do": [
+        {
+          "type": "wander",
+          "round": "prey",
+          "within": 8
+        }
+      ],
+      "stays": true,
+      "go": [
+        {
+          "to": "hunt.run",
+          "when": "time_here >= loose_for and gap > too_near + 2"
+        },
+        {
+          "to": "hunt.near",
+          "when": "time_here >= loose_for and cornered == 1 or time_here >= 4 * loose_for"
+        }
+      ]
+    },
+    "hunt.near": {
+      "says": "Has not got far enough off for another run at them: goes up to them.",
+      "set": {
+        "cornered": "-1"
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "prey",
+          "within": 1
+        }
+      ],
+      "go": [
+        {
+          "to": "hunt.square",
+          "when": "gap <= bite_range"
+        },
+        {
+          "to": "hunt.run",
+          "when": "gap > too_near + 2"
+        },
+        {
+          "to": "hunt.loose",
+          "when": "going == 'no_way' or going == 'arrived' or time_here >= loose_for"
+        }
+      ]
+    },
+    "hunt.square": {
+      "says": "Stands before them and turns to them, to bite from there.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "do": [
+        {
+          "type": "face",
+          "to": "prey"
+        }
+      ],
+      "go": [
+        {
+          "to": "hunt.near",
+          "when": "gap > bite_range"
+        },
+        {
+          "to": "bite_standing",
+          "when": "rise < 1.5 and rise > -1.5 and off < 15 and since_bite >= bite_rest and since_standing >= bite_rest and turn"
+        },
+        {
+          "to": "hunt.loose",
+          "when": "time_here >= loose_for"
+        }
+      ]
+    },
+    "bite": {
+      "says": "Lowers its head and opens its jaws, and snaps as it runs through them.",
+      "commits": true,
+      "ignores": [
+        "calm"
+      ],
+      "while": {
+        "pace": "run",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "hold_turn",
+          "attack": "bite"
+        },
+        {
+          "type": "play",
+          "clip": "bite"
+        },
+        {
+          "type": "hit",
+          "who": "prey",
+          "at": "snap",
+          "until": "snap_end",
+          "within": "bite_reach",
+          "wide": "bite_wide",
+          "damage": "bite_damage",
+          "knockback": 0
+        }
+      ],
+      "then": [
+        {
+          "to": "hunt.loose",
+          "when": "has(prey)"
+        },
+        {
+          "to": "calm"
+        }
+      ],
+      "otherwise": "calm"
+    },
+    "bite_standing": {
+      "says": "Lowers its head and opens its jaws before them, and snaps from where it stands: there was no room to run.",
+      "commits": true,
+      "ignores": [
+        "calm"
+      ],
+      "set": {
+        "cornered": "1"
+      },
+      "while": {
+        "pace": "still",
+        "hunts": "prey"
+      },
+      "do": [
+        {
+          "type": "hold_turn",
+          "attack": "bite"
+        },
+        {
+          "type": "play",
+          "clip": "bite_standing"
+        },
+        {
+          "type": "hit",
+          "who": "prey",
+          "at": "snap",
+          "until": "snap_end",
+          "within": "bite_reach",
+          "wide": "bite_wide",
+          "damage": "bite_damage",
+          "knockback": 0
+        }
+      ],
+      "then": [
+        {
+          "to": "hunt.loose",
+          "when": "has(prey)"
+        },
+        {
+          "to": "calm"
+        }
+      ],
+      "otherwise": "calm"
+    }
+  }
+}

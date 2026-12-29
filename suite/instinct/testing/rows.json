@@ -77,6 +77,8 @@
   {"id":"mind-summon-leaves","watches":["instinct/summon-leaves"],"cmd":"instinct test summon-leaves","waitFor":"\\[instinct-test\\] summon-leaves ok","failOn":"\\[instinct-test\\] summon-leaves FAIL","timeoutMin":3},
   {"id":"mind-summon-off","watches":["instinct/summon-off"],"cmd":"instinct test summon-off","waitFor":"\\[instinct-test\\] summon-off ok","failOn":"\\[instinct-test\\] summon-off FAIL","timeoutMin":3},
   {"id":"mind-summon-unload","watches":["instinct/summon-unload","instinct/summon-kept"],"cmd":"instinct test summon-unload","waitFor":"\\[instinct-test\\] summon-unload ok","failOn":"\\[instinct-test\\] summon-unload FAIL","timeoutMin":5},
+  {"id":"mind-bite-pond","watches":["instinct/hit"],"cmd":"instinct test bite-pond","waitFor":"\\[instinct-test\\] bite-pond ok","failOn":"\\[instinct-test\\] bite-pond FAIL","timeoutMin":3},
+  {"id":"mind-bite-room","watches":["instinct/hit"],"cmd":"instinct test bite-room","waitFor":"\\[instinct-test\\] bite-room ok","failOn":"\\[instinct-test\\] bite-room FAIL","timeoutMin":3},
   {"id":"mind-grip-not","watches":["instinct/grip-reach"],"cmd":"instinct test grip-not","waitFor":"\\[instinct-test\\] grip-not ok","failOn":"\\[instinct-test\\] grip-not FAIL","timeoutMin":2},
   {"id":"mind-grip","watches":["instinct/grip-keeps","instinct/grip-breaks","instinct/grip-told","instinct/grip-seat"],"cmd":"instinct test grip","waitFor":"\\[instinct-test\\] grip ok","failOn":"\\[instinct-test\\] grip FAIL","timeoutMin":2},
   {"id":"mind-grip-ends","watches":["instinct/grip-lost"],"cmd":"instinct test grip-ends","waitFor":"\\[instinct-test\\] grip-ends ok","failOn":"\\[instinct-test\\] grip-ends FAIL","timeoutMin":2},
