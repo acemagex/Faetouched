@@ -18,7 +18,9 @@
 // transcript saved, so the calls never become sessions on the chart), and merges the answers. A
 // SessionStart hook in .claude/settings.json runs "auto --background" on every session start: at most
 // once an hour, one run at a time (auto.lock), and never while the weekly or 5-hour meter is at the
-// overflow line in .claude/agy-routes.json (95%). The /timeline command runs "auto" in the foreground.
+// overflow line in .claude/agy-routes.json (95%). A run that began counts for the hour, so one that fails is not tried
+// again at every session start. It reads every transcript, so it also stays away while a turn holds the whole PC or the
+// author plays. The /timeline command runs "auto" in the foreground.
 // "pending" and "add" remain for doing it by hand.
 //
 // Usage:
@@ -126,7 +128,7 @@ function collect(root) {
   const sessions = [];
   for (const { full, f, d } of files) {
     const times = [];
-    const s = sd.parseSession(fs.readFileSync(full, 'utf8'), f.replace(/\.jsonl$/, ''), sd.projectOf(d), { seen, times });
+    const s = sd.parseSession(sd.fileLines(full), f.replace(/\.jsonl$/, ''), sd.projectOf(d), { seen, times });
     if (!s.start) continue; // no conversation of its own
     // The author's first three messages; slash commands (/model, /handoff) only when there is nothing else.
     const said = s.entries.filter(e => e.kind === 'author');
@@ -531,8 +533,9 @@ function dropLock(out) {
 function autoBlocked(a, now) {
   if (process.env.FAETOUCHED_HISTOGRAM_AUTO === '1') return 'inside a summary call (loop guard)';
   if (a.ifDue) {
-    const last = readJson(path.join(a.out, 'auto.json'), {}).lastRun;
-    if (last && now - Date.parse(last) < AUTO_EVERY) return 'not due: the last run finished at ' + last;
+    const { lastRun, lastTry } = readJson(path.join(a.out, 'auto.json'), {});
+    if (lastRun && now - Date.parse(lastRun) < AUTO_EVERY) return 'not due: the last run finished at ' + lastRun;
+    if (lastTry && now - Date.parse(lastTry) < AUTO_EVERY) return 'not due: a run that did not finish began at ' + lastTry;
   }
   if (lockHeld(a.out, now)) return 'another run is summarising (auto.lock)';
   if (!a.force) {
@@ -542,12 +545,23 @@ function autoBlocked(a, now) {
   return null;
 }
 
+// Why the computer is not free for a run nobody asked for, or null: a turn that holds all of it (a measurement), or a game.
+function pcHeld() {
+  const slots = require('./headless-slots.js');
+  const scratch = path.join(os.homedir(), 'faetouched-headless');
+  const turn = slots.locksNow(scratch).find(l => l.whole && slots.pidAlive(l.toolPid));
+  if (turn) return 'a turn holds the whole computer (' + (turn.what || 'pid ' + turn.toolPid) + ')';
+  const game = slots.gameLook(scratch, { small: true });
+  return game ? game.why : null;
+}
+
 function auto(a, log = console.log) {
   const now = a.now || Date.now();
   const say = t => log(new Date().toISOString().slice(0, 19) + 'Z histogram auto: ' + t);
-  const blocked = autoBlocked(a, now);
+  const blocked = autoBlocked(a, now) || (a.ifDue ? (a.pcHeld || pcHeld)() : null);
   if (blocked) { say('skipped, ' + blocked); return { skipped: blocked }; }
   if (!takeLock(a.out, now)) { say('skipped, another run is summarising (auto.lock)'); return { skipped: 'locked' }; }
+  writeJson(path.join(a.out, 'auto.json'), Object.assign(readJson(path.join(a.out, 'auto.json'), {}), { lastTry: new Date().toISOString() }));
   const ask = a.ask || askClaude;
   const res = { sessions: 0, days: 0, calls: 0, cost: 0, problems: [] };
   try {

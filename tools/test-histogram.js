@@ -293,6 +293,26 @@ test('auto: skips inside a summary call, when not due, while another run holds t
   assert.deepStrictEqual(calls, [], 'no skipped run made a call');
 });
 
+test('auto: a run that fails still counts for the hour, so the next session start does not repeat it', () => {
+  const out = path.join(tmp, 'out-broken');
+  const args = Object.assign(h.parseArgs(['--root', path.join(tmp, 'no-such-folder'), '--out', out]), { now: NOW, gate: () => ({ on: false }) });
+  assert.throws(() => h.auto(args, quiet), /ENOENT/);
+  assert.ok(!fs.existsSync(path.join(out, 'auto.lock')), 'the lock is released');
+  const due = Object.assign({}, args, { ifDue: true });
+  assert.match(h.autoBlocked(due, Date.now()), /did not finish/);
+  assert.strictEqual(h.autoBlocked(due, Date.now() + 61 * 60e3), null, 'tried again after an hour');
+});
+
+test('auto: a run nobody asked for waits while the computer is held, one by hand does not', () => {
+  const out = path.join(tmp, 'out-held');
+  const calls = [];
+  const args = extra => Object.assign(h.parseArgs(['--root', root, '--out', out]), { now: NOW, gate: () => ({ on: false }), ask: fakeAsk(calls), pcHeld: () => 'a turn holds the whole computer (a flight)' }, extra);
+  assert.match(h.auto(args({ ifDue: true }), quiet).skipped, /a flight/);
+  assert.deepStrictEqual(calls, []);
+  assert.ok(!fs.existsSync(path.join(out, 'auto.json')), 'a skipped run does not count for the hour');
+  assert.strictEqual(h.auto(args({}), quiet).sessions, 5);
+});
+
 test('meter gate: a stale reading still pauses until its window resets', () => {
   const log = path.join(tmp, 'routing-decisions.jsonl');
   fs.writeFileSync(log, JSON.stringify({ at: '2026-12-01T20:00:00Z', limits: { five_hour: 40, seven_day: 97 },
