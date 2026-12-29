@@ -36,4 +36,5 @@ Some mods write down lengths that only fit a body of 1.8 blocks. Both fixes read
 ## Checked
 
 - **Unit tests:** `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
-- **Not yet seen in a running game.** The problem with Amendments was read in its bytecode, not met.
+- **In a small hidden client** (2026-12-28, a player of a sixteenth, Complementary Reimagined): at views of 70 and 110 the shaders are told the picture's own distance, and no wall, floor or ceiling is seen through. The player rests at a pool's surface with the eyes above the water, without bobbing, and climbs out over the rim.
+- **Not played without the fixes:** the problem with Amendments was read in its bytecode, not met.
