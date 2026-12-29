@@ -39,6 +39,8 @@ public final class Body {
     public final double precision;
     /** It goes through water deeper than it wades, along the bottom, and so many times as long as through shallow water that counts; 0 for one that keeps out of it. */
     public final double dives;
+    /** Water deeper than so many blocks has no bottom for it. */
+    public static final int DEEP = 64;
     /** Places it looks at before it is content with the nearest that it came to. */
     public final int search;
     /** From 1, right after a goal that moves, to 0, which lets it go far before its way is another. */
@@ -73,7 +75,7 @@ public final class Body {
         all.add(new Ways.Walk());
         all.add(new Ways.Wade(m.wade < 0 ? high * WADES : m.wade, 0.5));
         if (m.drop > step) all.add(new Ways.Drop(m.drop));
-        if (m.jump > step) all.add(new Ways.Jump(m.jump));
+        if (m.jump > step || dives > 0) all.add(new Ways.Jump(Math.max(m.jump, step))); // one that dives rises in the water, though it does not jump
         all.addAll(m.ways);
         ways = List.copyOf(all);
     }

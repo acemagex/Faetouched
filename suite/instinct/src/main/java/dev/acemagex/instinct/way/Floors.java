@@ -119,6 +119,8 @@ public final class Floors {
         int roof;
         /** The top of the water over the ground, or NONE. */
         int water;
+        /** The underside of that water: so far down it goes with no air in it. */
+        int bed;
         /** Whether what is on top does harm. */
         boolean harm;
         /** Whether something here fills only a part of the column, and was taken as the whole. */
@@ -273,6 +275,7 @@ public final class Floors {
         out.top = NONE;
         out.roof = SKY;
         out.water = NONE;
+        out.bed = NONE;
         out.harm = false;
         out.odd = false;
         out.linesX = 0;
@@ -309,7 +312,10 @@ public final class Floors {
                 }
                 final int top = base + c.high[i];
                 if (c.kind[i] == WATER) {
-                    if (out.water == NONE) out.water = top;
+                    if (out.water == NONE) {
+                        out.water = top;
+                        out.bed = base + c.low[i];
+                    } else if (top >= out.bed) out.bed = Math.min(out.bed, base + c.low[i]);
                 } else if (top > limit) {
                     out.roof = Math.min(out.roof, base + c.low[i]);
                     out.water = NONE; // it lies on the roof

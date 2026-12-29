@@ -37,7 +37,8 @@ public final class Reach {
     private final double off;
     private final boolean[] cut = new boolean[6];
 
-    Reach(final Kind kind, final Route.Why why, final Floors land, final int cells, final int[] at, final byte[] mark, final int[] table, final int count) {
+    /** @param fathomed whether it read all the way down through deep water, or up in it */
+    Reach(final Kind kind, final Route.Why why, final Floors land, final int cells, final int[] at, final byte[] mark, final int[] table, final int count, final boolean fathomed) {
         this.kind = kind;
         this.why = why;
         this.land = land.copy();
@@ -57,6 +58,10 @@ public final class Reach {
             feet = Math.max(feet, (int) Math.ceil(Math.hypot(l.ahead(), l.left()) + l.reach()));
             down = Math.max(down, Going.units(l.down()) + Floors.BLOCK);
             up = Math.max(up, Going.units(l.up()));
+        }
+        if (fathomed) {
+            down += Body.DEEP * Floors.BLOCK;
+            up += Body.DEEP * Floors.BLOCK + Floors.CUBE;
         }
         final int back = cells / 2 + 1 + feet;
         for (int i = 0; i < count; i++) { // also those where it could not stand: that may be because the land ended
