@@ -41,6 +41,8 @@ final class Scene {
     final BlockPos at;
     /** The row's player. */
     StandIn who;
+    /** Others who play in it. */
+    private final List<StandIn> more = new ArrayList<>();
     private boolean over;
 
     Scene(final MinecraftServer server, final String row, final int slot) {
@@ -55,7 +57,10 @@ final class Scene {
 
     static void tick(final MinecraftServer server) {
         final long now = server.overworld().getGameTime();
-        for (final Scene s : List.copyOf(PLAYING)) s.guard(s.who::tick);
+        for (final Scene s : List.copyOf(PLAYING)) s.guard(() -> {
+            s.who.tick();
+            s.more.forEach(StandIn::tick);
+        });
         for (final Pending p : List.copyOf(PENDING)) {
             if (now < p.at()) continue;
             PENDING.remove(p);
@@ -99,6 +104,7 @@ final class Scene {
         PLAYING.remove(this);
         LOG.info("[dwindle-test] {} {}", row, line);
         if (who != null) who.leave();
+        more.forEach(StandIn::leave);
     }
 
     void fail(final String why) {
@@ -146,6 +152,12 @@ final class Scene {
         PLAYING.add(this);
         stands(level, Vec3.atBottomCenterOf(at));
         return who.player();
+    }
+
+    /** Another player joins the row. */
+    StandIn joinsToo(final String name) {
+        more.add(StandIn.join(server, name));
+        return more.getLast();
     }
 
     /** Puts the player somewhere, with the feet on the ground. */

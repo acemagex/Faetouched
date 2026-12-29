@@ -12,5 +12,17 @@
   { "id": "dwindle-kept", "watches": ["dwindle/small-after-joining", "dwindle/nothing-of-ours-in-the-attributes"], "cmd": "dwindle test row kept", "waitFor": "\\[dwindle-test\\] kept ok", "failOn": "\\[dwindle-test\\] kept FAIL", "timeoutMin": 2 },
   { "id": "dwindle-death", "watches": ["dwindle/big-after-death"], "cmd": "dwindle test row death", "waitFor": "\\[dwindle-test\\] death ok", "failOn": "\\[dwindle-test\\] death FAIL", "timeoutMin": 2 },
   { "id": "dwindle-end", "watches": ["dwindle/small-in-every-world"], "cmd": "dwindle test row end", "waitFor": "\\[dwindle-test\\] end ok", "failOn": "\\[dwindle-test\\] end FAIL", "timeoutMin": 2 },
-  { "id": "dwindle-nether", "watches": ["dwindle/small-in-every-world"], "cmd": "dwindle test row nether", "waitFor": "\\[dwindle-test\\] nether ok", "failOn": "\\[dwindle-test\\] nether FAIL", "timeoutMin": 3 }
+  { "id": "dwindle-nether", "watches": ["dwindle/small-in-every-world"], "cmd": "dwindle test row nether", "waitFor": "\\[dwindle-test\\] nether ok", "failOn": "\\[dwindle-test\\] nether FAIL", "timeoutMin": 3 },
+  { "id": "dwindle-unnoticed", "watches": ["dwindle/creatures-overlook-the-tiny"], "cmd": "dwindle test row unnoticed", "waitFor": "\\[dwindle-test\\] unnoticed ok", "failOn": "\\[dwindle-test\\] unnoticed FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-harmless", "watches": ["dwindle/the-tiny-do-no-harm"], "cmd": "dwindle test row harmless", "waitFor": "\\[dwindle-test\\] harmless ok", "failOn": "\\[dwindle-test\\] harmless FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-snowball", "watches": ["dwindle/a-tiny-hit-is-a-snowball"], "cmd": "dwindle test row snowball", "waitFor": "\\[dwindle-test\\] snowball ok", "failOn": "\\[dwindle-test\\] snowball FAIL", "timeoutMin": 3 },
+  { "id": "dwindle-no-digging", "watches": ["dwindle/too-small-to-dig"], "cmd": "dwindle test row no-digging", "waitFor": "\\[dwindle-test\\] no-digging ok", "failOn": "\\[dwindle-test\\] no-digging FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-no-placing", "watches": ["dwindle/too-small-to-place"], "cmd": "dwindle test row no-placing", "waitFor": "\\[dwindle-test\\] no-placing ok", "failOn": "\\[dwindle-test\\] no-placing FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-no-shooting", "watches": ["dwindle/too-small-to-shoot"], "cmd": "dwindle test row no-shooting", "waitFor": "\\[dwindle-test\\] no-shooting ok", "failOn": "\\[dwindle-test\\] no-shooting FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-no-bed", "watches": ["dwindle/too-small-for-a-bed"], "cmd": "dwindle test row no-bed", "waitFor": "\\[dwindle-test\\] no-bed ok", "failOn": "\\[dwindle-test\\] no-bed FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-drink", "watches": ["dwindle/shrinks-by-a-draught"], "cmd": "dwindle test row drink", "waitFor": "\\[dwindle-test\\] drink ok", "failOn": "\\[dwindle-test\\] drink FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-alone", "watches": ["dwindle/grows-back-alone"], "cmd": "dwindle test row grow-alone", "waitFor": "\\[dwindle-test\\] grow-alone ok", "failOn": "\\[dwindle-test\\] grow-alone FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-buried", "watches": ["dwindle/out-of-a-block"], "cmd": "dwindle test row buried", "waitFor": "\\[dwindle-test\\] buried ok", "failOn": "\\[dwindle-test\\] buried FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-shallow", "watches": ["dwindle/air-in-shallow-water"], "cmd": "dwindle test row shallow", "waitFor": "\\[dwindle-test\\] shallow ok", "failOn": "\\[dwindle-test\\] shallow FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-let-go", "watches": ["dwindle/thrown-from-above-the-ground"], "cmd": "dwindle test row let-go", "waitFor": "\\[dwindle-test\\] let-go ok", "failOn": "\\[dwindle-test\\] let-go FAIL", "timeoutMin": 2 }
 ]

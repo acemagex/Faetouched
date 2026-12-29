@@ -195,6 +195,49 @@ class EnemyRulesTest {
         return DEFS.nature(ResourceLocation.withDefaultNamespace(entity), t -> List.of(tags).contains(t.toString()));
     }
 
+    // ---- a tiny caster -------------------------------------------------------------------------------------------------------
+
+    @Test
+    void aTinyCastersSpellDoesNothingToWhoIsLarger() {
+        final F f = new F(staff(1, null, null, "n_marks", faces("f10", "root_it", "mend", "ward_it")));
+        final Harness.Stand m = f.mortal(null, 100);
+        m.health = 90;
+        f.caster.tiny = true;
+        for (int i = 0; i < 4; i++) {
+            f.cast(i);
+            f.h.run(1);
+        }
+        assertEquals(90, m.health, "neither hurt nor healed");
+        assertEquals(List.of(), f.landed());
+        assertEquals(1, m.brushed, "one hit was felt");
+        assertEquals(0, f.wards(m));
+        assertFalse(f.has(m, "cantrip_test:rooted"));
+        assertEquals(0, f.fill(m), "nothing toward a break");
+        m.tiny = true;
+        f.cast(0);
+        f.h.run(1);
+        assertEquals(80, m.health, "among the tiny all is as ever");
+        m.tiny = false;
+        f.caster.tiny = false;
+        f.cast(0);
+        assertEquals(70, m.health, "and at full size");
+    }
+
+    @Test
+    void aTinyCasterCallsNobodyAndTheirSummonOfBeforeFightsOn() {
+        final F f = new F(staff(1, faces("s5")));
+        final Harness.Stand m = f.dummy(null, 100);
+        f.cast(0);
+        f.h.run(40);
+        f.caster.tiny = true;
+        final int left = f.h.books.get(f.caster.id).current(rl("s5"), 99);
+        assertEquals(Battle.CastResult.TOO_SMALL, f.h.battle.cast(f.caster, 0));
+        assertEquals(left, f.h.books.get(f.caster.id).current(rl("s5"), 99), "no charge is spent");
+        assertEquals(1, f.h.pens.stands.values().stream().filter(s -> s.summon.isPresent()).count());
+        f.h.battle.minionHit(f.minion().id, m.id);
+        assertTrue(m.taken > 0, "its blow lands");
+    }
+
     // ---- E1, E2: who is what -------------------------------------------------------------------------------------------------
 
     @Test

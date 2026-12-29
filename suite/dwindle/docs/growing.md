@@ -3,7 +3,7 @@ title: "Dwindle: Growing Back"
 summary: "How a player who grows finds room and never ends in a block or behind a wall, what is saved, and what death and other worlds do."
 kind: spec
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Room.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/body/LevelGround.java
@@ -38,6 +38,8 @@ A ride ends before the search, and so does sleep. Afterwards speed and fall are 
 **The newest place with room** is looked for once a second while a small player stands on the ground, by step 1 with a coarser grid.
 
 **Grown by something else.** If Dwindle made a player small, and their size grows by another cause where there is no room, the same search moves them in that tick. On a ride, and after joining on one, the look comes once they are off it. A player whom Dwindle never made small is left alone.
+
+**Buried while tiny.** Who is in a block for four ticks is lifted out as small as they are: the nearest free spot beside it or on top of it, within two blocks and never through a wall, else the places 3 to 5 above.
 
 ## Shrinking
 

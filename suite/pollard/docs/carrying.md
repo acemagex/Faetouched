@@ -3,7 +3,7 @@ title: "Pollard: Moving a Log"
 summary: "How a trimmed log is moved by hand: a short one on the shoulder, a longer one pulled by one end, what it costs, and why none is lost or doubled."
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-29
 covers:
   - suite/pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java
   - suite/pollard/src/main/java/dev/acemagex/pollard/log/Grip.java
@@ -33,6 +33,7 @@ A [felled log](felled-log.md) with no limbs left can be moved by hand. One of 1 
 - **Room:** it lies along the nearest of the four ways, on top of what is in its way, up to 2 blocks higher, or 2 blocks farther along and 1 to the side. With no room there it stays in their hands, and they are told.
 - **A button held down** counts as one click, also when it comes to another log or a block once the first is put down; clicks that follow it as fast count with it.
 - **Not taken:** a log with limbs, one that somebody else works on or carries, and one a guard (Heddle's touch guards, breaking) keeps. Before it is put down the guards are asked too (placing). Who worked on it last may take it at once; anybody else once that work is over.
+- **Too small:** a [tiny player](../../heddle/docs/body-size.md#between-the-tiny-and-the-large) can't take one up, and one who shrinks lets go of it. They are told.
 - **While it is moved** nothing is in its way and it is in nobody's: it goes through blocks and creatures, and can't be clicked, cut or struck. Its other end follows on the ground, up a step of one block, and down slowly; over an edge with no ground within 3 blocks it sticks out level.
 
 ## None Lost, None Doubled

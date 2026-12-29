@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -30,6 +31,7 @@ final class StandIn {
     private final EmbeddedChannel channel;
     /** Messages of the mods that were sent and not yet asked for. */
     private final List<CustomPacketPayload> heard = new ArrayList<>();
+    private int damages;
     private ServerPlayer player;
 
     private StandIn(final GameProfile profile, final ServerPlayer player, final EmbeddedChannel channel) {
@@ -66,6 +68,7 @@ final class StandIn {
     private void hears() {
         for (Object m = channel.readOutbound(); m != null; m = channel.readOutbound()) {
             if (m instanceof ClientboundCustomPayloadPacket c) heard.add(c.payload());
+            else if (m instanceof ClientboundDamageEventPacket d && d.entityId() == player.getId()) damages++;
             else if (m instanceof ClientboundKeepAlivePacket alive) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(alive.getId()));
         }
     }
@@ -78,6 +81,14 @@ final class StandIn {
     void wakes(final boolean fromTheEnd) {
         player.connection.player = player.server.getPlayerList().respawn(player, fromTheEnd, fromTheEnd ? Entity.RemovalReason.CHANGED_DIMENSION : Entity.RemovalReason.KILLED);
         player = player.connection.player;
+    }
+
+    /** How often they were told of a hit on themselves since last asked: that is what tilts the view and sounds. */
+    int damages() {
+        hears();
+        final int all = damages;
+        damages = 0;
+        return all;
     }
 
     /** The last message of a kind that was sent since last asked, or null; all others are let go. */

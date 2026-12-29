@@ -67,6 +67,7 @@ public final class Rows {
         ROWS.put("death", Rows::death);
         ROWS.put("end", Rows::end);
         ROWS.put("nether", Rows::nether);
+        TinyRows.add(ROWS);
     }
 
     private Rows() {

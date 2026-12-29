@@ -45,6 +45,37 @@ class RoomTest {
     private static final double HALF = 0.3;
     private static final double EYE = 1.62 / 16;
 
+    /** A body of a sixteenth, which must have a floor or a block under it. */
+    private static Room.Ground small(final Wall... walls) {
+        final Land land = new Land(0, 0, 0, walls);
+        return new Room.Ground() {
+            @Override
+            public boolean fits(final double x, final double y, final double z) {
+                if (y < 0) return false;
+                for (final Wall w : land.walls()) if (w.meets(x - 0.3 / 16, y, z - 0.3 / 16, x + 0.3 / 16, y + 1.8 / 16, z + 0.3 / 16)) return false;
+                return true;
+            }
+
+            @Override
+            public boolean sees(final double x, final double y, final double z) {
+                throw new AssertionError("a body in a block sees nothing");
+            }
+        };
+    }
+
+    @Test
+    void aBlockSetDownOnItLeavesItBesideOrOnTop() {
+        final Wall sand = new Wall(0, 0, 0, 1, 1, 1);
+        final Room.Spot beside = Room.out(small(sand), 0.5, 0, 0.5).orElseThrow();
+        assertEquals(0, beside.y());
+        assertTrue(Math.hypot(beside.x() - 0.5, beside.z() - 0.5) < 0.7, "close by: " + beside);
+        // walls of a block about it: up, and not through one
+        final Room.Spot top = Room.out(small(sand, new Wall(-1, 0, -1, 0, 9, 2), new Wall(1, 0, -1, 2, 9, 2), new Wall(0, 0, -1, 1, 9, 0), new Wall(0, 0, 1, 1, 9, 2)), 0.1, 0, 0.5).orElseThrow();
+        assertEquals(1, top.y());
+        assertTrue(top.x() > 0 && top.x() < 1 && top.z() > 0 && top.z() < 1, "on the sand: " + top);
+        assertEquals(Optional.empty(), Room.out(small(new Wall(-9, -9, -9, 9, 9, 9)), 0.5, 0, 0.5));
+    }
+
     @Test
     void inTheOpenItGrowsWhereItStands() {
         assertEquals(Optional.of(new Room.Spot(3.2, 0, 4.7)), Room.aside(new Land(3.2, EYE, 4.7), 3.2, 0, 4.7, HALF, Room.FINE));
