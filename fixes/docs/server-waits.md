@@ -28,5 +28,5 @@ depends_on:
 - **What a player sees:** nothing but the missing wait. The next try comes 10 s later.
 - **The log:** `Zombie Awareness looked at land that is still being made` with a count, at 1, 2, 4, 8 and so on. Each one is a wait that did not happen.
 - **Not covered:** the light search looks along a straight line to the light, and a chunk in between that is not made would still be waited for (none has been seen). `tryPlayTargetSound` is left alone, since `soundAlerts` is off in the pack. CoroUtil's long-distance path finder reads blocks the same way ([other mod](https://github.com/Corosauce/CoroUtil), not patched).
-- **Tests:** `NoChunkWaitTest` holds the mixin's names against the mod's jar and lists every place `ZAUtil` reads land, so a new one fails the test when the version pin is raised. That it works in a game was measured in flights.
+- **Tests:** `NoChunkWaitTest` holds the mixin's names against the mod's jar and lists every place `ZAUtil` reads land, so a new one fails the test when the version pin is raised. The tests do not show that it works in a game, and no flight has measured it yet.
 - **Remove when:** Zombie Awareness asks with `getChunkNow` itself.

@@ -2642,7 +2642,7 @@
       "summary": "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [],
       "depends_on": [],
