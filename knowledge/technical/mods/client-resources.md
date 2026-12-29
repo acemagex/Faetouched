@@ -58,7 +58,6 @@ A finding is a suspicion until the mod's code is read: two that looked like the 
 | `heddle:test_workpiece` has no blockstate | Heddle's test block: registered only with its test switch on, invisible, and drawn as a body by the carving test. A blockstate belongs in Heddle's own jar. |
 | `Missing sound for event: supplementaries:entity.plunderer.cannon_use` | Supplementaries 4.1.7 registers the sound and never plays it. |
 | `Missing sound for event` for `minecraft:item.goat_horn.play` and `minecraft:entity.goat.screaming.horn_break` | Vanilla registers both without a sound. |
-| `Invalid path in pack: longwings:.../hummingbird _clearwing.png` | A stray copy with a space in its name. The right file, `hummingbird_clearwing.png`, is beside it. |
 
 ## When one of these mods is updated
 

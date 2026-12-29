@@ -3,6 +3,30 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "0011-fae-and-fantasy-mobs",
+      "category": "decision",
+      "date": "2026-12-29",
+      "title": "0011 Fae and Fantasy Mobs",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+      "summary": "Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29."
+    },
+    {
+      "id": "roster-and-spawns",
+      "category": "world",
+      "date": "2026-12-29",
+      "title": "Mob Roster & Spawns",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/roster-and-spawns.md",
+      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
       "id": "deferred-and-compat",
       "category": "gameplay",
       "date": "2026-12-28",
@@ -423,18 +447,6 @@
       "summary": "Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs."
     },
     {
-      "id": "0011-fae-and-fantasy-mobs",
-      "category": "decision",
-      "date": "2026-12-23",
-      "title": "0011 Fae and Fantasy Mobs",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
-      "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
-    },
-    {
       "id": "fan",
       "category": "gameplay",
       "date": "2026-12-23",
@@ -481,18 +493,6 @@
       "superseded_by": null,
       "path": "knowledge/vision/builder-guidelines.md",
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
-    },
-    {
-      "id": "roster-and-spawns",
-      "category": "world",
-      "date": "2026-12-23",
-      "title": "Mob Roster & Spawns",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/roster-and-spawns.md",
-      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
       "id": "dimensions",

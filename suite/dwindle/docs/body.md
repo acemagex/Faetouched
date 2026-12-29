@@ -81,6 +81,10 @@ NeoForge reads the file again when it changes, but sends it to players only as t
 
 The last three are mixins on the client, since a player's own computer moves them. They act for whoever is small there, the server of a world played alone included.
 
+## What Stays as It Is
+
+Dwindle has no number for these, so a small player has them as at full size: health, the harm they deal and take (falls aside), how fast they strike, and how fast they mine. The hand is drawn as large as ever. A length that another mod adds in blocks stays that long, unless that mod asks [`BodySize`](../../heddle/docs/body-size.md).
+
 ## The Camera
 
 - **Where the picture begins.** The game draws nothing nearer than 0.05 blocks, which is farther than a small player's walls. Dwindle takes `near` times the way to a ceiling that the head touches, seen in the picture's corner: `near * 0.18 * size / sqrt(1 + t² + (t * aspect)²)`, with `t = tan(view / 2)`, and never more than 0.05. At 1/32 on a wide screen that is 0.0029 at a view of 70 degrees and 0.0016 at 110. The camera's own near plane, by which the game tells whether the eyes are under water, follows it.
