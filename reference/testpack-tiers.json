@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "description": "Authoritative test-pack tier assignments (light, test, full) for every enabled mod in Faetouched, consumed by tools/testpack-list.ps1.",
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "counts": {
     "light": 35,
     "test": 135,
@@ -787,6 +787,12 @@
         "dynamictreesplus"
       ],
       "reason": "`test`: adds Dynamic Trees content."
+    },
+    "dwindle": {
+      "title": "Dwindle",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: makes players tiny by command, adds no blocks, items, fluids, entities or worldgen."
     },
     "dynamictrees": {
       "title": "Dynamic Trees",
