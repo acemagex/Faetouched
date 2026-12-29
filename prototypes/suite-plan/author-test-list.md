@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.30.0, Dwindle 0.1.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.27.1, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.31.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.31.0, Dwindle 0.2.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.28.0, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.18.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.8.0, Nock 0.6.0, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.32.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -161,18 +161,16 @@ In survival, on the bank of a pond or river at least three blocks deep. Run `/su
 
 ### XX. Less than a pixel tall (Dwindle)
 
-**Waits for the install of Dwindle 0.2.0.** In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:draught 4` and drink one: you are 1/32 of yourself, and the chat says how to grow back.
+In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:draught 4` and drink one: you are 1/32 of yourself, and the chat says how to grow back.
 
 1. Stand beside a block: you are as tall as nine tenths of one of its pixels. `/dwindle size @s 0.0625` and `/dwindle size @s 0.03125` switch between the old size and this one; pace and reach are the same at both.
 2. With shaders on, look along a wall you touch, and at far hills: you see through no wall, and the hills look as they do when you are big.
 3. Hold the left button on a block, place the stone, draw the bow: each time you read that you are too small, and hear a dull knock.
 4. Stand in tall grass and point at a chest behind it: it opens.
-5. Have a creature chase you, a Leshy too (`/leshy spawn`), and drink as it comes: it loses you, and doesn't grab you.
-6. Strike it: it doesn't care, and is unhurt.
-7. Jump against a wall and jump again: no wall jump, no second jump.
-8. Press **Home** anywhere, also in a covered hole: you are big, in no block.
+5. Have a creature chase you, a Leshy too (`/leshy spawn`), and drink as it comes: it loses you, and doesn't grab you. Strike it: it doesn't care, and is unhurt.
+6. Press **Home** anywhere, also in a covered hole: you are big, in no block.
 
-Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size.
+Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn. The chat then still says "where there last was some".
 
 ### The Magic tab in the visualizer (B-234)
 
