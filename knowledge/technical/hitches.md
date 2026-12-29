@@ -3,7 +3,7 @@ title: What Makes the Pack Hitch
 summary: "The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it."
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 relates_to:
   - reference/research/2026-12-23-performance-profile.md
   - reference/research/2026-12-24-spark-and-thread-ranks.md
@@ -25,7 +25,7 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 | The drawing thread waits for Flywheel's low-priority helper threads | New land, and any place while the processors are busy. The largest cause by far as long as the next one was there too; a few hitches of 60 to 230 ms without it. Not with a shader pack on: Flywheel turns itself off then. | Flywheel, inside Create. Faetouched Fixes 1.22.1 raises the helpers |
 | The whole game stops, 100 times a second, and each stop lasts until every running thread has got a processor | Everywhere. 1 to 2% of the time on a quiet computer. On a completely full one the game stands still, and without it the game goes on. In between it costs the world, not the picture: ticks 1.5 to 3 times as long | spark's background profiler (`config/spark/config.json`). Off in this pack |
 | The server thread gets no processor | New land, long ticks | Everything that runs at once, world generation first. ModernFix's low rank for the thread made the average tick two to six times as long on a busy computer. Off in this pack |
-| Code on the server thread waits for land that isn't made yet | New land, ticks of up to 5 seconds | Zombie Awareness, Alex's Caves, redstone and liquids at the edge of new land. Our gas script did it most (up to 12 seconds) until pull request 161 |
+| Code on the server thread waits for land that isn't made yet | New land, ticks of up to 5 seconds | Zombie Awareness, Alex's Caves, redstone and liquids at the edge of new land, and the game's own cat spawner. Liquids did it in the author's game on 2026-12-29, twice (3.1 and 0.3 seconds in Snag's page), and in a flight of the whole pack that day (2.1 of 7.4 seconds of waiting in ticks over 100 ms). Our gas script did it most (up to 12 seconds) until pull request 161 |
 | A map region is written on the drawing thread | About once a minute while exploring, 50 to 250 ms | JourneyMap |
 | Minecraft looks for a place for a new Nether portal | The first way through, one tick | Minecraft |
 
@@ -48,6 +48,7 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 - **The drawing thread and the server thread take no lock that a helper thread also takes.** Hand things over through queues without locks (`ConcurrentLinkedQueue`, not `LinkedBlockingQueue`).
 - **A helper thread the game waits for has the normal priority**, never a lower one. A low priority is only for work nobody waits for and that holds nothing.
 - **Server scripts ask only for chunks that are already loaded.** Asking for others makes the whole world wait for them.
+- **In Java, "loaded" means ordered, not made.** `ServerChunkCache.hasChunk` reads the chunk's ticket level, `Level.isLoaded` and `Level.getHeight` go by it, and reading such a chunk parks the server thread until generation is done. Code that must not wait asks `getChunkNow`, which returns nothing for land not made yet.
 
 - **Nothing asks for other threads' stacks all the time.** `ThreadMXBean` with a stack depth, `Thread.getAllStackTraces` and profilers that use them stop the whole game for each question. `Thread.getStackTrace` of one thread stops only that one.
 
