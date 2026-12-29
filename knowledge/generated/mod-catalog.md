@@ -10,7 +10,7 @@ updated: 2026-12-28
 
 # Mod Catalog
 
-Enabled mods: **292** | Disabled mods: **7** | Curated third-party notes: **53**
+Enabled mods: **288** | Disabled mods: **11** | Curated third-party notes: **50**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -94,7 +94,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Create: Trimmed | `create_trimmed` | 1.0.1 | modrinth |
 | CreateBetterFps | `createbetterfps` | 1.1.6 | curseforge |
 | CreativeCore | `creativecore` | 2.13.59 | modrinth |
-| Creeper Overhaul | `creeperoverhaul` | 4.0.6 | modrinth |
 | Cupboard mod | `cupboard` | 4.4 | curseforge |
 | Curios API | `curios` | 9.6.1+1.21.1 | modrinth |
 | Cut Through | `cutthrough` | 21.1.0 | modrinth |
@@ -190,7 +189,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Just Enough Breeding | `justenoughbreeding` | 3.3.1 | modrinth |
 | Just Enough Items | `jei` | 19.76.1.484 | modrinth |
 | [Just Enough Structures](../technical/mods/content-and-qol/justenoughstructures.md) | `justenoughstructures` | 1.4.1-neoforge-1.21.1 | modrinth |
-| [Keeper Wisps](../technical/mods/mobs-and-combat/keeper_wisps.md) | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth |
 | Kiwi Library | `kiwi` | 15.8.9+neoforge | modrinth |
 | [Knack](../../suite/knack/docs/index.md) | `knack` | 0.4.4 | manual |
 | Konkrete | `konkrete` | 1.9.9 | modrinth |
@@ -207,7 +205,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Lithostitched](../technical/mods/worldgen/lithostitched.md) | `lithostitched` | 1.8.1 | modrinth |
 | Load My F***ing Tags | `lmft` | 1.1.1+1.21.9 | curseforge |
 | [Lode](../../suite/lode/docs/index.md) | `lode` | 0.2.3 | manual |
-| [Longwings](../technical/mods/mobs-and-combat/longwings.md) | `longwings` | 0.9.5 | modrinth |
 | [LowDragLib2](../technical/mods/core-and-tooling/ldlib2.md) | `ldlib2` | 2.2.52 | modrinth |
 | Macaw's Bridges | `mcwbridges` | 3.1.2 | modrinth |
 | Macaw's Doors | `mcwdoors` | 1.1.5 | modrinth |
@@ -309,7 +306,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | YUNG's Better Nether Fortresses | `betterfortresses` | 1.21.1-NeoForge-3.1.5 | modrinth |
 | YUNG's Bridges | `yungsbridges` | 1.21.1-NeoForge-5.1.1 | modrinth |
 | YUNG's Cave Biomes | `yungscavebiomes` | 1.21.1-NeoForge-3.1.1 | modrinth |
-| [Zombie Awareness](../technical/mods/mobs-and-combat/zombieawareness.md) | `zombieawareness` | 1.21.0-1.13.2 | modrinth |
 
 ## Disabled mods
 
@@ -318,7 +314,11 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | AlexsMobsNeo | `alexsmobs` | 1.22.10 | modrinth |
 | Artifacts | `artifacts` | 13.2.5 | modrinth |
 | C2ME OpenCL Acceleration Module |  |  | modrinth |
+| Creeper Overhaul | `creeperoverhaul` | 4.0.6 | modrinth |
 | Critters and Companions | `crittersandcompanions` | 2.7.1 | modrinth |
 | Distant Horizons | `distanthorizons` | 3.5.0 | modrinth |
 | Dynamic FPS | `dynamic_fps` | 3.11.4 | modrinth |
+| Keeper Wisps | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth |
+| Longwings | `longwings` | 0.9.5 | modrinth |
 | Modest Magic | `modestmagic` | 1.4.2 | modrinth |
+| Zombie Awareness | `zombieawareness` | 1.21.0-1.13.2 | modrinth |

@@ -6,8 +6,8 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 
 | File | What it does |
 |---|---|
-| `probe/` | Two small mods. `perfrecord` is the recorder: every frame and tick as a row of times, the stack of the render or server thread while it is late, heap, collections and processor use once a second. `perfdrive` follows the lines of `probe.txt` and is only for scripted runs. |
-| `build-probe.js` | Compiles both, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
+| `probe/` | Three small mods. `perfrecord` is the recorder: every frame and tick as a row of times, the stack of the render or server thread while it is late, heap, collections and processor use once a second. `perfdrive` follows the lines of `probe.txt` and is only for scripted runs. `perfliquid` writes to the log why a liquid waited for land, and the share of liquid ticks beyond simulation distance; only a run that names it with `--add` carries it. |
+| `build-probe.js` | Compiles the three, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
 | `run.js` | Copies the game, starts the clients one after another, keeps the results. Its options are at the top of the file. |
 | `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
 | `scenes/make-switch.js` | Writes the four `switch-*.txt` scenes, balanced. |
@@ -88,6 +88,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
 | `allocations.txt` | nothing: Java's flight recorder counts who asks for memory over new land, known land and standing still. Then `JfrReport.java <file> alloc` |
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
+| `newland-liquid.txt` | nothing: one glide over new land on the seed given with `--set SEED=`, for `perfliquid` |
 | `instinct-show.txt` | nothing timed: a picture of each layer of Instinct's debug view with shaders, and what looking on takes of the server |
 | `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, a forest, and the start of the flight |
 | `far-look.txt` | nothing timed: pictures of far land with and without shaders, the seam to the near land, a portal and the way back |

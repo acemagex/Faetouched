@@ -164,11 +164,43 @@ function loadKnownCommits(repos) {
   return map;
 }
 
-// Parse one transcript (its text) into a session summary. opts.seen: a Set of message uuids
+// The lines of a text, one at a time.
+function* textLines(text) {
+  for (let pos = 0; pos < text.length;) {
+    let nl = text.indexOf('\n', pos);
+    if (nl < 0) nl = text.length;
+    yield text.slice(pos, nl);
+    pos = nl + 1;
+  }
+}
+
+// The lines of a file, one at a time, never the whole file: a transcript can outgrow the longest text Node can hold
+// (512 MB). It cuts at the newline byte, which is never part of another character in UTF-8.
+function* fileLines(file, partBytes = 4 * 1024 * 1024) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const buf = Buffer.allocUnsafe(partBytes);
+    let begun = []; // the pieces of a line that began in an earlier part
+    for (;;) {
+      const part = buf.subarray(0, fs.readSync(fd, buf, 0, buf.length, null));
+      if (!part.length) break;
+      let from = 0;
+      for (let nl; (nl = part.indexOf(10, from)) >= 0; from = nl + 1) {
+        const end = part.subarray(from, nl);
+        yield (begun.length ? Buffer.concat([...begun, end]) : end).toString('utf8');
+        begun = [];
+      }
+      if (from < part.length) begun.push(Buffer.from(part.subarray(from)));
+    }
+    if (begun.length) yield Buffer.concat(begun).toString('utf8');
+  } finally { fs.closeSync(fd); }
+}
+
+// Parse one transcript (its text, or its lines: fileLines) into a session summary. opts.seen: a Set of message uuids
 // already read in earlier sessions (a forked session copies its parent's history: those
 // records are skipped and counted as inherited). opts.known: loadKnownCommits() output.
 // opts.times: an array that receives the timestamp of every record of the session's own (histogram.js).
-function parseSession(text, id, project, opts = {}) {
+function parseSession(source, id, project, opts = {}) {
   const seen = opts.seen || new Set();
   const known = opts.known || null;
   const s = {
@@ -192,12 +224,7 @@ function parseSession(text, id, project, opts = {}) {
     s.lastTurnWrapped = turn.wrapped;
     turn = null;
   };
-  let pos = 0;
-  while (pos < text.length) {
-    let nl = text.indexOf('\n', pos);
-    if (nl < 0) nl = text.length;
-    const line = text.slice(pos, nl);
-    pos = nl + 1;
+  for (const line of typeof source === 'string' ? textLines(source) : source) {
     if (line.length < 2 || line.charCodeAt(0) !== 123) continue;
     // Cheap prefilter: skip record types we never read without parsing them.
     if (/^\{"type":"(api-request|api-request-blob|api-request-shape|queue-operation|file-history|data-flow|bridge-session|cost-state|atis-latch|tools-used|mode|last-prompt|agent-name|derived-from)/.test(line)) continue;
@@ -457,9 +484,8 @@ function run(a, log = console.log) {
   const known = a.known || loadKnownCommits(a.repos);
   for (const { full, f, project } of files) {
     {
-      const text = fs.readFileSync(full, 'utf8');
-      bytesIn += text.length;
-      const s = parseSession(text, f.replace(/\.jsonl$/, ''), project, { seen, known });
+      bytesIn += fs.statSync(full).size;
+      const s = parseSession(fileLines(full), f.replace(/\.jsonl$/, ''), project, { seen, known });
       if (!s.start) { empty++; continue; } // no conversation of its own
       if (a.newOnly && watermark && s.end <= watermark.end) { skippedOld++; continue; }
       const rel = path.join('digests', project, s.start.slice(0, 10) + '-' + s.id.slice(0, 8) + '.md').split(path.sep).join('/');
@@ -509,7 +535,7 @@ function main(argv) {
   return run(a);
 }
 
-module.exports = { loadKnownCommits, parseSession,classifyUser, isCorrection, riskScore, renderDigest, firstErrorLine, cutPastes, projectOf, parseArgs, run, mark, status, CUT };
+module.exports = { loadKnownCommits, parseSession, fileLines, classifyUser, isCorrection, riskScore, renderDigest, firstErrorLine, cutPastes, projectOf, parseArgs, run, mark, status, CUT };
 
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (e) { console.error('session-digest: ' + e.message); process.exit(1); }

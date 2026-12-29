@@ -1,0 +1,24 @@
+# Land the server has not made yet, met at speed: one straight glide west at 45 blocks a second for five minutes over land nobody
+# has seen, at the settings of the copy. The world is made anew from one seed, so two runs make the same land. No world to prepare.
+# For what makes the server wait: asked.js, or sums.csv. About 8 minutes with the start.
+world newfast 4815162342
+waitworld
+window active
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd time set 6000
+cmd weather clear
+fly on
+cmd tp @s 0 230 0
+look 90 5
+settle 90
+sleep 15
+state start
+measure stand 20
+glide 45
+measure new45 300
+state new45end
+glide off
+sleep 3
+state end
+quit

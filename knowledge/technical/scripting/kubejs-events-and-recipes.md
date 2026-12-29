@@ -3,7 +3,7 @@ title: KubeJS Events & Recipes
 summary: Core KubeJS 7 block, item, entity, level, and recipe event hooks, automation behavior, level/position traps, and recipe viewer integration.
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-29
 covers:
   - reference/dumps/recipe_type.txt
 relates_to:
@@ -79,6 +79,28 @@ ServerEvents.commandRegistry(event => {
 | `.keepIngredient(slot)`, `.damageIngredient(slot, n)`, `.replaceIngredient(slot, stack)`, `.consumeIngredient(slot)` | Built-in grid actions for durable tools, stencils, and empty containers. |
 
 These callbacks apply only to crafting-table recipes registered through KubeJS. Vanilla smithing transforms (`minecraft:smithing_transform`) automatically copy the base item's data components to the result before applying recipe patches.
+
+## Taking an Item Out of Play
+
+Twilight Forest's four magic trees are the worked example. Each part has a file of its own:
+
+| Part | Where | Example |
+|---|---|---|
+| Recipes that make it | a server script | `server_scripts/faetouched_magic_trees.js` |
+| Its place in EMI and JEI | a client script | `client_scripts/faetouched_twilight_hidden.js` (its list is written by `tools/twilight-closed.js`: put other items in a script of their own) |
+| Loot | a copy of each table without the item, at the table's own path under `minecraft/kubejs/data/` | `data/twilightforest/loot_table/tree_cache.json` |
+
+```js
+// server_scripts: an ID, or a regex for many
+ServerEvents.recipes(e => { e.remove({ output: 'somemod:thing' }) })
+// client_scripts
+RecipeViewerEvents.removeEntries('item', e => e.remove(['somemod:thing']))
+```
+
+- **Find the tables:** `node tools/jar.js grep <mod> somemod:thing` lists the jar's files that name the item, and `node tools/jar.js read <mod> <entry>` prints one to copy. Look under `loot_modifiers/` too: those add items to tables that don't name them. Other mods' jars can name it as well.
+- **What is left:** hiding only hides. The item still exists, works and can be given, and trades, mob drops and worldgen are sources of their own.
+- **Item Obliterator and Reliable Remover** are installed and can disable whole items, but the pack has no rule in either.
+- **Check:** `node tools/id-check.js --changed` and `node tools/kubejs-lint.js`; in the game look the item up in EMI, and roll a changed table with `/loot give @s loot <table>`.
 
 ## Level Values & Runtime Traps
 
