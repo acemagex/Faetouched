@@ -83,11 +83,12 @@ The last three are mixins on the client, since a player's own computer moves the
 
 ## What Stays as It Is
 
-Dwindle has no number for these, so a small player has them as at full size: health, the harm they deal and take (falls aside), how fast they strike, and how fast they mine. The hand is drawn as large as ever. A length that another mod adds in blocks stays that long, unless that mod asks [`BodySize`](../../heddle/docs/body-size.md).
+Dwindle has no number for these, so a small player has them as at full size: health, the harm they take (falls aside) and how fast they strike. What they do to anybody larger, and that they break nothing while tiny, is [a rule of its own](tiny.md). The hand is drawn as large as ever. A length that another mod adds in blocks stays that long, unless that mod asks [`BodySize`](../../heddle/docs/body-size.md).
 
 ## The Camera
 
 - **Where the picture begins.** The game draws nothing nearer than 0.05 blocks, which is farther than a small player's walls. Dwindle takes `near` times the way to a ceiling that the head touches, seen in the picture's corner: `near * 0.18 * size / sqrt(1 + t² + (t * aspect)²)`, with `t = tan(view / 2)`, and never more than 0.05. At 1/32 on a wide screen that is 0.0029 at a view of 70 degrees and 0.0016 at 110. The camera's own near plane, by which the game tells whether the eyes are under water, follows it.
+- **What that costs far away.** The nearer the picture begins, the less exactly the game tells which of two far things is in front: at 1/32 and a view of 70 degrees about half a block at a distance of 160. Tree crowns there show a few thin dark lines, one pixel high; with shaders they hardly show.
 - **From behind** the game feels for walls at the corners of a box 0.1 blocks from the eyes: times the size. The picture begins at `size * min(0.05, near * 0.1 / the same root)`, so that its corners stay inside that box: 0.0016 at 70 degrees, 0.0009 at 110. A full-size player keeps the game's own 0.05, whose corners pass the box from a view of about 80 degrees on.
 - **Bob.** As strong as on a full-size walk, times `bob`, in the rhythm of the small player's own steps. The world shifts by their own measure; the hand, which is drawn as large as ever, shifts as ever. Dwindle changes the numbers inside the game's own sway, so what other mods do to it still counts: Immersive Portals stills it beside a portal.
 - **Width of the view.** The game narrows the view of who is slow. Dwindle takes its own factor out, so only sprinting and potions change it.

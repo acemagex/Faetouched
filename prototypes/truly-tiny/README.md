@@ -25,10 +25,14 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 
 **`--among` plays step 2 alone,** about three minutes, with the real keys in survival: digging, placing, a bow, aiming past grass, a wall jump and a glider, first at full size and then after the draught; the key that grows one back in a covered hole; and dying tiny, waking big and emptying the grave.
 
-**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`). It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
+**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--among` needs Instinct built too, and Fixes 1.32.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
 **Played on 2026-12-28,** at 1/16, twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
 
 **The lift alone, the same day:** in all nine parts the player stayed where they stood, tiny and full-size. In the first run a tiny player had been shoved off the lift, and in the second a full-size one aside. Both times the scene had set them down with the head inside the pulley's block, out of which the game shoves a player by 0.1 blocks a tick. That fits the speeds written down; the fall itself was not played again.
+
+**Played on 2026-12-29,** at 1/32: the whole scene (5 minutes), `--among` twice and `--outside` twice. Everything holds: no wall, floor or ceiling is seen through, the body is 0.9 pixels tall beside a block, and what is refused, the way back and the grave work with the real keys. Three faults were the scene's own, mended and played again: the full-size player on the lift stood in the pulley's block, the tiny one stood beside the grass instead of in it, and the far ridge was never sent, since the server goes by the view distance that the client last told it.
+
+**The far ridge, looked at by eye:** the judge compares the whole far half of a picture, and there the difference is lost. Cut out, 1.1% of the ridge at 160 blocks differs without shaders and 1.5% with them: thin dark lines in tree crowns, a pixel high.
 
 The runner comes from the shelved door trial on the branch `feat/tiny-door-trial`.

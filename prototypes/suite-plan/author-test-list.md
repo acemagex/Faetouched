@@ -164,7 +164,7 @@ In survival, on the bank of a pond or river at least three blocks deep. Run `/su
 **Waits for the install of Dwindle 0.2.0.** In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:draught 4` and drink one: you are 1/32 of yourself, and the chat says how to grow back.
 
 1. Stand beside a block: you are as tall as nine tenths of one of its pixels. `/dwindle size @s 0.0625` and `/dwindle size @s 0.03125` switch between the old size and this one; pace and reach are the same at both.
-2. With shaders on, look along a wall you touch, and at far hills: you see through no wall, and the hills don't flicker.
+2. With shaders on, look along a wall you touch, and at far hills: you see through no wall, and the hills look as they do when you are big.
 3. Hold the left button on a block, place the stone, draw the bow: each time you read that you are too small, and hear a dull knock.
 4. Stand in tall grass and point at a chest behind it: it opens.
 5. Have a creature chase you, a Leshy too (`/leshy spawn`), and drink as it comes: it loses you, and doesn't grab you.
@@ -172,7 +172,7 @@ In survival, on the bank of a pond or river at least three blocks deep. Run `/su
 7. Jump against a wall and jump again: no wall jump, no second jump.
 8. Press **Home** anywhere, also in a covered hole: you are big, in no block.
 
-Known: the draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size.
+Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size.
 
 ### The Magic tab in the visualizer (B-234)
 
