@@ -442,6 +442,15 @@ public final class Fixes {
             List.of("effortlessbuildingexpanded.ServerBlockPlacerMixin"),
             "Effortless Building Expanded builds and takes nothing for a player of a quarter or smaller");
 
+    /** The reactions and their chains are the plain game's, run through NeoForge's registry, so no mod is needed. */
+    public static final Fix NEOFORGE_EDGE_REACTIONS = new Fix(
+            "neoforge_edge_reactions",
+            Fix.Side.BOTH,
+            Map.of("neoforge", NEOFORGE),
+            List.of("neoforge.FluidInteractionsAccessor", "neoforge.EdgeReactionMixin", "minecraft.EdgeReactionTickMixin"),
+            "Lava that would react beside land not made yet does so once it is made, so a chain of reactions no longer "
+                    + "holds the server while land is made for it (seconds in one tick in new land)");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
@@ -450,7 +459,7 @@ public final class Fixes {
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
-            IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS,
+            IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, BETTER_CLIMBING_SMALL_PLAYERS, HANGGLIDER_SMALL_PLAYERS,
             JETPACK_SMALL_PLAYERS,
             EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,

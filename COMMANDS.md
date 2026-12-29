@@ -418,6 +418,9 @@ The author never types these; the test scripts do.
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
+| `/trough build\|row` | For the server row of Fixes' liquid reactions (the test mod only): writes lava and water across four chunks with nothing reacted, or says what each block of it is now. | op 2 |
+| `/trough await made\|unmade <chunk>` | Holds a command list until a chunk of that trough is made, or is not. | op 2 |
+| `/trough await reacted` | Holds a command list until no lava is left in that trough. | op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
 | `/nock test row <name>` | Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players. | test switch: heddle, op 2 |
