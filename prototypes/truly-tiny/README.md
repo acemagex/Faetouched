@@ -17,8 +17,12 @@ A small hidden, muted client plays one scene as a player of a sixteenth and writ
 - On a Create lift, 23 seconds down and 15 up, after a full-size player and one of a quarter. As it turns, Create itself moves the lift to a whole block, so the player is set on it anew.
 - The time that Dwindle's own lines take in a tick and a frame, full-size and tiny.
 
+**`--lift` plays only the lift,** a minute and a half: set down on it as it moves, then standing on it as it starts, stops, goes up and turns, tiny and full-size, with every tick written down.
+
 **Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`). It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
 **Played on 2026-12-28,** twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
+
+**The lift alone, the same day:** in all nine parts the player stayed where they stood, tiny and full-size. In the first run a tiny player had been shoved off the lift, and in the second a full-size one aside. Both times the scene had set them down with the head inside the pulley's block, out of which the game shoves a player by 0.1 blocks a tick. That fits the speeds written down; the fall itself was not played again.
 
 The runner comes from the shelved door trial on the branch `feat/tiny-door-trial`.

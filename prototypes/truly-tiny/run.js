@@ -4,6 +4,7 @@
 //   node run.js             compile, play the scene in one client, judge it
 //   --fixes <jar>           Faetouched Fixes 1.31.0 or later; default: the one that the pack has installed
 //   --mods <folder>         the folder that holds suite/, where Dwindle and Heddle are built (default: this checkout)
+//   --lift                  only the lift, tick by tick (about a minute)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //
 // The client needs a turn of the whole computer:
@@ -107,7 +108,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }

@@ -109,8 +109,21 @@ function selfTest() {
 }
 
 if (process.argv[2] === '--self-test') selfTest();
+
+/** The lift alone: a tiny player must do on it what a full-size one does. */
+function judgeLift(all) {
+  const out = [];
+  for (const o of all.filter((x) => x.part === 'ride')) {
+    const end = o.rows.at(-1), from = o.rows[0], aside = Math.hypot(end[1] - from[1], end[2] - from[2]);
+    const row = JSON.stringify({ above: end[0], aside: Number(aside.toFixed(4)), pushed: o.rows.filter((r) => Math.hypot(r[3], r[5]) > 0.01).length });
+    out.push({ kind: Math.abs(end[0]) < 0.01 && aside < 0.05 ? 'PASS' : 'FAIL', name: `${o.size === 1 ? 'full-size' : 'tiny'}: ${o.what}`, row });
+  }
+  out.push({ kind: out.length === 9 && all.at(-1).part === 'over' ? 'PASS' : 'FAIL', name: 'the scene was played to its end', row: String(out.length) });
+  return out;
+}
+
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const out = judge(lines);
+const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

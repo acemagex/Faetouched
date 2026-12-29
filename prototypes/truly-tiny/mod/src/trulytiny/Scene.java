@@ -24,8 +24,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Scene {
 
-    private static final int FLOOR = 100, WALL = 4, CEILING = 104, LIFT_X = 20, LIFT_Y = 112;
-    private static final double SIZE = 0.0625, HALF = 0.3 * SIZE, TALL = 1.8 * SIZE, HAIR = 2e-4, WATER = FLOOR - 1 / 9.0;
+    static final int LIFT_X = 20, LIFT_Y = 112;
+    static final double SIZE = 0.0625;
+    private static final int FLOOR = 100, WALL = 4, CEILING = 104;
+    private static final double HALF = 0.3 * SIZE, TALL = 1.8 * SIZE, HAIR = 2e-4, WATER = FLOOR - 1 / 9.0;
     /** A block's middle, away from the pool, touching the wall. */
     private static final double X = 0.8, TOUCHING = WALL - HALF - HAIR;
 
@@ -40,6 +42,10 @@ public final class Scene {
     }
 
     void script() {
+        if ("lift".equals(System.getProperty("trulytiny.only"))) {
+            new Lift(d, this).script();
+            return;
+        }
         build();
         cost("full-size");
         tiny(true);
@@ -59,7 +65,7 @@ public final class Scene {
 
     // ---- the stage --------------------------------------------------------------------------------------------------
 
-    private static ServerLevel level() {
+    static ServerLevel level() {
         return Driver.server().getLevel(Level.OVERWORLD);
     }
 
@@ -67,7 +73,7 @@ public final class Scene {
         for (final BlockPos p : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) level().setBlock(p, b.defaultBlockState(), 2 | 16);
     }
 
-    private void build() {
+    void build() {
         d.server(() -> {
             for (int x = -2; x <= 2; x++) for (int z = -2; z <= 1; z++) level().setChunkForced(x, z, true);
             fill(-14, 97, -15, 14, 97, 8, Blocks.MAGENTA_CONCRETE);
@@ -98,7 +104,7 @@ public final class Scene {
 
     // ---- the player -------------------------------------------------------------------------------------------------
 
-    private void place(final double x, final double y, final double z, final float yaw, final float pitch, final boolean flies) {
+    void place(final double x, final double y, final double z, final float yaw, final float pitch, final boolean flies) {
         final int[] waited = {0};
         d.client(this::noKeys);
         d.server(() -> {
@@ -136,7 +142,7 @@ public final class Scene {
         mc.options.keyShift.setDown(false);
     }
 
-    private void tiny(final boolean tiny) {
+    void tiny(final boolean tiny) {
         d.command(tiny ? "dwindle" : "dwindle grow");
         d.ticks(20);
         d.client(() -> {
@@ -303,7 +309,7 @@ public final class Scene {
     // ---- a lift -----------------------------------------------------------------------------------------------------
 
     /** By name, as Create isn't on the compiler's path. */
-    private static void motor(final int speed) {
+    static void motor(final int speed) {
         try {
             final String to = "com.simibubi.create.foundation.blockEntity.behaviour.";
             final Class<?> value = Class.forName(to + "scrollValue.ScrollValueBehaviour");
@@ -315,7 +321,7 @@ public final class Scene {
         }
     }
 
-    private Entity platform() {
+    Entity platform() {
         for (final Entity e : mc.level.entitiesForRendering()) if (e.getClass().getName().contains("ContraptionEntity")) return e;
         return null;
     }
