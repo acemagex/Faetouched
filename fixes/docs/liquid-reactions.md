@@ -26,4 +26,5 @@ depends_on:
 - **Other mods:** every liquid with an entry in NeoForge's registry is handled alike. A liquid block's own scheduled tick still runs.
 - **Not covered:** a mod's reaction that reads two or more blocks away, and reactions outside the registry.
 - **Tests:** `EdgeReactionTest` holds the edge rule, that `LiquidBlock` has no tick of its own, and both hooks' targets. `node tools/jobs.js github fixes` (`tools/fixes-server.js`) runs a trough of lava and water into an unmade chunk on a bare server, with a restart while the reaction is pending, and with the fix on and off: both end in the same blocks.
+- **Measured** (the whole pack, two flights of one copy and seed, `perfliquid`, 2026-12-29): 1.32.0 waited 12 times for unmade land inside liquid reactions, 7.0 seconds in all, 6.6 of them while the new world was first made around the player; 1.33.0 not once, with at least 64 reactions put off, no server tick over 100 ms after the start and no new kind of warning or error.
 - **Remove when:** the game no longer runs a chain of reactions into land that isn't made.
