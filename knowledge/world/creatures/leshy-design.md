@@ -72,7 +72,7 @@ relates_to:
 
 ## Its Own Way (Built)
 
-It finds its way by [Instinct's own way-finding](../../../suite/instinct/docs/way-finding-walk.md), not the game's. **The author's word, 2026-12-27:** "Yes, new rules", for this way-finding together with two changed rules. The hounds stay with the game's ("Fix the pond first").
+It finds its way by [Instinct's own way-finding](../../../suite/instinct/docs/way-finding-walk.md), not the game's. **The author's word, 2026-12-27:** "Yes, new rules", for this way-finding together with two changed rules. The hounds go [by it too](hunting-together.md#the-hound), by the author's word of 2026-12-28.
 
 - **It jogs and sprints along a bend.** On a way of its own it faces along the way, not at whom it goes to. So it takes a faster pace while they are less than 90 degrees off, and falls back to a walk beyond 100. Straight at them within 3 degrees (called) or 15 (hunting) was the rule before, and kept it at a walk.
 - **It steps down two blocks at the most.** From three it lands hard, in a clip of 32 ticks, and sets off anew.
@@ -89,7 +89,7 @@ Measured on 2026-12-27 on the author's stored test land (`prototypes/way-finding
 | Hunting, its own, old rules | 12 of 13 | 59.8 | 0 | 3 | 0.208 | 3.9 |
 | Hunting, its own, new rules | 12 of 13 | 46.9 | 0 | 0 | 0.216 | 4.1 |
 
-The times a tick are rough: the same thing measured twice that day differed by 19 to 29 %. The dearest tick of the called trips is firmer: with the game's way it fell on the same trip both times. No run reaches the goal at the bottom of a pond. For leaps up a ledge it needs Instinct 0.26.1, which finds the same ways on this land: none of the trips has such a ledge.
+The times a tick are rough: the same thing measured twice that day differed by 19 to 29 %. Those of its own way leave out the search for ways, which runs outside its own tick: 0.03 ms a tick more with the new rules, 1.6 at the dearest. The dearest tick of the called trips is firmer: with the game's way it fell on the same trip both times. No run reaches the goal at the bottom of a pond. For leaps up a ledge it needs Instinct 0.26.1, which finds the same ways on this land: none of the trips has such a ledge.
 
 ## Leap System (Built)
 

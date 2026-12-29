@@ -143,13 +143,20 @@ Known: one that stood in your world before this version measures its land the fi
 
 ### VV. The Leshy finds its own way (Instinct)
 
-In creative, beside a house or a steep hill with open ground about it. Run `/leshy spawn`, then `/leshy alone`. With `/instinct show route` you see its way drawn.
+In creative, beside a house or a steep hill with open ground about it. Run `/leshy spawn`, then `/leshy alone`. Press F7 while you look at it to see its way as a blue line.
 
 1. Walk about 30 blocks off, so that the house or hill lies between you, and run `/leshy come`: it jogs and sprints round the corner in one line. It doesn't slow to a walk at the bend, run into the wall or look to and fro.
 2. Stand on a ledge three blocks high and run `/leshy come` again: it climbs up with its hands.
 3. Run `/leshy course`, which puts you in survival, 30 blocks up: it leaps the gap to you. Go up the steps behind you: it leaps up the ledge after you. `/leshy course off` takes it away.
 
-Known: right after a `/tp` it keeps to its old way for a moment. The hounds still find their way as before.
+### WW. The hounds find their own way (Instinct)
+
+In survival, on the bank of a pond or river at least three blocks deep. Run `/summon faetouched:hound`: it hunts you at once. Press F7 while you look at it to see its way as a blue line.
+
+1. Swim out to where it is deep: it runs in after you, sinks, and comes along the bottom. Stay there for half a minute: it doesn't drown.
+2. Get out and run round the corner of a house, a rock or a steep hill: it follows you round in one line. It doesn't run into the wall or stop at the bend.
+
+`/leshy remove` takes it away. Known: hounds don't swim up to you, they stay on the bottom. They sink slowly: about ten seconds for five blocks. Where every bank is higher than the water, they can't get out again.
 
 ### The Magic tab in the visualizer (B-234)
 

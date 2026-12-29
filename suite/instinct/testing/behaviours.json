@@ -457,7 +457,7 @@
     },
     {
       "name": "way-dives",
-      "says": "one whose body says so goes into deep water after whoever is there, along the bottom, to them or under them, comes out after them, and knows when they are gone",
+      "says": "one whose body says so goes into deep water after whoever is there, along the bottom, to them or under them, also down a sheer wall, comes out after them by steps or up such a wall, and knows when they are gone",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
     },
     {

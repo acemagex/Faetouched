@@ -458,7 +458,7 @@ public final class Search {
      */
     Reach reach() {
         final Reach.Kind kind = whole && land.changes == changes && (edge == null || edge.unread() == unread) ? kind() : null;
-        return kind == null ? null : new Reach(kind, why(), land, here.cells, at, mark, table, count);
+        return kind == null ? null : new Reach(kind, why(), land, here.cells, at, mark, table, count, here.fathomed);
     }
 
     // ---- the search ----
