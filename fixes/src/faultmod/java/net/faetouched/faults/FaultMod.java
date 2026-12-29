@@ -51,6 +51,8 @@ public final class FaultMod {
         bus.addListener(EventPriority.HIGHEST, FaultMod::beforeAdvancements);
         bus.addListener(EventPriority.LOWEST, FaultMod::afterAdvancements);
         bus.addListener(FaultMod::afterRegistration);
+        NeoForge.EVENT_BUS.addListener(Trough::register);
+        NeoForge.EVENT_BUS.addListener(Trough::tick);
         if (!Losses.ASKED.isEmpty()) {
             NeoForge.EVENT_BUS.addListener(Losses::run);
         }

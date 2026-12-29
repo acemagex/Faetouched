@@ -3,12 +3,13 @@ title: Where Jobs Run
 summary: One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
 kind: guide
 status: active
-updated: 2026-12-27
+updated: 2026-12-29
 covers:
   - tools/jobs.js
   - tools/jobs.json
   - tools/github-twin.js
   - tools/suite-server.js
+  - tools/fixes-server.js
   - tools/parts.js
   - .github/workflows/twin.yml
 relates_to:
@@ -31,7 +32,7 @@ relates_to:
 
 **While the author plays**, this PC's side waits until 5 minutes after the game closes ([While the Author Plays](while-the-author-plays.md)). GitHub's side starts at once if the checkout is clean, its commit is pushed and no limit below holds it back. The command ends with this PC's side.
 
-Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Hand and Hearth, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row (none for a mod without faults). Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
+Jobs: `suite-tests`, `fixes-tests`, `suite-server` (every suite mod on bare servers), `rows-fixes` (the Fixes' server row, `tools/fixes-server.js`), `<mod>-mutants` for Anneal, Cantrip, Effluvia, Hand and Hearth, Knack, Stint and Trellis, and two for each mod with a `testing/world-faults.json`: `rows-<mod>`, the rows its faults use, which must pass, and `faults-<mod>`, where every planted fault must fail its row (none for a mod without faults). Both run on bare servers. A new mod gets them by itself. The few faults whose row needs the whole pack are left out; `suite.js world-faults` runs them here.
 
 ## A Branch's Own Rows on GitHub
 
