@@ -145,7 +145,7 @@ function judgeAmong(all) {
     if (small && 'sign' in small) say(/too small to .*Home/.test(small.sign), `${what}: the sign names the reason and the key`, small.sign);
   }
   for (const what of ['aim past grass', 'open the chest behind it']) say(of(what, 1) && !of(what, 1).done && of(what, tiny) && of(what, tiny).done, `${what}: only a tiny one does`, [of(what, 1), of(what, tiny)]);
-  for (const what of ['grow back by the key', 'in no block then']) say(of(what, 1) && of(what, 1).done, what, of(what, 1));
+  for (const what of ['grow back by the key', 'in no block then', 'who dies tiny wakes big', 'a grave stands there, and holds what they had', 'sneaking in it gives everything back']) say(of(what, 1) && of(what, 1).done, what, of(what, 1));
   say(all.at(-1).part === 'over', 'the scene was played to its end', all.at(-1));
   return out;
 }

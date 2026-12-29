@@ -7,8 +7,10 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -54,6 +56,7 @@ final class Among {
         d.ticks(40);
         all(Scene.SIZE);
         home();
+        dies();
     }
 
     private void all(final double size) {
@@ -170,6 +173,40 @@ final class Among {
             say("grow back by the key", 1, mc.player.getScale() == 1 && there[0] == 1, null);
             say("in no block then", 1, mc.level.noCollision(mc.player, mc.player.getBoundingBox().deflate(1e-4)), null);
         });
+    }
+
+    /** Dies tiny, with three diamonds: wakes big, and the grave that Gravestone puts there gives them back. */
+    private void dies() {
+        final BlockPos at = new BlockPos(5, FLOOR, 1);
+        hold(Items.DIAMOND, 3);
+        d.command("dwindle");
+        scene.place(at.getX() + 0.5, FLOOR, at.getZ() + 0.5, 0, 0, false);
+        d.client(() -> say("tiny before it", Scene.SIZE, Math.abs(mc.player.getScale() - Scene.SIZE) < 1e-4, null));
+        d.command("kill @s");
+        d.until(() -> mc.screen instanceof DeathScreen);
+        d.ticks(30);
+        d.client(() -> {
+            mc.player.respawn();
+            mc.setScreen(null);
+        });
+        d.until(() -> mc.screen == null && mc.player != null && mc.player.isAlive() && Driver.player().isAlive());
+        d.ticks(40);
+        final boolean[] there = {false, false, false};
+        d.server(() -> {
+            final ServerPlayer p = Driver.player();
+            there[0] = p.getScale() == 1;
+            there[1] = p.getInventory().countItem(Items.DIAMOND) == 0;
+            there[2] = BuiltInRegistries.BLOCK.getKey(Scene.level().getBlockState(at).getBlock()).toString().equals("gravestone:gravestone");
+        });
+        d.client(() -> {
+            say("who dies tiny wakes big", 1, mc.player.getScale() == 1 && there[0], null);
+            say("a grave stands there, and holds what they had", 1, there[1] && there[2], null);
+        });
+        scene.place(at.getX() + 0.5, FLOOR + 0.3, at.getZ() + 0.5, 0, 0, false);
+        d.client(() -> mc.options.keyShift.setDown(true));
+        d.ticks(30);
+        d.client(() -> mc.options.keyShift.setDown(false));
+        there("sneaking in it gives everything back", 1, () -> Driver.player().getInventory().countItem(Items.DIAMOND) == 3 && Scene.level().getBlockState(at).isAir());
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------

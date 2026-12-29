@@ -21,6 +21,8 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 
 **`--lift` plays only the lift,** a minute and a half: set down on it as it moves, then standing on it as it starts, stops, goes up and turns, tiny and full-size, with every tick written down.
 
+**`--among` plays step 2 alone,** about three minutes, with the real keys in survival: digging, placing, a bow, aiming past grass, a wall jump and a glider, first at full size and then after the draught; the key that grows one back in a covered hole; and dying tiny, waking big and emptying the grave.
+
 **Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`). It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
 **Played on 2026-12-28,** at 1/16, twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.

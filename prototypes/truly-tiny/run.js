@@ -46,7 +46,7 @@ const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixe
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
   // step 2 has a line in these, or Faetouched Fixes has
-  ...(among ? [built('pollard'), built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-'].map(packJar)] : [])];
+  ...(among ? [built('pollard'), built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;
@@ -80,7 +80,7 @@ function prepare(test) {
   const game = path.join(work, 'runs', new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '-'));
   for (const d of ['mods', 'config', 'shaderpacks']) fs.mkdirSync(path.join(game, d), { recursive: true });
   for (const j of [...jars, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
-  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
+  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5', 'gravestone-server.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
   for (const n of fs.readdirSync(path.join(pack, 'shaderpacks')).filter((x) => /^ComplementaryReimagined.*(zip|txt)$/.test(x))) fs.copyFileSync(path.join(pack, 'shaderpacks', n), path.join(game, 'shaderpacks', n));
   // the scene begins without shaders and turns them on itself
   const chosen = path.join(game, 'config/iris.properties');
