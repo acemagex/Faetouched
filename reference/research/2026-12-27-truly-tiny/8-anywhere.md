@@ -32,10 +32,19 @@ A danger costs you your things, your life or your way out. A flaw only looks or 
 | 7 | **Joining the world** | Your own screen learns your size a moment late. Until then your body is full size there and pushes itself out of walls, a tenth of a block each tick [C `LocalPlayer.moveTowardsClosestSpace`] | The server sends the size, then puts you back where you were. It ignores your steps until your computer has confirmed [C `updateAwaitingTeleport`] |
 | 8 | **The End, the mod taken out** | A new body copies base values only [C `ServerPlayer.restoreFrom`] | Our own saved state sets the size again. Nothing of ours is saved in the attributes, so without the mod everybody is big. Death makes you big |
 | 9 | **Thrown items** | They start 0.2 inside the floor. The game pushes them to the nearest open side, never down [C `Entity.moveTowardsClosestSpace`], so by the code they aren't lost, but may come out sideways | Lift the start. **Never cancel the throw: that destroys the item** [C NeoForge `ItemTossEvent`] |
-| 10 | **Unseen and mighty** | If monsters ignore you while your spells stay full size, tiny is the safest way to kill anything in the pack | Whoever strikes is seen, until the fight is over |
+| 10 | **Unseen and mighty** | If monsters ignore you while your spells stay full size, tiny is the safest way to kill anything in the pack | Nothing to gain: your weapons and spells do full-size creatures no harm at all (the author, question 13) |
 | 11 | **Looking through walls** | Ugly in a house; anywhere it also shows caves and other people's chests | The camera draws nearer things while you are tiny, before anybody plays |
 
 Powder snow holds and freezes you as well; growing out of it is the answer, and nobody grows *into* it.
+
+## Who Notices You
+
+**The author's rule, 2026-12-28:** "Monsters that are not designed to notice will not notice, and your spells and weapons are too weak for them to deal damage to full size creatures. There may be creatures like pixies that are full size but smaller, and hunt you for noms when you're small."
+
+- **Unnoticed is the normal case,** for the game's creatures, other mods' and Instinct's. It stays so when you strike one.
+- **Some are made to notice.** That is data: a tag for any creature, a line in the file of one of Instinct's. So the author adds hunters as content, without code. Pixies are an example of an idea; none is ordered.
+- **No harm means none,** not a small share by the ratio of sizes. Among the tiny, harm stays as it is.
+- **Open:** what else a spell may do to them, full-size players, summons, and whether you can harm those that hunt you ([questions 18 to 21](README.md)).
 
 ## What Looked Dangerous, and by the Code Isn't
 
@@ -66,7 +75,7 @@ Refused with a sign you can see and hear, from the first version on, until a sys
 | Step | What | Ends with | Work |
 |---|---|---|---|
 | 1 | **A body that works,** by command only: [the spec](9-spec-a-body-that-works.md) | The author walks ten minutes through a house and garden and sets the pace while walking | 1 medium, 12 small |
-| 2 | **Safe anywhere.** *The first version for everybody* | Growing works wherever we try to break it | 1 medium, 9 small |
+| 2 | **Safe anywhere.** *The first version for everybody* | Growing works wherever we try to break it | 1 medium, 10 small |
 | 3 | What you meet first, in the order below | It feels right, not only safe | 2 medium, 7 small |
 | 4 | **Tiny blocks that stand still,** and the shrink tool | A cottage shrunk to one block, walked through | **1 large,** 1 medium |
 | 5 | **Creatures, fights and spells at 1/16** ([page 10](10-tiny-dungeons.md)) | One tiny enemy that hunts you through a tiny room, fairly | **1 medium to large,** 2 medium, 9 small |
@@ -89,7 +98,8 @@ Steps 4 and 5 can be worked on side by side: the creatures' map can be tried on 
 | 1 | Saved state; commands; numbers that change while playing | 3 small |
 | 2 | Your own way in, and back from anywhere | small |
 | 2 | **The list "not while tiny", complete** | **medium** |
-| 2 | Monsters leave you alone until you strike: the game's, and Instinct's | 2 small |
+| 2 | Monsters don't notice you, struck or not, unless their data says so: the game's, and Instinct's | 2 small |
+| 2 | Your weapons and spells do full-size creatures no harm | small |
 | 2 | Lifted out when buried | small |
 | 2 | Shallow water and bubble columns | small |
 | 2 | Gas only in its layer | small |
@@ -118,12 +128,12 @@ The first plan let players be tiny only in places made for it.
 
 | | First plan | Anywhere |
 |---|---|---|
-| Before the first version | **1 large**, 2 medium, about 23 small | **0 large**, 2 medium, 21 small |
+| Before the first version | **1 large**, 2 medium, about 23 small | **0 large**, 2 medium, 22 small |
 | What it holds | A few finished tiny rooms, seen from one place | The whole world from below, no tiny room yet |
 
 It looks cheaper only because the rooms, with their large piece, moved behind the first version. **Work that comes only from "anywhere":**
 
-1. **Four new small mends before the first version:** the fixed pushes, being buried, water, and that whoever strikes is seen.
+1. **Four new small mends before the first version:** the fixed pushes, being buried, water, and that a tiny player does full-size creatures no harm.
 2. **Two small ones grew to medium:** the room check (a search and remembered places, for every cause of growing) and the list of refusals (complete, since you can carry anything anywhere).
 3. **Two medium ones can't be avoided any more:** fences, and hazards by what is seen. In a made house we would simply not have built any.
 4. **A lasting one:** a question in the list for new content, "what does a tiny player do here?", with "refused" as a good first answer. This is the true price, and it has no end.

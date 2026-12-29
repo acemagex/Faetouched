@@ -28,8 +28,8 @@ Part of [Truly tiny](README.md). The reasons and sources stand on the pages name
 | Reach, digging, placing | Full size | Attributes; real blocks refused | reach on, digging off | small | [2](2-reach-fights-and-size.md) |
 | Items on the ground | Fly to you, twice your height | Thrown ones start above the floor; smaller pickup box; carrying later | on | small, medium | 2 |
 | Containers, doors, beds | Work by aim | Size rule | beds off | small | 2 |
-| Damage, knockback | No notion of size | Ratio rules through events | on, normal damage | small | 2 |
-| Mobs noticing you | Full range | One event | they ignore you until you strike | small | 2 |
+| Damage, knockback | No notion of size | None to full-size creatures; a rule by the ratio among the rest | none to full-size creatures, else as normal | small | 2 |
+| Mobs noticing you | Full range | One event, and a list of those that do notice | they don't notice you | small | 2 |
 | Growing, death, logging out | No room check; death loses it | Search for room, last safe place, own saved state | on | **medium** | 2 |
 | Tiny blocks: hold, draw, collide | Nothing exists | Way A | step 4 | **large** | [3](3-tiny-blocks.md) |
 | Shrink tool, structures | Nothing exists | Built on way A | step 4 | medium | 3 |
@@ -50,7 +50,7 @@ Part of [Truly tiny](README.md). The reasons and sources stand on the pages name
 | Knack | Only digging speed | - | off with digging | none | 4 |
 | Nock's arrows | Start in the floor, full size | Size of shot and shooter | off; step 5 | medium | 4 |
 | **Tiny creatures that find their way** | No way-finding fits | Second map for Instinct's code | step 5 | **medium to large** | [10](10-tiny-dungeons.md) |
-| Big hunters after tiny prey | Sense through walls, miss at the floor | Three rules | they ignore you until you strike | small | 4 |
+| Big hunters after tiny prey | Sense through walls, miss at the floor | Three rules, for those made to notice | they don't notice you | small | 4 |
 | Tendon | Works | Steps under big feet | on | small | 4 |
 | Create, contraptions | Work once step height is right | - | on | none | [5](5-rest-of-the-pack.md) |
 | Better Combat | Shrinks reach a second time | One setting | on | small | 5 |

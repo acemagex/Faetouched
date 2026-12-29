@@ -80,13 +80,13 @@ All in step 5 where nothing else is said.
 
 | Part | Today | Needed | Work |
 |---|---|---|---|
-| Harm by the ratio of sizes | None knows size: your tiny sword takes as much from a cow as from an ant | One rule: tiny against tiny as normal, tiny against big little, big against tiny much | small |
+| Harm by the ratio of sizes | None knows size: your tiny sword takes as much from a cow as from an ant | One rule: tiny against tiny as normal, big against tiny much. Tiny against full-size is none, by the author's word, from step 2 on | small |
 | Your reach | Better Combat shrinks it twice | One setting (step 2) | done by then |
 | Being struck, being thrown | Mended for players in step 1 | The same for creatures, with the body factors above | counted there |
 | Shots | Every shot grows its target by 0.3, so nobody can miss an ant [C `ProjectileUtil`] | That margin times the size | small |
 | A tiny bow | Off | Size, speed, harm and start by the shooter's size: Nock's and the game's | medium |
 | What a blow looks and sounds like | Full-size sparks and sounds | Smaller, higher, quieter | small |
-| Big creatures and you | They leave you alone until you strike | They notice by size: a cat at 2 blocks, not at 30 | small |
+| Full-size creatures that hunt you | None notices you | Those made for it, named in their data, notice by size: a cat at 2 blocks, not at 30. The author's example of an idea: pixies, "full size but smaller" | small |
 | Seeing tiny creatures at all | Gone past 8 blocks, with full-size shadows | Drawn by their full-size box; the shadow times the size | 2 small |
 | Tiny people | - | One creature that stands and talks | small |
 
@@ -100,7 +100,7 @@ Unchanged, a tiny caster's burst of radius 3 reaches 48 tiny blocks to every sid
 | **Range, radius, speed and push** | The caster's size as one number handed to Cantrip's engine, used at 10 to 12 places, the same on both sides | **medium** |
 | Effects | The size is passed on to Heddle's effects and to Photon's; whoever writes one keeps to one rule for sizes. Photon's effects first have to show at all, which [pull request 461](https://github.com/acemagex/Faetouched/pull/461) is for | small |
 | Harm | By the rule of fights above | - |
-| A tiny caster in the big world | Follows by itself: a spark that singes a cat. In a dungeon spells must shrink; outside they could stay strong ([question 6](README.md)) | a choice |
+| A tiny caster in the big world | No harm to full-size creatures. In a dungeon spells must shrink; whether they do outside too, and whether they push, slow or burn there, are [questions 6 and 18](README.md) | a choice |
 
 ## The Work Together
 
