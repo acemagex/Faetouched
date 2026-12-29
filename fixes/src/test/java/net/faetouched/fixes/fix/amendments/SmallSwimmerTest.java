@@ -11,7 +11,8 @@ class SmallSwimmerTest {
 
     /** What the game does to a swimmer's height in one tick while jump is held, with Amendments' hold before it. */
     private static final class Swimmer {
-        final double size;
+        /** The size's root, until a sixteenth: Dwindle lets no smaller body swim any slower than that. */
+        final double swims;
         final double push;
         final double pull;
         final double highest;
@@ -19,9 +20,9 @@ class SmallSwimmerTest {
         double speed;
 
         /** Depth is Amendments' own: 0 where the water stands as far below the eyes as it should. */
-        Swimmer(double size, double depth, double pull, double highest) {
-            this.size = size;
-            this.push = 0.04 * Math.sqrt(size);
+        Swimmer(double size, double swims, double depth, double pull, double highest) {
+            this.swims = swims;
+            this.push = 0.04 * swims;
             this.pull = pull;
             this.highest = highest;
             this.depth = depth;
@@ -33,7 +34,7 @@ class SmallSwimmerTest {
                 speed += (Math.clamp(depth * pull, -0.1, 0.1) - speed) * 0.5;
             }
             depth -= speed;
-            speed = speed * 0.8 - 0.08 * Math.sqrt(size) / 16;
+            speed = speed * 0.8 - 0.08 * swims / 16;
         }
     }
 
@@ -56,9 +57,9 @@ class SmallSwimmerTest {
     /** Held at the surface: the water stands between their eyes and their middle, and they come to rest. */
     @Test
     void aSmallOneFloatsAsQuietlyAsABigOne() {
-        for (final float size : new float[] {1, 0.5F, SMALL}) {
+        for (final float size : new float[] {1, 0.5F, SMALL, SMALL / 2}) {
             final double highest = SmallSwimmer.length(-0.4, size);
-            final Swimmer one = new Swimmer(size, 0.5 * size, SmallSwimmer.pull(0.3, size), highest);
+            final Swimmer one = new Swimmer(size, Math.sqrt(Math.max(size, SMALL)), 0.5 * size, SmallSwimmer.pull(0.3, size), highest);
             for (int i = 0; i < 100; i++) one.tick();
             final double rests = one.depth;
             for (int i = 0; i < 40; i++) {

@@ -113,10 +113,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.31.0): 25 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router and status matrix for Faetouched Fixes (1.32.0): 31 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -196,16 +196,23 @@
     "fixes/docs/small-players.md": {
       "id": "fixes/docs/small-players.md",
       "title": "Faetouched Fixes: Small Players",
-      "summary": "Iris' shaders and Amendments' swimming for players of a small size: 2 fixes that ask for the size and know no mod that sets it.",
+      "summary": "Shaders and swimming for small players, and six fixes that keep jumps, ladders, flying and building tools from them. All ask for the size alone.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/iris/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/iris/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/amendments/**",
-        "fixes/src/main/java/net/faetouched/fixes/mixin/amendments/**"
+        "fixes/src/main/java/net/faetouched/fixes/mixin/amendments/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/small/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/walljump/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/betterclimbing/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/hangglider/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/oilcanister/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuilding/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/**"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"

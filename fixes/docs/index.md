@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.31.0): 25 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.32.0): 31 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
@@ -11,9 +11,9 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.31.0`)
+# Faetouched Fixes (`1.32.0`)
 
-Pack-owned compatibility and performance patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
+Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
 ## Documentation Map
 
@@ -29,7 +29,7 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`). Policy: [
 | [immersive-portals.md](immersive-portals.md) | reference | 8 fixes for Immersive Portals `6.0.7`; what stays broken |
 | [flywheel-helpers.md](flywheel-helpers.md) | reference | Flywheel's helper threads, `/flywheel_helpers` |
 | [far-land-shaders.md](far-land-shaders.md) | reference | Shaders beside Distant Horizons |
-| [small-players.md](small-players.md) | reference | Shaders and swimming when small |
+| [small-players.md](small-players.md) | reference | Shaders, swimming and refusals when small |
 | [development.md](development.md) | guide | Building, testing and installing fixes |
 
 ## Fix Status Matrix (`Fixes.java`)
@@ -40,8 +40,7 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`). Policy: [
 | `registrate_listener_dedupe` | both | **Active** | `create 6.0.10`, `azimuth 1.4.10` | [page](runtime-and-ui.md) |
 | `registrate_table_lock` | both | **Active** | `create 6.0.10` | [page](runtime-and-ui.md) |
 | `create_item_rescue` | both | **Active** | `create 6.0.10`, `neoforge 21.1.265`-`268` | [page](runtime-and-ui.md) |
-| `bop_chest_boat_contents` | both | **Active** | `biomesoplenty 21.1.0.14` | [page](item-losses.md) |
-| `bop_boat_leash` | both | **Active** | `biomesoplenty 21.1.0.14` | [page](item-losses.md) |
+| `bop_chest_boat_contents`, `bop_boat_leash` | both | **Active** | `biomesoplenty 21.1.0.14` | [page](item-losses.md) |
 | `fermenter_packages` | both | **Active** | `createdieselgenerators 1.21.1-1.3.16`, `create 6.0.10` | [page](item-losses.md) |
 | `emi_search_order` | client | **Active** | `emi 1.1.24+1.21.1+neoforge`, `emixx 2.1.0` | [page](runtime-and-ui.md) |
 | `attributesetter_apothic_id` | both | **Active** | `attributesetter 2.3-neoforge` | [page](runtime-and-ui.md) |
@@ -61,6 +60,7 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`). Policy: [
 | `flywheel_helpers` | client | **Active** | `flywheel 1.0.6` | [page](flywheel-helpers.md) |
 | `iris_near_distance` | client | **Active** | `iris 1.8.14-beta.1` | [page](small-players.md) |
 | `amendments_small_swimmers` | both | **Active** | `amendments 1.21-2.3.7` | [page](small-players.md) |
+| 6 `..._small_players` | - | **Active** | jumps, ladders, flying, building | [page](small-players.md) |
 | `immersive_portals_sodium` | client | **With the mod** | `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
 | `immersive_portals_nested` | client | **With the mod** | that mod alone | [page](immersive-portals.md) |
 | `immersive_portals_flywheel` | client | **With the mod** | `flywheel 1.0.6` | [page](immersive-portals.md) |
@@ -77,4 +77,4 @@ Pack-owned compatibility and performance patches (`faetouched_fixes`). Policy: [
 
 ## Sources
 
-- Archived v1: [faetouched_fixes.md](../../knowledge/archive/fixes-v1/faetouched_fixes.md).
+- [Archived v1](../../knowledge/archive/fixes-v1/faetouched_fixes.md).
