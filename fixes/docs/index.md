@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router and status matrix for Faetouched Fixes (1.32.0): 30 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router and status matrix for Faetouched Fixes (1.32.0): 31 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-29
@@ -60,7 +60,7 @@ Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/deci
 | `flywheel_helpers` | client | **Active** | `flywheel 1.0.6` | [page](flywheel-helpers.md) |
 | `iris_near_distance` | client | **Active** | `iris 1.8.14-beta.1` | [page](small-players.md) |
 | `amendments_small_swimmers` | both | **Active** | `amendments 1.21-2.3.7` | [page](small-players.md) |
-| 5 `..._small_players` | - | **Active** | jumps, ladders, gliders, building tools | [page](small-players.md) |
+| 6 `..._small_players` | - | **Active** | jumps, ladders, flying, building | [page](small-players.md) |
 | `immersive_portals_sodium` | client | **With the mod** | `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
 | `immersive_portals_nested` | client | **With the mod** | that mod alone | [page](immersive-portals.md) |
 | `immersive_portals_flywheel` | client | **With the mod** | `flywheel 1.0.6` | [page](immersive-portals.md) |

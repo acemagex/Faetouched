@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes: Small Players"
-summary: "Shaders and swimming for small players, and five fixes that keep jumps, ladders, gliders and building tools from them. All ask for the size alone."
+summary: "Shaders and swimming for small players, and six fixes that keep jumps, ladders, flying and building tools from them. All ask for the size alone."
 kind: reference
 status: active
 updated: 2026-12-29
@@ -13,6 +13,7 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/mixin/walljump/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/betterclimbing/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/hangglider/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/oilcanister/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuilding/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/**
 depends_on:
@@ -48,6 +49,7 @@ Each of these pushes a player by a fixed amount, or builds at full reach with fu
 | `walljump_small_players` (client) | `walljump 1.21.1-1.3.8-neoforge` | No wall jump, no double jump, no boost while sprinting or gliding: `WallJumpLogic`, `DoubleJumpLogic` and `SpeedBoostLogic` end before they begin |
 | `better_climbing_small_players` (client) | `better_climbing 4` | On a ladder at most the game's own 0.2 blocks a tick up and 0.15 down, taken after `LivingEntity.travel` has asked what Better Climbing changed |
 | `hangglider_small_players` (both sides) | `hangglider 21.1.0` | `PlayerGlidingHelper.isAllowedToGlide` says no, so a glider that is open carries nobody |
+| `jetpack_small_players` (both sides) | `oilcanister 1.0.0` | `JetpackFlightHandler` takes them for somebody who wears none: it ends their flight by its own rule and never pushes |
 | `effortless_building_small_players` (both sides) | `effortlessbuilding 4.2` | `PacketHandler` builds, breaks, undoes and redoes nothing |
 | `building_expanded_small_players` (both sides) | `effortlessbuildingexpanded 7.1.1` | The same, in `ServerBlockPlacer.acquireRequest`, which every request passes |
 
@@ -59,5 +61,5 @@ The two building mods set blocks without asking NeoForge's events, so no other m
 
 - **Unit tests:** `TooSmallTest` (the limit, and the speeds on a ladder), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
 - **In a small hidden client** (2026-12-28, a player of a sixteenth, Complementary Reimagined): at views of 70 and 110 the shaders are told the picture's own distance, and no wall, floor or ceiling is seen through. The player rests at a pool's surface with the eyes above the water, without bobbing, and climbs out over the rim.
-- **The five refusals:** their targets were read in the jars; [Development](development.md) says how a start shows that each is applied. Nobody has played them yet.
+- **The six refusals:** their targets were read in the jars; [Development](development.md) says how a start shows that each is applied. Nobody has played them yet.
 - **Not played without the fixes:** the problem with Amendments was read in its bytecode, not met.

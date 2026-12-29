@@ -418,6 +418,14 @@ public final class Fixes {
             List.of("hangglider.PlayerGlidingHelperMixin"),
             "A hang glider does not carry a player of a quarter or smaller, for whom its speeds are not made");
 
+    /** Both sides: the server lets them fly, and the player's own computer pushes. */
+    public static final Fix JETPACK_SMALL_PLAYERS = new Fix(
+            "jetpack_small_players",
+            Fix.Side.BOTH,
+            Map.of("oilcanister", List.of("1.0.0")),
+            List.of("oilcanister.JetpackFlightHandlerMixin"),
+            "A player of a quarter or smaller counts as wearing no jetpack, whose fixed pushes are not made for them");
+
     /** The server alone builds; in a game for one it runs beside the client. */
     public static final Fix EFFORTLESS_BUILDING_SMALL_PLAYERS = new Fix(
             "effortless_building_small_players",
@@ -444,6 +452,7 @@ public final class Fixes {
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS,
             WALLJUMP_SMALL_PLAYERS, BETTER_CLIMBING_SMALL_PLAYERS, HANGGLIDER_SMALL_PLAYERS,
+            JETPACK_SMALL_PLAYERS,
             EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
