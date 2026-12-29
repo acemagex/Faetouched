@@ -2,8 +2,8 @@
 title: Zombie Awareness
 summary: "Listed mobs track players by sound, blood scent and light; adds wandering hordes and zombie speed boosts."
 kind: reference
-status: active
-updated: 2026-12-20
+status: deprecated
+updated: 2026-12-29
 covers:
   - minecraft/config/zombieawareness/ClientConfig.toml
   - minecraft/config/zombieawareness/Features.toml
@@ -13,6 +13,8 @@ covers:
 ---
 
 # Zombie Awareness
+
+> **Switched off by the author on 2026-12-29;** its jar stays, disabled. This page describes it as it was in the pack.
 
 **Mod ID:** `zombieawareness` `1.21.0-1.13.2` (`zombieawareness-neoforge-1.21.0-1.13.2.jar`)
 
@@ -24,24 +26,24 @@ covers:
 
 ## Role in the pack
 
-Added by the author on 2026-11-20 for mobs that are more interesting and difficult to deal with than stat buffs. It adds no spawns of its own; how far it is trimmed joins B-022 with the other mob mods, as in [0011](../../../decisions/0011-fae-and-fantasy-mobs.md).
+Added by the author on 2026-11-20 for mobs that are more interesting and difficult to deal with than stat buffs. It adds no spawns of its own; how far it is trimmed joins B-022 with the other mob mods, as in [0011](../../decisions/0011-fae-and-fantasy-mobs.md).
 
 ## Dependencies
 
-- **Requires:** [CoroUtil](../../../archive/mods-legacy/coroutil.md).
+- **Requires:** [CoroUtil](coroutil.md).
 
 ## Config
 
-- [General.toml](../../../../minecraft/config/zombieawareness/General.toml): the senses, ranges and tick rates (`maxPFRangeSense` 64, `tickRateAILoop` 5), `seeThroughWalls`, `omniscient`, `zombieRandSpeedBoost` and `noisyZombiesReinforceOddsTo1`.
-- [Features.toml](../../../../minecraft/config/zombieawareness/Features.toml): `wanderingHordes`, `frequencyOfWanderingHordesPerPlayer`, `soundAlerts` and `soundInvestigates`.
-- [MobLists.toml](../../../../minecraft/config/zombieawareness/MobLists.toml): `enhancedMobs`, the mobs it affects, and `enhanceableMobs`, a reference list only.
-- [PlayerRulesAndLists.toml](../../../../minecraft/config/zombieawareness/PlayerRulesAndLists.toml) and [ClientConfig.toml](../../../../minecraft/config/zombieawareness/ClientConfig.toml) (blood rendering).
+- [General.toml](../../../minecraft/config/zombieawareness/General.toml): the senses, ranges and tick rates (`maxPFRangeSense` 64, `tickRateAILoop` 5), `seeThroughWalls`, `omniscient`, `zombieRandSpeedBoost` and `noisyZombiesReinforceOddsTo1`.
+- [Features.toml](../../../minecraft/config/zombieawareness/Features.toml): `wanderingHordes`, `frequencyOfWanderingHordesPerPlayer`, `soundAlerts` and `soundInvestigates`.
+- [MobLists.toml](../../../minecraft/config/zombieawareness/MobLists.toml): `enhancedMobs`, the mobs it affects, and `enhanceableMobs`, a reference list only.
+- [PlayerRulesAndLists.toml](../../../minecraft/config/zombieawareness/PlayerRulesAndLists.toml) and [ClientConfig.toml](../../../minecraft/config/zombieawareness/ClientConfig.toml) (blood rendering).
 - `General-1.toml.bak` in the same folder is an older copy holding an invalid value (`trues`).
 - At runtime, CoroUtil's `/coro config` command reads and sets these values.
 
 ## Integration points
 
-- None in the jar itself (the jar's default `enhancedMobs` list holds seven vanilla mobs: zombie, husk, creeper, skeleton, stray, witch, zombie villager). The pack's tracked `MobLists.toml` currently names [Creeper Overhaul](../../../archive/mods-legacy/creeperoverhaul.md) alongside stale IDs from removed mods (`Rotten Creatures`, `Variants&Ventures`). Its abstract `WatutNetworking` class is unused.
+- None in the jar itself (the jar's default `enhancedMobs` list holds seven vanilla mobs: zombie, husk, creeper, skeleton, stray, witch, zombie villager). The pack's tracked `MobLists.toml` currently names [Creeper Overhaul](creeperoverhaul.md) alongside stale IDs from removed mods (`Rotten Creatures`, `Variants&Ventures`). Its abstract `WatutNetworking` class is unused.
 
 ## Test pack
 
@@ -49,14 +51,14 @@ Added by the author on 2026-11-20 for mobs that are more interesting and difficu
 
 ## Known issues
 
-- Its save and load hooks on `Mob` (`MixinEntitySerialization`) run for every mob, not only the enhanced ones, and keep each mob's data in a static `HashMap` with no lock. A mob saved on a world-generation thread could get null back and fail its chunk; creating a world hung at "Preparing spawn area" on 2026-12-13 (an Alex's Mobs seagull). [Faetouched Fixes](../../../../fixes/docs/index.md) runs the map's two methods under a lock (`zombieawareness_data_lock`, B-170). The map is never emptied either.
-- **Rare start crash in `EntityRenderers.register`:** it registers its renderer while other mods do the same. Faetouched Fixes puts a lock on it from 1.29.1 on ([start races](../../../../fixes/docs/start-races.md)).
+- Its save and load hooks on `Mob` (`MixinEntitySerialization`) run for every mob, not only the enhanced ones, and keep each mob's data in a static `HashMap` with no lock. A mob saved on a world-generation thread could get null back and fail its chunk; creating a world hung at "Preparing spawn area" on 2026-12-13 (an Alex's Mobs seagull). [Faetouched Fixes](../../../fixes/docs/index.md) runs the map's two methods under a lock (`zombieawareness_data_lock`, B-170). The map is never emptied either.
+- **Rare start crash in `EntityRenderers.register`:** it registers its renderer while other mods do the same. Faetouched Fixes puts a lock on it from 1.29.1 on ([start races](../../../fixes/docs/start-races.md)).
 
 ## Open questions
 
 - **Open pack-config decision (legacy pre-design values):** `minecraft/config/zombieawareness/` carries non-default values from the initial repository commit (`32591bb`, Jan 2026): wandering hordes every `10 s` (default off / `30`), `seeThroughWalls=true` (default off), `zombieRandSpeedBoost=0.6` (default `0.3`), `noisyZombiesReinforceOddsTo1=20` (default `5`), and `soundAlerts`/`soundInvestigates` off (default on), plus removed-mod entries (`Rotten Creatures`, `Variants&Ventures`) in `MobLists.toml`. Decide whether to reset to defaults or tune intentionally in a dedicated config PR. Hordes, see-through-walls, and AI tick rate are performance-sensitive (pathfinding sense range `64` blocks).
-- **Mob coverage:** Only affects mobs listed in `enhancedMobs` (vanilla zombies, skeletons, creeper, witch, plus Creeper Overhaul); [Alex's Caves Neo](alexscaves.md), [Twilight Forest](twilightforest.md), and currently-disabled [Alex's Mobs Neo](../../../archive/mods-legacy/alexsmobs.md) mobs are excluded. Speed boosts apply only to vanilla `Zombie` subclasses.
-- Light awareness sends enhanced mobs toward exposed light near a player; how that meets light-giving blocks of the [gas engine](../../../gameplay/gases/index.md) is untested.
+- **Mob coverage:** Only affects mobs listed in `enhancedMobs` (vanilla zombies, skeletons, creeper, witch, plus Creeper Overhaul); [Alex's Caves Neo](../../technical/mods/mobs-and-combat/alexscaves.md), [Twilight Forest](../../technical/mods/mobs-and-combat/twilightforest.md), and currently-disabled [Alex's Mobs Neo](alexsmobs.md) mobs are excluded. Speed boosts apply only to vanilla `Zombie` subclasses.
+- Light awareness sends enhanced mobs toward exposed light near a player; how that meets light-giving blocks of the [gas engine](../../gameplay/gases/index.md) is untested.
 - A spawning config class is in the jar but nothing registers it, so its extra spawning options are probably a removed feature (inferred).
 - Its mixin targets were read from signatures only, except `MixinEntitySerialization`, whose `hook` and `hook2` were read in full for B-170 (2026-12-13; the crash's stack confirms `hook` on `Mob.addAdditionalSaveData`); its tick cost is unmeasured.
 - Not yet tested in game.

@@ -357,10 +357,10 @@
     "knowledge/decisions/0011-fae-and-fantasy-mobs.md": {
       "id": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
       "title": "0011 Fae and Fantasy Mobs",
-      "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in Chaos rejected.",
+      "summary": "Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2480,7 +2480,7 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -3129,36 +3129,10 @@
     "knowledge/technical/mods/mobs-and-combat/index.md": {
       "id": "knowledge/technical/mods/mobs-and-combat/index.md",
       "title": "Mobs & Combat Mods",
-      "summary": "Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).",
+      "summary": "Curated creature, combat-attribute and melee mods (4 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
-      "depth": 3,
-      "covers": [],
-      "depends_on": [],
-      "relates_to": []
-    },
-    "knowledge/technical/mods/mobs-and-combat/keeper_wisps.md": {
-      "id": "knowledge/technical/mods/mobs-and-combat/keeper_wisps.md",
-      "title": "Keeper Wisps",
-      "summary": "On death, wisps hold your inventory rows and some experience where you died until you take them back.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-24",
-      "depth": 3,
-      "covers": [
-        "minecraft/config/keeper_wisps.json5"
-      ],
-      "depends_on": [],
-      "relates_to": []
-    },
-    "knowledge/technical/mods/mobs-and-combat/longwings.md": {
-      "id": "knowledge/technical/mods/mobs-and-combat/longwings.md",
-      "title": "Longwings",
-      "summary": "Ambient butterflies and moths in many species, with nets, jars, feeders and lures for keeping them.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3178,24 +3152,6 @@
         "minecraft/kubejs/client_scripts/faetouched_twilight_hidden.js",
         "minecraft/kubejs/server_scripts/faetouched_magic_trees.js",
         "minecraft/kubejs/data/twilightforest/loot_table/**"
-      ],
-      "depends_on": [],
-      "relates_to": []
-    },
-    "knowledge/technical/mods/mobs-and-combat/zombieawareness.md": {
-      "id": "knowledge/technical/mods/mobs-and-combat/zombieawareness.md",
-      "title": "Zombie Awareness",
-      "summary": "Listed mobs track players by sound, blood scent and light; adds wandering hordes and zombie speed boosts.",
-      "kind": "reference",
-      "status": "active",
-      "updated": "2026-12-20",
-      "depth": 3,
-      "covers": [
-        "minecraft/config/zombieawareness/ClientConfig.toml",
-        "minecraft/config/zombieawareness/Features.toml",
-        "minecraft/config/zombieawareness/General.toml",
-        "minecraft/config/zombieawareness/MobLists.toml",
-        "minecraft/config/zombieawareness/PlayerRulesAndLists.toml"
       ],
       "depends_on": [],
       "relates_to": []
@@ -4101,7 +4057,7 @@
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-29",
       "depth": 2,
       "covers": [
         "minecraft/config/incontrol/**"
