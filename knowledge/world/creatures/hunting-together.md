@@ -124,7 +124,7 @@ The tree still decides what each creature does; the group only answers its quest
 - **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
 - **Its way** is [Instinct's own](../../../suite/instinct/docs/way-finding-walk.md), not the game's: `way` in `hound.body.json`. **The author's word, 2026-12-28:** "Yes, switch them". It goes [along the bottom of deep water](../../../suite/instinct/docs/way-finding-walk.md#along-the-bottom-of-deep-water) where that is shorter. Measured on 13 trips over the pack's land, two rounds each: it reaches 12, as by the game's way-finding, in 62 seconds and not 76, and one at the bottom of a pond in 10.4 and not 13.4. It goes into water with sheer banks too, and rises out over any bank no higher than the water. Where all are higher it can't get out: while it hunts it runs to and fro in there.
 - **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at, and goes on with that once the Leshy's gore is over.
-- **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. Where it finds no room for that run (a small pond, a room of 3 by 3, a dead end), it runs about for 8 seconds, then goes up to them and bites from where it stands, shown as long before; after that whenever it has circled for 2 seconds, until it has room again. It guards 48 blocks round where it was put down.
+- **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. Where it finds no room for that run (a small pond, a room of 3 by 3, a dead end), it runs about for 8 seconds, then goes up to them and bites from where it stands, shown as long before; after that whenever it has circled for 2 seconds, until it has room again (author call, 2026-12-28). It guards 48 blocks round where it was put down.
 - **Tied to its leader:** 24 blocks off it leaves the hunt and goes back to it, and hunts on once it is within 16; with nobody to hunt, 14 blocks off.
 
 Placeholders to replace; none is copied from the game or another mod. The model, clips and texture are plain grey boxes; the Blockbench file and the sounds don't exist yet:
@@ -133,8 +133,9 @@ Placeholders to replace; none is copied from the game or another mod. The model,
 |---|---|
 | Model source | `art/blockbench/mobs/hound.bbmodel` |
 | Model | `minecraft/kubejs/assets/faetouched/geo/entity/hound.geo.json` |
-| Clips: stand, walk, run, bite, bite from standing, feint, howl | `minecraft/kubejs/assets/faetouched/animations/entity/hound.animation.json` |
+| Clips: stand, walk, run, bite, feint, howl | `minecraft/kubejs/assets/faetouched/animations/entity/hound.animation.json` |
 | Texture | `minecraft/kubejs/assets/faetouched/textures/entity/hound.png` |
+| Clip: the bite from standing | `animation.hound.bite_standing` in the same file, 20 ticks, the jaws shut from 12 to 14 and the feet on their spot: now the running bite without its legs |
 | Clip: coming up out of the ground | `animation.hound.rise` in the same file, 18 ticks and the 2 it is blended in for; and `"rise": { "ticks": 20, "marks": {} }` under `clips` in `minecraft/kubejs/data/faetouched/instinct/hound.body.json`: from then on it is played. Code lifts the body, so the clip only moves its limbs |
 | Effect: what covers it as it comes up | `cover()` in `suite/instinct/src/main/java/dev/acemagex/instinct/world/Rising.java`: now the game's own particles and digging sound of the block it comes through |
 | Sounds: howl, short howl, growl, bark, whine, digging | `minecraft/kubejs/assets/faetouched/sounds/entity/hound/{howl,howl_short,growl,bark,whine,dig}.ogg` |
