@@ -459,16 +459,16 @@ public final class Rows {
             s.check(now != before, "a new body");
             s.check(Small.OF.get(now).equals(was), "the same size and places: " + Small.OF.get(now));
             // at once, and not only after the first tick
-            tiny(s, now);
+            small(s, now, TINY);
             s.isAt(s.level, at, 1e-6, "where they left");
             s.later(5, () -> {
-                tiny(s, now);
+                small(s, now, TINY);
                 s.isAt(s.level, at, 1e-6, "where they left");
                 // while they are away again, rock fills their hole
                 s.who.leave();
                 Scene.fill(s.level, hole, hole, Blocks.STONE);
                 s.who = StandIn.join(s.server, before.getScoreboardName());
-                tiny(s, s.who.player());
+                small(s, s.who.player(), TINY);
                 s.isAt(s.level, Vec3.atBottomCenterOf(s.at.offset(4, 0, 3)), 0.4, "at the newest place with room, out of the rock");
                 s.types("dwindle grow @");
                 s.bigAndFree();
@@ -507,7 +507,7 @@ public final class Rows {
                 s.who.player().kill();
                 s.who.wakes(false);
                 s.types("dwindle try stay_tiny_after_death back");
-                tiny(s, s.who.player());
+                small(s, s.who.player(), TINY);
                 s.check(Small.OF.get(s.who.player()).shrank().isEmpty(), "growing is no way back to where they died");
                 s.later(2, () -> {
                     s.types("dwindle grow @");
@@ -527,9 +527,9 @@ public final class Rows {
             s.who.wakes(true);
             s.check(s.who.player() != before, "a new body");
             s.check(Small.OF.get(s.who.player()).equals(was), "the same size and places: " + Small.OF.get(s.who.player()));
-            tiny(s, s.who.player());
+            small(s, s.who.player(), TINY);
             s.later(2, () -> {
-                tiny(s, s.who.player());
+                small(s, s.who.player(), TINY);
                 s.ok();
             });
         });
@@ -544,7 +544,7 @@ public final class Rows {
         final ServerPlayer p = s.who.player();
         s.check(p.level() == nether, "they are in the Nether");
         s.later(3, () -> {
-            tiny(s, p);
+            small(s, p, TINY);
             s.types("dwindle grow @");
             s.bigAndFree();
             s.isAt(s.level, Vec3.atBottomCenterOf(s.at), 0.01, "where they shrank, in another world");
