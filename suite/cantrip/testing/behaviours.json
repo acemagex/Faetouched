@@ -347,7 +347,7 @@
     },
     {
       "name": "a-tiny-casters-spell-does-nothing-to-the-large",
-      "says": "a tiny player's spell does nothing at all to a larger creature, they call no summon, and one called before still fights",
+      "says": "a tiny player's spell does nothing at all to a larger creature, they call no summon, and those called before leave",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java"
     },
     {

@@ -250,7 +250,7 @@ final class TinyRows {
 
     private static void noShooting(final Scene s) {
         final ServerPlayer p = s.who.player();
-        p.getInventory().add(new ItemStack(Items.ARROW, 8));
+        p.getInventory().setItem(9, new ItemStack(Items.ARROW, 8)); // add() would lay them in the hand
         use(s, new ItemStack(Items.BOW));
         s.check(p.isUsingItem(), "at full size they draw the bow");
         // drawn as they shrink: it is let down

@@ -161,24 +161,16 @@ In survival, on the bank of a pond or river at least three blocks deep. Run `/su
 
 ### XX. Eleven centimetres tall (Dwindle)
 
-In creative, beside a pond and a house, shaders off at first. Run `/dwindle`; `/dwindle grow` makes you big again.
+**Waits for the install of Dwindle 0.2.0.** In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:draught 4` and drink one: you are tiny, and the chat says how to grow back.
 
-1. Walk, sprint and jump over grass and along a wall: you never see into a block you stand against.
-2. Swim, and get out over the pond's rim.
-3. Press F5 in a corner to see yourself from behind: the picture stays inside the room.
-4. Walk under something low, such as a stair or a bed, and run `/dwindle grow`: you come out beside it, in no block.
-5. Dig a hole one block wide and deep, cover it, and grow inside: you are back where you last had room.
-6. Switch the shaders on and look at far hills and water: nothing flickers.
+1. Hold the left button on a block, place the stone, draw the bow: each time you read that you are too small, and hear a dull knock.
+2. Stand in tall grass and point at a chest behind it: it opens.
+3. Have a creature chase you, a Leshy too (`/leshy spawn`), and drink as it comes: it loses you, and doesn't grab you.
+4. Strike it: it doesn't care, and is unhurt.
+5. Jump against a wall and jump again: no wall jump, no second jump.
+6. Press **Home** anywhere, also in a covered hole: you are big, in no block.
 
-**Choose,** while you walk. `/dwindle try` lists every number, `/dwindle try all back` sets them as they were.
-
-- **Pace:** `/dwindle pace stately` (true to scale), `brisk` (now) or `quick`.
-- **Size:** `/dwindle size @s 0.0625` (now, 11 cm) or `/dwindle size @s 0.125` (twice that).
-- **Reach:** `/dwindle try reach 1` (now), `0.3` (true to scale) or `4.5` (as ever).
-- **Falls:** `/dwindle try falls 0` (never hurt, now) or `1` (as ever).
-- **Death:** `/dwindle try stay_tiny_after_death false` (you wake up big, now) or `true`.
-
-Known: nothing is refused yet while tiny, monsters hunt you as ever, and your strikes keep their strength; that is the next step. A portal's world and tiny blocks have not been looked at.
+Known: the draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size.
 
 ### The Magic tab in the visualizer (B-234)
 

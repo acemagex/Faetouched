@@ -42,11 +42,11 @@ Powder snow holds and freezes you as well; growing out of it is the answer, and 
 **The author's rule, 2026-12-28:** "Monsters that are not designed to notice will not notice, and your spells and weapons are too weak for them to deal damage to full size creatures. There may be creatures like pixies that are full size but smaller, and hunt you for noms when you're small."
 
 - **Unnoticed is the normal case,** for the game's creatures, other mods' and Instinct's. It stays so when you strike one.
-- **Some are made to notice.** That is data: a tag for any creature, a line in the file of one of Instinct's. So the author adds hunters as content, without code. Pixies are an example of an idea; none is ordered.
+- **Some are made to notice.** That is data: one tag for any creature, `heddle:notices_tiny`, Instinct's included. So the author adds hunters as content, without code. Pixies are an example of an idea; none is ordered.
 - **No harm means none,** not a small share by the ratio of sizes. Among the tiny, harm stays as it is.
 - **Spells do nothing to them at all** (2026-12-29: "Tiny spells don't work on large enemies, period"): no damage, push, slowing or fire. Read as covering those that hunt you too.
 - **A full-size player feels a snowball** ("No damage, hit sound, small knockback"), whatever hit them. The game's own snowball is no model: on a player a hit of 0 ends before its sound and its push [C `Player.hurt`]. So the sound and the push are ours.
-- **Open:** summons, and helpful spells on full-size friends ([questions 20 and 22](README.md)).
+- **Friends too:** a tiny player's spells do nothing to anyone full size, and what they summoned while big leaves as they shrink ([questions 20 and 22](README.md)).
 
 ## What Looked Dangerous, and by the Code Isn't
 
@@ -58,16 +58,16 @@ Powder snow holds and freezes you as well; growing out of it is the answer, and 
 
 ## Not While Tiny
 
-Refused with a sign you can see and hear, from the first version on, until a system gets its turn.
+Refused with a sign you can see and hear, from the first version on, until a system gets its turn. Built in step 2; [Dwindle's page](../../../suite/dwindle/docs/tiny.md) says what one sees each time.
 
 | Refused | Why | How |
 |---|---|---|
 | Digging and placing real blocks, buckets | You would fell a cliff, or set a cube 27 times your width | Three events of NeoForge |
 | Bows, crossbows, everything thrown, fishing rods, Nock's arrows | They start in the floor, at full size and strength | One event and a list of items |
 | Full-size beds | You lie wrongly. A tiny player who can't sleep holds up everybody's night [C `SleepStatus.update`], so grow first | One event |
-| Hang glider, wings | Fixed speeds, drawn too low | The list of items; worn wings need a patch each |
+| Hang glider, wings | Fixed speeds, drawn too low | The list of items, and a patch for a glider already open; worn wings all glide by the game's own rule, which is ended each tick |
 | Wall jump, double jump, faster ladders | Fixed pushes: 0.55 lifts you 5.9 blocks at a quarter of gravity [W] | A small patch each, in Faetouched Fixes |
-| Big building tools | Full reach, full blocks | To be read: do they ask the same events? |
+| Big building tools | Full reach, full blocks | The two Effortless Building mods set blocks themselves and ask no event [C]: a patch each |
 | Pollard's carrying, Cantrip's summons | A two-block log on an 11 cm shoulder | One line in each mod |
 
 **Work in the world stays allowed:** veins, sawn logs, the forge, gardens. They are the fun of it.
@@ -86,7 +86,7 @@ Refused with a sign you can see and hear, from the first version on, until a sys
 
 Steps 4 and 5 can be worked on side by side: the creatures' map can be tried on real floors before tiny blocks exist. Step 3 may be mixed in anywhere.
 
-**In steps 1 and 2 must be,** piece by piece:
+**In steps 1 and 2 must be,** piece by piece. All of it is built, but for Better Combat's setting, a file of the pack that waits for the install:
 
 | Step | Must be there | Work |
 |---|---|---|

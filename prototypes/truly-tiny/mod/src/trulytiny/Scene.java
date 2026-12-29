@@ -46,6 +46,10 @@ public final class Scene {
             new Lift(d, this).script();
             return;
         }
+        if ("among".equals(System.getProperty("trulytiny.only"))) {
+            new Among(d, this).script();
+            return;
+        }
         build();
         cost("full-size");
         tiny(true);

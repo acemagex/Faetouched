@@ -553,37 +553,11 @@ public final class Battle {
         return c.isPlayer() && c.tiny();
     }
 
-    /** Whether they are too large for this chain: a tiny player's, and their own body isn't tiny. What a summon does that was called
-     *  before its caster shrank is not meant. */
-    private boolean tooLarge(final CastRecord chain, final Combatant on) {
-        return !on.tiny() && !chain.marks().minion() && arena.get(chain.caster()).filter(Battle::tinyPlayer).isPresent();
-    }
-
-    /** Whether nothing at all of this chain reaches them: too large for it, and no friend of its caster's. Counted when so. */
+    /** Whether they are too large for this chain, friend or foe: a tiny player's, and their own body isn't tiny. Counted when so. */
     private boolean unreached(final CastRecord chain, final Combatant on) {
-        if (!tooLarge(chain, on) || arena.get(chain.caster()).filter(c -> Relations.of(arena, c, on) == Who.Relation.ENEMY).isEmpty()) return false;
+        if (on.tiny() || arena.get(chain.caster()).filter(Battle::tinyPlayer).isEmpty()) return false;
         instruments.drop(Instruments.Drop.TOO_LARGE);
         return true;
-    }
-
-    /** Whether this status of the chain's does not take: as {@link #unreached}, and on a friend who is too large, one that harms. */
-    private boolean unreached(final CastRecord chain, final Combatant on, final Defs.Status status) {
-        if (unreached(chain, on)) return true;
-        if (!tooLarge(chain, on) || !harms(status, on)) return false;
-        instruments.drop(Instruments.Drop.TOO_LARGE);
-        return true;
-    }
-
-    private static boolean harms(final Defs.Status d, final Combatant on) {
-        return d.controls().root() || d.controls().silence() || !d.groups().isEmpty() || d.mobEffects().stream().anyMatch(on::harmedBy)
-                || d.pulse().filter(p -> p.actions().stream().anyMatch(a -> a.has(DAMAGE))).isPresent();
-    }
-
-    private static final ResourceLocation DAMAGE = ResourceLocation.fromNamespaceAndPath("cantrip", "damage");
-
-    /** The summon whose blow is on its way now, if the hit in flight is one's. */
-    public Optional<UUID> striking() {
-        return Optional.ofNullable(inFlight).flatMap(Hit::minion);
     }
 
     // ---- the damage function [contract 2.4; sketch 6.2] -----------------------------------------------------------------
@@ -599,8 +573,7 @@ public final class Battle {
             return;
         }
         // 1b. Too large for it: no more of the hit than what they feel, and nobody's trigger hears of it.
-        if (tooLarge(h.record(), target)) {
-            instruments.drop(Instruments.Drop.TOO_LARGE);
+        if (unreached(h.record(), target)) {
             if (!h.record().marks().periodic()) target.brushed(h.record().caster(), h.impact().orElse(target.position()));
             return;
         }
@@ -1327,7 +1300,7 @@ public final class Battle {
         if (d == null || !c.alive()) return false;
         final CastRecord record = running.map(r -> r.deeper(id())).orElseGet(() -> CastRecord.reactive(id(), source.orElse(c.id())));
         if (record.depth() > s().maxDepth()) return refuse(record.caster(), Instruments.Drop.DEPTH);
-        if (unreached(record, c, d)) return false;
+        if (unreached(record, c)) return false;
         if (!d.groups().isEmpty() && c.spared()) {
             instruments.drop(Instruments.Drop.SPARED);
             return false;
@@ -1554,6 +1527,8 @@ public final class Battle {
             if (now >= e.getValue().endsAt) {
                 summonLost(e.getKey(), SummonLoss.EXPIRED, Optional.empty());
                 arena.unsummon(e.getKey());
+            } else if (arena.get(e.getValue().owner).filter(Battle::tinyPlayer).isPresent()) {
+                dismiss(e.getKey());                                                      // nobody hides unnoticed while they fight on
             }
         }
         for (final UUID caster : List.copyOf(knownCasters)) recharge(caster);                  // a charges event may send one away
@@ -1913,7 +1888,7 @@ public final class Battle {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
-            if (unreached(record, who.get(), d)) return;
+            if (unreached(record, who.get())) return;
             if (!d.groups().isEmpty() && heldOrClear(t, d.groups())) {
                 instruments.drop(Instruments.Drop.CONTROL);                               // the rest of the spell still lands
                 return;

@@ -122,8 +122,23 @@ function judgeLift(all) {
   return out;
 }
 
+/** Step 2, with the real keys. What a big one can do shows that the scene really tried it. */
+function judgeAmong(all) {
+  const out = [], tiny = SIZE, of = (what, size) => all.find((o) => o.part === 'among' && o.what === what && o.size === size);
+  const say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  for (const what of ['dig', 'dig, says the server', 'place', 'place, says the server', 'draw a bow', 'draw a bow, says the server', 'cling to a wall', 'may glide']) {
+    const big = of(what, 1), small = of(what, tiny);
+    say(big && big.done && !big.sign && small && !small.done, `${what}: a big one does, a tiny one doesn't`, [big, small]);
+    if (small && 'sign' in small) say(/too small to .*Home/.test(small.sign), `${what}: the sign names the reason and the key`, small.sign);
+  }
+  for (const what of ['aim past grass', 'open the chest behind it']) say(of(what, 1) && !of(what, 1).done && of(what, tiny) && of(what, tiny).done, `${what}: only a tiny one does`, [of(what, 1), of(what, tiny)]);
+  for (const what of ['grow back by the key', 'in no block then']) say(of(what, 1) && of(what, 1).done, what, of(what, 1));
+  say(all.at(-1).part === 'over', 'the scene was played to its end', all.at(-1));
+  return out;
+}
+
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : judge(lines);
+const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

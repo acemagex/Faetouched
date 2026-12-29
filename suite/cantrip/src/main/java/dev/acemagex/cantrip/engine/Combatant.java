@@ -77,11 +77,6 @@ public interface Combatant {
     default void brushed(final UUID by, final Vec3 impact) {
     }
 
-    /** Whether the game counts this effect of a status as a harmful one. */
-    default boolean harmedBy(final Model.MobEffectSpec effect) {
-        return false;
-    }
-
     /** What it is hunting now, if anything (a mob's attack target): a creature hunting none of a player's side is at
      *  peace with it, and an aim that picks for itself passes it over [contract 2.13]. */
     Optional<UUID> hunts();

@@ -224,18 +224,30 @@ class EnemyRulesTest {
     }
 
     @Test
-    void aTinyCasterCallsNobodyAndTheirSummonOfBeforeFightsOn() {
+    void aTinyCastersHelpReachesOnlyATinyFriend() {
+        final F f = new F(staff(1, faces("f10")));
+        final Harness.Stand friend = f.h.player("friend", true, new Vec3(5, 0, 5));
+        f.caster.tiny = true;
+        assertFalse(f.h.battle.give(friend, rl("fire_cut"), Optional.of(f.caster.id)));
+        assertTrue(f.h.battle.give(f.caster, rl("fire_cut"), Optional.of(f.caster.id)), "on themselves it works");
+        friend.tiny = true;
+        assertTrue(f.h.battle.give(friend, rl("fire_cut"), Optional.of(f.caster.id)));
+    }
+
+    @Test
+    void aTinyCasterCallsNobodyAndTheirSummonsLeave() {
         final F f = new F(staff(1, faces("s5")));
         final Harness.Stand m = f.dummy(null, 100);
         f.cast(0);
         f.h.run(40);
+        assertEquals(1, f.h.pens.stands.values().stream().filter(s -> s.summon.isPresent()).count());
         f.caster.tiny = true;
+        f.h.run(1);
+        assertEquals(0, f.h.pens.stands.values().stream().filter(s -> s.summon.isPresent() && s.alive()).count(), "it left");
+        assertEquals(0, m.taken, "without a last blow");
         final int left = f.h.books.get(f.caster.id).current(rl("s5"), 99);
         assertEquals(Battle.CastResult.TOO_SMALL, f.h.battle.cast(f.caster, 0));
         assertEquals(left, f.h.books.get(f.caster.id).current(rl("s5"), 99), "no charge is spent");
-        assertEquals(1, f.h.pens.stands.values().stream().filter(s -> s.summon.isPresent()).count());
-        f.h.battle.minionHit(f.minion().id, m.id);
-        assertTrue(m.taken > 0, "its blow lands");
     }
 
     // ---- E1, E2: who is what -------------------------------------------------------------------------------------------------

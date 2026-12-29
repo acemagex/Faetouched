@@ -42,6 +42,8 @@ Each is refused with words over the hotbar that name the key to grow back, and a
 | Items in the tag `dwindle:not_while_tiny` | "Too small to use that" | For a pack's own: gliders, building tools |
 | Carrying logs (Pollard), calling summons (Cantrip) | Each says so in its own words | One line in each mod |
 
+**Summons called before shrinking leave** as they shrink (Cantrip), or one could hide unnoticed while they fight.
+
 **What stays open:** doors, levers, chests and everything else a block does by itself; eating, also what could be planted; and work that the suite offers, such as a forge, a tree being felled or a garden. A click on a block in survival is never cancelled, since a stroke on an anvil is one.
 
 **The last word** has a touch guard of Heddle's, `dwindle:not_while_tiny`: it hears of blocks that other mods break or place in a player's name, past every click. It lets through what a mod of the suite asks for by name, and blocks in the tag `dwindle:light_enough`, which hold work pieces that are lifted by hand. A mod that sets blocks without NeoForge's events is not heard, and needs a patch of its own.

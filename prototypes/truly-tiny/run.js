@@ -5,6 +5,7 @@
 //   --fixes <jar>           Faetouched Fixes 1.31.0 or later; default: the one that the pack has installed
 //   --mods <folder>         the folder that holds suite/, where Dwindle and Heddle are built (default: this checkout)
 //   --lift                  only the lift, tick by tick (about a minute)
+//   --among                 only step 2: what is refused, with the real keys, and the key that grows one back (about a minute)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //
 // The client needs a turn of the whole computer:
@@ -33,16 +34,19 @@ function packJar(start) {
   if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);
   return path.join(pack, 'mods', hit[0]);
 }
-/** The jar that `node tools/suite.js gradle :dwindle:build` left. */
+/** The jar of the version that the checkout holds, as `node tools/suite.js gradle :dwindle:build` left it; an older one may lie beside it. */
 function built(mod) {
-  const at = path.join(option('mods') || env.repo, 'suite', mod, 'build/libs');
-  const hit = fs.existsSync(at) ? fs.readdirSync(at).filter((f) => f.startsWith(mod + '-') && f.endsWith('.jar') && !f.includes('sources')) : [];
-  if (hit.length !== 1) env.fail(`${hit.length} jars in ${at}: run "node tools/suite.js gradle :dwindle:build"`);
-  return path.join(at, hit[0]);
+  const at = path.join(option('mods') || env.repo, 'suite', mod);
+  const jar = path.join(at, 'build/libs', `${mod}-${/^mod_version=(\S+)/m.exec(fs.readFileSync(path.join(at, 'gradle.properties'), 'utf8'))[1]}.jar`);
+  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
+  return jar;
 }
+const among = argv.includes('--among');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
-const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar)];
+const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
+  // step 2 has a line in these, or Faetouched Fixes has
+  ...(among ? [built('pollard'), built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;
@@ -76,7 +80,7 @@ function prepare(test) {
   const game = path.join(work, 'runs', new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '-'));
   for (const d of ['mods', 'config', 'shaderpacks']) fs.mkdirSync(path.join(game, d), { recursive: true });
   for (const j of [...jars, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
-  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
+  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
   for (const n of fs.readdirSync(path.join(pack, 'shaderpacks')).filter((x) => /^ComplementaryReimagined.*(zip|txt)$/.test(x))) fs.copyFileSync(path.join(pack, 'shaderpacks', n), path.join(game, 'shaderpacks', n));
   // the scene begins without shaders and turns them on itself
   const chosen = path.join(game, 'config/iris.properties');
@@ -108,7 +112,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }

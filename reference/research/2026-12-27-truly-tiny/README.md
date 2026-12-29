@@ -25,11 +25,17 @@ updated: 2026-12-29
 
 > "You may build Dwindle's next step. The current settings on Dwindle are fine. Tiny spells don't work on large enemies, period. A tiny player hitting a full size player is the equivalent of a snowball hit, regardless of damage source. No damage, hit sound, small knockback."
 
-- **Step 2 is approved.**
+- **Step 2 is approved** and built: [among the large](../../../suite/dwindle/docs/tiny.md) (Dwindle 0.2.0). It is not in their game yet.
 - **Questions 2, 3, 4, 14 and 10: as shipped.** Quicker walk and quick sprint, 1/16, a reach of 1 block, no harm from falls, and you wake up big after death.
 - **Question 18: none.** A tiny player's spell does nothing at all to a full-size creature: no damage, push, slowing or fire.
 - **Question 19: a snowball's hit,** whatever it comes from (hand, weapon, arrow, spell): no damage, the sound of a hit, a small push.
 - **Question 21, a reading and not their words:** "period" covers creatures made to hunt tiny players too, so those can't be harmed either. You hide, flee or grow.
+
+**By menu, the same day, about 11:00:**
+
+- **Question 20, summons: "They leave".** Shrinking ends whatever you summoned while big; otherwise you could hide unnoticed while they fight for you. None can be called while tiny.
+- **Question 22, helpful spells on full-size friends: "No".** "A tiny player's spells do nothing to anyone full size, friend or foe." So the one thing a tiny player does to a full-size player is the snowball's hit.
+- **The install: "Yes, once proven".**
 
 ## The Answer
 
@@ -59,8 +65,9 @@ Numbers stay as they were first given; those answered are gone from here.
 
 | # | Question | Until then |
 |---|---|---|
-| 20 | What may summons do? | None can be called while tiny. Those called before you shrank stay as they are |
-| 22 | May a tiny player's helpful spells work on full-size friends? | They do, at full strength |
+| 23 | Do the refusals hold in creative too? | Yes, all of them. Growing back is one key |
+| 24 | What does the shrinking thing look like, and how does one come by it? | A stand-in, the Dwindling Draught, with one of the game's pictures. No recipe: creative or a command gives it |
+| 25 | May a full-size creature that doesn't notice you still hurt you by touch, as a slime does? | Yes, as the game has it. It doesn't come for you, but don't stand under it |
 
 **Later, each with its step.**
 
