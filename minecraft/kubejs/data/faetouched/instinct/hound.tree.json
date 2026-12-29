@@ -71,7 +71,7 @@
   "memory": {
     "linger": { "is": "number", "says": "ticks it stands before it strolls on" },
     "chasing": { "is": "number", "says": "1 while it runs after them and was only sent aside: it goes on with that" },
-    "cornered": { "is": "number", "says": "1 after a bite from where it stood, until it runs or goes up to them again: it had no room, and won't look for it so long" }
+    "cornered": { "is": "number", "says": "1 after a bite from where it stood: it had no room, and won't look for it so long. -1 while it goes up to them to bite so: a bite begun on that short way would carry it past them" }
   },
 
   "anytime": [
@@ -120,7 +120,7 @@
         { "to": "calm", "when": "not has(prey)" },
         { "to": "scatter", "when": "lost < scatter_for" },
         { "to": "heel", "when": "has(leader) and leader_gap > leash" },
-        { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and going == 'under_way' and part != 'feint' and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and since_standing >= bite_rest and turn" }
+        { "to": "bite", "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and going == 'under_way' and cornered >= 0 and part != 'feint' and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and since_standing >= bite_rest and turn" }
       ],
       "otherwise": "calm"
     },
@@ -137,7 +137,7 @@
     },
     "hunt.loose": {
       "says": "Runs about near them without biting, until it has room to come again.",
-      "set": { "chasing": "0" },
+      "set": { "chasing": "0", "cornered": "max(cornered, 0)" },
       "do": [{ "type": "wander", "round": "prey", "within": 8 }],
       "stays": true,
       "go": [
@@ -148,7 +148,7 @@
     },
     "hunt.near": {
       "says": "Has not got far enough off for another run at them: goes up to them.",
-      "set": { "cornered": "0" },
+      "set": { "cornered": "-1" },
       "stays": true,
       "do": [{ "type": "go_to", "to": "prey", "within": 1 }],
       "go": [
@@ -179,6 +179,7 @@
     },
     "hunt.place": {
       "says": "Runs to the place its part gives it.",
+      "set": { "cornered": "0" },
       "stays": true,
       "do": [{ "type": "go_to", "to": "place", "within": 0.7 }],
       "go": [

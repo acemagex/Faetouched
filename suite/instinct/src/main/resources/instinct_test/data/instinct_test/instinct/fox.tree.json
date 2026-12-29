@@ -130,7 +130,7 @@
     },
     "cornered": {
       "is": "number",
-      "says": "1 after a bite from where it stood, until it runs or goes up to them again: it had no room, and won't look for it so long"
+      "says": "1 after a bite from where it stood: it had no room, and won't look for it so long. -1 while it goes up to them to bite so: a bite begun on that short way would carry it past them"
     }
   },
   "anytime": [
@@ -208,7 +208,7 @@
         },
         {
           "to": "bite",
-          "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and going == 'under_way' and part != 'feint' and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and since_standing >= bite_rest and turn"
+          "when": "gap - closing * bite_notice <= bite_range and gap - closing * bite_notice >= bite_room and going == 'under_way' and cornered >= 0 and part != 'feint' and rise < 1.5 and rise > -1.5 and off < 15 and ahead == 'open' and since_bite >= bite_rest and since_standing >= bite_rest and turn"
         }
       ],
       "otherwise": "calm"
@@ -236,7 +236,8 @@
     "hunt.loose": {
       "says": "Runs about near them without biting, until it has room to come again.",
       "set": {
-        "chasing": "0"
+        "chasing": "0",
+        "cornered": "max(cornered, 0)"
       },
       "do": [
         {
@@ -260,7 +261,7 @@
     "hunt.near": {
       "says": "Has not got far enough off for another run at them: goes up to them.",
       "set": {
-        "cornered": "0"
+        "cornered": "-1"
       },
       "stays": true,
       "do": [
