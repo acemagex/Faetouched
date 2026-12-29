@@ -24,7 +24,7 @@ depends_on:
 | **In** | Drinking or eating anything in the item tag `dwindle:makes_tiny`. In it stands `dwindle:draught`, the Dwindling Draught: a stand-in with one of the game's own pictures and no recipe, in the creative tab for food. A pack puts its own item in the tag |
 | **Back** | The key **Grow Back** (Home, in the game's list of controls), or `/dwindle grow`, which anybody may type for themselves. No item, no cost, wherever they are and whatever they do: [room is always found](growing.md) |
 
-Who shrinks, and who joins while tiny, is told both in the chat. The draught is not used up by somebody who is tiny already or riding: they read why, and if they sat down while drinking they keep it.
+Who shrinks, and who joins while tiny, is told both in the chat. The draught is not used up by somebody who is tiny already or riding: they read why. Who sits down while drinking puts it down and keeps it.
 
 ## Refused While Tiny
 
@@ -33,11 +33,12 @@ Each is refused with words over the hotbar that name the key to grow back, and a
 | Refused | What one sees | How |
 |---|---|---|
 | Breaking blocks | In survival no cracks appear, and the sign comes after a third of a second of holding the button. In creative the click does nothing | The digging speed is 0; in creative the click is cancelled |
-| Boats, minecarts, paintings, item frames, end crystals | The blow does nothing | `AttackEntityEvent` |
+| Breaking boats, minecarts, paintings, item frames, armor stands, end crystals | The blow does nothing | `AttackEntityEvent` |
 | Stripping, tilling, making paths | The tool does nothing | `BlockToolModificationEvent` |
-| Placing blocks, buckets, boats, armor stands, paintings, fire | Nothing is placed or used up | The item's own use on a block, after the block had its turn |
+| Placing blocks, lily pads, buckets, boats, armor stands, paintings, fire | Nothing is placed or used up | The item's own use on a block, after the block had its turn. What is laid from afar: `RightClickItem` |
 | Bows, crossbows, tridents, whatever is thrown, pearls, fishing rods | They can't be drawn or thrown. A bow drawn before is let down, a line in the water is gone | `RightClickItem`, by the item's kind |
 | Beds | "Too small to sleep here" | `CanPlayerSleepEvent` |
+| Clicks that end in a blast: a bed or a charged respawn anchor in the wrong world, TNT and a flame | Nothing goes off | `UseItemOnBlockEvent`, before the block has its turn, since the game names nobody for that blast |
 | Wings | They fold at once | Gliding is ended each tick |
 | Items in the tag `dwindle:not_while_tiny` | "Too small to use that" | For a pack's own: gliders, building tools |
 | Carrying logs (Pollard), calling summons (Cantrip) | Each says so in its own words | One line in each mod |
@@ -54,18 +55,19 @@ A creature passes a tiny player over unless it is tiny itself or stands in the e
 
 - **It can't see them** (`LivingVisibilityEvent`), can't be set on them (`LivingChangeTargetEvent`), and an enderman doesn't mind their look.
 - **It forgets them.** Every ten ticks all within 64 blocks lose a tiny player as their target, their grudge or their last attacker. So one who shrinks in the middle of a chase is let go within half a second.
+- **Two bosses ask nobody whom they shoot at.** The side heads of a wither lose a tiny target with the rest. The dragon is sent back to its rounds in the tick it sets out to spit at one.
 - **Struck or not,** since a tiny blow comes to nothing.
 - **Instinct's creatures** ask the same question in their own senses.
 
-**Known:** a creature looks for the nearest player first and is then refused, so within two blocks of a tiny player it may miss a full-size one until they part.
+**Known:** a creature looks for the nearest player first and is then refused, so within two blocks of a tiny player it may miss a full-size one until they part. What hurts by its touch alone still does: a slime they walk into, a cactus, a cloud of dragon's breath. If the dragon chose somebody who then shrinks, and another player is nearer to its fountain, it spits at them once more.
 
 ## No Harm to the Large
 
-Nothing that comes from a tiny player harms, pushes, burns or angers a living body that isn't tiny: a blow, whatever else names them as its cause, a blast's push, a bad potion effect. Good effects count.
+Nothing that comes from a tiny player harms, pushes, burns or angers a living body that isn't tiny: a blow, whatever else names them as its cause, a blast's push, a bad potion effect. Good effects count. A cloud of a potion counts as whoever threw it.
 
 **A full-size player feels a snowball:** the sound of a hit, a tilt of the view, a small push, no damage, at most twice a second, whatever hit them. A creature feels nothing, and those near hear that the blow did nothing.
 
-Among the tiny every blow is as ever.
+Among the tiny every blow is as ever, but a sword doesn't sweep and a mace makes no smash: both would push the large who stand near.
 
 ## Lengths That Were Too Long
 

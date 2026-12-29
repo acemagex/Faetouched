@@ -28,15 +28,21 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.EndCrystalItem;
 import net.minecraft.world.item.EnderEyeItem;
 import net.minecraft.world.item.EnderpearlItem;
+import net.minecraft.world.item.FireChargeItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MinecartItem;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
@@ -132,16 +138,34 @@ public enum Refused {
         if (stack.is(ITEMS)) return USE;
         if (item instanceof ProjectileWeaponItem || item instanceof FishingRodItem || item instanceof EnderpearlItem || item instanceof EnderEyeItem
                 || item instanceof ProjectileItem && !(item instanceof ArrowItem)) return SHOOT;
-        if (item instanceof BucketItem || item instanceof BoatItem || item instanceof MinecartItem || item instanceof HangingEntityItem
+        // a lily pad is laid from afar, past the use on a block
+        if (item instanceof PlaceOnWaterBlockItem || item instanceof BucketItem || item instanceof BoatItem || item instanceof MinecartItem || item instanceof HangingEntityItem
                 || item instanceof ArmorStandItem || item instanceof EndCrystalItem) return PLACE;
         if (onBlock && item instanceof FlintAndSteelItem) return USE;
         return onBlock && item instanceof BlockItem ? PLACE : null;
     }
 
+    /** What a block does at a click that ends in a blast, by nobody's hand to the game: a bed or an anchor in the wrong world, and TNT lit. */
+    @Nullable
+    private static Refused setsOff(final UseItemOnBlockEvent e) {
+        final BlockState on = e.getLevel().getBlockState(e.getPos());
+        if (on.getBlock() instanceof BedBlock) return BedBlock.canSetSpawn(e.getLevel()) ? null : SLEEP;
+        if (on.getBlock() instanceof RespawnAnchorBlock) return RespawnAnchorBlock.canSetSpawn(e.getLevel()) || on.getValue(RespawnAnchorBlock.CHARGE) == 0 ? null : USE;
+        final Item with = e.getItemStack().getItem();
+        return on.getBlock() instanceof TntBlock && (with instanceof FlintAndSteelItem || with instanceof FireChargeItem) ? USE : null;
+    }
+
     /** An item's own use on a block. What the block does with it came before, and so did a mod's work that begins there. */
     private static void usesOn(final UseItemOnBlockEvent e) {
         final Player player = e.getPlayer();
-        if (e.getUsePhase() != UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK && !e.getItemStack().is(ITEMS) || player == null || !SmallBodies.tiny(player)) return;
+        if (player == null || !SmallBodies.tiny(player)) return;
+        final Refused blast = e.getUsePhase() == UseItemOnBlockEvent.UsePhase.BLOCK ? setsOff(e) : null;
+        if (blast != null) {
+            e.cancelWithResult(ItemInteractionResult.FAIL);
+            if (!e.getLevel().isClientSide) blast.tell(player);
+            return;
+        }
+        if (e.getUsePhase() != UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK && !e.getItemStack().is(ITEMS)) return;
         final Refused why = of(e.getItemStack(), true);
         if (why == null) return;
         // a berry or a carrot is also eaten: that use comes after this one

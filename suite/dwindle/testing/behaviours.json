@@ -71,8 +71,23 @@
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Unnoticed.java"
     },
     {
+      "name": "bosses-overlook-the-tiny",
+      "says": "the dragon spits at no tiny player, and a wither's side heads let go of one",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Unnoticed.java"
+    },
+    {
       "name": "the-tiny-do-no-harm",
       "says": "nothing that comes from a tiny player harms, moves or angers a creature that is larger",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Harmless.java"
+    },
+    {
+      "name": "no-harm-round-about",
+      "says": "a tiny player's blow at another tiny one pushes nobody larger near by, with a mace or a sword",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Harmless.java"
+    },
+    {
+      "name": "too-small-to-break-things",
+      "says": "a tiny player's blow breaks no boat, item frame, armor stand or end crystal",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Harmless.java"
     },
     {
@@ -101,8 +116,13 @@
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
     },
     {
+      "name": "too-small-to-set-off",
+      "says": "a tiny player's click sets off no bed, anchor or TNT",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
+    },
+    {
       "name": "shrinks-by-a-draught",
-      "says": "who drinks the draught is tiny, unless they ride or are tiny already: then it is not used up",
+      "says": "who drinks the draught is tiny, unless they ride, sit down while drinking or are tiny already: then it is not used up",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/WayIn.java"
     },
     {

@@ -2,7 +2,6 @@ package dev.acemagex.dwindle.tiny;
 
 import dev.acemagex.dwindle.Dwindle;
 import dev.acemagex.dwindle.api.DwindleApi;
-import dev.acemagex.dwindle.api.SizeChange;
 import dev.acemagex.heddle.api.SmallBodies;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -72,13 +71,15 @@ public final class WayIn {
             e.setCanceled(true);
             if (!e.getLevel().isClientSide) e.getEntity().displayClientMessage(why, true);
         });
+        // they sat down in a boat meanwhile: they put it down, on both sides, so nothing is used up and nothing has to be given back
+        game.addListener(LivingEntityUseItemEvent.Tick.class, e -> {
+            final Component why = e.getEntity() instanceof Player player && e.getItem().is(MAKES_TINY) ? refuses(player) : null;
+            if (why == null) return;
+            e.getEntity().stopUsingItem();
+            if (e.getEntity() instanceof ServerPlayer player) player.displayClientMessage(why, true);
+        });
         game.addListener(LivingEntityUseItemEvent.Finish.class, e -> {
-            if (!(e.getEntity() instanceof ServerPlayer player) || !e.getItem().is(MAKES_TINY)) return;
-            if (DwindleApi.shrink(player) == SizeChange.DONE) return;
-            // they sat down in a boat meanwhile: nothing came of it, so nothing is used up
-            e.setResultStack(e.getItem().copy());
-            final Component why = refuses(player);
-            if (why != null) player.displayClientMessage(why, true);
+            if (e.getEntity() instanceof ServerPlayer player && e.getItem().is(MAKES_TINY)) DwindleApi.shrink(player);
         });
     }
 

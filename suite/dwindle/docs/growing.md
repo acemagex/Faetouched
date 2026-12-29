@@ -39,7 +39,7 @@ A ride ends before the search, and so does sleep. Afterwards speed and fall are 
 
 **Grown by something else.** If Dwindle made a player small, and their size grows by another cause where there is no room, the same search moves them in that tick. On a ride, and after joining on one, the look comes once they are off it. A player whom Dwindle never made small is left alone.
 
-**Buried while tiny.** Who is in a block for four ticks is lifted out as small as they are: the nearest free spot beside it or on top of it, within two blocks and never through a wall, else the places 3 to 5 above.
+**Buried while tiny.** Who is in a block for four ticks is lifted out as small as they are: the nearest free spot beside it or on top of it, within two blocks up and less than one aside, so never through a whole block, though behind a door that closed on them it may be. Else the places 3 to 5 above.
 
 ## Shrinking
 
