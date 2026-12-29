@@ -62,6 +62,25 @@ public final class Room {
         return nearest(spots, x, y, z).stream().filter(s -> ground.fits(s.x(), s.y(), s.z()) && ground.sees(s.x(), s.y(), s.z())).findFirst();
     }
 
+    /** How far a small body is lifted out of what closed about it, in blocks: along the ground less than a whole wall is thick, and up. */
+    private static final double OUT = 0.95;
+    private static final double UP = 2;
+    private static final double STEP = 1 / 8.0;
+
+    /**
+     * The nearest place beside or on top of what has closed about a small body, from where it last stood free. {@link Ground} answers for
+     * the small body here.
+     */
+    public static Optional<Spot> out(final Ground ground, final double x, final double y, final double z) {
+        final List<Spot> spots = new ArrayList<>();
+        final int wide = (int) (OUT / STEP);
+        for (int i = -wide; i <= wide; i++) for (int k = -wide; k <= wide; k++) {
+            if (Math.hypot(i, k) * STEP > OUT) continue;
+            for (int j = -2; j <= UP / STEP; j++) spots.add(new Spot(x + i * STEP, y + j * STEP, z + k * STEP));
+        }
+        return nearest(spots, x, y, z).stream().filter(s -> ground.fits(s.x(), s.y(), s.z())).findFirst();
+    }
+
     private static List<Spot> nearest(final List<Spot> spots, final double x, final double y, final double z) {
         spots.sort(Comparator.comparingDouble(s -> s.from(x, y, z)));
         return spots;

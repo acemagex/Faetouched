@@ -10,23 +10,28 @@ import org.junit.jupiter.api.Test;
 /** The figures are those of reference/research/2026-12-27-truly-tiny/movement.js, worked out there on its own. */
 class NumbersTest {
 
-    private static final double TINY = 1 / 16.0;
+    private static final double SIXTEENTH = 1 / 16.0;
+    /** As shipped. */
+    private static final double TINY = 1 / 32.0;
     private static final double SCREEN = 16 / 9.0;
     private final Numbers n = Numbers.SHIPPED;
 
     @Test
-    void atASixteenthEachNumberIsAsItStandsInTheFile() {
-        assertEquals(0.125, n.walk(TINY), 1e-9);
-        assertEquals(0.125, n.pace(TINY, false), 1e-9);
-        assertEquals(0.25, n.pace(TINY, true), 1e-9);
-        assertEquals(0.167, n.jump(TINY), 1e-9);
-        assertEquals(0.25, n.gravity(TINY), 1e-9);
-        assertEquals(0.0625, n.step(TINY), 1e-9);
-        assertEquals(0.25, n.swim(TINY), 1e-9);
-        assertEquals(1.0, 4.5 * n.reach(TINY), 1e-9);
-        assertEquals(0.67, 3 * n.reachCreatures(TINY), 1e-9);
-        assertEquals(0, n.falls(TINY), 1e-9);
-        assertEquals(0.175, n.hopLifts(TINY), 1e-9);
+    void atASixteenthAndBelowEachNumberIsAsItStandsInTheFile() {
+        for (final double size : new double[] {SIXTEENTH, TINY, Num.SIZE.least()}) {
+            assertEquals(0.125, n.walk(size), 1e-9);
+            assertEquals(0.125, n.pace(size, false), 1e-9);
+            assertEquals(0.25, n.pace(size, true), 1e-9);
+            assertEquals(0.167, n.jump(size), 1e-9);
+            assertEquals(0.25, n.gravity(size), 1e-9);
+            assertEquals(0.0625, n.step(size), 1e-9);
+            assertEquals(0.25, n.swim(size), 1e-9);
+            assertEquals(1.0, 4.5 * n.reach(size), 1e-9);
+            assertEquals(0.67, 3 * n.reachCreatures(size), 1e-9);
+            assertEquals(0, n.falls(size), 1e-9);
+            assertEquals(0.175, n.hopLifts(size), 1e-9);
+        }
+        assertEquals(TINY, n.get(Num.SIZE));
     }
 
     @Test
@@ -65,13 +70,16 @@ class NumbersTest {
 
     @Test
     void theCameraStopsShortOfACeilingInThePicturesCorner() {
-        assertEquals(0.0058, n.near(TINY, 70, SCREEN, 0.05), 1e-4);
-        assertEquals(0.0045, n.near(TINY, 90, SCREEN, 0.05), 1e-4);
-        assertEquals(0.0033, n.near(TINY, 110, SCREEN, 0.05), 1e-4);
+        assertEquals(0.0058, n.near(SIXTEENTH, 70, SCREEN, 0.05), 1e-4);
+        assertEquals(0.0045, n.near(SIXTEENTH, 90, SCREEN, 0.05), 1e-4);
+        assertEquals(0.0033, n.near(SIXTEENTH, 110, SCREEN, 0.05), 1e-4);
+        assertEquals(0.0029, n.near(TINY, 70, SCREEN, 0.05), 1e-4);
+        assertEquals(0.0016, n.near(TINY, 110, SCREEN, 0.05), 1e-4);
         assertTrue(n.near(0.99, 70, SCREEN, 0.05) <= 0.05);
         // from behind: as the game has it at 70, and nearer at 110, where the corners would pass the feelers
         assertEquals(0.05 * TINY, n.behind(TINY, 70, SCREEN, 0.05), 1e-6);
-        assertEquals(0.00183, n.behind(TINY, 110, SCREEN, 0.05), 1e-5);
+        assertEquals(0.00183, n.behind(SIXTEENTH, 110, SCREEN, 0.05), 1e-5);
+        assertEquals(0.00092, n.behind(TINY, 110, SCREEN, 0.05), 1e-5);
         assertEquals(0.05, n.behind(1, 110, SCREEN, 0.05));
     }
 
@@ -92,7 +100,7 @@ class NumbersTest {
         assertEquals(n, Pace.BRISK.in(Pace.QUICK.in(Pace.STATELY.in(n))));
         final Numbers mine = n.with(Num.REACH, 2);
         assertEquals(2, Pace.STATELY.in(mine).get(Num.REACH));
-        assertEquals(TINY, Pace.STATELY.in(mine).walk(TINY), 1e-9);
+        assertEquals(SIXTEENTH, Pace.STATELY.in(mine).walk(SIXTEENTH), 1e-9);
         assertEquals(Pace.QUICK, Pace.of("quick").orElseThrow());
     }
 }

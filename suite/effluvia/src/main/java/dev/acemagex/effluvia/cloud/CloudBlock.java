@@ -1,6 +1,8 @@
 package dev.acemagex.effluvia.cloud;
 
 import dev.acemagex.effluvia.api.CloudLook;
+import dev.acemagex.effluvia.engine.CellAccess;
+import dev.acemagex.heddle.api.BodySize;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -112,9 +114,19 @@ public final class CloudBlock extends Block implements LiquidBlockContainer {
 
     @Override
     protected void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entity) {
-        if (level instanceof ServerLevel && entity instanceof final LivingEntity living) {
+        if (level instanceof ServerLevel && entity instanceof final LivingEntity living && reaches(state.getValue(LAYERS), pos, living)) {
             Insides.inside(this, living);
         }
+    }
+
+    /**
+     * Whether the gas in this cell reaches a body that touches the cell. It does for any of normal size. One that is smaller may stand
+     * below a thin layer under the ceiling, or on something that rises above one on the floor.
+     */
+    private boolean reaches(final int layers, final BlockPos pos, final LivingEntity body) {
+        if (BodySize.of(body) >= 1) return true;
+        final double thick = layers / (double) CellAccess.MAX_LAYERS;
+        return look.rising() ? body.getBoundingBox().maxY > pos.getY() + 1 - thick : body.getBoundingBox().minY < pos.getY() + thick;
     }
 
     /** Puts a cloud the engine has lost track of back into its queue. */

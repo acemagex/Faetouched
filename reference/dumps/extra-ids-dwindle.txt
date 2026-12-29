@@ -1,0 +1,3 @@
+# Dwindle 0.2.0: the item suite/dwindle registers; no registry dump holds it until 0.2.0 is installed.
+# suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/WayIn.java
+dwindle:draught

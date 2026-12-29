@@ -40,7 +40,7 @@ public final class DwindleApi {
         return backend().shrink(player);
     }
 
-    /** Gives a player this size, from 0.0625 to 1. To a larger one they grow, and that finds them room if there is none where they are. */
+    /** Gives a player this size, from 0.03 to 1. To a larger one they grow, and that finds them room if there is none where they are. */
     public static SizeChange size(final ServerPlayer player, final double size) {
         return backend().size(player, size);
     }

@@ -35,7 +35,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 
 | Fact | Every | Note |
 |---|---|---|
-| `player_near` | 4 | the nearest whom it may sense; it keeps the one it has while they are within `keeps_within`. Nobody in creative, watching or invulnerable. Walls do not hide |
+| `player_near` | 4 | the nearest whom it may sense; it keeps the one it has while they are within `keeps_within`. Nobody in creative, watching or invulnerable, and nobody [tiny](../../heddle/docs/body-size.md#between-the-tiny-and-the-large) unless the creature's type is in `heddle:notices_tiny`. Walls do not hide |
 | `light` | 10 | |
 | `home` | 20 | where it first joined this world: another one has a home of its own |
 | `depth`, `rule` | 2 | a `rule` is read by Heddle as the file loads, so one written wrongly refuses the file |

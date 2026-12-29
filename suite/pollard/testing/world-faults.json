@@ -553,7 +553,7 @@
       "key": "pollard/let-go-it-is-there-once",
       "row": "pollard-letgo",
       "file": "pollard/src/main/java/dev/acemagex/pollard/log/Carriers.java",
-      "from": "able(load.by) && load.by.level()",
+      "from": "able(load.by) && !SmallBodies.tiny(load.by) && load.by.level()",
       "to": "load.by.level()"
     },
     {

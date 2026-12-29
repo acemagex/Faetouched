@@ -31,7 +31,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.28,)"
+versionRange="[0.31,)"
 ordering="AFTER"
 side="BOTH"
 

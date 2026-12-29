@@ -51,6 +51,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
     },
     {
+      "name": "tiny",
+      "says": "a tiny player is not hunted, and one who shrinks is let be, unless the creature was made to notice them",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Senses.java"
+    },
+    {
       "name": "goals-still",
       "says": "none of a creature's own goals runs beside its mind",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Minds.java"

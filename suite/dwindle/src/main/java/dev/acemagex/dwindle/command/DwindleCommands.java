@@ -30,7 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /dwindle}: makes players small and big, and changes the numbers of taste while playing. Operators only. */
+/** {@code /dwindle}: makes players small and big, and changes the numbers of taste while playing. Operators only, but for growing back oneself. */
 public final class DwindleCommands {
 
     private static final String PLAYERS = "players";
@@ -39,9 +39,9 @@ public final class DwindleCommands {
     }
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
-        final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("dwindle").requires(s -> s.hasPermission(2));
+        final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("dwindle");
         if (TestSwitch.on()) {
-            root.then(Commands.literal("test").then(Commands.literal("row").then(Commands.argument("row", StringArgumentType.word())
+            root.then(Commands.literal("test").requires(DwindleCommands::operator).then(Commands.literal("row").then(Commands.argument("row", StringArgumentType.word())
                     .suggests((c, b) -> SharedSuggestionProvider.suggest(Rows.names(), b))
                     .executes(c -> {
                         final String row = StringArgumentType.getString(c, "row");
@@ -51,26 +51,34 @@ public final class DwindleCommands {
                     }))));
         }
         dispatcher.register(root
-                .executes(c -> change(c, own(c), DwindleApi::shrink))
+                .executes(c -> {
+                    if (operator(c.getSource())) return change(c, own(c), DwindleApi::shrink);
+                    c.getSource().sendFailure(Component.translatable("dwindle.command.operators"));
+                    return 0;
+                })
                 .then(players().executes(c -> change(c, EntityArgument.getPlayers(c, PLAYERS), DwindleApi::shrink)))
                 .then(Commands.literal("grow")
                         .executes(c -> change(c, own(c), DwindleApi::grow))
                         .then(players().executes(c -> change(c, EntityArgument.getPlayers(c, PLAYERS), DwindleApi::grow))))
-                .then(Commands.literal("size").then(players().then(Commands.argument("size", DoubleArgumentType.doubleArg(Num.SIZE.least(), Num.SIZE.most())).executes(c -> {
+                .then(Commands.literal("size").requires(DwindleCommands::operator).then(players().then(Commands.argument("size", DoubleArgumentType.doubleArg(Num.SIZE.least(), Num.SIZE.most())).executes(c -> {
                     final double size = DoubleArgumentType.getDouble(c, "size");
                     return change(c, EntityArgument.getPlayers(c, PLAYERS), p -> DwindleApi.size(p, size));
                 }))))
-                .then(Commands.literal("look")
+                .then(Commands.literal("look").requires(DwindleCommands::operator)
                         .executes(c -> look(c, c.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).executes(c -> look(c, EntityArgument.getPlayer(c, "player")))))
-                .then(Commands.literal("pace").then(Commands.argument("pace", StringArgumentType.word())
+                .then(Commands.literal("pace").requires(DwindleCommands::operator).then(Commands.argument("pace", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Pace.values()).map(Pace::key), b))
                         .executes(DwindleCommands::pace)))
                 .then(tries()));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, EntitySelector> players() {
-        return Commands.argument(PLAYERS, EntityArgument.players());
+        return Commands.argument(PLAYERS, EntityArgument.players()).requires(DwindleCommands::operator);
+    }
+
+    private static boolean operator(final CommandSourceStack source) {
+        return source.hasPermission(2);
     }
 
     private static List<ServerPlayer> own(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -120,7 +128,7 @@ public final class DwindleCommands {
 
     private static LiteralArgumentBuilder<CommandSourceStack> tries() {
         final String stays = Settings.STAYS_KEY;
-        return Commands.literal("try")
+        return Commands.literal("try").requires(DwindleCommands::operator)
                 .executes(c -> {
                     final Numbers now = Settings.server();
                     final MutableComponent all = Component.translatable("dwindle.try.head");
