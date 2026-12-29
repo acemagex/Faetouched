@@ -39,10 +39,9 @@ public final class Eyes {
         final double size = size();
         if (size >= 1) return own;
         final Minecraft game = Minecraft.getInstance();
-        // from behind, the picture must not reach farther to the sides than the camera's feelers
-        if (!game.options.getCameraType().isFirstPerson()) return own * BodySize.length(size);
         final Window window = game.getWindow();
-        return Settings.client().near(size, view, (double) window.getWidth() / window.getHeight(), own);
+        final double aspect = (double) window.getWidth() / window.getHeight();
+        return game.options.getCameraType().isFirstPerson() ? Settings.client().near(size, view, aspect, own) : Settings.client().behind(size, view, aspect, own);
     }
 
     /** The way walked, by which the view sways: one sway to as many of a small player's own steps. */

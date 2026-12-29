@@ -46,10 +46,12 @@ function judge(all) {
   say(grown && near(grown.size, 1, 1e-4) && near(grown.sizeThere, 1, 1e-4) && grown.free && grown.apart <= 0.01 && grown.moved < 3, 'grown there: big, in no block, close by, the same on both sides', grown);
 
   for (const up of [false, true]) {
-    const l = of('lift', { up })[0];
-    say(l && l.on && l.travelled > 12, `on a lift that goes ${up ? 'up' : 'down'} for 23 seconds, and still on it`, l);
+    const row = (l) => l && { on: l.on, aside: l.aside, apart: l.apart, travelled: l.travelled }, text = up ? 'up' : 'down';
+    const l = of('lift', { up, size: SIZE })[0], full = of('lift', { up, size: 1 })[0];
+    say(full && full.on, `a full-size player rides the lift ${text} (the control)`, row(full));
+    say(l && l.on && l.travelled > (up ? 9 : 14), `a tiny one rides it ${text} for ${up ? 15 : 23} seconds`, row(l));
+    look(`at a quarter, ${text}`, row(of('lift', { up, size: 0.25 })[0]));
   }
-  look('how far above the lift they are after it turned round (Create moves it to a whole block then)', (of('turned')[0] || {}).above);
 
   for (const who of ['full-size', 'tiny']) {
     const c = of('cost', { who })[0];
@@ -69,7 +71,7 @@ function good() {
   all.push({ part: 'float', low: -0.08, high: -0.07, eyes: 0.10125 }, { part: 'out', ticks: 120, height: 0, z: -5.9 });
   all.push({ part: 'both', when: 'joined', size: SIZE, sizeThere: SIZE, apart: 0, moved: 0, free: true });
   all.push({ part: 'both', when: 'grown', size: 1, sizeThere: 1, apart: 0, moved: 1.2, free: true });
-  for (const up of [false, true]) all.push({ part: 'lift', up, on: true, drift: 0.01, above: 0.01, below: 0, travelled: 14 });
+  for (const up of [false, true]) for (const size of [1, 0.25, SIZE]) all.push({ part: 'lift', up, size, on: true, aside: 0.01, apart: 0.01, travelled: size === SIZE ? 14.375 : 1.875 });
   for (const who of ['full-size', 'tiny']) all.push({ part: 'cost', who, tick: 400, frame: 100 });
   all.push({ part: 'over' });
   return all;
@@ -99,7 +101,7 @@ function selfTest() {
   t('big after joining', (o) => { o('both', { when: 'joined' }).size = 1; });
   t('grown into the ledge', (o) => { o('both', { when: 'grown' }).free = false; });
   t('server and client apart', (o) => { o('both', { when: 'grown' }).apart = 0.3; });
-  t('fell off the lift', (o) => { o('lift', { up: true }).on = false; });
+  t('fell off the lift', (o) => { o('lift', { up: true, size: SIZE }).on = false; });
   t('too dear', (o) => { o('cost', { who: 'full-size' }).tick = 9000; });
   t('ended early', (o, all) => { all.pop(); });
   console.log(bad ? `${bad} BAD` : 'self-test: all found');

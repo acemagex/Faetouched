@@ -69,6 +69,10 @@ class NumbersTest {
         assertEquals(0.0045, n.near(TINY, 90, SCREEN, 0.05), 1e-4);
         assertEquals(0.0033, n.near(TINY, 110, SCREEN, 0.05), 1e-4);
         assertTrue(n.near(0.99, 70, SCREEN, 0.05) <= 0.05);
+        // from behind: as the game has it at 70, and nearer at 110, where the corners would pass the feelers
+        assertEquals(0.05 * TINY, n.behind(TINY, 70, SCREEN, 0.05), 1e-6);
+        assertEquals(0.00183, n.behind(TINY, 110, SCREEN, 0.05), 1e-5);
+        assertEquals(0.05, n.behind(1, 110, SCREEN, 0.05));
     }
 
     /** A pond's rim is 0.111 above its water: the hop must lift over it at every pace, and never throw. */

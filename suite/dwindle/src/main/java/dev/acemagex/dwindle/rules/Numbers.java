@@ -141,12 +141,29 @@ public final class Numbers {
      */
     public double near(final double size, final double view, final double aspect, final double own) {
         if (!(size > 0 && size < 1)) return own;
+        return Math.min(own, get(Num.NEAR) * TO_CEILING * size / corner(view, aspect));
+    }
+
+    /**
+     * The same for a camera behind the body. It feels its way with eight feelers, and the picture's corners must not reach
+     * farther than those: at a wide view they would, even for a full-size player.
+     */
+    public double behind(final double size, final double view, final double aspect, final double own) {
+        if (!(size > 0 && size < 1)) return own;
+        return size * Math.min(own, get(Num.NEAR) * FEELER / corner(view, aspect));
+    }
+
+    /** How much farther away the picture's corner is than its middle. */
+    private static double corner(final double view, final double aspect) {
         final double t = Math.tan(Math.toRadians(view) / 2);
-        return Math.min(own, get(Num.NEAR) * TO_CEILING * size / Math.sqrt(1 + t * t + t * aspect * t * aspect));
+        return Math.sqrt(1 + t * t + t * aspect * t * aspect);
     }
 
     /** From a standing player's eyes to the top of the head: 1.8 less 1.62. The walls are farther, at 0.3. */
     private static final double TO_CEILING = 0.18;
+
+    /** How far to each side the game's camera behind the player feels for blocks. */
+    private static final double FEELER = 0.1;
 
     @Override
     public boolean equals(final Object o) {

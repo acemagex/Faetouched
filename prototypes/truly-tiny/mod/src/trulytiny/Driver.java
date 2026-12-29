@@ -191,7 +191,7 @@ public final class Driver {
             for (int x = 0; x < img.getWidth(); x += 2) {
                 for (int y = 0; y < img.getHeight(); y += 2) {
                     final int abgr = img.getPixelRGBA(x, y), r = abgr & 0xFF, g = abgr >> 8 & 0xFF, b = abgr >> 16 & 0xFF;
-                    if (Math.min(r, b) > 50 && Math.min(r, b) > g * 1.6) through++;
+                    if (Math.min(r, b) > 50 && Math.min(r, b) > g * 2.2) through++; // at 1.6 a shader made the skin's purple eyes count
                     n++;
                 }
             }

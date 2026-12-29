@@ -1,5 +1,6 @@
 package trulytiny;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.acemagex.dwindle.body.Body;
 import dev.acemagex.dwindle.client.Eyes;
@@ -33,7 +34,6 @@ public final class Scene {
 
     private final Driver d;
     private final Minecraft mc = Minecraft.getInstance();
-    private volatile boolean keeps;
 
     Scene(final Driver d) {
         this.d = d;
@@ -49,10 +49,12 @@ public final class Scene {
         walk(true);
         water();
         again();
-        lift();
         d.client(() -> Driver.shaders(true));
         d.ticks(60);
         views(true);
+        d.client(() -> Driver.shaders(false));
+        d.ticks(60);
+        lift();
     }
 
     // ---- the stage --------------------------------------------------------------------------------------------------
@@ -335,64 +337,57 @@ public final class Scene {
             if (platform() == null) throw new IllegalStateException("the lift does not run");
             id[0] = platform().getId();
         });
-        // Down for 23 seconds and up for 23, each begun anew: as it turns, Create itself moves the lift to a whole block
+        // Down and then up, each begun anew: as it turns, Create itself moves the lift to a whole block. A full-size player
+        // first, to tell what is the lift's own doing.
         for (final boolean up : new boolean[] {false, true}) {
-            final double[] on = new double[3], most = new double[3];
-            final int[] n = {0};
-            if (up) {
-                d.server(() -> motor(-down[0]));
-                d.ticks(40);
-                d.client(() -> {
-                    final JsonObject o = Driver.part("turned");
-                    o.addProperty("above", Driver.round(mc.player.getY() - platform().getY() - 1));
-                    Driver.say(o);
-                });
-            }
-            d.server(() -> {
-                final Entity e = level().getEntity(id[0]);
-                final ServerPlayer p = Driver.player();
-                p.getAbilities().flying = false;
-                p.onUpdateAbilities();
-                p.setDeltaMovement(Vec3.ZERO);
-                p.teleportTo(level(), e.getX() + 0.8, e.getY() + 1.05, e.getZ() + 0.8, Set.of(), 0, 20);
-            });
-            d.ticks(30);
-            d.client(() -> {
-                on[0] = mc.player.getX() - platform().getX();
-                on[1] = mc.player.getZ() - platform().getZ();
-                keeps = true;
-            });
-            d.until(() -> {
-                ride(on, most);
-                return !keeps || ++n[0] >= 460;
-            });
-            d.client(() -> {
-                final JsonObject o = Driver.part("lift");
-                o.addProperty("up", up);
-                o.addProperty("on", keeps);
-                o.addProperty("drift", Driver.round(most[0]));
-                o.addProperty("above", Driver.round(most[1]));
-                o.addProperty("below", Driver.round(most[2]));
-                o.addProperty("travelled", Driver.round(on[2]));
-                Driver.say(o);
-                Driver.shot(up ? "lift-up" : "lift-down");
-            });
+            if (up) d.server(() -> motor(-down[0]));
+            for (final double size : new double[] {1, 0.25, SIZE}) ride(id, up, size, size < SIZE * 2 ? up ? 300 : 460 : 60); // it must not come to its top
         }
         d.server(() -> motor(0));
     }
 
-    private void ride(final double[] on, final double[] most) {
-        final Entity e = platform();
-        if (e == null) {
-            keeps = false;
-            return;
-        }
-        final double above = mc.player.getY() - e.getY() - 1;
-        most[0] = Math.max(most[0], Math.hypot(mc.player.getX() - e.getX() - on[0], mc.player.getZ() - e.getZ() - on[1]));
-        most[1] = Math.max(most[1], above);
-        most[2] = Math.max(most[2], -above);
-        on[2] += Math.abs(e.getY() - e.yo);
-        if (Math.abs(above) > 0.5) keeps = false;
+    private void ride(final int[] id, final boolean up, final double size, final int ticks) {
+        final double[] most = new double[3];
+        final int[] n = {0};
+        final JsonArray rows = new JsonArray();
+        d.command("dwindle size @s " + size);
+        d.ticks(10);
+        d.server(() -> {
+            final Entity e = level().getEntity(id[0]);
+            final ServerPlayer p = Driver.player();
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.setDeltaMovement(Vec3.ZERO);
+            p.teleportTo(level(), e.getX() + 0.6, e.getY() + 1.2, e.getZ() + 0.6, Set.of(), 0, 20);
+        });
+        d.until(() -> {
+            final Entity e = platform();
+            if (e == null) return true;
+            final double above = mc.player.getY() - e.getY() - 1, aside = Math.hypot(mc.player.getX() - e.getX() - 0.6, mc.player.getZ() - e.getZ() - 0.6);
+            if (n[0] < 40) {
+                final JsonArray row = new JsonArray();
+                for (final double v : new double[] {above, aside, mc.player.getDeltaMovement().y, e.getY() - e.yo, mc.player.onGround() ? 1 : 0}) row.add(Driver.round(v));
+                rows.add(row);
+            } else {
+                most[0] = Math.max(most[0], aside);
+                most[1] = Math.max(most[1], Math.abs(above));
+                most[2] += Math.abs(e.getY() - e.yo);
+                if (Math.abs(above) > 0.5) return true;
+            }
+            return ++n[0] >= 40 + ticks;
+        });
+        d.client(() -> {
+            final JsonObject o = Driver.part("lift");
+            o.addProperty("up", up);
+            o.addProperty("size", size);
+            o.addProperty("on", n[0] >= 40 + ticks);
+            o.addProperty("aside", Driver.round(most[0]));
+            o.addProperty("apart", Driver.round(most[1]));
+            o.addProperty("travelled", Driver.round(most[2]));
+            o.add("first", rows);
+            Driver.say(o);
+            Driver.shot("lift-" + (up ? "up-" : "down-") + size);
+        });
     }
 
     // ---- what it costs ----------------------------------------------------------------------------------------------
