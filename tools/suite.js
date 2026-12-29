@@ -221,6 +221,8 @@ const SUITE_MODS = [
     requiresOutside: { photon: { prefixes: ['com/lowdragmc/photon/'], clientPrefixes: ['com/lowdragmc/photon/'] },
       // taffy and yoga: the layout libraries nested in LDLib2's jar that LDLib2's own signatures name
       ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
+  // Dwindle: a player's body follows its size, and grows back only where there is room.
+  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):

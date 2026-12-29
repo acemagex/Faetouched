@@ -3,7 +3,7 @@ title: Iris
 summary: A shader pack loader compatible with most OptiFine shader packs.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 covers:
   - minecraft/config/iris.properties
   - minecraft/config/iris-excluded.json
@@ -38,6 +38,7 @@ Only the file names were checked, not their contents.
 
 - [Sodium](sodium.md): a `compat/sodium` package with about 20 mixins into Sodium's renderer and an `IrisConfig` class for Sodium's config.
 - Also has compat for Distant Horizons, which is switched off ([what was found](../../../../reference/research/2026-12-25-distant-horizons.md); with [a fix of ours](../../../../fixes/docs/far-land-shaders.md) for Chunks Fade In beside it), and compat mixins for Immersive Engineering, Mekanism, Just Dire Things and Cable Facades, which are not in the pack.
+- **Small players:** Iris tells every shader that the picture begins 0.05 blocks from the eyes. Faetouched Fixes gives the distance of the moment ([why](../../../../fixes/docs/small-players.md)).
 
 ## Known fault: marks on flat items vanish with shaders on
 

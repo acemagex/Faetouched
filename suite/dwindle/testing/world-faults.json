@@ -1,0 +1,16 @@
+{
+  "commands": "world.json",
+  "jvmProps": [
+    "heddle.test=true"
+  ],
+  "faults": [
+    {
+      "name": "our numbers are saved with the player",
+      "key": "dwindle/nothing-of-ours-in-the-attributes",
+      "row": "dwindle-kept",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java",
+      "from": "            on.addOrUpdateTransientModifier(",
+      "to": "            on.addOrReplacePermanentModifier("
+    }
+  ]
+}

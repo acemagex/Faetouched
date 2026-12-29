@@ -15,8 +15,11 @@ updated: 2026-12-28
 - **This route, and only this one:** "Since both seem viable, we are committing to just truly tiny fairy scale. The tiny places behind doors dimension solution is no longer a necessary concession, and can be shelved." The [other study](../2026-12-27-tiny-places-behind-doors.md) and its door stay on the shelf.
 - **Anywhere from the start,** not only in places made for it (question 1; my pick was the other).
 - **Ordinary blocks and places** come first, not giant furniture.
-- **Step 1, [a body that works](9-spec-a-body-that-works.md), may be built;** its spec has been read. Nothing after it is approved yet.
+- **Step 1, [a body that works](9-spec-a-body-that-works.md), is built** and may go into their game ("Install it in my game"). **Step 2 is not approved:** offered in the same question, "Build the next step" was left unticked. It is asked again once they have walked about.
 - **The mod is called Dwindle** (question 16, picked from a list of names).
+- **Getting tiny: "Something you carry"** (question 9): a potion or food, with a placeholder for the item. The final item is theirs to design.
+- **Growing back: "By yourself, always, free"** (question 12).
+- **Fights** (question 13; none of the options, but their own words): "Monsters that are not designed to notice will not notice, and your spells and weapons are too weak for them to deal damage to full size creatures. There may be creatures like pixies that are full size but smaller, and hunt you for noms when you're small." What follows from it is on [page 8](8-anywhere.md), under "Who Notices You".
 
 ## The Answer
 
@@ -30,7 +33,7 @@ updated: 2026-12-28
 4. **1/16 for both** the player and the blocks.
 5. **Every tiny enemy is one of Instinct's,** on a second map in which one tiny cell is one column.
 
-**The smallest version worth having: small in the wide world.** You make yourself small wherever you stand and walk through your own house and garden, seen from below. A camera that doesn't look through walls. Monsters leave you alone until you strike; digging, bows, gliders and wall jumps are off. No tiny blocks yet, so no large piece of work comes before it. Then tiny blocks, creatures and spells at that size, and the first [Alice-like dungeon](10-tiny-dungeons.md) in a wall or under a floor.
+**The smallest version worth having: small in the wide world.** You make yourself small wherever you stand and walk through your own house and garden, seen from below. A camera that doesn't look through walls. Monsters don't notice you, and nothing you do harms them; digging, bows, gliders and wall jumps are off. No tiny blocks yet, so no large piece of work comes before it. Then tiny blocks, creatures and spells at that size, and the first [Alice-like dungeon](10-tiny-dungeons.md) in a wall or under a floor.
 
 **The three largest risks**
 
@@ -52,19 +55,20 @@ Numbers stay as they were first given. Step 1 waits for none of them.
 | 14 | Do falls hurt while tiny? A. Never. B. As now, from 3 blocks. C. Less | **A**: a mouse survives any fall |
 | 10 | What does death do? A. You wake up big. B. You stay tiny | **A** |
 
-**Before step 2, the first version for everybody.**
+**Before step 2, the first version for everybody.** All four follow from the answer to question 13. They are open, and nothing is picked.
 
-| # | Question | Options | My pick |
-|---|---|---|---|
-| 9 | How does one become tiny? | A. A potion or food. B. A place (mushroom ring). C. A spell | **A**, something you carry, now that it is anywhere |
-| 12 | How do you grow back? | A. By yourself, anywhere, always, at no cost. B. With an item. C. It wears off | **A**: B and C can lock you in a hole |
-| 13 | What may a tiny player do to big creatures? (with 5: do monsters notice you?) | A. Strike at full strength; whoever strikes is seen, the others leave you alone. B. Next to nothing, by the ratio of sizes. C. Full strength, never seen | **A**, then B once fights are built |
+| # | Question | What it is about |
+|---|---|---|
+| 18 | What else may a tiny player's spell do to a full-size creature? | Pushing, slowing, setting on fire: all, some or none |
+| 19 | A tiny player against a full-size player? | No harm, as with creatures, or as between players now |
+| 20 | What may summons do? | Those you call while tiny (refused at first), and those you called before you shrank |
+| 21 | May a tiny player harm the creatures that hunt them, such as pixies? | They are "full size but smaller", so by the author's words no: then you can only hide, flee or grow. Needed with the first such creature |
 
 **Later, each with its step.**
 
 | # | Question | Options | My pick |
 |---|---|---|---|
-| 6 | Do spells shrink with the caster? (step 5) | A. Always. B. Only against tiny things and in tiny places. C. Never | **A**: the wish was "all the systems scaling with the player size" |
+| 6 | Do spells shrink with the caster? (step 5) In reach and looks: that they do full-size creatures no harm is settled | A. Always. B. Only against tiny things and in tiny places. C. Never | **A**: the wish was "all the systems scaling with the player size" |
 | 7 | Which tiny blocks work first? (step 6) | A. Door, lamp, ladder, chest, lever. B. Also a bed and one workshop station | **A** |
 | 17 | May a big player break into a tiny place? (step 6) | A. Not into found ones; tiny chests open only for tiny hands. B. Yes | **A** |
 | 8 | Things while tiny? | A. The same bag, things look tiny. B. Big things must be carried by hand. C. Tiny items of their own | **A**, B as a later joy |
@@ -89,4 +93,4 @@ Two small scripts give the figures: [movement.js](movement.js) (the game's movem
 
 ## How Far to Trust This
 
-**[C]** read in code; **[P]** read on a page; **[W]** worked out; **[G]** a guess. "By a reader" means that a helper read it and it wasn't opened a second time. **Nothing was run in the game, and no mod was tried:** every "works" means "the code gives no reason why not". The game's code read is NeoForge 21.1.265; the pack runs 21.1.268. The feel, the shader and frame rates with real tiny blocks are open until something is built. Pages 1 to 6 were written before the choice of 2026-12-28; where they speak of places made for it or of the door, page 8 holds.
+**[C]** read in code; **[P]** read on a page; **[W]** worked out; **[G]** a guess. "By a reader" means that a helper read it and it wasn't opened a second time. **When these pages were written nothing had been run in the game, and no mod had been tried:** every "works" means "the code gives no reason why not". Step 1 has been seen in the game since ([what was played](../../../prototypes/truly-tiny/README.md)). The game's code read is NeoForge 21.1.265; the pack runs 21.1.268. The feel, the shader and frame rates with real tiny blocks are open until something is built. Pages 1 to 6 were written before the choice of 2026-12-28; where they speak of places made for it, of the door or of fights with full-size creatures, page 8 holds.

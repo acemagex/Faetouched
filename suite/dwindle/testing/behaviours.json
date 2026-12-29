@@ -1,0 +1,69 @@
+{
+  "behaviours": [
+    {
+      "name": "body-follows-its-size",
+      "says": "a small player's pace, jump, fall, step, reach, harm from falls and swimming follow their size, whoever set it",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
+    },
+    {
+      "name": "thrown-less",
+      "says": "a blow and a blast throw a small player no farther than their walk allows",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
+    },
+    {
+      "name": "numbers-change-at-once",
+      "says": "a number changed by command or in the file counts for everybody at once, and their own computers are told",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Settings.java"
+    },
+    {
+      "name": "grows-where-it-stands",
+      "says": "with room about them a player grows where they stand, or moved aside by less than their own half width",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "grows-where-there-was-room",
+      "says": "with no room here a player comes out at the newest place with room, else where they shrank, else where they would wake",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "never-through-a-wall",
+      "says": "nobody grows into a free place that they could not see",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/rules/Room.java"
+    },
+    {
+      "name": "far-land-is-looked-at-first",
+      "says": "a place in land that is not loaded is loaded before it counts as free",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/LevelGround.java"
+    },
+    {
+      "name": "off-the-boat-first",
+      "says": "nobody shrinks while riding, and whoever grows on a ride is off it afterwards and in no block",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "freed-when-others-enlarge",
+      "says": "a player whom Dwindle made small and something else enlarges is taken out of the blocks; one it never touched is left alone",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "small-after-joining",
+      "says": "who leaves small joins small, at the same spot, with the same places kept; if rock fills that spot by then, at one with room",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Small.java"
+    },
+    {
+      "name": "nothing-of-ours-in-the-attributes",
+      "says": "no number of Dwindle's is saved in a player's attributes, so without the mod everybody is as big and quick as ever",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
+    },
+    {
+      "name": "big-after-death",
+      "says": "who dies small wakes big with room about them, or small if the file says so",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "small-in-every-world",
+      "says": "who is small stays so through the Nether and back from the End, and grows there too, even if they may not leave",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    }
+  ]
+}

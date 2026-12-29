@@ -1,15 +1,15 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.29.0), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.30.0), the shared library beneath the systems suite."
 kind: router
 status: active
-updated: 2026-12-25
+updated: 2026-12-28
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.29.0`)
+# Heddle (`0.30.0`)
 
 Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"11"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
@@ -45,6 +45,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [stack-parts.md](stack-parts.md) | spec | `StackParts`: the named stacks an assembled stack is made of, read only |
 | [activities.md](activities.md) | spec | Player activity arbitration, priority bands, lifecycle rules, and player clock |
 | [claims.md](claims.md) | spec | Band-ordered `InputClaims` resolving button ownership across mods |
+| [body-size.md](body-size.md) | spec | `BodySize`: what a length, a pace or a push is for a small body |
 | [player-data.md](player-data.md) | spec | Persistent per-player data slots and private client sync |
 | [targets.md](targets.md) | spec | Pluggable target kinds (`block`, `block_blob`, `zone`, `entity`), anchors, and `target_number` |
 | [timed-input.md](timed-input.md) | spec | Beat-based timed input sessions, real-time judging, and server bounds |
@@ -66,4 +67,4 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [commands.md](commands.md) | reference | Server and client `/heddle` command reference |
 | [schemas.md](schemas.md) | reference | Embedded JSON Schemas (`META-INF/heddle/schemas/`) and doc markers |
 | [typings.md](typings.md) | reference | Embedded KubeJS TypeScript typings (`META-INF/heddle/typings/heddle.d.ts`) |
-| [testing.md](testing.md) | guide | 80 JUnit classes, suite mutants, bare server, Rule 8 world faults, `/heddle test` |
+| [testing.md](testing.md) | guide | 100 JUnit classes, suite mutants, bare server, Rule 8 world faults, `/heddle test` |
