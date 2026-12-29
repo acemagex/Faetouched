@@ -7,7 +7,15 @@ import dev.acemagex.dwindle.body.Settings;
 import dev.acemagex.dwindle.body.Sizes;
 import dev.acemagex.dwindle.body.Small;
 import dev.acemagex.dwindle.command.DwindleCommands;
+import dev.acemagex.dwindle.net.GrowMessage;
 import dev.acemagex.dwindle.net.NumbersMessage;
+import dev.acemagex.dwindle.tiny.Comforts;
+import dev.acemagex.dwindle.tiny.Harmless;
+import dev.acemagex.dwindle.tiny.Refused;
+import dev.acemagex.dwindle.tiny.Unnoticed;
+import dev.acemagex.dwindle.tiny.WayIn;
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.heddle.api.SmallBodies;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
@@ -26,8 +34,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 /**
- * Dwindle's entry on both sides: a player's body follows its size (docs/body.md), and shrinking and growing (docs/growing.md). The client
- * half, which is the camera, is {@code dev.acemagex.dwindle.client}.
+ * Dwindle's entry on both sides: a player's body follows its size (docs/body.md), shrinking and growing (docs/growing.md), and what is
+ * different for a tiny player (docs/tiny.md). The client half, which is the camera and a key, is {@code dev.acemagex.dwindle.client}.
  */
 @Mod(Dwindle.MOD_ID)
 public final class Dwindle {
@@ -40,6 +48,8 @@ public final class Dwindle {
         modBus.addListener(ModConfigEvent.Loading.class, e -> Settings.read(e.getConfig()));
         modBus.addListener(ModConfigEvent.Reloading.class, e -> Settings.read(e.getConfig()));
         modBus.addListener(RegisterPayloadHandlersEvent.class, NumbersMessage::register);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, GrowMessage::register);
+        modBus.addListener(RegisterHeddleEvent.class, e -> e.touchGuard(id("not_while_tiny"), Refused::touches));
         Small.ATTACHMENTS.register(modBus);
 
         final Sizes sizes = new Sizes();
@@ -48,8 +58,13 @@ public final class Dwindle {
         game.addListener(ServerStartingEvent.class, e -> Settings.take(e.getServer()));
         game.addListener(RegisterCommandsEvent.class, e -> DwindleCommands.register(e.getDispatcher()));
         game.addListener(PlayerTickEvent.Pre.class, e -> {
-            if (e.getEntity() instanceof ServerPlayer player) sizes.ticks(player);
-            else if (e.getEntity().isLocalPlayer()) Body.follow(e.getEntity());
+            if (e.getEntity() instanceof ServerPlayer player) {
+                sizes.ticks(player);
+                if (SmallBodies.tiny(player)) {
+                    Unnoticed.tick(player);
+                    Refused.letGo(player);
+                }
+            } else if (e.getEntity().isLocalPlayer()) Body.follow(e.getEntity());
         });
         game.addListener(LivingEvent.LivingJumpEvent.class, e -> Body.jumped(e.getEntity()));
         game.addListener(LivingKnockBackEvent.class, e -> e.setStrength((float) (e.getStrength() * Body.push(e.getEntity()))));
@@ -66,6 +81,11 @@ public final class Dwindle {
         game.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer player) sizes.stands(player);
         });
+        WayIn.register(modBus, game);
+        Unnoticed.register(game);
+        Harmless.register(game);
+        Refused.register(game);
+        Comforts.register(game);
         LOG.info("Dwindle {} loaded", container.getModInfo().getVersion());
     }
 

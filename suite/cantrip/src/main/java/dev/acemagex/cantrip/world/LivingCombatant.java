@@ -5,14 +5,18 @@ import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.data.Nature;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Combatant;
+import dev.acemagex.cantrip.engine.Model;
+import dev.acemagex.heddle.api.SmallBodies;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -91,7 +95,9 @@ record LivingCombatant(LivingEntity entity, World world) implements Combatant {
     public Taken receive(final ResourceLocation element, final int amount, final CastRecord record, final Vec3 impact) {
         final Defs.Element e = Cantrip.definitions().elements().get(element);
         if (e == null) return Taken.REFUSED;
-        final Entity caster = world.level.getEntity(record.caster());
+        final Entity owner = world.level.getEntity(record.caster());
+        // A summon that was called before its caster shrank strikes for itself: in the caster's name the blow would do nothing.
+        final Entity caster = SmallBodies.tiny(owner) ? world.battle.striking().map(world.level::getEntity).orElse(owner) : owner;
         final DamageSource source = new DamageSource(world.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, e.damageType())), null, caster, from(caster, impact));
         final World.Dealing d = new World.Dealing(source);
@@ -110,6 +116,21 @@ record LivingCombatant(LivingEntity entity, World world) implements Combatant {
      *  its own place (an area's centre). */
     private Vec3 from(final Entity caster, final Vec3 impact) {
         return caster != null && entity.getBoundingBox().inflate(1).contains(impact) ? caster.getEyePosition() : impact;
+    }
+
+    @Override
+    public boolean tiny() {
+        return SmallBodies.tiny(entity);
+    }
+
+    @Override
+    public void brushed(final UUID by, final Vec3 impact) {
+        if (world.level.getEntity(by) instanceof Player p) SmallBodies.brush(p, entity, from(p, impact));
+    }
+
+    @Override
+    public boolean harmedBy(final Model.MobEffectSpec effect) {
+        return BuiltInRegistries.MOB_EFFECT.getOptional(effect.effect()).filter(e -> e.getCategory() == MobEffectCategory.HARMFUL).isPresent();
     }
 
     /** As the game pushes: away from a point on the flat, less a creature's resistance to it; a strength below 0 pulls. */

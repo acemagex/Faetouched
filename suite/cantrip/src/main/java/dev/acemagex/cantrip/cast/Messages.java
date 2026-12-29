@@ -28,7 +28,7 @@ public final class Messages {
     /** What became of a press. {@code KEPT}: it waits its turn, and a second answer to the same press follows. {@code DROPPED}:
      *  a kept one was let go (its face pressed again, the staff put away). {@code CHANNEL}: a held spell has begun, and another
      *  answer follows: {@code CAST} for a wind-up that goes off, {@code ENDED} for whatever is over without a cast. */
-    public enum Answer { CAST, KEPT, DROPPED, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, NOT_ALLOWED, CLAIMED, NO_PLACE, TOO_MANY, CHANNEL, ENDED }
+    public enum Answer { CAST, KEPT, DROPPED, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, NOT_ALLOWED, CLAIMED, NO_PLACE, TOO_MANY, CHANNEL, ENDED, TOO_SMALL }
 
     static <E> E one(final E[] of, final int i) {
         if (i < 0 || i >= of.length) throw new DecoderException("Cantrip: no " + i + " of " + of.length);

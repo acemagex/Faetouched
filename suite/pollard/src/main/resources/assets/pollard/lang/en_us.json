@@ -22,6 +22,7 @@
   "pollard.carry.shoulder": "Sneak and right-click where you want to put it down",
   "pollard.carry.drag": "Walk to pull it along, and sneak and right-click the ground to let go",
   "pollard.carry.no_room": "There is no room for it here",
+  "pollard.carry.too_small": "You are too small to move a log",
   "pollard.log.sound": "Sound Felled Log",
   "pollard.log.clear": "Clear Felled Log",
   "entity.pollard.felled_log": "Felled Log",
