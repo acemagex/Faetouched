@@ -1,0 +1,21 @@
+{
+  "dwindle.size.normal": "of normal size",
+  "dwindle.size.other": "%s of normal size",
+  "dwindle.change.done": "%1$s is now %2$s",
+  "dwindle.change.moved": "%1$s is now %2$s, a step or two away: there was no room where they stood",
+  "dwindle.change.back": "%1$s is now %2$s, back where there was room for them",
+  "dwindle.change.already": "%1$s is %2$s already",
+  "dwindle.change.still_small": "Dwindle doesn't make %1$s small, but something else does: they are %2$s. /dwindle look says what",
+  "dwindle.change.riding": "%s is riding, and can't become small there",
+  "dwindle.change.sleeping": "%s is asleep, and can't become small in bed",
+  "dwindle.change.dead": "%s is dead",
+  "dwindle.change.spectator": "%s is a spectator, and has no body to make small",
+  "dwindle.try.head": "How a small body moves, reaches and sees, at a sixteenth:",
+  "dwindle.try.line": "%1$s %2$s (shipped %3$s, from %4$s to %5$s)",
+  "dwindle.try.stays": "%1$s %2$s (shipped %3$s)",
+  "dwindle.try.all_back": "Every number is as shipped again",
+  "dwindle.try.unknown": "There is no number %s: /dwindle try lists them",
+  "dwindle.try.refused": "%1$s must be from %2$s to %3$s",
+  "dwindle.pace.now": "Small players move at the %s pace now",
+  "dwindle.pace.unknown": "There is no pace %s: stately, brisk or quick"
+}

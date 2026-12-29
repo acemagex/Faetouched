@@ -1419,7 +1419,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1504,7 +1504,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-28",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -3783,10 +3783,10 @@
     "knowledge/technical/suite-bridges/suite-heddle.md": {
       "id": "knowledge/technical/suite-bridges/suite-heddle.md",
       "title": "Heddle (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Heddle (0.29.0), linking its canonical standalone docs under suite/heddle/docs/.",
+      "summary": "Faetouched pack integration notes for Heddle (0.30.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-28",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -4671,15 +4671,31 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.29.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.30.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-28",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
       ],
       "depends_on": [],
+      "relates_to": []
+    },
+    "suite/heddle/docs/body-size.md": {
+      "id": "suite/heddle/docs/body-size.md",
+      "title": "Heddle Body Size",
+      "summary": "BodySize: what a length, a pace or a push is for a body smaller than normal, worked out the same way on both sides.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-28",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/BodySize.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/architecture.md"
+      ],
       "relates_to": []
     },
     "suite/heddle/docs/chunk-holds.md": {
@@ -4836,10 +4852,10 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.29.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.30.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-28",
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
