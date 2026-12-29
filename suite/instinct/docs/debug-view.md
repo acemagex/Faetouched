@@ -3,7 +3,7 @@ title: Instinct's Debug View
 summary: See in the game what a creature thinks, senses and means to do, now or up to 30 seconds ago; each layer, the cost, and why it changes nothing.
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-29
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/core/show/**
   - suite/instinct/src/main/java/dev/acemagex/instinct/client/show/**
@@ -62,7 +62,7 @@ A creature that finds [its own way](way-finding-walk.md) shows it stretch by str
 
 Lines are solid in the open and faint through what is before them. Text is always in front. Where labels would lie over one another, those farther off move up. One that would have to go too far from its creature is cut to its first line, and then left out. All keep off the panel, and off the screen's upper right corner, where the pack has its minimap.
 
-**Search and Ground stay empty for a creature that goes by the game's way-finding,** as the pack's hounds do. Its Leshy and the test creature `walker` find their own.
+**Search and Ground stay empty for a creature that goes by the game's way-finding.** The pack's Leshy and hounds and the test creature `walker` find their own.
 
 ## Looking back
 

@@ -3,7 +3,7 @@ title: "Hunting Together: Packs, Turns & the Hound"
 summary: How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 kind: spec
 status: draft
-updated: 2026-12-28
+updated: 2026-12-29
 date: 2026-12-24
 depends_on:
   - knowledge/world/creatures/leshy-design.md
@@ -121,7 +121,7 @@ The tree still decides what each creature does; the group only answers its quest
 `faetouched:hound` is a working name. It says nothing of its lore: the Cù-sìth and the Cŵn Annwn are [candidates](../folklore/creatures-celtic-british.md), and the choice is the author's.
 
 - **Comes only to a Leshy's howl,** or by `/leshy hounds [count]` beside one, `/summon` and the test world; `/leshy alone` keeps a Leshy from howling. It never spawns naturally. Ordinary wolves don't change.
-- **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops.
+- **Placeholder numbers:** 20 health, 4 damage (two hearts), runs at 0.32 blocks a tick, a little faster than a player's sprint of 0.28. No drops. The bite's are under `numbers` in `minecraft/kubejs/data/faetouched/instinct/hound.tree.json`: the player no farther off than 1.4 blocks as the teeth shut (`bite_range`), or 1.9 from a spring (`spring_range`); also `bite_reach`, `bite_damage`, `bite_rest`. After a change run `node tools/lone-hound.js --write`.
 - **Its way** is [Instinct's own](../../../suite/instinct/docs/way-finding-walk.md), not the game's: `way` in `hound.body.json`. **The author's word, 2026-12-28:** "Yes, switch them". It goes [along the bottom of deep water](../../../suite/instinct/docs/way-finding-walk.md#along-the-bottom-of-deep-water) where that is shorter. Measured on 13 trips over the pack's land, two rounds each: it reaches 12, as by the game's way-finding, in 62 seconds and not 76, and one at the bottom of a pond in 10.4 and not 13.4. It goes into water with sheer banks too, and rises out over any bank no higher than the water. Where all are higher it can't get out: while it hunts it runs to and fro in there.
 - **In a group** it runs to its place, faces the player and springs from there. Whoever outruns it for 3 seconds, it runs straight at, and goes on with that once the Leshy's gore is over.
 - **Alone** it runs at a player it senses, bites as it runs past and circles before it comes again. Its bite shows itself 12 ticks before. Where it finds no room for that run (a small pond, a room of 3 by 3, a dead end), it runs about for 8 seconds, then goes up to them and bites from where it stands, shown as long before; after that whenever it has circled for 2 seconds, until it has room again (author call, 2026-12-28). It guards 48 blocks round where it was put down.
