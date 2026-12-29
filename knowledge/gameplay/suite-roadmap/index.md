@@ -3,7 +3,7 @@ title: Systems Suite Roadmap
 summary: Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.
 kind: router
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 covers:
   - suite/README.md
   - tools/suite.js
@@ -31,7 +31,7 @@ Pack-level roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, 
 
 ## Begun & Planned Mods, Roadmap Docs
 
-Begun, and in the game: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md), `instinct`, `helve`, `handandhearth`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md), `snag` and `gobo`. Not in it yet: [`dwindle`](../../../suite/dwindle/docs/index.md). `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Begun, and in the game: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md), `instinct`, `helve`, `handandhearth`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md), `snag`, `gobo` and [`dwindle`](../../../suite/dwindle/docs/index.md). `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|

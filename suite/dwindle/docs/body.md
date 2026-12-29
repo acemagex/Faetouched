@@ -3,7 +3,7 @@ title: "Dwindle: The Body"
 summary: "What follows from a small player's size: the numbers of taste and their limits, paces, pushes, the camera, and trying numbers while playing."
 kind: spec
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Num.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Numbers.java
@@ -70,6 +70,10 @@ NeoForge reads the file again when it changes, but sends it to players only as t
 | The hop out of water and lava | `LivingEntity.travel`: the push that lifts by `hop` |
 
 The last three are mixins on the client, since a player's own computer moves them. They act for whoever is small there, the server of a world played alone included.
+
+## What Stays as It Is
+
+Dwindle has no number for these, so a small player has them as at full size: health, the harm they deal and take (falls aside), how fast they strike, and how fast they mine. The hand is drawn as large as ever. A length that another mod adds in blocks stays that long, unless that mod asks [`BodySize`](../../heddle/docs/body-size.md).
 
 ## The Camera
 
