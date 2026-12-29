@@ -237,6 +237,19 @@ test('a write to knowledge/ counts only when it succeeded', () => {
   assert.strictEqual(s.rulesWrites, 1);
 });
 
+test('a file is read line by line: the same session, whatever the size of the parts', () => {
+  const text = transcript([human('Grüße, 木 and 🌿'), asst([{ type: 'text', text: 'Fée, done.' }])]);
+  const file = path.join(dir, 'lines.jsonl');
+  fs.writeFileSync(file, text);
+  const whole = JSON.stringify(sd.parseSession(text, 'l', 'Faetouched'));
+  assert.match(whole, /木 and 🌿/);
+  for (const part of [1, 3, 7, 64, 1 << 20]) {
+    assert.strictEqual(JSON.stringify(sd.parseSession(sd.fileLines(file, part), 'l', 'Faetouched')), whole, 'parts of ' + part);
+  }
+  fs.writeFileSync(file, 'a\n\nlast, with no newline');
+  assert.deepStrictEqual([...sd.fileLines(file, 4)], ['a', '', 'last, with no newline']);
+});
+
 test('unknown arguments fail', () => {
   assert.throws(() => sd.parseArgs(['--bogus']), /unknown argument/);
   assert.throws(() => sd.parseArgs(['frob']), /unknown command/);
