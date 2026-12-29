@@ -136,7 +136,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.5 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.1.0 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.29.1 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.30.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -178,7 +178,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Immersive Paintings | `immersive_paintings` | 0.8.3 | modrinth |
 | Immersive Portals for (Neo)Forge | `immersive_portals_core`, `q_misc_util`, `imm_ptl` | 6.0.7 | modrinth |
 | [InControl](../technical/mods/core-and-tooling/incontrol.md) | `incontrol` | 1.21-10.5.0 | modrinth |
-| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.26.1 | manual |
+| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.27.1 | manual |
 | Inventory Essentials | `inventoryessentials` | 21.1.20 | modrinth |
 | [Iris](../technical/mods/performance/iris.md) | `iris` | 1.8.14-beta.1+mc1.21.1 | modrinth |
 | Item Obliterator | `item_obliterator` | 2.3.0 | modrinth |

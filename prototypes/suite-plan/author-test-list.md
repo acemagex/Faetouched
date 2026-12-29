@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.29.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.26.1, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.29.1, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.29.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.27.1, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.17.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.7.1, Nock 0.6.0, Effluvia 0.0.1, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.30.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -143,13 +143,20 @@ Known: one that stood in your world before this version measures its land the fi
 
 ### VV. The Leshy finds its own way (Instinct)
 
-In creative, beside a house or a steep hill with open ground about it. Run `/leshy spawn`, then `/leshy alone`. With `/instinct show route` you see its way drawn.
+In creative, beside a house or a steep hill with open ground about it. Run `/leshy spawn`, then `/leshy alone`. Press F7 while you look at it to see its way as a blue line.
 
 1. Walk about 30 blocks off, so that the house or hill lies between you, and run `/leshy come`: it jogs and sprints round the corner in one line. It doesn't slow to a walk at the bend, run into the wall or look to and fro.
 2. Stand on a ledge three blocks high and run `/leshy come` again: it climbs up with its hands.
 3. Run `/leshy course`, which puts you in survival, 30 blocks up: it leaps the gap to you. Go up the steps behind you: it leaps up the ledge after you. `/leshy course off` takes it away.
 
-Known: right after a `/tp` it keeps to its old way for a moment. The hounds still find their way as before.
+### WW. The hounds find their own way (Instinct)
+
+In survival, on the bank of a pond or river at least three blocks deep. Run `/summon faetouched:hound`: it hunts you at once. Press F7 while you look at it to see its way as a blue line.
+
+1. Swim out to where it is deep: it runs in after you, sinks, and comes along the bottom. Stay there for half a minute: it doesn't drown.
+2. Get out and run round the corner of a house, a rock or a steep hill: it follows you round in one line. It doesn't run into the wall or stop at the bend.
+
+`/leshy remove` takes it away. Known: hounds don't swim up to you, they stay on the bottom. They sink slowly: about ten seconds for five blocks. Where every bank is higher than the water, they can't get out again.
 
 ### The Magic tab in the visualizer (B-234)
 

@@ -47,19 +47,22 @@ public final class Here {
     private final boolean[] odd;
     private final Floors.Column col = new Floors.Column();
 
-    /** For each way about: the highest ground on it, the ground at its end, the least room, and how deep the water is; {@code shut} where it cannot be gone at all. */
+    /** For each way about: the highest ground on it, the ground at its end, the least room, how deep the water is, and how high it stands at the end; {@code shut} where it cannot be gone at all. */
     final int[] over = new int[8];
     final int[] to = new int[8];
     final int[] room = new int[8];
     final int[] wet = new int[8];
+    private final int[] lake = new int[8];
     final boolean[] shut = new boolean[8];
     /** Whether that way it is still in what harms: only where it stands in it already. */
     private final boolean[] hurts = new boolean[8];
     private boolean harmed;
-    /** How high the water stands that it is in; whether it stands in any, and in some deeper than it wades. */
-    int sea;
+    /** How high the water stands that it is in, no higher than was read: {@link #surface}; whether it stands in any, and in some deeper than it wades. */
+    private int sea;
     boolean soaked;
     boolean sunk;
+    /** Whether it ever read farther down through water, or up in it, than about its box. */
+    boolean fathomed;
     /** What a tight place adds to each step out of it, as a share. */
     double tight;
     /** The ways about that have been gone, a bit each: where one is missing, going on foot is cut short. */
@@ -128,6 +131,15 @@ public final class Here {
                     sweep.wants = col.wants;
                     return false;
                 }
+                if (going.fathoms > 0 && col.top == Floors.NONE && !col.end && col.water >= py - going.drop) { // it falls into water there: on, down to the bottom
+                    sweep.looks++;
+                    fathomed = true;
+                    if (!land.column(px - back - 1 + j, pz - back - 1 + k, py + going.step, deep + going.fathoms, going.tall, null, col)) {
+                        sweep.wants = col.wants;
+                        return false;
+                    }
+                    if (col.bed - col.top > going.drop) col.top = Floors.NONE; // with more air under that water than it may fall
+                }
                 top[i] = col.top;
                 roof[i] = col.roof;
                 water[i] = col.water;
@@ -172,6 +184,7 @@ public final class Here {
             to[d] = sweep.y;
             room[d] = sweep.least;
             wet[d] = Math.max(0, sweep.water - sweep.y);
+            lake[d] = sweep.water;
             hurts[d] = sweep.harm;
             return;
         }
@@ -187,6 +200,7 @@ public final class Here {
         to[d] = ends;
         room[d] = low - high;
         wet[d] = Math.max(0, Math.max(deepAt - high, deepEnd - ends));
+        lake[d] = deepEnd;
         hurts[d] = badEnd > ends - 8;
         // out of what harms it may go through that, but never into it
         shut[d] = ends == Floors.NONE || low - high < going.low || !harmed && (bad > high - 8 || hurts[d]);
@@ -216,6 +230,31 @@ public final class Here {
         if (wet[d] <= going.wade || sweep.adrift || going.dives) return false;
         sweep.deeper = true;
         return true;
+    }
+
+    /** How far it falls through the air on a step down that way: one that goes along the bottom no farther than to the water. */
+    int falls(final int d) {
+        return over[d] - (going.fathoms > 0 ? Math.max(to[d], lake[d]) : to[d]);
+    }
+
+    /** How high the water stands that it is in: over what was read about its box too, a cube at a time. */
+    int surface() {
+        fathomed = true;
+        while (sea % Floors.CUBE == 0 && sea - y < Body.DEEP * Floors.BLOCK) {
+            int on = sea;
+            for (final int i : own) {
+                if (water[i] != sea) continue;
+                sweep.looks++;
+                if (!sweep.land.column(x - back - 1 + i % span, z - back - 1 + i / span, sea, 0, Floors.CUBE - 1, null, col)) {
+                    sweep.wants = col.wants;
+                    return sea;
+                }
+                if (col.water > sea && col.bed <= sea) on = Math.max(on, water[i] = col.water);
+            }
+            if (on == sea) break;
+            sea = on;
+        }
+        return sea;
     }
 
     /** A step on foot, one of the eight ways about. */

@@ -8803,13 +8803,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.29.1",
+        "version":  "1.30.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.29.1.jar",
+        "file":  "faetouched_fixes-1.30.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -11769,13 +11769,13 @@
         "mod_ids":  [
                         "instinct"
                     ],
-        "version":  "0.26.1",
+        "version":  "0.27.1",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "instinct-0.26.1.jar",
+        "file":  "instinct-0.27.1.jar",
         "description":  "How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. A wrong file is refused with its place and its cure, and a creature can be tried in text before it is met.",
         "authors":  "acemagex",
         "license":  "MIT",

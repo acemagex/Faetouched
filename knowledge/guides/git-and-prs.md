@@ -61,6 +61,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    - Always check CI results after pushing (`gh pr checks <pr#>` or `gh run list --limit 3`, `gh run view <id> --log-failed`).
    - The generated files (`llms.txt`, `knowledge/timeline.json`, `knowledge/world/map.json`, `knowledge/world/llms-pilot.txt`) say of each page only what stands in it, with no totals or backlinks, so two PRs conflict there only where both change the same entry or add neighbouring ones. CI doesn't start on a conflicting PR. Merge `origin/main` into the branch, then rebuild them instead of resolving by hand: `node tools/gen-docs-index.js --write` and `node tools/gen-knowledge-v2-map.js --write`.
    - **No need to do that just for the merge train:** a PR that GitHub calls conflicting only because of these four files can go on its list as it is; the train merges `main` in, rebuilds them and waits for the checks. Do it by hand if another file conflicts too, or if you need CI's answer sooner.
+   - **`knowledge/ideas.md` and `knowledge/log.md`** carry `merge=union` in `.gitattributes`, which only a merge on a computer obeys: GitHub calls two changes of one entry a conflict, and the merge here ends without one but keeps both versions. After such a merge, search the page for the entry and take the older version out (pull request 463, 2026-12-28).
 6. **Sync `main` and remove the worktree after merge:**
    Fast-forward `main` in the live Prism instance (`git pull --ff-only`), then remove the merged worktree:
    ```bash
