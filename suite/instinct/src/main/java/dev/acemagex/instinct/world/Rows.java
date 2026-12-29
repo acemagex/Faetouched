@@ -37,6 +37,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
@@ -57,6 +58,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -119,6 +121,8 @@ final class Rows {
         rows.put("closing", this::closing);
         rows.put("chase", this::chase);
         rows.put("hit", this::hit);
+        rows.put("bite-pond", this::bitePond);
+        rows.put("bite-room", this::biteRoom);
         rows.put("hit-not", this::hitNot);
         rows.put("crowd", this::crowd);
         rows.put("pack-first", this::packFirst);
@@ -1870,6 +1874,80 @@ final class Rows {
             check(golem[0].onGround() && Math.abs(golem[0].getY() - Y - 1) < 0.01, () -> "it was carried over the edge: " + plot.say());
             check(golem[0].getX() - plot.at(0).x > 13.5, () -> "it stopped long before the edge: " + plot.say());
         });
+    }
+
+    /** In a pond that gives it no room for the run its bite needs, it bites from where it stands. */
+    private void bitePond(final Script s) {
+        final Mob[] fox = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] last = new int[2];
+        cornered(s, fox, p, true);
+        for (int i = 0; i < 3; i++) biteStanding(s, fox, p, last, null);
+    }
+
+    /** And in a room of three by three; there one who steps aside as it opens its jaws is not hurt. */
+    private void biteRoom(final Script s) {
+        final Mob[] fox = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] last = new int[2];
+        cornered(s, fox, p, false);
+        for (int i = 0; i < 2; i++) biteStanding(s, fox, p, last, null);
+        biteStanding(s, fox, p, last, s.plot.at(10.5));
+    }
+
+    /** A player at the bottom of a pond of 6 by 5 blocks, 5 deep, or in a closed room of 3 by 3, and one that hunts them by a hound's rules. */
+    private void cornered(final Script s, final Mob[] fox, final StandIn[] p, final boolean pond) {
+        final Plot plot = s.plot;
+        s.run(() -> {
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(5, 1, 0), plot.origin.offset(18, 5, 8))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            final BlockPos to = pond ? plot.origin.offset(14, 5, 6) : plot.origin.offset(11, 3, 5);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(9, 1, pond ? 2 : 3), to)) plot.level.setBlock(b, (pond ? Blocks.WATER : Blocks.AIR).defaultBlockState(), 2);
+            p[0] = plot.join("cornered", pond ? 12 : 10.5);
+        }).after(SPARED, () -> fox[0] = plot.put(EntityType.FOX, pond ? 9.6 : 9.45, m -> {
+            m.getAttribute(Attributes.SCALE).setBaseValue(0.8 / 0.6);
+            m.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1);
+        }));
+    }
+
+    /** Its next bite: from where it stands, no sooner than it rests, shown before it lands; and it hurts whoever does not step aside. */
+    private void biteStanding(final Script s, final Mob[] fox, final StandIn[] p, final int[] last, @Nullable final Vec3 round) {
+        final Vec3[] at = new Vec3[2]; // where they are, and a tick of their step aside
+        final BooleanSupplier stays = () -> { // where they are, whatever pushes them, and with all their breath
+            if (at[0] == null) at[0] = p[0].player.position();
+            p[0].player.teleportTo(at[0].x, at[0].y, at[0].z);
+            p[0].player.setAirSupply(p[0].player.getMaxAirSupply());
+            fox[0].setAirSupply(fox[0].getMaxAirSupply());
+            return true;
+        };
+        s.when("it to bite from where it stands", 400, () -> stays.getAsBoolean() && state(fox[0]).equals("bite_standing"), () -> {
+            final int now = life(fox[0]).age;
+            check(last[0] == 0 || now - last[0] >= 60, () -> "it bit again " + (now - last[0]) + " ticks after it began the last one");
+            last[0] = now;
+            p[0].player.setHealth(p[0].player.getMaxHealth());
+        }).when("its bite to be over", 30, () -> {
+            stays.getAsBoolean();
+            if (round != null && life(fox[0]).clipAge() >= 5) {
+                if (at[1] == null) at[1] = aside(fox[0], at[0].subtract(round));
+                final Vec3 on = at[0].add(at[1]);
+                at[0] = new Vec3(Mth.clamp(on.x, round.x - 1.2, round.x + 1.2), on.y, Mth.clamp(on.z, round.z - 1.2, round.z + 1.2));
+            }
+            if (last[1] < last[0] && p[0].player.getHealth() < p[0].player.getMaxHealth()) last[1] = life(fox[0]).age;
+            return !state(fox[0]).equals("bite_standing");
+        }, () -> {
+            if (round != null) {
+                check(last[1] < last[0], () -> "it hurt them though they stepped aside: " + s.plot.say());
+            } else {
+                check(last[1] > last[0], () -> "it did not hurt them: " + s.plot.say());
+                check(last[1] - last[0] >= 11, () -> "it hurt them " + (last[1] - last[0]) + " ticks after it opened its jaws");
+            }
+        });
+    }
+
+    /** A tick of a walk to the side of it, to where a room has more room for one who stands so far from its middle. */
+    private static Vec3 aside(final Mob from, final Vec3 off) {
+        final double yaw = Math.toRadians(from.getYRot());
+        final Vec3 step = new Vec3(Math.cos(yaw) * 0.2, 0, Math.sin(yaw) * 0.2);
+        return off.dot(step) > 0 ? step.reverse() : step;
     }
 
     /** A creature with a hand and a player before it, who can be hurt by now. */

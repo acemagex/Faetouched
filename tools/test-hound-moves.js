@@ -37,6 +37,11 @@ function faults(body, clips, numbers) {
   say(numbers.bite_notice.value === marks.snap, `the tree's bite_notice is ${numbers.bite_notice.value}, and its teeth shut at tick ${marks.snap}`);
   say(numbers.spring.value === body.clips.bite.carries, `the tree's spring is ${numbers.spring.value}, and its bite carries ${body.clips.bite.carries} blocks a tick`);
   say(body.clips.bite.carries === body.paces.run, 'a bite keeps the pace it comes out of');
+  // from standing: the same warning and the same teeth, on legs that stand
+  const stands = body.clips.bite_standing, still = clips['animation.hound.bite_standing'];
+  say(stands.ticks === body.clips.bite.ticks && JSON.stringify(stands.marks) === JSON.stringify(marks), 'the bite from standing has other moments than the bite: its group reckons with the one');
+  say(!stands.carries, 'the bite from standing carries it on, past whoever stands before it');
+  say(['jaw', 'head', 'body'].every((b) => JSON.stringify(still.bones[b]) === JSON.stringify(bite.bones[b])) && !Object.keys(still.bones).some((b) => b.startsWith('leg_')), 'the bite from standing does not show itself as the bite does, on legs that stand');
   say(body.boxes.standing[0] === wide && body.boxes.standing[1] === high, `it is ${wide} wide and ${high} high`);
   say(body.front[0] === 0 && body.front[1] === half, `seen from before it, its model is ${half} blocks to either side`);
   say(walks < body.paces.walk && body.paces.walk < runs && runs < body.paces.run, 'at one of its paces it shows the legs of another');
@@ -52,14 +57,16 @@ console.log("  PASS: the hound's body file says the lengths, moments, paces, box
 const spoils = {
   'a clip of another length': (b) => { b.clips.howl.ticks--; },
   'a clip that is not there': (b) => { b.clips.pounce = { ticks: 4, marks: {} }; },
-  'jaws that shut later': (b, f) => { f.bite_notice.value = ++b.clips.bite.marks.snap; },
-  'jaws that shut sooner': (b, f) => { f.bite_notice.value = --b.clips.bite.marks.snap; },
-  'a snap that ends too soon': (b) => { b.clips.bite.marks.snap_end = 12; },
-  'a snap that ends too late': (b) => { b.clips.bite.marks.snap_end = 16; },
+  'jaws that shut later': (b, f) => { f.bite_notice.value = b.clips.bite_standing.marks.snap = ++b.clips.bite.marks.snap; },
+  'jaws that shut sooner': (b, f) => { f.bite_notice.value = b.clips.bite_standing.marks.snap = --b.clips.bite.marks.snap; },
+  'a snap that ends too soon': (b) => { b.clips.bite.marks.snap_end = b.clips.bite_standing.marks.snap_end = 12; },
+  'a snap that ends too late': (b) => { b.clips.bite.marks.snap_end = b.clips.bite_standing.marks.snap_end = 16; },
   'a mark past the end': (b) => { b.clips.howl.marks.high = b.clips.howl.ticks + 1; },
   'a bite at another pace': (b, f) => { f.spring.value = b.clips.bite.carries = 0.2; },
   'a tree that reckons with other teeth': (b, f) => { f.bite_notice.value++; },
   'a tree that springs otherwise': (b, f) => { f.spring.value = 0.3; },
+  'a standing bite that shuts sooner': (b) => { b.clips.bite_standing.marks.snap--; },
+  'a standing bite that carries': (b) => { b.clips.bite_standing.carries = 0.32; },
   'another box': (b) => { b.boxes.standing[1] = 1; },
   'a wider model': (b) => { b.front[1] = 0.1; },
   'a run that shows a walk': (b, f) => { b.paces.run = f.spring.value = b.clips.bite.carries = 0.19; },

@@ -121,4 +121,4 @@ Meant to stay under 0.03 ms of a tick for a common creature and 0.3 ms for a bos
 
 ## Tests
 
-`-Dinstinct.test=true` adds the test creatures' files and `/instinct test <row>`. `testing/rows.json` runs every row on a bare server; `testing/world-faults.json` holds a fault for each behaviour, which its row must catch (`node tools/suite.js world-faults --bare --only <name>`).
+`-Dinstinct.test=true` adds the test creatures' files and `/instinct test <row>`. The fox among them hunts by a copy of the rules of the pack's hound: `node tools/lone-hound.js --write` makes it again after a change to those, and `verify.js` refuses an older one. `testing/rows.json` runs every row on a bare server; `testing/world-faults.json` holds a fault for each behaviour, which its row must catch (`node tools/suite.js world-faults --bare --only <name>`).
