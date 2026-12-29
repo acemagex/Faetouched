@@ -1,21 +1,27 @@
 ---
 title: "Faetouched Fixes: Small Players"
-summary: "Iris' shaders and Amendments' swimming for players of a small size: 2 fixes that ask for the size and know no mod that sets it."
+summary: "Shaders and swimming for small players, and five fixes that keep jumps, ladders, gliders and building tools from them. All ask for the size alone."
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/iris/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/iris/**
   - fixes/src/main/java/net/faetouched/fixes/fix/amendments/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/amendments/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/small/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/walljump/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/betterclimbing/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/hangglider/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuilding/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/**
 depends_on:
   - fixes/docs/architecture.md
 ---
 
 # Small Players
 
-Some mods write down lengths that only fit a body of 1.8 blocks. Both fixes read the size, or what follows from it, where the game keeps it. For a player of normal size or larger every number stays exactly what it was.
+Some mods write down lengths that only fit a body of 1.8 blocks. The fixes read the size, or what follows from it, where the game keeps it. Two make such a mod work for a small player; the others keep it from them until somebody makes it fit. For a player of normal size or larger every number stays exactly what it was.
 
 ## `iris_near_distance` (client)
 
@@ -33,8 +39,25 @@ Some mods write down lengths that only fit a body of 1.8 blocks. Both fixes read
 - **Why not the config:** switching the two options off changes swimming for everybody.
 - **Remove when:** Amendments measures by the body's size.
 
+## Not for a player of a quarter or smaller
+
+Each of these pushes a player by a fixed amount, or builds at full reach with full blocks. A wall jump of 0.55 lifts one of a sixteenth with a quarter of the gravity nearly 6 blocks. `TooSmall` holds the limit: a scale of 0.25 or less. A larger player sees no difference.
+
+| Fix | Target | What it does |
+|---|---|---|
+| `walljump_small_players` (client) | `walljump 1.21.1-1.3.8-neoforge` | No wall jump, no double jump, no boost while sprinting or gliding: `WallJumpLogic`, `DoubleJumpLogic` and `SpeedBoostLogic` end before they begin |
+| `better_climbing_small_players` (client) | `better_climbing 4` | On a ladder at most the game's own 0.2 blocks a tick up and 0.15 down, taken after `LivingEntity.travel` has asked what Better Climbing changed |
+| `hangglider_small_players` (both sides) | `hangglider 21.1.0` | `PlayerGlidingHelper.isAllowedToGlide` says no, so a glider that is open carries nobody |
+| `effortless_building_small_players` (both sides) | `effortlessbuilding 4.2` | `PacketHandler` builds, breaks, undoes and redoes nothing |
+| `building_expanded_small_players` (both sides) | `effortlessbuildingexpanded 7.1.1` | The same, in `ServerBlockPlacer.acquireRequest`, which every request passes |
+
+The two building mods set blocks without asking NeoForge's events, so no other mod can refuse them. Their fixes say "You are too small for that" over the hotbar. The rest is silent, since a jump that doesn't come needs no words.
+
+- **Remove when:** the mods measure by the body's size.
+
 ## Checked
 
-- **Unit tests:** `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
+- **Unit tests:** `TooSmallTest` (the limit, and the speeds on a ladder), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
 - **In a small hidden client** (2026-12-28, a player of a sixteenth, Complementary Reimagined): at views of 70 and 110 the shaders are told the picture's own distance, and no wall, floor or ceiling is seen through. The player rests at a pool's surface with the eyes above the water, without bobbing, and climbs out over the rim.
+- **The five refusals:** their targets were read in the jars; [Development](development.md) says how a start shows that each is applied. Nobody has played them yet.
 - **Not played without the fixes:** the problem with Amendments was read in its bytecode, not met.

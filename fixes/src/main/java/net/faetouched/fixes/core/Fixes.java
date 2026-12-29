@@ -394,6 +394,46 @@ public final class Fixes {
             "Amendments' rules for swimming measure a small player by their own size, so they float with their head out and "
                     + "can climb out of water (it asked for 0.3 blocks of water, more than they are tall)");
 
+    /** The mod decides all of this on the computer of whoever jumps. */
+    public static final Fix WALLJUMP_SMALL_PLAYERS = new Fix(
+            "walljump_small_players",
+            Fix.Side.CLIENT,
+            Map.of("walljump", List.of("1.21.1-1.3.8-neoforge")),
+            List.of("walljump.WallJumpLogicMixin", "walljump.DoubleJumpLogicMixin", "walljump.SpeedBoostLogicMixin"),
+            "No wall jump, double jump or boost for a player of a quarter or smaller, whom its fixed push throws many times their height");
+
+    /** Better Climbing changes the climbing of the player at this computer alone. */
+    public static final Fix BETTER_CLIMBING_SMALL_PLAYERS = new Fix(
+            "better_climbing_small_players",
+            Fix.Side.CLIENT,
+            Map.of("better_climbing", List.of("4")),
+            List.of("betterclimbing.TravelMixin"),
+            "A player of a quarter or smaller climbs at the game's own speed instead of Better Climbing's");
+
+    /** Both sides: the glide is counted on the server and moved by the client. */
+    public static final Fix HANGGLIDER_SMALL_PLAYERS = new Fix(
+            "hangglider_small_players",
+            Fix.Side.BOTH,
+            Map.of("hangglider", List.of("21.1.0")),
+            List.of("hangglider.PlayerGlidingHelperMixin"),
+            "A hang glider does not carry a player of a quarter or smaller, for whom its speeds are not made");
+
+    /** The server alone builds; in a game for one it runs beside the client. */
+    public static final Fix EFFORTLESS_BUILDING_SMALL_PLAYERS = new Fix(
+            "effortless_building_small_players",
+            Fix.Side.BOTH,
+            Map.of("effortlessbuilding", List.of("4.2")),
+            List.of("effortlessbuilding.PacketHandlerMixin"),
+            "Effortless Building builds and takes nothing for a player of a quarter or smaller (it asks no event, so nothing else can refuse it)");
+
+    /** As with Effortless Building, in the one place that every request passes. */
+    public static final Fix BUILDING_EXPANDED_SMALL_PLAYERS = new Fix(
+            "building_expanded_small_players",
+            Fix.Side.BOTH,
+            Map.of("effortlessbuildingexpanded", List.of("7.1.1")),
+            List.of("effortlessbuildingexpanded.ServerBlockPlacerMixin"),
+            "Effortless Building Expanded builds and takes nothing for a player of a quarter or smaller");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
@@ -403,6 +443,8 @@ public final class Fixes {
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS,
+            WALLJUMP_SMALL_PLAYERS, BETTER_CLIMBING_SMALL_PLAYERS, HANGGLIDER_SMALL_PLAYERS,
+            EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
             IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS, IMMERSIVE_PORTALS_PHOTON);
