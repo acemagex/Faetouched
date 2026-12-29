@@ -71,6 +71,7 @@ public final class Scene {
         views(true);
         d.client(() -> Driver.shaders(false));
         outside(outside);
+        lift();
     }
 
     private void outside(final Outside outside) {
@@ -80,7 +81,6 @@ public final class Scene {
         d.client(() -> Driver.shaders(false));
         d.ticks(60);
         outside.hills(false);
-        lift();
     }
 
     // ---- the stage --------------------------------------------------------------------------------------------------

@@ -6,7 +6,7 @@
 //   --mods <folder>         the folder that holds suite/, where Dwindle and Heddle are built (default: this checkout)
 //   --lift                  only the lift, tick by tick (about a minute)
 //   --among                 only step 2: what is refused, with the real keys, and the key that grows one back (about a minute)
-//   --outside               only the far hills and the ride on the lift
+//   --outside               only the far hills (about two minutes)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //
 // The client needs a turn of the whole computer:

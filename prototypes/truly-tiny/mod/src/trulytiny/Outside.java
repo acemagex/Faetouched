@@ -81,7 +81,7 @@ final class Outside {
 
     /** From the top of one block, at the pack's own view distance: as a big one, then small three times, twice of them with the game's own beginning. */
     void hills(final boolean shaders) {
-        d.client(() -> mc.options.renderDistance().set(16));
+        view(16);
         for (final int view : new int[] {70, 110}) {
             d.client(() -> mc.options.fov().set(view));
             scene.tiny(false);
@@ -109,11 +109,17 @@ final class Outside {
                 Driver.say(o);
             });
         }
-        d.client(() -> {
-            mc.options.fov().set(70);
-            mc.options.renderDistance().set(6);
-        });
+        d.client(() -> mc.options.fov().set(70));
+        view(6);
         d.ticks(40);
+    }
+
+    /** The server sends no more land than the client last asked for, which the game does as one closes the options. */
+    private void view(final int chunks) {
+        d.client(() -> {
+            mc.options.renderDistance().set(chunks);
+            mc.options.broadcastOptions();
+        });
     }
 
     private void shot(final String what, final int view, final boolean shaders, final int keep) {

@@ -31,12 +31,11 @@ function lift(say, look, of) {
   }
 }
 
-/** Only the far hills and the ride on the lift. */
+/** Only the far hills. */
 function judgeOutside(all) {
   const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
   const of = (part, want = {}) => all.filter((o) => o.part === part && Object.entries(want).every(([k, v]) => o[k] === v));
   hills(say, of);
-  lift(say, (name, row) => out.push({ kind: 'LOOK', name, row: JSON.stringify(row) || 'missing' }), of);
   say(of('over').length === 1, 'the scene was played to its end', of('over')[0]);
   return out;
 }

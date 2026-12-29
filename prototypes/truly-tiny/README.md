@@ -21,7 +21,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 
 **`--lift` plays only the lift,** a minute and a half: set down on it as it moves, then standing on it as it starts, stops, goes up and turns, tiny and full-size, with every tick written down.
 
-**`--outside` plays only the far hills and the ride on the lift.**
+**`--outside` plays only the far hills,** about two minutes.
 
 **`--among` plays step 2 alone,** about three minutes, with the real keys in survival: digging, placing, a bow, aiming past grass, a wall jump and a glider, first at full size and then after the draught; the key that grows one back in a covered hole; and dying tiny, waking big and emptying the grave.
 
