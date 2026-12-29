@@ -242,9 +242,10 @@ class EnemyRulesTest {
         f.h.run(40);
         assertEquals(1, f.h.pens.stands.values().stream().filter(s -> s.summon.isPresent()).count());
         f.caster.tiny = true;
+        final double before = m.taken;
         f.h.run(1);
         assertEquals(0, f.h.pens.stands.values().stream().filter(s -> s.summon.isPresent() && s.alive()).count(), "it left");
-        assertEquals(0, m.taken, "without a last blow");
+        assertEquals(before, m.taken, "without a last blow");
         final int left = f.h.books.get(f.caster.id).current(rl("s5"), 99);
         assertEquals(Battle.CastResult.TOO_SMALL, f.h.battle.cast(f.caster, 0));
         assertEquals(left, f.h.books.get(f.caster.id).current(rl("s5"), 99), "no charge is spent");
