@@ -17,7 +17,7 @@ public final class Describe {
 
     /** Four places, and none that say nothing. */
     static String number(final double value) {
-        final BigDecimal rounded = BigDecimal.valueOf(value).setScale(4, RoundingMode.HALF_UP).stripTrailingZeros();
+        final BigDecimal rounded = BigDecimal.valueOf(value).setScale(5, RoundingMode.HALF_UP).stripTrailingZeros();
         return rounded.toPlainString();
     }
 

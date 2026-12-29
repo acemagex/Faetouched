@@ -37,10 +37,15 @@ final class Scene {
     final MinecraftServer server;
     final ServerLevel level;
     final String row;
+    /** What {@code /dwindle} makes of a player, as shipped. */
+    static final double TINY = 0.03125;
+
     /** The first block above the floor, where a row's player begins. */
     final BlockPos at;
     /** The row's player. */
     StandIn who;
+    /** Others who play in it. */
+    private final List<StandIn> more = new ArrayList<>();
     private boolean over;
 
     Scene(final MinecraftServer server, final String row, final int slot) {
@@ -55,7 +60,10 @@ final class Scene {
 
     static void tick(final MinecraftServer server) {
         final long now = server.overworld().getGameTime();
-        for (final Scene s : List.copyOf(PLAYING)) s.guard(s.who::tick);
+        for (final Scene s : List.copyOf(PLAYING)) s.guard(() -> {
+            s.who.tick();
+            s.more.forEach(StandIn::tick);
+        });
         for (final Pending p : List.copyOf(PENDING)) {
             if (now < p.at()) continue;
             PENDING.remove(p);
@@ -99,6 +107,7 @@ final class Scene {
         PLAYING.remove(this);
         LOG.info("[dwindle-test] {} {}", row, line);
         if (who != null) who.leave();
+        more.forEach(StandIn::leave);
     }
 
     void fail(final String why) {
@@ -148,6 +157,12 @@ final class Scene {
         return who.player();
     }
 
+    /** Another player joins the row. */
+    StandIn joinsToo(final String name) {
+        more.add(StandIn.join(server, name));
+        return more.getLast();
+    }
+
     /** Puts the player somewhere, with the feet on the ground. */
     void stands(final ServerLevel in, final Vec3 feet) {
         who.player().teleportTo(in, feet.x, feet.y, feet.z, 0, 0);
@@ -165,7 +180,7 @@ final class Scene {
     /** Small, and at this place. */
     void smallAt(final ServerLevel in, final Vec3 feet) {
         check(types("dwindle @") == 1, "the command makes them small");
-        near(who.player().getScale(), 0.0625, 1e-6, "the size");
+        near(who.player().getScale(), TINY, 1e-6, "the size");
         stands(in, feet);
     }
 

@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -17,14 +18,18 @@ import org.junit.jupiter.api.Test;
 class LangTest {
 
     private static final Pattern KEY = Pattern.compile("translatable\\(\"(dwindle[.][a-z_.]+)\"");
+    /** A key of the keyboard and its heading, and an item by the name it is registered under. */
+    private static final Pattern KEYBOARD = Pattern.compile("\"(key[.](?:categories[.])?dwindle[a-z_.]*)\"");
+    private static final Pattern ITEM = Pattern.compile("registerItem\\(\"([a-z_]+)\"");
 
     @Test
     void everyTextHasItsWords() throws IOException {
         final Set<String> asked = new TreeSet<>();
         try (Stream<Path> sources = Files.walk(Path.of(System.getProperty("dwindle.sources")))) {
             for (final Path f : sources.filter(p -> p.toString().endsWith(".java")).toList()) {
-                final Matcher m = KEY.matcher(Files.readString(f));
-                while (m.find()) asked.add(m.group(1));
+                final String code = Files.readString(f);
+                for (final Pattern p : List.of(KEY, KEYBOARD)) for (final Matcher m = p.matcher(code); m.find(); ) asked.add(m.group(1));
+                for (final Matcher m = ITEM.matcher(code); m.find(); ) asked.add("item.dwindle." + m.group(1));
             }
         }
         final Path words = Path.of(System.getProperty("dwindle.assets"), "lang/en_us.json");

@@ -245,7 +245,7 @@ public final class Life {
         if (!roofed() && land().unread() > 0) land.more(new Bare(level()));
         if (age % SELDOM == 0) {
             for (final ServerPlayer p : level().players()) {
-                if (!Senses.fair(p) || !inArea(p.position())) continue;
+                if (!Senses.fair(mob, p) || !inArea(p.position())) continue;
                 visited = age;
                 break;
             }

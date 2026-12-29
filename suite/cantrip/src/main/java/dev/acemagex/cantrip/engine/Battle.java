@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Battle {
 
-    public enum CastResult { CAST, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, DEAD, NOT_ALLOWED }
+    public enum CastResult { CAST, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, DEAD, NOT_ALLOWED, TOO_SMALL }
 
     public enum SummonLoss { KILLED, EXPIRED, DISMISSED }
 
@@ -392,6 +392,7 @@ public final class Battle {
         final Optional<ResolvedSpell> r = resolve(caster.id(), slot);
         if (r.isEmpty()) return new Ready(CastResult.NO_SPELL, 0, r);
         if (silenced(caster.id())) return new Ready(CastResult.SILENCED, 0, r);
+        if (tinyPlayer(caster) && r.get().cast().has(SUMMON)) return new Ready(CastResult.TOO_SMALL, 0, r);
         final Tempo tempo = casters.tempo(caster.id());
         final long t = clocks.of(caster.id()).now();
         if (tempo.recovering(t)) return new Ready(CastResult.RECOVERY, (int) (tempo.recoveryUntil() - t), r);
@@ -544,6 +545,21 @@ public final class Battle {
         return (touched == null || now() - touched[1] > PEACE_WINDOW) && (swung == null || now() - swung > PEACE_WINDOW);
     }
 
+    // ---- a tiny caster (docs/playable-core.md, "Cast While Tiny") ---------------------------------------------------------
+
+    private static final ResourceLocation SUMMON = ResourceLocation.fromNamespaceAndPath("cantrip", "summon");
+
+    private static boolean tinyPlayer(final Combatant c) {
+        return c.isPlayer() && c.tiny();
+    }
+
+    /** Whether they are too large for this chain, friend or foe: a tiny player's, and their own body isn't tiny. Counted when so. */
+    private boolean unreached(final CastRecord chain, final Combatant on) {
+        if (on.tiny() || arena.get(chain.caster()).filter(Battle::tinyPlayer).isEmpty()) return false;
+        instruments.drop(Instruments.Drop.TOO_LARGE);
+        return true;
+    }
+
     // ---- the damage function [contract 2.4; sketch 6.2] -----------------------------------------------------------------
 
     private void hit(final Hit h, final Set<UUID> visited) {
@@ -554,6 +570,11 @@ public final class Battle {
         // 1. Spared.
         if (target.spared() || target.id().equals(h.record().caster()) && !h.hitsCaster()) {
             instruments.drop(Instruments.Drop.SPARED);
+            return;
+        }
+        // 1b. Too large for it: no more of the hit than what they feel, and nobody's trigger hears of it.
+        if (unreached(h.record(), target)) {
+            if (!h.record().marks().periodic()) target.brushed(h.record().caster(), h.impact().orElse(target.position()));
             return;
         }
         // 2. The ledger: once per window per key; a cap per target per tick for each caster, so friends do not cancel each
@@ -1279,6 +1300,7 @@ public final class Battle {
         if (d == null || !c.alive()) return false;
         final CastRecord record = running.map(r -> r.deeper(id())).orElseGet(() -> CastRecord.reactive(id(), source.orElse(c.id())));
         if (record.depth() > s().maxDepth()) return refuse(record.caster(), Instruments.Drop.DEPTH);
+        if (unreached(record, c)) return false;
         if (!d.groups().isEmpty() && c.spared()) {
             instruments.drop(Instruments.Drop.SPARED);
             return false;
@@ -1505,6 +1527,8 @@ public final class Battle {
             if (now >= e.getValue().endsAt) {
                 summonLost(e.getKey(), SummonLoss.EXPIRED, Optional.empty());
                 arena.unsummon(e.getKey());
+            } else if (arena.get(e.getValue().owner).filter(Battle::tinyPlayer).isPresent()) {
+                dismiss(e.getKey());                                                      // nobody hides unnoticed while they fight on
             }
         }
         for (final UUID caster : List.copyOf(knownCasters)) recharge(caster);                  // a charges event may send one away
@@ -1864,6 +1888,7 @@ public final class Battle {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
+            if (unreached(record, who.get())) return;
             if (!d.groups().isEmpty() && heldOrClear(t, d.groups())) {
                 instruments.drop(Instruments.Drop.CONTROL);                               // the rest of the spell still lands
                 return;
@@ -1879,13 +1904,13 @@ public final class Battle {
                 instruments.drop(Instruments.Drop.SPARED);
                 return;
             }
-            Battle.this.removeStatus(t, status);
+            if (!unreached(record, who.get())) Battle.this.removeStatus(t, status);
         }
 
         @Override
         public void ward(final UUID t, final int wards, final OptionalInt upTo) {
             final Optional<Combatant> who = arena.get(t).filter(Combatant::alive);
-            if (who.isEmpty()) return;
+            if (who.isEmpty() || unreached(record, who.get())) return;
             final int given = statuses.addWards(t, wards, upTo);
             if (given > 0) fire(new Event(Model.EventKind.WARDED, record, Optional.of(record.caster()), Optional.of(t), Optional.of(who.get().position()), Optional.empty(),
                     Event.Fields.NONE.stacks(given)));
@@ -1898,7 +1923,7 @@ public final class Battle {
             // (Whole stats, the heal stat among them, always round up; the setting does not touch them.)
             final long whole = s().rounding().whole(amount);
             if (whole <= 0) return;
-            arena.get(t).filter(Combatant::alive).ifPresent(c -> Battle.this.heal(c, whole, record, Optional.of(record.caster()), Optional.empty(), Event.Fields.NONE.why("piece")));
+            arena.get(t).filter(Combatant::alive).filter(c -> !unreached(record, c)).ifPresent(c -> Battle.this.heal(c, whole, record, Optional.of(record.caster()), Optional.empty(), Event.Fields.NONE.why("piece")));
         }
 
         @Override
@@ -1917,7 +1942,7 @@ public final class Battle {
 
         @Override
         public void outcome(final Outcome o, final UUID subject) {
-            arena.get(subject).ifPresent(c -> run(o, c, record));
+            arena.get(subject).filter(c -> !unreached(record, c)).ifPresent(c -> run(o, c, record));
         }
 
         @Override
@@ -2049,6 +2074,10 @@ public final class Battle {
                 return;
             }
             final UUID owner = record.caster();
+            if (arena.get(owner).filter(Battle::tinyPlayer).isPresent()) {
+                refuse(owner, Instruments.Drop.TOO_SMALL);
+                return;
+            }
             final int most = maxActive.orElse(Integer.MAX_VALUE);
             // One more than may stand is refused below. More tries than that would each look for a place in this one tick.
             for (int i = 0; i < Math.min(Math.min(count, most), s().summonCap() + 1); i++) {

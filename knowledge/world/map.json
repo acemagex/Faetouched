@@ -1598,7 +1598,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2207,7 +2207,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -2381,7 +2381,7 @@
       "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -3143,7 +3143,7 @@
       "summary": "Melee combat overhaul with attack animations, weapon collision, combos and dual wielding.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
         "minecraft/config/bettercombat/client.json5",
@@ -4395,7 +4395,7 @@
       "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -4502,10 +4502,10 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.17.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.18.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4539,7 +4539,7 @@
       "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -4591,7 +4591,7 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -4655,10 +4655,10 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.30.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -4669,13 +4669,14 @@
     "suite/heddle/docs/body-size.md": {
       "id": "suite/heddle/docs/body-size.md",
       "title": "Heddle Body Size",
-      "summary": "BodySize: what a length, a pace or a push is for a body smaller than normal, worked out the same way on both sides.",
+      "summary": "BodySize: what a length, a pace or a push is for a smaller body. SmallBodies: who notices and harms whom between the tiny and the large.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
-        "suite/heddle/src/main/java/dev/acemagex/heddle/api/BodySize.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/BodySize.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/SmallBodies.java"
       ],
       "depends_on": [
         "suite/heddle/docs/architecture.md"
@@ -4836,10 +4837,10 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.30.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",

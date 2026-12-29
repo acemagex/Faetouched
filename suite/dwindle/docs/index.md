@@ -1,32 +1,33 @@
 ---
 title: "Dwindle Documentation"
-summary: "Standalone technical documentation for Dwindle (0.1.0): a player's body follows its size, commands to try the numbers, growing back finds room."
+summary: "Standalone technical documentation for Dwindle (0.2.0): a tiny player's body, their way in and back, and what they can't do or harm."
 kind: router
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 covers:
   - suite/dwindle/gradle.properties
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/**
 ---
 
-# Dwindle (`0.1.0`)
+# Dwindle (`0.2.0`)
 
-The game can make a player a sixteenth as large, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and has the commands to do it.
+The game can make a player a sixteenth as large and no smaller, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and [goes down to 1/32](body.md#how-small). It lets players shrink by a drink and grow back by a key, and refuses what they are too small for.
 
 | Page | What it holds |
 |---|---|
 | [The body](body.md) | Every number of taste, what follows from the size, the camera, how to change the numbers while playing |
 | [Growing back](growing.md) | How room is found, what is saved, death and other worlds |
+| [Among the large](tiny.md) | The way in and back, what is refused while tiny and how one sees it, who doesn't notice, no harm to the large |
 
 ## Commands
 
-For operators. `/dwindle look` prints one line that the tests read too.
+For operators, but for `/dwindle grow` without a name: anybody may grow back. `/dwindle look` prints one line that the tests read too.
 
 | Command | What it does |
 |---|---|
-| `/dwindle [players]` | Makes them as small as `size` in the file says |
+| `/dwindle [players]` | Makes them as small as `tiny_size` in the file says: 1/32 |
 | `/dwindle grow [players]` | Makes them big again |
-| `/dwindle size <players> <0.0625 to 1>` | Gives them a size of their own |
+| `/dwindle size <players> <0.03 to 1>` | Gives them a size of their own |
 | `/dwindle try` | Lists every number: now, as shipped, and what is allowed |
 | `/dwindle try <number> [<value> or back]` | Shows a number, or changes it for everybody at once and in the file |
 | `/dwindle try stay_tiny_after_death <true or false>` | The one setting that is no number |
@@ -41,7 +42,7 @@ For operators. `/dwindle look` prints one line that the tests read too.
 | Method | What it does |
 |---|---|
 | `shrink(player)` | As small as the file says |
-| `size(player, size)` | To any size from 0.0625 to 1 |
+| `size(player, size)` | To any size from 0.03 to 1 |
 | `grow(player)` | Big again |
 | `sizeOf(player)` | The size Dwindle gave them, 1 for none |
 
@@ -55,8 +56,9 @@ How small anybody is, whatever the cause, is the game's own `getScale()`. What a
 |---|---|
 | `rules` | The numbers, the paces and the order of the search for room. Knows nothing of the game, so the unit tests hold it |
 | `body` | The attributes that follow the size (`Body`), shrinking and growing (`Sizes`), what is saved (`Small`), the file (`Settings`) |
-| `net` | The server's numbers, to each player as they join and at each change |
-| `client` | The camera (`Eyes`), and the four mixins: a player's own computer moves them, so pushes without an attribute are mended there |
+| `tiny` | [Among the large](tiny.md): the way in (`WayIn`) and back (`WayBack`), `Refused`, `Unnoticed`, `Harmless`, `Comforts` |
+| `net` | The server's numbers, to each player as they join and at each change; the key, to the server |
+| `client` | The camera (`Eyes`), the key, and the mixins: a player's own computer moves them, so pushes without an attribute are mended there |
 | `test` | The server rows, `/dwindle test row <name>` under Heddle's test switch |
 
-**Tests:** the unit tests run with the build; 14 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, dying, leaving and joining with a stand-in player; one planted fault guards what is saved. The mixins can only be looked at in a client.
+**Tests:** the unit tests run with the build; 31 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size; two planted faults guard what is saved and what is refused. The mixins can only be looked at in a client.

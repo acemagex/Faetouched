@@ -5,6 +5,7 @@ import dev.acemagex.heddle.api.Condition;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.Quantity;
 import dev.acemagex.heddle.api.RuleContext;
+import dev.acemagex.heddle.api.SmallBodies;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.json.Json;
 import dev.acemagex.instinct.way.Line;
@@ -20,6 +21,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -165,9 +167,9 @@ final class Senses implements Mind.Source {
         return Math.abs(Mth.wrapDegrees(want - e.getYRot()));
     }
 
-    /** Someone it may hunt: alive, and not one who cannot be hurt. */
-    static boolean fair(final ServerPlayer p) {
-        return p.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && !p.isInvulnerable();
+    /** Someone this creature may hunt: alive, not one who cannot be hurt, and not one too small for it to notice. */
+    static boolean fair(final Mob mob, final ServerPlayer p) {
+        return p.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && !p.isInvulnerable() && !SmallBodies.overlooks(mob, p);
     }
 
     private static Object player(final Life l, final Json.Obj f, final Object before) {
@@ -176,13 +178,13 @@ final class Senses implements Mind.Source {
         final double behind = l.number(f.get("behind"), crouches);
         final double keeps = l.number(f.get("keeps_within"), 0);
         // whom its group hunts comes before anyone it would find for itself
-        if (l.member != null && l.member.shared() instanceof ServerPlayer p && fair(p) && p.distanceTo(l.mob) <= Math.max(stands, keeps) && l.inArea(p.position())) return p.getStringUUID();
-        if (before != null && l.someone(String.valueOf(before)) instanceof ServerPlayer p && fair(p) && p.distanceTo(l.mob) <= keeps && l.inArea(p.position())) return before;
+        if (l.member != null && l.member.shared() instanceof ServerPlayer p && fair(l.mob, p) && p.distanceTo(l.mob) <= Math.max(stands, keeps) && l.inArea(p.position())) return p.getStringUUID();
+        if (before != null && l.someone(String.valueOf(before)) instanceof ServerPlayer p && fair(l.mob, p) && p.distanceTo(l.mob) <= keeps && l.inArea(p.position())) return before;
         ServerPlayer best = null;
         double least = Double.MAX_VALUE;
         for (final ServerPlayer p : l.level().players()) {
             final double d = p.distanceTo(l.mob);
-            if (d >= least || d > Math.max(stands, crouches) || !fair(p)) continue;
+            if (d >= least || d > Math.max(stands, crouches) || !fair(l.mob, p)) continue;
             if (d > (!p.isCrouching() ? stands : off(l.mob, p.position()) > 90 ? behind : crouches) || !l.inArea(p.position())) continue;
             best = p;
             least = d;

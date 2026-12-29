@@ -346,6 +346,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/Pages.java"
     },
     {
+      "name": "a-tiny-casters-spell-does-nothing-to-the-large",
+      "says": "a tiny player's spell does nothing at all to a larger creature, they call no summon, and those called before leave",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java"
+    },
+    {
       "name": "a-page-shows-real-items",
       "says": "a recipe viewer's page shows the items a file names or its tag holds, and the staff or the gem with the part on it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java"

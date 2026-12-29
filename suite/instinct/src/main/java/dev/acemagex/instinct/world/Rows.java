@@ -84,6 +84,7 @@ final class Rows {
         this.minds = minds;
         rows.put("hunt", this::hunt);
         rows.put("sense", this::sense);
+        rows.put("tiny", this::tiny);
         rows.put("own-goals", this::ownGoals);
         rows.put("told", this::told);
         rows.put("unload", this::unload);
@@ -463,6 +464,34 @@ final class Rows {
             p[0].player.setGameMode(GameType.SURVIVAL);
             p[0].player.setShiftKeyDown(false);
         }).when("it to sense one who stands", 12, () -> state(husk[0]).startsWith("hunt"), () -> { });
+    }
+
+    /** One 6 blocks before it is hunted at full size, let be once they shrink, and not hunted while tiny. */
+    private void tiny(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] husk = new Mob[1];
+        final StandIn[] p = new StandIn[1];
+        final int[] n = new int[1];
+        s.run(() -> {
+            husk[0] = plot.put(EntityType.HUSK, 16);
+            p[0] = plot.join("shrinks", 22);
+        }).when("it to hunt them at full size", 40, () -> {
+            if (state(husk[0]).equals("rest")) place(plot, husk[0], 16);
+            return state(husk[0]).startsWith("hunt");
+        }, () -> scale(p[0], 0.0625)).when("it to let a tiny one be", 12, () -> state(husk[0]).equals("rest"), () -> { })
+                .when("ten ticks more before it", 20, () -> {
+                    check(state(husk[0]).equals("rest"), () -> "it hunts a tiny one");
+                    place(plot, husk[0], 16);
+                    look(plot, p[0], 22);
+                    return ++n[0] >= 10;
+                }, () -> scale(p[0], 1)).when("it to hunt them again", 40, () -> {
+                    if (state(husk[0]).equals("rest")) place(plot, husk[0], 16);
+                    return state(husk[0]).startsWith("hunt");
+                }, () -> { });
+    }
+
+    private static void scale(final StandIn who, final double size) {
+        who.player.getAttribute(Attributes.SCALE).setBaseValue(size);
     }
 
     private static void place(final Plot plot, final Mob mob, final double x) {

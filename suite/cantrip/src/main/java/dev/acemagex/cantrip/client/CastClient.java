@@ -301,7 +301,7 @@ final class CastClient {
                 if (m.answer() == Messages.Answer.ENDED && m.waits() > 0) say(Component.translatable("cantrip.broken_off").withStyle(ChatFormatting.GRAY));
                 if (face < 0) return;                                                     // let go long ago: nobody waits for its answer
                 switch (m.answer()) {
-                    case NO_CHARGE, COOLDOWN, CLAIMED, NO_PLACE, TOO_MANY, SILENCED, NOT_ALLOWED -> tell(face, m.answer().name().toLowerCase(Locale.ROOT));
+                    case NO_CHARGE, COOLDOWN, CLAIMED, NO_PLACE, TOO_MANY, SILENCED, NOT_ALLOWED, TOO_SMALL -> tell(face, m.answer().name().toLowerCase(Locale.ROOT));
                     default -> { }
                 }
             });

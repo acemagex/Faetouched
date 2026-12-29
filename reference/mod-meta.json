@@ -2719,13 +2719,13 @@
         "mod_ids":  [
                         "cantrip"
                     ],
-        "version":  "0.17.0",
+        "version":  "0.18.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "cantrip-0.17.0.jar",
+        "file":  "cantrip-0.18.0.jar",
         "description":  "A magic mod of the systems suite: a carved staff whose four gems are spells, each changed by a glyph, with charges, statuses, crowd control that always ends, resistances, triggers and curios that combine. At a workstation a player cuts raw gems into the spells they know, swaps gems and compares two staves; worn curios work together; and some spells are held.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -6585,14 +6585,14 @@
         "mod_ids":  [
                         "dwindle"
                     ],
-        "version":  "0.1.0",
+        "version":  "0.2.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "dwindle-0.1.0.jar",
-        "description":  "Makes a player truly small, down to a sixteenth, anywhere: how a body walks, jumps, reaches and sees follows its size, and growing back always finds room.",
+        "file":  "dwindle-0.2.0.jar",
+        "description":  "Makes a player truly small, down to 1/32, anywhere: how a body walks, jumps, reaches and sees follows its size, and growing back always finds room.",
         "authors":  "acemagex",
         "license":  "MIT",
         "display_url":  "",
@@ -6610,7 +6610,7 @@
 
                    ],
         "data_namespaces":  [
-
+                                "dwindle"
                             ],
         "nested_jars":  [
 
@@ -6631,7 +6631,7 @@
 
                      },
         "configs":  [
-
+                        "minecraft/config/dwindle-server.toml"
                     ],
         "modrinth":  null
     },
@@ -7836,13 +7836,13 @@
         "mod_ids":  [
                         "effluvia"
                     ],
-        "version":  "0.0.1",
+        "version":  "0.0.2",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "effluvia-0.0.1.jar",
+        "file":  "effluvia-0.0.2.jar",
         "description":  "A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -8857,13 +8857,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.31.0",
+        "version":  "1.32.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.31.0.jar",
+        "file":  "faetouched_fixes-1.32.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -10925,13 +10925,13 @@
         "mod_ids":  [
                         "heddle"
                     ],
-        "version":  "0.30.0",
+        "version":  "0.31.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "heddle-0.30.0.jar",
+        "file":  "heddle-0.31.0.jar",
         "description":  "The library under the suite's mods: shared registries of conditions, quantities and outcomes, and the services several mods must reach.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -11823,13 +11823,13 @@
         "mod_ids":  [
                         "instinct"
                     ],
-        "version":  "0.27.1",
+        "version":  "0.28.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "instinct-0.27.1.jar",
+        "file":  "instinct-0.28.0.jar",
         "description":  "How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. A wrong file is refused with its place and its cure, and a creature can be tried in text before it is met.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -11869,7 +11869,7 @@
 
                      },
         "configs":  [
-
+                        "minecraft/config/instinct-server.toml"
                     ],
         "modrinth":  null
     },
@@ -16391,13 +16391,13 @@
         "mod_ids":  [
                         "pollard"
                     ],
-        "version":  "0.7.1",
+        "version":  "0.8.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "pollard-0.7.1.jar",
+        "file":  "pollard-0.8.0.jar",
         "description":  "Felling and trimming Dynamic Trees by hand.",
         "authors":  "acemagex",
         "license":  "MIT",
