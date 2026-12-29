@@ -33,7 +33,7 @@ public final class Settings {
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        b.comment("How a small body moves, reaches and sees. Each number holds for a body of a sixteenth; sizes between that and a normal", "body follow evenly. /dwindle try <number> <value> changes one while playing.").push("body");
+        b.comment("How a small body moves, reaches and sees. Each number holds for a body of a sixteenth and for smaller ones; sizes between", "that and a normal body follow evenly. /dwindle try <number> <value> changes one while playing.").push("body");
         for (final Num n : Num.values()) VALUES.put(n, b.comment(n.says()).defineInRange(n.key(), n.shipped(), n.least(), n.most()));
         STAYS = b.comment("Whether one who dies small wakes small.").define(STAYS_KEY, false);
         b.pop();

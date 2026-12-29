@@ -44,7 +44,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  */
 public final class Rows {
 
-    private static final double TINY = 0.0625;
+    private static final double TINY = Scene.TINY;
     /** Whatever makes a player small or large besides Dwindle. */
     private static final ResourceLocation FOREIGN = ResourceLocation.fromNamespaceAndPath("dwindle_test", "foreign");
     private static final Map<String, Consumer<Scene>> ROWS = new LinkedHashMap<>();
@@ -54,6 +54,7 @@ public final class Rows {
 
     static {
         ROWS.put("numbers", Rows::numbers);
+        ROWS.put("sizes", Rows::sizes);
         ROWS.put("try", Rows::tries);
         ROWS.put("grow-open", Rows::growOpen);
         ROWS.put("grow-beside-wall", Rows::growBesideWall);
@@ -102,12 +103,12 @@ public final class Rows {
 
     // ---- the numbers --------------------------------------------------------------------------------------------------
 
-    /** The numbers here stand on their own: what the game gives a player, times what the file says for a sixteenth. */
+    /** The numbers here stand on their own: what the game gives a player, times what the file says for a sixteenth and below. */
     private static void numbers(final Scene s) {
         final ServerPlayer p = s.who.player();
         s.check(s.types("dwindle @") == 1, "the command makes them small");
         s.later(1, () -> {
-            tiny(s, p);
+            small(s, p, TINY);
             p.setSprinting(true);
             s.later(1, () -> {
                 is(s, p, Attributes.MOVEMENT_SPEED, 0.1 * 1.3 * 0.25);
@@ -119,8 +120,8 @@ public final class Rows {
                 s.near(p.getDeltaMovement().x, -0.4 * 0.125, 1e-6, "how far a blow throws");
                 p.setDeltaMovement(Vec3.ZERO);
                 p.setOnGround(true);
-                // sixteen times as large by somebody else's doing: a normal body, with nothing of ours on it
-                p.getAttribute(Attributes.SCALE).addTransientModifier(new AttributeModifier(FOREIGN, 15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                // as much larger again by somebody else's doing: a normal body, with nothing of ours on it
+                p.getAttribute(Attributes.SCALE).addTransientModifier(new AttributeModifier(FOREIGN, 1 / TINY - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                 s.later(1, () -> {
                     s.near(p.getScale(), 1, 1e-6, "the size of both");
                     is(s, p, Attributes.MOVEMENT_SPEED, 0.1);
@@ -131,7 +132,7 @@ public final class Rows {
                     s.near(p.getBbWidth(), 0.6, 1e-5, "the width");
                     p.getAttribute(Attributes.SCALE).removeModifier(FOREIGN);
                     s.later(1, () -> {
-                        tiny(s, p);
+                        small(s, p, TINY);
                         s.ok();
                     });
                 });
@@ -139,12 +140,13 @@ public final class Rows {
         });
     }
 
-    private static void tiny(final Scene s, final ServerPlayer p) {
-        s.near(p.getScale(), TINY, 1e-6, "the size");
-        s.near(p.getBbWidth(), 0.0375, 1e-6, "the width");
-        s.near(p.getBbHeight(), 0.1125, 1e-6, "the height");
-        s.near(p.getEyeHeight(), 0.10125, 1e-6, "the eyes");
-        s.near(p.getBoundingBox().getXsize(), 0.0375, 1e-6, "the box itself");
+    /** The size of the body itself, and the paces and lengths that are the same for a sixteenth and for every smaller one. */
+    private static void small(final Scene s, final ServerPlayer p, final double size) {
+        s.near(p.getScale(), size, 1e-6, "the size");
+        s.near(p.getBbWidth(), 0.6 * size, 1e-6, "the width");
+        s.near(p.getBbHeight(), 1.8 * size, 1e-6, "the height");
+        s.near(p.getEyeHeight(), 1.62 * size, 1e-6, "the eyes");
+        s.near(p.getBoundingBox().getXsize(), 0.6 * size, 1e-6, "the box itself");
         is(s, p, Attributes.MOVEMENT_SPEED, 0.1 * 0.125);
         is(s, p, Attributes.JUMP_STRENGTH, 0.42 * 0.167);
         is(s, p, Attributes.GRAVITY, 0.08 * 0.25);
@@ -161,6 +163,25 @@ public final class Rows {
         s.near(p.getAttributeValue(attribute), should, 1e-6, attribute.getRegisteredName());
     }
 
+    /** The game itself stops at a sixteenth. */
+    private static void sizes(final Scene s) {
+        final ServerPlayer p = s.who.player();
+        s.check(s.types("dwindle size @ 0.01") == 0 && p.getScale() == 1, "a size below the smallest is refused");
+        s.check(s.types("dwindle size @ 0.03") == 1, "the smallest is given");
+        s.later(1, () -> {
+            small(s, p, 0.03);
+            s.check(s.types("dwindle size @ 0.0625") == 1, "a sixteenth is given");
+            s.later(1, () -> {
+                small(s, p, 0.0625);
+                s.check(s.types("dwindle size @ 0.03125") == 1, "half of that is given");
+                s.later(1, () -> {
+                    small(s, p, 0.03125);
+                    s.ok();
+                });
+            });
+        });
+    }
+
     private static void tries(final Scene s) {
         final ServerPlayer p = s.who.player();
         final Path file = FMLPaths.CONFIGDIR.get().resolve("dwindle-server.toml");
@@ -175,23 +196,25 @@ public final class Rows {
             s.check(s.types("dwindle try gravity 0") == 0, "a number that lets everybody float is refused");
             s.check(s.types("dwindle pace stately") == 1, "a pace is set");
             s.later(1, () -> {
-                is(s, p, Attributes.MOVEMENT_SPEED, 0.1 * TINY);
-                is(s, p, Attributes.GRAVITY, 0.08 * TINY);
+                is(s, p, Attributes.MOVEMENT_SPEED, 0.1 * 0.0625);
+                is(s, p, Attributes.GRAVITY, 0.08 * 0.0625);
                 s.types("dwindle try walk back");
                 s.later(1, () -> {
                     is(s, p, Attributes.MOVEMENT_SPEED, 0.1 * 0.125);
-                    is(s, p, Attributes.GRAVITY, 0.08 * TINY);
+                    is(s, p, Attributes.GRAVITY, 0.08 * 0.0625);
                     s.types("dwindle try all back");
                     // and by hand, in the file
                     s.later(40, () -> {
                         is(s, p, Attributes.GRAVITY, 0.08 * 0.25);
                         final String is = read(file);
-                        s.check(is.contains("walk = 0.125"), "the file is as shipped");
+                        s.check(is.contains("walk = 0.125") && is.contains("tiny_size = 0.03125"), "the file is as shipped");
                         s.who.last(NumbersMessage.class);
-                        write(file, is.replace("walk = 0.125", "walk = 0.75"));
+                        // and with the size as 0.1.0 wrote it, when a sixteenth was shipped
+                        write(file, is.replace("walk = 0.125", "walk = 0.75").replace("tiny_size = 0.03125", "size = 0.0625"));
                         s.until(400, () -> Math.abs(p.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.075) < 1e-6, "the changed file to count", () -> {
                             final NumbersMessage again = s.who.last(NumbersMessage.class);
                             s.check(again != null && again.numbers().get(Num.WALK) == 0.75, "the player's own computer is told of the file: " + again);
+                            s.check(again.numbers().get(Num.SIZE) == TINY, "a file from before 1/32 takes over the new size: " + again);
                             s.types("dwindle try all back");
                             s.ok();
                         });
@@ -391,7 +414,7 @@ public final class Rows {
         s.hole(s.level, hole);
         s.smallAt(s.level, Vec3.atBottomCenterOf(hole));
         s.later(3, () -> {
-            foreign(p, 15);
+            foreign(p, 1 / TINY - 1);
             s.later(1, () -> {
                 s.near(p.getBbWidth(), 0.6, 1e-5, "the width");
                 s.check(p.level().noCollision(p, p.getBoundingBox().deflate(1e-6)), "they stand in a block");

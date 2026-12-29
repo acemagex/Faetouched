@@ -37,6 +37,9 @@ final class Scene {
     final MinecraftServer server;
     final ServerLevel level;
     final String row;
+    /** What {@code /dwindle} makes of a player, as shipped. */
+    static final double TINY = 0.03125;
+
     /** The first block above the floor, where a row's player begins. */
     final BlockPos at;
     /** The row's player. */
@@ -177,7 +180,7 @@ final class Scene {
     /** Small, and at this place. */
     void smallAt(final ServerLevel in, final Vec3 feet) {
         check(types("dwindle @") == 1, "the command makes them small");
-        near(who.player().getScale(), 0.0625, 1e-6, "the size");
+        near(who.player().getScale(), TINY, 1e-6, "the size");
         stands(in, feet);
     }
 

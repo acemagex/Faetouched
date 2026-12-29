@@ -43,16 +43,16 @@ class RoomTest {
     }
 
     private static final double HALF = 0.3;
-    private static final double EYE = 1.62 / 16;
+    private static final double EYE = 1.62 / 32;
 
-    /** A body of a sixteenth, which must have a floor or a block under it. */
+    /** A body of 1/32, which must have a floor or a block under it. */
     private static Room.Ground small(final Wall... walls) {
         final Land land = new Land(0, 0, 0, walls);
         return new Room.Ground() {
             @Override
             public boolean fits(final double x, final double y, final double z) {
                 if (y < 0) return false;
-                for (final Wall w : land.walls()) if (w.meets(x - 0.3 / 16, y, z - 0.3 / 16, x + 0.3 / 16, y + 1.8 / 16, z + 0.3 / 16)) return false;
+                for (final Wall w : land.walls()) if (w.meets(x - 0.3 / 32, y, z - 0.3 / 32, x + 0.3 / 32, y + 1.8 / 32, z + 0.3 / 32)) return false;
                 return true;
             }
 

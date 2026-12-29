@@ -65,7 +65,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 /** What is different for a tiny player among the large, in a running world. Beside each thing refused stands the same thing done at full size. */
 final class TinyRows {
 
-    private static final double TINY = 0.0625;
+    private static final double TINY = Scene.TINY;
 
     private TinyRows() {
     }

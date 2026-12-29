@@ -10,7 +10,7 @@
   "dwindle.change.sleeping": "%s is asleep, and can't become small in bed",
   "dwindle.change.dead": "%s is dead",
   "dwindle.change.spectator": "%s is a spectator, and has no body to make small",
-  "dwindle.try.head": "How a small body moves, reaches and sees, at a sixteenth:",
+  "dwindle.try.head": "How a small body moves, reaches and sees, at a sixteenth and below:",
   "dwindle.try.line": "%1$s %2$s (shipped %3$s, from %4$s to %5$s)",
   "dwindle.try.stays": "%1$s %2$s (shipped %3$s)",
   "dwindle.try.all_back": "Every number is as shipped again",

@@ -3,14 +3,15 @@ package dev.acemagex.dwindle.rules;
 import java.util.Arrays;
 import java.util.Optional;
 
-/** One number of taste: its name in the file and in the command, what is shipped, and what is allowed. Factors are for a body of 1/16. */
+/** One number of taste: its name in the file and in the command, what is shipped, and what is allowed. Factors are for a body of 1/16 and for smaller ones. */
 public enum Num {
-    SIZE("size", 0.0625, 0.0625, 1, "How small /dwindle makes a player: 0.0625 is a sixteenth, 11 cm tall."),
+    /** Its key was {@code size} while a sixteenth was shipped: under this one a file from then takes over the new size by itself. */
+    SIZE("tiny_size", 0.03125, 0.03, 1, "How small /dwindle and the draught make a player: 0.03125 is 1/32, 5.6 cm tall."),
     WALK("walk", 0.125, 0.02, 1, "Walking, against a normal player's: also the push in the air and at a sprinting jump, and being knocked back."),
     SPRINT("sprint", 0.25, 0.02, 1, "The same while sprinting."),
     JUMP("jump", 0.167, 0.02, 1, "How hard a jump takes off."),
     GRAVITY("gravity", 0.25, 0.02, 1, "How fast a small body falls. With less it floats."),
-    STEP("step", 0.0625, 0.02, 1, "How high it steps up without a jump."),
+    STEP("step", 0.0625, 0.02, 1, "How high it steps up without a jump, against a normal player's 0.6 blocks."),
     REACH("reach", 1.0, 0.1, 4.5, "How far a hand reaches to blocks, in blocks. A normal player's is 4.5."),
     REACH_CREATURES("reach_creatures", 0.67, 0.1, 3, "How far a hand reaches to creatures, in blocks. A normal player's is 3."),
     SWIM("swim", 0.25, 0.02, 1, "Swimming, also upward."),

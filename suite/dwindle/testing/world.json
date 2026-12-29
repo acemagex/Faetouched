@@ -1,5 +1,6 @@
 [
   { "id": "dwindle-numbers", "watches": ["dwindle/body-follows-its-size", "dwindle/thrown-less"], "cmd": "dwindle test row numbers", "waitFor": "\\[dwindle-test\\] numbers ok", "failOn": "\\[dwindle-test\\] numbers FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-sizes", "watches": ["dwindle/as-small-as-asked"], "cmd": "dwindle test row sizes", "waitFor": "\\[dwindle-test\\] sizes ok", "failOn": "\\[dwindle-test\\] sizes FAIL", "timeoutMin": 2 },
   { "id": "dwindle-try", "watches": ["dwindle/numbers-change-at-once"], "cmd": "dwindle test row try", "waitFor": "\\[dwindle-test\\] try ok", "failOn": "\\[dwindle-test\\] try FAIL", "timeoutMin": 2 },
   { "id": "dwindle-grow-open", "watches": ["dwindle/grows-where-it-stands"], "cmd": "dwindle test row grow-open", "waitFor": "\\[dwindle-test\\] grow-open ok", "failOn": "\\[dwindle-test\\] grow-open FAIL", "timeoutMin": 2 },
   { "id": "dwindle-grow-beside-wall", "watches": ["dwindle/grows-where-it-stands"], "cmd": "dwindle test row grow-beside-wall", "waitFor": "\\[dwindle-test\\] grow-beside-wall ok", "failOn": "\\[dwindle-test\\] grow-beside-wall FAIL", "timeoutMin": 2 },

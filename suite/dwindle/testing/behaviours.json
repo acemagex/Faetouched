@@ -6,6 +6,11 @@
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
     },
     {
+      "name": "as-small-as-asked",
+      "says": "a player gets the size asked for from 0.03 up, though the game itself stops at a sixteenth, and none below it",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Floor.java"
+    },
+    {
       "name": "thrown-less",
       "says": "a blow and a blast throw a small player no farther than their walk allows",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"

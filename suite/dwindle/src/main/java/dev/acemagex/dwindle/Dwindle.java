@@ -3,6 +3,7 @@ package dev.acemagex.dwindle;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.dwindle.api.DwindleApi;
 import dev.acemagex.dwindle.body.Body;
+import dev.acemagex.dwindle.body.Floor;
 import dev.acemagex.dwindle.body.Settings;
 import dev.acemagex.dwindle.body.Sizes;
 import dev.acemagex.dwindle.body.Small;
@@ -23,6 +24,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -50,6 +52,8 @@ public final class Dwindle {
         modBus.addListener(RegisterPayloadHandlersEvent.class, NumbersMessage::register);
         modBus.addListener(RegisterPayloadHandlersEvent.class, GrowMessage::register);
         modBus.addListener(RegisterHeddleEvent.class, e -> e.touchGuard(id("not_while_tiny"), Refused::touches));
+        // as work for later: done once every mod has had its say about the attributes' ranges
+        modBus.addListener(FMLLoadCompleteEvent.class, e -> e.enqueueWork(Floor::lower));
         Small.ATTACHMENTS.register(modBus);
 
         final Sizes sizes = new Sizes();

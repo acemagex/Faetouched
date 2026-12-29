@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 /** Two of the game's lengths that are longer than a tiny player: how deep water drowns, and how far below the eyes things are let go. */
 public final class Comforts {
 
-    /** So near below the surface a tiny player still breathes, in blocks: twice their own height. */
+    /** So near below the surface a tiny player still breathes, in blocks. */
     private static final double SHALLOW = 0.2;
     /** How far above the ground what they let go of begins. */
     private static final double LIFT = 0.02;
