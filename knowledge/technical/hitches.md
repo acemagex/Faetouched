@@ -29,6 +29,12 @@ A hitch is a frame over 50 ms, or a server tick that begins more than 100 ms aft
 | A map region is written on the drawing thread | About once a minute while exploring, 50 to 250 ms | JourneyMap |
 | Minecraft looks for a place for a new Nether portal | The first way through, one tick | Minecraft |
 
+**Liquids wait because of a chain of reactions.** At the lava level (y = -54) a new world can hold water against lava that has not reacted yet. One water tick starts it, each lava block that turns to stone updates its neighbours, the next one reacts, and the plain game runs them all within that tick (up to a million updates). The chain runs past the neighbouring chunks into land not made yet and waits for it. In a flight of the whole pack with `perfliquid` (2026-12-29), 4 water blocks caused all 13 liquid waits, 7.4 seconds in all, after up to 486 reactions in one tick. The game's tick rule held every time: the liquid's chunk and its 8 neighbours were made. Which world generation leaves the water there is not known. A recorded stack does not show the chain: the game runs the updates in a loop.
+
+**Open, found the same day:**
+- The game's cat spawner waits too (1.8 seconds in two ticks of one flight). `CatSpawner.tick` asks `hasChunksAt` for 10 blocks around a spot, which answers by ticket, then reads the spot. It may go when vanilla creatures are removed.
+- Which world generation leaves water against unreacted lava at y = -54. In a world with seed 8914231936490026332, look near x -208, z -84 and x -240, z -176.
+
 **The common ground is a full computer.** World generation takes every processor it finds. Whatever then waits for a thread of low priority stands still. New land on a busy computer has some ten times the hitches of the same land once it is made.
 
 **The first two made the bad hitches together.** Over new land beside 8 busy threads there were 218 late frames in 40 seconds with both, 2 to 4 with either of them gone, and none without both ([the proof flight](../../reference/research/2026-12-24-spark-and-thread-ranks.md)).
