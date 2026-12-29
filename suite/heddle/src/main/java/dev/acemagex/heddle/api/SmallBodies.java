@@ -1,6 +1,5 @@
 package dev.acemagex.heddle.api;
 
-import dev.acemagex.heddle.Heddle;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -39,7 +38,7 @@ public final class SmallBodies {
     public static final double TINY = 1 / 4.0;
 
     /** Creatures that do notice tiny players, larger as they are. A pack adds its hunters; Heddle names none. */
-    public static final TagKey<EntityType<?>> NOTICES = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Heddle.MOD_ID, "notices_tiny"));
+    public static final TagKey<EntityType<?>> NOTICES = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("heddle", "notices_tiny"));
 
     /** Ticks from one harmless hit that is felt to the next, as between two of the game's. */
     private static final int BETWEEN = 10;
