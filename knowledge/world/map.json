@@ -113,10 +113,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.31.0): 25 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Faetouched Fixes (1.31.1): 26 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -187,6 +187,23 @@
         "fixes/src/main/java/net/faetouched/fixes/fix/registrate/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/signature/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/zombieawareness/**"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "fixes/docs/server-waits.md": {
+      "id": "fixes/docs/server-waits.md",
+      "title": "Faetouched Fixes: Waits for Land in the Making",
+      "summary": "zombieawareness_no_chunk_wait: Zombie Awareness leaves out land still being made instead of holding the server until it is.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-29",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/zombieawareness/NoChunkWait.java",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/zombieawareness/NoChunkWaitMixin.java"
       ],
       "depends_on": [
         "fixes/docs/architecture.md"

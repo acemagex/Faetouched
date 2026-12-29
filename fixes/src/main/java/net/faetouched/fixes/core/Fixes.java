@@ -109,6 +109,14 @@ public final class Fixes {
             "Zombie Awareness reads and writes its mob data map under a lock, so a mob saved on a world-generation "
                     + "thread can't get null back and fail its chunk (a new world hung at Preparing spawn area)");
 
+    public static final Fix ZOMBIEAWARENESS_NO_CHUNK_WAIT = new Fix(
+            "zombieawareness_no_chunk_wait",
+            Fix.Side.BOTH,
+            Map.of("zombieawareness", List.of("1.21.0-1.13.2")),
+            List.of("zombieawareness.NoChunkWaitMixin"),
+            "Zombie Awareness leaves out land that is still being made instead of holding the server until it is (up to "
+                    + "2 s at a time in new land)");
+
     public static final Fix RENDERER_REGISTRATION_LOCK = new Fix(
             "renderer_registration_lock",
             Fix.Side.CLIENT,
@@ -397,7 +405,8 @@ public final class Fixes {
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
-            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, BETTERCAVES_WORLD_FLOOR,
+            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, ZOMBIEAWARENESS_NO_CHUNK_WAIT, COMMONNETWORKING_PACKET_QUEUE,
+            BETTERCAVES_WORLD_FLOOR,
             RENDERER_REGISTRATION_LOCK,
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,

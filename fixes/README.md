@@ -1,15 +1,16 @@
 # Faetouched Fixes
 
-Targeted runtime compatibility and performance patches for the Faetouched NeoForge 1.21.1 modpack (`faetouched_fixes`, package `net.faetouched.fixes`, version `1.31.0`, [MIT](../LICENSE); the Immersive Portals parts are adapted from Apache-2.0 code, see [the notice](src/main/resources/META-INF/licenses/immersive_portals.txt)).
+Targeted runtime compatibility and performance patches for the Faetouched NeoForge 1.21.1 modpack (`faetouched_fixes`, package `net.faetouched.fixes`, version `1.31.1`, [MIT](../LICENSE); the Immersive Portals parts are adapted from Apache-2.0 code, see [the notice](src/main/resources/META-INF/licenses/immersive_portals.txt)).
 
 Each fix arms **only** when every target mod it declares is loaded at a tested version, logs `Fix <id> armed` or `Fix <id> skipped (<reason>)` at startup, and can be toggled off via `config/faetouched_fixes.properties` or `-Dfaetouched.fixes.<id>=false`.
 
 ## Documentation (`fixes/docs/`)
 
-- [Fixes Documentation Index](docs/index.md) — Status matrix of all 36 declared fixes (25 active, 8 for Immersive Portals only, 1 dormant OpenCL, 2 parked)
+- [Fixes Documentation Index](docs/index.md) — Status matrix of all 37 declared fixes (26 active, 8 for Immersive Portals only, 1 dormant OpenCL, 2 parked)
 - [Architecture & Gate Rules](docs/architecture.md) — `FixGate`, `FixesConfig`, `-D` switches, verify mode, Mixin extensions, and upstream reporting policy
 - [Runtime & UI Fixes](docs/runtime-and-ui.md) — The lock and check for Create's items, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signature repair
 - [Fixes for Lost Items](docs/item-losses.md) — Biomes O' Plenty's boats, packages sent to a Bulk Fermenter, and how to show a loss on a server
+- [Waits for Land in the Making](docs/server-waits.md) — Zombie Awareness leaves out land still being made instead of holding the server until it is
 - [NeoForge's Cancelled Hits](docs/cancelled-hits.md) — hits that a mod cancels no longer stay in the creature's memory
 - [Immersive Portals Fixes](docs/immersive-portals.md) — Immersive Portals 6.0.7 beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations, Unium and Photon
 - [Flywheel's Helper Threads](docs/flywheel-helpers.md) — a higher priority for them against hitches, and `/flywheel_helpers` to compare

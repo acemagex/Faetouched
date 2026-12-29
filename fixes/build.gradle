@@ -134,6 +134,8 @@ dependencies {
         add(kind, "maven.modrinth:photon-editor:${project.property('photon-editor_modrinth_version')}")
     }
     compileOnly "maven.modrinth:ldlib:${ldlib_modrinth_version}"
+    // A test holds the places the no-chunk-wait mixin names against Zombie Awareness's own classes.
+    testRuntimeOnly "maven.modrinth:mMTOWOaA:${project.property('zombie-awareness_modrinth_version')}"
 
     // The faults the rescue is tested against are the ones the fault mod makes on a server.
     testImplementation sourceSets.faultmod.output.classesDirs
