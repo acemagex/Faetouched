@@ -11,6 +11,14 @@
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java",
       "from": "            on.addOrUpdateTransientModifier(",
       "to": "            on.addOrReplacePermanentModifier("
+    },
+    {
+      "name": "a tiny player digs",
+      "key": "dwindle/too-small-to-dig",
+      "row": "dwindle-no-digging",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java",
+      "from": "            if (SmallBodies.tiny(e.getEntity())) e.setNewSpeed(0);",
+      "to": ""
     }
   ]
 }

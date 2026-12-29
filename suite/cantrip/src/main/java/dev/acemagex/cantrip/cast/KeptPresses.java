@@ -80,6 +80,7 @@ final class KeptPresses<P> {
             case COOLDOWN -> Messages.Answer.COOLDOWN;
             case RECOVERY -> Messages.Answer.RECOVERY;
             case SILENCED -> Messages.Answer.SILENCED;
+            case TOO_SMALL -> Messages.Answer.TOO_SMALL;
             case DEAD, NOT_ALLOWED -> Messages.Answer.NOT_ALLOWED;
         };
     }

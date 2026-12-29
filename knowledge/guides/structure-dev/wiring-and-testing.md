@@ -3,7 +3,7 @@ title: Structure Pool Wiring, Testing & Roadmap
 summary: CLI commands for layout, validation, export, and pool wiring, in-game placement tests, open tooling slices, and release exclusions.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-29
 covers:
   - tools/structure-dev.js
   - tools/test-structure-dev.js
@@ -37,6 +37,43 @@ node tools/test-structure-dev.js
   - Child pieces joining inside a parent's box (e.g., houses on deck pads) fit completely inside the parent under at least one rotation (errors if no piece in the pool fits; logs a note if only some fit).
   - Enforces two stricter invariants than vanilla: one pool per connector target, and no external pool references.
   - Writes nothing if any check fails; reports stale generated files for removal via `tools/recycle.ps1` without deleting them.
+
+## A Structure of One Piece
+
+A ruin that is a single box needs no connectors. This whole `structures/old_ruin/spec.json` passes `layout`, `wire` and `check`; `shape` draws only the placeholder:
+
+```json
+{
+  "structure": "old_ruin", "namespace": "faetouched", "origin": [0, 80, 0], "gap": 3,
+  "wiring": {
+    "engine": "yungsapi:yung_jigsaw", "start_pool": "start", "size": 1, "max_distance_from_center": 80,
+    "biomes": "#faetouched:has_structure/old_ruin", "step": "surface_structures", "start_height": 0,
+    "project_start_to_heightmap": "WORLD_SURFACE_WG", "terrain_adaptation": "beard_thin"
+  },
+  "connectors": {},
+  "pieces": {
+    "ruin/a": {
+      "size": [15, 10, 15], "pools": ["start"], "jigsaws": {},
+      "shape": [["fill", "minecraft:cobblestone", [0, 0, 0], [14, 0, 14]]]
+    }
+  },
+  "plan": [{ "piece": "ruin/a" }], "rows": []
+}
+```
+
+1. Run `layout`.
+2. **Already built in an ordinary world:** put a structure block in Save mode beside it, name it `faetouched:old_ruin/ruin/a`, give it the spec's `size` and press **Save**. The file lands where `export` looks.
+3. **Loot:** before saving, give a chest its table and don't open it afterwards: `/data merge block <x> <y> <z> {LootTable:"faetouched:chests/old_ruin"}`. The table is `minecraft/kubejs/data/faetouched/loot_table/chests/old_ruin.json`.
+4. Run `export`, `wire` and `check`.
+5. **Biomes:** list them in `minecraft/kubejs/data/faetouched/tags/worldgen/biome/has_structure/old_ruin.json`, as `{ "values": ["minecraft:birch_forest"] }`.
+6. **To let it generate,** once the author wants it in the world ([ADR 0016](../../decisions/0016-structure-keep-list.md)), write `minecraft/kubejs/data/faetouched/worldgen/structure_set/old_ruin.json`. `spacing` and `separation` count chunks, the salt is any number no other set has, and only new chunks show it:
+
+```json
+{
+  "structures": [{ "structure": "faetouched:old_ruin", "weight": 1 }],
+  "placement": { "type": "minecraft:random_spread", "spacing": 32, "separation": 12, "salt": 748210365 }
+}
+```
 
 ## Testing Structures in Game
 

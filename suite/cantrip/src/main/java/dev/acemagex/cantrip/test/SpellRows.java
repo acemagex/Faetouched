@@ -11,6 +11,7 @@ import static dev.acemagex.cantrip.test.WorldRows.mob;
 import static dev.acemagex.cantrip.test.WorldRows.world;
 
 import dev.acemagex.cantrip.engine.Arena;
+import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Event;
 import dev.acemagex.cantrip.engine.Model;
@@ -47,6 +48,7 @@ final class SpellRows {
     static void add(final Map<String, Consumer<Row>> rows) {
         rows.put("bolt", SpellRows::bolt);
         rows.put("bolt-wall", SpellRows::boltWall);
+        rows.put("tiny-caster", SpellRows::tinyCaster);
         rows.put("bolt-three", SpellRows::boltThree);
         rows.put("bolt-pierce", SpellRows::boltPierce);
         rows.put("bolt-dodged", SpellRows::boltDodged);
@@ -95,6 +97,34 @@ final class SpellRows {
             r.equal(6F, lost(m[0]), "6 Fire on the ravager");
             r.equal(0, near(r, CantripEntities.BOLT.get()).size(), "bolts after the hit");
         });
+    }
+
+    /** The same bolt from a tiny caster comes to nothing; a summon called before they shrank leaves, and no other is called. */
+    private static void tinyCaster(final Row r) {
+        final ServerPlayer p = r.player("tinycaster").player;
+        final Mob[] m = new Mob[1];
+        r.then(5, () -> {
+            give(r, p, data("s5", "s1"));
+            m[0] = mob(r, EntityType.RAVAGER, 0, 7);
+        }).then(2, () -> {
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(3, 1, 3)));
+            cast(r, p, 0);
+            r.equal(1, summons(r).size(), "summons of a big caster");
+            p.getAttribute(Attributes.SCALE).setBaseValue(0.0625);
+        }).then(12, () -> {
+            r.equal(0, summons(r).size(), "summons once they are tiny");
+            lookAt(p, m[0]);
+            cast(r, p, 1);
+        }).then(15, () -> {
+            r.equal(0F, lost(m[0]), "health lost to a tiny caster's bolt");
+            r.check(m[0].getLastHurtByMob() == null && m[0].getRemainingFireTicks() <= 0, "the bolt came to something");
+            r.staves.of(p.getUUID()).restore(slice("s5"), 3, true, 0);
+            r.equal(Battle.CastResult.TOO_SMALL, world(r).battle().cast(world(r).combatant(p), 0), "a summon asked for while tiny");
+            p.getAttribute(Attributes.SCALE).setBaseValue(1);
+        }).then(12, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 1);
+        }).then(15, () -> r.check(lost(m[0]) > 0, "at full size the same bolt does nothing either"));
     }
 
     private static void boltWall(final Row r) {

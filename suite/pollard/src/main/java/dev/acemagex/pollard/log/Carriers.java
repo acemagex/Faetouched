@@ -2,6 +2,7 @@ package dev.acemagex.pollard.log;
 
 import com.google.common.collect.MapMaker;
 import dev.acemagex.heddle.api.HeddleApi;
+import dev.acemagex.heddle.api.SmallBodies;
 import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.pollard.Pollard;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * Whoever moves a trimmed log by hand: a short one on the shoulder, a longer one by one end along the ground. The log stays
  * the one thing it is and is only moved along each tick; who holds it stands here and nowhere else, and is never saved. As
- * soon as they can hold it no longer (dead, gone, in another level, far off at a stroke, riding, gliding), it lies where they
+ * soon as they can hold it no longer (dead, gone, in another level, far off at a stroke, riding, gliding, tiny), it lies where they
  * were, or where they last stood when there is nothing under them to bear it. Server thread, but for {@link #clicked} and
  * {@link #meant}.
  */
@@ -105,6 +106,10 @@ public final class Carriers {
         final Carrying rules = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(Logs.FELLED_LOG.get()).getData(Logs.CARRYING);
         if (rules == null || log.timber().isEmpty() || !by.isSecondaryUseActive() || !by.getMainHandItem().isEmpty() || !able(by)) return false;
         remember(by);
+        if (SmallBodies.tiny(by)) {
+            by.displayClientMessage(Component.translatable("pollard.carry.too_small"), true);
+            return true;
+        }
         final Timber timber = log.timber().get();
         final Optional<Component> no = timber.limbs().isEmpty() ? Handling.refused(log, by) : Optional.of(Component.translatable("pollard.carry.limbs"));
         if (no.isPresent()) {
@@ -181,7 +186,7 @@ public final class Carriers {
     }
 
     private static void tick(final Load load) {
-        if (!load.log.isRemoved() && able(load.by) && load.by.level() == load.log.level() && load.by.position().closerThan(load.was, A_STROKE)) move(load);
+        if (!load.log.isRemoved() && able(load.by) && !SmallBodies.tiny(load.by) && load.by.level() == load.log.level() && load.by.position().closerThan(load.was, A_STROKE)) move(load);
         else drop(load);
     }
 

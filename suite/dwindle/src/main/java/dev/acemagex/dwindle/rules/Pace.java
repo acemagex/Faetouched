@@ -6,7 +6,7 @@ import java.util.Optional;
 
 /** Four numbers that make a pace together, to try one against another. */
 public enum Pace {
-    /** True proportion: a tiny room is crossed as a normal one is. */
+    /** The true proportion of a sixteenth, at which a tiny room is crossed as a normal one is. */
     STATELY(0.0625, 0.0625, 0.0625, 0.0625),
     /** As shipped: a stroll through rooms, a dash through grass. */
     BRISK(Num.WALK.shipped(), Num.SPRINT.shipped(), Num.JUMP.shipped(), Num.GRAVITY.shipped()),

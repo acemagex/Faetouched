@@ -3,7 +3,7 @@ title: "Cantrip Playable Core, Workstation & Client UX"
 summary: "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD."
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-29
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/client/**
@@ -86,7 +86,17 @@ Two pieces with the same settings, which lie in different places (the author, 20
 
 - **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and other players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. The game refuses their damage to a player where PvP is off, or to a teammate without friendly fire; [a root or a silence holds them all the same](rules-engine.md#settled-by-the-author). Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
 - **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot, and neither turn nor split into another creature; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish on owner death, logout, or chunk unload.
+- **From a tiny caster** see [below](#cast-while-tiny).
 - **Per-dimension battles:** Each dimension maintains its own battle instance so coordinates never collide across levels.
+
+### Cast While Tiny
+
+The author, 2026-12-29: "Tiny spells don't work on large enemies, period." The same day they chose that a tiny player's spells do nothing to anyone full size, friend or foe, and that summons leave as their caster shrinks, or one could hide unnoticed while they fight. Who is tiny says [Heddle](../../heddle/docs/body-size.md#between-the-tiny-and-the-large): a quarter of the normal size or less.
+
+- **On anybody who isn't tiny,** friend or foe, nothing of a tiny player's spell counts: no damage, push, status, ward, healing or outcome, no progress toward a break, and it triggers nothing. It still flies, lands and shows.
+- **On a full-size player** a hit is felt as a snowball: its sound and a small push.
+- **Among the tiny,** and on oneself, everything is as ever.
+- **Summons:** a spell that holds `cantrip:summon` is refused while its caster is tiny, before anything is paid (`CastResult.TOO_SMALL`), with words over the hotbar. Those called before leave in the tick after they shrank, lost as dismissed.
 
 ## Workstation, Codex, Curios & HUD (`0.5.0`)
 

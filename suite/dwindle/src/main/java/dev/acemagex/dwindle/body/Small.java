@@ -3,6 +3,7 @@ package dev.acemagex.dwindle.body;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.dwindle.Dwindle;
+import dev.acemagex.dwindle.rules.Num;
 import dev.acemagex.heddle.api.PlayerData;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
@@ -33,7 +34,7 @@ public record Small(double size, Optional<Place> newest, Optional<Place> shrank)
     }
 
     static final Codec<Small> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.doubleRange(0.0625, 1).fieldOf("size").forGetter(Small::size),
+            Codec.doubleRange(Num.SIZE.least(), 1).fieldOf("size").forGetter(Small::size),
             Place.CODEC.optionalFieldOf("newest").forGetter(Small::newest),
             Place.CODEC.optionalFieldOf("shrank").forGetter(Small::shrank)).apply(i, Small::new));
 

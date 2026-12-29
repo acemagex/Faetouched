@@ -34,6 +34,7 @@
   "cantrip.refused.too_many": "%s: you have as many as you can",
   "cantrip.refused.silenced": "%s: you cannot cast now",
   "cantrip.refused.not_allowed": "%s: your staff is not in your hand",
+  "cantrip.refused.too_small": "%s: you are too small to call it",
   "cantrip.filled": "Your staff takes in new charges",
   "cantrip.broken_off": "The spell is broken off",
   "key.categories.cantrip": "Cantrip",

@@ -5,6 +5,7 @@ import dev.acemagex.dwindle.api.DwindleApi;
 import dev.acemagex.dwindle.api.SizeChange;
 import dev.acemagex.dwindle.rules.Num;
 import dev.acemagex.dwindle.rules.Room;
+import dev.acemagex.dwindle.tiny.WayBack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,7 +21,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -34,6 +37,8 @@ public final class Sizes implements DwindleApi.Backend {
 
     /** How often a small player's last place with room is looked for, in ticks. */
     private static final int LOOKS = 20;
+    /** So many ticks in a block, and a small player is lifted out of it. */
+    private static final int BURIED = 4;
     /** Nearer than this a grown body has not moved, as a player sees it. */
     private static final double ASIDE = 0.5;
 
@@ -42,6 +47,9 @@ public final class Sizes implements DwindleApi.Backend {
         double size;
         /** Where a place with room was looked for last. */
         @Nullable Vec3 looked;
+        /** Where they last stood in no block, and for how many ticks they have been in one. */
+        @Nullable Vec3 free;
+        int buried;
 
         Watch(final double size) {
             this.size = size;
@@ -83,6 +91,7 @@ public final class Sizes implements DwindleApi.Backend {
         Body.size(player, to);
         watch(player);
         put(player, player.serverLevel(), player.position(), player.getYRot());
+        if (!is.isSmall()) WayBack.tells(player);
         return SizeChange.DONE;
     }
 
@@ -205,6 +214,7 @@ public final class Sizes implements DwindleApi.Backend {
             // on a ride the game sees to where they sit: the look comes once they are off it
             if (!grew || !player.isPassenger()) w.size = player.getScale();
             if (grew && !player.isPassenger()) grownByOthers(player, is, before);
+            liftsOut(player, is, w);
             if (player.tickCount % LOOKS == 0) looksForRoom(player, is, w);
         }
         Body.follow(player);
@@ -217,6 +227,33 @@ public final class Sizes implements DwindleApi.Backend {
         final Vec3 eyes = before > 0 ? at.add(0, body(player, before).eyeHeight(), 0) : player.getEyePosition();
         if (new LevelGround(player.serverLevel(), player, body, eyes).free(at.x, at.y, at.z)) return;
         settle(player, is, body, eyes, () -> Body.follow(player));
+    }
+
+    /**
+     * Something was set down where a small player stood, or fell on them. The game pushes a body out to the side only, and only from what
+     * it can't see through, so they come out beside it or on top, or else where there was room for them.
+     */
+    private void liftsOut(final ServerPlayer player, final Small is, final Watch w) {
+        final Vec3 at = player.position();
+        if (player.isPassenger() || player.isSleeping() || player.noPhysics || !inBlock(player)) {
+            w.free = at;
+            w.buried = 0;
+            return;
+        }
+        if (++w.buried < BURIED) return;
+        w.buried = 0;
+        final Vec3 from = w.free == null || w.free.distanceTo(at) > 1 ? at : w.free;
+        final LevelGround ground = new LevelGround(player.serverLevel(), player, player.getDimensions(player.getPose()), player.getEyePosition());
+        final Optional<Room.Spot> out = Room.out(ground, from.x, from.y, from.z);
+        if (out.isPresent()) put(player, player.serverLevel(), vec(out.get()), player.getYRot());
+        else settle(player, is, body(player, player.getScale()), player.getEyePosition(), () -> { });
+    }
+
+    /** Whether the middle of the body is in a block: its rim may be, for a moment, in one behind a portal. */
+    private static boolean inBlock(final ServerPlayer player) {
+        final AABB box = player.getBoundingBox();
+        for (final VoxelShape s : player.level().getBlockCollisions(player, box.deflate(box.getXsize() * 0.4, box.getYsize() * 0.1, box.getZsize() * 0.4))) if (!s.isEmpty()) return true;
+        return false;
     }
 
     /** Remembers where a normal body has room. */
@@ -238,6 +275,7 @@ public final class Sizes implements DwindleApi.Backend {
         if (!is.isSmall()) return;
         Body.size(player, is.size());
         watch(player);
+        WayBack.tells(player);
         // one who sits in a boat stays there; a boat moves its rider itself. From no size at all: once they are off it there is a look for room
         if (player.isPassenger()) {
             watched.put(player.getUUID(), new Watch(0));

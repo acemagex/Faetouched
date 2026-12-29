@@ -52,6 +52,9 @@ public final class Harness {
         Vec3 pos;
         boolean undying;
         boolean spared;
+        boolean tiny;
+        /** Hits of a tiny player that were only felt. */
+        int brushed;
         Optional<UUID> hunts = Optional.empty();
         Optional<UUID> tamedBy = Optional.empty();
         Optional<SummonRecord> summon = Optional.empty();
@@ -78,6 +81,8 @@ public final class Harness {
         @Override public boolean alive() { return health > 0; }
         @Override public boolean isPlayer() { return player; }
         @Override public boolean spared() { return spared; }
+        @Override public boolean tiny() { return tiny; }
+        @Override public void brushed(final UUID by, final Vec3 impact) { brushed++; }
         @Override public Optional<UUID> hunts() { return hunts; }
         @Override public Optional<UUID> tamedBy() { return tamedBy; }
         @Override public double health() { return health; }

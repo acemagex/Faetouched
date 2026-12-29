@@ -68,6 +68,15 @@ public interface Combatant {
     /** The player who tamed it, if it is a tamed animal (the core: the game's own owner). */
     Optional<UUID> tamedBy();
 
+    /** Whether its body is tiny, as a player who has shrunk is. */
+    default boolean tiny() {
+        return false;
+    }
+
+    /** A tiny player's hit came to it, and it is not tiny: what it feels of that, in place of the hit. */
+    default void brushed(final UUID by, final Vec3 impact) {
+    }
+
     /** What it is hunting now, if anything (a mob's attack target): a creature hunting none of a player's side is at
      *  peace with it, and an aim that picks for itself passes it over [contract 2.13]. */
     Optional<UUID> hunts();

@@ -105,7 +105,7 @@ final class Grip {
     @Nullable
     String lost() {
         if (who == null) return "it holds nobody";
-        final String why = who.isRemoved() || !who.isAlive() || who.level() != life.mob.level() ? "they are gone" : seat == null || who.getVehicle() != seat || seat.getVehicle() != life.mob ? "they got away" : who instanceof ServerPlayer p && !Senses.fair(p) ? "they cannot be hurt any more" : null;
+        final String why = who.isRemoved() || !who.isAlive() || who.level() != life.mob.level() ? "they are gone" : seat == null || who.getVehicle() != seat || seat.getVehicle() != life.mob ? "they got away" : who instanceof ServerPlayer p && !Senses.fair(life.mob, p) ? "they cannot be hurt any more" : null;
         if (why != null) letGo();
         return why;
     }

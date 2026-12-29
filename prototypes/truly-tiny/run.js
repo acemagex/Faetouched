@@ -1,10 +1,12 @@
-// Looks at Dwindle in the game: a player of a sixteenth at walls, in water, on a lift, leaving and joining, in a small hidden, muted client. See README.md.
+// Looks at Dwindle in the game: a player of 1/32 at walls, before far hills, in water, on a lift, leaving and joining, in a small hidden, muted client. See README.md.
 //
 //   node run.js build       compile the test mod only (takes a build slot by itself)
 //   node run.js             compile, play the scene in one client, judge it
 //   --fixes <jar>           Faetouched Fixes 1.31.0 or later; default: the one that the pack has installed
 //   --mods <folder>         the folder that holds suite/, where Dwindle and Heddle are built (default: this checkout)
 //   --lift                  only the lift, tick by tick (about a minute)
+//   --among                 only step 2: what is refused, with the real keys, and the key that grows one back (about a minute)
+//   --outside               only the far hills (about two minutes)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //
 // The client needs a turn of the whole computer:
@@ -25,7 +27,7 @@ const work = option('work') || path.join(os.homedir(), 'faetouched-truly-tiny');
 const pack = path.join(env.main, 'minecraft');
 if (work.startsWith(pack)) env.fail('the work folder may not be inside the game');
 const NEEDS_GB = 7.5; // 3 of heap, about 1.5 beside it, 3 to spare
-const MINUTES = 14; // the scene itself is about 6
+const MINUTES = 14; // the scene itself is about 8
 const slash = (p) => p.split(path.sep).join('/');
 
 function packJar(start) {
@@ -33,16 +35,19 @@ function packJar(start) {
   if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);
   return path.join(pack, 'mods', hit[0]);
 }
-/** The jar that `node tools/suite.js gradle :dwindle:build` left. */
+/** The jar of the version that the checkout holds, as `node tools/suite.js gradle :dwindle:build` left it; an older one may lie beside it. */
 function built(mod) {
-  const at = path.join(option('mods') || env.repo, 'suite', mod, 'build/libs');
-  const hit = fs.existsSync(at) ? fs.readdirSync(at).filter((f) => f.startsWith(mod + '-') && f.endsWith('.jar') && !f.includes('sources')) : [];
-  if (hit.length !== 1) env.fail(`${hit.length} jars in ${at}: run "node tools/suite.js gradle :dwindle:build"`);
-  return path.join(at, hit[0]);
+  const at = path.join(option('mods') || env.repo, 'suite', mod);
+  const jar = path.join(at, 'build/libs', `${mod}-${/^mod_version=(\S+)/m.exec(fs.readFileSync(path.join(at, 'gradle.properties'), 'utf8'))[1]}.jar`);
+  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
+  return jar;
 }
+const among = argv.includes('--among');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
-const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar)];
+const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
+  // step 2 has a line in Instinct, and Faetouched Fixes in the others; Pollard's line has a row of its own, and it needs Dynamic Trees
+  ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;
@@ -76,7 +81,7 @@ function prepare(test) {
   const game = path.join(work, 'runs', new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '-'));
   for (const d of ['mods', 'config', 'shaderpacks']) fs.mkdirSync(path.join(game, d), { recursive: true });
   for (const j of [...jars, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
-  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
+  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5', 'gravestone-server.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
   for (const n of fs.readdirSync(path.join(pack, 'shaderpacks')).filter((x) => /^ComplementaryReimagined.*(zip|txt)$/.test(x))) fs.copyFileSync(path.join(pack, 'shaderpacks', n), path.join(game, 'shaderpacks', n));
   // the scene begins without shaders and turns them on itself
   const chosen = path.join(game, 'config/iris.properties');
@@ -108,7 +113,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -132,7 +137,12 @@ async function play(test) {
   const end = () => java.kill();
   process.on('exit', end);
   let why = '';
-  const guard = setInterval(() => { const g = authorPlays(); if (!why && g && !g.startsWith('unknown')) { why = `the author started a game (${g})`; end(); } }, 5000);
+  const guard = setInterval(() => {
+    const g = authorPlays();
+    if (!why && g && !g.startsWith('unknown')) { why = `the author started a game (${g})`; end(); }
+    // a game whose mods don't load shows that on a screen and never ends by itself
+    else if (!why && fs.existsSync(path.join(game, 'crash-reports'))) { why = 'it wrote a crash report'; setTimeout(end, 2000); }
+  }, 5000);
   const limit = setTimeout(() => {
     why = `over ${MINUTES} minutes`;
     spawnSync(path.join(env.jdk, 'bin/jstack.exe'), [String(java.pid)], { stdio: ['ignore', fs.openSync(path.join(game, 'jstack.txt'), 'w'), 'ignore'] });
@@ -146,6 +156,7 @@ async function play(test) {
   console.log(log.filter((l) => /STEP FAILED|\/(ERROR|FATAL)\]|cannot teleport|Mixin apply failed/.test(l)).slice(0, 25).map((l) => l.slice(0, 300)).join('\n'));
   console.log(`exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}${fs.existsSync(path.join(game, 'crash-reports')) ? ', CRASH REPORT' : ''}`);
   if (/author/.test(why)) process.exit(6);
+  if (/crash report/.test(why)) for (const f of files(path.join(game, 'crash-reports'))) console.log(fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^Description|Failure message|Currently,/.test(l.trim())).slice(0, 20).join('\n'));
   if (!fs.existsSync(path.join(game, 'results.jsonl'))) return 1;
   const judged = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), game], { stdio: 'inherit' }).status;
   return code === 0 ? judged : 1;

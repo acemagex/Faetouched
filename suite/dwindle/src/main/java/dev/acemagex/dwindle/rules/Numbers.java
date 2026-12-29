@@ -61,37 +61,42 @@ public final class Numbers {
 
     // ---- what they make of a body ----------------------------------------------------------------------------------
 
+    /** Below a sixteenth nothing becomes slower or shorter still: at 1/32 a stroll takes as long, and a hand reaches as far, as at 1/16. */
+    private static double factor(final double atSixteenth, final double size) {
+        return BodySize.factor(atSixteenth, size > 0 ? Math.max(size, BodySize.SIXTEENTH) : size);
+    }
+
     /** The factor on walking, on a push, and on the slowest pace that counts as one. */
     public double walk(final double size) {
-        return BodySize.factor(get(Num.WALK), size);
+        return factor(get(Num.WALK), size);
     }
 
     public double pace(final double size, final boolean sprinting) {
-        return sprinting ? BodySize.factor(get(Num.SPRINT), size) : walk(size);
+        return sprinting ? factor(get(Num.SPRINT), size) : walk(size);
     }
 
     public double jump(final double size) {
-        return BodySize.factor(get(Num.JUMP), size);
+        return factor(get(Num.JUMP), size);
     }
 
     public double gravity(final double size) {
-        return BodySize.factor(get(Num.GRAVITY), size);
+        return factor(get(Num.GRAVITY), size);
     }
 
     public double step(final double size) {
-        return BodySize.factor(get(Num.STEP), size);
+        return factor(get(Num.STEP), size);
     }
 
     public double swim(final double size) {
-        return BodySize.factor(get(Num.SWIM), size);
+        return factor(get(Num.SWIM), size);
     }
 
     public double reach(final double size) {
-        return BodySize.factor(get(Num.REACH) / REACH, size);
+        return factor(get(Num.REACH) / REACH, size);
     }
 
     public double reachCreatures(final double size) {
-        return BodySize.factor(get(Num.REACH_CREATURES) / REACH_CREATURES, size);
+        return factor(get(Num.REACH_CREATURES) / REACH_CREATURES, size);
     }
 
     /** The share of a fall's harm: a straight line up to a normal body, since no power leads from nothing to 1. */
@@ -103,7 +108,7 @@ public final class Numbers {
 
     /** How high the hop out of water lifts a body of this size, in blocks. */
     public double hopLifts(final double size) {
-        return HOP_LIFTS * BodySize.factor(get(Num.HOP) / HOP_LIFTS, size);
+        return HOP_LIFTS * factor(get(Num.HOP) / HOP_LIFTS, size);
     }
 
     /** The push that lifts it so high, under the gravity that pulls at it now. */
