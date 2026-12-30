@@ -72,7 +72,7 @@ A sparse field of motes that come and go on the sphere, in the part of it within
 
 - **Only where the sphere is the edge:** none beneath the floor, and none where a block stands, so nothing shows inside rock.
 - **The server tells a player's game the shape once,** as they come within 64 blocks of the edge: the numbers of the area and the heights of its land, about 2 KB for the Leshy's. It tells it again when the last of the land is read, and once more when they are far off or the land is free. The game does the rest by itself.
-- **What a mote looks like** is one of [Heddle's effect files](../../heddle/docs/effect-files.md), `instinct:guardian/edge`, a placeholder. A pack puts its own at `assets/instinct/heddle_effects/guardian/edge.json`; a layer of it may be a Photon effect.
+- **What a mote looks like** is one of [Heddle's effect files](../../heddle/docs/effect-files.md), `instinct:guardian/edge`, a placeholder: a pale body laid over what is behind it, for the day, and its light, for the night. A pack puts its own at `assets/instinct/heddle_effects/guardian/edge.json`; a layer of it may be a Photon effect.
 - **Why the places are not Photon's:** it scatters over a whole sphere and asks no block. Of a radius of 48, 94 of 100 motes would lie too far off to be seen, and half of the rest in the ground. So Instinct picks the places, and only the look is an effect.
 - The game's Particles setting makes it half as many, or a fifth.
 
@@ -101,8 +101,8 @@ One that has not stood well for ten seconds, in deep water say, and has no place
 - **Each player** is looked for every five ticks, by the same map.
 - **A piston** near an area has its blocks counted once more.
 - **Its record** is looked at once a second. A guardian whose land is spoiled costs 40 places looked at in a tick, for some two and a half seconds of every ten. Such a tick took 0.2 to 0.7 ms at the most, on two servers just started.
-- **The edge** costs a player's game one distance a tick while they are far from it. Beside it, about 15 places a tick are tried and at most some 200 motes are there at once, for a radius of 200 as for one of 16: it looks only at the part near by.
-- **Measured in the pack** on 2026-12-30, seven blocks from the edge of a radius of 48 in a forest: a median frame of 2.041 ms with the motes and 2.037 ms without, in the seconds when the computer was quiet (10,000 frames each); no frame over 50 ms in either; 0.02 to 0.09 ms a tick to choose them. 203 to 230 motes appeared in five seconds. How to repeat it: `prototypes/guardian-edge`.
+- **The edge** costs a player's game one distance a tick while they are far from it. Beside it, about 11 places a tick are tried and at most some 200 motes of two sprites each are there at once, for a radius of 200 as for one of 16: it looks only at the part near by.
+- **Measured in the pack** on 2026-12-30, seven blocks from the edge of a radius of 48 in a forest: a median frame of 1.994 ms with the motes and 1.986 ms without (15,600 frames or more each), and no frame over 50 ms in either. To choose them and set them off takes 0.02 to 0.05 ms a tick, and up to 0.23 ms in the first seconds after the land is known. About 150 motes appear in five seconds. How to repeat it: `prototypes/guardian-edge`.
 
 ## Tests
 
