@@ -88,7 +88,7 @@ public final class Sender implements Engine.Listener {
     }
 
     private void send(final ServerPlayer p, final CustomPacketPayload payload) {
-        if (dev.acemagex.stint.Stint.TEST) logForTest(p, payload);
+        if (dev.acemagex.stint.Stint.TEST && !quiet) logForTest(p, payload);
         if (p instanceof net.neoforged.neoforge.common.util.FakePlayer) return;   // a stand-in has no client (its log is the test's)
         PacketDistributor.sendToPlayer(p, payload);
     }
@@ -111,6 +111,13 @@ public final class Sender implements Engine.Listener {
     public static List<String> sentForTest(final String name) {
         final List<String> l = TEST_LOG.get(name);
         return l == null ? List.of() : List.copyOf(l);
+    }
+
+    private static volatile boolean quiet;
+
+    /** Test only: no lines are kept meanwhile, so that a timed row does not time them. */
+    public static void quietForTest(final boolean on) {
+        quiet = on;
     }
 
     public static void clearForTest(final String name) {

@@ -97,6 +97,7 @@ public final class Stint {
     private static volatile StintData data = StintData.EMPTY;
     private static volatile Engine engine;
     private static volatile Sender sender;
+    private static dev.acemagex.stint.replay.Recorder recorder;
 
     public Stint(final IEventBus modBus, final ModContainer container) {
         StintApi.install(new Services());
@@ -184,6 +185,13 @@ public final class Stint {
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Unload.class, e -> {
             final Engine en = engine;
             if (en != null && e.getLevel() instanceof ServerLevel level) en.chunkUnloaded(level, e.getChunk().getPos());
+        });
+        // 0.25.0: the recorder hears a stint begin and end before anybody who may take its target away
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, dev.acemagex.stint.api.StintBegunEvent.class, e -> {
+            if (recorder != null) recorder.begun(e);
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, dev.acemagex.stint.api.StintEndedEvent.class, e -> {
+            if (recorder != null) recorder.ended(e);
         });
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> StintCommands.register(e.getDispatcher(), Stint::engine));
         if (TEST) LOG.warn("Stint: the test switch is on (-Dstint.test=true or Heddle's): the test step type, live mechanic, files and item, and /stint test");
@@ -277,6 +285,8 @@ public final class Stint {
         en.listener(s);
         sender = s;
         engine = en;
+        recorder = new dev.acemagex.stint.replay.Recorder(en);
+        en.notice(recorder);
         LOG.info("Stint: {} record(s) in the world", en.file().size());
     }
 
@@ -337,6 +347,12 @@ public final class Stint {
         }
         engine = null;
         sender = null;
+        recorder = null;
+    }
+
+    /** The running server's recorder, for the rows; null between servers. */
+    public static dev.acemagex.stint.replay.Recorder recorder() {
+        return recorder;
     }
 
     // ---- the mark -------------------------------------------------------------------------------------------------
@@ -512,6 +528,11 @@ public final class Stint {
         @Override
         public dev.acemagex.stint.api.Workpieces workpieces() {
             return dev.acemagex.stint.work.WorkpiecesImpl.INSTANCE;
+        }
+
+        @Override
+        public dev.acemagex.stint.api.Recordings recordings() {
+            return dev.acemagex.stint.replay.RecordingsImpl.INSTANCE;
         }
     }
 

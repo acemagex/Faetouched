@@ -1,5 +1,8 @@
 {
   "block.faetouched.gas_vent": "Gas Vent",
+  "block.faetouched.bone_works": "Bone Works",
+  "block.faetouched.bone_works_intake": "Bone Works Intake",
+  "block.faetouched.bone_works_outlet": "Bone Works Outlet",
   "block.faetouched.steam_cloud": "Steam",
   "block.faetouched.hydrogen_cloud": "Hydrogen",
   "block.faetouched.glimmermist_cloud": "Glimmermist",
