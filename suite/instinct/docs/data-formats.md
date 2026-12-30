@@ -118,8 +118,10 @@ Where a kind of creature may be put down to guard its area: `<name>.guardian.jso
   "not_with": ["#minecraft:village"],
   "reach": 3.5,
   "ground": 0.6,
-  "unreached": 12,
-  "pits": 12
+  "perches": 50,
+  "treetops": 10000,
+  "holes": 100,
+  "pits": 50
 }
 ```
 
@@ -128,7 +130,8 @@ Where a kind of creature may be put down to guard its area: `<name>.guardian.jso
 - **`square`, `tries`:** at most one in each square of so many blocks to a side, and how many places are thought of in it.
 - **`from_spawn`, `lived_in`, `not_with`:** blocks that its land keeps from where the world begins, ticks that players may have been near any part of it, and structures that may not reach into it.
 - **`reach`:** blocks over the ground from its middle to a player's at which it hurts them.
-- **`ground`, `unreached`, `pits`:** the least share of its ground that it comes to and back from, and how many blocks at the most may be out of its reach, or without a way out for a player.
+- **`ground`:** the least share of its ground that it comes to and back from.
+- **`perches`, `treetops`, `holes`, `pits`:** how many blocks at the most there may be where a player is out of its reach: on the land, in trees, or in a hole; and where they find no way out.
 
 All keys are needed. The game refuses a file whose creature has no tree or no area, and a square too small to hold that area.
 

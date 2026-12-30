@@ -2,6 +2,8 @@ package dev.acemagex.instinct.world;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.logging.LogUtils;
+import java.lang.management.GarbageCollectorMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -39,6 +41,9 @@ final class PlaceTrial {
     private int good;
     private long took;
     private long most;
+    /** Collections of garbage in the ticks that took ten times as long as they may, and how many such ticks there were. */
+    private long swept;
+    private int slow;
 
     PlaceTrial(final Minds minds) {
         this.minds = minds;
@@ -70,6 +75,8 @@ final class PlaceTrial {
         good = 0;
         took = 0;
         this.most = 0;
+        swept = 0;
+        slow = 0;
         final int square = by.haunt().square;
         final double radius = minds.trees.of(by).tree().area.get("radius");
         final int bx = Math.floorDiv(level.getSharedSpawnPos().getX(), square);
@@ -112,7 +119,14 @@ final class PlaceTrial {
             if (++waited > LONGEST) ends("its land is not made after " + LONGEST + " ticks");
             return;
         }
-        if (!now.go(System::nanoTime, System.nanoTime() + Places.TIME)) return;
+        final long sweeps = sweeps();
+        final long before = now.took;
+        final boolean done = now.go(System::nanoTime, System.nanoTime() + Places.TIME);
+        if (now.took - before > 10 * Places.TIME) {
+            slow++;
+            if (sweeps() > sweeps) swept++;
+        }
+        if (!done) return;
         looked++;
         if (now.against.isEmpty()) good++;
         took += now.took;
@@ -120,12 +134,16 @@ final class PlaceTrial {
         ends((now.against.isEmpty() ? "good" : "against it: " + String.join("; ", now.against)) + " | " + String.join("; ", now.says));
     }
 
+    private static long sweeps() {
+        return ManagementFactory.getGarbageCollectorMXBeans().stream().mapToLong(GarbageCollectorMXBean::getCollectionCount).sum();
+    }
+
     private void ends(final String what) {
         LOG.info("[instinct-places] {}, {}: {}", at[0], at[1], what);
         force(false);
         at = null;
         now = null;
-        if (next.isEmpty()) LOG.info("[instinct-places] done: {} looked at, {} good, {} ms each, {} ms at the most in a tick", looked, good, looked == 0 ? 0 : took / looked / 1_000_000, most / 1e6);
+        if (next.isEmpty()) LOG.info("[instinct-places] done: {} looked at, {} good, {} ms each, {} ms at the most in a tick; {} ticks took over {} ms, {} of them with a collection of garbage", looked, good, looked == 0 ? 0 : took / looked / 1_000_000, most / 1e6, slow, 10 * Places.TIME / 1e6, swept);
     }
 
     /** The chunks of its land: one that is held brings two more each way with it. */

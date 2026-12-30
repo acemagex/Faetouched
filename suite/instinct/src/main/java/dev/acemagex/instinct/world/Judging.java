@@ -12,11 +12,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.function.LongSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -90,6 +90,10 @@ final class Judging {
     int ticks;
     long took;
     long most;
+    /** The longest of its steps, in ns, and what it did in it. */
+    private long longest;
+    private String slow = "";
+    private String does = "";
 
     /** @param all whether it goes on past the first thing that is against it, to name every one */
     Judging(final ServerLevel level, final Trees.Haunted by, final Trees.Grown grown, final Finder finder, final int x, final int z, final boolean all) {
@@ -127,7 +131,13 @@ final class Judging {
         boolean done = false;
         try {
             while (!done && clock.getAsLong() < until) {
+                final long before = System.nanoTime();
                 done = step();
+                final long since = System.nanoTime() - before;
+                if (since > longest) {
+                    longest = since;
+                    slow = does;
+                }
                 if (!against.isEmpty() && !all) done = true;
             }
         } catch (final RuntimeException | LinkageError e) { // a block of some mod that can't be asked for its shape, say
@@ -146,15 +156,19 @@ final class Judging {
     private boolean step() {
         switch (stage) {
             case 0 -> {
+                does = "to ask what takes no look";
                 asks();
                 stage++;
             }
             case 1 -> {
+                does = "a chunk";
                 if (chunks()) stage++;
             }
             case 2 -> {
+                does = stands == null ? "to make one of it" : "its home";
                 if (stands == null) {
-                    if (!(BuiltInRegistries.ENTITY_TYPE.get(grown.creature()).create(level) instanceof Mob mob)) {
+                    final Mob mob = Places.of(level).measure(level, grown.creature());
+                    if (mob == null) {
                         against.add("no such creature can be made");
                         return true;
                     }
@@ -173,14 +187,18 @@ final class Judging {
                 stage++;
             }
             case 3 -> {
+                does = "the heights of a chunk";
                 land.more(new Bare(level));
                 if (land.unread() > 0) return false;
-                judge = new Judge(Walks.body(stands.mob, grown), Area.of(grown.tree().area, home.x, home.y, home.z).on(land), home.x, home.y, home.z, by.haunt().reach);
+                does = "the maps for the walks";
+                judge = new Judge(Walks.body(stands.mob, grown), Area.of(grown.tree().area, home.x, home.y, home.z).on(land), home.x, home.y, home.z, by.haunt().reach, new Bare(level));
                 stage++;
             }
             default -> {
+                does = "some places";
                 final Search.Now now = judge.work(BIT);
                 if (now == Search.Now.WANTS) {
+                    does = "a cube";
                     final int[] at = judge.wants();
                     judge.land().set(at[0], at[1], at[2], finder.land(level).take(at[0], at[1], at[2]));
                 }
@@ -244,11 +262,17 @@ final class Judging {
         }
         says.add("it comes to " + percent(v.share()) + " of its ground and back");
         if (v.share() < h.ground) against.add("it comes to only " + percent(v.share()) + " of its ground and back, and " + percent(h.ground) + " is the least");
-        says.add(blocks(v.unreached(), v.unreachedAt()) + " where it can't reach a player");
-        if (v.unreached() > h.unreached) against.add(blocks(v.unreached(), v.unreachedAt()) + " where it can't reach a player, and " + h.unreached + " is the most");
-        says.add(blocks(v.pits(), v.pitAt()) + " in pits nobody climbs out of");
-        if (v.pits() > h.pits) against.add(blocks(v.pits(), v.pitAt()) + " in pits nobody climbs out of, and " + h.pits + " is the most");
-        says.add(String.format(Locale.ROOT, "looked at %d places in %d ticks, %.1f ms in all and %.2f at the most in one", v.looked(), ticks + 1, took / 1e6, most / 1e6));
+        most(v.perches(), h.perches, "where it can't reach a player");
+        most(v.treetops(), h.treetops, "in trees where it can't reach one");
+        most(v.holes(), h.holes, "in holes that it can't get into");
+        most(v.pits(), h.pits, "in pits nobody climbs out of");
+        says.add(String.format(Locale.ROOT, "looked at %d places in %d ticks, %.1f ms in all and %.2f at the most in one; its longest step was %s, %.2f ms", v.looked(), ticks + 1, took / 1e6, most / 1e6, slow, longest / 1e6));
+    }
+
+    private void most(final Judge.Spots found, final int allowed, final String what) {
+        final String many = blocks(found.blocks(), found.at());
+        says.add(many + " " + what);
+        if (found.blocks() > allowed) against.add(many + " " + what + ", and " + allowed + " is the most");
     }
 
     private static String percent(final double share) {
@@ -261,6 +285,6 @@ final class Judging {
 
     /** The guardian that would do there: only its record, for the creature comes by that. */
     Guarded guarded() {
-        return Guarded.of(stands.mob.getUUID(), grown.creature(), home, grown.tree().area, false, land.heights());
+        return Guarded.of(UUID.randomUUID(), grown.creature(), home, grown.tree().area, false, land.heights());
     }
 }

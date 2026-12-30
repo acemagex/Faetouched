@@ -189,7 +189,7 @@ Known: sound, spark, words and motes are placeholders. If you see no motes at al
 
 In creative. No guardian appears by itself yet: this pass is how you decide whether one may. Fly to a large forest, more than 1,000 blocks from where the world begins, where you have not been for longer than 5 minutes.
 
-1. Stand on the ground in the middle of it and run `/instinct guard judge faetouched:leshy`. After some seconds you read what it found, and everything that is against this place. Try three or four places: a flat wood, a steep one, one beside a village. Is it right each time?
+1. Stand on the ground in the middle of it and run `/instinct guard judge faetouched:leshy`. After some seconds you read what it found, and everything that is against this place, with one spot of each kind to go and look at. Try a few places: a flat wood, a steep one, one beside a village. Is it right each time? About one place in ten is good, so look for a wide, even wood.
 2. Where it says "A good place", run `/instinct guard place faetouched:leshy`: a Leshy stands near you, and its land is locked.
 3. Fight it there in survival. Does the land fit the fight: room enough, nowhere to stand out of its reach?
 

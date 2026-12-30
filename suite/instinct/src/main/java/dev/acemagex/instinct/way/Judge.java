@@ -14,23 +14,37 @@ public final class Judge {
     /**
      * What it found, all in columns of blocks.
      *
-     * @param ground  those of the area whose bare land lies in it
-     * @param reached those that the guardian can come to and back from
-     * @param unreached those where a player can stand above ground and dry, or in shallow water, and it can come to no place from which it reaches them; {@code unreachedAt} is one of them, or null
-     * @param pits    those from which no way leads a player out of the area; {@code pitAt} is one of them, or null
-     * @param looked  places looked at for it
-     * @param whole   whether all of the land was there to be read: else it says nothing
+     * @param ground   those of the area whose bare land lies in it
+     * @param reached  those that the guardian can come to and back from
+     * @param perches  those where a player can stand above ground and dry, or in shallow water, and it can come to no place from which it reaches them
+     * @param treetops the same, on something that grows there
+     * @param holes    the same, but all of its ground about them lies over their heads: there they hide from it, and see little of its land
+     * @param pits     those from which no way leads a player out of the area
+     * @param looked   places looked at for it
+     * @param whole    whether all of the land was there to be read: else it says nothing
      */
-    public record Verdict(int ground, int reached, int unreached, int[] unreachedAt, int pits, int[] pitAt, int looked, boolean whole) {
+    public record Verdict(int ground, int reached, Spots perches, Spots treetops, Spots holes, Spots pits, int looked, boolean whole) {
         public double share() {
             return ground == 0 ? 0 : (double) reached / ground;
         }
+    }
+
+    /** So many columns of one kind, and where the first of them was found, or null. */
+    public record Spots(int blocks, int[] at) {
+    }
+
+    /** Whether a block grew there, as a tree does, and is no part of the land. */
+    @FunctionalInterface
+    public interface Grown {
+        boolean at(int x, int y, int z);
     }
 
     /** A player on foot, as the game has one: who runs, jumps over gaps, falls as deep as leaves them alive, swims and sneaks. */
     static final Body PLAYER = Body.walker("player", 0.6).pace("sneak", 0.06, 1.5).pace("run", 0.28, 1.8).step(0.6).jump(1.25).drop(22).wade(1).dives(1)
             .way(new Ways.Leap(1, 4, 1, 22, 0, 1.8, (far, up) -> far * 4)).done();
     private static final double TALL = 1.8;
+    /** Blocks about a player whose ground says whether they are in a hole. */
+    private static final double ROUND = 8;
     /** Blocks beyond the area that the map holds, for whoever leaps out of it. */
     private static final int MORE = 16;
     /** A height of the land stands for the four blocks after it to each side: a player is let in from so much above it to so much beneath. */
@@ -48,6 +62,7 @@ public final class Judge {
     private final double y;
     private final double z;
     private final double reach;
+    private final Grown grown;
     private final double tall;
     private final Floors land;
     private final Flood guardian;
@@ -63,13 +78,15 @@ public final class Judge {
     /**
      * @param x     where the guardian will stand first, on the ground; so with y and z
      * @param reach blocks over the ground from its middle to a player's at which it can hurt them
+     * @param grown asked of each block on which they stand out of its reach
      */
-    public Judge(final Body body, final Area area, final double x, final double y, final double z, final double reach) {
+    public Judge(final Body body, final Area area, final double x, final double y, final double z, final double reach, final Grown grown) {
         this.area = area;
         this.x = x;
         this.y = y;
         this.z = z;
         this.reach = reach;
+        this.grown = grown;
         double high = 0;
         for (final Body.Pace p : body.paces) high = Math.max(high, p.high());
         tall = high;
@@ -162,6 +179,21 @@ public final class Judge {
 
     // ---- what comes of it ----
 
+    /** The columns of one kind. */
+    private static final class Kind {
+        private final BitSet in = new BitSet();
+        private int[] at;
+
+        void add(final int column, final int px, final int py, final int pz) {
+            in.set(column);
+            if (at == null) at = new int[] {px, py, pz};
+        }
+
+        Spots spots() {
+            return new Spots(in.cardinality(), in.isEmpty() ? null : at);
+        }
+    }
+
     /** All that is counted once both have been everywhere, a little at a time. */
     private final class Found {
         private final int wide = 2 * (int) Math.ceil(area.radius()) + 3;
@@ -170,12 +202,13 @@ public final class Judge {
         /** The guardian's places in each column, one after the other: the last of each, and of each place the one before it. */
         private final int[] last = new int[wide * wide];
         private final int[] before = new int[guardian.count];
-        private final int[][] about = about();
+        private final int[][] near = about(reach);
+        private final int[][] round = about(ROUND);
         private final BitSet reached = new BitSet();
-        private final BitSet unreached = new BitSet();
-        private final BitSet pits = new BitSet();
-        private int[] unreachedAt;
-        private int[] pitAt;
+        private final Kind perches = new Kind();
+        private final Kind treetops = new Kind();
+        private final Kind holes = new Kind();
+        private final Kind pits = new Kind();
         private int ground;
         // how far it is
         private int columns;
@@ -210,39 +243,56 @@ public final class Judge {
             final int py = player.y(i);
             final int pz = player.z(i);
             final int c = (pz - z0) * wide + px - x0;
-            if (!player.returns(i)) {
-                pits.set(c);
-                if (pitAt == null) pitAt = new int[] {px, Math.floorDiv(py, Floors.BLOCK), pz};
+            final int high = Math.floorDiv(py, Floors.BLOCK);
+            if (!player.returns(i)) pits.add(c, px, high, pz);
+            if (player.deep(i) || perches.in.get(c) || reaches(px, py, pz) || !above(px, py, pz)) return;
+            (hole(px, py, pz) ? holes : grown.at(px, Math.floorDiv(py - 1, Floors.BLOCK), pz) ? treetops : perches).add(c, px, high, pz);
+        }
+
+        /** The last place of the guardian in a column so many steps off, or -1. */
+        private int there(final int px, final int pz, final int[] step) {
+            final int gx = px + step[0] - x0;
+            final int gz = pz + step[1] - z0;
+            return gx < 0 || gz < 0 || gx >= wide || gz >= wide ? -1 : last[gz * wide + gx];
+        }
+
+        /** Whether the guardian can come to where it reaches a player there: near enough, and its box beside theirs in height. */
+        private boolean reaches(final int px, final int py, final int pz) {
+            for (final int[] d : near) {
+                for (int i = there(px, pz, d); i >= 0; i = before[i]) if (py < guardian.y(i) + tall * Floors.BLOCK && py + TALL * Floors.BLOCK > guardian.y(i)) return true;
             }
-            if (player.deep(i) || unreached.get(c) || reaches(px, py, pz, about, last, before, x0, z0, wide) || !above(px, py, pz)) return;
-            unreached.set(c);
-            if (unreachedAt == null) unreachedAt = new int[] {px, Math.floorDiv(py, Floors.BLOCK), pz};
+            return false;
+        }
+
+        /** Whether all of its ground about a player there lies over their head: in a crevice, say, that is too narrow for it. */
+        private boolean hole(final int px, final int py, final int pz) {
+            boolean any = false;
+            for (final int[] d : round) {
+                for (int i = there(px, pz, d); i >= 0; i = before[i]) {
+                    if (py + TALL * Floors.BLOCK > guardian.y(i)) return false;
+                    any = true;
+                }
+            }
+            return any;
         }
 
         Verdict verdict() {
-            return new Verdict(ground, reached.cardinality(), unreached.cardinality(), unreachedAt, pits.cardinality(), pitAt, guardian.count + player.count, !guardian.gone && !player.gone);
+            // each column once, as the worst that it has
+            treetops.in.andNot(perches.in);
+            holes.in.andNot(perches.in);
+            holes.in.andNot(treetops.in);
+            return new Verdict(ground, reached.cardinality(), perches.spots(), treetops.spots(), holes.spots(), pits.spots(), guardian.count + player.count, !guardian.gone && !player.gone);
         }
     }
 
-    /** The steps from a player's column to every place of the guardian within its reach, the shortest first. */
-    private int[][] about() {
+    /** The steps from a player's column to every place of the guardian so many blocks off at the most, the shortest first. */
+    private int[][] about(final double far) {
         final double off = guardian.here.middle(0) - player.here.middle(0);
-        final int most = (int) Math.ceil(reach) + 1;
+        final int most = (int) Math.ceil(far) + 1;
         final List<int[]> out = new ArrayList<>();
-        for (int dx = -most; dx <= most; dx++) for (int dz = -most; dz <= most; dz++) if (Math.hypot(dx + off, dz + off) <= reach) out.add(new int[] {dx, dz});
+        for (int dx = -most; dx <= most; dx++) for (int dz = -most; dz <= most; dz++) if (Math.hypot(dx + off, dz + off) <= far) out.add(new int[] {dx, dz});
         out.sort(Comparator.comparingDouble(d -> Math.hypot(d[0] + off, d[1] + off)));
         return out.toArray(new int[0][]);
-    }
-
-    /** Whether the guardian can come to where it reaches a player there: near enough, and its box beside theirs in height. */
-    private boolean reaches(final int px, final int py, final int pz, final int[][] about, final int[] last, final int[] before, final int x0, final int z0, final int wide) {
-        for (final int[] d : about) {
-            final int gx = px + d[0] - x0;
-            final int gz = pz + d[1] - z0;
-            if (gx < 0 || gz < 0 || gx >= wide || gz >= wide) continue;
-            for (int i = last[gz * wide + gx]; i >= 0; i = before[i]) if (py < guardian.y(i) + tall * Floors.BLOCK && py + TALL * Floors.BLOCK > guardian.y(i)) return true;
-        }
-        return false;
     }
 
     /** Whether a place lies on the land or over it, and not in a cave: from in there nobody sees far. */

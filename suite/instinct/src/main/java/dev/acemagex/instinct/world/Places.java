@@ -9,11 +9,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +52,8 @@ final class Places extends SavedData {
     /** The one that is judged now, and those that commands ask about. */
     @Nullable private Judging now;
     private final List<Asked> asked = new ArrayList<>();
+    /** One creature of each kind, to measure land by: to make one takes longer than any other step. None ever comes into the world. */
+    private final Map<ResourceLocation, Mob> measures = new HashMap<>();
     /** How many were judged since the world was opened, and how many of them were good. */
     int judged;
     int good;
@@ -92,6 +96,14 @@ final class Places extends SavedData {
     /** Somebody wants to know of a place, however things stand with it. They are told once it is judged. */
     void ask(final Judging what, final Consumer<Judging> tells) {
         asked.add(new Asked(what, tells));
+    }
+
+    /** The creature of a kind to measure by; null if there is none that could be a guardian. */
+    @Nullable
+    Mob measure(final ServerLevel level, final ResourceLocation kind) {
+        Mob one = measures.get(kind);
+        if (one == null && BuiltInRegistries.ENTITY_TYPE.get(kind).create(level) instanceof Mob made) measures.put(kind, one = made);
+        return one;
     }
 
     void tick(final ServerLevel level, final Minds minds, final int tick) {

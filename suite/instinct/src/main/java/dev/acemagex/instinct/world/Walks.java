@@ -409,19 +409,19 @@ final class Walks extends Tasks.Running {
     /** The body of a creature in such a box, as its file says and the server leaves it. Moves it has only where somebody plays them. */
     private static Body body(final Mob mob, final Trees.Grown grown, final double w, final double h, final double s, final double jump, final double tall, final double share, final boolean plays) {
         final Tree.Body file = grown.tree().body;
+        final Map<String, Double> way = file.way == null ? Map.of() : file.way; // one that the game leads has none, and its land is judged all the same
         final Body.Maker m = Body.walker(mob.getType().toShortString(), w).step(s).steep(Life.steep(grown), Double.MAX_VALUE);
         for (final Map.Entry<String, Double> p : file.paces.entrySet()) if (p.getValue() > 0) m.pace(p.getKey(), p.getValue(), h);
-        if (file.way.containsKey("turn")) m.turn(file.way.get("turn"));
-        if (file.way.containsKey("length")) m.length(file.way.get("length"));
-        if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
-        m.jump(Math.min(jump, file.way.getOrDefault("jump", s < 1 ? jump : 0))); // who strides up a block does not hop of itself
-        m.wade(file.way.getOrDefault("wade", tall * Body.WADES));
-        m.dives(file.way.getOrDefault("dives", 0.0));
-        if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
-        if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());
-        if (file.way.containsKey("eager")) m.eager(file.way.get("eager"));
-        for (final Map.Entry<String, Map<String, Double>> e : file.moves.entrySet()) {
-            if (!plays) break;
+        if (way.containsKey("turn")) m.turn(way.get("turn"));
+        if (way.containsKey("length")) m.length(way.get("length"));
+        if (way.containsKey("drop")) m.drop(way.get("drop"));
+        m.jump(Math.min(jump, way.getOrDefault("jump", s < 1 ? jump : 0))); // who strides up a block does not hop of itself
+        m.wade(way.getOrDefault("wade", tall * Body.WADES));
+        m.dives(way.getOrDefault("dives", 0.0));
+        if (way.containsKey("precision")) m.precision(way.get("precision"));
+        if (way.containsKey("search")) m.search(way.get("search").intValue());
+        if (way.containsKey("eager")) m.eager(way.get("eager"));
+        if (plays) for (final Map.Entry<String, Map<String, Double>> e : file.moves.entrySet()) {
             final Map<String, Double> n = e.getValue();
             final double ticks = n.getOrDefault("ticks", TAKES);
             if (e.getKey().equals("climb")) {

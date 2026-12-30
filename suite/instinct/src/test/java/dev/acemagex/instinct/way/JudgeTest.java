@@ -19,6 +19,7 @@ class JudgeTest {
     private static final double RADIUS = 20;
     private static final Body LESHY = Bodies.trial();
     private static final Body MAN = Bodies.humanoid();
+    private static final Judge.Grown BARE = (x, y, z) -> false;
 
     /** Flat land with something on it or in it; 9 for what the land has there without that. */
     private static Lands.Drawn flat(final Lands.Drawn more) {
@@ -50,7 +51,11 @@ class JudgeTest {
 
     /** Works on it in small pieces, and gives it each cube as it asks for that. */
     private static Judge.Verdict judged(final Lands.Drawn land, final Body body) {
-        final Judge j = new Judge(body, area(land, GROUND), HOME, GROUND, HOME, 3.5);
+        return judged(land, body, BARE);
+    }
+
+    private static Judge.Verdict judged(final Lands.Drawn land, final Body body, final Judge.Grown grown) {
+        final Judge j = new Judge(body, area(land, GROUND), HOME, GROUND, HOME, 3.5, grown);
         for (int calls = 0; calls < 1_000_000; calls++) {
             switch (j.work(20)) {
                 case WANTS -> {
@@ -74,9 +79,9 @@ class JudgeTest {
             assertTrue(v.whole());
             assertEquals(Math.PI * RADIUS * RADIUS, v.ground(), 60);
             assertTrue(v.share() > 0.95 && v.share() <= 1, b.name + " reaches " + v.share());
-            assertEquals(0, v.unreached());
-            assertEquals(0, v.pits());
-            assertNull(v.unreachedAt());
+            assertEquals(0, v.perches().blocks() + v.treetops().blocks() + v.holes().blocks());
+            assertEquals(0, v.pits().blocks());
+            assertNull(v.perches().at());
         }
     }
 
@@ -89,21 +94,50 @@ class JudgeTest {
     @Test
     void itSaysWhereAPlayerIsOutOfReach() {
         final Judge.Verdict v = judged(PASSAGE, LESHY);
-        assertTrue(v.unreached() >= 4 && v.unreached() <= 6, "of ten blocks of passage: " + v.unreached());
-        assertEquals(48, v.unreachedAt()[2]);
-        assertEquals(GROUND, v.unreachedAt()[1]);
-        assertEquals(0, v.pits());
-        assertEquals(0, judged(PASSAGE, MAN).unreached(), "who fits in there reaches them");
+        assertTrue(v.perches().blocks() >= 4 && v.perches().blocks() <= 6, "of ten blocks of passage: " + v.perches().blocks());
+        assertEquals(0, v.holes().blocks(), "it is as high as they are");
+        assertEquals(48, v.perches().at()[2]);
+        assertEquals(GROUND, v.perches().at()[1]);
+        assertEquals(0, v.pits().blocks());
+        assertEquals(0, judged(PASSAGE, MAN).perches().blocks(), "who fits in there reaches them");
+    }
+
+    @Test
+    void treetopsAreCountedApart() {
+        // a block eight high, and up through it a slot one wide with steps in it
+        final Lands.Drawn steps = flat((x, y, z) -> {
+            if (y < GROUND || y >= GROUND + 8) return 9;
+            final boolean there = x >= 50 && x < 63 && z >= 43 && z < 54 && (z != 48 || y - GROUND <= x - 50);
+            return there ? Floors.SOLID : Lands.AIR;
+        });
+        final Judge.Verdict rock = judged(steps, LESHY);
+        assertTrue(rock.perches().blocks() >= 100, "on a roof of 143 blocks: " + rock.perches().blocks());
+        assertEquals(0, rock.treetops().blocks());
+        final Judge.Verdict tree = judged(steps, LESHY, (x, y, z) -> y >= GROUND);
+        assertEquals(rock.perches().blocks(), tree.treetops().blocks());
+        assertEquals(0, tree.perches().blocks());
+    }
+
+    @Test
+    void whoIsInACreviceIsInAHole() {
+        // one wide and four deep, with steps out of it at one end: a player comes and goes, a Leshy does not fit
+        final Lands.Drawn crevice = flat((x, y, z) -> z == 48 && x >= 52 && x < 62 && y < GROUND && y >= GROUND - Math.min(4, x - 51) ? Lands.AIR : 9);
+        final Judge.Verdict v = judged(crevice, LESHY);
+        assertEquals(0, v.perches().blocks());
+        assertTrue(v.holes().blocks() >= 7 && v.holes().blocks() <= 9, "of ten blocks of crevice: " + v.holes().blocks());
+        assertEquals(48, v.holes().at()[2]);
+        assertEquals(0, v.pits().blocks(), "there are steps");
+        assertEquals(0, judged(crevice, MAN).holes().blocks(), "who fits in there reaches them");
     }
 
     @Test
     void itSaysWhereAPlayerCannotClimbOut() {
         final Lands.Drawn pit = flat((x, y, z) -> x >= 54 && x < 59 && z >= 46 && z < 51 && y >= GROUND - 3 && y < GROUND ? Lands.AIR : 9);
         final Judge.Verdict v = judged(pit, LESHY);
-        assertEquals(25, v.pits());
-        assertEquals(GROUND - 3, v.pitAt()[1]);
+        assertEquals(25, v.pits().blocks());
+        assertEquals(GROUND - 3, v.pits().at()[1]);
         final Lands.Drawn steps = flat((x, y, z) -> x >= 54 && x < 59 && z >= 46 && z < 51 && y >= GROUND - 3 + Math.max(0, x - 56) && y < GROUND ? Lands.AIR : 9);
-        assertEquals(0, judged(steps, LESHY).pits(), "with steps in it one can");
+        assertEquals(0, judged(steps, LESHY).pits().blocks(), "with steps in it one can");
     }
 
     @Test
@@ -118,7 +152,7 @@ class JudgeTest {
 
     @Test
     void landThatIsNotLoadedGivesNoWord() {
-        final Judge j = new Judge(MAN, area(flat((x, y, z) -> 9), GROUND), HOME, GROUND, HOME, 3.5);
+        final Judge j = new Judge(MAN, area(flat((x, y, z) -> 9), GROUND), HOME, GROUND, HOME, 3.5, BARE);
         final Lands.Drawn land = flat((x, y, z) -> 9);
         while (j.work(Integer.MAX_VALUE) == Search.Now.WANTS) {
             final int[] at = j.wants();

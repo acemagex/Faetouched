@@ -47,7 +47,7 @@ class HauntTest {
         refused("\"tries\": 16", "\"tries\": 1.5", "tries: must be a whole number");
         refused("\"ground\": 0.6", "\"ground\": 60", "ground: must be a number from 0 to 1");
         refused("\"#minecraft:is_forest\"", "\"is_forest\"", "biomes[0]");
-        refused("\"pits\": 12", "\"pits\": 12, \"pits\": 0", "written twice");
+        refused("\"pits\": 50", "\"pits\": 50, \"pits\": 0", "written twice");
     }
 
     /** The same places each time, others in another world and another square; and no area in one square touches one in the next. */

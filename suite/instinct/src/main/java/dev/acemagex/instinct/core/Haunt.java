@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * area, and what its land must be like. A file with a fault gives none, as with a tree.
  */
 public final class Haunt {
-    private static final List<String> TOP = List.of("format", "says", "creature", "appears", "dimension", "biomes", "biome_share", "square", "tries", "from_spawn", "lived_in", "not_with", "reach", "ground", "unreached", "pits");
+    private static final List<String> TOP = List.of("format", "says", "creature", "appears", "dimension", "biomes", "biome_share", "square", "tries", "from_spawn", "lived_in", "not_with", "reach", "ground", "perches", "treetops", "holes", "pits");
     private static final Pattern ID = Pattern.compile("^[a-z0-9_.-]+:[a-z0-9_./-]+$");
 
     /** What a check gives: the haunt, null when there is a fault, and its faults. */
@@ -36,9 +36,11 @@ public final class Haunt {
     public final List<String> notWith = new ArrayList<>();
     /** Blocks from its middle to a player's at which it hurts them. */
     public double reach;
-    /** The least share of its ground that it comes to and back from, and how many blocks at the most may be out of its reach, or pits. */
+    /** The least share of its ground that it comes to and back from, and how many blocks at the most may be perches out of its reach, the same in trees, holes that it can't get into, or pits. */
     public double ground;
-    public int unreached;
+    public int perches;
+    public int treetops;
+    public int holes;
     public int pits;
 
     private final List<String> errors = new ArrayList<>();
@@ -103,7 +105,9 @@ public final class Haunt {
         livedIn = whole(raw, "lived_in", 0, Integer.MAX_VALUE);
         reach = number(raw, "reach", 0.5, 16);
         ground = number(raw, "ground", 0, 1);
-        unreached = whole(raw, "unreached", 0, 1_000_000);
+        perches = whole(raw, "perches", 0, 1_000_000);
+        treetops = whole(raw, "treetops", 0, 1_000_000);
+        holes = whole(raw, "holes", 0, 1_000_000);
         pits = whole(raw, "pits", 0, 1_000_000);
     }
 

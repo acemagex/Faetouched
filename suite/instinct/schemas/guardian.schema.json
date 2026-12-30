@@ -18,7 +18,9 @@
     "not_with",
     "reach",
     "ground",
-    "unreached",
+    "perches",
+    "treetops",
+    "holes",
     "pits"
   ],
   "additionalProperties": false,
@@ -103,11 +105,23 @@
       "maximum": 1,
       "description": "The least share of its ground that it comes to and back from."
     },
-    "unreached": {
+    "perches": {
       "type": "integer",
       "minimum": 0,
       "maximum": 1000000,
-      "description": "Blocks at the most on which a player can stand out of its reach."
+      "description": "Blocks at the most on which a player can stand out of its reach, neither in a tree nor in a hole."
+    },
+    "treetops": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Blocks at the most in trees on which a player can stand out of its reach."
+    },
+    "holes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Blocks at the most on which a player is out of its reach in a hole: all of its ground about them lies over their head."
     },
     "pits": {
       "type": "integer",

@@ -56,7 +56,9 @@ The cheap questions come first, and the first that is answered with no ends it. 
 
 - **The guardian's,** from its home, as low as its boxes let it be, by all its [moves](way-finding-moves.md), and never out of its area. A place counts if it leads back home too. `ground` is the least share of the land that must.
 - **A player's,** from the home and from the whole rim, at whatever height the land has there (so the top of a rock on the rim counts as a place they come to): who runs, jumps, leaps four blocks, swims, sneaks and falls 22 blocks deep.
-    - **`unreached`:** blocks on which they stand above the ground and dry, and to which the guardian finds no place within `reach`, beside them in height.
+    - **`perches`:** blocks on which they stand above the ground and dry, and to which the guardian finds no place within `reach`, beside them in height: from there they hurt it, and it can do nothing.
+    - **`treetops`:** the same, on what grows there (the tag [`instinct:not_land`](area.md)).
+    - **`holes`:** the same, but all of its ground within 8 blocks lies over their heads. In a crevice that is too narrow for it they only hide.
     - **`pits`:** blocks from which no way leads out of the area.
 
 What it does not ask:
@@ -70,10 +72,10 @@ A creature that lives beneath the surface (`free` in its area) has no such file 
 
 ## Cost
 
-While no file says `appears`, one look at an empty list in each tick, and one for each chunk that is made. Judging stops after half a millisecond of a tick and goes on in the next: it looks at the clock after each chunk that it asks and every ten places that it walks. Only one place is under way in each world.
+While no file says `appears`, one look at an empty list in each tick, and one for each chunk that is made. Judging stops after half a millisecond of a tick and goes on in the next: it looks at the clock after each chunk that it asks and every ten places that it walks. Only one place is under way in each world. One step can't be cut: to make a creature to measure by, 10 ms for the first of its kind. So one of each kind is kept for all places, outside the world.
 
 ## Tests
 
 On a server: `guard-judge` (flat land, a pit, a village, and the command that puts one there) and `guard-places` (switched off none, switched on one in a square and no second). Without the game: `JudgeTest` (drawn lands, each with one thing that is wrong; and that it comes wherever a search in play finds a way) and `HauntTest` (the file, and the places thought of).
 
-**In a real world:** `testing/places.json`, on a server with the whole pack and `--jvm-prop instinct.test=true`. It has the land of 40 places in the Leshy's biomes made, and logs what is against each (`[instinct-places]`).
+**In a real world:** `testing/places.json`, on a server with the whole pack and `--jvm-prop instinct.test=true`. It has the land of 40 places in the Leshy's biomes made, and logs what is against each, the longest step of it, and how many of the long ticks had a collection of garbage in them (`[instinct-places]`).

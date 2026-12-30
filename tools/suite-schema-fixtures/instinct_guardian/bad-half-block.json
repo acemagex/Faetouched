@@ -17,6 +17,8 @@
   ],
   "reach": 2,
   "ground": 0.6,
-  "unreached": 4,
+  "perches": 4,
+  "treetops": 0,
+  "holes": 0,
   "pits": 0.5
 }
