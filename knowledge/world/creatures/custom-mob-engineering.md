@@ -25,7 +25,7 @@ relates_to:
 ## EntityJS 1.5.x Core Capabilities
 
 - **Builders:** `entityjs:mob` (`PathfinderMob`), `living`, `animal`, `tamable`, `watercreature` (defaults to ground nav — override both nav and move control for swimmers), `arrow`, `projectile`, `geckolib_projectile`, 31 vanilla class subclasses, and `event.createCustom(id, class, ...)` (ASM subclassing of any non-final entity class/method).
-- **Callbacks (~130):** Ticking, damage/death, interaction, movement, taming, riding, spawning, rendering. Callbacks run on **both client and server** — always guard with `entity.level.clientSide`.
+- **Callbacks (~130):** Ticking, damage/death, interaction, movement, taming, riding, spawning, rendering. Callbacks run on **both client and server** — always guard with `entity.level.clientSide`. `onInteract` can't use up the click: the game's own interaction always runs after it. `modifyEntity` gives an existing creature the same callbacks, except for methods its own class overrides.
 - **Synced state:** `addSyncedData` / `setSyncedData` / `getSyncedData` persist per entity UUID in world save and sync via EntityJS packets (note: source shows no dead-mob cleanup; monitor growth in long saves).
 - **GeckoLib & telegraphs:** `triggerAnimation(controller, id)` fires server-triggered clips over GeckoLib packets for readable wind-ups. Models load from `kubejs:geo/entity/<name>.geo.json` (missing model crashes client).
 - **Hitbox-only body parts:** `addPartEntity(name, w, h)` creates NeoForge `PartEntity` hitboxes moved via `tickPart(name, dx, dy, dz)` (no separate part renderer).

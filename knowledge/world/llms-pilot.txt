@@ -111,7 +111,7 @@
 
 - `knowledge/technical/mods/core-and-tooling/index.md` (router, 2 KB): Pillar tech, scripting, factory, recipe-viewer, quest, staging, NPC, and animation mods (14 curated docs).
 
-- `knowledge/technical/mods/content-and-qol/index.md` (router, 1 KB): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).
+- `knowledge/technical/mods/content-and-qol/index.md` (router, 1 KB): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods and wings (6 curated docs).
 
 - `knowledge/technical/mbd2/index.md` (router, 2 KB): Factory machine design, KubeJS events, JSON-to-NBT generator format, NBT compound schemas, and Create kinetic machines for Multiblocked2 21.1.3.
 

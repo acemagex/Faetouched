@@ -20,7 +20,7 @@ updated: 2026-12-30
 
 ## Role in the pack
 
-The candidate for the story's NPCs (the Merchant, the nobles), with [EasyNPC x FTB Quests Compat](../../../archive/mods-legacy/easynpc_ftbq_compat.md) tying their dialogs to [FTB Quests](ftbquests.md); see [story delivery](../../../gameplay/story/merchant-and-delivery.md) and [exclusive choices](../../../gameplay/progression/contracts-and-choices.md). Nothing decided. How to build and ship them: [custom NPCs](../../../guides/custom-npcs/index.md).
+The author's choice for the pack's NPCs, as text presets (2026-11-21); whether the Merchant himself is one is open. It comes with [EasyNPC x FTB Quests Compat](../../../archive/mods-legacy/easynpc_ftbq_compat.md) tying their dialogs to [FTB Quests](ftbquests.md); see [story delivery](../../../gameplay/story/merchant-and-delivery.md) and [exclusive choices](../../../gameplay/progression/contracts-and-choices.md). How to build and ship them: [custom NPCs](../../../guides/custom-npcs/index.md).
 
 ## Dependencies
 

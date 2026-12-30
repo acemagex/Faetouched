@@ -576,7 +576,7 @@ function inRange(range, version) {
 
 // The version-range rule (B-144): a mod's range on each suite mod it declares is a range this tool reads, with a lower
 // bound, and the workspace's own version of that mod lies within it, so the jars built together load together. No
-// policy beyond that while the suite is 0.x (bounded ranges are the author's choice, not made).
+// policy beyond that while the suite is 0.x (the author, 2026-12-12: ranges get an upper bound before any release).
 function rangeProblems(depId, rangeText, workspaceVersion) {
   if (!rangeText) return [`mods.toml requires ${depId} with no versionRange`];
   const range = parseRange(rangeText);

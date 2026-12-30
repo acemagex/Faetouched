@@ -24,7 +24,7 @@ covers:
 
 Client rendering engine required by [CreateBetterFps](../../../archive/mods-legacy/createbetterfps.md) and integrated with [Iris](iris.md).
 
-**`sodium$` mixin prefix (0.8.14+ / stable `0.8.15+mc1.21.1`):** Sodium `0.8.14+` prefixed its mixin API members with `sodium$` (e.g., `VertexBufferWriter.sodium$push`). `CreateBetterFps` `1.1.6` calls `sodium$push` natively, so the earlier temporary `createbetterfps_sodium_push` patch was pruned in [Faetouched Fixes](../../../../fixes/docs/index.md) `1.17.0`.
+**`sodium$` mixin prefix (0.8.14+ / stable `0.8.15+mc1.21.1`):** Sodium `0.8.14+` prefixed its mixin API members with `sodium$` (e.g., `VertexBufferWriter.sodium$push`). `CreateBetterFps` `1.1.6` calls `sodium$push` natively, so the earlier temporary `createbetterfps_sodium_push` patch was pruned in [Faetouched Fixes](../../../../fixes/docs/index.md) `1.17.0`. **After a Sodium update, open a Ponder scene and look at a running boiler:** a renamed member of Sodium's shows there first, as a crash (`NoSuchMethodError`).
 
 ## Dependencies
 

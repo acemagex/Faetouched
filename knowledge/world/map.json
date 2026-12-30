@@ -2898,10 +2898,24 @@
       "depends_on": [],
       "relates_to": []
     },
+    "knowledge/technical/mods/content-and-qol/icarus.md": {
+      "id": "knowledge/technical/mods/content-and-qol/icarus.md",
+      "title": "Icarus",
+      "summary": "Wings worn in the Curios back slot; what its speed setting does, why the flight limits are off, and how flight starts beside Wall-Jump.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "minecraft/config/icarus.jsonc"
+      ],
+      "depends_on": [],
+      "relates_to": []
+    },
     "knowledge/technical/mods/content-and-qol/index.md": {
       "id": "knowledge/technical/mods/content-and-qol/index.md",
       "title": "Content & QoL Mods",
-      "summary": "Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).",
+      "summary": "Farming, decoration, structure-browsing, EMI extension, and machine VFX mods and wings (6 curated docs).",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",

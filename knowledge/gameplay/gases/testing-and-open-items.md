@@ -19,7 +19,7 @@ Part of the [Gases](index.md) pack system. Full historical test logs and stub ru
 ## In-Game Commands & Test Rig
 
 - **`/effluvia put <gas> <layers>`** (`1`–`48` layers) puts gas 3 blocks above the caller, such as `/effluvia put faetouched:steam 8`.
-- **`/effluvia rig <section>`** builds sealed glass chambers, each asleep until its red block is broken: `solo`, `density`, `side`, `permeable`, `reactions`, `blasts`, or `gas <gas>` and `rule <reaction>` ([the rig](../../../suite/effluvia/docs/testing.md#the-test-rig)). The rig has no chambers for mask, lamp, intake, vent, pipes or fans: build those by hand.
+- **`/effluvia rig <section>`** builds sealed glass chambers, each asleep until its red block is broken: `solo`, `density`, `side`, `permeable`, `reactions`, `blasts`, or `gas <gas>` and `rule <reaction>` ([the rig](../../../suite/effluvia/docs/testing.md#the-test-rig)). The rig has no chambers for mask, lamp, intake, vent, pipes or fans: build those by hand. **It empties the box it builds in,** whatever stood there, and `/effluvia rig clear` doesn't mend what its explosions broke outside.
 - **`/effluvia data`** says what was read, and which file was left out with why.
 - `/gamerule randomTickSpeed 0` keeps chambers that start by themselves asleep.
 
