@@ -108,6 +108,25 @@ final class Finder {
         return budget.waiting() > 0 ? budget.tick(Math.min((long) (MOMENT * Settings.time()), left)) : 0;
     }
 
+    /** Somebody looks about for something other than a way, out of the same sum of time. */
+    void joins(final Budget.Looks who) {
+        budget.add(who);
+    }
+
+    void leaves(final Budget.Looks who) {
+        budget.remove(l -> l == who);
+    }
+
+    /** Ticks so far. */
+    int tick() {
+        return tick;
+    }
+
+    /** Nanoseconds, by the clock that all turns are measured by. */
+    long now() {
+        return clock.getAsLong();
+    }
+
     int waiting() {
         return budget.waiting();
     }
@@ -115,7 +134,7 @@ final class Finder {
     /** That level is no more, and nobody looks for a way in it. */
     void gone(final ServerLevel level) {
         final Land land = lands.remove(level);
-        budget.remove(l -> l instanceof Seek s && s.view.land() == land || l instanceof AirSeek a && a.view.land() == land);
+        budget.remove(l -> l instanceof Seek s && s.view.land() == land || l instanceof AirSeek a && a.view.land() == land || l instanceof Spots.Round s && s.level() == level);
     }
 
     void clear() {
@@ -129,11 +148,11 @@ final class Finder {
         final long bytes = lands.values().stream().mapToLong(l -> l.size() + l.reaches.size()).sum();
         final int reaches = lands.values().stream().mapToInt(l -> l.reaches.kept()).sum();
         final long served = lands.values().stream().mapToLong(l -> l.reaches.served()).sum();
-        return String.format(Locale.ROOT, "%d look for a way now; %d cubes of land are kept, %.1f MB; from %d places it is known how far one comes, which was of use %d times", waiting(), cubes, bytes / 1e6, reaches, served);
+        return String.format(Locale.ROOT, "%d look for a way or a place now; %d cubes of land are kept, %.1f MB; from %d places it is known how far one comes, which was of use %d times", waiting(), cubes, bytes / 1e6, reaches, served);
     }
 
-    private void tells(final Throwable ex) {
-        if (told.add(ex.toString())) LOG.error("Instinct: a look for a way broke off; told once", ex);
+    void tells(final Throwable ex) {
+        if (told.add(ex.toString())) LOG.error("Instinct: a look for a way or a place broke off; told once", ex);
     }
 
     /** A look for a way through the air. It knows nothing of others, and nobody waits for it. */
