@@ -3,7 +3,7 @@ title: "Trellis Gardening Gameplay Rules"
 summary: "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**
 depends_on:
@@ -17,7 +17,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) runs a real
 
 - **Staking:** Right-clicking two opposite ground corners at the same Y height with `trellis:gardening_tool` stakes a rectangular `heddle:zone` (`trellis:plot`, `max_size: [26, 3, 26]`, survival mode only). A click on anything but `#trellis:plot_ground` is no corner, and leaves the one marked.
   - **Interior size:** `4×4` to `24×24` tiles, surrounded by a 1-tile **outermost edge** ring (max board `26×26`).
-  - **Ground requirement:** Every layer-0 block must match `#trellis:plot_ground` (`#minecraft:dirt` or `trellis:soil` left by a prior garden) with air or `#minecraft:replaceable` above (layers 1–2).
+  - **Ground requirement:** Every layer-0 block must match `#trellis:plot_ground` (`#minecraft:dirt` or `trellis:soil` left by a prior garden) with air or something `#minecraft:replaceable` above (layers 1–2), never water or another fluid.
   - **No hard plot-size rule yet:** The tool that begins a garden says how many tiles the seeds want and how many there are; the generator reduces rocks/obstacles as needed (or omits them entirely on interiors smaller than the sum).
 - **Two-layer board:** Layer 0 is `trellis:soil`; layer 1 holds rocks, grass, weeds, plants, obstacles, or air; layer 2 is cleared air headroom. Starting a stint replaces layer 0/1 permanently — plots do not revert afterward.
 - **Outer edge rules:** Reserved for pest and weed spawning. Players **cannot till, plant, or trowel onto the edge**, but **may cut weeds and attack pests on the edge** normally.
@@ -98,7 +98,7 @@ One item (`trellis:gardening_tool`) performs every action, in modes switched by 
 ## Pests & Weeds
 
 - **Pests (`trellis:walking_pest`, `flying_pest`, `burrowing_pest`):** Spawn on edge tiles every `pest_interval` seconds up to `pest_cap`.
-  - Patterns: plain walking, `flee` (avoids players within `3` blocks), `swarm` (stays within `2` blocks of group mean and targets plant nearest the swarm), and burrowing (untargetable underground until surfacing beside a plant: a click goes through it to the tile).
+  - Patterns: plain walking, `flee` (avoids players within `3` blocks), `swarm` (stays within `2` blocks of group mean and targets plant nearest the swarm), and burrowing (untargetable underground until surfacing beside a plant: a click goes through it to the tile). Don't give one kind both `burrowing` and `flee`: it is above ground only to eat and then runs from the player, so it can hardly be hit.
   - A pest looks about once a second (20 game ticks), and only then finds a path. No lead holds it, and no boat or cart takes it up.
   - Eating destroys a plant after `8 × hardiness / strength` simulation seconds (hits do not reset progress).
   - **Damage filter:** Damaged **only by a plot holder's `trellis:gardening_tool` in Fist mode** (no vanilla attack cooldown; immune to swords, arrows, fire, lava, TNT, other mobs, and modded AoE; `/kill` and void still remove). Peaceful-safe (not `Monster`), no drops/XP, no chunk persistence (recreated from checkpoint on chunk load, frozen when unheld).

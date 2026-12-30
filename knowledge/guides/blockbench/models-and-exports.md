@@ -3,7 +3,7 @@ title: Blockbench Models, Exports & Modeling Discipline
 summary: File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - tools/mob-export.js
   - tools/blockbench/geckolib_glowmask.js
@@ -80,7 +80,7 @@ Lessons carried forward from NPC and creature modeling passes:
 
 ## Open Questions
 
-- Does MBD2 load GeckoLib models from `kubejs/assets/` when typed as a resource location (its file picker only browses `minecraft/ldlib2/assets/`)?
+- Does MBD2 load GeckoLib models from `kubejs/assets/` when typed as a resource location (its file picker only browses `minecraft/ldlib2/assets/`, which git ignores but for `mbd2/create_machine/`: a model left there is not committed)?
 - Do Sodium and Iris honor NeoForge `neoforge_data` face lighting under shaders?
 - Does MBD2's GeckoLib renderer run cleanly on GeckoLib 4.9.6? (Shared with [Multiblocked2](../../technical/mods/core-and-tooling/mbd2.md).)
 - Does Blockbench's built-in Flip rename left/right parts cleanly enough to replace custom mirror scripts?

@@ -54,7 +54,7 @@ The engine for [Factories](../../../gameplay/factories.md) ([ADR 0013](../../../
 
 - Loads beside the full pack; generated `faetouched:gas_vent` (`minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm`) was placed, used, and wrenched in game on 2026-11-22 ([Gases](../../../gameplay/gases/index.md)).
 - Whether its GeckoLib renderer works cleanly with installed GeckoLib `4.9.6` (compiled against `4.8.4`).
-- Remaining MBD2 open questions (formed-structure recheck cost, entity inputs) live in [MBD2 Machine Design](../../mbd2/mbd2-machine-design.md); item-output data components are verified working (`Qualia 0.9.1`).
+- Remaining MBD2 open questions (formed-structure recheck cost, entity inputs) live in [MBD2 Machine Design](../../mbd2/mbd2-machine-design.md); so does what is known of data components on item outputs.
 
 ## Sources
 

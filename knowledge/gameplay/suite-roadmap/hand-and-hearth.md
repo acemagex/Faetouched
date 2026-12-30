@@ -45,7 +45,7 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
   2. **Slotted surface ([built](../../../suite/handandhearth/docs/surface.md)):** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
   3. **Vessel ([built](../../../suite/handandhearth/docs/vessel.md)):** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
   4. **Process site ([built](../../../suite/handandhearth/docs/site.md)):** Interactive stations and world-placed anchors (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).
-- **EntityJS site query:** Exposes a *"nearest site of this kind"* query so EntityJS creatures (wild moon moths seeking leaf-lined frames, brownies seeking worn tools) can find `Hand and Hearth` blocks cleanly without hardcoding mod IDs.
+- **EntityJS site query (not built):** is to expose a *"nearest site of this kind"* query so EntityJS creatures (wild moon moths seeking leaf-lined frames, brownies seeking worn tools) can find `Hand and Hearth` blocks cleanly without hardcoding mod IDs.
 
 ## Phased Delivery & Pack Clients
 

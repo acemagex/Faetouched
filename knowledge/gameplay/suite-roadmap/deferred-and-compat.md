@@ -3,7 +3,7 @@ title: Deferred Suite Features, Compat Mods & Parked Work
 summary: Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.
 kind: proposal
 status: draft
-updated: 2026-12-28
+updated: 2026-12-30
 depends_on:
   - knowledge/gameplay/suite-roadmap/index.md
 relates_to:
@@ -24,13 +24,13 @@ Each item below is intentionally deferred until its first real consumer arrives:
 | Mod | Deferred Features & Triggering Consumer |
 |---|---|
 | **Heddle (`0.30.0`)** | Station hold & station-stint contract (Phase 4); rooms & spatial fields (Phase 4 Iron Shadow / seasoning sheds); Better Combat stand-down switch (first knack on a Better Combat weapon); `H-C7` block placement as player; combat notice (second combat-event mod); rule-watch client sync; chunked `SyncChannel` > 1 MB. |
-| **Qualia (`0.11.2`)** | Placed non-suite blocks as carriers (Phase 3a/3b); MBD2 recipe condition running arbitrary Heddle rules; Create filter/gauge & Tailor carry hooks (Create compat mod); GeckoLib entity tint/overlay compat; Curios effect slots; item tinting; JEI plugin; time-varying item qualia (Phase 3b/4). |
-| **Knack (`0.4.4`)** | Survival knack acquisition loop (Enchanter script/outcomes); Enchantment Ledger & vanilla enchanting retirement ([Enchanting & Mining](../enchanting-and-mining.md)); worn/nested-part knack resolution ([Haft and Helm](haft-and-helm.md)); balance/feel pass on `Momentum` & `Surge`. *(Retired: `Tempo` archived in `suite/archive/tempo/`; `Sequenced` & `Astral` mining deprecated 2026-12-20.)* |
-| **Stint (`0.13.2`)** | Entity-mounted carving (felled logs); dedicated tracing station block & `TraceView` 6-side zoomed camera layer; station target kind (Phase 4); `B-236` vein sounding + plug-and-feather wedges; `B-238` blacksmithing stints; remaining third-party vein block-remover audits. |
-| **Cantrip (`0.11.1`)** | Segments 5–7 ([Magic](../magic.md)): real pack Kinds/immunities, the spells' own effects and sounds (the keys are built: `look`), gem veins, once-per-player dungeons, Stint stave carving/tracing, final pack roster (`tools/suite.js staves`), non-staff typed weapon triggers, late-game solo towers. |
+| **Qualia (`0.11.2`)** | Placed non-suite blocks as carriers (Phase 3a/3b); MBD2 recipe condition running arbitrary Heddle rules; Create filter/gauge & Tailor carry hooks (Create compat mod); GeckoLib entity tint/overlay (in a compatibility mod, not in Qualia: the author's call); Curios effect slots; item tinting ([how both would be done](../../../suite/qualia/docs/architecture.md#open--deferred-items)); JEI plugin; time-varying item qualia (Phase 3b/4). |
+| **Knack (`0.4.4`)** | Survival knack acquisition loop (Enchanter script/outcomes); Enchantment Ledger & vanilla enchanting retirement ([Enchanting & Mining](../enchanting-and-mining.md)); worn/nested-part knack resolution ([Haft and Helm](haft-and-helm.md)), proposed order: the player's own knacks, the held stack's, worn equipment's, then those of nested parts, while a tool-use trigger looks at the held tool first; balance/feel pass on `Momentum` & `Surge`. *(Retired: `Tempo` archived in `suite/archive/tempo/`; `Sequenced` & `Astral` mining deprecated 2026-12-20.)* |
+| **Stint** | Entity-mounted carving (felled logs); dedicated tracing station block & `TraceView` 6-side zoomed camera layer; station target kind (Phase 4); `B-236` vein sounding + plug-and-feather wedges; `B-238` blacksmithing stints; remaining third-party vein block-remover audits. |
+| **Cantrip** | Segments 5–7 ([Magic](../magic.md)): real pack Kinds/immunities, the spells' own effects and sounds (the keys are built: `look`), gem veins, once-per-player dungeons, Stint stave carving/tracing, final pack roster (`tools/suite.js staves`), non-staff typed weapon triggers, late-game solo towers. |
 | **Lode (`0.2.3`)** | Remaining pack metal veins beyond tin, Cantrip gem veins, cave-biome host-rock ores (Alex's Caves Abyssal Chasm etc.), and final dowsing rod art. |
 | **Trellis (`0.6.0`)** | Segments 10–12 (`suite/trellis/docs/architecture.md`): switching modes by sneaking and scrolling, author art, final pack species/crossbreeds/loot, 4-plot author play stop. |
-| **Tendon (`0.3.1`)** | Stage 2+ animation/IK expansions and additional custom EntityJS/GeckoLib creatures beyond the Leshy. |
+| **Tendon (`0.3.1`)** | Stage 2, pushing off: an arm meets a wall or trunk in passing, on each client alone. Stage 3, reaching and holding: the server says what is reached for, so everyone sees the same. Both wait for the author's word. More of the pack's own creatures beside the Leshy. |
 
 ## 2. Planned Compatibility & System Mods (Unbuilt)
 
@@ -52,15 +52,19 @@ The compatibility mods:
 
 ## 4. Explicitly Retired / Shelved Concepts (Not Planned)
 
-Kept here so future sessions do not re-propose them:
+**Turned down by the author.** Don't propose them again:
 
 - **Geis / vow enchanting & happenings history** (rejected 2026-11-30 in favor of skill-expression knacks).
-- **Sequenced mining & Astral mining** (deprecated 2026-12-20); **Tempo striking** (archived in `suite/archive/tempo/`).
+- **Sequenced mining & Astral mining** (deprecated 2026-12-20); **Tempo striking** (archived in `suite/archive/tempo/`): "I'm coming to the conclusion that a rhythm system in Minecraft isn't gonna be particularly enjoyable." The same goes for a step worked to a beat.
 - **Market / Stock Demand suite integration** (frozen 2026-12-10; [Economy](../economy.md)).
-- **Batch/lot kin tracking & Verdicts** (no active consumer).
-- **Pacing / encounter director** (claim raids stay KubeJS).
-- **Seemings / per-viewer illusions** (deferred indefinitely due to Sodium/Iris shader risk).
 - **Third-party `Ore Growth` mod** (dropped 2026-12-20; custom system if needed) and **Technique #38 `Exaltation`** (dropped 2026-12-20 with disabled `Modest Magic`).
+
+**Waiting for a first user.** Nobody turned these down:
+
+- **Batch/lot kin tracking & Verdicts.** The market, commissions or a repair diagnosis would use them.
+- **A ladder of added ingredients:** a shared system for the author's "start by making x with y, later unlock z" ([signature processes](../professions/reusable-patterns.md#signature-processes--modulators)). Worth building once such processes exist.
+- **Pacing / encounter director.** [Claim raids](../../ideas.md) stay KubeJS.
+- **Seemings / per-viewer illusions** (held back by the risk with Sodium and Iris shaders).
 
 ## Sources
 

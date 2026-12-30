@@ -35,8 +35,8 @@ Begun, and in the game: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite
 
 | Doc | Kind | Scope |
 |---|---|---|
-| [Effluvia (Phase 3a)](effluvia.md) | proposal | Java gas engine (`effluvia`), live; per-cell gas Qualia, chunk-hold ticking, AgriCraft fluidlogging/under-soil decision, open host-block gaslogging |
-| [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; its four kinds of block built), ADR 0013 MBD2 boundary, Tailor first client |
+| [Effluvia (Phase 3a)](effluvia.md) | proposal | Java gas engine (`effluvia`), live; per-cell gas Qualia, chunk-hold ticking, AgriCraft fluidlogging/under-soil decision |
+| [Hand and Hearth (Phase 3b/4)](hand-and-hearth.md) | proposal | Hand-worked blocks that go on while unloaded (`handandhearth`; four kinds built), ADR 0013 MBD2 boundary, Tailor first client |
 | [Station Contract](station-contract.md) | proposal | How a stint holds a station block: reserved and attended, shut slots, leaving, breaking, crash recovery; used by Hand and Hearth and Stint |
 | [Haft and Helm (Phase 5)](haft-and-helm.md) | proposal | Built, on test items: wear, symptoms, bench, assembly, linings and dyes (`haftandhelm`) |
 | [Cotter (Create)](cotter.md) | proposal | Grades and gas through Create's machines |
@@ -47,10 +47,10 @@ Begun, and in the game: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite
 Enforced across `suite/` via `node tools/suite.js check`:
 
 - **Professions are data (3-layer contract):** **Data** holds definitions, structure, curves, windows, and `condition/quantity/outcome` rules (no loops/variables); **KubeJS callbacks** handle server-side settling/custom outcomes only (never ticking/drawing); **Java registries** hold reusable step types, effect pieces, block kinds, renderers, and target providers.
-- **Amended Decision 9 (content boundary, 2026-12-20):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, `trellis:*`, `cantrip:spell_bolt`, broken staff) so every mod plays standalone without KubeJS; all pack-themed content stays `faetouched:`.
+- **Amended Decision 9 (content boundary, 2026-12-20):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, broken staff) so that most mods play without a pack's scripts; all pack-themed content stays `faetouched:`. Effluvia and Haft and Helm register none: a pack brings those.
 - **Enforced dependency tiers (`tools/suite.js`):** Shared libraries (`heddle`, `stint`, `helve`), one standalone exception (`tendon`, zero suite deps), and required outside mods (`cantrip`: LDLib2 and [Photon](deferred-and-compat.md), `pollard`: Dynamic Trees, `cotter`: Create). All other bridges (KubeJS, EMI, Jade, Curios, GeckoLib, FTB Teams; Photon in Heddle) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
-- **Fit-to-publish & parity bar:** MIT license, standalone docs & JSON schemas (`suite-schemas.js`), dedicated-server & single-player parity, EntityJS + scripts + suite mods for creatures, zero existing-world migration burden, market integration excluded ([Economy](../economy.md)), and full agent parity under [ADR 0019](../../decisions/0019-equal-agent-parity.md).
+- **Fit-to-publish & parity bar:** MIT license, version ranges between our mods bounded before any release (the author, 2026-12-12), standalone docs & JSON schemas (`suite-schemas.js`), dedicated-server & single-player parity, EntityJS + scripts + suite mods for creatures, zero existing-world migration burden, market integration excluded ([Economy](../economy.md)), and full agent parity under [ADR 0019](../../decisions/0019-equal-agent-parity.md).
 
 ## Sources
 
-- Distilled from archived [systems-suite.md](../../archive/proposals/systems-suite.md), [systems-suite-components.md](../../archive/proposals/systems-suite-components.md), and [systems-suite-gameplan.md](../../archive/proposals/systems-suite-gameplan.md); synced with `tools/suite.js` and 2026-12-20 author rulings.
+- Distilled from archived [systems-suite.md](../../archive/proposals/systems-suite.md), [systems-suite-components.md](../../archive/proposals/systems-suite-components.md), and [systems-suite-gameplan.md](../../archive/proposals/systems-suite-gameplan.md).

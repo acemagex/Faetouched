@@ -3,7 +3,7 @@ title: KubeJS
 summary: "JavaScript pack scripting, with KubeJS Create and PonderJS."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 ---
 
 # KubeJS
@@ -35,7 +35,7 @@ All under `minecraft/kubejs/`. They hold the pack's own scripts, such as the gas
 
 Logs for each script type are in `minecraft/logs/kubejs/`. Error line numbers that no longer match the file mean the old script still runs.
 
-KubeJS 7's class filter allows `net.minecraft` (only `net.minecraft.Util` blocked) and `java.util`, but blocks `java.io` and `java.nio` (read in the 2101.7.2 jar's `kubejs.classfilter.txt`). Mojang names work in scripts on NeoForge 1.21, and screenshots work by passing `mc.gameDirectory` into `Screenshot.grab(File, String, RenderTarget, Consumer)`.
+KubeJS 7's class filter allows `net.minecraft` (only `net.minecraft.Util` blocked) and `java.util`, but blocks `java.io` and `java.nio` (read in the 2101.7.2 jar's `kubejs.classfilter.txt`). Mojang names work in scripts on NeoForge 1.21, and screenshots work by passing `mc.gameDirectory` into `Screenshot.grab(File, String, RenderTarget, Consumer)`. Smooth Loading Screen carries a second mod, Faster Screenshots, which takes over how they are captured and saved: look for the file itself before counting a shot as taken.
 
 ## Gotchas
 

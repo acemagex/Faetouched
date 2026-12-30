@@ -3,7 +3,7 @@ title: Streams Reflowing
 summary: "Adds flowing streams, rivers and lakes to any terrain."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - minecraft/config/streamsreflowing/**
   - minecraft/config/reflowing-client.properties
@@ -25,6 +25,8 @@ covers:
 
 No pack-specific role decided yet. **The wands stay on for now** (the author's call, 2026-11-26): `wands=true`, so both recipes load.
 
+**Don't read its code.** The licence (all rights reserved) forbids decompiling, and `META-INF/NOTICE-AI.txt` says the same to AI assistants. Free to use: its settings, logs and crash reports, and the author's public documentation at `github.com/nice-john/SR-Public`.
+
 ## Config
 
 - [minecraft/config/streamsreflowing/](../../../../minecraft/config/streamsreflowing/)
@@ -34,7 +36,7 @@ No pack-specific role decided yet. **The wands stay on for now** (the author's c
 - **Large rivers and erosion do nothing here:** they need Rivers Reflowing and Earth Reflowing, which are not in the pack, though their settings stand in the file.
 - **`playersHelpServer=true` logs one error for each world** (`streamsreflowing-helper`: `Registry loading errors`, on `twilightforest:raw_biome_noise`): the helper can't read Twilight Forest's world data. Streams come out all the same, since the game does the work without it.
 - `streamsreflowing/bank_styles/` holds the bank style guide and examples, rewritten by 2.17.x: each ring now has a single reach (out from the water plus up), older files still load, and new fields include `steepness`, `wander_across`, `wander_along`, `shore_reach`, `claims_banks` and `blob_size`. Bank and stream changes reach new land only.
-- **Proposed, not applied:** `adaptiveGridRead=true` -> `false` (the log showed it reading 64-100% of the blended grid nodes for real on Terralith's rugged terrain, so its saving mostly vanishes) and `terrainAccuracyLevel` MEDIUM -> LOW (about 64% as many points, inferred from bytecode); both apply to new land only ([findings](../../../../reference/research/2026-11-19-chunkgen-profile.md)). The config still has `adaptiveGridRead=true` and `terrainAccuracyLevel=MEDIUM`.
+- **Proposed, not applied:** `adaptiveGridRead=true` -> `false` (the log showed it reading 64-100% of the blended grid nodes for real on Terralith's rugged terrain, so its saving mostly vanishes) and `terrainAccuracyLevel` MEDIUM -> LOW (fewer points). Both change the shape of the streams for a small gain, and apply to new land only ([findings](../../../../reference/research/2026-11-19-chunkgen-profile.md)). The config still has `adaptiveGridRead=true` and `terrainAccuracyLevel=MEDIUM`.
 
 ## Integration points
 

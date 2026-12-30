@@ -77,7 +77,7 @@ Because MBD2 fails silently on almost every schema mistake, `node tools/mbd2-gen
 2. Required lowercase `id`, unique across all `.sm`/`.cm`/`.mb` files (duplicates throw `IllegalStateException` at startup), non-colliding with other mods, and confirmed in `reference/dumps/` or `extra-ids.txt`.
 3. Every trait `type` is one of the 6 installed types; trait `name` values are unique and stable.
 4. Every enum string matches an exact Java enum member name.
-5. Every toggle includes `_enable`; every state name used by scripts is explicitly present in `children`.
+5. Every toggle includes `_enable`, and `children` is written. **The tool does not read scripts:** check yourself that each name passed to `setMachineState` is in `children`.
 6. Every renderer `type` is registered; every referenced model ID and its textures exist, and for `geckolib_model` its three files, keys, animation names and loop types.
 7. Zero unparseable list elements; omit `blueprints`, `photonFXs`, and `proxyControllerCapabilities`.
 8. For `.cm`: `{ type: "!create_rotation" }` appears first in `traitDefinitions`, root `rotationRenderer` is set explicitly, and `rotationState` agrees with `frontRotation`.

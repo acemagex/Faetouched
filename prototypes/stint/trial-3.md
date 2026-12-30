@@ -2,7 +2,7 @@
 
 > **Retired (B-201, 2026-12-16).** `/spiketrial3` no longer exists (B-197 stopped reading it); its code (`suite/spike/src/main/java/net/faetouched/spike/client/Trial3.java` and the cell classes) is in git at commit `6c179f93`.
 
-A short, throwaway test of one question, before tracing is built: **can a zoomed crosshair follow a staff-sized pattern well enough when the staff is turned in the world?** It follows your answers of 2026-12-13 after the [second trial](trial-2.md): "97. A" (the staff turns in the world and the view zooms, tried first in a third short trial) and "98. A" (quarter turns that bring each of six sides to face you). If the answer is no, the way out is a screen with the staff drawn in it (way (c) in [Stint's contract](../../knowledge/apis/suite-stint.md), "After the second trial"). Nothing here stays: the code sits in the spike's test mod (`suite/spike/`, the jar still `faetouched_spike-0.1.0.jar`) beside the first two trials, which work as before.
+A short, throwaway test of one question, before tracing is built: **can a zoomed crosshair follow a staff-sized pattern well enough when the staff is turned in the world?** It follows your answers of 2026-12-13 after the [second trial](trial-2.md): "97. A" (the staff turns in the world and the view zooms, tried first in a third short trial) and "98. A" (quarter turns that bring each of six sides to face you). If the answer is no, the way out is a screen with the staff drawn in it (way (c) in [Stint's contract](../../knowledge/archive/apis/suite-stint-legacy.md), "After the second trial"). Nothing here stays: the code sits in the spike's test mod (`suite/spike/`, the jar still `faetouched_spike-0.1.0.jar`) beside the first two trials, which work as before.
 
 ## What it draws
 

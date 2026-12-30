@@ -3,7 +3,7 @@ title: Dynamic Trees
 summary: Trees that grow over time and forests that spread.
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-30
 covers:
   - minecraft/config/dynamictrees-common.toml
   - minecraft/config/dynamictrees-server.toml
@@ -21,11 +21,16 @@ covers:
 
 ## Role in the pack
 
-It grows most of the pack's trees; which species grow in which biome is set by `tools/apply-tree-hosts.js` in `minecraft/trees/dynamictrees/world_gen/default.json` ([tree hosts](../../../archive/proposals/tree-hosts.md)).
+It grows most of the pack's trees; which species grow in which biome is set by `tools/apply-tree-hosts.js` in `minecraft/trees/dynamictrees/world_gen/default.json` ([tree hosts](../../../archive/proposals/tree-hosts.md)). Dynamic Trees never reads `kubejs/data` for this, so it can't be done by a data pack.
+
+- **Every wood and tree kind of a disabled biome keeps a home in an active one** (the author's wish). The rows, shares and calls are in `tools/tree-hosts.json`; [Switching off one more biome](../../../world/worldgen/biomes-and-injectors.md#switching-off-one-more-biome) has the steps.
+- **Open:** whether EMI shows a player how a seed becomes a sapling.
 
 ### Felling
 
 Chopping a tree is Dynamic Trees' own. [Pollard](../../../../suite/pollard/docs/index.md), the suite's mod, adds felling them by hand: sneak and right-click the trunk with an axe. Its plumb line and wedges have no recipe yet.
+
+**By a creature:** call `BranchBlock.futureBreak`; a plain `destroyBlock` gives no wood with this pack's settings. Leaves are full solid blocks for creatures here (`vanillaLeavesCollision`), but for those in the tag `dynamictrees:can_pass_through_leaves`.
 
 ### Around structures
 

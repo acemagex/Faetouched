@@ -133,7 +133,7 @@ Run in pairs (Opus and Fable side by side) by `rounds.ps1 -Pair claude`. The hig
 
 ## NPC candidates (B-072)
 
-The author's request (2026-11-25): the other eight Profession NPCs start over, two candidates each, one profession at a time, with the author's pick before the next. Both candidates are Gemini Neon xhigh runs, since both of the author's Tailor picks came from it and its run-to-run variance is what two candidates need ([Blockbench playbook](../../knowledge/guides/blockbench/index.md), "Modelling lessons").
+The author's request (2026-11-25): the other eight Profession NPCs start over, two candidates each, one profession at a time, with the author's pick before the next. Both candidates are Gemini Neon xhigh runs, since both of the author's Tailor picks came from it and its run-to-run variance is what two candidates need ([Blockbench playbook](../../knowledge/guides/blockbench/models-and-exports.md), "Modeling Discipline & Automated Checks").
 
 - `npc-setup.ps1 -Subject <id>` makes `runs\npc-<id>-a` (the neon copy, port 3103) and `runs\npc-<id>-b` (the carbon copy, port 3104; its profile is only a second Gemini slot here). Each gets `npc-brief.md` filled in for the profession, the profession's Midjourney reference and a blank `out/<id>.png`. **No cast model**: neither the Smith nor the finished Tailor, so no existing model sways the take (the author's call, 2026-11-25); the brief's rules and its height guide carry the conventions and the scale. The Artificer's brief adds the wing bones.
 - `npc-brief.md` is `brief.md` made per profession, plus the modelling lessons: base colours before the first render, the whole figure first, and the playbook's four-step render review.

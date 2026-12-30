@@ -3,7 +3,7 @@ title: Antigravity Delegation & Guard
 summary: Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - AGENTS.md
   - .agents/rules/antigravity.md
@@ -47,6 +47,7 @@ Antigravity (desktop app + `agy` CLI) operates as a first-class peer alongside C
 | `node tools/agy.js creative <writer\|critic> <brief.md>` | Optional read-only Gemini 4 Neon (`xhigh`) drafting or critique when requested (`artist` is not wired in headless mode; use interactive Antigravity or the [Job Board](job-board.md) for MCP-driven Blockbench/Cascadeur work). |
 | `node tools/agy.js runs [<#>]` | Lists delegated `agy` and `ask-claude` runs or prints a specific run's brief, reply, guard refusals, and resume command. |
 
+- **Nothing private in a brief:** a delegated run can search the web, so what it knows can end up in a search.
 - **Quota exit (`5`):** On `RESOURCE_EXHAUSTED` (HTTP 429), `agy.js` prints `QUOTA:` with the reset time and exits `5` — stop and ask the user before falling back to another model. Check Antigravity's own quota without spending a turn via `agy -p "/usage"` (prefix `MSYS_NO_PATHCONV=1` in Git Bash).
 - **Live watching:** Follow active headless runs in a terminal with `node tools/agy-watch.js` (`--all`, `--once`, `--list`, `--feed`); `agy.js` also updates `.claude/agy-live.js` every ~2 s, a live feed for the session meter that its meter-only mode doesn't draw (mark `.claude/agy-live.js` off-limits in blind-review briefs).
 - **Ask Claude (`.agents/skills/ask-claude/`):** `node tools/ask-claude.js <question.md> [--model sonnet|opus]` queries the signed-in local Claude CLI read-only from inside Antigravity chats (refuses inside delegated runs or above the 95% overflow threshold).
@@ -60,6 +61,7 @@ Antigravity (desktop app + `agy` CLI) operates as a first-class peer alongside C
 - **Interactive Antigravity sessions (`interactiveProblem`, equal parity with Claude Code):** Allows normal feature-branch development, pushing feature branches, and `gh` PR commands while blocking destructive history/hook hazards and direct writes to `main`:
   - Direct commits, cherry-picks, reverts, `am`, or pushes targeting `main`/`master` (including via `git -C` or unresolvable shell variables — always pass literal quoted paths to `git -C`).
   - Force-pushes (`-f`/`--force`), `update-ref`, `rebase`, `filter-branch`/`filter-repo`, `reset --hard`, `branch -D/-M/-f`, forced checkouts, `clean -f`, hook bypasses (`--no-verify`, `commit -n`, `core.hooksPath`), and tampering with `review-queue.js record|waive`.
+  - **What it doesn't stop there:** deleting files, reading a secrets file with a shell command, changing the guard itself, and any call to Blockbench or Cascadeur. In a chat whose own permissions ask nothing, this thin guard is the only check.
 - **Delegated headless runs (`FAETOUCHED_DELEGATE=1`):** Strict allowlist mode scoped to the single workspace root (`FAETOUCHED_AGY_ROOT`; never pass `--add-dir`):
   - **Read runs:** Only `git grep|ls-files|status|diff|log|show` (plain flags), `node tools/jar.js`, and `node tools/peek.js` (read-only access to main-folder git-ignored files, skipping secrets and `.git`).
   - **Write runs:** Adds explicit `git add <paths>`, `git commit -F .claude/handoffs/<name>.txt`, `agents-rules.js --check`, and edits strictly inside the worktree excluding `PROTECTED` paths (`.agents/`, `.githooks/`, `.claude/`, guard/verify scripts, `.git*`). No shell metacharacters, quotes, or wildcards.

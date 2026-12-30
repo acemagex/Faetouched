@@ -3,7 +3,7 @@ title: Structure Tools, Trees & Pack Rules
 summary: Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack structure rules.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/config/structurify.json
   - minecraft/kubejs/data/minecraft/worldgen/structure_set/strongholds.json
@@ -40,8 +40,20 @@ relates_to:
 - **Processors & modifiers:** `condition`, `set_block`, `discard_input`, `apply_random`, `block_swap`, `reference`, `schedule_tick`; structure-set and template-pool modifiers patch third-party structures without copying files.
 - **Block predicate `lithostitched:in_structure`:** Tests `search_range` (`horizontal` 0–32, optional `vertical`) against structure piece boxes via `STRUCTURE_REFERENCES` (reads up to 16 chunks at horizontal ≤ 24, 25 at 32).
 
+### What a Jigsaw Can't Do
+
+- **No loops:** each piece hangs off one parent, so a maze or a ring of corridors has to be one piece.
+- **An exact number of a piece** (one portal room, say) is only in Lithostitched's jigsaw, `forced_count`; YUNG's has `max_count`.
+- **One engine per structure:** a structure uses YUNG's jigsaw or Lithostitched's, never both.
+- **KubeJS 7 has no structure events.**
+
 ### Foundation Legs (`betterfortresses:pillar_processor`)
 - Installed via YUNG's Better Nether Fortresses 3.1.5: replaces `target_block` with `target_block_output` and extends `pillar_states` downward through air and fluids to the first solid block within the current chunk (does not read `direction`/`pillar_length` and has no depth cap — watch over caves). Adds Better Nether Fortresses as a dependency of any structure using it.
+
+### Looking In The Game
+
+- **`/wits`** names every structure you stand in, other mods' too.
+- **World Preview** has a tab on the Create World screen: a seed's biomes, structures and heights before the world is made.
 
 ## Placement Checks (Structurify 2.0.43)
 
@@ -57,6 +69,8 @@ Hooks `Structure.generate` across vanilla, YUNG's, and Lithostitched structures 
 - **Why trees slice or invade structures:** Neighbouring chunks decorate in arbitrary order (especially under C2ME). `dynamictrees:dynamic_tree` (1.7.2) runs per chunk corner at world bottom with radius 2–8; its branches overwrite `#minecraft:logs`, fluids, and leaves, and DT leaves overwrite `#minecraft:leaves` (`JoCode.isFreeToSetBlock`) with no built-in structure check (DT #493).
 - **Pack settings:** `cancelVanillaVillageTrees = true` in `dynamictrees-common.toml`; `dynamictrees:tree_pool_element` places intentional DT saplings inside jigsaws.
 - **Data-only avoidance (untested):** Override `minecraft/kubejs/data/dynamictrees/worldgen/placed_feature/dynamic_tree.json` with a negated `lithostitched:in_structure` predicate (`horizontal: 24, vertical: 384`, no `heightmap` modifier; profile with spark under C2ME first — each check reads up to 16 chunks). Pair with `structure_void` outside rooms and `#yungsapi:remove_vines_feature_in`.
+
+- **Its limits:** it covers `dynamic_tree`, not `dynamictrees:cave_rooted_tree`. Moving a structure to the step `top_layer_modification` instead slices trees at its edges, and a biome modifier takes a feature from a whole biome, never from around a structure.
 
 ## The 10 Pack Structure Rules
 

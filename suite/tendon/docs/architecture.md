@@ -3,7 +3,7 @@ title: "Tendon: Architecture, Commands & Performance"
 summary: Client render-layer pipeline, debug/benchmark commands, four GeckoLib/JOML/VoxelShape invariants, v0.3.1 frame timings, and JUnit test coverage.
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/tendon/src/main/java/dev/acemagex/tendon/**
 depends_on:
@@ -19,7 +19,7 @@ depends_on:
 | `core/` | Pure-Java limb solver, smoothing, gait walker, and creature-config binding (zero Minecraft imports) |
 | `client/` | Visible-entity tracking, `VoxelShape` ground sampling, timing, debug renderer, commands, `config/tendon-client.toml` |
 | `compat/geckolib/client/` | GeckoLib `CompileRenderLayers` hook |
-| `api/` | Public integration surface (currently minimal) |
+| `api/` | Public surface, empty so far: a creature is added by a file, not by code |
 
 ## Render Pipeline
 
@@ -27,7 +27,8 @@ depends_on:
 2. `Creatures.fit` reads animated bone transforms, computes model frame placement (`Frames`), and queries the creature's `Walker`.
 3. `Walker` solves leg/palm footholds, body crouch, slope lean, and arm fold clearance, writing adjusted transforms back before child bones draw.
 4. Whole-model layers (such as glow masks) draw afterwards and follow the solved pose automatically.
-5. **Shader pass caching:** Because shader pipelines render creatures multiple times per frame, `Walker` caches its solve per game-clock instant and returns the exact pose on repeated passes.
+5. **A planted foot is read from the pose alone:** low, and moving back under the body (or still, on a standing creature), never from its speed over the ground. A creature that slows into a turn or turns on the spot still plays its walk, and a test of speed finds too few planted feet.
+6. **Shader pass caching:** Because shader pipelines render creatures multiple times per frame, `Walker` caches its solve per game-clock instant and returns the exact pose on repeated passes.
 
 ## Four Hard Traps (Each Covered by JUnit Tests)
 
@@ -35,6 +36,13 @@ depends_on:
 - **JOML 1.10.5 `getEulerAnglesZYX` bug:** Minecraft's bundled JOML miscomputes X rotation; `Pose.angles` computes Euler extraction directly instead.
 - **JOML 1.10.5 `rotationX` bug:** Mirrors body pitch; `Slope.lean` constructs the quaternion directly.
 - **`VoxelShape.max(Axis.Y, a, b)` parameter order:** Takes `Z` first, then `X`.
+
+## Known Limits, Not Bugs
+
+- **Only blocks are ground:** no boats, no other creatures, no moving Create contraptions.
+- **Stairs are not perfect:** on a long flight a planted foot still hangs part of the time.
+- A hand still goes into a wall higher than about 1.25 blocks.
+- **Only bones move:** the hitbox, name tag, fire and lead stay at the real place, so a swing just over the drawn head can hit while the body crouches or climbs. The climb is not eased while something rides the creature.
 
 ## Client Commands
 

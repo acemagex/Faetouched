@@ -3,7 +3,7 @@ title: "Heddle Timed Input"
 summary: "Beat-based timed input sessions with real-time client frame judging, server rate bounds, and mining suppression."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/timed/**
 depends_on:
@@ -11,7 +11,7 @@ depends_on:
 ---
 # Timed input
 
-A **timed input** is a beat with an owner, a start and an end (Heddle 0.7.0; the design is `api-sketch-0.7.md`, section 7). The client judges every fresh press of the attack button at a block the owner says it applies to, from the press's own time; the server bounds the hits, keeps every beat's result and hands them to the owner; while engaged, ordinary mining is suppressed on the blocks it applies to. Stint's beat (`stint:beat`) is built on it, as Knack's timed strike was until Knack 0.4.0 archived it.
+A **timed input** is a beat with an owner, a start and an end (Heddle 0.7.0; the design is [the 0.7 sketch](../../../knowledge/archive/suite-api-sketches/heddle/api-sketch-0.7.md), section 7). The client judges every fresh press of the attack button at a block the owner says it applies to, from the press's own time; the server bounds the hits, keeps every beat's result and hands them to the owner; while engaged, ordinary mining is suppressed on the blocks it applies to. Stint's beat (`stint:beat`) is built on it, as Knack's timed strike was until Knack 0.4.0 archived it.
 
 ## The pieces
 
@@ -26,6 +26,8 @@ A **timed input** is a beat with an owner, a start and an end (Heddle 0.7.0; the
 | client | `TimedInputClientHandler` | the owner's client half: `engaged`, `applies`, `started`, `stopped`, `paused`, `resumed`, `tick`, `beat`, `judged` |
 | client | `ClientTimedInput` (`HeddleClientApi.timedInput()`) | what the client knows: `kind`, `ownerKey`, `beat`, `data`, `paused`, `phase(partialTick)` |
 | client | `new BeatCue(input, colours)` | a cue colour keeping time with the running input ([client](client-cues-and-hud.md)) |
+
+Whatever else lights up on each beat (a scene, a HUD piece) takes its time from `phase(partialTick)`, never from the game time: the player's `cue_lead_ms` moves it, so a calibrated player sees the other out of step.
 
 Both halves register under one ID, in the registering mod's namespace:
 
@@ -87,4 +89,4 @@ Each run has its own wire number, so a message still arriving for an old run (be
 
 ## Testing
 
-The server's half is the test world's H16 ([testing](testing.md)); the client's half is the author's check in section 4 of that page, with `/heddle test timed` (registered only with the test switch on: `-Dheddle.test=true`, or `/heddle test on` and a restart).
+The server's half is the test world's H16 ([testing](testing.md)); the client's half shows only in a real game ([what to look at](testing.md#5-what-no-test-shows)), with `/heddle test timed` (registered only with the test switch on: `-Dheddle.test=true`, or `/heddle test on` and a restart).

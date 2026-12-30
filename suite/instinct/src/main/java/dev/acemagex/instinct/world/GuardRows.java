@@ -533,8 +533,10 @@ final class GuardRows {
         }).after(Keeper.AGAIN + 100, () -> {
             Rows.check(land(plot, pig[0]).open && plot.level.getEntity(pig[0].getUUID()) == null, () -> "it came back, and can stand nowhere");
             plot.fill(0, 39, 0, 0, Blocks.STONE);
+            p[0].setPos(plot.at(IN)); // honey is lower than stone, and who is stuck in a block falls through it
         }).when("it to come back", 300, () -> plot.level.getEntity(pig[0].getUUID()) != null, () -> { }).after(6, () -> {
-            Rows.check(!land(plot, pig[0]).open && minds.lock.where(p[0]) != null, () -> "it is back, and its land is still open");
+            Rows.check(!land(plot, pig[0]).open, () -> "it is back, and its land is still open");
+            Rows.check(minds.lock.where(p[0]) != null, () -> "it is back, and nobody tells them; they are at " + p[0].position().subtract(plot.at(0)));
             Rows.check(!p[0].gameMode.destroyBlock(at(plot, 14, 0)), () -> "it is back, and its land can be dug up");
         });
     }

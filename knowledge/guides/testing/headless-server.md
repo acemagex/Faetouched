@@ -3,7 +3,7 @@ title: Headless Server & Slots
 summary: Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - tools/headless-test.js
   - tools/build-in-slot.js
@@ -54,36 +54,18 @@ For a set of short bare runs, such as planted faults: each run alone would wait 
 - When the author's game opens, the run in progress starts again after it has closed, and the minutes stand still.
 - Runs of a checkout without this command, started inside a series, queue as before. Test: `node tools/test-headless-series.js`.
 
-## The Whole Computer (`headless-test.js whole`)
+## The Whole Computer and Places
 
-Work that must run with nothing beside it (a timed run, a scripted client, a quiet gap) takes every slot in one turn:
-
-`node tools/headless-test.js whole --what "<why>" --minutes <n> [--wait <min>|--no-wait] [-- <command>]`
-
-- **Order:** one taker collects at a time, oldest first. Runs and builds that queued before it, or were waiting when the last whole turn ended, go first, so two turns never pass the same waiting run. The exceptions are a waiting series, and a run that has lacked memory for 3 minutes even counting all that servers and builds hold. Running ones finish; later ones wait.
-- **Output:** one line, `WHOLE COMPUTER HELD since ...`, once it holds everything, and one, `WHOLE COMPUTER LET GO ...`, at the end.
-- **`--first`, only at the author's word** that this turn goes next: it stands before everyone who waits. What runs ends normally; `slots` shows it.
-- **It ends** with its command, after `--minutes` (at most 120), on Ctrl+C, or when the file `<scratch>/slots/whole-<pid>.stop` appears. All but the first also end the command and what it started, except a program cut loose with `start`. If the holder is killed, its slots are free at once, but its command may run on. Everything else waits meanwhile, so keep turns short.
-- **From a script:** `tools/whole-run.js` starts a script again inside a turn and tells "nothing ran" (exit 3) and "no verdict" (exit 4) from a result. The gas control uses it for more than 40 mutants. Heavy runs need no approval (the author, 2026-12-23). Tests: `node tools/test-whole-run.js`.
-- **Inside the turn,** the command's own `headless-test.js run`, `--bare` runs and builds work in the turn's slots, and keep them if they outlive it. A copy of the tool from before 2026-12-23 can't: its runs would wait for the very turn they are in, so merge `main` into that branch first.
-- **A `hold`:** it waits while one is up, and holds nothing and nobody up meanwhile. A `gradlew` started by hand is not seen, nor a build by a copy of the tool from before 2026-12-22 (it takes no slot).
-- **A hidden client plays no sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
-- **Scripts:** start the script after `--`. Taking slots one by one jams, so a process that holds a slot can't wait for another. `acquireAll` in the module works only inside `headless-test.js`, because older copies of the tool remove the locks of any other program.
-
-## A Place for Another Program (`headless-test.js place`)
-
-`node tools/headless-test.js place --what "<why>" --minutes <n> --memory <GB> [--wait <min>|--no-wait]` keeps one pack slot for a program that isn't ours, and starts nothing.
-
-- It queues like a run. Builds and servers go on in the other slots as memory allows; a `whole` turn, and so a scripted client, waits for it to end. It never begins while a Minecraft client runs, the author's included.
-- It prints `PLACE HELD since ...` and `PLACE LET GO ...`, and ends after `--minutes` (at most 120), on Ctrl+C or at `<scratch>/slots/place-<pid>.stop`. It does not end the other program.
-- `--memory` is all that program may use. It counts in full throughout, so what the program already uses counts twice: give no more than it needs, and take the place before starting it.
+A timed run, a scripted client or a quiet gap needs a turn in which nothing else runs (`whole`), and a program that isn't ours can be given one slot (`place`): [The Whole Computer & Places](whole-computer.md).
 
 ## What a Run Copies (and Pinning Rules)
 
 - **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
-- **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Do not edit pack files while a batch is copying.
+- **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Edit no pack file until the whole batch has ended: each run copies the pack anew.
 
 ## Core Modes & Options
+
+**One run per question:** put every command the question needs into one commands file. A second run waits, starts and makes its world again.
 
 | Flag / Command | Purpose |
 |---|---|
@@ -92,7 +74,7 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 | `--test-world <ids\|all>` | Injects `faetouched:testlab` dimension, runs `/testworld start <ids>`, and waits for completion. Combine with `--flat`, `--extra-mod <jar>`, `--use-working`, and `--collect-dir <dir>` (keeps `latest.json`). **Always read the `finished: N pass, M error` summary line** — exit code `0` alone does not guarantee every row passed. |
 | `--drop-mod <id>` / `--jvm-prop k=v` / `--min-memory <GB>` | A/B mod testing and heap pinning (repeatable). Note dedicated-server mode differences (e.g., Unium requires `--jvm-prop unium.leadOnServer=false` to mirror single-player chunk scheduling beside C2ME). |
 | `hold` / `stop` | Starts a persistent `full`-tier server (`127.0.0.1:25565`, flat, peaceful, survival, auto-op on localhost login) alongside the game client for manual multiplayer/client checks. Restores `holdKeep` jars in `tools/headless-test.json` (e.g., Photon) so NeoForge channel handshakes succeed. |
-| Quick surface check | `/biome share 20000` (~130 s, 97,969 samples) catches surface regressions after cave/underground changes (compare only against a 20,000-radius baseline; reserve 50,000 radius for final biome distribution decisions). Generation timing varies ±25 s per run — only benchmark heavy changes and run twice. |
+| Quick surface check | `/biome share 20000` (~130 s, 97,969 samples) catches surface regressions after cave/underground changes (compare only with a baseline of the same radius, seed and tier; keep 50,000 radius for final biome distribution decisions). Generation timing varies ±25 s per run — only benchmark heavy changes and run twice. |
 
 ## Built-In ID & Recipe Checks
 
@@ -104,7 +86,7 @@ Work that must run with nothing beside it (a timed run, a scripted client, a qui
 
 ## Known Runtime & Test Traps
 
-- **Run full-pack servers alone:** Concurrent servers or `world-faults` starve C2ME's entity-ticking threads, causing newly loaded or forced chunks to delay entity ticking for 2+ seconds. Rows spawning entities on newly forced chunks must wait on `ServerLevel.isPositionEntityTicking`, and rows should wait on real conditions (`Row.until`) with a wall-clock cap rather than fixed tick counts.
+- **Late entities beside C2ME:** a chunk just loaded or forced starts ticking its entities up to about 2 seconds late, also in a run that is alone ([why](../../technical/mods/performance/c2me.md)). A second server or `world-faults` beside it makes that worse, so run a full-pack server alone, and rerun it alone before treating such a failure as the change's. A row that spawns entities on a chunk it forced waits on `ServerLevel.isPositionEntityTicking`; every row waits on a real condition (`Row.until`) with a wall-clock cap, never a fixed number of ticks.
 - **Chunk-unload shutdown hang:** Stopping a server immediately after unforcing newly generated chunks can spin indefinitely in `ChunkMap.processUnloads` (`did not stop within 3 minutes`). Wait ~100 ticks after releasing forced chunks before ending the test.
 - **Slow tick-rate tests require Faetouched Fixes:** Without `citadel_tick_rate` (`fixes/`, included in `test` and `full` tiers), Citadel resets `/tick rate` back to `20` every tick. Verify with `--test-world F1`.
 - **Parallel test-world rows:** `--test-world` starts listed tests simultaneously. Tests mutating global state (tick rate, shared logs) must run alone; dependent tests must wait for prerequisites; commands executed via `runCommandSilent` inside a command handler run *after* the outer command returns in 1.21 (`scheduleInTicks` across ticks).

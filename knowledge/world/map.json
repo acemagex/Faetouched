@@ -330,7 +330,7 @@
       "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         ".claude/settings.json",
@@ -387,7 +387,7 @@
       "summary": "Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -402,7 +402,7 @@
       "summary": "Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "minecraft/config/biomesoplenty/biome_toggles.json",
@@ -418,10 +418,10 @@
     "knowledge/decisions/0013-factories-use-mbd2.md": {
       "id": "knowledge/decisions/0013-factories-use-mbd2.md",
       "title": "0013 Factories Use Multiblocked2",
-      "summary": "Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to planned Hand and Hearth.",
+      "summary": "Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to Hand and Hearth.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -437,7 +437,7 @@
       "summary": "Distribute tester builds via a Prism instance syncing a packwiz release built from a commit by tools/testpack.js and hosted in acemagex/faetouched-testpack.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/testpack.js",
@@ -457,7 +457,7 @@
       "summary": "Disable all pack structures except 40 kept landmarks, remove Strongholds and wild Waystones, and track lost structure-only mobs and items for replacement.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "minecraft/config/structurify.json",
@@ -478,7 +478,7 @@
       "summary": "House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "fixes/build.gradle",
@@ -934,10 +934,10 @@
     "knowledge/gameplay/magic.md": {
       "id": "knowledge/gameplay/magic.md",
       "title": "Magic (Faetouched Pack Design)",
-      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1284,7 +1284,7 @@
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "prototypes/exclusive-choices/**",
@@ -1446,7 +1446,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1598,7 +1598,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1634,7 +1634,7 @@
       "summary": "File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/mob-export.js",
@@ -1655,7 +1655,7 @@
       "summary": "Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         ".mcp.json",
@@ -1675,7 +1675,7 @@
       "summary": "Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/cascadeur-rig-audit.py",
@@ -1707,7 +1707,7 @@
       "summary": "Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/gltf-to-geckolib.js",
@@ -1732,7 +1732,7 @@
       "summary": "Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/bbmodel-to-cascadeur-gltf.js",
@@ -1770,7 +1770,7 @@
       "summary": "Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "art/blockbench/npcs/README.md",
@@ -1801,7 +1801,7 @@
       "summary": "Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/npc-check.js",
@@ -1838,7 +1838,7 @@
       "summary": "Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -1920,7 +1920,7 @@
       "summary": "Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/modlist.ps1",
@@ -1944,7 +1944,7 @@
       "summary": "File layout, Structure Dev world commands, spec.json connector and orientation rules, and piece-building guidelines for clean terrain seating.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "structures/**",
@@ -1975,7 +1975,7 @@
       "summary": "CLI commands for layout, validation, export, and pool wiring, in-game placement tests, open tooling slices, and release exclusions.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/structure-dev.js",
@@ -2015,7 +2015,7 @@
       "summary": "Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2033,7 +2033,7 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2050,13 +2050,33 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/guides/testing/hidden-clients.md": {
+      "id": "knowledge/guides/testing/hidden-clients.md",
+      "title": "Hidden Test Clients",
+      "summary": "How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "tools/hidden-desktop.js",
+        "tools/hidden-desktop.cs",
+        "tools/test-hidden-desktop.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/how-much-is-tested.md",
+        "knowledge/guides/testing/while-the-author-plays.md",
+        "knowledge/guides/testing/whole-computer.md"
+      ]
+    },
     "knowledge/guides/testing/how-much-is-tested.md": {
       "id": "knowledge/guides/testing/how-much-is-tested.md",
       "title": "How Much Is Tested",
       "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/suite-world.js",
@@ -2076,7 +2096,7 @@
       "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2088,7 +2108,7 @@
       "summary": "Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "reference/testpack-tiers.json",
@@ -2108,7 +2128,7 @@
       "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/line.js",
@@ -2149,7 +2169,7 @@
       "summary": "Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/game-pause.js"
@@ -2159,13 +2179,32 @@
         "knowledge/guides/testing/headless-server.md"
       ]
     },
+    "knowledge/guides/testing/whole-computer.md": {
+      "id": "knowledge/guides/testing/whole-computer.md",
+      "title": "The Whole Computer & Places",
+      "summary": "Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "tools/headless-test.js",
+        "tools/headless-slots.js",
+        "tools/whole-run.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/waiting-in-line.md"
+      ]
+    },
     "knowledge/lessons/agent-tools.md": {
       "id": "knowledge/lessons/agent-tools.md",
       "title": "Lessons: Agent Tools & Workflows",
       "summary": "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2243,7 +2282,7 @@
       "summary": "Categorized engineering, pack, and workflow traps that could repeat — split into always-loaded core rules, path-scoped domain rules, and archive.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2257,7 +2296,7 @@
       "summary": "Path-scoped knowledge authoring, date/clock, rendered-index, link-safety, and author-verification traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "knowledge/**",
@@ -2295,7 +2334,7 @@
       "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2357,8 +2396,8 @@
     },
     "knowledge/lessons/rows-faults-and-clients.md": {
       "id": "knowledge/lessons/rows-faults-and-clients.md",
-      "title": "Lessons: Server Rows, Planted Faults & Test Clients",
-      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.",
+      "title": "Lessons: Server Rows & Shipped Data",
+      "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-26",
@@ -2431,6 +2470,28 @@
         "knowledge/guides/testing/headless-server.md"
       ]
     },
+    "knowledge/lessons/test-clients.md": {
+      "id": "knowledge/lessons/test-clients.md",
+      "title": "Lessons: Test Clients & Installs",
+      "summary": "Path-scoped traps with scripted test clients, runs on GitHub, copied mods folders and installs from a worktree.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 1,
+      "covers": [
+        "suite/*/testing/**",
+        "suite/*/src/test/**",
+        "suite/*/src/main/java/**/test/**",
+        "tools/*-mutants.js",
+        "prototypes/performance/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/rows-faults-and-clients.md",
+        "knowledge/lessons/client-drawing.md"
+      ]
+    },
     "knowledge/lessons/visualizer.md": {
       "id": "knowledge/lessons/visualizer.md",
       "title": "Lessons: Pack Visualizer",
@@ -2453,7 +2514,7 @@
       "summary": "Path-scoped TerraBlender, Lithostitched injector priority, C2ME density function, weirdness slicing, and /locate traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "minecraft/kubejs/data/faetouched/lithostitched/**",
@@ -2466,6 +2527,8 @@
         "minecraft/config/regions_unexplored/**",
         "minecraft/config/lithostitched.json",
         "minecraft/config/terrablender.toml",
+        "minecraft/config/terralith.json",
+        "visualizer/biome-picks.json",
         "tools/apply-biome-picks.js",
         "tools/biome-replacements.json",
         "knowledge/world/worldgen/**",
@@ -2482,7 +2545,7 @@
       "summary": "Shared AGENTS.md and .agents/rules/ twins, tools/agy.js headless delegation (overflow, reddit, creative), agy-guard.js fail-closed rules, and ask-claude.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "AGENTS.md",
@@ -2510,7 +2573,7 @@
       "summary": "Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/out-file.js",
@@ -2542,7 +2605,7 @@
       "summary": "Asynchronous cross-app job queue (tools/board.js, .board/, visualizer /board) letting the author, Claude Code, and Antigravity hand off tasks safely.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/board.js",
@@ -2566,7 +2629,7 @@
       "summary": "Canonical doc/repo verification (verify.js, check-knowledge-v2.js), where-said and open-items drift tools, ID guard, command checks, and Claude Code plugins.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         ".claude/knowledge.json",
@@ -2591,7 +2654,7 @@
       "summary": "Automated Modrinth 1.21.1 NeoForge mod discovery (tools/mod-scout.js), v3.1 scoring weights, verdict rules, digest publishing, and scheduled runs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/mod-scout.js",
@@ -2611,7 +2674,7 @@
       "summary": "The Claude Code agents in .claude/agents/, when to use each, choosing a session's model and effort, and model-router's usage meter.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         ".claude/agents/analyst.md",
@@ -2652,7 +2715,7 @@
       "summary": "Extracting Claude Code session transcripts with session-digest.js, running batch knowledge audits, and serving the /timeline activity chart via histogram.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/session-digest.js",
@@ -2769,7 +2832,7 @@
       "summary": "Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2802,7 +2865,7 @@
       "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -2855,10 +2918,24 @@
       "depends_on": [],
       "relates_to": []
     },
+    "knowledge/technical/mods/content-and-qol/icarus.md": {
+      "id": "knowledge/technical/mods/content-and-qol/icarus.md",
+      "title": "Icarus",
+      "summary": "Wings worn in the Curios back slot; what its speed setting does, why the flight limits are off, and how flight starts beside Wall-Jump.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "minecraft/config/icarus.jsonc"
+      ],
+      "depends_on": [],
+      "relates_to": []
+    },
     "knowledge/technical/mods/content-and-qol/index.md": {
       "id": "knowledge/technical/mods/content-and-qol/index.md",
       "title": "Content & QoL Mods",
-      "summary": "Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).",
+      "summary": "Farming, decoration, structure-browsing, EMI extension, and machine VFX mods and wings (6 curated docs).",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -2873,7 +2950,7 @@
       "summary": "A structure browser (key K) with 3D previews, chest loot, mobs and block lists, plus pack tools for editing loot.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/justenoughstructures/server.json5"
@@ -2887,7 +2964,7 @@
       "summary": "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/photon-client.toml"
@@ -2901,7 +2978,7 @@
       "summary": "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/supplementaries-client.toml",
@@ -2975,7 +3052,7 @@
       "summary": "NPC entities with dialogs, actions, trades and conditions, set up in game; the core of the Easy NPC set.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -2999,7 +3076,7 @@
       "summary": "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3011,7 +3088,7 @@
       "summary": "A quest book with chapters, tasks and rewards, edited in game; the planned home of the pack's contracts and story choices.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3023,7 +3100,7 @@
       "summary": "Animation engine for 3D keyframe animations of entities, blocks, items and armor.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3035,7 +3112,7 @@
       "summary": "Gives control over mob spawns.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/incontrol-server.toml",
@@ -3062,7 +3139,7 @@
       "summary": "JavaScript pack scripting, with KubeJS Create and PonderJS.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3086,7 +3163,7 @@
       "summary": "LowDragMC's library for rendering, GUIs, particles and syncing, behind Multiblocked2 and Photon.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/ldlib2-client.toml"
@@ -3192,7 +3269,7 @@
       "summary": "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/twilightforest-client.toml",
@@ -3225,7 +3302,7 @@
       "summary": "A NeoForge mod that improves chunk loading and world generation performance (C2ME).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/c2me.toml"
@@ -3308,7 +3385,7 @@
       "summary": "All-in-one mod that improves performance, reduces memory use and fixes many bugs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/modernfix-common.toml",
@@ -3323,7 +3400,7 @@
       "summary": "Rendering engine replacement that improves frame rates and reduces lag spikes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/sodium-fingerprint.json",
@@ -3351,7 +3428,7 @@
       "summary": "Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/unium-common.toml"
@@ -3369,7 +3446,7 @@
       "summary": "Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/bclib/client.json",
@@ -3436,7 +3513,7 @@
       "summary": "Sequel to Oh The Biomes You'll Go, with 50+ new biomes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/biomeswevegone/misc.json",
@@ -3481,7 +3558,7 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
@@ -3537,7 +3614,7 @@
       "summary": "Adds flowing streams, rivers and lakes to any terrain.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
@@ -3553,7 +3630,7 @@
       "summary": "Shapes terrain to structures before it generates, filling under them, sloping their edges and guarding them from carvers.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3637,7 +3714,7 @@
       "summary": "KubeJS Create, Diesel Generators, Create Heat JS functional heat API, MBD2 hook summary, Amendments/PonderJS/AgriCraft/Fan APIs, and world-interaction summary.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3750,7 +3827,7 @@
       "summary": "Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -3790,7 +3867,7 @@
       "summary": "Faetouched pack integration notes for Heddle (0.30.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -3807,7 +3884,7 @@
       "summary": "Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/knack/gradle.properties",
@@ -3824,7 +3901,7 @@
       "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/lode/gradle.properties",
@@ -3842,7 +3919,7 @@
       "summary": "Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -3876,7 +3953,7 @@
       "summary": "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/tendon/gradle.properties",
@@ -3896,7 +3973,7 @@
       "summary": "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -3913,7 +3990,7 @@
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -3977,7 +4054,7 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
@@ -4032,7 +4109,7 @@
       "summary": "Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4052,7 +4129,7 @@
       "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
@@ -4081,7 +4158,7 @@
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/faetouched/tendon/leshy.json",
@@ -4107,7 +4184,7 @@
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/config/incontrol/**"
@@ -4300,7 +4377,7 @@
       "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack structure rules.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/config/structurify.json",
@@ -4321,7 +4398,7 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**",
@@ -4336,6 +4413,28 @@
       "relates_to": [
         "knowledge/world/worldgen/tuning-ladder.md",
         "knowledge/world/worldgen/fae-glades.md"
+      ]
+    },
+    "knowledge/world/worldgen/caves.md": {
+      "id": "knowledge/world/worldgen/caves.md",
+      "title": "Caves",
+      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json",
+        "minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json",
+        "minecraft/kubejs/data/faetouched/lithostitched/worldgen_modifier/cave_*.json",
+        "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/cave_zone/**"
+      ],
+      "depends_on": [
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ],
+      "relates_to": [
+        "knowledge/world/worldgen/tuning-ladder.md",
+        "knowledge/gameplay/materials/metals-and-ores.md"
       ]
     },
     "knowledge/world/worldgen/dimensions.md": {
@@ -4381,10 +4480,10 @@
     "knowledge/world/worldgen/index.md": {
       "id": "knowledge/world/worldgen/index.md",
       "title": "Worldgen",
-      "summary": "Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.",
+      "summary": "Overworld biome pipeline, 274 Lithostitched injectors, caves, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -4399,7 +4498,7 @@
       "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**",
@@ -4680,7 +4779,7 @@
       "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -4727,7 +4826,7 @@
       "summary": "Band-ordered input claims over block/entity places and kinds so stints (band 20) override spells (band 10) without cross-mod coupling.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/claim/**"
@@ -4743,7 +4842,7 @@
       "summary": "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
@@ -4759,7 +4858,7 @@
       "summary": "Block outlines, face-set outlines (NEAR/FACING/ALL), occlusion cutout, and Heddle see-through render ordering.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/**"
@@ -4794,7 +4893,7 @@
       "summary": "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -4843,7 +4942,7 @@
       "summary": "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -4862,7 +4961,7 @@
       "summary": "Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -4957,7 +5056,7 @@
       "summary": "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -4999,6 +5098,22 @@
       ],
       "relates_to": []
     },
+    "suite/heddle/docs/scenes-cell-bodies.md": {
+      "id": "suite/heddle/docs/scenes-cell-bodies.md",
+      "title": "Heddle Scenes: Bodies of Cells",
+      "summary": "Drawing.Body: a CellGrid workpiece drawn solid, its guide, how the server's grid and a client's own chips stay in step.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/CellGrid.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-props-and-drawings.md"
+      ],
+      "relates_to": []
+    },
     "suite/heddle/docs/scenes-in-front.md": {
       "id": "suite/heddle/docs/scenes-in-front.md",
       "title": "Heddle Scenes in Front of the World",
@@ -5036,15 +5151,14 @@
     },
     "suite/heddle/docs/scenes-props-and-drawings.md": {
       "id": "suite/heddle/docs/scenes-props-and-drawings.md",
-      "title": "Heddle Scenes: Frames, Props, Drawings & Cell Bodies",
-      "summary": "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters/text with darkening/grain, and CellGrid bodies.",
+      "title": "Heddle Scenes: Frames, Props & Drawings",
+      "summary": "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters/text with darkening/grain.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
-        "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**",
-        "suite/heddle/src/main/java/dev/acemagex/heddle/api/CellGrid.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**"
       ],
       "depends_on": [
         "suite/heddle/docs/architecture.md"
@@ -5159,7 +5273,7 @@
       "summary": "Pluggable target kinds (block, block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/target/**"
@@ -5172,10 +5286,10 @@
     "suite/heddle/docs/testing.md": {
       "id": "suite/heddle/docs/testing.md",
       "title": "Heddle Testing & Verification",
-      "summary": "Plain JUnit test suite, build rule mutants, bare-server runs, Rule 8 world-fault checks, and the /heddle test switch.",
+      "summary": "JUnit tests, build rule mutants, bare-server rows, the pack's test world, the /heddle test switch, and what only a real game shows.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/test/java/**",
@@ -5192,7 +5306,7 @@
       "summary": "Beat-based timed input sessions with real-time client frame judging, server rate bounds, and mining suppression.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/timed/**"
@@ -5208,7 +5322,7 @@
       "summary": "Client timing diagnostics, CSV logging, sound_on_frame clock alignment, and /heddle calibrate sound|sight workflow.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimedClient.java"
@@ -5240,7 +5354,7 @@
       "summary": "Non-chunk-loading ZoneWatches with DisturbanceCause, Worn equipment (Curios hook), and UnusedUseEvent fresh-press reporting.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/zone/**",
@@ -5254,10 +5368,10 @@
     "suite/knack/docs/behaviours.md": {
       "id": "suite/knack/docs/behaviours.md",
       "title": "Knack Behaviours & Registration API",
-      "summary": "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackBehavioursEvent.",
+      "summary": "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackEvent.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/src/main/java/dev/acemagex/knack/api/**"
@@ -5304,7 +5418,7 @@
       "summary": "Canonical standalone technical documentation for Knack (0.4.4), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/gradle.properties",
@@ -5319,7 +5433,7 @@
       "summary": "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -5350,10 +5464,10 @@
     "suite/knack/docs/rules.md": {
       "id": "suite/knack/docs/rules.md",
       "title": "Knack Heddle Rule Types",
-      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
+      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has, running, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -5385,7 +5499,7 @@
       "summary": "Plain JUnit tests, behaviour mutants, schema and KubeJS typing validation, bare-server runs, and -Dknack.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
@@ -5419,7 +5533,7 @@
       "summary": "Chunk-complete sealed ore vein generator, chunk attachment record, LodeApi, dowsing rod aiming/closing/blending maths, and /lode commands.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/src/main/java/dev/acemagex/lode/**"
@@ -5433,7 +5547,7 @@
       "summary": "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/schemas/vein.schema.json",
@@ -5448,7 +5562,7 @@
       "summary": "Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/gradle.properties",
@@ -5463,7 +5577,7 @@
       "summary": "Plain JUnit tests, JSON Schema checks, bare-server runs, Rule 8 world-fault checks, and -Dlode.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/src/test/java/**",
@@ -5480,7 +5594,7 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -5494,7 +5608,7 @@
       "summary": "Schema-validated JSON format for Qualia breeding rules: inheritance, mutations, parent/offspring subjects, and hooks.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/breeding.schema.json"
@@ -5591,7 +5705,7 @@
       "summary": "Qualia-driven mob effects, server particles, entity reconciliation lifecycle, commands/scripts, and worked JSON examples.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/effect.schema.json",
@@ -5674,7 +5788,7 @@
       "summary": "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/look.schema.json",
@@ -5691,7 +5805,7 @@
       "summary": "Schema-validated JSON format for data/<ns>/qualia/quale/ files: shapes, defaults, carriers, combine rules, min_share, and bands.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/quale.schema.json"
@@ -5804,7 +5918,7 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -5856,7 +5970,7 @@
       "summary": "Act-driven vs live stints, world record storage, multiplayer sync, world clock, sessions, held zones, yields, and public library API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -5870,7 +5984,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -5887,7 +6001,7 @@
       "summary": "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -5921,7 +6035,7 @@
       "summary": "Schema-validated JSON formats for Stint target files, held-zone rules, hard limits, and sequence files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -5992,7 +6106,7 @@
       "summary": "Canonical standalone technical documentation for Stint (0.24.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -6007,7 +6121,7 @@
       "summary": "Controls and /stint pattern commands for sculpting, selecting, transforming, and saving 16x32x16 stave patterns in stint:pattern_editor.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/pattern/**"
@@ -6020,10 +6134,10 @@
     "suite/stint/docs/testing.md": {
       "id": "suite/stint/docs/testing.md",
       "title": "Stint Testing & Verification",
-      "summary": "Plain JUnit tests, stint mutants, Rule 8 world-fault rows, schema and typing checks, bare-server runs, and /stint test.",
+      "summary": "JUnit tests, mutants, world-fault rows, schemas and typings, the pack's test world, bare servers, /stint test, and what only a real game shows.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
@@ -6057,7 +6171,7 @@
       "summary": "Outer-shell recall, wireframe reveal outlines, sphere spikes, stint:chisel spread/grain, manual hammering, clocks, and lit-web finish.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/step/**"
@@ -6070,10 +6184,10 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.24.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Pollard as the one woodcutting mod, companion system mods, build status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -6083,13 +6197,30 @@
       ],
       "relates_to": []
     },
+    "suite/stint/docs/words-beside-the-work.md": {
+      "id": "suite/stint/docs/words-beside-the-work.md",
+      "title": "Stint: Words Beside the Work",
+      "summary": "The short words a survival player reads beside a workpiece: which work shows which words, where they stand, and their client settings.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/client/BesideWork.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/WordPlace.java"
+      ],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md"
+      ],
+      "relates_to": []
+    },
     "suite/tendon/docs/architecture.md": {
       "id": "suite/tendon/docs/architecture.md",
       "title": "Tendon: Architecture, Commands & Performance",
       "summary": "Client render-layer pipeline, debug/benchmark commands, four GeckoLib/JOML/VoxelShape invariants, v0.3.1 frame timings, and JUnit test coverage.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/tendon/src/main/java/dev/acemagex/tendon/**"
@@ -6136,7 +6267,7 @@
       "summary": "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -6183,7 +6314,7 @@
       "summary": "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -6214,7 +6345,7 @@
       "summary": "Plain JUnit tests, rule mutants, architecture boundary check, Rule 8 world faults, schema validation, and -Dtrellis.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",
@@ -6233,7 +6364,7 @@
       "summary": "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/data/trellis_test/**"

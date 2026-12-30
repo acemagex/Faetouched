@@ -3,7 +3,7 @@ title: "Knack (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/knack/gradle.properties
   - minecraft/kubejs/data/faetouched/knack/**
@@ -34,4 +34,5 @@ Knack (`knack`, package `dev.acemagex.knack`, version `0.4.4`, requiring Heddle 
 - **Test swapper item (`faetouched:knack_swapper`):** KubeJS placeholder item (no recipe, placeholder texture) used from the off-hand to cycle conferred pickaxe knacks via `knack:swap` until the real acquisition loop is built. Note: while held in the off-hand it consumes right-clicks, so Surge cannot activate until it is put away.
 - **Retired rhythm ability (Tempo striking):** `faetouched:tempo` (`knack:timed_strike`) was removed from Knack and the pack in `0.4.0` (author call, 2026-12-13) and preserved in [suite/archive/tempo/README.md](../../../suite/archive/tempo/README.md) for possible reuse in a future system.
 - **Settled design invariants:** Running knacks and cooldowns live on the player (switching tools does not cancel a run; death ends runs while preserving cooldowns); a knack acts only while a tool carrying it is held; sneak right-click at a usable block and right-clicking while mining both allow activation; Stint vein marks outrank Knack activation on vein blocks.
-- **Open tuning:** Balance/feel pass deferred by author call; whether Momentum's stalled bar grace window stays at `1 s` or lengthens remains open.
+- **Open tuning:** Balance/feel pass deferred by author call; Momentum's stalled bar stays at 1 second (the author, 2026-12-12). **Compare ticks per block, not multipliers:** the game adds about 6 ticks after every block not broken at once, and mining time is whole ticks, so a higher multiplier may change nothing (with iron on stone, 2.5 and 3 times are the same pace).
+- **Pack tests:** test-world module K (K1 to K4, K6), with `--jvm-prop knack.test=true --jvm-prop heddle.test=true`; without them its rows say "skipped".
