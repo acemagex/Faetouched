@@ -11,7 +11,7 @@
 // Exit: the check's own (0 every answer equal, 1 a difference, 2 no GPU or a build error), or 2 when it cannot run.
 
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('../../tools/temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -48,7 +48,7 @@ function main() {
   const classes = path.join(pack, 'fixes', 'build', 'classes', 'java');
   for (const d of ['main', 'test']) if (!fs.existsSync(path.join(classes, d))) fail(`no ${path.join(classes, d)}: run node tools/fixes.js build first`);
 
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'b231-card-'));
+  const work = tempDirTillExit('b231-card-');
   const lwjgl = ['META-INF/jars/lwjgl-3.3.3.jar', 'META-INF/jars/lwjgl-opencl-3.3.3.jar', 'META-INF/jars/lwjgl-3.3.3-natives-windows.jar'];
   const dfc = 'META-INF/jars/c2me-neoforge-opts-dfc-mc1.21.1-0.4.0-alpha.0.124.jar';
   extract(jdk, addon, work, lwjgl);

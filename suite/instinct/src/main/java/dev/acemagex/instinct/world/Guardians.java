@@ -1,0 +1,139 @@
+package dev.acemagex.instinct.world;
+
+import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * The guardians of one world and their land, saved with the world and not with the creatures: {@code data/instinct_guardians.dat}.
+ * Each chunk knows whose land reaches into it, so asking about a block costs one look into a map where there is no guardian.
+ */
+final class Guardians extends SavedData {
+    private static final Logger LOG = LogUtils.getLogger();
+    private static final String FILE = "instinct_guardians";
+    private static final Factory<Guardians> FACTORY = new Factory<>(Guardians::new, Guardians::read);
+
+    private final Map<UUID, Guarded> all = new LinkedHashMap<>();
+    private final Long2ObjectOpenHashMap<List<Guarded>> chunks = new Long2ObjectOpenHashMap<>();
+    /** What nobody could read stays in the file as it is. */
+    private final List<Tag> unread = new ArrayList<>();
+
+    static Guardians of(final ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(FACTORY, FILE);
+    }
+
+    boolean none() {
+        return all.isEmpty();
+    }
+
+    Collection<Guarded> all() {
+        return all.values();
+    }
+
+    /** The land of a creature, or null for one that guards none. */
+    @Nullable
+    Guarded by(final UUID guardian) {
+        return all.get(guardian);
+    }
+
+    /** Whose land a block is in, or null. */
+    @Nullable
+    Guarded at(final BlockPos at) {
+        if (all.isEmpty()) return null;
+        final List<Guarded> here = chunks.get(ChunkPos.asLong(at));
+        if (here != null) for (final Guarded g : here) if (g.holds(at)) return g;
+        return null;
+    }
+
+    /** The same for a place that need not be the middle of a block. */
+    @Nullable
+    Guarded at(final Vec3 at) {
+        if (all.isEmpty()) return null;
+        final List<Guarded> here = chunks.get(ChunkPos.asLong(BlockPos.containing(at)));
+        if (here != null) for (final Guarded g : here) if (g.holds(at)) return g;
+        return null;
+    }
+
+    /** Whether any land reaches into the chunk of a block, or into one beside it. */
+    boolean near(final BlockPos at) {
+        if (all.isEmpty()) return false;
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (chunks.containsKey(ChunkPos.asLong((at.getX() >> 4) + x, (at.getZ() >> 4) + z))) return true;
+        return false;
+    }
+
+    void add(final Guarded one) {
+        all.put(one.guardian, one);
+        each(one, key -> chunks.computeIfAbsent(key, k -> new ArrayList<>(1)).add(one));
+        setDirty();
+    }
+
+    /** Its land is free, for good. */
+    void free(final Guarded one, final String why) {
+        if (all.remove(one.guardian) == null) return;
+        each(one, key -> {
+            final List<Guarded> here = chunks.get(key);
+            here.remove(one);
+            if (here.isEmpty()) chunks.remove(key);
+        });
+        setDirty();
+        LOG.info("Instinct: {} ({}) is free: {}", one.say(), one.guardian, why);
+    }
+
+    private static void each(final Guarded one, final Consumer<Long> chunk) {
+        final double r = one.whole.radius();
+        for (int x = (int) Math.floor(one.home.x - r) >> 4; x <= (int) Math.floor(one.home.x + r) >> 4; x++) {
+            for (int z = (int) Math.floor(one.home.z - r) >> 4; z <= (int) Math.floor(one.home.z + r) >> 4; z++) chunk.accept(ChunkPos.asLong(x, z));
+        }
+    }
+
+    /** Reads what is still unread of the land about them, a chunk of each in a tick, as it is loaded. */
+    void tick(final ServerLevel level) {
+        for (final Guarded g : all.values()) {
+            if (g.land == null || g.land.unread() == 0) continue;
+            final int before = g.land.unread();
+            g.land.more(new Bare(level));
+            if (g.land.unread() != before) setDirty();
+        }
+    }
+
+    @Override
+    public CompoundTag save(final CompoundTag tag, final HolderLookup.Provider registries) {
+        final ListTag out = new ListTag();
+        for (final Guarded g : all.values()) out.add(g.write());
+        out.addAll(unread);
+        tag.put("guardians", out);
+        return tag;
+    }
+
+    static Guardians read(final CompoundTag tag, final HolderLookup.Provider registries) {
+        final Guardians out = new Guardians();
+        for (final Tag t : tag.getList("guardians", Tag.TAG_COMPOUND)) {
+            final Guarded g = Guarded.read((CompoundTag) t);
+            if (g == null) {
+                LOG.error("Instinct: a guardian can't be read from {}.dat, so its land is open: {}", FILE, t);
+                out.unread.add(t);
+            } else {
+                out.add(g);
+            }
+        }
+        out.setDirty(false);
+        return out;
+    }
+}

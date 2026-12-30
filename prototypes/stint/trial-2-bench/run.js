@@ -8,7 +8,7 @@
 // Writes only into a temporary folder it removes afterwards. Exit 0: every check passed. 1: a check failed. 2: could not run.
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('../../../tools/temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -31,7 +31,7 @@ try {
   process.exit(2);
 }
 const exe = process.platform === 'win32' ? '.exe' : '';
-const out = fs.mkdtempSync(path.join(os.tmpdir(), 'b145-bench-'));
+const out = tempDir('b145-bench-');
 try {
   const javac = spawnSync(path.join(jdk.home, 'bin', 'javac' + exe), ['-d', out, ...PURE, path.join(__dirname, 'CellBench.java')], { stdio: 'inherit' });
   if (javac.status !== 0) {

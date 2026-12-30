@@ -3,7 +3,7 @@ title: MBD2 Machine Design
 summary: Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
 relates_to:
@@ -38,7 +38,7 @@ Architecture and design rules for Multiblocked2 (`21.1.3`) machines in Faetouche
 ## Recipes, Conditions & Block Effects
 
 - **Built-in content (`MBDRecipeSchema`):** Items (`inputItems`/`outputItems` + durability), fluids, Forge energy, entities (`EntityHandlerTrait` scans an AABB around the machine; consumption untested), Create stress, and Create RPM — with `perTick`, `chance`, `tierChanceBoost`, `priority`, `duration`, `slotName`, `uiName`, custom data fields, and viewer-hiding flags.
-- **Item output data components:** A script can write them on a finished run's outputs (seen working: spike B2, Qualia's carry rules). Whether components written in the recipe's own output survive is untested, and the default Java builder strips them.
+- **Item output data components:** A script can write them on a finished run's outputs (seen working: spike B2, Qualia's carry rules). Whether components written in the recipe's own output survive is untested, and the default Java builder strips them. **Graded outputs can stop a machine:** an output slot takes only the same item with the same components, so a run whose value differs from what lies there waits and uses nothing up, and nothing says why (read in its code; a tank was seen to do it with a fluid). Empty the slot after each run, or write a value that cannot differ.
 - **Built-in conditions:** `biome`, `dimension`, `dayTime`, `raining`, `thundering`, `positionY`, `light`, `redstoneSignal`, `blocksInStructure`, `machineLevel`, `machineData`, and `rotationCondition` (Create); each can be inverted or grouped as alternatives.
 - **Scripted behaviors (not built in):** XP, loot-table, and command outputs, chunkload/effect requirements, and block-placing/breaking actions use machine event scripts:
   - **Block requirement:** Check offset coordinates (rotated via `getFrontFacing()` from `getPos()`) in `onBeforeRecipeWorking`; call `e.event.setCanceled(true)` to abort before starting. Recipe viewers probably don't show such a requirement (unchecked): tell the player another way.

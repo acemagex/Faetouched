@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findGaps, optOut, changesBehaviour, pageChanged, coveringPages, describe } = require('./check-docs-follow.js');
@@ -110,7 +110,7 @@ test('a hostile file name cannot start a line or carry a command to GitHub Actio
 
 // ---------------------------------------------------------------- the command itself
 
-const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'docs-follow-')));
+const top = fs.realpathSync.native(tempDir('docs-follow-'));
 try {
   const repo = path.join(top, 'repo');
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|GITHUB_|CLAUDE)/.test(k)));

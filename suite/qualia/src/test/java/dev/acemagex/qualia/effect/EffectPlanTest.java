@@ -25,7 +25,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.junit.jupiter.api.Test;
 
-/** The reconciler's plan as pure functions (suite/qualia/docs/effects.md), with no game. */
+/** The reconciler's plan as pure functions (suite/qualia/docs/effects-attributes.md), with no game. */
 class EffectPlanTest {
 
     static final ResourceLocation FILE = TestQualia.id("pack:tough");

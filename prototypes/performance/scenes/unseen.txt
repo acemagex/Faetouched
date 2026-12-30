@@ -1,0 +1,50 @@
+# Does the game draw the same, and as fast, on a desktop that nobody sees (tools/hidden-desktop.js)? --world unseen (unseen-prepare.txt)
+# Fly it twice, once with --visible, and compare the pictures in shots/ and analyze.js. Each view is taken twice, a second
+# apart: water and leaves move, so two pictures of one run show how much two runs may differ. About 4 minutes with the start.
+open unseen
+waitworld
+cmd tick freeze
+fly on
+cmd tp @s 0 200 0
+shaders off
+opt maxFps 260
+opt vsync off
+settle 60
+spin 30
+sleep 20
+spin 0
+look 45 20
+sleep 5
+state land
+shot land
+sleep 1
+shot land-again
+measure land 20
+spin 30
+measure land-turning 20
+spin 0
+look 45 20
+opt maxFps 60
+opt vsync on
+sleep 3
+measure land-60 15
+opt maxFps 260
+opt vsync off
+window active
+screen inventory
+sleep 2
+shot inventory
+sleep 1
+shot inventory-again
+screen close
+sleep 1
+window hide
+measure land-active 15
+shaders on
+settle 60
+sleep 10
+shot shaders
+sleep 1
+shot shaders-again
+measure shaders 20
+quit
