@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const fx = require('./fixes.js');
@@ -71,7 +71,7 @@ test('parseArgs takes the four commands and --java', () => {
 });
 
 test('sourceTree equals <commit>:fixes once committed, and ignores git-ignored build output', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fixes-test-'));
+  const root = tempDir('fixes-test-');
   const g = (...args) => {
     const r = spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' });
     if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
@@ -114,7 +114,7 @@ test('every pinned Modrinth version in gradle.properties is read, a hyphen in it
 });
 
 test('testpack fixesJarEntry refuses a missing jar and a ref without fixes/', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixes-pack-'));
+  const dir = tempDir('fixes-pack-');
   try {
     assert.throws(() => fixesJarEntry('faetouched_fixes-1.0.0.jar', 'HEAD', dir), /not in/);
     fs.writeFileSync(path.join(dir, 'faetouched_fixes-1.0.0.jar'), fakeJar({ stamp: 'abc' }));

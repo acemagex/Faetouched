@@ -3,11 +3,11 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
-// Markers go to the system temp folder: a private one, so no run sees an earlier run's.
-const privateTemp = fs.mkdtempSync(path.join(os.tmpdir(), 'mods-guard-temp-'));
+// Markers go to the system temp folder: for this run a private one, so no run sees an earlier run's.
+const privateTemp = tempDir('mods-guard-temp-');
 for (const k of ['TEMP', 'TMP', 'TMPDIR']) process.env[k] = privateTemp;
 process.on('exit', () => fs.rmSync(privateTemp, { recursive: true, force: true }));
 const { assess, modsLoaded, decideHold, markerPath, SHORT, WAIT_PENDING_MS } = require('./mods-guard.js');
@@ -16,7 +16,7 @@ const { assess, modsLoaded, decideHold, markerPath, SHORT, WAIT_PENDING_MS } = r
 // keep state out of the real folder (a run without them started a real watcher, 2026-11-27).
 process.env.FAETOUCHED_MODS_GUARD_NO_SPAWN = '1';
 process.env.FAETOUCHED_MODS_GUARD_WAIT_MS = '1'; // the wait for a status file has its own test
-process.env.FAETOUCHED_MODS_GUARD_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mods-guard-state-'));
+process.env.FAETOUCHED_MODS_GUARD_DIR = fs.mkdtempSync(path.join(privateTemp, 'state-'));
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; };
@@ -105,7 +105,7 @@ test('hold: one restart per session, whatever it ended in', () => {
 });
 
 // The hook end to end, in a scratch project with the mods' config and a relocated transcript.
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mods-guard-test-'));
+const tmp = fs.mkdtempSync(path.join(privateTemp, 'test-'));
 try {
   fs.mkdirSync(path.join(tmp, '.claude'));
   fs.writeFileSync(path.join(tmp, '.claude', 'knowledge.json'), '{}');

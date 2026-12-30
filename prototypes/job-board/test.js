@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('../../tools/temp.js');
 const path = require('path');
 const gate = require('./gate.js');
 const board = require('./board.js');
@@ -12,7 +12,7 @@ const { setup, sidecarJson } = require('./setup.js');
 const CHAT = '11111111-2222-3333-4444-555555555555';
 let count = 0;
 function test(name, fn) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'board-test-'));
+  const home = tempDir('board-test-');
   const t = path.join(home, 'agy-board-test');
   const p = gate.paths(t);
   const calls = [];

@@ -4,7 +4,7 @@
 // Run with: node tools/test-pack-data.js
 const assert = require('assert')
 const fs = require('fs')
-const os = require('os')
+const { tempDir } = require('./temp.js')
 const path = require('path')
 const pd = require('./pack-data')
 
@@ -177,7 +177,7 @@ test('files: one per recipe and tag, a lang file, a manifest', () => {
 })
 
 test('build, then check: a changed, missing or left-over file is reported', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pack-data-test-'))
+  const dir = tempDir('pack-data-test-')
   try {
     const g = gen({ classes: CLASSES })
     assert.strictEqual(pd.build(g, dir), pd.files(g).size)
@@ -247,7 +247,7 @@ test('compare finds every kind of difference', () => {
 })
 
 test('runScript collects what a KubeJS script registers and tags', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pack-data-test-'))
+  const dir = tempDir('pack-data-test-')
   try {
     const file = path.join(dir, 's.js')
     fs.writeFileSync(file, [

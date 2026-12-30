@@ -4,7 +4,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir, tempRoot } = require('./temp.js');
 const path = require('path');
 const { EventEmitter } = require('events');
 const { spawn, spawnSync } = require('child_process');
@@ -27,7 +27,7 @@ async function test(name, fn) {
   }
 }
 const newScratch = () => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'line-test-'));
+  const scratch = tempDir('line-test-');
   roots.push(scratch);
   fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(scratch, '.faetouched-headless'), 'test\n');
@@ -348,7 +348,7 @@ function world() {
     assert.deepStrictEqual([kind(['node', 'headless-test.js', 'run']).kind, kind(['node', 'headless-test.js', 'run']).needGb], ['pack', 11.5]);
     assert.strictEqual(kind(['node', 'suite.js', 'check']).kind, 'build');
     for (const [command, given, why] of [[['node', 'z.js'], {}, /Say --kind/], [['node', 'headless-test.js', 'hold'], {}, /does not wait/], [['node', 'headless-test.js', 'run', '--no-wait'], {}, /no-wait/],
-      [['node', 'headless-test.js', 'whole', '--first', '--what', 'w', '--minutes', '5'], {}, /--first/], [['node', 'suite.js'], { kind: 'pack' }, /waits for a build/], [['node', path.join(os.tmpdir(), 'suite.js')], {}, /before the lean line/], [['node', path.join(older, 'suite.js')], {}, /before the lean line/]]) assert.throws(() => kind(command, given), why);
+      [['node', 'headless-test.js', 'whole', '--first', '--what', 'w', '--minutes', '5'], {}, /--first/], [['node', 'suite.js'], { kind: 'pack' }, /waits for a build/], [['node', path.join(tempRoot(), 'suite.js')], {}, /before the lean line/], [['node', path.join(older, 'suite.js')], {}, /before the lean line/]]) assert.throws(() => kind(command, given), why);
     assert.throws(() => line.add(newScratch(), ['node', 'x.js'], { kind: 'build' }, { env: { [s.SERIES_ENV]: '1' } }), /runs in a slot/);
   });
 

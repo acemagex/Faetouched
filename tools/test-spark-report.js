@@ -5,11 +5,11 @@
 // Run with: node tools/test-spark-report.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { analyse, check, compare, encodeProfile, loadSystems, main, parseProfile, readFields, report } = require('./spark-report');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spark-report-test-'));
+const dir = tempDir('spark-report-test-');
 const rules = loadSystems();
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, what + ': ' + a + ' is not ' + b);
 

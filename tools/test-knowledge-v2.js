@@ -4,7 +4,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
+const { tempDir } = require('./temp.js');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { validateV2, DEFAULT_PILOT_TARGETS, DEFAULT_LEGACY_FORBIDDEN } = require('./check-knowledge-v2.js');
@@ -16,7 +16,7 @@ const test = (name, fn) => tests.push([name, fn]);
 
 // Helper to build a minimal valid v2 fixture repo in temp dir
 function makeFixture() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv2-'));
+  const dir = tempDir('kv2-');
   const put = (rel, txt) => {
     const p = path.join(dir, rel);
     fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -92,7 +92,7 @@ test('integration: live world + suite/tendon + ADRs 0011/0012/0016 pass v2 valid
 });
 
 test('map.json and llms-pilot.txt: branches that change different pages merge by themselves, to what the generator writes', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv2-merge-'));
+  const dir = tempDir('kv2-merge-');
   const TARGETS = ['knowledge/world', 'suite/loom/docs', 'suite/mill/docs'];
   const put = (rel, summary, more = [], size = 100) => {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
