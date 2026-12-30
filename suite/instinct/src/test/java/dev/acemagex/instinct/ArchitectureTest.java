@@ -89,7 +89,7 @@ class ArchitectureTest {
                 }
                 for (final String name : mentioned(texts)) {
                     final Matcher other = Pattern.compile("^dev/acemagex/([a-z]+)/").matcher(name);
-                    if (other.find() && !other.group(1).equals("instinct") && !(cls.startsWith(OWN + "world/") && name.startsWith("dev/acemagex/heddle/api/"))) out.add(cls + " names another suite mod: " + name);
+                    if (other.find() && !other.group(1).equals("instinct") && !((cls.startsWith(OWN + "world/") || cls.startsWith(OWN + "client/")) && name.startsWith("dev/acemagex/heddle/api/"))) out.add(cls + " names another suite mod: " + name);
                 }
                 if (PLAIN.stream().noneMatch(cls::startsWith)) continue;
                 for (final String name : mentioned(texts)) {

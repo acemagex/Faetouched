@@ -1,0 +1,20 @@
+{
+  "format": 2,
+  "note": "Placeholder, not final art: one mote on the edge of a guardian's land. Instinct plays it once for each place it picks, once or twice a tick, so it must be small and end by itself.",
+  "layers": [
+    {
+      "sprite": "minecraft:glow",
+      "burst": 1,
+      "length": 1,
+      "life": [30, 60],
+      "shape": "ball",
+      "radius": 0.1,
+      "speed": [0, 0.15],
+      "lift": 0.05,
+      "size": [0.04, 0.14, 0.04],
+      "vary": 0.5,
+      "colour": ["#EAFFC8", "#9FE8B0"],
+      "opacity": [0, 0.8, 0.8, 0]
+    }
+  ]
+}

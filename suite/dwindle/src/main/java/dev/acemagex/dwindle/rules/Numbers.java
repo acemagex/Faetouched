@@ -83,6 +83,50 @@ public final class Numbers {
         return factor(get(Num.GRAVITY), size);
     }
 
+    /** What takes the place of {@link #gravity} on open wings: a glide is made of speed and gravity alone, so its speeds follow by the same factor. */
+    public double glide(final double size) {
+        return factor(get(Num.GLIDE), size);
+    }
+
+    public double fly(final double size) {
+        return factor(get(Num.FLY), size);
+    }
+
+    public double climb(final double size) {
+        return factor(get(Num.CLIMB), size);
+    }
+
+    /**
+     * The speed a climber is given upward. Gravity takes its part of it in the same tick, and what is left follows {@link #climb}.
+     *
+     * @param own what the game gives a normal body
+     * @param gravity what pulls at this body now
+     */
+    public double climbs(final double size, final double own, final double gravity) {
+        return size > 0 && size < 1 ? (own - GRAVITY) * climb(size) + gravity : own;
+    }
+
+    /**
+     * What the speed of dust is multiplied by. It falls by {@link #gravity} too, so it flies as many of their heights high as a full-size
+     * player's does of theirs: a height is the speed's square over the gravity.
+     */
+    public double toss(final double size) {
+        return size > 0 && size < 1 ? Math.sqrt(size * gravity(size)) : 1;
+    }
+
+    /** The game counts a step for each 1.7 blocks. This is how many more a small player takes on the same way. */
+    public double strides(final double size, final boolean sprinting) {
+        return factor(get(Num.TEMPO), size) / pace(size, sprinting);
+    }
+
+    public double loud(final double size) {
+        return factor(get(Num.LOUD), size);
+    }
+
+    public double pitch(final double size) {
+        return factor(get(Num.PITCH), size);
+    }
+
     public double step(final double size) {
         return factor(get(Num.STEP), size);
     }
