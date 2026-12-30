@@ -1,6 +1,6 @@
 # Tendon
 
-Standalone client-side procedural inverse-kinematics (IK) mod for NeoForge 1.21.1 (`tendon`, package `dev.acemagex.tendon`, version `0.3.1`, MIT).
+Standalone client-side procedural inverse-kinematics (IK) mod for NeoForge 1.21.1 (`tendon`, package `dev.acemagex.tendon`, version `0.3.2`, MIT).
 
 Tendon fits animated creatures' feet (and front hands during quadruped sprints) to slabs, stairs, slopes, and ledges **after** animation playback without altering hitboxes, damage, or pathfinding.
 

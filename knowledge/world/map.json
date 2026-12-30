@@ -3987,7 +3987,7 @@
     "knowledge/technical/suite-bridges/suite-tendon.md": {
       "id": "knowledge/technical/suite-bridges/suite-tendon.md",
       "title": "Tendon (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
+      "summary": "Faetouched pack integration notes for Tendon (0.3.2): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-30",
@@ -6304,7 +6304,7 @@
       "summary": "Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/tendon/src/**",
