@@ -1,0 +1,14 @@
+# The first factory, tried out
+
+What the runs of the Bone Works ([Factories](../../knowledge/gameplay/factories.md#the-first-factory-the-bone-works)) need beside the pack's own files. The factory is off in normal play, so every run gets its switch and machine files from an overlay:
+
+```bash
+node prototypes/first-factory/overlay.js <folder>                       # test FAC1
+node prototypes/first-factory/overlay.js <folder> --fault late-inputs   # the same, and its row "broken" must fail
+node prototypes/first-factory/overlay.js <folder> --cost                # adds FAC2, for a quiet computer
+node prototypes/first-factory/overlay.js <folder> --look                # for the hidden client
+```
+
+- **Server:** `node tools/headless-test.js run --tier test --flat --test-world FAC1 --overlay <folder>`. The tier `light` doesn't start with the pack's gas script, since it leaves Effluvia out.
+- **Cost:** the same with `FAC2`, inside `node tools/headless-test.js whole`.
+- **Hidden client:** `node prototypes/performance/run.js factory prototypes/first-factory/look.txt --overlay <folder> --option key_key.use=key.keyboard.f13 --option key_key.sneak=key.keyboard.f14`, after `run.js copy` and `build-probe.js`, inside a `whole` turn ([Hidden clients](../../knowledge/guides/testing/hidden-clients.md)). The pictures are in the run's `shots`.

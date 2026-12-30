@@ -67,7 +67,7 @@ public final class CarveRows {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final UUID STAND_IN = UUID.fromString("5717a7e5-0000-4000-8000-00000000c4e7");
-    private static final int Y = 110;
+    static final int Y = 110;
     private static final List<Pending> PENDING = new ArrayList<>();
     /** What one row leaves for the next (carve-free's workpiece for trace-body). */
     private static final Map<String, BlockPos> LEFT = new HashMap<>();

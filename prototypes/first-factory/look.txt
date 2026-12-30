@@ -1,0 +1,60 @@
+# The Bone Works, looked at once in a hidden client: unfinished with its ghosts, being built, left (the ghosts fade), whole and
+# at work. How to run it: README.md. Keys: 302 is F13, bound to "use"; 303 is F14, bound to "sneak", both for this run only.
+flat factory
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 6000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd tp @s 0.5 -60 -2.4 0 4
+settle 60
+cmd item replace entity @s weapon.mainhand with minecraft:air
+# the frame without its fillers, three casings gone and stone in the place of the intake
+cmd function faetouched:look_frame
+sleep 3
+# a plain click names the first wrong place
+press 302
+wait 2
+release 302
+wait 5
+shot 1-asked
+# a sneaking click shows the ghosts, seen from the corner
+press 303
+wait 4
+press 302
+wait 2
+release 302
+wait 4
+release 303
+fly on
+cmd tp @s -3.2 -58.5 -3.4 -40 18
+sleep 1
+shot 2-ghosts
+cmd function faetouched:look_mend
+sleep 1
+shot 3-fewer
+# out of the area: the ghosts shrink and fade within 16 ticks
+cmd tp @s -10.5 -58.5 -13.5 -40 5
+wait 9
+shot 4-fading
+wait 30
+shot 5-gone
+cmd tp @s -3.2 -58.5 -3.4 -40 18
+cmd function faetouched:look_fill
+sleep 4
+shot 6-whole
+sleep 6
+cmd tp @s 0.5 -60 -2.4 0 4
+sleep 1
+press 302
+wait 2
+release 302
+wait 5
+shot 7-asked-whole
+cmd clear @s
+cmd faetouched_factory kit
+sleep 1
+shot 8-schematic
+quit

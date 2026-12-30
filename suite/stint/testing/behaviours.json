@@ -371,6 +371,16 @@
       "file": "stint/src/main/java/dev/acemagex/stint/replay/Recording.java"
     },
     {
+      "name": "replay-goes-on",
+      "says": "a recording half played when the server stops goes on where it stood, and comes out the same (0.25.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/record/Rec.java"
+    },
+    {
+      "name": "replay-lets-go",
+      "says": "once anybody else works on a stint that is being played, the replay stops and the work is theirs (0.25.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
       "name": "inputs-held-first",
       "says": "a step draws an input from the held stack first, then from the first slot that fits",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Inputs.java"
