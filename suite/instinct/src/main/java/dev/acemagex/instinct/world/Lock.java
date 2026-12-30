@@ -152,7 +152,10 @@ public final class Lock {
             if (e.getLevel() instanceof ServerLevel level && pushes(level, e)) e.setCanceled(true);
         });
         bus.addListener(EventPriority.HIGHEST, false, LivingIncomingDamageEvent.class, this::onHit);
-        bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> beaten(e.getEntity(), "it was beaten"));
+        bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
+            final Guarded g = of(e.getEntity());
+            if (g != null) ends((ServerLevel) e.getEntity().level(), g, "it was beaten", true);
+        });
         // whatever takes it out of the world but its death, it comes back by its record
         bus.addListener(EntityLeaveLevelEvent.class, e -> {
             final Guarded g = of(e.getEntity());
@@ -161,7 +164,7 @@ public final class Lock {
         bus.addListener(ServerStoppingEvent.class, e -> {
             for (final ServerLevel level : e.getServer().getAllLevels()) {
                 final Guardians here = Guardians.of(level);
-                here.all().forEach(g -> Keeper.seen(here, g));
+                if (!here.none()) here.setDirty();
             }
         });
         bus.addListener(EntityTravelToDimensionEvent.class, e -> {
@@ -388,20 +391,24 @@ public final class Lock {
         here.add(g);
         life.guards(g);
         life.mob.setPersistenceRequired();
-        Keeper.seen(here, g);
+        here.now(life.level());
         return null;
     }
 
-    private void beaten(final Entity who, final String why) {
-        final Guarded g = of(who);
-        if (g != null) free((ServerLevel) who.level(), g, why);
+    /** Its land is free for good, and the creature lives on as any other: false if there is none. */
+    boolean free(final ServerLevel level, final Guarded g, final String why) {
+        return ends(level, g, why, false);
     }
 
-    /** Its land is free for good, and whoever is in it is told so. The creature lives on as any other if it is there; if it is away, it is gone. */
-    void free(final ServerLevel level, final Guarded g, final String why) {
-        Guardians.of(level).free(g, why);
-        if (g.mob != null) minds.guardsNothing(g.mob);
+    /** Its land is free for good, and whoever is in it is told so. */
+    private boolean ends(final ServerLevel level, final Guarded g, final String why, final boolean dead) {
+        final Guardians here = Guardians.of(level);
+        here.free(g, why, dead);
+        final boolean there = g.mob != null;
+        if (there) minds.guardsNothing(g.mob);
+        here.now(level);
         tells(level, g, "instinct.guardian.free");
+        return there || !dead && keeper.frees(level, g);
     }
 
     /** Whoever is in its land is told that it is locked no more. */

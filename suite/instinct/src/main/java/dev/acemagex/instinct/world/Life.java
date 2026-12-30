@@ -315,7 +315,7 @@ public final class Life {
     /** It is the guardian of that land from now on, or of none. */
     void guards(@Nullable final Guarded what) {
         guards = what;
-        kept.guardian = what != null;
+        kept.guardian = what == null ? null : what.guardian;
         if (what == null) return;
         what.mob = mob;
         kept.home = what.home;
