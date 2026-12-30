@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.tool;
 
 import dev.acemagex.instinct.core.Checker;
+import dev.acemagex.instinct.core.Haunt;
 import dev.acemagex.instinct.core.Vocabulary;
 import dev.acemagex.instinct.core.group.Group;
 import java.io.IOException;
@@ -22,7 +23,7 @@ public final class Main {
     private static final String USE = """
             node tools/instinct.js <command> ...
               check <tree> [--declares <file>]...   everything wrong with a creature's file, each with its place and its cure;
-                                                    also a group's, <name>.group.json
+                                                    also a group's, <name>.group.json, and a guardian's, <name>.guardian.json
               picture <tree>                        the tree in plain words
               play <story> [--log <file>]           a story told in facts, with what is expected when
               stories <folder>                      every story in a folder
@@ -84,6 +85,12 @@ public final class Main {
                         g.errors().forEach(x -> out.println("wrong  " + x));
                         out.println(g.errors().isEmpty() ? "good: " + g.group().kinds().size() + " kinds of member" : "refused: " + g.errors().size() + " wrong");
                         return g.errors().isEmpty() ? 0 : 1;
+                    }
+                    if (args.get(1).endsWith(".guardian.json")) {
+                        final Haunt.Result h = Load.guardian(Path.of(args.get(1)));
+                        h.errors().forEach(x -> out.println("wrong  " + x));
+                        out.println(h.errors().isEmpty() ? "good: " + h.haunt().creature + (h.haunt().appears ? " appears by itself" : " appears by command only") : "refused: " + h.errors().size() + " wrong");
+                        return h.errors().isEmpty() ? 0 : 1;
                     }
                     final Checker.Result r = Load.check(Path.of(args.get(1)), declares);
                     r.errors().forEach(x -> out.println("wrong  " + x));

@@ -12,6 +12,7 @@ const env = require('./env.js');
 const argv = process.argv.slice(2);
 const opt = (name, other) => { const i = argv.indexOf('--' + name); return i < 0 ? other : argv.splice(i, 2)[1]; };
 const flag = (name) => { const i = argv.indexOf('--' + name); return i >= 0 && argv.splice(i, 1).length > 0; };
+opt('work'); // env.js reads it, and it is no run
 const ticks = flag('ticks');
 const over = Number(opt('over', 50)), only = opt('phase', ''), thread = opt('thread', ticks ? 'server' : 'render'), show = Number(opt('top', 2));
 if (!argv.length) env.fail('late.js <run> [run ...] [--over 50] [--phase start-of-name] [--thread render] [--ticks] [--top 2]');

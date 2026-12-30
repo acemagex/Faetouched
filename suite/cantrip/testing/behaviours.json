@@ -351,6 +351,91 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/engine/Battle.java"
     },
     {
+      "name": "a-stand-hands-its-staff-over-once",
+      "says": "a staff goes onto a stand and off it whole, with its newest charges, and is in one place only",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
+    },
+    {
+      "name": "a-gem-set-costs-one-and-gives-the-old-one-back",
+      "says": "a gem set on a stand's staff costs one from the hand and gives back the one that was there; a spell on two faces is refused",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
+    },
+    {
+      "name": "a-stand-keeps-what-it-cannot-read",
+      "says": "a gem of a mod that is gone stays on its face, and a staff of a later version is only handed back",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
+    },
+    {
+      "name": "a-stand-keeps-its-staff",
+      "says": "the staff on a stand comes through a save, falls once when the stand is broken, and no hopper reaches it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandEntity.java"
+    },
+    {
+      "name": "a-stand-is-closed-where-its-place-is",
+      "says": "nobody touches a stand that a stint has claimed or that lies where the game protects the land",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/WorkshopEntity.java"
+    },
+    {
+      "name": "a-stand-says-what-the-cast-does",
+      "says": "the numbers a stand gives for a face are those of the cast",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
+    },
+    {
+      "name": "a-stand-reads-the-staff-it-marks",
+      "says": "a stand compares with the staff in the hand, else your own on a stand near by, else the nearest, and marks the one it reads",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/Sight.java"
+    },
+    {
+      "name": "raw-gems-come-back-whole",
+      "says": "raw gems laid on a cutting block, added to it and traded there are all taken back, whichever way",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingHands.java"
+    },
+    {
+      "name": "a-cut-costs-one-raw-gem",
+      "says": "a cut spends one raw gem for one cut gem with all the raw one had on it, and is refused before that while another lies on the tray",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "the-last-raw-gem-is-cut-once",
+      "says": "of two players who are done with the last raw gem at once, the second gets nothing",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-cut-they-do-not-know-is-only-counted",
+      "says": "a cut a player does not know is counted and never named, and they cannot cut it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-cutting-block-is-closed-where-its-place-is",
+      "says": "nobody cuts, lays or takes gems at a cutting block that lies where somebody guards the land",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-cutting-block-keeps-its-gems",
+      "says": "raw and cut gems on a cutting block come through a save and fall once when it is broken, and no hopper reaches them",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-stone-fills-your-own-staff",
+      "says": "a click on an attuning stone fills the staff that is yours, in the main hand or, with that empty, in the off hand",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
+      "name": "a-stone-is-held-to-attune",
+      "says": "another staff becomes yours at an attuning stone only when it is held there, and one made yours again is no fuller than it was",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
+      "name": "a-stone-is-closed-where-its-place-is",
+      "says": "an attuning stone neither fills a staff nor makes one yours where somebody guards the land",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
+      "name": "a-stone-names-only-what-you-carry",
+      "says": "an attuning stone names the staff that is yours only while you carry it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
       "name": "a-page-shows-real-items",
       "says": "a recipe viewer's page shows the items a file names or its tag holds, and the staff or the gem with the part on it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java"

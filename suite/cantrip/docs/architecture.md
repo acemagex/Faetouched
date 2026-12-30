@@ -3,13 +3,13 @@ title: "Cantrip Architecture & Invariants"
 summary: "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API."
 kind: spec
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/**
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.18.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.31.0`), **LDLib2** (`>= 2.2.49`) and **Photon** (`>= 2.2.13`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.21.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.31.0`), **Helve** (`>= 0.6.0`), **LDLib2** (`>= 2.2.49`) and **Photon** (`>= 2.2.13`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -19,7 +19,7 @@ Every staff has **four faces**, regardless of frame or wood. Each component has 
 |---|---|---|---|
 | **Frame** | Carved stave pattern heavily buffing a playstyle (school tags) | No (permanent) | Sets bonuses and optional bearer resistances; never changes face count. |
 | **Wood** | Carved log type buffing elements, themes, or non-playstyle stats | No (permanent) | Multiple damage bonuses allowed; a log with no wood file yields a plain wood bonus of none. |
-| **Gem** | **Is the spell.** A raw gem is cut into one learned spell of its gem type | Yes (swapped at workstation) | Each spell belongs to at most one gem type; a cut is final. Better gem grades improve the spell in the single way its spell file specifies. |
+| **Gem** | **Is the spell.** A raw gem is cut into one learned spell of its gem type, at a workstation or a cutting block | Yes (swapped at a workstation or a staff stand) | Each spell belongs to at most one gem type; a cut is final. Better gem grades improve the spell in the single way its spell file specifies. |
 | **Glyph** | Modifies the spell on its face via a freely designed `(spell, glyph)` pair file | No (carved permanently) | Occupies the 4 long sides (ends hold none). Same glyph allowed on multiple faces. Sleeps harmlessly if no pair exists for the socketed gem. |
 | **Enchantment** | Grants the staff's **break effect** and nothing else | No (permanent) | Cantrip data file (not a vanilla enchantment); staff with none still breaks enemies normally. |
 | **Curios** | Worn in ordinary Curios slots (via Heddle hook, no hard cap) | Yes (equipped/unequipped) | Split into **sources** (triggers creating a named effect) and **results** (actions appended to that effect). Active whenever worn, staff in hand or not. |
@@ -64,9 +64,9 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 
 - **Public surface (`dev.acemagex.cantrip.api`):**
   - `RegisterCantripEvent`: lets addon mods register custom `EffectPiece` implementations (each taking a single context object, declaring `openSettings` and `openChildren`), and `SpeciesBehaviour`s: `bolt` answers a bolt about to strike, `struck` a blow, each given an `Answering` (the creature, who did it, which way it came, and the free ground about it).
-  - `api.item.StaffItem`, `api.item.CutGemItem`, `api.item.SpellbookItem` and `api.block.WorkstationBlock`: classes registered by packs under their own item/block IDs.
+  - `api.item.StaffItem`, `api.item.CutGemItem`, `api.item.SpellbookItem`, `api.block.WorkstationBlock`, `api.block.StaffStandBlock`, `api.block.CuttingBlock` and `api.block.AttuningBlock`: classes registered by packs under their own item/block IDs.
   - Items registered by Cantrip: `cantrip:broken_staff` alone.
   - Heddle rule hooks registered by Cantrip: outcomes `cantrip:restore_charges` and `cantrip:give_status`, the five that [make staves and gems](data-formats-making.md), conditions `cantrip:broken`, `cantrip:staff_takes` and `cantrip:knows_spell`, quantities `cantrip:break_step` and `cantrip:resistance`, and `cantrip:staff` item describer.
-- **Dependencies:** Requires **Heddle** (`>= 0.31.0`, `dev.acemagex.heddle.api` only), **LDLib2** (`>= 2.2.49`, required from `0.5.0` for workstation/codex screens; LDLib2 client classes remain strictly in client packages) and **Photon** (`>= 2.2.13`, required from `0.17.0`: it draws the spells, and Heddle plays them, so nothing here names it, by `tools/suite.js check`). A dedicated server needs Photon too: one without it turns away every client that has it. **Jade** is optional: `compat/jade/` alone names it, and asks `world.CreatureView`. **EMI** is optional: `compat/emi/client/` alone names it, and [its pages](recipe-viewer.md) are `station.Pages`. **Instinct** (`>= 0.2`) is optional too: `compat/instinct/` alone names its `api`, as the `world.Driver` that `world.DriverHook` finds by `META-INF/cantrip/common-hooks.properties` when Instinct is there. Instinct names nothing of Cantrip's.
+- **Dependencies:** Requires **Heddle** (`>= 0.31.0`, `dev.acemagex.heddle.api` only), **Helve** (`>= 0.6.0`, `dev.acemagex.helve.api` only, required from `0.19.0`: the parts of the [workshop](workshop.md)), **LDLib2** (`>= 2.2.49`, required from `0.5.0` for workstation/codex screens; LDLib2 client classes remain strictly in client packages) and **Photon** (`>= 2.2.13`, required from `0.17.0`: it draws the spells, and Heddle plays them, so nothing here names it, by `tools/suite.js check`). A dedicated server needs Photon too: one without it turns away every client that has it. **Jade** is optional: `compat/jade/` alone names it, and asks `world.CreatureView`. **EMI** is optional: `compat/emi/client/` alone names it, and [its pages](recipe-viewer.md) are `station.Pages`. **Instinct** (`>= 0.2`) is optional too: `compat/instinct/` alone names its `api`, as the `world.Driver` that `world.DriverHook` finds by `META-INF/cantrip/common-hooks.properties` when Instinct is there. Instinct names nothing of Cantrip's.
 - **Suite isolation:** Cantrip **never names** Qualia, Stint, or Curios in code. It queries worn equipment through `HeddleApi.worn()`, respects stint input claims through Heddle `InputClaims`, and delegates status/resistance/break visuals to pack-configured Heddle outcomes.
 - **Future non-staff weapon room:** Hit records identify an abstract **effect source** (item + enchantment) rather than assuming a staff, weapon hits accept a multi-element list, and bearer triggers key on source IDs—keeping future smithing/engraving weapon effects additive.

@@ -105,7 +105,7 @@ The times a tick are rough: the same thing measured twice that day differed by 1
 
 ## Fight Moves & Upcoming Pathfinding (Designed)
 
-`/leshy gore`, `grab` and `miss` show the clips alone (timings in `prototypes/leshy-moves/states.md`); the gore and the grab are built (The Hunt, above). Drops, sounds, natural Guardian placement and hit parts of its own for head and shoulders are not.
+`/leshy gore`, `grab` and `miss` show the clips alone (timings in `prototypes/leshy-moves/states.md`); the gore and the grab are built (The Hunt, above). Drops, sounds and hit parts of its own for head and shoulders are not. Where one may appear as a guardian is in `leshy.guardian.json`, [switched off](guardians.md).
 
 - **Slopes (author call, 2026-12-17):** Future pathing should switch movement states by terrain: it climbs ledges with its hands (above), and is still to go up 1-block slopes straight via IK without block-by-block right-angle turns (acceptable CPU budget since players rarely meet more than one Leshy at once).
 - **How its clips should feel (the author):** good weight, and a quick but noticeable wind-up before a jump. After landing it judges again whether to jump once more or run on. The clips are drafts that the author may redo.
@@ -115,7 +115,7 @@ The times a tick are rough: the same thing measured twice that day differed by 1
 
 ## Open Questions
 
-- Drops, sound design (author-owned), remaining fight moves, and final world/biome placement rules.
+- Drops, sound design (author-owned), remaining fight moves, and in which biomes it lives (now `#minecraft:is_forest`, a placeholder).
 - A ledge six blocks up: its leap script could play it (`up: 6`), but `way` in its body file says 5, as it was measured, so its way never leads up one.
 
 ## Sources

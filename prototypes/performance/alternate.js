@@ -12,6 +12,7 @@ const env = require('./env.js');
 const argv = process.argv.slice(2);
 const opt = (name, other) => { const i = argv.indexOf('--' + name); return i < 0 ? other : argv.splice(i, 2)[1]; };
 const a = opt('a'), b = opt('b'), skip = Number(opt('skip', 0.5)) * 1e9;
+opt('work'); // env.js reads it, and it is no run
 if (!argv.length || !a || !b) env.fail('alternate.js <run> [run ...] --a <phase> --b <phase> [--skip seconds]');
 
 function table(dir, line, file) {

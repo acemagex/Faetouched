@@ -249,15 +249,20 @@ public final class Stations {
         e.setCanceled(true);
     }
 
-    private static int spent(final ChargeBook book) {
+    public static int spent(final ChargeBook book) {
         return book.state().values().stream().mapToInt(ChargeBook.SpellState::spent).sum();
     }
 
     private static void fill(final ServerPlayer p) {
+        if (refill(p)) p.displayClientMessage(Component.translatable("cantrip.filled"), true);
+    }
+
+    /** Fills the player's own staff as every recharge site does; whether anything was spent of it. */
+    public static boolean refill(final ServerPlayer p) {
         Cantrip.staves().look(p);
         final int before = spent(Cantrip.staves().of(p.getUUID()));
         Cantrip.worlds().at(p.serverLevel()).battle().restore(p.getUUID(), Battle.Avenue.SITE, ChargeSelector.ALL, OptionalInt.empty());
         Cantrip.staves().write(p);
-        if (spent(Cantrip.staves().of(p.getUUID())) < before) p.displayClientMessage(Component.translatable("cantrip.filled"), true);
+        return spent(Cantrip.staves().of(p.getUUID())) < before;
     }
 }
