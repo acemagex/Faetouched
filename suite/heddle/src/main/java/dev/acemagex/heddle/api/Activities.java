@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 public interface Activities {
 
     /**
-     * Server thread: begins an activity. Refused for a machine's stand-in player ({@code FakePlayer}), for an unregistered
+     * Server thread: begins an activity. Refused for a machine's stand-in player ({@code FakePlayer}, but not a {@link Worker}), for an unregistered
      * kind, for a survival-only kind outside survival, for a one-at-a-time kind with another key running, and when a
      * running activity of equal or higher priority claims what it claims; lower ones on a shared claim are paused or
      * ended by their own rules.
@@ -35,4 +35,7 @@ public interface Activities {
      * for display only (a HUD timer): nothing both sides must agree on may be worked out from it there.
      */
     long clock(Player player);
+
+    /** Server thread: a being's worker goes: all it was doing ends as at a logout ({@link Worker#dismiss}). Since 0.32.0. */
+    void dismiss(Worker worker);
 }

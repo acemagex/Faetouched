@@ -72,6 +72,15 @@ public interface StepContext<S, T> {
      */
     RuleContext.Builder rules();
 
+    /**
+     * The step's own luck (0.25.0): a new source at each call, worked out from the stint's luck, the step and how often it asked
+     * before. A stint played again draws the same, so a step type takes its luck from here and never from the level. Asked in a call that
+     * changes nothing ({@link StepType#ready}, {@link StepType#mayAct}), it is the level's.
+     */
+    default net.minecraft.util.RandomSource random() {
+        return level().getRandom();
+    }
+
     /** Passes this step with a score from 0 to 1 (clamped). */
     void pass(double score);
 

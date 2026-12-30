@@ -4,7 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.CellReplay.StrokeTally;
 import dev.acemagex.heddle.api.PickSample;
+import dev.acemagex.stint.api.ActForm;
+import dev.acemagex.stint.api.RecordedAt;
 import dev.acemagex.stint.step.Carving;
 import dev.acemagex.stint.step.CarveStep;
 import dev.acemagex.stint.work.Workpiece;
@@ -20,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * A held sample's chips, with where the carver's eye was and how far they reached: the server judges a chip by both, so a replay
  * is judged as the player was, a chip refused then refused again. Only on a workpiece, whose cells turn with it. Internal.
  */
-final class ChipsForm implements ActForm<CarveStep.Chips> {
+final class ChipsForm implements ActForm<CarveStep.Settings, CarveStep.Chips> {
 
     private static final int N = Workpiece.RESOLUTION;
 
@@ -33,24 +36,24 @@ final class ChipsForm implements ActForm<CarveStep.Chips> {
     }
 
     @Override
-    public Optional<CompoundTag> save(final Object settings, final Object act, final Frame here, final Strokes strokes) {
-        if (!(settings instanceof CarveStep.Settings s) || s.resolution() != N || !(act instanceof CarveStep.Chips c)) return Optional.empty();
+    public Optional<CompoundTag> save(final CarveStep.Settings s, final CarveStep.Chips c, final RecordedAt here) {
+        if (s.resolution() != N) return Optional.empty();
         // a hit on anything but a block's face is no workpiece's
         if (c.sample().at().filter(a -> !(a instanceof Anchor.Face)).isPresent()) return Optional.empty();
         final BlockPos o = here.origin();
         final PickSample sample = turned(moved(c.sample(), o.multiply(-1)), Turn.back(here.turn()));
-        return Kept.CODEC.encodeStart(NbtOps.INSTANCE, new Kept(strokes.number(c.tally()), here.in(c.eye()), c.reach(), sample)).result().map(CompoundTag.class::cast);
+        return Kept.CODEC.encodeStart(NbtOps.INSTANCE, new Kept(here.number(c.tally()), here.in(c.eye()), c.reach(), sample)).result().map(CompoundTag.class::cast);
     }
 
     @Override
-    public DataResult<CarveStep.Chips> load(final CompoundTag kept, final Frame there, final Strokes strokes) {
-        return Kept.CODEC.parse(NbtOps.INSTANCE, kept).map(k -> new CarveStep.Chips(moved(turned(k.sample(), there.turn()), there.origin()), strokes.tally(k.stroke()),
+    public DataResult<CarveStep.Chips> load(final CompoundTag kept, final RecordedAt there) {
+        return Kept.CODEC.parse(NbtOps.INSTANCE, kept).map(k -> new CarveStep.Chips(moved(turned(k.sample(), there.turn()), there.origin()), there.shared(k.stroke(), StrokeTally.class, StrokeTally::new),
                 there.out(k.eye()), k.reach(), new ArrayList<>()));
     }
 
     @Override
-    public int refused(final Object act) {
-        return ((CarveStep.Chips) act).refused().size();
+    public int refused(final CarveStep.Chips act) {
+        return act.refused().size();
     }
 
     private static PickSample moved(final PickSample s, final BlockPos by) {

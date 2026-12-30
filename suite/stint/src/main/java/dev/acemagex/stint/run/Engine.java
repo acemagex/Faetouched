@@ -492,6 +492,21 @@ public final class Engine implements Stints, StintRecords {
         }
     }
 
+    /** 0.25.0: what the stint begun in this call is to be: a recording's, with its luck. */
+    private Rec.Played begunFor;
+    private long begunLuck;
+
+    /** 0.25.0: begins a stint that a recording is played on ({@code Replay}). */
+    public StintStart play(final ServerPlayer worker, final ResourceLocation targetFile, final Touched touched, final Rec.Played played, final long luck) {
+        begunFor = java.util.Objects.requireNonNull(played, "played");
+        begunLuck = luck;
+        try {
+            return begin(worker, targetFile, touched);
+        } finally {
+            begunFor = null;
+        }
+    }
+
     @Override
     public StintStart touch(final ServerPlayer player, final Touched touched) {
         final Optional<Rec> existing = recordOf(player.serverLevel(), touched);
@@ -819,6 +834,11 @@ public final class Engine implements Stints, StintRecords {
         r.playing = null;
         stopClock(r);
         r.clockOut = false;
+        // taken here, so that a stint a listener begins in this one's events is not the recording's
+        r.played = begunFor;
+        r.luck = begunFor != null ? begunLuck : dev.acemagex.stint.record.Luck.fresh();
+        r.draws = 0;
+        begunFor = null;
         for (final StepDef d : seq.steps()) r.steps.add(new Rec.Step(d.id(), d.typeId()));
         final Optional<Component> held = sessions.claim(player, r);
         if (held.isPresent()) {
@@ -890,7 +910,7 @@ public final class Engine implements Stints, StintRecords {
             final Optional<ServerLevel> level = level(r);
             if (level.isPresent()) {
                 try {
-                    final double v = d.length().get().value(context(r, level.get(), player).build());
+                    final double v = d.length().get().value(context(r, level.get(), player).random(dev.acemagex.stint.record.Luck.of(r)).build());
                     ticks = Double.isFinite(v) ? Math.max(1, Math.round(v)) : 1;
                 } catch (final RuntimeException ex) {
                     LOG.error("Stint: the length of step {} of {} threw: {}; 1 tick", d.id(), r.identity().asKey(), ex.toString());
@@ -913,7 +933,7 @@ public final class Engine implements Stints, StintRecords {
         if (level.isEmpty()) return;
         long ticks = 1;
         try {
-            final double v = c.length().value(context(r, level.get(), player).build());
+            final double v = c.length().value(context(r, level.get(), player).random(dev.acemagex.stint.record.Luck.of(r)).build());
             ticks = Double.isFinite(v) ? Math.max(1, Math.round(v)) : 1;
         } catch (final RuntimeException ex) {
             LOG.error("Stint: the clock's length on {} threw: {}; 1 tick", r.identity().asKey(), ex.toString());
@@ -1104,6 +1124,7 @@ public final class Engine implements Stints, StintRecords {
                     : Component.translatable("stint.step.input_lacking", a.have(), wants[k], named(ins.get(k))));
         }
         if (!take) return Optional.empty();
+        final int before = r.inputs.size();
         for (int k = 0; k < ins.size(); k++) {
             for (int slot = 0; slot < held.length; slot++) {
                 final int n = a.taken()[k][slot];
@@ -1112,7 +1133,18 @@ public final class Engine implements Stints, StintRecords {
         }
         p.getInventory().setChanged();
         file().setDirty();
+        drew(r, before);
         return Optional.empty();
+    }
+
+    /** 0.25.0: tells of the inputs drawn since the record held so many. */
+    private void drew(final Rec r, final int before) {
+        if (r.inputs.size() == before) return;
+        try {
+            notice.drew(r, r.inputs.subList(before, r.inputs.size()).stream().map(Rec.Input::stack).toList());
+        } catch (final RuntimeException ex) {
+            LOG.error("Stint: who hears of the inputs of {} threw: {}", r.identity().asKey(), ex.toString(), ex);
+        }
     }
 
     /** What an input asks for, in the player's language: the item's name, or the tag's where some mod names it. */
@@ -1235,6 +1267,7 @@ public final class Engine implements Stints, StintRecords {
 
     private void resolve(final Rec r, final SequenceFile seq, final int i, final StepState to, final double score, final StepReason reason,
                          final Optional<ServerPlayer> player) {
+        final double given = r.played == null || to == StepState.SKIPPED ? score : r.played.score(seq.steps().get(i).id(), to == StepState.PASSED, score);
         final List<Boolean> opt = seq.optionals();
         final List<StepState> before = states(r);
         final List<StepState> after;
@@ -1250,7 +1283,7 @@ public final class Engine implements Stints, StintRecords {
                 final Rec.Step s = r.steps.get(j);
                 s.state = after.get(j);
                 s.reason = Optional.of(j == i ? reason : StepReason.SKIPPED);
-                if (j == i && !Double.isNaN(score)) s.score = OptionalDouble.of(score);
+                if (j == i && !Double.isNaN(given)) s.score = OptionalDouble.of(given);
                 if (seq.clock().isPresent() && seq.clock().get().through().equals(s.id)) stopClock(r);
                 s.deadline.ifPresent(dl -> deadlines.removeIf(d -> d.key().equals(r.identity().asKey()) && d.step().equals(s.id)));
                 changed.add(j);
@@ -1363,6 +1396,8 @@ public final class Engine implements Stints, StintRecords {
         final Optional<Component> lacks = player.flatMap(p -> lacks(d, p));
         if (lacks.isPresent()) return new ActResult.Refused(lacks.get());
         player.ifPresent(p -> sessions.touch(p, r));
+        // 0.25.0: somebody else had a hand in it: from here on it is theirs, and comes out as they do it
+        if (r.played != null && player.filter(p -> p.getUUID().equals(r.played.worker)).isEmpty()) r.played = null;
         try {
             notice.taken(r, d, player, act);
         } catch (final RuntimeException ex) {
@@ -1930,7 +1965,7 @@ public final class Engine implements Stints, StintRecords {
         if (r.identity().id() instanceof TargetId.AtBlock && remaining.isEmpty()) whole = true;
         final boolean made = whole && alive(r) && !r.released && r.plays == play;
         final boolean allBack = !made && !seq.results().isEmpty();
-        final RuleContext ctx = context(r, level.get(), player, placed).build();
+        final RuleContext ctx = context(r, level.get(), player, placed).random(dev.acemagex.stint.record.Luck.of(r)).build();
         // off the record before anything of another mod's runs: a reset from inside it finds none to drop
         final List<Rec.Input> used = List.copyOf(r.inputs);
         r.inputs.clear();
@@ -2187,7 +2222,7 @@ public final class Engine implements Stints, StintRecords {
         }
         final Outputs outputs = Outputs.ofItems(stacks);
         for (final YieldDef y : rd.run()) {
-            final RuleContext.Builder b = context(r, level.get(), player, placed);
+            final RuleContext.Builder b = context(r, level.get(), player, placed).random(dev.acemagex.stint.record.Luck.of(r));
             final double s = weighted(r, seq, y.score());
             if (!Double.isNaN(s)) b.score(s);
             try {
