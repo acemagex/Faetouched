@@ -416,6 +416,26 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
     },
     {
+      "name": "a-stone-fills-your-own-staff",
+      "says": "a click on an attuning stone fills the staff that is yours, in the main hand or, with that empty, in the off hand",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
+      "name": "a-stone-is-held-to-attune",
+      "says": "another staff becomes yours at an attuning stone only when it is held there, and one made yours again is no fuller than it was",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
+      "name": "a-stone-is-closed-where-its-place-is",
+      "says": "an attuning stone neither fills a staff nor makes one yours where somebody guards the land",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
+      "name": "a-stone-names-only-what-you-carry",
+      "says": "an attuning stone names the staff that is yours only while you carry it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
       "name": "a-page-shows-real-items",
       "says": "a recipe viewer's page shows the items a file names or its tag holds, and the staff or the gem with the part on it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java"

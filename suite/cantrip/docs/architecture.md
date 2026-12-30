@@ -9,7 +9,7 @@ covers:
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.20.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.31.0`), **Helve** (`>= 0.6.0`), **LDLib2** (`>= 2.2.49`) and **Photon** (`>= 2.2.13`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.21.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.31.0`), **Helve** (`>= 0.6.0`), **LDLib2** (`>= 2.2.49`) and **Photon** (`>= 2.2.13`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -64,7 +64,7 @@ Every stored form and datapack file carries `"format": 1` with JSON Schemas ship
 
 - **Public surface (`dev.acemagex.cantrip.api`):**
   - `RegisterCantripEvent`: lets addon mods register custom `EffectPiece` implementations (each taking a single context object, declaring `openSettings` and `openChildren`), and `SpeciesBehaviour`s: `bolt` answers a bolt about to strike, `struck` a blow, each given an `Answering` (the creature, who did it, which way it came, and the free ground about it).
-  - `api.item.StaffItem`, `api.item.CutGemItem`, `api.item.SpellbookItem`, `api.block.WorkstationBlock`, `api.block.StaffStandBlock` and `api.block.CuttingBlock`: classes registered by packs under their own item/block IDs.
+  - `api.item.StaffItem`, `api.item.CutGemItem`, `api.item.SpellbookItem`, `api.block.WorkstationBlock`, `api.block.StaffStandBlock`, `api.block.CuttingBlock` and `api.block.AttuningBlock`: classes registered by packs under their own item/block IDs.
   - Items registered by Cantrip: `cantrip:broken_staff` alone.
   - Heddle rule hooks registered by Cantrip: outcomes `cantrip:restore_charges` and `cantrip:give_status`, the five that [make staves and gems](data-formats-making.md), conditions `cantrip:broken`, `cantrip:staff_takes` and `cantrip:knows_spell`, quantities `cantrip:break_step` and `cantrip:resistance`, and `cantrip:staff` item describer.
 - **Dependencies:** Requires **Heddle** (`>= 0.31.0`, `dev.acemagex.heddle.api` only), **Helve** (`>= 0.6.0`, `dev.acemagex.helve.api` only, required from `0.19.0`: the parts of the [workshop](workshop.md)), **LDLib2** (`>= 2.2.49`, required from `0.5.0` for workstation/codex screens; LDLib2 client classes remain strictly in client packages) and **Photon** (`>= 2.2.13`, required from `0.17.0`: it draws the spells, and Heddle plays them, so nothing here names it, by `tools/suite.js check`). A dedicated server needs Photon too: one without it turns away every client that has it. **Jade** is optional: `compat/jade/` alone names it, and asks `world.CreatureView`. **EMI** is optional: `compat/emi/client/` alone names it, and [its pages](recipe-viewer.md) are `station.Pages`. **Instinct** (`>= 0.2`) is optional too: `compat/instinct/` alone names its `api`, as the `world.Driver` that `world.DriverHook` finds by `META-INF/cantrip/common-hooks.properties` when Instinct is there. Instinct names nothing of Cantrip's.
