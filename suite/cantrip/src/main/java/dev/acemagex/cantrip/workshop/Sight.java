@@ -40,14 +40,16 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * What one player reads in the workshop: the numbers last worked out for them, kept while nothing they come from changes, since a
- * caption is asked for several times a second; and the mark over a staff on another stand while theirs is compared with it. Server
+ * What one player reads in the workshop: the numbers last worked out for them, kept for a second while nothing they come from changes,
+ * since a caption is asked for several times a second; and the mark over a staff on another stand while theirs is compared with it. Server
  * thread only.
  */
 public final class Sight {
 
     /** Different staves and gems remembered: two staves, and a gem tried on one of them, with some to spare. */
     private static final int KEPT = 8;
+    /** Ticks a reading counts for: a bonus may be a quantity of Heddle's, which nothing here is told of when it changes. */
+    private static final int FRESH = 20;
     /** Ticks a mark stays after it was last asked for: a caption is asked for every few ticks. */
     private static final int MARKED = 12;
 
@@ -56,12 +58,14 @@ public final class Sight {
     /** All that a reading is worked out from. {@code gem}: empty for the staff as it is. */
     private record Of(StaffData staff, GemStack gem, Optional<UUID> attuned, WornCurios worn, long generation) { }
 
+    private record Kept(Object what, int at) { }
+
     private record Mark(BlockPos over, SurfaceHandle handle) { }
 
     private final ServerPlayer player;
-    private final Map<Of, Object> kept = new LinkedHashMap<>(16, 0.75F, true) {
+    private final Map<Of, Kept> kept = new LinkedHashMap<>(16, 0.75F, true) {
         @Override
-        protected boolean removeEldestEntry(final Map.Entry<Of, Object> eldest) {
+        protected boolean removeEldestEntry(final Map.Entry<Of, Kept> eldest) {
             return size() > KEPT;
         }
     };
@@ -89,9 +93,10 @@ public final class Sight {
     private <T> T read(final StaffData staff, final GemStack gem, final Supplier<T> work) {
         Cantrip.staves().look(player);                                                        // what they wear may just have changed
         final Of of = new Of(staff, gem, CantripItems.CASTER.get(player).staff(), Cantrip.staves().wornBy(player.getUUID()), Cantrip.definitions().generation());
-        Object was = kept.get(of);
-        if (was == null) kept.put(of, was = work.get());
-        return (T) was;
+        final int now = player.server.getTickCount();
+        Kept was = kept.get(of);
+        if (was == null || now - was.at() >= FRESH) kept.put(of, was = new Kept(work.get(), now));
+        return (T) was.what();
     }
 
     StationView.Staff staff(final StaffData d) {

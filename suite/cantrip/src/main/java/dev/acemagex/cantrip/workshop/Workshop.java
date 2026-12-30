@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -110,11 +111,11 @@ public final class Workshop {
             return block instanceof AttuningBlock ? new AttuningEntity(pos, state) : new StandEntity(pos, state);
         }
 
-        /** A stint's place is the stint's; any other click stays with the block, or the staff in the hand would cast. */
+        /** A stint's place is the stint's; any other click stays with the block, or the staff in the hand would cast. A machine's hand does nothing here, as at the parts. */
         @Override
         public boolean click(final Level level, final BlockPos pos, final Player player) {
             if (HeddleApi.inputClaims().under(player, PickButton.USE).filter(c -> c.outranks(InputClaims.SPELL_BAND)).isPresent()) return false;
-            if (player instanceof ServerPlayer p && !p.isSpectator() && level.getBlockEntity(pos) instanceof WorkshopEntity e) e.clicked(p);
+            if (player instanceof ServerPlayer p && !(p instanceof FakePlayer) && !p.isSpectator() && level.getBlockEntity(pos) instanceof WorkshopEntity e) e.clicked(p);
             return true;
         }
 

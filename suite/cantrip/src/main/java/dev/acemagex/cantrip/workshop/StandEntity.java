@@ -84,7 +84,6 @@ public final class StandEntity extends WorkshopEntity {
     /** Turns the staff by a quarter. A click names a face, not a side, so what was seen before still counts. */
     void turn() {
         server().setBlock(worldPosition, getBlockState().setValue(WorkshopBlock.FACING, front().getClockWise()), Block.UPDATE_ALL);
-        show(part -> false);
     }
 
     @Override

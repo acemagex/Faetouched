@@ -50,9 +50,9 @@ At most three lines beside the part, each state with a mark as well as a colour 
 
 - **Shaft:** the staff's name and whether it is yours; its wood and how many faces each of its bonuses reaches; what a click does. **Head:** the frame and its bonuses. **Grip:** the enchantment, what it does on a break and how often.
 - **A face:** its gem and glyph, how they stand together, and up to four numbers. An empty face with a glyph says which gem types that works with.
-- **A cut gem in the hand** is tried on the face looked at: a ghost of it, what would stand there, and the numbers it would have with the differences to now.
+- **A cut gem in the hand** is tried on the face looked at: a ghost of it, what would stand there, and the numbers it would have, with the differences to now, or to the other staff that is read.
 
-The numbers come from the code that casts, for the player who looks, with what they wear. No status they have at the moment is counted. They are kept for each player while nothing they come from changes (`Sight`).
+The numbers come from the code that casts, for the player who looks, with what they wear. No status they have at the moment is counted. They are kept for each player for a second at most (`Sight`), since a bonus may be a quantity of Heddle's.
 
 ### Compared With Another Staff
 
@@ -85,7 +85,9 @@ It holds nothing: the staff stays in the hand. Its one part is `stone`, over the
 
 ## Who May Touch It
 
-Each act asks `WorkshopEntity.mayTouch`: the game's spawn protection and world border (a click on a part never meets the game's own check), then whether a stint has claimed the place for the use button, then every touch guard of Heddle's, with the asker `cantrip:workshop`. The block itself is asked again at each click, whatever its words said before; and Helve refuses a click on a part that has changed since the player saw it.
+Each act asks `WorkshopEntity.mayTouch`: the game's spawn protection and world border (a click on a part never meets the game's own check), then whether a stint has claimed the place for the use button, then every touch guard of Heddle's, with the asker `cantrip:workshop`. The block itself is asked again at each click, whatever its words said before; and Helve refuses a click on a part that has changed since the player saw it. On a stand a gem that changes marks its own face alone: by its shaft, head or grip the staff can still be taken.
+
+A click on a part fires none of NeoForge's block clicks, so a mod that guards land by that event alone is not asked: it needs a touch guard. A machine's hand does nothing here. A command that moves or replaces the block empties it first, as it does a chest.
 
 ## Placeholders
 
