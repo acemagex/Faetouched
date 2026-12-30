@@ -4777,7 +4777,7 @@
       "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.0.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/**"
@@ -4824,7 +4824,7 @@
       "summary": "Band-ordered input claims over block/entity places and kinds so stints (band 20) override spells (band 10) without cross-mod coupling.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/claim/**"
@@ -4840,7 +4840,7 @@
       "summary": "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/**"
@@ -4856,7 +4856,7 @@
       "summary": "Block outlines, face-set outlines (NEAR/FACING/ALL), occlusion cutout, and Heddle see-through render ordering.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/**"
@@ -4891,7 +4891,7 @@
       "summary": "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/command/**"
@@ -4940,7 +4940,7 @@
       "summary": "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/schemas/layered_effect.schema.json",
@@ -4959,7 +4959,7 @@
       "summary": "Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -5054,7 +5054,7 @@
       "summary": "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -5096,6 +5096,22 @@
       ],
       "relates_to": []
     },
+    "suite/heddle/docs/scenes-cell-bodies.md": {
+      "id": "suite/heddle/docs/scenes-cell-bodies.md",
+      "title": "Heddle Scenes: Bodies of Cells",
+      "summary": "Drawing.Body: a CellGrid workpiece drawn solid, its guide, how the server's grid and a client's own chips stay in step.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/CellGrid.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-props-and-drawings.md"
+      ],
+      "relates_to": []
+    },
     "suite/heddle/docs/scenes-in-front.md": {
       "id": "suite/heddle/docs/scenes-in-front.md",
       "title": "Heddle Scenes in Front of the World",
@@ -5133,15 +5149,14 @@
     },
     "suite/heddle/docs/scenes-props-and-drawings.md": {
       "id": "suite/heddle/docs/scenes-props-and-drawings.md",
-      "title": "Heddle Scenes: Frames, Props, Drawings & Cell Bodies",
-      "summary": "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters/text with darkening/grain, and CellGrid bodies.",
+      "title": "Heddle Scenes: Frames, Props & Drawings",
+      "summary": "Scene model, anchors/frames, posed props (GeckoLib hook), decals/ribbons/meters/text with darkening/grain.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
-        "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**",
-        "suite/heddle/src/main/java/dev/acemagex/heddle/api/CellGrid.java"
+        "suite/heddle/src/main/java/dev/acemagex/heddle/scene/**"
       ],
       "depends_on": [
         "suite/heddle/docs/architecture.md"
@@ -5256,7 +5271,7 @@
       "summary": "Pluggable target kinds (block, block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/target/**"
@@ -5269,10 +5284,10 @@
     "suite/heddle/docs/testing.md": {
       "id": "suite/heddle/docs/testing.md",
       "title": "Heddle Testing & Verification",
-      "summary": "Plain JUnit test suite, build rule mutants, bare-server runs, Rule 8 world-fault checks, and the /heddle test switch.",
+      "summary": "JUnit tests, build rule mutants, bare-server rows, the pack's test world, the /heddle test switch, and what only a real game shows.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/test/java/**",
@@ -5289,7 +5304,7 @@
       "summary": "Beat-based timed input sessions with real-time client frame judging, server rate bounds, and mining suppression.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/timed/**"
@@ -5305,7 +5320,7 @@
       "summary": "Client timing diagnostics, CSV logging, sound_on_frame clock alignment, and /heddle calibrate sound|sight workflow.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/client/TimedClient.java"
@@ -5337,7 +5352,7 @@
       "summary": "Non-chunk-loading ZoneWatches with DisturbanceCause, Worn equipment (Curios hook), and UnusedUseEvent fresh-press reporting.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/zone/**",
