@@ -212,6 +212,7 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct cost` | What all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it. | op 2 |
 | `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost\|way-blocks\|way-kept\|way-edge\|way-crowd` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 | `/instinct test way-cost` | Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md. | test switch: instinct, op 2 |
+| `/instinct test real-places <file> <places>` | Has the land of so many places of a guardian file made, and logs what is against each; puts no guardian anywhere. Page: suite/instinct/docs/places.md. | test switch: instinct, op 2 |
 
 ## Check Stint and Lode
 

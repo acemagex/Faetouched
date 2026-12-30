@@ -188,7 +188,7 @@ final class Judging {
     }
 
     /** Whether something is in such a list, by its own ID or by a tag. */
-    private static <T> boolean named(final Holder<T> what, final ResourceKey<Registry<T>> of, final List<String> list) {
+    static <T> boolean named(final Holder<T> what, final ResourceKey<Registry<T>> of, final List<String> list) {
         for (final String s : list) {
             if (s.startsWith("#") ? what.is(TagKey.create(of, ResourceLocation.parse(s.substring(1)))) : what.is(ResourceLocation.parse(s))) return true;
         }

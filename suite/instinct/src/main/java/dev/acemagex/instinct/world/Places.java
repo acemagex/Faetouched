@@ -31,7 +31,7 @@ final class Places extends SavedData {
     private static final Factory<Places> FACTORY = new Factory<>(Places::new, Places::read);
     /** Ticks between two looks at those that wait, and ns of a tick that judging may take. Placeholders. */
     private static final int SELDOM = 20;
-    private static final long TIME = 500_000;
+    static final long TIME = 500_000;
 
     private record Place(ResourceLocation file, int x, int z) {
     }
