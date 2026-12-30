@@ -35,6 +35,7 @@
 //   { "ref": "<tag, branch or commit>" }, { "dir": "<folder name>" }, plus "note" saying who decided and why.
 'use strict';
 const fs = require('fs');
+const { placeIn } = require('./temp.js');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
@@ -249,7 +250,7 @@ const GIT_ENV = {
   GIT_HTTP_LOW_SPEED_LIMIT: '1000', GIT_HTTP_LOW_SPEED_TIME: '60',
 };
 // Settings for every git call on a clone: no hooks, no credential helper, long paths.
-const NULL_HOOKS = path.join(require('os').tmpdir(), 'sources-js-no-hooks-' + process.pid);
+const NULL_HOOKS = path.join(placeIn(path.join(__dirname, '..')), 'sources-js-no-hooks-' + process.pid);
 const GIT_SAFE = ['-c', `core.hooksPath=${NULL_HOOKS}`, '-c', 'credential.helper=', '-c', 'core.longpaths=true',
   '-c', 'submodule.recurse=false', '-c', 'protocol.file.allow=user', '-c', 'core.fsmonitor=false', '-c', 'advice.detachedHead=false'];
 

@@ -121,6 +121,9 @@ fixes/run/
 # Static GitHub Pages local build preview (tools/build-pages.js)
 /_site/
 
+# What our tools write for the moment (tools/temp.js): each checkout has its own
+/local/
+
 # The systems suite's build output (B-094; the jars are never committed)
 suite/.gradle/
 suite/build/

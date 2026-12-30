@@ -4,7 +4,7 @@
 //   node tools/test-headless-slots.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const cp = require('child_process');
 const { spawn, spawnSync } = cp;
@@ -21,7 +21,7 @@ let passed = 0;
 let failed = 0;
 const roots = [];
 const tmp = () => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'slots-test-'));
+  const d = tempDir('slots-test-');
   roots.push(d);
   return d;
 };

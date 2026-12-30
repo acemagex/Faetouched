@@ -3,7 +3,7 @@
 // Does what the notes claim, with faults planted to show that each check bites.   node prototypes/state-tree/test.js
 const assert = require('assert')
 const fs = require('fs')
-const os = require('os')
+const { tempDirTillExit } = require('../../tools/temp.js')
 const path = require('path')
 const { check } = require('./check.js')
 const { Engine } = require('./engine.js')
@@ -81,7 +81,7 @@ test('seen: two states that would go to and fro', () => {
 })
 
 // ---- the stories, and each run again from its log alone ----
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'state-tree-'))
+const tmp = tempDirTillExit('state-tree-')
 for (const n of stories.names) test(`story ${n}, and again from its log`, () => {
   const log = path.join(tmp, n + '.log'), r = T.play(path.join(stories.dir, n + '.json'), log)
   assert.deepStrictEqual(r.wrong, [])

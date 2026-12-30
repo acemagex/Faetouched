@@ -2,16 +2,17 @@
 title: Territorial Boss Guardians
 summary: Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
 kind: spec
-status: draft
-updated: 2026-12-26
+status: active
+updated: 2026-12-30
 relates_to:
+  - suite/instinct/docs/guardians.md
   - knowledge/world/creatures/leshy-design.md
   - knowledge/world/creatures/index.md
 ---
 
 # Territorial Boss Guardians
 
-> **Status: unbuilt ([issue 44](https://github.com/acemagex/Faetouched/issues/44)).** The invariants are the author's calls. The defaults below them are proposals that wait for the author's yes. Every boss and miniboss spec binds to this page.
+> **Status ([issue 44](https://github.com/acemagex/Faetouched/issues/44)):** the invariants are the author's calls, and so are the defaults below them (their yes of 2026-12-30). **Built: the lock and its messages, for a creature that a command makes a guardian** ([how it works](../../../suite/instinct/docs/guardians.md)). Not built: the particle field, coming back with the record as the truth, choosing places. **No guardian appears by itself** until the author has played one set by command and said yes. Every boss and miniboss spec binds to this page.
 
 ## Invariants (Author Calls, 2026-12-17)
 
@@ -28,15 +29,15 @@ relates_to:
 - **Chunk persistence & leash:** Unloading chunks stores the guardian's **last standing position** (not merely its home origin). On chunk reload, it respawns at that last valid spot (falling back to home if obstructed) at **full health**. It never leaves its territory, and quickly de-aggros and regenerates whenever no player remains inside.
 - **Never out, not even to pursue (author call, 2026-12-26):** a chase past the edge would feel better, but out there players can build and break, and would cheat the fight with it. The chase is given up for that reason, in the author's words "unfortunately that's the reason for that sacrifice". It is no oversight to mend: the edge stops the guardian, whoever it hunts.
 
-## Defaults to Approve or Change
+## Defaults (Author Calls, 2026-12-30)
 
-These fill every point the author left open. **All numbers are placeholders to be tuned in play.**
+The author accepted these, and changed how the edge is shown (3). **All numbers are placeholders to be tuned in play.**
 
-| # | Question | Proposed default |
+| # | Question | Default |
 |---|---|---|
 | 1 | When is a place chosen? | **Once, when its land is first explored.** Land explored before guardians exist never gets one. A place is refused if anyone has spent more than 5 minutes in any part of the area |
 | 2 | How many? | **At most one in each square of 1,024 blocks**, only where its biome fits (a large forest, for the Leshy). None within 1,000 blocks of world spawn. Two areas never touch |
-| 3 | How is the edge shown? | **A message on crossing, and a faint shimmer within 8 blocks of it.** Nothing from far away |
+| 3 | How is the edge shown? | **A message on crossing, and a sparse field of short-lived particles on the sphere,** in the part of it within about 24 blocks of the player, thinning out with distance. In the author's words: "It should not be a film/barrier, but just a sparse field of ephemeral particles." Nothing from far away |
 | 4 | What does a refused action feel like? | **A short sound, a spark and a few words**, for a refused block and for a hit from outside |
 | 5 | What still works inside? | **Doors, gates, trapdoors, chests, barrels and graves.** Every other block that is used by clicking counts as a machine |
 | 6 | What if a player dies there? | **Their grave appears and gives everything back**, while the guardian lives |
@@ -47,29 +48,29 @@ These fill every point the author left open. **All numbers are placeholders to b
 
 ## What the Lock Can and Can't Stop
 
-Most of the lock can be built on Heddle's touch guards. Nothing below has been tested for guardians.
+Built as below, on Heddle's touch guards and the game's own events; server tests hold each line that says yes, but the one on stone from lava and water.
 
 | Change | Stopped? | How |
 |---|---|---|
 | A player breaking or placing | Yes | Heddle asks its guards already |
 | Explosions, from inside or outside | Yes | The same: blocks in the area are spared |
-| Buckets and machines, by hand | Yes, new work | The click is refused; Heddle does not ask about it today |
-| Pistons | Yes, new work | The game has an event that stops them. One outside pushing in must be checked by where its blocks land |
+| Buckets and machines, by hand | Yes | The click is refused |
+| Pistons | Yes | The game's event for them, by where each block comes from and lands: one outside can't push in |
 | Lava or water making stone at the edge | Yes | Heddle asks already |
 | **Water and lava flowing in** | **No** | The game has no event for it, and the author ruled out changing the server's own code for it (2026-12-11) |
 | **Fire spreading in** | **No** | None found in the game's fire code |
 | **Dispensers outside** | **No** | They are not asked |
 | **Create drills and moving builds** | **No** | A drill breaks blocks with no player, so the game asks nobody |
 
-**Proposed for the holes:** live with them, and undo nothing. The guardian treats a changed block as new land and finds another way. If players use one to cheat in play, that one gets its own fix.
+**For the holes** (the author's yes, 2026-12-30): live with them, and undo nothing. The guardian treats a changed block as new land and finds another way. If players use one to cheat in play, that one gets its own fix.
 
 ## Notes for the Build
 
-- **Home:** Instinct, which already needs the area's shape for the guardian's routes. The lock, the messages and the creature all ask that one shape.
+- **Home:** Instinct, which needs the area's shape for the guardian's routes. The lock, the messages and the creature all ask that one shape.
 - **Time spent in a place** is kept by the game for each chunk (`getInhabitedTime`).
 - **Graves:** the Gravestone Mod places a grave without asking, and crouching on it returns the items without a player's break. Breaking one by hand would be refused, so the guard lets `gravestone:gravestone` through.
-- **The record of a guardian is the truth, not the creature.** It is never saved with the land, so a crash can't leave two or none.
-- **Order:** the lock and its messages first, with an area set by command; then choosing places, which needs Instinct's judging of the land.
+- **The record of a guardian is to be the truth, not the creature:** never saved with the land, so a crash can't leave two or none. Today the record holds its land, and the creature is still saved with its chunk.
+- **Order:** the lock and its messages; the particle field; the record, coming back and healing; then choosing places, which needs Instinct's judging of the land, with the Leshy as the first guardian.
 
 ## Sources
 

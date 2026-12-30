@@ -12,7 +12,7 @@
 // It accepts no licence, as tools/suite-server.js. Exit: 0 both passed, 1 one failed, 75 no slot in time.
 
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { mainFolder } = require('./game-guard.js');
@@ -66,7 +66,7 @@ function main() {
   if (run('fixes.js', ['gradle', 'jar', 'faultJar']) !== 0) return 2;
   const version = /^mod_version=(.+?)\s*$/m.exec(fs.readFileSync(path.join(ROOT, 'fixes', 'gradle.properties'), 'utf8'))[1];
   const jars = [path.join(ROOT, 'fixes', 'build', 'libs', `faetouched_fixes-${version}.jar`), path.join(ROOT, 'fixes', 'build', 'faultmod', 'faetouched_faults.jar')];
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixes-server-'));
+  const dir = tempDirTillExit('fixes-server-');
   let failed = false;
   for (const [name, mended] of [['mend on', true], ['mend off', false]]) {
     const { first, second } = commands(mended);

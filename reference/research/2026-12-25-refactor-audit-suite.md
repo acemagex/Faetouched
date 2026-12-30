@@ -11,7 +11,7 @@ What the knowledge refactor of 2026-12-20 changed or lost in the suite mods' pag
 
 **To answer:** the numbers run through the whole report. "Do all but 12 and 40" is enough, and the questions have letters. Every finding told in full has its proposed line in Appendix B.
 
-**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 55 corrected, 36 restored, 4 asked, 9 left for good with the reason, and 17 left for now, since other work is going on in their pages. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
+**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 58 corrected, 43 restored, 4 asked, 8 left for good with the reason, and 8 left for now, since other work is going on in their pages. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
 
 ## 1. The pages compared
 
@@ -91,7 +91,7 @@ Most harmful first in each class. Paths leave out the common start: `suite-stint
 
 **8. Qualia: the list of test files to take out before a release misses many.** Was: a full list in the testing page. Now: five name patterns. They miss every `h12_`, `h13_` and `showcase_` file, two test recipes that load for every player, and test copies that replace the look of the vanilla iron ingot, gold ingot and iron sword.<br>Old: suite-qualia.md:339; qualia/docs/testing.md:307-348. Today: technical/suite-bridges/suite-qualia.md:40. **→ Correct, as a search instead of a list.** **Done: corrected (510).**
 
-**9. Tools: `suite.js status` does not compare the installed jars.** Was: it shows "only their file names", so compare the files yourself, since a rebuild keeps the name. Now: "Compare built jar stamps against current source stamp & installed jars." An old jar in the game looks current.<br>Old: suite/README.md. Today: suite/README.md, commands table. **→ Correct.** **Done: left for now: `suite/README.md` is being worked on; the words are ready.**
+**9. Tools: `suite.js status` does not compare the installed jars.** Was: it shows "only their file names", so compare the files yourself, since a rebuild keeps the name. Now: "Compare built jar stamps against current source stamp & installed jars." An old jar in the game looks current.<br>Old: suite/README.md. Today: suite/README.md, commands table. **→ Correct.** **Done: corrected (513).**
 
 **10. Heddle: the claims page gives a wrong reason for a choice of yours.** Was: Stint claims no kinds of creature, by your choice of 2026-12-12, so a staff still casts at a cow. Now: "no entity types (stint band 20 beats spell band 10)", which explains nothing and hides that you chose it.<br>Old: heddle/docs/claims.md:56; api-sketch-0.11.md:191. Today: heddle/docs/claims.md:67. **→ Correct.** **Done: corrected (506).**
 
@@ -137,7 +137,7 @@ More in Appendix A: 41 to 46 in full, 65 to 111 as a table of small ones.
 
 **27. Redstone ore uses up a tool's right-click.** It lights up and ends the click. So a knack started there, or the first redstone vein, needs the player to sneak.<br>Old: heddle/docs/api-sketch-0.7.md:1054. Today: nowhere. **→ Put back.** **Done: restored (506).**
 
-**28. Cantrip: a protective coat that comes back needs three switches on.** The page recommends the pattern without them, and written the plain way the coat is lost for good, silently. The first trigger also needs a cooldown.<br>Old: suite-cantrip.md:806. Today: the pattern without the trap: cantrip/docs/enemies-and-break.md:79. **→ Put back.** **Done: left for now: Cantrip's pages are being worked on; the words are ready.**
+**28. Cantrip: a protective coat that comes back needs three switches on.** The page recommends the pattern without them, and written the plain way the coat is lost for good, silently. The first trigger also needs a cooldown.<br>Old: suite-cantrip.md:806. Today: the pattern without the trap: cantrip/docs/enemies-and-break.md:79. **→ Put back.** **Done: restored (513).**
 
 **29. Trellis: four tiers can be started only with plants bred in lower tiers.** Tiers 4, 9, 10 and 11 have no seeds of their own, on purpose. No test follows that chain, so moving one crossbreed can close a tier for everyone while all tests pass.<br>Old: suite-garden.md:356. Today: nowhere. **→ Put back; better, a test.** **Done: restored (508).**
 
@@ -207,7 +207,7 @@ About 4,300 statements, by the readers' rough counts: build orders and segment p
 
 **43. Heddle: a question you have answered is still listed as open.** Was: the outline's edges were open, then seen and settled by you on 2026-12-16, and planing passed on 2026-12-14. Now: both wait for an "author playtest choice".<br>Old: suite-heddle.md:348. Today: heddle/docs/architecture.md:84. **→ Delete the line.** **Done: corrected (506).**
 
-**44. Qualia: an error message sends pack makers to a page that is gone.** Was: `look.md` existed. Now: the message still names it, though the page was split in two. Twelve comments do the same with three old page names.<br>Old: qualia/docs/look.md. Today: qualia `LookReader.java:100`. **→ Correct the message at the next Qualia change.** **Done: left: a fault in the code, on the Delegator's list.**
+**44. Qualia: an error message sends pack makers to a page that is gone.** Was: `look.md` existed. Now: the message still names it, though the page was split in two. Twelve comments do the same with three old page names.<br>Old: qualia/docs/look.md. Today: qualia `LookReader.java:100`. **→ Correct the message at the next Qualia change.** **Done: corrected (513).**
 
 **45. Two creature pages say Instinct does pathfinding, and pair it with script goals it switches off.** Was: a creature that gets a mind has "its script's goals taken out". Now: script goals "while utilizing Instinct for state-tree pathfinding". Someone who follows this writes a goal that never runs.<br>Old: archive/proposals/state-tree.md:345. Today: world/creatures/custom-mob-engineering.md:21; index.md:24. **→ Correct.** **Done: corrected (510).**
 
@@ -225,17 +225,17 @@ About 4,300 statements, by the readers' rough counts: build orders and segment p
 
 **51. What counts as a breaking change.** A field that means something else, or an event sent at another moment, breaks other mods although everything still compiles. Today's rule names only signatures and formats.<br>Old: suite-stint.md:381. Today: part only: stint/docs/architecture.md:93. **→ Put back.** **Done: restored (508).**
 
-**52. The version check does not catch a range that starts too low.** It only asks whether today's version fits. A mod that uses a call added in 0.2 and still says "0.1 or newer" passes, and breaks for a player with the older library.<br>Old: suite/README.md. Today: nowhere. **→ Put back.** **Done: left for now: `suite/README.md` is being worked on; the words are ready.**
+**52. The version check does not catch a range that starts too low.** It only asks whether today's version fits. A mod that uses a call added in 0.2 and still says "0.1 or newer" passes, and breaks for a player with the older library.<br>Old: suite/README.md. Today: nowhere. **→ Put back.** **Done: restored (513).**
 
 **53. A shader of our own draws nothing in the world while a shader pack is on.** The pack tells Iris to refuse shaders it doesn't know. Heddle's page says it brings no shader, without the reason. (I checked the setting; what Iris does with it comes from the research file.)<br>Old: heddle/docs/api-sketch-0.13.md:179. Today: nowhere (nearest: heddle/docs/effect-files.md:117). **→ Put back.** **Done: restored (506).**
 
-**54. Two faults in translated texts that the checks miss.** Passing an ordinary object into a text is refused in development, but in the released game it breaks only when the text is sent or saved. And the check for missing texts can't see keys that are put together while the game runs.<br>Old: suite/README.md:67, :80. Today: nowhere. **→ Put back.** **Done: left for now: `suite/README.md` is being worked on; the words are ready.**
+**54. Two faults in translated texts that the checks miss.** Passing an ordinary object into a text is refused in development, but in the released game it breaks only when the text is sent or saved. And the check for missing texts can't see keys that are put together while the game runs.<br>Old: suite/README.md:67, :80. Today: nowhere. **→ Put back.** **Done: restored (513).**
 
 **55. Knack: a condition on time or light loads without complaint, and its first answer sticks.** The page says not to write one, but not that nothing stops you. Heddle has since gained the call that would let Knack refuse it.<br>Old: knack/docs/api-sketch-0.1.md:662, :1176. Today: the rule without the gap: knack/docs/knack-files.md:86. **→ Put back; better, let Knack refuse it (an issue).** **Done: restored (509).**
 
-**56. Cantrip: what a break effect is worth, and what it can't do.** It fires once for every creature an area spell breaks, and small creatures break on nearly any hit, so wards, heals and summons need a cooldown. It does nothing to a creature that the breaking hit killed.<br>Old: suite-cantrip.md:695, :739, :741. Today: nowhere (nearest: cantrip/docs/enemies-and-break.md:44). **→ Put back.** **Done: left for now: Cantrip's pages are being worked on; the words are ready.**
+**56. Cantrip: what a break effect is worth, and what it can't do.** It fires once for every creature an area spell breaks, and small creatures break on nearly any hit, so wards, heals and summons need a cooldown. It does nothing to a creature that the breaking hit killed.<br>Old: suite-cantrip.md:695, :739, :741. Today: nowhere (nearest: cantrip/docs/enemies-and-break.md:44). **→ Put back.** **Done: restored (513).**
 
-**57. Cantrip: a break display has to empty itself.** When the break ends the meter empties without the usual step event, so a display that leaves out `on_end` stays full.<br>Old: cantrip/docs/api-sketch-0.4.md:252. Today: nowhere (nearest: cantrip/docs/data-formats-enemies.md:114). **→ Put back.** **Done: left for now: Cantrip's pages are being worked on; the words are ready.**
+**57. Cantrip: a break display has to empty itself.** When the break ends the meter empties without the usual step event, so a display that leaves out `on_end` stays full.<br>Old: cantrip/docs/api-sketch-0.4.md:252. Today: nowhere (nearest: cantrip/docs/data-formats-enemies.md:114). **→ Put back.** **Done: restored (513).**
 
 **58. Cantrip: Apothic's extra hits would each count as a sword swing.** That is why its damage types are in the "not weapon hits" tag, and why a new mod's extra damage has to go there too.<br>Old: cantrip/docs/api-sketch-0.4.md:191. Today: nowhere (nearest: cantrip/docs/enemies-and-break.md:59). **→ Put back in the bridge page.** **Done: restored (510).**
 
@@ -257,10 +257,10 @@ A star marks the ones that are not the refactor's doing.
 
 | No. | Meaning changed | Old | Today | Suggestion |
 |---|---|---|---|---|
-| 65 | A creature that hunts only a friend counts as at peace with you. | suite-cantrip.md:778 | cantrip/docs/enemies-and-break.md:76 ("neither targeting the player/allies") | correct; **left for now: Cantrip's pages are being worked on; the words are ready** |
+| 65 | A creature that hunts only a friend counts as at peace with you. | suite-cantrip.md:778 | cantrip/docs/enemies-and-break.md:76 ("neither targeting the player/allies") | correct; **corrected (513)** |
 | 66 | Every spell hit ignores the short pause after a hit; the page says it "can", "where needed". | suite-cantrip.md:616 | gameplay/magic.md:41 | correct; **corrected (510)** |
 | 67 | Only the staff and the cut gem keep fields they don't know; the page says "every stored form". | suite-cantrip.md:906 | cantrip/docs/architecture.md:48 | correct; **left for now: Cantrip's pages are being worked on; the words are ready** |
-| 68 | A machine's stand-in player (a deployer) deals no weapon hits; the page leaves that out. | cantrip/docs/api-sketch-0.4.md:365 | cantrip/docs/enemies-and-break.md:59 | put back; **left for now: Cantrip's pages are being worked on; the words are ready** |
+| 68 | A machine's stand-in player (a deployer) deals no weapon hits; the page leaves that out. | cantrip/docs/api-sketch-0.4.md:365 | cantrip/docs/enemies-and-break.md:59 | put back; **restored (513)** |
 | 69 | Summons also go when their owner changes dimension. | cantrip/docs/api-sketch-0.4.md:216 | cantrip/docs/playable-core.md:77 | put back; **left for now: Cantrip's pages are being worked on; the words are ready** |
 | 70 | The README leaves Instinct out of the optional mods. * | (came later) | cantrip/README.md:10 | correct; **left for now: Cantrip's pages are being worked on; the words are ready** |
 | 71 | Lode has five test classes, not four. * | (came later) | lode/docs/testing.md:20; index.md:22 | drop the number; **corrected (509)** |
@@ -312,7 +312,7 @@ A star marks the ones that are not the refactor's doing.
 | 114 | Why garden tiers 3 to 8 share one timer: each asks about the same work. | suite-garden.md:376 | nowhere (nearest: trellis/docs/tiers-and-balance.md:85) | put back, without the figures; **restored (508)** |
 | 115 | Why Tendon finds a planted foot from the pose alone: a creature that turns on the spot still plays its walk. | archive/proposals/ik-mod.md:262 | nowhere | put back, as a code comment; **restored (509)** |
 | 116 | Streams Reflowing's cheaper settings change the streams' shape, for a small gain. | archive/proposals/unium-port.md:137 | nowhere (nearest: technical/mods/worldgen/streamsreflowing.md:34) | put back the first half; leave the estimates out; **restored (510)** |
-| 117 | When a rule of the build check has to change, change `suite.js` and say why; never work around a failing check. | suite/README.md:88 | nowhere | put back; **left for now: `suite/README.md` is being worked on; the words are ready** |
+| 117 | When a rule of the build check has to change, change `suite.js` and say why; never work around a failing check. | suite/README.md:88 | nowhere | put back; **restored (513)** |
 | 118 | How to measure a drawing fix on a server: a control that must be worse, and the same Java for both runs. | playbooks/faetouched-fixes.md | nowhere | put back; **left for now: the pages under `fixes/` are being worked on; the words are ready** |
 | 119 | C2ME writes the OpenCL code it generates to `cache/c2me-dfc/cl/`, handy when that add-on fails. | playbooks/faetouched-fixes.md:57 | nowhere | put back; **left for now: the pages under `fixes/` are being worked on; the words are ready** |
 | 120 | Chunk data goes out on NeoForge's `Sent` event, not `Watch`. | suite-stint.md:278 | the choice without the reason: stint/docs/architecture.md:59 | leave out: NeoForge's own comment says it; **left: NeoForge's own comment says it** |

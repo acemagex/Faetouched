@@ -3,7 +3,7 @@ title: "Cantrip Enemies, Break Meter & Reactions"
 summary: "Kind/Type/Species taxonomy, 5-step resistance order with 99% Physical ceiling, break meters, enchantment break effects, and weapon hits."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/engine/**
 depends_on:
@@ -51,12 +51,13 @@ An enchantment file (`data/<ns>/cantrip/enchantment/`) carries a list of effect 
 - **Once per player per break:** Fires on each player's first qualifying hit against the broken creature. In co-op, every player fires their own staff's break effect independently.
 - **Qualifying hits:** Any hit (`>= 1`) from a spell currently socketed on the player's attuned staff—including paid casts, free casts, the pulses of zones, pools and statuses, and minion attacks. Excludes curio hits, non-staff hits, weapon hits (until weapons carry enchantments), and anything marked `from_break`.
 - **Execution order:** Admitted at step 6b (after `cantrip:break` triggers), adding the player to the break's triggered set and queueing the pieces for end-of-tick at the broken creature's position (at **broken** resistance values). Refusal due to cooldown, depth, or budget leaves the player eligible to trigger on their next qualifying hit.
+- **Small creatures:** they break on the first hit, and an area spell fires the effect once for each creature it breaks: give an effect that wards, heals or summons a `cooldown`. If the breaking hit killed the creature, pieces aimed at it do nothing: write a burst on death as a trigger on `died` with `match: { broken: true }`.
 - **No break chaining:** Everything caused by a break effect inherits `from_break` and can never fire another break effect (though its hits may still fill and break nearby enemies for the player's next qualifying hit).
 
 ## Player Weapon Hits & Hurt Cooldown Policy
 
 - **Spell hurt cooldown:** All Cantrip elements bypass vanilla `invulnerableTime`, and Cantrip's incoming handler sets a spell hit's invulnerability window to `0` (so melee swings or other mods' hits immediately after a spell land in full, and spells follow Cantrip's cadence instead of vanilla ticks). Vanilla/other damage retains standard 20-tick invulnerability against non-spell hits.
-- **Player weapon hits:** Damage whose causing entity is a player, whose direct entity is that player or an owned projectile (sword swing, staff stab, arrow, trident), and whose damage type is neither a Cantrip element nor in `#cantrip:not_weapon_hits` (pack tag for thorns, potions, or indirect extras) is intercepted at NeoForge's pre-damage event (after cooldown, shield, and armour):
+- **Player weapon hits:** Damage whose causing entity is a player, whose direct entity is that player or an owned projectile (sword swing, staff stab, arrow, trident), and whose damage type is neither a Cantrip element nor in `#cantrip:not_weapon_hits` (pack tag for thorns, potions, or indirect extras) is intercepted (a machine's stand-in player, such as a deployer's, deals none) at NeoForge's pre-damage event (after cooldown, shield, and armour):
   1. Resolves its element list (`[cantrip:physical]` today; open for future typed weapons).
   2. Applies Cantrip resistance (rounded up once; heals if `> 100`).
   3. Runs step 6b break fill and may break the creature (`cantrip:break` with `weapon: true`).
@@ -73,8 +74,8 @@ Wherever triggers or pieces test `relation` or `who`, `self`, `ally`, and `enemy
 | Player's summon | The summon | Owner + owner's allies | Owner's enemies |
 | Creature | The creature | Other creatures (`same_species` narrows further) | Players, their summons, and tamed pets |
 
-Auto-targeting effects (`cantrip:chain`, `nearest_enemy`) select `enemy` only, skip `#cantrip:spared`, and ignore creatures **at peace** (neither targeting the player/allies nor struck by the player in the last 3 seconds).
+Auto-targeting effects (`cantrip:chain`, `nearest_enemy`) select `enemy` only, skip `#cantrip:spared`, and ignore creatures **at peace** (not hunting the player, their summons or their pets, nor struck by the player in the last 3 seconds; one that hunts only another player counts as at peace).
 
 - **Creature bearers:** Kind, Type, and Species triggers execute on an isolated `creature_tick_budget` (`8`) and separate root (carrying incoming depth `+1` so chains still terminate at `max_depth`), never draining a player's budgets or queue. `as: near` queries active chunk sections within the maximum loaded trigger range per event.
-- **State Alchemy via triggers:** Cantrip adds no universal enemy state layer. Elemental reactions (such as quenching a protective coat status with Ice into a timed weakness status, then restoring the coat on `status_ended`, or undead Kinds gaining a debuff on Holy hits) are authored directly as Kind/Type/Species `triggers` using `target_status`, `cantrip:remove_status`, `cantrip:status`, and starting `statuses` (applied once on first spawn).
+- **State Alchemy via triggers:** Cantrip adds no universal enemy state layer. Elemental reactions (such as quenching a protective coat status with Ice into a timed weakness status, then restoring the coat on `status_ended`, or undead Kinds gaining a debuff on Holy hits) are authored directly as Kind/Type/Species `triggers` using `target_status`, `cantrip:remove_status`, `cantrip:status`, and starting `statuses` (applied once on first spawn). The restoring trigger needs `include_free`, `include_periodic` and `include_minions`, or the coat never comes back; the quenching one wants a `cooldown` and leaves free hits out.
 - **Qualia display decoupling:** `resistance_display` (a creature's own resistance, without statuses; run at join, on a player's loadout change and after a reload; [not rewritten on break](data-formats-enemies.md)) and `break_display` (`steps: 4`, firing `on_fill` with `cantrip:break_step`, `on_break`, and `on_end`) invoke pack-configured Heddle outcomes (at most `steps + 2` writes per break cycle) without Cantrip referencing Qualia.
