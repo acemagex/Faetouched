@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "says": "Wards (knowledge/world/creatures/wards.md). The radius and the list of tokens are placeholders. A token's kinds are creatures by ID, or a tag of them with # before it. A new token is an item, so it needs a restart; the radius and the kinds of a token that is there already need /reload.",
+  "radius": 32,
+  "tokens": {
+    "zombie": {
+      "name": "Zombie",
+      "kinds": [
+        "minecraft:zombie"
+      ]
+    }
+  }
+}

@@ -339,6 +339,18 @@
       "summary": "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art."
     },
     {
+      "id": "wards",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Wards",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/wards.md",
+      "summary": "The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs."
+    },
+    {
       "id": "tools-and-rules",
       "category": "world",
       "date": "2026-12-30",

@@ -147,6 +147,8 @@
 
 - `knowledge/world/creatures/sheerie.md` (proposal, 12 KB): Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art.
 
+- `knowledge/world/creatures/wards.md` (spec, 6 KB): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
+
 ## World: folklore
 
 - `knowledge/world/folklore/index.md` (router, 5 KB): The 13 Rules of Faerie, naming and tradition invariants, copyright guardrails, and the 298-creature / 220-place folklore lexicons.

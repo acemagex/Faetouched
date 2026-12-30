@@ -51,7 +51,7 @@ The author accepted these, and changed how the edge is shown (3). **All numbers 
 | 5 | What still works inside? | **Doors, gates, trapdoors, chests, barrels and graves.** Every other block that is used by clicking counts as a machine |
 | 6 | What if a player dies there? | **Their grave appears and gives everything back**, while the guardian lives |
 | 7 | What if its land is spoiled, and it can stand nowhere? | **The area opens until it can stand again.** An operator command frees an area for good, so no lock outlives its guardian |
-| 8 | Do wards keep it away? | **No.** A ward stops ordinary spawns only. Claim raids, when designed, can't take land inside a guardian's area |
+| 8 | Do wards keep it away? | **No.** A [ward](wards.md) stops ordinary spawns only. Claim raids, when designed, can't take land inside a guardian's area |
 
 **Two more, from Instinct's design:** it heals after 5 seconds with no player in its area, and is whole in 10. Pets don't count as players. A place is also refused if it has spots the guardian can't reach a player on, or pits a player can't climb out of.
 

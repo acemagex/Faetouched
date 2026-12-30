@@ -4295,6 +4295,22 @@
         "knowledge/world/creatures/leshy-design.md"
       ]
     },
+    "knowledge/world/creatures/wards.md": {
+      "id": "knowledge/world/creatures/wards.md",
+      "title": "Wards",
+      "summary": "The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/creatures/roster-and-spawns.md"
+      ]
+    },
     "knowledge/world/folklore/creatures-celtic-british.md": {
       "id": "knowledge/world/folklore/creatures-celtic-british.md",
       "title": "Folklore Creatures: Courts, Celtic & British",
