@@ -53,6 +53,10 @@ After adding, removing, enabling, or disabling mods (following [Refreshing Refer
    - `-Strict` turns warnings (unlisted enabled mods or stale entries) into errors.
    - Verify tool behavior with `node tools/test-testpack-list.js`.
 
+## Pitfalls
+
+- **A dedicated server doesn't start with `light`:** that tier leaves Effluvia out, `startup_scripts/faetouched_gases.js` then reports a startup error, and KubeJS stops a server on any of those. Server runs take `test`, recipes and factories too. (2026-12-30)
+
 ## Open Questions
 
 - **Pending author tier pins:** Confirm keeping `emi` and `jei` in `light`; decide whether to pin `paxi` (loads pack datapacks such as Structure Dev, currently `full` so `test` drops it) or `lmft` (prevents missing-tag load failures in reduced tiers) into `test` or `light`.

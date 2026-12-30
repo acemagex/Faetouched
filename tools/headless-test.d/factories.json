@@ -1,0 +1,17 @@
+{
+  "ignoreIds": {
+    "minecraft:item/bone": "a texture path (startup_scripts/faetouched_factories.js), the placeholder look of the first factory's charge. No registry holds one",
+    "minecraft:item/bone_meal": "as minecraft:item/bone",
+    "kubejs:factory_ghosts": "the ID of a Heddle scene, which a client registers (startup_scripts/faetouched_factories.js). No registry holds one",
+    "faetouched:bone_works": "the first factory's machine: it exists only while minecraft/local/first-factory.json does",
+    "faetouched:bone_works_intake": "as faetouched:bone_works",
+    "faetouched:bone_works_outlet": "as faetouched:bone_works",
+    "faetouched:bone_works_run": "as faetouched:bone_works",
+    "faetouched:bone_works_grind": "as faetouched:bone_works",
+    "faetouched:bone_works_pack": "as faetouched:bone_works",
+    "faetouched:bone_works_unpack": "as faetouched:bone_works",
+    "faetouched:bone_charge": "as faetouched:bone_works",
+    "faetouched:ground_bone_charge": "as faetouched:bone_works",
+    "faetouched:factory_filler": "as faetouched:bone_works"
+  }
+}
