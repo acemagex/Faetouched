@@ -93,7 +93,7 @@ public final class HaftAndHelm {
         NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, garments::pricks);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, garments::tick);
         if (FMLEnvironment.dist.isClient()) HaftClient.start(modBus, wearing, making, catalogs::client, HaftTypes.HEAD, HaftTypes.BENCH);
-        if (TestMode.ON) TestMode.start(modBus, wearing);
+        if (TestMode.ON) TestMode.start(modBus, wearing, catalogs);
         LOG.info("Haft and Helm {} loaded", container.getModInfo().getVersion());
     }
 

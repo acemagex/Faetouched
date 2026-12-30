@@ -7,10 +7,15 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
+import dev.acemagex.haftandhelm.data.Catalog;
+import dev.acemagex.haftandhelm.data.Catalogs;
+import dev.acemagex.haftandhelm.data.Cause;
 import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.wear.PartWear;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
+import dev.acemagex.heddle.api.Condition;
+import dev.acemagex.heddle.api.RuleContext;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +34,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -73,7 +79,7 @@ final class Rows {
     /** A row still going: asked every tick until it says it is done. */
     private BooleanSupplier going = () -> true;
 
-    Rows(final Wearing wearing) {
+    Rows(final Wearing wearing, final Catalogs catalogs) {
         this.wearing = wearing;
         rows = new HashMap<>(Map.ofEntries(
                 Map.entry("break", r -> {
@@ -109,6 +115,8 @@ final class Rows {
                 Map.entry("kept", Rows::kept),
                 Map.entry("spared", Rows::spared),
                 Map.entry("whole", Rows::whole),
+                Map.entry("inline-tag", r -> inlineTag(r, TestMode.started())),
+                Map.entry("inline-tag-now", r -> inlineTag(r, catalogs.server())),
                 Map.entry("deployer-breaks", r -> deployer(r, "test_pick", true)),
                 Map.entry("deployer-hits", r -> deployer(r, "test_pick", false))));
         final MendRows mends = new MendRows();
@@ -135,6 +143,21 @@ final class Rows {
     }
 
     // ---- the rows of more than a line or two ----
+
+    /**
+     * A tag named in a file's own predicate is known when the server first starts, before the game fills its tags. Asked of what
+     * loaded then: at a reload the tags of the load before are there.
+     */
+    private static void inlineTag(final Row r, final Catalog loaded) {
+        final ResourceLocation file = ResourceLocation.fromNamespaceAndPath("haftandhelm_test", "inline_tag");
+        final Condition when = loaded.causes(Cause.On.BREAK_BLOCK).stream().filter(c -> c.id().equals(file)).findFirst().flatMap(Cause::when).orElse(null);
+        if (when == null) {
+            r.bad.add("its file was refused: " + loaded.refused().get("cause " + file));
+            return;
+        }
+        r.want("an item in the tag", true, when.test(RuleContext.of(r.level).item(new ItemStack(Items.STICK)).build()).passed());
+        r.want("an item outside it", false, when.test(RuleContext.of(r.level).item(new ItemStack(Items.STONE)).build()).passed());
+    }
 
     private static void use(final Row r) {
         r.hold("test_axe").uses(Blocks.OAK_LOG);
