@@ -29,7 +29,7 @@ Stint records what a player does on a stint, act by act, and a worker plays it a
 | `begin(worker, id, recording, at)` | Begins the recorded stint on the target at a block, or says why not; then nothing is begun or drawn |
 | `resume(worker, id, recording, at)` | Goes on with one begun before a restart, or let go of |
 
-The `StintReplay` they give plays the acts due each time `tick()` is called. **Not calling it is a pause:** the replay's clock is its own and stands still. It is never faster than the recorded hand.
+The `StintReplay` they give plays the acts due each time `tick()` is called. **Not calling it is a pause:** the replay's clock is its own and stands still. It is never faster than the recorded hand. Call it first in the very tick `begin` or `resume` gave it: called from the next tick on, every piece takes one tick longer than it was taught.
 
 The worker carries what the recording lists as used, and stands near enough to hold the stint. A mod's worker that is no player is Heddle's `Worker` ([activities](../../heddle/docs/activities.md#workers)).
 
@@ -94,7 +94,16 @@ It stops, and says at which act, when an act is refused, or more or less of it i
 
 ## What Many Cost
 
-Not measured yet.
+Measured on 2026-12-30 on a bare server with nothing else running on the computer (`testing/replay-load.json`): stand-ins that each repeat one carving at a tall piece of their own, all in sight of one player who is sent everything. 200 ticks each.
+
+| At work | Acts, of a tick's 50 ms | The worst tick's acts | Sent to a player who sees all |
+|---|---|---|---|
+| 1, at a player's pace | 0.09 ms | 0.26 ms | 16 KB a second |
+| 10 | 0.34 ms | 1.16 ms | 156 KB a second |
+| 50 | 1.35 ms | 4.65 ms | 778 KB a second |
+| 50, three chips a tick | 7.20 ms | 11.24 ms | 1,732 KB a second |
+
+The cost follows the number of acts, some 0.05 ms for one, and nothing in it grows faster than that. Carving is the dearest work there is: hundreds of acts and a new shape at each. Saving 50 such records took 1.2 to 1.4 ms, and 5 ms once while the server was still warming up. Not measured: the golems' own bodies, a pack with all its mods, and what 50 of them cost a client to draw.
 
 ## Tests
 
