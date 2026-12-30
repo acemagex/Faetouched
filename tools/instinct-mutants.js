@@ -3,18 +3,20 @@
 // the checker and the log that could break silently. One replacement each, which must occur exactly once, and the test
 // class the mutant names must then fail. The clean code runs first and must pass.
 //
-//   node tools/instinct-mutants.js [--only <name prefix>] [--java <JDK folder>] [--jobs <n>]
+//   node tools/instinct-mutants.js [--only <name prefix>] [--file <Name.java,...>] [--java <JDK folder>] [--jobs <n>]
 //   node tools/instinct-mutants.js --clean     the clean run alone: the mind's plain tests in seconds, without Gradle
 //
 // The mind and its tests name no game class (ArchitectureTest), so nothing here needs Gradle or Minecraft: javac and
 // JUnit's launcher from Gradle's own cache do it, a few mutants at a time in small Java processes. That takes a minute
 // where a Gradle run for each took a quarter of an hour. Tests of the world layer (`world`, `wiring`) are Gradle's alone.
+// It waits for a build slot, as a build does: it takes three processors for minutes.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { findJdk } = require('./fixes.js');
+const { inSlot } = require('./build-in-slot.js');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -1016,8 +1018,14 @@ public class PlainRun {
 
 function args() {
   const a = process.argv.slice(2);
+  // An option it does not know, --help too, once started the whole run beside another session's measurements.
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === '--clean') continue;
+    if (!['--only', '--file', '--java', '--jobs'].includes(a[i]) || a[i + 1] === undefined) throw new Error(`instinct-mutants: not understood: ${a[i]}. Its first lines say how it is used`);
+    i++;
+  }
   const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : undefined; };
-  return { only: opt('--only'), java: opt('--java'), jobs: Math.max(1, Number(opt('--jobs')) || 3), clean: a.includes('--clean') };
+  return { only: opt('--only'), files: opt('--file')?.split(','), java: opt('--java'), jobs: Math.max(1, Number(opt('--jobs')) || 3), clean: a.includes('--clean') };
 }
 
 function javaFiles(dir) {
@@ -1052,6 +1060,11 @@ function run(exe, argv, minutes = 4) {
 
 async function main() {
   const opts = args();
+  const code = inSlot(__filename, process.argv.slice(2), 'instinct mutants');
+  if (code !== null) {
+    process.exitCode = code;
+    return;
+  }
   const home = findJdk(opts.java).home;
   const exe = (n) => path.join(home, 'bin', process.platform === 'win32' ? `${n}.exe` : n);
   const suite = path.join(ROOT, 'suite');
@@ -1098,8 +1111,8 @@ async function main() {
     for (const c of clean) console.log(`${c.status === 0 ? 'passes' : 'FAILS '} ${c.n}: ${c.out.trim().split(/\r?\n/).slice(c.status === 0 ? -1 : 0).join('\n')}`);
     if (clean.some((c) => c.status !== 0)) throw Object.assign(new Error("instinct-mutants: the clean code's tests fail; fix them first"), { exit: 1 });
     if (opts.clean) return;
-    const chosen = MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only));
-    if (!chosen.length) throw new Error(`instinct-mutants: no mutant's name starts with "${opts.only}"`);
+    const chosen = MUTANTS.filter((m) => (!opts.only || m.name.startsWith(opts.only)) && (!opts.files || opts.files.includes(path.basename(m.file))));
+    if (!chosen.length) throw new Error(`instinct-mutants: no mutant is meant by ${process.argv.slice(2).join(' ')}`);
     const textOf = (m) => texts.get(m);
     await pool(chosen, opts.jobs, async (m, i) => {
       const text = textOf(m);
