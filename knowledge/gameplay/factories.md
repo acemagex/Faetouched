@@ -59,7 +59,7 @@ Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 20
 
 - **Text-generated specs:** Machine definitions live as JSON specs in git compiled to MBD2 plain-NBT files by `tools/mbd2-gen.js`, never hand-edited in the in-game GUI ([MBD2 file format](../technical/mbd2/mbd2-file-format.md), [MBD2 kinetic machines](../technical/mbd2/mbd2-kinetic.md)).
 - **Fillers & tiers:** Filler slots match one block tag (any block state counts). A script finds the plainest filler when the structure forms, keeps the tier in the controller's own data, and sets a recipe's output from it (`onStructureFormed`, `onBeforeRecipeModify`).
-- **Recheck cost (read in `21.1.3`):** a formed structure is checked again when a block **state** in it changes, never when items move. A working millstone, a full hopper and a chute change no state; a hopper switched by redstone does. Such a check doesn't disturb the recipe at work.
+- **Recheck cost (read in `21.1.3`):** a formed structure is checked again when a block **state** in it changes, never when items move. A working millstone, a full hopper and a chute change no state; a hopper switched by redstone does. Such a check doesn't disturb the recipe at work, and takes about 0.02 ms for the 36 blocks of the first factory; switching a hopper inside it takes 0.04 ms, outside 0.002 ms.
 - **Core machines, layers & power:** Real logistics blocks and the core machine match by block alone (so running millstones and full hoppers stay formed). Bigger frames use repeatable layers; throughput scales via `max_parallel`; power runs natively on Create stress and RPM.
 - **Block requirements & world effects:** Unlike retired MMR, MBD2 has no built-in structure block edits, XP outputs, or command/loot outputs — a shared data-driven KubeJS recipe-event script handles them ([MBD2 machines](../technical/mbd2/mbd2-machine-design.md)).
 - **Data-component & Qualia outputs (verified):** Default MBD2 recipe builders strip item components unless copied, but **KubeJS MBD2 hooks and live [Qualia](../technical/suite-bridges/suite-qualia.md) (`0.9.1`) MBD2 carry rules reliably write components onto both item and fluid outputs** (verified in `b2_machine_stamps_output.js` and `h4_machine.json`).
@@ -74,7 +74,16 @@ A tower 3 wide, 3 deep and 4 high, on placeholder goods: bones in at the intake 
 - **Line:** intake (4 bones become a charge) → hopper → Create millstone (grinds the charge) → hopper → outlet (the ground charge becomes bone meal). A cogwheel at the back turns the millstone. The controller runs only the first and last step, so nothing gets past the core.
 - **Yield:** 4 bones give 30 bone meal with plain fillers (bricks), twice the 15 of a single millstone, and 36 with a full set of brass blocks.
 - **No bypass:** a charge taken out by hand is good only for going back in at the intake. The ports take goods from hoppers, chutes and hands.
-- **Proven on a server with nobody near** (test `FAC1`): it forms within a second, also from its schematic and turned; all goods come out, none too many.
+- **Proven on a server with nobody near** (test `FAC1`): it forms within a second, also from its schematic and turned; all goods come out, none too many; a break costs one batch for each step at work.
+- **What it costs the server** (test `FAC2`, 2026-12-30, 100 factories against 400 millstones that grind the same number of bones, each with its hoppers and barrels):
+
+  | A tick, over the empty land | Round 2 | Round 3 | For one |
+  |---|---|---|---|
+  | 100 factories at work, 3,000 bone meal in 100 ticks | 2.1 ms | 1.4 ms | 0.017 ms |
+  | 100 factories without goods | 1.7 ms | 1.8 ms | 0.018 ms |
+  | 400 millstones at work, 1,497 bone meal in 100 ticks | 1.6 ms | 0.8 ms | 0.012 ms for four |
+
+  For the same bones a factory costs somewhat more than its four millstones, for the same bone meal somewhat less. So a structure is no burden, but it saves tick time only through its yield and through how many raw goods one run of its core stands for (`raw_per_charge`). Waiting costs as much as working. The run had no Lithium, which the pack has.
 - **The switch:** it exists only while `minecraft/local/first-factory.json` does. `/faetouched_factory kit` gives everything for one.
 - **Files:** `mbd2/machines/bone_works*.json`, the `faetouched_factor*.js` scripts, and the loot table `faetouched:factories/bone_works_schematic`.
 
@@ -82,10 +91,9 @@ A tower 3 wide, 3 deep and 4 high, on placeholder goods: bones in at the intake 
 
 1. Which specific processes receive factory modules, at which progression stage, and do standalone recipes remain afterward?
 2. Which sides of other core machines take and give items? The millstone is the same on every side, takes only what it can mill and gives only its output. Chutes have an item handler, funnels have none. The other machines are unread.
-3. What does a busy factory cost the server beside the same work done by single machines?
-4. Where is each schematic found, bought or earned?
-5. Per factory, does casing variation use repeatable layers alone or controller-state rules?
-6. Blueprint library solution for 1.21.1 NeoForge (Patchouli index vs future mod).
+3. Where is each schematic found, bought or earned?
+4. Per factory, does casing variation use repeatable layers alone or controller-state rules?
+5. Blueprint library solution for 1.21.1 NeoForge (Patchouli index vs future mod).
 
 ## Sources
 
