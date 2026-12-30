@@ -6,7 +6,6 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 
 const VALID_KINDS = new Set(['router', 'spec', 'decision', 'reference', 'guide', 'proposal', 'lexicon', 'generated']);
 const VALID_STATUS = new Set(['active', 'draft']);
@@ -138,17 +137,7 @@ function everySessionLessons(root) {
   return fs.existsSync(p) ? [...fs.readFileSync(p, 'utf8').matchAll(/^@(knowledge\/lessons\/\S+\.md)\s*$/gm)].map((m) => m[1]) : [];
 }
 
-// Were they over the cap before this change already? Then it only warns: who found them so need not shorten them first.
-// Once a change has brought them under it, the next one that goes over fails. Not to be told from git: false.
-function lessonsWereOver(root) {
-  const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', windowsHide: true });
-  const base = process.env.GITHUB_ACTIONS ? 'HEAD^1' : git('merge-base', 'refs/remotes/origin/main', 'HEAD').stdout.trim();
-  if (!base) return false;
-  const sizes = everySessionLessons(root).map((f) => Number(git('cat-file', '-s', `${base}:${f}`).stdout) || 0);
-  return sizes.reduce((a, b) => a + b, 0) > EVERY_SESSION_KB * 1024;
-}
-
-function validateV2({ root, targets, legacyForbidden = [], wereOver = lessonsWereOver }) {
+function validateV2({ root, targets, legacyForbidden = [] }) {
   const errors = [];
   const warnings = [];
   const stats = { files: 0, dirs: 0, totalBytes: 0, coversMatched: 0, byKind: {} };
@@ -169,7 +158,7 @@ function validateV2({ root, targets, legacyForbidden = [], wereOver = lessonsWer
   const lessons = everySessionLessons(root).filter((f) => fs.existsSync(path.join(root, f)));
   const lessonsKb = lessons.reduce((sum, f) => sum + fs.statSync(path.join(root, f)).size, 0) / 1024;
   if (lessonsKb > EVERY_SESSION_KB) {
-    (wereOver(root) ? warnings : errors).push(`${lessons.map((f) => path.basename(f)).join(' + ')}: ${lessonsKb.toFixed(1)} KB together, over the ${EVERY_SESSION_KB} KB for lessons that every session loads (move one to the page of its area: knowledge/lessons/index.md)`);
+    errors.push(`${lessons.map((f) => path.basename(f)).join(' + ')}: ${lessonsKb.toFixed(1)} KB together, over the ${EVERY_SESSION_KB} KB for lessons that every session loads (move one to the page of its area: knowledge/lessons/index.md)`);
   }
 
   const parsed = new Map();

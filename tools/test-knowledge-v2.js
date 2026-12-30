@@ -54,45 +54,23 @@ function makeFixture() {
   return { dir, put, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
-test('unit: the lessons that every session loads share one cap: a warning while they were over it already, else an error', () => {
+test('unit: the lessons that every session loads share one cap', () => {
   const fx = makeFixture();
-  const git = (...a) => assert.equal(spawnSync('git', ['-C', fx.dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=none', ...a]).status, 0, a.join(' '));
-  const github = process.env.GITHUB_ACTIONS;
   try {
-    const look = () => {
-      const r = validateV2({ root: fx.dir, targets: ['knowledge/demo'] });
-      const about = (list) => list.filter((x) => /every session loads/.test(x)).length;
-      return [about(r.errors), about(r.warnings)];
-    };
-    const put = (a, b) => { fx.put('knowledge/lessons/a.md', 'x'.repeat(a * 1024)); fx.put('knowledge/lessons/b.md', 'x'.repeat(b * 1024)); };
+    const told = () => validateV2({ root: fx.dir, targets: ['knowledge/demo'] }).errors.filter((x) => /every session loads/.test(x));
+    const put = (name, kb) => fx.put(`knowledge/lessons/${name}.md`, 'x'.repeat(kb * 1024));
     fx.put('CLAUDE.md', '@AGENTS.md\n@knowledge/lessons/a.md\n@knowledge/lessons/b.md\n');
-    fx.put('knowledge/lessons/other.md', 'x'.repeat(90 * 1024)); // loads only when needed
-    delete process.env.GITHUB_ACTIONS;
-    put(14, 14);
-    assert.deepEqual(look(), [0, 0], 'just as much as they may');
-    put(15, 14);
-    assert.deepEqual(look(), [1, 0], 'no history to look at');
-    git('init', '-q', '-b', 'main');
-    const commit = () => { git('add', '-A'); git('commit', '-q', '-m', 'x'); };
-    commit();
-    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-    put(15, 15);
-    assert.deepEqual(look(), [0, 1], 'over it on main already');
-    put(10, 10);
-    commit();
-    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-    put(15, 14);
-    assert.deepEqual(look(), [1, 0], 'the planted fault: they were under it, and are over it now');
-    commit();
-    process.env.GITHUB_ACTIONS = 'true';
-    assert.deepEqual(look(), [1, 0], 'on GitHub the parent is the base');
-    put(16, 14);
-    commit();
-    assert.deepEqual(look(), [0, 1]);
-  } finally {
-    if (github === undefined) delete process.env.GITHUB_ACTIONS; else process.env.GITHUB_ACTIONS = github;
-    fx.cleanup();
-  }
+    put('a', 14);
+    put('b', 14);
+    put('other', 90); // loads only when needed
+    assert.deepEqual(told(), [], 'just as much as they may');
+    fx.put('knowledge/lessons/b.md', 'x'.repeat(14 * 1024 + 1));
+    assert.equal(told().length, 1, 'the planted fault: one byte more');
+    put('b', 1);
+    assert.deepEqual(told(), []);
+    fx.put('CLAUDE.md', '@knowledge/lessons/a.md\n@knowledge/lessons/b.md\n@knowledge/lessons/other.md\n');
+    assert.match(told().join(), /a\.md \+ b\.md \+ other\.md: 105\.0 KB/, 'a third file loaded into every session counts too');
+  } finally { fx.cleanup(); }
 });
 
 test('unit: clean fixture passes with 0 errors', () => {
