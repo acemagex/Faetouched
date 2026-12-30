@@ -11,7 +11,7 @@ What the knowledge refactor of 2026-12-20 changed or lost in the suite mods' pag
 
 **To answer:** the numbers run through the whole report. "Do all but 12 and 40" is enough, and the questions have letters. Every finding told in full has its proposed line in Appendix B.
 
-**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 55 corrected, 34 restored, 4 asked, 9 left for good with the reason, and 19 left for now, since other work is going on in their pages. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
+**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 55 corrected, 36 restored, 4 asked, 9 left for good with the reason, and 17 left for now, since other work is going on in their pages. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
 
 ## 1. The pages compared
 
@@ -115,7 +115,7 @@ More in Appendix A: 41 to 46 in full, 65 to 111 as a table of small ones.
 
 **17. How the Leshy holds a player.** You decided that the player rides the Leshy itself, and that their camera always turns with it. No page has either, and the prototype's page says the opposite ("The player does not ride the Leshy"), for a reason in EntityJS that nobody has answered. The traps are gone too: getting on something else, and logging out while held.<br>Old: archive/proposals/state-tree.md:76, :319. Today: nowhere (nearest: world/creatures/leshy-design.md:73); against it: prototypes/leshy-moves/README.md:58. **→ Put back, and correct the prototype's page.** **Done: left: the author chose an unseen seat on 2026-12-25, and the Leshy's page has it.**
 
-**18. Glyphs are not found in the world.** "Glyphs will not be discoverable in world, I will solve the acquisition method for them later." No page says it, and the roadmap speaks of dungeon finds beside "glyph acquisition", so loot is the obvious wrong guess.<br>Old: suite-cantrip.md:116, :383. Today: nowhere (nearest: gameplay/magic.md:63). **→ Put back.** **Done: left for now: waits with Cantrip's pages; the words are ready.**
+**18. Glyphs are not found in the world.** "Glyphs will not be discoverable in world, I will solve the acquisition method for them later." No page says it, and the roadmap speaks of dungeon finds beside "glyph acquisition", so loot is the obvious wrong guess.<br>Old: suite-cantrip.md:116, :383. Today: nowhere (nearest: gameplay/magic.md:63). **→ Put back.** **Done: restored (510).**
 
 **19. Tier 2 veins have no clock.** You chose a clock for the tiers above 2 only. Today's page says "higher-tier sequences may declare a clock", and tier 2 is the highest there is.<br>Old: suite-stint.md:974. Today: nowhere (nearest: stint/docs/veins.md:48). **→ Put back.** **Done: restored (508).**
 
@@ -237,7 +237,7 @@ About 4,300 statements, by the readers' rough counts: build orders and segment p
 
 **57. Cantrip: a break display has to empty itself.** When the break ends the meter empties without the usual step event, so a display that leaves out `on_end` stays full.<br>Old: cantrip/docs/api-sketch-0.4.md:252. Today: nowhere (nearest: cantrip/docs/data-formats-enemies.md:114). **→ Put back.** **Done: left for now: Cantrip's pages are being worked on; the words are ready.**
 
-**58. Cantrip: Apothic's extra hits would each count as a sword swing.** That is why its damage types are in the "not weapon hits" tag, and why a new mod's extra damage has to go there too.<br>Old: cantrip/docs/api-sketch-0.4.md:191. Today: nowhere (nearest: cantrip/docs/enemies-and-break.md:59). **→ Put back in the bridge page.** **Done: left for now: Cantrip's pages are being worked on; the words are ready.**
+**58. Cantrip: Apothic's extra hits would each count as a sword swing.** That is why its damage types are in the "not weapon hits" tag, and why a new mod's extra damage has to go there too.<br>Old: cantrip/docs/api-sketch-0.4.md:191. Today: nowhere (nearest: cantrip/docs/enemies-and-break.md:59). **→ Put back in the bridge page.** **Done: restored (510).**
 
 **59. Qualia: one unknown creature makes a whole look file fail.** So each optional mod's creatures need a file of their own. Today's list of what is checked leaves creatures out.<br>Old: qualia/docs/testing.md:198. Today: part only: qualia/docs/look-tints.md:49. **→ Put back.** **Done: restored (509).**
 
