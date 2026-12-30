@@ -11,6 +11,8 @@
 //   node tools/suite.js gradle <arguments>       any other Gradle run of suite/, such as :stint:test --tests '*Clock*'
 //                                                Every Gradle run of this tool takes one of the machine's build slots
 //                                                (tools/headless-slots.js) and waits for it; gradlew by hand does not.
+//                                                A run task (:trellis:runRing) starts a game client: it goes to a desktop
+//                                                that nobody sees, or with --visible it stays (tools/hidden-desktop.js).
 //                                                build and check read the source, the stamp and their own rules only once
 //                                                they hold it, and refuse if any of them changed before they were done
 //   node tools/suite.js mutants [--java <path>]  prove the rules bite: build a copy of suite/ with one deliberate
@@ -111,6 +113,7 @@ const { findJdk, parseManifest } = require('./fixes.js');
 const { mainFolder, refuseIfGameRunning } = require('./game-guard.js');
 const { withBuildSlot } = require('./headless-slots.js');
 const { inSlot, rulesWatch, movedReason } = require('./build-in-slot.js');
+const hidden = require('./hidden-desktop.js');
 const world = require('./suite-world.js');
 const { GAVE_UP } = require('./headless-slots.js');
 
@@ -576,7 +579,7 @@ function inRange(range, version) {
 
 // The version-range rule (B-144): a mod's range on each suite mod it declares is a range this tool reads, with a lower
 // bound, and the workspace's own version of that mod lies within it, so the jars built together load together. No
-// policy beyond that while the suite is 0.x (bounded ranges are the author's choice, not made).
+// policy beyond that while the suite is 0.x (the author, 2026-12-12: ranges get an upper bound before any release).
 function rangeProblems(depId, rangeText, workspaceVersion) {
   if (!rangeText) return [`mods.toml requires ${depId} with no versionRange`];
   const range = parseRange(rangeText);
@@ -986,6 +989,7 @@ function gradle(jdk, dir, args) {
 }
 
 function gradleCommand(opts) {
+  if (opts.args.some((a) => /^([\w:-]*:)?run[A-Z]\w*$/.test(a)) && hidden.again(opts.args)) return;
   gradle(findJdk(), path.join(ROOT, 'suite'), ['-PsourceTree=unstamped', ...compileJarArgs(), ...opts.args]);
 }
 

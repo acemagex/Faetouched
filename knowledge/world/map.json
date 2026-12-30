@@ -934,7 +934,7 @@
     "knowledge/gameplay/magic.md": {
       "id": "knowledge/gameplay/magic.md",
       "title": "Magic (Faetouched Pack Design)",
-      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.",
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-25",
@@ -2050,13 +2050,33 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/guides/testing/hidden-clients.md": {
+      "id": "knowledge/guides/testing/hidden-clients.md",
+      "title": "Hidden Test Clients",
+      "summary": "How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "tools/hidden-desktop.js",
+        "tools/hidden-desktop.cs",
+        "tools/test-hidden-desktop.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/how-much-is-tested.md",
+        "knowledge/guides/testing/while-the-author-plays.md",
+        "knowledge/guides/testing/whole-computer.md"
+      ]
+    },
     "knowledge/guides/testing/how-much-is-tested.md": {
       "id": "knowledge/guides/testing/how-much-is-tested.md",
       "title": "How Much Is Tested",
       "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/suite-world.js",
@@ -2149,7 +2169,7 @@
       "summary": "Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/game-pause.js"
@@ -2898,10 +2918,24 @@
       "depends_on": [],
       "relates_to": []
     },
+    "knowledge/technical/mods/content-and-qol/icarus.md": {
+      "id": "knowledge/technical/mods/content-and-qol/icarus.md",
+      "title": "Icarus",
+      "summary": "Wings worn in the Curios back slot; what its speed setting does, why the flight limits are off, and how flight starts beside Wall-Jump.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "minecraft/config/icarus.jsonc"
+      ],
+      "depends_on": [],
+      "relates_to": []
+    },
     "knowledge/technical/mods/content-and-qol/index.md": {
       "id": "knowledge/technical/mods/content-and-qol/index.md",
       "title": "Content & QoL Mods",
-      "summary": "Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).",
+      "summary": "Farming, decoration, structure-browsing, EMI extension, and machine VFX mods and wings (6 curated docs).",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-20",
@@ -4379,6 +4413,28 @@
         "knowledge/world/worldgen/fae-glades.md"
       ]
     },
+    "knowledge/world/worldgen/caves.md": {
+      "id": "knowledge/world/worldgen/caves.md",
+      "title": "Caves",
+      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json",
+        "minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json",
+        "minecraft/kubejs/data/faetouched/lithostitched/worldgen_modifier/cave_*.json",
+        "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/cave_zone/**"
+      ],
+      "depends_on": [
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ],
+      "relates_to": [
+        "knowledge/world/worldgen/tuning-ladder.md",
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ]
+    },
     "knowledge/world/worldgen/dimensions.md": {
       "id": "knowledge/world/worldgen/dimensions.md",
       "title": "Dimensions",
@@ -4422,10 +4478,10 @@
     "knowledge/world/worldgen/index.md": {
       "id": "knowledge/world/worldgen/index.md",
       "title": "Worldgen",
-      "summary": "Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.",
+      "summary": "Overworld biome pipeline, 274 Lithostitched injectors, caves, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],

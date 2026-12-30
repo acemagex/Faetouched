@@ -147,6 +147,18 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
+      "id": "caves",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Caves",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/caves.md",
+      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
+    },
+    {
       "id": "tuning-ladder",
       "category": "world",
       "date": "2026-12-30",
@@ -252,7 +264,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
     },
     {
       "id": "leaning-trees-drawn",
