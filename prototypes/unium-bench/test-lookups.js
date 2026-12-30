@@ -1,7 +1,7 @@
 // Tests of lookups.js on small hand-made traces. Run: node prototypes/unium-bench/test-lookups.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('../../tools/temp.js');
 const path = require('path');
 const { load, analyse } = require('./lookups.js');
 const SMALL = 1 << 14;
@@ -13,7 +13,7 @@ const OPTS = { center: 0, radius: 384, margin: 256, all: false };
 
 // rows: { x, y, z, start, end, nanos, source, sampler, thread, step, answer }
 function trace(rows) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lookups-'));
+  const dir = tempDir('lookups-');
   const b = Buffer.alloc(rows.length * 44);
   rows.forEach((r, i) => {
     [r.x, r.y, r.z, r.start, r.end, r.nanos || 1000, r.source || 1, r.root || 9, r.sampler || 1].forEach((v, k) => b.writeInt32LE(v, i * 44 + 4 * k));
@@ -119,7 +119,7 @@ test('a lookup the machine interrupted counts at most 1 ms in the capped time', 
 });
 
 test('a trace whose size does not match its record count is refused', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lookups-'));
+  const dir = tempDir('lookups-');
   fs.writeFileSync(path.join(dir, 'trace.bin'), Buffer.alloc(43));
   fs.writeFileSync(path.join(dir, 'trace.json'), JSON.stringify({ recordBytes: 44, records: 1, steps: STEPS }));
   assert.throws(() => load(dir), /trace.bin is 43 bytes/);

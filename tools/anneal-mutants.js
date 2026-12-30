@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Anneal's rule mutants: proves that the plain tests catch each rule of the heat, the blows and the data readers that could
-// break silently. One copy of suite/ in the temporary folder takes each mutant in turn: one replacement, which must occur
+// break silently. One copy of suite/ in local/temp takes each mutant in turn: one replacement, which must occur
 // exactly once, a run of Anneal's tests alone, which must fail in the test class the mutant names, and the file put back.
 // The clean copy runs first and must pass.
 //
@@ -9,7 +9,7 @@
 // About 15 s a mutant on this machine, after the first build of the copy.
 
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
@@ -322,7 +322,7 @@ function main() {
   const stale = MUTANTS.filter((m) => fs.readFileSync(path.join(ROOT, 'suite', m.file), 'utf8').split(m.from).length !== 2);
   if (stale.length) throw new Error(`anneal-mutants: the text to replace is not in its file exactly once:\n${stale.map((m) => `  ${m.name} (${m.file})`).join('\n')}`);
   const jdk = findJdk(opts.java);
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'anneal-mutants-'));
+  const base = tempDir('anneal-mutants-');
   const dir = path.join(base, 'suite');
   let missed = 0;
   try {

@@ -4,11 +4,11 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'spare-watch-test-'));
+const tmp = tempDir('spare-watch-test-');
 process.env.FAETOUCHED_MODS_GUARD_DIR = tmp;
 // The block tests work on a fake Claude-Data folder, and any watcher a test starts by mistake
 // watches ping.exe, never claude.exe.
@@ -160,6 +160,8 @@ const waitFor = (re, ms) => new Promise((resolve, reject) => {
   }
   console.log(`test-spare-watch: ${passed} passed`);
 })().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => {
-  // A killed watcher's listener can hold the folder for up to 30 s: leave it to the temp cleanup then.
-  setTimeout(() => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* still in use */ } }, 300);
+  // A killed watcher's listener can hold the folder for up to 30 s, and nobody else empties local/temp.
+  const until = Date.now() + 40000;
+  const away = () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { if (Date.now() < until) setTimeout(away, 500); else console.error(`note: could not remove ${tmp}: ${e.message}`); } };
+  setTimeout(away, 300);
 });
