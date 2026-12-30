@@ -6,6 +6,7 @@ import dev.acemagex.cantrip.api.item.StaffItem;
 import dev.acemagex.cantrip.engine.Loadout;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.StaffData;
+import dev.acemagex.cantrip.station.StationEntity;
 import dev.acemagex.heddle.api.PropModel;
 import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.helve.api.Part;
@@ -15,10 +16,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,6 +51,8 @@ public final class StandEntity extends WorkshopEntity {
     private final StandHands hands = new StandHands(this);
     /** Never changed once it lies here: another takes its place. What is seen of it is told apart by that. */
     private ItemStack staff = ItemStack.EMPTY;
+    /** What lay beside the staff in a workstation that this stand took the place of, until somebody takes it. */
+    private List<ItemStack> remains = List.of();
 
     public StandEntity(final BlockPos pos, final BlockState state) {
         super(Workshop.STAND.get(), pos, state);
@@ -70,7 +76,26 @@ public final class StandEntity extends WorkshopEntity {
     /** Another staff, or none: what was here is the caller's to give away. */
     public void lay(final ItemStack next) {
         staff = next;
-        show(part -> !part.equals(StandShape.TURN));
+        show(part -> !part.equals(StandShape.TURN) && !part.equals(StandShape.REMAINS));
+    }
+
+    public List<ItemStack> remains() {
+        return remains;
+    }
+
+    /** All of that, which is the caller's to give away. */
+    List<ItemStack> gather() {
+        final List<ItemStack> was = remains;
+        remains = List.of();
+        show(StandShape.REMAINS::equals);
+        return was;
+    }
+
+    /** What lay in a workstation, place by place: its first staff stands here now. */
+    private void takeOver(final List<ItemStack> lay) {
+        final ItemStack first = lay.stream().filter(StandEntity::isStaff).findFirst().orElse(ItemStack.EMPTY);
+        staff = first;
+        remains = lay.stream().filter(s -> !s.isEmpty() && s != first).toList();
     }
 
     /** The same staff with something else on one of its faces. */
@@ -88,9 +113,10 @@ public final class StandEntity extends WorkshopEntity {
 
     @Override
     protected List<ItemStack> fall() {
-        final ItemStack was = staff;
+        final List<ItemStack> was = Stream.concat(Stream.of(staff), remains.stream()).filter(s -> !s.isEmpty()).toList();
         staff = ItemStack.EMPTY;
-        return was.isEmpty() ? List.of() : List.of(was);
+        remains = List.of();
+        return was;
     }
 
     // ---- its parts -----------------------------------------------------------------------------------------------------------
@@ -121,6 +147,10 @@ public final class StandEntity extends WorkshopEntity {
                 .posed(new PropPose(StandShape.staff(), new Vector3f(0, StandShape.yaw(front()), StandShape.STAFF_ROLL), StandShape.STAFF_SCALE, MIDDLE));
         final List<Part> out = new ArrayList<>();
         out.add(staff.isEmpty() ? shaft : shaft.showing(new PropModel.Item(staff)));
+        if (!remains.isEmpty()) {
+            final AABB box = StandShape.remains();
+            out.add(part(StandShape.REMAINS, box).showing(new PropModel.Item(remains.getFirst())).posed(new PropPose(box.getCenter(), new Vector3f(90, 0, 0), StandShape.REMAINS_SCALE, MIDDLE)));
+        }
         if (staff.isEmpty()) return out;
         out.add(part(StandShape.TURN, StandShape.ring()).showing(new PropModel.Model(Cantrip.id("heddle_prop/turning_ring"))).posed(new PropPose(new Vec3(0, StandShape.TOP, 0), new Vector3f(), 1, new Vec3(0.5, 0, 0.5))));
         if (!readable) return out;
@@ -172,12 +202,18 @@ public final class StandEntity extends WorkshopEntity {
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!staff.isEmpty()) tag.put("staff", staff.save(registries));
+        if (remains.isEmpty()) return;
+        final ListTag all = new ListTag();
+        remains.forEach(s -> all.add(s.save(registries)));
+        tag.put("remains", all);
     }
 
     @Override
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         staff = ItemStack.parseOptional(registries, tag.getCompound("staff"));
+        remains = tag.getList("remains", Tag.TAG_COMPOUND).stream().flatMap(t -> ItemStack.parse(registries, t).stream()).toList();
+        if (tag.contains("Items")) takeOver(StationEntity.saved(tag, registries));             // it was saved as a workstation
         if (level != null && !level.isClientSide()) show(part -> true);                      // written over where it stands, by a command
     }
 }

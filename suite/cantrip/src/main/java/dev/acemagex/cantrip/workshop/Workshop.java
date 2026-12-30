@@ -37,6 +37,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /** The staff workshop: blocks worked by hand in the world, one for each job. What a pack's {@link WorkshopBlock}s do. */
 public final class Workshop {
@@ -68,6 +69,7 @@ public final class Workshop {
             test("test_cutting_block", CuttingBlock::new);
             test("test_attuning_stone", AttuningBlock::new);
             test("test_reading_stand", ReadingBlock::new);
+            modBus.addListener(RegisterEvent.class, e -> { if (e.getRegistryKey().equals(Registries.BLOCK)) StaffStandBlock.takesOver(Cantrip.id("test_old_station"), Cantrip.id("test_staff_stand")); });
             TEST_BLOCKS.register(modBus);
             TEST_ITEMS.register(modBus);
         }

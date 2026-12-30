@@ -1,11 +1,14 @@
 package dev.acemagex.cantrip.station;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,6 +31,13 @@ public final class StationEntity extends BlockEntity {
 
     public SimpleContainer stacks() {
         return stacks;
+    }
+
+    /** What lay in one when it was saved, place by place, for the stand that takes its place. */
+    public static List<ItemStack> saved(final CompoundTag tag, final HolderLookup.Provider registries) {
+        final NonNullList<ItemStack> out = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, out, registries);
+        return out;
     }
 
     void drop(final Level level) {

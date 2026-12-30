@@ -190,7 +190,9 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 
 ## Changing Over
 
-The four are **new blocks beside the old station**, which keeps working until everything it does has a new home. Then the old block becomes a stand. A second staff or raw gems left in it stay inside, and go to the first player who clicks it, or drop when it is broken. Dropping them on their own could destroy a staff while nobody is near.
+The four are **new blocks beside the old station**, which stays until the author has played the workshop and says that it may go.
+
+**The change is built and switched off:** `OLD_STATION_GOES` in `minecraft/kubejs/startup_scripts/faetouched_cantrip.js`. Switched on, every old station in a world or a chest is a [staff stand](../../../suite/cantrip/docs/workshop.md#a-workstation-that-is-given-up). Its staff stands there. A second staff and raw gems lie at its foot, go to the first player who clicks them, and drop when it is broken: dropped on their own, a staff could be lost while nobody is near. It can't be taken back, so the world is backed up first. The recipe, the recipe viewer's page and `/cantrip test station` go by themselves; C3's step at the old screen has to be rewritten for the workshop.
 
 The blocks' slots and their single "may I touch this" check follow the [station contract](../suite-roadmap/station-contract.md) proposed for all our stations.
 

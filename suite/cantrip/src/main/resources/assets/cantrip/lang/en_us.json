@@ -123,6 +123,7 @@
   "cantrip.workshop.take": "Click to take it",
   "cantrip.workshop.trade": "Click to trade it for the one in your hand",
   "cantrip.workshop.turn": "Click to turn the staff",
+  "cantrip.workshop.remains": "Left in the old station. Click to take it",
   "cantrip.workshop.yours": "%s (yours)",
   "cantrip.workshop.no_wood": "No wood",
   "cantrip.workshop.no_frame": "No frame",

@@ -184,7 +184,7 @@ final class StationRows {
         return found;
     }
 
-    private static ItemStack raw(final int count) {
+    static ItemStack raw(final int count) {
         final ItemStack s = new ItemStack(Items.AMETHYST_SHARD, count);
         s.set(DataComponents.CUSTOM_NAME, Component.literal("flawed"));                      // what another mod might have put on it
         return s;

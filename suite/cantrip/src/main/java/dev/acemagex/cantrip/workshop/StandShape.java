@@ -12,6 +12,7 @@ final class StandShape {
     static final String HEAD = "head";
     static final String GRIP = "grip";
     static final String TURN = "turn";
+    static final String REMAINS = "remains";
     private static final String FACE = "face_";
 
     /** The top of the block itself. */
@@ -22,6 +23,7 @@ final class StandShape {
     static final double HALF = STAFF_SCALE * Math.sqrt(2) / 2;
     static final double TIP = TOP + 2 * HALF;
     static final float GEM_SCALE = 0.3F;
+    static final float REMAINS_SCALE = 0.35F;
 
     private static final double THIN = 0.1;
     private static final double GRIP_TOP = TOP + 0.7;
@@ -72,6 +74,11 @@ final class StandShape {
 
     static AABB ring() {
         return column(RING, TOP, RING_TOP);
+    }
+
+    /** On one corner of the block, over the ring, whichever way the staff is turned. */
+    static AABB remains() {
+        return AABB.ofSize(new Vec3(0.33, RING_TOP + 0.06, 0.33), 0.3, 0.1, 0.3);
     }
 
     static Vec3 staff() {
