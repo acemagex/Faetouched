@@ -49,7 +49,7 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
 
 ## Flax by Hand (Built)
 
-Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stations (it needs 0.8.0). Every number is a line of a file in `minecraft/kubejs/data/faetouched/handandhearth/`; test `TX1` plays the whole chain.
+Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stations (it needs 0.8.0). Every number is a line of a file in `minecraft/kubejs/data/faetouched/handandhearth/`; test `TX1` plays the chain up to the cloth, and `TX2` the bleaching.
 
 | Step | Station | What the player does | What decides |
 |---|---|---|---|
@@ -59,9 +59,12 @@ Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stati
 | Hackling | Hackle | Pulls the stalks through the teeth | Two long fibres, then one tow. Half combed (6 pulls) is plain at most, 12 keep the quality |
 | Spinning | Spinning wheel | Turns the wheel | **Grain** by when it is taken off: coarse, plain, fine, snapped. Tow makes coarse thread alone |
 | Weaving | Create deployer and press | A warp thread and three more | The weakest thread counts, for grade, quality and grain |
+| Bleaching | The ground | Lays up to 8 linens out, and lifts them with shears | 5 minutes with glimmermist over them, open sky and daylight turn **colour** from raw to white. The rest stays as it was |
 
 - **Eight layers** of any fibre make a heap on the ground, lifted with shears.
 - **Flax itself** is Supplementaries' wild flax and its seeds. The plant sets no grade yet: retting alone does.
+- **Glimmermist rises,** so it leaves an open meadow. Clear glass holds it in and lets the sky through.
+- **Colour** is a third scale on the one linen item (`textile_colour`), where the vat's dyes can follow.
 - **Rotten stalks** are what a fouled or broken batch leaves. Three make one bone meal.
 
 ## Thread, Weaving & Finishing
@@ -70,7 +73,7 @@ Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stati
 - **Weaving:** **Warp and weft** via Create sequenced assembly, plus a **Jacquard loom** multiblock whose rune cards select patterns — **every pattern applies with every thread type to every fabric type**.
 - **Finishing & magical colour:**
   - **Fulling mill:** Dedicated animated MBD2 multiblock.
-  - **Grass bleaching (settled 2026-12-20):** **Linen and wool cloth** laid out under **glimmermist + sky/day** bleaches in place while **preserving its Qualia (`grade` / `quality`)** — implemented in [Effluvia](suite-roadmap/effluvia.md) / [Hand and Hearth](suite-roadmap/hand-and-hearth.md) separately from live gas rule `R24` (which needs chlorine and skips block entities; see [Gases Reactions](gases/reactions.md)).
+  - **Grass bleaching (settled 2026-12-20):** **Linen and wool cloth** laid out under **glimmermist + sky/day** bleaches in place while **preserving its Qualia (`grade` / `quality`)**. Linen is [built](#flax-by-hand-built) as a Hand and Hearth station; wool cloth follows with wool. It stands apart from live gas rule `R24` (which needs chlorine and skips block entities; see [Gases Reactions](gases/reactions.md)).
   - **Magical woad vat:** The sole dye system — specific fluid mixtures yield magical dyes restricted to pack textiles. On equipment/linings ([Haft and Helm](suite-roadmap/haft-and-helm.md)) dyes grant real gameplay effects; on placed cloth blocks they trigger dynamic visuals (animated texture overlays or sparkle particles).
 
 ### Explicit Author Cuts (2026-11-29)

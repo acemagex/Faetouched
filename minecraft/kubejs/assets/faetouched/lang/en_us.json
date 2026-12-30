@@ -249,5 +249,14 @@
   "quale.faetouched.textile_grain": "Thread",
   "quale.faetouched.textile_grain.coarse": "coarse",
   "quale.faetouched.textile_grain.plain": "plain",
-  "quale.faetouched.textile_grain.fine": "fine"
+  "quale.faetouched.textile_grain.fine": "fine",
+  "block.faetouched.linen_laid_out": "Linen Laid Out",
+  "handandhearth.stage.faetouched.bleaching_linen.raw": "Bleaching",
+  "handandhearth.stage.faetouched.bleaching_linen.white": "White",
+  "handandhearth.measure.glimmermist": "Glimmermist",
+  "handandhearth.measure.open_sky": "Open sky",
+  "handandhearth.measure.daylight": "Daylight",
+  "quale.faetouched.textile_colour": "Colour",
+  "quale.faetouched.textile_colour.raw": "raw",
+  "quale.faetouched.textile_colour.white": "white"
 }

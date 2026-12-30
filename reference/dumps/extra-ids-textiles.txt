@@ -1,4 +1,4 @@
-# Textiles, registered by minecraft/kubejs/startup_scripts/faetouched_textiles.js: items, then the stations (blocks; all but flax_heap are items too)
+# Textiles, registered by minecraft/kubejs/startup_scripts/faetouched_textiles.js: items, then the stations (blocks; all but flax_heap and linen_laid_out are items too)
 faetouched:retted_flax
 faetouched:rotten_stalks
 faetouched:scutched_flax
@@ -13,7 +13,9 @@ faetouched:scutching_board
 faetouched:hackle
 faetouched:spinning_wheel
 faetouched:flax_heap
+faetouched:linen_laid_out
 # Its quales, IDs by file name (minecraft/kubejs/data/faetouched/qualia/quale/textile_*.json): data that Qualia loads, held by no registry
 faetouched:textile_grade
 faetouched:textile_quality
 faetouched:textile_grain
+faetouched:textile_colour

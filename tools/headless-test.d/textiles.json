@@ -2,6 +2,7 @@
   "ignoreIds": {
     "faetouched:textile_grade": "a quale (kubejs/data/faetouched/qualia/quale/textile_grade.json), named by the stations' process files and by a carry file. No registry holds one; TX1 reads it on every product",
     "faetouched:textile_quality": "as faetouched:textile_grade",
-    "faetouched:textile_grain": "as faetouched:textile_grade"
+    "faetouched:textile_grain": "as faetouched:textile_grade",
+    "faetouched:textile_colour": "as faetouched:textile_grade; TX2 reads it"
   }
 }

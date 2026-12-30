@@ -46,5 +46,9 @@ if (Platform.isLoaded('handandhearth')) {
       event.create('faetouched:flax_heap', 'handandhearth:stack').heap().tool('#c:tools/shear')
         .hardness(0.5).grassSoundType()
     })
+    make('linen laid out', function () {
+      event.create('faetouched:linen_laid_out', 'handandhearth:stack').heap().tool('#c:tools/shear')
+        .hardness(0.5).woolSoundType()
+    })
   })
 }
