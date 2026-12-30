@@ -150,11 +150,29 @@
    "#8fc4b8",
    "#e2fff2"
   ],
-  "ward_token_zombie": [
-   "#1e3a1a",
-   "#3c6e30",
-   "#6aa84f",
-   "#b6e39a"
+  "ward_token_undead": [
+   "#2b3134",
+   "#5a6a66",
+   "#93a89a",
+   "#dfe9d8"
+  ],
+  "ward_token_spiders": [
+   "#1d1014",
+   "#4a1f2a",
+   "#8c2f3c",
+   "#e0705c"
+  ],
+  "ward_token_creepers": [
+   "#123312",
+   "#2f7a2c",
+   "#5cc04f",
+   "#c4f5b0"
+  ],
+  "ward_token_endermen": [
+   "#140c22",
+   "#3b2266",
+   "#7a49b8",
+   "#e0b3ff"
   ],
   "cantrip_staff": [
    "#2e1e10",
@@ -993,9 +1011,24 @@
    "palette": "ward"
   },
   {
-   "id": "faetouched:item/ward_token_zombie",
+   "id": "faetouched:item/ward_token_undead",
    "template": "gem",
-   "palette": "ward_token_zombie"
+   "palette": "ward_token_undead"
+  },
+  {
+   "id": "faetouched:item/ward_token_spiders",
+   "template": "gem",
+   "palette": "ward_token_spiders"
+  },
+  {
+   "id": "faetouched:item/ward_token_creepers",
+   "template": "gem",
+   "palette": "ward_token_creepers"
+  },
+  {
+   "id": "faetouched:item/ward_token_endermen",
+   "template": "gem",
+   "palette": "ward_token_endermen"
   },
   {
    "id": "faetouched:item/haft_on/rivets",

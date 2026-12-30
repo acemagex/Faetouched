@@ -8,10 +8,10 @@ cmd gamerule doMobSpawning false
 cmd time set 6000
 cmd weather clear
 cmd kill @e[type=!minecraft:player]
-cmd tp @s 60.5 -60 3.5 180 28
+cmd tp @s 100.5 -60 3.5 180 28
 settle 60
 cmd item replace entity @s weapon.mainhand with faetouched:ward
-cmd item replace entity @s hotbar.1 with faetouched:ward_token_zombie
+cmd item replace entity @s hotbar.1 with faetouched:ward_token_undead
 sleep 2
 # placed by hand
 press 302
@@ -22,7 +22,7 @@ look 180 20
 sleep 1
 shot 1-placed
 # the key held for a second and a half imprints once
-cmd item replace entity @s weapon.mainhand with faetouched:ward_token_zombie
+cmd item replace entity @s weapon.mainhand with faetouched:ward_token_undead
 sleep 1
 press 302
 wait 30
@@ -44,7 +44,7 @@ cmd tp @s 0.5 -60 0.5 180 10
 wait 30
 shot 4-left
 sleep 4
-cmd tp @s 60.5 -60 10.5 180 10
+cmd tp @s 100.5 -60 10.5 180 10
 wait 30
 shot 5-entered
 # a minute of night, midway between the ward and the circle without one
@@ -64,8 +64,8 @@ sleep 60
 cmd gamerule doMobSpawning false
 # taken off
 cmd time set 6000
-cmd tp @s 60.5 -60 3.5 180 20
-cmd item replace entity @s weapon.mainhand with faetouched:ward_token_zombie
+cmd tp @s 100.5 -60 3.5 180 20
+cmd item replace entity @s weapon.mainhand with faetouched:ward_token_undead
 sleep 5
 press 302
 wait 2

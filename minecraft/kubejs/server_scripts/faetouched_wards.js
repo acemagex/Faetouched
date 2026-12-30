@@ -6,7 +6,7 @@
 //
 // Where it is kept:
 //   - a ward's imprints: in its block entity (the names of its tokens, joined by commas). That is what counts;
-//   - the list of all imprinted wards: server.persistentData, one text for each dimension, "x y z zombie,creeper;x y z ...".
+//   - the list of all imprinted wards: server.persistentData, one text for each dimension, "x y z undead,spiders;x y z ...".
 //     It is there so that a spawn needs no block entity but the one that refuses it. A ward compares its line with its
 //     imprints on its first tick after loading and every 5 seconds, so one that a machine or a command put there is listed
 //     as well. One whose block is gone leaves the list when it would refuse a spawn, or when a player is in its reach;
@@ -132,9 +132,20 @@ function wardAgainst(level, kind, x, z) {
   return null
 }
 
+// One spider in a hundred is given a skeleton to carry. The game asks about the skeleton first and sets it on the spider all
+// the same: refused, it never comes into the world, and the spider waits for it to steer and stands still for good. So those
+// refused get off whatever they sit on, at the end of the tick.
+var WARD_REFUSED = []
 EntityEvents.checkSpawn(function (e) {
   if (String(e.getType()) != 'NATURAL') return
-  if (wardAgainst(e.level, String(e.entity.type), e.x, e.z) != null) e.cancel()
+  if (wardAgainst(e.level, String(e.entity.type), e.x, e.z) == null) return
+  WARD_REFUSED.push(e.entity)
+  e.cancel()
+})
+ServerEvents.tick(function (e) {
+  if (WARD_REFUSED.length == 0) return
+  WARD_REFUSED.forEach(function (one) { if (one.isPassenger()) one.stopRiding() })
+  WARD_REFUSED = []
 })
 
 // --- The ward's own data ---

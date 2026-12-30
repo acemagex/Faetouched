@@ -2,7 +2,14 @@
 # minecraft/kubejs/data/faetouched/wards.json; textures by tools/placeholder-art.mjs. A new token adds its two lines here.
 faetouched:ward
 faetouched:block/ward
-faetouched:ward_token_zombie
-faetouched:item/ward_token_zombie
-# Vanilla 1.21.1 client jar, data/minecraft/tags/entity_type/skeletons.json (test W1).
-minecraft:skeletons
+faetouched:ward_token_undead
+faetouched:item/ward_token_undead
+faetouched:ward_token_spiders
+faetouched:item/ward_token_spiders
+faetouched:ward_token_creepers
+faetouched:item/ward_token_creepers
+faetouched:ward_token_endermen
+faetouched:item/ward_token_endermen
+# Vanilla 1.21.1 client jar, data/minecraft/tags/entity_type/undead.json: it names the tags skeletons and zombies, the
+# wither and the phantom.
+minecraft:undead
