@@ -58,6 +58,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -96,6 +97,8 @@ public final class Lock {
     private final Map<UUID, Guarded> where = new HashMap<>();
     private final Map<UUID, Dig> digs = new HashMap<>();
     private final Map<UUID, Integer> heard = new HashMap<>();
+    /** What their own games are told, to show its edge. */
+    final GuardNet news = new GuardNet();
 
     public Lock(final Minds minds) {
         this.minds = minds;
@@ -118,6 +121,7 @@ public final class Lock {
     }
 
     public void register(final IEventBus mod, final IEventBus bus) {
+        mod.addListener(RegisterPayloadHandlersEvent.class, GuardNet::register);
         mod.addListener(RegisterHeddleEvent.class, e -> e.touchGuard(ResourceLocation.fromNamespaceAndPath("instinct", "guardian"), Lock::judge));
         // Heddle has judged by now, and told them why
         bus.addListener(EventPriority.LOWEST, true, BlockEvent.BreakEvent.class, e -> {
@@ -154,11 +158,13 @@ public final class Lock {
             if (of(e.getEntity()) != null) e.setCanceled(true);
         });
         bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> forget(e.getEntity().getUUID()));
+        bus.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> news.forget(e.getEntity().getUUID()));
         bus.addListener(ServerTickEvent.Post.class, e -> tick(e.getServer()));
         bus.addListener(ServerStoppedEvent.class, e -> {
             where.clear();
             digs.clear();
             heard.clear();
+            news.clear();
         });
     }
 
@@ -328,6 +334,7 @@ public final class Lock {
 
     private void look(final ServerPlayer p) {
         final Guardians here = Guardians.of(p.serverLevel());
+        news.look(p, here);
         final Guarded was = where.get(p.getUUID());
         if (was == null && here.none()) return;
         final boolean still = was != null && here.by(was.guardian) == was && was.keeps(p.position());
@@ -353,6 +360,7 @@ public final class Lock {
         where.remove(player);
         digs.remove(player);
         heard.remove(player);
+        news.forget(player);
     }
 
     // ---- the beginning and the end ----
