@@ -10,6 +10,7 @@ import dev.acemagex.anneal.piece.PieceItem;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.Cues;
+import dev.acemagex.heddle.api.BodySize;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -90,8 +91,9 @@ public final class AnnealClient {
         for (final InteractionHand hand : InteractionHand.values()) {
             final Optional<Reading> r = Reading.inAir(AnnealData.client(), player.getItemInHand(hand), mc.level.getGameTime());
             final Vec3 look = player.getLookAngle();
-            final Vec3 at = player.getEyePosition().add(look.scale(0.8)).add(0, -0.35, 0);
-            SEEN[hand.ordinal()] = Cues.tick(mc.level, at, r, SEEN[hand.ordinal()]);
+            final double size = BodySize.length(BodySize.of(player));
+            final Vec3 at = player.getEyePosition().add(look.scale(0.8 * size)).add(0, -0.35 * size, 0);
+            SEEN[hand.ordinal()] = Cues.tick(mc.level, at, size, r, SEEN[hand.ordinal()]);
         }
     }
 

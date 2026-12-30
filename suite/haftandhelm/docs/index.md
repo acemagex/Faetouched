@@ -1,6 +1,6 @@
 ---
 title: "Haft and Helm Documentation"
-summary: "Standalone technical documentation for Haft and Helm (0.5.1): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand."
+summary: "Standalone technical documentation for Haft and Helm (0.5.2): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand."
 kind: router
 status: active
 updated: 2026-12-30
@@ -9,9 +9,9 @@ covers:
   - suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java
 ---
 
-# Haft and Helm (`0.5.1`)
+# Haft and Helm (`0.5.2`)
 
-Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. A standalone NeoForge 1.21.1 mod (`haftandhelm`, `dev.acemagex.haftandhelm`, MIT) that needs Heddle `>= 0.24.0` on both sides.
+Tools and armour made of parts, where each part wears in its own visible way and is mended rather than replaced. A standalone NeoForge 1.21.1 mod (`haftandhelm`, `dev.acemagex.haftandhelm`, MIT) that needs Heddle `>= 0.30` on both sides.
 
 The mod supplies an item class for tools and one for armour, a mending bench's block class, the wear and its rules. A pack registers the items and the bench, and writes their parts, symptoms, mends, causes, pieces, traits and builds as data. Wear does not show on a body.
 
