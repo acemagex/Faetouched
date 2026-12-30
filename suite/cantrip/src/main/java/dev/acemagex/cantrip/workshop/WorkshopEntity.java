@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -41,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
  * What stands behind each block of the workshop: its parts, which are Helve's, are in the world while it is loaded, and one door asks
  * whether a player may touch it. What lies on it is told to clients by its parts alone.
  */
-public abstract class WorkshopEntity extends BlockEntity {
+public abstract class WorkshopEntity extends BlockEntity implements Clearable {
 
     private static final ResourceLocation ASKER = Cantrip.id("workshop");
 
@@ -91,6 +92,21 @@ public abstract class WorkshopEntity extends BlockEntity {
         there.clear();
         parts.forEach(p -> there.add(p.key()));
         handle = HelveApi.surfaces().put(server(), new SurfaceId(kind(), worldPosition), origin(), parts, hands());
+    }
+
+    /** A command that puts another block here, or moves this one, empties it first: without this, a moved staff would be there twice. */
+    @Override
+    public final void clearContent() {
+        fall();
+        show(part -> true);
+    }
+
+    /** Its parts turn with the block, whoever turns it. */
+    @Override
+    public void setBlockState(final BlockState state) {
+        final Direction was = front();
+        super.setBlockState(state);
+        if (handle != null && front() != was) show(part -> false);
     }
 
     @Override

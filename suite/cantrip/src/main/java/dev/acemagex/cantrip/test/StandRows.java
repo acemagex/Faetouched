@@ -20,6 +20,8 @@ import dev.acemagex.heddle.api.InputClaim;
 import dev.acemagex.heddle.api.InputClaimRequest;
 import dev.acemagex.heddle.api.InputClaims;
 import dev.acemagex.heddle.api.PickButton;
+import dev.acemagex.heddle.api.RegisterHeddleEvent;
+import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.helve.api.SurfaceId;
@@ -41,6 +43,7 @@ import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -51,11 +54,21 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import org.jetbrains.annotations.Nullable;
 
 /** The staff stand on a real server: what hands do there, what it keeps, whom it lets, and what it says. */
-final class StandRows {
+public final class StandRows {
+
+    /** The place that somebody guards, as a claim would, for the row about that. */
+    @Nullable
+    private static BlockPos guarded;
 
     private StandRows() {
+    }
+
+    public static void registerHeddle(final RegisterHeddleEvent e) {
+        e.touchGuard(Cantrip.id("test_guard"), q -> q.pos().equals(guarded) ? Verdict.no(Component.literal("guarded")) : Verdict.yes());
     }
 
     static void add(final Map<String, Consumer<Row>> rows) {
@@ -153,6 +166,13 @@ final class StandRows {
             r.equal(2L, staves(p) + staves(other) + (stand.staff().isEmpty() ? 0 : 1), "the staves there are");
             hold(p, new ItemStack(Items.STICK));
             r.check(!press(stand, p, "shaft").yes(), "a stick does something at a stand");
+
+            hold(other, ItemStack.EMPTY);
+            press(stand, other, "shaft");
+            other.setShiftKeyDown(true);
+            click(r, other, at);
+            other.setShiftKeyDown(false);
+            r.check(other.getMainHandItem().isEmpty() && !stand.staff().isEmpty(), "one who sneaks can't set a staff down");
         });
     }
 
@@ -276,6 +296,20 @@ final class StandRows {
             r.equal(Optional.of(slice("s1")), spell(ground.getFirst().getItem(), 0), "the staff on the ground");
             ground.forEach(net.minecraft.world.entity.Entity::discard);
             r.check(HelveApi.surfaces().get(r.level, new SurfaceId(Cantrip.id("staff_stand"), at)).isEmpty(), "its parts are there still");
+
+            final StandEntity moved = at(r, place(r, 0, 2));
+            hold(p, staff(data("s1")));
+            click(r, p, at);
+            Clearable.tryClear(moved);
+            r.level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+            r.equal(0, fallen(r, at).size(), "things on the ground when a command moves it, staff and all");
+
+            final ServerPlayer machine = FakePlayerFactory.getMinecraft(r.level);
+            final StandEntity bare = at(r, place(r, 0, 2));
+            hold(machine, staff(data("s1")));
+            click(r, machine, at);
+            r.check(bare.staff().isEmpty(), "a machine sets a staff on a stand");
+            hold(machine, ItemStack.EMPTY);
         });
     }
 
@@ -306,6 +340,12 @@ final class StandRows {
             } finally {
                 border.setCenter(x, z);
                 border.setSize(size);
+            }
+            guarded = pos[0];
+            try {
+                for (final String part : List.of("shaft", "grip", "face_0", "turn")) r.check(!press(stand, p, part).yes(), "its " + part + " can be worked where somebody guards the land");
+            } finally {
+                guarded = null;
             }
             r.equal(Optional.of(slice("s1")), spell(stand.staff(), 0), "the staff nobody could touch");
             r.check(press(stand, p, "shaft").yes(), "a staff can't be taken where it is allowed");
@@ -372,7 +412,7 @@ final class StandRows {
             final StandEntity stand = at(r, pos[0]);
             hold(p, staff(data("s1+l1")));
             click(r, p, pos[0]);
-            r.check(!says(stand, p, "face_0").contains("cantrip.workshop.than_"), "one staff alone is compared with something");
+            r.check(!says(stand, p, "face_0").contains("workshop.than_"), "one staff alone is compared with something");
             give(r, p, data("s1+l4"));
             r.check(says(stand, p, "face_0").contains("cantrip.workshop.in_hand"), "the staff in the hand is not told beside the one there");
             click(r, p, pos[3]);
@@ -390,6 +430,12 @@ final class StandRows {
             hold(p, ItemStack.EMPTY);
             says(stand, p, "face_0");
             r.check(Sight.of(p).marks(pos[1]) && !Sight.of(p).marks(pos[2]), "the nearest staff is not read once theirs is gone");
+            r.level.setBlockAndUpdate(pos[1], Blocks.AIR.defaultBlockState());
+            r.check(!says(stand, p, "face_0").contains("workshop.than_"), "a stand that is gone is still compared with");
+            fallen(r, pos[1]).forEach(net.minecraft.world.entity.Entity::discard);
+            pos[1] = place(r, 1, 2);
+            hold(p, staff(data("s1+l5")));
+            click(r, p, pos[1]);
             hold(p, gem("s2"));
             r.check(says(stand, p, "face_1").contains("spell.cantrip_test.s2"), "the gem in the hand is not told on the face looked at: " + says(stand, p, "face_1"));
             r.check(!stand.hands().look(p, "face_1").ghost().isEmpty(), "the gem in the hand does not stand on the face as a ghost");

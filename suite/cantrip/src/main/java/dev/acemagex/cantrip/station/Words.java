@@ -85,8 +85,20 @@ public final class Words {
 
     /** What an enchantment does on a break: the pack's own line for it, else its file's pieces. */
     public static List<Component> enchantment(final ResourceLocation id, final MadeParts.Enchantment e) {
-        final String own = "cantrip.enchantment_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
-        if (Language.getInstance().has(own)) return List.of(Component.translatable(own));
+        final String own = own(id);
+        return Language.getInstance().has(own) ? List.of(Component.translatable(own)) : made(e);
+    }
+
+    /** The same in one line, for a server to send: whether the pack has a line of its own is for the client to find. */
+    public static Component enchantmentLine(final ResourceLocation id, final MadeParts.Enchantment e) {
+        return Component.translatableWithFallback(own(id), "%s", joined(made(e), ", "));
+    }
+
+    private static String own(final ResourceLocation id) {
+        return "cantrip.enchantment_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    private static List<Component> made(final MadeParts.Enchantment e) {
         final List<Component> out = new ArrayList<>();
         e.pieces().forEach(p -> out.add(name("piece", p)));
         e.statuses().forEach(s -> out.add(Component.translatable("cantrip.words.leaves", name("status", s))));
