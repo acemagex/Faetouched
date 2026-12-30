@@ -3,7 +3,7 @@ title: "Qualia Client Looks: File Format & Tint Modes"
 summary: "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift)."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/qualia/schemas/look.schema.json
   - suite/qualia/src/main/java/dev/acemagex/qualia/client/**
@@ -38,7 +38,7 @@ A **look file** sits in a **resource pack**, not a data pack: `assets/<namespace
 |---|---|
 | `format` | 1 |
 | `quale` | The quale every entry's `when` tests. It must list `entity` among its carriers |
-| `on` | `{"entities": [...]}`: entity types and `#tags`. Nothing else: an item's look is its model (below) |
+| `on` | `{"entities": [...]}`: entity types and `#tags`. Nothing else: an item's look is [its model](look-overlays-and-items.md#items-a-model-by-value). **An entity type that is not registered refuses the whole file**, the other mobs in it too: give each optional mod's mobs a look file of their own |
 | `tint`, `overlays`, `glow`, `particles`, `name` | Optional lists, at least one. Each entry is described below |
 
 - **`when`** is the effect files' test: one of `at_least`, `at_most`, `exactly`, `has` or `lacks`, read by the quale's shape ([What a quale does](effects-attributes.md)). With no `when`, an entry applies whenever the mob **stores** a value of the quale, so a mob nobody gave a value stays plain.

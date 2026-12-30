@@ -3,7 +3,7 @@ title: "Heddle Timing Readout & Calibration"
 summary: "Client timing diagnostics, CSV logging, sound_on_frame clock alignment, and /heddle calibrate sound|sight workflow."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/TimedClient.java
 depends_on:
@@ -74,7 +74,7 @@ The author's idea: "some calibration system where a player does their best to cl
 - **`/heddle calibrate`** alone shows the current leads; **`reset`** puts both back to 0; **`stop`** ends a round with nothing changed.
 - **What moves:** only what you hear (the sound's lead) or see (the cue's lead), so that your tap lands on the judged beat. The judging stays where it is. The round measures against the true beat, so if `judge_centre_ms` is not 0 the two would add up: the result line says so, and `/heddle calibrate` shows all three. A round does not start while a timed input runs (end it first), and ends unchanged if one starts during it; while a round runs the attack key only taps: no mining, no hitting.
 - **Its reach:** a tap is counted against the nearest beat, so a round measures offsets up to 300 ms either way; the leads go to 250.
-- **Where it lives:** Heddle's timed input, so Stint's beat will use the same leads. Knack only uses them. It is reached by a command for now; a key or a settings screen is the author's call.
+- **Where it lives:** Heddle's timed input, so Stint's beat uses the same leads. Knack only uses them. It is reached by a command for now; a key or a settings screen is the author's call.
 
 **Only a real client runs** the calibration's round: the sound and the square, the taps from the attack key, and the leads saved and used. A plain test covers the arithmetic (`CalibrationTest`: the mean, slips dropped, a short or uneven round refused, the range).
 

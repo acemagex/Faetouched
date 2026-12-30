@@ -4,7 +4,7 @@ summary: "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, a
 kind: reference
 status: active
 load: always
-updated: 2026-12-24
+updated: 2026-12-30
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/maintainer/model-routing.md
@@ -42,7 +42,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 - Messages from other sessions can wait until a turn's tool calls pause: a "start no clients or builds" sent from 23:14 on was read only at 00:26, and in between a session made six client starts and about eight Gradle builds in one turn. End the turn between long runs, and run them in the background. (2026-12-23)
 - Before starting a job from a shared list, and again after every long wait, look for it on GitHub: search the open and merged pull requests, and read the subjects of what is new on `main`. The garden session built a plant editor that a cloud session had opened as pull request 230 at 03:00 and that was merged at 05:39: it had fetched `main` and read only five subjects, and the message that gave the job to the cloud reached it only after its long turn had ended. (2026-12-24)
 - `TaskStop` on a background shell once left the script that the shell had started alive, and it went on to take its turn in the queue (2026-12-23, cause unknown): give a long chain a stop file that it checks before each step, and look for its process after stopping it. (2026-12-24)
-- The PDF reader fails on this computer because `pdftoppm` is missing (a researcher, 2026-12-23): look for the same text as a web page, or say that the source is unread. (2026-12-24)
+- The PDF reader fails on this computer because `pdftoppm` is missing (a researcher, 2026-12-23): Git Bash has `pdftotext <file> -`, which gives the text of a downloaded PDF; for pictures and tables look for a web page, or say that the source is unread. (2026-12-24)
 - The notice "[mods-guard] ... mods are still not loaded in this session (no ID guard, command checks or usage meter)" is not the whole truth: in a nested session that got it, the `heredoc-script` command check still refused three commands. Cause unknown. Do the checks by hand as it says, and expect refusals all the same. (2026-12-23)
 - Java started by hand (`javac`, a test JVM) takes no slot, so nobody sees it, and it spoils the figures of another session's `whole` turn: look at `node tools/headless-test.js slots` first, and wait while such a turn is held. `tools/line.js add --kind build` doesn't see to it: it starts the job, and the job takes the slot itself or not at all (a 9-second `javac` ran inside a stutter measurement). Let the script take one with `withBuildSlot` of `tools/headless-slots.js`, or `inSlot` of `tools/build-in-slot.js`; don't read the text of `slots` instead: a script that looked there for "whole turn" missed the line `pack-1  whole by pid ...`, and a compile ran 10 seconds inside a timed turn. `verify.js`, a search over every jar and a commit's hooks take no slot either: four runs of `verify.js` fell into ShipCoop's timed turn. (2026-12-24, -25, -28)
 - Before saying "no background wait", look for your own waiting scripts too, not only for your jobs in the PC's line: one slept five hours for jars that nobody built any more, and its end woke the session as a failure. Stop such a script when its work moves elsewhere. (2026-12-25)

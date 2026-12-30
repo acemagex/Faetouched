@@ -11,14 +11,14 @@ relates_to:
 
 # World Domain
 
-Faetouched is set entirely inside Faerie: the Overworld is the realm itself, the Nether frames the hostile Unseelie lands, the End frames the Veil's edge, and the Twilight Forest dimension is closed (12 of its biomes rebuilt in the Overworld and select mobs repurposed).
+Faetouched is set entirely inside Faerie: the Overworld is the realm itself, and the Twilight Forest dimension is closed (12 of its biomes rebuilt in the Overworld and select mobs repurposed). The Nether as the lands of the hostile Unseelie comes from the author's notes; the End as the Veil's edge is a proposal ([Dimensions](worldgen/dimensions.md)).
 
 ## Domain Invariants
 
 - **Data-driven first:** Biome edits, injectors, structure suppressions, and spawn modifiers live in `minecraft/kubejs/data/` and mod configs — no extra worldgen mods unless an ADR settles it.
-- **No Tectonic:** Terralith 2.6.2 owns Overworld terrain noise and caves; Tectonic was explicitly rejected (2026-11-19).
+- **No Tectonic:** Terralith 2.6.2 owns the Overworld's terrain; Tectonic was explicitly rejected (2026-11-19). The caves are mostly YUNG's Better Caves ([Caves](worldgen/caves.md)).
 - **Curated structures only:** Only the 40-structure keep list generates; Strongholds, End portals, End cities, and wild Waystones are disabled ([ADR 0016](../decisions/0016-structure-keep-list.md)).
-- **Engaging creatures & recognizable names:** Custom mobs must pass the 6-point engagement checklist, keep recognizable folklore names, and may draw from any global folklore tradition ([ADR 0011](../decisions/0011-fae-and-fantasy-mobs.md)).
+- **Engaging creatures & recognizable names:** Custom mobs must be mechanically engaging, never a new model on zombie behaviour; they keep recognizable folklore names, and may draw from any global folklore tradition ([ADR 0011](../decisions/0011-fae-and-fantasy-mobs.md)).
 - **Engine vs. pack boundary:** Generic Java engine capabilities (e.g., inverse kinematics in [Tendon](../../suite/tendon/docs/index.md)) stay pack-agnostic under `suite/`; Faetouched-specific mobs, lore, and IDs stay here.
 
 ## Sub-Topics

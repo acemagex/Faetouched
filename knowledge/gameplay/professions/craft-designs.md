@@ -14,6 +14,8 @@ relates_to:
 
 # Pack Craft Designs (Suite-Backed)
 
+**A menu for the author to cut from:** two researchers' recommendations of 2026-11-30. Only what names the author and a date is chosen. The metal axes, the Iron Shadow, seasoning, the scribe's cuts, the brownie and all of Alchemy are not.
+
 Faetouched-specific gameplay designs for Metallurgy/Smithing, Equipment Care & Cloth Lining, The Carpenter, and Alchemy — extracted from the archived Systems Suite design proposals ([systems-suite.md](../../archive/proposals/systems-suite.md), [systems-suite-components.md](../../archive/proposals/systems-suite-components.md)) and recent author stint designs (`knowledge/ideas.md`, 2026-12-18). All four branches are held to the complexity baseline of [Textiles](../textiles.md) and implemented as pack data/scripts over the [Systems Suite](../suite-roadmap/index.md) rather than craft-named Java jars.
 
 ## 1. Metallurgy & Smithing
@@ -32,7 +34,7 @@ Faetouched-specific gameplay designs for Metallurgy/Smithing, Equipment Care & C
 
 Implemented on [Haft and Helm](../suite-roadmap/haft-and-helm.md) (Phase 5; built, with placeholder tools, garments, cloths and dyes):
 
-- **In-world assembly (no Tinkers stat matrix):** Forged working metal heads assemble onto wooden hafts or Tailor cloth linings + bindings in the world; **haft geometry decides tool verb/function** (the same head on a short, long, or curved haft produces three tools). Vanilla tools stay available as crude 1-click tools, and decorative blocks never require assembly.
+- **In-world assembly (no Tinkers stat matrix):** Forged working metal heads assemble onto wooden hafts or Tailor cloth linings + bindings in the world; the researchers' idea is that the haft's shape decides the tool (the same head on a short, long, or curved haft makes three). Vanilla tools stay available as crude 1-click tools, and decorative blocks never require assembly.
 - **Named per-part wear symptoms (no durability bar):** Each component wears independently with physical symptoms (a loose head rattles, then flies off; regrinding spends metal). Items **never delete at zero** — they come apart or cease functioning until mended, and repairs can leave visible marks (such as gold-filled cracks).
 - **Tailor cloth lining in armour (marrying Tailor & Smith):**
   - Fibre determines functional trait: **wool** absorbs blunt force, **sea silk** never soaks, **moon silk** carries magic.
@@ -42,7 +44,7 @@ Implemented on [Haft and Helm](../suite-roadmap/haft-and-helm.md) (Phase 5; buil
 
 ## 3. The Carpenter (10th Profession)
 
-Added by author call on 2026-11-30, splitting forestry at tree fall: **Cultivator** owns living trees and crops; **Carpenter** owns felled timber, woodworking, and **charcoal** (making the coal-less overworld's Metallurgist rely on Carpenter from the first furnace).
+Added by author call on 2026-11-30. The split is the researchers' recommendation, not decided: **Cultivator** owns living trees and crops; **Carpenter** owns felled timber, woodworking, and **charcoal** (making the coal-less overworld's Metallurgist rely on Carpenter from the first furnace).
 
 - **Reading real tree geometry:** Uses [Pollard](../suite-roadmap/deferred-and-compat.md) (`BranchDestructionData` radius/connections) with a **timber scribe** to preview and harvest distinct wood cuts from felled trees (`bole`, `crook`, `fork`, `burl`).
 - **Seasoning, bending & vessels:** Layered seasoning stacks on `Hand and Hearth` (requiring *"roofed and airy"* room/place checks); steam bending via [Gases](../gases/index.md) / [Effluvia](../suite-roadmap/effluvia.md); wooden casks and vats serving as vessels for other crafts; precision wood joints feeding [Haft and Helm](../suite-roadmap/haft-and-helm.md).
@@ -59,7 +61,7 @@ Held to Textiles' complexity baseline (`2026-11-30`):
 
 ## Open Pack Craft Choices (Unanswered Since `systems-suite.md`)
 
-1. Does the Carpenter get its own dedicated Easy NPC, and is charcoal ownership formally finalized under Carpenter?
+1. Does the Carpenter get its own dedicated Easy NPC, where is its border with the Cultivator, and does it take charcoal?
 2. Confirm the **Iron Shadow** rule (cold iron stills nearby fae processes and cannot hold fae infusions).
 3. May regrinding permanently shrink a tool over many repairs (e.g., a sword wearing down into a long knife)?
 4. Does a decorated home grant mechanical comfort/hospitality buffs (drying gear, buff, guest commissions)?

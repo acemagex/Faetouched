@@ -3,7 +3,7 @@ title: GeckoLib 4
 summary: "Animation engine for 3D keyframe animations of entities, blocks, items and armor."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 ---
 
 # GeckoLib 4
@@ -37,9 +37,10 @@ No config files found under `minecraft/config/` for this mod.
 
 ## Open questions
 
+- **A wrong pose or animation:** switch GeckolibBetterFPS (`gbf`) off first. It replaces parts of GeckoLib's animation: the controller, the bone queue, the Molang parser and the renderers. Two of its switches are in `gbf.json` (`enableMolangCompiler`, `enableBoneRenderPlan`).
 - Whether it needs any tuning in this pack is untested.
 - latest.log: 3 "Unable to parse animation" lines (sit, supernova, attack_single), each failing on the expression 'easeinoutsine'; the log does not name the mod that owns the animations. Still possible.
 
 ## Sources
 
-- Installed jar `geckolib-neoforge-1.21.1-4.9.6.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `4.9.3`; the glow masks again in `4.9.6` (2026-12-30). Installed version: `reference/modlist.csv`.
