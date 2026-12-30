@@ -23,7 +23,7 @@ covers:
 
 ## Role in the pack
 
-A library required by [BetterEnd](betterend.md) and [BetterNether](betternether.md) (worldgen retained; processing stations disabled while items/materials/crops/mobs remain open).
+A library required by [BetterEnd](betterend.md) and [BetterNether](betternether.md) (worldgen retained; processing stations to be disabled, not applied yet, while items/materials/crops/mobs remain open).
 
 ## Dependencies
 

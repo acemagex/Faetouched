@@ -17,7 +17,7 @@ relates_to:
 
 # Reusable Profession Structural Patterns
 
-Evergreen design patterns distilled from the set-aside 2026-11-21 professions design ([archived profession-principles.md](../../archive/professions/profession-principles.md)), stripped of pre-Suite/pre-revamp assumptions (retired MMR, disabled Modest Magic & Critters and Companions, 9-profession forestry coupling, and superseded gas notes). Cite these patterns selectively when designing incremental quests; none applies automatically until chosen for a specific questline. The one exception is the next section, which is settled and holds for every craft.
+Evergreen design patterns distilled from the set-aside 2026-11-21 professions design ([archived profession-principles.md](../../archive/professions/profession-principles.md)), stripped of pre-Suite/pre-revamp assumptions (retired MMR, disabled Modest Magic & Critters and Companions, 9-profession forestry coupling, and superseded gas notes). Cite these patterns selectively when designing incremental quests; a pattern applies only once the author has picked it for a questline. The one exception is the next section, which is settled and holds for every craft.
 
 ## Machines and Handwork (Settled)
 
@@ -36,7 +36,7 @@ The author, 2026-12-24: *"We will pick how a machine affects replacing a handwor
 
 - **Domain separation with process-level interlacing:** Each profession owns a distinct craft discipline (`Metallurgist`, `Smith`, `Artificer`, `Cultivator`, `Carpenter`, `Alchemist`, `Enchanter`, `Prospector`, `Tailor`, `Mason`), while professions interlock through shared inputs, byproducts, and cross-craft chains.
 - **Recombinatorial material reuse:** Avoid single-use throwaway intermediates. Aim for every introduced material to serve at least **2** distinct uses across chains, and cap single-chain-only intermediates strictly (the 2026-11-21 validator capped chain-local intermediates at `12` per pair file and `10` per trio file).
-- **Prior-tier cross-profession availability:** A Tier-*n* questline may freely consume raw materials, earlier Merchant imports, its own Tier-*n* shared core, and any profession's products from tiers `< n`. It must **never** require another profession's same-tier core or a rival fork's exclusive machines.
+- **Prior-tier cross-profession availability:** A Tier-*n* questline may freely consume raw materials, earlier Merchant imports, its own Tier-*n* shared core, and any profession's products from tiers `< n`. It must **never** require another profession's same-tier core or a rival fork's exclusive machines. **A chain shared by two or three professions** may use the cores and products of all of them up to its own tier, and materials that only this chain makes, since those lock its reward.
 - **Generic installed machines stay shared:** Base mechanical backbone machines (Create millstone, mixer, crushing wheels, saw, fans, deployer, spout; Diesel Generators fermenting & distillation tower) remain open across professions; a tier core reserves only the new pack block, named heat, or factory module it introduces.
 
 ## Shared Cores, Contrasting Forks & Convergence
@@ -46,6 +46,8 @@ If a future questline uses branching tiers:
 1. **Shared core first:** Every tier opens with one shared machine/process that every player builds regardless of choice, establishing the tier's baseline capability.
 2. **Contrasting A/B forks producing equivalent outputs:** Where a choice splits a tier (via `M1–M7` in [Contracts & Exclusive Choices](../progression/contracts-and-choices.md)), both branches yield the **same downstream products** through **contrasting complications** (e.g., heat vs cold, mechanical vs biological, fast-and-wasteful vs slow-and-clean, day vs night, salvage vs cultivation). Downstream milestones and cross-craft chains therefore stay valid regardless of path.
 3. **Optional cross-craft chains:** Cross-profession pair and trio chains remain **optional side content** — never hard-required by main progression milestones, gated solely by being the unique recipe route to their reward.
+
+4. **A shared milestone closes each tier:** one object built from one part of every profession, by either path. It is the only place where every craft is required, and where the professions depend on each other.
 
 ### Four-Class Cross-Craft Reward Taxonomy
 
@@ -60,7 +62,7 @@ Every cross-craft chain culminates in its final step producing one of four rewar
 
 ## Signature Processes & Modulators
 
-Settled author principle (2026-11-18): *"Start by making `x` with `y`. Later, unlock `z`. Adding `z` makes `x` produce `y` differently, with new complications to solve."*
+The author's principle (2026-11-18, not picked again since): *"Start by making `x` with `y`. Later, unlock `z`. Adding `z` makes `x` produce `y` differently, with new complications to solve."*
 
 - Each profession anchors on **1–3 signature processes** founded early and kept relevant all game (for example, Metallurgy's Bloomery evolving into a cementation vessel for blister steel and a single-run tatara for graded steel).
 - Rather than obsoleting early machines with flat tier-2 replacements, later tiers and cross-craft chains attach **modulators** to those standing processes.

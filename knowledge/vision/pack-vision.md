@@ -16,7 +16,7 @@ relates_to:
 
 ## Pitch
 
-Faetouched rebalances Minecraft 1.21.1 NeoForge's modded systems into one interlaced, Factorio-inspired progression: factories grow in scale over time rather than one machine per process staying enough forever.
+Faetouched rebalances Minecraft 1.21.1 NeoForge's modded systems into one interlaced, Factorio-inspired progression: factories grow in scale over time rather than one machine per process staying enough forever. Vanilla progression stays largely untouched except where the author has decided otherwise: the list is "Vanilla rework baseline" below.
 
 - Nearly every built-in mod recipe will be replaced. Early gameplay introduces standalone machines (such as a lone millstone) doing relatable recipes before factory multiblocks take over.
 - Growth is non-linear: factories expand through more modules, larger frames, and higher-tier fillers, interleaved so players choose between scale and tiering rather than following a linear tree.
