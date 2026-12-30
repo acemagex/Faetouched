@@ -135,7 +135,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.5 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.1.0 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.36.0 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.37.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -278,7 +278,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Strut Your Stuff (Struts) | `struts` | 1.3.1 | modrinth |
 | [Supplementaries](../technical/mods/content-and-qol/supplementaries.md) | `supplementaries` | 1.21.1-4.1.8 | modrinth |
 | Supplementaries Squared | `suppsquared` | 1.21-1.2.18 | modrinth |
-| [Tendon](../../suite/tendon/docs/index.md) | `tendon` | 0.3.1 | manual |
+| [Tendon](../../suite/tendon/docs/index.md) | `tendon` | 0.3.2 | manual |
 | [TerraBlender](../technical/mods/worldgen/terrablender.md) | `terrablender` | 4.1.0.8 | modrinth |
 | [Terralith](../technical/mods/worldgen/terralith.md) | `terralith` | 2.6.2 | modrinth |
 | Terralith: No Structures | `terralith_no_structures` | 1.1 | modrinth |
