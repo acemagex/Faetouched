@@ -94,10 +94,11 @@ And on the same day, once they had seen the first pictures, in their own words:
 | `data/faetouched/instinct/sheerie.tree.json`, `sheerie.body.json` | what it does, with every number the author may turn; its paces and clips |
 | `data/faetouched/tags/block/deep_mud.json`, `predicate/deep_mud.json` | which blocks are mud, and that it must be two deep |
 | `data/faetouched/tags/worldgen/structure/sheerie_finds.json` | the buildings it leads to |
+| `assets/faetouched/heddle_effects/sheerie.spellfx` | the orb: an effect of Photon's that Heddle plays on it |
 | `assets/faetouched/dynamiclights/entity/sheerie.json` | its light on the ground |
 | `server_scripts/faetouched_sheerie.js` | `/sheerie spawn`, `kind`, `sly`, `auto`, `info`, `remove`, for operators |
 
-**Still to be built:** the orb, the appearing with its sound, and the jar.
+**Still to be built:** the appearing with its sound, and the jar.
 
 **Left out:** `give`, since it leaves nothing. A floating guardian, since its bog is open; [what stands in the way of one](../../../suite/instinct/docs/not-built.md#the-way-and-the-area) is on Instinct's list.
 
@@ -128,10 +129,24 @@ Told, not asked. Any of them can be overruled:
 Our reading, not the author's words:
 
 - **Drifting ones come anywhere in the bog by night.** Besides those there is always one at each building that is a destination, whenever a player is about there. That is a promise and not a chance, so it gets a test row of its own.
-- **A destination with no deep mud in reach** would break that promise, since a lead needs both ends today. The one that belongs to it leads kindly there.
+- **A destination with no deep mud in reach** would break that promise, since a lead needs both ends today. The one that belongs to it leads kindly there. **That is rare: 1 of 16** (7 swamp huts, 5 ruined portals, 4 bog trials of one world, counted on 2026-12-30 with `prototypes/sheerie/mud-survey`), a swamp hut in a bayou. Terralith's witch hut is no destination: the pack keeps that mod's buildings out.
 - **One sound while it leads,** the same for kind and sly, heard a little further off than the light is noticed.
 - **Wards are never heeded,** by this one or by any creature that isn't hostile. Its file says nothing of them.
-- **The orb is a soft glow of particles** in its colour, with a soft bright point inside in place of the inner cube. It follows the creature, its brightness and its going dark, and is there only near players.
+- **The orb is a soft glow of particles** in its colour, with a bright point inside in place of the inner cube. **The author has seen it and said "Yes, like this"** (2026-12-30): bright core, soft haze, and the pixel steps at its edge stay.
+
+## The Orb
+
+A halo, mist, a bright core and a few motes, about 35 sprites. They are placed from the creature, so nothing stays behind in flight. The startup script begins it within 64 blocks of the player and ends it in the dark. An effect keeps the colour and size that it began with, so each change of brightness begins it anew, and the old sprites fade into the new ones.
+
+**To change it,** open `sheerie.spellfx` in [Gobo](../../../suite/gobo/README.md), the spell editor. Its gem colour is the orb's, its wood colour the core's; both come from the script, darker for a dimmer light.
+
+| Twenty in sight, 700 sprites | Without | With | |
+|---|---|---|---|
+| A frame, no shaders | 0.17 ms | 0.46 ms | +0.3 ms |
+| A frame, with the shader pack | 2.42 ms | 2.76 ms | +0.35 ms |
+| A tick of the client | 0.5 to 0.7 ms | 0.9 to 1.2 ms | +0.4 ms |
+
+Medians of four spells each, in a small client without the pack, 2026-12-30: `prototypes/photon-effects`, scenes `orb` and `orb-cost`.
 
 ## Steps
 
@@ -142,8 +157,8 @@ One pull request each, and each useful alone.
 | **1** | Instinct: flying | 14 unit tests on drawn land; server rows `way-flies` and `way-flies-area`; its time in a tick | done, 0.33.0 |
 | **2** | Instinct: `spot`, `find`, `float_ahead`, `glow` | server rows `spot`, `find` and `leads` | done, 0.34.0 |
 | **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | done; needs Instinct 0.34.0 |
-| **4** | The orb of particles in place of the cubes | Pictures close by, from 15 blocks and with the shader pack; what twenty in sight cost a frame | next |
-| **5** | They appear by themselves, and the sound while leading | A row for the promise: one is always there at a destination | after 4 |
+| **4** | The orb of particles in place of the cubes | Pictures close by, from 15 blocks, in flight and with the shader pack; what twenty in sight cost a frame; the pack's own picture scene | done |
+| **5** | They appear by themselves, and the sound while leading | A row for the promise: one is always there at a destination | next |
 | **6** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | after 5 |
 
 At the end this page becomes a `spec`, and the author's test list gets one short pass (letters GGG).
@@ -151,7 +166,7 @@ At the end this page becomes a `spec`, and the author's test list gets one short
 ## Risks
 
 - **A bog is open ground, so most ways through the air are straight.** What is hard is a roof of mangrove, where the search may look at many places. It has a limit, and then goes to the nearest place it found.
-- **Few places in a bog have a find near by.** Of the 164 kinds of building in the pack's jars only seven can stand above ground in a bog of the overworld. Five are on its list: the swamp hut, two kinds of ruined portal, Terralith's witch hut and the bog trial. A swamp village and a road sign are not (read on 2026-12-30). Each kind has at most one in 430 to 640 blocks square, and 48 blocks round a random place cover 2 to 4% of that. So a Sheerie put anywhere would nearly always only drift. So those that drift anywhere nearly never lead, and the one at each destination does.
+- **Few places in a bog have a find near by.** Of the 164 kinds of building in the pack's jars only seven can stand above ground in a bog of the overworld. Four are on its list: the swamp hut, two kinds of ruined portal and the bog trial. A swamp village and a road sign are not, and Terralith's witch hut never stands in this pack (read on 2026-12-30). Each kind has at most one in 430 to 640 blocks square, and 48 blocks round a random place cover 2 to 4% of that. So a Sheerie put anywhere would nearly always only drift. So those that drift anywhere nearly never lead, and the one at each destination does.
 - **By day it is hidden, not gone.** It can't be hurt then, but a crosshair can still rest on it.
 - **A player may learn the land:** who has opened every chest near by knows that only ruins and mud are left.
 - **Light on the ground** comes from LambDynamicLights, which is in the pack and takes one file for each kind of creature. Its own files give a kind one fixed brightness. It can ask for a flag that every creature has, so the Sheerie carries the one for sprinting while it shines, on the player's computer only.
@@ -163,9 +178,10 @@ The author's own, at the end. Until then a placeholder stands at each path, draw
 
 | File | What |
 |---|---|
-| `geo/entity/sheerie.geo.json` | the model: placeholder, a small core in a wider shell |
-| `animations/entity/sheerie.animation.json` | `idle` (loops), `bob` (30 ticks), `wink` (40 ticks), `dark` (nothing to be seen) |
-| `textures/entity/sheerie_gold.png`, `sheerie_green.png`, `sheerie_blue.png`, `sheerie_violet.png` | one for each colour; the names and the number are placeholders |
+| `geo/entity/sheerie.geo.json` | the model: empty, since the orb is what one sees |
+| `animations/entity/sheerie.animation.json` | `idle` (loops), `bob` (30 ticks), `wink` (40 ticks), `dark`. With an empty model they only keep the time of its states |
+| `heddle_effects/sheerie.spellfx` | the orb; its four colours are numbers in the startup script |
+| `textures/particle/sheerie_glow.png`, `sheerie_mist.png` | a round glow and a patch of mist, white, 64 by 64 (drawn by `prototypes/sheerie/glow.js`) |
 | `sounds/entity/sheerie/beckon.ogg`, `wink.ogg` | not there yet: a chime of amethyst and a candle going out, both the game's, stand in for them |
 
 ## Sources

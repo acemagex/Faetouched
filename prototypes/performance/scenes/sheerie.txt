@@ -114,6 +114,10 @@ sleep 0.1
 shot 10-waits
 sleep 0.5
 shot 11-waits
+sleep 0.2
+shot 11-waits-b
+sleep 0.2
+shot 11-waits-c
 cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
 sleep 0.25
 cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
