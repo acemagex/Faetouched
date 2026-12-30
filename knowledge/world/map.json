@@ -4379,6 +4379,28 @@
         "knowledge/world/worldgen/fae-glades.md"
       ]
     },
+    "knowledge/world/worldgen/caves.md": {
+      "id": "knowledge/world/worldgen/caves.md",
+      "title": "Caves",
+      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json",
+        "minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json",
+        "minecraft/kubejs/data/faetouched/lithostitched/worldgen_modifier/cave_*.json",
+        "minecraft/kubejs/data/faetouched/lithostitched/biome_injector/cave_zone/**"
+      ],
+      "depends_on": [
+        "knowledge/world/worldgen/biomes-and-injectors.md"
+      ],
+      "relates_to": [
+        "knowledge/world/worldgen/tuning-ladder.md",
+        "knowledge/gameplay/materials/metals-and-ores.md"
+      ]
+    },
     "knowledge/world/worldgen/dimensions.md": {
       "id": "knowledge/world/worldgen/dimensions.md",
       "title": "Dimensions",
@@ -4422,10 +4444,10 @@
     "knowledge/world/worldgen/index.md": {
       "id": "knowledge/world/worldgen/index.md",
       "title": "Worldgen",
-      "summary": "Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.",
+      "summary": "Overworld biome pipeline, 274 Lithostitched injectors, caves, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
