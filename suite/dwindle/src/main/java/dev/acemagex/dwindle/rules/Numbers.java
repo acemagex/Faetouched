@@ -114,6 +114,19 @@ public final class Numbers {
         return size > 0 && size < 1 ? Math.sqrt(size * gravity(size)) : 1;
     }
 
+    /** The game counts a step for each 1.7 blocks. This is how many more a small player takes on the same way. */
+    public double strides(final double size, final boolean sprinting) {
+        return factor(get(Num.TEMPO), size) / pace(size, sprinting);
+    }
+
+    public double loud(final double size) {
+        return factor(get(Num.LOUD), size);
+    }
+
+    public double pitch(final double size) {
+        return factor(get(Num.PITCH), size);
+    }
+
     public double step(final double size) {
         return factor(get(Num.STEP), size);
     }

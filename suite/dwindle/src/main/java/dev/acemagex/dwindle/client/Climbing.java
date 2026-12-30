@@ -14,7 +14,8 @@ public final class Climbing {
     }
 
     /**
-     * On a ladder or a vine that they touch, always; on a rough wall while they press against it. Sneaking holds on to a wall, as on a
+     * On a ladder or a vine that they touch, always; on a rough wall while they press against it. Who then lets go of all keys slides down
+     * beside it, and who turns away leaves it. Sneaking holds on to a wall, as on a
      * ladder, but doesn't take hold: a wall jump begins with the same key.
      *
      * @param own the game's answer, which other mods may have changed
@@ -25,7 +26,10 @@ public final class Climbing {
         if (Rough.hangs(body)) return true;
         if (body.getAbilities().flying || body.isFallFlying()) holding = false;
         else if (body.isShiftKeyDown()) holding = holding && Rough.beside(body);
-        else holding = Rough.against(body, wants(body));
+        else {
+            final Vec3 way = wants(body);
+            holding = way.lengthSqr() > 0 ? Rough.against(body, way) : holding && !body.onGround() && Rough.beside(body);
+        }
         return holding;
     }
 

@@ -1,6 +1,6 @@
 ---
 title: "Dwindle Documentation"
-summary: "Standalone technical documentation for Dwindle (0.4.0): a tiny player's body, flying and climbing, their way in and back, what they can't do or harm."
+summary: "Standalone technical documentation for Dwindle (0.5.0): a tiny player's body, flying and climbing, their way in and back, what they can't do or harm."
 kind: router
 status: active
 updated: 2026-12-30
@@ -9,7 +9,7 @@ covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/**
 ---
 
-# Dwindle (`0.4.0`)
+# Dwindle (`0.5.0`)
 
 The game can make a player a sixteenth as large and no smaller, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and [goes down to 1/32](body.md#how-small). It lets players shrink by a drink and grow back by a key, and refuses what they are too small for.
 
@@ -57,9 +57,9 @@ How small anybody is, whatever the cause, is the game's own `getScale()`. What a
 |---|---|
 | `rules` | The numbers, the paces and the order of the search for room. Knows nothing of the game, so the unit tests hold it |
 | `body` | The attributes that follow the size (`Body`), shrinking and growing (`Sizes`), what is saved (`Small`), the file (`Settings`) |
-| `tiny` | [Among the large](tiny.md): the way in (`WayIn`) and back (`WayBack`), `Refused`, `Unnoticed`, `Harmless`, `Comforts`; [what is climbed](climbing.md) (`Rough`) |
+| `tiny` | [Among the large](tiny.md): the way in (`WayIn`) and back (`WayBack`), `Refused`, `Unnoticed`, `Harmless`, `Comforts`, `Crossed`, `Voice`; [what is climbed](climbing.md) (`Rough`) |
 | `net` | The server's numbers, to each player as they join and at each change; the key, to the server |
 | `client` | The camera (`Eyes`), the key, and the mixins: a player's own computer moves them, so pushes without an attribute are mended there |
 | `test` | The server rows, `/dwindle test row <name>` under Heddle's test switch |
 
-**Tests:** the unit tests run with the build; 34 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size; two planted faults guard what is saved and what is refused. The mixins can only be looked at in a client.
+**Tests:** the unit tests run with the build; 37 server rows ([testing/world.json](../testing/world.json)) play shrinking, growing, gliding, climbing, dying, leaving, joining and each refusal with a stand-in player, the refusals beside the same thing done at full size; two planted faults guard what is saved and what is refused. The mixins can only be looked at in a client.

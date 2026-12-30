@@ -6,8 +6,10 @@
   "client": [
     "CameraMixin",
     "EntityMixin",
+    "EntityRendererMixin",
     "FireworkRocketEntityMixin",
     "GameRendererMixin",
+    "HumanoidModelMixin",
     "LivingEntityMixin",
     "LocalPlayerMixin",
     "ParticleEngineMixin",

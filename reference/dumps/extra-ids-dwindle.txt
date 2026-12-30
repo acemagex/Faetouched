@@ -4,3 +4,6 @@ dwindle:draught
 # Dwindle 0.3.0: the block tag of what a tiny player climbs.
 # suite/dwindle/src/main/resources/data/dwindle/tags/block/rough.json, suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/Rough.java
 dwindle:rough
+# Dwindle 0.5.0: the block tag of bushes and webs that are drawn as two crossed planes.
+# suite/dwindle/src/main/resources/data/dwindle/tags/block/crossed.json, suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/Crossed.java
+dwindle:crossed

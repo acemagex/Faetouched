@@ -54,6 +54,8 @@ The game stops every size at a sixteenth (`minecraft:generic.scale`). Dwindle lo
 | `bob` | 1 | 0 to 2 | How much the view bobs, against a full-size walk |
 | `near` | 0.9 | 0.1 to 0.95 | How close to the eye the picture begins, as a share of the way to the nearest wall |
 
+A small player's sounds go by three more: `tempo` (1.5, from 0.25 to 4), how quickly their steps follow each other; `loud` (0.4, from 0.02 to 1); and `pitch` (1.5, from 0.5 to 2).
+
 A value that isn't allowed is refused by the command, and in the file set back to the shipped one. A file from before 1/32 calls the first number `size`: that line is dropped, and `tiny_size` stands in its place as shipped. **As shipped** a player of a sixteenth or less walks 0.54 blocks a second, sprints 1.40, climbs 0.59, and jumps 0.156 blocks high, five blocks of somebody of 1/32.
 
 `falls` alone goes in a straight line to 1, since no power leads there from nothing. `hop` is a height and no factor, and the push up a ladder has to win against the gravity of the moment: both are worked out from it, so a change of pace never makes a trap of a pond or a ladder.
@@ -82,6 +84,9 @@ NeoForge reads the file again when it changes, but sends it to players only as t
 | The push in the air | `Player.getFlyingSpeed`, times `walk`; in creative flight times `fly`, and so is the push up and down (`LocalPlayer.aiStep`) |
 | Climbing | `LivingEntity.onClimbable` asks [another question](climbing.md); the speeds there, up, down and aside, times `climb` |
 | Dust of a sprint and a landing, splashes, crumbs, sparks and smoke of a flight | [See below](#dust) |
+| Footsteps, one for each 1.7 blocks | `Entity.move`: as many more on the same way as keep the `tempo` at every pace. Others on a server without a player of its own hear them at the game's |
+| Every sound that comes from them: steps, splashes, bites | `PlayLevelSoundEvent`, by its place or whom it goes along with, and its kind: `loud` and `pitch`. What the player at this computer hears of themselves goes past the first: `LocalPlayer.playSound` |
+| Legs that walk, and that a glide holds still | `LivingEntity.updateWalkAnimation`: by the same steps. `HumanoidModel.setupAnim`: the speed over `glide` |
 | Slow steps: the game stops what moves less than 0.003 a tick, along each axis alone | `LivingEntity.aiStep`: 0.003 times `walk`. Without it a small player veers toward the axes, and sneaks at half the pace |
 | The hop out of water and lava | `LivingEntity.travel`: the push that lifts by `hop` |
 
@@ -103,4 +108,5 @@ Dwindle has no number for these, so a small player has them as at full size: hea
 - **What that costs far away.** The nearer the picture begins, the less exactly the game tells which of two far things is in front: at 1/32 and a view of 70 degrees about half a block at a distance of 160. Tree crowns there show a few thin dark lines, one pixel high; with shaders they hardly show.
 - **From behind** the game feels for walls at the corners of a box 0.1 blocks from the eyes: times the size. The picture begins at `size * min(0.05, near * 0.1 / the same root)`, so that its corners stay inside that box: 0.0016 at 70 degrees, 0.0009 at 110. A full-size player keeps the game's own 0.05, whose corners pass the box from a view of about 80 degrees on.
 - **Bob.** As strong as on a full-size walk, times `bob`, in the rhythm of the small player's own steps. The world shifts by their own measure; the hand, which is drawn as large as ever, shifts as ever. Dwindle changes the numbers inside the game's own sway, so what other mods do to it still counts: Immersive Portals stills it beside a portal.
+- **The name over a small player** is written as large as it would look eight blocks away, however near one is, and as much nearer to the head; never smaller than they are themselves.
 - **Width of the view.** The game narrows the view of who is slow. Dwindle takes its own factor out, so only sprinting and potions change it.

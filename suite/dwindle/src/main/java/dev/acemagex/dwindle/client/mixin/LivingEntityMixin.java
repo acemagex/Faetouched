@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /** Numbers of the game's that are lengths in blocks, for a small player, and how one climbs. */
 @Mixin(LivingEntity.class)
@@ -28,6 +29,12 @@ abstract class LivingEntityMixin {
     @ModifyExpressionValue(method = "travel", at = @At(value = "CONSTANT", args = "doubleValue=0.30000001192092896"))
     private double dwindle$hop(final double own) {
         return Body.hop((LivingEntity) (Object) this, own);
+    }
+
+    /** Legs swing by the way that a body went. A small one's swing as quickly as its steps are heard. */
+    @ModifyVariable(method = "updateWalkAnimation", at = @At("HEAD"), argsOnly = true)
+    private float dwindle$legs(final float way) {
+        return (LivingEntity) (Object) this instanceof Player player && player.getScale() < 1 ? (float) (way * Body.strides(player)) : way;
     }
 
     /** Crumbs of what one eats begin before the mouth. */

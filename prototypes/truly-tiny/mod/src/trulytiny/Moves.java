@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -27,11 +29,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
@@ -43,6 +50,8 @@ final class Moves {
     private static final int STAGE = 150, HIGH = 230;
     /** Columns of the stage, each eight blocks high with the front at z 4. */
     private static final int COBBLE = -5, STRIPPED = -3, LADDER = -1, BANNER = 1, SMOOTH = 3, BARK = 5;
+    /** Three fences and a gate in the row of blocks at z -5, and a web behind them. */
+    private static final int FENCE = 6, GATE = -6, ROW = -5, WEB = -4;
     private static final double GAP = 0.001;
 
     private final Driver d;
@@ -79,6 +88,9 @@ final class Moves {
         of[BARK + 8] = Blocks.OAK_LOG;
         for (int x = -8; x <= 8; x++) for (int y = STAGE; y < STAGE + 8; y++) put(new BlockPos(x, y, 4), (of[x + 8] == null ? Blocks.SMOOTH_STONE : of[x + 8]).defaultBlockState());
         for (int y = STAGE; y < STAGE + 8; y++) put(new BlockPos(LADDER, y, 3), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
+        for (int x = FENCE - 1; x <= FENCE + 1; x++) put(new BlockPos(x, STAGE, ROW), Blocks.OAK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.WEST, true));
+        put(new BlockPos(GATE, STAGE, ROW), Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
+        put(new BlockPos(WEB, STAGE, ROW - 2), Blocks.COBWEB.defaultBlockState());
         put(new BlockPos(BANNER, STAGE, 3), Blocks.WHITE_WALL_BANNER.defaultBlockState().setValue(WallBannerBlock.FACING, Direction.NORTH));
     }
 
@@ -87,17 +99,36 @@ final class Moves {
     }
 
     private void all(final double size) {
-        d.command("gamemode creative");
-        creative(size);
-        d.command("gamemode survival");
-        dust(size);
-        jumps(size);
-        wallJump(size);
-        climbs(size);
-        elytra(size);
-        wings(size);
-        glider(size);
-        jetpack(size);
+        section("creative", size, () -> {
+            d.command("gamemode creative");
+            creative(size);
+            d.command("gamemode survival");
+        });
+        section("dust", size, () -> dust(size));
+        section("what they meet", size, () -> meets(size));
+        section("jumps", size, () -> jumps(size));
+        section("wall jump", size, () -> wallJump(size));
+        section("climbing", size, () -> climbs(size));
+        section("elytra", size, () -> elytra(size));
+        section("feathered wings", size, () -> wings(size));
+        section("hang glider", size, () -> glider(size));
+        section("jetpack", size, () -> jetpack(size));
+    }
+
+    /** One that broke off may have left them in another size, dressed for something else, or looking from behind. */
+    private void section(final String name, final double size, final Runnable plays) {
+        d.section(name + (size == 1 ? ", full-size" : ", tiny"));
+        d.server(() -> {
+            if (!d.broke()) return;
+            for (final String c : new String[] {"gamemode survival", size == 1 ? "dwindle grow" : "dwindle", "item replace entity @s armor.chest with minecraft:air", "item replace entity @s weapon.mainhand with minecraft:air",
+                "curios clear @s back"}) Driver.say(c);
+        });
+        d.ticks(10);
+        d.client(() -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = true;
+        });
+        plays.run();
     }
 
     // ---- through the air --------------------------------------------------------------------------------------------
@@ -145,7 +176,7 @@ final class Moves {
     /** Falls, and spreads the wings with the key that jumps; the flight then begins from rest. */
     private void opens() {
         final int[] n = {0};
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         d.client(() -> mc.options.keyJump.setDown(true));
         d.until(() -> {
             if (++n[0] > 40) throw new IllegalStateException("the wings don't open: " + mc.player.getItemBySlot(EquipmentSlot.CHEST));
@@ -158,7 +189,7 @@ final class Moves {
     private void glider(final double size) {
         final int[] n = {0};
         hold("hangglider:hang_glider");
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         d.client(() -> KeyMapping.click(mc.options.keyUse.getKey()));
         d.until(() -> {
             if (++n[0] > 40) throw new IllegalStateException("the glider doesn't open");
@@ -174,13 +205,13 @@ final class Moves {
 
     private void jetpack(final double size) {
         wears("ACCELERATE");
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         rest();
         d.client(() -> mc.options.keyJump.setDown(true));
         record("jetpack, up", size, 40);
         home(size);
         wears("HOVER");
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         rest();
         d.client(() -> mc.options.keyUp.setDown(true));
         record("jetpack, hovering ahead", size, 60);
@@ -291,6 +322,60 @@ final class Moves {
         d.ticks(10);
     }
 
+    // ---- what they meet first ---------------------------------------------------------------------------------------
+
+    /** A fence and a closed gate in the way, their own footsteps, and a web between its threads and in them. */
+    private void meets(final double size) {
+        ahead("under a fence", FENCE + 0.15, ROW - 0.5, 0, size, 60);
+        ahead("under a gate", GATE + 0.25, ROW - 0.5, 0, size, 60);
+        ahead("between the threads of a web", WEB + 0.3, ROW - 1.9, -90, size, 12);
+        ahead("in the threads of a web", WEB + 0.2, ROW - 1.8, -45, size, 12);
+        steps(size);
+    }
+
+    /** Walks for so long. The server's place is written too: it puts back whoever goes where it sees a wall. */
+    private void ahead(final String what, final double x, final double z, final int yaw, final double size, final int ticks) {
+        final double[] there = {0};
+        scene.place(x, STAGE, z, yaw, 0, false);
+        keys(() -> mc.options.keyUp.setDown(true));
+        d.ticks(ticks);
+        d.client(() -> mc.options.keyUp.setDown(false));
+        d.ticks(5);
+        d.server(() -> there[0] = Math.hypot(Driver.player().getX() - x, Driver.player().getZ() - z));
+        d.client(() -> {
+            final JsonObject o = part(what, size);
+            o.addProperty("way", Driver.round(Math.hypot(mc.player.getX() - x, mc.player.getZ() - z)));
+            o.addProperty("there", Driver.round(there[0]));
+            Driver.say(o);
+        });
+    }
+
+    /** How often their own feet are heard on a straight walk, how loud and how high. */
+    private void steps(final double size) {
+        final double[] heard = new double[3];
+        final Consumer<PlayLevelSoundEvent.AtEntity> ear = e -> {
+            if (e.getEntity() != mc.player || e.getSource() != SoundSource.PLAYERS || e.getSound() == null || !e.getSound().value().getLocation().getPath().endsWith(".step")) return;
+            heard[0]++;
+            heard[1] = e.getNewVolume();
+            heard[2] = e.getNewPitch();
+        };
+        scene.place(0.5, STAGE, -7.5, 0, 0, false);
+        d.client(() -> NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, PlayLevelSoundEvent.AtEntity.class, ear));
+        keys(() -> mc.options.keyUp.setDown(true));
+        d.ticks(45);
+        d.client(() -> {
+            NeoForge.EVENT_BUS.unregister(ear);
+            mc.options.keyUp.setDown(false);
+            final JsonObject o = part("footsteps", size);
+            o.addProperty("legs", mc.player.walkAnimation.speed());
+            o.addProperty("count", heard[0]);
+            o.addProperty("loud", heard[1]);
+            o.addProperty("pitch", heard[2]);
+            Driver.say(o);
+        });
+        d.ticks(5);
+    }
+
     // ---- dust -------------------------------------------------------------------------------------------------------
 
     /** What a sprint and a landing kick up, and what falls from an apple they eat. */
@@ -301,7 +386,7 @@ final class Moves {
             mc.options.keySprint.setDown(true);
         });
         specks("dust of a sprint", "TerrainParticle", size, 30);
-        scene.place(0.5, STAGE + 7, -3.5, 0, 0, false);
+        scene.hang(0.5, STAGE + 7, -3.5);
         d.client(() -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         specks("dust of a landing", "TerrainParticle", size, 60);
         d.client(() -> mc.options.setCameraType(CameraType.FIRST_PERSON));
