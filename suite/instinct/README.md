@@ -33,6 +33,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/way-finding-walk.md](docs/way-finding-walk.md) | how a creature goes by it: sets out on the best way so far, puts itself right, and what it can't do yet |
 | [docs/way-finding-moves.md](docs/way-finding-moves.md) | how it leaps and climbs on that way, with an example: body file, tree and script |
 | [docs/way-finding-air.md](docs/way-finding-air.md) | how a creature flies |
+| [docs/places-near-by.md](docs/places-near-by.md) | finding a place by a rule, or something the world hid, leading somebody there, and glowing |
 | [docs/way-finding-cost.md](docs/way-finding-cost.md) | what it costs on the game's own blocks: a cube, a search, forty at once |
 | [docs/not-built.md](docs/not-built.md) | what is planned and not there |
 | [schemas/](schemas/) | the JSON Schemas of the five kinds of file (in the jar too, under `META-INF/instinct/schemas/`) |

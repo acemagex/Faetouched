@@ -13,8 +13,8 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What everyone who sees a creature is told of how it looks, {@code instinct:look}: the clip it plays and since when, and
- * the box its state gives it. Sent when it changes, and to one who comes later; never saved. Never its state or its facts.
+ * What everyone who sees a creature is told of how it looks, {@code instinct:look}: the clip it plays and since when, the box
+ * its state gives it, and how bright it glows. Sent when it changes, and to one who comes later; never saved. Never its state or its facts.
  */
 public final class Look {
     /** The clip's name in the creature's body file; empty for none. */
@@ -28,16 +28,19 @@ public final class Look {
     public final float high;
     /** Whether it holds whoever rides it in its hand. */
     public final boolean grips;
+    /** How bright it glows, 0 to 15. */
+    public final int glow;
     /** The height last laid on this side; 0 before the first. */
     float laid;
 
-    Look(final String clip, final long began, final int number, final float wide, final float high, final boolean grips) {
+    Look(final String clip, final long began, final int number, final float wide, final float high, final boolean grips, final int glow) {
         this.clip = clip;
         this.began = began;
         this.number = number;
         this.wide = wide;
         this.high = high;
         this.grips = grips;
+        this.glow = glow;
     }
 
     static final AttachmentSyncHandler<Look> SYNC = new AttachmentSyncHandler<>() {
@@ -54,18 +57,19 @@ public final class Look {
             buf.writeFloat(l.wide);
             buf.writeFloat(l.high);
             buf.writeBoolean(l.grips);
+            buf.writeByte(l.glow);
         }
 
         @Override
         public Look read(final IAttachmentHolder holder, final RegistryFriendlyByteBuf buf, @Nullable final Look before) {
-            final Look l = new Look(buf.readUtf(), buf.readVarLong(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readBoolean());
+            final Look l = new Look(buf.readUtf(), buf.readVarLong(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readByte());
             if (before != null) l.laid = before.laid;
             return l;
         }
     };
 
     public static AttachmentType<Look> type() {
-        return AttachmentType.builder(() -> new Look("", 0, 0, 0, 0, false)).sync(SYNC).build();
+        return AttachmentType.builder(() -> new Look("", 0, 0, 0, 0, false, 0)).sync(SYNC).build();
     }
 
     /** Whether it holds whoever rides it in its hand, on either side. */
@@ -75,7 +79,7 @@ public final class Look {
     }
 
     boolean same(final Look o) {
-        return clip.equals(o.clip) && began == o.began && number == o.number && wide == o.wide && high == o.high && grips == o.grips;
+        return clip.equals(o.clip) && began == o.began && number == o.number && wide == o.wide && high == o.high && grips == o.grips && glow == o.glow;
     }
 
     /** Takes over how high the box was laid: one that follows another goes on from there. */
