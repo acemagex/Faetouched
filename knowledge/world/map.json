@@ -4235,6 +4235,26 @@
         "knowledge/guides/custom-npcs/index.md"
       ]
     },
+    "knowledge/world/creatures/sheerie.md": {
+      "id": "knowledge/world/creatures/sheerie.md",
+      "title": "The Sheerie: a Light in the Bog",
+      "summary": "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "suite/instinct/docs/index.md",
+        "suite/instinct/docs/not-built.md",
+        "knowledge/world/creatures/custom-mob-engineering.md"
+      ],
+      "relates_to": [
+        "knowledge/world/creatures/candidates.md",
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/creatures/leshy-design.md"
+      ]
+    },
     "knowledge/world/folklore/creatures-celtic-british.md": {
       "id": "knowledge/world/folklore/creatures-celtic-british.md",
       "title": "Folklore Creatures: Courts, Celtic & British",

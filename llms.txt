@@ -127,6 +127,8 @@
 
 - [Mob Roster & Spawns](knowledge/world/creatures/roster-and-spawns.md): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
 
+- [The Sheerie: a Light in the Bog](knowledge/world/creatures/sheerie.md): Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art.
+
 - [Folklore Creatures: Courts, Celtic & British](knowledge/world/folklore/creatures-celtic-british.md): 116 folklore fae entries covering courts, hosts, Ireland, Scotland, Isle of Man, Wales, Cornwall, Brittany, and England.
 
 - [Folklore Creatures: Northern, Eastern, Southern & Global](knowledge/world/folklore/creatures-europe-and-world.md): 135 folklore fae entries covering Scandinavia, Germanic lands, Slavic/Baltic/Finnic, Southern/Alpine Europe, Greece, and global traditions.

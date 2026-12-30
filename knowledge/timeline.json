@@ -195,6 +195,18 @@
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
+      "id": "sheerie",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Sheerie: a Light in the Bog",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/sheerie.md",
+      "summary": "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art."
+    },
+    {
       "id": "tools-and-rules",
       "category": "world",
       "date": "2026-12-30",
