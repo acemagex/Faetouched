@@ -5,6 +5,7 @@ import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.Look;
+import dev.acemagex.helve.api.Offer;
 import dev.acemagex.helve.api.SurfaceOwner;
 import dev.acemagex.helve.api.Use;
 import java.util.List;
@@ -20,7 +21,7 @@ public final class CuttingHands implements SurfaceOwner {
 
     /** What a click comes to. */
     private enum Act {
-        LAY(""), ADD("add_raw"), TRADE("trade_raw"), LIFT("take_raw"), TAKE("");
+        LAY(""), ADD("add_raw"), TRADE("trade_raw"), LIFT("take_raw"), TAKE(""), SEND("");
 
         /** The end of its caption's key. */
         private final String says;
@@ -39,6 +40,7 @@ public final class CuttingHands implements SurfaceOwner {
     private Optional<Act> act(final ServerPlayer player, final String part) {
         final ItemStack hand = player.getMainHandItem();
         if (part.equals(CuttingShape.TRAY)) return here.tray().isEmpty() ? Optional.empty() : Optional.of(Act.TAKE);
+        if (part.equals(CuttingShape.SEND)) return here.sends() ? Optional.of(Act.SEND) : Optional.empty();
         if (!part.equals(CuttingShape.RAW)) return Optional.empty();
         if (hand.isEmpty()) return here.raw().isEmpty() ? Optional.empty() : Optional.of(Act.LIFT);
         if (CuttingEntity.type(hand).isEmpty()) return Optional.empty();
@@ -55,7 +57,7 @@ public final class CuttingHands implements SurfaceOwner {
     private Answer may(final ServerPlayer player, final Act act) {
         final List<TouchKind> kinds = switch (act) {
             case LAY, ADD -> List.of(TouchKind.INSERT);
-            case LIFT, TAKE -> List.of(TouchKind.EXTRACT);
+            case LIFT, TAKE, SEND -> List.of(TouchKind.EXTRACT);
             case TRADE -> List.of(TouchKind.EXTRACT, TouchKind.INSERT);
         };
         for (final TouchKind kind : kinds) {
@@ -67,7 +69,7 @@ public final class CuttingHands implements SurfaceOwner {
 
     @Override
     public void used(final Use use) {
-        if (use.phase() == Use.Phase.PRESS) act(use.player(), use.part()).ifPresent(act -> does(use.player(), act));
+        if (use.phase() == Use.Phase.PRESS) act(use.player(), use.part()).filter(a -> a != Act.SEND).ifPresent(act -> does(use.player(), act));
     }
 
     private void does(final ServerPlayer player, final Act act) {
@@ -99,12 +101,28 @@ public final class CuttingHands implements SurfaceOwner {
                 here.give(player, here.take().copy());
                 yield SoundEvents.AMETHYST_BLOCK_HIT;
             }
+            case SEND -> throw new IllegalStateException("what is sent goes through give");
         };
         here.sound(sound);
     }
 
+    // ---- sending: one cut gem at a time, since a socket takes one ----------------------------------------------------------------
+
+    @Override
+    public Optional<Offer> offers(final ServerPlayer player, final String arrow) {
+        return act(player, arrow).filter(a -> a == Act.SEND).map(a -> new Offer(CuttingShape.TRAY, here.tray().copyWithCount(1)));
+    }
+
+    @Override
+    public ItemStack give(final ServerPlayer player, final String arrow) {
+        return arrow.equals(CuttingShape.SEND) && here.sends() ? here.one() : ItemStack.EMPTY;
+    }
+
+    // ---- a look --------------------------------------------------------------------------------------------------------------
+
     @Override
     public Look look(final ServerPlayer player, final String part) {
+        if (part.equals(CuttingShape.SEND)) return Look.NOTHING;                              // what an arrow says is Helve's
         final Optional<Act> act = act(player, part);
         if (part.equals(CuttingShape.TRAY)) return new Look(CuttingWords.tray(here.tray().getHoverName(), here.tray().getCount()), ItemStack.EMPTY);
         final ItemStack raw = here.raw();

@@ -9,6 +9,7 @@ import dev.acemagex.heddle.api.PropPose;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.Part;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -51,6 +52,8 @@ public final class CuttingEntity extends WorkshopEntity {
     /** Neither is ever changed where it lies: another takes its place. */
     private ItemStack raw = ItemStack.EMPTY;
     private ItemStack tray = ItemStack.EMPTY;
+    /** Whether a stand near by has a staff, where a cut gem could go: without one there is no arrow. */
+    private boolean stands;
 
     public CuttingEntity(final BlockPos pos, final BlockState state) {
         super(Workshop.CUTTING.get(), pos, state);
@@ -78,6 +81,19 @@ public final class CuttingEntity extends WorkshopEntity {
         raw = next;
         show(CuttingShape.RAW::equals);
         arcs();
+    }
+
+    /** Whether there is a cut gem to send, and a staff near by to send it to. */
+    boolean sends() {
+        return stands && !tray.isEmpty();
+    }
+
+    /** One cut gem, taken off to be sent. */
+    ItemStack one() {
+        final ItemStack was = tray;
+        tray = was.getCount() > 1 ? was.copyWithCount(was.getCount() - 1) : ItemStack.EMPTY;
+        show(CuttingShape.TRAY::equals);
+        return was.copyWithCount(1);
     }
 
     /** The cut gems, taken off. */
@@ -145,7 +161,11 @@ public final class CuttingEntity extends WorkshopEntity {
 
     @Override
     protected List<Part> parts() {
-        return List.of(lying(CuttingShape.RAW, CuttingShape.rawBox(front()), raw, CuttingShape.RAW_SCALE), lying(CuttingShape.TRAY, CuttingShape.trayBox(front()), tray, CuttingShape.TRAY_SCALE));
+        final List<Part> out = new ArrayList<>();
+        out.add(lying(CuttingShape.RAW, CuttingShape.rawBox(front()), raw, CuttingShape.RAW_SCALE));
+        out.add(lying(CuttingShape.TRAY, CuttingShape.trayBox(front()), tray, CuttingShape.TRAY_SCALE));
+        if (sends()) out.add(Part.at(CuttingShape.SEND, CuttingShape.arrow(front()), 0.2, 0.12).asArrow());
+        return out;
     }
 
     // ---- an arc for each player who is near ----------------------------------------------------------------------------------
@@ -180,7 +200,16 @@ public final class CuttingEntity extends WorkshopEntity {
     }
 
     static void tick(final int now) {
-        if (now % LOOKS == 0) List.copyOf(LOADED).forEach(CuttingEntity::arcs);
+        if (now % LOOKS == 0) for (final CuttingEntity c : List.copyOf(LOADED)) {
+            c.arcs();
+            c.stands();
+        }
+    }
+
+    private void stands() {
+        if (isRemoved() || StandEntity.near(level, worldPosition).isEmpty() != stands) return;
+        stands = !stands;
+        show(part -> false);
     }
 
     static void clear() {
