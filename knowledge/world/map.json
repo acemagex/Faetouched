@@ -2050,13 +2050,33 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/guides/testing/hidden-clients.md": {
+      "id": "knowledge/guides/testing/hidden-clients.md",
+      "title": "Hidden Test Clients",
+      "summary": "How a test client runs on a Windows desktop that nobody sees, why it can't take the mouse, how to end it from outside, and what the proof showed.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "tools/hidden-desktop.js",
+        "tools/hidden-desktop.cs",
+        "tools/test-hidden-desktop.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/how-much-is-tested.md",
+        "knowledge/guides/testing/while-the-author-plays.md",
+        "knowledge/guides/testing/whole-computer.md"
+      ]
+    },
     "knowledge/guides/testing/how-much-is-tested.md": {
       "id": "knowledge/guides/testing/how-much-is-tested.md",
       "title": "How Much Is Tested",
       "summary": "Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/suite-world.js",
@@ -2149,7 +2169,7 @@
       "summary": "Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/game-pause.js"

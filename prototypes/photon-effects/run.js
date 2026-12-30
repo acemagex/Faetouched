@@ -4,6 +4,7 @@
 //   node run.js [--scenes gobo,player]    compile, play the scenes, say what held; cost and machine only when named
 //   --heddle <jar>, --gobo <jar>          default: this checkout's own builds
 //   --work <folder>                       results and the small game folder (default ~/faetouched-photon-proof)
+//   --visible                             on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // The client needs a turn of the whole computer:
 //   node tools/line.js add --kind whole --what "..." -- node tools/headless-test.js whole --minutes 8 --what "..." -- node prototypes/photon-effects/run.js
@@ -16,8 +17,10 @@ const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
+const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
+if (argv[0] !== 'build' && hidden.again(argv)) return;
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : argv[i + 1] || env.fail(`--${k} wants a value`); };
 const work = path.resolve(option('work') || path.join(os.homedir(), 'faetouched-photon-proof'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
