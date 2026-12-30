@@ -69,7 +69,7 @@ const tests = {
     assert.deepStrictEqual(['a', '', 'a b', 'a"b', 'C:\\a b\\', 'a\\"b'].map(hidden.quoted), ['a', '""', '"a b"', '"a\\"b"', '"C:\\a b\\\\"', '"a\\\\\\"b"']);
   },
   'asked for the visible desktop, a script goes on here, and the word is gone'() {
-    const argv = ['x', '--visible', 'y'];
+    const argv = ['x', '--visible', 'y', '--visible'];
     assert.strictEqual(hidden.again(argv), false);
     assert.deepStrictEqual(argv, ['x', 'y']);
   },

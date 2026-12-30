@@ -53,9 +53,9 @@ const isHidden = () => !!process.env[HERE];
  * (its arguments, from which the word is taken) says --visible, or when this isn't Windows: then the script goes on here.
  */
 function again(argv) {
-  const at = argv.indexOf('--visible');
-  if (at >= 0) argv.splice(at, 1);
-  if (at >= 0 || isHidden() || process.platform !== 'win32') return false;
+  let visible = false;
+  for (let at; (at = argv.indexOf('--visible')) >= 0; visible = true) argv.splice(at, 1);
+  if (visible || isHidden() || process.platform !== 'win32') return false;
   process.exitCode = run([process.execPath, ...process.argv.slice(1)]);
   return true;
 }

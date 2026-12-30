@@ -18,7 +18,8 @@
 //   --jars <folder>      takes perfrecord.jar and perfdrive.jar from there instead of the work folder
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
 //   --sound on           leaves the author's volume. Without it every client is silent: a hidden one was heard on 2026-12-23
-//   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
+//   --visible            on the author's desktop, for a timed run with nobody at the PC. Without it nobody sees the client
+//                        (tools/hidden-desktop.js), and it draws up to twice as many frames
 //
 // Every timed run belongs in a turn of the whole computer:
 //   node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js ...
@@ -136,6 +137,7 @@ function prepare(o) {
     fs.writeFileSync(f, t);
   }
   if (o.sound !== 'on') { mute(path.join(client, 'options.txt')); out.push('muted'); }
+  if (hidden.isHidden()) out.push('hidden desktop'); // conditions.js asks for it
   if (o.world) fs.cpSync(path.join(work, 'worlds', o.world), path.join(client, 'saves', o.world), { recursive: true });
   let scene = fs.readFileSync(o.scene, 'utf8');
   for (const kv of o.set) scene = scene.split('$' + kv.slice(0, kv.indexOf('='))).join(kv.slice(kv.indexOf('=') + 1));
