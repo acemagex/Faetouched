@@ -26,6 +26,8 @@ public final class Helve {
     public static final ResourceLocation SCENE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "surfaces");
     /** Its own, so that a surface Heddle can't draw doesn't hide every fan, nor a fan every surface. */
     public static final ResourceLocation FAN = ResourceLocation.fromNamespaceAndPath(MOD_ID, "fan");
+    /** The sheet with a part's page. */
+    public static final ResourceLocation PAGE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "page");
     private static final Logger LOG = LogUtils.getLogger();
 
     public Helve(final IEventBus modBus, final ModContainer container) {

@@ -1,0 +1,33 @@
+{
+  "__comment": "A placeholder: one half of the open book on a reading stand, 11 by 15 sixteenths, its cover under its pages. Both halves are this one.",
+  "textures": {
+    "cover": "minecraft:block/brown_wool",
+    "pages": "minecraft:block/white_wool",
+    "particle": "minecraft:block/white_wool"
+  },
+  "elements": [
+    {
+      "from": [2.5, 0, 0.5],
+      "to": [13.5, 0.5, 15.5],
+      "faces": {
+        "north": { "texture": "#cover" },
+        "south": { "texture": "#cover" },
+        "east": { "texture": "#cover" },
+        "west": { "texture": "#cover" },
+        "up": { "texture": "#cover" },
+        "down": { "texture": "#cover" }
+      }
+    },
+    {
+      "from": [3, 0.5, 1],
+      "to": [13, 1.5, 15],
+      "faces": {
+        "north": { "texture": "#pages" },
+        "south": { "texture": "#pages" },
+        "east": { "texture": "#pages" },
+        "west": { "texture": "#pages" },
+        "up": { "texture": "#pages" }
+      }
+    }
+  ]
+}

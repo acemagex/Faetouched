@@ -42,7 +42,7 @@
     "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java", "suite/knack/src/main/java/dev/acemagex/knack/test/KnackRows.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
-    "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Shows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayRows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayCost.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/LandRows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/client/Edge.java"] },
+    "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Shows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayRows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayCost.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/LandRows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/PlaceTrial.java", "suite/instinct/src/main/java/dev/acemagex/instinct/client/Edge.java"] },
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "handandhearth": { "src": ["suite/handandhearth/src/main/java/dev/acemagex/handandhearth/command/HearthCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
@@ -228,6 +228,7 @@
         { "cmd": "/cantrip test pens again|clear", "does": "Fills the pens anew, or empties them and gives your game mode back.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test pens clear" },
         { "cmd": "/cantrip test staff <1-2>", "does": "In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test staff 1" },
         { "cmd": "/cantrip test station", "does": "In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip test workshop", "does": "In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone to their left and a cutting block with raw gems and a reading stand to their right.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip test row <name>", "does": "Runs one of Cantrip's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "cantrip" }
       ]
     },
@@ -257,7 +258,9 @@
         { "cmd": "/instinct guard set <creature>", "does": "Makes a creature the guardian of its area: while it lives nobody may build, break or work anything there. Page: suite/instinct/docs/guardians.md.", "side": "server", "op": 2, "use": "check", "example": "/instinct guard set @n[type=faetouched:leshy]" },
         { "cmd": "/instinct guard free [all]", "does": "Frees the guarded land you stand in, for good; with all, every one of this world. The creatures live on.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct guard edge", "does": "What your own game knows of guarded land near you, how far its edge is, and how many motes it showed there.", "side": "client", "op": 0, "use": "check" },
-        { "cmd": "/instinct guard list", "does": "Every guardian of this world, and where its land is.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct guard judge <file>", "does": "Whether a guardian of that file would do right here, and everything that is against it; changes nothing. Page: suite/instinct/docs/places.md.", "side": "server", "op": 2, "use": "check", "example": "/instinct guard judge faetouched:leshy" },
+        { "cmd": "/instinct guard place <file>", "does": "The same, and puts a guardian here if nothing is against it.", "side": "server", "op": 2, "use": "check", "example": "/instinct guard place faetouched:leshy" },
+        { "cmd": "/instinct guard list", "does": "Every guardian of this world, where its land is, and how many places wait for one.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct show", "does": "The debug view: which layers are on, and how many creatures are pinned. F7 pins the creature you look at, and F8 stops to look back at the last 30 seconds. Page: suite/instinct/docs/debug-view.md.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct show mind|choices|senses|pack|route|search|ground", "does": "Switches a layer of the debug view on or off, for you alone; your own game remembers it.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct show near", "does": "A short label over every creature with a mind near you, on or off.", "side": "server", "op": 2, "use": "check" },
@@ -266,7 +269,8 @@
         { "cmd": "/instinct show cost", "does": "What looking on took of the server's ticks, how much was sent, and what drawing it and keeping the last 30 seconds take of your own game.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct cost", "does": "What all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|pack|pack-lost|pack-alone|cost|way-blocks|way-kept|way-edge|way-crowd", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" },
-        { "cmd": "/instinct test way-cost", "does": "Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
+        { "cmd": "/instinct test way-cost", "does": "Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" },
+        { "cmd": "/instinct test real-places <file> <places>", "does": "Has the land of so many places of a guardian file made, and logs what is against each; puts no guardian anywhere. Page: suite/instinct/docs/places.md.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
       ]
     },
     {

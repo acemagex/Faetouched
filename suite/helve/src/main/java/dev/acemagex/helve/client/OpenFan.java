@@ -38,11 +38,15 @@ record OpenFan(int number, boolean flat, FanRing ring, Vec3 eye, Vec3 step, Vec3
      */
     static OpenFan at(final int number, final boolean flat, final FanRing ring, final Vec3 about, final ResourceKey<Level> level, final Vec3 eye, final Vec3 step, final Vec3 view,
             final float yaw, final Vec3 feet, final FanHand hand) {
-        final double turn = Math.toRadians(yaw);
-        final boolean steep = view.horizontalDistance() < 0.1;
-        final Vec3 right = steep ? new Vec3(-Math.cos(turn), 0, -Math.sin(turn)) : new Vec3(-view.z, 0, view.x).normalize();
+        final Vec3 right = right(view, yaw);
         final TargetIdentity target = TargetIdentity.of(KIND, level, new TargetId.AtBlock(BlockPos.containing(eye.add(view.scale(FanRing.REACH)))));
         return new OpenFan(number, flat, ring, eye, step, view, right, right.cross(view), eye.add(view.scale(about.distanceTo(eye))), feet, target, hand);
+    }
+
+    /** The level way to the right of a view; {@code yaw}, in degrees, says it for one straight up or down. */
+    static Vec3 right(final Vec3 view, final float yaw) {
+        final double turn = Math.toRadians(yaw);
+        return view.horizontalDistance() < 0.1 ? new Vec3(-Math.cos(turn), 0, -Math.sin(turn)) : new Vec3(-view.z, 0, view.x).normalize();
     }
 
     /** Whether a click now may still be the second of two quick ones, made before the player saw the fan. */

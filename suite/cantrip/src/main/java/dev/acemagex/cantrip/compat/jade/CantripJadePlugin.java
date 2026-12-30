@@ -1,6 +1,8 @@
 package dev.acemagex.cantrip.compat.jade;
 
+import dev.acemagex.cantrip.api.block.WorkshopBlock;
 import dev.acemagex.cantrip.world.CantripEntities;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -25,5 +27,7 @@ public final class CantripJadePlugin implements IWailaPlugin {
         registration.hideTarget(CantripEntities.WIND_UP.get());
         registration.hideTarget(CantripEntities.ZONE.get());
         registration.hideTarget(CantripEntities.POOL.get());
+        // The workshop says its own words beside the part that is looked at.
+        BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof WorkshopBlock).forEach(registration::hideTarget);
     }
 }

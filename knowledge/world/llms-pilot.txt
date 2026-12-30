@@ -31,7 +31,7 @@
 
 - `suite/heddle/docs/index.md` (router, 5 KB): Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite. [covers: suite/heddle/gradle.properties, suite/heddle/src/main/java/dev/acemagex/heddle/api/**]
 
-- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.18.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
+- `suite/cantrip/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Cantrip (0.25.0), the carved-staff real-time magic and enemy-break mod. [covers: suite/cantrip/gradle.properties, suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**]
 
 ## Decisions Router
 
@@ -43,7 +43,7 @@
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 5 KB): Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 6 KB): Faetouched pack integration notes for Cantrip (0.25.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
 
 - `knowledge/technical/suite-bridges/suite-dwindle.md` (reference, 3 KB): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size. [covers: minecraft/kubejs/data/dwindle/**, minecraft/kubejs/server_scripts/faetouched_dwindle.js]
 
@@ -81,7 +81,7 @@
 
 - `knowledge/gameplay/gases/index.md` (router, 6 KB): The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
 
-- `knowledge/gameplay/diegetic-ui/index.md` (router, 3 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.
+- `knowledge/gameplay/diegetic-ui/index.md` (router, 3 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library.
 
 ## Generated Reference Router
 
@@ -135,7 +135,7 @@
 
 - `knowledge/world/creatures/custom-mob-engineering.md` (reference, 8 KB): EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist. [covers: prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js]
 
-- `knowledge/world/creatures/guardians.md` (spec, 8 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
+- `knowledge/world/creatures/guardians.md` (spec, 9 KB): Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
 
 - `knowledge/world/creatures/hunting-together.md` (spec, 16 KB): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 

@@ -25,6 +25,7 @@ final class Looking {
 
     private static final int PAUSE = 3;       // ticks of looking before words are asked for
     private static final int ASK_EVERY = 5;   // ticks between questions while the player goes on looking
+    private static final int PAGE_SOONEST = 2;   // ticks between two for a page, whatever happens: the server answers no more
 
     private final ClientSurfaces surfaces;
     private final BooleanSupplier elsewhere;
@@ -49,6 +50,14 @@ final class Looking {
     private int away;
     private int turn;                         // clicks so far: an answer to a question from before the last one is out of date
     private int waiting;                      // ticks to wait for the answer to a click before asking again
+
+    private boolean closer;
+    private SurfaceId pageOf;                 // the part a page is asked for: the last one looked at that is no arrow
+    private String pagePart = "";
+    private boolean pageNow;                  // something has changed since the last question
+    private int pageTicks;
+    private Optional<SurfaceMessages.Pages> page = Optional.empty();   // stays while the player goes from one part to the next, until that one's comes
+    private boolean again;                    // something was clicked, so all that was told may be out of date
 
     /** @param elsewhere whether the player is busy with something that hangs before all surfaces */
     Looking(final ClientSurfaces surfaces, final BooleanSupplier elsewhere) {
@@ -132,6 +141,55 @@ final class Looking {
         askSend(another);
     }
 
+    /** Whether the player looks closer now: only then is a page asked for. */
+    void closer(final boolean on) {
+        if (on == closer) return;
+        closer = on;
+        noPage();
+    }
+
+    private void noPage() {
+        pageOf = null;
+        pagePart = "";
+        page = Optional.empty();
+    }
+
+    /** The page, and what it is of. */
+    Optional<SurfaceMessages.Pages> page() {
+        return page;
+    }
+
+    void paged(final SurfaceMessages.Pages m) {
+        if (closer && m.id().equals(pageOf) && m.part().equals(pagePart)) page = Optional.of(m);
+    }
+
+    /**
+     * Asks for the page of the part that is looked at, or of the last one while the player reads on beside it. It ends with its part, and
+     * where the server would answer no more.
+     *
+     * @param reading whether the crosshair lies on the page: then what is behind it doesn't take its place
+     */
+    private void askPage(final LocalPlayer p, final boolean now, final boolean reading) {
+        pageTicks++;
+        if (!closer) return;
+        if (surface != null && !onArrow() && !(surface.equals(pageOf) && part.equals(pagePart)) && !(reading && pageOf != null)) {
+            pageOf = surface;
+            pagePart = part;
+            pageNow = true;
+        }
+        if (pageOf == null) return;
+        final double far = p.blockInteractionRange() + 1;
+        if (p.isSpectator() || surfaces.box(pageOf, pagePart).filter(b -> b.distanceToSqr(p.getEyePosition()) <= far * far).isEmpty()) {
+            noPage();
+            return;
+        }
+        pageNow |= now;
+        if (pageTicks < (pageNow ? PAGE_SOONEST : ASK_EVERY)) return;
+        pageNow = false;
+        pageTicks = 0;
+        PacketDistributor.sendToServer(new SurfaceMessages.AskPage(pageOf, pagePart));
+    }
+
     List<Component> words() {
         return look.words();
     }
@@ -145,7 +203,8 @@ final class Looking {
         return holdTicks <= 0 ? -1 : Math.min(1, (held + partial) / holdTicks);
     }
 
-    void tick() {
+    /** @param reading whether the crosshair lies on the page */
+    void tick(final boolean reading) {
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer p = mc.player;
         if (mc.level == null || p == null) {
@@ -157,6 +216,8 @@ final class Looking {
             forgetStep();
             pressing = false;
             holdTicks = 0;
+            again = false;
+            noPage();
             return;
         }
         final var hover = HeddleClientApi.picks().hovered().filter(h -> h.scene().equals(Helve.SCENE) && !elsewhere.getAsBoolean());
@@ -165,15 +226,17 @@ final class Looking {
         if (pressing && (!mc.options.keyUse.isDown() || mc.screen != null)) letGo();
         if (holdTicks > 0 && held < holdTicks) held++;
         keepStep();
-        if (surface == null) return;
-        ticks++;
-        final boolean hands = !ItemStack.matches(main, p.getMainHandItem()) || !ItemStack.matches(off, p.getOffhandItem());
-        if (hands) {
+        final boolean now = again || !ItemStack.matches(main, p.getMainHandItem()) || !ItemStack.matches(off, p.getOffhandItem());
+        if (now) {
             main = p.getMainHandItem().copy();
             off = p.getOffhandItem().copy();
         }
+        again = false;
+        askPage(p, now, reading);
+        if (surface == null) return;
+        ticks++;
         if (waiting > 0 && --waiting > 0) return;
-        if (ticks >= PAUSE && (hands || (ticks - PAUSE) % ASK_EVERY == 0)) {
+        if (ticks >= PAUSE && (now || (ticks - PAUSE) % ASK_EVERY == 0)) {
             if (onArrow()) askSend(false);
             else PacketDistributor.sendToServer(new SurfaceMessages.AskLook(surface, part));
         }
@@ -228,5 +291,6 @@ final class Looking {
         pressing = true;
         p.swing(InteractionHand.MAIN_HAND);
         PacketDistributor.sendToServer(new SurfaceMessages.PressPart(id, pick.volume(), seen.getAsInt()));
+        again = true;   // the server does the click before it hears the next question
     }
 }

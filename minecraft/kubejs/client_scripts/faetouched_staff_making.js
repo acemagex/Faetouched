@@ -10,6 +10,10 @@ RecipeViewerEvents.addInformation('item', function (e) {
     ['faetouched:cantrip_tracing_table', 'tracing_table'],
     ['faetouched:cantrip_study', 'study'],
     ['faetouched:cantrip_workstation', 'workstation'],
+    ['faetouched:cantrip_staff_stand', 'staff_stand'],
+    ['faetouched:cantrip_cutting_block', 'cutting_block'],
+    ['faetouched:cantrip_attuning_stone', 'attuning_stone'],
+    ['faetouched:cantrip_reading_stand', 'reading_stand'],
     ['cantrip:broken_staff', 'broken_staff']
-  ].forEach(function (page) { e.add(page[0], [Text.translate('info.faetouched.staff_making.' + page[1])]) })
+  ].forEach(function (page) { if (Item.exists(page[0])) e.add(page[0], [Text.translate('info.faetouched.staff_making.' + page[1])]) })
 })

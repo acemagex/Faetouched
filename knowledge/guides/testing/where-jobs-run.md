@@ -44,7 +44,7 @@ Run it in the background, from the branch's checkout. It needs only `git` and `g
 
 1. **Before:** bring `main` into the branch (its own `twin.yml` and tools run), commit, push. A checkout with changes, or one that GitHub's branch has moved past, is refused, and it looks again after each wait for a machine: work on in another checkout until the run has started (an edit meanwhile ended one with "no result", 2026-12-27).
 2. **It runs the rows** (`rows-<mod>`), on one machine: every command file that `world-faults.json` names, on the code as it is.
-3. **Planted faults only when named:** `--only "<name prefix>"` runs those of a new row, on one machine. The full set is the job `faults-<mod>`, in up to 8 parts, three at a time: [before a release](how-much-is-tested.md).
+3. **Planted faults only when named:** `--only "<name prefix>"` runs those of a new row, on one machine; several prefixes with commas between them, 81 characters in all (a longer one is refused with a message that speaks of letters only). The full set is the job `faults-<mod>`, in up to 8 parts, three at a time: [before a release](how-much-is-tested.md).
 4. **It prints** the failing row, the server's last 40 lines, a `FAILS <name>` line per failure and the run's link. Exit 0: all passed; 1: something failed; 3: no result, which is no pass.
 
 - **It counts** (below): give the run's link in the pull request. For a commit whose ID starts with 0 the command says that this PC runs it too.
