@@ -38,7 +38,7 @@ const pack = (tools) => {
 
 test('a text that is gone, there twice, or in a file that is gone is named; line ends do not matter', () => {
   const r = check(pack({ 'x-mutants.js': tool(FAULTS), 'other.js': 'throw new Error("not a fault tool");' }));
-  assert.deepStrictEqual([r.tools, r.faults], [1, 5]);
+  assert.deepStrictEqual([r.sources, r.faults], [1, 5]);
   assert.deepStrictEqual(r.problems, [
     'tools/x-mutants.js: "gone": its text is 0 times in suite/A.java, not once',
     'tools/x-mutants.js: "twice": its text is 2 times in suite/A.java, not once',
@@ -56,6 +56,18 @@ test('a tool that would run when loaded is not loaded, and one that exports noth
   assert.ok(!fs.existsSync(path.join(root, 'tools', 'ran')));
 });
 
+test('world faults are looked at too, and a list that is no JSON is named', () => {
+  const root = pack({});
+  for (const [mod, text] of [['a', JSON.stringify({ faults: FAULTS.slice(0, 2) })], ['b', '{'], ['c', null]]) {
+    fs.mkdirSync(path.join(root, 'suite', mod, 'testing'), { recursive: true });
+    if (text) fs.writeFileSync(path.join(root, 'suite', mod, 'testing', 'world-faults.json'), text);
+  }
+  const r = check(root);
+  assert.deepStrictEqual([r.sources, r.faults, r.problems.length], [1, 2, 2]);
+  assert.match(r.problems[0], /^suite\/b\/testing\/world-faults\.json: can't be read/);
+  assert.strictEqual(r.problems[1], 'suite/a/testing/world-faults.json: "gone": its text is 0 times in suite/A.java, not once');
+});
+
 test('the command ends with 1 and names the error, or with 0', () => {
   for (const [faults, status] of [[FAULTS.slice(0, 1), 0], [FAULTS.slice(0, 2), 1]]) {
     const root = pack({ 'x-mutants.js': tool(faults) });
@@ -63,7 +75,7 @@ test('the command ends with 1 and names the error, or with 0', () => {
     const r = spawnSync(process.execPath, [path.join(root, 'tools', 'check-faults.js')], { encoding: 'utf8' });
     assert.strictEqual(r.status, status, r.stderr);
     assert.strictEqual(/^ERROR: .*"gone"/m.test(r.stderr), status === 1);
-    assert.match(r.stdout, new RegExp(`${status + 1} planted faults of 1 tools, ${status} error`));
+    assert.match(r.stdout, new RegExp(`${status + 1} planted faults in 1 lists, ${status} error`));
   }
 });
 

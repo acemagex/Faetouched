@@ -51,7 +51,7 @@ The author, 2026-12-25: "How much is necessary to ensure things function, as opp
 
 A tool's tests (`tools/test-*.js`, `suite.js mutants`) run when that tool changes, and only those that belong to the change.
 
-`tools/check-faults.js`, a check of `node tools/verify.js`, looks whether every fault of every `*-mutants.js` still finds its text exactly once. It builds nothing. If your change took one's text away, give it a text that plants the same fault in the new code and run that one (`--only`); take it out only if the code it broke is gone.
+`tools/check-faults.js`, a check of `node tools/verify.js`, looks whether every fault of every `*-mutants.js` and every world fault still finds its text exactly once. It builds nothing. If your change took one's text away, give it a text that plants the same fault in the new code and run that one (`--only`); take it out only if the code it broke is gone.
 
 ## Reviews
 
