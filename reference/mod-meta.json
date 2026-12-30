@@ -90,7 +90,7 @@
                          "create"
                      ],
         "required_by":  [
-                            "agcraftcompat"
+
                         ],
         "compat":  [
                        "emi",
@@ -135,75 +135,6 @@
                         "minecraft/config/agricraft.jsonc"
                     ],
         "modrinth":  null
-    },
-    {
-        "name":  "AgriCraft Create Compat",
-        "mod_ids":  [
-                        "agcraftcompat"
-                    ],
-        "version":  "1.0.0",
-        "enabled":  true,
-        "loader":  "neoforge",
-        "side":  "both",
-        "source":  "modrinth",
-        "project_id":  "pJAm1G0w",
-        "file":  "agcraftcompat-1.0.0.jar",
-        "description":  "This mod implements compatability between Agricraft Reloaded and Create",
-        "authors":  "Kuki2008",
-        "license":  "All Rights Reserved",
-        "display_url":  "",
-        "issues_url":  "",
-        "requires":  [
-                         "agricraft",
-                         "create"
-                     ],
-        "optional":  [
-
-                     ],
-        "required_by":  [
-
-                        ],
-        "compat":  [
-
-                   ],
-        "data_namespaces":  [
-
-                            ],
-        "nested_jars":  [
-
-                        ],
-        "bundled_ids":  [
-
-                        ],
-        "condition_mods":  [
-
-                           ],
-        "recipe_types_used":  {
-
-                              },
-        "mixins":  [
-                       "agcraftcompat.mixins.json"
-                   ],
-        "registry":  {
-
-                     },
-        "configs":  [
-
-                    ],
-        "modrinth":  {
-                         "slug":  "agricraft-create-compat-by-kuki",
-                         "title":  "AgriCraft Create Compat",
-                         "summary":  "Adds harvester support for AgriCraft crops and integrates Create automation with AgriCraft's crop progression and weed mechanics",
-                         "categories":  [
-                                            "food",
-                                            "game-mechanics",
-                                            "technology"
-                                        ],
-                         "client_side":  "required",
-                         "server_side":  "required",
-                         "source_url":  "https://github.com/kuki2008/Agricraft-Create-Compat",
-                         "wiki_url":  null
-                     }
     },
     {
         "name":  "AI Improvements",
@@ -4313,7 +4244,6 @@
                          "sodium"
                      ],
         "required_by":  [
-                            "agcraftcompat",
                             "bellsandwhistles",
                             "bits_n_bobs",
                             "copycats",
@@ -9671,7 +9601,6 @@
                      ],
         "required_by":  [
                             "do_a_barrel_roll",
-                            "surveyor",
                             "terrastorage"
                         ],
         "compat":  [
@@ -12583,8 +12512,7 @@
 
                      },
         "configs":  [
-                        "minecraft/config/jei/",
-                        "minecraft/config/jei-server.toml"
+                        "minecraft/config/jei/"
                     ],
         "modrinth":  {
                          "slug":  "jei",
@@ -15968,7 +15896,6 @@
 
                      },
         "configs":  [
-                        "minecraft/config/particlerain.json",
                         "minecraft/config/particlerain/config.json"
                     ],
         "modrinth":  {
@@ -16307,7 +16234,7 @@
 
                      },
         "configs":  [
-                        "minecraft/config/platform-client.toml"
+
                     ],
         "modrinth":  {
                          "slug":  "platform",
@@ -17640,7 +17567,6 @@
 
                      ],
         "required_by":  [
-                            "surveyor",
                             "terrastorage"
                         ],
         "compat":  [
@@ -19150,74 +19076,6 @@
                      }
     },
     {
-        "name":  "Surveyor Map Framework",
-        "mod_ids":  [
-                        "surveyor"
-                    ],
-        "version":  "1.2.4+1.21",
-        "enabled":  true,
-        "loader":  "neoforge",
-        "side":  "",
-        "source":  "modrinth",
-        "project_id":  "4KjqhPc9",
-        "file":  "surveyor-1.2.4+1.21.jar",
-        "description":  "Unified API, networking, and save data for map mods.",
-        "authors":  "Sisby folk. Contributions by Ampflower, falkreon, jaskarth, Garden System",
-        "license":  "LGPL-3.0-or-later",
-        "display_url":  "https://modrinth.com/mod/surveyor",
-        "issues_url":  "https://github.com/sisby-folk/surveyor/issues",
-        "requires":  [
-                         "connector",
-                         "fabric_api"
-                     ],
-        "optional":  [
-
-                     ],
-        "required_by":  [
-
-                        ],
-        "compat":  [
-
-                   ],
-        "data_namespaces":  [
-                                "surveyor"
-                            ],
-        "nested_jars":  [
-
-                        ],
-        "bundled_ids":  [
-
-                        ],
-        "condition_mods":  [
-
-                           ],
-        "recipe_types_used":  {
-
-                              },
-        "mixins":  [
-                       "surveyor.mixins.json"
-                   ],
-        "registry":  {
-
-                     },
-        "configs":  [
-                        "minecraft/config/surveyor.toml"
-                    ],
-        "modrinth":  {
-                         "slug":  "surveyor",
-                         "title":  "Surveyor Map Framework",
-                         "summary":  "Maps with friends! A world map backend with multiplayer sharing, automatic structure/POI marking, and unified mod compatibility.",
-                         "categories":  [
-                                            "library",
-                                            "utility"
-                                        ],
-                         "client_side":  "optional",
-                         "server_side":  "optional",
-                         "source_url":  "https://github.com/sisby-folk/surveyor",
-                         "wiki_url":  null
-                     }
-    },
-    {
         "name":  "Tendon",
         "mod_ids":  [
                         "tendon"
@@ -20023,7 +19881,6 @@
 
                      },
         "configs":  [
-                        "minecraft/config/walljump.json",
                         "minecraft/config/walljump.json5"
                     ],
         "modrinth":  {
