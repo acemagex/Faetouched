@@ -171,7 +171,7 @@
 
 - [0012 Disabling Biomes](knowledge/decisions/0012-disabling-biomes.md): Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods.
 
-- [0013 Factories Use Multiblocked2](knowledge/decisions/0013-factories-use-mbd2.md): Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to planned Hand and Hearth.
+- [0013 Factories Use Multiblocked2](knowledge/decisions/0013-factories-use-mbd2.md): Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to Hand and Hearth.
 
 - [0014 Self-Updating Tester Pack on Packwiz](knowledge/decisions/0014-tester-pack-on-packwiz.md): Distribute tester builds via a Prism instance syncing a packwiz release built from a commit by tools/testpack.js and hosted in acemagex/faetouched-testpack.
 
@@ -207,13 +207,15 @@
 
 - [Lessons: PowerShell 5.1 & Git Hooks](knowledge/lessons/powershell.md): Path-scoped PowerShell 5.1 BOM, variable-colon, here-string newline, Start-Process, and Write-Output traps.
 
-- [Lessons: Server Rows, Planted Faults & Test Clients](knowledge/lessons/rows-faults-and-clients.md): Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.
+- [Lessons: Server Rows & Shipped Data](knowledge/lessons/rows-faults-and-clients.md): Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.
 
 - [Lessons: Writing Server Rows & Planted Faults](knowledge/lessons/server-rows.md): Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.
 
 - [Lessons: Shells, Jars & Git](knowledge/lessons/shells-and-git.md): Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.
 
 - [Lessons: Suite Builds & Headless Testing](knowledge/lessons/suite-and-testing.md): Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.
+
+- [Lessons: Test Clients & Installs](knowledge/lessons/test-clients.md): Path-scoped traps with scripted test clients, runs on GitHub, copied mods folders and installs from a worktree.
 
 - [Lessons: Pack Visualizer](knowledge/lessons/visualizer.md): Path-scoped Vite, ELK worker, d3-zoom, React Flow, Tailwind watch, and worktree type-checking traps.
 
