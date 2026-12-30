@@ -226,14 +226,19 @@ public final class StandRows {
         });
     }
 
+    /** A staff of these faces, the gem on its first from a mod that is gone. */
+    static ItemStack lost(final Row r, final String... faces) {
+        final CompoundTag tag = (CompoundTag) staff(data(faces)).save(r.level.registryAccess());
+        tag.getCompound("components").getCompound("cantrip:staff").getList("faces", 10).getCompound(0).getCompound("gem").putString("id", "gone:gem");
+        return ItemStack.parse(r.level.registryAccess(), tag).orElseThrow();
+    }
+
     private static void strange(final Row r) {
         final ServerPlayer p = r.player("standstrange").player;
         final BlockPos[] pos = new BlockPos[1];
         r.then(5, () -> pos[0] = place(r, 0, 2)).then(5, () -> {
             final StandEntity stand = at(r, pos[0]);
-            final CompoundTag tag = (CompoundTag) staff(data("s1")).save(r.level.registryAccess());
-            tag.getCompound("components").getCompound("cantrip:staff").getList("faces", 10).getCompound(0).getCompound("gem").putString("id", "gone:gem");
-            final ItemStack lost = ItemStack.parse(r.level.registryAccess(), tag).orElseThrow();
+            final ItemStack lost = lost(r, "s1");
             r.check(on(lost).faces().get(0).gem().unreadable(), "the gem is read after all");
             hold(p, lost);
             click(r, p, pos[0]);

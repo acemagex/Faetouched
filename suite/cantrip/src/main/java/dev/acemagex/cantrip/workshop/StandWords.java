@@ -7,6 +7,7 @@ import dev.acemagex.cantrip.station.Codex;
 import dev.acemagex.cantrip.station.StationView;
 import dev.acemagex.cantrip.station.StationView.Would;
 import dev.acemagex.cantrip.station.Words;
+import dev.acemagex.helve.api.Place;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -216,6 +217,21 @@ final class StandWords {
     private static OptionalInt elsewhere(final int face, final StationView.Staff here, final ResourceLocation gem) {
         for (int i = 0; i < here.faces().size(); i++) if (i != face && here.faces().get(i).spell().filter(gem::equals).isPresent()) return OptionalInt.of(i);
         return OptionalInt.empty();
+    }
+
+    /** Why no face of the staff takes a gem that is sent to it: another holds its spell. */
+    static Optional<Component> has(final StationView.Staff here, final ResourceLocation gem) {
+        return elsewhere(-1, here, gem).isPresent() ? Optional.of(Component.translatable("cantrip.workshop.has_spell", Words.name("spell", gem))) : Optional.empty();
+    }
+
+    /** A face as the place a gem is sent to: the staff there, which face, and what comes of it. */
+    static Place place(final String part, final int face, final Component name, final StationView.Staff here, final StationView.Considered gem) {
+        final StationView.Face now = here.faces().get(face);
+        final Component where = Component.translatable("cantrip.workshop.face_of", name, face + 1);
+        final Component comes = state(gem.faces().get(face).would(), now.glyph());
+        final Place place = now.spell().map(s -> Place.full(part, where, Component.translatable("cantrip.workshop.replaces", Words.name("spell", s), comes)))
+                .orElseGet(() -> Place.empty(part, where, comes));
+        return here.yours() ? place.first() : place;
     }
 
     /** What a face would be with the gem in the reader's hand, in place of the one that is there. */

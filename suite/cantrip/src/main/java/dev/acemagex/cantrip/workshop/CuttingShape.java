@@ -9,6 +9,7 @@ final class CuttingShape {
 
     static final String RAW = "raw";
     static final String TRAY = "tray";
+    static final String SEND = "send";
 
     static final double TOP = 12 / 16.0;
     static final float RAW_SCALE = 0.45F;
@@ -45,6 +46,11 @@ final class CuttingShape {
 
     static AABB trayBox(final Direction front) {
         return AABB.ofSize(tray(front), 2 * TRAY_HALF, LYING, 2 * TRAY_HALF);
+    }
+
+    /** The arrow beside the tray, never over it: a click on the gems themselves takes them by hand. */
+    static Vec3 arrow(final Direction front) {
+        return at(front, 0.05, TOP + LYING, 0.34);
     }
 
     /** @param from how many places from the arc's middle, to the right */

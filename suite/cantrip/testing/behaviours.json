@@ -436,6 +436,21 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
     },
     {
+      "name": "a-sent-gem-is-in-one-place",
+      "says": "a cut gem that is sent leaves the cutting block's tray, one at a time, and lies on the staff",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-gem-is-sent-where-it-works-first",
+      "says": "a gem is sent to an empty face whose glyph works with it before any other, and a face with a gem comes last and gives that back",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
+    },
+    {
+      "name": "nothing-is-sent-where-a-hand-may-not-go",
+      "says": "a gem is sent neither from a block nor to a stand that the player may not touch",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
+    },
+    {
       "name": "a-page-shows-real-items",
       "says": "a recipe viewer's page shows the items a file names or its tag holds, and the staff or the gem with the part on it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java"

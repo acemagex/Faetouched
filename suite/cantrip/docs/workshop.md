@@ -1,6 +1,6 @@
 ---
 title: "Cantrip Staff Workshop"
-summary: "The workshop's blocks, worked by hand in the world with no screen: the staff stand, the cutting block, the attuning stone, what they say and who may touch them."
+summary: "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, sending a cut gem, and who may touch them."
 kind: spec
 status: active
 updated: 2026-12-30
@@ -68,11 +68,21 @@ It holds raw gems of one kind and a tray of cut ones, both kept over a save and 
 | `tray`, at the front left | Take the cut gems | Take the cut gems | Take the cut gems |
 | `mark_0` to `mark_6`, over it | Hold for 20 ticks to cut | The same | The same |
 
+`send`, an arrow beside the tray, is there while a cut gem lies on it and a staff that can be read stands on a [stand](#the-staff-stand) near by: [below](#sending-a-cut-gem).
+
 A click on the block itself lays raw gems or adds to the same kind, and does nothing else.
 
 - **The arc is each player's own** (`CuttingMarks`): the cuts they know for this gem, the lightest first, then one mark that says how many more there are, without a name. More than seven marks are on pages, and then both ends turn them. It comes to a player within 5 blocks and goes beyond 6.5.
 - **A cut's caption** says on which faces of a staff it would work: the one in the main hand, else the player's own on a [stand](#the-staff-stand) near by, else the nearest there, which is marked. A face whose gem the game can't read is not named, since nothing takes its place. That is asked before the hold, since a cut is final.
 - **A cut** spends one raw gem and lays one cut gem on the tray, with all the raw one had on it. Whoever may not both take from the block and lay on it may not cut. It is refused before the hold while another cut lies on the tray or the tray is full. It is asked again when the hold is over, so of two players who are done with the last raw gem at once the second gets nothing. Another kind of raw gem laid there ends a hold.
+
+### Sending A Cut Gem
+
+A click on the arrow sends one gem from the tray to a face of a staff on a stand near by, by Helve's rules (`suite/helve/docs/sending.md`): a right click sends, a left click points at the next place, and one that holds something is never proposed.
+
+- **Which face:** an empty one whose glyph works with the gem, then any other empty one, then the full ones. The player's own staff goes before other staves. A face whose gem the game can't read is not among them, nor a full one on a stand the player may lay on but not take from.
+- **The words** name the staff and the face, and what the gem would come to there; for a full face, what it would replace. That one goes to the player, as when a gem is set by hand.
+- **None is named,** with the reason, on a staff that has the spell already, on one that a later version wrote, and on a stand the player [may not touch](#who-may-touch-it). Both blocks are asked again as the gem goes.
 
 ## The Attuning Stone
 
