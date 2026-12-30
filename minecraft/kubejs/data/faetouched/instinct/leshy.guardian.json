@@ -9,7 +9,7 @@
   ],
   "biome_share": 0.8,
   "square": 1024,
-  "tries": 16,
+  "tries": 64,
   "from_spawn": 1000,
   "lived_in": 6000,
   "not_with": [
