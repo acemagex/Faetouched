@@ -13,7 +13,7 @@ relates_to:
 
 # Territorial Boss Guardians
 
-> **Status ([issue 44](https://github.com/acemagex/Faetouched/issues/44)):** the invariants are the author's calls, and so are the defaults below them (their yes of 2026-12-30). **Built, for a creature that a command makes a guardian: the lock, its messages, the particle field on the edge, coming back and healing** ([how it works](../../../suite/instinct/docs/guardians.md)). **Built and switched off: choosing places,** with the Leshy as the first guardian ([how it works](../../../suite/instinct/docs/places.md)). No guardian appears by itself until the author has played one set by command and said yes: then `appears` in `leshy.guardian.json` becomes true. Every boss and miniboss spec binds to this page.
+> **Status ([issue 44](https://github.com/acemagex/Faetouched/issues/44)):** the invariants are the author's calls, and so are the defaults below them (their yes of 2026-12-30). **Built, for a creature that a command makes a guardian: the lock, its messages, the particle field on the edge, coming back and healing** ([how it works](../../../suite/instinct/docs/guardians.md)). **Built and switched off: choosing places,** with the Leshy as the first guardian ([how it works](../../../suite/instinct/docs/places.md)). No guardian appears by itself until the author has played one set by command and said yes: then `appears` in `leshy.guardian.json` becomes true. Every boss and miniboss spec binds to this page. The lock needs Instinct 0.29.0, the field on the edge 0.30.0, coming back 0.31.0 and places 0.32.0: `reference/modlist.csv` says which version is installed.
 
 ## Invariants (Author Calls, 2026-12-17)
 

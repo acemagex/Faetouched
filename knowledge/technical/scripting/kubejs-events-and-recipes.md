@@ -3,7 +3,7 @@ title: KubeJS Events & Recipes
 summary: Core KubeJS 7 block, item, entity, level, and recipe event hooks, automation behavior, level/position traps, and recipe viewer integration.
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - reference/dumps/recipe_type.txt
 relates_to:
@@ -67,6 +67,33 @@ ServerEvents.commandRegistry(event => {
 ```
 
 - **Then** run `node tools/commands.js`, which writes `COMMANDS.md`, and `node tools/commands.js --check`, which says what is missing. `node tools/verify.js`, with or without `--changed`, runs that check too.
+
+## Adding an Item and Its Recipes
+
+As `faetouched_metals.js` does, which is two files of one name:
+
+```js
+// startup_scripts/faetouched_example.js
+StartupEvents.registry('item', e => {
+  e.create('faetouched:example_alloy').displayName('Example Alloy')
+})
+
+// server_scripts/faetouched_example.js
+ServerEvents.recipes(e => {
+  e.shaped('faetouched:example_alloy', [' I ', 'IGI', ' I '], { I: 'minecraft:iron_ingot', G: 'minecraft:gold_ingot' })
+    .id('faetouched:example/example_alloy')
+  // Another mod's recipe, taken out by the recipe's own ID, and one in Create's mixer in its place
+  e.remove({ id: 'somemod:some_recipe' })
+  e.recipes.create.mixing(Item.of('somemod:thing', 2), ['3x minecraft:copper_ingot', 'faetouched:example_alloy'])
+    .id('faetouched:example/thing_mixing')
+})
+```
+
+- **Its picture** is `minecraft/kubejs/assets/faetouched/textures/item/example_alloy.png`; KubeJS makes the model.
+- **IDs:** each recipe gets a `faetouched:` one of its own, and the item a line in `reference/dumps/extra-ids-<system>.txt`. A recipe's ID is in the mod's jar, as the path of its file under `data/<mod>/recipe/`.
+- **In a mixer** the matching recipe with the most ingredients runs, so none may be a part of a bigger one's.
+- **Check:** `node tools/id-check.js --changed --full-ids` and `node tools/kubejs-lint.js`. Without `--full-ids` only an unknown mod fails, not a wrong name within a known one; with it that is a warning, and another mod's recipe ID is among those even when right.
+- **Load:** the item and its picture need a restart, the recipes `/reload` ([what needs which](../../guides/testing/dev-loop-and-author-checks.md)).
 
 ## Recipe Hooks
 
