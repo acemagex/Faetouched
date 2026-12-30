@@ -10,10 +10,10 @@
 // two of them would share one). Set inside Node, since Git Bash's TZ=... doesn't reach it.
 process.env.TZ = 'UTC';
 // Should a test forget its stand-in for Haiku, the real CLI is never reached: this path doesn't exist.
-process.env.FAETOUCHED_CLAUDE_EXE = require('path').join(require('os').tmpdir(), 'no-such-claude.exe');
+process.env.FAETOUCHED_CLAUDE_EXE = require('path').join(__dirname, 'no-such-claude.exe');
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 // Every program that the job starts is written down here, and started as usual.
 const started = [];
@@ -24,7 +24,7 @@ for (const name of ['spawn', 'spawnSync', 'execFileSync']) {
 }
 const h = require('./histogram');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'histogram-test-'));
+const tmp = tempDir('histogram-test-');
 const root = path.join(tmp, 'projects');
 const out = path.join(tmp, 'out');
 // Removed on any exit, a failed assertion included.

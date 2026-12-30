@@ -6,13 +6,13 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('./temp.js');
 const path = require('path');
 
 const REPO = path.join(__dirname, '..');
 const SPEC = path.join(REPO, 'structures', 'fae_treehouse_village', 'spec.json');
 // layout and export write under STRUCTURE_DEV_ROOT: a fresh folder per run, never the pack. Nothing is deleted.
-const TMP = path.join(os.tmpdir(), 'faetouched-structure-dev-test', String(Date.now()));
+const TMP = tempDirTillExit('structure-dev-');
 process.env.STRUCTURE_DEV_ROOT = TMP;
 const sd = require('./structure-dev');
 const TMP_SPEC = path.join(TMP, 'structures', 'fae_treehouse_village', 'spec.json');

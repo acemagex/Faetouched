@@ -1,21 +1,22 @@
 // Saving and taking back, on a small folder with a small editor's rules, and the requests that ask for them.
 import assert from 'node:assert/strict'
-import fs, { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import fs, { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
-import { syncBuiltinESMExports } from 'node:module'
+import { createRequire, syncBuiltinESMExports } from 'node:module'
 import type { AddressInfo } from 'node:net'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { isChanges, keptSaves, saveFiles, takeBack, type Desk, type FileChange, type SaveAnswer } from './saves.ts'
 import { editorHandler, editorPlugin } from './server.ts'
+
+const { tempDir } = createRequire(import.meta.url)('../../../../tools/temp.js') as { tempDir(prefix: string): string }
 
 const A = 'data/a.json'
 const B = 'data/deep/b.json'
 const C = 'data/c.json'
 /** Two files in a folder of their own. The editor writes under data/ alone, and refuses a text with "bad" in it. */
 function inFolder(run: (desk: Desk, at: { read(file: string): string | null; write(file: string, text: string): void; all(): Record<string, string> }) => void | Promise<void>): Promise<void> {
-  const root = mkdtempSync(join(tmpdir(), 'editor-saves-'))
+  const root = tempDir('editor-saves-')
   const desk: Desk = {
     root,
     name: 'test',

@@ -6,7 +6,7 @@
 const assert = require('assert');
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const lib = require('./board-lib.js');
 const board = require('./board.js');
@@ -20,7 +20,7 @@ const test = (name, fn) => queue.push([name, fn]);
 
 // A main folder with a backlog, its board, and a watcher whose agentapi is made up.
 function world() {
-  const main = fs.mkdtempSync(path.join(os.tmpdir(), 'board-'));
+  const main = tempDir('board-');
   fs.mkdirSync(path.join(main, 'knowledge')); fs.mkdirSync(path.join(main, '.tasks', 'B-213'), { recursive: true });
   fs.writeFileSync(path.join(main, 'knowledge', 'backlog.md'), '- [ ] B-300 Open\n- [~] B-213 The Leshy\n- [x] B-100 Done\n');
   const b = lib.openBoard(main);

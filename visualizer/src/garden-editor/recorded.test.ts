@@ -7,8 +7,8 @@
 //   node tools/test-editors.js        (from the repository's root; needs no node_modules)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { BREACHES, type Module } from './breaches.ts'
@@ -16,6 +16,8 @@ import type * as Looks from './looks.ts'
 import type * as Readers from './readers.ts'
 import type * as Rules from './rules.ts'
 import type { Files, Json, JsonObject } from './readers.ts'
+
+const { tempDir } = createRequire(import.meta.url)('../../../tools/temp.js') as { tempDir(prefix: string): string }
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const TRELLIS = fileURLToPath(new URL('../../../suite/trellis/', import.meta.url))
@@ -247,7 +249,7 @@ test('the recorded cases catch every way to get a rule wrong', async () => {
     })
   assert.equal(caught(ours), false, 'the rules as they are break nothing')
   const text = Object.fromEntries(MODULES.map((m) => [m, readFileSync(join(HERE, `${m}.ts`), 'utf8').replaceAll('\r\n', '\n')])) as Record<Module, string>
-  const folder = mkdtempSync(join(tmpdir(), 'garden-editor-'))
+  const folder = tempDir('garden-editor-')
   try {
     const missed: string[] = []
     for (const [i, [what, file, from, to]] of BREACHES.entries()) {

@@ -14,7 +14,7 @@ import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * One accepted breeding or spawn file (suite/qualia/docs/breeding-spawning.md): the entity types it is for, and what it
+ * One accepted breeding or spawn file (suite/qualia/docs/breeding.md and spawning.md): the entity types it is for, and what it
  * does. A breeding rule runs its entries, then its outcome, when a child of a matching type is born; a spawn rule runs
  * its outcome when a matching mob first spawns by one of its spawn types.
  *

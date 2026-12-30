@@ -9,7 +9,7 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 
 const { convertBbmodelToCascadeurGltf, bbToGltfPoint, bbRotDegToGltfQuat } = require('./bbmodel-to-cascadeur-gltf.js');
@@ -85,7 +85,7 @@ function injectGltfAnimation(gltfObj, binBuf, animSpec) {
   return doc;
 }
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cascadeur-bridge-test-'));
+const tmpDir = tempDir('cascadeur-bridge-test-');
 
 try {
   console.log('Running Cascadeur <-> GeckoLib bridge tests...');

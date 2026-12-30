@@ -5,7 +5,7 @@
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const os = require('node:os')
+const { tempDir } = require('./temp.js')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const tool = require('./recipe-graph.js')
@@ -179,7 +179,7 @@ async function main() {
   })
 
   test('sources: worldgen, mobs, placed blocks, crops and the seed list', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-graph-test-'))
+    const dir = tempDir('recipe-graph-test-')
     try {
       fs.mkdirSync(path.join(dir, 'loot'))
       fs.mkdirSync(path.join(dir, 'configured_features'))
@@ -270,7 +270,7 @@ async function main() {
   })
 
   test('uncraftable: reads the Twilight Forest config', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recipe-graph-test-'))
+    const dir = tempDir('recipe-graph-test-')
     try {
       fs.mkdirSync(path.join(dir, 'minecraft', 'config'), { recursive: true })
       const cfg = (extra) => fs.writeFileSync(path.join(dir, 'minecraft', 'config', 'twilightforest-common.toml'), `["Uncrafting Table"]\n\tdisableUncraftingRecipes = ["a:off"]\n\tflipRecipeList = false\n\tblacklistedUncraftingModIds = ["b"]\n\tflipIdList = false\n\tenableShapelessCrafting = false\n${extra}`)
