@@ -48,8 +48,11 @@ public final class Tuner {
     private static final int MAY = 2;
     /** Ticks for which a number must rest before the game's log says what it came to: one that is dragged along is turned in each. */
     private static final int RESTS = 20;
+    /** No number of a creature is of any use beyond this, whatever it is. */
+    private static final double MOST = 100_000;
     /** Blocks within which one who named no creature is given the nearest one's numbers. */
     private static final double REACH = 64;
+    private static final String FOLDER = "file/";
     private static final String REFUSED = "Only an operator may tune creatures";
 
     /** A number that was turned, and that the log has not told of yet. */
@@ -87,7 +90,12 @@ public final class Tuner {
             loaded = false;
             for (final UUID id : List.copyOf(open.keySet())) {
                 final ServerPlayer who = server.getPlayerList().getPlayer(id);
-                if (who != null) show(who);
+                if (who == null) continue;
+                try {
+                    show(who);
+                } catch (final RuntimeException ex) { // a tick of the server must not end by what one looks at
+                    LOG.error("Instinct: the numbers of {} can't be shown", open.remove(id), ex);
+                }
             }
         }
         if (untold.isEmpty()) return;
@@ -122,13 +130,17 @@ public final class Tuner {
     }
 
     private void show(final ServerPlayer who) {
+        desk(who);
+        send(who, TuneNet.Now.of(Desk.write(minds.trees.changes()), "", true));
+    }
+
+    private void desk(final ServerPlayer who) {
         final List<Trees.Grown> all = new ArrayList<>(minds.trees.all());
         all.sort((a, b) -> a.creature().compareTo(b.creature()));
         final String wanted = open.get(who.getUUID());
         final Trees.Grown of = all.stream().filter(g -> g.creature().toString().equals(wanted)).findFirst().orElseGet(() -> near(who, all));
         final Desk desk = of == null ? new Desk("", List.of(), List.of()) : desk(of);
         send(who, new TuneNet.Desk(all.stream().map(g -> g.creature().toString()).toList(), desk.write()));
-        send(who, TuneNet.Now.of(Desk.write(minds.trees.changes()), "", true));
     }
 
     /** Those of whoever has a mind and is nearest, for one who named nobody; else the first. */
@@ -146,7 +158,7 @@ public final class Tuner {
             if (!e.getKey().endsWith(".declares.json")) dials.addAll(Dials.file(Trees.beside(plain.file(), e.getKey()).toString(), "body", e.getValue()));
         }
         final Trees.Grouped group = minds.trees.groups().get(of.creature().toString());
-        if (group != null) dials.addAll(Dials.file(group.file().toString(), "group", minds.trees.base(group.file())));
+        if (group != null) dials.addAll(Dials.file(group.file().toString(), "group", minds.trees.says(group)));
         for (final Trees.Haunted h : minds.trees.haunts()) {
             if (h.haunt().creature.equals(of.creature().toString())) dials.addAll(Dials.file(h.file().toString(), "guardian", minds.trees.base(h.file())));
         }
@@ -155,6 +167,10 @@ public final class Tuner {
 
     void act(final ServerPlayer who, final TuneNet.Act act) {
         if (!may(who)) return;
+        if (minds.loading()) {
+            send(who, TuneNet.Now.of(Desk.write(minds.trees.changes()), "The creatures' files are being loaded: try again in a moment", false));
+            return;
+        }
         final String by = who.getGameProfile().getName();
         final Dial.Key key = new Dial.Key(act.file(), act.place());
         final Changes now = minds.trees.changes();
@@ -168,6 +184,8 @@ public final class Tuner {
                 final List<String> said = new ArrayList<>();
                 faults = save(who.server, by, said);
                 done = String.join("\n", said);
+                // the files say something else now, so whoever has their numbers before them is given those
+                if (!said.isEmpty()) for (final UUID id : List.copyOf(open.keySet())) if (who.server.getPlayerList().getPlayer(id) instanceof ServerPlayer p) desk(p);
             }
             default -> {
                 return;
@@ -190,10 +208,12 @@ public final class Tuner {
     /** Gives a number of a file another value for every creature that goes by it; else why not, and nothing is changed. */
     List<String> turn(final MinecraftServer server, final Dial.Key key, final double to, final String by) {
         final ResourceLocation file = ResourceLocation.tryParse(key.file());
-        final String text = file == null ? null : minds.trees.base(file);
-        final Double says = text == null ? null : Json.number(text, key.place());
+        final String stuck = file == null ? null : minds.trees.stuck(file);
+        if (stuck != null) return List.of(stuck);
+        final Double says = file == null ? null : minds.trees.number(file, key.place());
         if (says == null) return List.of("There is no number " + key);
         if (!Double.isFinite(to)) return List.of("That is no number");
+        if (Math.abs(to) > MOST && Math.abs(to) > Math.abs(says)) return List.of(key + " cannot be beyond " + Json.number(MOST)); // nor on that: a range of a million blocks holds the server up
         if (to < 0 && says >= 0) return List.of(key + " cannot be below 0"); // the checker has no word on most of them
         return change(server, minds.trees.changes().with(key, says, to, by), by);
     }
@@ -245,17 +265,27 @@ public final class Tuner {
         for (final Map.Entry<String, List<Dial.Key>> e : files.entrySet()) {
             final ResourceLocation file = ResourceLocation.parse(e.getKey());
             try {
-                final List<Path> all = places(server, file);
+                final List<Path> all = places(server, file, minds.trees.pack(file));
                 Path at = null;
-                for (final Path p : all) if (asRead(Files.readString(p, StandardCharsets.UTF_8)).equals(minds.trees.base(file))) at = p;
+                String is = null;
+                for (final Path p : all) {
+                    final String there = Files.readString(p, StandardCharsets.UTF_8);
+                    if (!asRead(there).equals(minds.trees.base(file))) continue;
+                    at = p;
+                    is = there;
+                }
                 if (at == null) {
                     faults.add(all.isEmpty() ? file + " lies in no folder of the game that can be written to, so its numbers are not saved" : file + " is another on the disk than when it was read: load it again with /reload, and what you turned stays turned. It is not saved");
                     continue;
                 }
-                final String text = minds.trees.changes().over(e.getKey(), Files.readString(at, StandardCharsets.UTF_8));
+                final String text = minds.trees.changes().over(e.getKey(), is);
                 final Path next = at.resolveSibling(at.getFileName() + ".new");
-                Files.writeString(next, text, StandardCharsets.UTF_8);
-                Files.move(next, at, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                try {
+                    Files.writeString(next, text, StandardCharsets.UTF_8);
+                    Files.move(next, at, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } finally {
+                    Files.deleteIfExists(next); // there is one only if it could not take the file's place
+                }
                 minds.trees.saved(file, asRead(text), e.getValue());
                 said.add(at.getFileName() + ": " + (e.getValue().size() == 1 ? "1 number" : e.getValue().size() + " numbers") + " saved");
                 LOG.info("Instinct: {} saved into {}: {}", by, at, e.getValue().stream().map(Dial.Key::toString).collect(Collectors.joining(", ")));
@@ -272,15 +302,20 @@ public final class Tuner {
         return text.lines().collect(Collectors.joining("\n", "", "\n"));
     }
 
-    /** Where a file of the data may lie as a file: in the pack's own data, or in a data pack that is a folder. */
-    private static List<Path> places(final MinecraftServer server, final ResourceLocation file) throws IOException {
+    /**
+     * Where a file of the data may lie as a file: in the pack's own data, or in a data pack that is a folder.
+     *
+     * @param from the data pack that the game read it from, or null: an equal copy in another one, perhaps switched off, is not it
+     */
+    private static List<Path> places(final MinecraftServer server, final ResourceLocation file, @Nullable final String from) throws IOException {
         final Path in = Path.of("data", file.getNamespace()).resolve(file.getPath());
         final List<Path> out = new ArrayList<>();
-        out.add(FMLPaths.GAMEDIR.get().resolve("kubejs").resolve(in));
+        final boolean folder = from != null && from.startsWith(FOLDER); // as the game calls one in a folder of data packs
+        if (!folder) out.add(FMLPaths.GAMEDIR.get().resolve("kubejs").resolve(in));
         for (final Path packs : List.of(server.getWorldPath(LevelResource.DATAPACK_DIR), FMLPaths.GAMEDIR.get().resolve("datapacks"))) {
             if (!Files.isDirectory(packs)) continue;
             try (DirectoryStream<Path> d = Files.newDirectoryStream(packs)) {
-                for (final Path p : d) out.add(p.resolve(in));
+                for (final Path p : d) if (from == null || folder && from.equals(FOLDER + p.getFileName())) out.add(p.resolve(in));
             }
         }
         out.removeIf(p -> !Files.isRegularFile(p));

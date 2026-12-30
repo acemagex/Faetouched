@@ -106,7 +106,7 @@ final class Packs {
     /** The same groups with other numbers: each goes on as it is. */
     void tune(final Map<String, Trees.Grouped> next) {
         groups = next;
-        for (final Band b : bands) b.tune(next.get(b.of.group().leads()));
+        for (final Band b : bands) for (final Trees.Grouped g : next.values()) if (g.file().equals(b.of.file())) b.tune(g); // by its file: it needs none that leads
     }
 
     /** Whether anyone hunts together. Once they may again, whoever has a mind has to be added again. */

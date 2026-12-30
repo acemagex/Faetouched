@@ -30,6 +30,8 @@ public final class Checker {
     private static final List<String> FLY_BESIDE = List.of("turn", "precision");
     /** Places it may look at for a way at the least and the most. */
     private static final int MOST_LEAST = 100;
+    /** Blocks from its home to every side that an area may have. */
+    private static final int FARTHEST = 256;
     private static final int MOST_MOST = 100000;
     /** Those of them that are a share. */
     private static final List<String> WAY_SHARE = List.of("precision", "eager");
@@ -485,6 +487,7 @@ public final class Checker {
                 if ((a.get("under") == null) == (a.get("free") == null)) err("area", "needs one of the two: \"under\" (it lives on the surface, and its area goes so many blocks below) or \"free\" (it lives below, and leaves so many blocks of the surface)");
                 tree.area = new LinkedHashMap<>();
                 for (final Map.Entry<String, Object> e : a.entrySet()) tree.area.put(e.getKey(), fixed("area." + e.getKey(), e.getValue(), "blocks"));
+                if (tree.area.getOrDefault("radius", 0.0) > FARTHEST) err("area.radius", "is " + Json.number(tree.area.get("radius")) + " blocks, and no more than " + FARTHEST + " can be: each creature keeps the heights of all its land");
             }
             for (final Map.Entry<String, Object> f : obj(raw.get("facts")).entrySet()) {
                 final Json.Obj spec = voc.facts.get(String.valueOf(obj(f.getValue()).get("type")));

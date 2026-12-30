@@ -35,10 +35,15 @@ final class TuneRows {
     void into(final Map<String, Consumer<Rows.Script>> all) {
         all.put("tune", this::tune);
         all.put("tune-save", this::save);
+        all.put("tune-load", this::load);
     }
 
     private void turn(final ServerPlayer who, final List<String> place, final double to) {
-        minds.tuner.act(who, new TuneNet.Act(TuneNet.Act.TURN, FILE.toString(), place, to));
+        turn(who, FILE, place, to);
+    }
+
+    private void turn(final ServerPlayer who, final ResourceLocation file, final List<String> place, final double to) {
+        minds.tuner.act(who, new TuneNet.Act(TuneNet.Act.TURN, file.toString(), place, to));
     }
 
     /** One stands farther off than it sees. Only an operator can have it see farther, and then it runs, with its mind as it was. */
@@ -80,6 +85,55 @@ final class TuneRows {
             final Stories.Again a = Stories.again(log[0].resolve("log.txt"), Integer.MAX_VALUE, List.of());
             Rows.check(a.told().size() >= 2, () -> "the log holds only " + a.told());
             Rows.check(a.same(), () -> "the log says " + a.told() + ", and plays again as " + a.got());
+        });
+    }
+
+    /**
+     * Files loaded anew while somebody has them before them. A group that nobody leads takes a number too; two that only
+     * fit together stay turned; and one that can no longer be read holds up neither the load nor the server, and nothing of
+     * it can be turned.
+     */
+    private void load(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>();
+        final Map<ResourceLocation, String> now = new LinkedHashMap<>();
+        final ResourceLocation pack = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/pack.group.json");
+        final List<String> least = List.of("pause", "[1]");
+        final List<String> most = List.of("pause", "[2]");
+        s.run(() -> {
+            were.putAll(minds.trees.files);
+            now.putAll(were);
+            now.put(pack, were.get(pack).replaceFirst("\"leads\": \"[^\"]*\",", ""));
+            Rows.check(!now.equals(were), () -> "the group has no leader to take out");
+            minds.trees.take(now);
+            for (int i = 0; i < 2; i++) plot.put(EntityType.OCELOT, plot.at(4).add(0, 0, 2 * i), m -> { });
+            plot.join("loads", 25);
+        }).after(20, () -> {
+            final ServerPlayer p = plot.players.get(0).player;
+            ShowRows.may(p, true);
+            minds.tuner.open(p, new TuneNet.Open("minecraft:ocelot"));
+            turn(p, pack, least, 50);
+            turn(p, pack, most, 100);
+            turn(p, pack, least, 80);
+            Rows.check(minds.trees.changes().all().size() == 2, () -> "its group's numbers were not taken: " + minds.trees.changes().all());
+            minds.trees.take(now);
+            Rows.check(minds.trees.changes().all().size() == 2, () -> "loaded again, only these are still turned: " + minds.trees.changes().all());
+        }).after(3, () -> {
+            turn(plot.players.get(0).player, SEES, 21);
+            now.put(pack, "{");
+            now.put(FILE, "{");
+            final List<String> told = minds.trees.take(now);
+            Rows.check(told.size() == 2, () -> "refused are not the two that can't be read, but " + told);
+        }).after(3, () -> {
+            Rows.check(minds.trees.changes().all().isEmpty(), () -> "turned, in a file that can't be read: " + minds.trees.changes().all());
+            turn(plot.players.get(0).player, SEES, 21);
+            turn(plot.players.get(0).player, pack, most, 100);
+            Rows.check(minds.trees.changes().all().isEmpty(), () -> "a number of a refused file was taken");
+            for (final EntityType<?> t : List.of(EntityType.OCELOT, EntityType.HUSK)) Rows.check(!minds.tuner.desk(minds.trees.of(t)).dials().isEmpty(), () -> "nothing is shown of " + t);
+        });
+        s.when("", 1, () -> true, () -> {
+            minds.trees.tune(Changes.NONE);
+            minds.trees.take(were);
         });
     }
 

@@ -68,7 +68,7 @@ class TuneTest {
         for (int t = 1; t <= 30; t++) {
             if (t == 5) {
                 rec.lines.add("t=5 " + Stories.tuned("x.tree.json", WAIT, 20, 12, "Somebody"));
-                rec.lines.add("t=5 " + Stories.tuned("a:instinct/its.group.json", List.of("between"), 1, 2, "Somebody"));
+                rec.lines.add("t=5 " + Stories.tuned("instinct_test:instinct/its.group.json", List.of("between"), 1, 2, "Somebody"));
                 m.tune(tree(Json.put(WAITS, WAIT, 12)));
             }
             m.tick(Map.of(), MindTest.NONE);
@@ -167,6 +167,15 @@ class TuneTest {
         assertEquals(Json.put(WAITS, WAIT, 15), c.over("x", WAITS));
         assertEquals(WAITS, c.over("y", WAITS));
         assertEquals(Map.of(), c.with(k, 20, 20, "one").all());
+    }
+
+    /** An area's land is kept in memory, and one slip of a slider must not ask for all of it. */
+    @Test
+    void anAreaHasItsMost() throws Exception {
+        final Path p = pack().resolve("hound.tree.json");
+        final Tree tree = Load.tree(p, List.of());
+        final var r = dev.acemagex.instinct.core.Checker.check("hound.tree.json", Json.put(Load.text(p), List.of("numbers", "area_radius", "value"), 5000), tree.vocabulary, n -> Files.isRegularFile(pack().resolve(n)) ? Load.text(pack().resolve(n)) : null);
+        assertTrue(r.errors().stream().anyMatch(e -> e.contains("area.radius")), r.errors()::toString);
     }
 
     /** How long one turn takes the checker: it is done in a server tick. Told, not asserted: a computer may be busy. */

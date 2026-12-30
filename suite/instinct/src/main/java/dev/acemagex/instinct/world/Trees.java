@@ -18,6 +18,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -97,6 +98,10 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     /** Those that the trees in place were read from, and the numbers of them that somebody turned since ({@link Tuner}). */
     private Map<ResourceLocation, String> base = Map.of();
     private Changes changes = Changes.NONE;
+    /** The files of trees, groups and guardians that the last load refused, though some may go on by what they said before. */
+    private Set<ResourceLocation> refused = Set.of();
+    /** By each file the data pack that it came from; as the last load read it. */
+    private volatile Map<ResourceLocation, String> packs = Map.of();
 
     /** @param after run once a load has put its trees in place */
     public Trees(final Runnable after) {
@@ -113,6 +118,8 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         files = Map.of();
         base = Map.of();
         changes = Changes.NONE;
+        refused = Set.of();
+        packs = Map.of();
     }
 
     /** The tree that drives creatures of this type, or null. */
@@ -146,13 +153,16 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     @Override
     protected Map<ResourceLocation, String> prepare(final ResourceManager resources, final ProfilerFiller profiler) {
         final Map<ResourceLocation, String> out = new TreeMap<>();
+        final Map<ResourceLocation, String> from = new HashMap<>();
         for (final Map.Entry<ResourceLocation, Resource> e : resources.listResources(FOLDER, p -> p.getPath().endsWith(".json")).entrySet()) {
             try (BufferedReader reader = e.getValue().openAsReader()) {
                 out.put(e.getKey(), reader.lines().collect(Collectors.joining("\n", "", "\n")));
+                from.put(e.getKey(), e.getValue().sourcePackId());
             } catch (final IOException ex) {
                 LOG.error("Instinct: could not read {} ({}): left out", e.getKey(), ex.toString());
             }
         }
+        packs = from;
         return out;
     }
 
@@ -168,6 +178,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         final Map<ResourceLocation, Grown> creatures = new LinkedHashMap<>();
         final List<String> told = new ArrayList<>();
         final Set<String> rules = rules();
+        refused = new HashSet<>();
         for (final Map.Entry<ResourceLocation, String> e : new TreeMap<>(files).entrySet()) {
             final ResourceLocation file = e.getKey();
             if (!file.getPath().endsWith(TREE)) continue;
@@ -178,6 +189,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
                 g = null;
             }
             if (g == null) {
+                refused.add(file);
                 final Grown before = byFile.get(file);
                 if (before != null && !creatures.containsKey(before.creature())) g = before;
                 final String text = file + " is refused" + (g != null ? ", and its creatures go on by what it said before" : "") + ":\n  " + String.join("\n  ", faults);
@@ -210,6 +222,41 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         return base.get(file);
     }
 
+    /** The data pack that a file came from, or null where the last load didn't read it from one. */
+    @Nullable
+    String pack(final ResourceLocation file) {
+        return packs.get(file);
+    }
+
+    /** What a group's file says without what was turned; one that was refused goes on by what it said before. */
+    String says(final Grouped g) {
+        return refused.contains(g.file()) ? g.text() : base.get(g.file());
+    }
+
+    /** What a file says of a number, or null: there is none, or the file can't be read. */
+    @Nullable
+    Double number(final ResourceLocation file, final List<String> place) {
+        final String text = base.get(file);
+        try {
+            return text == null ? null : Json.number(text, place);
+        } catch (final Json.Bad ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Why no number of a file can be turned, or null: the last load refused it, or one that is read with it. Its creatures go
+     * on by what it said before, and the text that is there now must not come into force by a number.
+     */
+    @Nullable
+    String stuck(final ResourceLocation file) {
+        for (final ResourceLocation f : refused) {
+            final Map<String, String> beside = byFile.containsKey(f) ? byFile.get(f).beside() : groupFiles.containsKey(f) ? groupFiles.get(f).beside() : Map.of();
+            if (touches(f, beside, Set.of(file))) return f + " was refused when it was loaded: mend it and load it again with /reload, and its numbers can be turned";
+        }
+        return null;
+    }
+
     /** A file on the disk says now what was only turned: it is what was read, and no change any more. Nothing else becomes another by it. */
     void saved(final ResourceLocation file, final String text, final Collection<Dial.Key> keys) {
         final Map<ResourceLocation, String> next = new TreeMap<>(base);
@@ -223,13 +270,25 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         final Changes before = changes;
         base = files;
         changes = Changes.NONE;
+        Changes all = changes;
         for (final Map.Entry<Dial.Key, Changes.Change> e : before.all().entrySet()) {
-            final Dial.Key k = e.getKey();
-            final String text = files.get(ResourceLocation.parse(k.file()));
-            final Double says = text == null ? null : Json.number(text, k.place());
-            final List<String> faults = says == null ? List.of("there is no such number any more") : tune(changes.with(k, says, e.getValue().to(), e.getValue().by()));
-            if (!faults.isEmpty()) LOG.warn("Instinct: {} is no longer turned to {}: {}", k, Json.number(e.getValue().to()), String.join("; ", faults));
+            final ResourceLocation file = ResourceLocation.parse(e.getKey().file());
+            final String stuck = stuck(file);
+            final Double says = stuck == null ? number(file, e.getKey().place()) : null;
+            if (says == null) dropped(e.getKey(), e.getValue(), stuck == null ? "there is no such number any more" : stuck);
+            else all = all.with(e.getKey(), says, e.getValue().to(), e.getValue().by());
         }
+        if (all.all().isEmpty() || tune(all).isEmpty()) return;
+        // together they don't fit: each that does by itself, over those before it
+        for (final Map.Entry<Dial.Key, Changes.Change> e : all.all().entrySet()) {
+            final Changes.Change c = e.getValue();
+            final List<String> faults = tune(changes.with(e.getKey(), c.from(), c.to(), c.by()));
+            if (!faults.isEmpty()) dropped(e.getKey(), c, String.join("; ", faults));
+        }
+    }
+
+    private static void dropped(final Dial.Key k, final Changes.Change c, final String why) {
+        LOG.warn("Instinct: {} is no longer turned to {}: {}", k, Json.number(c.to()), why);
     }
 
     /**
@@ -339,6 +398,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
             }
             Grouped g = faults.isEmpty() ? new Grouped(file, r.group(), e.getValue(), beside) : null;
             if (g == null) {
+                refused.add(file);
                 final Grouped before = groupFiles.get(file);
                 if (before != null && before.group().kinds().stream().noneMatch(kinds::containsKey)) g = before;
                 final String text = file + " is refused" + (g != null ? ", and its creatures go on by what it said before" : "") + ":\n  " + String.join("\n  ", faults);
@@ -378,6 +438,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
                 read.put(e.getKey(), new Haunted(e.getKey(), r.haunt()));
                 continue;
             }
+            refused.add(e.getKey());
             final String text = e.getKey() + " is refused, and no guardian appears by it:\n  " + String.join("\n  ", faults);
             LOG.error("Instinct: {}", text);
             told.add(text);

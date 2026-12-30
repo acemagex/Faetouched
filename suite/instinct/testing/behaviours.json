@@ -726,6 +726,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tuner.java"
     },
     {
+      "name": "tune-load",
+      "says": "files loaded anew leave what is turned as it is where it still fits, and one that can no longer be read stops neither the server nor whoever has its numbers open",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Trees.java"
+    },
+    {
       "name": "guard-hands",
       "says": "in the land of a guardian no player breaks, places, uses a machine or a tool, or pours, and none of it costs them anything",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
