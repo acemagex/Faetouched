@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Making Staves & Gems"
 summary: "Five Heddle outcomes that make a staff, carve a glyph, enchant, cut a gem and teach a cut; two conditions that ask before the work; the broken staff."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/staff/MakeSettings.java
@@ -24,7 +24,7 @@ Cantrip makes nothing by itself. It gives Heddle five outcomes, and a pack's own
 | `cantrip:cut_gem` | Cuts raw gems into a spell of their type | A cut the acting player does not know |
 | `cantrip:learn_spell` | Teaches the acting player a cut | Nothing: a cut they know stays known |
 
-**What is made is for good.** A frame, a wood, a glyph, an enchantment and a cut are never made over; only gems are swapped, at the workstation. An outcome that is refused changes nothing and tells the acting player why, over their hotbar. The operator's `/cantrip` commands still write over anything.
+**What is made is for good.** A frame, a wood, a glyph, an enchantment and a cut are never made over; only gems are swapped, at the workstation or on a [staff stand](workshop.md#the-staff-stand). An outcome that is refused changes nothing and tells the acting player why, over their hotbar. The operator's `/cantrip` commands still write over anything.
 
 ## What they work on
 
