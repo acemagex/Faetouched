@@ -185,7 +185,7 @@ In creative, on open ground of a test world. Put a chest, a door and a lever dow
 
 Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in, and `/instinct guard list` says where each guardian is.
 
-### ZZ. A place for a guardian (Instinct 0.32.0)
+### AAA. A place for a guardian (Instinct 0.32.0)
 
 In creative. No guardian appears by itself yet: this pass is how you decide whether one may. Fly to a large forest, more than 1,000 blocks from where the world begins, where you have not been for longer than 5 minutes.
 
