@@ -3973,7 +3973,7 @@
       "summary": "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/trellis/gradle.properties",
@@ -5968,7 +5968,7 @@
       "summary": "Act-driven vs live stints, world record storage, multiplayer sync, world clock, sessions, held zones, yields, and public library API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
@@ -5982,7 +5982,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -5999,7 +5999,7 @@
       "summary": "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/pattern.schema.json",
@@ -6033,7 +6033,7 @@
       "summary": "Schema-validated JSON formats for Stint target files, held-zone rules, hard limits, and sequence files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/schemas/target.schema.json",
@@ -6104,7 +6104,7 @@
       "summary": "Canonical standalone technical documentation for Stint (0.24.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/gradle.properties",
@@ -6119,7 +6119,7 @@
       "summary": "Controls and /stint pattern commands for sculpting, selecting, transforming, and saving 16x32x16 stave patterns in stint:pattern_editor.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/pattern/**"
@@ -6132,10 +6132,10 @@
     "suite/stint/docs/testing.md": {
       "id": "suite/stint/docs/testing.md",
       "title": "Stint Testing & Verification",
-      "summary": "Plain JUnit tests, stint mutants, Rule 8 world-fault rows, schema and typing checks, bare-server runs, and /stint test.",
+      "summary": "JUnit tests, mutants, world-fault rows, schemas and typings, the pack's test world, bare servers, /stint test, and what only a real game shows.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/test/java/**",
@@ -6169,7 +6169,7 @@
       "summary": "Outer-shell recall, wireframe reveal outlines, sphere spikes, stint:chisel spread/grain, manual hammering, clocks, and lit-web finish.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/step/**"
@@ -6182,16 +6182,33 @@
     "suite/stint/docs/woodcutting-and-roadmap.md": {
       "id": "suite/stint/docs/woodcutting-and-roadmap.md",
       "title": "Stint Woodcutting Design, Companion Systems & Open Items",
-      "summary": "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.24.0 status, and open technical questions.",
+      "summary": "Settled 4-way branch-break rule, Pollard as the one woodcutting mod, companion system mods, build status, and open technical questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
       ],
       "depends_on": [
         "suite/stint/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "suite/stint/docs/words-beside-the-work.md": {
+      "id": "suite/stint/docs/words-beside-the-work.md",
+      "title": "Stint: Words Beside the Work",
+      "summary": "The short words a survival player reads beside a workpiece: which work shows which words, where they stand, and their client settings.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/client/BesideWork.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/WordPlace.java"
+      ],
+      "depends_on": [
+        "suite/stint/docs/carving-and-tracing.md"
       ],
       "relates_to": []
     },
@@ -6248,7 +6265,7 @@
       "summary": "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/**"
@@ -6295,7 +6312,7 @@
       "summary": "Plot staking, 2-layer board, edge rules, 6 gardening tool modes, charges/mana, pollination, crossbreeding, pests/weeds, and party unlocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/java/dev/acemagex/trellis/core/rules/**"
@@ -6326,7 +6343,7 @@
       "summary": "Plain JUnit tests, rule mutants, architecture boundary check, Rule 8 world faults, schema validation, and -Dtrellis.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/test/java/**",
@@ -6345,7 +6362,7 @@
       "summary": "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/trellis/src/main/resources/data/trellis_test/**"

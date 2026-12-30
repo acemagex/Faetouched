@@ -3,7 +3,7 @@ title: "Trellis Architecture & Stint Wiring"
 summary: "Pure rules vs world layer vs trellis.wiring boundary, Stint 0.9.0 S1-S12 live session contract, Heddle services, and segments 9a-12."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/trellis/src/main/java/dev/acemagex/trellis/**
 ---
@@ -15,7 +15,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) is the firs
 
 1. **Pure Rules (`dev.acemagex.trellis.core.rules`):** Zero Minecraft or Stint imports. `GardenSession` owns board generation, ticks, acts, pest reports, timers, checkpoints (`GardenState`), and coalesced client views (`GardenView`), calling out strictly through `GardenHost` (`holders`, `place`, `spawnPest`, `removePest`, `send`, `win`, `fail`).
 2. **World Layer (`dev.acemagex.trellis.core.world`):** Registers the 6 tile blocks, `trellis:gardening_tool`, `trellis:seed`, the 3 pest entity types (goals, damage filter, checkpoint respawn), and the standalone test host (`-Dtrellis.test=true`, `/trellis test begin|tick|end|restart`).
-3. **Stint Wiring (`dev.acemagex.trellis.wiring`):** The **only** package permitted to reference `dev.acemagex.stint.api` (enforced by a Trellis unit architecture test). Implements `LiveMechanic<TrellisSettings, GardenState, GardenAct, GardenView>` as `trellis:garden` on target `trellis:plot` and sequence `trellis:garden`.
+3. **Stint Wiring (`dev.acemagex.trellis.wiring`):** The **only** package permitted to reference `dev.acemagex.stint.api` (enforced by a Trellis unit architecture test). Implements `LiveMechanic<Unit, GardenRun, GardenAct, GardenView>` as `trellis:garden` on target `trellis:plot` and sequence `trellis:garden`: no step settings (the party is Trellis's own data), and `GardenRun` holds the running session, saved as a `GardenState`.
 
 ## Stint `0.9.0` Live Session Contract
 
@@ -28,7 +28,8 @@ All twelve requirements (`S1`–`S12`) are fulfilled by Stint `0.9.0` and wired 
 
 ## Heddle & Display Boundaries
 
-- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `ZoneWatches` (`place` / `setExpected`, non-chunk-loading via `getChunkNow`), `PlayerData` (death-persistent species unlocks), client outlines (the first click and the staked rectangle), the HUD row, a sync channel (`trellis:species`, below), and `Describers` (a seed's lines, below).
+- **Heddle services used:** `heddle:zone` (`max_size: [26, 3, 26]`, `#trellis:plot_ground`), `PlayerData` (death-persistent species unlocks), client outlines (the first click and the staked rectangle), the HUD row, a sync channel (`trellis:species`, below), and `Describers` (a seed's lines, below).
+- **The zone's watch is Stint's.** A tile set any other way than `LiveContext.place` is a change nobody expects, and fails the plot.
 - **What clients are told of the data:** only the server reads the garden's files. Heddle sends every client the **seed book** (`SeedBook`): each species' values and whether it is a crossbreed, each weed's and pest's model, and each pest's grade, as they join and after each `/reload`. It never holds which two parents make one.
 - **A seed's lines:** `SeedLines` is Heddle's describer of the component `trellis:species`, so another mod can show them without naming Trellis; the seed's own tooltip asks through the same door.
 - **Names are language lines:** a species is called by `trellis.species.<namespace>.<path>` in a resource pack's language file, and by its path spelled out (`dew_cap`: Dew Cap) where there is none.

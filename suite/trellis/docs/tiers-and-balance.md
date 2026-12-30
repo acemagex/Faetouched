@@ -3,7 +3,7 @@ title: "Trellis Tiers & Balance Baselines"
 summary: "Eleven-tier garden progression, board generator shares, starting placeholder roster, and balance simulation findings."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/trellis/src/main/resources/data/trellis_test/**
 depends_on:
@@ -109,7 +109,9 @@ Session tier equals the highest-tier seed brought (`1`–`11`). Each tier inheri
 
 ## Balance Simulation Findings
 
-Verified by discrete 1-second simulations (`100` boards/tier on `10×10` interiors):
+From simulations in steps of one second (`100` boards a tier, `10×10` interiors) of an earlier version of the rules, with obstacles, rings and spare charges at other tiers; walking round rocks, a party and time spent choosing were not modelled, so shares of runs won are upper bounds. `ScriptedTest` and `PackDataTest` test today's rules, with a player who does not walk.
+
+- **Tiers 3 to 8 share 13 minutes on purpose:** each asks one round of crossbreeding, about the same work, so timers that grew made tier 8 easier than tier 3. The time a prompt player has left is no slack to cut: it is what slower players live on.
 
 - **Prompt player pacing:** Wins take `36%`–`47%` of tier timers across tiers 1–11 (medians: T1 `222s` / 9m, T2 `295s` / 11m, T3 `367s` / 13m, T9 `522s` / 22m, T10 `540s` / 23m, T11 `793s` / 33m with touchable edge).
 - **Anti-cheese floor holds:** Pollination + magical crossbreed growth cannot be shortened by watering or purchases (`133s` floor at T1, `383s` at T9, `633s` at T11); maxing watering can to 8 caps saves `≤ 20s` and spares save `≤ 8s`, provided spares are single-use and watering never speeds pollination.
