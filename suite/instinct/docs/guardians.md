@@ -102,7 +102,7 @@ One that has not stood well for ten seconds, in deep water say, and has no place
 - **A piston** near an area has its blocks counted once more.
 - **Its record** is looked at once a second. A guardian whose land is spoiled costs 40 places looked at in a tick, for some two and a half seconds of every ten. Such a tick took 0.2 to 0.7 ms at the most, on two servers just started.
 - **The edge** costs a player's game one distance a tick while they are far from it. Beside it, about 15 places a tick are tried and at most some 200 motes are there at once, for a radius of 200 as for one of 16: it looks only at the part near by.
-- **Measured in the pack** on 2026-12-30, at the edge of a radius of 48, with a third of these motes: a median frame of 2.02 ms with them and without (0.987 to 1.014 times as long), and 0.02 to 0.07 ms a tick to choose them. With all of them it was not measured.
+- **Measured in the pack** on 2026-12-30, seven blocks from the edge of a radius of 48 in a forest: a median frame of 2.041 ms with the motes and 2.037 ms without, in the seconds when the computer was quiet (10,000 frames each); no frame over 50 ms in either; 0.02 to 0.09 ms a tick to choose them. 203 to 230 motes appeared in five seconds. How to repeat it: `prototypes/guardian-edge`.
 
 ## Tests
 
