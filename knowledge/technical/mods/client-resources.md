@@ -3,7 +3,7 @@ title: Client Resource Warnings & Overrides
 summary: Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/assets/create_power_loader/**
   - minecraft/kubejs/assets/oilcanister/**
@@ -58,6 +58,16 @@ A finding is a suspicion until the mod's code is read: two that looked like the 
 | `heddle:test_workpiece` has no blockstate | Heddle's test block: registered only with its test switch on, invisible, and drawn as a body by the carving test. A blockstate belongs in Heddle's own jar. |
 | `Missing sound for event: supplementaries:entity.plunderer.cannon_use` | Supplementaries 4.1.7 registers the sound and never plays it. |
 | `Missing sound for event` for `minecraft:item.goat_horn.play` and `minecraft:entity.goat.screaming.horn_break` | Vanilla registers both without a sound. |
+
+Three more lines at every launch or world load are normal here, though they aren't about pictures or sounds (all in the log of 2026-12-29):
+
+| Line | Why |
+|---|---|
+| About 90 times `Just prevented a crash between ...` | Feature Recycler mends an order that Twilight Forest's biomes bring along. That is its job, and the reason it stays. |
+| `Error parsing recipe dramaticdoors:tall_bwg_...` and `short_bwg_...`, 12 of them | Dramatic Doors has doors for six woods that Oh The Biomes We've Gone no longer registers. |
+| `Unable to find Paxi repository source` | Paxi says itself what it costs: at worst a pack is listed twice. |
+
+`Error whilst loading type "Species" with name "dtbop:aspen"` comes at every launch too. What it costs in the game hasn't been tried.
 
 ## When one of these mods is updated
 

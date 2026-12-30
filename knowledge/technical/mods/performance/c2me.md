@@ -3,7 +3,7 @@ title: Concurrent Chunk Management Engine
 summary: A NeoForge mod that improves chunk loading and world generation performance (C2ME).
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - minecraft/config/c2me.toml
 ---
@@ -46,7 +46,7 @@ C2ME finishes a chunk first, so the game counts it as loaded, and tells the game
 ## Open questions
 
 - `chunkSystem.asyncSerialization` is no longer a suspect for the "Network Protocol Error" disconnects of November 2026: Fast Noise very likely caused them ([performance index](index.md), "Setting Kept So Land Arrives Whole").
-- The separate OpenCL addon is installed but disabled, see [C2ME OpenCL Acceleration Module](../../../archive/mods-legacy/c2me-ocl.md).
+- **The separate OpenCL add-on is disabled, first of all because it hangs the world:** beside [Structure Generation Improver](../worldgen/structure_generation_improver.md) no land near a structure can be made (`ClassCastException` in `OpenCLStructs`, "Error upgrading chunk", the author's game of 2026-12-18, with today's versions of both). No fix of ours exists. Its caves also differ a little from the processor's ([old page](../../../archive/mods-legacy/c2me-ocl.md)).
 
 ## Sources
 
