@@ -15,4 +15,4 @@ A small hidden, muted client stands at the edge of a land of 48 blocks and write
 - Frame and tick times with it and without, in turns, and the times that Heddle itself measures.
 - The guardian killed: no mote is left.
 
-**Needs:** `node tools/suite.js gradle :heddle:jar :instinct:jar` first. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-guardian-edge/runs/`, never in git. The runner comes from `prototypes/photon-effects`.
+**Needs:** `node tools/suite.js gradle :heddle:jar :instinct:jar` first. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `local/temp/guardian-edge/runs/` of the checkout, never in git; remove that folder when done. The runner comes from `prototypes/photon-effects`.

@@ -26,10 +26,11 @@ public final class DwindleClient {
     public DwindleClient(final IEventBus modBus) {
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(GROW));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
+            final Minecraft game = Minecraft.getInstance();
+            Specks.follow(game.level);
             boolean pressed = false;
             while (GROW.consumeClick()) pressed = true;
             // one of normal size presses it for nothing, and a server without Dwindle never made them small
-            final Minecraft game = Minecraft.getInstance();
             if (pressed && game.player != null && game.player.getScale() < 1 && game.getConnection() != null && game.getConnection().hasChannel(GrowMessage.TYPE)) {
                 PacketDistributor.sendToServer(new GrowMessage());
             }

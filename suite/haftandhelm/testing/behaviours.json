@@ -324,6 +324,11 @@
       "name": "trait-no-piece",
       "says": "What no piece file names any more has no trait either.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/wear/Wearing.java"
+    },
+    {
+      "name": "inline-tag",
+      "says": "A tag named in a file's own predicate is known as a server starts.",
+      "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java"
     }
   ]
 }

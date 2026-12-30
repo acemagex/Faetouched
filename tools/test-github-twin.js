@@ -3,7 +3,7 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const t = require('./github-twin.js');
@@ -82,7 +82,7 @@ test('the costly question is asked last, and only if nothing else stands in the 
 });
 
 test('a pair is found by its commit, also when GitHub has begun a hundred runs since', () => {
-  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-'));
+  const store = tempDir('twin-');
   const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).stdout.trim();
   const text = t.resultLines({ job: 'suite-server', only: null, commit, exit: 1 }, { verdicts: new Map([['a', 'passes'], ['b', 'fails: x']]), done: true }).join('\n');
   const file = path.join(store, t.logName('suite-server', undefined, commit));
@@ -264,7 +264,7 @@ test('GitHub is asked through gh api alone, as a cloud session can', () => {
 
 test('every mod with faults for its server rows has a job, without those that need the pack', () => {
   const fs2 = require('fs');
-  const dir = fs2.mkdtempSync(path.join(require('os').tmpdir(), 'twin-test-'));
+  const dir = tempDir('twin-test-');
   try {
     const put = (mod, faults, more = {}) => { fs2.mkdirSync(path.join(dir, mod, 'testing'), { recursive: true }); fs2.writeFileSync(path.join(dir, mod, 'testing', 'world-faults.json'), JSON.stringify({ ...more, faults })); };
     put('few', [{}, { test: 'H1' }]);

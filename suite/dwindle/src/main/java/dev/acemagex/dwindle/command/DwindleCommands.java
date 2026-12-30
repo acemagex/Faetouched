@@ -92,7 +92,7 @@ public final class DwindleCommands {
         for (final ServerPlayer player : players) {
             final SizeChange came = how.apply(player);
             final Component says = says(player, came);
-            if (came == SizeChange.DONE || came == SizeChange.MOVED || came == SizeChange.BACK) {
+            if (came == SizeChange.DONE || came == SizeChange.MOVED || came == SizeChange.BACK || came == SizeChange.HOME) {
                 changed++;
                 c.getSource().sendSuccess(() -> says, true);
             } else {
@@ -109,6 +109,7 @@ public final class DwindleCommands {
             case DONE -> Component.translatable("dwindle.change.done", name, size);
             case MOVED -> Component.translatable("dwindle.change.moved", name, size);
             case BACK -> Component.translatable("dwindle.change.back", name, size);
+            case HOME -> Component.translatable("dwindle.change.home", name, size);
             case ALREADY -> Component.translatable("dwindle.change.already", name, size);
             case STILL_SMALL -> Component.translatable("dwindle.change.still_small", name, size);
             case RIDING -> Component.translatable("dwindle.change.riding", name);

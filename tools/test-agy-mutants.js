@@ -4,7 +4,7 @@
 //   node tools/test-agy-mutants.js
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -97,6 +97,7 @@ const mutants = [
   ['peek.js', '    if (e.isSymbolicLink() || hidden(abs)) continue;', '    if (e.isSymbolicLink()) continue;', 'peek.js walks into secrets files'],
   ['peek.js', "    .filter((e) => e.name !== '.git' && !hidden(path.join(dir, e.name)))", '', 'peek.js lists secrets files and .git'],
   ['peek.js', '    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(abs, each); }', '    if (e.isDirectory()) { walk(abs, each); }', 'peek.js walks .git and node_modules'],
+  ['peek.js', "    if (e.name === 'local' && fs.existsSync(path.join(dir, '.git'))) continue;", '', 'peek.js walks the temporary files of the tools'],
   ['peek.js', '  const alias = aliasProblem(target);\n  if (alias) throw new Error(', '  const alias = null;\n  if (alias) throw new Error(', 'peek.js takes aliased and .git paths'],
   ['agy-guard.js', "  if (bad) return `tools/jar.js", "  if (false) return `tools/jar.js", 'jar.js options allowed'],
   ['agy-guard.js', "  return unchanged('tools/jar.js') ? null", '  return null', 'changed jar.js runnable'],
@@ -116,7 +117,9 @@ const mutants = [
   ['agy-guard.js', "'tools/secret-scan.ps1', 'tools/commit-gate.ps1',", '', 'hook scripts unprotected'],
 ];
 
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-mutants-'));
+module.exports = { planted: { in: 'tools', faults: mutants.map(([file, from, , name]) => ({ file, from, name })) } }; // for tools/check-faults.js
+if (require.main !== module) return;
+const work = tempDir('agy-mutants-');
 let survived = 0;
 // A fresh copy of everything test-agy.js loads.
 function freshCopy() {
@@ -127,7 +130,7 @@ function freshCopy() {
   fs.mkdirSync(path.join(work, '.claude'));
   fs.mkdirSync(path.join(work, '.agents'));
   // agy-live.js: agy.js loads it (B-113); the copy list missed it until B-117, so every run of this check stopped at its baseline.
-  for (const n of ['agy-guard.js', 'agy.js', 'agy-live.js', 'agy-guard-run.js', 'ask-claude.js', 'peek.js', 'test-agy.js']) fs.copyFileSync(path.join(repo, 'tools', n), path.join(work, 'tools', n));
+  for (const n of ['agy-guard.js', 'agy.js', 'agy-live.js', 'agy-guard-run.js', 'ask-claude.js', 'peek.js', 'temp.js', 'test-agy.js']) fs.copyFileSync(path.join(repo, 'tools', n), path.join(work, 'tools', n));
   fs.copyFileSync(path.join(repo, '.claude', 'agy-routes.json'), path.join(work, '.claude', 'agy-routes.json'));
   fs.cpSync(path.join(repo, '.claude', 'agents'), path.join(work, '.claude', 'agents'), { recursive: true }); // the role prompts (B-056)
   // agy.js run refuses a read run without the guard hook's registration (the dry-run test).

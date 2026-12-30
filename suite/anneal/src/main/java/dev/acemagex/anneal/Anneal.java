@@ -15,6 +15,7 @@ import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.station.Visit;
 import dev.acemagex.anneal.strike.StrikeStep;
 import dev.acemagex.anneal.test.Rows;
+import dev.acemagex.anneal.test.TagRows;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.TestSwitch;
 import dev.acemagex.stint.api.RegisterStintEvent;
@@ -26,9 +27,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 
 /**
@@ -58,6 +61,10 @@ public final class Anneal {
             e.stepType(QuenchStep.ID, new QuenchStep());
             e.tracePath(PlungeLine.ID, new PlungeLine());
         });
+        if (TestSwitch.on()) {
+            modBus.addListener(AddPackFindersEvent.class, TagRows::onAddPackFinders);
+            NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, TagRows::started);
+        }
         NeoForge.EVENT_BUS.addListener(StepResolvedEvent.class, Plunges::drawn);
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, AnnealData::onReload);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> AnnealCommands.register(e.getDispatcher()));

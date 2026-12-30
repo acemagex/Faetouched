@@ -37,6 +37,7 @@
 // Any other argument is refused; --help prints this header.
 'use strict';
 const fs = require('fs');
+const { tempDir } = require('../../tools/temp.js');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -153,7 +154,7 @@ function run(file, args, label) {
 
 // Writes <tmp>/overlay (kubejs/data/..., config-edits.json) and <tmp>/commands.json; returns what is in them.
 function prepare(opt) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `faetouched-size-${opt.variant}-`));
+  const tmp = tempDir(`faetouched-size-${opt.variant}-`);
   const overlay = path.join(tmp, 'overlay');
   fs.mkdirSync(overlay);
   const built = run(BUILD, [opt.variant, ...opt.build, '--out', path.join(overlay, 'kubejs'), '--check'], 'build.js');

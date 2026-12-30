@@ -11,7 +11,7 @@
 // About 30 s a mutant on this machine (Gradle without its daemon).
 
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
@@ -229,7 +229,7 @@ function main() {
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
   const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'trellis-mutants-'));
+  const base = tempDir('trellis-mutants-');
   let failed = 0;
   try {
     const dir = path.join(base, 'suite');
@@ -262,9 +262,12 @@ function main() {
   console.log(`trellis-mutants: OK, each of the ${chosen.length} mutant(s) failed its test`);
 }
 
-try {
-  main();
-} catch (e) {
-  console.error(e.message);
-  process.exit(e.exit || 2);
+module.exports = { planted: { in: 'suite', faults: MUTANTS } }; // for tools/check-faults.js
+if (require.main === module) {
+  try {
+    main();
+  } catch (e) {
+    console.error(e.message);
+    process.exit(e.exit || 2);
+  }
 }
