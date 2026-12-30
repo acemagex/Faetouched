@@ -50,7 +50,7 @@ They run in every build (`node tools/suite.js check`), with no game. A test that
 
 ## Server Rows
 
-Each row in `testing/world.json` runs `/handandhearth test row <name>`, which exists only under Heddle's test switch (`-Dheddle.test=true`). A row ends with one line, `[handandhearth-test] <name> ok` or `FAIL: <why>`.
+Each row in `testing/world.json` runs `/handandhearth test row <name>`, which exists only under Heddle's test switch (`-Dheddle.test=true`). A row ends with one line, `[handandhearth-test] <name> ok` or `FAIL: <why>`. A station looks by itself only every 100 ticks, and time goes on between a row's own steps, so a limit in a row's file leaves room for 100 ticks more than the row counts.
 
 | Row | Shows |
 |---|---|

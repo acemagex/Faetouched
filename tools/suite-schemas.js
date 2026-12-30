@@ -94,7 +94,7 @@ const EXPECTED_META_SCHEMA = 'https://json-schema.org/draft/2020-12/schema';
 // Each mod's schemas, from its own suite/<mod>/schemas/kinds.json (B-144), so a new mod joins this check by its own
 // files and edits no table here. The mods are the folders of suite/ holding a gradle.properties (the spike apart),
 // Heddle first. kinds.json:
-//   kinds:      { "<kind>": { "schema": "<file in schemas/>", "pack": "<folder from the repository root>" or a list of them,
+//   kinds:      { "<kind>": { "schema": "<file in schemas/>", "pack": "<folder from the repository root>" or a list of them (visualizer/src/components/editor/schema.test.ts reads it too),
 //                             "packLater": true (the folder may not exist yet: no pack file needed),
 //                             "match": ".tree.json" (of the folder's files only those whose names end so),
 //                             "world": [...] (B-169, rule 8: the keys the world acts on; read by tools/suite-world.js,
