@@ -340,7 +340,7 @@ final class TinyRows {
         return p.gameMode.useItemOn(p, s.level, stack, InteractionHand.MAIN_HAND, new BlockHitResult(at, face, on, false));
     }
 
-    private static InteractionResult use(final Scene s, final ItemStack stack) {
+    static InteractionResult use(final Scene s, final ItemStack stack) {
         final ServerPlayer p = s.who.player();
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return p.gameMode.useItem(p, s.level, stack, InteractionHand.MAIN_HAND);

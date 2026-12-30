@@ -92,6 +92,7 @@ public final class Rows {
         BloomRows.register(ROWS);
         HearthRows.register(ROWS);
         DeployerRows.register(ROWS);
+        TagRows.register(ROWS);
     }
 
     private Rows() {

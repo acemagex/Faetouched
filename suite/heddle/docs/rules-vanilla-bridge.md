@@ -3,7 +3,7 @@ title: "Heddle Rules: Vanilla Predicates & Loot Bridge"
 summary: "Using vanilla predicates and number providers inside Heddle rules, plus heddle:rule and heddle:outcome in loot tables."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/rule/**
 depends_on:
@@ -43,8 +43,8 @@ Two bridges, both ways, built on vanilla's own loot machinery: a rule can use a 
 
 **A tag in an inline predicate depends on the mod that reads the file.** Data is read before the game fills its tags, so at a server's first start the lookup the mod gives Heddle decides:
 
-- **`HeddleApi.rules(event.getServerResources().getRegistryLookup())`** (in `AddReloadListenerEvent`) works. It is the lookup the game reads its recipes with: during a load it takes a tag's name, and the tag is filled afterwards. Qualia (since 0.11.1), Knack (since 0.4.4), Cantrip and Instinct read this way.
-- **`HeddleApi.rules(event.getRegistryAccess())`** does not: vanilla answers `Missing tag: 'mypack:ground' in 'minecraft:block'`, and the file holding the rule is refused. A new tag that comes with a `/reload` is refused the same way. It can look like chance: once a recipe, a loot table or another file of the same load has named the tag, this lookup finds it too.
+- **`HeddleApi.rules(event.getServerResources().getRegistryLookup())`** (in `AddReloadListenerEvent`) works. It is the lookup the game reads its recipes with: during a load it takes a tag's name, and the tag is filled afterwards. Qualia (since 0.11.1), Knack (since 0.4.4), Stint (since 0.24.1), Haft and Helm (since 0.5.1), Anneal (since 0.1.1), Cantrip, Hand and Hearth and Instinct read this way.
+- **`HeddleApi.rules(event.getRegistryAccess())`** does not: vanilla answers `Missing tag: 'mypack:ground' in 'minecraft:block'`, and the file holding the rule is refused, at every start of the server and not only in a new world. A new tag that comes with a `/reload` is refused the same way. It can look like chance: once a recipe, a loot table or another file of the same load has named the tag, this lookup finds it too.
 - **With the first lookup a misspelled tag is not refused:** it counts as an empty tag, so a test for it is never true (and inside `minecraft:inverted` always true). The game names it in a warning in its log (`Not all defined tags for registry ... are present in data pack`).
 
 **In a pack, a predicate file works with every mod:** put the condition in `data/mypack/predicate/ground.json` and name it, `"predicate": "mypack:ground"`. The game loads those the way it loads loot tables.
