@@ -78,7 +78,9 @@ public final class HaftAndHelm {
             BuiltInRegistries.ITEM.stream().filter(i -> i instanceof PartedItem).forEach(i -> e.parts(i, making::parts));
             catalogs.channel(e.syncChannel(id("catalog"), CatalogValue.STREAM_CODEC, server -> CatalogValue.of(catalogs.server())));
         });
-        NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(new CatalogLoader(() -> env(e.getRegistryAccess()), catalogs::server)));
+        NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(
+                // the lookup the game reads its recipes with: as a server starts, it knows a tag before the tag is filled
+                new CatalogLoader(() -> env(e.getServerResources().getRegistryLookup()), catalogs::server)));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(HaftCommands.node(catalogs::server, wearing)));
         NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> MadeOf.tagsBound());
         NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, Bodies::reloaded);
@@ -93,7 +95,7 @@ public final class HaftAndHelm {
         NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, garments::pricks);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, garments::tick);
         if (FMLEnvironment.dist.isClient()) HaftClient.start(modBus, wearing, making, catalogs::client, HaftTypes.HEAD, HaftTypes.BENCH);
-        if (TestMode.ON) TestMode.start(modBus, wearing);
+        if (TestMode.ON) TestMode.start(modBus, wearing, catalogs);
         LOG.info("Haft and Helm {} loaded", container.getModInfo().getVersion());
     }
 

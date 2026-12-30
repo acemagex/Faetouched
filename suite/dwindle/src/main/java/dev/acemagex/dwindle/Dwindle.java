@@ -11,9 +11,11 @@ import dev.acemagex.dwindle.command.DwindleCommands;
 import dev.acemagex.dwindle.net.GrowMessage;
 import dev.acemagex.dwindle.net.NumbersMessage;
 import dev.acemagex.dwindle.tiny.Comforts;
+import dev.acemagex.dwindle.tiny.Crossed;
 import dev.acemagex.dwindle.tiny.Harmless;
 import dev.acemagex.dwindle.tiny.Refused;
 import dev.acemagex.dwindle.tiny.Unnoticed;
+import dev.acemagex.dwindle.tiny.Voice;
 import dev.acemagex.dwindle.tiny.WayIn;
 import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.SmallBodies;
@@ -67,6 +69,7 @@ public final class Dwindle {
                 if (SmallBodies.tiny(player)) {
                     Unnoticed.tick(player);
                     Refused.letGo(player);
+                    Comforts.tick(player);
                 }
             } else if (e.getEntity().isLocalPlayer()) Body.follow(e.getEntity());
         });
@@ -90,6 +93,8 @@ public final class Dwindle {
         Harmless.register(game);
         Refused.register(game);
         Comforts.register(game);
+        Crossed.register(game);
+        Voice.register(game);
         LOG.info("Dwindle {} loaded", container.getModInfo().getVersion());
     }
 

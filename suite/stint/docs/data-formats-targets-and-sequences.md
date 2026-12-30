@@ -10,7 +10,7 @@ covers:
 depends_on:
   - suite/stint/docs/architecture.md
 ---
-# Stint's data files (0.24.0)
+# Stint's data files (0.24.1)
 
 A stint is played on a **target** that a target file finds, by the **sequence** that file names. Both are reloaded by `/reload`, carry a whole-number `"format"` (1; a higher one is refused) and have a JSON Schema in [`schemas/`](../schemas/). A pack writes them in its own namespace: files under `stint:` are refused. A file that fails a check, or is not JSON, is refused with one log line (its name and the reason); the rest load. American spellings work too (`color`, `hit_color`, `"center"`; since 0.13.1), but not both in one place.
 

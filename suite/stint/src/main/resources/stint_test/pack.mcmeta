@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Stint's test data (loaded only with -Dstint.test=true)"
+  }
+}
