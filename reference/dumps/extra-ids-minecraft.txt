@@ -62,3 +62,5 @@ minecraft:item.shield.break
 # Conditions of data files, from NeoForgeMod in NeoForge 21.1.268
 neoforge:item_exists
 neoforge:mod_loaded
+# A placement modifier, from PlacementModifierType in Minecraft's 1.21.1 client jar
+minecraft:surface_relative_threshold_filter

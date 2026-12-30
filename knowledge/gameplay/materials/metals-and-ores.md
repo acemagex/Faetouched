@@ -3,7 +3,7 @@ title: Metals, Ores & Live Veins
 summary: Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps.
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_metals.js
   - minecraft/kubejs/server_scripts/faetouched_metals.js
@@ -62,7 +62,7 @@ Configured via NeoForge biome modifiers under `minecraft/kubejs/data/faetouched/
   - `cinnabar`: `8` in `#c:is_badlands` (`Y 0..80`) — currently reachable only in 5 Terralith badlands biomes (`white_mesa`, `snowy_badlands`, `savanna_badlands`, `red_oasis`, `painted_mountains`, ~`2.75%` surface share; rebalancing tracked separately)
   - `bog_iron`: `24` in `#c:is_swamp` (`Y 50..70`, buried in dirt/mud/clay/gravel, never touching air) + `ore_bog_iron_river` `12` in `#minecraft:is_river` (`Y 40..64`)
 - **Ores bound to a surface biome mostly fail underground** (cinnabar, `ore_nickel_mountain`): their biome check meets the cave biome, which holds about 86% of the space of the noise caves. Read from the files, not seen in the game; for the ore rebalance (B-026).
-- **Loose tin ore DEPRECATED (author call, 2026-12-20):** Loose underground `faetouched:tin_ore` (`add_ore_tin.json` / `ore_tin.json`, currently `10`/chunk `Y 0..96`) is **deprecated** — tin is mined exclusively through Lode/Stint veins below. *(Pending cleanup in a dedicated pack PR: removing `add_ore_tin.json` requires updating `test_world/tests/n2_tin_vein_worldgen.js`, while `faetouched:tin_ore` and `deepslate_tin_ore` blocks stay registered for `tier2_chiselled.json` and `n1`/`n3` test controls.)*
+- **Loose tin ore DEPRECATED (author, confirmed 2026-12-30):** Loose underground `faetouched:tin_ore` (`add_ore_tin.json` / `ore_tin.json`, currently `10`/chunk `Y 0..96`) is **deprecated** — tin is mined exclusively through Lode/Stint veins below. *(Pending cleanup in a dedicated pack PR: removing `add_ore_tin.json` requires updating `test_world/tests/n2_tin_vein_worldgen.js`, while `faetouched:tin_ore` and `deepslate_tin_ore` blocks stay registered for `tier2_chiselled.json` and `n1`/`n3` test controls.)*
 
 ## Live Ore Veins, Dowsing Rod & Ore Qualia (`Lode` + `Stint` + `Qualia`)
 
