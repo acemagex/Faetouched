@@ -1,6 +1,8 @@
 package dev.acemagex.instinct.api;
 
 import java.util.Objects;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -64,6 +66,20 @@ public final class InstinctApi {
      */
     public static void crosses(final String type, @Nullable final Look look, @Nullable final Move move) {
         hands().crosses(type, look, move);
+    }
+
+    /**
+     * Who knows where a kind of creature is kept away, by a ward, say. Asked on the server of the place where a creature would be put
+     * down, and only for one whose guardian file says that it heeds wards. Another takes the place of the one before; null for none.
+     */
+    public static void keepsAway(@Nullable final KeepsAway by) {
+        hands().keepsAway(by);
+    }
+
+    /** Whether creatures of this type, namespace:name, are kept away from there. */
+    @FunctionalInterface
+    public interface KeepsAway {
+        boolean keepsAway(ServerLevel level, String type, BlockPos at);
     }
 
     /** Looks whether a crossing may be begun here and now, and says so by {@link Ask#offer}. */
@@ -181,6 +197,8 @@ public final class InstinctApi {
         boolean boxed(Entity creature);
 
         void crosses(String type, @Nullable Look look, @Nullable Move move);
+
+        void keepsAway(@Nullable KeepsAway by);
     }
 
     /** For Instinct alone. */

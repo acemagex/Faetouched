@@ -82,7 +82,7 @@ Creatures with [a group file](data-formats.md#a-group) hunt together, and one ca
 
 ## For scripts and other mods
 
-`dev.acemagex.instinct.api.InstinctApi`: `drives`, `state` and `leader` (whom it follows in its group, by UUID) of a creature, `tell`, `told` and `call` as the commands do, and on both sides `clip` (`<number> <world time> <name>`, empty for none) and `boxed`.
+`dev.acemagex.instinct.api.InstinctApi`: `drives`, `state` and `leader` (whom it follows in its group, by UUID) of a creature, `tell`, `told` and `call` as the commands do, and on both sides `clip` (`<number> <world time> <name>`, empty for none) and `boxed`. `keepsAway` says where [wards](places.md#wards) are.
 
 - **`drives` and `tell` stay as they are:** Cantrip builds on both. A change to either is a break for it, and is made in both mods together.
 - **A told word is a level, not an event.** It is kept with the creature until whoever told it takes it back; no tree and nothing in Instinct clears it. A word on for less than 20 ticks can be missed by a creature that thinks every tenth.
