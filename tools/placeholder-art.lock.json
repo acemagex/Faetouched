@@ -143,5 +143,7 @@
   "minecraft/kubejs/assets/faetouched/textures/block/cantrip_staff_stand.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
   "minecraft/kubejs/assets/faetouched/textures/block/cantrip_cutting_block.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
   "minecraft/kubejs/assets/faetouched/textures/block/cantrip_attuning_stone.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
-  "minecraft/kubejs/assets/faetouched/textures/block/cantrip_reading_stand.png": "b5f41360f220ec6ac2407baab1246d629bb24a82"
+  "minecraft/kubejs/assets/faetouched/textures/block/cantrip_reading_stand.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
+  "minecraft/kubejs/assets/faetouched/textures/block/ward.png": "883fafe688651b4b1da1289868c9247b3c642f32",
+  "minecraft/kubejs/assets/faetouched/textures/item/ward_token_zombie.png": "a56edf6935694d368e30eb10a2b9e42ccc1630e3"
 }
