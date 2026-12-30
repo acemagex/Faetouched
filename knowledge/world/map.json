@@ -4660,7 +4660,7 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.25.1), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.26.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",
@@ -4828,7 +4828,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.1.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-30",
@@ -5010,7 +5010,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.31.1), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",

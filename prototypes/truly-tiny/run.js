@@ -11,6 +11,7 @@
 //   --houses                only step 4's trial: the same house of 1/16 and of 1/32 blocks, lived in, and what a village of each costs (about twelve minutes)
 //   --rooms                 of --houses all but the villages (about three minutes)
 //   --held                  only what a burning piece of Anneal gives off in the hand (about a minute); needs Anneal and Stint built
+//   --spells                only what leaves the hand as one casts (about a minute); needs Cantrip and Helve built, and takes their libraries from the pack
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //   --visible               on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -50,7 +51,7 @@ function built(mod) {
   if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
   return jar;
 }
-const among = argv.includes('--among'), moves = argv.includes('--moves'), held = argv.includes('--held');
+const among = argv.includes('--among'), moves = argv.includes('--moves'), held = argv.includes('--held'), spells = argv.includes('--spells');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
@@ -58,7 +59,8 @@ const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-'
   ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : []),
   // step 3: whatever pushes a player through the air
   ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : []),
-  ...(held ? [built('anneal'), built('stint')] : [])];
+  ...(held ? [built('anneal'), built('stint')] : []),
+  ...(spells ? [built('cantrip'), built('helve'), ...['ldlib2-neoforge-', 'photon-neoforge-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 const lacking = missing(jars);
 if (lacking.length) env.fail('the game would not start without ' + lacking.join(', '));
@@ -132,7 +134,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : held ? ['-Dtrulytiny.only=held'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }

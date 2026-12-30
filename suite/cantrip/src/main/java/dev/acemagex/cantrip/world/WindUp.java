@@ -70,7 +70,7 @@ public final class WindUp extends Entity {
     }
 
     private void follow(final Player by) {
-        setPos(Shows.hand(by.getEyePosition(), by.getLookAngle()));
+        setPos(Shows.hand(Shows.size(by), by.getEyePosition(), by.getLookAngle()));
     }
 
     @Override
@@ -93,7 +93,7 @@ public final class WindUp extends Entity {
         }
         if (shown) return;
         shown = true;
-        if (drawn || by.filter(Player::isLocalPlayer).isEmpty()) Shows.follow(this, CantripItems.sentParts().look(spell()).cue(Look.Moment.CHARGE), hues(), 1, ticks());
+        if (drawn || by.filter(Player::isLocalPlayer).isEmpty()) Shows.follow(this, CantripItems.sentParts().look(spell()).cue(Look.Moment.CHARGE), hues(), Shows.size(by.orElse(null)), ticks());
     }
 
     @Override

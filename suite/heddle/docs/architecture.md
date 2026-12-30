@@ -1,6 +1,6 @@
 ---
 title: "Heddle Architecture & Settled Invariants"
-summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.0."
+summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.1."
 kind: spec
 status: active
 updated: 2026-12-30
@@ -9,7 +9,7 @@ covers:
 ---
 # Heddle Architecture & Settled Invariants
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.31.0`, network version `"11"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
+Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.31.1`, network version `"11"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
 
 ## Core Principles
 

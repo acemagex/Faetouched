@@ -54,6 +54,8 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<String> SPELL = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> PRESS = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> NTH = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.INT);
+    /** Its caster's as it left them, by which its gem is drawn ({@link Shows#size}); its trail and what it strikes don't ask. */
+    private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(SpellBolt.class, EntityDataSerializers.FLOAT);
     /** An arrow's, in blocks a tick each tick. */
     static final double GRAVITY = 0.05;
     /** A bolt that gets nowhere (turned round and round, or with no speed) ends all the same. */
@@ -77,22 +79,23 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
     }
 
     /** Client: one drawn at its caster's press, which the client moves; the server knows nothing of it. */
-    public static SpellBolt drawn(final Level level, final Vec3 from, final Vec3 way, final boolean falls, final ItemStack looks, final Shows.Hues hues, final ResourceLocation spell) {
+    public static SpellBolt drawn(final Level level, final Entity by, final Vec3 from, final Vec3 way, final boolean falls, final ItemStack looks, final Shows.Hues hues, final ResourceLocation spell) {
         final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), level);
         b.drawn = true;
         b.setPos(from);
         b.setDeltaMovement(way);
-        b.look(looks, hues, falls, Optional.of(spell));
+        b.look(looks, hues, falls, Optional.of(spell), by);
         b.updateRotation();
         return b;
     }
 
-    private void look(final ItemStack looks, final Shows.Hues hues, final boolean falls, final Optional<ResourceLocation> spell) {
+    private void look(final ItemStack looks, final Shows.Hues hues, final boolean falls, final Optional<ResourceLocation> spell, final @Nullable Entity by) {
         entityData.set(ITEM, looks);
         entityData.set(COLOUR, hues.gem());
         entityData.set(WOOD, hues.wood());
         entityData.set(FALLS, falls);
         entityData.set(SPELL, spell.map(ResourceLocation::toString).orElse(""));
+        entityData.set(SIZE, (float) Shows.size(by));
     }
 
     /** Server: sets it off. */
@@ -101,7 +104,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         setOwner(shooter);
         setPos(from);
         setDeltaMovement(dir.scale(speed));
-        look(looks, hues, falls, spell);
+        look(looks, hues, falls, spell, shooter);
         entityData.set(PRESS, by.number());
         entityData.set(NTH, by.nth());
         left = range;
@@ -125,6 +128,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         b.define(SPELL, "");
         b.define(PRESS, Press.NONE.number());
         b.define(NTH, Press.NONE.nth());
+        b.define(SIZE, 1F);
     }
 
     @Override
@@ -134,6 +138,11 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
 
     public Shows.Hues hues() {
         return new Shows.Hues(entityData.get(COLOUR), entityData.get(WOOD));
+    }
+
+    /** What its gem's size is multiplied by. */
+    public float size() {
+        return entityData.get(SIZE);
     }
 
     /** Its spell's ID; the empty one's for a bolt of no spell's, which is nobody's. */
@@ -181,7 +190,7 @@ public final class SpellBolt extends Projectile implements ItemSupplier {
         applyGravity();
         updateRotation();
         if (level().isClientSide && !Shows.covered(this) && !shownByItsOwn()) {
-            level().addParticle(new DustParticleOptions(Vec3.fromRGB24(hues().gem()).toVector3f(), 0.7F), getX(), getY() + 0.1, getZ(), 0, 0, 0);
+            level().addParticle(new DustParticleOptions(Vec3.fromRGB24(hues().gem()).toVector3f(), 0.7F), getX(), getY() + 0.1 * size(), getZ(), 0, 0, 0);
         }
     }
 

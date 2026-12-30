@@ -77,7 +77,7 @@ final class Ghosts {
         if (!ClientConfig.BOLTS_AT_ONCE.get() || !(p.level() instanceof ClientLevel level)) return;
         final PartsValue parts = CantripItems.sentParts();
         for (int i = 0; i < s.count(); i++) {
-            final SpellBolt b = SpellBolt.drawn(level, eye, SpellShape.fan(way, i, s.count(), s.spread()).scale(SpellShape.pace(s.speed())), s.falls(),
+            final SpellBolt b = SpellBolt.drawn(level, p, eye, SpellShape.fan(way, i, s.count(), s.spread()).scale(SpellShape.pace(s.speed())), s.falls(),
                     Shows.bolt(spell, parts.look(spell), parts.cut(spell)), hues, spell);
             final Flight f = new Flight(new SpellBolt.Press(press, i), level, new BoltLead(eye, s.range()), b, s.pierce());
             FLIGHTS.add(f);
