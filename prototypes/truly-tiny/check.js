@@ -162,6 +162,17 @@ function selfTest() {
   m('steps as loud', 'footsteps', SIZE, { loud: 0.15 });
   m('they slide along on still legs', 'footsteps', SIZE, { legs: 0.11 });
   t('moves: a section broke off', (o, all) => { all.unshift({ part: 'stopped', what: 'dust, tiny', why: 'the player did not arrive' }); }, 1, judgeMoves, goodMoves);
+  const h = (name, change) => t('houses: ' + name, (o, all) => { if (change) change(all); }, change ? 1 : 0, judgeHouses, goodHouses);
+  h('good results', null);
+  h('they stay large', (all) => { all[0].size = 1; });
+  h('nobody gets through the door', (all) => { all.find((o) => o.side === 32 && o.pace === 'snug').crossing = 201; });
+  h('the lamp stays dark', (all) => { all.find((o) => o.side === 16 && o.pace === 'brisk').lever = false; });
+  h('they fall off the ladder', (all) => { all.find((o) => o.side === 16 && o.pace === 'stately').loft = -5; });
+  h('no chest opens', (all) => { all.find((o) => o.side === 32 && o.pace === 'brisk').chest = false; });
+  h('no village of 1/32', (all) => { all.splice(all.findIndex((o) => o.part === 'village' && o.side === 32 && o.shaders), 1); });
+  h('every door makes its neighbours anew', (all) => { all.find((o) => o.part === 'village' && o.side === 32)['doors made'] = 45; });
+  h('faces are kept for good', (all) => { all.find((o) => o.part === 'village' && o.side === 16)['ticks until let go'] = 1201; });
+  h('a section broke off', (all) => { all.unshift({ part: 'stopped', what: 'x', why: 'y' }); });
   console.log(bad ? `${bad} BAD` : 'self-test: all found');
   process.exit(bad ? 1 : 0);
 }
@@ -281,10 +292,44 @@ function goodMoves() {
   return all;
 }
 
+/** Step 4's trial: what must work in both houses. What they cost and how high one jumps there is for the page, so it is only shown. */
+function judgeHouses(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  const look = (name, row) => out.push({ kind: 'LOOK', name, row: JSON.stringify(row) || 'missing' });
+  const down = all.find((o) => o.part === 'set down');
+  say(down && near(down.size, SIZE, 1e-4) && down.apart < 0.02, 'one command sets both houses down and makes the player tiny before them', down);
+  for (const [side, pace] of [[16, 'brisk'], [16, 'stately'], [32, 'brisk'], [32, 'snug']]) {
+    const h = all.find((o) => o.part === 'house' && o.side === side && o.pace === pace) || {}, name = `1/${side}, ${pace}`;
+    say(h.door === true && h.crossing <= 200, `${name}: the door opens by the key, and they walk in`, { door: h.door, on: h['door aimed at'], ticks: h.crossing });
+    say(h.lever === true, `${name}: the lever turns the lamp`, { lever: h.lever, on: h['lever aimed at'] });
+    say(h.climb <= 300 && near(h.loft, 0, 0.1), `${name}: up the ladder and onto the loft`, { ticks: h.climb, loft: h.loft });
+    say(h.chest === true, `${name}: the chest opens`, { chest: h.chest, on: h['chest aimed at'] });
+    look(`${name}: ticks to cross eight blocks, blocks a jump lifts`, [h.crossing, h.jump]);
+  }
+  const villages = all.filter((o) => o.part === 'village');
+  const rooms = all.some((o) => o.part === 'rooms only');
+  if (!rooms) say([0, 16, 32].every((s) => villages.some((v) => v.side === s && !v.shaders) && villages.some((v) => v.side === s && v.shaders)), 'villages of both sizes and bare grass were timed, with and without shaders', villages.length);
+  // twenty doors swing, and only their own blocks may be made anew, not what shares the terrain with them
+  if (!rooms) say(villages.filter((v) => v.side).every((v) => v['doors made'] === 20 && v['ticks until let go'] <= 1200), 'faces are kept while something changes, and let go after', villages.map((v) => [v['doors made'], v['ticks until let go']]));
+  for (const v of villages) look(`a village of ${v.side}${v.shaders ? ', shaders' : ''}`, v);
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
+/** Results of the houses scene as they should be. */
+function goodHouses() {
+  const all = [{ part: 'set down', apart: 0, size: SIZE }];
+  for (const [side, pace] of [[16, 'brisk'], [16, 'stately'], [32, 'brisk'], [32, 'snug']]) all.push({ part: 'house', side, pace, door: true, crossing: 30, jump: 2.5, lever: true, climb: 60, loft: 0, chest: true });
+  for (const shaders of [false, true]) for (const side of [0, 16, 32]) all.push({ part: 'village', side, shaders, 'doors made': 20, 'ticks until let go': 640 });
+  all.push({ part: 'over' });
+  return all;
+}
+
 if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

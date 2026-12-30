@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Dwindle's client half: the camera, most of it in the mixins, and the key to grow back. */
+/** Dwindle's client half: the camera, most of it in the mixins, how tiny blocks look, and the key to grow back. */
 @Mod(value = Dwindle.MOD_ID, dist = Dist.CLIENT)
 public final class DwindleClient {
 
@@ -25,6 +25,8 @@ public final class DwindleClient {
 
     public DwindleClient(final IEventBus modBus) {
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(GROW));
+        TinyModels.register(modBus);
+        TinyLooks.register(modBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             final Minecraft game = Minecraft.getInstance();
             Specks.follow(game.level);

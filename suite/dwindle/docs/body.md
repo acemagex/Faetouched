@@ -62,11 +62,12 @@ A value that isn't allowed is refused by the command, and in the file set back t
 
 ### Paces
 
-| Pace | `walk` | `sprint` | `jump` | `gravity` | How it feels |
-|---|---|---|---|---|---|
-| `stately` | 0.0625 | 0.0625 | 0.0625 | 0.0625 | The true proportion of a sixteenth: a tiny room is crossed as a normal one is, and the world is endless |
-| `brisk` | 0.125 | 0.25 | 0.167 | 0.25 | As shipped |
-| `quick` | 0.25 | 0.25 | 0.167 | 0.25 | Four of a normal player's steps in one |
+| Pace | `walk` | `sprint` | `jump` | `gravity` | `step` | How it feels |
+|---|---|---|---|---|---|---|
+| `snug` | 0.03125 | 0.03125 | 0.03125 | 0.03125 | 0.03125 | The true proportion of a thirty-second: at home in [a house of 1/32 blocks](tiny-blocks.md), and the world is endless |
+| `stately` | 0.0625 | 0.0625 | 0.0625 | 0.0625 | 0.0625 | The same for a house of 1/16 blocks |
+| `brisk` | 0.125 | 0.25 | 0.167 | 0.25 | 0.0625 | As shipped |
+| `quick` | 0.25 | 0.25 | 0.167 | 0.25 | 0.0625 | Four of a normal player's steps in one |
 
 ## Who Knows the Numbers
 

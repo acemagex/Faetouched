@@ -5,7 +5,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 43 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 55 faults in good results and must find each |
 | `needs.js` | Names what the mods need and the list lacks. `run.js` asks it first, `run.js build` too: do that before joining the line |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
@@ -28,9 +28,11 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 
 **`--moves` plays the ways of moving alone** (step 3), with the real keys, first at full size and then tiny: flying in creative, elytra, a rocket, Icarus' feathered wings, the hang glider (its wind off, since a gust comes by chance), the jetpack rising and hovering, a jump, a second one in the air, clinging to a wall and leaping off it, climbing, the dust of a sprint and a landing, a fence and a gate in the way, footsteps, and a web. Each flight begins from rest, so the tiny one must be the full-size one, a quarter as large. In the middle of each a tiny player grows.
 
+**`--houses` plays the trial of two block sizes** (step 4), with the real keys, once in the house of 1/16 blocks and once in that of 1/32: in through the door, the lever, the chest, up the ladder onto the loft, eight blocks walked and a jump at two paces. Pictures by day and by night, with shaders and without. Then a hundred real blocks full of houses of each size, twice in turns: frame times from above and from the street, graphics memory, the heap, faces made anew while doors swing, and whether they are let go after. `--rooms` plays the way through both houses alone, in about a minute. [What came out](../../reference/research/2026-12-27-truly-tiny/11-two-block-sizes.md).
+
 It is played in sections, once full-size and once tiny. A step that fails ends its own section, and the judge names it. What the game answers to each command stands in `console.log`.
 
-**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--among` needs Instinct built too, and Fixes 1.32.0; `--moves` needs Fixes 1.36.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
+**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--among` needs Instinct built too, and Fixes 1.32.0; `--moves` and `--houses` need Fixes 1.36.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
 **Played on 2026-12-28,** at 1/16, twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
 

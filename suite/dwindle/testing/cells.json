@@ -1,0 +1,5 @@
+[
+  {"id":"dwindle-tiny-kept","watches":[],"cmd":"dwindle test row tiny-kept","waitFor":"\\[dwindle-test\\] tiny-kept ok","failOn":"\\[dwindle-test\\] tiny-kept FAIL","timeoutMin":2},
+  {"id":"dwindle-tiny-cost","watches":[],"cmd":"dwindle test row tiny-cost","waitFor":"\\[dwindle-test\\] tiny-cost ok","failOn":"\\[dwindle-test\\] tiny-cost FAIL","timeoutMin":2},
+  {"id":"dwindle-tiny-house","watches":[],"cmd":"dwindle test row tiny-house","waitFor":"\\[dwindle-test\\] tiny-house ok","failOn":"\\[dwindle-test\\] tiny-house FAIL","timeoutMin":2}
+]

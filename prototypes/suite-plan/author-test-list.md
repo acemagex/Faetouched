@@ -188,6 +188,19 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 
+### AAA. Two sizes of tiny blocks (Dwindle 0.6.0)
+
+Any world, on open level ground. Run `/dwindle trial`: you are tiny, and the same small house stands before you twice. The left one is built of blocks a sixteenth as large as normal ones, the right one of blocks a thirty-second.
+
+1. Walk into both, and use the door, the lever by the door, the ladder and a chest.
+2. In the right one run `/dwindle pace snug`: you walk and jump there as in a normal house. `/dwindle pace stately` does the same for the left one, and `/dwindle pace brisk` is as shipped.
+3. Press **Home** and look at both as a big player. Right-click a chest: nothing opens for large hands.
+4. `/dwindle trial away` clears it all.
+
+**Choose:** A. sixteenths, B. thirty-seconds. (The pull request says what each costs and which one I would take.)
+
+Known: tiny hands can't break or place these blocks yet, a big hand breaks the whole real block at once, and a lever lights every lamp in its real block, without wires.
+
 ### YY. The land of a guardian (Instinct 0.29.0)
 
 In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.

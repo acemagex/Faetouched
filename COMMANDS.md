@@ -318,10 +318,12 @@ Become a sixteenth as large and big again, and change how a small body moves whi
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/dwindle [<players>]` | Makes you, or them, small: a sixteenth, unless the number `size` says otherwise. | op 2 |
+| `/dwindle [<players>]` | Makes you, or them, small: a thirty-second, unless the number `size` says otherwise. | op 2 |
 | `/dwindle grow [<players>]` | Big again. With no room where you are, you come out where there was some. | op 2 |
-| `/dwindle size <players> <size>` | A size of their own, from 0.0625 to 1. Example: `/dwindle size @s 0.125` | op 2 |
-| `/dwindle pace stately\|brisk\|quick` | Walking, sprinting, jumping and falling together. `stately` is true proportion, `brisk` is as shipped. Example: `/dwindle pace stately` | op 2 |
+| `/dwindle size <players> <size>` | A size of their own, from 0.03 to 1. Example: `/dwindle size @s 0.125` | op 2 |
+| `/dwindle pace snug\|stately\|brisk\|quick` | Walking, sprinting, jumping and falling together. `snug` is true proportion at a thirty-second, `stately` at a sixteenth, `brisk` is as shipped. Example: `/dwindle pace stately` | op 2 |
+| `/dwindle trial` | Makes you small and sets the same little house down twice before you: on the left of 1/16 blocks, on the right of 1/32. Needs open level ground. | op 2 |
+| `/dwindle trial away` | Clears the two houses. | op 2 |
 | `/dwindle try` | Lists every number: as it is, as shipped, and what is allowed. | op 2 |
 | `/dwindle try <number> <value>\|back` | Changes a number for everybody at once, or sets it back as shipped. Example: `/dwindle try walk 0.18` | op 2 |
 | `/dwindle try stay_tiny_after_death true\|false\|back` | Whether who dies small wakes small. As shipped they wake big. | op 2 |

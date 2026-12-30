@@ -52,7 +52,7 @@ public record Small(double size, Optional<Place> newest, Optional<Place> shrank)
         return new Small(other, newest, shrank);
     }
 
-    Small withNewest(final Place place) {
+    public Small withNewest(final Place place) {
         return new Small(size, Optional.of(place), shrank);
     }
 }
