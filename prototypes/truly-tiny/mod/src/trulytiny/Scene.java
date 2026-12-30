@@ -54,6 +54,10 @@ public final class Scene {
             new Moves(d, this).script();
             return;
         }
+        if ("held".equals(System.getProperty("trulytiny.only"))) {
+            new Held(d, this).script();
+            return;
+        }
         final boolean rooms = "rooms".equals(System.getProperty("trulytiny.only"));
         if (rooms || "houses".equals(System.getProperty("trulytiny.only"))) {
             new Houses(d, this).script(rooms);

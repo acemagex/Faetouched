@@ -432,7 +432,7 @@ final class Moves {
         });
     }
 
-    private static List<Particle> specks(final String kind) {
+    static List<Particle> specks(final String kind) {
         final List<Particle> out = new ArrayList<>();
         try {
             final var f = ParticleEngine.class.getDeclaredField("particles");

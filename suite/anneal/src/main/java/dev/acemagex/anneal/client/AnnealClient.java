@@ -93,7 +93,7 @@ public final class AnnealClient {
             final Vec3 look = player.getLookAngle();
             final double size = BodySize.length(BodySize.of(player));
             final Vec3 at = player.getEyePosition().add(look.scale(0.8 * size)).add(0, -0.35 * size, 0);
-            SEEN[hand.ordinal()] = Cues.tick(mc.level, at, r, SEEN[hand.ordinal()]);
+            SEEN[hand.ordinal()] = Cues.tick(mc.level, at, size, r, SEEN[hand.ordinal()]);
         }
     }
 

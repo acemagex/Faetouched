@@ -1,6 +1,6 @@
 ---
 title: "Dwindle Documentation"
-summary: "Standalone technical documentation for Dwindle (0.6.0): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks."
+summary: "Standalone technical documentation for Dwindle (0.6.1): a tiny player's body, flying and climbing, the way in and back, what they can't do, and tiny blocks."
 kind: router
 status: active
 updated: 2026-12-30
@@ -9,7 +9,7 @@ covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/**
 ---
 
-# Dwindle (`0.6.0`)
+# Dwindle (`0.6.1`)
 
 The game can make a player a sixteenth as large and no smaller, and then leaves them walking 16 of their own widths in a step, seeing through every wall they touch, and stuck in the ceiling when they grow. Dwindle mends that, and [goes down to 1/32](body.md#how-small). It lets players shrink by a drink and grow back by a key, and refuses what they are too small for.
 

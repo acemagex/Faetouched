@@ -161,6 +161,12 @@ function selfTest() {
   m('steps as far apart as a full-size one\'s', 'footsteps', SIZE, { count: 1 });
   m('steps as loud', 'footsteps', SIZE, { loud: 0.15 });
   m('they slide along on still legs', 'footsteps', SIZE, { legs: 0.11 });
+  t('held: nothing wrong', () => {}, 0, judgeHeld, goodHeld);
+  t('held: a full-size spark in a tiny hand', (o) => { o('held', { what: 'LavaParticle', size: SIZE }).wide = 0.5; }, 1, judgeHeld, goodHeld);
+  t('held: smoke of a spark at full size', (o) => { o('held', { what: 'SmokeParticle', size: SIZE }).wide = 0.29; }, 1, judgeHeld, goodHeld);
+  t('held: smoke far from the eyes', (o) => { o('held', { what: 'LargeSmokeParticle', size: SIZE }).far = 0.8; }, 1, judgeHeld, goodHeld);
+  t('held: no sparks at all', (o) => { o('held', { what: 'LavaParticle', size: SIZE }).count = 0; }, 1, judgeHeld, goodHeld);
+  t('held: it broke off', (o, all) => { all.unshift({ part: 'stopped', what: 'a burning piece, tiny', why: 'the size is 1' }); }, 1, judgeHeld, goodHeld);
   t('moves: a section broke off', (o, all) => { all.unshift({ part: 'stopped', what: 'dust, tiny', why: 'the player did not arrive' }); }, 1, judgeMoves, goodMoves);
   const h = (name, change) => t('houses: ' + name, (o, all) => { if (change) change(all); }, change ? 1 : 0, judgeHouses, goodHouses);
   h('good results', null);
@@ -326,10 +332,35 @@ function goodHouses() {
   return all;
 }
 
+/** How wide each kind can be at the most on a full-size body, from the game's own classes. */
+const WIDEST = { LavaParticle: 0.88, SmokeParticle: 0.3, LargeSmokeParticle: 0.75 };
+
+/** What a burning piece gives off in the hand: as small as whoever holds it, and before their eyes. */
+function judgeHeld(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  for (const [what, widest] of Object.entries(WIDEST)) {
+    const [big, small] = [1, SIZE].map((size) => all.find((o) => o.part === 'held' && o.what === what && o.size === size) || {});
+    say(big.count >= 5 && big.wide > 0.3 * widest && big.wide <= 1.001 * widest, `${what}: seen in a full-size hand (the control)`, big);
+    say(small.count >= 5 && small.wide > 0 && small.wide <= 1.001 * widest * SIZE, `${what}: as small as a tiny holder`, small);
+    if (what !== 'SmokeParticle') say(small.far < 0.1, `${what}: begins before a tiny holder's eyes`, small.far);
+  }
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
+/** Results of the held scene as they should be. */
+function goodHeld() {
+  const all = [];
+  for (const [what, widest] of Object.entries(WIDEST)) for (const size of [1, SIZE]) all.push({ part: 'held', what, size, count: 40, wide: 0.9 * widest * size, far: 0.9 * size });
+  all.push({ part: 'over' });
+  return all;
+}
+
 if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');
