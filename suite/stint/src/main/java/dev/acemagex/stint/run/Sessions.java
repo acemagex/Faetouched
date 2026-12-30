@@ -196,6 +196,11 @@ public final class Sessions {
         activity(p, r.identity().asKey()).ifPresent(Activity::touch);
     }
 
+    /** 0.25.0: one holder lets go; the record stays as it is. */
+    public void leave(final ServerPlayer p, final Rec r) {
+        if (holds(p, r)) activity(p, r.identity().asKey()).ifPresent(Activity::end);
+    }
+
     /** The record ended: every holder's activity ends, and nobody holds it. */
     void release(final Rec r) {
         final String key = r.identity().asKey();

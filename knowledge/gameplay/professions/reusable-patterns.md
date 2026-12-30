@@ -30,7 +30,7 @@ The author, 2026-12-24: *"We will pick how a machine affects replacing a handwor
 
 **The first pick** (the author, 2026-12-24): the first machines make [only stock](grades-by-craft.md#machines), and everything finished stays handmade.
 
-**In a craft's design,** say which of its processes may be automated, the grade limit of the first machine, and which upgrades lift it. Until the author has picked, write "not picked yet" and take neither answer for granted. A [golem](golem-assessment.md) that repeats a player's own recording is not such a machine; what grade it reaches is a question of its own.
+**In a craft's design,** say which of its processes may be automated, the grade limit of the first machine, and which upgrades lift it. Until the author has picked, write "not picked yet" and take neither answer for granted. A [golem](golems.md) that repeats a player's own recording is not such a machine: its work has the recorded quality.
 
 ## Core Design Principles
 

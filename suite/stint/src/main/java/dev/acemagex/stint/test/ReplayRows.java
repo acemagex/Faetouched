@@ -10,16 +10,12 @@ import dev.acemagex.heddle.api.PickSample;
 import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.RecordView;
-import dev.acemagex.stint.api.StintBegunEvent;
-import dev.acemagex.stint.api.StintEndedEvent;
 import dev.acemagex.stint.pattern.PatternConfig;
 import dev.acemagex.stint.pattern.Patterns;
 import dev.acemagex.stint.replay.Frame;
-import dev.acemagex.stint.replay.Recorder;
 import dev.acemagex.stint.replay.Recording;
 import dev.acemagex.stint.replay.Replay;
 import dev.acemagex.stint.replay.Turn;
-import dev.acemagex.stint.run.ActNotice;
 import dev.acemagex.stint.step.CarveStep;
 import dev.acemagex.stint.step.Carving;
 import dev.acemagex.stint.work.Workpiece;
@@ -40,7 +36,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
@@ -56,16 +51,15 @@ final class ReplayRows {
     private static final GameProfile WORKER = new GameProfile(UUID.fromString("5717a7e5-0000-4000-8000-00000000a1b1"), "stint_golem");
     private static final ResourceLocation TARGET = ResourceLocation.fromNamespaceAndPath("stint", "test/pattern");
     private static final int SLOT = 52;
+    private static final int RESUME_SLOT = 72;
     private static final int N = Workpiece.RESOLUTION;
     /** What the piece is carved to: a shaft with a knob on one side and a tooth on another, so no two turns of it are alike. */
     private static final CellMask GUIDE = Carving.guide(N, N, 2 * N, N, List.of(new int[] {7, 2, 7, 9, 16, 9}, new int[] {7, 16, 7, 9, 30, 9}, new int[] {9, 13, 7, 12, 16, 8}, new int[] {6, 11, 8, 7, 13, 9}), new IntArrayList());
     private static final int CHIPS_A_TICK = 60;
-    private static final double NEAR = 2.2;
+    static final double NEAR = 2.2;
     /** From here the near side is within reach and the far one is not, so which chips are refused hangs on the side the eye is on. */
     private static final double FAR = 5.2;
 
-    private static boolean listening;
-    private static Recorder recorder;
     private static int stroke;
 
     private ReplayRows() {
@@ -76,6 +70,9 @@ final class ReplayRows {
             case "act-log" -> carve(level, row, CarveRows.place(level, SLOT), c -> CarveRows.later(row, 1, () -> logged(c)));
             case "act-replay" -> carve(level, row, CarveRows.place(level, SLOT + 1), c -> replays(level, row, CarveRows.place(level, SLOT + 2), c, List.of(Rotation.CLOCKWISE_90, Rotation.CLOCKWISE_180, Rotation.COUNTERCLOCKWISE_90)));
             case "act-refused" -> carve(level, row, CarveRows.place(level, SLOT + 3), c -> CarveRows.later(row, 1, () -> refused(level, CarveRows.place(level, SLOT + 4), c)));
+            case "act-resume" -> carve(level, row, CarveRows.place(level, RESUME_SLOT), c -> CarveRows.later(row, 1, () -> halfway(level, row, CarveRows.place(level, RESUME_SLOT + 1), c, true)));
+            // figures, not a proof: testing/replay-load.json
+            case "replay-load" -> carve(level, row, CarveRows.place(level, SLOT + 5), c -> ReplayLoad.run(level, c.log));
             default -> {
                 return false;
             }
@@ -103,22 +100,7 @@ final class ReplayRows {
         }
     }
 
-    private static Recorder recorder() {
-        if (!listening) {
-            listening = true;
-            NeoForge.EVENT_BUS.addListener(StintBegunEvent.class, e -> {
-                if (recorder != null) recorder.begun(e);
-            });
-            NeoForge.EVENT_BUS.addListener(StintEndedEvent.class, e -> {
-                if (recorder != null) recorder.ended(e);
-            });
-        }
-        recorder = new Recorder(Stint.engine());
-        Stint.engine().notice(recorder);
-        return recorder;
-    }
-
-    private static FakePlayer standing(final ServerLevel level, final GameProfile who, final BlockPos pos, final double away) {
+    static FakePlayer standing(final ServerLevel level, final GameProfile who, final BlockPos pos, final double away) {
         final FakePlayer p = FakePlayerFactory.get(level, who);
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         final Vec3 at = Vec3.atBottomCenterOf(pos).add(0, 0.5, away);
@@ -127,7 +109,7 @@ final class ReplayRows {
     }
 
     /** A whole tall piece, to be carved to the guide turned so. Why it did not stand, or null. */
-    private static String lay(final ServerLevel level, final BlockPos pos, final Rotation turn) {
+    static String lay(final ServerLevel level, final BlockPos pos, final Rotation turn) {
         final ResourceLocation id = ResourceLocation.fromNamespaceAndPath("stint_test", "row/replay_" + turn.getSerializedName());
         try {
             Patterns.save(PatternConfig.path(), id, Turn.cells(GUIDE, turn), Map.of(), true);
@@ -149,7 +131,7 @@ final class ReplayRows {
         final Carved c = new Carved(pos, standing(level, CARVER, pos, NEAR));
         String wrong = lay(level, pos, Rotation.NONE);
         if (wrong == null) {
-            recorder().next(c.p, Rotation.NONE);
+            Stint.recorder().next(c.p, Rotation.NONE);
             Stint.engine().begin(c.p, TARGET, new Touched.Block(pos, Direction.SOUTH, Vec3.atCenterOf(pos)));
             if (Stint.engine().at(level.dimension(), pos).isEmpty()) wrong = "the carve did not begin";
         }
@@ -200,13 +182,12 @@ final class ReplayRows {
             CarveRows.later(row, 1, () -> stroke(level, row, c, r, ticksLeft - 1, next));
             return CarveRows.GOING_ON;
         }
-        Stint.engine().notice(ActNotice.NONE);
         c.took = (int) (Stint.engine().now() - c.begun);
         c.left = g.mask();
         c.refused = Map.copyOf(CarveStep.TEST_REFUSED.getOrDefault(key(r), Map.of()));
         if (Carving.guideLeft(g, GUIDE) != GUIDE.count() || !Carving.free(g, GUIDE)) return "the carved piece is not whole and free";
         if (c.took < 5) return "it was carved in " + c.took + " ticks, so its times show nothing";
-        final Optional<Recording> log = recorder.last(c.p);
+        final Optional<Recording> log = Stint.recorder().last(c.p);
         if (log.isEmpty()) return "nothing was recorded";
         // kept and read again, as a log on an item would be
         final var kept = Recording.CODEC.encodeStart(NbtOps.INSTANCE, log.get()).flatMap(t -> Recording.CODEC.parse(NbtOps.INSTANCE, t));
@@ -263,7 +244,7 @@ final class ReplayRows {
         final String at = turn.getSerializedName() + ": ";
         final long took = Stint.engine().now() - r.begun();
         if (took > c.took + 20) return at + "the replay goes on past the carving's " + c.took + " ticks";
-        replay.tick(Stint.engine().now());
+        replay.tick();
         if (!replay.over()) {
             CarveRows.later(row, 1, () -> play(level, row, pos, c, turns, replay, r));
             return CarveRows.GOING_ON;
@@ -277,6 +258,72 @@ final class ReplayRows {
         if (turns.size() == 1) return null;
         replays(level, row, pos, c, turns.subList(1, turns.size()));
         return CarveRows.GOING_ON;
+    }
+
+    // ---- act-resume ------------------------------------------------------------------------------------------------
+
+    /** Played up to its middle; then the server's records are saved and read again, or another player has a hand in it. */
+    private static String halfway(final ServerLevel level, final String row, final BlockPos pos, final Carved c, final boolean restart) {
+        final Rotation turn = Rotation.CLOCKWISE_90;
+        final String wrong = lay(level, pos, turn);
+        if (wrong != null) return wrong;
+        final UUID id = UUID.randomUUID();
+        final Replay.Begun b = Replay.begin(Stint.engine(), standing(level, WORKER, pos, NEAR), id, c.log, pos, turn);
+        if (b.replay().isEmpty()) return "the replay did not begin: " + b.why();
+        return toTheMiddle(level, row, pos, c, id, b.replay().get(), restart);
+    }
+
+    private static String toTheMiddle(final ServerLevel level, final String row, final BlockPos pos, final Carved c, final UUID id, final Replay replay, final boolean restart) {
+        replay.tick();
+        if (replay.over()) return "it was over before its middle: " + replay.stopped();
+        if (replay.elapsed() < c.took / 2) {
+            CarveRows.later(row, 1, () -> toTheMiddle(level, row, pos, c, id, replay, restart));
+            return CarveRows.GOING_ON;
+        }
+        final int half = grid(level, pos).mask().count();
+        if (half == c.left.count() || half == N * N * 2 * N) return "nothing is half done in the middle: " + half + " cells";
+        final FakePlayer worker = standing(level, WORKER, pos, NEAR);
+        if (restart) {
+            Stint.restartForTest();
+            if (!Replay.resume(Stint.engine(), worker, UUID.randomUUID(), c.log, pos).why().equals(TAKEN)) return "another recording went on with it";
+            final Replay.Begun b = Replay.resume(Stint.engine(), worker, id, c.log, pos);
+            if (b.replay().isEmpty()) return "after a restart it did not go on: " + b.why();
+            if (b.replay().get().elapsed() != replay.elapsed()) return "after a restart it stands at tick " + b.replay().get().elapsed() + ", not " + replay.elapsed();
+            CarveRows.later(row, 1, () -> rest(level, row, pos, c, b.replay().get()));
+            return CarveRows.GOING_ON;
+        }
+        replay.leave();
+        final RecordView r = Stint.engine().at(level.dimension(), pos).orElse(null);
+        if (r == null || !r.holders().isEmpty()) return "the worker did not let go of it, or took it along";
+        final FakePlayer other = standing(level, CARVER, pos, NEAR);
+        Stint.engine().touch(other, new Touched.Block(pos, Direction.SOUTH, Vec3.atCenterOf(pos)));
+        final CellGrid g = grid(level, pos);
+        final CellMask guide = Turn.cells(GUIDE, Rotation.CLOCKWISE_90);
+        int cell = 0;
+        while (guide.has(cell) || !g.solid(cell) || !g.open(cell, Direction.SOUTH)) cell++;
+        final CellChip one = new CellChip(cell, Direction.SOUTH, Carving.tag(1, 0.5, 0.5));
+        Stint.CARVE_PICKS.replayForTest(other, r, new PickSample(Optional.of(new Anchor.Face(pos, Direction.SOUTH, 0.5F, 0.5F)), one.face(), one.cell(), 0, List.of(one)), ++stroke);
+        if (grid(level, pos).solid(cell)) return "the other player's chip was not taken";
+        final int left = grid(level, pos).mask().count();
+        replay.tick();
+        if (!replay.stopped().equals(Optional.of(TAKEN))) return "it goes on with what another player worked on: " + replay.stopped();
+        if (!Replay.resume(Stint.engine(), worker, id, c.log, pos).why().equals(TAKEN)) return "it was taken up again after another player worked on it";
+        if (grid(level, pos).mask().count() != left) return "it took more of the piece all the same";
+        return Stint.engine().at(level.dimension(), pos).isPresent() ? null : "the work was not left as it stands";
+    }
+
+    private static final String TAKEN = "somebody else went on with the work";
+
+    private static String rest(final ServerLevel level, final String row, final BlockPos pos, final Carved c, final Replay replay) {
+        replay.tick();
+        if (!replay.over()) {
+            CarveRows.later(row, 1, () -> rest(level, row, pos, c, replay));
+            return CarveRows.GOING_ON;
+        }
+        if (replay.stopped().isPresent()) return "after a restart: " + replay.stopped().get();
+        if (replay.elapsed() != c.took) return "it took " + replay.elapsed() + " ticks of work, the carving " + c.took;
+        if (!grid(level, pos).mask().equals(Turn.cells(c.left, Rotation.CLOCKWISE_90))) return "after a restart the two pieces do not match cell for cell";
+        return halfway(level, row, CarveRows.place(level, RESUME_SLOT + 2), c, false);
     }
 
     // ---- act-refused -----------------------------------------------------------------------------------------------
