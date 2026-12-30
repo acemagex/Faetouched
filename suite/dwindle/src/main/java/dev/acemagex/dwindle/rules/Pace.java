@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Four numbers that make a pace together, to try one against another. */
+/** Numbers that make a pace together, to try one against another. Wings go with the gravity, flying and climbing with the sprint. */
 public enum Pace {
     /** The true proportion of a sixteenth, at which a tiny room is crossed as a normal one is. */
     STATELY(0.0625, 0.0625, 0.0625, 0.0625),
@@ -33,6 +33,7 @@ public enum Pace {
     }
 
     public Numbers in(final Numbers n) {
-        return n.with(Num.WALK, walk).with(Num.SPRINT, sprint).with(Num.JUMP, jump).with(Num.GRAVITY, gravity);
+        return n.with(Num.WALK, walk).with(Num.SPRINT, sprint).with(Num.JUMP, jump).with(Num.GRAVITY, gravity)
+                .with(Num.GLIDE, gravity).with(Num.FLY, sprint).with(Num.CLIMB, sprint);
     }
 }

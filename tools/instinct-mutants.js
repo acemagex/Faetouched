@@ -1148,7 +1148,10 @@ async function pool(list, n, job) {
   return out;
 }
 
-main().catch((e) => {
-  console.error(e.message);
-  process.exitCode = e.exit || 2;
-});
+module.exports = { planted: { in: 'suite/instinct/src/main/java', faults: MUTANTS } }; // for tools/check-faults.js
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e.message);
+    process.exitCode = e.exit || 2;
+  });
+}

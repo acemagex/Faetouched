@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "metal": "anneal:iron",
+  "blank": "minecraft:clay_ball",
+  "look": "anneal:raw_lump",
+  "result": {
+    "item": "minecraft:brick"
+  },
+  "blows": 6,
+  "chill": 20,
+  "burn": {
+    "limit": 100,
+    "warn": 40,
+    "leaves": [
+      {
+        "item": "minecraft:iron_nugget",
+        "count": 3
+      }
+    ]
+  },
+  "crack": {
+    "limit": 4,
+    "warn": 3,
+    "leaves": [
+      {
+        "item": "minecraft:iron_nugget",
+        "count": 9
+      }
+    ]
+  },
+  "forging": {
+    "heats": 1,
+    "per_heat": 0.1,
+    "per_crack": 0.15,
+    "burnt": 0.4
+  },
+  "finish": {
+    "type": "if",
+    "condition": {
+      "type": "predicate",
+      "predicate": {
+        "condition": "minecraft:match_tool",
+        "predicate": {
+          "items": "#anneal_test:inline"
+        }
+      }
+    },
+    "then": {
+      "type": "stint:test_name"
+    }
+  }
+}
