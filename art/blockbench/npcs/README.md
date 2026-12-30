@@ -78,7 +78,7 @@ Animations, the export into `kubejs`, and glow or translucency (EME sets those p
 
 The rules that apply throughout:
 - Touch only your own files, your row and your notes section here.
-- Never use `risky_eval` without the author's say-so for that call.
+- Use `risky_eval` only on a test copy, never on port 3000, the author's own window (the author's call, 2026-12-30).
 - Blockbench is shared, and only one session uses it at a time.
 - Report every tool failure or workaround in your final message.
 

@@ -39,6 +39,7 @@ Claude Code reads its agents from `.claude/agents/`, one file each with an exact
 
 ## When to Use Which
 
+- **Choosing a model:** Opus 5.6 or Sonnet 5.6, with an effort that fits the work. The author's call, 2026-12-30: "picking between opus/sonnet 5.6 and an appropriate effort is what I want now, since those are the latest models." It takes the place of their call of 2026-12-01 about waiting instead of taking a cheaper model ("Drop it for now").
 - **Scout:** questions about IDs. It reads `reference/dumps`, which is authoritative.
 - **Analyst:** tell the author when calling it. Call it when a builder job touches many files (check the spec first), when numbers compound across the pack (Stock Demand prices, factory ratios, progression gating), or when a bug fix has already failed once. Give it only what the problem needs.
 - **Stay in the main session** for step-by-step debugging and checks that build on context already held: a fresh agent would have to rebuild it. After a failed fix, call the analyst with the evidence so far.
