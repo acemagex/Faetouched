@@ -66,7 +66,7 @@ A mixin of another mod that stops the game cannot be cancelled from a mixin. `Fi
 
 ## Test Pack Tier & Upstream Policy
 
-- **Test tier override (`test`):** Placed in the headless `test` tier (overriding the zero-content `full` default) because `citadel_tick_rate` is required for `/tick rate` to hold beside Citadel during headless test runs.
+- **Test tier override (`test`):** The author's call of 2026-12-12: the mod sits in the headless `test` tier, and not in `full`, where a mod without content goes by rule, because `citadel_tick_rate` is required for `/tick rate` to hold beside Citadel during headless test runs.
 - **Upstream reporting:** Do not send patches to mod developers fix by fix during development; batch verified diagnoses and patches once the pack publishes ([ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md)).
 
 ## Sources

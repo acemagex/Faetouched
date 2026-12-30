@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Worldgen, Unium & C2ME Patches"
 summary: "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, Better Caves' floor, dormant C2ME OpenCL translators, and 2 parked worldgen fixes."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/c2me/**
   - fixes/src/main/java/net/faetouched/fixes/fix/lithostitched/**
@@ -37,6 +37,7 @@ Covers the 4 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked f
   - **Spots (`DiscSource`):** Reads existing Dynamic Trees Poisson-disc layouts or lays out new chunks via Dynamic Trees' shared provider (below a `60,000`-chunk cap, never mutating saved/loaded chunks; saved/border chunks use a private copy). `-Dfaetouched.fixes.unium_dt_preview.share=false` forces private layouts everywhere.
   - **Whole crowns (`1.16.0`):** Computes all 9 chunks (`3×3`) uniformly and caches each tree's ground height and shape once (`DtPreviewTrees.Decided`) so crowns crossing chunk borders are never sliced in half (`0` cut trees vs `51–60` cut in `1.15.0`); trees overlapping loaded/decorated real chunks are omitted whole. `-Dfaetouched.fixes.unium_dt_preview.whole=false` reverts to `1.15.0` painting.
   - **Species & shapes (`TreeShape`):** Samples Dynamic Trees' biome selector (including pack-hosted trees) using deterministic `(worldSeed, spot)` randomness, traces the stored `JoCode`, applies branch-end rot, and paints plain logs + leaves. Fails back cleanly to Unium on unsupported dimensions or `-Dunium.previewTrees=false`.
+- **How like the real ones they are, the author's measure:** the same mix of species and heights as the forest that grows there, not the same tree in the same place.
 - **What it remembers:** decided trees and shapes last until the world is left or `/reload`, which refills Dynamic Trees' species and tree codes. Previews a player already has stay as they are until Unium builds them again.
 - **After an error:** the log names it once and Unium paints its own crowns until the world is left or `/reload`. A `/reload` while previews are being built can cause that error itself; painting starts again when the reload is through.
 - **Open, in Dynamic Trees:** `BiomeDatabase.getEntry` fills a biome's entry without a lock, so a second thread can read it half filled and find no tree there. World generation threads can meet it without this fix; previews ask from more threads. Shown with Dynamic Trees' own class, never seen to last in 20 rounds of 8 threads.
@@ -67,7 +68,8 @@ Covers the 4 active worldgen/preview fixes, 1 dormant OpenCL fix, and 2 parked f
 
 - **Targets:** `c2me`, `c2me_opts_dfc`, `c2me_opts_accel_opencl` (`0.4.0-alpha.0.124+1.21.1`) + `lithostitched 1.8.1`. Arms **only** when the pack's disabled C2ME OpenCL add-on is re-enabled (requires Java 25 and `openclAccel.allowIncompatibilityFallback = true` in `config/c2me.toml`).
 - **Fix:** Registers OpenCL C translators for C2ME's reposition node (`shift`) and Lithostitched's `cellular` function into C2ME's MIT compiler (`OpenCLCGenData.REGISTRY` + `McToAstMixin`/`CellularFrontend` — never modifying the ARR add-on), plus a `ChunkMap` pre-world coverage check listing all untranslatable nodes in one report.
-- **Exactness & why OpenCL stays disabled:** The cellular translator matched Lithostitched bit-for-bit over `18,350,080` samples on RTX 3060 (`CellularOpenClTest` + `prototypes/c2me-opencl/`). However, full-world verify runs (`-Dfaetouched.fixes.c2me_opencl_lithostitched.verify=true`) showed `795–1,064` chunks with differing aquifer contents even with Lithostitched cells removed — traced to the OpenCL add-on's own aquifer implementation missing YUNG's Better Caves liquid regions and flat-cache sampling. CPU gain was ~`+10%` chunks/server-CPU-s.
+- **Why OpenCL stays disabled, first of all:** beside Structure Generation Improver the world hangs. No land near a structure can be made (`ClassCastException` in `OpenCLStructs`, "Error upgrading chunk", the author's game of 2026-12-18), and no fix of ours exists ([c2me.md](../../knowledge/technical/mods/performance/c2me.md)).
+- **Exactness, the second reason:** The cellular translator matched Lithostitched bit-for-bit over `18,350,080` samples on RTX 3060 (`CellularOpenClTest` + `prototypes/c2me-opencl/`). However, full-world verify runs (`-Dfaetouched.fixes.c2me_opencl_lithostitched.verify=true`) found 1,064 of 2,834 chunks that differ from the processor's, all in the water, lava, air and stone of underground pools; the processor against itself differs in 43. About 270 of them come from Better Caves' liquid regions, which the card never runs, and 795 are left without those. The runs point at the add-on's own code for such pools, which is likely and not proven. CPU gain was ~`+10%` chunks/server-CPU-s.
 
 ## Parked Fixes (Kept in `fixes/src/`, Excluded from `Fixes.ALL`)
 
