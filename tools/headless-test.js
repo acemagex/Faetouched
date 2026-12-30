@@ -185,6 +185,7 @@ const https = require('https');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const jar = require('./jar.js');
+const { prismPath } = require('./prism-data.js');
 const slots = require('./headless-slots.js');
 const game = require('./game-pause.js');
 
@@ -390,8 +391,8 @@ function findJava(opts) {
       const m = /^JavaPath=(.+)$/m.exec(fs.readFileSync(c, 'utf8'));
       if (m) candidates.push(m[1].trim().replace(/javaw(\.exe)?$/i, 'java$1'));
     }
-    const prism = path.join(process.env.APPDATA || '', 'PrismLauncher', 'java');
-    if (process.env.APPDATA && fs.existsSync(prism)) {
+    const prism = prismPath('java');
+    if (fs.existsSync(prism)) {
       for (const d of fs.readdirSync(prism)) candidates.push(path.join(prism, d, 'bin', process.platform === 'win32' ? 'java.exe' : 'java'));
     }
     candidates.push('java');

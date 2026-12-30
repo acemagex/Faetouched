@@ -33,7 +33,7 @@ No Minecraft launcher or modpack install is required to build and test:
 3. Read [suite/AGENTS.md](suite/AGENTS.md) and `suite/<mod>/README.md` for architecture boundaries (public `api` packages, zero `faetouched:` pack references, server safety, schemas & typings).
 
 ### Path B: Full Dev Instance — Pack Scripts, Recipes, Configs & Worldgen (`minecraft/`)
-1. Clone your fork directly into your Prism Launcher `instances/` folder (e.g. `%APPDATA%\PrismLauncher\instances\Faetouched-dev` on Windows, `~/Library/Application Support/PrismLauncher/instances/Faetouched-dev` on macOS, or `~/.local/share/PrismLauncher/instances/Faetouched-dev` on Linux).
+1. Clone your fork directly into your Prism Launcher `instances/` folder (e.g. `%APPDATA%\PrismLauncher\instances\Faetouched-dev` on Windows, `~/Library/Application Support/PrismLauncher/instances/Faetouched-dev` on macOS, or `~/.local/share/PrismLauncher/instances/Faetouched-dev` on Linux). If your Prism data lies elsewhere, set `PRISMLAUNCHER_DATA_DIR` to that folder: Prism and the tools both read it.
 2. Run the one-step bootstrap from the repo root (requires **JDK 21** and **Node.js 24+**):
    ```bash
    node tools/dev-setup.js

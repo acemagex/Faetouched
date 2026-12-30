@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { spawnSync } = require('child_process');
+const { prismPath } = require('./prism-data.js');
 
 // The mods folder: this checkout's, or, in a task worktree (which has no jars,
 // since they aren't in git), the main folder's, found through git's common
@@ -163,7 +164,7 @@ function searchZip(buf, label, regex, hits) {
 
 function javapPath() {
   const exe = process.platform === 'win32' ? 'javap.exe' : 'javap';
-  return path.join(process.env.APPDATA || '', 'PrismLauncher', 'java', 'java-runtime-delta', 'bin', exe);
+  return prismPath('java', 'java-runtime-delta', 'bin', exe);
 }
 
 function main(argv) {

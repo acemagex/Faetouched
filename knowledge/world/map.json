@@ -1897,9 +1897,11 @@
       "summary": "Inspecting mod jars, nested archives, bytecode and source clones with tools/jar.js; finding work done every tick or frame with tools/hot-paths.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [
+        "tools/prism-data.js",
+        "tools/test-prism-data.js",
         "tools/jar.js",
         "tools/test-jar.js",
         "tools/hot-paths.js",
@@ -2528,7 +2530,7 @@
       "summary": "Maintainer-only guides for verification tools, Claude Code mods, session analytics, agents and models, Antigravity delegation, briefs, job board, and mod scouting.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-29",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2624,6 +2626,24 @@
         "knowledge/decisions/0019-equal-agent-parity.md",
         "knowledge/decisions/0021-agent-files-instead-of-routing.md",
         "knowledge/maintainer/antigravity-delegation.md"
+      ]
+    },
+    "knowledge/maintainer/moving-prism.md": {
+      "id": "knowledge/maintainer/moving-prism.md",
+      "title": "Moving Prism's Data to Another Drive",
+      "summary": "How tools/move-prism.js moves Prism Launcher's data folder, instances and git worktrees included, to another place on a Windows PC: steps, stops, way back.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-29",
+      "depth": 1,
+      "covers": [
+        "tools/move-prism.js",
+        "tools/test-move-prism.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/decisions/0001-instance-folder-is-project-root.md",
+        "knowledge/guides/reading-mod-jars.md"
       ]
     },
     "knowledge/maintainer/session-analytics.md": {

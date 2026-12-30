@@ -3,8 +3,10 @@ title: Reading Mod Jars & Sources
 summary: Inspecting mod jars, nested archives, bytecode and source clones with tools/jar.js; finding work done every tick or frame with tools/hot-paths.js.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-29
 covers:
+  - tools/prism-data.js
+  - tools/test-prism-data.js
   - tools/jar.js
   - tools/test-jar.js
   - tools/hot-paths.js
@@ -32,6 +34,8 @@ node tools/jar.js class <mod> <a.b.C>      # Disassemble via Prism JDK javap -c 
 node tools/jar.js grep <mod> <regex>       # Search entry names + contents (opens nested jars/zips/gzipped .nbt)
 node tools/jar.js grep --all <regex>       # Search every jar in minecraft/mods/
 ```
+
+Prism's Java, `libraries/` and `meta/` are looked up in the data folder that Prism itself uses: `PRISMLAUNCHER_DATA_DIR` when it is set, else the usual place of the system. `node tools/prism-data.js` prints it. A tool that needs one of these folders asks `prismPath()` in that file and never builds the path itself (`node tools/test-prism-data.js` checks this).
 
 Every search prints a coverage footer (e.g., `0 hits in 303802 entries of 267 jars, 317 nested, 0 skipped, 1 not opened`). Exit codes: `0` = found, `1` = clean miss, `2` = error or skipped entries (never treat exit `2` as proof of absence).
 

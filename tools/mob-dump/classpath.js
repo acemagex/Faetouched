@@ -9,10 +9,10 @@
 // Exits 1 naming any jar that's missing.
 const fs = require('fs')
 const path = require('path')
+const { prismPath } = require('../prism-data.js')
 
-const prism = path.join(process.env.APPDATA || '', 'PrismLauncher')
-const lib = path.join(prism, 'libraries')
-const meta = path.join(prism, 'meta')
+const lib = prismPath('libraries')
+const meta = prismPath('meta')
 const pack = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mmc-pack.json'), 'utf8'))
 const neo = pack.components.find((c) => c.uid === 'net.neoforged').version
 
