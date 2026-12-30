@@ -52,7 +52,9 @@ public final class Tuner {
     private static final double MOST = 100_000;
     /** Blocks within which one who named no creature is given the nearest one's numbers. */
     private static final double REACH = 64;
+    /** How the names of data packs begin: the game's own for one in the world's folder, and those inside a mod. */
     private static final String FOLDER = "file/";
+    private static final String JAR = "mod/";
     private static final String REFUSED = "Only an operator may tune creatures";
 
     /** A number that was turned, and that the log has not told of yet. */
@@ -310,12 +312,12 @@ public final class Tuner {
     private static List<Path> places(final MinecraftServer server, final ResourceLocation file, @Nullable final String from) throws IOException {
         final Path in = Path.of("data", file.getNamespace()).resolve(file.getPath());
         final List<Path> out = new ArrayList<>();
-        final boolean folder = from != null && from.startsWith(FOLDER); // as the game calls one in a folder of data packs
-        if (!folder) out.add(FMLPaths.GAMEDIR.get().resolve("kubejs").resolve(in));
+        if (from != null && from.startsWith(JAR)) return out;
+        if (from == null || !from.startsWith(FOLDER)) out.add(FMLPaths.GAMEDIR.get().resolve("kubejs").resolve(in));
         for (final Path packs : List.of(server.getWorldPath(LevelResource.DATAPACK_DIR), FMLPaths.GAMEDIR.get().resolve("datapacks"))) {
             if (!Files.isDirectory(packs)) continue;
             try (DirectoryStream<Path> d = Files.newDirectoryStream(packs)) {
-                for (final Path p : d) if (from == null || folder && from.equals(FOLDER + p.getFileName())) out.add(p.resolve(in));
+                for (final Path p : d) if (from == null || from.endsWith("/" + p.getFileName())) out.add(p.resolve(in));
             }
         }
         out.removeIf(p -> !Files.isRegularFile(p));
