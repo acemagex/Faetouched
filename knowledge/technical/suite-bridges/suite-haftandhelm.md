@@ -92,7 +92,7 @@ The doublet is put together on the bench: `haft_doublet_cloth`, a lining (wool, 
 |---|---|
 | wool | some of what is blunt (falls, falling blocks, creatures' blows: the tag `#faetouched:blunt`), half of the frost |
 | rabbit hide | some of an arrow, most of the frost, and packs down sooner |
-| `faetouched:linen` | nothing, but a doublet lined with it dries three times as fast (the item tag `faetouched:haft_dries_fast`) |
+| `faetouched:linen` | nothing, but a doublet lined with it dries three times as fast (the item tag `faetouched:haft_dries_fast`). The number is a placeholder that the author has not settled yet; it stands in `worn_dry_fast.json` |
 | `haft_sea_silk` | nothing, but a doublet lined with it never soaks (the item tag `faetouched:haft_never_soaks`). Its iron rusts as before |
 | `haft_moon_silk` | some of magic (`#neoforge:is_magic`: potions, poison, wither, dragon's breath) |
 | `haft_mail` | some of an arrow |
