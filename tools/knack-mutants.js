@@ -177,10 +177,20 @@ const MUTANTS = [
     from: '        map.clear();\n', to: '', expect: 'CacheAndSidesTest' },
 ];
 
+const USAGE = `usage: node tools/knack-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
+With no option, all ${MUTANTS.length} mutants run, about 30 s each.`;
+
+// An option it does not know stops it: it once started the whole run.
 function args() {
   const a = process.argv.slice(2);
-  const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : undefined; };
-  return { only: opt('--only'), part: opt('--part'), java: opt('--java') };
+  if (a.includes('--help') || a.includes('-h')) return { help: true };
+  const opts = {};
+  for (let i = 0; i < a.length; i += 2) {
+    if (!['--only', '--part', '--java'].includes(a[i])) throw new Error(`knack-mutants: unknown option ${a[i]}\n${USAGE}`);
+    if (!a[i + 1] || a[i + 1].startsWith('--')) throw new Error(`knack-mutants: ${a[i]} needs a value\n${USAGE}`);
+    opts[a[i].slice(2)] = a[i + 1];
+  }
+  return opts;
 }
 
 function copySuite(dir) {
@@ -206,9 +216,15 @@ function knackTests(jdk, dir, jars, mods = ['knack']) {
 
 function main() {
   const opts = args();
+  if (opts.help) {
+    console.log(USAGE);
+    return;
+  }
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
+  // none chosen would end in "OK, each of the 0 mutant(s)"
+  if (!chosen.length) throw new Error(`knack-mutants: no mutant's name starts with "${opts.only}"`);
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
-  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   const base = tempDir('knack-mutants-');
   let failed = 0;
   try {

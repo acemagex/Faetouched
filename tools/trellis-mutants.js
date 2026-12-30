@@ -199,10 +199,20 @@ const MUTANTS = [
   { name: 'cost: another species in hand is not told', file: C + 'core/rules/GardenSession.java', from: ' || !x.species().equals(s.species())', to: '', expect: 'TickTest' },
 ];
 
+const USAGE = `usage: node tools/trellis-mutants.js [--only <name prefix>] [--part <n>/<of>] [--java <JDK folder>]
+With no option, all ${MUTANTS.length} mutants run, about 30 s each.`;
+
+// An option it does not know stops it: it once started the whole run.
 function args() {
   const a = process.argv.slice(2);
-  const opt = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : undefined; };
-  return { only: opt('--only'), part: opt('--part'), java: opt('--java') };
+  if (a.includes('--help') || a.includes('-h')) return { help: true };
+  const opts = {};
+  for (let i = 0; i < a.length; i += 2) {
+    if (!['--only', '--part', '--java'].includes(a[i])) throw new Error(`trellis-mutants: unknown option ${a[i]}\n${USAGE}`);
+    if (!a[i + 1] || a[i + 1].startsWith('--')) throw new Error(`trellis-mutants: ${a[i]} needs a value\n${USAGE}`);
+    opts[a[i].slice(2)] = a[i + 1];
+  }
+  return opts;
 }
 
 function copySuite(dir) {
@@ -226,9 +236,15 @@ function trellisTests(jdk, dir, jars) {
 
 function main() {
   const opts = args();
+  if (opts.help) {
+    console.log(USAGE);
+    return;
+  }
+  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
+  // none chosen would end in "OK, each of the 0 mutant(s)"
+  if (!chosen.length) throw new Error(`trellis-mutants: no mutant's name starts with "${opts.only}"`);
   const jdk = findJdk(opts.java);
   const jars = compileJarArgs();
-  const chosen = ofPart(MUTANTS.filter((m) => !opts.only || m.name.startsWith(opts.only)), opts.part);
   const base = tempDir('trellis-mutants-');
   let failed = 0;
   try {
