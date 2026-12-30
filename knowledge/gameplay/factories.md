@@ -3,11 +3,13 @@ title: Factories
 summary: Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.
 kind: spec
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - mbd2/README.md
   - mbd2/machines/*.json
   - tools/mbd2-gen.js
+  - minecraft/kubejs/data/faetouched/factories.json
+  - minecraft/kubejs/*/faetouched_factor*.js
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
 relates_to:
@@ -25,20 +27,21 @@ Make bases feel like sprawling, growing Factorio-style plants without the tick c
 
 ## Factory Module Design (Author Spec)
 
-Settled by the author (2026-10-22 & 2026-10-23):
+Settled by the author (2026-10-22 & 2026-10-23; the rules of the first slice 2026-12-30):
 
 1. **Skeleton from a schematic:** Each factory is a premade frame placed from a Create schematic. Schematics never include filler blocks.
-2. **Tiered filler blocks:** The frame defines slots the player fills with valid blocks from that factory's filler category. Higher filler tiers improve factory performance, not just aesthetics.
+2. **Tiered filler blocks:** The frame defines slots the player fills with valid blocks from that factory's filler category. Every slot must hold a filler, even the plainest. Better fillers help as **one step, once the whole set is better**: a factory counts as its plainest filler.
 3. **Real core machine & visible logistics:** One real core machine sits at the heart (e.g., a millstone in a milling factory), surrounded by frame blocks that only form when paired with valid fillers. Where possible, the core machine really runs and real logistics blocks (hoppers, chutes) form part of the structure so material flow is visible.
 4. **Ports & factory-only intermediates:** Real input/output ports convert inputs into a factory-only intermediate item, feed it to the core machine, collect the result, and output the product.
 5. **No bypass:** Because the intermediate item exists only inside the factory loop, factory recipes cannot be bypassed outside the structure.
 6. **Non-linear growth:** More modules, larger frames, and higher-tier fillers interleave so players make real scaling tradeoffs rather than climbing one linear upgrade tree.
-7. **Clear build previews:** Players must be able to inspect finished structures including filler slots (author ideal: Ponder scene or in-world preview per factory).
-8. **Blueprint distribution:** Players craft or receive schematics; a Factorio-style blueprint library (or Patchouli index) is desirable.
+7. **Clear build previews:** a click on the controller names the first wrong place and what fits there. A sneaking click starts a building mode: every missing block is a ghost, each goes as it is built, and when the player leaves the area the rest fade out smoothly with a sound. Each factory also has a page in a guide book.
+8. **Blueprint distribution:** schematics are **found, bought or earned**, not crafted. A Factorio-style blueprint library (or Patchouli index) is desirable.
+9. **Broken at work:** the batch being worked on is lost; everything else stays.
 
 ### Design Rules
 
-- Every factory recipe must beat its standalone-machine equivalent on **ratio** or **merge several steps into one** — speed alone is never enough justification.
+- Every factory recipe must beat its standalone-machine equivalent on **ratio** or **merge several steps into one** — speed alone is never enough justification. How much is a number of each factory, "super variable dependent on process" (the author): the first gives twice the single machine's yield.
 - Standalone machines teach the early game with intuitive recipes; factories take over as scale matters.
 - Frames, fillers and modules also raise the best grade a machine can make of a process that players do by hand ([Machines and Handwork](professions/reusable-patterns.md#machines-and-handwork-settled)).
 - Each factory gets its own distinct casing look (author-owned art).
@@ -52,25 +55,37 @@ Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 20
 
 ## Implementation Architecture (`Multiblocked2` + `Create`)
 
-> **Build status:** `mbd2/machines/` holds one live single-block machine (`gas_vent.json`), three single-block test machines and one test multiblock (`multiblock_test.json`), all four off in normal play. **No multiblock factory module has been built yet** (`B-004` vertical slice unbuilt); `tools/mbd2-gen.js` writes `.cm`, `.sm` and `.mb` files and GeckoLib renderers ([how to draw a structure](../../mbd2/README.md)).
+> **Build status:** the first factory, the [Bone Works](#the-first-factory-the-bone-works), works on placeholder goods and is off in normal play. `mbd2/machines/` also holds one live single-block machine (`gas_vent.json`) and test machines. `tools/mbd2-gen.js` writes the machine files, GeckoLib renderers and a factory's schematic ([how to draw a structure](../../mbd2/README.md)).
 
 - **Text-generated specs:** Machine definitions live as JSON specs in git compiled to MBD2 plain-NBT files by `tools/mbd2-gen.js`, never hand-edited in the in-game GUI ([MBD2 file format](../technical/mbd2/mbd2-file-format.md), [MBD2 kinetic machines](../technical/mbd2/mbd2-kinetic.md)).
-- **Fillers & tier modifiers:** Filler slots match tags (any block state counts). Tier thresholds use block-count recipe modifiers with explicit block lists generated ahead of time from tag dumps (since MBD2 loads before tags). Fixed thresholds (e.g., *"8 tier-2 fillers: +20% speed"*) need no runtime script; continuous per-slot bonuses need a KubeJS recipe-modify script.
+- **Fillers & tiers:** Filler slots match one block tag (any block state counts). A script finds the plainest filler when the structure forms, keeps the tier in the controller's own data, and sets a recipe's output from it (`onStructureFormed`, `onBeforeRecipeModify`).
+- **Recheck cost (read in `21.1.3`):** a formed structure is checked again when a block **state** in it changes, never when items move. A working millstone, a full hopper and a chute change no state; a hopper switched by redstone does. Such a check doesn't disturb the recipe at work.
 - **Core machines, layers & power:** Real logistics blocks and the core machine match by block alone (so running millstones and full hoppers stay formed). Bigger frames use repeatable layers; throughput scales via `max_parallel`; power runs natively on Create stress and RPM.
 - **Block requirements & world effects:** Unlike retired MMR, MBD2 has no built-in structure block edits, XP outputs, or command/loot outputs — a shared data-driven KubeJS recipe-event script handles them ([MBD2 machines](../technical/mbd2/mbd2-machine-design.md)).
 - **Data-component & Qualia outputs (verified):** Default MBD2 recipe builders strip item components unless copied, but **KubeJS MBD2 hooks and live [Qualia](../technical/suite-bridges/suite-qualia.md) (`0.9.1`) MBD2 carry rules reliably write components onto both item and fluid outputs** (verified in `b2_machine_stamps_output.js` and `h4_machine.json`).
 - **Additive frame + filler looks:** While formed, filler slots swap to proxies rendering each filler's formed model synchronized to controller state (GeckoLib animations + Photon VFX supported), so required models add (`frames + fillers × roles`) instead of multiplying. Cross-filler connected textures are not possible this way.
-- **Create schematics & previews:** Create `6.0.10` loads server schematics from `schematics/uploaded/` and client files from `schematics/`. Previews can use MBD2's LDLib2 in-world preview + EMI plugin, Patchouli multiblock ghosts (`StringStateMatcher$TagMatcher`), or PonderJS `structureName` scenes.
+- **Create schematics:** Create `6.0.10` reads the server's copy at `schematics/uploaded/<owner>/<file>` and the player's at `schematics/<file>`. `tools/mbd2-gen.js` writes both from the machine's drawing, without the filler slots. A `create:schematic` that names the file, the owner `faetouched` and the bounds in its components works like an uploaded one, so a loot table hands it out, to a chest, a trade or a quest alike.
+- **Guide pages:** Patchouli (`1.21.1-93`) is installed and can draw a structure on a page; the pack has no book yet.
+
+## The First Factory: the Bone Works
+
+A tower 3 wide, 3 deep and 4 high, on placeholder goods: bones in at the intake on top, bone meal out at the outlet at the bottom front. Every good and number is in `minecraft/kubejs/data/faetouched/factories.json`.
+
+- **Line:** intake (4 bones become a charge) → hopper → Create millstone (grinds the charge) → hopper → outlet (the ground charge becomes bone meal). A cogwheel at the back turns the millstone. The controller runs only the first and last step, so nothing gets past the core.
+- **Yield:** 4 bones give 30 bone meal with plain fillers (bricks), twice the 15 of a single millstone, and 36 with a full set of brass blocks.
+- **No bypass:** a charge taken out by hand is good only for going back in at the intake. The ports take goods from hoppers, chutes and hands.
+- **Proven on a server with nobody near** (test `FAC1`): it forms within a second, also from its schematic and turned; all goods come out, none too many.
+- **The switch:** it exists only while `minecraft/local/first-factory.json` does. `/faetouched_factory kit` gives everything for one.
+- **Files:** `mbd2/machines/bone_works*.json`, the `faetouched_factor*.js` scripts, and the loot table `faetouched:factories/bone_works_schematic`.
 
 ## Open Questions
 
 1. Which specific processes receive factory modules, at which progression stage, and do standalone recipes remain afterward?
-2. Does the port → core machine → port auto-IO loop work cleanly in MBD2, and which sides of target Create machines accept/push items? The millstone is read (Create 6.0.10): every side is the same, it takes only what it can mill and gives only its output. Chutes have an item handler, funnels have none. The other machines are unread.
-3. Is multiblock structure recheck cost acceptable when busy hoppers/chutes update inside formed factories? (Measure on vertical slice `B-004`.)
-4. Does a pack-handed `create:schematic` item work cleanly in Create `6.0.10` (owner path, upload limits, `schematic_bounds`)?
-5. Do filler tags display clearly in MBD2's in-world preview, and which preview method (MBD2, Patchouli, Ponder, marker schematic) best teaches filler slots?
-6. Per factory, does casing variation use repeatable layers alone or controller-state rules?
-7. Blueprint library solution for 1.21.1 NeoForge (Patchouli index vs future mod).
+2. Which sides of other core machines take and give items? The millstone is the same on every side, takes only what it can mill and gives only its output. Chutes have an item handler, funnels have none. The other machines are unread.
+3. What does a busy factory cost the server beside the same work done by single machines?
+4. Where is each schematic found, bought or earned?
+5. Per factory, does casing variation use repeatable layers alone or controller-state rules?
+6. Blueprint library solution for 1.21.1 NeoForge (Patchouli index vs future mod).
 
 ## Sources
 
