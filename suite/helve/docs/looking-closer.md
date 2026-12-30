@@ -24,7 +24,7 @@ public Page page(ServerPlayer player, String part) {   // default: Page.NOTHING
 }
 ```
 
-- **A page is rows of 1 to 4 cells,** at most 48 of them, under a title and an optional row of heads. A row of one cell runs over the whole width. More is refused as you build it.
+- **A page is rows of 1 to 4 cells,** at most 128 of them, under a title and an optional row of heads. A row of one cell runs over the whole width. More is refused as you build it.
 - **It is asked like the words:** on the server, for one player, about four times a second while they look closer. So it may depend on what they hold, and nobody else sees it. The same checks come first ([what Helve checks](surfaces.md)). An owner that throws shows no page.
 - **An [arrow](sending.md) has none.** The page of the part before stays while the player looks at it.
 

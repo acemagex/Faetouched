@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public record Page(Component title, List<Component> heads, List<List<Component>> rows) {
 
     public static final int MAX_COLUMNS = 4;
-    public static final int MAX_ROWS = 48;
+    public static final int MAX_ROWS = 128;
     public static final Page NOTHING = new Page(Component.empty(), List.of(), List.of());
 
     public Page {
