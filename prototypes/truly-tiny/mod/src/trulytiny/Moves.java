@@ -2,10 +2,20 @@ package trulytiny;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
@@ -80,6 +90,7 @@ final class Moves {
         d.command("gamemode creative");
         creative(size);
         d.command("gamemode survival");
+        dust(size);
         jumps(size);
         wallJump(size);
         climbs(size);
@@ -278,6 +289,76 @@ final class Moves {
         }
         d.client(() -> mc.options.keyUp.setDown(false));
         d.ticks(10);
+    }
+
+    // ---- dust -------------------------------------------------------------------------------------------------------
+
+    /** What a sprint and a landing kick up, and what falls from an apple they eat. */
+    private void dust(final double size) {
+        scene.place(0.5, STAGE, -7.5, 0, 0, false);
+        keys(() -> {
+            mc.options.keyUp.setDown(true);
+            mc.options.keySprint.setDown(true);
+        });
+        specks("dust of a sprint", "TerrainParticle", size, 30);
+        scene.place(0.5, STAGE + 7, -3.5, 0, 0, false);
+        d.client(() -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        specks("dust of a landing", "TerrainParticle", size, 60);
+        d.client(() -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        home(size);
+        hold(Items.GOLDEN_APPLE, 2);
+        keys(() -> {
+            KeyMapping.click(mc.options.keyUse.getKey());
+            mc.options.keyUse.setDown(true);
+        });
+        specks("crumbs", "BreakingItemParticle", size, 30);
+        home(size);
+        hold(Items.AIR, 0);
+    }
+
+    /** The widest of the new ones, how high above the stage any of them flies, and how far from the eyes the farthest is first seen. */
+    private void specks(final String what, final String kind, final double size, final int ticks) {
+        final Set<Particle> old = Collections.newSetFromMap(new IdentityHashMap<>());
+        final Set<Particle> all = Collections.newSetFromMap(new IdentityHashMap<>());
+        final double[] of = new double[3];
+        final int[] n = {0};
+        d.until(() -> {
+            for (final Particle p : specks(kind)) {
+                if (n[0] == 0) old.add(p);
+                if (old.contains(p)) continue;
+                final Vec3 at = p.getBoundingBox().getCenter();
+                if (all.add(p)) of[2] = Math.max(of[2], at.distanceTo(mc.player.getEyePosition()));
+                of[0] = Math.max(of[0], 2 * ((SingleQuadParticle) p).getQuadSize(0));
+                of[1] = Math.max(of[1], p.getBoundingBox().minY - STAGE);
+            }
+            if (all.size() >= 10 && n[0] < 1000 && what.endsWith("landing")) {
+                Driver.shot((size == 1 ? "big-" : "") + "landing-behind");
+                n[0] += 1000;
+            }
+            return ++n[0] % 1000 > ticks;
+        });
+        d.client(() -> {
+            final JsonObject o = part(what, size);
+            o.addProperty("count", all.size());
+            o.addProperty("wide", of[0]);
+            o.addProperty("high", of[1]);
+            o.addProperty("far", of[2]);
+            Driver.say(o);
+        });
+    }
+
+    private static List<Particle> specks(final String kind) {
+        final List<Particle> out = new ArrayList<>();
+        try {
+            final var f = ParticleEngine.class.getDeclaredField("particles");
+            f.setAccessible(true);
+            for (final Object queue : ((Map<?, ?>) f.get(Minecraft.getInstance().particleEngine)).values()) {
+                for (final Object p : (Queue<?>) queue) if (p.getClass().getSimpleName().equals(kind)) out.add((Particle) p);
+            }
+        } catch (final ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return out;
     }
 
     // ---- what is written --------------------------------------------------------------------------------------------

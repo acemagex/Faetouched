@@ -110,6 +110,19 @@ class NumbersTest {
         }
     }
 
+    /** The same speck, thrown up beside a small body: as many times the size as high as beside a normal one. */
+    @Test
+    void dustFliesAsHighAgainstTheBodyAtEveryPace() {
+        for (final Pace pace : Pace.values()) for (final double size : new double[] {TINY, SIXTEENTH, 0.25, 0.8}) {
+            final Numbers at = pace.in(n);
+            final double speed = 0.2 * at.toss(size);
+            final double gravity = 0.04 * at.gravity(size);
+            assertEquals(size * 0.2 * 0.2 / 0.08, speed * speed / (2 * gravity), 1e-9, pace.key() + " " + size);
+        }
+        assertEquals(1, n.toss(1));
+        assertEquals(1, n.toss(3));
+    }
+
     @Test
     void thePacesAreThoseOfTheStudyAndLeaveTheRestAlone() {
         assertEquals(n, Pace.BRISK.in(Pace.QUICK.in(Pace.STATELY.in(n))));

@@ -59,9 +59,11 @@ All but the first come from the game's attributes, so whoever makes a player sma
 | `walljump_small_players` (client) | `walljump 1.21.1-1.3.8-neoforge` | How near a wall must be and how far the ground (`length`), the leap (`jump`), the slide and the boosts (`air`), and when the second jump may come (`rise`): by the jump's share alone, holding the key would spend it on the first. The second jump itself is the game's own. It also lets go of a wall when the size changes: it holds a clinging player in one place each tick, and would pull somebody who has grown back into it |
 | `icarus_small_players` (client) | `icarus 4.8.1` | The look that its wings pull along (`air`) |
 | `aileron_small_players` (client) | `aileron 1.21.1-neoforge-1.1.4` | The dash, the boost, and the lift over a campfire with its highest speed (`air`) |
+| `aileron_small_smoke` (both sides) | the same | How far from the body a boost's flames and smoke begin (`length`) |
 | `hangglider_small_players` (both sides) | `hangglider 21.1.0` | The push forward (`air`). It slows the fall by a share of the fall, which needs nothing |
 | `hangglider_small_picture` (client) | the same | The half block by which it draws a gliding body lower (`length`) |
 | `jetpack_small_players` (both sides) | `oilcanister 1.0.0` | Thrust, highest climb, and the speeds of hovering (`air`) |
+| `jetpack_small_exhaust` (client) | the same | How far behind, apart and high its two flames begin (`length`) |
 
 - **Aileron's boost** stands in a method that Aileron's own mixin adds to `Player`, under a name that Mixin makes up (`handler$...$postTick`). `PlayerTickMixin` finds it by [our own selector](architecture.md#changing-what-another-mods-mixin-brought-in-mergedmethod), and has a higher priority, since Mixin lets nobody change what a later mixin added.
 - **Better Climbing** needs no fix: whoever makes a player small can take a share of whatever speed it asks for.

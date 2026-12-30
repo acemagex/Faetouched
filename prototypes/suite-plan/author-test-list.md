@@ -172,7 +172,7 @@ In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:dr
 
 Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn.
 
-### ZZ. Tiny on wings and up walls (Dwindle 0.3.0, Faetouched Fixes 1.34.0)
+### ZZ. Tiny on wings and up walls (Dwindle 0.4.0, Faetouched Fixes 1.35.0)
 
 In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`. All you do as a tiny player should feel like the same thing, only slower and smaller.
 
@@ -181,6 +181,7 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 3. Beside a smooth wall: jump, cling with the wall jump's key and leap off. Then jump twice in the air.
 4. In creative, fly about tiny.
 5. Choose the speeds: `/dwindle try glide 0.35`, and the same with `fly`, `climb`, `jump`. `/dwindle try all back` is as shipped.
+6. Look from behind (F5): sprint, land from a roof, eat, fly the jetpack. Dust, crumbs and smoke are as small as you are.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 

@@ -147,6 +147,9 @@ function selfTest() {
   m('a stripped log is climbed', 'up a stripped log', SIZE, { rows: way(30, 0.0294, 0) });
   m('slides while sneaking', 'sneaking on a cobblestone', SIZE, { rows: way(10, -0.0375, 0) });
   m('the wings fold as they grow', 'grows: elytra', 1, { goesOn: false });
+  m('dust of a full-size player', 'dust of a sprint', SIZE, { wide: 0.19 });
+  m('dust over their head', 'dust of a landing', SIZE, { high: 0.3 });
+  m('crumbs far from the mouth', 'crumbs', SIZE, { far: 0.9 });
   m('grown somewhere else', 'grows: hang glider', 1, { moved: 70 });
   console.log(bad ? `${bad} BAD` : 'self-test: all found');
   process.exit(bad ? 1 : 0);
@@ -217,6 +220,12 @@ function judgeMoves(all) {
     const o = of('grows: ' + what, 1);
     say(o && o.scale === 1 && o.there === 1 && o.goesOn && o.moved < 1.5 && o.hurt === 0, `who grows in the middle of it goes on where they are: ${what}`, o);
   }
+  for (const what of ['dust of a sprint', 'dust of a landing', 'crumbs']) {
+    const big = of(what, 1), small = of(what, SIZE), share = (k) => (big && small ? short(small[k] / big[k]) : NaN);
+    const is = { count: [big && big.count, small && small.count], wide: share('wide'), high: share('high'), far: share('far') };
+    // the widest and the highest of some dozens by chance
+    say(big && small && big.count > 5 && small.count > 5 && near(is.wide, SIZE, 0.012) && is.high < 2.2 * SIZE && is.far < 2.2 * SIZE, `${what}: as much smaller as they are`, is);
+  }
   say(all.at(-1).part === 'over', 'the scene was played to its end', all.at(-1));
   return out;
 }
@@ -235,6 +244,7 @@ function goodMoves() {
   put('up a stripped log', { rows: line(30, 0, 0) }, { rows: line(30, 0, 0) });
   for (const what of ['ladder', 'cobblestone']) { put('sneaking on a ' + what, { rows: line(10, 0, 0) }, { rows: line(10, 0, 0) }); put('letting go of a ' + what, { rows: line(8, -0.15, 0) }, { rows: line(8, -0.0375, 0) }); }
   for (const what of ['creative', 'elytra', 'feathered wings', 'hang glider', 'jetpack']) all.push({ part: 'move', what: 'grows: ' + what, size: 1, scale: 1, there: 1, goesOn: true, moved: 0.4, hurt: 0 });
+  for (const what of ['dust of a sprint', 'dust of a landing', 'crumbs']) put(what, { count: 40, wide: 0.19, high: 0.8, far: 1.7 }, { count: 40, wide: 0.0058, high: 0.024, far: 0.055 });
   all.push({ part: 'over' });
   return all;
 }

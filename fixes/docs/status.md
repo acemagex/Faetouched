@@ -44,9 +44,11 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `walljump_small_players` | client | Active | `walljump 1.21.1-1.3.8-neoforge` | [page](small-players.md) |
 | `icarus_small_players` | client | Active | `icarus 4.8.1` | [page](small-players.md) |
 | `aileron_small_players` | client | Active | `aileron 1.21.1-neoforge-1.1.4` | [page](small-players.md) |
+| `aileron_small_smoke` | both | Active | `aileron 1.21.1-neoforge-1.1.4` | [page](small-players.md) |
 | `hangglider_small_players` | both | Active | `hangglider 21.1.0` | [page](small-players.md) |
 | `hangglider_small_picture` | client | Active | `hangglider 21.1.0` | [page](small-players.md) |
 | `jetpack_small_players` | both | Active | `oilcanister 1.0.0` | [page](small-players.md) |
+| `jetpack_small_exhaust` | client | Active | `oilcanister 1.0.0` | [page](small-players.md) |
 | `effortless_building_small_players` | both | Active | `effortlessbuilding 4.2` | [page](small-players.md) |
 | `building_expanded_small_players` | both | Active | `effortlessbuildingexpanded 7.1.1` | [page](small-players.md) |
 | `immersive_portals_sodium` | client | With the mod | `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |

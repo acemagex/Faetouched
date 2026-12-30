@@ -1,5 +1,6 @@
 package dev.acemagex.dwindle.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -15,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** What a small player points at, and how rising and sinking bubbles carry them. */
+/** What a small player points at, how rising and sinking bubbles carry them, and where the dust of their sprint begins. */
 @Mixin(Entity.class)
 abstract class EntityMixin {
 
@@ -25,6 +26,12 @@ abstract class EntityMixin {
         final Entity self = (Entity) (Object) this;
         if (!(self instanceof Player) || !SmallBodies.tiny(self)) return own.call(level, ray);
         return own.call(level, SmallBodies.look(ray.getFrom(), ray.getTo(), fluids ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, self));
+    }
+
+    /** The game makes it a tenth of a block above the ground, which is over a tiny player's head. */
+    @ModifyExpressionValue(method = "spawnSprintParticle", at = @At(value = "CONSTANT", args = "doubleValue=0.1"))
+    private double dwindle$dust(final double own) {
+        return (Entity) (Object) this instanceof Player player && player.getScale() < 1 ? own * player.getScale() : own;
     }
 
     /** The same push for everybody would shoot them out of the water. */
