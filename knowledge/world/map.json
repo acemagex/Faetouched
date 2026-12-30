@@ -3996,12 +3996,13 @@
       "title": "Territorial Boss Guardians",
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.",
       "kind": "spec",
-      "status": "draft",
-      "updated": "2026-12-26",
+      "status": "active",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
       "relates_to": [
+        "suite/instinct/docs/guardians.md",
         "knowledge/world/creatures/leshy-design.md",
         "knowledge/world/creatures/index.md"
       ]

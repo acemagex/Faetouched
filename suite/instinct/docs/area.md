@@ -3,7 +3,7 @@ title: "Instinct: The Area a Creature Keeps To"
 summary: "The land a creature with an area guards: its shape, where its surface comes from, what its edge and floor do, and where one that comes back fresh stands."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Area.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Surface.java
@@ -13,12 +13,13 @@ depends_on:
   - suite/instinct/docs/in-the-game.md
 relates_to:
   - suite/instinct/docs/not-built.md
+  - suite/instinct/docs/guardians.md
   - knowledge/world/creatures/guardians.md
 ---
 
 # The Area a Creature Keeps To
 
-A tree that has an [`area`](writing-a-creature.md) keeps its creature to a sphere round its home, cut off by the surface: down to `under` blocks below it, or for one that lives beneath, up to `free` blocks below it. What it is for, and why nothing leads a guardian out, is on [the guardians' page](../../../knowledge/world/creatures/guardians.md).
+A tree that has an [`area`](writing-a-creature.md) keeps its creature to a sphere round its home, cut off by the surface: down to `under` blocks below it, or for one that lives beneath, up to `free` blocks below it. What it is for, and why nothing leads a guardian out, is on [the guardians' page](../../../knowledge/world/creatures/guardians.md). For one that a command makes a guardian, [nobody else may change that land](guardians.md).
 
 ## Who and what is outside
 
