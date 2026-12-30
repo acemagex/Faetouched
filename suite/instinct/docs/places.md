@@ -55,7 +55,7 @@ The cheap questions come first, and the first that is answered with no ends it. 
 **Two walks are done on a map of the land, by the same steps that [way-finding](way-finding.md) takes in play:** wherever one of them comes, a creature that looks for a way comes too.
 
 - **The guardian's,** from its home, as low as its boxes let it be, by all its [moves](way-finding-moves.md), and never out of its area. A place counts if it leads back home too. `ground` is the least share of the land that must.
-- **A player's,** from the home and from the whole rim: who runs, jumps, leaps four blocks, swims, sneaks and falls 22 blocks deep.
+- **A player's,** from the home and from the whole rim, at whatever height the land has there (so the top of a rock on the rim counts as a place they come to): who runs, jumps, leaps four blocks, swims, sneaks and falls 22 blocks deep.
     - **`unreached`:** blocks on which they stand above the ground and dry, and to which the guardian finds no place within `reach`, beside them in height.
     - **`pits`:** blocks from which no way leads out of the area.
 

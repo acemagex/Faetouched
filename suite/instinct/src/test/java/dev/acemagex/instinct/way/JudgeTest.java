@@ -80,16 +80,16 @@ class JudgeTest {
         }
     }
 
-    /** A rock with a passage through it, two high and one wide, that a player fits into and a Leshy does not; and which is seen from outside. */
+    /** A rock with a passage through it, two high and one wide, that a player fits into and a Leshy does not. It lies off the rim: there a player may come from outside at any height. */
     private static final Lands.Drawn PASSAGE = flat((x, y, z) -> {
-        if (x < 54 || x >= 66 || z < 42 || z >= 54 || y < GROUND || y >= GROUND + 9) return 9;
+        if (x < 53 || x >= 63 || z < 43 || z >= 53 || y < GROUND || y >= GROUND + 9) return 9;
         return z == 48 && y < GROUND + 2 ? Lands.AIR : Floors.SOLID;
     });
 
     @Test
     void itSaysWhereAPlayerIsOutOfReach() {
         final Judge.Verdict v = judged(PASSAGE, LESHY);
-        assertTrue(v.unreached() >= 5 && v.unreached() <= 9, "of twelve blocks of passage: " + v.unreached());
+        assertTrue(v.unreached() >= 4 && v.unreached() <= 6, "of ten blocks of passage: " + v.unreached());
         assertEquals(48, v.unreachedAt()[2]);
         assertEquals(GROUND, v.unreachedAt()[1]);
         assertEquals(0, v.pits());
@@ -127,34 +127,42 @@ class JudgeTest {
         assertFalse(j.verdict().whole());
     }
 
+    /** The highest that a box stands on: one in the middle of a block on that alone, one between four on all of them. */
+    private static int under(final Lands.Heights high, final int px, final int pz, final double off) {
+        int y = high.at(px, pz);
+        for (int i = 1; off == 0 && i < 4; i++) y = Math.max(y, high.at(px - (i & 1), pz - (i >> 1)));
+        return y;
+    }
+
     @Test
     void itAgreesWithTheSearchThatIsAskedInPlay() {
         int ways = 0;
         int none = 0;
         for (final Map.Entry<String, IntFunction<Lands.Heights>> kind : Lands.trial().entrySet()) {
-            for (int seed = 1; seed <= 3; seed++) {
+            for (int seed = 1; seed <= 6; seed++) {
+                final Body body = seed % 2 == 0 ? MAN : LESHY; // who climbs comes nearly everywhere
                 final Lands.Heights high = kind.getValue().apply(seed);
                 final Lands.Drawn drawn = Lands.drawn(high);
                 final Floors map = Lands.floors(drawn, Lands.WIDE, 128, Lands.WIDE);
-                int y = 0; // its box stands on the highest that is under it
-                for (int i = 0; i < 4; i++) y = Math.max(y, high.at(HOME - (i & 1), HOME - (i >> 1)));
+                final double off = body == MAN ? 0.5 : 0;
+                final int y = under(high, HOME, HOME, off);
                 final Area area = area(drawn, y);
-                final Flood f = new Flood(map, LESHY, area, area);
-                f.begins(HOME, y, HOME, true);
+                final Flood f = new Flood(map, body, area, area);
+                assertEquals(off, f.here.middle(0));
+                f.begins(HOME + off, y, HOME + off, true);
                 while (!f.done()) assertTrue(f.sweep.wants < 0, "all of the land is there");
                 final Area within = area.inside(3);
                 for (int k = 0; k < 40; k++) {
                     final int px = HOME + (k * 7919 + seed * 31) % 31 - 15;
                     final int pz = HOME + (k * 104729 + seed * 17) % 31 - 15;
-                    int ground = 0;
-                    for (int i = 0; i < 4; i++) ground = Math.max(ground, high.at(px - (i & 1), pz - (i >> 1)));
+                    final int ground = under(high, px, pz, off);
                     if (!within.holds(px, ground, pz)) continue;
                     final boolean comes = f.cameBy(px, ground * Floors.BLOCK, pz) >= 0;
-                    final Search s = new Search(map, LESHY, new Search.Ask(HOME, y, HOME, px, ground, pz, 0.1, null, null, 1_000_000).in(area));
+                    final Search s = new Search(map, body, new Search.Ask(HOME + off, y, HOME + off, px + off, ground, pz + off, 0.1, null, null, 1_000_000).in(area));
                     s.work(Integer.MAX_VALUE);
                     final Route r = s.route();
                     assertNotNull(r);
-                    assertEquals(comes, r.found(), kind.getKey() + " " + seed + ", to " + px + " " + ground + " " + pz + ": " + r.why());
+                    assertEquals(comes, r.found(), body.name + ", " + kind.getKey() + " " + seed + ", to " + px + " " + ground + " " + pz + ": " + r.why());
                     if (comes) ways++;
                     else none++;
                 }
