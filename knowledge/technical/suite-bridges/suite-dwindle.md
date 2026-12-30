@@ -24,6 +24,7 @@ Dwindle (`dwindle`) makes a player truly small. How it works is in [suite/dwindl
 | `dwindle:not_while_tiny` (items) | `data/dwindle/tags/item/not_while_tiny.json` | Boats, Create's building tools and contraptions, launchers, staffs and thrown things of Alex's Caves and the Twilight Forest: what Dwindle can't tell by the item's kind |
 | `dwindle:rough` (blocks) | `data/dwindle/tags/block/rough.json` | Cloth and rope of the pack's mods: curtains, blinds, awnings, flags, sails, banners on ceilings, hammocks. It takes out logs without bark that sit in the tag for logs |
 | `dwindle:rough` (blocks) | `server_scripts/faetouched_dwindle.js` | Stone, brickwork and earth of eleven mods, found by their names, and the ground that Dynamic Trees puts under a trunk. Names that say polished, smooth or cut stay out |
+| `dwindle:crossed` (blocks) | `data/dwindle/tags/block/crossed.json` | Eight bushes, webs and vines of four mods that hold whoever is inside and are drawn as two crossed planes |
 
 Together with Dwindle's own list about 1,770 blocks can be climbed. A new mod's stone joins them by its namespace in the script, its cloth by a line in the file.
 
@@ -42,3 +43,5 @@ Wall jumps, Icarus' wings, Aileron's dash, the hang glider and the jetpack push 
 | `climb` | Ladders and rough walls, Better Climbing's speeds included |
 
 **Not cut to size:** Travellers Gear of the Twilight Forest and the Darkness Incarnate of Alex's Caves, which push a flying player too.
+
+**Solid all the same:** 200 fences and gates that are drawn in another way than the game's own (2026-12-30), nearly all of them Macaw's, and those of rope, wicker, mesh and wrought iron. For a tiny player they are walls without gaps ([which blocks](../../../fixes/docs/small-players.md#fence_gaps_small_players-both-sides)).

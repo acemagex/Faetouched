@@ -151,6 +151,13 @@ function selfTest() {
   m('dust over their head', 'dust of a landing', SIZE, { high: 0.3 });
   m('crumbs far from the mouth', 'crumbs', SIZE, { far: 0.9 });
   m('grown somewhere else', 'grows: hang glider', 1, { moved: 70 });
+  m('a fence is a wall', 'under a fence', SIZE, { way: 0.7, there: 0.7 });
+  m('the server puts them back', 'under a gate', SIZE, { there: 0.7 });
+  m('a full-size one walks through too', 'under a fence', 1, { way: 3 });
+  m('thin air holds them in a web', 'between the threads of a web', SIZE, { way: 0.04 });
+  m('a web holds nobody', 'in the threads of a web', SIZE, { way: 0.31 });
+  m('steps as far apart as a full-size one\'s', 'footsteps', SIZE, { count: 1 });
+  m('steps as loud', 'footsteps', SIZE, { loud: 0.15 });
   console.log(bad ? `${bad} BAD` : 'self-test: all found');
   process.exit(bad ? 1 : 0);
 }
@@ -226,6 +233,15 @@ function judgeMoves(all) {
     // the widest and the highest of some dozens by chance
     say(big && small && big.count > 5 && small.count > 5 && near(is.wide, SIZE, 0.012) && is.high < 2.2 * SIZE && is.far < 2.2 * SIZE, `${what}: as much smaller as they are`, is);
   }
+  for (const what of ['under a fence', 'under a gate']) {
+    const big = of(what, 1), small = of(what, SIZE);
+    say(big && small && big.way < 0.7 && small.way > 1.2 && near(small.there, small.way, 0.1), `${what}: a tiny player walks through, a full-size one doesn't`, { big, small });
+  }
+  const web = ['between the threads of a web', 'in the threads of a web'].map((w) => (of(w, SIZE) || {}).way);
+  say(web[0] > 0.2 && web[1] < 0.5 * web[0], 'a web holds a tiny player in its threads and not between them', web);
+  const feet = [1, SIZE].map((s) => of('footsteps', s) || {});
+  say(feet[0].count >= 4 && near(feet[1].count / feet[0].count, 1.55, 0.35), 'their steps follow each other half as quickly again', feet);
+  say(near(feet[1].loud / feet[0].loud, 0.4, 0.01) && near(feet[1].pitch / feet[0].pitch, 1.5, 0.01), 'and are softer and higher', feet);
   say(all.at(-1).part === 'over', 'the scene was played to its end', all.at(-1));
   return out;
 }
@@ -245,6 +261,9 @@ function goodMoves() {
   for (const what of ['ladder', 'cobblestone']) { put('sneaking on a ' + what, { rows: line(10, 0, 0) }, { rows: line(10, 0, 0) }); put('letting go of a ' + what, { rows: line(8, -0.15, 0) }, { rows: line(8, -0.0375, 0) }); }
   for (const what of ['creative', 'elytra', 'feathered wings', 'hang glider', 'jetpack']) all.push({ part: 'move', what: 'grows: ' + what, size: 1, scale: 1, there: 1, goesOn: true, moved: 0.4, hurt: 0 });
   for (const what of ['dust of a sprint', 'dust of a landing', 'crumbs']) put(what, { count: 40, wide: 0.19, high: 0.8, far: 1.7 }, { count: 40, wide: 0.0058, high: 0.024, far: 0.055 });
+  for (const what of ['under a fence', 'under a gate']) put(what, { way: 0.575, there: 0.575 }, { way: 1.6, there: 1.6 });
+  put('between the threads of a web', { way: 0.4, there: 0.4 }, { way: 0.31, there: 0.31 }); put('in the threads of a web', { way: 0.4, there: 0.4 }, { way: 0.04, there: 0.04 });
+  put('footsteps', { count: 6, loud: 0.15, pitch: 1 }, { count: 9, loud: 0.06, pitch: 1.5 });
   all.push({ part: 'over' });
   return all;
 }

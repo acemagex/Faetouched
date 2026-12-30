@@ -459,6 +459,14 @@ public final class Fixes {
             List.of("oilcanister.JetpackParticleHandlerMixin"),
             "A jetpack's flames begin at a small player's back, not at a full-size one's");
 
+    /** Both sides, or the server would push whoever passes back. The fences are the plain game's, so no mod is needed. */
+    public static final Fix FENCE_GAPS_SMALL_PLAYERS = new Fix(
+            "fence_gaps_small_players",
+            Fix.Side.BOTH,
+            Map.of("neoforge", NEOFORGE),
+            List.of("minecraft.ThinFenceMixin", "minecraft.ThinGateMixin"),
+            "A player of a quarter or smaller walks under a fence's rails and between them, where one sees a gap");
+
     /** The server alone builds; in a game for one it runs beside the client. */
     public static final Fix EFFORTLESS_BUILDING_SMALL_PLAYERS = new Fix(
             "effortless_building_small_players",
@@ -494,7 +502,7 @@ public final class Fixes {
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
-            JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST,
+            JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS,
             EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,

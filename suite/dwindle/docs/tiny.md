@@ -74,6 +74,8 @@ Among the tiny every blow is as ever, but a sword doesn't sweep and a mace makes
 |---|---|
 | **Buried:** sand falls on them, a piston pushes a wall over them | After four ticks inside a block they are lifted out, still tiny: to the nearest free spot beside it or on top, else to [a place that is known](growing.md) |
 | **Pushed out of a block they touch,** a fixed 0.1 a tick | By their size |
+| **Things on the ground** fly to them from a block away, and so do experience orbs | Only what lies within 0.15 blocks |
+| **A berry bush pricks and a web holds** in all of its block | Only where its two crossed planes are drawn. The block tag `dwindle:crossed` names them |
 | **Drowning in a puddle:** the thinnest water covers their eyes | They breathe while the surface is less than 0.2 blocks above them |
 | **Bubble columns** | Pull by the pace of a small swimmer |
 | **Flying into a wall** hurts by the speed that is lost | By the share that a fall has: as shipped, not at all |

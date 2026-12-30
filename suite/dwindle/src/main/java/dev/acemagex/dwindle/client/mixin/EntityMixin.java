@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** What a small player points at, how rising and sinking bubbles carry them, and where the dust of their sprint begins. */
+/** What a small player points at, how rising and sinking bubbles carry them, how often they step, and where the dust of their sprint begins. */
 @Mixin(Entity.class)
 abstract class EntityMixin {
 
@@ -32,6 +32,12 @@ abstract class EntityMixin {
     @ModifyExpressionValue(method = "spawnSprintParticle", at = @At(value = "CONSTANT", args = "doubleValue=0.1"))
     private double dwindle$dust(final double own) {
         return (Entity) (Object) this instanceof Player player && player.getScale() < 1 ? own * player.getScale() : own;
+    }
+
+    /** The way that counts towards the next step, of which the game takes 0.6. The same number before it is the way by which the view sways. */
+    @ModifyExpressionValue(method = "move", at = @At(value = "CONSTANT", args = "floatValue=0.6", ordinal = 1))
+    private float dwindle$steps(final float own) {
+        return (Entity) (Object) this instanceof Player player && player.getScale() < 1 ? (float) (own * Body.strides(player)) : own;
     }
 
     /** The same push for everybody would shoot them out of the water. */

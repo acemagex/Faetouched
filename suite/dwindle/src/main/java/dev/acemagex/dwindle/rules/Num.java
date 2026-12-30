@@ -21,7 +21,10 @@ public enum Num {
     HOP("hop", 0.175, 0.12, 0.7, "How many blocks the hop out of water lifts. A pond's rim is 0.111 above the water: with less nobody gets out."),
     FALLS("falls", 0, 0, 1, "The share of a fall's normal harm. 0 for none."),
     BOB("bob", 1, 0, 2, "How much the view bobs while walking, against a normal player's. 0 for none."),
-    NEAR("near", 0.9, 0.1, 0.95, "How close to the eye the game starts to draw, as a share of the way to the nearest wall. With more, one sees through walls.");
+    NEAR("near", 0.9, 0.1, 0.95, "How close to the eye the game starts to draw, as a share of the way to the nearest wall. With more, one sees through walls."),
+    TEMPO("tempo", 1.5, 0.25, 4, "How quickly a small player's steps follow each other, against a normal player's."),
+    LOUD("loud", 0.4, 0.02, 1, "How loud the sounds are that a small player makes, against a normal player's."),
+    PITCH("pitch", 1.5, 0.5, 2, "How high they sound, against a normal player's.");
 
     private final String key;
     private final double shipped;

@@ -1,6 +1,7 @@
 package dev.acemagex.dwindle.body;
 
 import dev.acemagex.dwindle.rules.Room;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -76,7 +77,13 @@ final class LevelGround implements Room.Ground {
 
     /** Nothing in the way, whatever else is wrong with the place. */
     boolean empty(final double x, final double y, final double z) {
-        return level.noCollision(player, box(x, y, z).deflate(1e-7));
+        return level.noCollision(asks(), box(x, y, z).deflate(1e-7));
+    }
+
+    /** Who asks for the way blocks stand. Some let a tiny player through where nobody larger passes, so a body to come asks as nobody. */
+    @Nullable
+    private ServerPlayer asks() {
+        return body.width() > player.getBbWidth() + 1e-6 ? null : player;
     }
 
     private boolean harms(final AABB box) {
@@ -92,7 +99,7 @@ final class LevelGround implements Room.Ground {
     private boolean stands(final AABB box) {
         if (carried || player.getAbilities().flying) return true;
         final AABB below = box.move(0, -1, 0);
-        if (!level.noCollision(player, below)) return true;
+        if (!level.noCollision(asks(), below)) return true;
         for (final BlockPos pos : inside(below)) if (level.getFluidState(pos).is(FluidTags.WATER)) return true;
         return false;
     }

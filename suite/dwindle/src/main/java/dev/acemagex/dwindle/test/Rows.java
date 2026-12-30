@@ -72,6 +72,7 @@ public final class Rows {
         ROWS.put("nether", Rows::nether);
         TinyRows.add(ROWS);
         MoveRows.add(ROWS);
+        FirstRows.add(ROWS);
     }
 
     private Rows() {

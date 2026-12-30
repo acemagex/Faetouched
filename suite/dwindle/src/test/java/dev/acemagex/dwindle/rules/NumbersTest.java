@@ -123,6 +123,18 @@ class NumbersTest {
         assertEquals(1, n.toss(3));
     }
 
+    /** At every pace: so many blocks a tick, times so many steps a block. */
+    @Test
+    void smallStepsKeepTheirTempoAtEveryPace() {
+        for (final Pace pace : Pace.values()) for (final boolean sprints : new boolean[] {false, true}) {
+            final Numbers at = pace.in(n);
+            assertEquals(1.5, at.pace(TINY, sprints) * at.strides(TINY, sprints), 1e-9, pace.key());
+        }
+        assertEquals(1, n.strides(1, false));
+        assertEquals(1, n.loud(1));
+        assertEquals(1, n.pitch(2));
+    }
+
     @Test
     void thePacesAreThoseOfTheStudyAndLeaveTheRestAlone() {
         assertEquals(n, Pace.BRISK.in(Pace.QUICK.in(Pace.STATELY.in(n))));

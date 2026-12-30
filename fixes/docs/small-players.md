@@ -69,6 +69,14 @@ All but the first come from the game's attributes, so whoever makes a player sma
 - **Better Climbing** needs no fix: whoever makes a player small can take a share of whatever speed it asks for.
 - **Remove when:** the mods measure by the body's size.
 
+## `fence_gaps_small_players` (both sides)
+
+- **Target:** the game's own `FenceBlock` and `FenceGateBlock`, under `neoforge 21.1.265` to `268`.
+- **Problem:** to the game a fence is a wall of one and a half blocks. A tiny player sees the gaps, and runs into nothing.
+- **Fix:** a player or creature of a quarter or smaller meets the posts and rails as the game's models draw them (`ThinFences`). Under the lower rail there is room of 6 pixels, between the two 3. The top is the fence's own, at one block. For everybody else the shape is the game's.
+- **Which blocks:** the block tag `faetouched_fixes:fence_gaps`, all of the game's two fence tags but for those that are drawn in another way (Macaw's, rope, wicker, mesh, wrought iron, copycats). Those stay walls. After adding a mod with fences, look how it draws them.
+- **Growing** beside a fence asks for the shape a large body meets, which is why whoever checks for room must not ask in the tiny player's name.
+
 ## Not for a Player of a Quarter or Smaller
 
 Two mods build at full reach with full blocks. `TooSmall` holds the limit: a scale of 0.25 or less. A larger player sees no difference.
@@ -84,6 +92,6 @@ They set blocks without asking NeoForge's events, so no other mod can refuse the
 
 ## Checked
 
-- **Unit tests:** `TooSmallTest` (the limit), `SmallPaceTest` (the shares; everybody else gets exactly the whole push; ten seconds with Icarus' wings keep their shape), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
+- **Unit tests:** `TooSmallTest` (the limit), `SmallPaceTest` (the shares; everybody else gets exactly the whole push; ten seconds with Icarus' wings keep their shape), `ThinFencesTest` (where a tiny body passes, and where not), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
 - **In a small hidden client** (2026-12-28 and -29, players of 1/16 and 1/32, Complementary Reimagined): at views of 70 and 110 the shaders are told the picture's own distance, and no wall, floor or ceiling is seen through. The player rests at a pool's surface with the eyes above the water, without bobbing, and climbs out over the rim.
 - **Not played without the fixes:** the problem with Amendments was read in its bytecode, not met.

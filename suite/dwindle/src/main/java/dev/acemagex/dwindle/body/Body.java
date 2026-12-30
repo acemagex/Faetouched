@@ -72,6 +72,11 @@ public final class Body {
         return body instanceof Player player ? Settings.of(player.level().isClientSide).walk(player.getScale()) : 1;
     }
 
+    /** How many more steps a body takes on the same way. */
+    public static double strides(final Player player) {
+        return Settings.of(player.level().isClientSide).strides(player.getScale(), player.isSprinting());
+    }
+
     /** What flying in creative is multiplied by. A spectator has no body, and crosses the world as ever. */
     public static double flight(final Player player) {
         return player.isSpectator() ? 1 : Settings.of(player.level().isClientSide).fly(player.getScale());
