@@ -268,7 +268,7 @@ final class StandWords {
     }
 
     /**
-     * "damage 7 (+2), range 12 than now": the ones that differ first, then in the order every spell's are told in.
+     * "damage 7 (+2), range 12, compared with now": the ones that differ first, then in the order every spell's are told in.
      *
      * @param than the line that says what the others are: one of the three keys above
      */
