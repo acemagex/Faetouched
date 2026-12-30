@@ -17,6 +17,7 @@ import dev.acemagex.cantrip.station.Stations;
 import dev.acemagex.cantrip.test.ChannelRows;
 import dev.acemagex.cantrip.test.Rows;
 import dev.acemagex.cantrip.test.ShownRows;
+import dev.acemagex.cantrip.test.StandRows;
 import dev.acemagex.cantrip.test.SlicePack;
 import dev.acemagex.cantrip.world.CantripEntities;
 import dev.acemagex.cantrip.world.DriverHook;
@@ -83,6 +84,7 @@ public final class Cantrip {
             modBus.addListener(AddPackFindersEvent.class, SlicePack::onAddPackFinders);
             modBus.addListener(RegisterHeddleEvent.class, ChannelRows::registerHeddle);
             modBus.addListener(RegisterHeddleEvent.class, ShownRows::registerHeddle);
+            modBus.addListener(RegisterHeddleEvent.class, StandRows::registerHeddle);
             LOG.warn("Cantrip: -Dcantrip.test=true: the vertical slice's datapack is added");
         }
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, e -> e.addListener(

@@ -111,7 +111,7 @@ class StandWordsTest {
         final ResourceLocation last = many.keySet().stream().max(dev.acemagex.cantrip.station.Words.STATS).orElseThrow();
         final Map<ResourceLocation, BigDecimal> other = new java.util.HashMap<>(many);
         other.put(last, BigDecimal.ONE);
-        final String line = say(StandWords.numbers(many, other, "now"));
+        final String line = say(StandWords.numbers(many, other, StandWords.THAN_NOW));
         assertEquals(StandWords.MOST_STATS, line.split("number[(]", -1).length - 1, line);
         assertTrue(line.startsWith("than_now(number(stat.cantrip." + last.getPath() + "|10) (+9)"), "the one that differs is told though it is the last: " + line);
     }
@@ -156,6 +156,7 @@ class StandWordsTest {
         final List<String> grip = say(StandWords.grip(s, Optional.of(new MadeParts.Enchantment(100, List.of(id("burning")), List.of()))));
         assertEquals("staff.enchantment(enchantment.t.n1)", grip.getFirst());
         assertTrue(grip.get(1).startsWith("page.on_break ") && grip.get(2).startsWith("page.once_in("), grip.toString());
+        assertTrue(grip.get(1).contains("enchantment_words.t.n1(piece.t.burning"), "a client that has the pack's own line can't find it: " + grip);
         assertEquals(1, StandWords.grip(s, Optional.empty()).size(), "an enchantment whose file is gone is only named");
     }
 

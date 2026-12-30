@@ -29,6 +29,10 @@ final class StandWords {
     static final int MOST_STATS = 4;
     private static final int MOST_GEMS = 3;
 
+    static final String THAN_HAND = "cantrip.workshop.than_hand";
+    static final String THAN_STAND = "cantrip.workshop.than_stand";
+    static final String THAN_NOW = "cantrip.workshop.than_now";
+
     /** What the player holds, as far as the stand cares. */
     enum Held { NOTHING, STAFF, GEM, OTHER }
 
@@ -108,7 +112,7 @@ final class StandWords {
         final List<Component> out = new ArrayList<>();
         out.add(Component.translatable("cantrip.staff.enchantment", Words.name("enchantment", id)));
         does.ifPresent(e -> {
-            out.add(Component.translatable("cantrip.page.on_break").append(" ").append(Words.joined(Words.enchantment(id, e), ", ")));
+            out.add(Component.translatable("cantrip.page.on_break").append(" ").append(Words.enchantmentLine(id, e)));
             if (e.cooldown() > 0) out.add(Component.translatable("cantrip.page.once_in", Words.seconds(e.cooldown())).withStyle(ChatFormatting.GRAY));
         });
         return out;
@@ -167,7 +171,7 @@ final class StandWords {
         if (strange) return strange(face, f);
         final Optional<StationView.Face> other = against.map(a -> a.staff().faces().get(face));
         final Optional<Component> numbers = f.stats().isEmpty() ? Optional.empty()
-                : Optional.of(numbers(f.stats(), other.map(StationView.Face::stats).orElse(Map.of()), against.filter(Against::inHand).isPresent() ? "hand" : "stand"));
+                : Optional.of(numbers(f.stats(), other.map(StationView.Face::stats).orElse(Map.of()), against.filter(Against::inHand).isPresent() ? THAN_HAND : THAN_STAND));
         final List<Component> out = new ArrayList<>();
         if (against.filter(Against::inHand).isPresent()) {
             out.add(title(face, marked(f)));
@@ -217,7 +221,7 @@ final class StandWords {
         if (no.isPresent()) return List.of(title, marked("✖", ChatFormatting.RED, no.get()));
         final StationView.If then = gem.faces().get(face);
         return List.of(title, state(then.would(), now.glyph()),
-                against.map(a -> numbers(then.stats(), a.staff().faces().get(face).stats(), "stand")).orElseGet(() -> numbers(then.stats(), now.stats(), "now")));
+                against.map(a -> numbers(then.stats(), a.staff().faces().get(face).stats(), THAN_STAND)).orElseGet(() -> numbers(then.stats(), now.stats(), THAN_NOW)));
     }
 
     // ---- numbers -------------------------------------------------------------------------------------------------------------
@@ -229,7 +233,7 @@ final class StandWords {
     /**
      * "damage 7 (+2), range 12 than now": the ones that differ first, then in the order every spell's are told in.
      *
-     * @param than what the others are, by the end of its key: {@code hand}, {@code stand} or {@code now}
+     * @param than the line that says what the others are: one of the three keys above
      */
     static Component numbers(final Map<ResourceLocation, BigDecimal> of, final Map<ResourceLocation, BigDecimal> others, final String than) {
         final Comparator<ResourceLocation> differing = Comparator.comparing(s -> difference(of, others, s).signum() == 0);
@@ -245,7 +249,7 @@ final class StandWords {
             out.add(one);
         }
         final Component line = Words.joined(out, ", ");
-        return differs ? Component.translatable("cantrip.workshop.than_" + than, line) : line;
+        return differs ? Component.translatable(than, line) : line;
     }
 
     private static BigDecimal difference(final Map<ResourceLocation, BigDecimal> of, final Map<ResourceLocation, BigDecimal> others, final ResourceLocation stat) {
