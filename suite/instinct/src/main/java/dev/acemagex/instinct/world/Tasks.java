@@ -79,6 +79,7 @@ final class Tasks {
         KNOWN.put("go_to", (l, s) -> l.grown.tree().body.fly != null ? new Soars.Goes(l, s) : l.grown.tree().body.way == null ? new GoTo(l, s) : new Walks(l, s));
         KNOWN.put("wander", (l, s) -> l.grown.tree().body.fly != null ? new Soars.Wanders(l, s, false) : new Wander(l, s, false));
         KNOWN.put("stroll", (l, s) -> l.grown.tree().body.fly != null ? new Soars.Wanders(l, s, true) : new Wander(l, s, true));
+        KNOWN.put("float_ahead", Soars.Leads::new);
         KNOWN.put("face", Face::new);
         KNOWN.put("play", Play::new);
         KNOWN.put("hit", Hit::new);
@@ -91,6 +92,13 @@ final class Tasks {
 
     static boolean known(final String type) {
         return KNOWN.containsKey(type);
+    }
+
+    /** Why a creature with this body cannot do it, or null. */
+    @Nullable
+    static String cannot(final String type, final Tree.Body body) {
+        if (!known(type)) return "\"" + type + "\" cannot be done in the game yet";
+        return type.equals("float_ahead") && body.fly == null ? "\"float_ahead\" is for one that flies: its body file needs a \"fly\" in its \"way\"" : null;
     }
 
     /** A task of the test creatures' own, which only does this each tick. */
