@@ -1,9 +1,9 @@
 ---
 title: "Heddle Testing & Verification"
-summary: "Plain JUnit test suite, build rule mutants, bare-server runs, Rule 8 world-fault checks, and the /heddle test switch."
+summary: "JUnit tests, build rule mutants, bare-server rows, the pack's test world, the /heddle test switch, and what only a real game shows."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/test/java/**
   - suite/heddle/testing/**
@@ -13,7 +13,7 @@ depends_on:
 
 # Heddle Testing & Verification
 
-Heddle is verified across four layers without requiring a full modpack install for unit or bare-server checks.
+Four layers run by themselves (sections 1 to 3); what is drawn, clicked and heard shows only in a real game (section 5).
 
 ## 1. Plain JUnit Suite (`src/test/java`)
 
@@ -36,12 +36,18 @@ All JUnit tests run in `build/test-run` and avoid triggering `BuiltInRegistries`
 ## 3. Bare Dedicated Server & Rule 8 World Faults
 
 - `node tools/suite.js server --bare` boots NeoForge with Heddle alone (verifying zero client-class loading and optional KubeJS/Photon/GeckoLib/Curios absence).
-- `suite/heddle/testing/behaviours.json`, `world.json`, and `world-faults.json` define server-tick watched rows (such as chip replay, zone watches, and non-chunk-loading reads) paired with code faults verified by `node tools/suite.js world-faults --mod heddle`.
+- `suite/heddle/testing/behaviours.json`, `world.json`, and `world-faults.json` define server-tick watched rows (chunk holds, clocks, held strokes and more) paired with code faults verified by `node tools/suite.js world-faults --mod heddle`.
 - The row `clocks` runs both clocks on a real server, with the day at half speed (NeoForge's `setDayTimePerTick`, which mods that bend the day use too), a night slept through and a day set back. Its answer says how far the day ran in 200 ticks. Where a mod has set a speed of its own, the row leaves that alone.
 - The row `stroke-crossing` holds a stroke while its player crosses into another dimension: the handler must hear one cancel. From the console a stand-in player crosses the game's own way. Run as a player (`execute as <player> run heddle test row stroke-crossing`), it waits a minute for that player to cross by any means but the End's credits, and judges at the first tick after the crossing, so it also tells whether a mod's own crossing posts NeoForge's `PlayerChangedDimensionEvent`, on which Heddle relies. A crossing that posts none answers `FAIL the stroke is still held after the crossing`.
 - The row `stroke-refused` lets a stand-in player go of a held stroke with a time the server refuses: the handler must hear one cancel all the same (0.26.2).
 - The row `stroke-late` hands the server a stroke of three seconds in one moment, as after a hitch: its handler must hear all of it (0.26.3).
 - The chunk holds' restart test needs a second start on the same world: `hold-restart-before` ends `world.json`, and `world-again.json` holds `hold-restart-after`. Run both with `node tools/headless-test.js run --bare --jvm-prop heddle.test=true --extra-mod <heddle jar> --commands suite/heddle/testing/world.json --then suite/heddle/testing/world-again.json`. Neither has a mark or a world fault, since the fault run starts each world once. To try them, break one of these by hand, each of which must make `hold-restart-after` fail: the ticket check that throws the saved tickets away (`ChunkHoldsImpl`), the drop of a hold nobody asked for again (`ChunkHoldsImpl`), the read of `held` (`HoldBook`), and `HoldFile.setDirty`. No server test covers a dimension that goes or comes while the server runs or is gone at its start, a level at rest, a second world opened in the same game, that a place hears it is frozen before its chunks go, or that a change is saved while no hold is running (while one runs, its clock has the file saved every time).
+
+**The pack's test world** holds the tests that need scripts, stand-in players or the full pack: carving and its collision (H25), a zone's watch (H22, H23), timed input (H16, H21), tool actions and the arbiter (H14), the unused right-click (H15), claims (H24), guards and unbreakable blocks (H19, H20) and scripts (H2, H17). They are in `minecraft/kubejs/server_scripts/test_world/tests/`, each file's head says what its rows prove, and most say "skipped" without the switch:
+
+```bash
+node tools/headless-test.js run --test-world H25 --jvm-prop heddle.test=true
+```
 
 ## 4. In-Game Test Switch
 
@@ -49,4 +55,19 @@ Enable Heddle's built-in test commands, test workpiece block, and test guards vi
 - JVM property `-Dheddle.test=true`, or
 - Operator command `/heddle test on|off` (writes git-ignored `local/heddle-test.json` for the next launch; fake-player test activities need the JVM property or `debug.allow_fake_players` in the server config).
 
-Client diagnostic commands under the switch include `/heddle test draw`, `/heddle test scene`, `/heddle test carve`, `/heddle test chip`, and `/heddle test timed`. `/heddle look` and `/heddle timing` are always there, without the switch.
+Under the switch, `/heddle test draw` and `/heddle test chip` run on the client, for anybody; `/heddle test scene`, `carve` and `timed` run on the server and need an operator. `/heddle look` and `/heddle timing` are always there, without the switch.
+
+- **Single player only.** The switch registers a block and synced player data at launch, so a client that has it on differs from a server that hasn't. An old note says joining then fails; nobody has tried it.
+- **`/heddle test carve block` belongs in a throwaway world.** Without the switch the block is gone from the save; with it again it can come back invisible, solid and unknown to `carve clear`: break it.
+
+## 5. What No Test Shows
+
+A headless server has no client: its rows hand the server the reports a client would send, so nothing drawn, clicked or heard is proved by them. After a change there, look in a real game with the switch on:
+
+- **Beat:** `/heddle test timed start`, pickaxe in hand, at stone. A press on the beat hits and nothing mines; dirt beside it mines as always; pausing the game keeps the beat in step; it starts again after a death or a portal.
+- **HUD row:** `/heddle test draw hud on`. It sits above the crosshair, clear of the attack indicator, at every GUI scale; F1 and F3 hide it.
+- **Unused right-click:** the log has one line for each report. A chest, a torch that can be placed and a shield report nothing; a held button reports once.
+- **Scenes:** `/heddle test draw here`, `entity` and `trace`. Props sit on the face and are lit like it, a pick mines nothing, everything rides a moving entity, the stroke follows the crosshair.
+- **Carving:** `/heddle test carve here log`. The outline shows what a chip will take, the guide shows through its own wood only.
+- **Outlines and darkening:** `/heddle test draw faces` and `dark`. Only the front edges show, none over a spike or a ribbon; darkened rock keeps its texture.
+- **Two players:** `/heddle test scene here` on a server. The second sees the same scene, and chat names who picked.

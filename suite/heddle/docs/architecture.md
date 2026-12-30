@@ -3,7 +3,7 @@ title: "Heddle Architecture & Settled Invariants"
 summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.31.0."
 kind: spec
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
@@ -13,8 +13,8 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.31.0`, netwo
 
 ## Core Principles
 
-- **No pack content:** Suite mods supply reusable behaviour and data-driven functionality for datapacks and KubeJS scripts — never pack-specific items, blocks, or recipes. Heddle registers only one loot condition (`heddle:rule`), one loot function (`heddle:outcome`), and (only under the test switch) `heddle:test_workpiece`.
-- **Dependency rule:** Every suite mod depends on Heddle (system mods may additionally depend on Stint; standalone mods depend on none). Heddle defines the question; the owning mod registers the answer. Compatibility modules treat every optional mod as optional and live strictly under `compat/<mod>/`.
+- **No pack content:** Suite mods supply reusable behaviour and data-driven functionality for datapacks and KubeJS scripts — never pack-specific items, blocks, or recipes. In the game's own registries Heddle adds one loot condition (`heddle:rule`), one loot function (`heddle:outcome`) and the data it saves on players (their activities and their clock); under the test switch also the block `heddle:test_workpiece` and a test player datum.
+- **Dependency rule:** Every suite mod depends on Heddle, some on Stint or Helve as well; the standalone ones (Tendon, Snag) depend on none. Heddle defines the question; the owning mod registers the answer. Compatibility modules treat every optional mod as optional and live strictly under `compat/<mod>/`.
 - **Public API boundary:** Only `dev.acemagex.heddle.api` (and `api.client`) is public. Everything else is internal and may change between releases. `HeddleApi.install(Services)` validates its caller by module and package.
 - **Data versioning & settings:** Every suite data file carries an integer `"format"` version checked via `DataFormat`. Pack-specific tuning parameters (client timing bounds, held-site caps, margins, visual fallbacks) are config settings, never hardcoded pack preferences.
 - **Where placed state lives:** three homes, by what the state is.
@@ -29,7 +29,7 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.31.0`, netwo
 - **No scripting control flow in JSON:** Data rules have no variables, loops, or user-defined functions; expressive logic goes into script callbacks (`HeddleEvents.registerTypes`).
 - **Reserved keys:** `RuleReader.RESERVED` (`type`, `reason`, `subject`) and any `heddle_*` prefix are Heddle's own: all but `type` are stripped from a deep copy before a type's `parse()` sees the settings.
 - **Finite numbers only:** No quantity evaluated through Heddle ever returns `NaN` or infinity; non-finite results clamp to `0` with one warning per rule.
-- **Client evaluation policy:** Every rule type is **server-only by default** (`answersOnClient(JsonObject)` defaults to `false`). A rule evaluates on the client only when every type in its tree declares client safety; otherwise the client returns a stand-in (`heddle.rule.server_only` / `0`) logged once per rule. A server-backed rule-watch service is deferred until its first caller needs it.
+- **Client evaluation policy:** Every rule type is **server-only by default** (`answersOnClient(JsonObject)` defaults to `false`). A rule evaluates on the client only when every type in its tree declares client safety; otherwise the client returns a stand-in (`heddle.rule.server_only` / `0`) logged once per rule. A **rule watch** (a server-only rule's answer sent to a client) is not built. The first mod that needs it has it built here, and no mod builds a syncing of its own (the author, 2026-12-04). The client asks, since a tooltip may hover a stack the server knows nothing about; it is answered at once, then again when the answer changes, at a limited rate ([worked design](../../../knowledge/archive/suite-api-sketches/heddle/api-sketch-0.7.md), section 9).
 - **Vanilla bridge:** `predicate` and `loot_number` delegate world, entity, and item checks to vanilla predicates and number providers (loop guard at depth 16; loot parameter names are the public subject names; `Subject.entityUntilRemoved` preserves dying entities during loot rolls). Heddle adds only what vanilla predicates cannot express (`light`, `time_of_day`, `moon_phase`, `health`, `fluid_is`, and since 0.21.0 `item_is`).
 
 See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](schemas.md), and [typings.md](typings.md).
@@ -56,7 +56,7 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 ## Scenes, Carving & Client Rendering Invariants
 
 - **Scenes & picking:** Scenes (`≤ 64 KiB` wire cap) group posed props (optional GeckoLib hook), drawings (decals, ribbons, meters, cell bodies), pick volumes (`Boxes`, `Cells`, `Faces` up to 512 faces), and effect calls/runs (`EffectRun` up to 12,000 ticks, optional Photon hook with `photon_colour` and `photon_beams` enabled by default). Picks fire once per key press, never pick through nearer solid blocks, and route presses to the nearest pick volume accepting that button. See [scenes.md](scenes-props-and-drawings.md).
-- **Cell carving & planing:** `CellGrid` (up to `128^3`, `65,536` cells, `32`/block) syncs via `CellSnapshot` and `CellChanges` (cap `16,384` cells), replayed server-side by `CellReplay` with exact `CellShapes.blockShape`. Planing uses a single `CellChip` tag expanding to `CellGrid.layer(axis, at)` (`≤ 16,384` cells).
+- **Cell carving & planing:** `CellGrid` (up to `128^3`, `65,536` cells, `32`/block) syncs via `CellSnapshot` and `CellChanges` (cap `16,384` cells), replayed server-side by `CellReplay` with exact `CellShapes.blockShape`. Planing uses a single `CellChip` tag expanding to `CellGrid.layer(axis, at)` (`≤ 16,384` cells), one layer a click (the author's choice).
 - **Draw order & settled visual defaults:**
   - HUD row draws at `hud_offset = -12` (above crosshair, clear of attack indicator).
   - Block cues default to `cue_draw = "shared"` with `"own"` fallback for shader packs where shared cues disappear under water.
@@ -81,4 +81,3 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 
 - **Large sync values:** chunked `SyncChannel` transfer above the `1,000,000`-byte ceiling (nothing comes near it).
 - **Unitless numbers:** Whether quantities ever need unit tagging to prevent comparing mismatched domains.
-- **Visual tuning toggles:** Author playtest choice on `FaceOutline` `flatJoins` vs `FACING` edges and planing options (held-button pace, exposed-only vs full slice, ruin policy).

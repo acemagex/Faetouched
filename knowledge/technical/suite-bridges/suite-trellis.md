@@ -3,7 +3,7 @@ title: "Trellis (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/trellis/gradle.properties
   - suite/trellis/docs/index.md
@@ -54,6 +54,7 @@ The visualizer's Garden tab does all of this from a form, with a plot to try a p
 
 - **To rename a plant:** give it a language line, `trellis.species.faetouched.<file name>`. The file's name is its ID, which seeds, planted gardens and players' unlocks save: change it only before anyone plays, and in `pairs/crossbreeds.json` too.
 - **To add or strike one:** a species is one file in `species/`; its parents are a line in `pairs/crossbreeds.json`; its ID goes in `tools/headless-test.d/trellis.json`, since no registry holds it and the headless server's ID check would fail on it. Strike one only before anyone plays: its seeds and unlocks stay in the world and no longer work, and a running garden that holds it does not resume. Run `node tools/suite-schemas.js`, then `node tools/suite.js gradle :trellis:test`, whose `PackDataTest` says which tier is left without a crossbreed of its own or can no longer be won in time.
+- **Keep the way up open:** tiers 4, 9, 10 and 11 have only crossbreeds, so a player reaches them by winning one in a lower garden first. That is meant. No test follows this chain: after moving or striking a crossbreed, check that a lower tier still breeds a species of each of these four.
 - **To try one in the game:** `/reload`, then take the tool and four seeds of different species, and begin a garden in survival mode ([staking and seeds](../../../suite/trellis/docs/gameplay.md)). One item is every species' seed, and a component names the species. A crossbreed's seed is refused until that player has won it once: bring its parents.
 
 ```mcfunction
