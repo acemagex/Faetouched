@@ -1,0 +1,158 @@
+{
+  "kind": "multiblock",
+  "name": "hackler",
+  "comment": "A machine of the textile craft (knowledge/gameplay/textiles.md): it combs scutched stalks into long fibre and tow. The controller stands at the front and takes the stalks; its drum, on a Create shaft, does the work; what comes out goes out behind it. Goods and numbers: minecraft/kubejs/data/faetouched/textile_machines.json; what it does: server_scripts/faetouched_textile_machines.js. The frame is the same for each machine of the craft, the front says which it is. Placeholder looks.",
+  "definition": {
+    "id": "faetouched:hackler",
+    "blockProperties": {
+      "rotationState": "NON_Y_AXIS",
+      "destroyTime": {
+        "f": 2
+      },
+      "explosionResistance": {
+        "f": 3
+      },
+      "blockSound": {
+        "volumeIn": {
+          "f": 1
+        },
+        "pitchIn": {
+          "f": 1
+        },
+        "breakSound": "minecraft:block.wood.break",
+        "stepSound": "minecraft:block.wood.step",
+        "placeSound": "minecraft:block.wood.place",
+        "hitSound": "minecraft:block.wood.hit",
+        "fallSound": "minecraft:block.wood.fall"
+      }
+    },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "renderer": {
+          "_enable": true,
+          "value": {
+            "type": "json_model",
+            "data": {
+              "modelLocation": "faetouched:block/hackler"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "formed",
+            "renderer": {
+              "_enable": true,
+              "value": {
+                "type": "json_model",
+                "data": {
+                  "modelLocation": "faetouched:block/hackler"
+                }
+              }
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "machineSettings": {
+      "hasUI": false,
+      "dropMachineItem": true,
+      "traitDefinitions": [
+        {
+          "type": "item_slot",
+          "name": "stalks",
+          "slotSize": 1,
+          "slotLimit": 16,
+          "recipeHandlerIO": "IN",
+          "guiIO": "BOTH",
+          "capabilityIO": {
+            "internal": "BOTH",
+            "frontIO": "IN",
+            "backIO": "IN",
+            "leftIO": "IN",
+            "rightIO": "IN",
+            "topIO": "IN",
+            "bottomIO": "IN"
+          },
+          "itemFilterSettings": {
+            "_enable": true,
+            "isWhitelist": true,
+            "filterTags": [
+              "faetouched:hackler_takes"
+            ]
+          }
+        },
+        {
+          "type": "item_slot",
+          "name": "out",
+          "slotSize": 2,
+          "recipeHandlerIO": "OUT",
+          "guiIO": "BOTH",
+          "capabilityIO": {
+            "internal": "BOTH",
+            "frontIO": "OUT",
+            "backIO": "OUT",
+            "leftIO": "OUT",
+            "rightIO": "OUT",
+            "topIO": "OUT",
+            "bottomIO": "OUT"
+          }
+        }
+      ]
+    },
+    "recipeLogicSettings": {
+      "_enable": true,
+      "recipeType": "faetouched:hackler_run",
+      "consumeInputsAfterWorking": false,
+      "alwaysModifyRecipe": true
+    },
+    "partSettings": {
+      "_enable": false
+    }
+  },
+  "predicates": {
+    "frame": {
+      "type": "blocks",
+      "blocks": [
+        "create:andesite_casing"
+      ]
+    },
+    "filler": {
+      "type": "tags",
+      "tags": [
+        "faetouched:textile_filler"
+      ]
+    },
+    "shaft": {
+      "type": "blocks",
+      "blocks": [
+        "create:shaft"
+      ]
+    },
+    "drum": {
+      "type": "blocks",
+      "blocks": [
+        "faetouched:textile_drum"
+      ]
+    }
+  },
+  "pattern": {
+    "layers": [
+      [
+        "F@F",
+        "FCF"
+      ],
+      [
+        "SDS",
+        "CCC"
+      ]
+    ],
+    "key": {
+      "F": "filler",
+      "C": "frame",
+      "S": "shaft",
+      "D": "drum"
+    }
+  }
+}

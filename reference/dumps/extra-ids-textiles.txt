@@ -19,3 +19,19 @@ faetouched:textile_grade
 faetouched:textile_quality
 faetouched:textile_grain
 faetouched:textile_colour
+# Its machines on Multiblocked2 (mbd2/machines/{scutcher,hackler,textile_drum}.json; the drum is their driven part), and the types their recipes are of (startup_scripts/faetouched_textile_machines.js)
+faetouched:scutcher
+faetouched:hackler
+faetouched:textile_drum
+faetouched:scutcher_run
+faetouched:hackler_run
+# Their recipes, and the tags of what they take and of their frame's fillers (server_scripts/faetouched_textile_machines.js)
+faetouched:scutch_flax
+faetouched:hackle_flax
+faetouched:scutcher_takes
+faetouched:hackler_takes
+faetouched:textile_filler
+# Sounds of their blocks, from the game's own sounds.json (1.21.1, asset index 17)
+minecraft:block.wood.step
+minecraft:block.wood.place
+minecraft:block.wood.fall
