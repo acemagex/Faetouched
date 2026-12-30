@@ -92,7 +92,7 @@ ServerEvents.recipes(e => {
 - **Its picture** is `minecraft/kubejs/assets/faetouched/textures/item/example_alloy.png`; KubeJS makes the model.
 - **IDs:** each recipe gets a `faetouched:` one of its own, and the item a line in `reference/dumps/extra-ids-<system>.txt`. A recipe's ID is in the mod's jar, as the path of its file under `data/<mod>/recipe/`.
 - **In a mixer** the matching recipe with the most ingredients runs, so none may be a part of a bigger one's.
-- **Check:** `node tools/id-check.js --changed --full-ids` and `node tools/kubejs-lint.js`. Without `--full-ids` only an unknown mod fails, not a wrong name within a known one; with it that is a warning, and another mod's recipe ID is among those even when right.
+- **Check:** `node tools/id-check.js --changed` and `node tools/kubejs-lint.js`. An unknown name fails, and so does another mod's recipe ID that no list holds yet: once seen in the jar, it goes into an `extra-ids` file ([ID guard](../../maintainer/knowledge-tools.md)).
 - **Load:** the item and its picture need a restart, the recipes `/reload` ([what needs which](../../guides/testing/dev-loop-and-author-checks.md)).
 
 ## Recipe Hooks

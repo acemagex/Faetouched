@@ -11,7 +11,7 @@ What the knowledge refactor of 2026-12-20 changed or lost in the suite mods' pag
 
 **To answer:** the numbers run through the whole report. "Do all but 12 and 40" is enough, and the questions have letters. Every finding told in full has its proposed line in Appendix B.
 
-**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 63 corrected, 46 restored, 4 asked, and 8 left for good with the reason. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
+**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 63 corrected, 49 restored, 1 still to do (13), and 8 left for good with the reason. What was asked, the author answered the same day. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
 
 ## 1. The pages compared
 
@@ -99,7 +99,7 @@ Most harmful first in each class. Paths leave out the common start: `suite-stint
 
 **12. Five testing pages name the wrong test for a job, or a test that does not exist.** Was: one row per test class. Now: short lists that mix them up, in Knack, Qualia, Stint, Trellis and Lode. Stint's names `RecallTest` and `SetPropsTest`, which do not exist, and Trellis's credits a unit test with checks that only a server run makes.<br>Old: each mod's docs/testing.md. Today: knack :23-25, qualia :23-26, stint :24, trellis :23 and :29, lode :31. **→ Correct; better, name what is covered and let the test's own header say the rest.** **Done: corrected (508 and 509).**
 
-**13. All mods: 414 code files point at design pages that have moved to the archive.** Was: `docs/api-sketch-*.md` lay beside the code. Now: they are in `knowledge/archive/suite-api-sketches/`, and no page under `suite/` says so.<br>Old: suite/*/docs/api-sketch-*.md. Today: comments in heddle (222 files), stint (130), qualia (33), knack (26), lode (2), trellis (1). **→ One line in `suite/AGENTS.md`, not 414 edits.** **Done: asked.**
+**13. All mods: 414 code files point at design pages that have moved to the archive.** Was: `docs/api-sketch-*.md` lay beside the code. Now: they are in `knowledge/archive/suite-api-sketches/`, and no page under `suite/` says so.<br>Old: suite/*/docs/api-sketch-*.md. Today: comments in heddle (222 files), stint (130), qualia (33), knack (26), lode (2), trellis (1). **→ One line in `suite/AGENTS.md`, not 414 edits.** **Done: the author chose to have every comment corrected, in a pull request of its own.**
 
 **14. Instinct: the Leshy's area uses the height map that its design warned against.** Was: the surface is the bare land, "the lowest of that land within 8 blocks", since the game's height map counts trunks and buildings. Now: two pages say "the surface" without saying which, and the code uses the height map. From the code (not tried in the game), a player well under an arch or an overhang is not noticed. *(Not the refactor's doing.)*<br>Old: archive/proposals/state-tree.md:361-367. Today: world/creatures/guardians.md:23; `Life.java:192`. **→ Put back, and an issue for the code.** **Done: left: the author chose real blocks on 2026-12-26, and Instinct is built so.**
 
@@ -133,7 +133,7 @@ More in Appendix A: 41 to 46 in full, 65 to 111 as a table of small ones.
 
 **25. An entity behind a prop must never be saved with the world.** A saved one comes back beside the new one after every restart. Any mod can use this field today, and two comments still point to the lost text.<br>Old: suite-stint.md:326. Today: nowhere (nearest: heddle/docs/scenes-props-and-drawings.md:51). **→ Put back in Heddle's page.** **Done: restored (506).**
 
-**26. A bad client config is blamed on another mod, and no server test shows it.** After one fails, NeoForge loads no later client config, and the crash report names whichever mod reads its own next. The rule "every config gets a first-load test" stands only on Qualia's page, and Cantrip, Helve, Tendon and Stint have configs without one.<br>Old: suite-qualia.md:335. Today: the rule alone: qualia/docs/architecture.md:19. **→ Put back, for all mods.** **Done: restored on Qualia's page (509); the rule for all mods is asked.**
+**26. A bad client config is blamed on another mod, and no server test shows it.** After one fails, NeoForge loads no later client config, and the crash report names whichever mod reads its own next. The rule "every config gets a first-load test" stands only on Qualia's page, and Cantrip, Helve, Tendon and Stint have configs without one.<br>Old: suite-qualia.md:335. Today: the rule alone: qualia/docs/architecture.md:19. **→ Put back, for all mods.** **Done: restored on Qualia's page (509); the rule for all mods stands in `suite/AGENTS.md`, and every settings file has its test.**
 
 **27. Redstone ore uses up a tool's right-click.** It lights up and ends the click. So a knack started there, or the first redstone vein, needs the player to sneak.<br>Old: heddle/docs/api-sketch-0.7.md:1054. Today: nowhere. **→ Put back.** **Done: restored (506).**
 
@@ -151,9 +151,9 @@ More in Appendix A: 41 to 46 in full, 65 to 111 as a table of small ones.
 
 **33. Heddle's test switch: a throwaway world, and off before joining a server.** The test block vanishes from a world opened without the switch, and can come back invisible. A code comment says the testing page tells you, and it no longer does.<br>Old: suite-heddle.md:309; heddle/docs/testing.md:399. Today: nowhere. **→ Put back.** **Done: restored (506).**
 
-**34. Which mods' code may not be copied into the suite.** The suite is MIT. The old plan ruled out copying from EntityJS, Citadel, Epic Fight and Mowzie's Mobs because of their licences. No page states a rule. (I didn't read those licences again.)<br>Old: archive/proposals/ik-mod.md:109, :369. Today: nowhere. **→ Put back in `suite/AGENTS.md`.** **Done: asked.**
+**34. Which mods' code may not be copied into the suite.** The suite is MIT. The old plan ruled out copying from EntityJS, Citadel, Epic Fight and Mowzie's Mobs because of their licences. No page states a rule. (I didn't read those licences again.)<br>Old: archive/proposals/ik-mod.md:109, :369. Today: nowhere. **→ Put back in `suite/AGENTS.md`.** **Done: restored.**
 
-**35. Streams Reflowing's author forbids reading its code.** The general rule lives in a guide, and `hot-paths.js` keeps such jars closed. But the mod's own page doesn't say it is one of them, and it even gives a figure "inferred from bytecode". `jar.js` doesn't check.<br>Old: playbooks/faetouched-fixes.md. Today: the general rule only: guides/reading-mod-jars.md:69. **→ Put back on its page, and ask whether the bytecode figure should go.** **Done: restored (503); asked what to do with the lines that name its inner parts.**
+**35. Streams Reflowing's author forbids reading its code.** The general rule lives in a guide, and `hot-paths.js` keeps such jars closed. But the mod's own page doesn't say it is one of them, and it even gives a figure "inferred from bytecode". `jar.js` doesn't check.<br>Old: playbooks/faetouched-fixes.md. Today: the general rule only: guides/reading-mod-jars.md:69. **→ Put back on its page, and ask whether the bytecode figure should go.** **Done: restored (503); the author keeps the lines that name its inner parts.**
 
 More in Appendix A: 47 to 64 in full, 112 to 121 as a table of small ones.
 
@@ -165,9 +165,9 @@ More in Appendix A: 47 to 64 in full, 112 to 121 as a table of small ones.
 
 **38. Which knack wins when several could act?** The plan: the tool in hand is asked first, so a player's own knack never hides the tool's. Knacks on worn gear, players and tool parts are the next Knack work, and no page has the order. **A.** Tool in hand first (the old plan). **B.** The player's own first. **C.** Decide when it is built.<br>Old: suite-knack.md:58. Today: nowhere. **→ Ask.** **Done: left: the order stands on the roadmap as a proposal until it is built.**
 
-**39. Are knack costs still meant to be high?** You set durability costs "high enough to feel" until tools wear. Haft and Helm's tools now wear. **A.** Keep them as they are. **B.** Set them again in the balance pass.<br>Old: suite-knack.md:106. Today: the number alone: technical/suite-bridges/suite-knack.md:32. **→ Ask.** **Done: asked.**
+**39. Are knack costs still meant to be high?** You set durability costs "high enough to feel" until tools wear. Haft and Helm's tools now wear. **A.** Keep them as they are. **B.** Set them again in the balance pass.<br>Old: suite-knack.md:106. Today: the number alone: technical/suite-bridges/suite-knack.md:32. **→ Ask.** **Done: restored: B, and today's numbers stay until then.**
 
-**40. When may a mod marked "not installed" go into the pack?** The old rule: after it has run in the full pack, in a commit of its own. Today's page says only "until that mark is removed". **A.** The old rule. **B.** When you have tried it. **C.** Both.<br>Old: suite/README.md:55, :105. Today: suite/README.md. **→ Ask.** **Done: asked.**
+**40. When may a mod marked "not installed" go into the pack?** The old rule: after it has run in the full pack, in a commit of its own. Today's page says only "until that mark is removed". **A.** The old rule. **B.** When you have tried it. **C.** Both.<br>Old: suite/README.md:55, :105. Today: suite/README.md. **→ Ask.** **Done: restored: A.**
 
 ### 2d. Rightly gone
 

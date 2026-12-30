@@ -1,0 +1,7 @@
+# Names the dumps do not hold, each seen where its heading says (2026-12-30). tools/id-check.js reads them.
+# Why the game itself touches a block: suite/heddle, api/GameCauses.java
+heddle:game/break
+heddle:game/fluid
+heddle:game/place
+# Only under -Dheddle.test=true: who asks in the test world H19: suite/heddle, action/TestTouchGuard.java
+heddle:test_harvest

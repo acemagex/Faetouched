@@ -4,7 +4,7 @@ summary: Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain b
 kind: decision
 status: active
 supersedes: knowledge/archive/decisions/0002-okf-knowledge-base.md
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - tools/check-knowledge-v2.js
   - tools/gen-knowledge-v2-map.js
@@ -32,6 +32,8 @@ Supersede [ADR 0002](../archive/decisions/0002-okf-knowledge-base.md) with **Kno
 - **Categorized `knowledge/lessons/` + `lessons/archive/`:** Single canonical source for always-loaded core traps (`load: always`), path-scoped domain traps (`covers:`), and retired lessons (`knowledge/lessons/archive/`). `tools/agents-rules.js` auto-generates both `.agents/rules/` and `.claude/rules/` mirrors from it.
 - **Uniform compact frontmatter & `## Sources` footers:** Every live doc uses `title`, `summary` (≤ 165 chars), `kind`, `status` (`active | draft`), `updated`, plus optional `covers:`, `depends_on:`, and `relates_to:`. Citation provenance moves to a compact `## Sources` footer.
 - **Mechanical enforcement (`tools/check-knowledge-v2.js` + `tools/gen-knowledge-v2-map.js`):** Enforces kind-specific byte budgets with zero grandfathered exemptions (`router` ≤ 6 KB, `decision` ≤ 6.5 KB, `spec`/`reference`/`guide`/`proposal` ≤ 16 KB, `lexicon` ≤ 24 KB), mandatory folder `index.md` child coverage, live `covers:` globs, hard `used_by` drift alerts, and single-read routing maps.
+
+- **Small by splitting, not by dropping** (the author's call, 2026-12-30): budgets never cost a warning, a doubt or a call of the author. Decisions may be shortened under the same rule: [rule 6 of the knowledge guide](../AGENTS.md).
 
 ## Consequences
 

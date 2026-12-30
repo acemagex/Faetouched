@@ -30,7 +30,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 | **Cantrip** | Segments 5–7 ([Magic](../magic.md)): real pack Kinds/immunities, the spells' own effects and sounds (the keys are built: `look`), gem veins, once-per-player dungeons, Stint stave carving/tracing, final pack roster (`tools/suite.js staves`), non-staff typed weapon triggers, late-game solo towers. |
 | **Lode (`0.2.3`)** | Remaining pack metal veins beyond tin, Cantrip gem veins, cave-biome host-rock ores (Alex's Caves Abyssal Chasm etc.), and final dowsing rod art. |
 | **Trellis (`0.6.0`)** | Segments 10–12 (`suite/trellis/docs/architecture.md`): switching modes by sneaking and scrolling, author art, final pack species/crossbreeds/loot, 4-plot author play stop. |
-| **Tendon (`0.3.1`)** | Stage 2, pushing off: an arm meets a wall or trunk in passing, on each client alone. Stage 3, reaching and holding: the server says what is reached for, so everyone sees the same. Both wait for the author's word. More of the pack's own creatures beside the Leshy. |
+| **Tendon (`0.3.2`)** | Stage 2, pushing off: an arm meets a wall or trunk in passing, on each client alone. Stage 3, reaching and holding: the server says what is reached for, so everyone sees the same. Both wait for the author's word. More of the pack's own creatures beside the Leshy. |
 
 ## 2. Planned Compatibility & System Mods (Unbuilt)
 
