@@ -95,5 +95,8 @@
   {"id":"mind-guard-hit","watches":["instinct/guard-hit"],"cmd":"instinct test guard-hit","waitFor":"\\[instinct-test\\] guard-hit ok","failOn":"\\[instinct-test\\] guard-hit FAIL","timeoutMin":2},
   {"id":"mind-guard-free","watches":["instinct/guard-told","instinct/guard-free"],"cmd":"instinct test guard-free","waitFor":"\\[instinct-test\\] guard-free ok","failOn":"\\[instinct-test\\] guard-free FAIL","timeoutMin":2},
   {"id":"mind-guard-saved","watches":["instinct/guard-saved"],"cmd":"instinct test guard-saved","waitFor":"\\[instinct-test\\] guard-saved ok","failOn":"\\[instinct-test\\] guard-saved FAIL","timeoutMin":4},
-  {"id":"mind-guard-edge","watches":["instinct/guard-edge"],"cmd":"instinct test guard-edge","waitFor":"\\[instinct-test\\] guard-edge ok","failOn":"\\[instinct-test\\] guard-edge FAIL","timeoutMin":2}
+  {"id":"mind-guard-edge","watches":["instinct/guard-edge"],"cmd":"instinct test guard-edge","waitFor":"\\[instinct-test\\] guard-edge ok","failOn":"\\[instinct-test\\] guard-edge FAIL","timeoutMin":2},
+  {"id":"mind-guard-back","watches":["instinct/guard-back"],"cmd":"instinct test guard-back","waitFor":"\\[instinct-test\\] guard-back ok","failOn":"\\[instinct-test\\] guard-back FAIL","timeoutMin":4},
+  {"id":"mind-guard-copy","watches":["instinct/guard-copy"],"cmd":"instinct test guard-copy","waitFor":"\\[instinct-test\\] guard-copy ok","failOn":"\\[instinct-test\\] guard-copy FAIL","timeoutMin":2},
+  {"id":"mind-guard-spoiled","watches":["instinct/guard-spoiled"],"cmd":"instinct test guard-spoiled","waitFor":"\\[instinct-test\\] guard-spoiled ok","failOn":"\\[instinct-test\\] guard-spoiled FAIL","timeoutMin":3}
 ]

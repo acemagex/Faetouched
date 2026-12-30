@@ -102,25 +102,26 @@ public final class InstinctCommands {
 
     /** Frees the land in which the command is given, for good. */
     private int free(final CommandContext<CommandSourceStack> c) {
-        final Guarded here = Guardians.of(c.getSource().getLevel()).at(c.getSource().getPosition());
+        final Guarded here = Guardians.of(c.getSource().getLevel()).whose(c.getSource().getPosition());
         if (here == null) {
             c.getSource().sendFailure(Component.literal("No guardian's land here: `/instinct guard list` names them"));
             return 0;
         }
-        minds.lock.free(c.getSource().getLevel(), here, "by command");
-        return say(c, "Free for good: " + here.say());
+        final boolean lives = minds.lock.free(c.getSource().getLevel(), here, "by command");
+        return say(c, "Free for good: " + here.say() + (lives ? "" : "; its guardian was not in the world, and is gone with it"));
     }
 
     private int freeAll(final CommandContext<CommandSourceStack> c) {
         final List<Guarded> all = List.copyOf(Guardians.of(c.getSource().getLevel()).all());
-        for (final Guarded g : all) minds.lock.free(c.getSource().getLevel(), g, "by command");
-        say(c, "Free for good: the land of " + all.size() + " in this world");
+        int gone = 0;
+        for (final Guarded g : all) if (!minds.lock.free(c.getSource().getLevel(), g, "by command")) gone++;
+        say(c, "Free for good: the land of " + all.size() + " in this world" + (gone == 0 ? "" : "; " + gone + " of the guardians were not in the world, and are gone with it"));
         return all.size();
     }
 
     private int guardians(final CommandContext<CommandSourceStack> c) {
         final var all = Guardians.of(c.getSource().getLevel()).all();
-        say(c, all.isEmpty() ? "No guardian in this world" : all.stream().map(Guarded::say).collect(Collectors.joining(String.valueOf((char) 10))));
+        say(c, all.isEmpty() ? "No guardian in this world" : all.stream().map(g -> g.say() + ": " + g.is()).collect(Collectors.joining(String.valueOf((char) 10))));
         return all.size();
     }
 

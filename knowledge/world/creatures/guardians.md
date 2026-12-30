@@ -12,7 +12,7 @@ relates_to:
 
 # Territorial Boss Guardians
 
-> **Status ([issue 44](https://github.com/acemagex/Faetouched/issues/44)):** the invariants are the author's calls, and so are the defaults below them (their yes of 2026-12-30). **Built: the lock, its messages and the particle field on the edge, for a creature that a command makes a guardian** ([how it works](../../../suite/instinct/docs/guardians.md)). Not built: coming back with the record as the truth, choosing places. **No guardian appears by itself** until the author has played one set by command and said yes. Every boss and miniboss spec binds to this page.
+> **Status ([issue 44](https://github.com/acemagex/Faetouched/issues/44)):** the invariants are the author's calls, and so are the defaults below them (their yes of 2026-12-30). **Built, for a creature that a command makes a guardian: the lock, its messages, the particle field on the edge, coming back and healing** ([how it works](../../../suite/instinct/docs/guardians.md)). Not built: choosing places. **No guardian appears by itself** until the author has played one set by command and said yes. Every boss and miniboss spec binds to this page.
 
 ## Invariants (Author Calls, 2026-12-17)
 
@@ -69,8 +69,8 @@ Built as below, on Heddle's touch guards and the game's own events; server tests
 - **Home:** Instinct, which needs the area's shape for the guardian's routes. The lock, the messages and the creature all ask that one shape.
 - **Time spent in a place** is kept by the game for each chunk (`getInhabitedTime`).
 - **Graves:** the Gravestone Mod places a grave without asking, and crouching on it returns the items without a player's break. Breaking one by hand would be refused, so the guard lets `gravestone:gravestone` through.
-- **The record of a guardian is to be the truth, not the creature:** never saved with the land, so a crash can't leave two or none. Today the record holds its land, and the creature is still saved with its chunk.
-- **Order of what is left:** the record, coming back and healing; then choosing places, which needs Instinct's judging of the land, with the Leshy as the first guardian.
+- **The record of a guardian is the truth, not the creature,** so a crash can't leave two or none. The game has no way to keep a creature out of its chunk's file, so a copy found there is thrown away.
+- **What is left:** choosing places, which needs Instinct's judging of the land, with the Leshy as the first guardian.
 
 ## Sources
 

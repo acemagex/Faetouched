@@ -120,6 +120,8 @@ public final class Life {
     @Nullable Surface land;
     /** The land it guards, for a guardian: its area is that then, and not what its file says now. */
     @Nullable private Guarded guards;
+    /** When it was last seen to stand well. */
+    private int stoodAt;
     /** Whether it was led out of its area, or came up outside, and has not been inside since: it strolls home, and no floor puts it back while somebody is near enough to see it. */
     private boolean led;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
@@ -237,9 +239,13 @@ public final class Life {
             if (airborne > 0) fell = Math.max(0, top - now.y);
             airborne = 0;
             top = now.y;
-            if ((grown.tree().fresh || grown.tree().area != null) && age % SELDOM == 0 && !kept.loaded && mob.onGround() && crossing == null && rising == null) {
+            if ((grown.tree().fresh || grown.tree().area != null || guards != null) && age % SELDOM == 0 && !kept.loaded && mob.onGround() && crossing == null && rising == null) {
                 final Vec3 well = new Stands(this).on(now, 0.5);
-                if (well != null) kept.stood = well;
+                if (well != null) {
+                    kept.stood = well;
+                    stoodAt = age;
+                    if (guards != null) Guardians.of(level()).stood(guards, well);
+                }
             }
         } else {
             if (airborne++ == 0) fell = 0;
@@ -309,10 +315,17 @@ public final class Life {
     /** It is the guardian of that land from now on, or of none. */
     void guards(@Nullable final Guarded what) {
         guards = what;
+        kept.guardian = what == null ? null : what.guardian;
         if (what == null) return;
+        what.mob = mob;
         kept.home = what.home;
         land = what.land;
         kept.land = land == null ? null : land.heights();
+    }
+
+    /** Whether it has not stood well for so many ticks, of itself: whom it has in its hand or what it crosses comes first. */
+    boolean astray(final int ticks) {
+        return age - stoodAt > ticks && crossing == null && rising == null && grip.who() == null;
     }
 
     /** The land it would guard: its area, by its file, round its home. Null for one that has none. */
@@ -681,6 +694,7 @@ public final class Life {
     void back() {
         kept.life = this;
         kept.rising = null; // it still has that itself, and goes on with it
+        guards(Guardians.of(level()).by(mob.getUUID())); // it may have been freed meanwhile
         last = mob.position();
         top = last.y;
         begin(kept.mind);

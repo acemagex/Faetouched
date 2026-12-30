@@ -57,6 +57,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.jetbrains.annotations.Nullable;
@@ -99,9 +100,11 @@ public final class Lock {
     private final Map<UUID, Integer> heard = new HashMap<>();
     /** What their own games are told, to show its edge. */
     final GuardNet news = new GuardNet();
+    final Keeper keeper;
 
     public Lock(final Minds minds) {
         this.minds = minds;
+        keeper = new Keeper(minds);
     }
 
     private static TagKey<Block> tag(final String name) {
@@ -149,10 +152,20 @@ public final class Lock {
             if (e.getLevel() instanceof ServerLevel level && pushes(level, e)) e.setCanceled(true);
         });
         bus.addListener(EventPriority.HIGHEST, false, LivingIncomingDamageEvent.class, this::onHit);
-        bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> beaten(e.getEntity(), "it was beaten"));
-        // taken out of the world by a command or a script: no lock outlives its guardian
+        bus.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, e -> {
+            final Guarded g = of(e.getEntity());
+            if (g != null) ends((ServerLevel) e.getEntity().level(), g, "it was beaten", true);
+        });
+        // whatever takes it out of the world but its death, it comes back by its record
         bus.addListener(EntityLeaveLevelEvent.class, e -> {
-            if (e.getEntity().getRemovalReason() != null && e.getEntity().getRemovalReason().shouldDestroy()) beaten(e.getEntity(), "it was removed");
+            final Guarded g = of(e.getEntity());
+            if (g != null && g.mob == e.getEntity()) Keeper.left(Guardians.of((ServerLevel) e.getLevel()), g);
+        });
+        bus.addListener(ServerStoppingEvent.class, e -> {
+            for (final ServerLevel level : e.getServer().getAllLevels()) {
+                final Guardians here = Guardians.of(level);
+                if (!here.none()) here.setDirty();
+            }
         });
         bus.addListener(EntityTravelToDimensionEvent.class, e -> {
             if (of(e.getEntity()) != null) e.setCanceled(true);
@@ -319,7 +332,9 @@ public final class Lock {
         final int now = server.getTickCount();
         for (final ServerLevel level : server.getAllLevels()) {
             final Guardians here = Guardians.of(level);
-            if (!here.none()) here.tick(level);
+            if (here.none()) continue;
+            here.tick(level);
+            keeper.tick(level, here, now);
         }
         for (final ServerPlayer p : server.getPlayerList().getPlayers()) {
             final Dig dig = digs.get(p.getUUID());
@@ -376,23 +391,28 @@ public final class Lock {
         here.add(g);
         life.guards(g);
         life.mob.setPersistenceRequired();
+        here.now(life.level());
         return null;
     }
 
-    private void beaten(final Entity who, final String why) {
-        final Guarded g = of(who);
-        if (g != null) free((ServerLevel) who.level(), g, why);
+    /** Its land is free for good, and the creature lives on as any other: false if there is none. */
+    boolean free(final ServerLevel level, final Guarded g, final String why) {
+        return ends(level, g, why, false);
     }
 
     /** Its land is free for good, and whoever is in it is told so. */
-    void free(final ServerLevel level, final Guarded g, final String why) {
-        Guardians.of(level).free(g, why);
-        final Life life = minds.of(level.getEntity(g.guardian));
-        if (life != null) life.guards(null);
-        for (final ServerPlayer p : level.players()) {
-            if (where.get(p.getUUID()) != g) continue;
-            where.remove(p.getUUID());
-            title(p, Component.translatable("instinct.guardian.free"));
-        }
+    private boolean ends(final ServerLevel level, final Guarded g, final String why, final boolean dead) {
+        final Guardians here = Guardians.of(level);
+        here.free(g, why, dead);
+        final boolean there = g.mob != null;
+        if (there) minds.guardsNothing(g.mob);
+        here.now(level);
+        tells(level, g, "instinct.guardian.free");
+        return there || !dead && keeper.frees(level, g);
+    }
+
+    /** Whoever is in its land is told that it is locked no more. */
+    void tells(final ServerLevel level, final Guarded g, final String what) {
+        for (final ServerPlayer p : level.players()) if (where.remove(p.getUUID(), g)) title(p, Component.translatable(what));
     }
 }
