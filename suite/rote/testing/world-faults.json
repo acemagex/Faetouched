@@ -1,0 +1,65 @@
+{
+  "commands": "world.json",
+  "jvmProps": [
+    "rote.test=true",
+    "stint.test=true"
+  ],
+  "faults": [
+    {
+      "name": "what goes into the chest stays in its hands too",
+      "key": "rote/nothing-lost-or-doubled",
+      "row": "rote-works",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java",
+      "from": "            has.set(i, ItemHandlerHelper.insertItemStacked(chest, has.get(i), false));\n            all &= has.get(i).isEmpty();",
+      "to": "            ItemHandlerHelper.insertItemStacked(chest, has.get(i), false);\n            all &= has.get(i).isEmpty();"
+    },
+    {
+      "name": "a piece with no room is lost",
+      "key": "rote/waits-for-room",
+      "row": "rote-full",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java",
+      "from": "            has.set(i, ItemHandlerHelper.insertItemStacked(chest, has.get(i), false));\n            all &= has.get(i).isEmpty();",
+      "to": "            ItemHandlerHelper.insertItemStacked(chest, has.get(i), false);\n            has.set(i, ItemStack.EMPTY);"
+    },
+    {
+      "name": "it works with no fire",
+      "key": "rote/stands-still-when-cold",
+      "row": "rote-cold",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java",
+      "from": "        if (warmth <= 0 && !warm(level)) {\n            rest();",
+      "to": "        if (warmth <= -1000 && !warm(level)) {\n            rest();"
+    },
+    {
+      "name": "it keeps what it held when another goes on",
+      "key": "rote/lets-others-go-on",
+      "row": "rote-taken-over",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java",
+      "from": "        wrong(b.why());\n        pay(level);",
+      "to": "        wrong(b.why());\n        takeAll();"
+    },
+    {
+      "name": "what it held is not saved with it",
+      "key": "rote/goes-on-after-its-land",
+      "row": "rote-goes-on",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java",
+      "from": "        for (final ItemStack s : hands()) has.add(s.save(registries));\n",
+      "to": ""
+    },
+    {
+      "name": "the piece it had begun is not saved with it",
+      "key": "rote/goes-on-after-its-land",
+      "row": "rote-goes-on",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java",
+      "from": "        if (station != null) out.put(\"station\", NbtUtils.writeBlockPos(station));\n",
+      "to": ""
+    },
+    {
+      "name": "what it held is gone with it",
+      "key": "rote/drops-what-it-has",
+      "row": "rote-killed",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java",
+      "from": "        final List<ItemStack> out = new ArrayList<>(held);\n        held.clear();\n        if",
+      "to": "        final List<ItemStack> out = new ArrayList<>();\n        held.clear();\n        if"
+    }
+  ]
+}

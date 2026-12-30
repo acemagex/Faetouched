@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "rote:block/hearth"
+    },
+    "lit=true": {
+      "model": "rote:block/hearth_lit"
+    }
+  }
+}

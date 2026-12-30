@@ -1,0 +1,10 @@
+[
+  { "id": "rote-charm", "watches": ["rote/remembers-the-last-piece"], "cmd": "rote test row charm", "waitFor": "\\[rote-test\\] charm ok", "failOn": "\\[rote-test\\] charm FAIL", "timeoutMin": 2 },
+  { "id": "rote-works", "watches": ["rote/made-again-as-taught", "rote/nothing-lost-or-doubled"], "cmd": "rote test row works", "waitFor": "\\[rote-test\\] works ok", "failOn": "\\[rote-test\\] works FAIL", "timeoutMin": 2 },
+  { "id": "rote-full", "watches": ["rote/waits-for-room"], "cmd": "rote test row full", "waitFor": "\\[rote-test\\] full ok", "failOn": "\\[rote-test\\] full FAIL", "timeoutMin": 2 },
+  { "id": "rote-cold", "watches": ["rote/stands-still-when-cold"], "cmd": "rote test row cold", "waitFor": "\\[rote-test\\] cold ok", "failOn": "\\[rote-test\\] cold FAIL", "timeoutMin": 2 },
+  { "id": "rote-taken-over", "watches": ["rote/lets-others-go-on"], "cmd": "rote test row taken-over", "waitFor": "\\[rote-test\\] taken-over ok", "failOn": "\\[rote-test\\] taken-over FAIL", "timeoutMin": 2 },
+  { "id": "rote-goes-on", "watches": ["rote/goes-on-after-its-land"], "cmd": "rote test row goes-on", "waitFor": "\\[rote-test\\] goes-on ok", "failOn": "\\[rote-test\\] goes-on FAIL", "timeoutMin": 2 },
+  { "id": "rote-killed", "watches": ["rote/drops-what-it-has"], "cmd": "rote test row killed", "waitFor": "\\[rote-test\\] killed ok", "failOn": "\\[rote-test\\] killed FAIL", "timeoutMin": 2 },
+  { "id": "rote-stale", "watches": ["rote/refuses-what-changed"], "cmd": "rote test row stale", "waitFor": "\\[rote-test\\] stale ok", "failOn": "\\[rote-test\\] stale FAIL", "timeoutMin": 2 }
+]

@@ -18,7 +18,7 @@ relates_to:
 
 A player wears a curio and makes one good piece at a station. A golem kindled from a hearth beside that station is given the recording, and makes the same piece again and again: the same movements, at the same pace, with the same result. It takes its materials from a chest and lays its work there. Anyone near sees it work ([issue 54](https://github.com/acemagex/Faetouched/issues/54)).
 
-**What stands so far:** recording and replaying (Stint 0.25.0) and the worker that is no player (Heddle 0.32.0). The curio, the hearth and the golem's own look are designed here and not built. Nothing of it is switched on for play.
+**What stands so far:** recording and replaying (Stint 0.25.0) and the worker that is no player (Heddle 0.32.0). The charm, the recording, the hearth and a golem with a placeholder body work at one station ([Rote](../../../suite/rote/docs/index.md), a working name). Nothing of it is in the game.
 
 ## Settled by the Author
 
@@ -61,7 +61,7 @@ A new step type says how its acts are kept, or a stint with that step can't be r
 
 ## Items In and Out
 
-The golem works for one chest within its reach. In one tick it takes exactly what the recording used, the station takes that from the golem's hands, and anything left goes back. So at every moment each item is in one place that is saved: the chest, the station's stint, or the golem's hands.
+The golem works for one chest within its reach. In one tick it takes exactly what the recording used, and each step takes its part from the golem's hands as it begins. So at every moment each item is in one place that is saved: the chest, the station's stint, or the golem's hands.
 
 | What happens | What becomes of the items |
 |---|---|
@@ -69,7 +69,7 @@ The golem works for one chest within its reach. In one tick it takes exactly wha
 | The station is taken, or a stint already lies there | Nothing is taken. It waits |
 | The chest is full when the piece is done | The piece stays in the golem's hands, saved with it, and it begins nothing new |
 | The golem is killed | What is in its hands drops. The work at the station stays, and anyone may finish it |
-| The server stops half-way | The stint and how far it is played are saved together, and it goes on at the next act |
+| The server stops half-way | The stint, how far it is played and the golem's hands are saved, and it goes on at the next act. After a crash they may be of different moments |
 | Another player works on the piece | The golem lets go. The piece is theirs |
 | The station is broken | As for a player: what was laid in drops there |
 | The chunk unloads | Everything stands still, and goes on later |

@@ -336,6 +336,16 @@ Become a sixteenth as large and big again, and change how a small body moves whi
 | `/dwindle look [<player>]` | What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size. | op 2 |
 | `/dwindle test row <name>` | Runs one of Dwindle's server test rows. | test switch: heddle, op 2 |
 
+## Rote: golems
+
+Make a piece by hand while you wear the charm, and a golem makes it again, just as well. Not in the game yet.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/rote setup` | A fletching table two blocks ahead, a chest with the parts of arrows and a hearth beside where a golem would stand, and in your pack all that it takes. | op 2 |
+| `/rote look` | What the nearest golem says, how many acts of its piece it has played, and what it holds. | op 2 |
+| `/rote test row <name>` | Runs one of Rote's server test rows. | test switch: heddle, op 2 |
+
 ## Make a spell's effect
 
 Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood.

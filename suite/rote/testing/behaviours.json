@@ -1,0 +1,49 @@
+{
+  "behaviours": [
+    {
+      "name": "remembers-the-last-piece",
+      "says": "the charm remembers its wearer's last finished piece, and a blank keeps it once",
+      "file": "rote/src/main/java/dev/acemagex/rote/recording/CharmItem.java"
+    },
+    {
+      "name": "made-again-as-taught",
+      "says": "a golem makes the piece again act for act, as fast and with the same scores, and no other stand-in may",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java"
+    },
+    {
+      "name": "nothing-lost-or-doubled",
+      "says": "at the end of every tick each item is in the chest, in the stint, in its hands or on the ground, once",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java"
+    },
+    {
+      "name": "waits-for-room",
+      "says": "with no room in the chest it holds the piece and begins no other",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java"
+    },
+    {
+      "name": "stands-still-when-cold",
+      "says": "with its hearth out it stops, and goes on at the next act once there is fuel",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java"
+    },
+    {
+      "name": "lets-others-go-on",
+      "says": "a piece that somebody else went on with is theirs, and it puts back what it held",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java"
+    },
+    {
+      "name": "goes-on-after-its-land",
+      "says": "saved half-way and loaded again it plays each act once",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java"
+    },
+    {
+      "name": "drops-what-it-has",
+      "says": "killed, it drops its body, its recording and what it held",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Golem.java"
+    },
+    {
+      "name": "refuses-what-changed",
+      "says": "for a craft that changed since, or a recording that is gone, nothing is taken",
+      "file": "rote/src/main/java/dev/acemagex/rote/golem/Work.java"
+    }
+  ]
+}

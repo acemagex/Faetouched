@@ -49,6 +49,7 @@
     "nock": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/command/NockCommands.java"] },
     "nockc": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/client/NockClient.java"] },
     "dwindle": { "src": ["suite/dwindle/src/main/java/dev/acemagex/dwindle/command/DwindleCommands.java"] },
+    "rote": { "src": ["suite/rote/src/main/java/dev/acemagex/rote/command/RoteCommands.java"] },
     "pollard": { "src": ["suite/pollard/src/main/java/dev/acemagex/pollard/command/PollardCommands.java"] },
     "cotter": { "src": ["suite/cotter/src/main/java/dev/acemagex/cotter/test/Rows.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
@@ -394,6 +395,16 @@
         { "cmd": "/dwindle try all back", "does": "Every number as shipped.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle look [<player>]", "does": "What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/dwindle test row <name>", "does": "Runs one of Dwindle's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "heddle" }
+      ]
+    },
+    {
+      "id": "rote",
+      "title": "Rote: golems",
+      "blurb": "Make a piece by hand while you wear the charm, and a golem makes it again, just as well. Not in the game yet.",
+      "commands": [
+        { "cmd": "/rote setup", "does": "A fletching table two blocks ahead, a chest with the parts of arrows and a hearth beside where a golem would stand, and in your pack all that it takes.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/rote look", "does": "What the nearest golem says, how many acts of its piece it has played, and what it holds.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/rote test row <name>", "does": "Runs one of Rote's server test rows.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" }
       ]
     },
     {

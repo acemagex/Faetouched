@@ -1,0 +1,26 @@
+// Rote: requires Heddle and Stint, and may name only their api packages (tools/suite.js check enforces it on the built classes).
+// Shared settings are in suite/build.gradle; this file holds only what is Rote's own.
+
+// Plain Java tests (no game): run by every build. They get the mod's own classpath.
+configurations {
+    testCompileClasspath.extendsFrom compileClasspath
+    testRuntimeClasspath.extendsFrom runtimeClasspath
+}
+
+dependencies {
+    implementation project(':heddle')
+    implementation project(':stint')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    // the tests run in build/test-run, not here
+    systemProperty 'rote.sources', file('src/main/java').absolutePath
+    systemProperty 'rote.assets', file('src/main/resources/assets/rote').absolutePath
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}
