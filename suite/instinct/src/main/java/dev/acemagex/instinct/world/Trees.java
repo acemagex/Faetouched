@@ -178,6 +178,8 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
 
     /** Puts these files' trees in place of those that run. Gives every fault found, as it was logged. */
     public List<String> take(final Map<ResourceLocation, String> files) {
+        final Changes turned = changes;
+        tune(Changes.NONE); // what is refused now goes on by what its file said, not by what somebody tried
         final Map<ResourceLocation, Grown> grown = new LinkedHashMap<>();
         final Map<ResourceLocation, Grown> creatures = new LinkedHashMap<>();
         final List<String> told = new ArrayList<>();
@@ -215,7 +217,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         groups(files, told);
         haunts(files, told);
         LOG.info("Instinct: {} tree(s), {} group(s) and {} guardian file(s) loaded, {} refused", grown.size(), groupFiles.size(), haunts.size(), told.size());
-        again(files);
+        again(files, turned);
         after.run();
         return told;
     }
@@ -276,8 +278,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     }
 
     /** Other files, and what was turned holds over them too, where it still can. */
-    private void again(final Map<ResourceLocation, String> files) {
-        final Changes before = changes;
+    private void again(final Map<ResourceLocation, String> files, final Changes before) {
         base = files;
         changes = Changes.NONE;
         Changes all = changes;

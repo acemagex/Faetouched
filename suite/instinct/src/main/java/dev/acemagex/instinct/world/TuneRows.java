@@ -167,6 +167,7 @@ final class TuneRows {
             turn(plot.players.get(0).player, SEES, 21);
             turn(plot.players.get(0).player, pack, most, 100);
             Rows.check(minds.trees.changes().all().isEmpty(), () -> "a number of a refused file was taken");
+            Rows.check(minds.trees.of(EntityType.HUSK).text().equals(were.get(FILE)), () -> "its file is refused, and it goes on by a number that was only tried");
             for (final EntityType<?> t : List.of(EntityType.OCELOT, EntityType.HUSK)) Rows.check(!minds.tuner.desk(minds.trees.of(t)).dials().isEmpty(), () -> "nothing is shown of " + t);
         });
         s.when("", 1, () -> true, () -> {
