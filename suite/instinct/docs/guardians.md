@@ -8,6 +8,9 @@ covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Lock.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Guarded.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Guardians.java
+  - suite/instinct/src/main/java/dev/acemagex/instinct/world/GuardNet.java
+  - suite/instinct/src/main/java/dev/acemagex/instinct/client/Edge.java
+  - suite/instinct/src/main/java/dev/acemagex/instinct/way/Rim.java
 depends_on:
   - suite/instinct/docs/area.md
 relates_to:
@@ -25,6 +28,7 @@ While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and
 | `/instinct guard free` | frees the land in which it is given, for good. The creature lives on as before |
 | `/instinct guard free all` | the same for all of this world |
 | `/instinct guard list` | every guardian of this world, and where |
+| `/instinct guard edge`, for everybody | what your own game knows of guarded land near you, how far its edge is, and how many motes it showed in the last five seconds |
 
 ## What is refused
 
@@ -60,6 +64,16 @@ All of it is a placeholder: sound, spark and words.
 - **A refusal:** a short sound, a spark at the place, and words above the hotbar, for that player alone, and at most four sounds in a second. One who digs at a block that takes long is told after a third of a second, not when it would break.
 - **The end:** whoever is in the land as its guardian dies reads that it is free.
 
+## Its edge
+
+A sparse field of motes that come and go on the sphere, in the part of it within 24 blocks of the player's eye: thick beside them, about one on eight blocks, and thinner with distance, to none. It is seen from inside and from outside.
+
+- **Only where the sphere is the edge:** none beneath the floor, and none where a block stands, so nothing shows inside rock.
+- **The server tells a player's game the shape once,** as they come within 64 blocks of the edge: the numbers of the area and the heights of its land, about 2 KB for the Leshy's. It tells it again when the last of the land is read, and once more when they are far off or the land is free. The game does the rest by itself.
+- **What a mote looks like** is one of [Heddle's effect files](../../heddle/docs/effect-files.md), `instinct:guardian/edge`, a placeholder. A pack puts its own at `assets/instinct/heddle_effects/guardian/edge.json`; a layer of it may be a Photon effect.
+- **Why the places are not Photon's:** it scatters over a whole sphere and asks no block. Of a radius of 48, 94 of 100 motes would lie too far off to be seen, and half of the rest in the ground. So Instinct picks the places, and only the look is an effect.
+- The game's Particles setting makes it half as many, or a fifth.
+
 ## The record
 
 What is guarded is saved with the world, in `data/instinct_guardians.dat` of its dimension, not with the creature: which one, of what kind, its home, the numbers of its area as they were then, and [its surface](area.md#the-surface). The creature takes its area from there, so the two can't differ. A later change of its file changes nothing for one that is a guardian already.
@@ -73,7 +87,8 @@ What is guarded is saved with the world, in `data/instinct_guardians.dat` of its
 - **A block that is asked for** costs one look into a map by its chunk. Only in a chunk that some area reaches is the shape asked.
 - **Each player** is looked for every five ticks, by the same map.
 - **A piston** near an area has its blocks counted once more.
+- **The edge** costs a player's game one distance a tick while they are far from it. Beside it, about five places a tick are tried and at most some 70 motes are there at once, for a radius of 200 as for one of 16: it looks only at the part near by.
 
 ## Tests
 
-On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death) and `guard-saved` (its file, and coming back with its chunk). What a player sees and hears was not looked at in a game yet.
+On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death), `guard-saved` (its file, and coming back with its chunk) and `guard-edge` (a player's game has the same shape as the server). Without the game: `RimTest` (where the motes are, and how many). What a player sees and hears was not looked at in a game yet.
