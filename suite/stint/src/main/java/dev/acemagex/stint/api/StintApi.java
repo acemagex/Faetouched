@@ -24,6 +24,11 @@ public final class StintApi {
         return get().workpieces();
     }
 
+    /** Stints recorded and played again (since 0.25.0). */
+    public static Recordings recordings() {
+        return get().recordings();
+    }
+
     /** Stint's own, once. */
     public static synchronized void install(final Services impl) {
         if (services != null) throw new IllegalStateException("StintApi is installed once, by Stint");
@@ -43,5 +48,8 @@ public final class StintApi {
 
         /** Since 0.7.0. */
         Workpieces workpieces();
+
+        /** Since 0.25.0. */
+        Recordings recordings();
     }
 }

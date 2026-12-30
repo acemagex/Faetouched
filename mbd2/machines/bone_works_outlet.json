@@ -1,0 +1,35 @@
+{
+  "kind": "machine",
+  "name": "bone_works_outlet",
+  "comment": "The outlet of the first factory (bone_works.json). Ground charges go in on any side, the product comes out on any side. Its front is only for the look.",
+  "gate": "local/first-factory.json",
+  "definition": {
+    "id": "faetouched:bone_works_outlet",
+    "blockProperties": { "rotationState": "NON_Y_AXIS" },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "children": [],
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/dropper" } } }
+      }
+    },
+    "machineSettings": {
+      "hasUI": false,
+      "dropMachineItem": true,
+      "traitDefinitions": [
+        {
+          "type": "item_slot", "name": "ground", "slotSize": 1, "slotLimit": 4, "recipeHandlerIO": "IN", "guiIO": "BOTH",
+          "capabilityIO": { "internal": "BOTH", "frontIO": "IN", "backIO": "IN", "leftIO": "IN", "rightIO": "IN", "topIO": "IN", "bottomIO": "IN" },
+          "itemFilterSettings": { "_enable": true, "isWhitelist": true, "filterTags": ["faetouched:bone_works/ground"] }
+        },
+        {
+          "type": "item_slot", "name": "product", "slotSize": 4, "recipeHandlerIO": "OUT", "guiIO": "BOTH",
+          "capabilityIO": { "internal": "BOTH", "frontIO": "OUT", "backIO": "OUT", "leftIO": "OUT", "rightIO": "OUT", "topIO": "OUT", "bottomIO": "OUT" },
+          "itemFilterSettings": { "_enable": true, "isWhitelist": true, "filterTags": ["faetouched:bone_works/product"] }
+        }
+      ]
+    },
+    "recipeLogicSettings": { "_enable": false },
+    "partSettings": { "_enable": true, "canShare": false }
+  }
+}

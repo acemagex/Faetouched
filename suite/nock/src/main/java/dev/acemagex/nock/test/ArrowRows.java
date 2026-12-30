@@ -1,5 +1,7 @@
 package dev.acemagex.nock.test;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.Codec;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickEvent;
@@ -9,6 +11,7 @@ import dev.acemagex.heddle.api.PickSample;
 import dev.acemagex.heddle.api.TargetId;
 import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.Touched;
+import dev.acemagex.heddle.api.Worker;
 import dev.acemagex.nock.arrow.ArrowPicks;
 import dev.acemagex.nock.arrow.Arrows;
 import dev.acemagex.nock.arrow.Fittings;
@@ -17,13 +20,17 @@ import dev.acemagex.nock.arrow.Made;
 import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Flight;
-import dev.acemagex.nock.rules.Truing;
 import dev.acemagex.nock.rules.Truing.Off;
 import dev.acemagex.nock.rules.Truing.Part;
+import dev.acemagex.nock.rules.Truing;
 import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.Recordings;
 import dev.acemagex.stint.api.StintApi;
+import dev.acemagex.stint.api.StintRecording;
+import dev.acemagex.stint.api.StintReplay;
 import dev.acemagex.stint.api.StintStart;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +42,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -66,6 +74,7 @@ final class ArrowRows {
         rows.put("fletch-late", ArrowRows::late);
         rows.put("fletch-goes-on", ArrowRows::goesOn);
         rows.put("fletch-guards", ArrowRows::guards);
+        rows.put("fletch-again", ArrowRows::again);
         rows.put("arrow-flies", ArrowRows::flies);
         rows.put("arrow-lasts", ArrowRows::lasts);
         rows.put("arrow-dispensed", ArrowRows::dispensed);
@@ -295,6 +304,78 @@ final class ArrowRows {
                 });
             });
         });
+    }
+
+    // ---- made again -------------------------------------------------------------------------------------------------
+
+    private static boolean recording;
+    private static StintRecording recorded;
+    private static final String TEACHER = "nock-teacher";
+
+    /** How true the arrow over the table is, and the taps it has had: nothing once the sheaf is done. */
+    private static Map<String, Double> state(final Scene s) {
+        return record(s).map(r -> r.steps().get(0).numbers()).orElse(Map.of());
+    }
+
+    /**
+     * A sheaf tapped as it comes, by the arrow that luck glued, and then made again by a worker: at each tick its arrow is as the first one was, and the
+     * arrows are the same. The first score would not show another luck, since parts are glued off by whole pixels; the ones after a tap do.
+     */
+    private static void again(final Scene s) {
+        table(s);
+        if (!recording) {
+            recording = true;
+            StintApi.recordings().record(p -> p.getGameProfile().getName().equals(TEACHER), (p, r) -> recorded = r);
+        }
+        recorded = null;
+        final FakePlayer p = fletcher(s, TEACHER);
+        s.check(touch(s, p) instanceof StintStart.Begun, "a touch begins a sheaf");
+        s.later(1, () -> taught(s, p, 1, new ArrayList<>(List.of(state(s)))));
+    }
+
+    private static void taught(final Scene s, final FakePlayer p, final int tick, final List<Map<String, Double>> seen) {
+        if (tick % 3 == 0) tap(s, p, Part.values()[tick / 3 % 3]);
+        seen.add(state(s));
+        if (record(s).isPresent()) {
+            s.check(tick < 200, "the glue is set after twelve taps: " + state(s));
+            s.later(1, () -> taught(s, p, tick + 1, seen));
+            return;
+        }
+        s.check(recorded != null, "the sheaf was recorded");
+        s.check(recorded.ticks() == tick, "it holds " + recorded.ticks() + " ticks, and took " + tick);
+        final String used = recorded.used().stream().map(u -> u.count() + " " + u.item()).sorted().toList().toString();
+        s.check(used.equals("[1 minecraft:feather, 1 minecraft:flint, 1 minecraft:stick]"), "it says what it used: " + used);
+        final Made first = carried(p);
+        s.check(first != null, "the arrows are in the pack");
+        final Codec<StintRecording> codec = StintApi.recordings().codec();
+        final StintRecording kept = codec.encodeStart(NbtOps.INSTANCE, recorded).flatMap(t -> codec.parse(NbtOps.INSTANCE, t)).getOrThrow();
+        final Worker w = new Worker(s.level, new GameProfile(UUID.nameUUIDFromBytes("nock-worker".getBytes(StandardCharsets.UTF_8)), "nock-worker"));
+        w.moveTo(s.at.getX() + 0.5, s.at.getY(), s.at.getZ() + 2.5, 180, 0);
+        final List<Item> parts = List.of(Items.FLINT, Items.STICK, Items.FEATHER);
+        for (int i = 0; i < 2; i++) w.getInventory().setItem(9 + i, new ItemStack(parts.get(i), 2));
+        final UUID id = UUID.randomUUID();
+        final Recordings.Begun lacking = StintApi.recordings().begin(w, id, kept, s.at);
+        s.check(lacking.replay().isEmpty() && record(s).isEmpty() && count(w, Items.FLINT) == 2 && count(w, Items.STICK) == 2, "with no feather nothing begins and nothing is taken: " + lacking.why());
+        w.getInventory().setItem(11, new ItemStack(Items.FEATHER, 2));
+        final Recordings.Begun b = StintApi.recordings().begin(w, id, kept, s.at);
+        s.check(b.replay().isPresent(), "the worker begins: " + b.why());
+        playedAgain(s, w, first, b.replay().orElseThrow(), new ArrayList<>(), seen);
+    }
+
+    private static void playedAgain(final Scene s, final Worker w, final Made first, final StintReplay replay, final List<Map<String, Double>> seen, final List<Map<String, Double>> taught) {
+        replay.tick();
+        seen.add(state(s));
+        final int i = seen.size() - 1;
+        s.check(i < taught.size() && seen.get(i).equals(taught.get(i)), "at tick " + i + " its arrow is as the first one was: " + seen.get(i) + ", " + (i < taught.size() ? taught.get(i) : "over"));
+        if (!replay.over()) {
+            s.later(1, () -> playedAgain(s, w, first, replay, seen, taught));
+            return;
+        }
+        s.check(replay.stopped().isEmpty() && seen.size() == taught.size(), "it comes to its end as the first did: " + replay.stopped());
+        s.check(count(w, Arrows.ARROW.get()) == 4 && first.equals(carried(w)), "four of the same arrows: " + carried(w) + ", " + first);
+        s.check(count(w, Items.FLINT) == 1 && count(w, Items.STICK) == 1 && count(w, Items.FEATHER) == 1, "one of each part is used");
+        w.dismiss();
+        s.ok("in " + (taught.size() - 1) + " ticks, " + first);
     }
 
     // ---- shooting ---------------------------------------------------------------------------------------------------

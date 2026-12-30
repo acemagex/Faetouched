@@ -425,6 +425,8 @@ const VARIANTS = [
   ['TOGGLE_NO_ENABLE', 'a filter with fields but no _enable', { 'test_machine.json': cm(d => { delete fluid(d).fluidFilterSettings._enable; }) }],
   ['TRAIT_NAME_DUPLICATE', 'two unnamed traits of one type share the default name', { 'test_single.json': sm(d => { d.machineSettings.traitDefinitions = [{ type: 'fluid_tank' }, { type: 'fluid_tank' }]; }) }],
   ['CM_ROTATION_TRAIT', '!create_rotation twice', { 'test_machine.json': cm(d => { d.machineSettings.traitDefinitions.push({ type: '!create_rotation', name: 'r2' }); }) }],
+  ['SPEC_SHAPE', 'a schematic that is no switch', mb(s => { s.schematic = 'yes'; })],
+  ['SCHEMATIC_BLOCK', 'a schematic of a fluid', mb(s => { s.schematic = true; s.predicates.casing = { type: 'fluids', fluids: ['minecraft:water'] }; })],
   ['FORBIDDEN_KEY', 'proxyControllerCapabilities', { 'test_machine.json': cm(d => { d.proxyControllerCapabilities = []; }) }],
 ];
 
@@ -597,6 +599,36 @@ test('multiblock: a hollow drawn with air makes the same roof legal, and a count
   spec.pattern.repeats[1] = [2, 2];
   r = check(spec);
   assert.ok(!r.warnings.some(w => w.includes('is counted')), 'a fixed height tries no extra repeat');
+});
+
+test('schematic: the frame as drawn, facing north, without the slots a tag fills, for the player and the server alike', () => {
+  const spec = minimalMb();
+  spec.schematic = true;
+  spec.predicates.slot = { type: 'tags', tags: ['minecraft:planks'] };
+  spec.pattern.key.F = 'slot';
+  spec.pattern.layers = [['S@.', 'SFP'], ['S S', 'P.S']];
+  const root = caseRoot('schematic', { 'test_multi.json': spec });
+  const r = run(root, []);
+  assert.strictEqual(r.code, 0, r.out.join('\n'));
+  const dir = path.join(root, 'minecraft', 'schematics');
+  const bytes = fs.readFileSync(path.join(dir, 'test_multi.nbt'));
+  assert.ok(bytes.equals(fs.readFileSync(path.join(dir, 'uploaded', 'faetouched', 'test_multi.nbt'))));
+  const s = g.toPlain(g.decode(zlib.gunzipSync(bytes)).node);
+  assert.deepStrictEqual(s.size, [3, 2, 2]);
+  const at = Object.fromEntries(s.blocks.map(b => [b.pos.join(), s.palette[b.state]]));
+  const S = { Name: 'minecraft:stone' };
+  const P = { Name: 'minecraft:barrel', Properties: { facing: 'up' } };
+  assert.deepStrictEqual(at, {
+    '0,0,0': S, '1,0,0': { Name: 'faetouched:test_multi', Properties: { facing: 'north' } }, '0,0,1': S, '2,0,1': P,
+    '0,1,0': S, '2,1,0': S, '0,1,1': P, '2,1,1': S,
+  });
+});
+
+test('ids: a block and a block tag listed in an extra-ids file of a system of its own count', () => {
+  const root = caseRoot('own-list', {});
+  write(path.join(root, 'reference', 'dumps', 'extra-ids-thing.txt'), '# a comment\nfaetouched:thing\n');
+  const ids = g.loadIds(root);
+  assert.ok(ids.blocks.has('faetouched:thing') && ids.blockTags.has('faetouched:thing'));
 });
 
 test('multiblock: --check reports a changed predicate file, which would change the structure unseen', () => {
