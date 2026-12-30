@@ -247,6 +247,8 @@
 
 - [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
 
+- [Dwindle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-dwindle.md): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size.
+
 - [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the...
 
 - [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.31.0), linking its canonical standalone docs under suite/heddle/docs/.
@@ -289,7 +291,7 @@
 
 - [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.2.1): grades through Create's machines, and gas from open ends of its pipes.
 
-- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.2.0): a tiny player's body, their way in and back, and what they can't do or harm.
+- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.3.0): a tiny player's body, flying and climbing, their way in and back, what they can't do or harm.
 
 - [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.2): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
@@ -323,7 +325,7 @@
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.
 
-- [Faetouched Fixes](fixes/docs/index.md): Router and status matrix for Faetouched Fixes (1.33.0): 32 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.34.0): 34 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 

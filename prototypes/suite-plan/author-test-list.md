@@ -170,7 +170,19 @@ In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:dr
 5. Have a creature chase you, a Leshy too (`/leshy spawn`), and drink as it comes: it loses you, and doesn't grab you. Strike it: it doesn't care, and is unhurt.
 6. Press **Home** anywhere, also in a covered hole: you are big, in no block.
 
-Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn. The chat then still says "where there last was some".
+Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn.
+
+### ZZ. Tiny on wings and up walls (Dwindle 0.3.0, Faetouched Fixes 1.34.0)
+
+In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`. All you do as a tiny player should feel like the same thing, only slower and smaller.
+
+1. Drink, and jump off a roof with the wings on: you fly. Press **Home** in the middle of it: you are big, where you were, and fly on. The same with the hang glider.
+2. Drink again. Walk into a tree's bark, a cobblestone wall and a curtain: you climb them. Sneak: you hold on. Planks and a stripped log give no hold.
+3. Beside a smooth wall: jump, cling with the wall jump's key and leap off. Then jump twice in the air.
+4. In creative, fly about tiny.
+5. Choose the speeds: `/dwindle try glide 0.35`, and the same with `fly`, `climb`, `jump`. `/dwindle try all back` is as shipped.
+
+Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 
 ### YY. The land of a guardian (Instinct 0.30.0)
 

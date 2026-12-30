@@ -3,7 +3,7 @@ title: "Faetouched Fixes Architecture & Gate Rules"
 summary: "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java
   - fixes/src/main/java/net/faetouched/fixes/core/**
@@ -48,6 +48,17 @@ At startup, the plugin logs `Fix <id> armed` or `Fix <id> skipped (<reason>)` fo
 ## Mixin-Free Fixes (`Fixes.WITHOUT_MIXINS`)
 
 Fixes that transform Mixin's own output rather than injecting into a single target class (currently `mixin_signature_repair`) declare `List.of()` for mixins and register in `Fixes.WITHOUT_MIXINS` (enforced by `FixesListTest`). `FixesMixinPlugin.onLoad` attaches an `IExtension` directly to Mixin's transformer `Extensions` while Mixin selects configs — before Mixin chooses active extensions — so `postApply` executes **after** Mixin writes merged generic signatures (`TargetClassContext.applyMixins`: apply → `applySignature` → extensions).
+
+## Changing What Another Mod's Mixin Brought In (`MergedMethod`)
+
+A mod's `@Inject` ends up in the game's class under a name that Mixin makes up at every start (`handler$zjd000$aileron$postTick`). A pattern as `method` never finds it, whatever it says: a selector that may match several methods passes over all that a mixin brought in, and the game stops at the start. Our own selector names the mixin and its method:
+
+```java
+@Mixin(value = Player.class, priority = 1500) // later than the other mod's, usually 1000
+@ModifyExpressionValue(method = "@Faetouched:Merged(com.lodestar.aileron.mixin.PlayerEntityMixin postTick)", at = ...)
+```
+
+`FixesMixinPlugin.onLoad` registers it. It knows the method by the mark that Mixin leaves on it (`MixinMerged`), so another mod's method of the same name is no danger.
 
 ## Replacing Another Mod's Mixins (`MixinRemoval`)
 

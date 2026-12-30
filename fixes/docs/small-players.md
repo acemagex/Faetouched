@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes: Small Players"
-summary: "Shaders and swimming for small players, and six fixes that keep jumps, ladders, flying and building tools from them. All ask for the size alone."
+summary: "Shaders, swimming, wall jumps, wings, gliders and jetpacks for small players, and two building tools kept from them. All ask the game alone."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/iris/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/iris/**
@@ -11,7 +11,8 @@ covers:
   - fixes/src/main/java/net/faetouched/fixes/mixin/amendments/**
   - fixes/src/main/java/net/faetouched/fixes/fix/small/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/walljump/**
-  - fixes/src/main/java/net/faetouched/fixes/mixin/betterclimbing/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/icarus/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/aileron/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/hangglider/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/oilcanister/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuilding/**
@@ -22,7 +23,7 @@ depends_on:
 
 # Small Players
 
-Some mods write down lengths that only fit a body of 1.8 blocks. The fixes read the size, or what follows from it, where the game keeps it. Two make such a mod work for a small player; the others keep it from them until somebody makes it fit. For a player of normal size or larger every number stays exactly what it was.
+Some mods write down lengths that only fit a body of 1.8 blocks. The fixes read the size, or what follows from it, where the game keeps it. All but two make such a mod work for a small player; those two keep it from them until somebody makes it fit. For a player of normal size or larger every number stays exactly what it was.
 
 ## `iris_near_distance` (client)
 
@@ -40,26 +41,47 @@ Some mods write down lengths that only fit a body of 1.8 blocks. The fixes read 
 - **Why not the config:** switching the two options off changes swimming for everybody.
 - **Remove when:** Amendments measures by the body's size.
 
-## Not for a player of a quarter or smaller
+## Pushes by Their Own Measure
 
-Each of these pushes a player by a fixed amount, or builds at full reach with full blocks. A wall jump of 0.55 lifts one of a sixteenth with a quarter of the gravity nearly 6 blocks. `TooSmall` holds the limit: a scale of 0.25 or less. A larger player sees no difference.
+Mods that jump, glide or fly push the player by a fixed speed. A wall jump of 0.55 lifts one of a sixteenth with a quarter of the gravity nearly 6 blocks. `SmallPace` gives the share of such a push that fits, for any scale below 1:
+
+| Share | Is | For |
+|---|---|---|
+| `length` | the scale | how far something is felt for, or drawn |
+| `jump` | the jump strength that is left, of the usual 0.42 | pushes that are a jump |
+| `air` | the gravity that is left, of the usual 0.08 | speeds in the air |
+| `rise` | what a jump has left after its first tick | the speed below which a second jump may come |
+
+All but the first come from the game's attributes, so whoever makes a player small sets the pace of all these mods with them. A glide whose gravity and whose pushes are all cut by one share is the same glide, only slower (`SmallPaceTest` flies one).
+
+| Fix | Target | What it cuts |
+|---|---|---|
+| `walljump_small_players` (client) | `walljump 1.21.1-1.3.8-neoforge` | How near a wall must be and how far the ground (`length`), the leap (`jump`), the slide and the boosts (`air`), and when the second jump may come (`rise`): by the jump's share alone, holding the key would spend it on the first. The second jump itself is the game's own. It also lets go of a wall when the size changes: it holds a clinging player in one place each tick, and would pull somebody who has grown back into it |
+| `icarus_small_players` (client) | `icarus 4.8.1` | The look that its wings pull along (`air`) |
+| `aileron_small_players` (client) | `aileron 1.21.1-neoforge-1.1.4` | The dash, the boost, and the lift over a campfire with its highest speed (`air`) |
+| `hangglider_small_players` (both sides) | `hangglider 21.1.0` | The push forward (`air`). It slows the fall by a share of the fall, which needs nothing |
+| `hangglider_small_picture` (client) | the same | The half block by which it draws a gliding body lower (`length`) |
+| `jetpack_small_players` (both sides) | `oilcanister 1.0.0` | Thrust, highest climb, and the speeds of hovering (`air`) |
+
+- **Aileron's boost** stands in a method that Aileron's own mixin adds to `Player`, under a name that Mixin makes up (`handler$...$postTick`). `PlayerTickMixin` finds it by [our own selector](architecture.md#changing-what-another-mods-mixin-brought-in-mergedmethod), and has a higher priority, since Mixin lets nobody change what a later mixin added.
+- **Better Climbing** needs no fix: whoever makes a player small can take a share of whatever speed it asks for.
+- **Remove when:** the mods measure by the body's size.
+
+## Not for a Player of a Quarter or Smaller
+
+Two mods build at full reach with full blocks. `TooSmall` holds the limit: a scale of 0.25 or less. A larger player sees no difference.
 
 | Fix | Target | What it does |
 |---|---|---|
-| `walljump_small_players` (client) | `walljump 1.21.1-1.3.8-neoforge` | No wall jump, no double jump, no boost while sprinting or gliding: `WallJumpLogic`, `DoubleJumpLogic` and `SpeedBoostLogic` end before they begin |
-| `better_climbing_small_players` (client) | `better_climbing 4` | On a ladder at most the game's own 0.2 blocks a tick up and 0.15 down, taken after `LivingEntity.travel` has asked what Better Climbing changed |
-| `hangglider_small_players` (both sides) | `hangglider 21.1.0` | `PlayerGlidingHelper.isAllowedToGlide` says no, so a glider that is open carries nobody |
-| `jetpack_small_players` (both sides) | `oilcanister 1.0.0` | `JetpackFlightHandler` takes them for somebody who wears none: it ends their flight by its own rule and never pushes |
 | `effortless_building_small_players` (both sides) | `effortlessbuilding 4.2` | `PacketHandler` builds, breaks, undoes and redoes nothing |
 | `building_expanded_small_players` (both sides) | `effortlessbuildingexpanded 7.1.1` | The same, in `ServerBlockPlacer.acquireRequest`, which every request passes |
 
-The two building mods set blocks without asking NeoForge's events, so no other mod can refuse them. Their fixes say "You are too small for that" over the hotbar. The rest is silent, since a jump that doesn't come needs no words.
+They set blocks without asking NeoForge's events, so no other mod can refuse them. Both say "You are too small for that" over the hotbar.
 
 - **Remove when:** the mods measure by the body's size.
 
 ## Checked
 
-- **Unit tests:** `TooSmallTest` (the limit, and the speeds on a ladder), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
+- **Unit tests:** `TooSmallTest` (the limit), `SmallPaceTest` (the shares; everybody else gets exactly the whole push; ten seconds with Icarus' wings keep their shape), `NearDistanceTest` (matrices as the game makes them, for views from 30 to 110 degrees) and `SmallSwimmerTest` (nothing changes at normal size; a small swimmer comes to rest with the head out of the water).
 - **In a small hidden client** (2026-12-28 and -29, players of 1/16 and 1/32, Complementary Reimagined): at views of 70 and 110 the shaders are told the picture's own distance, and no wall, floor or ceiling is seen through. The player rests at a pool's surface with the eyes above the water, without bobbing, and climbs out over the rim.
-- **The six refusals** (2026-12-29, the same client in survival, a player of 1/32): the game's log shows all eight patches applied. With the real keys a full-size player clung to a wall and could glide, and the tiny one did neither. The ladder, the jetpack and the building tools were not played.
 - **Not played without the fixes:** the problem with Amendments was read in its bytecode, not met.

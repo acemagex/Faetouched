@@ -29,5 +29,8 @@
   { "id": "dwindle-grow-alone", "watches": ["dwindle/grows-back-alone"], "cmd": "dwindle test row grow-alone", "waitFor": "\\[dwindle-test\\] grow-alone ok", "failOn": "\\[dwindle-test\\] grow-alone FAIL", "timeoutMin": 2 },
   { "id": "dwindle-buried", "watches": ["dwindle/out-of-a-block"], "cmd": "dwindle test row buried", "waitFor": "\\[dwindle-test\\] buried ok", "failOn": "\\[dwindle-test\\] buried FAIL", "timeoutMin": 2 },
   { "id": "dwindle-shallow", "watches": ["dwindle/air-in-shallow-water"], "cmd": "dwindle test row shallow", "waitFor": "\\[dwindle-test\\] shallow ok", "failOn": "\\[dwindle-test\\] shallow FAIL", "timeoutMin": 2 },
-  { "id": "dwindle-let-go", "watches": ["dwindle/thrown-from-above-the-ground"], "cmd": "dwindle test row let-go", "waitFor": "\\[dwindle-test\\] let-go ok", "failOn": "\\[dwindle-test\\] let-go FAIL", "timeoutMin": 2 }
+  { "id": "dwindle-let-go", "watches": ["dwindle/thrown-from-above-the-ground"], "cmd": "dwindle test row let-go", "waitFor": "\\[dwindle-test\\] let-go ok", "failOn": "\\[dwindle-test\\] let-go FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-wings", "watches": ["dwindle/flies-on-wings", "dwindle/grows-in-the-air"], "cmd": "dwindle test row wings", "waitFor": "\\[dwindle-test\\] wings ok", "failOn": "\\[dwindle-test\\] wings FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-grow-in-the-air", "watches": ["dwindle/grows-in-the-air"], "cmd": "dwindle test row grow-in-the-air", "waitFor": "\\[dwindle-test\\] grow-in-the-air ok", "failOn": "\\[dwindle-test\\] grow-in-the-air FAIL", "timeoutMin": 2 },
+  { "id": "dwindle-climbs", "watches": ["dwindle/climbs-what-is-rough"], "cmd": "dwindle test row climbs", "waitFor": "\\[dwindle-test\\] climbs ok", "failOn": "\\[dwindle-test\\] climbs FAIL", "timeoutMin": 2 }
 ]

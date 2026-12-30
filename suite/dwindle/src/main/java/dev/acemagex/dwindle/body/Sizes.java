@@ -39,6 +39,10 @@ public final class Sizes implements DwindleApi.Backend {
     private static final int LOOKS = 20;
     /** So many ticks in a block, and a small player is lifted out of it. */
     private static final int BURIED = 4;
+    /** So many ticks in the air without a fall behind them, and something carries a small player: longer than two jumps. */
+    private static final int ALOFT = 30;
+    /** Less than this is no fall yet. A hang glider keeps it at 1; whoever falls freely is past it long before. */
+    private static final double NO_FALL = 1.5;
     /** Nearer than this a grown body has not moved, as a player sees it. */
     private static final double ASIDE = 0.5;
 
@@ -50,6 +54,8 @@ public final class Sizes implements DwindleApi.Backend {
         /** Where they last stood in no block, and for how many ticks they have been in one. */
         @Nullable Vec3 free;
         int buried;
+        /** For how many ticks they have been in the air without falling. */
+        int aloft;
 
         Watch(final double size) {
             this.size = size;
@@ -121,7 +127,7 @@ public final class Sizes implements DwindleApi.Backend {
     private SizeChange settle(final ServerPlayer player, final Small is, final EntityDimensions body, final Vec3 eyes, final Runnable grow) {
         final ServerLevel level = player.serverLevel();
         final Vec3 at = player.position();
-        final LevelGround here = new LevelGround(level, player, body, eyes);
+        final LevelGround here = new LevelGround(level, player, body, eyes).carried(carried(player));
         final Optional<Room.Spot> aside = Room.aside(here, at.x, at.y, at.z, here.halfWidth(), Room.FINE);
         final Optional<Room.Spot> near = aside.isPresent() ? aside : Room.seen(here, at.x, at.y, at.z);
         if (near.isPresent()) {
@@ -145,7 +151,7 @@ public final class Sizes implements DwindleApi.Backend {
         }
         grow.run();
         home(player, body);
-        return SizeChange.BACK;
+        return SizeChange.HOME;
     }
 
     /** Where they would wake after a death. The body is big by now, and the game measures the world's spawn by it. */
@@ -214,10 +220,23 @@ public final class Sizes implements DwindleApi.Backend {
             // on a ride the game sees to where they sit: the look comes once they are off it
             if (!grew || !player.isPassenger()) w.size = player.getScale();
             if (grew && !player.isPassenger()) grownByOthers(player, is, before);
+            w.aloft = aloft(player) ? w.aloft + 1 : 0;
             liftsOut(player, is, w);
             if (player.tickCount % LOOKS == 0) looksForRoom(player, is, w);
         }
         Body.follow(player);
+    }
+
+    /** Whether something carries them through the air, so that they can grow there: wings, or what keeps them from falling though no wall is near. */
+    private boolean carried(final ServerPlayer player) {
+        final Watch w = watched.get(player.getUUID());
+        return player.isFallFlying() || w != null && w.aloft >= ALOFT;
+    }
+
+    /** Who climbs a wall or clings to one isn't carried: grown, they would fall. */
+    private static boolean aloft(final ServerPlayer player) {
+        return !player.onGround() && !player.isPassenger() && !player.isInWater() && player.fallDistance < NO_FALL && !player.onClimbable()
+                && player.level().noBlockCollision(player, player.getBoundingBox().inflate(player.getBbWidth()));
     }
 
     /** Something else made a small player larger where there is no room for it. One whom we never made small is left alone. */

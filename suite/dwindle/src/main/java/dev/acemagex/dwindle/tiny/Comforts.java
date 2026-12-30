@@ -1,10 +1,14 @@
 package dev.acemagex.dwindle.tiny;
 
+import dev.acemagex.dwindle.body.Settings;
 import dev.acemagex.heddle.api.SmallBodies;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.bus.api.EventPriority;
@@ -12,8 +16,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Two of the game's lengths that are longer than a tiny player: how deep water drowns, and how far below the eyes things are let go. */
+/** What of the game's is too much for a small player: how deep water drowns, how far below the eyes things are let go, and what a flight into a wall costs. */
 public final class Comforts {
 
     /** So near below the surface a tiny player still breathes, in blocks. */
@@ -28,9 +33,23 @@ public final class Comforts {
         game.addListener(LivingBreatheEvent.class, e -> {
             if (!e.canBreathe() && SmallBodies.tiny(e.getEntity()) && nearSurface(e.getEntity())) e.setCanBreathe(true);
         });
+        game.addListener(LivingIncomingDamageEvent.class, Comforts::flownIntoAWall);
         // last: whoever gathers up what falls has had their turn
         game.addListener(EventPriority.LOWEST, ItemTossEvent.class, e -> lift(e.getEntity(), e.getPlayer()));
         game.addListener(EventPriority.LOWEST, LivingDropsEvent.class, e -> e.getDrops().forEach(item -> lift(item, e.getEntity())));
+    }
+
+    /** Whoever climbs falls no farther than from there. The server counts a fall by the way down alone, and knows no wall. */
+    public static void tick(final ServerPlayer player) {
+        if (player.fallDistance > 0 && (Rough.beside(player) || Rough.hangs(player))) player.resetFallDistance();
+    }
+
+    /** The harm goes by how much speed is lost, whoever loses it. For a small player it is the share that a fall has. */
+    private static void flownIntoAWall(final LivingIncomingDamageEvent e) {
+        if (!(e.getEntity() instanceof Player player) || !e.getSource().is(DamageTypes.FLY_INTO_WALL)) return;
+        final double share = Settings.server().falls(player.getScale());
+        if (share > 0) e.setAmount((float) (e.getAmount() * share));
+        else e.setCanceled(true);
     }
 
     /** The game lets things go 0.3 blocks below the eyes: for a tiny player that is in the ground. */
