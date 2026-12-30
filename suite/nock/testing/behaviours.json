@@ -201,6 +201,11 @@
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"
     },
     {
+      "name": "made-again-the-same",
+      "says": "a sheaf that is recorded and made again by a worker has the same arrow over the table, tap for tap, and gives the same arrows",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java"
+    },
+    {
       "name": "arrow-asks-first",
       "says": "no arrow is laid with no room over the table, and none is tapped from too far off",
       "file": "nock/src/main/java/dev/acemagex/nock/arrow/ArrowPicks.java"

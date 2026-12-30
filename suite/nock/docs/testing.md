@@ -70,6 +70,7 @@ Each row in `testing/world.json` runs `/nock test row <name>`, which exists only
 | `fletch-late` | A sheaf comes out as true for a player whose messages take 400 milliseconds |
 | `fletch-goes-on` | A sheaf left behind is finished by the first who taps it; a broken table drops the parts, and one taken away makes no arrow |
 | `fletch-guards` | Creative mode, no room over the table, a far hand, adventure mode |
+| `fletch-again` | A sheaf tapped blind and [recorded](../../stint/docs/acts-and-replay.md) is made again by a worker: the same swing and hits tick by tick, the same arrows, one of each part used; with no feather nothing begins |
 | `arrow-flies`, `arrow-lasts`, `arrow-dispensed` | What each part does to a shot, how many break in a wall (and press a button first), and a dispenser's arrow |
 | `stave-stands` | A stave stands two blocks high where there is room; an empty hand leaves it a stave, a knife alone begins it; taken along half carved it holds its stave and goes on; another mod's workpiece is no stave |
 | `staves-apart` | Two staves side by side are begun each on its own |

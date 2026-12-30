@@ -66,7 +66,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Leshy (the author's calls):** the player it holds keeps the unseen seat and their view is always turned to its face; the hounds it called run off after the hunt.
 - **Handwork (the author's calls):** carving needs the right tool in hand at every chip; felling by hand keeps its defaults, ordinary chopping stays for big trees, a log lies until somebody works on it, and a cut length goes on the shoulder or is dragged; the kind of wood does not matter to a bow for now.
 - **Magic (the author's calls):** a pool stays when its ground is dug away and reaches only creatures on the ground; the broken staff comes with the staff workshop.
-- **Golems (the author's call):** the five defaults of [their design](gameplay/professions/golem-assessment.md) are settled.
+- **Golems (the author's call):** the five defaults of [their design](gameplay/professions/golems.md) are settled.
 - **Two mods ask Java for less memory (pull request 397):** flying back over known land, late pictures halved and chunks came in almost twice as fast; over new land late pictures rose by about a fifth. The author takes it now, and the new land is looked at next.
 - **Snag 0.1.0, the hitch recorder, is in the author's game** since 08:46.
 - **GitHub skips the build of the mods for documents alone (the author's call):** about 5 minutes a pull request in the merge queue.

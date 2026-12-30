@@ -10,12 +10,14 @@ import dev.acemagex.nock.rules.Truing;
 import dev.acemagex.nock.rules.Truing.Off;
 import dev.acemagex.nock.rules.Truing.Part;
 import dev.acemagex.nock.stick.NockSounds;
+import dev.acemagex.stint.api.ActForm;
 import dev.acemagex.stint.api.StepAct;
 import dev.acemagex.stint.api.StepContext;
 import dev.acemagex.stint.api.StepFormat;
 import dev.acemagex.stint.api.StepSettings;
 import dev.acemagex.stint.api.StepType;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Supplier;
@@ -92,6 +94,11 @@ public final class TrueStep implements StepType<TrueStep.Settings, TrueStep.Stat
         record Stand(Truing arrow) implements Act { }
     }
 
+    private static final Codec<Act> TAPS = RecordCodecBuilder.<Act.Tap>create(i -> i.group(
+            Codec.intRange(0, Part.values().length - 1).fieldOf("part").forGetter(t -> t.part().ordinal()),
+            Codec.DOUBLE.fieldOf("angle").forGetter(Act.Tap::angle)).apply(i, (part, angle) -> new Act.Tap(Part.values()[part], angle)))
+            .flatComapMap(t -> t, a -> a instanceof Act.Tap t ? DataResult.success(t) : DataResult.error(() -> "only a tap is kept, not " + a));
+
     private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> new State(Optional.empty(), 0));
     private static final StreamCodec<RegistryFriendlyByteBuf, Act> NO_WIRE = StreamCodec.of(
             (buf, a) -> { throw new UnsupportedOperationException("nock:true's acts are the server's own, never sent"); },
@@ -118,6 +125,18 @@ public final class TrueStep implements StepType<TrueStep.Settings, TrueStep.Stat
         return Act.class;
     }
 
+    /** How true the arrow is by now, from 0 to 1, and the taps it has had. */
+    @Override
+    public Map<String, Double> numbers(final Settings settings, final State state) {
+        return state.truing().map(t -> Map.of("true", t.score(), "taps", (double) t.taps())).orElse(Map.of());
+    }
+
+    /** A tap says itself how far the arrow was turned, so it is judged the same wherever the table stands and whenever the arrow began to turn. */
+    @Override
+    public Optional<ActForm<Settings, Act>> recorded() {
+        return Optional.of(ActForm.of(TAPS));
+    }
+
     /** The arrow needs the block over the table: asked before the parts are taken. */
     @Override
     public Optional<Component> ready(final StepContext<Settings, State> ctx) {
@@ -128,7 +147,7 @@ public final class TrueStep implements StepType<TrueStep.Settings, TrueStep.Stat
 
     @Override
     public void begin(final StepContext<Settings, State> ctx) {
-        ctx.state(new State(Optional.of(Truing.glued(new Random(ctx.level().getRandom().nextLong()))), yaw(ctx, 0)));
+        ctx.state(new State(Optional.of(Truing.glued(new Random(ctx.random().nextLong()))), yaw(ctx, 0)));
         play(ctx, NockSounds.LAID, 1.3F);
     }
 

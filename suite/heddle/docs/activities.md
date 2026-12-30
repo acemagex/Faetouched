@@ -21,7 +21,7 @@ For mod authors. `HeddleApi.activities()` keeps, for each player, the set of thi
 | Conflicts: claims, priorities, refusal, pause and resume | Deciding to begin, and to end early |
 | What death, logout, travel, leaving survival, a reload and the end time do | Saving your own state (your own `PlayerData`) |
 | A session's idle and distance time-outs | Saying it is still active (`touch()`) |
-| Real players only: never a machine's stand-in player | Whether your feature runs at all for that player |
+| Real players, and a mod's own [`Worker`](#workers): never a machine's stand-in player | Whether your feature runs at all for that player |
 | The player's own clock | Writing your times on that clock |
 
 ## Registering a kind
@@ -74,7 +74,7 @@ switch (HeddleApi.activities().begin(player, BeginRequest.of(BURST, knackId).end
 }
 ```
 
-`begin` is refused for a machine's stand-in player (a `FakePlayer`), an unregistered kind, a survival-only kind outside survival, a one-at-a-time kind with another key running, and when a running activity of **equal or higher** priority claims a name it claims. Lower ones on a shared claim are paused or ended by their own `whenOutranked`. Activities that claim nothing never conflict, so any number run together.
+`begin` is refused for a machine's stand-in player (a `FakePlayer` that is no [`Worker`](#workers)), an unregistered kind, a survival-only kind outside survival, a one-at-a-time kind with another key running, and when a running activity of **equal or higher** priority claims a name it claims. Lower ones on a shared claim are paused or ended by their own `whenOutranked`. Activities that claim nothing never conflict, so any number run together.
 
 - **An end time:** `BeginRequest.endsAt(clock)` ends it by itself, with `EndReason.EXPIRED`, when the player's clock reaches that time: no polling. A paused activity's end time still comes.
 - **An anchor:** `BeginRequest.anchor(new ActivityAnchor(dimension, pos))`, for a session about a place (with `maxDistance`). Since 0.9.0 an anchor may instead follow an entity, `ActivityAnchor.following(entity)` (the distance is to the entity wherever it is in the player's level; an entity not there is as far as another dimension, so the activity ends `TOO_FAR`), or cover an area, `ActivityAnchor.around(dimension, box)` (the distance is to the box, 0 inside, so a long vein or a wide plot keeps its session wherever it is worked).
@@ -132,6 +132,16 @@ The clock runs only while the player is in the world: it stands still from logou
 |---|---|
 | `heddle:activities` | `{ format: 1, value: { entries: [ { kind, key, paused, begun, ends?, anchor? { dimension, pos, entity? (since 0.9.0, a UUID), area? (since 0.9.0, { min, max }) }, timed?, idle?, reach? (both since 0.21.0) } ] } }`, a `PlayerData` kept through death |
 | `heddle:player_clock` | `{ format: 1, saved: <ticks> }`, the clock's value at the moment of the save, kept through death |
+
+## Workers
+
+A being that works as it was taught, such as a golem, needs hands that may hold an activity. **`Worker` (0.32.0) is the one stand-in player the arbiter takes.** It is a `FakePlayer` in survival, so every other mod sees a machine's stand-in, and any other `FakePlayer` is refused as before.
+
+- Make one for each being, with a UUID of its own that is no real player's: the arbiter keeps activities by UUID.
+- It is in no player list, has no client and is never ticked, so none of its activities ends by idling, by distance or by a change of game mode. Its mod sees to that.
+- Call `dismiss()` when the being unloads or dies: its activities end as at a logout.
+- Timed inputs and the unused right-click still refuse it: they judge a client, and it has none.
+- It is not for machines. A machine that plays a player's part is what the arbiter keeps out.
 
 ## The test switch
 

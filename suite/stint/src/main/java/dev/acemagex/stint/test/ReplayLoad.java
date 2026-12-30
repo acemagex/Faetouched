@@ -118,9 +118,8 @@ final class ReplayLoad {
     private void work() {
         if (phase < 0) return;
         final long from = System.nanoTime();
-        final long now = Stint.engine().now();
         for (final Replay r : replays) {
-            r.tick(now);
+            r.tick();
             if (r.over()) throw new IllegalStateException("a replay ended: " + r.stopped().orElse("every act was played, so the carving is too short for this"));
         }
         final long took = System.nanoTime() - from;
@@ -222,7 +221,7 @@ final class ReplayLoad {
             final Recording.Act a = carving.acts().get(i);
             spread.add(new Recording.Act(1 + i * p.per() / p.acts(), a.step(), a.kept(), a.refused()));
         }
-        return new Recording(carving.file(), carving.sequence(), carving.steps(), carving.start(), spread, carving.left(), carving.lacks());
+        return new Recording(carving.file(), carving.sequence(), carving.steps(), carving.start(), carving.luck(), carving.used(), carving.scores(), spread, carving.left(), carving.lacks());
     }
 
     private void over(final String wrong) {
