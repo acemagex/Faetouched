@@ -4,10 +4,10 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const hidden = require('./hidden-desktop.js');
+const { tempDir } = require('./temp.js');
 
 process.env.FAETOUCHED_BESIDE_GAME = 'small programs of a test, and no game among them';
 
@@ -18,7 +18,7 @@ const until = async (what, ms = 15000) => { for (const end = Date.now() + ms; Da
 const there = (...command) => spawnSync(process.execPath, [TOOL, '--', ...command], { encoding: 'utf8' });
 const say = (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8' });
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hidden-desktop-'));
+const dir = tempDir('hidden-desktop-');
 const script = (name, text) => { const f = path.join(dir, name); fs.writeFileSync(f, text); return f; };
 const POWERSHELL = ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command'];
 // what a game asks Windows for: to hold the mouse (all of the screens but the last column), to move it, to open the clipboard
