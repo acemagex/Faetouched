@@ -544,6 +544,26 @@
       "name": "inline-tag",
       "says": "a tag named in a file's own predicate is known as a server starts",
       "file": "stint/src/main/java/dev/acemagex/stint/Stint.java"
-    }
+    },
+    { "name": "golem-remembers", "says": "the charm keeps the last ten finished pieces, one of them chosen, and throws away only the file of a piece that nobody recorded",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/CharmItem.java" },
+    { "name": "golem-made-again", "says": "a golem makes the piece again act for act, as fast and with the same scores, while its hearth burns fuel",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-nothing-lost", "says": "at the end of every tick each item is in the chest, in the stint, in its hands or on the ground, once",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-waits-for-room", "says": "with no room in the chest it holds the piece and begins no other",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-cold", "says": "with its hearth out it stops, and goes on at the next act once there is fuel",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-lets-others", "says": "a piece that somebody else went on with is theirs, and it puts back what it held",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-goes-on", "says": "saved half-way and loaded again it plays each act once",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-killed", "says": "killed, it drops its body and what it held",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Golem.java" },
+    { "name": "golem-refuses-changed", "says": "for a craft that changed since, or a recording that is gone, nothing is taken",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-switched-off", "says": "switched off, nothing of golems moves or can be used, and nothing is lost",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Switch.java" }
   ]
 }

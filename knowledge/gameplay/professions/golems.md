@@ -1,12 +1,13 @@
 ---
 title: Golems That Repeat a Stint
-summary: "Design of golems: a player's recorded stint repeated at one station; recording, luck, items, hearth, interruptions, and what is asked of the author."
+summary: "Design of golems: a player's recorded stint repeated at one station; what the author settled, recording, luck, items, hearth, and work done by handles."
 kind: proposal
 status: draft
 date: 2026-12-22
 updated: 2026-12-30
 depends_on:
   - suite/stint/docs/acts-and-replay.md
+  - suite/stint/docs/golems.md
   - suite/heddle/docs/activities.md
 relates_to:
   - knowledge/gameplay/professions/craft-designs.md
@@ -16,9 +17,9 @@ relates_to:
 
 # Golems That Repeat a Stint
 
-A player wears a curio and makes one good piece at a station. A golem kindled from a hearth beside that station is given the recording, and makes the same piece again and again: the same movements, at the same pace, with the same result. It takes its materials from a chest and lays its work there. Anyone near sees it work ([issue 54](https://github.com/acemagex/Faetouched/issues/54)).
+A player wears a curio and makes one good piece at a station. A golem kindled from a hearth beside that station is shown the recording, and makes the same piece again and again: the same movements, at the same pace, with the same result. It takes its materials from a chest and lays its work there. Anyone near sees it work ([issue 54](https://github.com/acemagex/Faetouched/issues/54)).
 
-**What stands so far:** recording and replaying (Stint 0.25.0) and the worker that is no player (Heddle 0.32.0). The curio, the hearth and the golem's own look are designed here and not built. Nothing of it is switched on for play.
+**What stands so far:** the charm, recordings, the hearth and a golem with a placeholder body, which works at one station ([Stint's golems](../../../suite/stint/docs/golems.md), Stint 0.26.0). It is switched off as shipped.
 
 ## Settled by the Author
 
@@ -26,7 +27,15 @@ A player wears a curio and makes one good piece at a station. A golem kindled fr
 2. **Where:** at stations only, not at veins or trees.
 3. **Its place:** the hearth it was kindled from holds it.
 4. **Its cost:** the hearth's fuel, and no other upkeep.
-5. **Recordings** may be given or sold.
+5. **Recordings** may be given or sold, and copied freely, like a book. One recording teaches any number of golems.
+6. **No mod of its own:** golems are a part of Stint that can be switched off. Off means no cost, and nothing of it to be seen in play.
+7. **A hearth of its own,** a small block.
+8. **It burns fuel whenever it is lit,** so an idle golem costs too, and the player puts it out by hand. In land that is not loaded nothing burns and nothing works: time away spoils nothing.
+9. **When the hearth goes out in the middle of a piece** the golem stops, and goes on with the same piece once it burns again.
+10. **The curio keeps the last ten finished pieces,** and the player picks one. The picking belongs in the world or in the hand, not in a menu ([hands instead of menus](../diegetic-ui/index.md)); a plain list is enough for the first version.
+11. **At a station that shuts out machines a golem counts as a player,** and its work there comes out as recorded, the finest grade included. The price is known: taught one perfect piece, it makes the finest thread for as long as its hearth burns. This is for the later version with [handles](#work-done-by-handles).
+
+Answers 6 to 11 and the copying are of 2026-12-30.
 
 ## What "Exactly" Means
 
@@ -54,14 +63,14 @@ A new step type says how its acts are kept, or a stint with that step can't be r
 
 - **Only a finished piece is recorded.** One that failed, was cut short, or that somebody else had a hand in gives nothing.
 - **It is a file of the server,** one for each recording, in the world's own data folder. The item names it, and says which craft it is, who made it, what it needs, how long it takes and how good the work is. A carving is some 200 KB, too much for an item.
-- **A client never hands one in.** A player's game can only ask for things a player may do anyway: use the curio, lay the recording in.
-- **A lost item leaves its file.** Files whose recording no item or golem has asked for in a long time are listed by a command for the server's owner, never deleted by themselves.
+- **A client never hands one in.** A player's game can only ask for things a player may do anyway: use the curio, show a golem the recording.
+- **A lost item leaves its file.** A command that lists files nobody has asked for in a long time is still to be built; nothing is deleted by itself but the piece that falls out of the ten and was never recorded.
 
-**When a pack changes a craft,** a recording whose steps no longer match is refused before anything is taken: "The steps of this craft have changed since it was recorded." The golem stands idle and shows it, and the recording stays an item.
+**When a pack changes a craft,** a recording whose steps no longer match is refused before anything is taken: "The steps of this craft have changed since it was recorded." The golem stands idle and says so.
 
 ## Items In and Out
 
-The golem works for one chest within its reach. In one tick it takes exactly what the recording used, the station takes that from the golem's hands, and anything left goes back. So at every moment each item is in one place that is saved: the chest, the station's stint, or the golem's hands.
+The golem works for one chest within its reach. In one tick it takes exactly what the recording used, and each step takes its part from the golem's hands as it begins. So at every moment each item is in one place that is saved: the chest, the station's stint, or the golem's hands.
 
 | What happens | What becomes of the items |
 |---|---|
@@ -69,7 +78,7 @@ The golem works for one chest within its reach. In one tick it takes exactly wha
 | The station is taken, or a stint already lies there | Nothing is taken. It waits |
 | The chest is full when the piece is done | The piece stays in the golem's hands, saved with it, and it begins nothing new |
 | The golem is killed | What is in its hands drops. The work at the station stays, and anyone may finish it |
-| The server stops half-way | The stint and how far it is played are saved together, and it goes on at the next act |
+| The server stops half-way | The stint, how far it is played and the golem's hands are saved, and it goes on at the next act. After a crash they may be of different moments |
 | Another player works on the piece | The golem lets go. The piece is theirs |
 | The station is broken | As for a player: what was laid in drops there |
 | The chunk unloads | Everything stands still, and goes on later |
@@ -84,8 +93,7 @@ The hearth answers place, cost and stopping with one object that everyone unders
 
 - **Kindling:** a golem's body is laid before a lit hearth and wakes. It belongs to that hearth from then on.
 - **Place:** it works at a station and a chest within a few blocks of the hearth. The first golem stands at its station and never walks.
-- **Fuel:** the hearth burns the game's own fuels. When it is out, the golem stands still. Anyone can put it out.
-- **Which hearth, when it burns, and what becomes of a piece half done** are [asked](#asked-of-the-author).
+- **Fuel:** the hearth burns the game's own fuels as long as it is lit. When it is out, the golem stands still. Anyone can put it out.
 
 ## What Others See
 
@@ -93,7 +101,23 @@ The station's own effects come from the server's record, so a golem's work shows
 
 ## Where It Lives
 
-**A mod of its own,** which requires Heddle and Stint. Stint is a library and holds no beings, blocks or curios. Hand and Hearth is about building, and a pack may want either without the other. The name is asked.
+In Stint, as a part with its own switch ([how it behaves when off](../../../suite/stint/docs/golems.md#the-switch)). It uses only what Stint offers every mod, and adds nothing that Stint requires.
+
+## Work Done by Handles
+
+Spinning, scutching and hackling are to be Hand and Hearth's own blocks with handles and no stint on them, so nothing of them is recorded today. **Agreed with the textiles work, not built;** for a later version of both mods:
+
+- **A recording of moves,** each of one kind: lay an item into a slot, turn a handle, lift something off a slot. It begins with the first thing laid into an empty station and ends with the lift that empties it.
+- **What a slot shows** is a short text the station gives: `<process>/<stage>/<too_little|right|too_much>`, or nothing for a free slot. It is one for each slot, since a frame of eight layers with eight timers never stands the same way twice. What a lift gives follows from it and from the piece that went in.
+- **A run of turns is one move:** "turn this handle until that slot stands so", which is what the slot showed at the next lay or lift. The golem waits on the station, not on the clock, so the thread comes off right however the ticks fall.
+- **The station judges each move** by its own rules and pace, and answers done, not yet, or never with the reason. A slot that is past what was wanted, or in another process, is never: stages don't go back. The golem then stops and says so, and leaves the piece where it is.
+- **While it waits it asks** more often than the shortest stage lasts.
+- **An item laid in** is matched by its ID; grade and quality differ from piece to piece.
+- **The first version covers** stacks, surfaces and sites. Sending a thing on to the next station by the arrow, filling with fuel, pouring a fluid, lids and vessels (so the retting vat too) are left out.
+
+Hand and Hearth would tell Stint of each move that did something, and Stint would ask it to make one. Neither would need the other.
+
+**A golem's hand is no machine** (settled, 11 above). Hand and Hearth takes every stand-in player for a machine today, so it has to learn to tell a `Worker` apart; any other stand-in stays shut out.
 
 ## Beside Create and the Factories
 
@@ -101,24 +125,13 @@ A golem makes one piece at a time at the pace of a hand, and keeps the maker's q
 
 ## Cost
 
-Measured with stand-ins that carve, with no body: [what many cost](../../../suite/stint/docs/acts-and-replay.md#what-many-cost).
-
-## Asked of the Author
-
-| Question | My pick, and what is built until it is answered |
-|---|---|
-| The mod's name | Rote; also free: Drudge, Understudy |
-| Which hearth | A small block of the mod's own |
-| When it burns fuel | Only while the golem works |
-| The hearth goes out in the middle of a piece | The golem stops, and goes on when it is lit again |
-| How a recording is taken | The curio holds the last finished piece; using a blank on it keeps it |
-| May recordings be copied | No: one recording, one golem |
+Fifty stand-ins that carve at a player's pace take 1.35 ms of the server's 50 ms tick, and one takes 0.09 ms: [what many cost](../../../suite/stint/docs/acts-and-replay.md#what-many-cost). Their bodies and what a client pays to draw them are not measured. The heaviest part is what a player who sees them all is sent, 778 KB a second for fifty carvings at once; few crafts are carvings.
 
 ## Later
 
-Several stations and walking between them, with [Instinct](../suite-roadmap/deferred-and-compat.md) finding the way; smithing as a chain of stints with a hot piece carried between them; the golem's final body, clips and sounds, which are the author's.
+Picking one of the ten pieces in the world; several stations and walking between them, with [Instinct](../suite-roadmap/deferred-and-compat.md) finding the way; smithing as a chain of stints with a hot piece carried between them; the golem's final body, clips and sounds, which are the author's.
 
 ## Risks
 
-- **It could empty the crafts of play.** Taught once, a craft need never be played again. The fuel and the teacher's own score as the ceiling both push against that; only play will show whether they are enough.
+- **It could empty the crafts of play.** Taught once, a craft need never be played again, and copies are free. The fuel and the teacher's own score as the ceiling both push against that; only play will show whether they are enough.
 - **Recordings freeze the crafts.** Once players own recordings, changing a sequence's steps breaks them.
