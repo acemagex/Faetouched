@@ -1915,8 +1915,6 @@
 #supplementaries:weapon_projectile_overlay_blacklist
 #suppsquared:item_shelves
 #suppsquared:plaques
-#surveyor:record_from_map
-#surveyor:record_to_map
 #tconstruct:seeds
 #terralith:alt_stones
 #terralith:calcite

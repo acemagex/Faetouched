@@ -31,6 +31,8 @@ sources:
 files: [../../../minecraft/config/surveyor.toml]
 ---
 
+> **Left the pack on 2026-12-30** (the author): no other mod used it. This page describes it as it was.
+
 # What it adds
 
 - A unified API, networking and save data for map mods.[^jar]
