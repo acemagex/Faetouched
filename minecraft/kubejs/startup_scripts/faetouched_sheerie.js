@@ -46,6 +46,7 @@ global.sheerieOrb = entity => {
     SheerieFx = {
       client: Java.loadClass('dev.acemagex.heddle.api.client.HeddleClientApi'),
       call: Java.loadClass('dev.acemagex.heddle.api.EffectCall'),
+      target: Java.loadClass('dev.acemagex.heddle.api.TargetIdentity'),
       run: Java.loadClass('dev.acemagex.heddle.api.EffectRun'),
       point: Java.loadClass('dev.acemagex.heddle.api.Anchor$EntityPoint'),
       vec: Java.loadClass('net.minecraft.world.phys.Vec3'),
@@ -65,8 +66,9 @@ global.sheerieOrb = entity => {
   Object.keys(sheerieOrbs).forEach(k => { if (!sheerieOrbs[k].plays.live()) delete sheerieOrbs[k] })
   let colour = SHEERIE_COLOURS[global.sheerieColour(entity)], by = Math.pow(glow / 15, 0.8)
   let at = new SheerieFx.point(entity.getUuid(), -1, new SheerieFx.vec(0, 0.25, 0), new SheerieFx.vec(0, 1, 0))
-  let call = SheerieFx.call.at(SheerieFx.orb, at)
-    .withColour(global.sheerieShade(colour, 0, by)).withSecond(global.sheerieShade(colour, 0.7, by)).withScale(0.9 + 0.3 * glow / 15)
+  // made whole: EffectCall.at has two forms, and a script can't choose between them
+  let target = SheerieFx.target.ofEntity(SheerieFx.call.ENTITY_KIND, entity.getUuid())
+  let call = new SheerieFx.call(SheerieFx.orb, target, at, global.sheerieShade(colour, 0, by), 0.9 + 0.3 * glow / 15, global.sheerieShade(colour, 0.7, by))
   sheerieOrbs[id] = { glow: glow, plays: SheerieFx.client.effects().start(SheerieFx.run.timed(call, SheerieFx.run.MAX_TICKS)) }
 }
 
