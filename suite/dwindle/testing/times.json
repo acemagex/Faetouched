@@ -1,0 +1,3 @@
+[
+  { "id": "dwindle-tiny-cost", "cmd": "dwindle test row tiny-cost", "waitFor": "\\[dwindle-test\\] tiny-cost ok", "failOn": "\\[dwindle-test\\] tiny-cost FAIL", "timeoutMin": 2 }
+]

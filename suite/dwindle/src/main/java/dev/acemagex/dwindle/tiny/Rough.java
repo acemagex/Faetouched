@@ -1,6 +1,7 @@
 package dev.acemagex.dwindle.tiny;
 
 import dev.acemagex.dwindle.Dwindle;
+import dev.acemagex.dwindle.cells.TinyBlock;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -75,6 +76,7 @@ public final class Rough {
     }
 
     private static VoxelShape outline(final BlockState state, final BlockPos pos, final Player body, final CollisionContext context) {
+        if (state.getBlock() instanceof TinyBlock) return TinyBlock.ladders(body.level(), pos);
         final boolean cloth = state.is(ROUGH) && state.getCollisionShape(body.level(), pos, context).isEmpty();
         return cloth || state.isLadder(body.level(), pos, body) ? state.getShape(body.level(), pos, context) : Shapes.empty();
     }

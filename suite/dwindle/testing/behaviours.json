@@ -179,6 +179,21 @@
       "name": "pricked-by-twigs-alone",
       "says": "a bush pricks a tiny player where its twigs are drawn, and not between them",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Crossed.java"
+    },
+    {
+      "name": "tiny-blocks-work",
+      "says": "a shut door of tiny blocks stops a tiny player and an open one lets them in; a lever lights the lamps of its real block, a chest keeps what is put in, and a ladder is held where it stands",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyWorks.java"
+    },
+    {
+      "name": "large-hands-only-break-tiny-blocks",
+      "says": "a large hand moves no tiny door, but breaks the whole real block, and what lay in its chests falls out; a tiny hand breaks none",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlock.java"
+    },
+    {
+      "name": "tiny-blocks-are-kept",
+      "says": "tiny blocks and what lies in their chests are read as they were saved, and nobody is told what lies in a chest",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java"
     }
   ]
 }
