@@ -81,10 +81,17 @@ NeoForge reads the file again when it changes, but sends it to players only as t
 | Gliding | The game works out a glide from the gravity attribute alone, and all of it in proportion. So that attribute holds `glide` while the wings are open, on both sides. A rocket's pull (`FireworkRocketEntity.tick`) takes the same share |
 | The push in the air | `Player.getFlyingSpeed`, times `walk`; in creative flight times `fly`, and so is the push up and down (`LocalPlayer.aiStep`) |
 | Climbing | `LivingEntity.onClimbable` asks [another question](climbing.md); the speeds there, up, down and aside, times `climb` |
+| Dust of a sprint and a landing, splashes, crumbs, sparks and smoke of a flight | [See below](#dust) |
 | Slow steps: the game stops what moves less than 0.003 a tick, along each axis alone | `LivingEntity.aiStep`: 0.003 times `walk`. Without it a small player veers toward the axes, and sneaks at half the pace |
 | The hop out of water and lava | `LivingEntity.travel`: the push that lifts by `hop` |
 
 Where a method is named, it is a mixin on the client, since a player's own computer moves them. Those act for whoever is small there, the server of a world played alone included.
+
+## Dust
+
+The dust of a sprint and of a landing is the game's own: bits of the block below, up to 0.2 blocks wide, that fly up to a block high. The game and other mods make such specks in dozens of places, all beside the body. So a speck is known by where it is born: within a width and a half of the way that a small player went in the last ten ticks, since a server's word comes late. It is made as small as they are and falls by their `gravity`; its speed is cut by the root of both together, so it flies as many of their heights high as at full size (`Specks`, where `ParticleEngine` makes it).
+
+Two of the game's begin at a fixed distance, which is cut too: a sprint's a tenth of a block above the ground, and crumbs before the mouth. A speck that belongs to a block or a creature and is born that close to them, such as a torch's flame, is small for once.
 
 ## What Stays as It Is
 

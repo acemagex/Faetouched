@@ -419,6 +419,14 @@ public final class Fixes {
             List.of("aileron.PlayerTickMixin", "aileron.AileronClientMixin"),
             "Aileron's dash, boost and lift over a campfire are as much slower for a small player as they fall more slowly");
 
+    /** Both sides: the server says where the smoke is. */
+    public static final Fix AILERON_SMALL_SMOKE = new Fix(
+            "aileron_small_smoke",
+            Fix.Side.BOTH,
+            Map.of("aileron", List.of("1.21.1-neoforge-1.1.4")),
+            List.of("aileron.SmokeMixin"),
+            "The flames and smoke of Aileron's boost begin as near to a small player as they are small");
+
     /** Both sides: the glide is counted on the server and moved by the client. */
     public static final Fix HANGGLIDER_SMALL_PLAYERS = new Fix(
             "hangglider_small_players",
@@ -442,6 +450,14 @@ public final class Fixes {
             Map.of("oilcanister", List.of("1.0.0")),
             List.of("oilcanister.JetpackFlightHandlerMixin"),
             "A jetpack lifts, hovers and drifts a small player as much more slowly as they fall more slowly");
+
+    /** Only the picture: a server has no class for it. */
+    public static final Fix JETPACK_SMALL_EXHAUST = new Fix(
+            "jetpack_small_exhaust",
+            Fix.Side.CLIENT,
+            Map.of("oilcanister", List.of("1.0.0")),
+            List.of("oilcanister.JetpackParticleHandlerMixin"),
+            "A jetpack's flames begin at a small player's back, not at a full-size one's");
 
     /** The server alone builds; in a game for one it runs beside the client. */
     public static final Fix EFFORTLESS_BUILDING_SMALL_PLAYERS = new Fix(
@@ -477,8 +493,8 @@ public final class Fixes {
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
-            WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
-            JETPACK_SMALL_PLAYERS,
+            WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
+            JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST,
             EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,

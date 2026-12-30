@@ -5,7 +5,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 29 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 32 faults in good results and must find each |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
 **What it plays,** with Heddle, Dwindle, Faetouched Fixes, Sodium, Iris with the pack's shader, Immersive Portals, Steppy, Create and Amendments:
@@ -25,9 +25,9 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 
 **`--among` plays step 2 alone,** about three minutes, with the real keys in survival: digging, placing, a bow and aiming past grass, first at full size and then after the draught; the key that grows one back in a covered hole; and dying tiny, waking big and emptying the grave.
 
-**`--moves` plays the ways of moving alone** (step 3), with the real keys, first at full size and then tiny: flying in creative, elytra, a rocket, Icarus' feathered wings, the hang glider (its wind off, since a gust comes by chance), the jetpack rising and hovering, a jump, a second one in the air, clinging to a wall and leaping off it, and climbing. Each flight begins from rest, so the tiny one must be the full-size one, a quarter as large. In the middle of each a tiny player grows.
+**`--moves` plays the ways of moving alone** (step 3), with the real keys, first at full size and then tiny: flying in creative, elytra, a rocket, Icarus' feathered wings, the hang glider (its wind off, since a gust comes by chance), the jetpack rising and hovering, a jump, a second one in the air, clinging to a wall and leaping off it, climbing, and the dust of a sprint and a landing. Each flight begins from rest, so the tiny one must be the full-size one, a quarter as large. In the middle of each a tiny player grows.
 
-**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--among` needs Instinct built too, and Fixes 1.32.0; `--moves` needs Fixes 1.34.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
+**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--among` needs Instinct built too, and Fixes 1.32.0; `--moves` needs Fixes 1.35.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
 **Played on 2026-12-28,** at 1/16, twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
 

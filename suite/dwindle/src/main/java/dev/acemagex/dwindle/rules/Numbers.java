@@ -106,6 +106,14 @@ public final class Numbers {
         return size > 0 && size < 1 ? (own - GRAVITY) * climb(size) + gravity : own;
     }
 
+    /**
+     * What the speed of dust is multiplied by. It falls by {@link #gravity} too, so it flies as many of their heights high as a full-size
+     * player's does of theirs: a height is the speed's square over the gravity.
+     */
+    public double toss(final double size) {
+        return size > 0 && size < 1 ? Math.sqrt(size * gravity(size)) : 1;
+    }
+
     public double step(final double size) {
         return factor(get(Num.STEP), size);
     }

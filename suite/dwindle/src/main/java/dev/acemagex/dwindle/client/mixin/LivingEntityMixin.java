@@ -9,6 +9,7 @@ import dev.acemagex.dwindle.client.Climbing;
 import dev.acemagex.heddle.api.SmallBodies;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,6 +28,12 @@ abstract class LivingEntityMixin {
     @ModifyExpressionValue(method = "travel", at = @At(value = "CONSTANT", args = "doubleValue=0.30000001192092896"))
     private double dwindle$hop(final double own) {
         return Body.hop((LivingEntity) (Object) this, own);
+    }
+
+    /** Crumbs of what one eats begin before the mouth. */
+    @WrapOperation(method = "spawnItemParticles", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;"))
+    private Vec3 dwindle$crumbs(final Vec3 before, final double x, final double y, final double z, final Operation<Vec3> own) {
+        return own.call((LivingEntity) (Object) this instanceof Player player && player.getScale() < 1 ? before.scale(player.getScale()) : before, x, y, z);
     }
 
     @ModifyReturnValue(method = "onClimbable", at = @At("RETURN"))
