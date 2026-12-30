@@ -1,0 +1,3 @@
+[
+  {"cmd":"instinct test real-squares faetouched:leshy 16","waitFor":"\\[instinct-places\\] done: \\d","failOn":"\\[instinct-places\\] done: nothing","timeoutMin":25}
+]

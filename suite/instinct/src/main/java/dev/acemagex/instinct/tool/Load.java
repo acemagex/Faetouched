@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.tool;
 
 import dev.acemagex.instinct.core.Checker;
+import dev.acemagex.instinct.core.Haunt;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.Vocabulary;
 import dev.acemagex.instinct.core.group.Group;
@@ -75,6 +76,10 @@ public final class Load {
         final List<String> errors = new ArrayList<>(faults);
         errors.addAll(r.errors());
         return new Checker.Result(r.tree(), errors, r.warnings());
+    }
+
+    public static Haunt.Result guardian(final Path file) {
+        return Haunt.check(text(file));
     }
 
     /** A group file, checked with the bodies beside it. */

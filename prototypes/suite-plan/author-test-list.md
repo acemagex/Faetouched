@@ -204,7 +204,7 @@ Known: tiny hands can't break or place these blocks yet, a big hand breaks the w
 
 **Choose:** A. thirty-seconds. B. Sixteenths. C. Sixteenths, with half blocks and slabs for what a hand touches.
 
-### YY. The land of a guardian (Instinct 0.30.0)
+### YY. The land of a guardian (Instinct 0.31.0)
 
 In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.
 
@@ -212,9 +212,25 @@ In creative, on open ground of a test world. Put a chest, a door and a lever dow
 2. Walk out, more than 48 blocks from where it stood, and in again: you read whose land it is as you come in, and that you leave it two blocks beyond the edge. Go to and fro along the edge: the words don't come again and again. All along the edge a few pale motes come and go in the air, near you only: no wall, and none in the ground.
 3. Look at the edge by day and by night, with your shaders on: too few motes, too many, too bright, or right?
 4. Out there, take a bow and shoot at it: it takes no harm, and the words say why.
-5. Run `/kill @n[type=faetouched:leshy]` while you stand in its land: you read that the land is free, and you can dig there.
+5. Hurt it, then fly 500 blocks away and come back: there is one Leshy, where you left it, and it is whole again. The same after you leave the world and join it again. Its land was locked all the time.
+6. Run `/kill @n[type=faetouched:leshy]` while you stand in its land: you read that the land is free, and you can dig there. Fly away and back once more: no Leshy.
 
-Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in.
+Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in, and `/instinct guard list` says where each guardian is.
+
+### AAA. A place for a guardian (Instinct 0.32.0)
+
+In creative. No guardian appears by itself yet: this pass is how you decide whether one may. Fly to a large forest, more than 1,000 blocks from where the world begins, where you have not been for longer than 5 minutes.
+
+1. Stand on the ground in the middle of it and run `/instinct guard judge faetouched:leshy`. After some seconds you read what it found, and everything that is against this place, with one spot of each kind to go and look at. Try a few places: a flat wood, a steep one, one beside a village. Is it right each time? About one place in ten is good, so look for a wide, even wood.
+2. Where it says "A good place", run `/instinct guard place faetouched:leshy`: a Leshy stands near you, and its land is locked.
+3. Fight it there in survival. Does the land fit the fight: room enough, nowhere to stand out of its reach?
+
+Choose:
+
+A. A Leshy may appear by itself in large forests that nobody has explored: counted in one world, four of 16 squares of 1,024 blocks had a place for one, so roughly 2 km from one to the next.
+B. Not yet: only by command, until something is changed. Say what.
+
+Known: the numbers are placeholders, not yet yours. A place may have 50 blocks of land where the Leshy can't reach you (of about 7,000), 100 in crevices too narrow for it and 50 in pits; and how many Leshies there are is one number in its file. Forests are those the game's own tag names, so some of the mods' woods may be missing. `/instinct guard free` frees the land you stand in.
 
 ### The Magic tab in the visualizer (B-234)
 

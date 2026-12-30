@@ -55,7 +55,7 @@ Reserved and attended are two facts, because a player may leave with the work ha
     - **Somebody else is working on it: refused,** and the player is told why. The player at work may lift their own piece, which ends their session. With nobody at work, anyone may.
     - **One server tick, in this order:** the piece leaves its slot, the record ends (`TARGET_GONE`), the hold is released, the player gets the item. A second click finds nothing, so it is never given twice.
     - **It goes into the empty hand.** That hand is a free slot, so a full inventory does not stop it; if something has filled the hand meanwhile, it goes to the inventory, then to the ground at their feet.
-    - **Breaking the station drops the same item in the same state.** In creative too, as a chest drops what lies in it. Only a piece that is itself the block (Stint's workpiece) drops nothing in creative.
+    - **Breaking the station drops the same item in the same state.** In creative too, as a chest drops what lies in it. Only a piece that is itself the block (Stint's workpiece) drops nothing in creative. Its block entity is `Clearable`: `/clone ... move` saves a block, empties it and then breaks it, so one that can't be emptied hands everything over twice.
 
 ## How a sequence reads and writes
 

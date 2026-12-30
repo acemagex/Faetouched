@@ -1,10 +1,10 @@
 ---
 title: The Staff Workshop, Worked by Hand
 summary: "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays."
-kind: proposal
-status: draft
+kind: spec
+status: active
 date: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/gameplay/diegetic-ui/library.md
 relates_to:
@@ -19,6 +19,8 @@ The station today is one LDLib2 screen in Cantrip. This design replaces it with 
 ## Rulings
 
 **The direction, 2026-12-22:** the author chose "A workshop", described to them as "Every job has its own block", over one stand for everything and over a camera that flies to a bench. Gem cutting therefore has its own block. The same day they chose to **recharge at the attuning stone**, and to build the **reading stand last**. On blocks near each other they said: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
+
+**Settled, 2026-12-30:** asked what the next stretch of building should go into, the author chose the workshop, to be built as written here.
 
 **Replaced:** Q170 = A, "everything on one screen" (2026-12-16).
 
@@ -95,7 +97,7 @@ The general rules are Helve's ([Send](library.md#sending)). In the workshop:
 |---|---|---|
 | Opening it with your own staff in hand recharges it | **Attuning stone:** click with your own staff in the main hand, or in the off hand with the main hand empty | Kept |
 | "Make mine" and "Yours" | **Attuning stone:** its caption says which. Hold click with the staff in hand to make it yours. A **stand's** caption also says "Yours" | Kept |
-| Put or take the staff | **Stand:** click with a staff, full or spent; click the shaft with an empty hand | Kept |
+| Put or take the staff | **Stand:** click with a staff, full or spent; click the shaft, head or grip with an empty hand | Kept |
 | Second staff slot | A second **stand** | Kept |
 | Trade the two | **Stand:** click an occupied one with a staff in hand and they swap | Kept, no button |
 | Set or take a gem | **Stand:** click the socket with a gem or an empty hand. A gem replaced goes to the inventory, then the ground | Kept |
@@ -124,7 +126,7 @@ What a glyph does *before* it is carved is read at the reading stand, and later 
 - **Two players at once:** each sees captions for what they themselves look at and hold. A click says which gem the player saw there; if somebody changed it first, the server refuses.
 - **Anyone may take a staff left on the stand**, as today.
 - **A gem that can't be read is never overwritten**, and a spell already on the staff is refused with a reason in the caption.
-- **A click that misses every part does nothing.** The block must use it up on both sides, or the staff in hand casts a spell at the stand.
+- **A click that misses every part does nothing,** but for a staff in hand on an empty stand, which it sets down. The block must use it up on both sides, or the staff in hand casts a spell at the stand.
 - **A stint that has claimed the place goes first**, as today.
 
 ## The Cutting Block

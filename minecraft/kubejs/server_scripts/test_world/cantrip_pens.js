@@ -5,6 +5,8 @@
 //   /cantrip test staff 1|2|3   a ready staff in your hand: attuned, full; the third holds the two spells one holds the button for
 //   /cantrip test station       a workstation on the lane with both ready staves in it, raw gems, the curios and the spellbook for you,
 //                               and every cut known but S6 (B-220)
+//   /cantrip test workshop      two staff stands on the lane with a ready staff on each, the first one yours (0.19.0), and a cutting block
+//                               with raw gems beside them (0.20.0)
 // Only in a world made as "Faetouched Test"; elsewhere each says so and does nothing.
 //
 // The pens stand in a row along x, 9 by 9 inside, walls of solid stone 3 high, a block of space between two. The lane runs
@@ -242,6 +244,54 @@ function cpStation(ctx) {
   return 1
 }
 
+// The workshop: two stands near enough to be compared, and between them a cutting block, near enough to read the staves on both. Staff 1 is made last, so it is the one that is yours. A stand that is there
+// already keeps its place and gets the new staff for its old one.
+function cpWorkshop(ctx) {
+  var player = cpPlayer(ctx)
+  if (player == null) return 0
+  if (!Item.exists('faetouched:cantrip_staff_stand')) {
+    ctx.source.sendFailure(Text.of('Cantrip: the staff stand needs Cantrip 0.19.0'))
+    return 0
+  }
+  var server = ctx.source.getServer()
+  var name = String(player.getGameProfile().getName())
+  var wait = 0
+  if (!cpState(server).contains('on')) {
+    if (cpPens(ctx, 'up') == 0) return 0
+    wait = CP_ARRIVE
+  }
+  var y = CP_Y + 3, z = CP_Z - 4
+  var xs = [CP_X + 12, CP_X + 8]
+  xs.forEach(function (x) { twCmd(server, CP_LAB, 'setblock ' + x + ' ' + y + ' ' + z + ' faetouched:cantrip_staff_stand[facing=south]') })
+  var cuts = Item.exists('faetouched:cantrip_cutting_block')
+  if (cuts) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 10) + ' ' + y + ' ' + z + ' faetouched:cantrip_cutting_block[facing=south]')
+  var made = 0
+  xs.forEach(function (x, i) {
+    server.scheduleInTicks(wait + 2 + 2 * i, function () { if (made == i && cpStaff(ctx, String(2 - i)) != 0) made++ })
+    server.scheduleInTicks(wait + 4 + 2 * i, function () {
+      if (made <= i) return
+      var stand = twLevel(server, CP_LAB).getBlockEntity(new (Java.loadClass('net.minecraft.core.BlockPos'))(x, y, z))
+      if (stand == null) { cpTell(player, 'No staff stand could be put there.'); return }
+      var inv = player.getInventory()
+      stand.lay(inv.getItem(inv.selected).copy())
+      inv.setItem(inv.selected, Item.of('minecraft:air'))
+    })
+  })
+  server.scheduleInTicks(wait + 7, function () {
+    if (made < 2) return
+    server.runCommandSilent('execute as ' + name + ' at @s run cantrip learn all')
+    server.runCommandSilent('execute as ' + name + ' at @s run cantrip forget faetouched:s6')
+    if (cuts) {
+      ;['faetouched:cantrip_raw_j2', 'faetouched:cantrip_raw_j3', 'faetouched:cantrip_raw_j4', 'faetouched:cantrip_raw_j5'].forEach(function (i) { player.give(Item.of(i, 8)) })
+      var block = twLevel(server, CP_LAB).getBlockEntity(new (Java.loadClass('net.minecraft.core.BlockPos'))(CP_X + 10, y, z))
+      if (block != null && block.raw().isEmpty()) block.lay(Item.of('faetouched:cantrip_raw_j1', 8))
+    }
+    twTeleport(server, name, { dim: CP_LAB, x: CP_X + 10, y: y, z: z + 3, look: ' 180 20' })
+    cpTell(player, 'Two staff stands are in front of you. The staff on the left is yours; the gems on both can be taken off and set by hand.' + (cuts ? ' The cutting block between them has raw gems on it, and more are in your bag.' : ''))
+  })
+  return 1
+}
+
 ServerEvents.commandRegistry(function (event) {
   if (!Platform.isLoaded('cantrip')) return
   event.register(TwCommands.literal('cantrip').then(TwCommands.literal('test')
@@ -250,6 +300,7 @@ ServerEvents.commandRegistry(function (event) {
       .then(TwCommands.literal('again').executes(function (ctx) { return cpPens(ctx, 'again') }))
       .then(TwCommands.literal('clear').executes(function (ctx) { return cpPens(ctx, 'clear') })))
     .then(TwCommands.literal('station').executes(function (ctx) { return cpStation(ctx) }))
+    .then(TwCommands.literal('workshop').executes(function (ctx) { return cpWorkshop(ctx) }))
     .then(TwCommands.literal('staff')
       .then(TwCommands.argument('which', CpNumber.integer(1, 3)).executes(function (ctx) { return cpStaff(ctx, String(CpNumber.getInteger(ctx, 'which'))) })))))
 })

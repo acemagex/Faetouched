@@ -1,0 +1,84 @@
+---
+title: "Cantrip Staff Workshop"
+summary: "The workshop's blocks, worked by hand in the world with no screen: the staff stand, the cutting block, what they say and who may touch them."
+kind: spec
+status: active
+updated: 2026-12-30
+covers:
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/workshop/**
+  - suite/cantrip/src/main/java/dev/acemagex/cantrip/api/block/**
+---
+
+# Cantrip Staff Workshop
+
+Blocks for the jobs of staff making, each worked by hand where it stands. Their parts are **Helve's** (`>= 0.6.0`): a part is looked at for its words and clicked for its act, and no screen opens. The pack's design is `knowledge/gameplay/diegetic-ui/staff-station.md`; this page says what the mod does.
+
+The **workstation** and its screen ([Playable Core](playable-core.md)) stand beside the workshop and share nothing with it but the code that works out a staff's numbers (`station.Readings`).
+
+## Registering A Block
+
+A pack registers each class of `api.block` under its own ID, with item, model, drops and recipe. Each takes its `Properties` alone, and its `facing` is the side it is placed from:
+
+| Class | Height | `facing` also is |
+|---|---|---|
+| `StaffStandBlock` | 4/16 | Where the staff's first face points |
+| `CuttingBlock` | 12/16 | The side its tray and the arc of cuts face |
+
+Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
+
+With `-Dcantrip.test=true` there are a `cantrip:test_staff_stand` and a `cantrip:test_cutting_block`.
+
+## The Staff Stand
+
+It holds one staff upright, for everybody to see, and keeps it over a save. Broken, it drops it. No hopper or pipe reaches it. The staff lies there as it left the hand, with its newest charges.
+
+| Part | Where | Click with a staff | Click with a cut gem | Click with an empty hand |
+|---|---|---|---|---|
+| `shaft`, `head`, `grip` | The staff's middle, top and foot | Trade it for the one there | Nothing | Take the staff |
+| `face_0` to `face_3` | Four sockets round the upper shaft | Trade | Set the gem; the one before comes back | Take the gem |
+| `turn` | The ring at its foot | Turn by a quarter | Turn by a quarter | Turn by a quarter |
+
+- An empty stand has the `shaft` alone, and a staff in the hand stands there as a ghost while it is looked at. A click on the block itself sets a staff on an empty stand too. Every other click on the block does nothing, and it never lets a staff in the hand cast.
+- Faces are numbered 1 to 4 in words. A turn moves where they point, never their numbers.
+- A gem set costs one from the hand, in creative mode too: a gem and a staff are one thing, and are never doubled.
+- **Refused, with the reason beside the part:** a spell that another face has, and a gem in place of one that the game can't read (its mod is gone), which can't be taken either. A staff that a later version of Cantrip wrote is only put down and handed back.
+
+### What It Says
+
+At most three lines beside the part, each state with a mark as well as a colour (`✔` works, `○` sleeps, `–` plain, `✖` refused, `!` reaches no face). `StandWords` writes them and works out nothing.
+
+- **Shaft:** the staff's name and whether it is yours; its wood, how many faces each of its bonuses reaches and what it has its bearer resist; what a click does. **Head:** the same of the frame. A bonus for one cut that the reader has not found doesn't name it. **Grip:** the enchantment, what it does on a break and how often.
+- **A face:** its gem and glyph, how they stand together, and up to four numbers. An empty face with a glyph says which gem types that works with.
+- **A cut gem in the hand** is tried on the face looked at: a ghost of it, what would stand there, and the numbers it would have, with the differences to now, or to the other staff that is read.
+
+The numbers come from the code that casts, for the player who looks, with what they wear. No status they have at the moment is counted. They are kept for each player for a second at most (`Sight`), since a bonus may be a quantity of Heddle's.
+
+### Compared With Another Staff
+
+A face's numbers show how they differ from the same face of one other staff: the one in the main hand, else the player's own on another stand within 4 blocks to the side and 2 up or down, else the nearest there. A staff on another stand gets a **mark** over it that only this player sees, for as long as they read by it.
+
+## The Cutting Block
+
+It holds raw gems of one kind and a tray of cut ones, both kept over a save and dropped when it is broken. No hopper or pipe reaches either. Everything on it is laid out for its `facing` and stays there wherever a player stands.
+
+| Part | Raw gems in the hand | Empty hand | Anything else |
+|---|---|---|---|
+| `raw`, in the middle | Lay them all, add to the same kind up to a full stack, or trade for another kind | Take them all | Nothing |
+| `tray`, at the front left | Take the cut gems | Take the cut gems | Take the cut gems |
+| `mark_0` to `mark_6`, over it | Hold for 20 ticks to cut | The same | The same |
+
+A click on the block itself lays raw gems or adds to the same kind, and does nothing else.
+
+- **The arc is each player's own** (`CuttingMarks`): the cuts they know for this gem, the lightest first, then one mark that says how many more there are, without a name. More than seven marks are on pages, and then both ends turn them. It comes to a player within 5 blocks and goes beyond 6.5.
+- **A cut's caption** says on which faces of a staff it would work: the one in the main hand, else the player's own on a [stand](#the-staff-stand) near by, else the nearest there, which is marked. A face whose gem the game can't read is not named, since nothing takes its place. That is asked before the hold, since a cut is final.
+- **A cut** spends one raw gem and lays one cut gem on the tray, with all the raw one had on it. Whoever may not both take from the block and lay on it may not cut. It is refused before the hold while another cut lies on the tray or the tray is full. It is asked again when the hold is over, so of two players who are done with the last raw gem at once the second gets nothing. Another kind of raw gem laid there ends a hold.
+
+## Who May Touch It
+
+Each act asks `WorkshopEntity.mayTouch`: the game's spawn protection and world border (a click on a part never meets the game's own check), then whether a stint has claimed the place for the use button, then every touch guard of Heddle's, with the asker `cantrip:workshop`. The block itself is asked again at each click, whatever its words said before; and Helve refuses a click on a part that has changed since the player saw it. On a stand a gem that changes marks its own face alone: by its shaft, head or grip the staff can still be taken.
+
+A click on a part fires none of NeoForge's block clicks, so a mod that guards land by that event alone is not asked: it needs a touch guard. A machine's hand does nothing here. A command that moves or replaces the block empties it first, as it does a chest.
+
+## Placeholders
+
+The turning ring (`assets/cantrip/models/heddle_prop/turning_ring.json`), the empty socket (light grey stained glass), the mark (a spyglass), the arc's pane and arrows, every sound (item frame and amethyst) and every size in `StandShape` and `CuttingShape` are placeholders.

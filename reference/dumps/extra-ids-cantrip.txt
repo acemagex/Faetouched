@@ -15,9 +15,17 @@ faetouched:staff_making/carving_tool
 faetouched:staff_making/tracing_table
 faetouched:staff_making/study
 faetouched:staff_making/workstation
+faetouched:staff_making/staff_stand
+faetouched:staff_making/cutting_block
 faetouched:staff_making/raw_gem
 faetouched:staff_making/sticks_from_broken_staff
 # Its three Stint sequences: minecraft/kubejs/data/faetouched/stint/sequence/staff/
 faetouched:staff/carve
 faetouched:staff/glyph
 faetouched:staff/study
+# The staff workshop (Cantrip 0.19.0 and later): its blocks, of Cantrip's own classes. minecraft/kubejs/startup_scripts/faetouched_cantrip.js
+faetouched:cantrip_staff_stand
+faetouched:cantrip_cutting_block
+# and what stands behind them: suite/cantrip/src/main/java/dev/acemagex/cantrip/workshop/Workshop.java
+cantrip:staff_stand
+cantrip:cutting_block

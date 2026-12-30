@@ -5,6 +5,14 @@
       "required": false
     },
     {
+      "id": "faetouched:cantrip_staff_stand",
+      "required": false
+    },
+    {
+      "id": "faetouched:cantrip_cutting_block",
+      "required": false
+    },
+    {
       "id": "faetouched:haft_mending_bench",
       "required": false
     },
