@@ -225,7 +225,7 @@ final class Board {
 
     private void buttons(final int x, final int y, final int wide, final boolean panel) {
         final int n = of.changes.size();
-        final int all = n + of.off();
+        final int all = n + of.switched();
         final String back = I18n.get("instinct.tune.all_back", all);
         final String full = I18n.get("instinct.tune.full");
         int at = button(x, y, I18n.get("instinct.tune.save", n), n > 0 ? GOOD : FAINT, () -> act(n, TuneNet.Act.SAVE));
@@ -482,7 +482,7 @@ final class Board {
             }
             y += 4;
         }
-        if (of.off() > 0) {
+        if (of.switched() > 0) {
             line(I18n.get("instinct.tune.off"), x, y, FAINT);
             y += LINE + 3;
             for (final Desk.Does d : of.desk.does()) {

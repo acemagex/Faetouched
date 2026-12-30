@@ -303,7 +303,7 @@ public final class TuneClient implements TuneNet.Client {
     }
 
     /** How many are switched off, of every kind. */
-    int off() {
+    int switched() {
         return off.values().stream().mapToInt(Set::size).sum();
     }
 

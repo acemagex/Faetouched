@@ -95,6 +95,16 @@ mouse 461 8 press
 mouse 461 8 release
 sleep 1
 shot 10-saved
+# what was saved is what its file says now: 7, and not marked as turned
+mouse 178 8 press
+mouse 178 8 release
+key 256
+mouse 178 8 press
+mouse 178 8 release
+wait 2
+type sneak
+wait 6
+shot 16-saved-is-its-own
 # --- a state found by its name, and done now
 mouse 178 8 press
 mouse 178 8 release
@@ -136,4 +146,8 @@ sleep 1
 key 295
 sleep 2
 measure full 15
+# --- dying ends the full screen, and one press of the key shows the panel again
+cmd kill @s
+sleep 2
+shot 17-died
 quit
