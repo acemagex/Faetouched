@@ -23,16 +23,40 @@
           "texture": "#lid"
         },
         "north": {
-          "texture": "#lid"
+          "texture": "#lid",
+          "uv": [
+            2.75,
+            5,
+            13.25,
+            11
+          ]
         },
         "south": {
-          "texture": "#lid"
+          "texture": "#lid",
+          "uv": [
+            2.75,
+            5,
+            13.25,
+            11
+          ]
         },
         "west": {
-          "texture": "#lid"
+          "texture": "#lid",
+          "uv": [
+            7,
+            5,
+            8,
+            11
+          ]
         },
         "east": {
-          "texture": "#lid"
+          "texture": "#lid",
+          "uv": [
+            7,
+            5,
+            8,
+            11
+          ]
         }
       }
     }
