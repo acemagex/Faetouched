@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
@@ -20,8 +21,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = Player.class, priority = 1500)
 public abstract class SmokeMixin {
 
+    @Unique
+    private static final String POST_TICK = "@Faetouched:Merged(com.lodestar.aileron.mixin.PlayerEntityMixin postTick)";
+
     @Dynamic("Aileron's PlayerEntityMixin.postTick")
-    @WrapOperation(method = "name=/^handler\\$[^$]+\\$(aileron\\$)?postTick$/", at = @At(value = "INVOKE",
+    @WrapOperation(method = POST_TICK, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerLevel;sendParticles(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/core/particles/ParticleOptions;ZDDDIDDDD)Z"))
     private boolean faetouched_fixes$near(ServerLevel level, ServerPlayer to, ParticleOptions kind, boolean far, double x, double y, double z, int count,
             double dx, double dy, double dz, double speed, Operation<Boolean> own) {
@@ -31,7 +35,7 @@ public abstract class SmokeMixin {
 
     /** The trail begins a block behind them. */
     @Dynamic("Aileron's PlayerEntityMixin.postTick")
-    @ModifyExpressionValue(method = "name=/^handler\\$[^$]+\\$(aileron\\$)?postTick$/", at = @At(value = "INVOKE", ordinal = 1,
+    @ModifyExpressionValue(method = POST_TICK, at = @At(value = "INVOKE", ordinal = 1,
             target = "Lnet/minecraft/world/entity/player/Player;getLookAngle()Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 faetouched_fixes$behind(Vec3 own) {
         return own.scale(SmallPace.length((Player) (Object) this));

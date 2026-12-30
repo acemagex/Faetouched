@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Development, Building & Testing"
 summary: "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - fixes/build.gradle
   - fixes/gradle.properties
@@ -51,6 +51,7 @@ node tools/test-fixes.js      # Unit tests for tools/fixes.js
 ## Testing Patterns
 
 - **Headless server:** Run from a worktree against the main mods folder with `--drop-mod faetouched_fixes --extra-mod fixes/build/libs/faetouched_fixes-<ver>.jar` and inspect `logs/latest.log` for `Fix <id> armed` and `Applied <mixin> to <class>`. Toggle A/B runs with `-Dfaetouched.fixes.<id>=false` or `-Dfaetouched.fixes.<id>.verify=true`.
+- **Every new mixin on a small server first:** `node tools/headless-test.js run --bare --extra-mod <jar>...` with Fixes, the target mods and what they need (`node prototypes/truly-tiny/needs.js <folder>` names what is missing). Mixins of both sides are applied there within a minute. No unit test and no `fixes.js check` sees one that finds nothing; a client does, after its wait for the whole computer.
 - **Mixin bytecode export:** Pass `--jvm-prop mixin.debug.export=true` to inspect Mixin's transformed classes in `.mixin.out/class/` with `javap`.
 - **Unit tests vs. Minecraft bootstrap:** Plain helpers using `WorldgenRandom`/`Mth` unit-test cleanly, while loading density functions or registry-backed classes crashes without FML bootstrap (`LoadingModList.get() == null`). Test against standalone copies or generic interfaces (`IdentityMemo<K>`, `CellularCellsTest`, `CellularOpenClTest`).
 - **Lost items:** the same mod shows mods deleting items with `-Dfaetouched.loss` ([item-losses.md](item-losses.md)).
