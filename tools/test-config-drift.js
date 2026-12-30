@@ -3,7 +3,7 @@
 // Run with: node tools/test-config-drift.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const zlib = require('zlib');
 const { spawnSync } = require('child_process');
@@ -160,7 +160,7 @@ function zip(files) {
 }
 
 test('a whole run: baseline, rewrite by the mod, live drift, dead keys, library keys', () => {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'config-drift-'));
+  const repo = tempDir('config-drift-');
   try {
     const git = (...args) => {
       const r = spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });

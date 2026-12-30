@@ -3,7 +3,7 @@ title: "Heddle Input Claims"
 summary: "Band-ordered input claims over block/entity places and kinds so stints (band 20) override spells (band 10) without cross-mod coupling."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/claim/**
 depends_on:
@@ -64,8 +64,8 @@ Read `ClaimedInput.owner()` only for logs; never name the mod that claimed.
 
 | Mod | Claims | Asks |
 |---|---|---|
-| Stint (0.3.1, B-168) | kinds: the blocks its target files start from, band 20, use, and no entity types (stint band 20 beats spell band 10); places: each record in play, in its record file and not released (its blocks, its zone and the air above, or its entity), band 20, attack and use; a released record claims nothing | nothing |
-| Cantrip (later) | nothing | the staff's item use asks `under(player, USE)` and answers "pass" when claimed above 10, so the click goes on to Heddle's unused right-click and a stint starts; a direct key asks `atHit(player, hit, USE)` and casts nothing when claimed above 10 |
+| Stint (0.3.1, B-168) | kinds: the blocks its target files start from, band 20, use, and no entity types (the author's choice, 2026-12-12: a creature is claimed only while a stint runs on it, so a staff still casts at every other cow); places: each record in play, in its record file and not released (its blocks, its zone and the air above, or its entity), band 20, attack and use; a released record claims nothing | nothing |
+| Cantrip | nothing | the staff's item use, and a workshop's recharge site, ask `under(player, USE)` and answer "pass" when claimed above 10, so the click goes on to Heddle's unused right-click and a stint starts; a direct key asks `atHit(player, hit, USE)` and casts nothing when claimed above 10 |
 | Knack | nothing | (it steps aside at the unused right-click by its listener order) |
 
 ## Sent forms

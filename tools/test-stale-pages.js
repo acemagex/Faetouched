@@ -4,7 +4,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const TOOL = path.join(__dirname, 'stale-pages.js');
@@ -108,7 +108,7 @@ const ISSUES = [
   { number: 7, title: 'A pull request', state: 'open', body: 'Run `tools/old.js`.', pull_request: {} },
 ];
 
-const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stale-pages-')));
+const top = fs.realpathSync.native(tempDir('stale-pages-'));
 try {
   const repo = path.join(top, 'repo');
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|GITHUB_|CLAUDE)/.test(k)));

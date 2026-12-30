@@ -113,6 +113,7 @@ For operators (level 2):
 | `/instinct call <creature> [true\|false]` | whoever gives the command is its `caller`, or nobody is |
 | `/instinct groups <true\|false>` | whether creatures hunt together, until the server stops |
 | `/instinct rise <creature>` | it comes up out of the ground where it stands ([calling others in](groups.md#calling-others-in)) |
+| `/instinct guard …` | makes one a guardian, and frees its land ([the land of a guardian](guardians.md)) |
 | `/instinct cost` | what all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it |
 
 ## Cost

@@ -59,7 +59,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 
 /**
- * What a quale does, at run time (suite/qualia/docs/effects.md): reconciles an entity's attribute modifiers, mob
+ * What a quale does, at run time (suite/qualia/docs/effects-attributes.md): reconciles an entity's attribute modifiers, mob
  * effects and particle entries with the loaded effect files when a value is written, when it joins a level, when the
  * rules reload and by hand; gives items their modifiers when the game asks a stack; keeps the health share; sends the
  * particles. Server side except the item listener, which runs wherever the game asks and reads that side's files.

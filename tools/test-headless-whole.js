@@ -5,7 +5,7 @@
 //   node tools/test-headless-whole.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir, tempOutside } = require('./temp.js');
 const path = require('path');
 const { spawn } = require('child_process');
 const s = require('./headless-slots.js');
@@ -16,8 +16,8 @@ delete process.env[s.BUILD_ENV];
 let passed = 0;
 let failed = 0;
 const roots = [];
-const tmp = () => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'whole-test-'));
+const tmp = (make = tempDir) => {
+  const d = make('whole-test-');
   roots.push(d);
   fs.mkdirSync(path.join(d, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(d, '.faetouched-headless'), 'test\n');
@@ -510,7 +510,7 @@ cp.spawnSync = (cmd, args, o) => {
   const once = (text, re) => assert.strictEqual((text.match(re) || []).length, 1, text);
 
   await test('whole: one line when it holds everything, one when it lets go; its command runs in between and gives the exit code', async () => {
-    const scratch = tmp();
+    const scratch = tmp(tempOutside);
     const code = `console.log('OLDER COPIES BUILD UNDER '+process.env.FAETOUCHED_BUILD_SLOT);const fs=require('fs');const n=fs.readdirSync(process.argv[1]).filter(f=>/(lock|build)\\.json$/.test(f)).length;require(process.argv[2]).withBuildSlot('b',a=>console.log('SLOTS '+n+' build args '+a),{scratch:process.argv[3],freemem:()=>20,totalmem:()=>31});process.exit(7)`;
     const c = start(scratch, ['--what', 'a test', '--minutes', '1', '--', process.execPath, '-e', code, path.join(scratch, 'slots'), path.join(__dirname, 'headless-slots.js'), scratch]);
     assert.strictEqual(await c.done, 7, c.text);
@@ -531,7 +531,7 @@ cp.spawnSync = (cmd, args, o) => {
 
   await test('whole: at its time limit and at its stop file it ends the command, with what that started, and lets go', async () => {
     for (const by of ['time', 'file']) {
-      const scratch = tmp();
+      const scratch = tmp(tempOutside);
       const pidFile = path.join(scratch, 'slots', 'grandchild.txt');
       const code = `const g=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',detached:process.platform==='win32'});require('fs').writeFileSync(process.argv[1],String(g.pid));setInterval(()=>{},1000)`;
       const c = start(scratch, ['--what', by, '--minutes', by === 'time' ? '0.2' : '5', '--', process.execPath, '-e', code, pidFile]);
@@ -546,7 +546,7 @@ cp.spawnSync = (cmd, args, o) => {
   });
 
   await test('whole --first: the command goes before a turn that queued earlier', async () => {
-    const scratch = tmp();
+    const scratch = tmp(tempOutside);
     const log = path.join(scratch, 'slots', 'turns.txt');
     const holder = start(scratch, ['--what', 'holds', '--minutes', '5']);
     await until('it holds', () => /HELD/.test(holder.text));
@@ -561,7 +561,7 @@ cp.spawnSync = (cmd, args, o) => {
     assert.strictEqual(fs.readFileSync(log, 'utf8'), 'chosen usual ');
   });
   await test('whole: a killed holder leaves slots that the next one takes, and three started together take turns', async () => {
-    const scratch = tmp();
+    const scratch = tmp(tempOutside);
     const dead = start(scratch, ['--what', 'dies', '--minutes', '5']);
     await until('it holds', () => /HELD/.test(dead.text));
     dead.kill('SIGKILL');
@@ -576,7 +576,7 @@ cp.spawnSync = (cmd, args, o) => {
   });
 
   await test('place: one line when it begins and one when it ends, by time or stop file; a killed one frees its slot', async () => {
-    const scratch = tmp();
+    const scratch = tmp(tempOutside);
     const args = (minutes, what = WHAT) => ['--what', what, '--minutes', minutes, '--memory', '1', '--wait', '1'];
     const timed = start(scratch, args('0.05'), 'place');
     assert.strictEqual(await timed.done, 0, timed.text);

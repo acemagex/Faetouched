@@ -71,6 +71,8 @@ public final class Minds {
     final Supplier<AttachmentType<Look>> looks;
     /** For those who look on. */
     public final Shows shows = new Shows(this);
+    /** What guardians keep players from. */
+    public final Lock lock = new Lock(this);
 
     public Minds(final Supplier<AttachmentType<Kept>> kept, final Supplier<AttachmentType<Look>> looks) {
         this.kept = kept;
