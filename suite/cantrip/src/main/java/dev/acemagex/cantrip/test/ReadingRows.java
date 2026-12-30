@@ -79,7 +79,10 @@ final class ReadingRows {
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 
             r.check(press(stand, p, "mark_1") && title(stand, p).contains("glyph."), "the second bookmark does not open the glyphs: " + title(stand, p));
-            r.check(!press(stand, p, "mark_1"), "the bookmark of the chapter that is open does something");
+            r.check(!press(stand, p, "mark_1"), "the bookmark does something at the leaf it opens");
+            final String glyphs = title(stand, p);
+            r.check(press(stand, p, "right") && press(stand, p, "mark_1"), "the bookmark does nothing further on in its own chapter");
+            r.equal(glyphs, title(stand, p), "the leaf it opens from there");
             r.check(press(stand, p, "mark_2") && title(stand, p).contains("station.worn"), "the last bookmark does not open what is worn: " + title(stand, p));
             r.check(!press(stand, p, "right"), "there is a leaf after the last");
             r.check(!stand.hands().page(p, "right").isEmpty(), "with nothing worn the last leaf is blank");

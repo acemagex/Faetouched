@@ -63,7 +63,7 @@ public final class ReadingHands implements SurfaceOwner {
     private Optional<Leaf> leads(final ServerPlayer player, final String part, final List<Leaf> all) {
         final Leaf now = now(player, all);
         final Optional<Chapter> chapter = chapter(part);
-        if (chapter.isPresent()) return ReadingBook.first(all, chapter.get()).filter(l -> now.chapter() != l.chapter());
+        if (chapter.isPresent()) return ReadingBook.first(all, chapter.get()).filter(l -> !l.equals(now));
         return held(player, all).filter(l -> !l.equals(now)).or(() -> ReadingBook.turned(all, now, part.equals(ReadingEntity.LEFT) ? -1 : 1));
     }
 
