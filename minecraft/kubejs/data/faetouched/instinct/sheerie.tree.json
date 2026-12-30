@@ -23,6 +23,7 @@
     "come_up": { "value": 5.2, "says": "blocks to which they must come up before it goes on" },
     "patience": { "value": 300, "says": "ticks it waits for them" },
     "slyness": { "value": 1, "says": "how likely it leads into the mud, against 1 for kindly; each traveller it has led well adds 1 to the kindly side" },
+    "mud_after": { "value": 600, "says": "ticks after which the one that belongs to a destination leads without mud near by, and then kindly" },
     "gone_for": { "value": 200, "says": "ticks it stays dark after it has gone out" },
     "wary_for": { "value": 1200, "says": "ticks it stays dark after a blow" }
   },
@@ -37,6 +38,8 @@
     "going": { "type": "going" },
     "speed": { "type": "own_speed" },
     "since_hurt": { "type": "since_hurt" },
+    "home": { "type": "home" },
+    "told_belongs": { "type": "told", "word": "belongs" },
     "told_kind": { "type": "told", "word": "kind" },
     "told_sly": { "type": "told", "word": "sly" }
   },
@@ -59,23 +62,23 @@
       "go": [{ "to": "drift", "when": "light <= wakes_at" }]
     },
     "drift": {
-      "says": "Drifts over the bog and shines. One that takes notice tonight looks for its two places at once: a traveller would be gone before it had found them.",
+      "says": "Drifts over its bit of the bog and shines. One that takes notice tonight looks for its two places at once: a traveller would be gone before it had found them. The one that belongs to a destination takes notice every night, and in the end does without mud.",
       "while": { "pace": "float", "glow": 7 },
-      "do": [{ "type": "wander", "within": 12 }],
+      "do": [{ "type": "wander", "within": 12, "round": "home" }],
       "stays": true,
       "go": [
         { "to": "asleep", "when": "light >= sleeps_at" },
         { "to": "wink", "when": "gap < too_near and time_here >= 20" },
-        { "to": "beckon", "when": "(curious or told_kind or told_sly) and has(treasure) and has(bog) and has(traveller) and gap < see_range and time_here >= 40" }
+        { "to": "beckon", "when": "(curious or told_kind or told_sly or told_belongs) and has(treasure) and (has(bog) or told_belongs and time_here >= mud_after) and has(traveller) and gap < see_range and time_here >= 40" }
       ]
     },
     "beckon": {
-      "says": "Bobs and brightens to be noticed, and makes up its mind. Only with both a good end and a bad one near by, or whoever knows the land would know the end.",
+      "says": "Bobs and brightens to be noticed, and makes up its mind. Only with both a good end and a bad one near by, or whoever knows the land would know the end; but the one that belongs to a destination always leads, and kindly where there is no mud.",
       "while": { "pace": "still", "glow": 15 },
-      "needs": "has(treasure) and has(bog)",
+      "needs": "has(treasure) and (has(bog) or told_belongs)",
       "rest": 2400,
       "start": [
-        { "to": "beckon.kind", "when": "told_kind" },
+        { "to": "beckon.kind", "when": "told_kind or not has(bog)" },
         { "to": "beckon.sly", "when": "told_sly" },
         { "pick": "odds", "of": [
           { "to": "beckon.kind", "odds": "1 + led_well" },
@@ -155,9 +158,9 @@
       "otherwise": "gone"
     },
     "gone": {
-      "says": "Dark, and drifting on to be somewhere else.",
+      "says": "Dark, and drifting home to be somewhere else.",
       "while": { "untouchable": true, "glow": 0, "pace": "float" },
-      "do": [{ "type": "wander", "within": 12 }],
+      "do": [{ "type": "wander", "within": 12, "round": "home" }],
       "stays": true,
       "go": [
         { "to": "asleep", "when": "light >= sleeps_at" },

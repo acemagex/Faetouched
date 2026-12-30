@@ -5,7 +5,7 @@
 //   /sheerie auto         it does as it likes again: takes notice on some nights only, and picks by chance
 //   /sheerie info         its state, its colour, how brightly it shines
 //   /sheerie remove       every one within 64 blocks
-// Operators only (permission 2). It never spawns by itself.
+// Operators only (permission 2). Those that come by themselves: faetouched_sheerie_appears.js.
 
 ServerEvents.commandRegistry(function (event) {
   var Commands = Java.loadClass('net.minecraft.commands.Commands')

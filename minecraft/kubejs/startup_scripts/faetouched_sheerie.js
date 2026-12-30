@@ -1,6 +1,7 @@
 // The Sheerie: a small light over the bog by night, that now and then leads a traveller (knowledge/world/creatures/sheerie.md). Its
 // model, clips, colours and sounds are placeholders, and the author's to make. Here is its body; what it does is its tree's
-// (data/faetouched/instinct/sheerie.tree.json, played by Instinct 0.34.0 or later). It never spawns by itself: /sheerie or /summon.
+// (data/faetouched/instinct/sheerie.tree.json, played by Instinct 0.34.0 or later). Where it comes by
+// itself: server_scripts/faetouched_sheerie_appears.js.
 //
 // What one sees of it is an effect of Photon's that Heddle plays on it: assets/faetouched/heddle_effects/sheerie.spellfx, made for
 // changing in Gobo, the spell editor. The effect's gem is the orb's colour and its wood the core's. How brightly it shines is its state's
@@ -11,6 +12,7 @@ var SHEERIE_NAMES = Object.keys(SHEERIE_COLOURS)
 var SHEERIE_ORB = 'faetouched:sheerie/linger'
 var SHEERIE_SEEN = 64 // blocks from the player within which it has its orb
 var SHEERIE_SOUNDS = { bob: 'minecraft:block.amethyst_block.chime', wink: 'minecraft:block.candle.extinguish' } // by the clip
+var SheerieFile = JSON.parse(String(JsonIO.readString('kubejs/data/faetouched/sheerie.json')))
 var sheerieHeard = {} // on the player's computer, by UUID: the number of the clip whose sound was played last
 var sheerieOrbs = {} // on the player's computer, by UUID: the effect that plays on it, and how brightly it was begun
 var SheerieFx = null // the client's classes, loaded with the first orb: a server does not have them
@@ -46,6 +48,7 @@ global.sheerieOrb = entity => {
     SheerieFx = {
       client: Java.loadClass('dev.acemagex.heddle.api.client.HeddleClientApi'),
       call: Java.loadClass('dev.acemagex.heddle.api.EffectCall'),
+      target: Java.loadClass('dev.acemagex.heddle.api.TargetIdentity'),
       run: Java.loadClass('dev.acemagex.heddle.api.EffectRun'),
       point: Java.loadClass('dev.acemagex.heddle.api.Anchor$EntityPoint'),
       vec: Java.loadClass('net.minecraft.world.phys.Vec3'),
@@ -65,9 +68,18 @@ global.sheerieOrb = entity => {
   Object.keys(sheerieOrbs).forEach(k => { if (!sheerieOrbs[k].plays.live()) delete sheerieOrbs[k] })
   let colour = SHEERIE_COLOURS[global.sheerieColour(entity)], by = Math.pow(glow / 15, 0.8)
   let at = new SheerieFx.point(entity.getUuid(), -1, new SheerieFx.vec(0, 0.25, 0), new SheerieFx.vec(0, 1, 0))
-  let call = SheerieFx.call.at(SheerieFx.orb, at)
-    .withColour(global.sheerieShade(colour, 0, by)).withSecond(global.sheerieShade(colour, 0.7, by)).withScale(0.9 + 0.3 * glow / 15)
+  // made whole: EffectCall.at has two forms, and a script can't choose between them
+  let target = SheerieFx.target.ofEntity(SheerieFx.call.ENTITY_KIND, entity.getUuid())
+  let call = new SheerieFx.call(SheerieFx.orb, target, at, global.sheerieShade(colour, 0, by), 0.9 + 0.3 * glow / 15, global.sheerieShade(colour, 0.7, by))
   sheerieOrbs[id] = { glow: glow, plays: SheerieFx.client.effects().start(SheerieFx.run.timed(call, SheerieFx.run.MAX_TICKS)) }
+}
+
+// On the server: the sound of one that leads, and the leaving of one that only drifted by. One with a name stays.
+global.sheerieServerTick = entity => {
+  let tick = Number(entity.tickCount), leads = SheerieFile.leads, drifting = SheerieFile.drifting, mind = global.leshyMind()
+  if (mind != null && tick % leads.every == 0 && String(mind.state(entity)).indexOf('lead') == 0) entity.playSound(leads.sound, leads.volume, leads.pitch)
+  if (tick % 100 != 0 || entity.hasCustomName() || !entity.persistentData.contains('sheerie_drifts')) return
+  if (entity.level.isDay() || entity.level.getNearestPlayer(entity, drifting.leave_at) == null) entity.discard()
 }
 
 StartupEvents.registry('entity_type', event => {
@@ -86,11 +98,14 @@ StartupEvents.registry('entity_type', event => {
     a.add('minecraft:generic.max_health', 6.0)
   })
 
-  // On the player's computer only. A light on the ground goes by what kind of creature it is and by flags that every creature has, so
+  // On the server see above; the rest is on the player's computer. A light on the ground goes by what kind of creature it is and by flags that every creature has, so
   // while it shines it carries the one for sprinting, which means nothing for a light that floats:
   // assets/faetouched/dynamiclights/entity/sheerie.json, read by LambDynamicLights.
   sheerie.tick(entity => {
-    if (!entity.level.isClientSide()) return
+    if (!entity.level.isClientSide()) {
+      global.sheerieServerTick(entity)
+      return
+    }
     let shines = global.sheerieGlow(entity) > 0
     if (entity.isSprinting() != shines) entity.setSprinting(shines)
     global.sheerieOrb(entity)

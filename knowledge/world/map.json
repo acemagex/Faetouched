@@ -4309,6 +4309,8 @@
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_sheerie.js",
         "minecraft/kubejs/server_scripts/faetouched_sheerie.js",
+        "minecraft/kubejs/server_scripts/faetouched_sheerie_appears.js",
+        "minecraft/kubejs/data/faetouched/sheerie.json",
         "minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
         "minecraft/kubejs/data/faetouched/instinct/sheerie.body.json"
       ],
