@@ -53,7 +53,7 @@ const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-'
   // step 2 has a line in Instinct, and Faetouched Fixes in the others; Pollard's line has a row of its own, and it needs Dynamic Trees
   ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : []),
   // step 3: whatever pushes a player through the air
-  ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-'].map(packJar) : [])];
+  ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;
