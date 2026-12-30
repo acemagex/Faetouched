@@ -1235,10 +1235,21 @@ const TEST_DIM = 'faetouched:testlab';
 const MACHINE_ROOT = 'ldlib2/assets/mbd2';
 const MACHINE_FOLDERS = ['create_machine', 'multiblock', 'predicate'].map((f) => `${MACHINE_ROOT}/${f}`);
 
+// The multiblocks behind a gate, by their specs: a checkout with that gate open holds their files, which are not the pack's.
+function gatedMultiblocks(opts) {
+  const specs = path.join(opts.pack, 'mbd2', 'machines');
+  if (!fs.existsSync(specs)) return new Set();
+  const all = fs.readdirSync(specs).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(specs, f), 'utf8')));
+  return new Set(all.filter((s) => s.kind === 'multiblock' && s.gate).map((s) => s.name));
+}
+
 function copyMachines(opts, server) {
+  const gated = gatedMultiblocks(opts);
   for (const folder of MACHINE_FOLDERS) {
     const from = path.join(opts.pack, 'minecraft', ...folder.split('/'));
-    if (fs.existsSync(from)) fs.cpSync(from, path.join(server, ...folder.split('/')), { recursive: true });
+    if (!fs.existsSync(from)) continue;
+    const skip = (p) => !folder.endsWith('/create_machine') && gated.has(path.relative(from, p).split(path.sep)[0].replace(/[.]mb$/, ''));
+    fs.cpSync(from, path.join(server, ...folder.split('/')), { recursive: true, filter: (p) => !skip(p) });
   }
 }
 

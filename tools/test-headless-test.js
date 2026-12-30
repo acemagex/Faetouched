@@ -1193,11 +1193,17 @@ const runAsync = (async () => {
     try {
       put(s.pack, 'minecraft/ldlib2/assets/mbd2/multiblock/press.mb', 'drawing');
       put(s.pack, 'minecraft/ldlib2/assets/mbd2/predicate/press/frame.predicate.nbt', 'frame');
+      // a multiblock behind a gate that is open in this checkout: its files stay here
+      put(s.pack, 'mbd2/machines/press.json', '{ "kind": "multiblock", "name": "press" }');
+      put(s.pack, 'mbd2/machines/shut_press.json', '{ "kind": "multiblock", "name": "shut_press", "gate": "local/shut.json" }');
+      put(s.pack, 'minecraft/ldlib2/assets/mbd2/multiblock/shut_press.mb', 'drawing');
+      put(s.pack, 'minecraft/ldlib2/assets/mbd2/predicate/shut_press/frame.predicate.nbt', 'frame');
       // The control: the leftovers are there before the run's preparation.
       for (const rel of leftovers) assert.ok(fs.existsSync(path.join(s.server, rel)), `${rel} planted`);
       const prep = await h.prepare(s.opts, { decisions: [] });
       assert.deepStrictEqual(prep.machines, ['gas_vent.cm', 'press.mb']);
       assert.strictEqual(fs.readFileSync(path.join(s.server, 'ldlib2/assets/mbd2/predicate/press/frame.predicate.nbt'), 'utf8'), 'frame');
+      assert.ok(!fs.existsSync(path.join(s.server, 'ldlib2/assets/mbd2/predicate/shut_press')));
       assert.strictEqual(fs.readFileSync(path.join(s.server, MACHINES, 'gas_vent.cm'), 'utf8'), 'committed');
       for (const rel of leftovers.filter((r) => !r.endsWith('/gas_vent.cm'))) assert.ok(!fs.existsSync(path.join(s.server, rel)), `${rel} is gone`);
       assert.ok(!fs.existsSync(path.join(s.server, 'ldlib2/assets/mbd2/machine')));

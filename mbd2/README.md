@@ -110,8 +110,9 @@ node tools/mbd2-gen.js --decode <file> print any .sm/.cm/NBT file as a tree with
   could never be met). A new machine's id is confirmed by adding it to
   `reference/dumps/extra-ids.txt`, or the `extra-ids-<system>.txt` of its system, with a comment naming its spec.
 - Only `create_machine/`, `multiblock/` and `predicate/` of `minecraft/ldlib2/assets/mbd2/` are in git, and only they are
-  copied to a test server (`MACHINE_FOLDERS` in `tools/headless-test.js`). A `kind: machine` spec writes to `machine/`, which is still ignored: the generator warns, and
-  `machine/` must be added to the `.gitignore` chain before the first `.sm` is committed (it also holds the editor's
+  copied to a test server (`MACHINE_FOLDERS` in `tools/headless-test.js`). A multiblock with a `gate` is left out of both: name
+  its `.mb` and its predicate folder in `.gitignore`; test servers go by the spec.
+- A `kind: machine` spec writes to `machine/`, which is still ignored: the generator warns, and `machine/` must be added to the `.gitignore` chain before the first `.sm` is committed (it also holds the editor's
   test file `new.sm`, which must stay out), and to `MACHINE_FOLDERS`, or test servers won't have it.
 - `--check` exits 1 if an output is missing or differs from what its spec gives (the first differing byte is
   printed); use it before committing and in review.

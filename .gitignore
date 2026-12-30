@@ -35,6 +35,11 @@
 !/minecraft/ldlib2/assets/mbd2/create_machine/
 !/minecraft/ldlib2/assets/mbd2/multiblock/
 !/minecraft/ldlib2/assets/mbd2/predicate/
+# Files of multiblocks behind a gate (a spec's "gate"), which exist only where someone has opened it
+/minecraft/ldlib2/assets/mbd2/multiblock/bone_works.mb
+/minecraft/ldlib2/assets/mbd2/multiblock/multiblock_test.mb
+/minecraft/ldlib2/assets/mbd2/predicate/bone_works/
+/minecraft/ldlib2/assets/mbd2/predicate/multiblock_test/
 
 # Mods: keep Prism's per-mod metadata, not the jars
 /minecraft/mods/*

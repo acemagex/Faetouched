@@ -20,7 +20,8 @@ TEST_WORLD_TESTS['TX3'] = {
     if (!textileMachinesThere()) { t.done('error', 'the machines are not registered: is the folder ldlib2/assets/mbd2/multiblock in this run?'); return }
     var IMachine = Java.loadClass('com.lowdragmc.mbd2.api.machine.IMachine')
     var LEVELS = ['none', 'poor', 'plain', 'fine']
-    var PLAIN = TEXTILE_FILLERS[0].blocks[0], BRASS = TEXTILE_FILLERS[1].blocks[0]
+    function filler(tier) { return TEXTILE_FILLERS.filter(function (f) { return f.name == tier })[0].blocks[0] }
+    var PLAIN = filler('plain'), BRASS = filler('brass')
     var ended = 0
 
     function thing(name, count, grade, quality) {
