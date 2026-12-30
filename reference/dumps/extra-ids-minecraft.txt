@@ -1,0 +1,66 @@
+# Names the dumps do not hold, each seen where its heading says (2026-12-30). tools/id-check.js reads them.
+# Damage types, from data/minecraft/damage_type/ in Minecraft's 1.21.1 client jar
+minecraft:fall
+minecraft:falling_anvil
+minecraft:fly_into_wall
+minecraft:freeze
+minecraft:indirect_magic
+minecraft:mob_attack
+minecraft:player_attack
+# Tags of damage types, from data/minecraft/tags/damage_type/ in Minecraft's 1.21.1 client jar
+minecraft:is_explosion
+minecraft:is_fire
+minecraft:is_projectile
+# Biomes, from data/minecraft/worldgen/biome/ in Minecraft's 1.21.1 client jar
+minecraft:beach
+minecraft:deep_frozen_ocean
+minecraft:frozen_ocean
+minecraft:frozen_river
+minecraft:mushroom_fields
+minecraft:snowy_beach
+minecraft:stony_shore
+# Attributes, from Attributes in Minecraft's 1.21.1 client jar
+minecraft:generic.oxygen_bonus
+minecraft:generic.water_movement_efficiency
+minecraft:player.block_interaction_range
+# Mob effects, from MobEffects in Minecraft's 1.21.1 client jar
+minecraft:instant_health
+# Data components, from DataComponents in Minecraft's 1.21.1 client jar
+minecraft:rarity
+# Loot functions, from LootItemFunctions in Minecraft's 1.21.1 client jar
+minecraft:set_components
+minecraft:set_count
+# Loot pool entries, from LootPoolEntries in Minecraft's 1.21.1 client jar
+minecraft:loot_table
+# Loot parameter sets (the "type" of a loot table), from LootContextParamSets in Minecraft's 1.21.1 client jar
+minecraft:command
+# Sound events, from SoundEvents in Minecraft's 1.21.1 client jar
+minecraft:block.anvil.hit
+minecraft:block.brewing_stand.brew
+minecraft:block.chain.break
+minecraft:block.chain.place
+minecraft:block.chain.step
+minecraft:block.enchantment_table.use
+minecraft:block.grindstone.use
+minecraft:block.slime_block.place
+minecraft:block.slime_block.step
+minecraft:block.wood.break
+minecraft:block.wood.hit
+minecraft:block.wool.place
+minecraft:entity.generic.extinguish_fire
+minecraft:entity.ghast.shoot
+minecraft:entity.wolf.ambient
+minecraft:entity.wolf.growl
+minecraft:entity.wolf.howl
+minecraft:entity.wolf.whine
+minecraft:item.armor.equip_chain
+minecraft:item.armor.equip_iron
+minecraft:item.armor.equip_leather
+minecraft:item.brush.brushing.generic
+minecraft:item.firecharge.use
+minecraft:item.shield.break
+# Conditions of data files, from NeoForgeMod in NeoForge 21.1.268
+neoforge:item_exists
+neoforge:mod_loaded
+# A placement modifier, from PlacementModifierType in Minecraft's 1.21.1 client jar
+minecraft:surface_relative_threshold_filter

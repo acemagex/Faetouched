@@ -11,3 +11,9 @@ stint:sound
 # the pack's own Stint files for the stone vein by ear (issue 51; minecraft/kubejs/data/faetouched/stint); file IDs, not a registry
 faetouched:vein/tin_by_ear
 faetouched:vein/stone_by_ear
+# A step: suite/stint, step/CarveStep.java
+stint:carve
+# Where a step's points come from: suite/stint, step/PointsSource.java
+stint:points
+# A step: suite/stint, step/TraceStep.java
+stint:trace

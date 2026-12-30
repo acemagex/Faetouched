@@ -33,7 +33,7 @@
 	# Range: 0.05 ~ 1.0
 	previewScale = 0.25
 
-#Performance settings for Sophisticated Building.
+#Performance settings for Effortless Building Expanded.
 #Adjust these if experiencing lag or frame drops.
 [Performance]
 	#Maximum distance in blocks to render block previews.
@@ -56,6 +56,31 @@
 #Gameplay settings for the worlds this client hosts (singleplayer and LAN worlds).
 [Gameplay]
 	#Use balanced survival breaking in singleplayer (and on a LAN world you host): build-mode mass breaking
-	#and survival replace cost more tool durability and hunger and have an escalating cooldown, tuned in the
-	#server config (section BalancedBreaking). On a server only the server's config decides.
-	balancedBreaking = false
+	#and survival replace take time while they run and cost more tool durability and hunger, growing with the mined blocks,
+	#tuned in the server config (section BalancedBreaking2). In those worlds this setting alone decides (the server config's
+	#switch is ignored); on a dedicated server only the server's config decides.
+	balancedBreakingEnabled = true
+
+#Look of the build mode wheel (the radial menu).
+#The preset sets every part; a part set to anything but "preset" overrides it.
+[Wheel]
+	#Theme of the wheel: colours and the default of every part below.
+	preset = "modern"
+	#What is drawn behind the wheel: nothing, a dark gradient, the blurred world, a solid colour or the vanilla menu background.
+	background = "preset"
+	#Shape of the mode buttons: ring segments, circles, rounded squares, hexagons or no shape at all.
+	shape = "preset"
+	#Style of the mode icons: flat with a category coloured shade, outlined, on a category coloured disc,
+	#one colour, or the classic shaded icons.
+	icons = "preset"
+	#Where the hovered mode's name is shown: in the middle of the wheel, outside the ring, as a tooltip or not at all.
+	labels = "preset"
+	#How the hovered mode or button is marked: glow, fill, outline ring, pop out or underline.
+	highlight = "preset"
+	#Art of the side and option buttons and of the modifier screen's buttons, to compare the candidates:
+	#a = shaded faces with an ink outline, b = soft gradient, c = flat with a drop shadow, d = pixel bevel.
+	buttonIcons = "a"
+	#Art of the mode icons in the wheel while icons = flat, to compare the candidates: glyphs = the flat two-tone glyphs,
+	#shaded with an ink outline: a = all in the category colour, b = white front and coloured top,
+	#c = steel with a coloured lit face, d = white top and coloured body.
+	modeIcons = "a"

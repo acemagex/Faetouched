@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 // Standalone, cross-platform Pack ID Guard.
 //
-// Validates every quoted `namespace:path` registry ID inside KubeJS scripts,
-// datapacks, and configs against:
-//   - enabled mod IDs in reference/modlist.csv (plus built-in & suite namespaces)
-//   - confirmed registry dumps in reference/dumps/*.txt and reference/dumps/extra-ids.txt
+// Every `namespace:path` name in a string of the KubeJS scripts and data packs, and in every .mcfunction, must be known:
+//   - its namespace is an enabled mod of reference/modlist.csv (or built in, or our own);
+//   - the name is in reference/dumps/ (the game's own export, or an extra-ids*.txt with where it was seen), or a file of
+//     the pack or of a suite mod in this repository defines it, or a script gives it to a recipe (.id('...'));
+//   - a tag (#name) is a tag: in tag-names.txt or an extra-ids*.txt, or defined by such a file.
+// What is right all the same (a tag that KubeJS wants without its #) stands in tools/id-check.json, with its files and the
+// reason; an entry that nothing needs any more fails too. The check doesn't know what kind of thing a name should be: a
+// sound where an item belongs passes. Only what git knows is read, so GitHub and this PC give the same answer.
 //
 // Our resource files for other mods (minecraft/kubejs/assets/<mod>/) are read whole on every
 // run without explicit files: a name must belong to a block, item or entity of the dumps, a
@@ -17,7 +21,7 @@
 //   node tools/id-check.js <file|dir>...    scan explicit files or directories
 //   node tools/id-check.js --json           JSON output
 //
-// Silence an intentional non-registry literal on a line with:
+// Silence a literal that is no name on a line with:
 //   // id-check-ignore
 'use strict';
 
@@ -43,6 +47,9 @@ const IGNORE_NS = new Set([
   'http', 'https', 'file', 'data', 'mailto', 'ws', 'wss', 'ftp',
   'utf', 'iso', 'rgb', 'rgba', 'hsl', 'urn', 'javascript', 'node',
 ]);
+
+// Folders under assets/ that are the pack's own, not another mod's.
+const OWN_ASSETS = new Set(['faetouched', 'kubejs', 'ponderjs_generated']);
 
 function readLines(p) {
   if (!fs.existsSync(p)) return [];
@@ -74,22 +81,33 @@ function loadNamespaces(root) {
   return ns;
 }
 
+// Names seen in the game or in a jar. A dump holds things, never tags; an extra-ids file may hold either.
 function loadConfirmedIds(root) {
+  return loadNames(root).ids;
+}
+
+function loadNames(root) {
   const ids = new Set();
+  const tags = new Set();
   const dumpsDir = path.join(root, 'reference', 'dumps');
-  if (!fs.existsSync(dumpsDir)) return ids;
+  if (!fs.existsSync(dumpsDir)) return { ids, tags };
   for (const e of fs.readdirSync(dumpsDir, { withFileTypes: true })) {
     if (!e.isFile() || !e.name.endsWith('.txt') || e.name === LENT_LIST) continue;
-    for (const raw of readLines(path.join(dumpsDir, e.name))) {
+    const lines = readLines(path.join(dumpsDir, e.name));
+    if (e.name === 'tag-names.txt') {
+      for (const l of lines) if (l.startsWith('#')) tags.add(l.slice(1).trim());
+      continue;
+    }
+    for (const raw of lines) {
       const line = raw.replace(/#.*$/, '').trim();
       if (!line) continue;
       const entry = line.split(/\s+/)[0];
-      if (/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(entry)) {
-        ids.add(entry);
-      }
+      if (!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(entry)) continue;
+      ids.add(entry);
+      if (e.name.startsWith('extra-ids')) tags.add(entry);
     }
   }
-  return ids;
+  return { ids, tags };
 }
 
 function walkFiles(dir, exts, out = []) {
@@ -97,93 +115,118 @@ function walkFiles(dir, exts, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walkFiles(p, exts, out);
-    else if (e.isFile() && exts.has(path.extname(e.name).toLowerCase())) out.push(p);
+    else if (e.isFile() && (!exts || exts.has(path.extname(e.name).toLowerCase()))) out.push(p);
   }
   return out;
 }
 
-function collectPackDeclaredIds(root) {
-  // IDs declared by pack datapacks/kubejs files themselves (recipes, tags, density functions, biomes, structures, etc.)
-  const declared = new Set();
-  const dataRoot = path.join(root, 'minecraft', 'kubejs', 'data');
-  if (!fs.existsSync(dataRoot)) return declared;
-  for (const nsEntry of fs.readdirSync(dataRoot, { withFileTypes: true })) {
-    if (!nsEntry.isDirectory()) continue;
-    const ns = nsEntry.name;
-    const nsDir = path.join(dataRoot, ns);
-    for (const cat of fs.readdirSync(nsDir, { withFileTypes: true })) {
-      if (!cat.isDirectory()) continue;
-      const catDir = path.join(nsDir, cat.name);
-      const walkDecl = (d, prefix) => {
-        for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-          const full = path.join(d, e.name);
-          const rel = prefix ? `${prefix}/${e.name}` : e.name;
-          if (e.isDirectory()) walkDecl(full, rel);
-          else if (e.isFile()) {
-            const stem = rel.replace(/\.(json|nbt|mcfunction)$/i, '');
-            declared.add(`${ns}:${stem}`);
-            // Also register subpath without leading registry segment (e.g. worldgen/biome/foo -> foo)
-            const parts = stem.split('/');
-            if (parts.length > 1) declared.add(`${ns}:${parts.slice(1).join('/')}`);
-          }
-        }
-      };
-      walkDecl(catDir, '');
-    }
-  }
-  return declared;
+// The files under these folders, as paths from the root: those git knows or would add. What it ignores (a tool's trial
+// files) is on one PC only and would change the answer there. Without a repository at the root, all of them.
+function listFiles(root, folders) {
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+  let own = false;
+  try { own = fs.realpathSync.native(git('rev-parse', '--show-toplevel').trim()) === fs.realpathSync.native(root); } catch { /* no git */ }
+  if (!own) return folders.flatMap((d) => walkFiles(path.join(root, d), null).map((f) => path.relative(root, f).replace(/\\/g, '/')));
+  return [...new Set(git('ls-files', '-z', '-co', '--exclude-standard', '--', ...folders).split('\0'))].filter((f) => f && fs.existsSync(path.join(root, f)));
 }
 
+// What the pack's own files and the suite's define: { ids, tags }. data/<ns>/worldgen/biome/foo.json gives <ns>:biome/foo and
+// <ns>:foo; data/<ns>/tags/block/foo.json the tag <ns>:foo, which is no thing by that name.
+function collectDeclared(root) {
+  const ids = new Set();
+  const tags = new Set();
+  const own = [...OWN_ASSETS].map((ns) => `minecraft/kubejs/assets/${ns}`);
+  for (const f of listFiles(root, ['minecraft/kubejs/data', 'minecraft/kubejs/server_scripts', ...own, 'suite'])) {
+    if (f.endsWith('.js')) {
+      if (f.startsWith('minecraft/')) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/\.id\(\s*(["'])([a-z0-9_.-]+:[a-z0-9_./-]+)\1\s*\)/g)) ids.add(m[2]);
+      continue;
+    }
+    const m = /^(?:minecraft\/kubejs|suite\/[^/]+\/src\/main\/resources)\/(data|assets)\/([^/]+)\/([^/]+)\/(.+)\.(?:json|nbt|mcfunction|png)$/.exec(f);
+    if (!m || (m[1] === 'assets' && f.startsWith('suite/'))) continue;
+    const [, , ns, folder, rest] = m;
+    const parts = rest.split('/');
+    if (m[1] === 'data' && folder === 'tags') {
+      for (let i = 1; i < parts.length; i++) tags.add(`${ns}:${parts.slice(i).join('/')}`);
+      continue;
+    }
+    ids.add(`${ns}:${rest}`);
+    if (parts.length > 1) ids.add(`${ns}:${parts.slice(1).join('/')}`);
+  }
+  return { ids, tags };
+}
+
+// tools/id-check.json: { optionalNamespaces: [{ namespace, pathPrefix }], harmless: [{ names, in, reason }] }
 function loadExceptions(root) {
   const p = path.join(root, 'tools', 'id-check.json');
-  if (!fs.existsSync(p)) return [];
-  try {
-    const data = JSON.parse(stripBom(fs.readFileSync(p, 'utf8')));
-    return Array.isArray(data.optionalNamespaces) ? data.optionalNamespaces : [];
-  } catch {
-    return [];
-  }
+  const data = fs.existsSync(p) ? JSON.parse(stripBom(fs.readFileSync(p, 'utf8'))) : {};
+  const { optionalNamespaces = [], harmless = [] } = data;
+  for (const h of harmless) if (!Array.isArray(h.names) || !h.names.length || !Array.isArray(h.in) || !h.in.length || !h.reason) throw new Error(`tools/id-check.json: an entry of harmless needs names, in (files) and a reason: ${JSON.stringify(h)}`);
+  return { optionalNamespaces, harmless };
 }
 
-function scanText(text, rel, allowedNs, confirmedIds, declaredIds, checkFullId, optionalRules = []) {
-  const hits = [];
-  const lines = stripBom(text).replace(/\r\n/g, '\n').split('\n');
-  // Match quoted strings containing `ns:path` (optionally prefixed with `#` for tags).
-  const re = /(["'])(#?)([a-z][a-z0-9_.-]{1,40}):([a-z0-9_./-]+)\1/g;
+// The texts of a line that hold names: { text, joined, asTag }. In a script or JSON its strings, outside comments; in an
+// .mcfunction all of it. joined: a + follows, so the text may end in the middle of a name. asTag: a tag is wanted here
+// without its #: "tag": '...', hasTag('...'), or the first argument of add, remove and get in a script that changes tags.
+const TAG_WANTED = /(?:["']tag["']\s*:\s*|\bhasTag\(\s*)$/;
+const TAG_CHANGED = /\be(?:vent)?\.(?:add|remove|removeAll|get)\(\s*$/;
 
+function textsOf(line, ext, changesTags = false) {
+  if (ext === '.mcfunction') return line.trim().startsWith('#') ? [] : [{ text: line, joined: false, asTag: false }];
+  const out = [];
+  for (const m of line.matchAll(/\/\/.*$|(["'`])((?:\\.|(?!\1).)*)\1/g)) {
+    if (!m[1]) continue;
+    const before = line.slice(0, m.index);
+    out.push({ text: m[2], joined: /^\s*\+/.test(line.slice(m.index + m[0].length)), asTag: TAG_WANTED.test(before) || (changesTags && TAG_CHANGED.test(before)) });
+  }
+  return out;
+}
+
+const WHOLE = /^(?:\d+x )?(#?)([a-z][a-z0-9_.-]{0,40}):([a-z0-9_./-]+)$/;
+const INSIDE = /(?<![\w.:/#-])(#?)([a-z][a-z0-9_.-]{0,40}):([a-z0-9_][a-z0-9_./-]*)/g;
+
+// known: { allowedNs, ids, tags }. Each hit: { file, line, id, reason, name: false for a namespace }.
+function scanText(text, rel, known, exceptions = { optionalNamespaces: [], harmless: [] }, used = new Set()) {
+  const hits = [];
+  const ext = path.extname(rel).toLowerCase();
+  const lines = stripBom(text).replace(/\r\n/g, '\n').split('\n');
+  const changesTags = /\bServerEvents\.tags\(/.test(text);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (/id-check-ignore/.test(line)) continue;
     const trimmed = line.trim();
     if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
-
-    let m;
-    while ((m = re.exec(line)) !== null) {
-      const isTag = m[2] === '#';
-      const ns = m[3];
-      const idPath = m[4];
-      const full = `${ns}:${idPath}`;
-      if (IGNORE_NS.has(ns)) continue;
-      // Skip JS object keys or regexes / template fragments / placeholders.
-      if (idPath.includes('..') || idPath.endsWith('/') || idPath.startsWith('/')) continue;
-
-      if (!allowedNs.has(ns)) {
-        const exempted = optionalRules.some((r) => r.namespace === ns && (!r.pathPrefix || rel.startsWith(r.pathPrefix)));
-        if (exempted) continue;
-        hits.push({ file: rel, line: i + 1, id: (isTag ? '#' : '') + full, reason: `unknown or disabled namespace "${ns}"` });
-        continue;
-      }
-      if (checkFullId && !isTag && ns !== 'faetouched' && ns !== 'kubejs' && !confirmedIds.has(full) && !declaredIds.has(full)) {
-        // Only flag missing full IDs on known item/block/fluid/entity namespaces when dumps are loaded.
-        hits.push({ file: rel, line: i + 1, id: full, reason: 'ID not found in reference/dumps/ or extra-ids.txt', severity: 'warn' });
+    for (const { text: said, joined, asTag } of textsOf(line, ext, changesTags)) {
+      const whole = WHOLE.exec(said);
+      for (const m of whole ? [whole] : said.matchAll(INSIDE)) {
+        const ns = m[2];
+        const name = whole ? m[3] : m[3].replace(/[./-]+$/, '');
+        const after = whole ? '' : said.slice(m.index + m[0].length);
+        if (IGNORE_NS.has(ns) || !name) continue;
+        if (name.includes('..') || name.endsWith('/') || name.startsWith('/')) continue;
+        const id = `${ns}:${name}`;
+        const shown = m[1] + id;
+        if (!known.allowedNs.has(ns)) {
+          // In a longer text, word:word is mostly no name, and x:y is none anywhere.
+          if (whole && ns.length > 1 && !exceptions.optionalNamespaces.some((r) => r.namespace === ns && (!r.pathPrefix || rel.startsWith(r.pathPrefix)))) hits.push({ file: rel, line: i + 1, id: shown, reason: `unknown or disabled namespace "${ns}"` });
+          continue;
+        }
+        if ((m[1] ? known.tags : known.ids).has(id) || (asTag && whole && known.tags.has(id))) continue;
+        if (/^[$*]/.test(after) || (joined && !after)) continue; // a part of a name, or a pattern
+        const excuse = exceptions.harmless.find((h) => h.names.includes(shown) && h.in.includes(rel));
+        if (excuse) {
+          used.add(`${shown} in ${rel}`);
+          continue;
+        }
+        const reason = m[1] ? 'no such tag in reference/dumps/, and no file of ours defines it'
+          : known.tags.has(id) ? 'the name of a tag: write # before it, or, where the game or KubeJS wants it without, add it to tools/id-check.json'
+            : 'not in reference/dumps/, and no file of ours defines it: if a jar or the source has it, add it to an extra-ids file there, with where you saw it';
+        hits.push({ file: rel, line: i + 1, id: shown, reason });
       }
     }
   }
   return hits;
 }
 
-// Folders under assets/ that are the pack's own, not another mod's.
-const OWN_ASSETS = new Set(['faetouched', 'kubejs', 'ponderjs_generated']);
 const NAMED = { block: 'block', item: 'item', entity: 'entity_type' };
 
 // What our resource files for other mods name and nothing has: a mod, a block, a model, a texture.
@@ -199,9 +242,14 @@ function checkLentAssets(root, allowedNs) {
   const seen = dump(LENT_LIST);
   const hits = [];
   let files = 0;
-  for (const space of fs.readdirSync(base, { withFileTypes: true })) {
-    if (!space.isDirectory() || OWN_ASSETS.has(space.name)) continue;
-    for (const abs of walkFiles(path.join(base, space.name), new Set(['.json']))) {
+  const spaces = new Map();
+  for (const f of listFiles(root, ['minecraft/kubejs/assets'])) {
+    const name = f.split('/')[3];
+    if (f.endsWith('.json') && f.split('/').length > 4 && !OWN_ASSETS.has(name)) spaces.set(name, [...(spaces.get(name) || []), path.join(root, f)]);
+  }
+  for (const [name, own] of spaces) {
+    const space = { name };
+    for (const abs of own) {
       files++;
       const file = path.relative(root, abs).replace(/\\/g, '/');
       const text = stripBom(fs.readFileSync(abs, 'utf8'));
@@ -238,11 +286,11 @@ function checkLentAssets(root, allowedNs) {
 }
 
 function checkIds(root, opts = {}) {
-  const allowedNs = loadNamespaces(root);
-  const confirmedIds = loadConfirmedIds(root);
-  const declaredIds = collectPackDeclaredIds(root);
-  const optionalRules = loadExceptions(root);
-  const checkFullId = confirmedIds.size > 0 && Boolean(opts.fullIds);
+  const names = loadNames(root);
+  const declared = collectDeclared(root);
+  const known = { allowedNs: loadNamespaces(root), ids: new Set([...names.ids, ...declared.ids]), tags: new Set([...names.tags, ...declared.tags]) };
+  const exceptions = loadExceptions(root);
+  const all = !opts.changed && !(opts.targets && opts.targets.length);
 
   let files = [];
   if (opts.targets && opts.targets.length) {
@@ -252,63 +300,58 @@ function checkIds(root, opts = {}) {
       if (fs.statSync(abs).isDirectory()) walkFiles(abs, DEFAULT_EXTS, files);
       else files.push(abs);
     }
-  } else if (opts.changed) {
-    try {
-      const out = execFileSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' });
-      for (const line of out.split(/\r?\n/)) {
-        if (!line.trim()) continue;
-        const p = line.slice(3).trim().replace(/^"|"$/g, '');
-        const rel = (p.includes(' -> ') ? p.split(' -> ').pop() : p).replace(/\\/g, '/');
-        if (DEFAULT_PATHS.some((dp) => rel.startsWith(dp + '/')) && DEFAULT_EXTS.has(path.extname(rel).toLowerCase())) {
-          const abs = path.join(root, rel);
-          if (fs.existsSync(abs)) files.push(abs);
-        }
-      }
-    } catch { /* ignore */ }
   } else {
-    for (const dp of DEFAULT_PATHS) walkFiles(path.join(root, dp), DEFAULT_EXTS, files);
+    files = listFiles(root, DEFAULT_PATHS).filter((f) => DEFAULT_EXTS.has(path.extname(f).toLowerCase())).map((f) => path.join(root, f));
+    if (opts.changed) {
+      let changed = '';
+      try { changed = execFileSync('git', ['-C', root, 'status', '--porcelain', '-uall', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 }); } catch { /* ignore */ }
+      const touched = new Set(changed.split('\0').map((l) => l.slice(3)));
+      files = files.filter((f) => touched.has(path.relative(root, f).replace(/\\/g, '/')));
+    }
   }
 
   const errors = [];
-  const warnings = [];
+  const used = new Set();
   for (const abs of files) {
     const rel = path.relative(root, abs).replace(/\\/g, '/');
-    const hits = scanText(fs.readFileSync(abs, 'utf8'), rel, allowedNs, confirmedIds, declaredIds, checkFullId, optionalRules);
-    for (const h of hits) {
-      if (h.severity === 'warn') warnings.push(h);
-      else errors.push(h);
+    errors.push(...scanText(fs.readFileSync(abs, 'utf8'), rel, known, exceptions, used));
+  }
+  if (all) {
+    for (const h of exceptions.harmless) {
+      const idle = [...h.names.filter((n) => !h.in.some((file) => used.has(`${n} in ${file}`))), ...h.in.filter((file) => !h.names.some((n) => used.has(`${n} in ${file}`)))];
+      for (const id of idle) errors.push({ file: 'tools/id-check.json', line: 1, id, reason: 'nothing needs this any more: take it out of harmless' });
     }
   }
 
   let lent = 0;
   if (!(opts.targets && opts.targets.length)) {
-    const found = checkLentAssets(root, allowedNs);
+    const found = checkLentAssets(root, known.allowedNs);
     lent = found.files;
     errors.push(...found.hits);
   }
 
-  return { ok: errors.length === 0, scanned: files.length, lent, namespaces: allowedNs.size, confirmedIds: confirmedIds.size, errors, warnings };
+  return { ok: errors.length === 0, scanned: files.length, lent, namespaces: known.allowedNs.size, confirmedIds: names.ids.size, errors };
 }
+
+const USAGE = 'node tools/id-check.js [--changed] [--json] [<file|dir>...]';
 
 function main() {
   const args = process.argv.slice(2);
+  const wrong = args.find((a) => a.startsWith('-') && !['--changed', '--json', '--help'].includes(a));
+  if (wrong || args.includes('--help')) {
+    (wrong ? console.error : console.log)(`${wrong ? `unknown option ${wrong}\n` : ''}${USAGE}`);
+    process.exit(wrong ? 2 : 0);
+  }
   const root = path.resolve(__dirname, '..');
-  const opts = {
-    changed: args.includes('--changed'),
-    fullIds: args.includes('--full-ids'),
-    json: args.includes('--json'),
-    targets: args.filter((a) => !a.startsWith('-')),
-  };
-  const res = checkIds(root, opts);
-  if (opts.json) {
+  const res = checkIds(root, { changed: args.includes('--changed'), targets: args.filter((a) => !a.startsWith('-')) });
+  if (args.includes('--json')) {
     console.log(JSON.stringify(res, null, 2));
   } else {
-    for (const w of res.warnings) console.log(`warning: ${w.file}:${w.line} ${w.id} (${w.reason})`);
     for (const e of res.errors) console.error(`ERROR: ${e.file}:${e.line} ${e.id} (${e.reason})`);
-    console.log(`id-check: ${res.scanned} pack file(s) and ${res.lent} resource file(s) for other mods scanned against ${res.namespaces} enabled namespaces (${res.confirmedIds} dump IDs), ${res.errors.length} error(s), ${res.warnings.length} warning(s)${res.ok ? ' — OK' : ' — FAILED'}`);
+    console.log(`id-check: ${res.scanned} pack file(s) and ${res.lent} resource file(s) for other mods scanned against ${res.namespaces} enabled namespaces (${res.confirmedIds} dump IDs), ${res.errors.length} error(s)${res.ok ? ' — OK' : ' — FAILED'}`);
   }
   process.exit(res.ok ? 0 : 1);
 }
 
-module.exports = { checkIds, checkLentAssets, scanText, loadNamespaces, loadConfirmedIds };
+module.exports = { checkIds, checkLentAssets, scanText, textsOf, loadNamespaces, loadConfirmedIds };
 if (require.main === module) main();

@@ -3,7 +3,7 @@ title: Pack Craft Designs (Suite-Backed)
 summary: Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/professions/index.md
   - knowledge/gameplay/textiles.md
@@ -65,8 +65,7 @@ Held to Textiles' complexity baseline (`2026-11-30`):
 2. Confirm the **Iron Shadow** rule (cold iron stills nearby fae processes and cannot hold fae infusions).
 3. May regrinding permanently shrink a tool over many repairs (e.g., a sword wearing down into a long knife)?
 4. Does a decorated home grant mechanical comfort/hospitality buffs (drying gear, buff, guest commissions)?
-5. May automated machines (Create Deployers) hold assembled `Haft and Helm` tools?
-6. May a future fae calendar ever gate specific rites (never blocking ordinary craft work)?
+5. May a future fae calendar ever gate specific rites (never blocking ordinary craft work)?
 
 ## Sources
 

@@ -3,7 +3,7 @@ title: Backbone Chains & Material Catalogue
 summary: Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - reference/research/2026-10-24-materials-draft.md
 relates_to:
@@ -50,11 +50,11 @@ The draft organizes **184 catalogued entries** (~`70` reusing or renaming existi
 7. **Flax to Folio:** Cloth ([Textiles](../textiles.md)), rubber, and printing.
 8. **The Muster:** Stage 4 war goods consuming outputs from all seven upstream chains.
 
-- **Cross-dimension materials (Wave 1 ruling):** BetterNether, BetterEnd, and Twilight Forest materials stay open for these chains (for example, `twilightforest:ironwood_ingot` alongside bog iron, `betternether:cincinnasite_ingot` as orichalcum, `betterend:amber_gem` / `thallasium` / `terminite` / `aeternium`); see [Dimensions](../../world/worldgen/dimensions.md).
+- **Cross-dimension materials (author, confirmed 2026-12-30):** BetterNether, BetterEnd, and Twilight Forest materials stay open for these chains (for example, `twilightforest:ironwood_ingot` alongside bog iron, `betternether:cincinnasite_ingot` as orichalcum, `betterend:amber_gem` / `thallasium` / `terminite` / `aeternium`); see [Dimensions](../../world/worldgen/dimensions.md).
 
 ## Renewable Ore Supply & Heating Tiers
 
-- **Third-party `Ore Growth` mod DROPPED (author call, 2026-12-20):** `oregrowth` was never installed and is formally dropped from pack plans; Faetouched will build its own custom ore-growth system if needed alongside [Lode](../../technical/suite-bridges/suite-lode.md), [Stint](../../technical/suite-bridges/suite-stint.md), [AgriCraft](../../technical/mods/content-and-qol/agricraft.md), and [Trellis](../../technical/suite-bridges/suite-trellis.md).
+- **Third-party `Ore Growth` mod DROPPED (author, confirmed 2026-12-30):** `oregrowth` was never installed and is formally dropped from pack plans; Faetouched will build its own custom ore-growth system if needed alongside [Lode](../../technical/suite-bridges/suite-lode.md), [Stint](../../technical/suite-bridges/suite-stint.md), [AgriCraft](../../technical/mods/content-and-qol/agricraft.md), and [Trellis](../../technical/suite-bridges/suite-trellis.md).
 - **Create Ore Excavation (COE):** Default veins are removed (`faetouched_ore_excavation.js`); custom biome-tagged COE veins remain planned as infinite bulk supply, **ordinary-grade** at first ([upgrades may lift that](../professions/reusable-patterns.md#machines-and-handwork-settled)), for Stages 3–4 contrasting with finite, **Qualia-graded** hand-mined Lode veins ([Enchanting & Mining](../enchanting-and-mining.md)).
 - **Heat tiers by stage (`Create Heat JS` `0.0.6`):** Installed (not yet scripted) to provide stage-unlocked custom heat sources before the Nether.
 

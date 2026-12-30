@@ -3,7 +3,7 @@ title: Gases
 summary: The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_gases.js
   - minecraft/kubejs/server_scripts/faetouched_gases.js
@@ -55,7 +55,7 @@ Faetouched's gases are KubeJS fluids and layered cloud blocks, moved and reacted
 | Registered gases / reactions | `17` gases (`6` rising, `11` sinking incl. `5` condensates) · `40` rules (`R1`–`R40`) |
 | Simulation tick budget | `64` cell updates/tick · `192` pressure BFS visits/tick (`48`/search) · `2` ignitions/tick |
 | Airflow tick budget | `512` cell reads/tick · fan pace `12`→`2` ticks (`1`→`256` RPM) · nozzle search `256` cells |
-| Ceilings | Rising: `level.getMaxBuildHeight() - 1` (Overworld `Y 319`, End `Y 255`); Nether override `Y 120` |
+| Ceilings | Rising: `level.getMaxBuildHeight() - 1` (Overworld `Y 319`, End `Y 255`); Nether override `Y 245` |
 | Vent / Collector tank & cadence | `4,000 mB` tank · acts every `10` ticks (`1` layer/10t unpowered vent; `5 × |RPM|` mB powered) |
 | Sculk vibration frequencies | Block `10` · Gas `11` · Vanish `12` · Fluid/Settle `13` · Explode `15` |
 
