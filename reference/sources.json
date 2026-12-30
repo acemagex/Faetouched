@@ -1700,17 +1700,21 @@
       "name": "Dynamic Trees for The Twilight Forest",
       "version": "1.0.0",
       "file": "dttwilightforest-1.21.1-1.0.0.jar",
-      "resolved_at": "2026-12-01T22:59:52Z",
-      "repo": "https://github.com/DynamicTreesTeam/DynamicTrees-TheTwilightForest",
-      "found_by": "the jar's issue tracker URL",
+      "resolved_at": "2026-12-30T08:44:45Z",
+      "manual": {
+        "repo": "https://github.com/dannykim2011/DynamicTrees-TheTwilightForest",
+        "ref": "1.21.1-1.0.0",
+        "note": "the port the installed jar was downloaded from (its .index entry); the official repository has no 1.21.1 build (2026-12-30)"
+      },
+      "repo": "https://github.com/dannykim2011/DynamicTrees-TheTwilightForest",
+      "found_by": "manual: the port the installed jar was downloaded from (its .index entry); the official repository has no 1.21.1 build (2026-12-30)",
       "license": "MIT",
-      "default_branch": "develop/1.18.2",
-      "repo_size_kb": 716,
-      "ref": "develop/1.18.2",
-      "commit": "21f0c5651f65279671b24182948bf661f6001b1e",
-      "match": "uncertain",
-      "match_kind": "branch",
-      "how": "UNCERTAIN: no tag names version 1.0.0; took default branch develop/1.18.2 at its head, whose gradle.properties says modVersion=2.0.0; no candidate declares 1.0.0"
+      "default_branch": "1.21.1",
+      "repo_size_kb": 824,
+      "ref": "1.21.1-1.0.0",
+      "commit": "f9f703a2ffc77137c98f9378ad3c62af6be3feba",
+      "match": "exact",
+      "how": "manual: the port the installed jar was downloaded from (its .index entry); the official repository has no 1.21.1 build (2026-12-30)"
     },
     {
       "id": "dwindle",

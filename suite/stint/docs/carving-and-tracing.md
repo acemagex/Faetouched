@@ -3,7 +3,7 @@ title: "Stint Carving, Patterns & Tracing"
 summary: "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace."
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/work/**
   - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
@@ -21,7 +21,7 @@ Stint provides two general-purpose crafting mechanics — **`stint:carve`** (chi
 - **Sizes:** Supports single-block workpieces (`16 x 16 x 16` cells) and two-block-tall workpieces (`16 x 32 x 16` cells, added in `0.10.0` via block-state `part`: `single`, `lower`, `upper`, with one grid stored in the lower block and either half breaking with the other).
 - **Exact collision:** Placed workpieces compute exact cell-level collision shapes for players, mobs, and dropped items on both server and client, rebuilt as chips land. (Future entity-mounted workpieces keep a plain bounding box until the carved item is freed.)
 - **Rendering:** Every loaded workpiece renders via the registered client scene `stint:workpiece` using Heddle's GPU-buffered `CellMesher`, rebuilding only when cells change.
-- **Target matching:** A target file matches a placed workpiece with `heddle:block_blob` and `max_size: 1`.
+- **Target matching:** A target file matches a placed workpiece with `heddle:block_blob` and `max_size: 1`, or `2` for a piece two blocks tall.
 - **Public access:** System mods interact with workpieces through `StintApi.workpieces()` (`place`, `placeFrom`, `take`, `placedFrom`, `is`, `cells`).
 
 ### Placed From an Item & Taken Back (`0.14.0`)
@@ -64,26 +64,11 @@ A carving whose `needs` names a tool asks for it at every chip, not only to begi
 - **Inner guide (`x-ray` default):** The target shape inside the wood renders through solid wood as a single nearest-skin layer at a quarter strength (Heddle's client setting `carving.xray_alpha`, default `0.25`), drawn **on top of** the chipping outline so overlap stays crisp. `tint` mode remains available as a fallback client setting for shader testing.
 - **Chipping outline:** Drawn see-through (`outline_through`) underneath the inner guide. Players can switch between three modes via client setting `chip_outline` or `/heddle look outline cube|cells|both` (outer cube box, every cell box, or both).
 - **No warning on guide cells:** Guide cells inside a chip outline have **no distinct warning colour** (no red highlight). Players must read the inner guide and chip carefully.
-- **Instant ruin & `remains`:** Chipping **any** guide cell ruins the workpiece immediately, failing the stint (`FAILED`). On failure, the sequence's `remains` block (added in `0.7.0`) gives fallback items (such as a broken staff item), runs any configured Heddle outcomes over them, and optionally consumes the target (`consume: true`).
+- **Instant ruin & `remains`:** Chipping **any** guide cell fails the step at once. Write `"on_fail": "fail_stint"` (the author's design): without it the default `count_as_missed` goes on to the next step with the ruined piece, and `remains` gives nothing. When the stint fails, the sequence's `remains` block (added in `0.7.0`) gives fallback items (such as a broken staff item), runs any configured Heddle outcomes over them, and optionally consumes the target (`consume: true`).
 - **What the player reads:** "Failed: " and the step's own [`fail_text`](data-formats-targets-and-sequences.md#a-sequence-file-datanamespacestintsequencepathjson), else "a cut went into the shape" (`0.22.0`). A step type of another mod gives its own words with `StepType.failText`.
 - **Completion:** `stint:carve` passes with score `1.0` as soon as **no cell outside the guide remains connected to the guide**, so players do not need to clear disconnected outer corners.
 
-### Words Beside the Work (`0.22.0`)
-
-Short words stand just right of the work a survival player looks at, and are gone once they have done what the words say. Stint shows them for every mod built on it, so a consumer adds none of its own for these:
-
-| The work | The words |
-|---|---|
-| Any of those below that a player may begin or go on with, while they hold something else than the tool it asks for (`0.24.0`) | The `reason` its `needs` gives, such as "Take a drawknife to it" |
-| A whole workpiece with no stint on it that a target file is for | Right-click to start |
-| One placed from an item and chipped, or put down half worked; a workpiece whose stint nobody is at; blocks whose carving nobody is at; one's own work whose carving comes next and has not begun | Right-click to go on |
-| A carving this player is at, until they have changed the chip once | Sneak and scroll to change the chip |
-| Work somebody else is at; a workpiece used up or ruined; one that no target file is for; a piece the click would lift off instead; blocks of the world with no carving begun | None: a client is not told which blocks a target file is for |
-
-- They are drawn on the screen at the place where the work is seen (`BesideWork`, `WordPlace`), so nothing in the world covers them; never over the crosshair and never off the screen. With the work all around the player they stand by the crosshair. The [diegetic UI rules](../../../knowledge/gameplay/diegetic-ui/index.md) ask for both. Helve draws its own words the same way; Stint does not depend on Helve.
-- What a right-click does on a workpiece with no stint, the server says (`Workpiece.Next`): it goes with the piece's block data, so after a `/reload` a piece is told anew when it changes or its chunk is sent again. In adventure mode nothing stands, since no stint can begin.
-- A key other than the right button is called by its name.
-- `config/stint-client.toml`: `words.show` switches them off (the chip's name then stands over the hotbar), and `words.chip_known` is what the game sets once the player has changed the chip, in any world.
+Short words beside the work tell a survival player what to do next: [words-beside-the-work.md](words-beside-the-work.md).
 
 ## Patterns & the Pattern Editor (`0.10.0` / `0.12.0`)
 
@@ -95,7 +80,7 @@ Carving guides can be declared inline (`guide.boxes` / `guide.blocks`) or refere
 
 ## Tracing (`stint:trace`)
 
-`stint:trace` lets players trace one or more polylines across a surface (block faces, a vein web, or a workpiece/station surface) by holding use with a tracing tool:
+`stint:trace` lets players trace one or more polylines across a surface (block faces, a vein web, or a workpiece/station surface) by holding use, with anything or nothing in hand (a step's `needs` can ask for a tool):
 
 - **Pluggable path sources:** Sequences name a path source registered through `RegisterStintEvent.tracePath`:
   - `stint:points` (explicit polylines in data)

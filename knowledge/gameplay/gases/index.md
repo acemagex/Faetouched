@@ -37,12 +37,13 @@ Faetouched's gases are KubeJS fluids and layered cloud blocks, moved and reacted
 
 ## Settled Design Decisions
 
-- **No third-party gas mod:** Mekanism, Gasworks, Create: Smog, Gassy, PneumaticCraft, and Chemica were rejected for first-party [Effluvia](../suite-roadmap/effluvia.md), with KubeJS fluids (`#faetouched:gases`) and cloud blocks (`faetouched:<gas>_cloud`).
+- **No third-party gas mod:** Mekanism, Gasworks and Create: Smog were turned down for first-party [Effluvia](../suite-roadmap/effluvia.md); Gassy, PneumaticCraft and Chemica were only skipped, not studied. Mekanism's gases are a chemical type of its own that Create's pipes can't carry and scripts can't add to. The pack's gases are KubeJS fluids (`#faetouched:gases`) and cloud blocks (`faetouched:<gas>_cloud`).
+- **When a process uses a gas (the author, 2026-11-19):** where it makes the process more interesting, by giving the player something to solve (vent it, catch it, scrub it, keep it from a fire), never as decoration. Each gas has at least three reactions.
 - **No mixing & strict layering:** Denser gases always swap below lighter gases; combinations happen strictly through explicit reaction rules.
 - **Replaceable clouds & visible steps:** Clouds are replaceable, a piston destroys them, and the sides of stepped layers are drawn.
 - **Tactile pacing & plumes:** Global `GAS_INTERVAL_SCALE = 3`; straight moves roll drift (`0.33` rising, `0.2` sinking) splitting `floor(L/2)` diagonally into spreading cones.
-- **Condensation pattern:** Gas-to-fluid reactions yield 8 layers of heavy condensate (8-for-8) that settles into fluid after 20 real ticks still (disabled in ultrawarm dimensions).
-- **Pass-through & crops:** Gases cross `#effluvia:permeable` runs up to 64 blocks and act on [AgriCraft](../../technical/mods/content-and-qol/agricraft.md) crops from beneath the soil (liquid crops use AgriCraft fluidlogging). Host-block gaslogging is **unbuilt and stays open for Effluvia** (author call, 2026-12-20).
+- **Condensation pattern:** Gas-to-fluid reactions yield 8 layers of heavy condensate (8-for-8, "for now") that settles into fluid after 20 real ticks still (disabled in ultrawarm dimensions).
+- **Pass-through & crops:** Gases cross `#effluvia:permeable` runs up to 64 blocks and act on [AgriCraft](../../technical/mods/content-and-qol/agricraft.md) crops from beneath the soil (liquid crops use AgriCraft fluidlogging). Gas inside host blocks is **unbuilt and left out of Effluvia** (default of 2026-12-22, which the author can reopen).
 - **Reactions never drop items directly:** Block results do one `setBlock` or `randomTick`. Open flames exclude torches, lanterns, furnaces, and blaze burners.
 - **Outlet, intake & gear roles:** Open pipes stay a slow leak (`~1 mB/t`); MBD2 kinetic **Gas Vent** is the pipe-to-world outlet; Create's **Nozzle** on an encased fan is the RPM-scaled world intake; **Rime** never forms natural clouds (drawn from blue/packed ice in snowy biomes); **Beaked Mask** is Curios `curios:head` only.
 
