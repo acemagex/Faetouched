@@ -92,11 +92,11 @@ public final class VesselRows {
     private static final String SHUNS_FLUID = """
             { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "fluid": { "fluid": "minecraft:water", "amount": 1000 } },
               "stages": [{ "name": "on", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "fluid": { "fluid": "minecraft:lava", "amount": 1000 } } } }] }""";
-    /** A brick that gives off water as if it were a gas, and is spoilt if that stays; nothing takes it out. */
+    /** A brick that gives off water as if it were a gas, and is spoilt if that stays; nothing takes it out. Between two looks, 100 ticks, 500 more gather. */
     private static final ResourceLocation AIRS = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_airs");
     private static final String AIRS_FILE = """
             { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "items": [{ "item": "minecraft:brick" }], "fluid": { "fluid": "minecraft:water", "amount": 1000, "once": true }, "most": 4 },
-              "stages": [{ "name": "on", "doses": [{ "name": "gas", "gains": 5, "gives_off": "minecraft:water", "right": { "max": 1500 } }],
+              "stages": [{ "name": "on", "doses": [{ "name": "gas", "gains": 5, "gives_off": "minecraft:water", "right": { "max": 3000 } }],
                   "goes": { "too_much": "foul" }, "lift": { "right": "refused" }, "falls": [{ "item": "minecraft:flower_pot", "count": 2 }] },
                 { "name": "foul", "lift": { "right": "refused" }, "falls": [{ "item": "minecraft:clay_ball" }] }] }""";
     /** A brick on a rack that cannot be taken yet, and what is left of it. */
@@ -724,11 +724,12 @@ public final class VesselRows {
                     s.check(key(here.telling(0).get(1)).equals("handandhearth.telling.stuck"), "under a stone it says " + here.telling(0));
                     s.level.setBlock(s.at.above(), Blocks.AIR.defaultBlockState(), 3);
                     s.until(110, () -> gas(here) == 0, "its gas to get out from under the stone", () -> {
+                        s.check(here.work(0).orElseThrow().stage().equals("on"), "with the stone gone it stands at " + here.work(0));
                         here.turn();
                         pass(here, 150);
                         s.later(110, () -> {
                             s.check(gas(here) >= 750, "it got out through the lid: " + here.work(0));
-                            pass(here, 160);
+                            pass(here, 500);
                             s.check(here.work(0).orElseThrow().stage().equals("foul"), "under its lid it stands at " + here.work(0));
                             s.ok("");
                         });
