@@ -275,7 +275,7 @@
 
 - [Mobs & Combat Mods](knowledge/technical/mods/mobs-and-combat/index.md): Curated creature, combat-attribute and melee mods (4 curated docs).
 
-- [Content & QoL Mods](knowledge/technical/mods/content-and-qol/index.md): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).
+- [Content & QoL Mods](knowledge/technical/mods/content-and-qol/index.md): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods and wings (6 curated docs).
 
 - [Performance & Rendering Mods](knowledge/technical/mods/performance/index.md): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 
