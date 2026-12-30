@@ -3,7 +3,7 @@ title: Faetouched Vision
 summary: Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions.
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 relates_to:
   - knowledge/vision/builder-guidelines.md
   - knowledge/gameplay/index.md
@@ -41,7 +41,7 @@ See [Story & Cast](../gameplay/story/index.md) and [Stage Gating](../gameplay/pr
 
 ## Design Pillars
 
-1. **Decorative & builder-friendly access (anti-GregTech):** The old concept of strict separate "builder" and "engineer" tracks is **deprecated** (author calls 2026-11-10 and 2026-12-20). Instead, decorative blocks, furniture, and non-technical building items are carved out case by case so they stay reachable by standard means (crafting, trading, finding) without mandatory automation, unless having a block without its automation makes no material sense. The explicit anti-goal is GregTech-style gating where basic survival tools and armor demand heavy grind and infrastructure. See [Decorative & Builder Guidelines](builder-guidelines.md).
+1. **Decorative & builder-friendly access (anti-GregTech):** The old concept of strict separate "builder" and "engineer" tracks is **deprecated** (author, 2026-11-10, confirmed 2026-12-30). Instead, decorative blocks, furniture, and non-technical building items are carved out case by case so they stay reachable by standard means (crafting, trading, finding) without mandatory automation, unless having a block without its automation makes no material sense. The explicit anti-goal is GregTech-style gating where basic survival tools and armor demand heavy grind and infrastructure. See [Decorative & Builder Guidelines](builder-guidelines.md).
 2. **Factorio-scale production without Factorio-scale lag:** Large factory multiblocks where a few core/port blocks do real processing inside schematic-placed frames filled with tiered filler blocks. See [Factories](../gameplay/factories.md).
 3. **One shared mechanical backbone:** Machines and factories share one power and logistics system learned once — [Create](../technical/mods/core-and-tooling/create.md) (with [Multiblocked2](../technical/mods/core-and-tooling/mbd2.md) kinetic factory frames).
 4. **A living economy:** A rotating market ([Stock Demand](../gameplay/economy.md), currently parked) gives late-game production purpose beyond progression.

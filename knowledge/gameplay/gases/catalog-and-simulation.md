@@ -3,7 +3,7 @@ title: Gases — Catalog & Simulation
 summary: Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_gases.js
   - minecraft/kubejs/server_scripts/faetouched_gases.js
@@ -66,7 +66,7 @@ Each gas is a file, `minecraft/kubejs/data/faetouched/effluvia/gas/<gas>.json`. 
 
 - **Strict layering, no mixing:** A cell holds one gas. Whenever a lighter gas sits below a denser gas (including across permeable runs), they swap whole cells; passive side-by-side mixing was removed (combinations use reaction rules).
 - **Settling rule:** Any gas with `settles: { into: { fluid }, after: 20 }` converts a **full (8-layer) still cell** into its fluid source after `20` real ticks (not scaled by the interval). Any write, swap, or layer drop resets the timer. Settling is disabled in ultrawarm dimensions (the Nether). All fluid-conversion reactions (`R9`–`R12`, `R19`, `R20`) produce 8 layers of condensate for 8 consumed layers; only `R8` and `R39` remain direct block results.
-- **Ceilings & void failsafe:** Rising gases set `ceiling: 'top'` → `level.getMaxBuildHeight() - 1` (Overworld `Y 319`, End `Y 255`), losing 1 layer per update at/above the ceiling. The Nether keeps an explicit override at **`Y 120`**. Sinking gases pool indefinitely and clear immediately if the cell below exits build height.
+- **Ceilings & void failsafe:** Rising gases set `ceiling: 'top'` → `level.getMaxBuildHeight() - 1` (Overworld `Y 319`, End `Y 255`), losing 1 layer per update at/above the ceiling. The Nether has its own ceiling at **`Y 245`**. Sinking gases pool indefinitely and clear immediately if the cell below exits build height.
 
 ## Simulation Loop
 
@@ -89,7 +89,7 @@ For a cell of `L` layers ("ahead" = up for rising, down for sinking):
 - **Conservation:** The target is written before the source. Gas put in at a cell fills it, spills ahead and then sideways.
 - **Wake-ups (Rule E):** Emptied cells, swaps, reactions, and block breaks/placements wake the `3×3×3` cube, 4-cell horizontal lines on `y-1..y+1`, cells `±2` and `±3` vertically, and the first gas cell beyond a permeable run in all 6 directions.
 
-- **The Nether's ceiling of Y 120** is the author's call, made for the game's roof at 128, so that gas does not pool under it for ever. In this pack Amplified Nether puts the roof near Y 250, so 120 lies in the middle of the cavern; the author may want it changed.
+- **The Nether's ceiling of Y 245** (the author, 2026-12-30) lies just under the roof that Amplified Nether puts near Y 250, so that gas does not pool there for ever. Without that mod the roof is at 128, and it has to go back to 120.
 
 ## Permeable Blocks & Crop Interaction
 

@@ -3,7 +3,7 @@ title: Cast & Branching Plotline
 summary: Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/gameplay/progression/contracts-and-choices.md
 relates_to:
@@ -15,7 +15,7 @@ relates_to:
 
 # Cast & Branching Plotline
 
-> **Status:** Draft narrative framework (`F6`) fitting [Faetouched Vision](../../vision/pack-vision.md)'s four stages. **The author's own notes of 2026-12-14 ([word for word](../../../reference/research/2026-12-14-author-cast-and-places.md)) come first where they differ:** Oberon and Titania rule, the Seelie are the Overworld's nobility and give contracts from act 3, and the Unseelie are the Nether's, aggressive and not to be spoken with. The draft below still has two Unseelie patrons. Names are editable suggestions; `[OUTLINE]` marks boundaries waiting on the author's progression outline. Some choice pairs (`C5`, `C9`) are broken by mod stations that are disabled or are to be, and are left flagged in [Choice Matrix](choice-matrix.md) for future plotline readjustment (author call, 2026-12-20).
+> **Status:** Draft narrative framework (`F6`) fitting [Faetouched Vision](../../vision/pack-vision.md)'s four stages. **The author's own notes of 2026-12-14 ([word for word](../../../reference/research/2026-12-14-author-cast-and-places.md)) come first where they differ:** Oberon and Titania rule, the Seelie are the Overworld's nobility and give contracts from act 3, and the Unseelie are the Nether's, aggressive and not to be spoken with. The draft below still has two Unseelie patrons. Whether any Unseelie can be spoken with is open: "I'm undecided on the Unseelie" (the author, 2026-12-30), to be settled once content needs an answer. Names are editable suggestions; `[OUTLINE]` marks boundaries waiting on the author's progression outline. Some choice pairs (`C5`, `C9`) are broken by mod stations that are disabled or are to be, and are left flagged in [Choice Matrix](choice-matrix.md) for future plotline readjustment (author call, 2026-12-20).
 
 ## The Cast
 

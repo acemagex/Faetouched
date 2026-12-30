@@ -86,6 +86,7 @@ node tools/mod-scout.js runs                                            # List r
 
 - **Modrinth only:** CurseForge search refuses scripted calls (`403`); covering CurseForge-only releases requires an official CurseForge API key.
 - **Point-in-time counts & undeclared deps:** Backfills see current download counts, not historical window counts. Undeclared mod dependencies and Fabric builds tagged NeoForge (meant for Sinytra Connector) must be caught during verdict review.
+- **Create Aeronautics:** perhaps later (the author, 2026-12-30), so its addons stay in the digest.
 - **Open:** Whether to add Keep/Skip feedback buttons to the digest page to calibrate scoring weights from real picks.
 
 ## Sources
