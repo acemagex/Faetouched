@@ -85,10 +85,12 @@ public final class Minds {
             trees.registries = e.getServerResources().getRegistryLookup();
             e.addListener(trees);
         });
-        // who was called in does not come back with its land: whoever called it may call again
+        // who was called in does not come back with its land: whoever called it may call again. Nor does a guardian: its record puts it back
         bus.addListener(EventPriority.HIGHEST, false, EntityJoinLevelEvent.class, e -> {
-            if (!e.loadedFromDisk() || !e.getEntity().hasData(kept) || e.getEntity().getData(kept).summoner == null) return;
-            if (e.getEntity() instanceof Mob mob && Summons.owned(mob)) return;
+            if (!e.loadedFromDisk() || !(e.getEntity() instanceof Mob mob) || !(e.getLevel() instanceof ServerLevel level)) return;
+            final Kept k = mob.hasData(kept) ? mob.getData(kept) : null;
+            final boolean guards = k != null && k.guardian || Guardians.of(level).by(mob.getUUID()) != null;
+            if (!guards && (k == null || k.summoner == null || Summons.owned(mob))) return;
             e.getEntity().discard(); // out of its seat too: what it rode counts it as a rider already
             e.setCanceled(true);
         });
@@ -169,6 +171,22 @@ public final class Minds {
     @Nullable
     Kept kept(final Entity e) {
         return of(e) == null ? null : e.getData(kept.get());
+    }
+
+    /** A guardian is put back into the world by its record, and nothing of what it was at comes with it. */
+    void fresh(final Mob mob, final Vec3 home, final Vec3 stood) {
+        final Kept k = mob.getData(kept.get());
+        k.mind = null;
+        k.home = home;
+        k.stood = stood;
+        k.rises = null;
+        k.loaded = false;
+    }
+
+    /** It is a guardian no more, whether anybody sees it now or not. */
+    void guardsNothing(final Mob mob) {
+        if (of(mob) != null) of(mob).guards(null);
+        else if (mob.hasData(kept.get())) mob.getData(kept.get()).guardian = false;
     }
 
     /** Someone calls it, or nobody any more. */

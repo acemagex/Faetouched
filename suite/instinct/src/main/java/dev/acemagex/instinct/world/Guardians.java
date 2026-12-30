@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The guardians of one world and their land, saved with the world and not with the creatures: {@code data/instinct_guardians.dat}.
+ * The guardians of one world and their land, saved with the world and not with the land's chunks: {@code data/instinct_guardians.dat}.
  * Each chunk knows whose land reaches into it, so asking about a block costs one look into a map where there is no guardian.
  */
 final class Guardians extends SavedData {
@@ -53,12 +53,12 @@ final class Guardians extends SavedData {
         return all.get(guardian);
     }
 
-    /** Whose land a block is in, or null. */
+    /** Whose locked land a block is in, or null: land that lies open is nobody's. */
     @Nullable
     Guarded at(final BlockPos at) {
         if (all.isEmpty()) return null;
         final List<Guarded> here = chunks.get(ChunkPos.asLong(at));
-        if (here != null) for (final Guarded g : here) if (g.holds(at)) return g;
+        if (here != null) for (final Guarded g : here) if (!g.open && g.holds(at)) return g;
         return null;
     }
 
@@ -67,8 +67,22 @@ final class Guardians extends SavedData {
     Guarded at(final Vec3 at) {
         if (all.isEmpty()) return null;
         final List<Guarded> here = chunks.get(ChunkPos.asLong(BlockPos.containing(at)));
-        if (here != null) for (final Guarded g : here) if (g.holds(at)) return g;
+        if (here != null) for (final Guarded g : here) if (!g.open && g.holds(at)) return g;
         return null;
+    }
+
+    /** Whose land a place is in, open or not. */
+    @Nullable
+    Guarded whose(final Vec3 at) {
+        for (final Guarded g : all.values()) if (g.holds(at)) return g;
+        return null;
+    }
+
+    /** It stood well there. */
+    void stood(final Guarded one, final Vec3 at) {
+        if (at.equals(one.stood)) return;
+        one.stood = at;
+        setDirty();
     }
 
     /** Whether any land reaches into the chunk of a block, or into one beside it. */

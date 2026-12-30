@@ -1,6 +1,6 @@
 ---
 title: "Instinct: The Land of a Guardian"
-summary: "A creature made a guardian locks its area: what nobody may do there while it lives, what stays open, how players are told, and how the land is freed."
+summary: "A creature made a guardian locks its area while it lives: what is refused there, how players are told, how it comes back, and how the land is freed."
 kind: reference
 status: active
 updated: 2026-12-30
@@ -8,6 +8,7 @@ covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Lock.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Guarded.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Guardians.java
+  - suite/instinct/src/main/java/dev/acemagex/instinct/world/Keeper.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/GuardNet.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/client/Edge.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Rim.java
@@ -25,9 +26,9 @@ While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and
 | Command, for operators | |
 |---|---|
 | `/instinct guard set <creature>` | makes it the guardian of its area, round its home. Refused if its file gives it no area, or if that would touch the land of another |
-| `/instinct guard free` | frees the land in which it is given, for good. The creature lives on as before |
-| `/instinct guard free all` | the same for all of this world |
-| `/instinct guard list` | every guardian of this world, and where |
+| `/instinct guard free` | frees the land in which it is given, for good. The creature lives on as any other |
+| `/instinct guard free all` | the same for all of this world. A guardian whose land is not loaded just then is gone with it |
+| `/instinct guard list` | every guardian of this world, its land, and where it is or last stood |
 | `/instinct guard edge`, for everybody | what your own game knows of guarded land near you, how far its edge is, and how many motes it showed in the last five seconds |
 
 ## What is refused
@@ -62,7 +63,7 @@ All of it is a placeholder: sound, spark and words.
 
 - **Going in:** words in the middle of the screen, and the rule above the hotbar. **Leaving:** words above the hotbar, once they are two blocks outside, so that no walk along the edge tells them again and again. Up and down count too: whoever digs out under its floor has left.
 - **A refusal:** a short sound, a spark at the place, and words above the hotbar, for that player alone, and at most four sounds in a second. One who digs at a block that takes long is told after a third of a second, not when it would break.
-- **The end:** whoever is in the land as its guardian dies reads that it is free.
+- **The end:** whoever is in the land as its guardian dies reads that it is free; and that it is open, while [it can stand nowhere](#when-its-land-is-spoiled).
 
 ## Its edge
 
@@ -76,19 +77,30 @@ A sparse field of motes that come and go on the sphere, in the part of it within
 
 ## The record
 
-What is guarded is saved with the world, in `data/instinct_guardians.dat` of its dimension, not with the creature: which one, of what kind, its home, the numbers of its area as they were then, and [its surface](area.md#the-surface). The creature takes its area from there, so the two can't differ. A later change of its file changes nothing for one that is a guardian already.
+**A guardian is its record, and not the creature.** The record is saved with the world, in `data/instinct_guardians.dat` of its dimension: which one, of what kind, its home, the numbers of its area as they were then, [its surface](area.md#the-surface), where it last stood well, and what it was when it was last seen (its name, what it wears). A later change of its file changes nothing in the area of one that is a guardian already.
 
-- **The lock holds while its chunks are away,** and after a restart. The creature takes its land up again as it comes back.
-- **It ends** as the creature dies, or is taken out of the world by a command or a script. It never goes through a portal, and the game never lets it go for being far off.
+- **The lock holds while its chunks are away,** and after a restart.
+- **It ends** as the creature dies, `/kill` included, or by `/instinct guard free`. One that is only taken out of the world, by a script say, is back within seconds. It never goes through a portal.
 - **What can't be read** from the file is named in the log, stays in the file, and locks nothing.
+
+### Coming back
+
+- **As the land where it last stood loads,** it is made anew from the record and put there: whole, not poisoned, calm. If that place is blocked now it comes at home, else at the nearest place within 8 blocks of home.
+- **A copy that was saved with the land is thrown away as it is read.** So however a crash leaves the two files, there is one of it, never two or none. If it was beaten, no copy comes back.
+- **Healing while nobody is in its area** is for its own file to say, by [`area_empty` and `heals`](writing-a-creature.md).
+
+### When its land is spoiled
+
+One that has not stood well for ten seconds, in deep water say, and has no place left where it last stood nor within 8 blocks of home, is taken out of the world. **Its land is open then:** no lock, no motes, and whoever is in it reads so. It is asked again every ten seconds while that land is loaded, and with the first good place the guardian is back, whole, and the land locked. The same holds while there is no such creature: its mod is gone, its file is refused, or the world is peaceful and it is a monster.
 
 ## Cost
 
 - **A block that is asked for** costs one look into a map by its chunk. Only in a chunk that some area reaches is the shape asked.
 - **Each player** is looked for every five ticks, by the same map.
 - **A piston** near an area has its blocks counted once more.
+- **Its record** is looked at once a second. A guardian whose land is spoiled costs 40 places looked at in a tick, for some two and a half seconds of every ten.
 - **The edge** costs a player's game one distance a tick while they are far from it. Beside it, about five places a tick are tried and at most some 70 motes are there at once, for a radius of 200 as for one of 16: it looks only at the part near by.
 
 ## Tests
 
-On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death), `guard-saved` (its file, and coming back with its chunk) and `guard-edge` (a player's game has the same shape as the server). Without the game: `RimTest` (where the motes are, and how many). What a player sees and hears was not looked at in a game yet.
+On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death), `guard-saved` (its file), `guard-back` (it comes back once, whole, where it stood; one that was beaten does not), `guard-spoiled` (land where it can stand nowhere, and mended again) and `guard-edge` (a player's game has the same shape as the server). Without the game: `RimTest` (where the motes are, and how many). What a player sees and hears was not looked at in a game yet.

@@ -712,7 +712,7 @@
     },
     {
       "name": "guard-free",
-      "says": "the land is free once its guardian is dead or gone, and no two lands overlap",
+      "says": "the land is free once its guardian is dead, and no two lands overlap",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
     },
     {
@@ -724,6 +724,16 @@
       "name": "guard-edge",
       "says": "the game of a player near the land of a guardian knows its shape as the server does, and forgets it once they are far off or it is free",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/GuardNet.java"
+    },
+    {
+      "name": "guard-back",
+      "says": "a guardian comes back once, whole, where it last stood well, whatever its land was saved with; and one that was beaten does not",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Keeper.java"
+    },
+    {
+      "name": "guard-spoiled",
+      "says": "a guardian that can stand nowhere in its land is gone and its land is open, until there is a place for it again",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Keeper.java"
     }
   ]
 }

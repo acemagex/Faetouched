@@ -1,18 +1,24 @@
 package dev.acemagex.instinct.world;
 
+import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.way.Area;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -23,11 +29,14 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 
 /** The rows of the guardians' land (test switch only). The guardian is a pig whose area is 8 blocks round x 9 of the strip, and 5 deep. */
 final class GuardRows {
+    private static final Logger LOG = LogUtils.getLogger();
     private static final int HOME = 9;
     private static final int IN = 12;
     private static final int OUT = 25;
@@ -46,6 +55,8 @@ final class GuardRows {
         all.put("guard-hit", this::hit);
         all.put("guard-free", this::free);
         all.put("guard-saved", this::saved);
+        all.put("guard-back", this::back);
+        all.put("guard-spoiled", this::spoiled);
         all.put("guard-edge", this::edge);
     }
 
@@ -214,7 +225,7 @@ final class GuardRows {
             Rows.check(land(plot, pig[0]) == null && minds.lock.where(p[0]) == null, () -> "it is beaten, and its land is still guarded");
             Rows.check(p[0].gameMode.destroyBlock(at(plot, 14, 0)), () -> "it is beaten, and nobody can dig there");
             Rows.check(minds.lock.guards(rows.life(pig[1])) == null, () -> "no other can guard the land beside it");
-            pig[1].discard();
+            pig[1].kill();
             Rows.check(land(plot, pig[1]) == null, () -> "a lock outlives its guardian");
         });
     }
@@ -255,7 +266,7 @@ final class GuardRows {
             stand(plot, p[0], OUT);
             minds.lock.news.look(p[0], Guardians.of(plot.level));
             Rows.check(minds.lock.news.told(p[0].getUUID()).containsKey(is), () -> "they came back, and their game isn't told again");
-            pig[0].discard();
+            pig[0].kill();
             minds.lock.news.look(p[0], Guardians.of(plot.level));
             Rows.check(minds.lock.news.told(p[0].getUUID()).isEmpty(), () -> "the land is free, and their game still shows its edge");
         });
@@ -270,7 +281,7 @@ final class GuardRows {
             Guardians.of(plot.level).setDirty(false);
             pig[0] = guardian(plot, 14);
             Rows.check(Guardians.of(plot.level).isDirty(), () -> "the game is not told to save it");
-        }).when("its land to be read", 60, () -> land(plot, pig[0]).land.unread() == 0, () -> {
+        }).when("its land to be read", 60, () -> land(plot, pig[0]).land.unread() == 0 && land(plot, pig[0]).stood != null, () -> {
             final Guardians all = Guardians.of(plot.level);
             final Guarded is = land(plot, pig[0]);
             final Guarded was = Guardians.read(all.save(new CompoundTag(), plot.level.registryAccess()), plot.level.registryAccess()).by(pig[0].getUUID());
@@ -279,6 +290,8 @@ final class GuardRows {
             Rows.check(was != null, () -> "it is not in the file");
             Rows.check(was.home.equals(is.home) && was.type.equals(is.type) && was.whole.equals(is.whole), () -> "it was read as " + was.say() + ", and is " + is.say());
             Rows.check(was.holds(at(plot, 14, -3)) && !was.holds(deep), () -> "its floor is lost once it is read from the file");
+            Rows.check(is.stood != null && is.stood.equals(was.stood), () -> "it last stood at " + is.stood + ", and was read as standing at " + was.stood);
+            Rows.check(is.body != null && is.body.equals(was.body), () -> "what it is was read as " + was.body + ", and is " + is.body);
             plot.force(false);
         }).when("the plot to unload", 2400, () -> !plot.anyLoaded(), () -> {
             Rows.check(land(plot, pig[0]) != null, () -> "its land is free as soon as nobody is near");
@@ -288,7 +301,73 @@ final class GuardRows {
             Rows.check(back != pig[0], () -> "it was only out of sight");
             Rows.check(rows.life(back).keepsTo() == land(plot, back).shape(), () -> "it came back, and keeps to another land than it guards");
             Rows.check(minds.lock.guards(rows.life(back)) != null, () -> "it came back as no guardian");
-            back.discard();
+        });
+    }
+
+    private static List<Pig> pigs(final Rows.Plot plot) {
+        return plot.level.getEntitiesOfClass(Pig.class, new AABB(Vec3.atLowerCornerOf(plot.origin).add(-16, -20, -30), Vec3.atLowerCornerOf(plot.origin).add(64, 40, 40)));
+    }
+
+    /**
+     * The record is the truth, and not the copy that lies saved with the land: the first comes back once, whole, where it last stood well;
+     * taken away without having died it is back too; and the second, beaten in a world whose land was not saved after, stays away.
+     */
+    private void back(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final Mob[] pig = new Mob[3];
+        final Vec3[] stood = new Vec3[1];
+        s.run(() -> {
+            pig[0] = guardian(plot, HOME);
+            pig[1] = guardian(plot, 28);
+        }).after(5, () -> pig[0].moveTo(plot.at(13))).when("it to stand there", 60, () -> land(plot, pig[0]).stood != null && land(plot, pig[0]).stood.distanceTo(plot.at(13)) < 2, () -> {
+            pig[0].setHealth(2);
+            pig[0].setCustomName(Component.literal("Old Tusk"));
+            pig[0].addEffect(new MobEffectInstance(MobEffects.POISON, 6000));
+            pig[0].setNoGravity(true);
+            pig[0].moveTo(plot.at(14).add(0, 5, 0)); // in the middle of a leap, say
+            stood[0] = land(plot, pig[0]).stood;
+            plot.force(false);
+        }).when("the plot to unload", 2400, () -> !plot.anyLoaded(), () -> {
+            Rows.check(land(plot, pig[0]) != null && land(plot, pig[1]) != null, () -> "their land is free as soon as nobody is near");
+            Guardians.of(plot.level).free(land(plot, pig[1]), "the row beats it, and its land knows nothing of that");
+            plot.force(true);
+        }).when("it to come back", 400, () -> plot.ticking() && plot.level.getEntity(pig[0].getUUID()) != null, () -> { }).after(40, () -> {
+            final List<Pig> now = pigs(plot);
+            Rows.check(now.size() == 1 && now.get(0).getUUID().equals(pig[0].getUUID()), () -> now.size() + " are there, and one of two was beaten: " + now);
+            pig[2] = now.get(0);
+            Rows.check(pig[2] != pig[0], () -> "it was only out of sight");
+            Rows.check(pig[2].getHealth() == pig[2].getMaxHealth() && pig[2].getActiveEffects().isEmpty(), () -> "it came back with " + pig[2].getHealth() + " health and " + pig[2].getActiveEffects());
+            Rows.check(pig[2].position().distanceTo(stood[0]) < 3, () -> "it came back at " + pig[2].position().subtract(plot.at(0)) + ", and last stood at " + stood[0].subtract(plot.at(0)));
+            Rows.check(pig[2].hasCustomName(), () -> "it lost its name");
+            Rows.check(rows.life(pig[2]).keepsTo() == land(plot, pig[2]).shape(), () -> "it came back, and keeps to another land than it guards");
+            pig[2].discard();
+            Rows.check(land(plot, pig[0]) != null && !land(plot, pig[0]).open, () -> "it was taken away and not beaten, and its land is free");
+        }).when("it to come back again", 260, () -> plot.level.getEntity(pig[0].getUUID()) != null, () -> Rows.check(pigs(plot).size() == 1, () -> pigs(plot).size() + " are there"));
+    }
+
+    /** On honey it can't stand: once that is all its land has, it is gone and the land is open; and when there is stone again it is back, and the land locked. */
+    private void spoiled(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final Mob[] pig = new Mob[1];
+        final ServerPlayer[] p = new ServerPlayer[1];
+        s.run(() -> {
+            pig[0] = guardian(plot, HOME);
+            p[0] = plot.join("spoiler", IN).player;
+        }).after(20, () -> {
+            Rows.check(minds.lock.where(p[0]) != null && !p[0].gameMode.destroyBlock(at(plot, 14, 0)), () -> "the land isn't locked, so this shows nothing");
+            plot.fill(0, 39, 0, 0, Blocks.HONEY_BLOCK);
+            minds.lock.keeper.most = 0;
+        }).after(Keeper.LOST - 20, () -> Rows.check(!land(plot, pig[0]).open, () -> "its land opens at once")).when("its land to open", 200, () -> land(plot, pig[0]).open, () -> {
+            LOG.info("[instinct-test] guard-spoiled: a tick of looking for a place took {} µs at the most", minds.lock.keeper.most / 1000);
+            Rows.check(plot.level.getEntity(pig[0].getUUID()) == null, () -> "its land is open, and it is still there");
+            Rows.check(minds.lock.where(p[0]) == null, () -> "its land is open, and nobody tells them");
+            Rows.check(p[0].gameMode.destroyBlock(at(plot, 14, 0)), () -> "its land is open, and nobody can dig there");
+        }).after(Keeper.AGAIN + 100, () -> {
+            Rows.check(land(plot, pig[0]).open && plot.level.getEntity(pig[0].getUUID()) == null, () -> "it came back, and can stand nowhere");
+            plot.fill(0, 39, 0, 0, Blocks.STONE);
+        }).when("it to come back", 300, () -> plot.level.getEntity(pig[0].getUUID()) != null, () -> { }).after(6, () -> {
+            Rows.check(!land(plot, pig[0]).open && minds.lock.where(p[0]) != null, () -> "it is back, and its land is still open");
+            Rows.check(!p[0].gameMode.destroyBlock(at(plot, 14, 0)), () -> "it is back, and its land can be dug up");
         });
     }
 }

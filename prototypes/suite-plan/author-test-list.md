@@ -172,7 +172,7 @@ In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:dr
 
 Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn. The chat then still says "where there last was some".
 
-### YY. The land of a guardian (Instinct 0.30.0)
+### YY. The land of a guardian (Instinct 0.31.0)
 
 In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.
 
@@ -180,9 +180,10 @@ In creative, on open ground of a test world. Put a chest, a door and a lever dow
 2. Walk out, more than 48 blocks from where it stood, and in again: you read whose land it is as you come in, and that you leave it two blocks beyond the edge. Go to and fro along the edge: the words don't come again and again. All along the edge a few pale motes come and go in the air, near you only: no wall, and none in the ground.
 3. Look at the edge by day and by night, with your shaders on: too few motes, too many, too bright, or right?
 4. Out there, take a bow and shoot at it: it takes no harm, and the words say why.
-5. Run `/kill @n[type=faetouched:leshy]` while you stand in its land: you read that the land is free, and you can dig there.
+5. Hurt it, then fly 500 blocks away and come back: there is one Leshy, where you left it, and it is whole again. The same after you leave the world and join it again. Its land was locked all the time.
+6. Run `/kill @n[type=faetouched:leshy]` while you stand in its land: you read that the land is free, and you can dig there. Fly away and back once more: no Leshy.
 
-Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in.
+Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in, and `/instinct guard list` says where each guardian is.
 
 ### The Magic tab in the visualizer (B-234)
 
