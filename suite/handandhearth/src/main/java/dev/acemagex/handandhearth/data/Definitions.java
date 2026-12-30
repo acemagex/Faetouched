@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.handandhearth.data.Mix.There;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.rules.Checks;
+import dev.acemagex.handandhearth.rules.Dose;
 import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Lift;
@@ -232,7 +233,7 @@ public final class Definitions<I> {
             final Map<End, F> ends = new HashMap<>();
             final Map<Seen, L> seen = new HashMap<>();
             final DataResult<Optional<ProcessFile<I>>> read = one(e.getValue(), e.getKey(), PROCESS, ProcessFile.codec(readers.items()), readers.holds()).flatMap(file -> file.isEmpty() ? DataResult.success(file)
-                    : right(file, Checks.process(file.get().process()).or(() -> placed(file.get(), stations, processes, readers.game())).or(() -> ends(e.getKey(), file.get(), readers.outcome(), ends))
+                    : right(file, Checks.process(file.get().process()).or(() -> aired(file.get(), readers.game())).or(() -> placed(file.get(), stations, processes, readers.game())).or(() -> ends(e.getKey(), file.get(), readers.outcome(), ends))
                             .or(() -> seen(e.getKey(), file.get(), readers.look(), seen))));
             read.error().ifPresent(why -> refuse.accept("process file " + e.getKey() + " refused: " + why.message()));
             read.result().flatMap(f -> f).ifPresent(f -> {
@@ -248,6 +249,7 @@ public final class Definitions<I> {
                     .forEach(h -> warn.accept("Hand and Hearth: station " + id + ": its handle \"" + h + "\" does nothing: the file does not name it"));
             if (s.clock() == TimeClock.DAY) Checks.remarks(s.station(), all.at(id)).forEach(line -> warn.accept("Hand and Hearth: station " + id + ": " + line));
         });
+        processes.forEach((id, p) -> Checks.stifles(p.process(), p.at().stream().anyMatch(at -> stations.get(at).clock() == TimeClock.DAY)).forEach(line -> warn.accept("Hand and Hearth: process " + id + ": " + line)));
         return new Loaded<>(all, Map.copyOf(readings), Map.copyOf(runs), Map.copyOf(looks), refused[0]);
     }
 
@@ -289,6 +291,16 @@ public final class Definitions<I> {
         return Optional.empty();
     }
 
+    /** Whether every gas it gives off is a fluid of the game. */
+    private static <I> Optional<String> aired(final ProcessFile<I> file, final Game<I> game) {
+        for (final Stage<Yield<I>> stage : file.process().stages()) {
+            for (final Dose d : stage.doses()) {
+                if (d.airs().filter(gas -> !game.fluid(ResourceLocation.parse(gas))).isPresent()) return Optional.of("stage " + stage.name() + ": dose " + d.name() + ": gives_off: there is no fluid " + d.airs().get());
+            }
+        }
+        return Optional.empty();
+    }
+
     /** Whether every station it names is there, has what it needs, and has no process yet that takes the same. */
     private static <I> Optional<String> placed(final ProcessFile<I> file, final Map<ResourceLocation, StationFile<I>> stations, final Map<ResourceLocation, ProcessFile<I>> before, final Game<I> game) {
         for (final ResourceLocation at : file.at()) {
@@ -318,7 +330,7 @@ public final class Definitions<I> {
         final long holds = kind == null ? Long.MAX_VALUE : kind.holds();
         // a tag may name anything: it counts as what lies 64 to a stack, and what does not fit then does not go in
         final Optional<String> in = held("takes", mix.items().stream().mapToLong(s -> stacks((long) s.amount() * mix.most(), s.what().is().map(game::stack, tag -> Mix.STACK))).sum(),
-                mix.fluid().map(f -> (long) f.amount() * mix.most()), holds, at)
+                mix.fluid().map(f -> mix.wet()), holds, at)
                 .or(() -> mix.fluid().flatMap(f -> f.what().is().left()).filter(f -> !game.fluid(f)).map(f -> "takes: fluid: there is no fluid " + f));
         if (in.isPresent()) return in;
         for (final Stage<Yield<I>> stage : file.process().stages()) {

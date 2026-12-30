@@ -19,6 +19,7 @@ import dev.acemagex.handandhearth.host.HostEntity.Store;
 import dev.acemagex.handandhearth.host.Pieces;
 import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.handandhearth.rules.Work;
+import dev.acemagex.handandhearth.stack.StackEntity;
 import dev.acemagex.handandhearth.test.Acts;
 import dev.acemagex.handandhearth.test.Can;
 import dev.acemagex.handandhearth.test.Scene;
@@ -35,6 +36,7 @@ import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Use;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -90,6 +92,18 @@ public final class VesselRows {
     private static final String SHUNS_FLUID = """
             { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "fluid": { "fluid": "minecraft:water", "amount": 1000 } },
               "stages": [{ "name": "on", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "fluid": { "fluid": "minecraft:lava", "amount": 1000 } } } }] }""";
+    /** A brick that gives off water as if it were a gas, and is spoilt if that stays; nothing takes it out. */
+    private static final ResourceLocation AIRS = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_airs");
+    private static final String AIRS_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "items": [{ "item": "minecraft:brick" }], "fluid": { "fluid": "minecraft:water", "amount": 1000, "once": true }, "most": 4 },
+              "stages": [{ "name": "on", "doses": [{ "name": "gas", "gains": 5, "gives_off": "minecraft:water", "right": { "max": 1500 } }],
+                  "goes": { "too_much": "foul" }, "lift": { "right": "refused" }, "falls": [{ "item": "minecraft:flower_pot", "count": 2 }] },
+                { "name": "foul", "lift": { "right": "refused" }, "falls": [{ "item": "minecraft:clay_ball" }] }] }""";
+    /** A brick on a rack that cannot be taken yet, and what is left of it. */
+    private static final ResourceLocation LOCKED = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_locked");
+    private static final String LOCKED_FILE = """
+            { "format": 1, "at": ["handandhearth:trial_rack"], "takes": "minecraft:brick",
+              "stages": [{ "name": "on", "doses": [{ "name": "age", "gains": 1, "right": { "min": 9000 } }], "lift": { "too_little": "refused" }, "falls": [{ "item": "minecraft:flower_pot" }] }] }""";
     /** What else is done as one of them is made. */
     private static Consumer<Outputs> heard = out -> { };
     /** From cold to as hot as fuel gets it. */
@@ -134,6 +148,9 @@ public final class VesselRows {
     /** After those of the scripts too. */
     public static void last(final Map<String, Consumer<Scene>> rows) {
         rows.put("shuns-vessel", VesselRows::shuns);
+        rows.put("bathes", VesselRows::bathes);
+        rows.put("airs", VesselRows::airs);
+        rows.put("ruins", VesselRows::ruins);
     }
 
     // ---- the place -----------------------------------------------------------------------------------------------------
@@ -656,6 +673,97 @@ public final class VesselRows {
             Acts.open();
             s.check(here.parts().mayUse(arrow).yes() && press(here, hand(s, ItemStack.EMPTY)).getCount() == 4, "open again it gives nothing");
             s.ok("");
+        });
+    }
+
+    // ---- baths, gases and what is broken too early ---------------------------------------------------------------------
+
+    /** The same bucket does for one brick and for three, and a pipe pours no second one in. */
+    private static void bathes(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(AIRS, AIRS_FILE), json -> DataResult.error(() -> "no outcomes here"));
+        vessel(s, here -> {
+            final IFluidHandler f = pipe(s);
+            s.check(f.fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE) == 1000, "a pipe poured in " + here.poured());
+            add(s, here, Items.BRICK, 1);
+            works(s, here, "with one in a bucket", "row_airs", 1, "gas", 0);
+            here.clearContent();
+            water(s, here, 1000);
+            add(s, here, Items.BRICK, 3);
+            works(s, here, "with three in a bucket", "row_airs", 3, "gas", 0);
+            s.check(f.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE) == 0, "a pipe poured in a second bucket");
+            here.clearContent();
+            add(s, here, Items.BRICK, 3);
+            water(s, here, 500);
+            rests(s, here, "in half a bucket");
+            s.ok("");
+        });
+    }
+
+    private static long gas(final VesselEntity here) {
+        return here.work(0).orElseThrow().dose("gas") / 1000;
+    }
+
+    /** What a batch gives off is out of it with its block's next tick, unless a stone or its lid lies on it: then it says so, and is spoilt in the end. */
+    private static void airs(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(AIRS, AIRS_FILE), json -> DataResult.error(() -> "no outcomes here"));
+        vessel(s, here -> {
+            add(s, here, Items.BRICK, 3);
+            water(s, here, 1000);
+            pass(here, 100);
+            s.check(gas(here) >= 500, "a look alone let it out: " + here.work(0));
+            s.until(110, () -> gas(here) == 0, "its gas to get out", () -> {
+                s.level.setBlock(s.at.above(), Blocks.WATER.defaultBlockState(), 3);
+                s.level.setBlock(s.at.above(2), Blocks.WATER.defaultBlockState(), 3);
+                s.check(here.outlet().equals(Optional.of(s.at.above(3))), "under two blocks of water its gas leaves at " + here.outlet());
+                s.level.setBlock(s.at.above(2), Blocks.AIR.defaultBlockState(), 3);
+                s.level.setBlock(s.at.above(), Blocks.STONE.defaultBlockState(), 3);
+                pass(here, 160);
+                s.later(110, () -> {
+                    here.look();
+                    s.check(gas(here) >= 800 && here.work(0).orElseThrow().stage().equals("on"), "under a stone it stands at " + here.work(0));
+                    s.check(key(here.telling(0).get(1)).equals("handandhearth.telling.stuck"), "under a stone it says " + here.telling(0));
+                    s.level.setBlock(s.at.above(), Blocks.AIR.defaultBlockState(), 3);
+                    s.until(110, () -> gas(here) == 0, "its gas to get out from under the stone", () -> {
+                        here.turn();
+                        pass(here, 150);
+                        s.later(110, () -> {
+                            s.check(gas(here) >= 750, "it got out through the lid: " + here.work(0));
+                            pass(here, 160);
+                            s.check(here.work(0).orElseThrow().stage().equals("foul"), "under its lid it stands at " + here.work(0));
+                            s.ok("");
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** What cannot be taken out yet is no way to get it back: a station that is broken leaves what its file says, a vessel for each time over and a rack for each layer. */
+    private static void ruins(final Scene s) {
+        Acts.files(s, Map.of(), Map.of(AIRS, AIRS_FILE, LOCKED, LOCKED_FILE), json -> DataResult.error(() -> "no outcomes here"));
+        vessel(s, here -> {
+            add(s, here, Items.BRICK, 3);
+            water(s, here, 1000);
+            s.check(press(here, hand(s, ItemStack.EMPTY)).isEmpty(), "a hand took one out");
+            sweep(s);
+            s.level.setBlock(s.at, Blocks.AIR.defaultBlockState(), 3);
+            s.check(fallen(s, i -> i.is(Items.FLOWER_POT)) == 6 && fallen(s, i -> true) == 6, "of three broken early " + fallen(s, i -> i.is(Items.FLOWER_POT)) + " pots fell and " + fallen(s, i -> i.is(Items.BRICK)) + " bricks");
+            vessel(s, next -> {
+                add(s, next, Items.BRICK, 3);
+                sweep(s);
+                s.level.setBlock(s.at, Blocks.AIR.defaultBlockState(), 3);
+                s.check(fallen(s, i -> i.is(Items.BRICK)) == 3 && fallen(s, i -> true) == 3, "of three that had not begun " + fallen(s, i -> i.is(Items.BRICK)) + " fell");
+                sweep(s);
+                s.level.setBlock(s.at, HearthBlocks.TRIAL_RACK.get().defaultBlockState(), 3);
+                s.check(s.level.getBlockEntity(s.at) instanceof StackEntity, "no rack stands there");
+                final StackEntity rack = (StackEntity) s.level.getBlockEntity(s.at);
+                rack.lay(of(Items.BRICK));
+                rack.lay(of(Items.BRICK));
+                s.check(rack.layers() == 2 && rack.lift(1, null).isEmpty(), "a layer came off early, or there are " + rack.layers());
+                s.level.setBlock(s.at, Blocks.AIR.defaultBlockState(), 3);
+                s.check(fallen(s, i -> i.is(Items.FLOWER_POT)) == 2 && fallen(s, i -> true) == 2, "of two layers broken early " + fallen(s, i -> i.is(Items.FLOWER_POT)) + " pots fell and " + fallen(s, i -> i.is(Items.BRICK)) + " bricks");
+                s.ok("");
+            });
         });
     }
 

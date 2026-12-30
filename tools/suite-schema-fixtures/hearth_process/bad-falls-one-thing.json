@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:vat"
+  ],
+  "takes": "minecraft:kelp",
+  "stages": [
+    {
+      "name": "wet",
+      "falls": {
+        "item": "minecraft:bone_meal"
+      }
+    }
+  ]
+}

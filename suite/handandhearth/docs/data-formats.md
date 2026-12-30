@@ -3,7 +3,7 @@ title: "Hand and Hearth Data Formats: Stations & Processes"
 summary: "The JSON files that say what a station's slots share and what happens to the work in them: every key, its limits, and how to add one of each."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/handandhearth/schemas/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/data/**
@@ -176,6 +176,7 @@ What is worked in a [vessel](vessel.md) `takes` an object, and nothing else does
 |---|---|---|
 | `items` | Its things, once over: an `item` (or `#` and a tag), and a `count` of 1 to 64 (default 1) | 1 to 8, no two alike |
 | `fluid` | Its fluid, once over: a `fluid` (or `#` and a tag), and an `amount` in thousandths of a bucket | 1 to 1,000,000 |
+| `once` | In `fluid`: it is a bath. Just so much of it, however many times over the `items` are there: one stalk or eight in one bucket | Default false; only with `items` |
 | `most` | How many times over it may be there | 1 to 64; default 1 |
 
 It takes `items`, a `fluid` or both. `most` times over it has to find room in every vessel in `at`: eight stacks, and as much fluid as the block holds. A tag counts as what lies 64 to a stack. So does what lifting gives.
@@ -188,6 +189,7 @@ It takes `items`, a `fluid` or both. `most` times over it has to find room in ev
 | `doses` | What gathers in the slot during it | Up to 16; default none |
 | `goes` | The stage it enters by itself once its doses are `right`, or `too_much` | A later stage |
 | `shows` | As what its block shows it, however its doses stand: `too_much` for a stage in which it is spoilt | `too_little`, `right`, `too_much`; default: as it stands |
+| `falls` | What is left of work that is not done, if its block is broken during this stage: a list of `item` and `count`, for each time over. It keeps a `refused` stage from being got round with an axe | Default: the half-worked piece. Not for what starts by itself |
 | `look` | What is drawn in its place during this stage, where a station draws its work: exactly one of `{ "item": { "id": ... } }`, `{ "block": { "Name": ... } }` and `{ "model": "<namespace>:heddle_prop/<path>" }` | Default: what a hand would get |
 | `colour` | What the contents of a vessel are drawn in during this stage | `#rrggbb`; default: the station's |
 | `lift` | What a hand gets, by how the stage stands: `too_little`, `right`, `too_much` | Default `piece`; for a process that starts by itself, `refused`, and `piece` cannot be asked for |
@@ -205,6 +207,16 @@ It takes `items`, a `fluid` or both. `most` times over it has to find room in ev
 | `right` | Its window, both ends included | `min`, `max` or both; default: always right |
 | `most` | Where it stops | Above 0; default 1,000,000,000 |
 | `carries` | It goes on from what the slot had under this name in the stage before | Default false |
+| `gives_off` | The gas it is, by its fluid's ID: see below | Not with `eats`, nor with a line below 0 |
+
+**A gas that is given off** gathers like any dose, and 1 of it is a thousandth of a bucket, for each time over a batch is there. With each tick of its block, 100 game ticks apart, all of it that the air takes goes out above the station, or above the water it stands in (up to 16 blocks deep), through [Heddle's medium](../../heddle/docs/index.md), and is off the dose. Without a gas mod it is simply gone. Under a vessel's lid or a whole block it stays; an engine may also take it in whole layers only (Effluvia's are 125), or none where the air is full of it. So a `max` says how much the work bears before `goes` sends it `too_much`:
+
+<!-- schema: hearth_process#/$defs/dose -->
+```json
+{ "name": "miasma", "gains": 1.25, "right": { "max": 1000 }, "gives_off": "mypack:bog_gas" }
+```
+
+Over half of its `max` a player reads that it can't get out, and when it is too much. A `max` that 200 ticks can fill, and a gas on the `day` clock, get a warning in the log: work could spoil though nothing is in the way.
 
 ### What Lifting Gives
 

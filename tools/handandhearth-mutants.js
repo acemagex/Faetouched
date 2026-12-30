@@ -181,7 +181,7 @@ const MUTANTS = [
   { name: 'a spoilt stage is seen by its doses', file: JAVA + 'rules/Stage.java',
     from: 'return shows.orElse(fit);', to: 'return fit;', expect: 'SlotsTest' },
   { name: 'what a stage shows is not read', file: JAVA + 'data/ProcessFile.java',
-    from: 'lift, s.shows());', to: 'lift);', expect: 'DefinitionsTest' },
+    from: 'lift, s.shows(), s.falls());', to: 'lift);', expect: 'DefinitionsTest' },
   { name: 'a key that did something is down for ever', file: JAVA + 'host/Presses.java',
     from: ' || press.over(now, nowMs) ? null', to: ' ? null', expect: 'PressesTest' },
   { name: 'a held key is let go by going on', file: JAVA + 'host/Presses.java',

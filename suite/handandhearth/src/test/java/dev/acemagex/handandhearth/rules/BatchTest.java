@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 
@@ -51,6 +52,22 @@ class BatchTest {
         assertFalse(batch.room(List.of(new Lot(7, FIRST))));
         assertFalse(batch.room(List.of(new Lot(1, FIRST), new Lot(3001, SECOND))));
         assertFalse(batch.room(List.of(new Lot(1, 0))));
+    }
+
+    /** One bucket for a stalk or for eight. */
+    @Test
+    void aBathIsTheSameForOneAndForMany() {
+        final Batch batch = new Batch(List.of(2L), 3, OptionalLong.of(1000));
+        assertEquals(1, batch.times(List.of(new Lot(2, FIRST)), 1000));
+        assertEquals(3, batch.times(List.of(new Lot(6, FIRST)), 1000));
+        assertEquals(0, batch.times(List.of(new Lot(8, FIRST)), 1000), "four times over");
+        assertEquals(0, batch.times(List.of(new Lot(2, FIRST)), 999), "too little of it");
+        assertEquals(0, batch.times(List.of(new Lot(4, FIRST)), 2000), "too much of it");
+        assertEquals(0, batch.times(List.of(), 1000), "nothing in it");
+        assertTrue(batch.room(List.of(new Lot(5, FIRST)), 250) && batch.room(List.of(), 1000));
+        assertFalse(batch.room(List.of(new Lot(5, FIRST)), 1001));
+        assertFalse(batch.room(List.of(new Lot(7, FIRST)), 0));
+        assertEquals(0, new Batch(List.of(2L), 3).times(List.of(new Lot(2, FIRST)), 1), "a bath where none is wanted");
     }
 
     /** Against a search that tries every way of sharing out. */
