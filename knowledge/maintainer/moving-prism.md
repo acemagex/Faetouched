@@ -37,6 +37,8 @@ The repository lies inside Prism Launcher's data folder ([ADR 0001](../decisions
 
 **Checks afterwards:** Prism's log names the system environment as the source of its data path, and the account is still signed in; the pack loads a world; `git worktree list` shows only new paths, apart from worktrees whose folder was gone before (`prunable`); `node tools/verify.js` passes.
 
+**Trust the new folder in Claude's desktop app.** Until its owner has done so, the app starts no new session with a worktree of its own ("Claude needs you to trust this repository before it can work here", in its `main.log` as `worktree_backlink_broken`). Sessions that had a worktree before go on as ever. Met on 2026-12-30.
+
 ## If It Stops
 
 The screen shows the reason and the full line to go on with. It runs a copy of the script in `PrismLauncher.move-tool`, because the original may lie in the folder that has just been renamed. How far it got stands in `PrismLauncher.move.json`, and everything it said in `PrismLauncher.move.log`, both beside the old folder.
