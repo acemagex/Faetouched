@@ -79,9 +79,9 @@ A click on the block itself lays raw gems or adds to the same kind, and does not
 It holds nothing: the staff stays in the hand. Its one part is `stone`, over the block, and a click on the block itself does nothing. It is a block of its own and stands in no tag, so a pack that puts it in `#cantrip:recharge_sites` gives it that way of filling too.
 
 - **A click with your own staff** fills it, as at a [recharge site](playable-core.md).
-- **Another staff is held to it** for 20 ticks and is then yours; let go earlier, nothing happens. It is not filled by that, and holding the staff before it there again undoes it, with what was spent of it still spent.
+- **Another staff is held to it** for 20 ticks and is then yours; let go earlier, or with another staff in the hand by then, nothing happens. It is not filled by that, and holding the staff before it there again undoes it, with what was spent of it still spent.
 - **The main hand decides.** With that empty, your own staff in the off hand is filled. A staff that a later version of Cantrip wrote is refused.
-- **Its caption** says which of the two would happen, names the staff that is yours now only if you carry it, and warns of the first worn curio whose other half isn't worn.
+- **Its caption** says which of the two would happen, names the staff that is yours now only if you carry it, and, while it has a line left, warns of the first worn curio whose other half isn't worn. With another staff in the hand and one that is yours already, it has none left.
 
 ## Who May Touch It
 

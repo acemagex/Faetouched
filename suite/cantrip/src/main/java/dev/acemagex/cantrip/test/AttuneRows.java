@@ -35,6 +35,7 @@ final class AttuneRows {
     static void add(final Map<String, Consumer<Row>> rows) {
         rows.put("stone-fill", AttuneRows::fill);
         rows.put("stone-attune", AttuneRows::attune);
+        rows.put("stone-closed", AttuneRows::closed);
         rows.put("stone-says", AttuneRows::says);
     }
 
@@ -48,9 +49,13 @@ final class AttuneRows {
         return (AttuningEntity) r.level.getBlockEntity(at);
     }
 
+    private static Use use(final AttuningEntity stone, final ServerPlayer p) {
+        return new Use(p, new SurfaceId(Cantrip.id("attuning_stone"), stone.getBlockPos()), "stone", Use.Phase.PRESS);
+    }
+
     /** A press as Helve does it: let go at once, or held for as long as the stone asks, and asked again before that is done. */
     private static boolean press(final AttuningEntity stone, final ServerPlayer p, final boolean toItsEnd) {
-        final Use use = new Use(p, new SurfaceId(Cantrip.id("attuning_stone"), stone.getBlockPos()), "stone", Use.Phase.PRESS);
+        final Use use = use(stone, p);
         final Answer may = stone.hands().mayUse(use);
         if (!may.yes()) return false;
         final int ticks = stone.hands().hold(use).ticks();
@@ -102,14 +107,23 @@ final class AttuneRows {
             give(r, p, data("s3"));
             final UUID first = yours(p).orElseThrow();
             spend(r, p);
-            r.staves.write(p);
             p.getInventory().setItem(20, p.getMainHandItem());
             p.setItemInHand(InteractionHand.MAIN_HAND, staff(data("s1")));
             r.check(press(stone, p, false), "another staff is refused");
             r.equal(Optional.of(first), yours(p), "yours after a short click with another");
+            final ItemStack second = p.getMainHandItem();
+            final Use use = use(stone, p);
+            stone.hands().used(use);
+            p.setItemInHand(InteractionHand.MAIN_HAND, staff(data("s2")));
+            stone.hands().used(use.at(Use.Phase.HELD));
+            stone.hands().used(use.at(Use.Phase.END));
+            r.equal(Optional.of(first), yours(p), "yours after the staff in the hand was changed for another halfway");
+            p.setItemInHand(InteractionHand.MAIN_HAND, second);
             r.check(press(stone, p, true), "another staff is refused");
             final StaffData now = on(p.getMainHandItem());
             r.check(now.id().isPresent() && now.id().equals(yours(p)) && !now.id().get().equals(first), "the staff that was held to the stone is not theirs");
+            r.staves.look(p);
+            r.equal(0, spent(r, p), "spent of the second staff");
             p.setItemInHand(InteractionHand.OFF_HAND, p.getMainHandItem());
             p.setItemInHand(InteractionHand.MAIN_HAND, p.getInventory().removeItemNoUpdate(20));
             r.check(press(stone, p, true), "the first staff is refused");
@@ -118,6 +132,29 @@ final class AttuneRows {
             r.equal(1, spent(r, p), "spent: a staff made theirs again comes back full");
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
             r.check(!press(stone, p, true), "a stick can be attuned to");
+        });
+    }
+
+    private static void closed(final Row r) {
+        final ServerPlayer p = r.player("stoneclosed").player;
+        final BlockPos[] pos = new BlockPos[1];
+        r.then(5, () -> pos[0] = place(r)).then(5, () -> {
+            final AttuningEntity stone = at(r, pos[0]);
+            give(r, p, data("s3"));
+            final UUID first = yours(p).orElseThrow();
+            spend(r, p);
+            StandRows.guarded = pos[0];
+            try {
+                r.check(!press(stone, p, false), "a staff is filled where somebody guards the land");
+                r.equal(1, spent(r, p), "spent after a click where somebody guards the land");
+                p.getInventory().setItem(20, p.getMainHandItem());
+                p.setItemInHand(InteractionHand.MAIN_HAND, staff(data("s1")));
+                r.check(!press(stone, p, true), "another staff is held to the stone where somebody guards the land");
+            } finally {
+                StandRows.guarded = null;
+            }
+            r.equal(Optional.of(first), yours(p), "yours after that");
+            r.check(press(stone, p, true) && !yours(p).equals(Optional.of(first)), "another staff can't be made theirs where it is allowed");
         });
     }
 

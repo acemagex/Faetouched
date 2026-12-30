@@ -426,6 +426,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
     },
     {
+      "name": "a-stone-is-closed-where-its-place-is",
+      "says": "an attuning stone neither fills a staff nor makes one yours where somebody guards the land",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
       "name": "a-stone-names-only-what-you-carry",
       "says": "an attuning stone names the staff that is yours only while you carry it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"

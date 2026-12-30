@@ -14,7 +14,9 @@ import dev.acemagex.helve.api.Look;
 import dev.acemagex.helve.api.SurfaceOwner;
 import dev.acemagex.helve.api.Use;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -36,6 +38,8 @@ public final class AttuningHands implements SurfaceOwner {
     private enum Act { FILL, ATTUNE }
 
     private final AttuningEntity here;
+    /** What each player held there as their press began: the hold is for that staff and no other. */
+    private final Map<UUID, ItemStack> began = new HashMap<>();
 
     AttuningHands(final AttuningEntity here) {
         this.here = here;
@@ -76,11 +80,15 @@ public final class AttuningHands implements SurfaceOwner {
 
     @Override
     public void used(final Use use) {
-        final Optional<Act> act = act(use.player());
-        if (use.phase() == Use.Phase.PRESS && act.equals(Optional.of(Act.FILL)) && Stations.refill(use.player())) here.sound(SoundEvents.AMETHYST_BLOCK_CHIME);
+        final ServerPlayer player = use.player();
+        final Optional<Act> act = act(player);
+        if (use.phase() == Use.Phase.PRESS) began.put(player.getUUID(), held(player).copy());
+        final ItemStack first = use.phase() == Use.Phase.END ? began.remove(player.getUUID()) : began.get(player.getUUID());
+        if (use.phase() == Use.Phase.PRESS && act.equals(Optional.of(Act.FILL)) && Stations.refill(player)) here.sound(SoundEvents.AMETHYST_BLOCK_CHIME);
         if (use.phase() != Use.Phase.HELD || !act.equals(Optional.of(Act.ATTUNE))) return;
-        Cantrip.staves().write(use.player());                                                 // the staff before keeps what was spent of it this tick
-        if (CantripItems.attune(use.player(), held(use.player()))) here.sound(SoundEvents.BEACON_POWER_SELECT);
+        if (first == null || !ItemStack.matches(first, held(player))) return;
+        Cantrip.staves().write(player);                                                       // the staff before keeps what was spent of it this tick
+        if (CantripItems.attune(player, held(player))) here.sound(SoundEvents.BEACON_POWER_SELECT);
     }
 
     // ---- a look --------------------------------------------------------------------------------------------------------------
