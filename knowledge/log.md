@@ -23,6 +23,10 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Settings after the audits (the author's calls):** gas in the Nether rises to Y 245, the underground rivers have an eighth of their lichen, Terralith's cave dungeons are gone, Chunks Fade In is on, the building tool places at most 10,000 blocks at once, twelve doors without a recipe are hidden, and the Veilwright's Court is retired.
 - **The rulings of 19 and 20 December are the author's:** confirmed, all seven, where the pages state them.
 - **Two mods leave (the author's calls):** AgriCraft Create Compat, whose code AgriCraft holds itself, and Surveyor, which no other mod used.
+- **Wings fly at half their old speed (the author's calls):** as fast as a good horse while the height is held, 20 blocks a second in a glide, the elytra too, and nobody tires. `/faetouched_flight` changes it while flying. In the game with Faetouched Fixes 1.37.0; Tendon 0.3.2 came with it ([design](../reference/research/2026-12-30-flight-speed/README.md)).
+- **The ward block is in the pack:** 64 blocks to every side and four tokens, for undead, spiders, creepers and endermen (the author's calls). Each of the pack's own creatures will say in its file whether it heeds wards; guardians never do.
+- **The second creature is chosen (the author's calls):** the [Sheerie](world/creatures/sheerie.md), a light that leads now and then, to deep mud or to something that was there anyway, with nothing to tell which. Instinct can move creatures through the air since 0.33.0, which is in `main` and not in the game yet.
+- **Begun:** the first factory, and a screen for tuning creatures in the game, switchable between off, side panel and full screen (the author's calls).
 
 ## 2026-12-29
 
@@ -63,7 +67,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Leshy (the author's calls):** the player it holds keeps the unseen seat and their view is always turned to its face; the hounds it called run off after the hunt.
 - **Handwork (the author's calls):** carving needs the right tool in hand at every chip; felling by hand keeps its defaults, ordinary chopping stays for big trees, a log lies until somebody works on it, and a cut length goes on the shoulder or is dragged; the kind of wood does not matter to a bow for now.
 - **Magic (the author's calls):** a pool stays when its ground is dug away and reaches only creatures on the ground; the broken staff comes with the staff workshop.
-- **Golems (the author's call):** the five defaults of [their design](gameplay/professions/golem-assessment.md) are settled.
+- **Golems (the author's call):** the five defaults of [their design](gameplay/professions/golems.md) are settled.
 - **Two mods ask Java for less memory (pull request 397):** flying back over known land, late pictures halved and chunks came in almost twice as fast; over new land late pictures rose by about a fifth. The author takes it now, and the new land is looked at next.
 - **Snag 0.1.0, the hitch recorder, is in the author's game** since 08:46.
 - **GitHub skips the build of the mods for documents alone (the author's call):** about 5 minutes a pull request in the merge queue.

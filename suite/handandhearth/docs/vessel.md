@@ -3,7 +3,7 @@ title: "Hand and Hearth Vessels: Things and a Fluid Worked Together"
 summary: "The vessel: what makes a batch, what a click, a bucket and the lid do, what half-worked pieces remember, machines, sending on, colours, and how to add one."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/**
 depends_on:
@@ -22,7 +22,11 @@ A process for a vessel `takes` a batch: so much of each thing and of a fluid, on
 
 Where more than one process takes what is there, the one that names more of it by itself and not by a tag goes first, then the one that takes more of it, then the first by ID.
 
+**A bath.** Where a file says `"once": true` of its fluid, that amount does for all the things in it, however many times over they are there.
+
 **Adding to work that goes on.** While the work is young (its first stage, and too little done in it), more may be added. If all of it is a batch again, what was done to the rest is spread over what is new: four potatoes with 50 of a dose and four raw ones are eight with 25. What is there says which process it is, never which of it went in first: if that is now the batch of another one, the young work gives way and that one begins. So a large batch can be put in piece by piece, though a smaller one begins on the way. Once the work is well on, only pieces that stand just like it still go in, each dose of them, and into a fluid that is worked alone nothing does.
+
+**A gas it gives off** ([doses](data-formats.md)) leaves it above, unless its lid is on or a whole block lies on it.
 
 **What was made rests.** Nothing begins on what a vessel has made until something is added to it or it has been empty.
 
@@ -69,7 +73,7 @@ Every insert, taking, pouring, drawing off and sending asks Heddle's `mayTouch` 
 
 ## Taken Away
 
-What is finished falls as what it became, and the rest as it stands. The fluid and what was in the pools are gone.
+What is finished falls as what it became, and the rest as it stands, or as what its stage says is left of it (`falls`). The fluid and what was in the pools are gone.
 
 ## Adding a Vessel
 

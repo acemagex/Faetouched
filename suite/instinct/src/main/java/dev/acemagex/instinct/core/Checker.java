@@ -450,7 +450,7 @@ public final class Checker {
                 return;
             }
             final String type = v instanceof Json.Obj o ? String.valueOf(o.get("type")) : String.valueOf(v);
-            if (voc.rules.contains(type) || voc.rules.contains(type.replaceFirst("^heddle:", ""))) return;
+            if (voc.rules.contains(type) || voc.rules.contains(type.replaceFirst("^heddle:", "")) || voc.rules.contains("heddle:" + type)) return;
             if (!voc.rulesKnown) {
                 warn(where, "no rule \"" + type + "\" can be checked here: Heddle's rule names are not known (its jar is not on the class path), and no declarations file names it");
                 return;

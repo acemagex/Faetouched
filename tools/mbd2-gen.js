@@ -303,8 +303,8 @@ const PREDICATE_SUFFIX = '.predicate.nbt';
 
 // Every .txt dump in reference/dumps/ (not full/): the first word of each line;
 // lines starting with # are comments (extra-ids.txt) or tags (tag-names.txt).
-// blocks, fluids and blockTags (full/tags.txt, whose lines name the registry) also take extra-ids.txt's lines, which
-// don't say what they are; so an item's id or tag in a structure is caught unless that file lists it.
+// blocks, fluids and blockTags (full/tags.txt, whose lines name the registry) also take the lines of every
+// extra-ids*.txt, which don't say what they are; so an item's id or tag in a structure is caught unless one of those lists it.
 function loadIds(root) {
   const dir = path.join(root, 'reference', 'dumps');
   const ids = new Set();
@@ -330,9 +330,10 @@ function loadIds(root) {
       }
       const id = line.split(/\s/)[0];
       ids.add(id);
-      if (f === 'block.txt' || f === 'extra-ids.txt') blocks.add(id);
-      if (f === 'fluid.txt' || f === 'extra-ids.txt') fluids.add(id);
-      if (f === 'extra-ids.txt') blockTags.add(id);
+      const extra = /^extra-ids(-.+)?\.txt$/.test(f);
+      if (f === 'block.txt' || extra) blocks.add(id);
+      if (f === 'fluid.txt' || extra) fluids.add(id);
+      if (extra) blockTags.add(id);
     }
   }
   return { ids, tags, blocks, fluids, blockTags };
@@ -737,6 +738,13 @@ function checkMultiblock(spec, ctx, errors, warnings) {
       else usedNames.add(n);
     }
   }
+  if (spec.schematic !== undefined && typeof spec.schematic !== 'boolean') err('SPEC_SHAPE', 'schematic', 'must be true or false');
+  if (spec.schematic === true) {
+    for (const [s, v] of Object.entries(key)) {
+      const p = predicates[keyNames(v)[0]];
+      if (isPlainObject(p) && schematicState(p) === undefined) err('SCHEMATIC_BLOCK', `pattern.key[${JSON.stringify(s)}]`, `a schematic can't hold a ${p.type} predicate: name a block first`);
+    }
+  }
   if (!grid) return;
 
   const seen = new Map();
@@ -1008,14 +1016,46 @@ function buildFile(spec) {
   return encode(toNode(tree), '');
 }
 
+// The state a predicate stands for in a schematic, as {Name, Properties?}: a block predicate's first block. null for a tag,
+// a slot the player fills with a block of their own choice; undefined for what a schematic can't hold.
+function schematicState(p) {
+  if (p.type === 'tags') return null;
+  if (p.type === 'blocks') return { Name: p.blocks[0] };
+  if (p.type === 'blockstates') return p.states[0];
+  if (p.type === 'partial_state') return { Name: p.block, Properties: Object.fromEntries(p.requirements.map(r => [r.property, r.value])) };
+  return undefined;
+}
+
+// A multiblock's frame as a Create schematic (the game's own structure file, gzipped), as drawn and facing north. The game
+// reads the player's copy in schematics/ and the server's in the folder of its owner, so the same file goes to both.
+// Stored without compression, so that the bytes don't depend on Node's version.
+const SCHEMATIC_OWNER = 'faetouched';
+function buildSchematic(spec) {
+  const grid = readGrid(spec.pattern, () => {});
+  const palette = [];
+  const index = new Map();
+  const blocks = [];
+  eachCell(grid, (s, x, y, z) => {
+    if (s === ' ' || s === '.') return;
+    if (!index.has(s)) {
+      const state = s === '@' ? { Name: spec.definition.id, Properties: { facing: 'north' } } : schematicState(spec.predicates[keyNames(spec.pattern.key[s])[0]]);
+      index.set(s, state ? palette.push(state) - 1 : -1);
+    }
+    if (index.get(s) >= 0) blocks.push({ pos: [x, y, z], state: index.get(s) });
+  });
+  const tree = { size: [grid.x, grid.y, grid.z], entities: [], blocks, palette, DataVersion: 3955 };
+  return zlib.gzipSync(encode(toNode(tree), ''), { level: 0 });
+}
+
 // Every file a spec gives, as [{ rel, build() }]: the machine's, then a multiblock's predicates (LDLib2's resource
-// envelope {data, type}), which the machine's file names by path.
+// envelope {data, type}), which the machine's file names by path, and its schematic if it asks for one.
 function outputFiles(spec) {
   const files = [{ rel: outputRel(spec), build: () => buildFile(spec) }];
   if (spec.kind === 'multiblock' && isPlainObject(spec.predicates)) {
     for (const [name, p] of Object.entries(spec.predicates)) {
       files.push({ rel: `minecraft/${predicateRel(spec, name)}`, build: () => encode(toNode({ data: p, type: 'predicate' }), '') });
     }
+    if (spec.schematic) for (const dir of ['', `uploaded/${SCHEMATIC_OWNER}/`]) files.push({ rel: `minecraft/schematics/${dir}${spec.name}.nbt`, build: () => buildSchematic(spec) });
   }
   return files;
 }
@@ -1054,7 +1094,7 @@ function loadSpecs(ctx) {
     let spec;
     try { spec = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { fail('SPEC_JSON', '', e.message); continue; }
     if (!isPlainObject(spec)) { fail('SPEC_SHAPE', '', 'a spec is an object {kind, name, definition}'); continue; }
-    const allowed = ['kind', 'name', 'definition', 'comment', 'gate'].concat(spec.kind === 'multiblock' ? ['predicates', 'pattern'] : []);
+    const allowed = ['kind', 'name', 'definition', 'comment', 'gate'].concat(spec.kind === 'multiblock' ? ['predicates', 'pattern', 'schematic'] : []);
     const extra = Object.keys(spec).filter(k => !allowed.includes(k));
     if (extra.length) fail('SPEC_SHAPE', '', `unknown top-level keys: ${extra.join(', ')} (allowed: ${allowed.join(', ')})`);
     if (!(spec.kind in KINDS)) { fail('SPEC_KIND', 'kind', `${JSON.stringify(spec.kind)} is not one of ${Object.keys(KINDS).join(', ')}`); continue; }

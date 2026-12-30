@@ -141,6 +141,10 @@ final class Rows {
         rows.put("way-flies", this::wayFlies);
         rows.put("way-flies-area", this::wayFliesArea);
         rows.put("fly-cost", this::flyCost);
+        rows.put("spot", this::spot);
+        rows.put("spot-cost", this::spotCost);
+        rows.put("find", this::find);
+        rows.put("leads", this::leads);
         rows.put("way-moves", this::wayMoves);
         rows.put("way-water", this::wayWater);
         rows.put("way-dives", this::wayDives);
@@ -854,7 +858,9 @@ final class Rows {
             check(!mob[0].saveWithoutId(new net.minecraft.nbt.CompoundTag()).toString().contains("weightless"), () -> "that it has no weight is saved with it");
         }).after(40, () -> {
             check(Math.abs(mob[0].getY() - seen[3]) < 0.3, () -> "it did not stay in the air: " + (mob[0].getY() - seen[3]) + " blocks up in 40 ticks");
-            final List<String> told = minds.trees.take(with(with(were, tree, were.get(tree).replace("\"pace\": \"fly\"", "\"pace\": \"fly\", \"ways\": [\"walk\"]")), body, were.get(body).replaceFirst("\"fly\": \\{[^}]*}", "")));
+            // one that walks leads nobody through the air: its tree would be refused
+            final String walks = were.get(tree).replace("\"pace\": \"fly\"", "\"pace\": \"fly\", \"ways\": [\"walk\"]").replaceFirst("\"type\": \"float_ahead\",\\s*\"of\": \"prey\",\\s*\"toward\": \"goal\",\\s*\"by\": 5", "\"type\": \"wander\", \"within\": 2");
+            final List<String> told = minds.trees.take(with(with(were, tree, walks), body, were.get(body).replaceFirst("\"fly\": \\{[^}]*}", "")));
             check(told.isEmpty(), () -> "its files are refused: " + told);
         }).when("it to fall once it walks", 40, () -> mob[0].onGround(), () -> minds.trees.take(were));
     }
@@ -896,6 +902,120 @@ final class Rows {
             LOG.info("[instinct-test] way-flies-area: went after one who left, and was {} from home at the most", seen[0]);
             check(seen[0] <= 8, () -> "it followed them out, " + seen[0] + " from home, and its edge is at 8");
         });
+    }
+
+    private void mud(final Plot plot, final int fromX, final int toX, final int fromZ, final int toZ, final Block with) {
+        for (final BlockPos p : BlockPos.betweenClosed(plot.origin.offset(fromX, 0, fromZ), plot.origin.offset(toX, 0, toZ))) plot.level.setBlock(p, with.defaultBlockState(), 2);
+    }
+
+    private Vec3 goal(final Plot plot, final Mob mob) {
+        return Life.at(String.valueOf(life(mob).mind().memory().get("goal"))).subtract(Vec3.atLowerCornerOf(plot.origin));
+    }
+
+    /** It finds the one patch of mud that is far enough off and inside its area, glows as its state says, and has none once that patch is gone. */
+    private void spot(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final long[] seen = new long[1];
+        s.run(() -> {
+            mud(plot, 13, 15, 3, 5, Blocks.MUD); // under it: too near
+            mud(plot, 23, 26, 0, WIDE - 1, Blocks.MUD); // outside its area
+            mud(plot, 18, 19, 1, 2, Blocks.MUD);
+            mob[0] = plot.put(EntityType.CAT, 14);
+            plot.join("looks on", 35);
+        }).after(5, () -> minds.tell(mob[0], "seek", true)).when("it to find the mud", 400, () -> state(mob[0]).equals("sought"), () -> {
+            final Vec3 at = goal(plot, mob[0]);
+            LOG.info("[instinct-test] spot: {}, {} places seen", at, life(mob[0]).senses.spotted("mud")[0]);
+            check(at.x > 18 && at.x < 20 && at.z > 1 && at.z < 3 && at.y == 1, () -> "it found another place: " + at);
+        }).after(2, () -> {
+            check(dev.acemagex.instinct.api.InstinctApi.glow(mob[0]) == 12, () -> "it glows " + dev.acemagex.instinct.api.InstinctApi.glow(mob[0]) + ", and its state says 12");
+            mud(plot, 18, 19, 1, 2, Blocks.STONE);
+        }).when("it to see that the mud is gone", 45, () -> state(mob[0]).equals("seeks"), () -> seen[0] = life(mob[0]).senses.spotted("mud")[0]).when("it to look everywhere", 900, () -> life(mob[0]).senses.spotted("mud")[0] >= seen[0] + 13 * 13, () -> { }).after(21, () -> {
+            LOG.info("[instinct-test] spot: nothing, {} places seen", life(mob[0]).senses.spotted("mud")[0]);
+            check(state(mob[0]).equals("seeks"), () -> "it found one that is too near or outside its area: " + goal(plot, mob[0]));
+            check(dev.acemagex.instinct.api.InstinctApi.glow(mob[0]) == 0, () -> "it still glows");
+        });
+    }
+
+    /** What twenty that look for mud where there is none take of a tick, and what one place takes. Only for its figures. */
+    private void spotCost(final Script s) {
+        final Plot plot = s.plot;
+        final java.util.function.Supplier<long[]> sum = () -> {
+            final long[] all = new long[2];
+            for (final Mob m : plot.mobs) {
+                final long[] one = life(m).senses.spotted("mud");
+                all[0] += one[0];
+                all[1] += one[1];
+            }
+            return all;
+        };
+        final long[][] before = new long[1][];
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            plot.join("looks on", 30);
+        }).after(21, () -> {
+            for (int i = 0; i < 20; i++) minds.tell(plot.put(EntityType.CAT, 3 + i % 10), "seek", true);
+        }).after(2000, () -> {
+            before[0] = sum.get();
+            Cost.reset();
+        }).after(1000, () -> {
+            final long[] now = sum.get();
+            final long places = now[0] - before[0][0];
+            LOG.info("[instinct-test] spot-cost: {} places in 1000 ticks for 20 creatures, {} microseconds each, {} a tick for all; {}", places, (now[1] - before[0][1]) / 1000.0 / places, (now[1] - before[0][1]) / 1e6, Cost.report().say());
+        });
+    }
+
+    /** It finds the one chest that nobody has opened, not one lying deep or filled by hand; and once that is opened, a building of its tag. */
+    private void find(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final BlockPos chest = plot.origin.offset(18, 1, 2);
+        s.run(() -> {
+            for (final BlockPos p : List.of(chest, plot.origin.offset(16, -6, 4), plot.origin.offset(12, 1, 6))) plot.level.setBlock(p, Blocks.CHEST.defaultBlockState(), 2);
+            for (final BlockPos p : List.of(chest, plot.origin.offset(16, -6, 4))) ((net.minecraft.world.level.block.entity.ChestBlockEntity) plot.level.getBlockEntity(p)).setLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON);
+            mob[0] = plot.put(EntityType.CAT, 14);
+            plot.join("looks on", 35);
+        }).after(5, () -> minds.tell(mob[0], "dig", true)).when("it to find the chest", 100, () -> state(mob[0]).equals("dug"), () -> {
+            final Vec3 at = goal(plot, mob[0]);
+            LOG.info("[instinct-test] find: {}, {} places seen", at, life(mob[0]).senses.spotted("hoard")[0]);
+            check(at.equals(new Vec3(18.5, 2, 2.5)), () -> "it found another place: " + at);
+            final var hut = new net.minecraft.world.level.levelgen.structure.structures.SwampHutPiece(net.minecraft.util.RandomSource.create(1), plot.origin.getX() + 18, plot.origin.getZ());
+            hut.move(0, Y + 1 - hut.getBoundingBox().minY(), 0);
+            final var type = plot.level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.SWAMP_HUT);
+            final var chunk = plot.level.getChunk(chest);
+            chunk.setStartForStructure(type, new net.minecraft.world.level.levelgen.structure.StructureStart(type, chunk.getPos(), 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(hut))));
+            ((net.minecraft.world.level.block.entity.ChestBlockEntity) plot.level.getBlockEntity(chest)).unpackLootTable(plot.players.get(0).player);
+        }).when("it to see that somebody opened it", 45, () -> state(mob[0]).equals("digs"), () -> { }).when("it to find the building", 100, () -> state(mob[0]).equals("dug"), () -> {
+            plot.level.getChunk(chest).setAllStarts(Map.of());
+            final Vec3 at = goal(plot, mob[0]);
+            LOG.info("[instinct-test] find: the building at {}, {} places seen", at, life(mob[0]).senses.spotted("hoard")[0]);
+            check(at.equals(new Vec3(18.5, 1, 4.5)), () -> "it found another place than the near side of the building: " + at);
+        });
+    }
+
+    /** It goes before a player to its place, never further ahead than it should be, waits for one who stands, and stays there. */
+    private void leads(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final double[] seen = new double[2];
+        final Runnable looks = () -> seen[0] = Math.max(seen[0], Tasks.flat(mob[0], plot.players.get(0).player.position()));
+        s.run(() -> {
+            mud(plot, 20, 21, 3, 4, Blocks.MUD);
+            mob[0] = plot.put(EntityType.CAT, 14);
+            plot.join("follows", 11);
+        }).after(5, () -> minds.tell(mob[0], "seek", true));
+        s.when("it to find the mud", 400, () -> state(mob[0]).equals("sought"), () -> minds.tell(mob[0], "lead", true)).when("100 ticks", 110, () -> {
+            looks.run();
+            return ++seen[1] > 100;
+        }, () -> {
+            LOG.info("[instinct-test] leads: {} ahead at the most, now at {}", seen[0], mob[0].position().subtract(Vec3.atLowerCornerOf(plot.origin)));
+            check(mob[0].getX() - plot.at(11).x > 4 && seen[0] <= 5.05, () -> "it is to wait 5 blocks ahead, and was " + seen[0] + " at the most; " + plot.say());
+            check(life(mob[0]).speed < 0.01 && !mob[0].onGround(), () -> "it does not wait in the air: " + plot.say());
+            look(plot, plot.players.get(0), 14);
+        }).when("it to go on", 100, () -> {
+            looks.run();
+            return mob[0].getX() > plot.at(18).x;
+        }, () -> look(plot, plot.players.get(0), 17)).when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> check(mob[0].position().distanceTo(plot.at(20.5).add(0, 2, 0)) < 1.6, () -> "it is not over the mud: " + plot.say()));
     }
 
     /** What twenty that fly take of a tick, and twenty that walk by a way of their own: where they stay, and to somebody who is now on one side of a wall and now on the other. Only for its figures. */
