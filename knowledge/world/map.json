@@ -3807,7 +3807,7 @@
       "summary": "Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
