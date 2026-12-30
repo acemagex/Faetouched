@@ -47,7 +47,7 @@ At pace B you walk 8.6 tiny blocks a second, twice as quick as a normal walk thr
 | Water, lava | **As a real block only:** a leak is a lake with a current | Tiny flowing water: no |
 | Redstone, machines, crops, other mods' working blocks | **No** | The author's own limit: function only where we make it |
 | Digging | **Only where it is meant:** loose earth, a cobweb wall | Small |
-| A big player who breaks the wall and takes everything | **Must be decided** | My pick: found places can't be broken from outside, and tiny chests open only for tiny hands. Small |
+| A big player who breaks the wall and takes everything | **Decided** (2026-12-30) | Found places can't be broken from outside, and tiny chests open only for tiny hands. What players build can be broken as usual. Small |
 | Growing inside | **It is the way out** | You come out at your last safe place ([spec](9-spec-a-body-that-works.md)); nothing breaks |
 | Found in the world | **Yes** | The game's structure files keep a block's data and creatures [C `StructureTemplate`], so pieces join as villages do: medium |
 
@@ -100,7 +100,7 @@ Unchanged, a tiny caster's burst of radius 3 reaches 48 tiny blocks to every sid
 | **Range, radius, speed and push** | The caster's size as one number handed to Cantrip's engine, used at 10 to 12 places, the same on both sides | **medium** |
 | Effects | The size is passed on to Heddle's effects and to Photon's; whoever writes one keeps to one rule for sizes. Photon's effects first have to show at all, which [pull request 461](https://github.com/acemagex/Faetouched/pull/461) is for | small |
 | Harm | By the rule of fights above | - |
-| A tiny caster in the big world | Nothing at all to full-size creatures: no harm, push, slowing or fire. In a dungeon spells must shrink; whether they do outside too is [question 6](README.md) | a choice |
+| A tiny caster in the big world | Nothing at all to full-size creatures: no harm, push, slowing or fire. Spells always shrink with the caster, inside and out (the author, 2026-12-30) | decided |
 
 ## The Work Together
 

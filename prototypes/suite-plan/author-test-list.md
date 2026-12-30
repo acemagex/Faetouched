@@ -170,18 +170,35 @@ In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:dr
 5. Have a creature chase you, a Leshy too (`/leshy spawn`), and drink as it comes: it loses you, and doesn't grab you. Strike it: it doesn't care, and is unhurt.
 6. Press **Home** anywhere, also in a covered hole: you are big, in no block.
 
-Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn. The chat then still says "where there last was some".
+Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. Tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn.
 
-### YY. The land of a guardian (Instinct 0.29.0)
+### ZZ. Tiny on wings and up walls (Dwindle 0.5.0, Faetouched Fixes 1.36.0)
+
+In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`. All you do as a tiny player should feel like the same thing, only slower and smaller.
+
+1. Drink, and jump off a roof with the wings on: you fly. Press **Home** in the middle of it: you are big, where you were, and fly on. The same with the hang glider.
+2. Drink again. Walk into a tree's bark, a cobblestone wall and a curtain: you climb them. Sneak: you hold on. Let go of all keys: you slide down. Planks and a stripped log give no hold.
+3. Beside a smooth wall: jump, cling with the wall jump's key and leap off. Then jump twice in the air.
+4. In creative, fly about tiny.
+5. Choose the speeds: `/dwindle try glide 0.35`, and the same with `fly`, `climb`, `jump`. `/dwindle try all back` is as shipped.
+6. Look from behind (F5): sprint, land from a roof, eat, fly the jetpack. Dust, crumbs and smoke are as small as you are.
+7. Walk under a wooden fence's rails and through a closed gate. Grow right beside the fence: you don't end up inside it. Macaw's, rope and mesh fences stay walls.
+8. Walk through a berry bush and a cobweb: only what is drawn pricks and holds. Drop a stick: it comes to you only when you stand beside it.
+9. Listen to your steps, bites and splashes. `/dwindle try loud 0.6`, `pitch 1.3` and `tempo 1` change them.
+
+Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
+
+### YY. The land of a guardian (Instinct 0.30.0)
 
 In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.
 
 1. Try to break a block, place one, throw the lever and pour out a bucket of water: each is refused with a short sound, a spark and a few words above the hotbar. The chest and the door open.
-2. Walk out, more than 48 blocks from where it stood, and in again: you read whose land it is as you come in, and that you leave it two blocks beyond the edge. Go to and fro along the edge: the words don't come again and again.
-3. Out there, take a bow and shoot at it: it takes no harm, and the words say why.
-4. Run `/kill @n[type=faetouched:leshy]` while you stand in its land: you read that the land is free, and you can dig there.
+2. Walk out, more than 48 blocks from where it stood, and in again: you read whose land it is as you come in, and that you leave it two blocks beyond the edge. Go to and fro along the edge: the words don't come again and again. All along the edge a few pale motes come and go in the air, near you only: no wall, and none in the ground.
+3. Look at the edge by day and by night, with your shaders on: too few motes, too many, too bright, or right?
+4. Out there, take a bow and shoot at it: it takes no harm, and the words say why.
+5. Run `/kill @n[type=faetouched:leshy]` while you stand in its land: you read that the land is free, and you can dig there.
 
-Known: sound, spark and words are placeholders. The particle field on the edge comes with the next part. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in.
+Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in.
 
 ### The Magic tab in the visualizer (B-234)
 

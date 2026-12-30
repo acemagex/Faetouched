@@ -31,38 +31,37 @@ public final class Body {
 
     /** What one attribute is multiplied by; or what is added to it, where the game's own value is nothing. */
     private interface Factor {
-        double at(Numbers n, double size, boolean sprinting);
+        double at(Numbers n, double size, Player player);
     }
 
     private record Follower(Holder<Attribute> attribute, Operation how, Factor factor) { }
 
     private static final List<Follower> FOLLOWERS = List.of(
-            times(Attributes.MOVEMENT_SPEED, Numbers::pace),
-            times(Attributes.JUMP_STRENGTH, (n, size, sprints) -> n.jump(size)),
-            times(Attributes.GRAVITY, (n, size, sprints) -> n.gravity(size)),
-            times(Attributes.STEP_HEIGHT, (n, size, sprints) -> n.step(size)),
-            times(Attributes.BLOCK_INTERACTION_RANGE, (n, size, sprints) -> n.reach(size)),
-            times(Attributes.ENTITY_INTERACTION_RANGE, (n, size, sprints) -> n.reachCreatures(size)),
-            times(Attributes.FALL_DAMAGE_MULTIPLIER, (n, size, sprints) -> n.falls(size)),
-            times(NeoForgeMod.SWIM_SPEED, (n, size, sprints) -> n.swim(size)),
+            times(Attributes.MOVEMENT_SPEED, (n, size, player) -> n.pace(size, player.isSprinting())),
+            times(Attributes.JUMP_STRENGTH, (n, size, player) -> n.jump(size)),
+            times(Attributes.GRAVITY, (n, size, player) -> player.isFallFlying() ? n.glide(size) : n.gravity(size)),
+            times(Attributes.STEP_HEIGHT, (n, size, player) -> n.step(size)),
+            times(Attributes.BLOCK_INTERACTION_RANGE, (n, size, player) -> n.reach(size)),
+            times(Attributes.ENTITY_INTERACTION_RANGE, (n, size, player) -> n.reachCreatures(size)),
+            times(Attributes.FALL_DAMAGE_MULTIPLIER, (n, size, player) -> n.falls(size)),
+            times(NeoForgeMod.SWIM_SPEED, (n, size, player) -> n.swim(size)),
             // its value is 0 for everybody, and any multiple of that stays 0
-            new Follower(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, (n, size, sprints) -> 1 - n.walk(size)));
+            new Follower(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, (n, size, player) -> 1 - n.walk(size)));
 
     private Body() {
     }
 
     private static Follower times(final Holder<Attribute> attribute, final Factor factor) {
-        return new Follower(attribute, Operation.ADD_MULTIPLIED_TOTAL, (n, size, sprints) -> factor.at(n, size, sprints) - 1);
+        return new Follower(attribute, Operation.ADD_MULTIPLIED_TOTAL, (n, size, player) -> factor.at(n, size, player) - 1);
     }
 
     /** Sets what differs from what the size asks for, and makes the box and the eyes fit the size at once, before the body moves. */
     public static void follow(final Player player) {
         final Numbers n = Settings.of(player.level().isClientSide);
         final double size = player.getScale();
-        final boolean sprints = player.isSprinting();
         for (final Follower f : FOLLOWERS) {
             final AttributeInstance on = player.getAttribute(f.attribute());
-            if (on != null) set(on, FOLLOWS, size < 1 ? f.factor().at(n, size, sprints) : 0, f.how());
+            if (on != null) set(on, FOLLOWS, size < 1 ? f.factor().at(n, size, player) : 0, f.how());
         }
         // the game does this too, but at the end of the tick
         if (Math.abs(player.getBbWidth() - player.getDimensions(player.getPose()).width()) > 1e-5) player.refreshDimensions();
@@ -71,6 +70,31 @@ public final class Body {
     /** What a push on this body is multiplied by, where no attribute covers it: 1 for whoever is no small player. */
     public static double push(final LivingEntity body) {
         return body instanceof Player player ? Settings.of(player.level().isClientSide).walk(player.getScale()) : 1;
+    }
+
+    /** How many more steps a body takes on the same way. */
+    public static double strides(final Player player) {
+        return Settings.of(player.level().isClientSide).strides(player.getScale(), player.isSprinting());
+    }
+
+    /** What flying in creative is multiplied by. A spectator has no body, and crosses the world as ever. */
+    public static double flight(final Player player) {
+        return player.isSpectator() ? 1 : Settings.of(player.level().isClientSide).fly(player.getScale());
+    }
+
+    /** What a push on open wings is multiplied by. */
+    public static double glide(final Player player) {
+        return Settings.of(player.level().isClientSide).glide(player.getScale());
+    }
+
+    /** What the speeds of climbing are multiplied by. */
+    public static double climb(final LivingEntity body) {
+        return body instanceof Player player ? Settings.of(player.level().isClientSide).climb(player.getScale()) : 1;
+    }
+
+    /** The speed a climber is given upward. */
+    public static double climbs(final LivingEntity body, final double own) {
+        return body instanceof Player player ? Settings.of(player.level().isClientSide).climbs(player.getScale(), own, player.getGravity()) : own;
     }
 
     /** The push out of water onto its rim. */

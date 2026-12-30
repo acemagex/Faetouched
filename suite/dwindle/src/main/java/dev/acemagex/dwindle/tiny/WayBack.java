@@ -35,6 +35,7 @@ public final class WayBack {
         ANSWERED.put(player, player.tickCount);
         final SizeChange came = DwindleApi.grow(player);
         if (came == SizeChange.BACK) player.displayClientMessage(Component.translatable("dwindle.grown.back"), false);
+        else if (came == SizeChange.HOME) player.displayClientMessage(Component.translatable("dwindle.grown.home"), false);
         else if (came == SizeChange.STILL_SMALL) player.displayClientMessage(Component.translatable("dwindle.grown.still_small"), false);
     }
 

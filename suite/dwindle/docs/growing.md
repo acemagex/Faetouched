@@ -3,7 +3,7 @@ title: "Dwindle: Growing Back"
 summary: "How a player who grows finds room and never ends in a block or behind a wall, what is saved, and what death and other worlds do."
 kind: spec
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Room.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/body/LevelGround.java
@@ -19,7 +19,7 @@ depends_on:
 
 ## Finding Room
 
-**Room** is a place where the standing body to come meets no block and nothing solid, no lava, fire, lit campfire or powder snow, lies inside the world's border and its loaded land, and has a floor or water within one block below. Who flies in creative needs no floor.
+**Room** is a place where the standing body to come meets no block and nothing solid, no lava, fire, lit campfire or powder snow, lies inside the world's border and its loaded land, and has a floor or water within one block below. Whom the air carries needs no floor: who flies in creative, who glides on open wings, and who has been in the air for a second and a half without falling, with no wall in reach. So whatever holds them up, a hang glider, a jetpack or a spell, they grow there. Who climbs or falls is not carried.
 
 The search takes the first of these:
 
@@ -33,7 +33,7 @@ The search takes the first of these:
 
 For 3 to 5 the land is loaded first, since the game calls solid rock free where nothing is loaded. If something forbids the way to another world, the next step counts, and after the last one the first room above them in their own.
 
-A ride ends before the search, and so does sleep. Afterwards speed and fall are nothing.
+A ride ends before the search, and so does sleep. Afterwards speed and fall are nothing; open wings stay open, and take up speed again by themselves. **Whom steps 3 to 5 moved** reads which of them it was: where there last was room, or where they would wake.
 
 **The newest place with room** is looked for once a second while a small player stands on the ground, by step 1 with a coarser grid.
 
