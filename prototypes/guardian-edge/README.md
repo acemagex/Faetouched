@@ -5,7 +5,7 @@ A small hidden, muted client stands at the edge of a land of 48 blocks and write
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `idle.ps1` | How long nobody has touched mouse or keyboard: it starts only after ten minutes |
+| `idle.ps1` | How long nobody has touched mouse or keyboard: with `--visible` it starts only after ten minutes. [Hidden](../../knowledge/guides/testing/hidden-clients.md), as it is by itself, it doesn't ask |
 | `mod/` | The scene, and a pig that has the area of a Leshy |
 | `cost.txt` | A scene for the whole pack: a Leshy guards a real forest; pictures, then frames with the edge and without it by turns |
 
@@ -25,5 +25,7 @@ node prototypes/performance/run.js copy --work local/temp/edge
 node prototypes/performance/run.js edge-cost prototypes/guardian-edge/cost.txt --work local/temp/edge --add suite/instinct/build/libs/instinct-<version>.jar --minutes 11
 node prototypes/performance/alternate.js edge-cost --a edge-off --b edge-on --work local/temp/edge
 ```
+
+Both halves come from one run, so it may be hidden; its frame times are never compared with a visible run's.
 
 The work folder wants `perfrecord.jar` and `perfdrive.jar` (`prototypes/performance/build-probe.js`).
