@@ -24,6 +24,7 @@ final class Closer {
     private final Zoom zoom = new Zoom();
     private final KeyMapping key;
     private boolean on;
+    private int presses;
     private int lost;
     private long lastFrame;
 
@@ -53,11 +54,16 @@ final class Closer {
         return key;
     }
 
+    /** Something went down on the keyboard or the mouse. The game counts each repeat of a held key as a click, so the presses are counted here. */
+    void pressed(final InputConstants.Key what, final int action) {
+        if (action == InputConstants.PRESS && key.isActiveAndMatches(what)) presses++;
+    }
+
     /** After {@link Looking#tick}. */
     void tick() {
         final Minecraft mc = Minecraft.getInstance();
         final boolean may = mc.player != null && mc.player.isAlive() && mc.screen == null && !elsewhere.getAsBoolean();
-        while (key.consumeClick()) if (may) turn();
+        for (; presses > 0; presses--) if (may) turn();
         lost = looking.surface() == null && !reading.getAsBoolean() ? lost + 1 : 0;
         if (!may || lost > LOST) on = false;
         looking.closer(on);
