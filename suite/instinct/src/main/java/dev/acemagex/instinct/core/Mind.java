@@ -632,7 +632,7 @@ public final class Mind {
     /**
      * The files were loaded again, and this creature's tree changed: every task ends, and it begins anew in the new tree,
      * in the state it was in if that stays and is in the new tree, else where the new tree starts. Memory of the same name
-     * and kind, rests, times left and the dice are kept: the gore still rests (the design's section 9). One that has not
+     * and kind, rests, times left and the dice are kept: the gore still rests (docs/engine.md). One that has not
      * had its first tick yet takes the new tree the same way, and begins at that tick.
      */
     public void reload(final Tree next, final String why) {
@@ -860,7 +860,7 @@ public final class Mind {
         return entered.get(state);
     }
 
-    /** The last 20 lines of its log, for a fault report (the design's section 8). */
+    /** The last 20 lines of its log, for a fault report (docs/engine.md). */
     public List<String> recent() {
         return List.copyOf(recent);
     }
