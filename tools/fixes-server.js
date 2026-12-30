@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// fixes-server: the job rows-fixes of tools/jobs.js. It builds Faetouched Fixes and its test mod, then runs the server
-// row of neoforge_edge_reactions on a bare flat server, once with the fix and once with it switched off.
+// fixes-server: the job rows-fixes of tools/jobs.js. It builds Faetouched Fixes and its test mod, then runs on bare flat
+// servers the row of neoforge_edge_reactions, once with the fix and once with it switched off, and the row of flight_speed_limit.
 //
-//   node tools/fixes-server.js [--wait <min>]
+//   node tools/fixes-server.js [--only trough|flight] [--wait <min>]
 //
 // The test mod's trough (fixes/src/faultmod/.../Trough.java) is lava with water beside it across chunks 100 to 103,
 // unreacted. Only chunk 100 is force-loaded, so 103 is not made, and one block placed beside the lava starts the chain
 // of reactions. With the fix the chain stops at the last block before 103, which stays lava with a pending tick; the
 // server is restarted on the same world with that tick pending, and only then is 103 made. Without the fix the chain
 // runs on at once. Both must end in the very same blocks: the last row of both runs is one and the same text.
-// It accepts no licence, as tools/suite-server.js. Exit: 0 both passed, 1 one failed, 75 no slot in time.
+//
+// Flight: the test mod's guest (Guest.java), a player whose connection goes nowhere, is in while the numbers change, by
+// /faetouched_flight and then by a line written into the settings file, and must be sent each change and nothing else. After a
+// restart the server goes by what was last set, and tells the guest as they join.
+// It accepts no licence, as tools/suite-server.js. Exit: 0 all passed, 1 one failed, 75 no slot in time.
 
 const fs = require('fs');
 const { tempDirTillExit } = require('./temp.js');
@@ -53,14 +57,47 @@ function commands(mended) {
   return { first, second };
 }
 
+/** What the guest was sent since last asked: the flight's numbers that are other than they ship, or nothing. */
+function heard(numbers, cmd = 'guest heard') {
+  const all = numbers && { speed: 12.6, level: 20, dive: 30, climb: 8, begins: 0.75, loses: 0.05, patience: 5, spare: 1.1, ...numbers };
+  const text = all ? `FlightMessage[numbers=${Object.entries(all).map(([k, v]) => `${k} ${v}`).join(', ')}]` : 'nothing';
+  const want = `${text.replace(/[.[\]]/g, '\\$&')}$`;
+  return { cmd, waitFor: `\\[guest\\] heard ${want}`, failOn: `\\[guest\\] FAIL|\\[guest\\] heard (?!${want})`, timeoutMin: 2 };
+}
+
+const flight = (args, waitFor) => ({ cmd: `faetouched_flight${args}`, waitFor, failOn: 'Unknown or incomplete|Incorrect argument', timeoutMin: 2 });
+
+function flightCommands() {
+  const first = [
+    heard({}, 'guest join'),
+    flight('', 'climb 8: '),
+    heard(null), // a look sends nothing
+    flight(' speed 10', 'speed 10: '),
+    heard({ speed: 10 }),
+    flight(' level 1000', 'level 1000: '),
+    flight(' climb 0', 'must not be less than 1'),
+    heard({ speed: 10, level: 1000 }),
+    flight(' speed 10', 'speed 10: '),
+    heard(null), // nor does the same again
+    flight(' back', 'climb 8: '),
+    heard({}),
+    { cmd: 'guest writes dive 25.0', waitFor: 'goes by: speed 12\\.6, level 20, dive 25,', failOn: '\\[guest\\] FAIL', timeoutMin: 2 },
+    heard({ dive: 25 }),
+    flight(' speed 15', 'speed 15: '),
+    heard({ speed: 15, dive: 25 }),
+  ];
+  return { first, second: [flight('', 'speed 15: '), heard({ speed: 15, dive: 25 }, 'guest join')] };
+}
+
 function run(script, args) {
   return spawnSync(process.execPath, [path.join(__dirname, script), ...args], { cwd: ROOT, stdio: 'inherit' }).status;
 }
 
 function main() {
   const args = process.argv.slice(2);
-  if (args.length && (args.length !== 2 || args[0] !== '--wait' || !/^\d+$/.test(args[1]))) {
-    console.error('usage: node tools/fixes-server.js [--wait <min>]');
+  const only = args[0] === '--only' ? args.splice(0, 2)[1] : null;
+  if ((only !== null && !['trough', 'flight'].includes(only)) || (args.length && (args.length !== 2 || args[0] !== '--wait' || !/^\d+$/.test(args[1])))) {
+    console.error('usage: node tools/fixes-server.js [--only trough|flight] [--wait <min>]');
     return 2;
   }
   if (run('fixes.js', ['gradle', 'jar', 'faultJar']) !== 0) return 2;
@@ -68,16 +105,21 @@ function main() {
   const jars = [path.join(ROOT, 'fixes', 'build', 'libs', `faetouched_fixes-${version}.jar`), path.join(ROOT, 'fixes', 'build', 'faultmod', 'faetouched_faults.jar')];
   const dir = tempDirTillExit('fixes-server-');
   let failed = false;
-  for (const [name, mended] of [['mend on', true], ['mend off', false]]) {
-    const { first, second } = commands(mended);
+  const runs = [
+    { name: 'mend on', row: 'trough', lists: commands(true) },
+    { name: 'mend off', row: 'trough', lists: commands(false), more: ['--jvm-prop', OFF] },
+    { name: 'flight', row: 'flight', lists: flightCommands() },
+  ];
+  for (const { name, row: of, lists: { first, second }, more = [] } of runs) {
+    if (only !== null && only !== of) continue;
     const files = [first, second].map((list, i) => {
-      const file = path.join(dir, `${mended ? 'on' : 'off'}-${i + 1}.json`);
+      const file = path.join(dir, `${name.replace(' ', '-')}-${i + 1}.json`);
       fs.writeFileSync(file, `${JSON.stringify(list, null, 2)}\n`);
       return file;
     });
     const status = run('headless-test.js', ['run', '--bare', '--flat', '--pack', ROOT, '--mods', path.join(mainFolder(), 'minecraft', 'mods'),
       ...jars.flatMap((j) => ['--extra-mod', j]), '--commands', files[0], '--then', files[1], '--timeout', '15', ...args,
-      ...(mended ? [] : ['--jvm-prop', OFF])]);
+      ...more]);
     if (status === 75) return 75;
     console.log(`fixes-server: ${name}: ${status === 0 ? 'passes' : 'fails'}`);
     failed = failed || status !== 0;
@@ -87,4 +129,4 @@ function main() {
 
 if (require.main === module) process.exit(main());
 
-module.exports = { commands };
+module.exports = { commands, flightCommands };

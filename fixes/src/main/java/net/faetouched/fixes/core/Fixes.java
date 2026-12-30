@@ -467,6 +467,15 @@ public final class Fixes {
             List.of("minecraft.ThinFenceMixin", "minecraft.ThinGateMixin"),
             "A player of a quarter or smaller walks under a fence's rails and between them, where one sees a gap");
 
+    /** Both sides: the player's own game flies, the server's looks at what it is told. The gliding is the plain game's. */
+    public static final Fix FLIGHT_SPEED_LIMIT = new Fix(
+            "flight_speed_limit",
+            Fix.Side.BOTH,
+            Map.of("neoforge", NEOFORGE),
+            List.of("minecraft.GlideMixin", "minecraft.RocketPullMixin", "minecraft.GlideCheckMixin"),
+            "A glide goes at its own pace and never faster than the limits ahead, down and up in "
+                    + "config/faetouched_fixes-server.toml; a server sets back whoever outflies them");
+
     /** The server alone builds; in a game for one it runs beside the client. */
     public static final Fix EFFORTLESS_BUILDING_SMALL_PLAYERS = new Fix(
             "effortless_building_small_players",
@@ -502,7 +511,7 @@ public final class Fixes {
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
-            JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS,
+            JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS, FLIGHT_SPEED_LIMIT,
             EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
