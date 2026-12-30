@@ -39,6 +39,7 @@ if (Platform.isLoaded('mbd2')) {
     root.addClass('panel_bg')
     slot('@item_import_0')
     bar.setId('@progress_bar')
+    bar.label(function (label) { label.setText('', false) }) // else it says "Label"
     bar.getLayout()['width(float)'](80)
     bar.getLayout()['height(float)'](14)
     root.addChild(bar)

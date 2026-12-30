@@ -61,7 +61,7 @@ Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stati
 | Hackling | Hackle | Pulls the stalks through the teeth | Two long fibres, then one tow. Half combed (6 pulls) is plain at most, 12 keep the quality |
 | Spinning | Spinning wheel | Turns the wheel | **Grain** by when it is taken off: coarse, plain, fine, snapped. Tow makes coarse thread alone |
 | Weaving | Create deployer and press | A warp thread and three more | The weakest thread counts, for grade, quality and grain |
-| Bleaching | The ground | Lays up to 8 linens out, and lifts them with shears | 5 minutes with glimmermist over them, open sky and daylight turn **colour** from raw to white. The rest stays as it was |
+| Bleaching | The ground | Lays up to 8 linens out, and lifts them with shears | 5 minutes with glimmermist over them, open sky and daylight turn **colour** from raw to white, and the heap lies white. The rest stays as it was |
 
 - **Eight layers** of any fibre make a heap on the ground, lifted with shears.
 - **The mist fades** in the same daylight that bleaches (rule `R35` of [Gases Reactions](gases/reactions.md)): eight layers last about 24 seconds, so one heap takes about 100 layers (12.5 buckets) from a vent that keeps it covered. While it is gone the linen waits and loses nothing.
