@@ -28,8 +28,10 @@ The mind never touches the world. What it knows arrives as named facts, and what
 | `dev.acemagex.instinct.core` | the condition language (`Expr`), the vocabulary (`Vocabulary`, the jar's `shelf.json`), the checker (`Checker`, `Interval`), the tree as checked (`Tree`), the engine (`Mind`) | the JDK alone |
 | `dev.acemagex.instinct.core.group` | creatures that hunt together: the file (`Group`), whose turn it is (`Turns`), the parts and calls (`Pack`) | `core`, the JDK |
 | `dev.acemagex.instinct.core.show` | what [the debug view](debug-view.md) tells of a mind, and how it goes over the wire | `core`, the JDK |
+| `dev.acemagex.instinct.core.tune` | the numbers of a creature's files that [can be turned](tuning.md), and what is turned | `core`, the JDK |
 | `dev.acemagex.instinct.client` | what a player's own game does by itself: the look and the blow of one who is held, [the edge](guardians.md#its-edge) of a guarded land | the game's client, `way`, `world`, Heddle's `api` |
 | `dev.acemagex.instinct.client.show` | the debug view on a player's screen | the game's client, `core.show`, `world.ShowNet` |
+| `dev.acemagex.instinct.client.tune` | the panel and the screen for them | the game's client, `core.tune`, `world.TuneNet` |
 | `dev.acemagex.instinct.core.json` | a JSON reader that keeps key order and finds keys written twice, with line and column | the JDK alone |
 | `dev.acemagex.instinct.tool` | the command line, stories and their logs, the random run, the picture, the long trial of way-finding | `core`, `way`, the JDK |
 

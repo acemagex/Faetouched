@@ -173,6 +173,7 @@ t=200 end
 - **A change** says from, to, why (the condition, each name with its value), and which door, numbered from 1. A pick gives every score: `best of b 2, c 8`.
 - **A refusal** is written once, and again only when what refuses changes, not as its count runs down.
 - **Facts** are rounded to two decimals as they are read, so what the log shows is exactly what was decided on. A place's spaces are commas. A creature or a place named `none` is written `'none'`, so it is not read back as nobody.
+- **A number turned in the game** ([tuning](tuning.md)) is a line `tuned {...}` with the file, its place in it, both values and who did it. It holds from that tick on, in a replay too.
 - **Replay:** `node tools/instinct.js replay <log>` plays the facts again and says whether the same lines come out; `ask <log> <state> <tick>` says why it did or did not go there. A log that holds a load does not replay: a load begins another life.
 - **Begun in mid-life:** a log of a creature in the game has a second line, `from` and what the mind held, as it is saved; a replay begins there.
 - **Size:** a hunt with every fact logged is some 65 bytes a tick; the changes alone, a line every few seconds.
