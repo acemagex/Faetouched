@@ -26,6 +26,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/debug-view.md](docs/debug-view.md) | seeing in the game what a creature thinks, senses and means to do, now or up to 30 seconds ago (`/instinct show`, F7, F8) |
 | [docs/area.md](docs/area.md) | the land a creature guards: its shape and surface, its edge and floor |
 | [docs/guardians.md](docs/guardians.md) | the land that nobody may change while its guardian lives (`/instinct guard`) |
+| [docs/places.md](docs/places.md) | where a guardian appears by itself, and how the land there is judged |
 | [docs/groups.md](docs/groups.md) | creatures that hunt together, and one that calls others in |
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
 | [docs/way-finding.md](docs/way-finding.md) | how a body finds and follows a way, what the game must hand over for it, the figures |
@@ -61,4 +62,5 @@ What each package holds and what it may name: [How the mind works](docs/engine.m
 Plain JUnit, run by every build: `AgreementTest` (the trial's logs and random runs), `CheckerTest` (every fault of the trial's tests with its words, and 0.1.0's own), `MindTest` (the engine's rules, the dice, reload, death), `SourceTest` (facts read as they are asked for, ticks left out, a log begun in mid-life), `StoriesTest` (every story, replayed from its log, with controls), `WildTest` (random fights on both creatures: nothing stuck), `TroubleTest` (a host that throws or calls the mind from inside its own calls, files that change under a creature), `LineTest` (a straight way walked in thought), `FloorsTest`, `SearchTest` and `FollowerTest` (way-finding: the map, the search, the body on its way), `JourneyTest` (from the first look to the goal, with looks as slow as each test wants), `WayAgreementTest` (its results beside the trial's in JavaScript, and beside a flood over the blocks in caves), `GroupTest` (creatures that hunt together: the file, turns, parts, and 200 whole fights held to the rules), `ExprTest`, `DocsTest` (the examples in `docs/`), `ArchitectureTest`.
 
     node tools/instinct-mutants.js --clean                  the plain tests alone, in seconds, without Gradle
-    node tools/instinct-mutants.js [--only <name prefix>]   each mutant one planted fault that a named test class must catch
+    node tools/instinct-mutants.js [--only <name prefix>]   each mutant one planted fault that a named test class must catch;
+                                                             --file Search.java picks those of a file

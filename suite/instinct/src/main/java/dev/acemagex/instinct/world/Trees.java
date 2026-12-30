@@ -6,13 +6,16 @@ import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.RuleTypes;
 import dev.acemagex.instinct.core.Checker;
+import dev.acemagex.instinct.core.Haunt;
 import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.Vocabulary;
 import dev.acemagex.instinct.core.group.Group;
 import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.way.Judge;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -41,6 +44,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     private static final String TREE = ".tree.json";
     private static final String DECLARES = ".declares.json";
     private static final String GROUP = ".group.json";
+    private static final String GUARDIAN = ".guardian.json";
     private static final Logger LOG = LogUtils.getLogger();
 
     /** A tree that runs, and the texts it was read from: its own, and by name those beside it that it was read with. */
@@ -68,6 +72,15 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         }
     }
 
+    /** Where a kind of creature with a tree may guard its area by itself. */
+    public record Haunted(ResourceLocation file, Haunt haunt) {
+        /** As commands call it: its file without the folder and the end. */
+        ResourceLocation name() {
+            return file.withPath(p -> p.substring(FOLDER.length() + 1, p.length() - GUARDIAN.length()));
+        }
+    }
+
+    private Map<ResourceLocation, Haunted> haunts = Map.of();
     private Map<ResourceLocation, Grouped> groupFiles = Map.of();
     /** By each kind of creature that may belong to one. */
     private Map<String, Grouped> groups = Map.of();
@@ -89,6 +102,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         byFile = Map.of();
         byCreature = Map.of();
         groupFiles = Map.of();
+        haunts = Map.of();
         groups = Map.of();
         files = Map.of();
     }
@@ -101,6 +115,20 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
 
     Map<String, Grouped> groups() {
         return groups;
+    }
+
+    Collection<Haunted> haunts() {
+        return haunts.values();
+    }
+
+    @Nullable
+    Haunted haunt(final ResourceLocation file) {
+        return haunts.get(file);
+    }
+
+    /** The tree of the creature that a guardian file names: each has one that says its area, or it is refused. */
+    Grown of(final Haunted by) {
+        return byCreature.get(ResourceLocation.parse(by.haunt().creature));
     }
 
     public List<Grown> all() {
@@ -155,7 +183,8 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         byFile = grown;
         byCreature = Map.copyOf(creatures);
         groups(files, told);
-        LOG.info("Instinct: {} tree(s) and {} group(s) loaded, {} refused", grown.size(), groupFiles.size(), told.size());
+        haunts(files, told);
+        LOG.info("Instinct: {} tree(s), {} group(s) and {} guardian file(s) loaded, {} refused", grown.size(), groupFiles.size(), haunts.size(), told.size());
         after.run();
         return told;
     }
@@ -210,6 +239,32 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         }
         groupFiles = read;
         groups = Map.copyOf(kinds);
+    }
+
+    /** The guardian files, each refused whole for a fault: then none appears by it until it is mended. */
+    private void haunts(final Map<ResourceLocation, String> files, final List<String> told) {
+        final Map<ResourceLocation, Haunted> read = new LinkedHashMap<>();
+        for (final Map.Entry<ResourceLocation, String> e : new TreeMap<>(files).entrySet()) {
+            if (!e.getKey().getPath().endsWith(GUARDIAN)) continue;
+            final Haunt.Result r = Haunt.check(e.getValue());
+            final List<String> faults = new ArrayList<>(r.errors());
+            if (r.haunt() != null) {
+                final Grown of = byCreature.get(ResourceLocation.parse(r.haunt().creature));
+                final Map<String, Double> area = of == null ? null : of.tree().area;
+                if (area == null) faults.add("creature: " + r.haunt().creature + (of == null ? " has no tree" : " has no area to guard: its tree names none"));
+                else if (area.containsKey("free")) faults.add("creature: " + r.haunt().creature + " lives beneath the surface, and no place is chosen there yet");
+                else if (area.get("radius") > Judge.WIDEST) faults.add("creature: " + r.haunt().creature + " has an area of " + Json.number(area.get("radius")) + " blocks to every side, and land for more than " + Json.number(Judge.WIDEST) + " can't be judged");
+                else if (!r.haunt().fits(area.get("radius"))) faults.add("square: is too small for areas of " + Json.number(area.get("radius")) + " blocks to every side");
+            }
+            if (faults.isEmpty()) {
+                read.put(e.getKey(), new Haunted(e.getKey(), r.haunt()));
+                continue;
+            }
+            final String text = e.getKey() + " is refused, and no guardian appears by it:\n  " + String.join("\n  ", faults);
+            LOG.error("Instinct: {}", text);
+            told.add(text);
+        }
+        haunts = read;
     }
 
     /** The kind of creature that a `summon` calls in, or null where the game has none of that name. */

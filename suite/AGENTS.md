@@ -36,3 +36,9 @@ Plain JUnit tests run without Minecraft bootstrap (`BuiltInRegistries` is uninit
 ## Codec Pitfall
 
 `Codec.orElse(Consumer<String>, value)` falls back without ever running the consumer (nobody asks for the lazy message), so lost data leaves no log line. Decode with the strict codec, call `ifError` on the result yourself, then fall back: `GradeTable.CODEC` in Effluvia is the example, and its test checks that somebody was told.
+
+## Saving Pitfall
+
+- **What is saved with the world (`SavedData`) and what is saved with a chunk are written at different times:** creatures as their chunk unloads, `SavedData` only with the game's next save. After a crash the two disagree, so a thing that both know of is there twice or not at all. Write the `SavedData` at once where it matters (Instinct's `Guardians.now`), and say which of the two is right. (2026-12-30)
+- **`EntityJoinLevelEvent` comes before the game asks whether that UUID is there already,** and another mod may still refuse the creature: whatever a mod noted for it as it joined must be taken back when `addFreshEntity` says false. (2026-12-30)
+- **What a potion did to a creature's numbers is saved apart from the potion** (`attributes`): leave out `active_effects` alone, and it is slow for ever. (2026-12-30)

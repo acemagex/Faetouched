@@ -2146,7 +2146,7 @@
       "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/line.js",
@@ -2440,7 +2440,7 @@
       "summary": "Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -4117,6 +4117,7 @@
       "depends_on": [],
       "relates_to": [
         "suite/instinct/docs/guardians.md",
+        "suite/instinct/docs/places.md",
         "knowledge/world/creatures/leshy-design.md",
         "knowledge/world/creatures/index.md"
       ]

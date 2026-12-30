@@ -26,11 +26,12 @@ The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.inst
 | File | Kind | Read when you need... |
 |---|---|---|
 | [writing-a-creature.md](writing-a-creature.md) | guide | to write or change a creature: everything for it, with a whole one |
-| [data-formats.md](data-formats.md) | reference | the body, declarations, groups, stories and the log |
+| [data-formats.md](data-formats.md) | reference | the body, declarations, groups, guardians, stories and the log |
 | [in-the-game.md](in-the-game.md) | reference | where files go in a data pack, what is done in the game so far, the commands, the cost |
 | [debug-view.md](debug-view.md) | reference | to see in the game what a creature thinks, senses and means to do |
 | [area.md](area.md) | reference | the land a creature guards: its shape and surface, its edge and floor, and where it stands when it comes back |
 | [guardians.md](guardians.md) | reference | the land that nobody may change while its guardian lives: what is refused, what stays open, how it is freed |
+| [places.md](places.md) | reference | where a guardian appears by itself: its file, and how the land there is judged |
 | [groups.md](groups.md) | reference | creatures that hunt together, and one that calls others in |
 | [engine.md](engine.md) | reference | the tick's order, saving and reloading, the host's seams, the packages |
 | [way-finding.md](way-finding.md) | reference | how a body finds and follows a way, what the game must hand over, what is not built |
