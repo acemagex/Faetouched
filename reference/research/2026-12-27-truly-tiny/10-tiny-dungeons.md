@@ -3,7 +3,7 @@ title: "Truly tiny 10: dungeons, creatures and spells at 1/16"
 summary: "Alice-like places in the normal world: how they are built from tiny blocks, what such a dungeon can and can't do, and what tiny fights and spells need."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Truly Tiny 10: Dungeons, Creatures and Spells at 1/16
@@ -96,11 +96,20 @@ Unchanged, a tiny caster's burst of radius 3 reaches 48 tiny blocks to every sid
 
 | Part | Needed | Work |
 |---|---|---|
-| Where a spell begins | Four offsets times the size | small, in step 3 |
+| Where a spell begins | At the small hand, with the cast, the wind-up and the bolt's gem as much smaller: Cantrip 0.26.0, Heddle 0.31.1, seen in the game at 1/32 | **done** |
 | **Range, radius, speed and push** | The caster's size as one number handed to Cantrip's engine, used at 10 to 12 places, the same on both sides | **medium** |
-| Effects | The size is passed on to Heddle's effects and to Photon's; whoever writes one keeps to one rule for sizes. Photon's effects first have to show at all, which [pull request 461](https://github.com/acemagex/Faetouched/pull/461) is for | small |
+| Effects | Trail, line, hit, zone and pool shrink together with range and speed, not before: at full speed a trail of 1/32 can't be seen. Then a caster also sees their own line again, which now runs straight away from their eye. [What an effect's scale leaves out](#what-an-effects-scale-leaves-out) has to be mended first | small to medium |
 | Harm | By the rule of fights above | - |
 | A tiny caster in the big world | Nothing at all to full-size creatures: no harm, push, slowing or fire. Spells always shrink with the caster, inside and out (the author, 2026-12-30) | decided |
+
+### What an Effect's Scale Leaves Out
+
+Found while the cast was made small (2026-12-30, read in the code and measured in the game):
+
+- **Dust lives as much shorter as it is smaller:** the game multiplies its lifetime by its size too, so dust of 1/32 is gone after one tick.
+- **Dwindle already fits the game's specks born beside a small body.** Dust there that was also asked for smaller shrinks twice. Farther off nothing is fitted.
+- **In a plain effect file only the spread and the size of dust follow the scale.** Flames and other specks keep their size, all keep their speed, and a line keeps its step of a quarter block.
+- **The least scale is a twentieth,** so a layered effect at 1/32 is drawn 1.6 times too large. It doesn't show at the hand.
 
 ## The Work Together
 

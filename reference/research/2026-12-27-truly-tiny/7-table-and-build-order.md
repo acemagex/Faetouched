@@ -35,7 +35,7 @@ Part of [Truly tiny](README.md). The reasons and sources stand on the pages name
 | Shrink tool, structures | Nothing exists | Built on way A | step 4 | medium | 3 |
 | Tiny door, lamp, ladder, chest, lever | Nothing exists | A handler each | step 6 | small, chest medium | 3 |
 | Heddle | Works | Size helper, one table of factors | on | small | [4](4-suite-systems.md) |
-| Cantrip | Works, shows play in the floor | Offsets; then 10 to 12 factors | on, full-size spells; step 5 | small, then medium | 4 |
+| Cantrip | Works; begins at the small hand since 0.26.0 | 10 to 12 factors | on, full-size spells; step 5 | medium | 4 |
 | Photon effects | By the code hidden at *any* size by Immersive Portals; allowed at 1/16 | That mend is a job of its own, tiny or not; then pass the size, and a rule for effects | on once mended; no spell needs it yet | small, medium | 4 |
 | Qualia | Works | Perhaps a rule on size quales | on | none to small | 4 |
 | Effluvia | One layer covers you | Test the layer, one place | on | small | 4 |

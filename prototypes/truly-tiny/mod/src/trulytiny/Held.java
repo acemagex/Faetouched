@@ -19,7 +19,8 @@ final class Held {
 
     /** Sparks, the smoke that each spark leaves behind as it flies, and the puffs of a piece that is about to be lost. */
     private static final String[] KINDS = {"LavaParticle", "SmokeParticle", "LargeSmokeParticle"};
-    private static final int FLOOR = 150, TICKS = 200;
+    static final int FLOOR = 150;
+    private static final int TICKS = 200;
 
     private final Driver d;
     private final Scene scene;
@@ -31,10 +32,7 @@ final class Held {
     }
 
     void script() {
-        d.server(() -> {
-            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 1; z++) Scene.level().setChunkForced(x, z, true);
-            for (final BlockPos p : BlockPos.betweenClosed(-6, FLOOR - 1, -6, 6, FLOOR - 1, 6)) Scene.level().setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), 2 | 16);
-        });
+        floor(d);
         piece(1);
         d.command("dwindle");
         d.ticks(20);
@@ -42,6 +40,14 @@ final class Held {
             if (Math.abs(mc.player.getScale() - Scene.SIZE) > 1e-4) throw new IllegalStateException("the size is " + mc.player.getScale());
         });
         piece(Scene.SIZE);
+    }
+
+    /** A bare floor high above the ground. */
+    static void floor(final Driver d) {
+        d.server(() -> {
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 1; z++) Scene.level().setChunkForced(x, z, true);
+            for (final BlockPos p : BlockPos.betweenClosed(-6, FLOOR - 1, -6, 6, FLOOR - 1, 6)) Scene.level().setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), 2 | 16);
+        });
     }
 
     private void piece(final double size) {
