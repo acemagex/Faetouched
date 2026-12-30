@@ -269,7 +269,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
 
     /** Other files, and what was turned holds over them too, where it still can. */
     private void again(final Map<ResourceLocation, String> files, final Changes before) {
-        base = files;
+        base = new TreeMap<>(files); // whoever gave them may change theirs
         changes = Changes.NONE;
         Changes all = changes;
         for (final Map.Entry<Dial.Key, Changes.Change> e : before.all().entrySet()) {
