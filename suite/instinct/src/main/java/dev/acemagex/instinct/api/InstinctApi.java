@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.jetbrains.annotations.Nullable;
 
-/** What a pack's script or another mod may ask of Instinct and tell it. Server side, but for {@link #clip}. */
+/** What a pack's script or another mod may ask of Instinct and tell it. Server side, but for {@link #clip} and {@link #glow}. */
 public final class InstinctApi {
     private static Hands hands;
 
@@ -47,6 +47,11 @@ public final class InstinctApi {
      */
     public static String clip(final Entity creature) {
         return hands().clip(creature);
+    }
+
+    /** How bright its state has it glow, 0 to 15, on the server and on every player's computer that sees it. What draws the creature says what that looks like. */
+    public static int glow(final Entity creature) {
+        return hands().glow(creature);
     }
 
     /** The UUID of whoever it follows in its group; null for one that leads or is in none, and once its leader is dead. */
@@ -190,6 +195,8 @@ public final class InstinctApi {
         void call(Entity creature, @Nullable LivingEntity who);
 
         String clip(Entity creature);
+
+        int glow(Entity creature);
 
         @Nullable
         String leader(Entity creature);

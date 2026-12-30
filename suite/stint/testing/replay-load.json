@@ -1,0 +1,3 @@
+[
+  {"cmd":"stint test row replay-load","waitFor":"\\[stint-test\\] replay-load ok","failOn":"\\[stint-test\\] replay-load FAIL","timeoutMin":4}
+]

@@ -17,6 +17,7 @@
     {"file":"instinct_guardian/bad-no-appears.json","kind":"instinct_guardian","path":"$","keyword":"required","expect":"a guardian that does not say whether it appears by itself"},
     {"file":"instinct_guardian/bad-biome-name.json","kind":"instinct_guardian","path":"$.biomes[0]","keyword":"pattern","expect":"a biome with no namespace"},
     {"file":"instinct_guardian/bad-half-block.json","kind":"instinct_guardian","path":"$.pits","keyword":"type","expect":"half a block"},
+    {"file":"instinct_guardian/bad-wards-by-name.json","kind":"instinct_guardian","path":"$.wards","keyword":"type","expect":"a guardian that names a ward instead of saying whether it heeds them"},
     {"file":"instinct_story/bad-no-steps.json","kind":"instinct_story","path":"$","keyword":"required","expect":"a story with no steps"},
     {"file":"instinct_story/bad-step-at-zero.json","kind":"instinct_story","path":"$.steps[0].at","keyword":"minimum","expect":"a step before the first tick"},
     {"file":"instinct_story/bad-step-key.json","kind":"instinct_story","path":"$.steps[0].expects","keyword":"additionalProperties","expect":"a key no step has"}
