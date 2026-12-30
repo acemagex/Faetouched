@@ -192,16 +192,15 @@
     "fixes/docs/runtime-and-ui.md": {
       "id": "fixes/docs/runtime-and-ui.md",
       "title": "Faetouched Fixes: Runtime, Startup & UI Patches",
-      "summary": "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures.",
+      "summary": "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, and Mixin signatures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/caelus/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/citadel/**",
-        "fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/create/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/emi/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/registrate/**",
@@ -243,12 +242,13 @@
     "fixes/docs/start-races.md": {
       "id": "fixes/docs/start-races.md",
       "title": "Faetouched Fixes: Mods That Collide at the Start",
-      "summary": "renderer_registration_lock: mods register renderers one after the other, so a start no longer stops now and then in EntityRenderers.register.",
+      "summary": "Two lists that several mods fill at once while the game starts: renderers (renderer_registration_lock) and packets (commonnetworking_packet_queue).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java"
       ],
@@ -279,7 +279,7 @@
       "summary": "Worldgen performance, Unium Dynamic Trees previews, Structurify's height cache, Better Caves' floor, dormant C2ME OpenCL translators, and 2 parked worldgen fixes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/c2me/**",
