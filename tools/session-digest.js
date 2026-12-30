@@ -30,7 +30,8 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const DEFAULT_DIRS = /^(C--Users-Ace-AppData-Roaming-PrismLauncher-instances-Faetouched(--claude-worktrees-.*)?|D--Modding-claude-mods)$/;
+// Claude names a history folder after the project's path, so the pack has two: before and after the move to D:.
+const DEFAULT_DIRS = /^((C--Users-Ace-AppData-Roaming|D--Modding)-PrismLauncher-instances-Faetouched(--claude-worktrees-.*)?|D--Modding-claude-mods)$/;
 const RESERVE_DIR = /^D--Modding-reserve-runner$/;
 
 // Cut lengths, in characters.

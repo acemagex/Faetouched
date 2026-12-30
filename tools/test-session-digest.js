@@ -173,6 +173,20 @@ test('projects are named from their folders', () => {
   assert.strictEqual(sd.projectOf('C--Users-Ace-AppData-Roaming-PrismLauncher-instances-Faetouched'), 'Faetouched');
   assert.strictEqual(sd.projectOf('C--Users-Ace-AppData-Roaming-PrismLauncher-instances-Faetouched--claude-worktrees-mod-audit-e6fc38'), 'Faetouched-wt-mod-audit-e6fc38');
   assert.strictEqual(sd.projectOf('D--Modding-claude-mods'), 'claude-mods');
+  assert.strictEqual(sd.projectOf('D--Modding-PrismLauncher-instances-Faetouched--claude-worktrees-mod-audit-e6fc38'), 'Faetouched-wt-mod-audit-e6fc38');
+});
+
+test('the pack is read from its history folders on C: and on D:, and no others are', () => {
+  const root = path.join(dir, 'projects-moved');
+  const pack = 'PrismLauncher-instances-Faetouched';
+  const names = { old: `C--Users-Ace-AppData-Roaming-${pack}`, moved: `D--Modding-${pack}`, tree: `D--Modding-${pack}--claude-worktrees-x-1`, test: `D--Modding-${pack}-test`, elsewhere: `D--${pack}` };
+  for (const [id, name] of Object.entries(names)) {
+    fs.mkdirSync(path.join(root, name), { recursive: true });
+    fs.writeFileSync(path.join(root, name, `${id}.jsonl`), transcript([human(`words of ${id}`), asst([{ type: 'text', text: 'ok' }])]));
+  }
+  const args = Object.assign(sd.parseArgs(['--root', root, '--out', path.join(dir, 'out-moved')]), { known: new Map() });
+  const rows = sd.run(args, () => {}).rows;
+  assert.deepStrictEqual(rows.map(r => [r.id, r.project]).sort(), [['moved', 'Faetouched'], ['old', 'Faetouched'], ['tree', 'Faetouched-wt-x-1']]);
 });
 
 test('run writes digests, index and state; mark and --new skip audited sessions', () => {
