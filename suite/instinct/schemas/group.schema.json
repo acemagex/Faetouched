@@ -6,6 +6,7 @@
   "required": [
     "format",
     "says",
+    "together",
     "members",
     "room",
     "between",
@@ -31,6 +32,12 @@
       "type": "string",
       "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
       "description": "The kind of member that leads. Left out, or with none of it there, the first to join leads."
+    },
+    "together": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 128,
+      "description": "Blocks from the leader within which a creature joins it. It leaves at twice that."
     },
     "members": {
       "type": "object",
@@ -358,6 +365,12 @@
         "lost": {
           "type": "string",
           "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+        },
+        "heard": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "Blocks at which its calls can still be heard; 16 when left out. Below 16 they are only quieter."
         }
       }
     }

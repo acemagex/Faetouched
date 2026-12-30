@@ -9,6 +9,7 @@ import dev.acemagex.heddle.api.Outputs;
 import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.RuleReader;
 import dev.acemagex.heddle.api.Subject;
+import dev.acemagex.stint.api.StintApi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -28,6 +29,10 @@ public final class TestName implements OutcomeType {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "test_name");
     /** What it read since a row last emptied this. Server thread. */
     static final List<String> READ = new ArrayList<>();
+    /** 0.23.0: says once, the next time it runs, that the stint is not paid. */
+    static boolean unpaid;
+    /** Run right after it has said so. */
+    static Runnable ends;
 
     @Override
     public DataResult<Outcome> parse(final JsonObject settings, final RuleReader reader) {
@@ -40,6 +45,10 @@ public final class TestName implements OutcomeType {
                 final String name = ctx.subject(of).flatMap(Subject::item).map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()).orElse("nothing");
                 READ.add(name);
                 for (final ItemStack s : outputs.items()) s.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+                if (!unpaid) return;
+                unpaid = false;
+                ctx.target().ifPresent(t -> StintApi.stints().unpaid(t.identity()));
+                if (ends != null) ends.run();
             }
 
             @Override

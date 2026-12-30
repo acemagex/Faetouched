@@ -39,6 +39,13 @@ final class Json {
         return e.getAsJsonObject();
     }
 
+    /** An object that says something: an empty one is a slip of the pen. */
+    static JsonObject some(final JsonElement e, final String where) {
+        final JsonObject o = object(e, where);
+        if (o.isEmpty()) throw new Refusal(where + ": at least one entry, or leave it out");
+        return o;
+    }
+
     static void onlyKeys(final JsonObject o, final String where, final List<String> keys) {
         for (final String key : o.keySet()) {
             if (!keys.contains(key)) throw new Refusal(where + ": unknown key \"" + key + "\"; it holds " + String.join(", ", keys));

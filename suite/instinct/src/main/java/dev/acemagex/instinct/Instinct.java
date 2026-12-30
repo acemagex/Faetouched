@@ -6,6 +6,7 @@ import dev.acemagex.instinct.world.InstinctCommands;
 import dev.acemagex.instinct.world.Kept;
 import dev.acemagex.instinct.world.Look;
 import dev.acemagex.instinct.world.Minds;
+import dev.acemagex.instinct.world.Settings;
 import dev.acemagex.instinct.world.TestPack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -30,11 +31,18 @@ public final class Instinct {
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Kept>> KEPT = ATTACHMENTS.register("mind", Kept::type);
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Look>> LOOK = ATTACHMENTS.register("look", Look::type);
 
+    /** How creatures look, for whoever draws them or is held by one. */
+    public static AttachmentType<Look> look() {
+        return LOOK.get();
+    }
+
     public Instinct(final IEventBus bus, final ModContainer container) {
         ATTACHMENTS.register(bus);
+        Settings.register(container);
         final Minds minds = new Minds(KEPT, LOOK);
         InstinctApi.set(minds.hands());
         minds.register(NeoForge.EVENT_BUS);
+        minds.shows.register(bus, NeoForge.EVENT_BUS);
         TestPack.register(bus, NeoForge.EVENT_BUS, minds);
         final InstinctCommands commands = new InstinctCommands(minds);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, commands::register);

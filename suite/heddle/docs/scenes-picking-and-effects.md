@@ -3,7 +3,7 @@ title: "Heddle Scenes: Picking & Effect Slot"
 summary: "Client/server pick volumes (Boxes, Cells, Faces), press/drag/release validation, and data-driven effects (Photon/vanilla)."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/heddle/schemas/effect.schema.json
   - suite/heddle/src/main/java/dev/acemagex/heddle/scene/**
@@ -33,7 +33,7 @@ Each frame Heddle's picker tests the crosshair against every pick volume, agains
 
 ## Effects
 
-An effect is a client file, `assets/<ns>/heddle_effects/<path>.json`, naming effect `<ns>:<path>`. **Format 2 (0.26.0) is layers, for a spell's moments, edited live: [effect-files.md](effect-files.md).** Format 1, below, is a Photon effect with vanilla particles to fall back on:
+An effect is a client file, `assets/<ns>/heddle_effects/<path>.json`, naming effect `<ns>:<path>`. **Format 2 (0.26.0) is layers, for a spell's moments, edited live: [effect-files.md](effect-files.md). A spell's moments made in Photon are a `.spellfx` file beside it (0.28.0): [spell-files.md](spell-files.md).** Format 1, below, is a Photon effect with vanilla particles to fall back on:
 
 <!-- schema: heddle_effect -->
 ```json
@@ -47,7 +47,7 @@ With Photon installed and the file naming a Photon effect Photon has, that effec
 - **Server:** `HeddleApi.effects().play(level, new EffectCall(id, target, at, argb, scale))` (a second colour with `withSecond`, 0.26.0) sends `heddle:effect` to every player tracking the place; `play(level, call, except)` leaves out a player who played it already; `play(player, call)` sends to one.
 - **Client:** `HeddleClientApi.effects().play(call)` plays at once on this client only.
 
-An effect that is not found, or a file or particle that fails to read, is logged once and plays nothing.
+An effect that is not found, or a file or particle that fails to read, is logged once and plays nothing; a spell's moment shows the plain mark instead, and the chat says why (0.28.0).
 
 ### Runs: between two points, for a while, at a free point (0.11.0)
 

@@ -16,7 +16,7 @@ relates_to:
 
 ## Pitch
 
-Faetouched rebalances Minecraft 1.21.1 NeoForge's modded systems into one interlaced, Factorio-inspired progression: factories grow in scale over time rather than one machine per process staying enough forever.
+Faetouched rebalances Minecraft 1.21.1 NeoForge's modded systems into one interlaced, Factorio-inspired progression: factories grow in scale over time rather than one machine per process staying enough forever. Vanilla progression stays largely untouched except where the author has decided otherwise: the list is "Vanilla rework baseline" below.
 
 - Nearly every built-in mod recipe will be replaced. Early gameplay introduces standalone machines (such as a lone millstone) doing relatable recipes before factory multiblocks take over.
 - Growth is non-linear: factories expand through more modules, larger frames, and higher-tier fillers, interleaved so players choose between scale and tiering rather than following a linear tree.
@@ -49,7 +49,7 @@ See [Story & Cast](../gameplay/story/index.md) and [Stage Gating](../gameplay/pr
 
 ## Settled Constraints & Architectural Baseline
 
-- **Platform:** Minecraft `1.21.1` on NeoForge `21.1.265`.
+- **Platform:** Minecraft `1.21.1` on NeoForge `21.1.268`.
 - **Art & audio:** Author-owned final art and sound assets. Agents may edit model/blockstate JSON or scripted placeholders and must list required art paths.
 - **Custom Java mods:** Pack content uses configs, KubeJS 7 scripts, datapacks, and MBD2 JSON specs, paired with the custom standalone **Systems Suite** (`suite/`; what is built and what is planned: [Suite Roadmap](../gameplay/suite-roadmap/index.md)). Compatibility patches stay minimal and pinned inside `fixes/` ([ADR 0017](../decisions/0017-faetouched-fixes.md)).
 - **Worldgen & dimensions:** Settled in [ADR 0012](../decisions/0012-disabling-biomes.md) (`151` active Overworld biomes across Terralith, BOP, BWG, RU, and 12 rebuilt Twilight biomes via Lithostitched; `165` disabled). The Twilight Forest dimension is closed; BetterNether and BetterEnd crafting stations/rituals are to be disabled (not applied yet) while **all items, materials, crops, and mobs remain open** for pack chains ([Dimensions](../world/worldgen/dimensions.md)).

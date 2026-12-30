@@ -20,7 +20,7 @@
 // Run: npm run data
 import fs from 'node:fs'
 import path from 'node:path'
-import os from 'node:os'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import JSON5 from 'json5'
 import { unzipSync } from 'fflate'
@@ -44,7 +44,8 @@ const DUMPS = path.join(GAME, 'local', 'dumps')
 const ICONS = path.join(GAME, 'icon-exports-x32')
 const KUBEJS_ASSETS = path.join(GAME, 'kubejs', 'assets')
 const OUT = path.join(APP, 'public', 'data')
-const VANILLA_JAR = path.join(os.homedir(), 'AppData', 'Roaming', 'PrismLauncher', 'libraries', 'com', 'mojang', 'minecraft', '1.21.1', 'minecraft-1.21.1-client.jar')
+const { prismPath } = createRequire(import.meta.url)('../../tools/prism-data.js') as { prismPath(...parts: string[]): string }
+const VANILLA_JAR = prismPath('libraries', 'com', 'mojang', 'minecraft', '1.21.1', 'minecraft-1.21.1-client.jar')
 
 const warnings: string[] = []
 const warn = (m: string) => {

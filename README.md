@@ -77,4 +77,5 @@ Faetouched keeps its design vision, settled architectural decisions (`knowledge/
 ## Licences
 
 - **Code, custom mods, KubeJS scripts, datapacks, configs, and tools:** [MIT License](LICENSE)
+- **One mod, the spell editor in `suite/gobo/`:** [GPL-3.0](suite/gobo/LICENSE), since it extends classes of Photon
 - **Original art, Blockbench models, animations, audio, and story/lore:** [All Rights Reserved — see LICENSE-ASSETS](LICENSE-ASSETS)

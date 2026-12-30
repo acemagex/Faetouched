@@ -4,7 +4,7 @@ summary: Design for what a grade does in use, one short table each for the bow a
 kind: proposal
 status: draft
 date: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - knowledge/gameplay/professions/grades-in-use.md
   - knowledge/gameplay/professions/reusable-patterns.md
@@ -17,7 +17,7 @@ relates_to:
 
 # Grades by Craft
 
-What a well-made thing does better than a poor one, craft by craft. A vein's Cut comes first and has [its own page](grades-in-use.md). **Every number is a placeholder, and nothing here is built** except where a table says so.
+What a well-made thing does better than a poor one, craft by craft. A vein's Cut comes first and has [its own page](grades-in-use.md). **Every number is a placeholder, and nothing here is built** except where a table or a line says so.
 
 ## Settled
 
@@ -80,7 +80,7 @@ The same three grades from the same anvil, read by a pickaxe, axe or shovel.
 
 - **The amount of wood never changes,** as settled: felling by hand gives as much as chopping.
 - The grade pays off in the **next** craft. That is the point of it: a clear log is something to sell to a bowyer.
-- It waits for the felled log itself, which is not built.
+- **Built** in [Pollard](../../../suite/pollard/docs/felled-log.md#how-good-the-wood-is): the three grades, on the log and on the wood that comes off it. Nothing reads them yet: Nock's bow does not ask for them, and the Carpenter's timber is not built.
 
 ## Staff
 

@@ -444,7 +444,7 @@ public final class Expr {
         if (!(child instanceof Op c) || c.op().equals("not") || c.op().equals("neg")) return s;
         final int p = rank(parent.op());
         final int k = rank(c.op());
-        final boolean need = k < p || (right && k == p && (parent.op().equals("-") || parent.op().equals("/")));
+        final boolean need = k < p || k == 4 && p == 4 || (right && k == p && (parent.op().equals("-") || parent.op().equals("/")));
         return need ? "(" + s + ")" : s;
     }
 

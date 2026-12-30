@@ -3,7 +3,7 @@ title: Better Combat
 summary: "Melee combat overhaul with attack animations, weapon collision, combos and dual wielding."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-29
 covers:
   - minecraft/config/bettercombat/client.json5
   - minecraft/config/bettercombat/fallback_compatibility.json
@@ -36,11 +36,12 @@ No pack-specific role decided yet.
 
 - [bettercombat/client.json5](../../../../minecraft/config/bettercombat/client.json5) - Client settings.
 - [bettercombat/fallback_compatibility.json](../../../../minecraft/config/bettercombat/fallback_compatibility.json) - By its name, the fallback weapon presets; not read.
-- [bettercombat/server.json5](../../../../minecraft/config/bettercombat/server.json5) - Server settings.
+- [bettercombat/server.json5](../../../../minecraft/config/bettercombat/server.json5) - Server settings. `entity_scale_attack_range_influence` is 0, where the mod has 1: [Dwindle](../../../../suite/dwindle/README.md) sets a small player's reach already, and Better Combat would shrink it a second time.
 - [bettercombat/weapon_trails.json](../../../../minecraft/config/bettercombat/weapon_trails.json) - By its name, weapon trail settings; not read.
 
 ## Integration points
 
+- **Switching it off for one player:** `CombatFlags.setAttacksDisabled(ServerPlayer, boolean)`, or the player tag `bettercombat_disabled` ([read in the jar](../../../../reference/research/2026-12-01-spike-tier-c-code-reads.md)). Heddle's planned stand-down switch needs it.
 - Also has compat for Pehkui, First-person Model, Real Camera, Spell Engine and FTB Teams, which are not in the pack.
 
 ## Test pack

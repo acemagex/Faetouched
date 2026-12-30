@@ -1,15 +1,20 @@
 ---
 title: Client Resource Warnings & Overrides
-summary: Missing models and textures in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.
+summary: Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/assets/create_power_loader/**
   - minecraft/kubejs/assets/oilcanister/**
   - minecraft/kubejs/assets/regions_unexplored/**
   - minecraft/kubejs/assets/bits_n_bobs/**
   - minecraft/kubejs/assets/struts/**
+  - minecraft/kubejs/assets/betterend/**
+  - minecraft/kubejs/assets/dtbwg/**
+  - minecraft/kubejs/assets/framedblocks/**
+  - minecraft/kubejs/assets/*/lang/en_us.json
+  - reference/dumps/extra-assets.txt
   - tools/missing-assets.js
   - tools/missing-assets.json
 relates_to:
@@ -28,7 +33,17 @@ A launch writes a warning to `minecraft/logs/latest.log` for each model, blockst
 | Create: Gas canisters (`oilcanister`) | The small, medium and large gas canisters are registered without an item model, so they show as the missing-model cube. | `models/item/<size>_gas_canister.json`: the oil canister of the same size. A gas canister looks the same as an oil canister. |
 | Regions Unexplored 0.6.3 | It renamed `mycotoxic_moss` to `mycotoxic_nylium`. dtru's rooty soil still asks for the old block model. | `models/block/mycotoxic_moss.json`: the nylium model |
 | Create Bits 'n' Bobs 2.3.5 | Its chain pulley names the model `chain_rope_half_magnet`, which isn't in the jar. The renderer stores it and draws `chain_pulley_magnet_chain_half` instead, so nothing looks wrong. | `models/block/chain_pulley/chain_rope_half_magnet.json`: that same model |
+| Better End 21.0.44 | Its eight lit furnaces build on BCLib's `furnace_glow`, which names no texture for the crumbs, so they fly purple and black. | `models/block/<stone>_furnace_lit.json`: the mod's own lines and `particle` with the side's texture |
+| Dynamic Trees for BWG 1.1.0-BETA02, Create Bits 'n' Bobs 2.3.5, FramedBlocks 10.6.3 | The same crumbs from the youngest baobab fruit, the throttle lever and the framed tank. | `models/…_crumbs.json`: the mod's model as parent and a `particle`. `blockstates/<block>.json`: the mod's own file, naming that model |
 | Struts 1.3.1 | The helper block `girder_strut_structure` has no blockstate (two warnings). It is invisible, so nothing looks wrong. | `blockstates/girder_strut_structure.json`, and an empty model with only a particle texture |
+
+### Names
+
+Each mod's folder holds the names it lacks in `lang/en_us.json`, 414 lines for 19 mods. Most are blocks without an item (Dynamic Trees' leaves, caps and fruits, potted plants): EMI's Block Drops page prints the raw key of a block without a name. Leaves have the name of the leaves they stand for, which Jade shows anyway; potted plants are "Potted …", as in the game. The ten info sentences for Farmer's Delight's items, in `extra_mod_integrations`, are drafts in our own words.
+
+### The check
+
+`node tools/id-check.js`, part of `verify.js`, reads all these files. It fails on a name or a blockstate for something that isn't in the dumps, on a folder of a mod that isn't enabled, and on a model or texture that is neither ours nor listed in `reference/dumps/extra-assets.txt`. That list holds what was seen in a jar, under the jar's name.
 
 ## What the log doesn't say
 
@@ -43,10 +58,19 @@ A finding is a suspicion until the mod's code is read: two that looked like the 
 | `heddle:test_workpiece` has no blockstate | Heddle's test block: registered only with its test switch on, invisible, and drawn as a body by the carving test. A blockstate belongs in Heddle's own jar. |
 | `Missing sound for event: supplementaries:entity.plunderer.cannon_use` | Supplementaries 4.1.7 registers the sound and never plays it. |
 | `Missing sound for event` for `minecraft:item.goat_horn.play` and `minecraft:entity.goat.screaming.horn_break` | Vanilla registers both without a sound. |
-| `Invalid path in pack: longwings:.../hummingbird _clearwing.png` | A stray copy with a space in its name. The right file, `hummingbird_clearwing.png`, is beside it. |
+
+Three more lines at every launch or world load are normal here, though they aren't about pictures or sounds (all in the log of 2026-12-29):
+
+| Line | Why |
+|---|---|
+| About 90 times `Just prevented a crash between ...` | Feature Recycler mends an order that Twilight Forest's biomes bring along. That is its job, and the reason it stays. |
+| `Error parsing recipe dramaticdoors:tall_bwg_...` and `short_bwg_...`, 12 of them | Dramatic Doors has doors for six woods that Oh The Biomes We've Gone no longer registers. |
+| `Unable to find Paxi repository source` | Paxi says itself what it costs: at worst a pack is listed twice. |
+
+`Error whilst loading type "Species" with name "dtbop:aspen"` comes at every launch too. What it costs in the game hasn't been tried.
 
 ## When one of these mods is updated
 
 After any mod is added or updated and the game has started once, run `node tools/missing-assets.js`. It names new gaps, and explanations that fit nothing any more.
 
-Look in the new jar for the file the pack supplies (`node tools/jar.js list <mod> <name>`; for Power Loader, read its `block/<loader>/item.json` for `"axis"`). If the mod ships it, recycle the pack's file and take its row out. For dtru, the same once its `rooty_mycotoxic_moss` blockstate names `mycotoxic_nylium`. After a launch, search `latest.log` for `Unable to load model`, `Missing textures in model`, `Exception loading blockstate` and `Missing sound`.
+Look in the new jar for the file the pack supplies (`node tools/jar.js list <mod> <name>`; for Power Loader, read its `block/<loader>/item.json` for `"axis"`). If the mod ships it, recycle the pack's file and take its row out. For a blockstate or model that repeats the mod's own lines (the furnaces, the fruit, the lever, the tank), look whether those lines changed, and look up the paths of `extra-assets.txt` again. A mod's own new name is hidden by ours: take that line out. For dtru, the same once its `rooty_mycotoxic_moss` blockstate names `mycotoxic_nylium`. After a launch, search `latest.log` for `Unable to load model`, `Missing textures in model`, `Exception loading blockstate` and `Missing sound`.

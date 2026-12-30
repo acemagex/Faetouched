@@ -3,7 +3,7 @@ title: KubeJS Events & Recipes
 summary: Core KubeJS 7 block, item, entity, level, and recipe event hooks, automation behavior, level/position traps, and recipe viewer integration.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-29
 covers:
   - reference/dumps/recipe_type.txt
 relates_to:
@@ -21,7 +21,7 @@ Verified from the installed KubeJS 7 (`2101.7.2-build.381`) and NeoForge `21.1.2
 | Hook | Payload | Notes |
 |---|---|---|
 | `BlockEvents.rightClicked` (targeted) | `player`, `block` (`LevelBlock`), `hand`, `item`, `face`, `hit` | Result. **Fires for Create's deployer:** KubeJS has no fake-player filter and `DeployerHandler` posts NeoForge's right-click event (not when facing air). Cancelling stops the deployer; `event.player.fake` is `true`. |
-| `BlockEvents.leftClicked`, `placed`, `broken` | `block`, `player` | Results. `broken` fires for player breaks only (`ServerPlayerGameMode` posts `BlockEvent.BreakEvent`); Create drills (`BlockHelper.destroyBlock`), contraptions, `/setblock`, and explosions do **not** fire it. A deployer's punch likely fires it (untraced). |
+| `BlockEvents.leftClicked`, `placed`, `broken` | `block`, `player` | Results. `broken` fires for player breaks only (`ServerPlayerGameMode` posts `BlockEvent.BreakEvent`); Create drills (`BlockHelper.destroyBlock`), contraptions, `/setblock`, and explosions (read in the jar only) do **not** fire it. A deployer's punch likely fires it (untraced). |
 | `BlockEvents.drops` | `level`, `block`, `tool`, `xp`, item list (`add`, `remove`) | Result. Mutates broken block drops. |
 | `BlockEvents.randomTick` | `level`, `block`, `random` | Fires only on blocks that already tick randomly. Use `BlockEvents.modification` (`setRandomTickCallback`, `setIsRandomlyTicking`) to enable random ticking on existing blocks. |
 | `BlockEvents.blockEntityTick` | `level`, `block`, `tick`, `cycle` | KubeJS-registered block entities only ([KubeJS GUIs & Block Entities](kubejs-gui-and-blocks.md)). |
@@ -39,7 +39,34 @@ Verified from the installed KubeJS 7 (`2101.7.2-build.381`) and NeoForge `21.1.2
 | `EntityEvents.death`, `beforeHurt`, `afterHurt`, `checkSpawn`, `spawned`, `drops` | `entity`, damage source, drops | Results on all except `afterHurt`. |
 | `LevelEvents.tick` (per dimension), `beforeExplosion`, `afterExplosion` | `level`, `explosion` | Keep per-tick polls cheap. No native weather-change or lightning event: compare `level.raining` / `level.thundering` on tick and catch lightning via `EntityEvents.spawned('minecraft:lightning_bolt')`. |
 | `PlayerEvents.tick`, `inventoryChanged`, `loggedOut`, `stageAdded` | `player` | `loggedOut` fires `SimplePlayerKubeEvent` (`e.player`); always clear held references to block entities on logout. |
+| `ServerEvents.commandRegistry` | `register` | Adds a command: [below](#adding-a-command). |
 | `ServerEvents.tick` | `server` | Global per-tick poll. Fires as `MinecraftServer.tickServer` returns, after every `ServerTickEvent.Post` listener, so a timer in such a listener misses all scripts. |
+
+## Adding a Command
+
+In a server script, as `faetouched_vein_command.js` and `structure_dev.js` do:
+
+```js
+var MyRootCommands = Java.loadClass('net.minecraft.commands.Commands')
+ServerEvents.commandRegistry(event => {
+  event.register(MyRootCommands.literal('myroot')
+    .requires(src => src.hasPermission(2))
+    .then(MyRootCommands.literal('thing').executes(ctx => {
+      ctx.source.sendSystemMessage(Text.of('Done'))
+      return 1
+    })))
+})
+```
+
+- **Name the class in a variable that ends in `Commands`.** `tools/commands.js` finds commands by that spelling: one written with `event.commands.literal(...)` is not seen, and the check passes without it.
+- **List it in `visualizer/commands.json`:** the root under `roots`, with its script, and a line for each command in a group under `groups` (the pack's own are in `pack`). `op` is the level the code asks for:
+
+```json
+"myroot": { "src": ["minecraft/kubejs/server_scripts/my_script.js"] }
+{ "cmd": "/myroot thing", "does": "Says that it is done.", "side": "server", "op": 2, "use": "check" }
+```
+
+- **Then** run `node tools/commands.js`, which writes `COMMANDS.md`, and `node tools/commands.js --check`, which says what is missing. `node tools/verify.js`, with or without `--changed`, runs that check too.
 
 ## Recipe Hooks
 
@@ -53,9 +80,32 @@ Verified from the installed KubeJS 7 (`2101.7.2-build.381`) and NeoForge `21.1.2
 
 These callbacks apply only to crafting-table recipes registered through KubeJS. Vanilla smithing transforms (`minecraft:smithing_transform`) automatically copy the base item's data components to the result before applying recipe patches.
 
+## Taking an Item Out of Play
+
+Twilight Forest's four magic trees are the worked example. Each part has a file of its own:
+
+| Part | Where | Example |
+|---|---|---|
+| Recipes that make it | a server script | `server_scripts/faetouched_magic_trees.js` |
+| Its place in EMI and JEI | a client script | `client_scripts/faetouched_twilight_hidden.js` (its list is written by `tools/twilight-closed.js`: put other items in a script of their own) |
+| Loot | a copy of each table without the item, at the table's own path under `minecraft/kubejs/data/` | `data/twilightforest/loot_table/tree_cache.json` |
+
+```js
+// server_scripts: an ID, or a regex for many
+ServerEvents.recipes(e => { e.remove({ output: 'somemod:thing' }) })
+// client_scripts
+RecipeViewerEvents.removeEntries('item', e => e.remove(['somemod:thing']))
+```
+
+- **Find the tables:** `node tools/jar.js grep <mod> somemod:thing` lists the jar's files that name the item, and `node tools/jar.js read <mod> <entry>` prints one to copy. Look under `loot_modifiers/` too: those add items to tables that don't name them. Other mods' jars can name it as well.
+- **What is left:** hiding only hides. The item still exists, works and can be given, and trades, mob drops and worldgen are sources of their own.
+- **Item Obliterator and Reliable Remover** are installed and can disable whole items, but the pack has no rule in either.
+- **Check:** `node tools/id-check.js --changed` and `node tools/kubejs-lint.js`; in the game look the item up in EMI, and roll a changed table with `/loot give @s loot <table>`.
+
 ## Level Values & Runtime Traps
 
 - **Time & weather:** `level.time` (KubeJS remaps `getGameTime` to `getTime`), `level.dayTime`, `level.moonPhase` (`0`–`7`, untested on dedicated server), `level.raining`, `level.thundering`, `level.isRainingAt(pos)`, and `level.spawnLightning(x, y, z, visualOnly)`.
+- **The day runs apart from game time here:** BetterDays halves the speed of the day and runs sleep up to 55 times faster (`minecraft/config/betterdays-common.toml`). Measure lengths of time in game time, and use the day time only for where the sun stands.
 - **`getHeight` on ungenerated chunks:** `findClosestBiome3d` queries biome noise only, so returned coordinates are usually ungenerated and `level.getHeight` returns the world floor. Call `level.getChunk(cx, cz)` first before sampling heights.
 - **`BlockPos.asLong()` precision loss:** JavaScript numbers are IEEE-754 doubles (53-bit integer precision), and `BlockPos.asLong()` exceeds `2^53` once `|x| >= 32,768`, causing distant positions to collide. Key queues on `BlockPos` objects inside Java collections (as `faetouched_gases.js` does).
 - **`JsonIO.readJson` silent null:** Returns `null` without throwing when a file is missing; always validate the returned object shape instead of relying on `try`/`catch`.

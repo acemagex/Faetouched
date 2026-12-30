@@ -3,7 +3,7 @@ title: Knowledge & Session Tools
 summary: Canonical doc/repo verification (verify.js, check-knowledge-v2.js), where-said and open-items drift tools, ID guard, command checks, and Claude Code plugins.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - .claude/knowledge.json
   - tools/stale-pages*
@@ -25,9 +25,9 @@ relates_to:
 
 Every contributor and CI check relies on cross-platform Node verifiers ([ADR 0018](../decisions/0018-knowledge-v2-fractal-architecture.md)):
 
-- **`node tools/verify.js [--changed] [--ci --public]`:** Full verification suite covering strict docs (`check-docs.js --strict`), Knowledge v2 invariants (`check-knowledge-v2.js`), generated indexes, mod dependencies/tiers/`.pw.toml` (`check-mods.js`), repo hygiene, secrets, registry IDs, KubeJS lint, commands sync, suite schemas/typings, and Antigravity rule twins.
+- **`node tools/verify.js [--changed] [--ci --public]`:** Full verification suite covering strict docs (`check-docs.js --strict`), Knowledge v2 invariants (`check-knowledge-v2.js`), generated indexes, mod dependencies/tiers/`.pw.toml` and the versions our own mods are built against (`check-mods.js`), repo hygiene, secrets, registry IDs, KubeJS lint, commands sync, suite schemas/typings, and Antigravity rule twins.
 - **`node tools/check-knowledge-v2.js`:** Strict validator (also run inside `verify.js`) enforcing bounded-fractal v2 frontmatter, byte budgets, max directory depth `<= 3`, folder `index.md` coverage, live `covers:` globs, zero deprecated live docs, and standalone `suite/` purity.
-- **`node tools/where-said.js <term>... [--all] [--expect-none]`:** Searches `knowledge/` (excluding `archive/` and `lessons/archive/` unless `--history`), `.claude/rules/`, `AGENTS.md`, `CLAUDE.md`, and companion plugin docs when a decision changes wording. Also `git grep` `suite/` and `minecraft/kubejs/` on code renames (`where-said.js` intentionally scopes to docs/rules).
+- **`node tools/where-said.js <term>... [--all] [--expect-none]`:** Searches `knowledge/` (excluding `archive/` and `lessons/archive/` unless `--history`), `.claude/rules/`, `AGENTS.md`, `CLAUDE.md`, and companion plugin docs when a decision changes wording. Run it on the old wording and mend every hit in the same change. It never reads the docs of our own mods or the scripts, so for any changed wording also `git grep -n '<old wording>' -- suite fixes minecraft/kubejs`.
 - **`node tools/open-items.js list|match|mark`:** Tracks open GitHub Issues (`--kind issue`), `now.md` items, `Open questions` bullets, and pending markers (`untested`, `unconfirmed`) with `git blame` dates, matching them against post-dated session digests.
 - **`node tools/check-issues.js`:** Checks that every link in an open issue reaches a live file (issues need full `https://github.com/...` links) and that triaged issues carry one `type:`, `status:` and `area:` label. Runs weekly and after doc changes on `main` (`.github/workflows/issues.yml`), never as a pull request gate.
 - **`node tools/stale-pages.js`:** Finds live pages and open issues that name what is gone, call open what is done, or disagree with the code (rules at the top of the tool; options in [COMMANDS.md](../../COMMANDS.md)). `SURE` is proved by the machine; `look` needs a reader (3 of 48 were right as they stood in the first report).
@@ -40,8 +40,9 @@ Every contributor and CI check relies on cross-platform Node verifiers ([ADR 001
 
 - **ID guard (`okf-knowledge`):** Validates quoted `namespace:path` strings when Claude writes under `minecraft/kubejs/`, `datapacks/`, `config/`, or `defaultconfigs/` against enabled namespaces in `reference/modlist.csv` (plus `minecraft`, `c`, `neoforge`, `kubejs`, `faetouched`) and `reference/dumps/` + `reference/dumps/extra-ids.txt`.
   - Reloads dumps only after a PowerShell command naming `dumps` or `modlist.ps1`, and reads `.claude/knowledge.json` from the active worktree (so merging `main` updates `guard.namespaces` immediately).
-  - Node/PowerShell generator scripts bypass Write/Edit hooks, so confirm IDs before running them (`tools/id-check.js` in `verify.js` catches any slips at commit/PR time).
+  - Node/PowerShell generator scripts bypass Write/Edit hooks, so look up the IDs they will write in the dumps first. **`tools/id-check.js` in `verify.js` is no safety net for that:** it fails on an unknown or disabled mod name, not on a wrong name within a known mod (`--full-ids` lists those as warnings), and it doesn't read `config/`, `trees/` or `ldlib2/`.
 - **Command checks (`commandChecks`):** Regex guards (`block` or `warn`, optionally scoped to `Bash` or `PowerShell` with `ignoreCase`) enforcing shell/git traps mechanically.
+  - **A blocked command means: do it another way,** never rephrase it until the check lets it pass. If a check blocks what it shouldn't, mend its pattern.
   - Use `[ \t]+` instead of `\s+` so patterns do not match across newlines; edit `.claude/knowledge.json` surgically instead of re-serializing.
   - Workflow for adding/changing a check: add positive + look-alike cases to `tools/test-command-checks.js`, run it, run `node tools/agents-rules.js` to sync `.agents/rules/command-checks.md`, and commit both.
 

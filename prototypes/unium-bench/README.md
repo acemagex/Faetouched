@@ -38,13 +38,16 @@ world every run), interleaving the setups so drift on the machine spreads over a
 | `unium-order-on`, `unium-order-off` | The pack as installed, nothing left out: Unium in, and the Faetouched Fixes jar of the mods folder with its parameter-order fix on or off by its Java property. Each run keeps `fixes.log` and `unium.log`, and `run.js` prints whether the fix was armed and whether Unium ran as C2ME's companion. How the batch is judged: `reference/research/unium/speed-additions.md`, "how batch 4 will be judged"; its result is the section after it |
 | `sr-off` | Unium out, Streams Reflowing with `generateStreams=false` and `generateLakes=false`: the most any optimization of Streams Reflowing could save (different terrain, so compare speed only) |
 | `sr-low` | Unium out, Streams Reflowing with `adaptiveGridRead=false` and `terrainAccuracyLevel=LOW`, its own cheaper settings |
+| `lean-off`, `lean-on`, `lean-verify` | The pack as installed, with the Faetouched Fixes jar built in this checkout: its `litho_lean_lookup` off, on, and compared answer by answer (never timed) |
+| `fastnoise-biome-on`, `fastnoise-biome-off` | The pack as installed, with and without Fast Noise writing out biomes itself (`mixin.perf.biome`, issue 381) |
 | `b111-*` | The speed additions of B-111: Unium and the installed Faetouched Fixes jar out, the jar built in this checkout (`node tools/fixes.js build`) in, and each addition on, off or in verify mode by its Java property (`faetouched.fixes.<id>` and `faetouched.fixes.<id>.verify`; the `b111()` table in `run.js`). `b111-off` is the baseline, and `compare.js` compares against it when there is no `off` run (`--base <setup>` picks another) |
 | `b231-*` | C2ME's OpenCL add-on with Faetouched Fixes' `c2me_opencl_lithostitched` (B-231), on the `b111` base, with `--java <a Java 25 java.exe>` (the add-on needs it) and Chunky's chunks in flight pinned at 192 on both sides (the add-on sets that itself): `b231-off` and `b231-on` time it (`compare.js ... --base b231-off`); `b231-verify` compares each chunk's terrain on the card with the processor's, `b231-verify-cpu` is its control (no card), and the `-nolr` and `-bare` ones take Better Caves' liquid regions and then the fix's own nodes out of the terrain. Results: [Faetouched Fixes](../../knowledge/archive/fixes-v1/faetouched_fixes.md), `c2me_opencl_lithostitched` |
 
 The `b111-*` setups: `b111-off` (the baseline); `b111-order` (`litho_parameter_order`, the fix for the per-launch
 speed levels); `b111-orderv`, the same in verify mode (slow: never timed); and `b111-order-heap`, `b111-order` with the
-heap pinned (`--min-memory 8`, so `-Xms` equals `-Xmx`). A1's two fixes and A3 are parked out of the jar's fix list
-(the author's calls, 2026-12-16), so no setup names them; the ones that measured A1 (`b111-order-memo`,
+heap pinned (`--min-memory 8`, so `-Xms` equals `-Xmx`). A1's `litho_cellular_cells` and A3 are parked out of the
+jar's fix list (the author's calls, 2026-12-16) and A1's `litho_density_memo` is part of `litho_lean_lookup`, so no
+`b111` setup names them; the ones that measured A1 (`b111-order-memo`,
 `b111-order-cells`, `b111-all`, `b111-all-heap` and others) are in `run.js` at `577e6b7b`. The count of repeated biome lookups
 (A2, 2026-12-16) used a probe and a setup, `b111-count`, that are not kept in the code: they are in git at
 `577e6b7b`. The recount with Unium in (same day) used it again, uncommitted; its patch is kept as

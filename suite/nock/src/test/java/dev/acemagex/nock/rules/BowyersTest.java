@@ -18,7 +18,11 @@ class BowyersTest {
 
     /** Draws until the wood creaks or the draw is full, lets go, scrapes, and again. */
     private static Made work(final RandomGenerator random, final boolean looks, final boolean listens) {
-        Bow b = Bow.rough(random, F);
+        return work(Bow.rough(random, F), random, looks, listens);
+    }
+
+    private static Made work(final Bow rough, final RandomGenerator random, final boolean looks, final boolean listens) {
+        Bow b = rough;
         long ticks = 0;
         for (int round = 0; round < 60; round++) {
             final Pull p = Pull.begin(b, F, 0);
@@ -67,6 +71,25 @@ class BowyersTest {
         assertTrue(trueness >= 0.6, all);
         assertTrue(strokes >= 10 && strokes <= 30, all);
         assertTrue(ticks >= 20 * 20 && ticks <= 60 * 20, all);
+    }
+
+    /** What a clear stave is good for: fewer strokes for a heavier bow, and still a bow to be tillered. */
+    @Test
+    void woodCloserToEvenTakesFewerStrokesAndKeepsMoreStrength() {
+        final Random random = new Random(14);
+        double strokes = 0;
+        double weight = 0;
+        for (int run = 0; run < BOWS; run++) {
+            final Bow plain = Bow.rough(random, F);
+            final Bow clear = plain.evened(0.3);
+            assertFalse(clear.tillered(F), "there is work to do: " + clear);
+            final Bow ofPlain = work(plain, random, true, true).bow();
+            final Bow ofClear = work(clear, random, true, true).bow();
+            assertTrue(ofClear.tillered(F), ofClear.toString());
+            strokes += (double) ofClear.strokes() / ofPlain.strokes() / BOWS;
+            weight += ofClear.limbs().weight() / ofPlain.limbs().weight() / BOWS;
+        }
+        assertTrue(strokes < 0.8 && weight > 1.05, strokes + " of the strokes, " + weight + " of the weight");
     }
 
     @Test

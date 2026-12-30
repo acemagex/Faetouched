@@ -1,77 +1,52 @@
-// E1, Effluvia's cloud blocks registered from a startup script (EFF-0; suite/effluvia/docs/testing.md).
-// Needs the Effluvia jar and the gate file minecraft/local/effluvia.json (startup_scripts/faetouched_effluvia.js); without
-// both it says skipped. Rows:
-//   registered   both ids are in the block registry and are the mod's own block class
-//   layers       every layer count is placed by /setblock and read back
-//   like live    each cloud answers the game as the live steam or miasma cloud beside it does
+// E1, the pack's gases on Effluvia (suite/effluvia/docs/testing.md). Rows:
+//   registered   every cloud and the collector are the mod's own blocks
+//   layers       every layer count of every cloud is placed by /setblock and read back
+//   runs         Effluvia runs every gas: a layer goes in at a cell, is read back by name and is taken out again
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 
-var E1_LIQUIDS = Java.loadClass('net.minecraft.world.level.block.LiquidBlockContainer')
-var E1_WATER = Java.loadClass('net.minecraft.world.level.material.Fluids').WATER
-
-// What is asked of both clouds. Each takes the state, the level and the position.
-var E1_QUESTIONS = {
-  'can be replaced': (s, l, p) => s.canBeReplaced(),
-  'piston': (s, l, p) => String(s.getPistonPushReaction()),
-  'light given': (s, l, p) => Number(s.getLightEmission(l, p)),
-  'light stopped': (s, l, p) => Number(s.getLightBlock(l, p)),
-  'lets the sky down': (s, l, p) => s.propagatesSkylightDown(l, p),
-  'hides faces': (s, l, p) => s.canOcclude(),
-  'no outline': (s, l, p) => s.getShape(l, p).isEmpty(),
-  'no collision': (s, l, p) => s.getCollisionShape(l, p).isEmpty(),
-  'suffocates': (s, l, p) => s.isSuffocating(l, p),
-  'conducts redstone': (s, l, p) => s.isRedstoneConductor(l, p),
-  'blocks the view': (s, l, p) => s.isViewBlocking(l, p),
-  'random ticks': (s, l, p) => s.isRandomlyTicking(),
-  'hardness': (s, l, p) => Number(s.getDestroySpeed(l, p)),
-  'refuses liquids': (s, l, p) => s.getBlock() instanceof E1_LIQUIDS && !s.getBlock().canPlaceLiquid(null, l, p, s, E1_WATER),
-  'blast resistance': (s, l, p) => Number(s.getBlock().getExplosionResistance()),
-  'shade': (s, l, p) => Number(s.getShadeBrightness(l, p))
-}
+var E1_GASES = ['steam', 'hydrogen', 'glimmermist', 'bog_miasma', 'carbon_dioxide', 'chlorine', 'condensate', 'zephyr', 'firedamp',
+  'scalding_steam', 'reek', 'rime', 'argent', 'moonwater_condensate', 'vitriol_condensate', 'vermilion_condensate', 'quicksilver_condensate']
 
 TEST_WORLD_TESTS['E1'] = {
   id: 'E1',
-  title: 'Effluvia: cloud blocks registered from a startup script',
-  from: 'EFF-0',
+  title: 'Effluvia: the pack\'s seventeen gases',
+  from: 'EFF-9',
   timeout: 20 * 20,
   expect: 1,
   run: function (t) {
-    function skip(why) { t.row('registered', 'skipped', why); t.fromRows() }
-    if (!Platform.isLoaded('effluvia')) { skip('Effluvia is not installed'); return }
+    if (!Platform.isLoaded('effluvia')) { t.row('registered', 'skipped', 'Effluvia is not installed'); t.fromRows(); return }
     var blocks = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries').BLOCK
     var Location = Java.loadClass('net.minecraft.resources.ResourceLocation')
-    var pairs = [
-      { java: 'faetouched:effluvia_rising_cloud', live: 'faetouched:steam_cloud' },
-      { java: 'faetouched:effluvia_sinking_cloud', live: 'faetouched:bog_miasma_cloud' }
-    ]
-    if (!blocks.keySet().contains(Location.parse(pairs[0].java))) { skip('the gate is shut: minecraft/local/effluvia.json'); return }
-    var x = t.x + 4, y = t.y + 4, z = t.z + 4
-
     var CloudBlock = Java.loadClass('dev.acemagex.effluvia.cloud.CloudBlock')
-    var others = pairs.filter(p => !(blocks.get(Location.parse(p.java)) instanceof CloudBlock) || blocks.get(Location.parse(p.live)) instanceof CloudBlock)
-    t.row('registered', others.length == 0 ? 'pass' : 'fail', others.length == 0 ? 'both are Effluvia cloud blocks, the live ones are not' : 'wrong class: ' + others.map(p => p.java).join(', '))
+    var CollectorBlock = Java.loadClass('dev.acemagex.effluvia.gear.CollectorBlock')
+    var x = t.x + 4, y = t.y + 4, z = t.z + 4
+    var row = (name, wrong, good) => { t.row(name, wrong.length == 0 ? 'pass' : 'fail', wrong.length == 0 ? good : wrong.join('; ')) }
 
-    var wrong = []
-    var unlike = []
-    pairs.forEach(p => {
+    var other = E1_GASES.filter(g => !(blocks.get(Location.parse('faetouched:' + g + '_cloud')) instanceof CloudBlock))
+    if (!(blocks.get(Location.parse('faetouched:gas_collector')) instanceof CollectorBlock)) other.push('gas_collector')
+    row('registered', other, '17 clouds and the collector')
+
+    var misread = []
+    var idle = []
+    E1_GASES.forEach(g => {
+      var cloud = 'faetouched:' + g + '_cloud'
       for (var n = 1; n <= 8; n++) {
-        t.setblock(x, y, z, p.java + '[layers=' + n + ']')
+        t.setblock(x, y, z, cloud + '[layers=' + n + ']')
         var got = String(t.state(x, y, z))
-        if (got.indexOf(p.java) < 0 || got.indexOf('layers=' + n) < 0) wrong.push(p.java + ' ' + n + ' read ' + got)
+        if (got.indexOf(cloud) < 0 || got.indexOf('layers=' + n) < 0) misread.push(cloud + ' ' + n + ' read ' + got)
       }
-      t.setblock(x + 2, y, z, p.live + '[layers=8]')
-      var mine = t.state(x, y, z), live = t.state(x + 2, y, z)
-      if (t.blockId(x + 2, y, z) != p.live) wrong.push(p.live + ' was not placed')
-      Object.keys(E1_QUESTIONS).forEach(q => {
-        var a = String(E1_QUESTIONS[q](mine, t.level, t.pos(x, y, z)))
-        var b = String(E1_QUESTIONS[q](live, t.level, t.pos(x + 2, y, z)))
-        if (a != b) unlike.push(p.java + ', ' + q + ': ' + a + ', live ' + b)
-      })
       t.setblock(x, y, z, 'minecraft:air')
-      t.setblock(x + 2, y, z, 'minecraft:air')
+      try {
+        var at = t.pos(x, y, z)
+        var put = Number(Effluvia.add(t.level, at, 'faetouched:' + g, 1))
+        var is = String(Effluvia.gasAt(t.level, at))
+        var took = Number(Effluvia.take(t.level, at, 1))
+        if (put != 1 || is != 'faetouched:' + g || took != 1) idle.push(g + ': put ' + put + ', read ' + is + ', took ' + took)
+      } catch (err) { idle.push(g + ': ' + err) }
+      t.setblock(x, y, z, 'minecraft:air')
     })
-    t.row('layers', wrong.length == 0 ? 'pass' : 'fail', wrong.length == 0 ? '16 states placed and read back' : wrong.join('; '))
-    t.row('like live', unlike.length == 0 ? 'pass' : 'fail', unlike.length == 0 ? Object.keys(E1_QUESTIONS).length + ' answers the same for each pair' : unlike.join('; '))
+    row('layers', misread, '136 states placed and read back')
+    row('runs', idle, '17 gases put in, read and taken out')
     t.fromRows()
   }
 }

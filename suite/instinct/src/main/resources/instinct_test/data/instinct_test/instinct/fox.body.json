@@ -1,0 +1,38 @@
+{
+  "note": "The body of the test creature that hunts alone, a pack's hound's: made by tools/lone-hound.js, never by hand.",
+  "paces": {
+    "still": 0,
+    "walk": 0.1,
+    "run": 0.32
+  },
+  "boxes": {
+    "standing": [
+      0.8,
+      0.95
+    ]
+  },
+  "front": [
+    0,
+    0.1875
+  ],
+  "way": {
+    "dives": 4
+  },
+  "clips": {
+    "bite": {
+      "ticks": 20,
+      "marks": {
+        "snap": 12,
+        "snap_end": 14
+      },
+      "carries": 0.32
+    },
+    "bite_standing": {
+      "ticks": 20,
+      "marks": {
+        "snap": 12,
+        "snap_end": 14
+      }
+    }
+  }
+}

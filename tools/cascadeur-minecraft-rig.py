@@ -7,7 +7,7 @@ blocky Minecraft GeckoLib biped mobs (Faetouched "Test C" calibrated workflow).
 Run inside Cascadeur via MCP `run_python`:
 
     import sys
-    sys.path.insert(0, r"C:\\Users\\Ace\\AppData\\Roaming\\PrismLauncher\\instances\\Faetouched\\tools")
+    sys.path.insert(0, r"<repository>\\tools")
     import importlib
     rig_mod = importlib.import_module("cascadeur-minecraft-rig")
 

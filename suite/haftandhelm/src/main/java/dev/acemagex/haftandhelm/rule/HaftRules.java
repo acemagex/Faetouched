@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -33,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The rule types a cause file may ask beside Heddle's own: the conditions {@code haftandhelm:block_is},
- * {@code haftandhelm:right_tool} and {@code haftandhelm:part_state}, and the quantity {@code haftandhelm:hardness}. All
+ * {@code haftandhelm:right_tool}, {@code haftandhelm:part_state} and {@code haftandhelm:wet}, and the quantity {@code haftandhelm:hardness}. All
  * answer on a client too.
  */
 public final class HaftRules {
@@ -41,6 +42,7 @@ public final class HaftRules {
     public static final ResourceLocation BLOCK_IS = id("block_is");
     public static final ResourceLocation RIGHT_TOOL = id("right_tool");
     public static final ResourceLocation PART_STATE = id("part_state");
+    public static final ResourceLocation WET = id("wet");
     public static final ResourceLocation HARDNESS = id("hardness");
 
     /** What {@code part_state} asks of the mod: a stack's tool file on this side, and its wear. */
@@ -57,6 +59,7 @@ public final class HaftRules {
         e.condition(BLOCK_IS, new Type(HaftRules::blockIs, false));
         e.condition(RIGHT_TOOL, new Type(HaftRules::rightTool, false));
         e.condition(PART_STATE, new Type(s -> partState(s, host), true));
+        e.condition(WET, new Type(HaftRules::wet, false));
         e.quantity(HARDNESS, new QuantityType() {
             @Override
             public DataResult<Quantity> parse(final JsonObject settings, final RuleReader reader) {
@@ -121,6 +124,13 @@ public final class HaftRules {
         if (tool == null) return false;
         final OptionalInt from = tool.parts().get(place).indexOf(state);
         return from.isPresent() && host.wearOf(stack).index(tool, place) >= from.getAsInt();
+    }
+
+    // ---- wet ----
+
+    /** As the game has it for whoever the rule is about: in water, or where rain, and not only bad weather, falls on them. */
+    static DataResult<Condition> wet(final JsonObject s) {
+        return keys(s).map(ok -> new Rule(s, ctx -> ctx.entity().filter(Entity::isInWaterOrRain).isPresent(), "wet"));
     }
 
     // ---- hardness ----

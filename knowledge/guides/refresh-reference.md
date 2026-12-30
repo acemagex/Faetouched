@@ -3,7 +3,7 @@ title: Refreshing Reference Data
 summary: Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - tools/modlist.ps1
   - tools/mod-meta.ps1
@@ -35,6 +35,8 @@ Rewrites `reference/modlist.csv` (name, mod IDs, version, enabled, loader `neofo
 - **Commit Prism `.pw.toml` indexes in the same change:** Check `git status --short minecraft/mods/.index/`. `tools/testpack.js` reads `.pw.toml` files from git and refuses releases missing index metadata for enabled third-party jars.
 - **Verify `neoforge.mods.toml` dependencies directly:** Modrinth pages occasionally omit hard dependencies (e.g., LDLib2) or list already-bundled jars (`META-INF/jarjar/`). Check `node tools/jar.js read <jar> META-INF/neoforge.mods.toml` for every `type = "required"` entry before launching.
 - **Prism toggles:** Disabling a mod in Prism renames it to `.jar.disabled` without touching tracked files — re-run `tools\modlist.ps1` before trusting `enabled` flags.
+- **Search every page for the mod's name,** not only its own, whenever one is added, removed, switched on or off: `node tools/where-said.js <name>`. Other pages go on calling it "disabled" or build on it.
+- **After an update, a mod's note was still read in the old jar.** Read again what the note claims, or leave its "read in `<version>`" line as it stands. Never put the new version there unread.
 
 ### Reviewing Mod Update Changelogs
 
@@ -42,6 +44,7 @@ Compare changed `.pw.toml` files against `HEAD` (`git diff --name-only -- minecr
 
 - **Modrinth:** `https://api.modrinth.com/v2/project/<id>/version?loaders=["neoforge"]&game_versions=["1.21.1"]` (use a generic User-Agent; always filter loader and game version together so search facets do not cross-match separate builds).
 - **CurseForge:** `https://www.curseforge.com/api/v1/mods/<project-id>/files` and `.../files/<file-id>/change-log` (read `changelogBody`, not `data`; CurseForge search refuses scripted calls with 403).
+- **New errors after an update:** compare them with the log of the last launch on the old jars, not with an empty log. Many lines were there before.
 - **First-launch config diffs:** Review any config rewritten at startup (`Configuration file ... is not correct. Correcting` in `latest.log`) so renamed keys do not silently drop pack customizations.
 
 ## 2. Registry Dumps
@@ -55,7 +58,7 @@ Compare changed `.pw.toml` files against `HEAD` (`git diff --name-only -- minecr
    powershell -ExecutionPolicy Bypass -File tools\import-dumps.ps1
    ```
    Writes sorted `reference/dumps/<registry>.txt`, `reference/dumps/tag-names.txt`, and `reference/dumps/full/tags.txt` (~3.5 MB; lives under `full/` so fast top-level ID scans stay lean). To query which tags hold an ID without dumping huge member lists, use `awk '/<id>/ {print $1, $2}' reference/dumps/full/tags.txt`.
-3. **Audit removed IDs:** Search `minecraft/kubejs/` and `minecraft/config/` for any removed IDs before committing.
+3. **Audit removed IDs:** Search `minecraft/kubejs/` and `minecraft/config/` for any removed IDs before committing. After a mod is removed or switched off, run the full `node tools/verify.js` too: `--changed` reads only the files you changed, so a tag that still names the mod fails only on GitHub (2026-12-29).
    - Dumps contain **no worldgen registries** (no biome IDs or biome tags — read those from `minecraft/local/visualizer/biomes/` or mod jars).
    - Confirmed late-registered or non-dumped IDs (such as vanilla game events) go in `reference/dumps/extra-ids.txt` with a confirmation comment.
 
@@ -67,7 +70,7 @@ Once both `modlist.csv` and `reference/dumps/` are fresh:
 powershell -ExecutionPolicy Bypass -File tools\mod-meta.ps1
 ```
 
-Refreshes `reference/mod-meta.json` (descriptions, dependencies, configs, Modrinth metadata, registry counts). Never pass `-Offline` against the committed file (it nulls Modrinth records).
+Refreshes `reference/mod-meta.json` (descriptions, dependencies, configs, Modrinth metadata, registry counts). Its config paths are the files on this computer, some of which git doesn't hold: ask `git ls-files` before linking to one. Never pass `-Offline` against the committed file (it nulls Modrinth records).
 
 Then update `reference/testpack-tiers.json` for any added/removed mods and regenerate drop lists ([Test Pack Tiers](testing/test-packs.md)):
 
@@ -92,10 +95,10 @@ Maintains shallow version-matched clones in git-ignored `reference/source/<dir>/
 |---|---|
 | `exact` | Release tag matches installed version — cite directly as source |
 | `uncertain` | Branch commit before release date (`+declared` means `gradle.properties` matches version; without `+declared`, confirm critical claims against the jar via `tools/jar.js class`) |
-| `none` | No public repo found (check `gh search repos` before giving up; record hand fixes under `manual: { repo, ref, note }` and run `sources.js resolve --only <id>`) |
+| `none` | No public repo found (check `gh search repos` before giving up, and take a repository only if its owner is the jar's author or its package names match the jar's; record hand fixes under `manual: { repo, ref, note }` and run `sources.js resolve --only <id>`) |
 | `own` | First-party pack mod (`suite/` and `fixes/`) |
 
-Read any `manual.note` before trusting a clone (e.g., C2ME and ScalableLux NeoForge repos contain patch overlays over submodules). Never execute build commands inside third-party clones.
+Read any `manual.note` before trusting a clone (e.g., C2ME and ScalableLux NeoForge repos contain patch overlays over submodules). Never build or run anything from a third-party clone.
 
 ## 6. Generated Indexes, Linter Table & Verification
 

@@ -1,0 +1,1 @@
+{ "format": 1, "items": "minecraft:paper", "place": "wrap", "shape": "cloth", "parts": { "socket": "haftandhelm_test:haft" }, "out_with": "minecraft:feather" }

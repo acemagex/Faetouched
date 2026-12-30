@@ -7,7 +7,7 @@ import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * What every cast, and everything a cast makes, carries [contract 2.9; sketch 5]: a bolt, a zone, a status stack, a
+ * What every cast, and everything a cast makes, carries [contract 2.9; sketch 5]: a bolt, a zone, a pool, a status stack, a
  * summon and a queued action each keep the record they were made under, so depth and the root's budget follow a chain
  * across ticks.
  *
@@ -25,7 +25,7 @@ public record CastRecord(long castId, long rootId, int depth, boolean paid, Mark
     /**
      * The inherited marks [contract 2.9].
      *
-     * @param periodic caused by a status's or a zone's pulse
+     * @param periodic caused by a status's, a zone's or a pool's pulse
      * @param reactive under a root no cast started (a hurt from outside Cantrip, a recharge)
      * @param minion   caused by a minion's attack
      * @param fromBreak caused by a staff's break effect: nothing that carries it fires a break effect [contract 2.13]

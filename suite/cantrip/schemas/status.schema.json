@@ -52,7 +52,7 @@
         "do"
       ],
       "additionalProperties": false,
-      "description": "Pieces run on the bearer every so many ticks. cantrip:cast, zone, summon and blink may not stand in it.",
+      "description": "Pieces run on the bearer every so many ticks. cantrip:cast, zone, pool, summon and blink may not stand in it.",
       "properties": {
         "every": {
           "type": "integer",

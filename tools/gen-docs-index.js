@@ -209,7 +209,7 @@ function buildLlmsTxt(root) {
       ...collectDocs(root, 'knowledge/technical/scripting'),
       ...collectDocs(root, 'knowledge/technical/mbd2'),
       ...collectDocs(root, 'knowledge/technical/suite-bridges'),
-      ...['knowledge/technical/mods/index.md', 'knowledge/technical/mods/core-and-tooling/index.md', 'knowledge/technical/mods/worldgen/index.md', 'knowledge/technical/mods/mobs-and-combat/index.md', 'knowledge/technical/mods/content-and-qol/index.md', 'knowledge/technical/mods/performance/index.md']
+      ...['knowledge/technical/hitches.md', 'knowledge/technical/photon-effects.md', 'knowledge/technical/mods/index.md', 'knowledge/technical/mods/core-and-tooling/index.md', 'knowledge/technical/mods/worldgen/index.md', 'knowledge/technical/mods/mobs-and-combat/index.md', 'knowledge/technical/mods/content-and-qol/index.md', 'knowledge/technical/mods/performance/index.md']
         .filter((rel) => fs.existsSync(path.join(root, rel)))
         .map((rel) => {
           const { fields } = parseFrontmatter(fs.readFileSync(path.join(root, rel), 'utf8'));

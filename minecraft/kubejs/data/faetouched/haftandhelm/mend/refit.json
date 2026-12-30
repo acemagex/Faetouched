@@ -4,7 +4,8 @@
   "where": "hand",
   "parts": [
     "faetouched:pickaxe_head",
-    "faetouched:axe_head"
+    "faetouched:axe_head",
+    "faetouched:wedge"
   ],
   "to": "loose",
   "at_least": "off",

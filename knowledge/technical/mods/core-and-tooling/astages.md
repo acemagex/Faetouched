@@ -3,7 +3,7 @@ title: Astages
 summary: A staging mod that gates content behind stages. Its jar describes it only as a better take on staging.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-27
 covers:
   - minecraft/config/astages/astages-client.toml
   - minecraft/config/astages/astages-common.toml
@@ -15,7 +15,7 @@ covers:
 
 ## What it adds
 
-- A staging mod. Its own description is "Like any other staging mod, but better!"; what a stage can gate is not described in the sources.
+- A staging mod. Its own description is "Like any other staging mod, but better!"; what a stage can gate, and how to lock an item, is in the [mechanics reference](../../../gameplay/progression/stage-mechanics-reference.md#locks-astages-253).
 - The jar has integration folders named for EMI, JEI, Jade, InControl and KubeJS.
 
 ## Role in the pack

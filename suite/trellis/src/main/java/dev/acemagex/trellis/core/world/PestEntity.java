@@ -56,6 +56,11 @@ public abstract class PestEntity extends PathfinderMob {
         setPersistenceRequired();
     }
 
+    /** How often any pest has set out since the server started: once a look while its plant is out of reach. For the test host's rows. */
+    public static int pathsStarted() {
+        return pathsStarted;
+    }
+
     public static AttributeSupplier.Builder attributes() {
         // follow range 40: a path across a 26 x 26 board's diagonal (about 37 blocks); vanilla's default 16 refuses it
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, WALK_ATTRIBUTE).add(Attributes.FLYING_SPEED, FLY_ATTRIBUTE)
@@ -151,8 +156,15 @@ public abstract class PestEntity extends PathfinderMob {
         return false;
     }
 
+    /** Nothing shoves it, and no boat or cart takes it up: they ask this first. */
     @Override
     public boolean isPushable() {
+        return false;
+    }
+
+    /** A garden's pest stays in it: no lead holds it. */
+    @Override
+    public boolean canBeLeashed() {
         return false;
     }
 
@@ -194,6 +206,8 @@ public abstract class PestEntity extends PathfinderMob {
 
     /** Goes for the nearest plant (a swarm: the plant nearest its centre) and reports; flees a near player first; stands still while the plot is unheld (C5). */
     static final class PestGoal extends Goal {
+        /** Game ticks between two looks about. A look may find a path, so it comes once a second and no more often. */
+        private static final int LOOK_EVERY = 20;
         private final PestEntity pest;
         private int wait;
 
@@ -218,7 +232,8 @@ public abstract class PestEntity extends PathfinderMob {
                 return;
             }
             if (--wait > 0) return;
-            wait = 10;
+            // vanilla ticks a running goal every other tick only
+            wait = adjustedTickDelay(LOOK_EVERY);
             final GardenSession s = play.get();
             final BoardWorld w = h.world();
             final BlockPos origin = w.origin();
@@ -351,7 +366,8 @@ public abstract class PestEntity extends PathfinderMob {
 
         @Override
         public boolean isPickable() {
-            return state().map(s -> !s.under()).orElse(true);
+            // a client's pest knows no garden, and it is there that a click picks what it hits: there the flag it is sent answers
+            return state().map(s -> !s.under()).orElseGet(() -> !isInvisible());
         }
 
         /**

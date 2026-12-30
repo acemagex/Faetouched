@@ -1,12 +1,12 @@
 # Trellis
 
-Stint-based live-session gardening mod for NeoForge 1.21.1 (`trellis`, package `dev.acemagex.trellis`, version `0.5.1`, MIT).
+Stint-based live-session gardening mod for NeoForge 1.21.1 (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`, MIT).
 
 Players stake a real-block garden plot in survival, commit four distinct seed species, manage shared tool charges and mana across 11 tiers, crossbreed magical hybrids, defend against walking/flying/burrowing pests and weeds, and unlock bred species permanently.
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.18.1`, Stint `>= 0.9.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.18.1`, Stint `>= 0.9.0`, Helve `>= 0.6.0`
 - **Optional:** None
 
 ## What Trellis Provides

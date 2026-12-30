@@ -109,6 +109,22 @@ public final class Fixes {
             "Zombie Awareness reads and writes its mob data map under a lock, so a mob saved on a world-generation "
                     + "thread can't get null back and fail its chunk (a new world hung at Preparing spawn area)");
 
+    public static final Fix RENDERER_REGISTRATION_LOCK = new Fix(
+            "renderer_registration_lock",
+            Fix.Side.CLIENT,
+            Map.of("minecraft", List.of("1.21.1")),
+            List.of("minecraft.EntityRendererLockMixin", "minecraft.BlockEntityRendererLockMixin"),
+            "Mods that register creature or block renderers at the same moment go one after the other, so a start no longer "
+                    + "stops now and then on a broken map (Gravestone, Zombie Awareness)");
+
+    public static final Fix BETTERCAVES_WORLD_FLOOR = new Fix(
+            "bettercaves_world_floor",
+            Fix.Side.BOTH,
+            Map.of("bettercaves", List.of("1.21.1-NeoForge-3.1.7")),
+            List.of("bettercaves.CarverFloorMixin"),
+            "Better Caves digs nothing below a dimension's floor; new Twilight Forest land failed on it and the world "
+                    + "stood still");
+
     public static final Fix COMMONNETWORKING_PACKET_QUEUE = new Fix(
             "commonnetworking_packet_queue",
             Fix.Side.BOTH,
@@ -139,17 +155,36 @@ public final class Fixes {
                     + "generate on the graphics card, and every node it still cannot translate is listed before a world is made");
 
     /**
-     * Parked (B-111, the author's call of 2026-12-16): exact, but no measurable gain on top of
-     * {@link #LITHO_PARAMETER_ORDER}, so it stays out of {@link #ALL} and its mixin is never listed. To use it
-     * again, add it to the list and to {@code B111_FIXES} in {@code prototypes/unium-bench/run.js}.
+     * Holds what was parked as {@code litho_density_memo} (B-111, 2026-12-16: exact, and no faster chunks on top of
+     * {@link #LITHO_PARAMETER_ORDER}). What was not measured then is memory, which the recording of 2026-12-25 did.
      */
-    public static final Fix LITHO_DENSITY_MEMO = new Fix(
-            "litho_density_memo",
+    public static final Fix LITHO_LEAN_LOOKUP = new Fix(
+            "litho_lean_lookup",
             Fix.Side.BOTH,
             Map.of("lithostitched", List.of("1.8.1")),
-            List.of("lithostitched.InjectorBiomeSourceMixin"),
-            "Lithostitched's biome injectors find a density function in their per-lookup memo by identity, instead of "
-                    + "hashing its whole definition for every condition of every injector (chunk generation speed, B-111)");
+            List.of("lithostitched.InjectorBiomeSourceMixin", "lithostitched.ParameterMapLeanMixin",
+                    "lithostitched.InjectorMatchesMixin"),
+            "Lithostitched's biome injectors test their conditions as plain numbers and find a noise's value by identity, "
+                    + "so a biome lookup no longer asks for new memory over a hundred times (fewer stops for clearing it)");
+
+    /** The class it changes is the same file in juxtui_core 1.4.3 and 1.4.6 (compared by checksum, 2026-12-25). */
+    public static final Fix JUXTUI_FULL_UI_CHECK = new Fix(
+            "juxtui_full_ui_check",
+            Fix.Side.CLIENT,
+            Map.of("juxtui_core", List.of("1.4.3+1.21.1", "1.4.6+1.21.1")),
+            List.of("juxtui.WidgetSkinMixin"),
+            "juxtui (inside Smooth Loading Screen) remembers whether its full version is installed instead of going "
+                    + "through the whole list of mods for every picture of the interface");
+
+    /** Shaders beside Distant Horizons, found with the pack update of 2026-12-25. */
+    public static final Fix CHUNKSFADEIN_FAR_LAND_SHADERS = new Fix(
+            "chunksfadein_far_land_shaders",
+            Fix.Side.CLIENT,
+            Map.of("chunksfadein", List.of("3.0.30-1.21"), "iris", List.of("1.8.14-beta.1+mc1.21.1"),
+                    "distanthorizons", List.of("3.5.0")),
+            List.of(),
+            "Chunks Fade In adds nothing to the shader for far land while it is switched off; its empty pieces made Iris "
+                    + "turn all shaders off beside Distant Horizons");
 
     /**
      * Parked (B-111, the author's call of 2026-12-16): exact, but no measurable gain on top of
@@ -280,6 +315,22 @@ public final class Fixes {
             "a crossing through a portal posts NeoForge's events for a change of dimension: the one mods can refuse "
                     + "before it, and the one they act on after it");
 
+    /**
+     * Armed only when both are loaded: without Immersive Portals Photon is left exactly as it is. LDLib2 is named because
+     * Photon copies the screen's depth with a class of it.
+     */
+    public static final Fix IMMERSIVE_PORTALS_PHOTON = new Fix(
+            "immersive_portals_photon",
+            Fix.Side.CLIENT,
+            Map.of("immersive_portals_core", List.of("6.0.7"), "photon", List.of("2.2.14"), "ldlib2", List.of("2.2.52")),
+            List.of("immersiveportals.PhotonObjectMixin", "immersiveportals.PhotonPlaceMixin",
+                    "immersiveportals.PhotonHeartbeatMixin", "immersiveportals.PhotonDepthCopyMixin",
+                    "immersiveportals.PhotonLightCopyMixin", "immersiveportals.PhotonLateLayerMixin",
+                    "immersiveportals.PhotonSnapshotMixin", "immersiveportals.PhotonAfterPortalsMixin",
+                    "immersiveportals.PhotonWorldEndedMixin", "immersiveportals.ParticleEngineAccess"),
+            "Photon's effects show beside Immersive Portals, in the player's world and through portals: it is told the "
+                    + "world and the place Photon keeps for each effect, and Photon the depth the portals leave");
+
     /** Immersive Portals' config and its entries that {@link #IMMERSIVE_PORTALS_SODIUM} replaces. */
     public static final String IMMERSIVE_PORTALS_CONFIG = "imm_ptl_compat.mixins.json";
     public static final Set<String> IMMERSIVE_PORTALS_REPLACED =
@@ -292,8 +343,12 @@ public final class Fixes {
     public static final String IMMERSIVE_PORTALS_CORE_CONFIG = "imm_ptl.mixins.json";
     public static final Set<String> IMMERSIVE_PORTALS_PEARL = Set.of("common.collision.MixinThrownEnderPearl");
 
+    /** Chunks Fade In's config and its entry that {@link #CHUNKSFADEIN_FAR_LAND_SHADERS} takes out while the mod is off. */
+    public static final String CHUNKSFADEIN_CONFIG = "chunksfadein_dh.mixins.json";
+    public static final Set<String> CHUNKSFADEIN_FAR_LAND = Set.of("iris.DHTerrainTransformerMixin");
+
     /** The fixes that work without mixin classes of their own (each says how it is applied). */
-    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR);
+    public static final List<Fix> WITHOUT_MIXINS = List.of(MIXIN_SIGNATURE_REPAIR, CHUNKSFADEIN_FAR_LAND_SHADERS);
 
     /** A trial from 2026-12-23, and from 2026-12-24 at work from every start (the author's decision). */
     public static final Fix FLYWHEEL_HELPERS = new Fix(
@@ -321,15 +376,96 @@ public final class Fixes {
             "A hit that a mod cancels no longer stays in the creature's memory until it unloads (NeoForge forgets to take "
                     + "its record off the stack), so creatures that cancel many hits don't fill the heap");
 
+    /** Needed since the pack has players a sixteenth as large; it asks the picture and knows no mod that makes them so. */
+    public static final Fix IRIS_NEAR_DISTANCE = new Fix(
+            "iris_near_distance",
+            Fix.Side.CLIENT,
+            Map.of("iris", List.of("1.8.14-beta.1+mc1.21.1")),
+            List.of("iris.CameraUniformsMixin", "iris.WorldViewMixin"),
+            "Shaders are told each frame how near to the eyes the picture begins (Iris says 0.05 blocks once, for ever), so "
+                    + "their depths are right for a small player, for whom it begins nearer");
+
+    /** Both sides: a swimmer's own computer moves them, and the server follows by the same rules. */
+    public static final Fix AMENDMENTS_SMALL_SWIMMERS = new Fix(
+            "amendments_small_swimmers",
+            Fix.Side.BOTH,
+            Map.of("amendments", List.of("1.21-2.3.7")),
+            List.of("amendments.SurfaceSwimmingMixin"),
+            "Amendments' rules for swimming measure a small player by their own size, so they float with their head out and "
+                    + "can climb out of water (it asked for 0.3 blocks of water, more than they are tall)");
+
+    /** The mod decides all of this on the computer of whoever jumps. */
+    public static final Fix WALLJUMP_SMALL_PLAYERS = new Fix(
+            "walljump_small_players",
+            Fix.Side.CLIENT,
+            Map.of("walljump", List.of("1.21.1-1.3.8-neoforge")),
+            List.of("walljump.WallJumpLogicMixin", "walljump.DoubleJumpLogicMixin", "walljump.SpeedBoostLogicMixin"),
+            "No wall jump, double jump or boost for a player of a quarter or smaller, whom its fixed push throws many times their height");
+
+    /** Better Climbing changes the climbing of the player at this computer alone. */
+    public static final Fix BETTER_CLIMBING_SMALL_PLAYERS = new Fix(
+            "better_climbing_small_players",
+            Fix.Side.CLIENT,
+            Map.of("better_climbing", List.of("4")),
+            List.of("betterclimbing.TravelMixin"),
+            "A player of a quarter or smaller climbs at the game's own speed instead of Better Climbing's");
+
+    /** Both sides: the glide is counted on the server and moved by the client. */
+    public static final Fix HANGGLIDER_SMALL_PLAYERS = new Fix(
+            "hangglider_small_players",
+            Fix.Side.BOTH,
+            Map.of("hangglider", List.of("21.1.0")),
+            List.of("hangglider.PlayerGlidingHelperMixin"),
+            "A hang glider does not carry a player of a quarter or smaller, for whom its speeds are not made");
+
+    /** Both sides: the server lets them fly, and the player's own computer pushes. */
+    public static final Fix JETPACK_SMALL_PLAYERS = new Fix(
+            "jetpack_small_players",
+            Fix.Side.BOTH,
+            Map.of("oilcanister", List.of("1.0.0")),
+            List.of("oilcanister.JetpackFlightHandlerMixin"),
+            "A player of a quarter or smaller counts as wearing no jetpack, whose fixed pushes are not made for them");
+
+    /** The server alone builds; in a game for one it runs beside the client. */
+    public static final Fix EFFORTLESS_BUILDING_SMALL_PLAYERS = new Fix(
+            "effortless_building_small_players",
+            Fix.Side.BOTH,
+            Map.of("effortlessbuilding", List.of("4.2")),
+            List.of("effortlessbuilding.PacketHandlerMixin"),
+            "Effortless Building builds and takes nothing for a player of a quarter or smaller (it asks no event, so nothing else can refuse it)");
+
+    /** As with Effortless Building, in the one place that every request passes. */
+    public static final Fix BUILDING_EXPANDED_SMALL_PLAYERS = new Fix(
+            "building_expanded_small_players",
+            Fix.Side.BOTH,
+            Map.of("effortlessbuildingexpanded", List.of("7.1.1")),
+            List.of("effortlessbuildingexpanded.ServerBlockPlacerMixin"),
+            "Effortless Building Expanded builds and takes nothing for a player of a quarter or smaller");
+
+    /** The reactions and their chains are the plain game's, run through NeoForge's registry, so no mod is needed. */
+    public static final Fix NEOFORGE_EDGE_REACTIONS = new Fix(
+            "neoforge_edge_reactions",
+            Fix.Side.BOTH,
+            Map.of("neoforge", NEOFORGE),
+            List.of("neoforge.FluidInteractionsAccessor", "neoforge.EdgeReactionMixin", "minecraft.EdgeReactionTickMixin"),
+            "Lava that would react beside land not made yet does so once it is made, so a chain of reactions no longer "
+                    + "holds the server while land is made for it (seconds in one tick in new land)");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
-            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE,
-            LITHO_PARAMETER_ORDER, UNIUM_DT_PREVIEW, C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
+            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, BETTERCAVES_WORLD_FLOOR,
+            RENDERER_REGISTRATION_LOCK,
+            LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
+            C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
+            IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
+            WALLJUMP_SMALL_PLAYERS, BETTER_CLIMBING_SMALL_PLAYERS, HANGGLIDER_SMALL_PLAYERS,
+            JETPACK_SMALL_PLAYERS,
+            EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
-            IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS);
+            IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS, IMMERSIVE_PORTALS_PHOTON);
 
     private Fixes() {
     }

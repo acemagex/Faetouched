@@ -159,6 +159,184 @@ function world() {
     assert.strictEqual(w.started[1].id, b);
   });
 
+  // The world's runner looks once per nap of `longer`; before (once): what happens just before that look.
+  const asks = (w, by = 'me', before = () => {}) => {
+    let first = true;
+    return { now: () => w.at, env: { CLAUDE_CODE_HOST_SESSION_ID: by }, wake: () => 1, nap: () => {
+      if (first) before();
+      first = false;
+      w.pass();
+    } };
+  };
+  const block = (w) => fs.writeFileSync(path.join(w.scratch, 'slots', 'queue', `build-${String(START).padStart(15, '0')}-77-abc.json`), JSON.stringify({ toolPid: 77, slots: 3 }));
+
+  await test('longer moves only when a job gives up: its place, its ticket and all else stay', async () => {
+    const w = world();
+    block(w);
+    const [a, b] = [w.add({ wait: 10 }), w.add({ wait: 10 })];
+    w.pass();
+    const [before, tickets] = [w.job(a), queue(w.scratch)];
+    const r = await line.longer(w.scratch, a, { minutes: 30 }, asks(w));
+    assert.ok(r.taken, r.said);
+    assert.deepStrictEqual(w.job(a), { ...before, givesUp: before.givesUp + 30 * 60000 });
+    assert.deepStrictEqual(queue(w.scratch), tickets, 'the same tickets, in the same order');
+    const ticket = JSON.parse(fs.readFileSync(path.join(w.scratch, 'slots', 'queue', tickets.find((f) => f.includes(a))), 'utf8'));
+    assert.strictEqual(Date.parse(ticket.givesUp), before.givesUp + 30 * 60000, 'others see it');
+    fs.writeFileSync(line.file(w.scratch, a, 'longer'), JSON.stringify({ givesUp: START }));
+    w.pass(0);
+    assert.strictEqual(w.job(a).givesUp, before.givesUp + 30 * 60000, 'an old request never shortens it');
+    w.pass(11 * 60000);
+    assert.strictEqual(w.job(b).end.exit, s.GAVE_UP, 'the control: one that nobody lengthened gives up');
+    assert.strictEqual(w.job(a).end, null);
+    w.pass(30 * 60000);
+    assert.strictEqual(w.job(a).end.exit, s.GAVE_UP);
+  });
+
+  await test('asked in the last moment, it is taken up before the job gives up, by a runner started later too', async () => {
+    const w = world();
+    block(w);
+    const a = w.add({ wait: 10 });
+    w.pass();
+    const r = await line.longer(w.scratch, a, { minutes: 5 }, asks(w, 'me', () => {
+      w.at = w.job(a).givesUp;
+      w.state = { running: new Map() };
+    }));
+    assert.ok(r.taken, r.said);
+    assert.strictEqual(w.job(a).end, null);
+  });
+
+  await test('a job that starts, ends or is cancelled in that moment stays as it was, starts once, and the command says so', async () => {
+    const w = world();
+    const no = (id, why, deps = asks(w)) => assert.rejects(line.longer(w.scratch, id, { minutes: 5 }, deps), why);
+    const a = w.add();
+    const b = w.add();
+    // The runner has read the jobs already when the request comes: it starts a, and never looks at the request.
+    const { start } = w.deps;
+    w.deps.start = (scratch, job, ticket) => {
+      fs.writeFileSync(line.file(scratch, job.id, 'longer'), JSON.stringify({ givesUp: job.givesUp + 60000 }));
+      return start(scratch, job, ticket);
+    };
+    const { givesUp } = w.job(a);
+    w.pass();
+    w.deps.start = start;
+    await no(a, /has started/);
+    w.pass();
+    assert.strictEqual(w.job(a).givesUp, givesUp);
+    assert.deepStrictEqual(w.started.map((c) => c.id), [a], 'never twice');
+    // It starts between the request and the look.
+    await no(b, /has started/, asks(w, 'me', () => {
+      const f = line.file(w.scratch, b, 'longer');
+      const request = fs.readFileSync(f);
+      fs.rmSync(f);
+      w.claim(a);
+      w.pass();
+      fs.writeFileSync(f, request);
+    }));
+    assert.ok(!fs.existsSync(line.file(w.scratch, b, 'longer')), 'no request is left behind');
+    w.started[0].emit('exit', 0, null);
+    await no(a, /has ended/);
+    const c = w.add();
+    line.cancel(w.scratch, c);
+    await no(c, /was cancelled/);
+    await no('build-none', /no job/);
+    assert.strictEqual(w.started.length, 2);
+  });
+
+  await test('another session\'s job is refused without --anyone, and so is a time that is no longer one', async () => {
+    const w = world();
+    block(w);
+    w.at += 1000;
+    const { id, givesUp } = line.add(w.scratch, ['node', 'x.js'], { kind: 'build', wait: 10 }, { now: () => w.at, env: { CLAUDE_CODE_HOST_SESSION_ID: 'local_a', CLAUDE_CODE_MESSAGING_TOKEN: 'a secret' } });
+    assert.ok(!fs.readFileSync(line.file(w.scratch, id, 'json'), 'utf8').includes('a secret'));
+    const ask = (given, by) => line.longer(w.scratch, id, given, asks(w, by));
+    await assert.rejects(ask({ minutes: 5 }, 'local_b'), /another session, local_a/);
+    await assert.rejects(ask({ minutes: 5 }, undefined), /another session/, 'a prompt without a session is another too');
+    assert.strictEqual(w.job(id).givesUp, givesUp);
+    assert.ok((await ask({ minutes: 5 }, 'local_a')).taken);
+    assert.ok((await ask({ minutes: 5, anyone: true }, 'local_b')).taken);
+    assert.strictEqual(w.job(id).givesUp, givesUp + 10 * 60000);
+    const old = w.add({ wait: 10 }); // from before the owner was written down
+    assert.ok((await line.longer(w.scratch, old, { minutes: 5 }, asks(w, 'local_b'))).taken);
+    for (const given of [{}, { until: '25:00' }, { until: '8' }, { minutes: 0 }, { minutes: NaN }, { minutes: 5, until: '08:00' }]) await assert.rejects(ask(given, 'local_a'), /--until|--minutes/);
+    const sooner = new Date(w.at + 2 * 60000);
+    await assert.rejects(ask({ until: s.clockOf(sooner) }, 'local_a'), /waits until .* already/);
+    const until = new Date(w.at + 90 * 60000);
+    assert.ok((await ask({ until: s.clockOf(until) }, 'local_a')).taken);
+    assert.strictEqual(w.job(id).givesUp, until.setSeconds(0, 0));
+  });
+
+  await test('a time of day is the next one, tomorrow\'s if it has passed', () => {
+    const now = new Date(2026, 11, 24, 23, 10, 30).getTime();
+    assert.strictEqual(line.nextTime('x', '23:11', now), new Date(2026, 11, 24, 23, 11).getTime());
+    assert.strictEqual(line.nextTime('x', '08:30', now), new Date(2026, 11, 25, 8, 30).getTime());
+    assert.strictEqual(line.nextTime('x', '23:10', now), new Date(2026, 11, 25, 23, 10).getTime());
+  });
+
+  await test('an older runner is not taken at its word: the command says NOT YET, and the next runner takes it up', async () => {
+    const w = world();
+    block(w);
+    const a = w.add({ wait: 10 });
+    const { givesUp } = w.job(a);
+    fs.writeFileSync(line.file(w.scratch, 'runner', 'json'), JSON.stringify({ pid: 5, version: line.VERSION - 1, seen: Date.now() }));
+    const r = await line.longer(w.scratch, a, { minutes: 5 }, { ...asks(w), wake: () => 5 });
+    assert.deepStrictEqual([r.taken, /NOT YET/.test(r.said)], [false, true]);
+    assert.strictEqual(w.job(a).givesUp, givesUp);
+    w.pass();
+    assert.strictEqual(w.job(a).givesUp, givesUp + 5 * 60000);
+  });
+
+  await test('--not-after ends the wait in the line, a game or longer does not move it, and the command is told', async () => {
+    const w = world();
+    block(w);
+    const at = new Date(w.at + 20 * 60000);
+    const a = w.add({ wait: 60, notAfter: s.clockOf(at) });
+    const limit = at.setSeconds(0, 0);
+    assert.deepStrictEqual([w.job(a).givesUp, w.job(a).env[s.NOT_AFTER_ENV]], [limit, String(limit)]);
+    await assert.rejects(line.longer(w.scratch, a, { minutes: 5 }, asks(w)), /may not start after/);
+    const short = w.add({ wait: 5, notAfter: s.clockOf(at) });
+    assert.ok(w.job(short).givesUp < limit);
+    w.pass();
+    fs.writeFileSync(path.join(w.scratch, 'slots', 'game.json'), JSON.stringify({ pid: 4242, since: w.at, checked: w.at, name: 'x' }));
+    assert.ok(game.standing(w.scratch, { ...w.deps, claim: false }), 'the stand-in game is seen');
+    w.pass(10 * 60000);
+    assert.strictEqual(w.job(a).givesUp, limit);
+    w.pass(11 * 60000);
+    assert.strictEqual(w.job(a).end.exit, s.GAVE_UP);
+    const older = newScratch();
+    fs.writeFileSync(path.join(older, 'headless-slots.js'), `// ${s.LINE_ENV}`);
+    assert.strictEqual(line.wants(['node', path.join(older, 'suite.js')]).kind, 'build');
+    assert.throws(() => line.wants(['node', path.join(older, 'suite.js')], { notAfter: '08:00' }), /does not know --not-after/);
+  });
+
+  await test('--not-after holds for the command\'s own wait too, for a slot and for the whole computer, and only for its first', async () => {
+    for (const kind of ['build', 'whole']) {
+      const scratch = newScratch();
+      let t = START;
+      for (const slot of s.ALL_SLOTS) fs.writeFileSync(s.lockFile(scratch, slot), JSON.stringify({ slot, command: 'run', toolPid: 4001, reserveGb: 0, started: new Date(START).toISOString() }));
+      const procs = [process.pid, 4001].map((pid) => ({ pid, ppid: 1, name: 'node.exe', cmd: 'node C:/x/tools/headless-test.js run', cpu: 1 }));
+      const ends = [];
+      const ask = async (notAfter) => {
+        const env = { [s.LINE_ENV]: JSON.stringify({ kind, at: START, ticket: path.join(scratch, 'none'), claim: path.join(scratch, 'slots', 'claim') }), ...(notAfter ? { [s.NOT_AFTER_ENV]: String(notAfter) } : {}) };
+        const deps = { env, processes: () => procs, alive: (pid) => procs.some((p) => p.pid === pid), freemem: () => 25, totalmem: () => 31, log: () => {}, now: () => t, pollMs: 60000, quietMs: 0, manyRuns: true, commandLine: 'node tools/headless-test.js whole', sleep: async (ms) => {
+          const q = path.join(scratch, 'slots', 'queue');
+          ends.push(...fs.readdirSync(q).map((f) => JSON.parse(fs.readFileSync(path.join(q, f), 'utf8')).givesUp));
+          t += ms;
+        } };
+        const from = t;
+        const e = await (kind === 'whole' ? s.acquireAll({ scratch, wait: 60 }, { what: 'x' }, deps) : s.acquireSlot({ scratch, wait: 60 }, { kind, command: 'build', reserveGb: 1 }, deps)).then(() => null, (x) => x);
+        assert.ok(e && e.gaveUp, String(e));
+        return [(t - from) / 60000, e.message];
+      };
+      const [minutes, said] = await ask(START + 20 * 60000);
+      assert.strictEqual(minutes, 20, kind);
+      assert.match(said, /may not start after \d\d:\d\d \(--not-after\)\nGAVE UP: never ran, waited 20 min/);
+      assert.strictEqual(ends[0], new Date(START + 20 * 60000).toISOString(), 'its ticket says so');
+      assert.strictEqual((await ask(START + 20 * 60000))[0], 60, 'the place is used up: a later wait of the same job is an ordinary one');
+      fs.rmSync(path.join(scratch, 'slots', 'claim'));
+      assert.strictEqual((await ask(null))[0], 60, 'the control: without it, its own --wait counts');
+    }
+  });
+
   await test('what a command waits for, and what does not belong here', () => {
     const older = newScratch();
     fs.writeFileSync(path.join(older, 'headless-slots.js'), '// an older copy');
@@ -221,6 +399,18 @@ process.exit(Number(process.argv[2]));\n`);
     assert.match(b.out, new RegExp(`ran 0 ${at[1]} clean`));
     assert.strictEqual(cli('show', ids[0]).code, 3);
     assert.match(cli('list').out, new RegExp(`${ids[1]} +ended, exit 0`));
+    // One that waits behind a stand-in ticket is lengthened by the real runner, and the options are kept apart.
+    const ahead = path.join(scratch, 'slots', 'queue', `build-${String(START).padStart(15, '0')}-${process.pid}-abc.json`);
+    fs.writeFileSync(ahead, JSON.stringify({ toolPid: process.pid, slots: 3, needGb: 1 }));
+    const waits = /^(build-\w+) is in the line/.exec(cli('add', '--kind', 'build', '--wait', '5', '--', 'node', script, '0').out)[1];
+    const { givesUp } = line.jobs(scratch).find((j) => j.id === waits);
+    const longer = cli('longer', waits, '--minutes', '7');
+    assert.deepStrictEqual([longer.code, /keeps its place/.test(longer.out)], [0, true], longer.out);
+    assert.strictEqual(line.jobs(scratch).find((j) => j.id === waits).givesUp, givesUp + 7 * 60000);
+    assert.deepStrictEqual([cli('longer', ids[0], '--minutes', '7').code, cli('longer', waits).code, cli('cancel', waits, '--minutes', '7').code, cli('add', '--kind', 'build', '--anyone', '--', 'node', script, '0').code], [2, 2, 2, 2]);
+    assert.strictEqual(cli('cancel', waits).code, 0);
+    assert.strictEqual((await sh(waits)).code, 130);
+    fs.rmSync(ahead);
     assert.strictEqual((await sh('build-none')).code, 2);
     assert.deepStrictEqual(queue(scratch), []);
     const { pid } = line.runnerAt(scratch);

@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "tags": [
+    "cantrip:poison"
+  ],
+  "damage_types": [
+    "cantrip:poison"
+  ],
+  "stats": {
+    "damage": 3,
+    "radius": 2,
+    "duration": 80,
+    "pulse": 20
+  },
+  "recharge": "cantrip_test:heavy",
+  "cast": {
+    "piece": "cantrip:pool",
+    "gravity": 0.05,
+    "each_pulse": [
+      {
+        "piece": "cantrip:damage"
+      }
+    ]
+  }
+}

@@ -27,6 +27,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const jar = require('./jar.js');
+const { prismPath } = require('./prism-data.js');
 const { withBuildSlot } = require('./headless-slots.js');
 const { inSlot, rulesWatch, movedReason } = require('./build-in-slot.js');
 
@@ -133,8 +134,8 @@ function findJdk(given) {
       const m = /^JavaPath=(.+)$/m.exec(fs.readFileSync(cfg, 'utf8'));
       if (m) homes.push(m[1].trim().replace(/[\\/]bin[\\/]javaw?(\.exe)?$/i, ''));
     }
-    const prism = path.join(process.env.APPDATA || '', 'PrismLauncher', 'java');
-    if (process.env.APPDATA && fs.existsSync(prism)) for (const d of fs.readdirSync(prism)) homes.push(path.join(prism, d));
+    const prism = prismPath('java');
+    if (fs.existsSync(prism)) for (const d of fs.readdirSync(prism)) homes.push(path.join(prism, d));
   }
   const tried = [];
   for (const h of homes) {

@@ -5,6 +5,7 @@
   "parts": [
     "faetouched:pickaxe_head",
     "faetouched:axe_head",
+    "faetouched:wedge",
     "faetouched:hilt"
   ],
   "with": "minecraft:stick",

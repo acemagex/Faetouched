@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "says": "A warden and its hounds.",
+  "says": "A warden and its hounds.", "together": 24,
   "leads": "examplemod:warden",
   "members": {
     "examplemod:warden": {

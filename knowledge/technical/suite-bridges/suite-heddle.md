@@ -1,9 +1,9 @@
 ---
 title: "Heddle (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Heddle (0.27.0), linking its canonical standalone docs under suite/heddle/docs/."
+summary: "Faetouched pack integration notes for Heddle (0.30.0), linking its canonical standalone docs under suite/heddle/docs/."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-28
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/docs/index.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Heddle (Pack Integration)
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.27.0`, network version `"11"`) is the shared foundation library for the systems suite.
+Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.30.0`, network version `"11"`) is the shared foundation library for the systems suite.
 
 > **Canonical standalone technical docs:** [suite/heddle/docs/index.md](../../../suite/heddle/docs/index.md) ([README](../../../suite/heddle/README.md)).
 > **Historical Phase 0 contract & build diary:** [archive/apis/suite-heddle-legacy.md](../../archive/apis/suite-heddle-legacy.md) and [archive/suite-v1-mods/heddle.md](../../archive/suite-v1-mods/heddle.md).
@@ -30,7 +30,7 @@ Heddle (`heddle`, package `dev.acemagex.heddle`, version `0.27.0`, network versi
 
 ## Faetouched Pack Integration
 
-- **Script gas engine bridge:** Faetouched's KubeJS gas simulation registers as `faetouched:gases` via `HeddleEvents.medium` until Effluvia replaces it without changing callers ([gases.md](../../gameplay/gases/index.md)).
+- **Gas:** Effluvia answers Heddle's medium as `effluvia:gas` ([how](../../../suite/effluvia/docs/architecture.md#heddles-medium)); the pack's gases are in [Gases](../../gameplay/gases/index.md).
 - **Test switch & test world:** `/heddle test on|off` writes git-ignored `minecraft/local/heddle-test.json` for single-player inspection; headless verification runs use `--jvm-prop heddle.test=true` and cover modules `H1`–`H26`.
 - **Installed shader & mod interactions:**
   - **Iris & ImmediatelyFast:** Heddle flushes drawings on its own buffer source per render type and uses `SeenThrough.STATE` for see-through passes; `cue_draw = "shared"` (default, `"own"` fallback) keeps cues visible over chests and under water, and `drawing_darken = "tint"` provides a fallback for shader packs that alter block-crack rendering.

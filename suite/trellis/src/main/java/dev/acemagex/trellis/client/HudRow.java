@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 /**
  * What a gardener is told of their garden while they work, from its last view: two short lines. The first has the tier
  * (with its rounds where it has more than one), the mana, each charged mode's charges and the trowel's uses; the second
- * the seeds in hand, the one a click plants first and by name. The time left is not here: Stint shows it for every stint.
+ * the seeds in hand, the one two quick clicks plant first and by name. The time left is not here: Stint shows it for every stint.
  */
 record HudRow(List<Cell> tools, List<Cell> seeds) {
 
@@ -25,13 +25,13 @@ record HudRow(List<Cell> tools, List<Cell> seeds) {
     /**
      * One thing in a line. {@code icon}: its picture's name, {@code seed/...} for a species' seed. {@code full} of
      * {@code cap} pips lit and {@code spares} beside them; a cap of 0 has none. {@code text} beside it, empty for nothing.
-     * {@code chosen}: the mode in hand, or the seed the next click plants.
+     * {@code chosen}: the mode in hand, or the seed planted last, which two quick clicks plant again.
      */
     record Cell(String icon, int full, int cap, int spares, Component text, boolean chosen) {
     }
 
-    /** {@code gone}: ticks since the view came, which its charges have come nearer by. {@code mode}: the held tool's, or null. */
-    static HudRow of(final GardenView v, final long gone, final Mode mode) {
+    /** {@code gone}: ticks since the view came, which its charges have come nearer by. {@code mode}: the held tool's, or null. {@code last}: the species planted last, empty for none. */
+    static HudRow of(final GardenView v, final long gone, final Mode mode, final String last) {
         final List<Cell> tools = new ArrayList<>();
         tools.add(text("tier", v.rounds() > 1
                 ? Component.translatable("trellis.hud.tier_rounds", v.tier(), Math.min(v.bestRound(), v.rounds()), v.rounds())
@@ -51,10 +51,10 @@ record HudRow(List<Cell> tools, List<Cell> seeds) {
         for (final Seeds s : v.hand()) {
             if (s.count() > 0) kinds.merge(Map.entry(s.species(), s.bred()), s, (a, b) -> new Seeds(a.species(), a.bred(), b.round(), a.count() + b.count()));
         }
-        // the order a click plants in: bred seeds first, each kind as the hand has it
-        final List<Seeds> hand = kinds.values().stream().sorted(Comparator.comparing(s -> !s.bred())).toList();
+        // the one in the middle of the seed ring first, then bred seeds, each kind as the hand has it
+        final List<Seeds> hand = kinds.values().stream().sorted(Comparator.comparing((Seeds s) -> !again(s, last)).thenComparing(s -> !s.bred())).toList();
         for (final Seeds s : hand.subList(0, Math.min(MOST_SEEDS, hand.size()))) {
-            final boolean first = seeds.isEmpty();
+            final boolean first = again(s, last);
             final Component count = Component.literal(Integer.toString(s.count()));
             seeds.add(new Cell((s.bred() ? "bred/" : "seed/") + s.species(), 0, 0, 0,
                     first ? Component.translatable("trellis.hud.next", Names.species(s.species()), s.count()) : count, first));
@@ -62,6 +62,11 @@ record HudRow(List<Cell> tools, List<Cell> seeds) {
         final int more = hand.stream().skip(MOST_SEEDS).mapToInt(Seeds::count).sum();
         if (more > 0) seeds.add(text("more", Component.translatable("trellis.hud.more", more)));
         return new HudRow(List.copyOf(tools), List.copyOf(seeds));
+    }
+
+    /** A bred seed never lies in the middle (core.rules.Rings), so it is never the one named. */
+    private static boolean again(final Seeds s, final String last) {
+        return !s.bred() && s.species().equals(last);
     }
 
     /** Seconds until the next spent charge is back, a started one counted whole; nothing while none is on its way. */

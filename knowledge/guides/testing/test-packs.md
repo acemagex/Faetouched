@@ -3,7 +3,7 @@ title: Test Pack Tiers
 summary: Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - reference/testpack-tiers.json
   - tools/testpack-list.ps1
@@ -24,7 +24,7 @@ Launching the full modpack takes significant time. Most recipe, script, and mach
 
 ## Classification Rules
 
-The first matching tier wins (`light` → `test` → `full`): any block, item, fluid, or entity outranks "cosmetic".
+The first matching tier wins (`light` → `test` → `full`): any block, item, fluid, or entity outranks "cosmetic", and a mod that fits neither of the first two rows is `full`. The mods named under `light` and as overrides are closed lists: add one only on purpose, with its reason in the JSON file.
 
 | Tier | Inclusion Rules |
 |---|---|
@@ -35,7 +35,9 @@ The first matching tier wins (`light` → `test` → `full`): any block, item, f
 ### Dependency Propagation & Headless Keeps
 
 - **Hard dependencies propagate downward:** Any library or mod required by a `light` or `test` mod (`required_by` in `reference/mod-meta.json`) is promoted into the smallest tier that requires it, repeated to a fixed point. A need the mod does not declare is set by hand: `cloth_config` is in `test` for Immersive Portals.
+- **A jar given with `--extra-mod` counts too:** what it requires is put back into the run, also a mod that calls itself client-only, as Photon does.
 - **Headless `keep` list:** Mods kept across all headless tiers regardless of their manifest tier (e.g., `unium`) live in `keep` inside `tools/headless-test.json`. An explicit `--drop-mod <id>` still overrides `keep`.
+- **A suite jar of your own:** Give `--drop-mod <id>` with every `--extra-mod` of a suite mod that `reference/modlist.csv` lists: a jar of a name the pack holds is refused, and only after the run has waited for its slot (2026-12-23).
 
 ## Updating Drop Lists
 

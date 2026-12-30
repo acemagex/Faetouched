@@ -20,6 +20,17 @@ import java.util.regex.Pattern;
 public final class Checker {
     private static final List<String> TOP = List.of("format", "creature", "says", "body", "area", "comes_back", "start", "numbers", "facts", "memory", "anytime", "states");
     private static final List<String> STATE = List.of("says", "needs", "rest", "set", "while", "do", "start", "go", "ignores", "commits", "stays", "most", "then", "otherwise");
+    /** What a body file may say of how it goes, beside its box and its paces. */
+    private static final List<String> WAY = List.of("turn", "length", "drop", "jump", "wade", "dives", "precision", "search", "eager");
+    /** The moves among that, each with its numbers; the first of each must be there. */
+    private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "level", "carried", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks", "high", "level", "whole"));
+    /** Places it may look at for a way at the least and the most. */
+    private static final int MOST_LEAST = 100;
+    private static final int MOST_MOST = 100000;
+    /** Those of them that are a share. */
+    private static final List<String> WAY_SHARE = List.of("precision", "eager");
+    /** The numbers of a move that may be 0, but for the first of each. */
+    private static final List<String> MOVE_NONE = List.of("near", "up", "down", "run", "level", "carried", "whole", "ticks_a_block");
     private static final Pattern NAME = Pattern.compile("^[a-z][a-z0-9_]*$");
     private static final Pattern STATE_NAME = Pattern.compile("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$");
 
@@ -186,7 +197,8 @@ public final class Checker {
                     if (!ok) err(b0, "clips." + e.getKey() + ".marks." + m.getKey() + " must be a whole tick within the clip, 0 to " + ticks);
                     marks.put(m.getKey(), (int) Expr.num(m.getValue()));
                 }
-                tree.body.clips.put(e.getKey(), new Tree.Clip(ticks, marks));
+                if (c.get("carries") != null && !(c.get("carries") instanceof Double d && d >= 0)) err(b0, "clips." + e.getKey() + ".carries must be a number of blocks a tick, 0 or more");
+                tree.body.clips.put(e.getKey(), new Tree.Clip(ticks, marks, Expr.num(c.get("carries"))));
             }
             if (bo.get("steep") != null) {
                 final List<String> keys = List.of("rise", "within", "level", "ahead");
@@ -195,6 +207,48 @@ public final class Checker {
                 if (!whole) err(b0, "steep must have rise, within, level and ahead, each a number of blocks");
                 else tree.body.steep = keys.stream().mapToDouble(k -> (Double) s.get(k)).toArray();
             }
+            if (bo.get("front") != null) {
+                if (!(bo.get("front") instanceof List<?> l) || l.size() != 2 || !(l.get(0) instanceof Double from) || !(l.get(1) instanceof Double to) || from < 0 || to <= from) err(b0, "front must be [from, to] in blocks aside of its middle, the second the larger");
+                else tree.body.front = new double[] {from, to};
+            }
+            if (bo.get("way") != null) {
+                tree.body.way = new LinkedHashMap<>();
+                tree.body.moves = new LinkedHashMap<>();
+                if (!(bo.get("way") instanceof Json.Obj)) err(b0, "way must be an object: {} for a body as its box and its paces say");
+                for (final Map.Entry<String, Object> e : obj(bo.get("way")).entrySet()) {
+                    if (MOVES.containsKey(e.getKey())) {
+                        move(b0, e.getKey(), e.getValue());
+                        continue;
+                    }
+                    final boolean share = WAY_SHARE.contains(e.getKey());
+                    final boolean none = share || List.of("drop", "jump", "wade", "dives").contains(e.getKey()); // what it may do not at all
+                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), java.util.stream.Stream.concat(WAY.stream(), MOVES.keySet().stream().sorted()).toList()));
+                    else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way." + e.getKey() + " must be a number " + (share ? "from 0 to 1" : e.getKey().equals("dives") ? "of times, 0 or more" : none ? "of blocks, 0 or more" : "above 0"));
+                    else if (e.getKey().equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST + ": about two thousand cost a millisecond");
+                    else tree.body.way.put(e.getKey(), d);
+                }
+                if (tree.body.paces.values().stream().noneMatch(p -> p > 0)) err(b0, "way needs a pace above 0");
+            }
+        }
+
+        /** A move of its own way-finding: how far, how high and how long it is. */
+        private void move(final String b0, final String name, final Object value) {
+            final List<String> keys = MOVES.get(name);
+            final Map<String, Double> out = new LinkedHashMap<>();
+            if (!(value instanceof Json.Obj o) || !(o.get(keys.get(0)) instanceof Double)) {
+                err(b0, "way." + name + " must be an object with \"" + keys.get(0) + "\", a number of blocks");
+                return;
+            }
+            for (final Map.Entry<String, Object> e : o.entrySet()) {
+                final boolean none = MOVE_NONE.contains(e.getKey()) && !e.getKey().equals(keys.get(0));
+                if (!keys.contains(e.getKey())) err(b0, "way." + name + "." + e.getKey() + " is not known" + near(e.getKey(), keys));
+                else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none) err(b0, "way." + name + "." + e.getKey() + " must be a number " + (none ? "0 or above" : "above 0"));
+                else out.put(e.getKey(), d);
+            }
+            if (name.equals("leap") && out.containsKey("far") && out.getOrDefault("near", 1.0) + 1 > out.get("far")) err(b0, "way.leap.far must be at least a block more than way.leap.near, which is 1 where it is left out");
+            if (out.getOrDefault("whole", 0.0) >= 0.5) err(b0, "way.climb.whole must be less than 0.5: no height is farther than that from a whole number of blocks");
+            if (out.getOrDefault("carried", 0.0) > out.getOrDefault("near", 1.0)) err(b0, "way.leap.carried must be no more than way.leap.near, which is 1 where it is left out: a leap goes through the air first");
+            tree.body.moves.put(name, out);
         }
 
         // ---- the names a condition may use ----
@@ -365,6 +419,10 @@ public final class Checker {
         }
 
         void rule(final String where, final Object v) {
+            if (v instanceof List<?> several) {
+                for (int i = 0; i < several.size(); i++) rule(where + "[" + (i + 1) + "]", several.get(i));
+                return;
+            }
             final String type = v instanceof Json.Obj o ? String.valueOf(o.get("type")) : String.valueOf(v);
             if (voc.rules.contains(type) || voc.rules.contains(type.replaceFirst("^heddle:", ""))) return;
             if (!voc.rulesKnown) {
@@ -380,6 +438,15 @@ public final class Checker {
                 final Set<String> marks = tree.body.clips.get(clip).marks().keySet();
                 err(where, "the clip \"" + clip + "\" has no mark \"" + m + "\"" + (marks.isEmpty() ? ". It has none" : near(m, marks)));
             }
+        }
+
+        /** What waits from one mark to another is looked at first the tick after its clip began: before that it can do nothing. */
+        void window(final String where, final Json.Obj t, final Tree.Clip clip, final int from) {
+            final Integer at = clip.marks().get(String.valueOf(t.get("at")));
+            final Integer until = t.containsKey("until") ? clip.marks().get(String.valueOf(t.get("until"))) : at;
+            if (at == null || until == null) return;
+            if (until < at) err(where + ".until", "the mark \"" + t.get("until") + "\" comes before \"" + t.get("at") + "\", so it would never act");
+            else if (until <= from) err(where + ".at", "its last mark is where the clip begins, so it would never act: it acts from the tick after");
         }
 
         // ---- the area it never leaves, and how it comes back ----
@@ -497,8 +564,10 @@ public final class Checker {
                 if (s.containsKey("needs")) c.needs = node(read(n + ".needs", s.get("needs"), "yesno"));
                 final List<?> dos = s.get("do") instanceof List<?> x ? x : List.of();
                 String clip = null;
+                String from = null;
                 for (final Object t : dos) if (obj(t).get("clip") instanceof String cl) {
                     clip = cl;
+                    from = obj(t).get("from") instanceof String fr ? fr : null;
                     break;
                 }
                 for (int i = 0; i < dos.size(); i++) {
@@ -510,6 +579,8 @@ public final class Checker {
                         continue;
                     }
                     settings(at, t, obj(type.get("settings")), clip);
+                    final Tree.Clip plays = clip == null ? null : tree.body.clips.get(clip);
+                    if (plays != null && obj(type.get("settings")).containsKey("until")) window(at, t, plays, from == null ? 0 : plays.marks().getOrDefault(from, 0));
                     final Tree.TaskSpec k = new Tree.TaskSpec();
                     k.type = String.valueOf(t.get("type"));
                     k.settings = t;

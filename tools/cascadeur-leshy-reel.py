@@ -12,7 +12,7 @@ Usage inside Cascadeur on a fresh bare-skeleton `leshy_v2.cascadeur.glb` tab
 (`enter_rig_mode=False`) via MCP `run_python`:
 
     import sys, importlib
-    sys.path.insert(0, r"C:\\Users\\Ace\\AppData\\Roaming\\PrismLauncher\\instances\\Faetouched\\tools")
+    sys.path.insert(0, r"<repository>\\tools")
     reel = importlib.import_module("cascadeur-leshy-reel")
     importlib.reload(reel)
     res = reel.build_transition_reel(scene, view_scene)
@@ -27,8 +27,9 @@ import csc
 import pycsc
 
 
-MOBS_DIR = r"C:\Users\Ace\AppData\Roaming\PrismLauncher\instances\Faetouched\art\blockbench\mobs"
-TEXTURE_PATH = "C:/Users/Ace/AppData/Roaming/PrismLauncher/instances/Faetouched/minecraft/kubejs/assets/faetouched/textures/entity/leshy.png"
+_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MOBS_DIR = os.path.join(_REPO, "art", "blockbench", "mobs")
+TEXTURE_PATH = _REPO.replace(os.sep, "/") + "/minecraft/kubejs/assets/faetouched/textures/entity/leshy.png"
 
 TRANSITION_FRAMES = 12  # 8 Minecraft ticks @ 20 tps = 0.40 s = 12 frames @ 30 fps
 

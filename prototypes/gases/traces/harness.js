@@ -6,8 +6,8 @@ const path = require('path')
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
 const STUB = path.join(__dirname, '..', 'tests', 'sim-test5.js')
-const SERVER = path.join(ROOT, 'minecraft', 'kubejs', 'server_scripts', 'faetouched_gases.js')
-const STARTUP = path.join(ROOT, 'minecraft', 'kubejs', 'startup_scripts', 'faetouched_gases.js')
+const SERVER = path.join(ROOT, 'prototypes', 'gases', 'engine', 'server_scripts', 'faetouched_gases.js')
+const STARTUP = path.join(ROOT, 'prototypes', 'gases', 'engine', 'startup_scripts', 'faetouched_gases.js')
 const FIRST_TEST = '// ===== First-slice tests (steam), unchanged in substance ====='
 
 const stubParts = fs.readFileSync(STUB, 'utf8').split(FIRST_TEST)

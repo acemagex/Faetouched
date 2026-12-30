@@ -3,7 +3,7 @@ title: "Heddle Client: Block Cues, HUD Row & Settings"
 summary: "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/**
 depends_on:
@@ -94,7 +94,7 @@ static void registerClient(RegisterHeddleClientEvent e) {
 | `carving.xray_alpha` | 0.25 | Since 0.13.0: the x-ray guide's strength, 0.1 to 1; 0.5 is half see-through (the default before 0.16.1) |
 | `carving.guide_wireframe` | true | Since 0.16.1: whether the x-ray guide's own edges are outlined too |
 | `carving.guide_wireframe_edges` | near | Since 0.16.2: `all` edges, or `near` (the default since 0.17.0): only those on the side facing the player |
-| `effects.photon_colour` | true | With Photon installed: colour a Photon effect a mod asks for in a colour; false plays its vanilla particles |
+| `effects.photon_colour` | true | With Photon installed: colour a Photon effect a mod asks for in a colour; false plays its vanilla particles. No say over [spell files](spell-files.md) |
 | `effects.photon_beams` | true | With Photon installed: draw an effect between two points as a Photon beam; false draws a line of vanilla particles |
 | `carving.chip_outline` | cube | Since 0.13.0: a chip's outline: `cube` (one box round the chip's cube), `cells` (a box round every cell it takes) or `both` (the cube bright, its cells faint) |
 | `cue_draw` | shared | How cues are drawn (Drawing, above; since 0.7.2), and since 0.10.0 a scene's props and bodies too ([scenes.md](scenes-props-and-drawings.md); since 0.19.0 not its drawings, which are drawn at once whatever this says, except those that wait by [scenes.md](scenes-props-and-drawings.md)): `shared`, with the game's entities and block entities, so chests and mobs stay under a cue; `own`, at once, before them. Use `own` only if cues vanish under water or behind stained glass with a shader pack on: chests, other block entities and mobs then draw over a cue, even from behind the cued block. Any other word is corrected to `shared` |

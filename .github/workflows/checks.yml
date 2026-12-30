@@ -24,6 +24,8 @@ jobs:
           node-version: "24"
       - name: Verification tool unit tests
         run: node tools/test-verify-suite.js
+      - name: Which changes need no build of the mods
+        run: node tools/test-needs-build.js
       - name: The commit hook's secret scan and this one flag the same
         run: node tools/test-secret-scan-parity.js
       - name: The visualizer's packages, for its tests and the typings' compile check
@@ -37,20 +39,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the merge commit and its base, to see what the pull request changes
+      # A pull request of documents alone can't break a mod: every step below is left out, and this required check passes.
+      # Without a clear answer, and on main, all of them run.
+      - name: Does the change need a build?
+        id: what
+        if: github.event_name == 'pull_request'
+        run: node tools/needs-build.js >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v6
+        if: steps.what.outputs.build != 'false'
         with:
           distribution: temurin
           java-version: "21"
       - uses: actions/setup-node@v7
+        if: steps.what.outputs.build != 'false'
         with:
           node-version: "24"
       # Minecraft's own files (client and server jar, the decompiled game, assets) may not be given out, and anyone's
       # pull request can read this public repository's cache. So setup-gradle's cache, which holds the whole Gradle
       # home, is off: each run fetches the game from Mojang, and only Gradle itself and the libraries are cached.
       - uses: gradle/actions/setup-gradle@v6
+        if: steps.what.outputs.build != 'false'
         with:
           cache-disabled: true
       - name: Restore Gradle and the libraries
+        if: steps.what.outputs.build != 'false'
         id: libraries
         uses: actions/cache/restore@v6
         with:
@@ -61,16 +75,20 @@ jobs:
           key: gradle-libraries-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties', 'suite/gradle.properties', 'fixes/gradle.properties') }}
           restore-keys: gradle-libraries-${{ runner.os }}-
       - name: Build & test systems suite
+        if: steps.what.outputs.build != 'false'
         working-directory: suite
         run: |
           stamp="$(node ../tools/suite.js stamp)"
           ./gradlew build --no-daemon "-PsourceTree=$stamp"
       - name: Check the built suite jars against the rules
+        if: steps.what.outputs.build != 'false'
         run: node tools/suite.js check --no-build
       - name: Build & test Faetouched Fixes
+        if: steps.what.outputs.build != 'false'
         working-directory: fixes
         run: ./gradlew build --no-daemon # no chmod: gradlew is committed executable, and a clone needs it so
       - name: None of Minecraft's own files among the libraries
+        if: steps.what.outputs.build != 'false'
         run: |
           # A jar's list of names is not compressed, so grep finds them: the game's classes or source, its textures,
           # the server inside its bundle. grep answers 1 for "nothing found"; anything else, an error too, stops here.
@@ -81,7 +99,7 @@ jobs:
             exit 1
           fi
       - name: Save Gradle and the libraries (main only, once per set of build files)
-        if: github.ref == 'refs/heads/main' && steps.libraries.outputs.cache-hit != 'true'
+        if: steps.what.outputs.build != 'false' && github.ref == 'refs/heads/main' && steps.libraries.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: |

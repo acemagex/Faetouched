@@ -11,7 +11,8 @@ import net.minecraft.world.phys.Vec3;
  * A ring of choices that one player sees and picks from once.
  *
  * @param kind    what this fan is for, in its owner's namespace
- * @param about   the thing in the world it is about, such as a tile's middle: the ring opens on the way there
+ * @param about   the thing in the world it is about, such as the top of a tile. The ring opens around the crosshair; how far
+ *                away the thing is tells a quick second click on it from a turn to another choice, while the player walks
  * @param choices clockwise from the top; they keep this order
  * @param flat    drawn flat on the screen instead of in the world. Picking is the same
  */

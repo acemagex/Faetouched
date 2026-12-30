@@ -1,0 +1,6 @@
+{ "format": 2, "note": "2,000 sprites, to weigh against 2,000 of Photon's",
+  "layers": [
+    { "rate": 500, "life": 20, "shape": "ball", "radius": 1.5, "size": 0.2, "colour": "gem" },
+    { "rate": 500, "life": 20, "shape": "ball", "radius": 1.5, "size": 0.2, "colour": "gem" },
+    { "rate": 500, "life": 20, "shape": "ball", "radius": 1.5, "size": 0.2, "colour": "gem" },
+    { "rate": 500, "life": 20, "shape": "ball", "radius": 1.5, "size": 0.2, "colour": "gem" } ] }

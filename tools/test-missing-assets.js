@@ -335,6 +335,10 @@ test('what is new: nothing the log can not judge is set aside, and no explanatio
   assert.deepStrictEqual(ids(run().idle), ['a:gone']);
   assert.deepStrictEqual(run().more, []);
   assert.deepStrictEqual(ids(run({ newer: new Set(['b']) }).fresh), ['b:x']);
+  const by = (from) => ({ ...made('c'), by: from });
+  const changed = new Set(['assets/c/models/item/x.json']);
+  assert.deepStrictEqual(ids(run({ findings: [by('c:item/x')], changed }).fresh), ['c:x'], 'a file of ours that the game of that log had not read as it is');
+  assert.deepStrictEqual(ids(run({ findings: [by('c:item/y')], changed }).fresh), []);
   assert.deepStrictEqual(ids(run({ loaded: false }).fresh), ['a:x', 'b:x']);
   assert.deepStrictEqual(run({ known: [{ kind: 'name', id: 'a:*' }] }).more.map((k) => k.now), [2]);
   assert.deepStrictEqual(run({ known: [{ kind: 'name', id: 'a:*', n: 'any' }] }).more, []);

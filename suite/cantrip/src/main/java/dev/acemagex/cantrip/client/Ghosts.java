@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,20 +73,25 @@ final class Ghosts {
     }
 
     /** A press has let these bolts go. The first step is taken now, as the server takes its own. */
-    static void shoot(final LocalPlayer p, final int press, final SpellShape s, final ResourceLocation spell, final Vec3 eye, final Vec3 way, final int colour) {
+    static void shoot(final LocalPlayer p, final int press, final SpellShape s, final ResourceLocation spell, final Vec3 eye, final Vec3 way, final Shows.Hues hues) {
         if (!ClientConfig.BOLTS_AT_ONCE.get() || !(p.level() instanceof ClientLevel level)) return;
         final PartsValue parts = CantripItems.sentParts();
         for (int i = 0; i < s.count(); i++) {
             final SpellBolt b = SpellBolt.drawn(level, eye, SpellShape.fan(way, i, s.count(), s.spread()).scale(SpellShape.pace(s.speed())), s.falls(),
-                    Shows.bolt(spell, parts.look(spell), parts.cut(spell)), colour, spell);
-            b.setId(nextId--);
+                    Shows.bolt(spell, parts.look(spell), parts.cut(spell)), hues, spell);
             final Flight f = new Flight(new SpellBolt.Press(press, i), level, new BoltLead(eye, s.range()), b, s.pierce());
             FLIGHTS.add(f);
             f.tick(p);
             if (f.lead.state() != BoltLead.State.FLYING) continue;                          // it met something at arm's length
-            b.setOldPosAndRot();
-            level.addEntity(b);
+            add(level, b);
         }
+    }
+
+    /** Puts an entity of this client's alone into its level. */
+    static void add(final ClientLevel level, final Entity e) {
+        e.setId(nextId--);
+        e.setOldPosAndRot();
+        level.addEntity(e);
     }
 
     static void answered(final int press, final boolean cast) {

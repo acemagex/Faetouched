@@ -2,6 +2,7 @@ package dev.acemagex.heddle.effect;
 
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -40,6 +41,11 @@ public enum EffectMoment {
     public static Optional<EffectMoment> of(final String word) {
         for (final EffectMoment m : values()) if (m.word().equals(word)) return Optional.of(m);
         return Optional.empty();
+    }
+
+    /** Whether the fade follows a moment by itself, in a file that has these: once for a spell, so after its linger where it has one, and else after its impact. */
+    public static boolean fadesAfter(final Set<EffectMoment> has, final EffectMoment m) {
+        return has.contains(FADE) && m == (has.contains(LINGER) ? LINGER : IMPACT);
     }
 
     /** An effect ID taken apart: the file's own ID, and the moment its last part names. */

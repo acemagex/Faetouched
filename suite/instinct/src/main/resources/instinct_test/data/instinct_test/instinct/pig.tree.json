@@ -17,6 +17,23 @@
     },
     "empty": {
       "type": "area_empty"
+    },
+    "caller": {
+      "type": "caller"
+    },
+    "going": {
+      "type": "going"
+    },
+    "crossing": {
+      "type": "crossing"
+    },
+    "go": {
+      "type": "told",
+      "word": "go"
+    },
+    "strolls": {
+      "type": "told",
+      "word": "stroll"
     }
   },
   "states": {
@@ -28,8 +45,20 @@
       "stays": true,
       "go": [
         {
+          "to": "come",
+          "when": "has(caller)"
+        },
+        {
+          "to": "goes",
+          "when": "go and has(prey)"
+        },
+        {
           "to": "sees",
           "when": "has(prey)"
+        },
+        {
+          "to": "strolls",
+          "when": "strolls"
         },
         {
           "to": "alone",
@@ -45,6 +74,14 @@
       "stays": true,
       "go": [
         {
+          "to": "come",
+          "when": "has(caller)"
+        },
+        {
+          "to": "goes",
+          "when": "go and has(prey)"
+        },
+        {
           "to": "calm",
           "when": "not has(prey)"
         }
@@ -58,8 +95,121 @@
       "stays": true,
       "go": [
         {
+          "to": "come",
+          "when": "has(caller)"
+        },
+        {
+          "to": "strolls",
+          "when": "strolls"
+        },
+        {
           "to": "calm",
           "when": "empty < 40"
+        }
+      ]
+    },
+    "strolls": {
+      "says": "Strolls while it is told.",
+      "while": {
+        "pace": "walk"
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "wander",
+          "within": 2
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not strolls"
+        }
+      ]
+    },
+    "goes": {
+      "says": "Goes to whom it sees.",
+      "while": {
+        "pace": "walk",
+        "ways": [
+          "walk"
+        ]
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "prey"
+        }
+      ],
+      "go": [
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        },
+        {
+          "to": "calm",
+          "when": "not go or not has(prey) or going == 'arrived'"
+        }
+      ]
+    },
+    "come": {
+      "says": "Goes to whoever calls it.",
+      "while": {
+        "pace": "walk",
+        "ways": [
+          "walk",
+          "leap"
+        ]
+      },
+      "stays": true,
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller"
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller) or going == 'arrived'"
+        },
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        },
+        {
+          "to": "come.over",
+          "when": "crossing == 'leap'"
+        }
+      ],
+      "start": "come.walk"
+    },
+    "come.walk": {
+      "says": "Walks.",
+      "stays": true
+    },
+    "come.over": {
+      "says": "Crosses what it cannot walk.",
+      "commits": true,
+      "do": [
+        {
+          "type": "cross"
+        }
+      ],
+      "then": "come.walk",
+      "otherwise": "calm"
+    },
+    "stuck": {
+      "says": "Cannot get there.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller) and not go"
         }
       ]
     }

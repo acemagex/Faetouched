@@ -3,7 +3,8 @@
   "paces": {
     "still": 0,
     "walk": 0.08,
-    "run": 0.2
+    "run": 0.2,
+    "chase": 0.32
   },
   "boxes": {
     "upright": [
@@ -25,6 +26,14 @@
     "wave": {
       "ticks": 12,
       "marks": {}
+    },
+    "charge": {
+      "ticks": 20,
+      "marks": {
+        "butt": 6,
+        "butt_end": 10
+      },
+      "carries": 0.3
     }
   }
 }

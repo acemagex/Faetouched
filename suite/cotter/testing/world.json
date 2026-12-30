@@ -5,7 +5,7 @@
   { "id": "cotter-waits", "watches": ["cotter_pipe_ends.waits"], "cmd": "cotter test row waits", "waitFor": "\\[cotter-test\\] waits ok", "failOn": "\\[cotter-test\\] waits FAIL", "timeoutMin": 2 },
   { "id": "cotter-grades", "watches": ["cotter/grades-stay-apart"], "cmd": "cotter test row grades", "waitFor": "\\[cotter-test\\] grades ok", "failOn": "\\[cotter-test\\] grades FAIL", "timeoutMin": 2 },
   { "id": "cotter-saved", "watches": ["cotter/saved-with-the-world"], "cmd": "cotter test row saved", "waitFor": "\\[cotter-test\\] saved ok", "failOn": "\\[cotter-test\\] saved FAIL", "timeoutMin": 2 },
-  { "id": "cotter-heddle", "watches": ["cotter/given-to-heddle"], "cmd": "cotter test row heddle", "waitFor": "\\[cotter-test\\] heddle ok", "failOn": "\\[cotter-test\\] heddle FAIL", "timeoutMin": 2 },
+  { "id": "cotter-engine", "watches": ["cotter/never-the-gas-engine"], "cmd": "cotter test row engine", "waitFor": "\\[cotter-test\\] engine ok", "failOn": "\\[cotter-test\\] engine FAIL", "timeoutMin": 2 },
   { "id": "cotter-washed", "watches": ["cotter/whole-stacks-post"], "cmd": "cotter test row washed", "waitFor": "\\[cotter-test\\] washed ok", "failOn": "\\[cotter-test\\] washed FAIL", "timeoutMin": 2 },
   { "id": "cotter-furnace", "watches": ["cotter/machines-have-their-own-id"], "cmd": "cotter test row furnace", "waitFor": "\\[cotter-test\\] furnace ok", "failOn": "\\[cotter-test\\] furnace FAIL", "timeoutMin": 2 },
   { "id": "cotter-threw", "watches": ["cotter/a-listener-may-throw"], "cmd": "cotter test row threw", "waitFor": "\\[cotter-test\\] threw ok", "failOn": "\\[cotter-test\\] threw FAIL", "timeoutMin": 2 },

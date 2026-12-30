@@ -108,7 +108,7 @@ public final class StickBlock extends BaseEntityBlock {
     }
 
     private static Optional<InteractionHand> carrying(final Player player) {
-        for (final InteractionHand hand : InteractionHand.values()) if (player.getItemInHand(hand).is(NockItems.ROUGH_BOW)) return Optional.of(hand);
+        for (final InteractionHand hand : InteractionHand.values()) if (StickEntity.takes(player.getItemInHand(hand))) return Optional.of(hand);
         return Optional.empty();
     }
 

@@ -3,7 +3,7 @@ title: Mod Scout
 summary: Automated Modrinth 1.21.1 NeoForge mod discovery (tools/mod-scout.js), v3.1 scoring weights, verdict rules, digest publishing, and scheduled runs.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - tools/mod-scout.js
   - tools/mod-scout.json
@@ -39,6 +39,14 @@ A mod qualifies only if it is:
 8. **Developer tools count:** Pack-authoring and debugging utilities are valid Consider candidates even if players never touch them.
 9. **QoL mods get verdicts:** Always name the installed mod(s) they overlap or interact with.
 10. **AI disclosure is a neutral tag:** Never penalize or reject on disclosure alone.
+
+### Tried, and Why They Left
+
+- **Every Compat, Stone Zone, Chipped:** launch time and clutter in EMI; the pack has enough building blocks without every variant of each (the author, 2026-11-18). A launch took about half as long without them.
+- **Crafting Recipes For Create:** none of its recipes loaded, since it uses a folder the game no longer reads.
+- **StructureOverlapless:** repeats Structurify, and forgets every structure at each save (the author, 2026-11-26).
+- **Yukami Backpack Tab:** crashed beside Sophisticated Backpacks (the likely cause, not confirmed).
+- **Zombies Break & Build:** by default every walking monster digs through player bases. Why it left isn't written down.
 
 ## Commands & Local State
 

@@ -15,8 +15,9 @@ Every command the pack has built for itself: the systems suite (Heddle, Qualia, 
 | Lode test switch | `-Dlode.test=true` (Java argument only). | `/lode test ...` and the test ores |
 | Cantrip test switch | `-Dcantrip.test=true` (Java argument only). | `/cantrip test row`, the test staff and the test slice |
 | Trellis test switch | `-Dtrellis.test=true` (Java argument only). | `/trellis test ...`, used by the headless tests |
-| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the seven test tools and the test bench |
+| Haft and Helm test switch | `-Dhaftandhelm.test=true` (Java argument only). | `/haftandhelm test ...`, the nine test tools, three test garments and the test bench |
 | Effluvia test switch | `-Deffluvia.test=true` (Java argument only). | `/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests |
+| Cotter test switch | `-Dcotter.test=true` (Java argument only). | `/cotter test row` and its test data, in which milk is a gas |
 | Instinct test switch | `-Dinstinct.test=true` (Java argument only). | `/instinct test ...` and the minds of its three test creatures (husk, cow, villager) |
 | Far-trees probe switch | `-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only). | `/fttrees parity ...`, used by the headless far-trees test |
 
@@ -194,8 +195,17 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct log <creature>` | Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it. | op 2 |
 | `/instinct tell <creature> <word> [true\|false]` | Tells a creature a word its file listens for, or takes it back. | op 2 |
 | `/instinct call <creature> [true\|false]` | You are its caller, for a file that comes when called; or nobody is. | op 2 |
-| `/instinct cost` | What all minds took of the server's time in the last ten seconds. | op 2 |
-| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|cost` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+| `/instinct groups <true\|false>` | Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs. | op 2 |
+| `/instinct rise <creature>` | It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only out of solid blocks. Example: `/instinct rise @n[type=faetouched:hound]` | op 2 |
+| `/instinct show` | The debug view: which layers are on, and how many creatures are pinned. F7 pins the creature you look at, and F8 stops to look back at the last 30 seconds. Page: suite/instinct/docs/debug-view.md. | op 2 |
+| `/instinct show mind\|choices\|senses\|pack\|route\|search\|ground` | Switches a layer of the debug view on or off, for you alone; your own game remembers it. | op 2 |
+| `/instinct show near` | A short label over every creature with a mind near you, on or off. | op 2 |
+| `/instinct show off` | Lets go of every pinned creature and takes the labels away. | op 2 |
+| `/instinct show pin <creature>` | Pins a creature for the debug view, or lets go of it, as F7 does. | op 2 |
+| `/instinct show cost` | What looking on took of the server's ticks, how much was sent, and what drawing it and keeping the last 30 seconds take of your own game. | op 2 |
+| `/instinct cost` | What all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it. | op 2 |
+| `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost\|way-blocks\|way-kept\|way-edge\|way-crowd` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
+| `/instinct test way-cost` | Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md. | test switch: instinct, op 2 |
 
 ## Check Stint and Lode
 
@@ -223,15 +233,18 @@ What wears tools made of parts, and how worn the held one is. Full page: suite/h
 
 | Command | What it does | Needs |
 |---|---|---|
-| `/haftandhelm list` | The parts, tools, mends and causes loaded, and each refused file with its reason. | anyone |
-| `/haftandhelm held` | Each part of the held tool, its state, its wear, the metal it has lost and its marks. | anyone |
+| `/haftandhelm list` | The parts, tools, pieces, traits, builds, mends and causes loaded, and each refused file with its reason. | anyone |
+| `/haftandhelm held` | Each part of the held tool or garment, its state, its wear, the metal it has lost and its marks, and the pieces it is made of with their traits. | anyone |
 | `/haftandhelm wear <part> <amount>` | Wears that part of the held tool; below 0 mends it. | op 2 |
 | `/haftandhelm kit` | Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them. | op 2 |
+| `/haftandhelm kit pieces` | Gives what the test tools are put together from, a mending bench, and what takes them apart. | op 2 |
+| `/haftandhelm kit armour` | Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with. | op 2 |
+| `/haftandhelm kit cloth` | Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with. | op 2 |
 | `/haftandhelm test <row>` | Runs one of the server rows with a test tool and prints whether it held. | test switch: haftandhelm, op 2 |
 
 ## Check Effluvia
 
-The Java gas engine being built beside the live one. Its test commands need its test switch.
+The mod that runs the pack's gases. Its test commands need its test switch.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -277,6 +290,7 @@ The tillering stick with ready-made bows, a longbow to shoot, and arrows put tog
 |---|---|---|
 | `/nock setup` | A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack. | op 2 |
 | `/nock setup tillered` | A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack. | op 2 |
+| `/nock setup unstrung` | A tillering stick two blocks ahead with an unstrung longbow on it, and three bowstrings, arrows and a longbow with one shot left in your pack. A string gives way in survival mode only. | op 2 |
 | `/nock setup stave` | Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode. | op 2 |
 | `/nock setup arrows` | A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack. | op 2 |
 | `/nock bow` | A rough bow in your pack. | op 2 |
@@ -295,6 +309,33 @@ Read how a Dynamic Trees tree leans, and fell it. Look at any part of the tree.
 | `/pollard tree [<x> <y> <z>]` | The tree there: its species, foot, thickness, straight height, and how far and which way it leans. | op 2 |
 | `/pollard fell lean\|away\|north\|east\|south\|west [<x> <y> <z>]` | Fells the tree the way it leans, away from you, or to one side. The branches it falls on break into sticks. Example: `/pollard fell lean` | op 2 |
 
+## Dwindle: truly small
+
+Become a sixteenth as large and big again, and change how a small body moves while you walk about. Every number changed is kept in config/dwindle-server.toml.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/dwindle [<players>]` | Makes you, or them, small: a sixteenth, unless the number `size` says otherwise. | op 2 |
+| `/dwindle grow [<players>]` | Big again. With no room where you are, you come out where there was some. | op 2 |
+| `/dwindle size <players> <size>` | A size of their own, from 0.0625 to 1. Example: `/dwindle size @s 0.125` | op 2 |
+| `/dwindle pace stately\|brisk\|quick` | Walking, sprinting, jumping and falling together. `stately` is true proportion, `brisk` is as shipped. Example: `/dwindle pace stately` | op 2 |
+| `/dwindle try` | Lists every number: as it is, as shipped, and what is allowed. | op 2 |
+| `/dwindle try <number> <value>\|back` | Changes a number for everybody at once, or sets it back as shipped. Example: `/dwindle try walk 0.18` | op 2 |
+| `/dwindle try stay_tiny_after_death true\|false\|back` | Whether who dies small wakes small. As shipped they wake big. | op 2 |
+| `/dwindle try all back` | Every number as shipped. | op 2 |
+| `/dwindle look [<player>]` | What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size. | op 2 |
+| `/dwindle test row <name>` | Runs one of Dwindle's server test rows. | test switch: heddle, op 2 |
+
+## Make a spell's effect
+
+Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `/gobo` | Opens the spell editor, or brings it back as it was when you minimised it. | client, anyone |
+| `/gobo new <spell>` | A new spell with its six moments ready, written when you save it. Example: `/gobo new mypack:sparks` | client, anyone |
+| `/gobo open <spell>` | Opens a spell file, by the ID that a cast names it by. Example: `/gobo open mypack:sparks` | client, anyone |
+
 ## Check how creatures stand
 
 Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).
@@ -308,7 +349,7 @@ Tendon, which fits creatures' legs to the ground and folds their arms out of the
 
 ## Find out why the game stuttered
 
-Snag, the hitch recorder. It isn't in the game yet.
+Snag, the hitch recorder.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -324,10 +365,6 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 |---|---|---|
 | `/flywheel_helpers` | Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority. | client, anyone |
 | `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land. Example: `/flywheel_helpers flywheel` | client, anyone |
-| `/gas <layers> [<gas>]` | Places a gas cloud of that many layers (steam when no gas is named) at your feet. Example: `/gas 8 steam` | op 2 |
-| `/gas debug [<section>]` | Prints the gas engine's state, a section at a time. | op 2 |
-| `/gas debug gas\|rule [<key>]` | Focuses the debug print on one gas or one rule. | op 2 |
-| `/gas debug clear [force]` | Clears the gas test rig recorded in this dimension. | op 2 |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
 | `/vein ear [<size>]` | Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe. Example: `/vein ear` | op 2 |
 | `/vein ear tin [<size>]` | Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow. Example: `/vein ear tin` | op 2 |
@@ -336,9 +373,12 @@ Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
 | `/leshy walk\|jog\|sprint` | The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground. | op 2 |
 | `/leshy jump` | The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not. | op 2 |
 | `/leshy gore\|grab\|miss` | Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held. | op 2 |
+| `/leshy course [off]` | Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away. | op 2 |
 | `/leshy auto` | It does as it likes again: hunts, comes to whom it was called by, or strolls. | op 2 |
+| `/leshy alone` | The nearest Leshy calls no hounds as it begins to hunt, until auto. | op 2 |
 | `/leshy info` | Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
-| `/leshy remove` | Removes every Leshy within 64 blocks. | op 2 |
+| `/leshy hounds [count]` | Puts three placeholder hounds beside the nearest Leshy, or up to eight. | op 2 |
+| `/leshy remove` | Removes every Leshy within 64 blocks, and every hound. | op 2 |
 | `/fttrees` | Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on. | op 2 |
 | `/structuredev save\|list <structure>` | Saves a Structure Dev structure's pieces to disk, or lists them. | op 2 |
 | `/testworld start [<tests>]` | Runs the test world's tests (`all`, one id, or several joined by commas). | op 2 |
@@ -378,16 +418,20 @@ The author never types these; the test scripts do.
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
+| `/trough build\|row` | For the server row of Fixes' liquid reactions (the test mod only): writes lava and water across four chunks with nothing reacted, or says what each block of it is now. | op 2 |
+| `/trough await made\|unmade <chunk>` | Holds a command list until a chunk of that trough is made, or is not. | op 2 |
+| `/trough await reacted` | Holds a command list until no lava is left in that trough. | op 2 |
 | `/fttrees parity <label> <biome> <x> <z> [inner]` | The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json. | test switch: fttrees, op 2 |
 | `/anneal test row <name>` | Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players. | test switch: heddle, op 2 |
 | `/nock test row <name>` | Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players. | test switch: heddle, op 2 |
 | `/handandhearth test row <name>` | Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface, a vessel and a site. | test switch: heddle, op 2 |
 | `/nock test stand <part> <pixels>` | Puts one part (head, wood or feathers) of the arrow you are making that far off and the others true, for pictures and tests. | test switch: heddle, op 2 |
 | `/pollard test row <name>` | Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted. | test switch: heddle, op 2 |
-| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: heddle, op 2 |
+| `/cotter test row <name>` | Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly. | test switch: cotter, op 2 |
 | `/trellis test begin <from> <to> <species>` | Begins a test plot. | test switch: trellis, op 2 |
 | `/trellis test row <name>` | Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players. | test switch: trellis, op 2 |
-| `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists. | test switch: trellis, op 2 |
+| `/trellis test garden <from> <to> <species>` | Begins a real garden for the player who types it, with four seeds from their inventory and no sockets. | test switch: trellis, op 2 |
+| `/trellisc ring` | Plays the garden's rings of choices with a scripted player in a garden of its own, high above you, and takes pictures. Single player only; it empties your inventory. | client, test switch: trellis, anyone |
 | `/trellis test stake\|act\|plant\|buy\|hit\|tick\|view\|expire\|restart\|end\|seeds\|pest\|put\|lure\|probe\|watch ...` | The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value. | test switch: trellis, op 2 |
 
 ## In a terminal: sharing the computer, checking the pages
@@ -402,7 +446,8 @@ Typed in PowerShell in the project folder, not in the game. Test servers and bui
 | `node tools/headless-test.js slots` | Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory. |
 | `node tools/headless-test.js slots --other-games <off\|gentle\|still>` | Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still). |
 | `node tools/headless-test.js whole --what "<why>" --minutes <n> [-- <command>]` | Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears. |
-| `node tools/line.js add [--what "<text>"] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. |
+| `node tools/line.js add [--what "<text>"] [--not-after <HH:MM>] -- <command>` | Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. --not-after: it never begins later than that. |
+| `node tools/line.js longer <job> --until <HH:MM>\|--minutes <n> [--anyone]` | Lets a job that still waits in the lean line give up later; it keeps its place. Another session's job only with --anyone. |
 | `node tools/line.js list\|show <job>\|cancel <job>` | Shows the jobs of the lean line, how one ended with its last lines and exit code, or takes one back. |
 | `sh tools/line-wait.sh <job> [<job>...]` | Sleeps until the first of these jobs has ended, then says so and ends with its exit code: run it in the background to be woken. |
 | `node tools/headless-test.js series --what "<why>" --minutes <n> -- <command>` | Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once. |

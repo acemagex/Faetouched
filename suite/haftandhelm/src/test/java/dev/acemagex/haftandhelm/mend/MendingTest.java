@@ -39,10 +39,12 @@ class MendingTest {
     /** The parts' numbers multiply, and one part that is of no use makes the whole tool so. */
     @Test
     void symptomsAddUp() {
-        assertEquals(new Symptoms.Whole(1, 1, true), Symptoms.of(PICK, wear(9, 4)));
-        assertEquals(new Symptoms.Whole(0.4, 1, true), Symptoms.of(PICK, wear(10, 5)));
-        assertEquals(new Symptoms.Whole(0.25, 0.5, true), Symptoms.of(PICK, wear(20, 5)));
+        assertEquals(new Symptoms.Whole(1, 1, 1, true), Symptoms.of(PICK, wear(9, 4)));
+        assertEquals(new Symptoms.Whole(0.4, 1, 1, true), Symptoms.of(PICK, wear(10, 5)));
+        assertEquals(new Symptoms.Whole(0.25, 0.5, 1, true), Symptoms.of(PICK, wear(20, 5)));
         assertEquals(false, Symptoms.of(PICK, wear(0, 8)).works());
+        assertEquals(0.5, new Symptoms.Whole(1, 1, 0.5, true).guards());
+        assertEquals(0, new Symptoms.Whole(1, 1, 0.5, false).guards());
     }
 
     @Test

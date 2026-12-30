@@ -5,6 +5,7 @@ import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.data.Nature;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Combatant;
+import dev.acemagex.heddle.api.SmallBodies;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.registries.Registries;
@@ -72,6 +73,16 @@ record LivingCombatant(LivingEntity entity, World world) implements Combatant {
         return entity.position();
     }
 
+    @Override
+    public boolean groundWithin(final double under) {
+        return Aim.groundWithin(entity, under);
+    }
+
+    @Override
+    public Vec3 middle() {
+        return Aim.middle(entity);
+    }
+
     /**
      * The game's own hurt: the element's damage type, the caster as the cause, nothing as what struck [contract 2.4 step 7].
      * Where a creature refuses it as a whole and the hit met a part of it, the part is tried: some answer only for their
@@ -100,6 +111,16 @@ record LivingCombatant(LivingEntity entity, World world) implements Combatant {
      *  its own place (an area's centre). */
     private Vec3 from(final Entity caster, final Vec3 impact) {
         return caster != null && entity.getBoundingBox().inflate(1).contains(impact) ? caster.getEyePosition() : impact;
+    }
+
+    @Override
+    public boolean tiny() {
+        return SmallBodies.tiny(entity);
+    }
+
+    @Override
+    public void brushed(final UUID by, final Vec3 impact) {
+        if (world.level.getEntity(by) instanceof Player p) SmallBodies.brush(p, entity, from(p, impact));
     }
 
     /** As the game pushes: away from a point on the flat, less a creature's resistance to it; a strength below 0 pulls. */

@@ -21,9 +21,9 @@ dependencies {
 
 // What the live script engine did under fixed seeds, for the engine's tests to replay (prototypes/gases/traces/README.md).
 def gasTraces = rootProject.file('../prototypes/gases/traces/data')
-// The pack's gas files, which the tests hold against the tables those traces ran with. Where they are missing the build goes
-// on, and only the test that reads them fails.
-def gasPack = (rootProject.file('../minecraft/kubejs/data').listFiles() ?: []).collect { new File(it, 'effluvia') }.find { it.directory }
+// A copy of the pack's gas files from the time of those traces, which the tests hold against the tables they ran with. Where it
+// is missing the build goes on, and only the test that reads it fails.
+def gasPack = (new File(gasTraces, 'pack').listFiles() ?: []).collect { new File(it, 'effluvia') }.find { it.directory }
 
 test {
     useJUnitPlatform()

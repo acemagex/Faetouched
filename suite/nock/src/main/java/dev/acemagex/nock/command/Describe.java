@@ -1,5 +1,6 @@
 package dev.acemagex.nock.command;
 
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Figures;
@@ -32,7 +33,7 @@ public final class Describe {
                 .min(Comparator.comparingDouble(s -> s.getBlockPos().distToCenterSqr(player.position())));
         if (stick.isPresent()) return Component.literal(side + ": " + stick(stick.get()));
         final ItemStack hand = player.getMainHandItem();
-        return Optional.ofNullable(hand.get(NockItems.BOW.get())).map(Describe::bow).or(() -> Optional.ofNullable(hand.get(NockItems.SHOT.get())).map(Describe::shot))
+        return Optional.ofNullable(hand.get(NockItems.BOW.get())).map(Describe::bow).or(() -> longbow(hand))
                 .map(b -> Component.literal(side + ": " + b)).orElseGet(() -> Component.translatable("nock.command.nothing"));
     }
 
@@ -44,12 +45,16 @@ public final class Describe {
     public static String stick(final StickEntity stick) {
         final String pull = stick.pull().map(p -> pull(p, stick.getLevel().getGameTime())).orElse("")
                 + stick.stringing().map(s -> String.format(Locale.ROOT, ", bent %.2f of the way to its string", s.way(stick.getLevel().getGameTime(), Figures.PLACEHOLDER))).orElse("");
-        return stick.bow().map(Describe::bow).orElseGet(() -> stick.held().isEmpty() ? "an empty stick" : stick.held().toString()) + pull;
+        return (stick.finished() ? longbow(stick.held()) : stick.bow().map(Describe::bow)).orElseGet(() -> stick.held().isEmpty() ? "an empty stick" : stick.held().toString()) + pull;
     }
 
     private static String pull(final Pull p, final long now) {
         final Figures f = Figures.PLACEHOLDER;
         return String.format(Locale.ROOT, ", drawn to %.2f (%s; creaks in %d ticks, cracks in %d, full in %d)", p.draw(now, f), p.wood(now, f), p.creaks(f) - now, p.cracks(f) - now, p.full(f) - now);
+    }
+
+    private static Optional<String> longbow(final ItemStack bow) {
+        return Optional.ofNullable(bow.get(NockItems.SHOT.get())).map(s -> shot(s) + (LongbowItem.unstrung(bow) ? ", without a string" : ""));
     }
 
     private static String shot(final Shot s) {

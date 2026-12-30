@@ -66,14 +66,14 @@ depends_on:
 | `making` | A chunk still being made is blocked, and so is one beside it, and nothing waits for them |
 | `data` | A reload reads the test files again, and each wrong one is left out for the right reasons; read as a client reads them, they say the same, and a gas with another mod's cloud is not shown |
 | `cost <block>`, `tablecost` | Times only; they judge nothing |
-| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, KubeJS's included, without gas and with what the command puts at 36 spots of a glass box. Compare the means: a gas rests every other tick, so the middle tick can be a quiet one. The quarters show how fast a cloud comes to rest. On the pack's server `testing/pack-times.json` times the live script's steam and a test gas in turn, three times each: `node tools/headless-test.js run --mods <the pack's mods folder> --extra-mod <effluvia jar> --jvm-prop effluvia.test=true --commands suite/effluvia/testing/pack-times.json` (`--mods` in a worktree, which has none). The two gases differ in pace and rules, so it compares sizes, not percent |
+| `ticktime <ticks> <command>` | Time only: all listeners of a server tick together, KubeJS's included, without gas and with what the command puts at 36 spots of a glass box. Compare the means: a gas rests every other tick, so the middle tick can be a quiet one. The quarters show how fast a cloud comes to rest |
 | `save`, `reload` | A queue changed after the last save comes back from an unloaded chunk, whose cloud, due meanwhile, moves at once; and through a restart. Both clouds keep their value |
 
 A run with C2ME always fails two of the server's own checks: its client mixins ask for client classes on a server, and it lists its nested mods. `suite-rows.js` says so and judges the run by its rows.
 
 `save` does not write a table while C2ME's worker is saving that chunk, so it is no proof of thread safety. The rules in [Architecture](architecture.md) are what keeps that safe.
 
-**No row or trace shows** a crop in light under 9, a real thunderstorm, the cold and warm biomes. Nor does one show a player's client (the collector's screen, clicks as a client sends them, the line above the hotbar), a mask in a Curios slot, Jade's lines and EMI's pages on screen, or gas in the pack.
+**No row or trace shows** a crop in light under 9 or a cold biome. A thunderstorm and a warm biome are shown only [in the pack](#in-the-pack). Nor does one show a player's client (the collector's screen, clicks as a client sends them, the line above the hotbar), a mask in a Curios slot, Jade's lines or EMI's pages on screen.
 
 ## The Test Rig
 
@@ -93,16 +93,12 @@ A run with C2ME always fails two of the server's own checks: its client mixins a
 - One build fills at most 65,536 cells, all of them loaded; a bigger one is refused, with its size.
 - A dimension holds one rig, and the next build takes the last away. One whose first corner is broken is left as it is, and the answer says where.
 - A reaction whose partner is a tag needs a `rig` in [its file](data-formats.md#reaction). One that needs an ultrawarm dimension has no chamber. The answer names each that is left out.
-- Only gases Effluvia runs are shown, so beside a script that runs its own clouds the rig is empty. The commands are `/effluvia`'s for the same reason: `/gas` belongs to that script.
+- Only gases Effluvia runs are shown.
 
 ## In the Pack
 
-A cloud saved from the live KubeJS block loads unchanged when `EffluviaApi.cloud` registers the same id, so one startup flag can choose who registers the clouds.
-
-`E1` compares two placeholder clouds, registered by `minecraft/kubejs/startup_scripts/faetouched_effluvia.js`, with the live steam and bog miasma clouds. It needs the jar and the gate file `minecraft/local/effluvia.json`, and says "skipped" without them. The folder `testing/gate/` puts that file on a test server alone, so nothing is left behind in the pack: `node tools/headless-test.js run --test-world E1 --overlay suite/effluvia/testing/gate --extra-mod <effluvia jar>`. A worktree has no jars of its own, so there add `--mods <the pack's mods folder>`.
-
-**With the gate open Effluvia answers for Heddle's medium**, since a cloud block of its own exists. It runs no gas yet, so it refuses every emission, and the live script's engine is not asked: `H2` fails, and a machine that emits keeps its gas. Take a gate file placed in the pack away afterwards.
+The pack's startup script registers its clouds, collector and filters. Test E1 of the pack's test world asks on the full pack whether every cloud and the collector are Effluvia's, and whether Effluvia runs every gas. Test E2 works the vent, an open pipe end, two fans and a nozzle, each where the gas would not get by itself. Test E3 opens a chamber of the rig for each reaction and waits for what it makes or uses up; it cannot tell `cooling` from `slow_cooling`: `node tools/headless-test.js run --test-world E1,E2,E3 --extra-mod suite/effluvia/build/libs/<jar>`, with `--mods <the main folder's mods>` in a worktree, which has none. A cloud that the script engine saved loads unchanged, since its id and state are the same.
 
 ## Only a Person Can Judge
 
-How clouds look, with and without shaders. With the jar and the gate file in place, put `/setblock ~ ~ ~ <cloud>[layers=3]` beside the same live cloud. The Java cloud draws no face between two equal cells, so a large cloud should look clearer inside than a live one.
+How clouds look, with and without shaders. Put `/setblock ~ ~ ~ <cloud>[layers=3]` and a larger body beside it. Then step into it: the view takes the gas's colour, stronger with more layers, and the edge should not flash.

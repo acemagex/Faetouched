@@ -84,18 +84,75 @@ test("its tree's body file says the paces, clips and boxes that are drawn", () =
   for (const p of ['walk', 'jog', 'sprint']) assert.strictEqual(body.paces[p], gait.paces[p].blocksPerTick, p);
   for (const [n, c] of Object.entries(body.clips)) {
     assert.ok(gait.moves[n], `the gait file has no move ${n}`);
-    assert.strictEqual(c.ticks, Math.ceil(gait.moves[n].ticks), n);
+    const blend = { gore: 2, grab: 3, grab_miss: 3, throw: 3 }[n] || 0; // what leshyShowSteps blends it in for, where its marks must be right
+    assert.strictEqual(c.ticks, Math.ceil(gait.moves[n].ticks) + blend, n);
+    for (const [m, at] of Object.entries(c.marks)) assert.strictEqual(at, Math.ceil(gait.moves[n].marks[m]) + blend, `${n}.${m}`);
   }
+  assert.strictEqual(body.clips.gore.carries, body.paces.sprint, 'a gore keeps the pace it comes out of');
+  const numbers = JSON.parse(text('data/faetouched/instinct/leshy.tree.json')).numbers;
+  assert.strictEqual(body.clips.gore.marks.hook, 18, "it shows itself 0.9 seconds before it strikes: the author's");
+  assert.strictEqual(numbers.gore_notice.value, spec.clips['animation.leshy.gore'].over.notice, 'its tree reckons with another notice than its clip has');
   const high = /LESHY_HIGH = ([\d.]+), LESHY_JOG_HIGH = ([\d.]+), LESHY_LOW = ([\d.]+)/.exec(START).slice(1).map(Number);
   assert.deepStrictEqual([body.boxes.upright[1], body.boxes.hunched[1], body.boxes.all_fours[1]], high);
 });
 
+test('seen from before it, its legs are where its body file says: hounds come up behind one', () => {
+  const [from, to] = JSON.parse(text('data/faetouched/instinct/leshy.body.json')).front.map((n) => n * 16);
+  const bones = JSON.parse(text('assets/faetouched/geo/entity/leshy.geo.json'))['minecraft:geometry'][0].bones;
+  for (const side of ['left', 'right']) {
+    const cubes = bones.filter((b) => ['leg', 'shin', 'foot'].some((n) => b.name === `${side}_${n}`)).flatMap((b) => b.cubes);
+    for (let y = 0.5; y < 38; y++) {
+      let closed = 0;
+      for (let x = from + 0.25; x < to; x += 0.5) if (cubes.some((c) => { const at = side === 'left' ? x : -x; return at > c.origin[0] && at < c.origin[0] + c.size[0] && y > c.origin[1] && y < c.origin[1] + c.size[1]; })) closed += 0.5;
+      assert.ok(closed >= 4, `${side}, ${y} pixels up: ${closed} of ${to - from} pixels are closed`); // all of it but at the knee
+    }
+  }
+});
+
+test('it asks for the turn to gore in time for its way to be cleared, and never so early that the turn goes back unused', () => {
+  const tree = JSON.parse(text('data/faetouched/instinct/leshy.tree.json')), within = JSON.parse(text('data/faetouched/instinct/leshy.group.json')).begin_within;
+  const door = tree.states['hunt.sprint'].go.find((g) => g.to === 'gore').when;
+  const asks = new Function('f', `with (f) { return ${door.replace(/\band\b/g, '&&')} }`);
+  // ticks from its asking to the gore, as it gains on them by so many blocks a tick; the turn is given at once
+  const waits = (closing) => {
+    let asked = null;
+    const f = Object.fromEntries(Object.entries(tree.numbers).map(([k, n]) => [k, n.value]));
+    Object.assign(f, { closing, since_gore: 999, rise: 0, off: 0, ahead: 'open', now: 0 });
+    Object.defineProperty(f, 'turn', { get: () => { asked ??= f.now; return true; } });
+    for (f.gap = 28; f.gap > 0; f.gap -= closing, f.now++) if (asks(f)) return f.now - asked;
+    return null;
+  };
+  for (const closing of [0.03, 0.07, 0.15, 0.25, gait.paces.sprint.blocksPerTick]) {
+    const n = waits(closing);
+    assert.ok(n >= 10 && n < within, `gaining ${closing} a tick it asks ${n} ticks before, and a turn lasts ${within}`);
+  }
+});
+
+test('it looks no farther for a wall than it gets to with someone in its hand', () => {
+  const n = JSON.parse(text('data/faetouched/instinct/leshy.tree.json')).numbers, gets = n.carry_for.value * gait.paces.walk.blocksPerTick + n.throw_from.value;
+  assert.ok(n.wall_within.value <= gets && n.wall_within.value > n.throw_from.value, `it looks ${n.wall_within.value} blocks far and gets to ${gets.toFixed(1)}`);
+});
+
 test("a clip its tree plays is shown once, from when it is told until it is over", () => {
-  const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, getX: () => 0, getY: () => 0, getZ: () => 0, getStringUuid: () => 'lands', getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
+  const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, getX: () => 0, getY: () => 0, getZ: () => 0, getStringUuid: () => 'lands', isVehicle: () => false, getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
   s.global.leshyMind = () => ({ clip: () => (mob.tickCount >= 20 && mob.tickCount < 52 ? '3 20 land_feet' : ''), boxed: () => true });
   const c = new Controller(s.controller, mob);
   for (let n = 1; n < 80; n++) { mob.tickCount = n; for (let f = 0; f < 1; f += 0.25) c.frame(n + f, f); }
   assert.deepStrictEqual(c.log.map((l) => [short(l.name), Math.round(l.now)]), [['idle', 1], ['land_feet', 20], ['idle', 52]]);
+});
+
+test('a gore its tree plays is shown to its end, though its tree is done first, and is cut short by a stagger', () => {
+  const P = gait.paces.sprint.blocksPerTick;
+  for (const from of [6, 60, 61, 62, 63]) for (const ends of [Math.ceil(gait.moves.gore.ticks) + 2, 12]) {
+    const s = startup(), mob = { tickCount: 1, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, z: 0, getX: () => 0, getY: () => 0, getZ: () => mob.z, getStringUuid: () => 'gores', isVehicle: () => false, getSyncedData: () => null, level: { getTime: () => mob.tickCount, getEntity: () => null } };
+    s.global.leshyMind = () => ({ clip: () => (mob.tickCount >= from && mob.tickCount < from + ends ? `3 ${from} gore` : ''), boxed: () => true });
+    const c = new Controller(s.controller, mob);
+    for (let n = 1; n < 100; n++) { mob.tickCount = n; mob.zo = mob.z; mob.z += P; for (let f = 0; f < 1; f += 0.25) c.frame(n + f, f); }
+    const at = c.log.findIndex((l) => /gore/.test(l.name)), next = c.log[at + 1];
+    assert.ok(at > 0 && next, `told at ${from}: ${c.log.map((l) => short(l.name)).join(' ')}`);
+    if (ends > 12) { assert.ok(/sprint/.test(next.name), `after it ${next.name}`); assert.ok(next.now - c.log[at].now >= gait.moves.gore.ticks, `it is shown for ${next.now - c.log[at].now} ticks`); }
+    else assert.ok(next.now <= from + ends + 1, `broken off at ${from + ends}, it is shown until ${next.now}`);
+  }
 });
 
 const G = startup().global.leshyShow, W = gait.paces.walk.blocksPerTick, way = (t) => (t >= G.grab && t < G.grab + G.carry ? W : 0);
@@ -125,6 +182,43 @@ test('a miss parts from the grab where the hand would shut, and comes to rest', 
   assert.deepStrictEqual(names, ['grab', 'grab_miss', 'idle']);
   const steps = r.frames.slice(1).map((f, i) => Math.max(...model.map((b) => angle(f.pose[b.name][0], r.frames[i].pose[b.name][0]))));
   assert.ok(Math.max(...steps) < 32, `a joint jumps ${Math.max(...steps).toFixed(0)} degrees in half a tick`);
+});
+
+// A grab as its tree plays it: told clip by clip, whoever it takes riding it, walking between the two.
+function treeGrab(source, { fps = 40, miss = false, ends = 'throw' } = {}) {
+  const body = JSON.parse(text('data/faetouched/instinct/leshy.body.json')).clips, s = startup(source), from = 60, up = from + body.grab.ticks, off = up + 50, gone = off + body.throw.marks.let_go;
+  const shut = from + body.grab.marks.shut, clipAt = (n) => (miss ? (n < from ? '' : n < shut ? `3 ${from} grab` : n < shut + body.grab_miss.ticks ? `4 ${shut} grab_miss` : '') : n >= from && n < up ? `3 ${from} grab` : ends === 'throw' && n >= off && n < off + body.throw.ticks ? `4 ${off} throw` : '');
+  let z = 0, n = 0, next = 1.013;
+  const rides = () => !miss && n >= shut && n < (ends === 'throw' ? gone : off);
+  const mob = { tickCount: 0, xo: 0, yo: 0, zo: 0, yBodyRot: 0, yBodyRotO: 0, getX: () => 0, getY: () => 0, getZ: () => z, getStringUuid: () => 'grabs', isVehicle: rides, getSyncedData: () => null, level: { getTime: () => mob.tickCount, isClientSide: () => true, getEntity: () => null } };
+  const who = { at: { x: 0.4, y: 0.6, z: 3 }, getStringUuid: () => 'held', getX: () => who.at.x, getY: () => who.at.y, getZ: () => who.at.z };
+  s.global.leshyMind = () => ({ clip: () => clipAt(mob.tickCount), boxed: () => true });
+  const c = new Controller(s.controller, mob), frames = [];
+  for (n = 1; n < 190; n++) {
+    mob.tickCount = n; mob.zo = z;
+    if (n >= up + 4 && n < off - 10 && !miss) z += W;
+    const was = who.at;
+    if (rides()) who.at = s.global.leshyHand(mob, who);
+    for (; next < n + 1; next += 20 / fps) {
+      const f = next - n;
+      c.frame(next, f);
+      if (rides()) frames.push({ t: n - shut, z: mob.zo + (z - mob.zo) * f, pose: c.pose, at: [was.x + (who.at.x - was.x) * f, was.y + (who.at.y - was.y) * f - 0.6, was.z + (who.at.z - was.z) * f] });
+    }
+  }
+  return { frames, names: c.log.map((l) => short(l.name).replace(/\.\d$/, '')).filter((v, i, a) => v !== a[i - 1]) };
+}
+
+test('whoever its tree grabs is in the hand as it is drawn: lifted, carried at a walk, and until it lets go', () => {
+  for (const fps of [20, 40, 144]) {
+    const r = treeGrab(START, { fps });
+    assert.deepStrictEqual(r.names, ['idle', 'grab', 'carry', 'throw', 'idle'], `${fps}: ${r.names}`);
+    const worst = r.frames.filter((f) => f.t > 5).map((f) => [apart(f.at, inHand(f)), f.t]).sort((a, b) => b[0] - a[0])[0];
+    assert.ok(worst[0] < 1.4, `${fps}: ${worst[0].toFixed(2)} blocks from the hand, ${worst[1]} ticks after it shut`);
+    if (fps === 40) console.log(`        at worst ${worst[0].toFixed(2)} blocks from the hand, ${worst[1]} ticks after it shut`);
+  }
+  assert.deepStrictEqual(treeGrab(START, { ends: 'dropped' }).names, ['idle', 'grab', 'carry', 'idle'], 'freed on the way');
+  assert.deepStrictEqual(treeGrab(START, { miss: true }).names, ['idle', 'grab', 'grab_miss', 'idle'], 'a miss');
+  assert.notDeepStrictEqual(treeGrab(START.replace("text == '' && mind != null && mob.isVehicle()", 'false')).names, ['idle', 'grab', 'carry', 'throw', 'idle'], 'control: nobody tells that it carries');
 });
 
 test('a creature that comes into view after a show does not play it', () => {

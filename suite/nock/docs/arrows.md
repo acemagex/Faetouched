@@ -62,7 +62,7 @@ What a part does stands in data maps on the items (`data/nock/data_maps/item/`),
 | `nock:arrow_woods` | `speed`, a share of the game's; `lasts`, how often the arrow is whole after a wall, 0 to 1 |
 | `nock:fletchings` | `spread`, a share of the game's |
 
-Each has a `colour` too, `#` and six digits, which tints the part on the table. A part in a tag with no entry in its map does as the game's own, but its wood lasts nine times in ten. A little crooked, an arrow strays 1.75 times as far, crooked 3 times.
+Each has a `colour` too, `#` and six digits, which tints the part on the table. A part in a tag with no entry in its map does as the game's own, but its wood lasts nine times in ten. **The arrow's tooltip says what each part does**, in per cent of the game's own arrow (`rules/Effect`), and is silent where a part does the same. The game's own never breaks, so a wood tells how often it survives a wall. A little crooked, an arrow strays 1.75 times as far, crooked 3 times.
 
 In flight it is the game's arrow in every other way, so any bow, crossbow or dispenser sends it. Whether one breaks in a wall is decided by its own ID, once, and it presses a wooden button first. One shot in creative mode never breaks. Infinity does not spare these arrows: the game keeps it for its own plain one.
 

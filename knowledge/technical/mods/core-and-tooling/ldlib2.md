@@ -3,14 +3,14 @@ title: LDLib2
 summary: "LowDragMC's library for rendering, GUIs, particles and syncing, behind Multiblocked2 and Photon."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/config/ldlib2-client.toml
 ---
 
 # LDLib2
 
-**Mod ID:** `ldlib2` `2.2.51` (`ldlib2-neoforge-1.21.1-2.2.51-all.jar`)
+**Mod ID:** `ldlib2` `2.2.52` (`ldlib2-neoforge-1.21.1-2.2.52-all.jar`)
 
 ## What it adds
 
@@ -25,7 +25,7 @@ Library needed by [Multiblocked2](mbd2.md) and [Photon](../content-and-qol/photo
 
 ## Dependencies
 
-- **Required by:** [Multiblocked2](mbd2.md) (2.2.46 or later), [Photon](../content-and-qol/photon.md) (2.2.43 or later), the suite's [Cantrip](../../suite-bridges/suite-cantrip.md) (2.2.49 or later, for its screens).
+- **Required by:** [Multiblocked2](mbd2.md) (2.2.46 or later), [Photon](../content-and-qol/photon.md) (2.2.52 or later), the suite's [Cantrip](../../suite-bridges/suite-cantrip.md) (2.2.49 or later, for its screens).
 - **Optional / integrates with:** [JEI](../../../archive/mods-legacy/jei.md).
 
 ## Config
@@ -48,5 +48,5 @@ Library needed by [Multiblocked2](mbd2.md) and [Photon](../content-and-qol/photo
 
 ## Sources
 
-- Installed jar `ldlib2-neoforge-1.21.1-2.2.51-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `2.2.46.a`; what is newer names its version in the text. Installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/ldlib2-client.toml`.

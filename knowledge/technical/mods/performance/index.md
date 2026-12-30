@@ -3,14 +3,14 @@ title: Performance & Rendering Mods
 summary: Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 kind: router
 status: active
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Performance & Rendering Mods
 
 Worldgen acceleration, client rendering/shaders, threading diagnostics, and core compatibility libraries. **Start with [What Makes the Pack Hitch](../../hitches.md)** for what costs smoothness and how to measure a change.
 
-Research: [every performance mod for 1.21.1](../../../../reference/research/2026-12-24-performance-mods.md) and [Java memory and collectors](../../../../reference/research/2026-12-24-java-memory.md) (2026-12-24, proposals only).
+Research: [every performance mod for 1.21.1](../../../../reference/research/2026-12-24-performance-mods.md) and [Java memory and collectors](../../../../reference/research/2026-12-24-java-memory.md) (2026-12-24, proposals only), and [the collectors measured](../../../../reference/research/2026-12-25-java-memory-measured.md) (2026-12-25).
 
 | Mod | Summary |
 |---|---|
@@ -24,6 +24,8 @@ Research: [every performance mod for 1.21.1](../../../../reference/research/2026
 | [Sodium](sodium.md) | Rendering engine replacement that improves frame rates and reduces lag spikes. |
 | [Structure Layout Optimizer](structure_layout_optimizer.md) | Speeds up vanilla jigsaw layout and the placing of big structure NBT pieces, meant to leave what generates unchanged. |
 | [Unium](unium.md) | Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false. |
+
+**Far land** beyond the view distance: [off, and how to bring it back](unium.md#far-land-both-ways-are-off).
 
 ## Settings Kept for Smoothness
 
@@ -41,4 +43,8 @@ The author's call, 2026-12-24. Each switches off work that nothing in the pack u
 
 `mixin.perf.biome=false` in [zfastnoise.mixin.properties](../../../../minecraft/config/zfastnoise.mixin.properties). With it on, Fast Noise 1.0.13 stores a 16-high layer where nine or more biomes meet in a form the player's side can't read, and that piece of new land is lost. The disconnects of November 2026 on new land very likely had the same cause. Off, the game stores biomes itself, for at most 0.05 ms more per chunk. `mixin.perf.noise`, the faster terrain noise, stays on. Proof and numbers: [issue 381](https://github.com/acemagex/Faetouched/issues/381). Turn it on again only when a newer Fast Noise mends it.
 
-**What every mod does each tick and frame** (read, not measured), with the twenty worst: [the audit of 2026-12-24](../../../../reference/research/2026-12-24-tick-and-frame-audit.md).
+## Setting Kept So the Sky Blends
+
+`enable_sky_color_caching: false` in `minecraft/config/badoptimizations.txt` (BadOptimizations 3.0.1; the file is not in git, so set it by hand in a new copy). With it on, the mod keeps one sky colour as long as eight points around the camera, 8 to 12 blocks off, share it. A narrow biome strip between those points is missed: in bamboo between two Twilight Forest biomes the whole picture snapped from bright green to dark purple within one frame, at one step (seen by the author, 2026-12-25; read in the mod's code and in the saved biomes there). Off, the game blends the colour of all biomes nearby. The cost per frame is not measured.
+
+**What every mod does each tick and frame:** [measured in seven places](../../../../reference/research/2026-12-25-what-each-mod-costs.md) (2026-12-25), and [read in their code](../../../../reference/research/2026-12-24-tick-and-frame-audit.md), with the twenty worst (2026-12-24).

@@ -73,6 +73,15 @@
       }
     ]
   },
+  "string_gives": {
+    "subtitle": "nock.subtitle.string_gives",
+    "sounds": [
+      {
+        "name": "minecraft:entity.leash_knot.break",
+        "type": "event"
+      }
+    ]
+  },
   "arrow_tap": {
     "subtitle": "nock.subtitle.arrow_tap",
     "sounds": [

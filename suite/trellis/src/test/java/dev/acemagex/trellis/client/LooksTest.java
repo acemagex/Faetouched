@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.ItemOverride;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.junit.jupiter.api.Test;
@@ -110,6 +111,27 @@ class LooksTest {
                 assertTrue(!a.model().equals(b.model()) || apart(a.head(), b.head()) > 60, i + " and " + j + " have one shape and nearly one colour");
             }
         }
+    }
+
+    /** The game takes the last override whose number the item reaches. */
+    @Test
+    void aSeedHasTheShapeOfItsPlant() {
+        final BlockModel seed = read("trellis:item/seed");
+        final Set<String> pictures = new HashSet<>();
+        for (int shape = 0; shape < Looks.HEADS.size(); shape++) {
+            String model = "trellis:item/seed";
+            for (final ItemOverride o : seed.getOverrides()) {
+                for (final ItemOverride.Predicate p : o.getPredicates().toList()) {
+                    assertEquals(SeedLook.SHAPE, p.getProperty());
+                    if (SeedLook.part(shape) >= p.getValue()) model = o.getModel().toString();
+                }
+            }
+            assertEquals(shape == 0 ? "trellis:item/seed" : "trellis:item/seed_" + Looks.HEADS.get(shape), model);
+            final BlockModel read = read(model);
+            assertTexture(model, read, "layer0");
+            pictures.add(read.getMaterial("layer0").texture().toString());
+        }
+        assertEquals(Looks.HEADS.size(), pictures.size());
     }
 
     @Test

@@ -93,6 +93,11 @@ class ClockTest {
         // a web along a step that sets no props, and a hammer on one
         refused("a web along the mark", vein("", "").replace("\"along\": \"spikes\"", "\"along\": \"mark\""));
         refused("a hammer on the mark", vein("", "").replace("\"props\": \"spikes\"", "\"props\": \"mark\""));
+        // 0.23.0: another mod's step may set what a hammer strikes, and only a hammer
+        final String others = "{ \"format\": 1, \"steps\": [ { \"id\": \"wedges\", \"type\": \"test:plain\" }, { \"id\": \"drive\", \"type\": \"stint:hammer\", \"settings\": { \"props\": \"wedges\" } } ] }";
+        assertTrue(load(others, new ArrayList<>()).isPresent(), "a hammer on another mod's step");
+        refused("a hammer on a step after it", others.replace("\"props\": \"wedges\"", "\"props\": \"drive\""));
+        refused("a drive on another mod's step", others.replace("stint:hammer", "stint:drive"));
         refused("an optional hammer", "{ \"format\": 1, \"steps\": [ { \"id\": \"spikes\", \"type\": \"stint:set_props\", \"settings\": { \"prop\": { \"model\": \"mypack:heddle_prop/spike\" }, \"count\": 3 } },"
                 + " { \"id\": \"hammer\", \"type\": \"stint:hammer\", \"optional\": true, \"settings\": { \"props\": \"spikes\" } }, { \"id\": \"end\", \"type\": \"test:plain\" } ] }");
     }

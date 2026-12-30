@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.nock.Nock;
+import dev.acemagex.nock.rules.Effect;
 import dev.acemagex.nock.rules.Flight;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,10 +34,14 @@ public final class Fittings {
     /** @param damage what it hits with, before its speed counts
      *  @param colour what its picture at the table is tinted with, as 0xRRGGBB */
     public record Head(double damage, int colour) {
-        static final Head PLAIN = new Head(2, 0xFFFFFF);
+        static final Head PLAIN = new Head(Effect.PLAIN_DAMAGE, 0xFFFFFF);
         static final Codec<Head> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0, 100).optionalFieldOf("damage", PLAIN.damage).forGetter(Head::damage),
                 Colour.CODEC.optionalFieldOf("colour", PLAIN.colour).forGetter(Head::colour)).apply(i, Head::new));
+
+        public List<Effect> does() {
+            return Effect.head(damage);
+        }
     }
 
     /** @param speed a share of the game's own
@@ -46,6 +52,10 @@ public final class Fittings {
                 Codec.doubleRange(0.1, 3).optionalFieldOf("speed", PLAIN.speed).forGetter(Wood::speed),
                 Codec.doubleRange(0, 1).optionalFieldOf("lasts", PLAIN.lasts).forGetter(Wood::lasts),
                 Colour.CODEC.optionalFieldOf("colour", PLAIN.colour).forGetter(Wood::colour)).apply(i, Wood::new));
+
+        public List<Effect> does() {
+            return Effect.wood(speed, lasts);
+        }
     }
 
     /** @param spread how far the arrow strays, a share of the game's own */
@@ -54,6 +64,10 @@ public final class Fittings {
         static final Codec<Feathers> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0, 20).optionalFieldOf("spread", PLAIN.spread).forGetter(Feathers::spread),
                 Colour.CODEC.optionalFieldOf("colour", PLAIN.colour).forGetter(Feathers::colour)).apply(i, Feathers::new));
+
+        public List<Effect> does() {
+            return Effect.feathers(spread);
+        }
     }
 
     public static final DataMapType<Item, Head> HEADS = DataMapType.builder(Nock.id("arrowheads"), Registries.ITEM, Head.CODEC).synced(Head.CODEC, false).build();

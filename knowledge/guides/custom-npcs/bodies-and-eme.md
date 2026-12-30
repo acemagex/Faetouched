@@ -3,7 +3,7 @@ title: NPC Bodies, Skins & Easy Model Entities
 summary: Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - art/blockbench/npcs/README.md
   - minecraft/config/easy_npc/**
@@ -54,7 +54,7 @@ Use lowercase bone (group) names; missing a required bone blocks export:
 | Limbless (wisp, lantern spirit) | `floating_still` (experimental) or `static` | `body`, or none |
 
 - Enable **File > Preferences > Settings > Show experimental presets (Easy Model Entities)** to expose `winged_humanoid_still` and `floating_still`.
-- **Use `_still` presets:** Easy NPC drives movement via its own objectives, not EME's wander AI.
+- **Use `_still` presets:** Easy NPC drives movement via its own objectives, not EME's wander AI (inferred, not tried).
 - **Left/right parity (`-X` is left):** With the character facing `-Z`, the character's **left side is at `-X`** in Blockbench (`AbstractBbModelParser` converts pivots to `(-x, 24 - y, z)`, matching Bedrock's X-flip; EME's own bundled example models disagree with each other, so trust the parser).
 - **Pose editor & held items:** Easy NPC's pose editor moves standard bone names (plus `tail`, `tail_fin`), so name wings `left_wing`/`right_wing`, not `wing_l`. Name held-item anchors `left_hand`/`right_hand` (or `left_item`/`right_item`). Put every cube in a named group; extra decorative groups are allowed.
 

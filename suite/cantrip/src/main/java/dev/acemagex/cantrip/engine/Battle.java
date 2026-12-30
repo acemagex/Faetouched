@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Cantrip's engine, one per server (sketch 2 and 5): the cast path, the damage function's steps in order, events and
- * triggers with depth, budgets and per-caster queues, statuses, zones, summons, recharge. Everything the world answers
+ * triggers with depth, budgets and per-caster queues, statuses, zones and pools, summons, recharge. Everything the world answers
  * comes through the injected {@link Arena}, {@link Combatant}s, clocks, stores and {@link RuleHost}; nothing here names
  * the game's entities, so the whole engine runs in plain tests.
  *
@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Battle {
 
-    public enum CastResult { CAST, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, DEAD, NOT_ALLOWED }
+    public enum CastResult { CAST, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, DEAD, NOT_ALLOWED, TOO_SMALL }
 
     public enum SummonLoss { KILLED, EXPIRED, DISMISSED }
 
@@ -67,8 +67,8 @@ public final class Battle {
      *  permanent, or ended). Clarity too, which fires no event. The core mirrors effects and holds bearers by it. */
     public record StatusChange(UUID who, ResourceLocation status, int stacks, OptionalInt ticksLeft) { }
 
-    /** A zone laid down: the engine pulses it, the core shows it. */
-    public record ZoneMade(CastRecord record, Vec3 point, double radius, int duration, int pulse, Optional<ResolvedSpell> spell) { }
+    /** A zone or a pool laid down: the engine pulses it, the core shows it. */
+    public record AreaMade(AreaKind kind, CastRecord record, Vec3 point, double radius, int duration, int pulse, Optional<ResolvedSpell> spell) { }
 
     /** A triggered action admitted to the queue: the record of the event that set it off, its own, the curio source it is
      *  one's, if it is, whether it is a staff's break effect, and what it acts on, if anything. */
@@ -115,7 +115,7 @@ public final class Battle {
         touches.computeIfAbsent(victim, k -> new TreeMap<>()).merge(by, new long[] {now, now}, (old, n) -> new long[] {old[0], now});
     }
     private final Map<UUID, Map<UUID, Link>> chainHits = new HashMap<>();          // struck -> caster -> record and tick
-    private final List<Zone> zones = new ArrayList<>();
+    private final List<Area> areas = new ArrayList<>();
     private final Map<UUID, SummonState> summons = new TreeMap<>();
     private final Set<UUID> knownCasters = new java.util.TreeSet<>();
     private final List<Consumer<HitReport>> hitListeners = new ArrayList<>();
@@ -123,7 +123,7 @@ public final class Battle {
     private final List<Consumer<Admitted>> actionListeners = new ArrayList<>();
     private final List<BiConsumer<UUID, Instruments.Drop>> dropListeners = new ArrayList<>();
     private final List<Consumer<StatusChange>> statusListeners = new ArrayList<>();
-    private final List<Consumer<ZoneMade>> zoneListeners = new ArrayList<>();
+    private final List<Consumer<AreaMade>> areaListeners = new ArrayList<>();
     private Hit inFlight;
     /** Who has died or left while a hit was in flight: a hit that finds its own target here on coming back from the game has
      *  nothing more to say of it. Emptied when the outermost hit is done. */
@@ -148,7 +148,8 @@ public final class Battle {
     private record Action(CastRecord record, UUID bearer, List<Model.PieceCall> pieces, Optional<UUID> target, Optional<Vec3> point,
             Optional<UUID> source, Optional<ResolvedSpell> spell, long enqueued, boolean posthumous) { }
 
-    private static final class Zone {
+    private static final class Area {
+        final AreaKind kind;
         final CastRecord record;
         final Vec3 point;
         final double radius;
@@ -159,8 +160,9 @@ public final class Battle {
         final Model.PieceCall node;
         final ResolvedSpell spell;
 
-        Zone(final CastRecord record, final Vec3 point, final double radius, final long endsAt, final int pulse, final long nextPulse,
+        Area(final AreaKind kind, final CastRecord record, final Vec3 point, final double radius, final long endsAt, final int pulse, final long nextPulse,
                 final Who who, final Model.PieceCall node, final ResolvedSpell spell) {
+            this.kind = kind;
             this.record = record;
             this.point = point;
             this.radius = radius;
@@ -277,8 +279,8 @@ public final class Battle {
         statusListeners.add(l);
     }
 
-    public void onZone(final Consumer<ZoneMade> l) {
-        zoneListeners.add(l);
+    public void onArea(final Consumer<AreaMade> l) {
+        areaListeners.add(l);
     }
 
     private void tell(final UUID who, final ResourceLocation status) {
@@ -331,7 +333,12 @@ public final class Battle {
         final Optional<Loadout> l = loadouts.of(who);
         if (l.isEmpty()) return 0;
         return l.get().frame().map(defs.frames()::get).map(f -> f.resistances().getOrDefault(element, 0)).orElse(0)
-                + l.get().wood().map(defs.woods()::get).map(w -> w.resistances().getOrDefault(element, 0)).orElse(0);
+                + wood(who).map(w -> w.resistances().getOrDefault(element, 0)).orElse(0);
+    }
+
+    /** The wood of a bearer's attuned staff, if a file knows it. */
+    public Optional<Defs.Wood> wood(final UUID who) {
+        return loadouts.of(who).flatMap(Loadout::wood).map(defs.woods()::get);
     }
 
     private List<Curios.Joined> curios(final UUID who) {
@@ -385,6 +392,7 @@ public final class Battle {
         final Optional<ResolvedSpell> r = resolve(caster.id(), slot);
         if (r.isEmpty()) return new Ready(CastResult.NO_SPELL, 0, r);
         if (silenced(caster.id())) return new Ready(CastResult.SILENCED, 0, r);
+        if (tinyPlayer(caster) && r.get().cast().has(SUMMON)) return new Ready(CastResult.TOO_SMALL, 0, r);
         final Tempo tempo = casters.tempo(caster.id());
         final long t = clocks.of(caster.id()).now();
         if (tempo.recovering(t)) return new Ready(CastResult.RECOVERY, (int) (tempo.recoveryUntil() - t), r);
@@ -467,7 +475,7 @@ public final class Battle {
     }
 
     /** One pulse: the spell as it was when the stream was opened, from where its caster stands and looks now. The first is a cast
-     *  like any other; the later ones are marked as a zone's are, so a trigger that does not ask for pulses answers a stream once. */
+     *  like any other; the later ones are marked as a zone's and a pool's are, so a trigger that does not ask for pulses answers a stream once. */
     public void pulse(final Stream s) {
         if (arena.get(s.record.caster()).filter(Combatant::alive).isEmpty()) return;
         final int n = s.pulses++;
@@ -537,6 +545,21 @@ public final class Battle {
         return (touched == null || now() - touched[1] > PEACE_WINDOW) && (swung == null || now() - swung > PEACE_WINDOW);
     }
 
+    // ---- a tiny caster (docs/playable-core.md, "Cast While Tiny") ---------------------------------------------------------
+
+    private static final ResourceLocation SUMMON = ResourceLocation.fromNamespaceAndPath("cantrip", "summon");
+
+    private static boolean tinyPlayer(final Combatant c) {
+        return c.isPlayer() && c.tiny();
+    }
+
+    /** Whether they are too large for this chain, friend or foe: a tiny player's, and their own body isn't tiny. Counted when so. */
+    private boolean unreached(final CastRecord chain, final Combatant on) {
+        if (on.tiny() || arena.get(chain.caster()).filter(Battle::tinyPlayer).isEmpty()) return false;
+        instruments.drop(Instruments.Drop.TOO_LARGE);
+        return true;
+    }
+
     // ---- the damage function [contract 2.4; sketch 6.2] -----------------------------------------------------------------
 
     private void hit(final Hit h, final Set<UUID> visited) {
@@ -547,6 +570,11 @@ public final class Battle {
         // 1. Spared.
         if (target.spared() || target.id().equals(h.record().caster()) && !h.hitsCaster()) {
             instruments.drop(Instruments.Drop.SPARED);
+            return;
+        }
+        // 1b. Too large for it: no more of the hit than what they feel, and nobody's trigger hears of it.
+        if (unreached(h.record(), target)) {
+            if (!h.record().marks().periodic()) target.brushed(h.record().caster(), h.impact().orElse(target.position()));
             return;
         }
         // 2. The ledger: once per window per key; a cap per target per tick for each caster, so friends do not cancel each
@@ -1272,6 +1300,7 @@ public final class Battle {
         if (d == null || !c.alive()) return false;
         final CastRecord record = running.map(r -> r.deeper(id())).orElseGet(() -> CastRecord.reactive(id(), source.orElse(c.id())));
         if (record.depth() > s().maxDepth()) return refuse(record.caster(), Instruments.Drop.DEPTH);
+        if (unreached(record, c)) return false;
         if (!d.groups().isEmpty() && c.spared()) {
             instruments.drop(Instruments.Drop.SPARED);
             return false;
@@ -1430,7 +1459,7 @@ public final class Battle {
 
     // ---- the tick -------------------------------------------------------------------------------------------------------
 
-    /** Once a server tick: statuses (pulses, ends), breaks past their window, zones, summons past their end, recharge, the queues, root clean-up. */
+    /** Once a server tick: statuses (pulses, ends), breaks past their window, zones and pools, summons past their end, recharge, the queues, root clean-up. */
     public void tick() {
         final long now = now();
         // Pulses first, then ends: a stack's pulse on the tick it ends still lands (a 60-tick stack pulses at 20, 40, 60).
@@ -1475,29 +1504,31 @@ public final class Battle {
             settleBreak(c.get());
             if (breaks.decayed(who, s().breaks().decay(), now)) showFill(c.get(), breakRule(c.get()).size(), CastRecord.reactive(id(), who));
         }
-        for (final Zone z : List.copyOf(zones)) {
+        for (final Area z : List.copyOf(areas)) {
             if (now >= z.nextPulse && now <= z.endsAt) {                                  // a pulse at the end tick counts: 160 ticks of 20 are 8 pulses
                 z.nextPulse += z.pulse;
-                // A zone hits at its own record's depth, periodic (contract 2.9: what a cast makes acts at that record's depth).
+                // It hits at its own record's depth, periodic (contract 2.9: what a cast makes acts at that record's depth).
                 final CastRecord record = z.record.asPeriodic();
-                final List<UUID> inside = arena.near(z.point, z.radius).stream().map(Combatant::id).toList();
+                final List<UUID> inside = arena.near(z.point, z.radius).stream().filter(c -> z.kind == AreaKind.ZONE || c.groundWithin(AreaKind.JUMP)).map(Combatant::id).toList();
                 final List<UUID> reached = reachedBy(z.record.caster(), z.who, inside);
                 // Nothing reached runs nothing: an empty target list would run each piece once on no one.
                 if (z.who.all() || !reached.isEmpty()) {
                     new Run(z.spell, record, z.node, Optional.empty(), Optional.of(z.point), Optional.empty(), 1, null)
-                            .keyBase("zone|" + z.record.castId()).window(z.pulse).delivered(z.who).children("each_pulse", reached, Optional.of(z.point));
+                            .keyBase("area|" + z.record.castId()).window(z.pulse).delivered(z.who).children("each_pulse", reached, Optional.of(z.point));
                 }
             }
             if (now >= z.endsAt) {
-                zones.remove(z);
+                areas.remove(z);
                 new Run(z.spell, z.record, z.node, Optional.empty(), Optional.of(z.point), Optional.empty(), 1, null)
-                        .keyBase("zone_end|" + z.record.castId()).children("on_end", List.of(), Optional.of(z.point));
+                        .keyBase("area_end|" + z.record.castId()).children("on_end", List.of(), Optional.of(z.point));
             }
         }
         for (final Map.Entry<UUID, SummonState> e : List.copyOf(summons.entrySet())) {
             if (now >= e.getValue().endsAt) {
                 summonLost(e.getKey(), SummonLoss.EXPIRED, Optional.empty());
                 arena.unsummon(e.getKey());
+            } else if (arena.get(e.getValue().owner).filter(Battle::tinyPlayer).isPresent()) {
+                dismiss(e.getKey());                                                      // nobody hides unnoticed while they fight on
             }
         }
         for (final UUID caster : List.copyOf(knownCasters)) recharge(caster);                  // a charges event may send one away
@@ -1631,7 +1662,7 @@ public final class Battle {
     private void cleanRoots(final long now) {
         final Set<Long> live = new java.util.HashSet<>();
         for (final UUID who : statuses.bearers()) for (final Statuses.Active a : statuses.of(who).values()) for (final Statuses.Stack st : a.stacks()) live.add(st.record().rootId());
-        for (final Zone z : zones) live.add(z.record.rootId());
+        for (final Area z : areas) live.add(z.record.rootId());
         for (final SummonState st : summons.values()) live.add(st.record.rootId());
         for (final Deque<Action> q : queues.values()) for (final Action a : q) live.add(a.record().rootId());
         roots.entrySet().removeIf(e -> !live.contains(e.getKey()) && now - e.getValue().lastAction > s().rootExpiry());
@@ -1704,7 +1735,7 @@ public final class Battle {
         private Set<UUID> passes = Set.of();
         private boolean reachesSelf;
 
-        /** What this run acts on was reached by a delivery (a bolt, a line, a burst, a zone's pulse), not chosen (self, a
+        /** What this run acts on was reached by a delivery (a bolt, a line, a burst, a zone's or a pool's pulse), not chosen (self, a
          *  trigger's own target): the caster and spared entities are then spared statuses too, as they are hits, unless
          *  the delivery's {@code who} names the caster. */
         Run delivered(final Who who) {
@@ -1857,6 +1888,7 @@ public final class Battle {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
+            if (unreached(record, who.get())) return;
             if (!d.groups().isEmpty() && heldOrClear(t, d.groups())) {
                 instruments.drop(Instruments.Drop.CONTROL);                               // the rest of the spell still lands
                 return;
@@ -1872,13 +1904,13 @@ public final class Battle {
                 instruments.drop(Instruments.Drop.SPARED);
                 return;
             }
-            Battle.this.removeStatus(t, status);
+            if (!unreached(record, who.get())) Battle.this.removeStatus(t, status);
         }
 
         @Override
         public void ward(final UUID t, final int wards, final OptionalInt upTo) {
             final Optional<Combatant> who = arena.get(t).filter(Combatant::alive);
-            if (who.isEmpty()) return;
+            if (who.isEmpty() || unreached(record, who.get())) return;
             final int given = statuses.addWards(t, wards, upTo);
             if (given > 0) fire(new Event(Model.EventKind.WARDED, record, Optional.of(record.caster()), Optional.of(t), Optional.of(who.get().position()), Optional.empty(),
                     Event.Fields.NONE.stacks(given)));
@@ -1891,7 +1923,7 @@ public final class Battle {
             // (Whole stats, the heal stat among them, always round up; the setting does not touch them.)
             final long whole = s().rounding().whole(amount);
             if (whole <= 0) return;
-            arena.get(t).filter(Combatant::alive).ifPresent(c -> Battle.this.heal(c, whole, record, Optional.of(record.caster()), Optional.empty(), Event.Fields.NONE.why("piece")));
+            arena.get(t).filter(Combatant::alive).filter(c -> !unreached(record, c)).ifPresent(c -> Battle.this.heal(c, whole, record, Optional.of(record.caster()), Optional.empty(), Event.Fields.NONE.why("piece")));
         }
 
         @Override
@@ -1910,16 +1942,21 @@ public final class Battle {
 
         @Override
         public void outcome(final Outcome o, final UUID subject) {
-            arena.get(subject).ifPresent(c -> run(o, c, record));
+            arena.get(subject).filter(c -> !unreached(record, c)).ifPresent(c -> run(o, c, record));
         }
 
         @Override
         public void children(final String list, final Collection<UUID> targets, final Optional<Vec3> at) {
+            children(list, targets, at, t -> at);
+        }
+
+        /** The same, with a place for each target. */
+        private void children(final String list, final Collection<UUID> targets, final Optional<Vec3> at, final Function<UUID, Optional<Vec3>> of) {
             for (final Model.PieceCall c : node.children(list)) {
                 if (targets.isEmpty()) {
                     child(c, Optional.empty(), at).runNode();
                 } else {
-                    for (final UUID t : targets) child(c, Optional.of(t), at).runNode();
+                    for (final UUID t : targets) child(c, Optional.of(t), of.apply(t)).runNode();
                 }
             }
         }
@@ -1946,7 +1983,7 @@ public final class Battle {
             final List<UUID> reached = reachedBy(record.caster(), who, l.targets()).stream().limit(max).toList();
             if (kind != Arena.Delivery.Kind.BURST) arena.landed(kind, record, reached, l.point());
             if (reached.isEmpty() && !who.all()) return;
-            asDelivery(l.instance(), who, () -> children(child, reached, Optional.of(l.point())));
+            asDelivery(l.instance(), who, () -> children(child, reached, Optional.of(l.point()), t -> Optional.of(l.at(t))));
         }
 
         private void asDelivery(final int index, final Who who, final Runnable part) {
@@ -2009,16 +2046,24 @@ public final class Battle {
         }
 
         @Override
-        public void zone(final double range, final double radius, final int duration, final int pulse, final Who who, final String child, final String onEnd) {
+        public void area(final AreaKind kind, final double range, final double radius, final int duration, final int pulse, final Who who, final String child, final String onEnd) {
             if (record.depth() > s().maxDepth()) {
                 refuse(record.caster(), Instruments.Drop.DEPTH);
                 return;
             }
-            final Optional<Vec3> at = from().or(() -> arena.aimPoint(record.caster(), range));
+            // As a burst does: a free cast's to whom it is aimed at, else where it was laid, else where the caster looks.
+            final Optional<Combatant> on = toward.flatMap(arena::get);
+            final Optional<Vec3> at = switch (kind) {
+                case ZONE -> on.map(Combatant::middle).or(this::from).or(() -> arena.aimPoint(record.caster(), range));
+                case POOL -> {
+                    final Optional<Vec3> laid = on.map(Combatant::position).or(this::from);
+                    yield laid.isPresent() ? laid.flatMap(arena::ground) : arena.aimGround(record.caster(), range);
+                }
+            };
             if (at.isEmpty()) return;
             final long now = now();
-            zones.add(new Zone(record, at.get(), radius, now + duration, pulse, now + pulse, who, node, spell));
-            for (final Consumer<ZoneMade> l : zoneListeners) l.accept(new ZoneMade(record, at.get(), radius, duration, pulse, Optional.ofNullable(spell)));
+            areas.add(new Area(kind, record, at.get(), radius, now + duration, pulse, now + pulse, who, node, spell));
+            for (final Consumer<AreaMade> l : areaListeners) l.accept(new AreaMade(kind, record, at.get(), radius, duration, pulse, Optional.ofNullable(spell)));
         }
 
         @Override
@@ -2029,6 +2074,10 @@ public final class Battle {
                 return;
             }
             final UUID owner = record.caster();
+            if (arena.get(owner).filter(Battle::tinyPlayer).isPresent()) {
+                refuse(owner, Instruments.Drop.TOO_SMALL);
+                return;
+            }
             final int most = maxActive.orElse(Integer.MAX_VALUE);
             // One more than may stand is refused below. More tries than that would each look for a place in this one tick.
             for (int i = 0; i < Math.min(Math.min(count, most), s().summonCap() + 1); i++) {

@@ -185,6 +185,7 @@ const https = require('https');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const jar = require('./jar.js');
+const { prismPath } = require('./prism-data.js');
 const slots = require('./headless-slots.js');
 const game = require('./game-pause.js');
 
@@ -390,8 +391,8 @@ function findJava(opts) {
       const m = /^JavaPath=(.+)$/m.exec(fs.readFileSync(c, 'utf8'));
       if (m) candidates.push(m[1].trim().replace(/javaw(\.exe)?$/i, 'java$1'));
     }
-    const prism = path.join(process.env.APPDATA || '', 'PrismLauncher', 'java');
-    if (process.env.APPDATA && fs.existsSync(prism)) {
+    const prism = prismPath('java');
+    if (fs.existsSync(prism)) {
       for (const d of fs.readdirSync(prism)) candidates.push(path.join(prism, d, 'bin', process.platform === 'win32' ? 'java.exe' : 'java'));
     }
     candidates.push('java');
@@ -599,8 +600,10 @@ function readDropLists(playbookText) {
 
 // Decides which jars the server gets. Order: the overrides file, then what
 // the mod says about itself, then the playbook's list for the tier. A mod
-// that a kept mod needs on the server is put back.
-function selectMods(metas, sides, dropLists, tier, overrides) {
+// that a kept mod needs on the server is put back, and so is one that a jar
+// given with --extra-mod needs (`given`, their metas): a new Cantrip needs
+// Photon, which says of itself that it is for the client.
+function selectMods(metas, sides, dropLists, tier, overrides, given = []) {
   const drop = (overrides && overrides.drop) || {};
   const keep = (overrides && overrides.keep) || {};
   const listed = tier === 'full' ? [] : dropLists[tier] || [];
@@ -622,15 +625,17 @@ function selectMods(metas, sides, dropLists, tier, overrides) {
   for (const d of decisions) for (const id of d.meta.ids) byId[id] = d;
   const restored = [];
   const broken = [];
+  const givenIds = new Set(given.flatMap((m) => m.ids));
+  const all = [...decisions, ...given.map((meta) => ({ meta, kept: true }))];
   let changed = true;
   while (changed) {
     changed = false;
-    for (const d of decisions) {
+    for (const d of all) {
       if (!d.kept) continue;
       for (const dep of d.meta.deps) {
         if (!dep.required || dep.side === 'CLIENT' || !d.meta.ids.includes(dep.owner)) continue;
         const target = byId[dep.modId];
-        if (!target || target.kept) continue;
+        if (!target || target.kept || givenIds.has(dep.modId)) continue;
         if (target.fixed) {
           if (!broken.some((b) => b.mod === d.meta.file && b.needs === dep.modId)) broken.push({ mod: d.meta.file, needs: dep.modId });
           continue;
@@ -702,7 +707,7 @@ function loadSelection(opts) {
       overrides.keep[key] = why;
     }
   }
-  const selection = selectMods(metas, readPrismSides(opts.mods), dropLists, opts.tier, overrides);
+  const selection = selectMods(metas, readPrismSides(opts.mods), dropLists, opts.tier, overrides, (opts.extraMods || []).map((p) => readJarMeta(p)));
   const present = new Set(files);
   const ids = new Set(metas.flatMap((m) => m.ids));
   selection.staleListEntries = opts.tier === 'full' ? [] : dropLists[opts.tier].filter((l) => !present.has(l.file) && !ids.has(l.slug));

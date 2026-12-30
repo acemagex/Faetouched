@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Heddle Rule (with Cantrip Types)",
-  "description": "A Heddle rule extended with Cantrip's ten rule types: cantrip:broken, cantrip:break_step and cantrip:resistance (suite/cantrip/docs/data-formats-enemies.md), cantrip:give_status and cantrip:restore_charges, and the five that make magic things, cantrip:make_staff, cantrip:carve_glyph, cantrip:enchant_staff, cantrip:cut_gem and cantrip:learn_spell (suite/cantrip/docs/data-formats-making.md); checked wherever they are nested. Built as Qualia's rules schema is.",
+  "description": "A Heddle rule extended with Cantrip's twelve rule types: cantrip:broken, cantrip:break_step and cantrip:resistance (suite/cantrip/docs/data-formats-enemies.md), cantrip:give_status and cantrip:restore_charges, and the five that make magic things, cantrip:make_staff, cantrip:carve_glyph, cantrip:enchant_staff, cantrip:cut_gem and cantrip:learn_spell, with the two that ask before the work, cantrip:staff_takes and cantrip:knows_spell (suite/cantrip/docs/data-formats-making.md); checked wherever they are nested. Built as Qualia's rules schema is.",
   "allOf": [
     {
       "$ref": "../../heddle/schemas/rule.schema.json"
@@ -220,6 +220,38 @@
       },
       "then": {
         "$ref": "#/$defs/cantripLearnSpell"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:staff_takes"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripStaffTakes"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "cantrip:knows_spell"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/cantripKnowsSpell"
       }
     },
     {
@@ -468,6 +500,87 @@
     "cantripLearnSpell": {
       "type": "object",
       "description": "Teaches the acting player a cut.",
+      "properties": {
+        "spell": {
+          "$ref": "#/$defs/id"
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "spell"
+      ]
+    },
+    "cantripStaffTakes": {
+      "type": "object",
+      "description": "Whether the staff it is asked about would take a frame, a glyph or an enchantment. Exactly one of the three.",
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/id"
+        },
+        "glyph": {
+          "$ref": "#/$defs/id"
+        },
+        "enchantment": {
+          "$ref": "#/$defs/id"
+        },
+        "face": {
+          "description": "1 to 4, or a quantity that comes to one; left out, the first face with no glyph.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/quantity"
+            },
+            {
+              "if": {
+                "type": "number"
+              },
+              "then": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              }
+            }
+          ]
+        },
+        "type": true,
+        "subject": true,
+        "reason": true
+      },
+      "patternProperties": {
+        "^heddle_": true
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "frame"
+          ]
+        },
+        {
+          "required": [
+            "glyph"
+          ]
+        },
+        {
+          "required": [
+            "enchantment"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "face": [
+          "glyph"
+        ]
+      }
+    },
+    "cantripKnowsSpell": {
+      "type": "object",
+      "description": "Whether the acting player knows a cut.",
       "properties": {
         "spell": {
           "$ref": "#/$defs/id"

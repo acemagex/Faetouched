@@ -2,6 +2,7 @@ package dev.acemagex.haftandhelm.wear;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.haftandhelm.data.Part;
 import io.netty.buffer.ByteBuf;
 import java.util.Collections;
 import java.util.Map;
@@ -51,6 +52,13 @@ public record PartWear(double wear, double lost, Map<String, Integer> marks) {
     /** What a wear written in a part file comes to on this part, which has less metal than a new one. */
     public double of(final double wearInFile) {
         return wearInFile * (1 - lost);
+    }
+
+    /** Which of its kind's states it is in: the last one begun. */
+    public int index(final Part kind) {
+        int i = kind.states().size() - 1;
+        while (i > 0 && wear < of(kind.states().get(i).from())) i--;
+        return i;
     }
 
     public PartWear wornTo(final double now) {

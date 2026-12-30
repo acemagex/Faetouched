@@ -20,12 +20,12 @@ relates_to:
 
 - **Primary mob architecture (author call, 2026-12-19):** Each custom mob is built with **EntityJS 1.5.x + KubeJS scripts** (Blockbench/Cascadeur → GeckoLib 4.9.x animations, borrowed mod goals/projectiles, flagged script goals) while utilizing the pack's relevant custom `suite/` mods (such as [Tendon](../../../suite/tendon/docs/index.md) for client IK and [Instinct](../../../suite/instinct/docs/index.md) for state-tree pathfinding).
 - **Order of new movement kinds (author call, 2026-12-17):** packs and swarms, then walls and ceilings, then follow-the-leader segmented bodies (none built yet). Block-burrowing movers are out of scope (author call, 2026-11-23).
-- **Every new mob must pass all 6 Engagement Checklist rules below** before building.
+- **Every new mob is mechanically engaging, never a new model on zombie behaviour** (the author's rule). The checklist below is our test for it.
 
 ## EntityJS 1.5.x Core Capabilities
 
 - **Builders:** `entityjs:mob` (`PathfinderMob`), `living`, `animal`, `tamable`, `watercreature` (defaults to ground nav — override both nav and move control for swimmers), `arrow`, `projectile`, `geckolib_projectile`, 31 vanilla class subclasses, and `event.createCustom(id, class, ...)` (ASM subclassing of any non-final entity class/method).
-- **Callbacks (~130):** Ticking, damage/death, interaction, movement, taming, riding, spawning, rendering. Callbacks run on **both client and server** — always guard with `entity.level.clientSide`.
+- **Callbacks (~130):** Ticking, damage/death, interaction, movement, taming, riding, spawning, rendering. Callbacks run on **both client and server** — always guard with `entity.level.clientSide`. `onInteract` can't use up the click: the game's own interaction always runs after it. `modifyEntity` gives an existing creature the same callbacks, except for methods its own class overrides.
 - **Synced state:** `addSyncedData` / `setSyncedData` / `getSyncedData` persist per entity UUID in world save and sync via EntityJS packets (note: source shows no dead-mob cleanup; monitor growth in long saves).
 - **GeckoLib & telegraphs:** `triggerAnimation(controller, id)` fires server-triggered clips over GeckoLib packets for readable wind-ups. Models load from `kubejs:geo/entity/<name>.geo.json` (missing model crashes client).
 - **Hitbox-only body parts:** `addPartEntity(name, w, h)` creates NeoForge `PartEntity` hitboxes moved via `tickPart(name, dx, dy, dz)` (no separate part renderer).
@@ -56,7 +56,7 @@ Subclassing via `createCustom` inherits interface-bound AI goals (rendering with
 
 ## The 6-Point Engagement Checklist
 
-Every custom mob must satisfy all six before implementation:
+A design guide drafted from the author's rule. Look at all six before building, and say which one a mob goes without and why:
 1. **A verb beyond attacking:** steal, barter, feed, lead, lure, ride, pacify, light.
 2. **A readable telegraph & opening:** clear wind-up clip, tired window, or counterplay.
 3. **A unique drop or service** tied into a pack recipe or system.

@@ -14,14 +14,15 @@ import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Something that wears a tool, from {@code data/<namespace>/haftandhelm/cause/<path>.json}. Every cause that fits an event
+ * Something that wears a tool or a garment, from {@code data/<namespace>/haftandhelm/cause/<path>.json}. Every cause that fits an event
  * counts, and what they add to a part sums. Read on the server only.
  *
  * @param tools the tool files it is about; empty: every tool
+ * @param by the kinds of damage it is about, for a blow; none: every blow that armour has a say in
  * @param when a further condition, or none
  * @param wear how much each place on the tool wears; a place the tool lacks is passed over
  */
-public record Cause(ResourceLocation id, On on, Set<ResourceLocation> tools, Optional<Condition> when, Map<String, Quantity> wear) {
+public record Cause(ResourceLocation id, On on, Set<ResourceLocation> tools, Optional<DamageMatch> by, Optional<Condition> when, Map<String, Quantity> wear) {
 
     /** What happened to the tool. */
     public enum On {
@@ -31,8 +32,22 @@ public record Cause(ResourceLocation id, On on, Set<ResourceLocation> tools, Opt
         HIT,
         /** It changed a block it was used on (a log stripped). */
         USE_ON_BLOCK,
+        /** Its wearer took a blow that armour has a say in: the wear is for each point of it, before armour. */
+        STRUCK,
+        /** A player wore it for a second. */
+        WORN,
         /** Anything else that took durability: the wear is for each point taken. */
         DAMAGE;
+
+        /** Whether it is a use, at which a part rattles and may slip. */
+        public boolean isUse() {
+            return this != WORN && this != DAMAGE;
+        }
+
+        /** Whether only a garment has it happen. */
+        public boolean isWorn() {
+            return this == STRUCK || this == WORN;
+        }
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);

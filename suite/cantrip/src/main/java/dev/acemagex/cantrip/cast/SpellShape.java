@@ -1,6 +1,7 @@
 package dev.acemagex.cantrip.cast;
 
 import dev.acemagex.cantrip.CantripConfig;
+import dev.acemagex.cantrip.engine.AreaKind;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.engine.StatDef;
 import dev.acemagex.cantrip.piece.Builtins;
@@ -27,7 +28,7 @@ public record SpellShape(Kind kind, float range, float radius, float width, floa
         this(kind, range, radius, width, speed, count, spread, surface, 0, false);
     }
 
-    public enum Kind { BOLT, LINE, BURST, ZONE, SUMMON, BLINK, OTHER }
+    public enum Kind { BOLT, LINE, BURST, ZONE, POOL, SUMMON, BLINK, OTHER }
 
     /** How far from its caster a summon can be put. */
     public static final float SUMMON_RANGE = 8;
@@ -39,7 +40,7 @@ public record SpellShape(Kind kind, float range, float radius, float width, floa
                     Math.clamp(s.whole(StatDef.NUM_PROJECTILES, 1), 1, CantripConfig.current().boltCap()), (float) b.spread(), false, b.pierce(), b.gravity());
             case Builtins.LineSettings l -> new SpellShape(Kind.LINE, stat(l.range(), s, StatDef.RANGE, 24), 0, (float) l.width(), 0, 1, 0, false);
             case Builtins.BurstSettings b -> new SpellShape(Kind.BURST, stat(b.range(), s, StatDef.RANGE, 0), stat(b.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, b.needsSurface());
-            case Builtins.ZoneSettings z -> new SpellShape(Kind.ZONE, stat(z.range(), s, StatDef.RANGE, 16), stat(z.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, true);
+            case Builtins.AreaSettings z -> new SpellShape(z.kind() == AreaKind.ZONE ? Kind.ZONE : Kind.POOL, stat(z.range(), s, StatDef.RANGE, 16), stat(z.radius(), s, StatDef.RADIUS, 2), 0, 0, 1, 0, z.kind() == AreaKind.POOL);
             case Builtins.SummonSettings x -> new SpellShape(Kind.SUMMON, SUMMON_RANGE, 0, 0, 0, Math.max(1, s.whole(StatDef.NUM_SUMMONS, 1)), 0, true);
             case Builtins.BlinkSettings b -> new SpellShape(Kind.BLINK, Math.min(Builtins.MOST_BLINK, stat(b.range(), s, StatDef.RANGE, 12)), 0, 0, 0, 1, 0, true);
             default -> new SpellShape(Kind.OTHER, 0, 0, 0, 0, 1, 0, false);

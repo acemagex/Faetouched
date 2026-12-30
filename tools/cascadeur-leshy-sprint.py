@@ -24,7 +24,7 @@ Design goals:
 Usage inside Cascadeur via MCP `run_python`:
 
     import sys, importlib
-    sys.path.insert(0, r"C:\\Users\\Ace\\AppData\\Roaming\\PrismLauncher\\instances\\Faetouched\\tools")
+    sys.path.insert(0, r"<repository>\\tools")
     sprint_mod = importlib.import_module("cascadeur-leshy-sprint")
     importlib.reload(sprint_mod)
 

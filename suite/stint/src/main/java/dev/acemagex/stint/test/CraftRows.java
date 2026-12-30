@@ -3,7 +3,12 @@ package dev.acemagex.stint.test;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.heddle.api.Activity;
+import dev.acemagex.heddle.api.GameCauses;
 import dev.acemagex.heddle.api.MadeEvent;
+import dev.acemagex.heddle.api.TouchActor;
+import dev.acemagex.heddle.api.TouchKind;
+import dev.acemagex.heddle.api.TouchOrigin;
+import dev.acemagex.heddle.api.TouchQuery;
 import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.Stint;
 import dev.acemagex.stint.api.StepState;
@@ -48,7 +53,7 @@ import org.slf4j.Logger;
 final class CraftRows {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station", "craft-placed");
+    private static final List<String> ROWS = List.of("craft-make", "craft-full", "craft-lacking", "craft-kept", "craft-refused", "craft-side", "craft-tall", "craft-reset", "craft-session", "craft-station", "craft-placed", "craft-own-pay", "craft-unpaid");
     private static final ResourceLocation CRAFT = ResourceLocation.fromNamespaceAndPath("stint", "test/craft");
     private static final ResourceLocation TAKEN = ResourceLocation.fromNamespaceAndPath("stint", "test/craft_taken");
     private static final ResourceLocation WORKED_FROM = ResourceLocation.fromNamespaceAndPath("stint", "test/worked_from");
@@ -94,6 +99,8 @@ final class CraftRows {
                 case "craft-reset" -> reset(level, pos);
                 case "craft-station" -> station(level, pos);
                 case "craft-placed" -> placed(level, pos);
+                case "craft-own-pay" -> ownPay(level, pos);
+                case "craft-unpaid" -> unpaid(level, pos);
                 default -> session(level, pos);
             };
         } catch (final RuntimeException ex) {
@@ -103,6 +110,8 @@ final class CraftRows {
             inside = null;
             onBreak = null;
             cancelBreaking = false;
+            TestName.unpaid = false;
+            TestName.ends = null;
         }
     }
 
@@ -407,6 +416,82 @@ final class CraftRows {
             return CarveRows.GOING_ON;
         });
         return CarveRows.GOING_ON;
+    }
+
+    /**
+     * A stint that leaves its target standing may pay with it (a tree that falls): while it pays, another mod's outcome may
+     * take the target for the player it pays, and for nobody else; before that, and where the stint harvests, nobody's may.
+     */
+    private static String ownPay(final ServerLevel level, final BlockPos pos) {
+        final BlockPos taken = pos.east(2);
+        level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
+        level.setBlock(taken, Blocks.TARGET.defaultBlockState(), 3);
+        final FakePlayer p = player(level, pos);
+        final FakePlayer q = second(level, pos);
+        supply(p);
+        final Rec r = begin(level, p, pos);
+        act(p, r, "lay");
+        if (mayTake(level, p, pos)) return "an outcome might take the target before its stint paid";
+        final boolean[] let = new boolean[3];
+        inside = () -> {
+            let[0] = mayTake(level, p, pos);
+            let[1] = mayTake(level, q, pos);
+            let[2] = mayTake(level, p, pos, GameCauses.EXPLOSION);
+        };
+        act(p, r, "work");
+        if (inside != null) return "nothing was made, so this shows nothing";
+        if (!let[0]) return "an outcome could not take the target for the player its stint paid";
+        if (let[1]) return "an outcome might take the target for a player its stint did not pay";
+        if (let[2]) return "a blast might take the target while its stint paid";
+        p.getInventory().clearContent();
+        p.getInventory().setItem(0, new ItemStack(Items.STICK));
+        final Rec harvested = begin(level, p, taken);
+        onBreak = () -> let[1] = mayTake(level, p, taken);
+        act(p, harvested, "work");
+        if (onBreak != null) return "nothing broke, so this shows nothing";
+        return let[1] ? "an outcome might take a target its stint harvests" : null;
+    }
+
+    /** A stint whose own pay could not be taken is not over: nothing is made and nothing spent, and the next touch pays it, once. Ended by the outcome that could not be taken, it makes nothing and gives all back. */
+    private static String unpaid(final ServerLevel level, final BlockPos pos) {
+        level.setBlock(pos, Blocks.LODESTONE.defaultBlockState(), 3);
+        final FakePlayer p = player(level, pos);
+        supply(p);
+        final Rec r = begin(level, p, pos);
+        act(p, r, "lay");
+        TestName.unpaid = true;
+        act(p, r, "work");
+        if (TestName.unpaid) return "no yield ran, so this shows nothing";
+        if (rec(level, pos).filter(x -> x == r).isEmpty()) return "a stint that was not paid is over";
+        if (drawn(r) != 4) return "a stint that was not paid holds " + drawn(r) + " of the 4 items laid in";
+        if (made != 0 || held(p, Items.WOODEN_SWORD) != 0 || held(p, Items.STICK) != 0) return "a stint that was not paid gave something";
+        CarveRows.mark(Stint.engine(), p, pos, Direction.SOUTH);
+        if (rec(level, pos).isPresent()) return "the next touch did not pay it: " + CarveRows.lastStart;
+        if (made != 1) return "it was paid " + made + " times, not once";
+        final String paid = inHand(p);
+        if (paid != null) return paid;
+        final BlockPos other = pos.east(2);
+        level.setBlock(other, Blocks.LODESTONE.defaultBlockState(), 3);
+        p.getInventory().clearContent();
+        supply(p);
+        final Rec over = begin(level, p, other);
+        act(p, over, "lay");
+        TestName.unpaid = true;
+        TestName.ends = () -> Stint.engine().end(over, StintEndReason.RESET_BY_COMMAND, Optional.empty(), Optional.of(p));
+        act(p, over, "work");
+        if (rec(level, other).isPresent()) return "ended by its own outcome it is not over";
+        final int planks = held(p, Items.OAK_PLANKS) + held(p, Items.BIRCH_PLANKS);
+        if (made != 1 || held(p, Items.WOODEN_SWORD) != 0) return "not paid and ended at once it made something";
+        return planks == 3 && held(p, Items.STICK) == 1 ? null : "not paid and ended at once it gave back " + planks + " of 3 planks and " + held(p, Items.STICK) + " of 1 stick";
+    }
+
+    /** Stint's own answer to another mod's outcome that asks to break a block for a player. */
+    private static boolean mayTake(final ServerLevel level, final FakePlayer p, final BlockPos pos) {
+        return mayTake(level, p, pos, ResourceLocation.fromNamespaceAndPath("stint", "test_pay"));
+    }
+
+    private static boolean mayTake(final ServerLevel level, final FakePlayer p, final BlockPos pos, final ResourceLocation asker) {
+        return Stint.engine().sessions().guard(new TouchQuery(new TouchActor.Player(p), level, pos, TouchKind.BREAK, asker, TouchOrigin.SUITE)).passed();
     }
 
     /** A target's own limits hold: two seconds with no act end its session and not another's, and ten blocks off end another's and not its. */

@@ -3,7 +3,7 @@ title: Mob Roster & Spawns
 summary: Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-30
 covers:
   - minecraft/config/incontrol/**
 depends_on:
@@ -20,17 +20,18 @@ relates_to:
 
 ## Invariants
 
+- **Direction (the author, 2026-12-29):** "we're building our own behaviour systems and authoring custom mobs alongside removing basically everything vanilla". Behaviour comes from [Instinct](../../../suite/instinct/docs/index.md), creatures from the pack itself. Nothing new may lean on a vanilla creature or on another mod's creature behaviour. Which vanilla creatures go, and when, is the author's call; none has gone yet.
 - **Curated third-party sources ([ADR 0011](../../decisions/0011-fae-and-fantasy-mobs.md)):**
   - **Twilight Forest:** Keep fae-fitting mobs only (`redcap`, `redcap_sapper`, `kobold`, `skeleton_druid`, `wraith`, `hostile_wolf`, `mist_wolf`, `deer`, `raven`; secondary: `troll`, `tiny_bird`, `boar`, `dwarf_rabbit`, `quest_ram`). Bosses unused.
-  - **Longwings:** Ambient butterflies and moths.
-  - **Alex's Caves & Zombie Awareness:** Added for mechanically engaging creatures and AI depth (subject to B-022 overlap trimming).
+  - **Alex's Caves:** Added for mechanically engaging creatures (subject to B-022 overlap trimming).
   - **Not in the pack since 2026-12-17:** Mowzie's Mobs, Enderman Overhaul, Rotten Creatures, and Variants & Ventures are removed; Alex's Mobs and Critters and Companions are disabled in `reference/modlist.csv`. Nothing may depend on their mobs.
+  - **Switched off by the author on 2026-12-29:** Zombie Awareness, Creeper Overhaul, Longwings and Keeper Wisps. Zombies no longer track by sound, scent and light, only plain creepers spawn, and Gravestone alone keeps a dead player's belongings.
 - **Easy NPC (`43` entity types) & Easy Model Entities (`3`):** Placed NPCs/models, never wild spawns; filter out when auditing natural ecology.
-- **No Born in Chaos, Feywild, or MCreator mob packs:** Explicitly rejected for theme and scriptability ([ADR 0011](../../decisions/0011-fae-and-fantasy-mobs.md)).
+- **No Born in Chaos and no Feywild:** tried or weighed, and rejected by the author ([ADR 0011](../../decisions/0011-fae-and-fantasy-mobs.md)).
 
 ## Pack Roster Snapshot (272 Non-Misc Entity Types)
 
-Counted from the game's biome and entity export of 2026-12-22, after [ADR 0012](../../decisions/0012-disabling-biomes.md) biome disabling (before InControl runtime filters). By category: 180 monsters, 53 creatures, 13 Alex's Caves cave/deep-sea, 10 water ambient, 9 ambient, 4 water creatures, 2 underground water creatures, 1 axolotl.
+Counted from the game's biome and entity export of 2026-12-22, so still with Creeper Overhaul and Longwings (off since 2026-12-29), after [ADR 0012](../../decisions/0012-disabling-biomes.md) biome disabling (before InControl runtime filters). By category: 180 monsters, 53 creatures, 13 Alex's Caves cave/deep-sea, 10 water ambient, 9 ambient, 4 water creatures, 2 underground water creatures, 1 axolotl.
 
 | Mod | Total | Natural Spawns | Structure / Egg / Preset Only | Dimensions with Natural Spawns |
 |---|---:|---:|---:|---|
@@ -49,9 +50,9 @@ Counted from the game's biome and entity export of 2026-12-22, after [ADR 0012](
 
 ## Key Overlap & Curation Notes (Pending B-022)
 
-- **Creeper variants:** Creeper Overhaul (16) spawns alongside vanilla creepers.
-- **Thinner wildlife:** Without the removed and disabled mods, Overworld wildlife is mostly vanilla, Longwings, and the biome mods' own few.
-- **Twilight Forest migration:** No Twilight mob spawns in the Overworld yet. The 12 Twilight biomes there (`minecraft/kubejs/data/twilightforest/worldgen/biome/`) have empty spawn lists, so only Longwings' butterflies and moths spawn in them. 48 of 59 Twilight mobs spawn only in Twilight structures/spawners; placing `redcap`, `kobold`, `wraith`, `skeleton_druid`, and wolves in Overworld/Nether/End requires InControl or NeoForge spawn modifiers, plus replacing Twilight-specific drops.
+- **Thinner wildlife:** Without the removed and disabled mods, Overworld wildlife is mostly vanilla and the biome mods' own few.
+- **Twilight Forest migration:** No Twilight mob spawns in the Overworld yet. The 12 Twilight biomes there (`minecraft/kubejs/data/twilightforest/worldgen/biome/`) have empty spawn lists, so nothing spawns in them since Longwings is off. 48 of 59 Twilight mobs spawn only in Twilight structures/spawners; placing `redcap`, `kobold`, `wraith`, `skeleton_druid`, and wolves in Overworld/Nether/End requires InControl or NeoForge spawn modifiers, plus replacing Twilight-specific drops.
+- **A first sketch of who goes where** (2026-10-29, not decided): redcaps in hills and old-growth forest at night; kobolds in caves at the depth of cobalt ore; wraiths in swamps and dark forest at night; skeleton druids in dark forest at night; mist and hostile wolves in taiga and foggy biomes; deer, ravens, tiny birds, boars and dwarf rabbits as wildlife of forest and plains.
 
 ## Visualizer 3D Extraction Note
 
@@ -59,7 +60,7 @@ Counted from the game's biome and entity export of 2026-12-22, after [ADR 0012](
 
 ## Open Questions
 
-- Exact B-022 keep/trim spawn tables and drop swaps across Twilight Forest, Alex's Caves, and Creeper Overhaul.
+- Exact B-022 keep/trim spawn tables and drop swaps across Twilight Forest and Alex's Caves.
 - Whether the 5 non-rendering mobs in `/mobdump` (Twilight knight phantom, plateau boss, rising zombie, snow guardian; Alex's Caves underzealot) need active-state capture in a future visualizer rebuild.
 
 ## Sources

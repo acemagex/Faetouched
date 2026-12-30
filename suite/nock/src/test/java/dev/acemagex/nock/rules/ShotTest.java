@@ -41,6 +41,22 @@ class ShotTest {
         assertTrue(new Shot(0.5, 0.5).asTheGamesOwn(72_000) > 0);
     }
 
+    /** The hand that draws it is all the way back at the bow's own full draw, by the game's own curve. */
+    @Test
+    void theHandGoesBackAsLongAsTheDrawTakes() {
+        for (double w = 0.3; w < 1.6; w += 0.05) {
+            final Shot s = new Shot(w, 0.5);
+            assertEquals(0, s.back(-1));
+            assertEquals(1, s.back(s.drawTicks()), 1e-9);
+            assertEquals(1, s.back(500), 1e-9);
+            assertTrue(s.back(s.drawTicks() - 1) < 1, "at " + w);
+        }
+        final Shot asTheGames = new Shot(0.76, 0.5);
+        assertEquals(20, asTheGames.drawTicks());
+        for (int k = 0; k <= 20; k++) assertEquals((k / 20.0 * k / 20.0 + k / 20.0 * 2) / 3, asTheGames.back(k), 1e-9);
+        assertTrue(new Shot(1.15, 0.5).back(16) < new Shot(0.5, 0.5).back(16));
+    }
+
     @Test
     void aWrongOneIsRefused() {
         for (final double w : new double[] {0, -1, Double.NaN, 101}) assertThrows(IllegalArgumentException.class, () -> new Shot(w, 0.5));

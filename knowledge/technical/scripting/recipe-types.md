@@ -89,7 +89,7 @@ Special crafting serializers under `minecraft:crafting` take only `"type"` and r
 - **Create Diesel Generators (`createdieselgenerators`):** Engine fuels live in `data/createdieselgenerators/createdieselgenerators/fuel_type/`; `CDGKubeJSPlugin`/`dg_js` add fuel types, molds, and chunk oil. Its hammer yields one output and its distillation tower accepts fluids only.
 - **Create: Liquid Fuel (`createliquidfuel`):** Blaze burner liquid fuels use data map `data/createliquidfuel/data_maps/fluid/liquid_fuel.json`.
 - **Create:** Superheated fuels use `data/create/data_maps/item/superheated_blaze_burner_fuels.json`; potato cannon ammo uses `data/create/create/potato_projectile/type/`.
-- **Create Ore Excavation (`createoreexcavation`):** Veins are `createoreexcavation:vein` recipes placed by `spacing`/`separation`/`salt`; global finiteness and extractor caps live in `minecraft/config/createoreexcavation-server.toml`.
+- **Create Ore Excavation (`createoreexcavation`):** Veins are `createoreexcavation:vein` recipes placed by `spacing`/`separation`/`salt`; global finiteness and extractor caps live in `minecraft/config/createoreexcavation-server.toml`, for every world ([why](../mods/core-and-tooling/createoreexcavation.md#config)).
 - **Multiblocked2 (`mbd2`):** Custom factory recipe types are defined per pack via `.rt` projects (`minecraft/ldlib2/assets/mbd2/`) or KubeJS (`MBDRegistryEvents.recipeType`), each registering its own KubeJS recipe schema, `event.recipes.<namespace>.<path>()` ([how to write one](../mbd2/mbd2-kubejs-and-testing.md)).
 - **Create: Power Loader & transport/logistics addons:** Config and code only (no recipe types).
 
