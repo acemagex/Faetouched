@@ -77,6 +77,7 @@
   "block.cantrip.test_staff_stand": "Test Staff Stand",
   "block.cantrip.test_cutting_block": "Test Cutting Block",
   "block.cantrip.test_attuning_stone": "Test Attuning Stone",
+  "block.cantrip.test_reading_stand": "Test Reading Stand",
   "cantrip.codex": "Codex",
   "cantrip.codex.gem": "%s: %s of %s",
   "cantrip.codex.no_glyph": "No glyph does anything with it yet",
