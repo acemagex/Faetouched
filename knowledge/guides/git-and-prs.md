@@ -3,7 +3,7 @@ title: Git, Branches & Pull Requests
 summary: Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - tools/task.js
   - tools/merge-train.js
@@ -67,6 +67,7 @@ Git tracks authored project files only: `knowledge/`, `suite/`, `fixes/`, `mbd2/
    ```bash
    node tools/task.js gh-remove <issue#> --yes
    ```
+   "Permission denied" at the cleanup means that a session which started in that folder still holds it open: it goes once that session has ended.
    Check active worktrees, open PRs, and `agent-ready` / `status:in-progress` issues anytime with `node tools/task.js gh-status`.
 
 ## Docs Follow the Change
@@ -119,6 +120,9 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically, and GitHub applies the same rules in `tools/check-repo-hygiene.js`: change both together (`node tools/test-secret-scan-parity.js` compares them). Never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
 - **Never link to git-ignored files in markdown:** Reference git-ignored files (logs, local visualizer data, `reference/source/`) in inline backticks, never markdown links, or CI link checks fail.
 - **Files the game rewrites on launch:** Do not stage runtime-dirtied configs unless intentionally modified (`iris.properties`, `jade/*.json`, `fabric/indigo-renderer.properties`, `zfastnoise.mixin.properties`, `sound_physics_remastered/`, `spark/activity.json`, `world_preview/`, `biomeswevegone/world_generation.json`, `.claude/routing-log.md`).
+- **Never stash.** Every checkout and every session shares one stash list, so `git stash`, `pop` and `--autostash` can take or hide another session's work. Commit on your own branch instead. Never `git checkout --` a file that another session edited.
+- **A commit message gives only results already run,** never the count you expect from a run still going.
+- **Search with `git grep` from the main folder:** a plain search there also walks every checkout under `.tasks/` and `.claude/worktrees/`.
 - **Stage explicit paths:** Never run `git add -A` or `git add .` in a shared working copy. Always inspect `git diff --cached --stat` before committing.
 - **Transient Windows `git status` hiccups:** If `git status` briefly prints `"warning: could not open directory"` and marks untouched files deleted, rerun `git status` before restoring or staging anything.
 - **Compile every branch of a stack by itself:** A mend tried only on the top branch and committed on a lower one can lean on something a branch in between brings. Cantrip's bolt lacked an import that way (2026-12-24): the whole stack built, its fifth branch alone did not. Build the lower branch right after the commit.

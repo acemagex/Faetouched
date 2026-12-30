@@ -3,7 +3,7 @@ title: Creatures
 summary: Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/decisions/0011-fae-and-fantasy-mobs.md
   - suite/tendon/docs/index.md
@@ -20,11 +20,13 @@ Covers all living mobs in Faetouched: curated third-party mob mods, territorial 
 
 ## Invariants
 
-- **Every custom mob must pass the 6-point Engagement Checklist:** a verb beyond attacking, a readable telegraph & opening, a unique drop or service, a distinct niche, a non-combat interaction rule, and stacked small behaviours (never a reskinned zombie).
-- **EntityJS + Scripts backed by custom `suite/` mods (author call, 2026-12-19):** Each custom mob is built with EntityJS 1.5.x + KubeJS scripts (borrowed mod goals, flagged `CustomGoal`s, fight logic) while utilizing the pack's custom standalone Java mods (such as [Tendon](../../../suite/tendon/docs/index.md) for IK and [Instinct](../../../suite/instinct/docs/index.md) for state-tree pathfinding).
+- **Every custom mob is mechanically engaging, never a new model on zombie behaviour** (the author's rule). The [6-point checklist](custom-mob-engineering.md#the-6-point-engagement-checklist) is our own test for it: a guide, not the author's wording.
+- **EntityJS + Scripts backed by custom `suite/` mods (author call, 2026-12-19):** Each custom mob is built with EntityJS 1.5.x + KubeJS scripts (borrowed mod goals, flagged `CustomGoal`s or an Instinct tree, fight logic) while utilizing the pack's custom standalone Java mods (such as [Tendon](../../../suite/tendon/docs/index.md) for IK and [Instinct](../../../suite/instinct/docs/index.md) for what a creature decides and does).
 - **New movement kinds come in order:** packs and swarms, then walls and ceilings, then segmented bodies (author call, 2026-12-17). Block-burrowing movers stay out of scope (author call, 2026-11-23).
 - **Folklore names & open global traditions:** Custom creatures keep recognizable folklore names and may draw from any global tradition (author call, 2026-12-16).
 - **Bosses are territorial Area Guardians:** Boss/miniboss mobs lock block editing in their territory until defeated ([Guardians](guardians.md)).
+
+- **The author's own cast comes first:** the notes of 2026-12-14 ([word for word](../../../reference/research/2026-12-14-author-cast-and-places.md)) win where a list here differs.
 
 ## Topic Leaves
 

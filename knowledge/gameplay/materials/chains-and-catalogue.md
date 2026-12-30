@@ -41,7 +41,7 @@ Keeps survival tools simple (Pillar 1 anti-GregTech rule) while tying higher equ
 
 The draft organizes **184 catalogued entries** (~`70` reusing or renaming existing items, ~`114` new across 12 categories: `FE`, `NF`, `MN`, `PL`, `CR`, `ES`, `FU`, `IM`, `CP`, `FI`, `TR`, `WM`; optional trinkets and stretch metals are first to trim) into **eight interlocking Factorio-style production lines** suggesting ~13 factory modules (9 arriving in Stage 3):
 
-1. **The Bloom Road:** Bog iron → cold iron → steel → adamant.
+1. **The Bloom Road:** Bog iron → steel → adamant. Cold iron is no step of it: that comes from the human world, through the Merchant.
 2. **Bronze, Orichalcum & Bell Metal:** Non-ferrous alloys and resonance metals.
 3. **Peat to Petrol:** Coal-less fuel ladder and industrial chemistry.
 4. **The Scryer's Glass:** Glass, crystal, and precision optics/lenses.
@@ -62,10 +62,10 @@ The draft organizes **184 catalogued entries** (~`70` reusing or renaming existi
 
 - **Full rework estimate (pre-Suite):** Beyond live `B-017`, full catalogue scope involves vanilla item renames (language files), Create re-gating, unified tags, and ~125 item + 22 tool/armor + up to 16 fluid art assets. Deferred ideas kept on hold: **fairy gold** that rots into leaves after a timer, and an **assay** mechanic.
 - **Open questions:**
-  1. **Steel's story unlock:** Merchant-only import, bought manual, or noble teaching (starts as a plain blast-furnace recipe regardless).
+  1. **Steel's story unlock:** Merchant-only import, bought manual, or noble teaching (starts as a plain blast-furnace recipe regardless). In the long run steel follows real life, since the character, an engineer, knows how it is made.
   2. **Rowan tree:** No installed mod adds one; cheapest route is a Dynamic Trees JSON species + KubeJS rowan berry crop.
   3. **Bell bronze & pewter alloy ratios:** `B-017` adjusted them (`3 bronze + 1 tin`; `3 tin + 1 antimony`) to prevent mixed-basin collisions — keep or restore original ratios (`2 copper + 1 tin`; `9 tin + 1 antimony`)?
-  4. **Remaining coal & iron leaks in the Overworld:** Vanilla fossils (coal ore, 16 biomes), deep noise ore veins (iron/copper, kept by author choice so far), and chest loot — decide which to strip and when.
+  4. **Remaining coal & iron leaks in the Overworld:** Deep noise ore veins (iron/copper, kept by author choice so far), and chest loot — decide which to strip and when.
   5. **Bog Ore fate:** Keep custom shovel-mined Bog Ore blocks, replace with a future custom ore-growth system, or switch to vanilla iron ore in bogs?
   6. Remaining open questions in `reference/research/2026-10-24-materials-draft.md` §8.
 

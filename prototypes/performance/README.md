@@ -57,11 +57,11 @@ node prototypes/performance/run.js prepare prototypes/performance/scenes/prepare
 grep PLACE <work>/runs/prepare/latest.log                    # where the forest is, for --set FOREST="x y z"
 ```
 
-Timed runs go in a turn of the whole computer, three of each, only one thing different between two sets:
+Timed runs go in a turn of the whole computer, three of each, only one thing different between two sets. They are `--visible`, with nobody at the PC, since [a hidden client draws up to twice as many frames](../../knowledge/guides/testing/hidden-clients.md#what-the-proof-showed); `conditions.js --pair` refuses to compare the two kinds:
 
 ```bash
 node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js \
-  fly-a1 prototypes/performance/scenes/flight.txt --world base + fly-b1 prototypes/performance/scenes/flight.txt --world base --drop spark-
+  --visible fly-a1 prototypes/performance/scenes/flight.txt --world base + fly-b1 prototypes/performance/scenes/flight.txt --world base --drop spark-
 node prototypes/performance/analyze.js --hitches "fly-a*"
 node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread server
 ```
@@ -90,6 +90,8 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
 | `newland-liquid.txt` | nothing: one glide over new land on the seed given with `--set SEED=`, for `perfliquid` |
 | `instinct-show.txt` | nothing timed: a picture of each layer of Instinct's debug view with shaders, and what looking on takes of the server |
+| `unseen-prepare.txt`, `unseen.txt` | the same views and pictures on the hidden desktop and, with `--visible`, on the one in use; the first makes the world `unseen` once |
+| `unseen-front.txt` | nothing timed: the game in front on its hidden desktop, holding its mouse, until `tools/hidden-desktop.js close` ends it from outside |
 | `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, a forest, and the start of the flight |
 | `far-look.txt` | nothing timed: pictures of far land with and without shaders, the seam to the near land, a portal and the way back |
 | `far-trees.txt` | nothing timed: trees of four mods from one spot each, made far, near, and seen far |
@@ -124,7 +126,7 @@ Without the jar, `node prototypes/performance/beside.js <label> <hours>` waits f
 - Threads that share the processors decide much of what is measured here, so a run beside a build or a server is worth nothing.
 - Java's own figure for the whole machine's load (`all CPU %`) follows Windows' (`machine.csv`) within 4 points up to 90%, and says 100% from there on (7,786 seconds compared).
 - The clients are silent (`--sound on` leaves the volume alone). The game skips its sounds then, which is a little less work, so `conditions.js` calls a silent run and one with sound not alike. The runs of 2026-12-23 up to 20:36 had sound.
-- The window is hidden, so nothing is shown on the screen. Whether that changes the numbers is tested by `scenes/window.txt`, which does show one.
+- The client runs on [a desktop that nobody sees](../../knowledge/guides/testing/hidden-clients.md); `--visible` keeps it on the one in use. Its window is hidden there too, and whether that changes the numbers is tested by `scenes/window.txt`, which does show one.
 - A recording (JFR) and `sampler on` cost time of their own: take shares from those runs, never frame times.
 - JFR looks at no more than five Java threads at a time, so it undercounts when many work at once: compare only threads of the same kind.
 

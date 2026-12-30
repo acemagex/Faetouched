@@ -3,9 +3,21 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "0007-shared-mods-repository",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0007 Shared Plugins Repository and Hardening",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0007-shared-mods-repository.md",
+      "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI."
+    },
+    {
       "id": "0011-fae-and-fantasy-mobs",
       "category": "decision",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "title": "0011 Fae and Fantasy Mobs",
       "status": "active",
       "verdict": null,
@@ -15,9 +27,165 @@
       "summary": "Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29."
     },
     {
+      "id": "0012-disabling-biomes",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0012 Disabling Biomes",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0012-disabling-biomes.md",
+      "summary": "Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods."
+    },
+    {
+      "id": "0013-factories-use-mbd2",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0013 Factories Use Multiblocked2",
+      "status": "active",
+      "verdict": null,
+      "supersedes": "knowledge/archive/decisions/0003-factories-use-mmr.md",
+      "superseded_by": null,
+      "path": "knowledge/decisions/0013-factories-use-mbd2.md",
+      "summary": "Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to Hand and Hearth."
+    },
+    {
+      "id": "0014-tester-pack-on-packwiz",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0014 Self-Updating Tester Pack on Packwiz",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0014-tester-pack-on-packwiz.md",
+      "summary": "Distribute tester builds via a Prism instance syncing a packwiz release built from a commit by tools/testpack.js and hosted in acemagex/faetouched-testpack."
+    },
+    {
+      "id": "0016-structure-keep-list",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0016 Structure Keep List",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0016-structure-keep-list.md",
+      "summary": "Disable all pack structures except 40 kept landmarks, remove Strongholds and wild Waystones, and track lost structure-only mobs and items for replacement."
+    },
+    {
+      "id": "0017-faetouched-fixes",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0017 Faetouched Fixes Compat Mod",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0017-faetouched-fixes.md",
+      "summary": "House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles."
+    },
+    {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
+    },
+    {
+      "id": "contracts-and-choices",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Contracts & Exclusive Choices",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/contracts-and-choices.md",
+      "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+    },
+    {
+      "id": "builder-guidelines",
+      "category": "vision",
+      "date": "2026-12-30",
+      "title": "Decorative & Builder Guidelines",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/builder-guidelines.md",
+      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
+    },
+    {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "guardians",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Territorial Boss Guardians",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/guardians.md",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
+    },
+    {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design."
+    },
+    {
+      "id": "leshy-rig-and-ik",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Leshy: Skeleton, Tendon IK & Tests",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
+      "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
+    },
+    {
       "id": "roster-and-spawns",
       "category": "world",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "title": "Mob Roster & Spawns",
       "status": "active",
       "verdict": null,
@@ -27,16 +195,52 @@
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-28",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
+      "id": "tools-and-rules",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Structure Tools, Trees & Pack Rules",
+      "status": "active",
       "verdict": null,
       "supersedes": null,
       "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+      "path": "knowledge/world/structures/tools-and-rules.md",
+      "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack..."
+    },
+    {
+      "id": "biomes-and-injectors",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Biomes & Lithostitched Injectors",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
+      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
+    },
+    {
+      "id": "caves",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Caves",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/caves.md",
+      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
+    },
+    {
+      "id": "tuning-ladder",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Worldgen Tuning Ladder",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/tuning-ladder.md",
+      "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise."
     },
     {
       "id": "stage-mechanics-reference",
@@ -49,18 +253,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
       "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-27",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design."
     },
     {
       "id": "lobby-trials",
@@ -97,42 +289,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
-    },
-    {
-      "id": "guardians",
-      "category": "world",
-      "date": "2026-12-26",
-      "title": "Territorial Boss Guardians",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/guardians.md",
-      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-25",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
-    },
-    {
-      "id": "biomes-and-injectors",
-      "category": "world",
-      "date": "2026-12-25",
-      "title": "Biomes & Lithostitched Injectors",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/biomes-and-injectors.md",
-      "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
       "id": "leaning-trees-drawn",
@@ -399,18 +555,6 @@
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
     },
     {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-24",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
-    },
-    {
       "id": "hunting-together",
       "category": "world",
       "date": "2026-12-24",
@@ -421,18 +565,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/hunting-together.md",
       "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it."
-    },
-    {
-      "id": "leshy-rig-and-ik",
-      "category": "world",
-      "date": "2026-12-24",
-      "title": "The Leshy: Skeleton, Tendon IK & Tests",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
-      "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
     },
     {
       "id": "fae-glades",
@@ -483,18 +615,6 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
     },
     {
-      "id": "builder-guidelines",
-      "category": "vision",
-      "date": "2026-12-23",
-      "title": "Decorative & Builder Guidelines",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/builder-guidelines.md",
-      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
-    },
-    {
       "id": "dimensions",
       "category": "world",
       "date": "2026-12-23",
@@ -529,18 +649,6 @@
       "superseded_by": "knowledge/decisions/0019-equal-agent-parity.md",
       "path": "knowledge/archive/decisions/0008-commit-gate-and-session-meter.md",
       "summary": "Superseded by ADR 0019: a local gate that blocked unreviewed commits of 8+ files on main, plus the per-agent usage meter, which is still in use."
-    },
-    {
-      "id": "0007-shared-mods-repository",
-      "category": "decision",
-      "date": "2026-12-22",
-      "title": "0007 Shared Plugins Repository and Hardening",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0007-shared-mods-repository.md",
-      "summary": "Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI."
     },
     {
       "id": "0019-equal-agent-parity",
@@ -795,66 +903,6 @@
       "summary": "Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data."
     },
     {
-      "id": "0012-disabling-biomes",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0012 Disabling Biomes",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0012-disabling-biomes.md",
-      "summary": "Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods."
-    },
-    {
-      "id": "0013-factories-use-mbd2",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0013 Factories Use Multiblocked2",
-      "status": "active",
-      "verdict": null,
-      "supersedes": "knowledge/archive/decisions/0003-factories-use-mmr.md",
-      "superseded_by": null,
-      "path": "knowledge/decisions/0013-factories-use-mbd2.md",
-      "summary": "Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to planned Hand and Hearth."
-    },
-    {
-      "id": "0014-tester-pack-on-packwiz",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0014 Self-Updating Tester Pack on Packwiz",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0014-tester-pack-on-packwiz.md",
-      "summary": "Distribute tester builds via a Prism instance syncing a packwiz release built from a commit by tools/testpack.js and hosted in acemagex/faetouched-testpack."
-    },
-    {
-      "id": "0016-structure-keep-list",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0016 Structure Keep List",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0016-structure-keep-list.md",
-      "summary": "Disable all pack structures except 40 kept landmarks, remove Strongholds and wild Waystones, and track lost structure-only mobs and items for replacement."
-    },
-    {
-      "id": "0017-faetouched-fixes",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0017 Faetouched Fixes Compat Mod",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0017-faetouched-fixes.md",
-      "summary": "House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles."
-    },
-    {
       "id": "0018-knowledge-v2-fractal-architecture",
       "category": "decision",
       "date": "2026-12-20",
@@ -913,18 +961,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
       "summary": "First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques."
-    },
-    {
-      "id": "contracts-and-choices",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Contracts & Exclusive Choices",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/contracts-and-choices.md",
-      "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
     },
     {
       "id": "merchant-and-delivery",
@@ -1033,30 +1069,6 @@
       "superseded_by": null,
       "path": "knowledge/world/structures/placement-and-terrain.md",
       "summary": "How 1.21.1 jigsaw structures meet terrain — chunk generation order, Beardifier kernel reach and 116-block cap, heightmaps, projection, and water."
-    },
-    {
-      "id": "tools-and-rules",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Structure Tools, Trees & Pack Rules",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/structures/tools-and-rules.md",
-      "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack..."
-    },
-    {
-      "id": "tuning-ladder",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Worldgen Tuning Ladder",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/tuning-ladder.md",
-      "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise."
     },
     {
       "id": "biome-distribution",

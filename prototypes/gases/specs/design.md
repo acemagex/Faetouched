@@ -192,12 +192,7 @@ Vitriol, moonwater and vermilion keep their fluid blocks. (revised) Forming vitr
 
 **All ten were answered on 2026-11-19** and are folded in.
 
-**Still open:**
-1. Should tinted glass shade the sky?
-2. Confirm the intake rates: blue ice one layer per 10 s per face, packed ice 40 s.
-3. Rule 36 uses `storm`, so glass and iron bars shelter firedamp from lightning. Agreed?
-4. Is 1 damage per hit right for the scald, and should no K2 block accept scalding steam?
-5. Vermilion as a new fluid, or rule 20 as a pure loss?
+**The last five, answered the same day too:** tinted glass is a roof; the intake rates stand; glass and iron bars shelter firedamp from lightning; 1 damage per hit is right for the scald; vermilion stays a fluid.
 
 **Quest text to change (revised):**
 - **Quenches make scalding steam:** Fire-setting 2, One Melt Two Bells 2, Velent's Fowl 3, Lapped Races 2, Horologium 1, Punched Screens 3, Tapping the Rowan 2, Teeth for the Saw 2, Rust Bluing 3, Membrane and Press 2, Twisted Rods 3, Fire and Douse 1.

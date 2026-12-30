@@ -35,7 +35,10 @@ Settled direction (author call, 2026-11-30): **vanilla enchanting is removed who
 
 ## Scale Mining Abilities (`Knack`)
 
-Author premise (2026-11-30): abilities should bolster distinct ways of playing rather than grant flat stat inflation. A tool holds **at most one `active` knack** (`ToolTypeReader` enforces mutual exclusion) plus optional `passive` slots (`innate`, `conferred`, or `derived`).
+Author premise (2026-11-30): abilities bolster distinct ways of playing. Using a tool in the game takes almost no skill, so an enchantment has nothing to bolster. First comes a way of using tools that a player can get better at; then one player picks what helps their style, and another picks something else. Nothing that only makes a number go up.
+
+**A knack or a stint?** A knack changes how an ordinary action goes and turns skill into speed. A stint replaces the ordinary action on a chosen target and turns skill into quality.
+ A tool holds **at most one `active` knack** (`ToolTypeReader` enforces mutual exclusion) plus optional `passive` slots (`innate`, `conferred`, or `derived`).
 
 | Ability | Status | Mechanics |
 |---|---|---|
@@ -50,7 +53,7 @@ Author premise (2026-11-30): abilities should bolster distinct ways of playing r
 ## Ore Veins, Builder's Floor & `B-236` Redesign
 
 - **Unbreakable Lode veins (Lode + Stint):** Ore veins cannot be broken normally and drop their ore only via a resumable, non-player-locked Stint sequence (guarded by Heddle break reservations, since hardness `-1` alone does not stop all modded block removers).
-- **Loose tin ore deprecated (author call, 2026-12-20):** Loose underground `faetouched:tin_ore` worldgen is deprecated ([Metals & Ores](materials/metals-and-ores.md)). The **Builder's Floor** is preserved by guaranteeing that every vein stint's required steps are completable with **zero skill** using the tier's ordinary pickaxe for full base ore count at default Qualia (`rough` Cut / ordinary Richness).
+- **Loose tin ore deprecated (author call, 2026-12-20):** Loose underground `faetouched:tin_ore` worldgen is deprecated ([Metals & Ores](materials/metals-and-ores.md)). The author's rule of 2026-11-30 has two floors: loose surface deposits stay normally mineable, and a stint can always be finished with no skill for the full count. The first ended for tin; whether it holds for the ores after it belongs to the later task on materials. The second, the **Builder's Floor**, is kept by guaranteeing that every vein stint's required steps are completable with **zero skill** using the tier's ordinary pickaxe for full base ore count at default Qualia (`rough` Cut / ordinary Richness).
 - **Hand veins vs. bulk drills:** Hand-worked Lode veins are **finite and Qualia-graded** (`faetouched:richness` `0–100%` richer than ordinary; `faetouched:cut` `rough`/`fair`/`clean`), while Stage 3–4 Create Ore Excavation drilled veins are **infinite and ordinary-grade** at first. Whether upgrades lift that is picked for each process ([Machines and Handwork](professions/reusable-patterns.md#machines-and-handwork-settled)).
 - **Replacing vein memory flashes (`B-236`, author calls 2026-12-18 and 2026-12-23):** Chiseling and spiking feel thematically strong; the memory flash felt arbitrary and is out of every vein. The author selected **sounding the rock (tapping for pitch proximity to flaws) paired with plug-and-feather wedges (kept even by striking the slackest)** as the replacement vein stint for `B-236` (deferred seeds for higher-tier ores: raking light, wetting/heating faces, fire-setting, following streaks, shoring).
 

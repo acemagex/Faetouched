@@ -3,7 +3,7 @@ title: Structure Pool Wiring, Testing & Roadmap
 summary: CLI commands for layout, validation, export, and pool wiring, in-game placement tests, open tooling slices, and release exclusions.
 kind: guide
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - tools/structure-dev.js
   - tools/test-structure-dev.js
@@ -80,7 +80,7 @@ A ruin that is a single box needs no connectors. This whole `structures/old_ruin
 `/place structure` pastes into already-generated chunks, testing layout, YUNG's engine, terrain adaptation, and biome checks — but **not** real worldgen order or Structurify placement gates. Test in stages:
 
 1. **Multi-terrain `/place` sweeps:** Run `/place structure faetouched:<name>` repeatedly on slopes, riverbanks, and dense forest (Biomes O' Plenty / Terralith with Dynamic Trees). `/place` checks the structure's `biomes` list and fails outside matching biomes.
-   - **Command Structures** (`command_structures` in [Mod Catalog](../../generated/mod-catalog.md), permission level 2): `/spawnpieces <path> [location] ...` lays out all piece variants in rows; `/fillstructurevoid <radius>` fills empty box volume with `structure_void`. Do **not** use `/spawnstructure` for YUNG-engine structures — it calls vanilla's jigsaw engine (reach 80, no terrain adaptation, skips YUNG settings/pieces).
+   - **Command Structures** (`command_structures` in [Mod Catalog](../../generated/mod-catalog.md), permission level 2): `/spawnpieces <path> [location] ...` lays out all piece variants in rows, and first overwrites the whole area with air over a barrier floor, so run it on empty land only; `/fillstructurevoid <radius>` fills empty box volume with `structure_void`. Do **not** use `/spawnstructure` for YUNG-engine structures — it calls vanilla's jigsaw engine (reach 80, no terrain adaptation, skips YUNG settings/pieces).
 2. **Dynamic Trees clearance check:** Set `debug = true` under `[debug]` in `minecraft/config/dynamictrees-server.toml` to mark tree spawn attempts with concrete circles and verify clearing filters.
 3. **Real worldgen check (once a structure set exists):** Pregenerate chunks with Chunky, `/locate`, and fly copies. Enable `/structurify debug enable` (`debug_mode flatness|biome|overlap`) to visualize placement check samples.
 4. **Log & performance audit:** Search `latest.log` for `"Detected setBlock in a far chunk"` and `"Couldn't find template pool"`, and capture a Spark profile if chunkgen slows.

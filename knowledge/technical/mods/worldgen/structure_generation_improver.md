@@ -3,7 +3,7 @@ title: "Structure Generation Improver (SGI: Foundations!)"
 summary: "Shapes terrain to structures before it generates, filling under them, sloping their edges and guarding them from carvers."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 ---
 
 # Structure Generation Improver (SGI: Foundations!)
@@ -47,9 +47,10 @@ Log lines "SGI processes" and "SGI skips" are at debug level, so hidden by defau
 
 No code for other mods. What it meets in this pack:
 
-- [YUNG's API](yungsapi.md): its `NoiseChunkMixin` links the noise chunk to the beardifier only if the beardifier is its own (`instanceof EnhancedBeardifierData`); SGI's wrapper fails that test, so in chunks SGI shapes, YUNG structures lose that link. Read from the bytecode, a piece with an `aquifer_override` then reads a missing noise chunk, a possible crash on a worldgen thread (untested).
+- [YUNG's API](yungsapi.md): its `NoiseChunkMixin` links the noise chunk to the beardifier only if the beardifier is its own (`instanceof EnhancedBeardifierData`); SGI's wrapper fails that test, so in chunks SGI shapes, YUNG structures lose that link. Read from the bytecode, a piece with an `aquifer_override` then reads a missing noise chunk, a possible crash on a worldgen thread (untested). The cure would be to take SGI's wrapper off before YUNG's check: build it only if the treehouse village keeps `aquifer_override` and a test world shows the fault.
 - [C2ME](../performance/c2me.md): its caches are concurrent maps (`NaturalHeights` behind one synchronized map), the right shape for C2ME's workers; whether C2ME's compiled density functions honour a replaced beardifier is unverified.
 - Extra height sampling near structures adds cost to chunk generation, whose C2ME workers are already saturated ([the chunk generation profile](../../../../reference/research/2026-11-19-chunkgen-profile.md)); unmeasured.
+- **C2ME's graphics-card add-on (`c2me-opts-worldgen-ocl`, switched off by the author) hangs a world** wherever this mod has shaped the ground round a structure; no fix of ours covers it ([the trap](../../../archive/mods-legacy/c2me-ocl.md)).
 
 ## Test pack
 
@@ -57,7 +58,6 @@ No code for other mods. What it meets in this pack:
 
 ## Open questions
 
-- Not yet run in a world: the 2026-11-26 log shows it loaded with no mixin errors but stops at the main menu.
 - Whether a YUNG structure with `aquifer_override` crashes in a chunk SGI shapes; the treehouse village plans `aquifer_override: solidify`.
 - How SGI finds the floor of YUNG pieces, which aren't `SinglePoolElement` (its template reader covers only those; the fallback wasn't traced).
 - Whether the carver guard stops Better Caves.
@@ -65,4 +65,4 @@ No code for other mods. What it meets in this pack:
 
 ## Sources
 
-- Installed jar `structure_generation_improver-2.1.3-neoforge-1.21.1.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `2.1.0` (2026-11-26), not reread since; installed version: `reference/modlist.csv`.

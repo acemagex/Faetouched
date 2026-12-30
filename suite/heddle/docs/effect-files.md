@@ -3,7 +3,7 @@ title: "Heddle Effect Files: Layers, Moments & Live Editing"
 summary: "Making a spell's visuals: layered effect files (format 2), reusable layers, gem and wood colours, the live preview and what an effect costs."
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - suite/heddle/schemas/layered_effect.schema.json
   - suite/heddle/schemas/layer.schema.json
@@ -114,7 +114,7 @@ The preview's line above the hotbar: sprites now and at most since the last save
 
 ## With shader packs
 
-Layers are drawn in the game's own particle pass with its own shader, which Iris replaces with the pack's; Heddle brings no shader. How bright a glowing layer looks is then the pack's choice. A Photon layer goes by Photon's own Iris settings.
+Layers are drawn in the game's own particle pass with its own shader, which Iris replaces with the pack's. Heddle brings no shader, on purpose: the pack sets Iris's `allowUnknownShaders=false`, and by Iris's code (read, not tried) a mod's own shader then draws nothing in the level while a shader pack is on. How bright a glowing layer looks is then the pack's choice. A Photon layer goes by Photon's own Iris settings.
 
 **Complementary Reimagined (r5.6.1) knows some of the game's particles by their colour alone,** and takes a layer's sprites for them. What counts is the sprite's colour times the layer's, each part from 0 to 1:
 

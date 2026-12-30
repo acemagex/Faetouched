@@ -3,12 +3,12 @@ title: "Easy NPC: Core"
 summary: "NPC entities with dialogs, actions, trades and conditions, set up in game; the core of the Easy NPC set."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 ---
 
 # Easy NPC: Core
 
-**Mod ID:** `easy_npc` `7.25.0` (`easy_npc-neoforge-1.21.1-7.25.0.jar`); this page was read in `7.22.2`
+**Mod ID:** `easy_npc` `7.25.0` (`easy_npc-neoforge-1.21.1-7.25.0.jar`)
 
 ## What it adds
 
@@ -20,7 +20,7 @@ updated: 2026-12-27
 
 ## Role in the pack
 
-The candidate for the story's NPCs (the Merchant, the nobles), with [EasyNPC x FTB Quests Compat](../../../archive/mods-legacy/easynpc_ftbq_compat.md) tying their dialogs to [FTB Quests](ftbquests.md); see [story delivery](../../../gameplay/story/merchant-and-delivery.md) and [exclusive choices](../../../gameplay/progression/contracts-and-choices.md). Nothing decided. How to build and ship them: [custom NPCs](../../../guides/custom-npcs/index.md).
+The author's choice for the pack's NPCs, as text presets (2026-11-21); whether the Merchant himself is one is open. It comes with [EasyNPC x FTB Quests Compat](../../../archive/mods-legacy/easynpc_ftbq_compat.md) tying their dialogs to [FTB Quests](ftbquests.md); see [story delivery](../../../gameplay/story/merchant-and-delivery.md) and [exclusive choices](../../../gameplay/progression/contracts-and-choices.md). How to build and ship them: [custom NPCs](../../../guides/custom-npcs/index.md).
 
 ## Dependencies
 
@@ -47,4 +47,4 @@ Its configs live in `minecraft/config/easy_npc/`, in git since `2533dbf`: `secur
 
 ## Sources
 
-- Installed jar `easy_npc-neoforge-1.21.1-7.22.2.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `7.18.0` (2026-11-17 and -20) and the changelogs up to `7.21.0`, not reread since; installed version: `reference/modlist.csv`.
