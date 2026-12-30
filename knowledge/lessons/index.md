@@ -27,6 +27,8 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 
 ## Always-Loaded Core Lessons
 
+Together they hold at most 28 KB, since every session pays for them: `tools/check-knowledge-v2.js` fails above it. For a new one, move an old one to the page of its area.
+
 | File | Scope |
 |---|---|
 | [Shells, Jars & Git](shells-and-git.md) | PowerShell 5.1, Git Bash/MSYS, `tools/jar.js`, worktree & private-index git safety |

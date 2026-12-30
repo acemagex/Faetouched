@@ -1,0 +1,16 @@
+{
+  "about": "Why each mod that is switched off is off, by its first mod ID (its name when it has none). Written by hand whenever a mod is switched off or on again; tools/check-mods.js asks for it, and the catalog of mods shows it.",
+  "mods": {
+    "alexsmobs": { "since": "2026-12-17", "reason": "Not recorded: switched off when the mod list was finalised, no reason given" },
+    "artifacts": { "since": "2026-12-17", "reason": "Not recorded: switched off when the mod list was finalised, no reason given" },
+    "C2ME OpenCL Acceleration Module": { "since": "2026-12-18", "reason": "It hangs a world beside Structure Generation Improver, and its caves differ from the processor's" },
+    "creeperoverhaul": { "since": "2026-12-29", "reason": "The pack makes its own creatures and their behaviour, pull request 480" },
+    "crittersandcompanions": { "since": "2026-12-17", "reason": "Not recorded: switched off when the mod list was finalised, no reason given" },
+    "distanthorizons": { "since": "2026-12-26", "reason": "Tried for a day: flying is smoother without it" },
+    "dynamic_fps": { "since": "2026-12-23", "reason": "A hitch on returning to the window" },
+    "keeper_wisps": { "since": "2026-12-29", "reason": "The pack makes its own creatures and their behaviour, pull request 480" },
+    "longwings": { "since": "2026-12-29", "reason": "The pack makes its own creatures and their behaviour, pull request 480" },
+    "modestmagic": { "since": "2026-12-17", "reason": "Not recorded: switched off when the mod list was finalised, no reason given" },
+    "zombieawareness": { "since": "2026-12-29", "reason": "The pack makes its own creatures and their behaviour, pull request 480" }
+  }
+}

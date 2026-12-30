@@ -6,6 +6,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const VALID_KINDS = new Set(['router', 'spec', 'decision', 'reference', 'guide', 'proposal', 'lexicon', 'generated']);
 const VALID_STATUS = new Set(['active', 'draft']);
@@ -19,6 +20,7 @@ const BUDGETS_KB = {
   lexicon: { warn: 20, fail: 24 },
   generated: { warn: 100, fail: 250 },
 };
+const EVERY_SESSION_KB = 28; // the lesson files that CLAUDE.md loads into every session, together (the author, 2026-12-30)
 const MAX_FM_LINES = 24; // covers + depends_on + relates_to lists stay compact; blocks 40-75L citation walls
 const MAX_SUMMARY_CHARS = 165;
 const MAX_LINE_CHARS = 2000;
@@ -130,7 +132,23 @@ function extractLinks(body) {
   return links;
 }
 
-function validateV2({ root, targets, legacyForbidden = [] }) {
+// The lesson files that every session loads, as CLAUDE.md names them ("@knowledge/lessons/x.md"), so a fourth one counts too.
+function everySessionLessons(root) {
+  const p = path.join(root, 'CLAUDE.md');
+  return fs.existsSync(p) ? [...fs.readFileSync(p, 'utf8').matchAll(/^@(knowledge\/lessons\/\S+\.md)\s*$/gm)].map((m) => m[1]) : [];
+}
+
+// Were they over the cap before this change already? Then it only warns: who found them so need not shorten them first.
+// Once a change has brought them under it, the next one that goes over fails. Not to be told from git: false.
+function lessonsWereOver(root) {
+  const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', windowsHide: true });
+  const base = process.env.GITHUB_ACTIONS ? 'HEAD^1' : git('merge-base', 'refs/remotes/origin/main', 'HEAD').stdout.trim();
+  if (!base) return false;
+  const sizes = everySessionLessons(root).map((f) => Number(git('cat-file', '-s', `${base}:${f}`).stdout) || 0);
+  return sizes.reduce((a, b) => a + b, 0) > EVERY_SESSION_KB * 1024;
+}
+
+function validateV2({ root, targets, legacyForbidden = [], wereOver = lessonsWereOver }) {
   const errors = [];
   const warnings = [];
   const stats = { files: 0, dirs: 0, totalBytes: 0, coversMatched: 0, byKind: {} };
@@ -146,6 +164,12 @@ function validateV2({ root, targets, legacyForbidden = [] }) {
     if (fs.existsSync(path.join(root, leg))) {
       errors.push(`duplicate legacy file still live: ${leg}`);
     }
+  }
+
+  const lessons = everySessionLessons(root).filter((f) => fs.existsSync(path.join(root, f)));
+  const lessonsKb = lessons.reduce((sum, f) => sum + fs.statSync(path.join(root, f)).size, 0) / 1024;
+  if (lessonsKb > EVERY_SESSION_KB) {
+    (wereOver(root) ? warnings : errors).push(`${lessons.map((f) => path.basename(f)).join(' + ')}: ${lessonsKb.toFixed(1)} KB together, over the ${EVERY_SESSION_KB} KB for lessons that every session loads (move one to the page of its area: knowledge/lessons/index.md)`);
   }
 
   const parsed = new Map();

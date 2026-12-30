@@ -76,6 +76,7 @@ A pull request that changes behaviour also updates a page that describes it. `to
 
 - **A mod** (`suite/<mod>/`, `fixes/`): a page in that mod's own `docs/`. Each changed mod needs one.
 - **Anything else:** one of the pages whose `covers:` list matches a changed file. A file that no page covers needs nothing, so a page's `covers:` list decides whether it is kept up.
+- **A raised version:** a pull request that changes `mod_version` in a mod's `gradle.properties` names that version on a page in the mod's `docs/` that it changes ("since 0.31.0", beside what is new).
 - **Never counted:** lesson files, patterns as wide as `tools/**`, and a page where only the `updated:` date changed. **Never asked about:** tests, generated files, art, and edits to white space or comments only.
 - **No page needs it?** Put this line in the pull request's description; editing it runs the check again: `Docs: none needed, because <reason>`
 
