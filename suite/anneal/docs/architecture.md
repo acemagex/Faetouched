@@ -26,7 +26,7 @@ depends_on:
 | `station` | The bloomery, the hearth, the anvil and the trough, a smith's visit to one (`Visit`), their sounds and what a hot piece gives off |
 | `strike` | The visit to the anvil and its Stint step `anneal:strike` |
 | `quench` | The visit to the trough: its Stint step `anneal:quench`, the line to draw, and the plunge |
-| `client` | Drawing the piece, tinted and glowing, on a station and in the hand, and the bloomery's heap |
+| `client` | Drawing the piece, tinted and glowing, on a station and in the hand, and the bloomery's heap. A piece in the hand sparks before its holder's eyes, for a small body as much nearer |
 | `command`, `test` | `/anneal`, `/annealc` and the server rows |
 
 ## The Heat Rule

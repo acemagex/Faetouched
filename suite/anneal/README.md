@@ -1,6 +1,6 @@
 # Anneal
 
-Smithing by colour: a heated piece worked by hand at the forge and the anvil. NeoForge 1.21.1 (`anneal`, package `dev.acemagex.anneal`, version `0.1.1`, MIT).
+Smithing by colour: a heated piece worked by hand at the forge and the anvil. NeoForge 1.21.1 (`anneal`, package `dev.acemagex.anneal`, version `0.1.2`, MIT).
 
 **Status:** the bloomery, the forge hearth, the smith's anvil and the quench trough work, with one test blade that goes from ore to tempered. Every number, model and sound is a placeholder.
 
@@ -8,7 +8,7 @@ Try it with `/anneal setup`: lay fuel and ore in the bloomery, light it and keep
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.21`, Stint `>= 0.16`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.30`, Stint `>= 0.16`
 - **Optional:** Qualia, for the Forging a finished blade carries
 
 ## Documentation (`docs/`)

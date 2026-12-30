@@ -1,5 +1,6 @@
 package dev.acemagex.haftandhelm.wear;
 
+import dev.acemagex.heddle.api.BodySize;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,7 +56,8 @@ public final class FlyingHead extends Entity implements ItemSupplier {
         this.tool = tool;
         this.place = place;
         final Vec3 look = who.getLookAngle();
-        setPos(who.getX() + look.x * 0.6, who.getEyeY() - 0.2, who.getZ() + look.z * 0.6);
+        final double size = BodySize.length(BodySize.of(who));
+        setPos(who.getX() + look.x * 0.6 * size, who.getEyeY() - 0.2 * size, who.getZ() + look.z * 0.6 * size);
         setDeltaMovement(look.x * 0.35 + random.triangle(0, 0.12), 0.35, look.z * 0.35 + random.triangle(0, 0.12));
     }
 

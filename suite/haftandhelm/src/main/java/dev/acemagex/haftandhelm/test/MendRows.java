@@ -213,6 +213,7 @@ final class MendRows {
         if (heads.isEmpty()) return;
         final FlyingHead head = heads.getFirst();
         r.want("what flies", Items.IRON_INGOT, head.getItem().getItem());
+        r.want("it starts before their eyes", true, head.position().distanceTo(who.player.getEyePosition()) > 0.2);
         for (int i = 0; i < 20; i++) head.tick();
         head.tickCount = 20;                                                               // the level counts, not the entity
         head.playerTouch(r.player);
@@ -223,6 +224,18 @@ final class MendRows {
         r.want("the head is gone", 0, heads(r).size());
         r.want("what is held", r.stack, who.player.getMainHandItem());
         r.want("the tool's count", 1, r.stack.getCount());
+        // from a small hand it starts as much nearer, not in the wall beyond
+        who.player.getAttribute(Attributes.SCALE).setBaseValue(0.0625);
+        try {
+            r.wearTo("head", 2);
+            r.level.setBlockAndUpdate(Rows.SPOT, Blocks.STONE.defaultBlockState());
+            who.player.gameMode.destroyBlock(Rows.SPOT);
+            r.want("heads of a small one", 1, heads(r).size());
+            heads(r).forEach(h -> r.want("it starts near a small one's eyes", true, h.position().distanceTo(who.player.getEyePosition()) < 0.05));
+        } finally {
+            who.player.getAttribute(Attributes.SCALE).setBaseValue(1);
+            heads(r).forEach(FlyingHead::discard);
+        }
     }
 
     /** Two mauls without a head, the other one first in the pack: it goes back on the one it left. */
