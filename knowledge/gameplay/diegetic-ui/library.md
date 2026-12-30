@@ -4,7 +4,7 @@ summary: Seven small parts for in-world interfaces, their home in a mod over Hed
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - suite/heddle/docs/scenes-picking-and-effects.md
 relates_to:
@@ -144,6 +144,6 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 | 13. **Reading stand** | Cantrip | L | 7, 10, 12 |
 | 14. **Send,** then the tray and the stand using it | Helve, then Cantrip | M | 2, 8 |
 
-The attuning stone comes first because it is the smallest real block and holds nothing.
+The workshop's blocks come in this order, each usable on its own: the staff stand with its comparing (5, 6), the cutting block (8), the attuning stone (4), sending (14), looking closer with the page (10, 11), and the reading stand (13).
 
-**The old screen stays until piece 12**, so staves can always be edited. The garden can start once 1, 2, 3 and 7 are done. Piece 9 and any lift of Stint's zoom touch mods other lanes own, so they need their agreement.
+**The old screen stays until the author has played the workshop** and says that it may go, so staves can always be edited. Piece 12 is made ready before that, and not switched on. The garden can start once 1, 2, 3 and 7 are done. Piece 9 and any lift of Stint's zoom touch mods other lanes own, so they need their agreement.

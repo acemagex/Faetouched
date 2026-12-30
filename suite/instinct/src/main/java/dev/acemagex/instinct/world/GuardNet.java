@@ -115,12 +115,13 @@ public final class GuardNet {
         if (known == null && here.none()) return;
         if (known != null) {
             known.keySet().removeIf(g -> {
-                if (here.by(g.guardian) == g && g.gap(p.position()) <= AWAY) return false;
+                if (here.by(g.guardian) == g && !g.open && g.gap(p.position()) <= AWAY) return false;
                 send(p, new Gone(g.guardian));
                 return true;
             });
         }
         for (final Guarded g : here.all()) {
+            if (g.open) continue;
             final Integer then = known == null ? null : known.get(g);
             final int unread = g.land == null ? 0 : g.land.unread();
             if (then != null && (then == unread || unread > 0) || then == null && g.gap(p.position()) > NEAR) continue;

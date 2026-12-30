@@ -337,15 +337,15 @@ final class Walks extends Tasks.Running {
         final AABB box = mob.getBoundingBox();
         final double w = Math.round(box.getXsize() * 1000) / 1000.0;
         final double h = Math.round(box.getYsize() * 1000) / 1000.0;
-        final double s = Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16; // in whole sixteenths, and never more than it can
-        final double j = Ways.jumps(mob.getAttributeValue(Attributes.JUMP_STRENGTH), mob.getAttributeValue(Attributes.GRAVITY));
+        final double s = strides(mob);
+        final double j = jumps(mob);
         final boolean p = Crossings.known(life);
         final boolean same = journey != null && grown == life.grown && w == wide && s == step && j == jump && share == Settings.precision() && p == plays;
         tall = same ? Math.max(tall, h) : h;
         if (same && h == high) return;
         if (same) { // it only stoops, or gets up: its way is the same while there is room over that
             high = h;
-            body = body(life, w, h, s, share, p);
+            body = body(mob, life.grown, w, h, s, j, tall, share, p);
             journey.wears(body);
             return;
         }
@@ -359,7 +359,7 @@ final class Walks extends Tasks.Running {
         jump = j;
         share = Settings.precision();
         plays = p;
-        body = body(life, w, h, s, share, p);
+        body = body(mob, life.grown, w, h, s, j, tall, share, p);
         journey = new Journey(body, (ask, x, y, z) -> {
             life.looks++;
             final Notes notes = life.notes;
@@ -384,22 +384,44 @@ final class Walks extends Tasks.Running {
         return body;
     }
 
+    /** In whole sixteenths, and never more than it can. */
+    private static double strides(final Mob mob) {
+        return Math.floor(mob.maxUpStep() * 16 + 1e-3) / 16;
+    }
+
+    private static double jumps(final Mob mob) {
+        return Ways.jumps(mob.getAttributeValue(Attributes.JUMP_STRENGTH), mob.getAttributeValue(Attributes.GRAVITY));
+    }
+
+    /** The body of one that need not be in the world, as low as it goes: so it hunts, and comes to most places. */
+    static Body body(final Mob mob, final Trees.Grown grown) {
+        double w = mob.getBbWidth();
+        double least = mob.getBbHeight();
+        double most = least;
+        for (final Object box : grown.tree().body.boxes.values()) {
+            w = Math.max(w, (Double) ((List<?>) box).get(0));
+            least = Math.min(least, (Double) ((List<?>) box).get(1));
+            most = Math.max(most, (Double) ((List<?>) box).get(1));
+        }
+        return body(mob, grown, w, least, strides(mob), jumps(mob), most, 1, Crossings.known(grown.creature()));
+    }
+
     /** The body of a creature in such a box, as its file says and the server leaves it. Moves it has only where somebody plays them. */
-    private Body body(final Life life, final double w, final double h, final double s, final double share, final boolean plays) {
-        final Tree.Body file = life.grown.tree().body;
-        final Body.Maker m = Body.walker(life.mob.getType().toShortString(), w).step(s).steep(life.steep(), Double.MAX_VALUE);
+    private static Body body(final Mob mob, final Trees.Grown grown, final double w, final double h, final double s, final double jump, final double tall, final double share, final boolean plays) {
+        final Tree.Body file = grown.tree().body;
+        final Map<String, Double> way = file.way == null ? Map.of() : file.way; // one that the game leads has none, and its land is judged all the same
+        final Body.Maker m = Body.walker(mob.getType().toShortString(), w).step(s).steep(Life.steep(grown), Double.MAX_VALUE);
         for (final Map.Entry<String, Double> p : file.paces.entrySet()) if (p.getValue() > 0) m.pace(p.getKey(), p.getValue(), h);
-        if (file.way.containsKey("turn")) m.turn(file.way.get("turn"));
-        if (file.way.containsKey("length")) m.length(file.way.get("length"));
-        if (file.way.containsKey("drop")) m.drop(file.way.get("drop"));
-        m.jump(Math.min(jump, file.way.getOrDefault("jump", s < 1 ? jump : 0))); // who strides up a block does not hop of itself
-        m.wade(file.way.getOrDefault("wade", tall * Body.WADES));
-        m.dives(file.way.getOrDefault("dives", 0.0));
-        if (file.way.containsKey("precision")) m.precision(file.way.get("precision"));
-        if (file.way.containsKey("search")) m.search(file.way.get("search").intValue());
-        if (file.way.containsKey("eager")) m.eager(file.way.get("eager"));
-        for (final Map.Entry<String, Map<String, Double>> e : file.moves.entrySet()) {
-            if (!plays) break;
+        if (way.containsKey("turn")) m.turn(way.get("turn"));
+        if (way.containsKey("length")) m.length(way.get("length"));
+        if (way.containsKey("drop")) m.drop(way.get("drop"));
+        m.jump(Math.min(jump, way.getOrDefault("jump", s < 1 ? jump : 0))); // who strides up a block does not hop of itself
+        m.wade(way.getOrDefault("wade", tall * Body.WADES));
+        m.dives(way.getOrDefault("dives", 0.0));
+        if (way.containsKey("precision")) m.precision(way.get("precision"));
+        if (way.containsKey("search")) m.search(way.get("search").intValue());
+        if (way.containsKey("eager")) m.eager(way.get("eager"));
+        if (plays) for (final Map.Entry<String, Map<String, Double>> e : file.moves.entrySet()) {
             final Map<String, Double> n = e.getValue();
             final double ticks = n.getOrDefault("ticks", TAKES);
             if (e.getKey().equals("climb")) {

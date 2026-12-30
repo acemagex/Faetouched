@@ -63,6 +63,14 @@ public record MadeParts(SortedMap<ResourceLocation, Cut> cuts, SortedMap<Resourc
             gives = List.copyOf(gives);
             resists = kept(resists);
         }
+
+        public static Part of(final Defs.Frame f) {
+            return part(Optional.empty(), f.bonuses(), f.resistances());
+        }
+
+        public static Part of(final Defs.Wood w) {
+            return part(Optional.of(w.logs()), w.bonuses(), w.resistances());
+        }
     }
 
     /** What an enchantment does when its bearer breaks a creature, in things with names, and the ticks before it does so again. */
@@ -74,7 +82,7 @@ public record MadeParts(SortedMap<ResourceLocation, Cut> cuts, SortedMap<Resourc
             pieces = List.copyOf(pieces);
         }
 
-        static Enchantment of(final Defs.Enchantment e) {
+        public static Enchantment of(final Defs.Enchantment e) {
             final Set<ResourceLocation> statuses = new LinkedHashSet<>();
             final Set<ResourceLocation> pieces = new LinkedHashSet<>();
             e.breakEffect().forEach(c -> PairWords.name(c, statuses, pieces));
@@ -98,8 +106,7 @@ public record MadeParts(SortedMap<ResourceLocation, Cut> cuts, SortedMap<Resourc
             s.stats().forEach((stat, n) -> stats.put(stat, plain(n)));
             cuts.put(s.id(), new Cut(s.tags(), stats));
         });
-        return new MadeParts(cuts, all(d.frames(), f -> part(Optional.empty(), f.bonuses(), f.resistances())), all(d.woods(), w -> part(Optional.of(w.logs()), w.bonuses(), w.resistances())),
-                all(d.enchantments(), Enchantment::of));
+        return new MadeParts(cuts, all(d.frames(), Part::of), all(d.woods(), Part::of), all(d.enchantments(), Enchantment::of));
     }
 
     private static <A, B> SortedMap<ResourceLocation, B> all(final Map<ResourceLocation, A> of, final Function<A, B> as) {
