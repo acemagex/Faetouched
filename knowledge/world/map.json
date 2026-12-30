@@ -2098,7 +2098,8 @@
       "covers": [
         "tools/suite-world.js",
         "tools/needs-build.js",
-        "tools/*-mutants.js"
+        "tools/*-mutants.js",
+        "tools/check-faults.js"
       ],
       "depends_on": [],
       "relates_to": [
