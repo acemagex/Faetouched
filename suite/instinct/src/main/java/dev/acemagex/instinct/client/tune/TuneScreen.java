@@ -85,7 +85,7 @@ final class TuneScreen extends Screen {
 
     @Override
     public void removed() {
-        of.board.release();
+        of.board.leave();
         if (of.mode == TuneClient.Mode.FULL && minecraft != null && minecraft.player != null && minecraft.screen != this) of.go(TuneClient.Mode.OFF);
     }
 }

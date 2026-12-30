@@ -294,7 +294,7 @@ final class ShowText {
     void render(final GuiGraphics to, final DeltaTracker time) {
         final Minecraft mc = Minecraft.getInstance();
         final Moment is = view.moment();
-        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui) return;
+        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui || TuneClient.full()) return;
         final long since = System.nanoTime();
         final float part = time.getGameTimeDeltaPartialTick(false);
         for (final Map.Entry<Integer, Shot> e : is.shots().entrySet()) {
