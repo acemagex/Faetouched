@@ -29,7 +29,7 @@ Each rule is a file, `minecraft/kubejs/data/faetouched/effluvia/reaction/<rule>.
   - `always`: constant decay timer (`R38`).
   - `ultrawarm`: `dimensionType().ultraWarm()` (Nether).
   - `day`: `level.isDay()` (clear `23460`–`12541`, rain `23992`–`12009`; false during thunderstorms, Nether, End).
-  - `sky`: `level.canSeeSky(pos)` (sky light 15 — leaves, water, solid blocks, and tinted glass count as roofs) AND no `#faetouched:sky_shade` or `*stained_glass*` block in the column above up to `GAS_SKY_SCAN_MAX = 64` blocks. Plain glass, glass panes, Create framed glass, and iron bars count as open.
+  - `sky`: `level.canSeeSky(pos)` (sky light 15 — leaves, water, solid blocks, and tinted glass count as roofs) AND no `#effluvia:sky_shade` or `*stained_glass*` block in the column above up to `GAS_SKY_SCAN_MAX = 64` blocks. Plain glass, glass panes, Create framed glass, and iron bars count as open.
   - `storm`: `level.isThundering()` AND `level.isRainingAt(pos)` (glass, panes, iron bars, and leaves shelter the cell; deserts and snow biomes never trigger).
   - `warm`: biome base temperature `≥ 1.0` (desert, savanna, badlands; not jungle `0.95` or plains `0.8`).
   - `snowy`: `Biome.coldEnoughToSnow(pos)` (height-adjusted `< 0.15`; used by rime intakes).
