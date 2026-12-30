@@ -138,11 +138,12 @@ final class TuneRows {
         });
     }
 
-    /** Saved into a data pack of the world: the number, and no other letter; and not into a file that somebody changed meanwhile. */
+    /** Saved into a data pack of the world: the number, and no other letter; not into a copy that the game doesn't read, nor into a file that somebody changed meanwhile. */
     private void save(final Rows.Script s) {
         final Rows.Plot plot = s.plot;
         final Map<ResourceLocation, String> were = new LinkedHashMap<>();
         final Path[] at = new Path[1];
+        final Map<ResourceLocation, String> packs = minds.trees.packs;
         s.run(() -> {
             were.putAll(minds.trees.files);
             plot.join("saves", 25);
@@ -154,8 +155,12 @@ final class TuneRows {
             try {
                 Files.createDirectories(at[0].getParent());
                 final String text = were.get(FILE).replace("\n", "\r\n"); // as an editor on Windows leaves it
-                Files.writeString(at[0], text + " ");
+                Files.writeString(at[0], text);
                 turn(p, SEES, 23.5);
+                all.run();
+                Rows.check(Files.readString(at[0]).equals(text), () -> "it wrote into a copy that the game did not read");
+                minds.trees.packs = Map.of(FILE, "file/instinct_tune_row"); // as if it had
+                Files.writeString(at[0], text + " ");
                 all.run();
                 Rows.check(Files.readString(at[0]).equals(text + " "), () -> "it wrote over a file that is not the one it read");
                 Rows.check(minds.trees.changes().all().size() == 1, () -> "it is taken for saved, and is not");
@@ -172,6 +177,7 @@ final class TuneRows {
             Rows.check(sees.value() == 23.5, () -> "saved, its own value is " + sees.value());
         });
         s.when("", 1, () -> true, () -> {
+            minds.trees.packs = packs;
             minds.trees.tune(Changes.NONE);
             minds.trees.take(were);
             try {

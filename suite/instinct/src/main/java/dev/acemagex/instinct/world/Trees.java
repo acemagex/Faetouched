@@ -101,7 +101,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     /** The files of trees, groups and guardians that the last load refused, though some may go on by what they said before. */
     private Set<ResourceLocation> refused = Set.of();
     /** By each file the data pack that it came from; as the last load read it. */
-    private volatile Map<ResourceLocation, String> packs = Map.of();
+    volatile Map<ResourceLocation, String> packs = Map.of();
 
     /** @param after run once a load has put its trees in place */
     public Trees(final Runnable after) {
