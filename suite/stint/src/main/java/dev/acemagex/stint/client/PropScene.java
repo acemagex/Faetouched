@@ -15,7 +15,7 @@ import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Stint's own props scene (docs/api-sketch-0.2.md, section 5.4): for every record this client holds, one Heddle scene
+ * Stint's own props scene (docs/architecture.md): for every record this client holds, one Heddle scene
  * under {@code stint:props} with every prop of every step, keyed {@code <step index>.<key>}, put again on each summary
  * and removed when the record goes. So a step type that sets props through {@code StepContext.setProp} has them drawn
  * and animated (Heddle's {@code PropMove}) on every client with no client code of its own. Client only.

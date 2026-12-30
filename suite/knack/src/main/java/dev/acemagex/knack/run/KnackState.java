@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
  * end on the player's clock, its small data, and a fall in its margin ({@code held}). Saved inside Heddle's envelope as
  * {@code {knacks: {"<id>": {cooldown_until?, data?, held?: {data, until}}}}}; an entry with none of the three is
  * dropped. Immutable; every change makes a new value. Pure, so the margin's rules are tested without a game
- * (api-sketch-0.1.md, section 3.4).
+ * (suite/knack/docs/behaviours.md).
  */
 public record KnackState(Map<ResourceLocation, Entry> knacks) {
 

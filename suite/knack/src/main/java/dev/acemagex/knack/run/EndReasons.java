@@ -4,7 +4,7 @@ import dev.acemagex.heddle.api.EndReason;
 import dev.acemagex.knack.api.KnackEndReason;
 import java.util.Optional;
 
-/** Heddle's end reasons as Knack's fixed list (api-sketch-0.1.md, section 3.1). Pure. */
+/** Heddle's end reasons as Knack's fixed list (suite/knack/docs/behaviours.md). Pure. */
 public final class EndReasons {
 
     private EndReasons() {

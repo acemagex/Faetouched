@@ -119,3 +119,10 @@ regions_unexplored:grassy_beach
 regions_unexplored:muddy_river
 # Biomes, from data/terralith/worldgen/biome/ in Terralith_1.21.1_v2.6.2_Neoforge.jar
 terralith:warm_river
+# A placed feature, from data/terralith/worldgen/placed_feature/ in Terralith_1.21.1_v2.6.2_Neoforge.jar
+terralith:cave/infested/dungeon_extra
+# A density function, from data/underground_rivers/worldgen/density_function/ in underground-rivers-1.0.3-neoforge-21.1.jar
+underground_rivers:parameters
+# A placement modifier and a placement condition, from LithostitchedBuiltInRegistries in lithostitched-1.8.1-neoforge-21.1.jar
+lithostitched:condition
+lithostitched:sample_density

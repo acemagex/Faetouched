@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
 /**
- * Heddle's one GUI layer, {@code heddle:pieces}, above the crosshair (api-sketch-0.7.md, section 8; G9): the visible
+ * Heddle's one GUI layer, {@code heddle:pieces}, above the crosshair (suite/heddle/docs/client-cues-and-hud.md): the visible
  * HUD pieces in one row near the crosshair (above it at the default offset since 0.7.1), centred, in registration
  * order. Nothing is drawn while the GUI is hidden
  * (F1), the debug screen is open, or the player's setting hides the row. Render thread. Internal.

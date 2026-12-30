@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /**
- * Heddle's hooks with their mods absent or switched off (api-sketch-0.10.md, section 12): no hook class is loaded when
+ * Heddle's hooks with their mods absent or switched off (suite/heddle/docs/scenes-picking-and-effects.md): no hook class is loaded when
  * its mod is reported absent, so the fallbacks run (particles; the block model); a hook named in the file but missing
  * from the jar is logged and left out. That Heddle's own file names both hooks, each in the jar, is {@code tools/suite.js}
  * check's (rule 4's hooks file), which its mutants prove; a test here would fail in the mutants' copy, which breaks the file.

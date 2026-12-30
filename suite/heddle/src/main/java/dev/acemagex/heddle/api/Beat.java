@@ -5,7 +5,7 @@ package dev.acemagex.heddle.api;
  * ticks with fractions (a tick is 50 ms). The window is where a press counts as on the beat. Validated: the period is
  * at least 2 ticks, the window is at least 0 and below half the period, so two windows never overlap.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, sections 7 and 8): the beat of a timed input, and of a beat cue.
+ * <p>Since 0.7.0 (suite/heddle/docs/timed-input.md): the beat of a timed input, and of a beat cue.
  */
 public record Beat(double periodTicks, double windowTicks) {
 

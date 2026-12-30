@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link PlayerData}'s saved form without the game (api-sketch-0.7.md, section 9): the round trip, a newer format
+ * {@link PlayerData}'s saved form without the game (suite/heddle/docs/player-data.md): the round trip, a newer format
  * refused, an older one lifted through two migrations, a format with no path refused, and the builder's checks.
  */
 class PlayerDataTest {

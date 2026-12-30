@@ -6,7 +6,7 @@
   "interval": 1,
   "ceiling": "top",
   "ceilings": {
-    "minecraft:the_nether": 120
+    "minecraft:the_nether": 245
   },
   "effects": [
     {

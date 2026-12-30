@@ -113,7 +113,7 @@ class VanillaBridgeTest {
 
     @Test
     void theSubjectNamesAreVanillasParameterNames() {
-        // a public promise (rules.md): the names a loot context's things arrive under
+        // a public promise (suite/heddle/docs/rules-vanilla-bridge.md): the names a loot context's things arrive under
         assertEquals(List.of("this_entity", "attacking_entity", "direct_attacking_entity", "last_damage_player", "tool", "block_state"),
                 List.of(LootBridge.THIS_ENTITY, LootBridge.ATTACKING_ENTITY, LootBridge.DIRECT_ATTACKING_ENTITY, LootBridge.LAST_DAMAGE_PLAYER,
                         LootBridge.TOOL, LootBridge.BLOCK_STATE));

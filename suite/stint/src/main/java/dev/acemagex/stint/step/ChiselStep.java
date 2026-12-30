@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * {@code stint:chisel} (0.11.0, docs/api-sketch-0.11.md, section 1; the author's seventh sitting): a line cut by clicks.
+ * {@code stint:chisel} (0.11.0, docs/data-formats-veins-order.md; the author's seventh sitting): a line cut by clicks.
  * A path source named in data gives the line when the step begins, as {@code stint:trace}'s does; each click of the use
  * button on it cuts the stretch round it ({@link Chiselling}); the step passes once {@code complete} of it is cut and
  * scores the share cut. Clicks come from {@link ChiselPicks} on the server, never from a client's act. Ended from

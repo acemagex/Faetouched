@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * What the look files say for one entity, and the decisions the client's hooks make, as pure functions
- * (api-sketch-0.6.md, sections 3 to 7). Internal.
+ * (suite/qualia/docs/look-tints.md). Internal.
  */
 public final class LookPlan {
 
@@ -28,7 +28,7 @@ public final class LookPlan {
     }
 
     /**
-     * The texture mode that won (section 18 a: the first {@code colourise} or {@code hue_shift} entry that holds).
+     * The texture mode that won (the first {@code colourise} or {@code hue_shift} entry that holds).
      *
      * @param arg the colour for {@code colourise}, the degrees for {@code hue_shift}
      * @param standIn the multiply drawn when the texture is not recoloured (0xRRGGBB), or {@link #NO_TINT} for none
@@ -63,7 +63,7 @@ public final class LookPlan {
         }
 
         /**
-         * What the colour route multiplies, given whether the texture was recoloured (api-sketch-0.7.md section 2): nothing
+         * What the colour route multiplies, given whether the texture was recoloured (suite/qualia/docs/look-tints.md): nothing
          * when it was (the texture holds the texture mode and the multiply alike, so a mob is never tinted twice);
          * otherwise the multiply entries that hold and a texture mode's stand-in, multiplied; null when nothing is.
          */
@@ -78,7 +78,7 @@ public final class LookPlan {
         }
 
         /**
-         * The one recoloured texture this plan asks of {@code source} (api-sketch-0.7.md section 4): the winning texture
+         * The one recoloured texture this plan asks of {@code source} (suite/qualia/docs/look-tints.md): the winning texture
          * mode with its argument, then the combined multiply; null when neither holds.
          */
         @Nullable
@@ -114,7 +114,7 @@ public final class LookPlan {
             for (final LookFile.Tint t : f.tints()) {
                 if (!EffectPlan.applies(t.when(), stored, value)) continue;
                 if (t.mode().texture()) {
-                    // the first texture mode that holds wins, in file then entry order (section 18 a)
+                    // the first texture mode that holds wins, in file then entry order
                     if (texture == null) texture = new Texture(t.mode(), t.arg(), t.rgb() == LookFile.NO_COLOUR ? NO_TINT : t.rgb());
                     continue;
                 }
@@ -155,7 +155,7 @@ public final class LookPlan {
     }
 
     /**
-     * The glow snapshot (section 6): for each entity a glow entry holds for, its id and colour ({@link #NO_COLOUR} for
+     * The glow snapshot: for each entity a glow entry holds for, its id and colour ({@link #NO_COLOUR} for
      * none). Built on the render thread each client tick and published whole; the result is immutable, so the glow hooks
      * read it from any thread.
      */
@@ -191,7 +191,7 @@ public final class LookPlan {
     // ---- decisions
 
     /**
-     * Whether the swap asks for a recoloured texture (api-sketch-0.7.md section 2): a multiply or a texture mode holds,
+     * Whether the swap asks for a recoloured texture (suite/qualia/docs/look-tints.md): a multiply or a texture mode holds,
      * the {@code tint} switch is on (it covers every mode), and the {@code recolour} switch is on.
      */
     public static boolean recolours(final Plan plan, final boolean tint, final boolean recolourSetting) {
@@ -199,7 +199,7 @@ public final class LookPlan {
     }
 
     /**
-     * Whether a name entry's text goes on the tag (section 7): never on a mob a player named; only where vanilla's own
+     * Whether a name entry's text goes on the tag: never on a mob a player named; only where vanilla's own
      * checks pass (visibility, team, hidden HUD, camera, rider, distance); then while looked at, or always.
      */
     public static boolean nameShows(final LookFile.Name name, final boolean vanillaChecksPass, final boolean hasCustomName, final boolean lookedAt) {

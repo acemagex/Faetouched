@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * The pattern editor's keys, mouse and zoom (docs/api-sketch-patterns.md, 4.1). Presses come from the mouse itself, ahead
+ * The pattern editor's keys, mouse and zoom (docs/pattern-editor.md). Presses come from the mouse itself, ahead
  * of every key mapping: one that lands on the log is the editor's until its button comes up, wherever the crosshair goes,
  * so nothing behind the log is mined or placed; one begun elsewhere never becomes the editor's. While a box's depth is
  * looked for or a face is being moved every press is the editor's, on the log or off it. Client thread only.

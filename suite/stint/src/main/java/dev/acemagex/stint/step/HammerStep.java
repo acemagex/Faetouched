@@ -28,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:hammer} (0.8.0, docs/api-sketch-0.8.md, section 4): the player strikes an earlier {@code set_props} step's
+ * {@code stint:hammer} (0.8.0, docs/data-formats-veins-order.md): the player strikes an earlier {@code set_props} step's
  * props in by hand, one at a time, in any order. Each blow sinks its prop by its share of the depth; the last one starts
  * a choreography of its own sinking, and when that ends the split plays, the pop sounds and the step passes, so the
  * sequence completes and the target kind's harvest takes the vein. Blows come from {@link HammerPicks} on the server,

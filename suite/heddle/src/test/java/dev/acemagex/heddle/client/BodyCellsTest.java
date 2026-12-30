@@ -11,7 +11,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** 0.13.0: a body's cells on a client, its server's changes and its own predicted chips (api-sketch-0.13.md, section 3.3). */
+/** 0.13.0: a body's cells on a client, its server's changes and its own predicted chips (suite/heddle/docs/scenes-cell-bodies.md). */
 class BodyCellsTest {
 
     private static final long MS = 1_000_000L;

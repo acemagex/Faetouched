@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * One record, as Stint holds it (internal; system mods read it through {@code RecordView} snapshots). Mutable, changed
- * only by the engine on the server thread. Its stored form is docs/api-sketch-0.1.md, 7.1.
+ * only by the engine on the server thread. Its stored form is docs/architecture.md.
  *
  * <p>A step's own state is kept as its stored form ({@code { format, value }}) until its step type reads it, and
  * written back as it was when it could not be read, so a record whose sequence or step type is missing is kept whole.
@@ -144,7 +144,7 @@ public final class Rec {
     public record Playing(ResourceLocation id, long start, int ticks, CompoundTag params) { }
 
     /**
-     * A finish (0.11.0, docs/api-sketch-0.11.md, section 4): the members still to go, in the order they go, and those that
+     * A finish (0.11.0, docs/data-formats-veins-order.md): the members still to go, in the order they go, and those that
      * would not break. The record's target never changes, so its size stays what it was for every yield.
      */
     public static final class Finish {

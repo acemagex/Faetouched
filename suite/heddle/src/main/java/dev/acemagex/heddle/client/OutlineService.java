@@ -29,7 +29,7 @@ import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 /**
- * Heddle's block outlines (0.12.0; B-171, suite/stint/docs/api-sketch-0.5.md, section 3), and since 0.15.0 its face-set
+ * Heddle's block outlines (0.12.0; B-171, suite/heddle/docs/client-outlines.md), and since 0.15.0 its face-set
  * outlines ({@link FaceEdges}: each shared edge once, flat joins left out unless asked), drawn before them since 0.18.2 (a
  * flash's outline belongs on top of a vein's) and never over a prop, drawing or body ({@link FaceNearPass}): each block outline's 12 edges
  * ({@link OutlineGeometry}) drawn as lines with the game's line shader, in a pass of their own at

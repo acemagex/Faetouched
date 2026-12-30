@@ -3,7 +3,7 @@ title: Haft and Helm (Phase 5 Equipment Mod)
 summary: "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/gameplay/suite-roadmap/index.md
 relates_to:
@@ -28,6 +28,7 @@ Replaces shallow vanilla anvil repair and stat-inflation gear with **assembled, 
    - Mining speed, correct-tool checks, and tool actions answer per stack from NeoForge's tool component.
    - **Hidden durability:** Because NeoForge routes damage callbacks only to stacks carrying durability components, assembled items keep a hidden durability component that never displays a vanilla bar and **never deletes the item at zero**. [The item class](../../../suite/haftandhelm/docs/item-class.md) says how, and what each installed mod that reads durability makes of it. Create Deployers hold and wear such a tool.
    - **Better Combat (`2.4.0`):** Jar-verified to check a per-stack weapon preset component before item registry ID, so weapon movesets follow how a tool is assembled (fallback if an edge case appears: 12–15 geometry-registered items).
+   - **A Create Deployer may hold these tools,** as it can today (the author, 2026-12-30: "Yes, as it is").
    - **Knack wear integration:** Knack damage flows through Heddle's `PlayerActions` (*acting on the world as a player* with the real tool stack), so wear tracks automatically without separate hand listeners.
 3. **Named per-part wear states & physical symptoms:** Each part wears independently and manifests tangible symptoms (e.g., dull edge, loose head that rattles then flies off; regrinding spends metal; repairs can leave visible marks such as gold-filled cracks).
 4. **Mending bench & gentle care:** Replaces `Easy Anvils` once enchanting is retired ([Enchanting & Mining](../enchanting-and-mining.md)), paired with field maintenance (rag + whetstone) and the EntityJS brownie gentle repair path.

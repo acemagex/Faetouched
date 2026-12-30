@@ -36,7 +36,7 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 /**
- * Heddle 0.10.0's stored and sent forms (api-sketch-0.10.md, section 12): a scene with every kind of part through NBT,
+ * Heddle 0.10.0's stored and sent forms (suite/heddle/docs/scenes-props-and-drawings.md): a scene with every kind of part through NBT,
  * JSON and the wire; the caps refused when written and read; a pick report's quantised samples; an effect call. Prop
  * models here are the {@code model} case: the block and item cases reach the game's registries, which a plain test
  * must not touch (suite/README.md).
@@ -306,7 +306,7 @@ class SceneFormsTest {
         assertThrows(RuntimeException.class, () -> PickReport.STREAM_CODEC.decode(c));
     }
 
-    /** The vein's tier-2 scene at its largest as section 10 sizes it (model props in place of items, a few bytes longer each). */
+    /** The vein's tier-2 scene at its largest, as knowledge/archive/suite-api-sketches/heddle/api-sketch-0.10.md, section 10, sizes it (model props in place of items, a few bytes longer each). */
     @Test
     void theVeinsTierTwoSceneFitsStintsSummary() {
         final List<PropLine> props = new ArrayList<>();

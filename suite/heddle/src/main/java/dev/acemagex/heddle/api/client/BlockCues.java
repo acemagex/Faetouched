@@ -7,7 +7,7 @@ package dev.acemagex.heddle.api.client;
  * only; reached through {@link HeddleClientApi#cues()}. Client thread only. The player's client setting
  * {@code cue_opacity} in {@code heddle-client.toml} scales every cue's alpha.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 8).
+ * <p>Since 0.7.0 (suite/heddle/docs/client-cues-and-hud.md).
  */
 public interface BlockCues {
 

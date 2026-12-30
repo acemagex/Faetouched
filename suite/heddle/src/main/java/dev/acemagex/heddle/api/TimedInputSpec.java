@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 /**
  * How a timed input is begun ({@link TimedInputs#start}). Immutable: each method returns a new spec.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 7).
+ * <p>Since 0.7.0 (suite/heddle/docs/timed-input.md).
  */
 public final class TimedInputSpec {
 

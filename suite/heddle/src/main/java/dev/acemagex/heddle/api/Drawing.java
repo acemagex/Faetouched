@@ -144,7 +144,7 @@ public sealed interface Drawing {
     }
 
     /**
-     * A body of cells (since 0.13.0, api-sketch-0.13.md, section 3): a {@link CellSnapshot} drawn solid at an anchor,
+     * A body of cells (since 0.13.0, suite/heddle/docs/scenes-cell-bodies.md): a {@link CellSnapshot} drawn solid at an anchor,
      * posed as a prop is (one cell {@code 1 / resolution} of a model unit; the pose's pivot is in model units, so
      * {@link PropPose#DEFAULT} stands a one-block-wide body's floor centre on the anchor), one quad for each cell face open
      * to the air, textured and lit as wood ({@link BodyLook}); an optional {@code guide} (a fixed mask of the cells' size:

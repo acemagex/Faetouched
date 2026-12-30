@@ -16,8 +16,8 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * A box of cells, {@code nx} by {@code ny} by {@code nz}, at {@code resolution} cells a block, each solid or empty, with
- * an identity and a version that moves by one on each change that removed or added a cell (api-sketch-0.13.md, section
- * 2). Cell (x, y, z) is the cube [x, x+1] x [y, y+1] x [z, z+1] in cell units of the grid's own frame, x across, y up,
+ * an identity and a version that moves by one on each change that removed or added a cell (suite/heddle/docs/scenes-cell-bodies.md).
+ * Cell (x, y, z) is the cube [x, x+1] x [y, y+1] x [z, z+1] in cell units of the grid's own frame, x across, y up,
  * z front to back; its index is {@code (y * nz + z) * nx + x}. A server mod holds the truth in one, edits it in place a
  * chip at a time, and sends a {@link #snapshot} once and its changes ({@link CellChanges}) after; a client applies them
  * to its copy ({@link #of(CellSnapshot)}).

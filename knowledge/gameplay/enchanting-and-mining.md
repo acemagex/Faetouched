@@ -3,7 +3,7 @@ title: Enchanting Removal & Skill Mining
 summary: Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236 stints.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/technical/suite-bridges/suite-knack.md
   - knowledge/technical/suite-bridges/suite-stint.md
@@ -45,15 +45,15 @@ Author premise (2026-11-30): abilities bolster distinct ways of playing. Using a
 | **Momentum** (`knack:ramp` / `faetouched:momentum`) | **Built** (Knack) | Mining speed ramps up while holding mine; letting go holds the step, and it falls back after 1 second without mining |
 | **Surge** (`knack:burst` / `faetouched:surge`) | **Built** (Knack) | Temporary burst of mining speed on unused right-click activation |
 | **Tempo Striking** (`knack:timed_strike` / `faetouched:tempo`) | **Archived** (`0.4.0`, `suite/archive/tempo/`) | Rhythm instant-break overlay; archived 2026-12-13 (`B-181`) |
-| **Sequenced Mining** | **Deprecated (2026-12-20)** | Highlighted combo block widening AoE — dropped from planned scope by author call |
-| **Astral Mining** | **Deprecated (2026-12-20)** | Floating detached tool mining an area — dropped from planned scope by author call |
+| **Sequenced Mining** | **Out (author, confirmed 2026-12-30)** | Highlighted combo block widening AoE — dropped from planned scope by author call |
+| **Astral Mining** | **Out (author, confirmed 2026-12-30)** | Floating detached tool mining an area — dropped from planned scope by author call |
 
 - **Next Knack work:** Survival knack acquisition loop (Enchanter script/outcomes), balance/feel pass on Momentum & Surge, and worn/nested-part carrier resolution once [Haft and Helm](suite-roadmap/haft-and-helm.md) arrives.
 
 ## Ore Veins, Builder's Floor & `B-236` Redesign
 
 - **Unbreakable Lode veins (Lode + Stint):** Ore veins cannot be broken normally and drop their ore only via a resumable, non-player-locked Stint sequence (guarded by Heddle break reservations, since hardness `-1` alone does not stop all modded block removers).
-- **Loose tin ore deprecated (author call, 2026-12-20):** Loose underground `faetouched:tin_ore` worldgen is deprecated ([Metals & Ores](materials/metals-and-ores.md)). The author's rule of 2026-11-30 has two floors: loose surface deposits stay normally mineable, and a stint can always be finished with no skill for the full count. The first ended for tin; whether it holds for the ores after it belongs to the later task on materials. The second, the **Builder's Floor**, is kept by guaranteeing that every vein stint's required steps are completable with **zero skill** using the tier's ordinary pickaxe for full base ore count at default Qualia (`rough` Cut / ordinary Richness).
+- **Loose tin ore deprecated (author, confirmed 2026-12-30):** Loose underground `faetouched:tin_ore` worldgen is deprecated ([Metals & Ores](materials/metals-and-ores.md)). The author's rule of 2026-11-30 has two floors: loose surface deposits stay normally mineable, and a stint can always be finished with no skill for the full count. The first ended for tin; whether it holds for the ores after it belongs to the later task on materials. The second, the **Builder's Floor**, is kept by guaranteeing that every vein stint's required steps are completable with **zero skill** using the tier's ordinary pickaxe for full base ore count at default Qualia (`rough` Cut / ordinary Richness).
 - **Hand veins vs. bulk drills:** Hand-worked Lode veins are **finite and Qualia-graded** (`faetouched:richness` `0–100%` richer than ordinary; `faetouched:cut` `rough`/`fair`/`clean`), while Stage 3–4 Create Ore Excavation drilled veins are **infinite and ordinary-grade** at first. Whether upgrades lift that is picked for each process ([Machines and Handwork](professions/reusable-patterns.md#machines-and-handwork-settled)).
 - **Replacing vein memory flashes (`B-236`, author calls 2026-12-18 and 2026-12-23):** Chiseling and spiking feel thematically strong; the memory flash felt arbitrary and is out of every vein. The author selected **sounding the rock (tapping for pitch proximity to flaws) paired with plug-and-feather wedges (kept even by striking the slackest)** as the replacement vein stint for `B-236` (deferred seeds for higher-tier ores: raking light, wetting/heating faces, fire-setting, following streaks, shoring).
 

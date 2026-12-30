@@ -50,7 +50,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.slf4j.Logger;
 
 /**
- * Stint 0.9.0's server rows for live sessions (docs/api-sketch-live-sessions.md, 7.3), {@code /stint test row
+ * Stint 0.9.0's server rows for live sessions (docs/testing.md), {@code /stint test row
  * live-<name>}: each stakes its own 8 by 2 by 8 plot over the corner of four chunks it keeps loaded itself, plays the toy
  * mechanic ({@link TestLive}) on it with stand-ins, and logs {@code [stint-test] <name> ok} or {@code FAIL <why>}. A row
  * is a script: steps run one after another over server ticks, each waiting for what it needs. A stand-in begins Heddle's

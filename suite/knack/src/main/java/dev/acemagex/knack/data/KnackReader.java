@@ -33,7 +33,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Reads one knack file into a {@link KnackDefinition}, or refuses it with a message naming the knack. The one function
- * the loader and the client's copy of the synced definitions both go through (api-sketch-0.1.md, section 4.1).
+ * the loader and the client's copy of the synced definitions both go through (suite/knack/docs/knack-files.md).
  */
 public final class KnackReader {
 

@@ -10,7 +10,7 @@ import net.neoforged.fml.event.IModBusEvent;
  * during client setup, to each mod in turn with its container active. An ID is in the registering mod's namespace; a
  * second registration under one ID throws.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 8). */
+ * <p>Since 0.7.0 (suite/heddle/docs/client-cues-and-hud.md). */
 public class RegisterHeddleClientEvent extends Event implements IModBusEvent {
 
     private final Registrar registrar;

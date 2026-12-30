@@ -10,7 +10,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Optional;
 
 /**
- * A body's cells on this client (0.13.0, api-sketch-0.13.md, section 3.3): the server's grid as last confirmed, the
+ * A body's cells on this client (0.13.0, suite/heddle/docs/scenes-cell-bodies.md): the server's grid as last confirmed, the
  * server's changes applied to it, and this client's predicted chips, each gone until a change confirms it, the grid is
  * replaced, or {@code PREDICT_MILLIS} pass. Pure (no game class but the api's), so a plain test drives it with its own
  * clock. {@link #stamp()} moves whenever the drawn cells change, which is when a mesh is rebuilt. Client thread only.

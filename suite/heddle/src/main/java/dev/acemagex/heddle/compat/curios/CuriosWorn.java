@@ -16,7 +16,7 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 /**
- * Heddle's Curios hook (api-sketch-0.11.md, section 5): an entity's Curios slots ({@code CuriosApi.getCuriosInventory},
+ * Heddle's Curios hook (suite/heddle/docs/zone-watches-and-input.md): an entity's Curios slots ({@code CuriosApi.getCuriosInventory},
  * each slot type's stacks, cosmetic ones left out), and Curios' {@code CurioChangeEvent} (posted on the server, from the
  * entity's tick) posted again as Heddle's {@link WornChangeEvent}. Loaded on either side only when Curios is installed,
  * by name from {@code META-INF/heddle/common-hooks.properties}; nothing else in Heddle names this class. Internal.

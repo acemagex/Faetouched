@@ -13,7 +13,7 @@ relates_to:
 
 ## Context & Status
 
-The earlier proposal for a strict separate "builder track" ([archived builder-track.md](../archive/proposals/builder-track.md)) was set aside on 2026-11-10 and formally **deprecated** on 2026-12-20: Faetouched does not maintain separate builder vs engineer lanes or a separate builder economy. Instead, decorative and non-technical blocks are carved out case by case during the recipe rework so players who focus on building are never hit by GregTech-style gating ([Pillar 1](pack-vision.md#design-pillars)).
+The earlier proposal for a strict separate "builder track" ([archived builder-track.md](../archive/proposals/builder-track.md)) was set aside on 2026-11-10 and formally **deprecated** (the author, confirmed 2026-12-30): Faetouched does not maintain separate builder vs engineer lanes or a separate builder economy. Instead, decorative and non-technical blocks are carved out case by case during the recipe rework so players who focus on building are never hit by GregTech-style gating ([Pillar 1](pack-vision.md#design-pillars)).
 
 ## Candidate 3-Class Carve-Out Rule
 

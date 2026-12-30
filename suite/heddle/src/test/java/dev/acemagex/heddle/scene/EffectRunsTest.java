@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** Effect runs without the game (0.11.0, api-sketch-0.11.md, section 4): forms, limits, the line, the file's keys, the server's book. */
+/** Effect runs without the game (0.11.0, suite/heddle/docs/scenes-picking-and-effects.md): forms, limits, the line, the file's keys, the server's book. */
 class EffectRunsTest {
 
     private static final ResourceKey<Level> OVER = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));

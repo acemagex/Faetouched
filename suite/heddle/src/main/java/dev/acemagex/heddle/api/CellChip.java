@@ -9,7 +9,7 @@ import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * One chip a client's step half decided during a held stroke on a grid of cells (api-sketch-0.13.md, section 7.2): a
+ * One chip a client's step half decided during a held stroke on a grid of cells (suite/heddle/docs/scenes-picking-and-effects.md): a
  * cell of the stroke's grid (its index), the face it was taken by in the grid's own frame (not turned into the world),
  * and a byte for the caller's own use (Heddle's test handler: which way an even-sized cube leans). The server never
  * trusts it: the step's handler replays it against its own grid ({@link CellReplay}). Stored

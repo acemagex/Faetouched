@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Optional;
 
 /**
- * A shown body of cells on this client (api-sketch-0.13.md, section 3.3): its grid as the server last confirmed it, the
+ * A shown body of cells on this client (suite/heddle/docs/scenes-cell-bodies.md): its grid as the server last confirmed it, the
  * server's changes applied to it, this client's own predicted chips, and where the crosshair aims on it. Lasts while its
  * scene is shown and the body is in it; then {@link #shown()} is false and every call does nothing.
  *

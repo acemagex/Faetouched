@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 /**
  * The answer to {@link Activities#begin}. The cases are frozen: a new one comes only with a new major version.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5).
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md).
  */
 public sealed interface Begun {
 

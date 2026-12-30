@@ -50,8 +50,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 /**
- * Reads one target file or one sequence file, with the checks one file can make alone (docs/api-sketch-0.1.md, 6.3,
- * points 1 and 2). The checks across files (a target's sequence loaded, the floor) are {@link StintData#readAll}'s.
+ * Reads one target file or one sequence file, with the checks one file can make alone (docs/data-formats-targets-and-sequences.md).
+ * The checks across files (a target's sequence loaded, the floor) are {@link StintData#readAll}'s.
  * Every refusal is a message naming the file; nothing here touches the game, so plain tests read with it.
  */
 public final class Readers {
@@ -137,7 +137,7 @@ public final class Readers {
 
     /**
      * 0.7.0: Stint's own test files ({@code stint:test/...}, in its jar) load only when the test switch sets this, at
-     * construction; without it the loader leaves them out unread (docs/api-sketch-0.7.md, 9.2).
+     * construction; without it the loader leaves them out unread (docs/testing.md).
      */
     public static volatile boolean stintTestFiles;
 
@@ -324,7 +324,7 @@ public final class Readers {
     }
 
     /**
-     * A sequence's {@code clock} (0.8.0, docs/api-sketch-0.8.md, section 7): {@code from} and {@code through} required
+     * A sequence's {@code clock} (0.8.0, docs/data-formats-veins-order.md): {@code from} and {@code through} required
      * steps in order, {@code zero} steps up to {@code through}. It never fails a stint, so it is allowed on ore.
      */
     private static DataResult<ClockDef> clock(final ResourceLocation id, final JsonElement element, final List<StepDef> steps, final Env env) {
@@ -556,7 +556,7 @@ public final class Readers {
     /** The light's colour when none is named: a warm, near-white gold. */
     private static final int LIGHT_COLOUR = 0xFFFFE082;
 
-    /** 0.11.0: {@code finish}, how the harvest goes (docs/api-sketch-0.11.md, section 4). */
+    /** 0.11.0: {@code finish}, how the harvest goes (docs/data-formats-veins-order.md). */
     private static DataResult<FinishDef> finish(final ResourceLocation id, final JsonElement element, final List<StepDef> steps) {
         if (!element.isJsonObject()) return err(id, "\"finish\" is an object: { \"along\", \"light_ticks\"?, \"pop_ticks\"?, \"light_colour\"?, \"pop_sound\"?, \"effect\"? }");
         final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), FINISH_KEYS);
@@ -634,7 +634,7 @@ public final class Readers {
         return DataResult.success(out);
     }
 
-    /** 0.7.0: {@code remains}, what a stint that ends failed leaves (docs/api-sketch-0.7.md, section 4). */
+    /** 0.7.0: {@code remains}, what a stint that ends failed leaves (docs/data-formats-carving-and-patterns.md). */
     private static DataResult<RemainsDef> remains(final ResourceLocation id, final JsonElement element, final Set<String> ids, final Env env) {
         if (!element.isJsonObject()) return err(id, "\"remains\" is an object: { \"items\"?, \"run\"?, \"consume\"? }");
         final JsonObject json = element.getAsJsonObject();

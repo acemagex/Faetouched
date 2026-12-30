@@ -14,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The web of the tier-2 beat (docs/api-sketch-0.2.md, section 6): a closed loop over the vein's exposed faces joining
+ * The web of the tier-2 beat (docs/veins.md): a closed loop over the vein's exposed faces joining
  * the props in the order set, gap by gap with Heddle's {@link FacePath#between}, and its notches at equal shares of each
  * gap. Worked out once on the server, at the beat's begin, and sent; no client recomputes it. Common code, no game
  * state beyond the {@link FacePath.Surface} it is given.
@@ -70,7 +70,7 @@ public record Web(List<Anchor.Face> points, List<Float> notches) {
         return Optional.of(new Web(loop, notches));
     }
 
-    // ---- 0.8.0: the web wrapped round the whole vein (docs/api-sketch-0.8.md, section 3) ---------------------------
+    // ---- 0.8.0: the web wrapped round the whole vein (docs/veins.md) ---------------------------
 
     /** At most this many wrap points (every order of them is tried). */
     public static final int MAX_WRAP = 9;

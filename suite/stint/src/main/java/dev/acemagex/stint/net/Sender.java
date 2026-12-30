@@ -27,7 +27,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 /**
- * Sends records to the players watching them (docs/api-sketch-0.1.md, 8.2). Per player it counts, for each record, the
+ * Sends records to the players watching them (docs/architecture.md). Per player it counts, for each record, the
  * record's chunks that were sent to the player and not yet unwatched (during {@code ChunkWatchEvent.UnWatch} the player's
  * tracking view is still the old one, so a view test cannot work there); at the first chunk the record's summary goes,
  * at zero a forget. An entity record goes with the entity's tracking. A changed record is sent once per tick, at the

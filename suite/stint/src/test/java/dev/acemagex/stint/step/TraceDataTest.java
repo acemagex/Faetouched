@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** 0.7.0 (docs/api-sketch-0.7.md, 5.1 and 5.4): {@code stint:trace}'s settings read and refused at load, and its shown data's size. */
+/** 0.7.0 (docs/data-formats-carving-and-patterns.md): {@code stint:trace}'s settings read and refused at load, and its shown data's size. */
 class TraceDataTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");

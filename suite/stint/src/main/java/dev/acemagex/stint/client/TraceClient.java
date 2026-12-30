@@ -56,7 +56,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * {@code stint:trace}'s client half (docs/api-sketch-0.7.md, 5.5). While a record's trace step is open, every client
+ * {@code stint:trace}'s client half (docs/carving-and-tracing.md). While a record's trace step is open, every client
  * watching it draws the paths as ribbons in the guide's colour, the stretches traced so far marked in the stroke's colour;
  * the holder alone picks, with the use button held: on a carved workpiece a cells volume over its grid, elsewhere one
  * volume of every block face a path lies on (since 0.8.0 Heddle's face set, up to 512; a face under rock is in it and
@@ -78,8 +78,8 @@ public final class TraceClient implements StepClient<TraceStep.Act>, SceneListen
     private static final String FACES = "faces";
 
     /**
-     * Where a trace is seen from and how input reaches its paths (the seam for the station's view, docs/api-sketch-0.7.md
-     * 5.5). 0.7.0 has one: the player's own eye and crosshair, in the world. A station's view (quarter turns, a zoom) is a
+     * Where a trace is seen from and how input reaches its paths (the seam for the station's view, docs/carving-and-tracing.md).
+     * 0.7.0 has one: the player's own eye and crosshair, in the world. A station's view (quarter turns, a zoom) is a
      * second value here once the third trial's verdict is in, named by the step's data; nothing else in tracing changes.
      */
     public enum TraceView { WORLD }

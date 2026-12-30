@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
  * break works in the player's level, so a harvest from another dimension would break the same coordinates there; an
  * entity kind checks its entity's level the same way.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public record HarvestContext(ServerPlayer player, Target target, ResourceLocation cause) {
     public HarvestContext {

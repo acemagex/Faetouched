@@ -62,7 +62,7 @@ public record PickSample(Optional<Anchor> at, Direction face, int part, int mill
             case Anchor.Face f -> true;
             case Anchor.ZonePoint z -> within(z.offset(), -0.001, MAX_ZONE_OFFSET);
             case Anchor.EntityPoint e -> within(e.local(), -MAX_OFFSET, MAX_OFFSET);
-            case Anchor.Point p -> false;   // 0.11.0: a pick never reports a free point (api-sketch-0.11.md, section 3)
+            case Anchor.Point p -> false;   // 0.11.0: a pick never reports a free point (suite/heddle/docs/targets.md)
         };
     }
 

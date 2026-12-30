@@ -22,7 +22,7 @@ import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
-/** Heddle's {@link Describers} (api-sketch-0.9.md, section 8). Internal. */
+/** Heddle's {@link Describers} (suite/heddle/docs/describers.md). Internal. */
 public final class DescribersImpl implements Describers {
 
     private static final Logger LOG = LogUtils.getLogger();

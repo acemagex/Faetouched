@@ -12,7 +12,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
-/** B-197 (docs/api-sketch-patterns.md, 4.6): the log's quarter turns, and the angles Heddle's pose takes for them. */
+/** B-197 (knowledge/archive/suite-api-sketches/stint/api-sketch-patterns.md, section 4.6): the log's quarter turns, and the angles Heddle's pose takes for them. */
 class ViewTurnTest {
 
     /** The largest angle, in degrees, between where two turns put an arrow along any axis. */

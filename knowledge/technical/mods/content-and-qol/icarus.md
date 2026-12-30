@@ -24,9 +24,9 @@ Flight slow enough to balance against travel on the ground and to keep chunk gen
 
 ## The Limits Are Off
 
-Stamina, hunger, the height limit and slower flight in armour are all switched off in `icarus.jsonc`. That began as the author's experiment of 2026-12-18, made while trying to slow flight. They stay off until our own speed limit exists; then both are decided together (the author, 2026-12-30).
+Stamina, hunger, the height limit and slower flight in armour are all switched off in `icarus.jsonc`. They stay off (the author, 2026-12-30, with our own speed limit built): wings never tire, and heavy armour doesn't slow them.
 
-What each one really does (read in `4.8.1`), and [what is proposed](../../../../reference/research/2026-12-30-flight-speed/README.md#the-other-limits):
+What each one would do (read in `4.8.1`; [weighed here](../../../../reference/research/2026-12-30-flight-speed/README.md#the-other-limits)):
 
 - **Stamina** goes while forward is held and comes back on the ground, 400 in all (`icarus:max_stamina`). Empty, the wings only glide, or drop their wearer if `drop_out_of_sky_when_tired` is on.
 - **Hunger** counts only while stamina is off: with it on, flying costs no food and needs none.

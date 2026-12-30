@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Worn stacks beyond armour, from an optional mod (api-sketch-0.11.md, section 5): implemented only by
+ * Worn stacks beyond armour, from an optional mod (suite/heddle/docs/zone-watches-and-input.md): implemented only by
  * {@code dev.acemagex.heddle.compat.curios.CuriosWorn}, loaded when Curios is present from
  * {@code META-INF/heddle/common-hooks.properties}; the hook posts its own changes as {@code WornChangeEvent}s. Internal.
  */

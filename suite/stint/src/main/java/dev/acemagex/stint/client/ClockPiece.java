@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The time left on the stint this player holds (0.8.0, docs/api-sketch-0.8.md, section 7): minutes and seconds in
+ * The time left on the stint this player holds (0.8.0, docs/data-formats-veins-order.md): minutes and seconds in
  * Heddle's row by the crosshair, while an open step has a deadline (its own, or the sequence's clock). Red in its last
  * ten seconds. Client only.
  */

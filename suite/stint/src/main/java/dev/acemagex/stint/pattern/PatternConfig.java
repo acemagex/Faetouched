@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Stint's server config, {@code config/stint-server.toml} (a world's serverconfig copy overrides it): where the pattern
- * editor writes its files (docs/api-sketch-patterns.md, 7.2). Read only while a server runs.
+ * editor writes its files (docs/pattern-editor.md). Read only while a server runs.
  */
 public final class PatternConfig {
 

@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.8.0's vein rules (B-182; docs/api-sketch-0.8.md, sections 1 to 4): the outer shell, the sphere layout, the wrapped web. */
+/** Stint 0.8.0's vein rules (B-182; docs/veins.md): the outer shell, the sphere layout, the wrapped web. */
 class Vein08Test {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");

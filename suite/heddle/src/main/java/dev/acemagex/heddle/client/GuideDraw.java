@@ -31,7 +31,7 @@ import org.slf4j.Logger;
 
 /**
  * The inner guide in x-ray: the staff seen through the wood as one layer (0.13.0, the author's answer 90;
- * api-sketch-0.13.md, section 4), since 0.16.1 through its own wood only, at a quarter strength by default, with a
+ * suite/heddle/docs/client-outlines.md), since 0.16.1 through its own wood only, at a quarter strength by default, with a
  * wireframe of its edges (B-192). The guide is one flat colour, so "one layer" needs only each pixel covered once,
  * and two ways give it, the player's {@code xray_layer}:
  * <ul>
@@ -226,7 +226,7 @@ final class GuideDraw {
     }
 
     /**
-     * The seven steps of the sketch's section 4.2, in the order {@link TargetProtocol#run} holds. Returns false (nothing
+     * The seven steps of the target protocol, in the order {@link TargetProtocol#run} holds. Returns false (nothing
      * drawn, nothing left bound) when this frame cannot use the target, so the caller draws {@code cull}; a failure stops
      * the target for the session.
      */

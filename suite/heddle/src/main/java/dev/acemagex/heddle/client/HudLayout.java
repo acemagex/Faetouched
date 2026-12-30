@@ -1,7 +1,7 @@
 package dev.acemagex.heddle.client;
 
 /**
- * Where the HUD row's pieces go (api-sketch-0.7.md, section 8), with no game: one row near the crosshair, centred,
+ * Where the HUD row's pieces go (suite/heddle/docs/client-cues-and-hud.md), with no game: one row near the crosshair, centred,
  * pieces in order with a gap between them, in the row's own coordinates before the scale. Internal.
  */
 final class HudLayout {

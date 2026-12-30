@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Heddle's test handler's chip, the same on the client (its outline, its prediction) and the server (its replay)
- * (0.13.0, api-sketch-0.13.md, section 10.2; Stint's own rule comes in segment 15): a chip of size n at a cell and the
+ * (0.13.0, suite/heddle/docs/testing.md; Stint's own rule comes in segment 15): a chip of size n at a cell and the
  * face it was taken by (in the grid's frame) is the n by n by n cube going n cells into the wood from that face, across
  * the face's two other axes, an even size leaning toward the side of the cell the crosshair is on; it takes every solid
  * cell inside it, buried ones and the staff's included (the author's answers 94 and 95: nothing refuses a staff cell).

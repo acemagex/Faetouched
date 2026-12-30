@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * A record as a client holds it, from its summary (docs/api-sketch-0.1.md, 8.1): replaced whole by each summary. Read
+ * A record as a client holds it, from its summary (docs/architecture.md): replaced whole by each summary. Read
  * by accessor, never by a record pattern (a component may be added in a minor release).
  */
 public record ClientRecord(TargetIdentity identity, ResourceLocation targetFile, boolean released, Optional<ResourceLocation> sequence,

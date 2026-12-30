@@ -23,7 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** A record's stored form (docs/api-sketch-0.1.md, 7.1) and the mark's note, with no game. Item stacks and block states need registries, so inputs and expected blocks are the test world's (T3, U1). */
+/** A record's stored form (docs/architecture.md) and the mark's note, with no game. Item stacks and block states need registries, so inputs and expected blocks are the test world's (T3, U1). */
 class RecTest {
 
     private static final ResourceKey<net.minecraft.world.level.Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse("minecraft:overworld"));

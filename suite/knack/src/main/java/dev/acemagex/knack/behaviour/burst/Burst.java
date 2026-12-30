@@ -32,7 +32,7 @@ import net.minecraft.resources.ResourceLocation;
  * then a cooldown. The speed reaches the client as Knack's attribute modifier ({@link SpeedModifiers}), only while a stack
  * that carries the knack is held; the run belongs to the player and goes on while another tool is held. On the server the
  * speed lasts to the run's own end (the stated end plus Knack's margin), on a client to the stated end, so the client
- * stops first (behaviours-plan-0.2.md, section 2). Page: suite/knack/docs/burst.md.
+ * stops first. Page: suite/knack/docs/burst.md.
  */
 public final class Burst implements KnackBehaviour<Burst.Settings>, SpeedSource<Burst.Settings> {
 

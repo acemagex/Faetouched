@@ -55,7 +55,7 @@ public final class WorkpiecesImpl implements Workpieces {
 
     /**
      * Places a whole workpiece two blocks tall, its lower block at {@code pos}, named for the pattern it is to be carved
-     * into (docs/api-sketch-patterns.md, 7.5). Internal until a mod asks for it. False when either place is not loaded or
+     * into (docs/carving-and-tracing.md). Internal until a mod asks for it. False when either place is not loaded or
      * a block did not place.
      */
     public boolean placeTall(final ServerLevel level, final BlockPos pos, final Optional<net.minecraft.resources.ResourceLocation> pattern) {

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
- * Stint 0.13.0's rows for a cut that spreads (docs/api-sketch-0.13.md, section 1): {@link VeinRows}' vein on
+ * Stint 0.13.0's rows for a cut that spreads (docs/data-formats-veins-order.md): {@link VeinRows}' vein on
  * {@code stint:test/spread}, whose chunks go slowly ({@value #TICKS} ticks each), so there is time to look. Internal: test only.
  */
 final class SpreadRows {

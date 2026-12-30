@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:points} (0.7.0, docs/api-sketch-0.7.md, 5.1): paths written out in data, each point {@code [x, y, z]} in
+ * {@code stint:points} (0.7.0, docs/data-formats-carving-and-patterns.md): paths written out in data, each point {@code [x, y, z]} in
  * blocks from the target's origin (the lowest corner of its members; an entity's position). A path is a list of
  * points, or {@code { "points": [...], "face": <direction> }} naming the outward normal of every point (a carved body's
  * cells, which the world's blocks cannot tell); otherwise each point's normal is read from the world when the step
