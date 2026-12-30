@@ -6,6 +6,9 @@ status: draft
 updated: 2026-12-30
 covers:
   - prototypes/textiles/plan.md
+  - minecraft/kubejs/startup_scripts/faetouched_textiles.js
+  - minecraft/kubejs/server_scripts/faetouched_textiles.js
+  - minecraft/kubejs/data/faetouched/handandhearth/**
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
 relates_to:
@@ -17,7 +20,7 @@ relates_to:
 
 # Textiles (Fibre to Magical Cloth)
 
-No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). Zero live textile scripts exist yet; implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
+No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). **Flax is built by hand from stalk to cloth** ([below](#flax-by-hand-built)); the rest is design. Implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
 
 ## Core Principles (Author Spec, 2026-11-29)
 
@@ -43,6 +46,23 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
   - Fed the right gas from an air pocket beneath their supporting block, clams grow an unharvestable underwater strand upward like kelp; where it touches air at the surface, it converts into a single harvestable layer of **byssus**.
   - Fed a more expensive gas, a clam instead grows a valuable **pearl** periodically and opens to display it.
 - **Wool:** Washed with a Create fan into washed wool + **lanolin** (also an Alchemy input for enfleurage; see [Craft Designs](professions/craft-designs.md)), then follows the standard thread/weaving sequence.
+
+## Flax by Hand (Built)
+
+Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stations (it needs 0.8.0). Every number is a line of a file in `minecraft/kubejs/data/faetouched/handandhearth/`; test `TX1` plays the whole chain.
+
+| Step | Station | What the player does | What decides |
+|---|---|---|---|
+| Retting, slow | Retting frame, under water | Lays up to 8 stalks, each with its own time | Rets for 1 day, then **grade** by when it is lifted: plain, fine after 5 more minutes, poor after 10 |
+| Retting, faster | Retting vat | 4 stalks for each time over, up to 8, in one bucket of water | The same in half a day. Under a lid the gas stays in and the batch fouls |
+| Scutching | Scutching board | Works the blade | **Quality** by the blows: poor from 8, plain from 12, fine from 16; at 19 the fibre breaks to tow |
+| Hackling | Hackle | Pulls the stalks through the teeth | Two long fibres, then one tow. Half combed (6 pulls) is plain at most, 12 keep the quality |
+| Spinning | Spinning wheel | Turns the wheel | **Grain** by when it is taken off: coarse, plain, fine, snapped. Tow makes coarse thread alone |
+| Weaving | Create deployer and press | A warp thread and three more | The weakest thread counts, for grade, quality and grain |
+
+- **Eight layers** of any fibre make a heap on the ground, lifted with shears.
+- **Flax itself** is Supplementaries' wild flax and its seeds. The plant sets no grade yet: retting alone does.
+- **Rotten stalks** are what a fouled or broken batch leaves. Three make one bone meal.
 
 ## Thread, Weaving & Finishing
 
