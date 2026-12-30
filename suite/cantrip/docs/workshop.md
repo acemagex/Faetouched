@@ -48,7 +48,7 @@ It holds one staff upright, for everybody to see, and keeps it over a save. Brok
 
 At most three lines beside the part, each state with a mark as well as a colour (`✔` works, `○` sleeps, `–` plain, `✖` refused, `!` reaches no face). `StandWords` writes them and works out nothing.
 
-- **Shaft:** the staff's name and whether it is yours; its wood and how many faces each of its bonuses reaches; what a click does. **Head:** the frame and its bonuses. **Grip:** the enchantment, what it does on a break and how often.
+- **Shaft:** the staff's name and whether it is yours; its wood, how many faces each of its bonuses reaches and what it has its bearer resist; what a click does. **Head:** the same of the frame. A bonus for one cut that the reader has not found doesn't name it. **Grip:** the enchantment, what it does on a break and how often.
 - **A face:** its gem and glyph, how they stand together, and up to four numbers. An empty face with a glyph says which gem types that works with.
 - **A cut gem in the hand** is tried on the face looked at: a ghost of it, what would stand there, and the numbers it would have, with the differences to now, or to the other staff that is read.
 
@@ -56,11 +56,11 @@ The numbers come from the code that casts, for the player who looks, with what t
 
 ### Its Page
 
-A player who [looks closer](../../helve/docs/looking-closer.md) (M) at a part of the staff gets all that the three lines leave out. `StandPages` writes it from the same worked-out staff. The ring and an empty stand have none.
+A player who [looks closer](../../helve/docs/looking-closer.md) (M) at a part of the staff gets all that the three lines leave out. `StandPages` writes it from the same worked-out staff. The ring, an empty stand, a head with no frame, a grip with no enchantment and a staff that a later version wrote have none.
 
 - **A face:** how its gem and glyph stand and what the pair does; every number, with a column each for the gem in the hand and for the other staff that is read, and the difference to now in brackets; its damage types and tags. Then, for its glyph, which of the staff's own gems it works with, and the full list by gem type.
-- **A cut the reader has not found is only counted,** never named. What a pair does is the pack's line for it (`cantrip.pair.<namespace>.<path>`), else its file's changes.
-- **Shaft and head:** each bonus of the wood or frame and how many faces it reaches. **Grip:** the enchantment.
+- **A cut the reader has not found is only counted,** never named. A gem that lies on the staff or in their hand is no secret: its name and what its pair does are told, found or not. What a pair does is the pack's line for it (`cantrip.pair.<namespace>.<path>`), else its file's changes.
+- **Shaft and head:** each bonus of the wood or frame and how many faces it reaches, and what it has its bearer resist. **Grip:** the enchantment.
 
 ### Compared With Another Staff
 

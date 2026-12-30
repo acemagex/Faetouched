@@ -239,10 +239,26 @@ public final class StandHands implements SurfaceOwner {
         final OptionalInt face = face(part);
         if (face.isPresent()) return face(player, read, face.getAsInt(), hand);
         return new Look(switch (part) {
-            case StandShape.HEAD -> StandWords.head(read);
+            case StandShape.HEAD -> StandWords.head(read, frame(read), known(player)::secret);
             case StandShape.GRIP -> StandWords.grip(read, enchantment(read));
-            default -> StandWords.shaft(staff.getHoverName(), read, held);
+            default -> StandWords.shaft(staff.getHoverName(), read, wood(read), known(player)::secret, held);
         }, ItemStack.EMPTY);
+    }
+
+    private static Optional<MadeParts.Part> frame(final StationView.Staff read) {
+        return read.frame().map(Cantrip.definitions().frames()::get).map(MadeParts.Part::of);
+    }
+
+    private static Optional<MadeParts.Part> wood(final StationView.Staff read) {
+        return read.wood().map(Cantrip.definitions().woods()::get).map(MadeParts.Part::of);
+    }
+
+    private static Optional<MadeParts.Enchantment> enchantment(final StationView.Staff read) {
+        return read.enchantment().map(Cantrip.definitions().enchantments()::get).map(MadeParts.Enchantment::of);
+    }
+
+    private static StandPages.Known known(final ServerPlayer player) {
+        return new StandPages.Known(Sight.parts(), Sight.pairs(), CantripItems.CASTER.get(player).known());
     }
 
     private Look face(final ServerPlayer player, final StationView.Staff read, final int face, final ItemStack hand) {
@@ -258,10 +274,6 @@ public final class StandHands implements SurfaceOwner {
         return new Look(StandWords.tried(face, read, strange, Sight.of(player).tried(data(), hand, gem.get()), against), fits ? hand.copyWithCount(1) : ItemStack.EMPTY);
     }
 
-    private static Optional<MadeParts.Enchantment> enchantment(final StationView.Staff read) {
-        return read.enchantment().map(Cantrip.definitions().enchantments()::get).map(MadeParts.Enchantment::of);
-    }
-
     @Override
     public Page page(final ServerPlayer player, final String part) {
         if (here.staff().isEmpty() || part.equals(StandShape.TURN) || !data().readable()) return Page.NOTHING;
@@ -269,15 +281,15 @@ public final class StandHands implements SurfaceOwner {
         final StationView.Staff read = sight.staff(data());
         final OptionalInt face = face(part);
         if (face.isEmpty()) return switch (part) {
-            case StandShape.HEAD -> StandPages.head(read);
+            case StandShape.HEAD -> StandPages.head(read, frame(read), known(player));
             case StandShape.GRIP -> StandPages.grip(read, enchantment(read));
-            default -> StandPages.shaft(here.staff().getHoverName(), read);
+            default -> StandPages.shaft(here.staff().getHoverName(), read, wood(read), known(player));
         };
         final int i = face.getAsInt();
         final boolean strange = gem(i).unreadable();
         final ItemStack hand = player.getMainHandItem();
         final Optional<StationView.Considered> gem = CantripItems.spellOf(hand).filter(s -> StandWords.refusal(i, read, strange, s).isEmpty()).map(s -> sight.tried(data(), hand, s));
-        return StandPages.face(i, read, strange, gem, against(player), new StandPages.Known(Sight.parts(), Sight.pairs(), CantripItems.CASTER.get(player).known()));
+        return StandPages.face(i, read, strange, gem, against(player), known(player));
     }
 
     private Optional<Against> against(final ServerPlayer player) {

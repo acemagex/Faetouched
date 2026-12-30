@@ -23,12 +23,18 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * What a part of a staff says to a player who looks closer: all that the three lines of {@link StandWords} leave out. Works out nothing
- * itself, and names no cut that its reader has not found.
+ * itself. A cut that its reader has not found is named only where a gem of it lies on the staff or in their hand.
  */
 final class StandPages {
 
     /** What there is of glyphs and their designs, and the cuts that the reader has found. */
-    record Known(PartsValue parts, PairWords pairs, Set<ResourceLocation> cuts) { }
+    record Known(PartsValue parts, PairWords pairs, Set<ResourceLocation> cuts) {
+
+        /** Whether a spell is a cut that the reader has not found. */
+        boolean secret(final ResourceLocation spell) {
+            return parts.secret(spell, cuts);
+        }
+    }
 
     /** A column of numbers and what stands over it. */
     private record Column(Component head, Map<ResourceLocation, BigDecimal> stats) { }
@@ -54,26 +60,29 @@ final class StandPages {
 
     // ---- the staff as a whole ------------------------------------------------------------------------------------------------
 
-    static Page shaft(final Component name, final StationView.Staff here) {
+    /** @param made what its wood gives and resists; empty without one, or if its file is gone */
+    static Page shaft(final Component name, final StationView.Staff here, final Optional<MadeParts.Part> made, final Known known) {
         final List<List<Component>> rows = new ArrayList<>();
         rows.add(line(here.wood().<Component>map(w -> Component.translatable("cantrip.staff.wood", Words.name("wood", w))).orElseGet(() -> Component.translatable("cantrip.workshop.no_wood"))));
-        if (here.wood().isPresent()) rows.addAll(gives(here, true, "cantrip.station.no_wood"));
+        if (here.wood().isPresent()) rows.addAll(gives(here, true, made, known, "cantrip.station.no_wood"));
         return page(here.yours() ? Component.translatable("cantrip.workshop.yours", name) : name, List.of(), rows);
     }
 
-    static Page head(final StationView.Staff here) {
+    /** The same of its frame. */
+    static Page head(final StationView.Staff here, final Optional<MadeParts.Part> made, final Known known) {
         if (here.frame().isEmpty()) return Page.NOTHING;
-        return page(Component.translatable("cantrip.staff.frame", Words.name("frame", here.frame().get())), List.of(), gives(here, false, "cantrip.workshop.frame_gives_nothing"));
+        return page(Component.translatable("cantrip.staff.frame", Words.name("frame", here.frame().get())), List.of(), gives(here, false, made, known, "cantrip.workshop.frame_gives_nothing"));
     }
 
-    /** Each bonus and how many faces it reaches. */
-    private static List<List<Component>> gives(final StationView.Staff here, final boolean wood, final String none) {
+    /** Each bonus and how many faces it reaches, then what it has its bearer resist. */
+    private static List<List<Component>> gives(final StationView.Staff here, final boolean wood, final Optional<MadeParts.Part> made, final Known known, final String none) {
         final List<List<Component>> rows = new ArrayList<>();
         for (final StationView.Reached r : here.bonuses()) {
             if (r.wood() != wood) continue;
             final MutableComponent reaches = Component.translatable("cantrip.station.reaches", r.faces(), Loadout.FACES);
-            rows.add(List.of(Words.bonus(r), r.faces() > 0 ? reaches : StandWords.marked("!", ChatFormatting.YELLOW, reaches)));
+            rows.add(List.of(Words.bonus(r, known::secret), r.faces() > 0 ? reaches : StandWords.marked("!", ChatFormatting.YELLOW, reaches)));
         }
+        made.ifPresent(m -> Words.resists(m).forEach(l -> rows.add(line(l))));
         if (rows.isEmpty()) rows.add(line(grey(Component.translatable(none))));
         return rows;
     }
@@ -101,6 +110,7 @@ final class StandPages {
         }
         final List<List<Component>> rows = new ArrayList<>();
         if (f.spell().isPresent()) rows.add(line(StandWords.state(StandWords.would(f.design()), f.glyph())));
+        else f.glyph().ifPresent(g -> rows.add(line(StandWords.waits(g))));
         f.spell().flatMap(s -> f.glyph().flatMap(g -> known.pairs().of(s, g))).ifPresent(p -> rows.add(line(Words.pairLine(p))));
         gem.ifPresent(g -> {
             final Component pair = Component.translatable("cantrip.workshop.with_gem", Words.name("spell", g.spell()));
@@ -117,7 +127,7 @@ final class StandPages {
             heads.add(Component.empty());
             columns.forEach(c -> heads.add(c.head()));
         }
-        if (!columns.isEmpty()) rows.addAll(numbers(columns));
+        if (!columns.isEmpty()) rows.addAll(numbers(columns, f.stats()));
         if (!f.elements().isEmpty()) rows.add(line(grey(Component.translatable("cantrip.workshop.elements", Words.all("tag", f.elements())))));
         final List<ResourceLocation> tags = f.tags().stream().filter(t -> !f.elements().contains(t)).toList();
         if (!tags.isEmpty()) rows.add(line(grey(Component.translatable("cantrip.workshop.tags", Words.all("tag", tags)))));
@@ -126,15 +136,14 @@ final class StandPages {
         return page(StandWords.title(face, StandWords.pair(f)), heads, rows);
     }
 
-    /** Every number of any column, each after the first with its difference to that one. */
-    private static List<List<Component>> numbers(final List<Column> columns) {
+    /** Every number of any column, with its difference to now. */
+    private static List<List<Component>> numbers(final List<Column> columns, final Map<ResourceLocation, BigDecimal> now) {
         final Set<ResourceLocation> all = new TreeSet<>(Words.STATS);
         columns.forEach(c -> all.addAll(c.stats().keySet()));
-        final Map<ResourceLocation, BigDecimal> first = columns.getFirst().stats();
         final List<List<Component>> rows = new ArrayList<>();
         for (final ResourceLocation stat : all) {
             final List<Component> row = new ArrayList<>(List.of(Words.stat(stat)));
-            for (final Column c : columns) row.add(c.stats().containsKey(stat) ? StandWords.number(c.stats(), first, stat) : grey(Component.literal("–")));
+            for (final Column c : columns) row.add(c.stats().containsKey(stat) ? StandWords.number(c.stats(), now, stat) : grey(Component.literal("–")));
             rows.add(row);
         }
         return rows;

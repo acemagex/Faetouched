@@ -19,6 +19,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.PlainTextContents;
@@ -135,23 +137,48 @@ class StandWordsTest {
         assertEquals(List.of("face(2|pair(staff.strange_gem|glyph.t.l2))", "strange"), say(StandWords.face(1, here, true, Optional.empty(), List.of())));
     }
 
+    /** To a reader who has found every cut. */
+    private static final Predicate<ResourceLocation> FOUND = s -> false;
+
+    private static List<Component> shaft(final StationView.Staff s, final Optional<MadeParts.Part> made, final Held held) {
+        return StandWords.shaft(Component.literal("Staff"), s, made, FOUND, held);
+    }
+
+    @Test
+    void whatAWoodResistsIsSomethingItGives() {
+        final StationView.Staff s = new StationView.Staff(true, Optional.of(id("f1")), Optional.of(id("w1")), Optional.empty(), List.of(NONE, NONE, NONE, NONE), List.of());
+        final Optional<MadeParts.Part> made = Optional.of(new MadeParts.Part(Optional.empty(), List.of(), new TreeMap<>(Map.of(id("fire"), 20, id("ice"), -10))));
+        assertEquals("staff.wood(wood.t.w1); page.resists(tag.t.fire 20%); page.weak(tag.t.ice 10%)", say(shaft(s, made, Held.GEM)).getLast());
+        assertEquals("staff.wood(wood.t.w1); no_wood", say(shaft(s, Optional.empty(), Held.GEM)).getLast());
+        assertEquals(List.of("staff.frame(frame.t.f1)", "page.resists(tag.t.fire 20%)", "page.weak(tag.t.ice 10%)"), say(StandWords.head(s, made, FOUND)));
+    }
+
+    @Test
+    void aBonusForACutThatIsNotFoundDoesNotNameIt() {
+        final StationView.Reached one = new StationView.Reached(false, Bonus.Scope.SPELL, Optional.of(id("s1")), DAMAGE, 0, 3, false, 1);
+        final StationView.Staff s = new StationView.Staff(true, Optional.of(id("f1")), Optional.empty(), Optional.empty(), List.of(NONE, NONE, NONE, NONE), List.of(one));
+        assertTrue(say(StandWords.head(s, Optional.empty(), FOUND)).get(1).contains("spell.t.s1"));
+        final String said = say(StandWords.head(s, Optional.empty(), id("s1")::equals)).get(1);
+        assertTrue(said.contains("not_found") && !said.contains("s1"), said);
+    }
+
     @Test
     void theStaffAsAWhole() {
         final StationView.Reached reaches = new StationView.Reached(true, Bonus.Scope.GLOBAL, Optional.empty(), DAMAGE, 0.1, 0, false, 3);
         final StationView.Reached none = new StationView.Reached(true, Bonus.Scope.GLOBAL, Optional.empty(), RANGE, 0.1, 0, false, 0);
         final StationView.Reached frame = new StationView.Reached(false, Bonus.Scope.GLOBAL, Optional.empty(), RANGE, 0, 2, false, 4);
         final StationView.Staff s = new StationView.Staff(true, Optional.of(id("f1")), Optional.of(id("w1")), Optional.of(id("n1")), List.of(NONE, NONE, NONE, NONE), List.of(reaches, none, frame));
-        final List<String> shaft = say(StandWords.shaft(Component.literal("Staff"), s, Held.NOTHING));
+        final List<String> shaft = say(shaft(s, Optional.empty(), Held.NOTHING));
         assertEquals("yours(Staff)", shaft.get(0));
         assertTrue(shaft.get(1).startsWith("staff.wood(wood.t.w1); reach_line(") && shaft.get(1).contains("|3|4); ! reach_line(") && shaft.get(1).endsWith("|0|4)"), shaft.get(1));
         assertEquals("take", shaft.get(2));
-        assertEquals("trade", say(StandWords.shaft(Component.literal("Staff"), s, Held.STAFF)).get(2));
-        assertEquals(2, StandWords.shaft(Component.literal("Staff"), s, Held.GEM).size(), "a gem does nothing at the shaft, so nothing is offered");
+        assertEquals("trade", say(shaft(s, Optional.empty(), Held.STAFF)).get(2));
+        assertEquals(2, shaft(s, Optional.empty(), Held.GEM).size(), "a gem does nothing at the shaft, so nothing is offered");
 
-        assertEquals("staff.frame(frame.t.f1)", say(StandWords.head(s)).getFirst());
-        assertTrue(say(StandWords.head(s)).get(1).startsWith("reach_line("));
-        assertEquals(List.of("Staff", "no_wood", "take"), say(StandWords.shaft(Component.literal("Staff"), staff(), Held.NOTHING)));
-        assertEquals(List.of("no_frame"), say(StandWords.head(staff())));
+        assertEquals("staff.frame(frame.t.f1)", say(StandWords.head(s, Optional.empty(), FOUND)).getFirst());
+        assertTrue(say(StandWords.head(s, Optional.empty(), FOUND)).get(1).startsWith("reach_line("));
+        assertEquals(List.of("Staff", "no_wood", "take"), say(shaft(staff(), Optional.empty(), Held.NOTHING)));
+        assertEquals(List.of("no_frame"), say(StandWords.head(staff(), Optional.empty(), FOUND)));
         assertEquals(List.of("no_enchantment"), say(StandWords.grip(staff(), Optional.empty())));
         final List<String> grip = say(StandWords.grip(s, Optional.of(new MadeParts.Enchantment(100, List.of(id("burning")), List.of()))));
         assertEquals("staff.enchantment(enchantment.t.n1)", grip.getFirst());

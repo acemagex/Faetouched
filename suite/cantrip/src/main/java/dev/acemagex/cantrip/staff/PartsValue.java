@@ -92,6 +92,11 @@ public record PartsValue(SortedMap<ResourceLocation, Spell> spells, SortedMap<Re
         return Optional.ofNullable(spells.get(spell)).flatMap(Spell::gem).map(gems::get).map(Gem::cut);
     }
 
+    /** Whether a spell is a cut that its reader has not found: it is told of, and not named. */
+    public boolean secret(final ResourceLocation spell, final Set<ResourceLocation> known) {
+        return !known.contains(spell) && cut(spell).isPresent();
+    }
+
     /** A gem type's cuts, the lightest first. */
     public List<ResourceLocation> cuts(final ResourceLocation gem) {
         return spells.entrySet().stream().filter(e -> e.getValue().gem().filter(gem::equals).isPresent())
