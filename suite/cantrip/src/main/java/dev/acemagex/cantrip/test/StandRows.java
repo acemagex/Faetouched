@@ -62,7 +62,7 @@ public final class StandRows {
 
     /** The place that somebody guards, as a claim would, for the row about that. */
     @Nullable
-    private static BlockPos guarded;
+    static BlockPos guarded;
 
     private StandRows() {
     }
@@ -355,7 +355,7 @@ public final class StandRows {
     // ---- what it says --------------------------------------------------------------------------------------------------------
 
     /** A text as its keys and what fills them: a server has no mod's words. */
-    private static String say(final Component c) {
+    static String say(final Component c) {
         final StringBuilder b = new StringBuilder();
         if (c.getContents() instanceof TranslatableContents t) {
             b.append(t.getKey());

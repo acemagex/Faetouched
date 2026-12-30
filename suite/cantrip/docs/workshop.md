@@ -1,6 +1,6 @@
 ---
 title: "Cantrip Staff Workshop"
-summary: "The workshop's blocks, worked by hand in the world with no screen: how the staff stand is held, worked, read and compared, and who may touch it."
+summary: "The workshop's blocks, worked by hand in the world with no screen: the staff stand, the cutting block, what they say and who may touch them."
 kind: spec
 status: active
 updated: 2026-12-30
@@ -17,9 +17,16 @@ The **workstation** and its screen ([Playable Core](playable-core.md)) stand bes
 
 ## Registering A Block
 
-A pack registers each class of `api.block` under its own ID, with item, model, drops and recipe. `StaffStandBlock(Properties)` is the staff stand, 4/16 high. Its `facing` is the side it is placed from, and where the staff's first face points. Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
+A pack registers each class of `api.block` under its own ID, with item, model, drops and recipe. Each takes its `Properties` alone, and its `facing` is the side it is placed from:
 
-With `-Dcantrip.test=true` there is a `cantrip:test_staff_stand`.
+| Class | Height | `facing` also is |
+|---|---|---|
+| `StaffStandBlock` | 4/16 | Where the staff's first face points |
+| `CuttingBlock` | 12/16 | The side its tray and the arc of cuts face |
+
+Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
+
+With `-Dcantrip.test=true` there are a `cantrip:test_staff_stand` and a `cantrip:test_cutting_block`.
 
 ## The Staff Stand
 
@@ -50,12 +57,28 @@ The numbers come from the code that casts, for the player who looks, with what t
 
 A face's numbers show how they differ from the same face of one other staff: the one in the main hand, else the player's own on another stand within 4 blocks to the side and 2 up or down, else the nearest there. A staff on another stand gets a **mark** over it that only this player sees, for as long as they read by it.
 
+## The Cutting Block
+
+It holds raw gems of one kind and a tray of cut ones, both kept over a save and dropped when it is broken. No hopper or pipe reaches either. Everything on it is laid out for its `facing` and stays there wherever a player stands.
+
+| Part | Raw gems in the hand | Empty hand | Anything else |
+|---|---|---|---|
+| `raw`, in the middle | Lay them all, add to the same kind up to a full stack, or trade for another kind | Take them all | Nothing |
+| `tray`, at the front left | Take the cut gems | Take the cut gems | Take the cut gems |
+| `mark_0` to `mark_6`, over it | Hold for 20 ticks to cut | The same | The same |
+
+A click on the block itself lays raw gems or adds to the same kind, and does nothing else.
+
+- **The arc is each player's own** (`CuttingMarks`): the cuts they know for this gem, the lightest first, then one mark that says how many more there are, without a name. More than seven marks are on pages, and then both ends turn them. It comes to a player within 5 blocks and goes beyond 6.5.
+- **A cut's caption** says on which faces of a staff it would work: the one in the main hand, else the player's own on a [stand](#the-staff-stand) near by, else the nearest there, which is marked. A face whose gem the game can't read is not named, since nothing takes its place. That is asked before the hold, since a cut is final.
+- **A cut** spends one raw gem and lays one cut gem on the tray, with all the raw one had on it. Whoever may not both take from the block and lay on it may not cut. It is refused before the hold while another cut lies on the tray or the tray is full. It is asked again when the hold is over, so of two players who are done with the last raw gem at once the second gets nothing. Another kind of raw gem laid there ends a hold.
+
 ## Who May Touch It
 
-Each act asks `WorkshopEntity.mayTouch`: the game's spawn protection and world border (a click on a part never meets the game's own check), then whether a stint has claimed the place for the use button, then every touch guard of Heddle's, with the asker `cantrip:workshop`. The stand itself is asked again at each click, whatever its words said before; and Helve refuses a click on a part that has changed since the player saw it. A gem that changes marks its own face alone: by its shaft, head or grip the staff can still be taken.
+Each act asks `WorkshopEntity.mayTouch`: the game's spawn protection and world border (a click on a part never meets the game's own check), then whether a stint has claimed the place for the use button, then every touch guard of Heddle's, with the asker `cantrip:workshop`. The block itself is asked again at each click, whatever its words said before; and Helve refuses a click on a part that has changed since the player saw it. On a stand a gem that changes marks its own face alone: by its shaft, head or grip the staff can still be taken.
 
-A click on a part fires none of NeoForge's block clicks, so a mod that guards land by that event alone is not asked: it needs a touch guard. A machine's hand does nothing at a stand. A command that moves or replaces the block empties it first, as it does a chest.
+A click on a part fires none of NeoForge's block clicks, so a mod that guards land by that event alone is not asked: it needs a touch guard. A machine's hand does nothing here. A command that moves or replaces the block empties it first, as it does a chest.
 
 ## Placeholders
 
-The turning ring (`assets/cantrip/models/heddle_prop/turning_ring.json`), the empty socket (light grey stained glass), the mark (a spyglass), every sound (item frame and amethyst) and every size in `StandShape` are placeholders.
+The turning ring (`assets/cantrip/models/heddle_prop/turning_ring.json`), the empty socket (light grey stained glass), the mark (a spyglass), the arc's pane and arrows, every sound (item frame and amethyst) and every size in `StandShape` and `CuttingShape` are placeholders.

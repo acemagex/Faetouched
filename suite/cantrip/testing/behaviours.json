@@ -386,6 +386,36 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/Sight.java"
     },
     {
+      "name": "raw-gems-come-back-whole",
+      "says": "raw gems laid on a cutting block, added to it and traded there are all taken back, whichever way",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingHands.java"
+    },
+    {
+      "name": "a-cut-costs-one-raw-gem",
+      "says": "a cut spends one raw gem for one cut gem with all the raw one had on it, and is refused before that while another lies on the tray",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "the-last-raw-gem-is-cut-once",
+      "says": "of two players who are done with the last raw gem at once, the second gets nothing",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-cut-they-do-not-know-is-only-counted",
+      "says": "a cut a player does not know is counted and never named, and they cannot cut it",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-cutting-block-is-closed-where-its-place-is",
+      "says": "nobody cuts, lays or takes gems at a cutting block that lies where somebody guards the land",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-cutting-block-keeps-its-gems",
+      "says": "raw and cut gems on a cutting block come through a save and fall once when it is broken, and no hopper reaches them",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
       "name": "a-page-shows-real-items",
       "says": "a recipe viewer's page shows the items a file names or its tag holds, and the staff or the gem with the part on it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/PageItems.java"
