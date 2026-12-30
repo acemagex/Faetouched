@@ -1,0 +1,15 @@
+# The small world for unseen.txt: seed 4242, noon, clear, the land around one place in the air. About 3 minutes.
+# node run.js unseen-prepare scenes/unseen-prepare.txt --minutes 15 --quiet 0 --keep perf_unseen=unseen
+world perf_unseen 4242
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 6000
+cmd weather clear
+fly on
+cmd tp @s 0 200 0
+look 45 20
+settle 180
+phase over
+quit

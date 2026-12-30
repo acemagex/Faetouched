@@ -3,7 +3,7 @@ title: "Heddle Documentation"
 summary: "Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite."
 kind: router
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
@@ -50,7 +50,8 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [targets.md](targets.md) | spec | Pluggable target kinds (`block`, `block_blob`, `zone`, `entity`), anchors, and `target_number` |
 | [timed-input.md](timed-input.md) | spec | Beat-based timed input sessions, real-time judging, and server bounds |
 | [timing-readout.md](timing-readout.md) | guide | Client timing diagnostics, CSV readout, and `/heddle calibrate` |
-| [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), decals/ribbons/darken-grain, `CellGrid` bodies |
+| [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), decals/ribbons/darken-grain, text |
+| [scenes-cell-bodies.md](scenes-cell-bodies.md) | spec | `Drawing.Body`: a `CellGrid` workpiece drawn solid, its guide and a client's own chips |
 | [scenes-in-front.md](scenes-in-front.md) | spec | A scene drawn in front of the world and in full light: a menu that nothing covers |
 | [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`) and effect slot/runs (Photon hook) |
 | [effect-files.md](effect-files.md) | guide | Making a spell's visuals: layers, moments, gem and wood colours, live preview, cost |
@@ -67,4 +68,4 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [commands.md](commands.md) | reference | Server and client `/heddle` command reference |
 | [schemas.md](schemas.md) | reference | Embedded JSON Schemas (`META-INF/heddle/schemas/`) and doc markers |
 | [typings.md](typings.md) | reference | Embedded KubeJS TypeScript typings (`META-INF/heddle/typings/heddle.d.ts`) |
-| [testing.md](testing.md) | guide | 100 JUnit classes, suite mutants, bare server, Rule 8 world faults, `/heddle test` |
+| [testing.md](testing.md) | guide | JUnit tests, suite mutants, bare server, world faults, the pack's test world, what only a real game shows |

@@ -3,7 +3,7 @@ title: "Lode (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-30
 covers:
   - suite/lode/gradle.properties
   - minecraft/kubejs/data/faetouched/lode/**
@@ -60,7 +60,7 @@ Vein and rod files are read when the world opens, not on `/reload`.
 | `2024` (full + C2ME) | `0.291` (`100%`) | `122 µs` | `23.9 ms` |
 
 - **Ocean & Alex's Caves shortfall (`seed 1166`):** Measured on author call — `65%` ocean (`47%` water in the tin band) and `40%` Alex's Caves Abyssal Chasm rock (excluded from `#minecraft:is_overworld` and stone hosts). Author decision (2026-12-13): keep current rates and add cave-biome host-rock ores later rather than forcing starts inside sparse columns.
-- **Author calls:** Veins spawn sealed in solid rock (`cover: 1`) so players dig for ores; an enderman opening a vein after placement is accepted; `tries: 20` search budget kept.
+- **Author calls:** Veins spawn sealed in solid rock (`cover: 1`) so players dig for ores; an enderman opening a vein after placement is accepted; `tries: 20` search budget kept: [it is what sets the worst chunk](../../../suite/lode/docs/data-formats.md).
 
 ## Placeholder Art to Replace (Author-Owned)
 

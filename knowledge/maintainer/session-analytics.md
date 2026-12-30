@@ -3,7 +3,7 @@ title: Session Analytics & Timeline
 summary: Extracting Claude Code session transcripts with session-digest.js, running batch knowledge audits, and serving the /timeline activity chart via histogram.js.
 kind: guide
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 covers:
   - tools/session-digest.js
   - tools/test-session-digest.js
@@ -42,7 +42,7 @@ Compresses raw session JSONL transcripts (Faetouched, its worktrees, and `<claud
 
 ### Multi-Stage Knowledge Audit Pipeline
 
-When auditing accumulated digests against live knowledge docs, run in four offline/batch stages (all artifacts under git-ignored `reference/sessions/`):
+When auditing accumulated digests against live knowledge docs, run in four offline/batch stages (all artifacts under git-ignored `reference/sessions/`). The scripts and brief templates of the November 2026 audit still lie there in the main folder, where no search finds them: `check-claims.js`, `merge-prep.js`, `merge-assemble.js`, `check-evidence.js`, `check-step5.js`, `check-report.js`, `open-collect.js`, `open-report.js` and four `*brief-template.md`.
 
 1. **Claim extraction:** Pack digests (`<= 240 KB` or `<= 12` digests/batch) and extract typed JSONL claims using `node tools/out-file.js` (to avoid `ENAMETOOLONG` and parallel write races).
 2. **Bucket merge:** Number claims, group by domain, classify each as `current`, `duplicate`, `superseded`, or `transient`, and assemble `merge/current.jsonl`.

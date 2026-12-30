@@ -8,6 +8,7 @@
 //   --among                 only step 2: what is refused, with the real keys, and the key that grows one back (about a minute)
 //   --outside               only the far hills (about two minutes)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
+//   --visible               on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // The client needs a turn of the whole computer:
 //   node tools/line.js add --kind whole --what "..." -- node tools/headless-test.js whole --minutes 16 --what "..." -- node prototypes/truly-tiny/run.js
@@ -20,8 +21,10 @@ const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
+const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
+if (argv[0] !== 'build' && hidden.again(argv)) return;
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : path.resolve(argv[i + 1] || env.fail(`--${k} wants a value`)); };
 const work = option('work') || path.join(os.homedir(), 'faetouched-truly-tiny');
 const pack = path.join(env.main, 'minecraft');

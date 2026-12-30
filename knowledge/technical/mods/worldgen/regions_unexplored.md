@@ -20,7 +20,7 @@ covers:
 
 ## Role in the pack
 
-No pack-specific role decided yet. In the overworld it replaces shares of vanilla biomes through Lithostitched `replace_partially` injectors, on top of Biomes O' Plenty's and Oh The Biomes We've Gone's TerraBlender regions ([decision 0012](../../../decisions/0012-disabling-biomes.md); [worldgen](../../../world/worldgen/index.md)); the `/biome share` run of 2026-11-20 (all samples at Y 64, oceans included) gave it 19.1%.
+No pack-specific role decided yet. In the overworld it replaces shares of vanilla biomes through Lithostitched `replace_partially` injectors, on top of Biomes O' Plenty's and Oh The Biomes We've Gone's TerraBlender regions ([decision 0012](../../../decisions/0012-disabling-biomes.md); [worldgen](../../../world/worldgen/index.md)). How large a share each land biome is to have: [what the layout aims at](../../../world/worldgen/biomes-and-injectors.md#what-the-layout-aims-at).
 
 ## Dependencies
 

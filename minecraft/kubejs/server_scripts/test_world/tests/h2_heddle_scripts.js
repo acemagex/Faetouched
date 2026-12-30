@@ -65,7 +65,8 @@ TEST_WORLD_TESTS['H2'] = {
     row('mod namespace: heddle', 'heddle eval condition {"type":"all","conditions":[]}', function (n) { return n == 2 }, 'heddle:all is still Heddle\'s own')
     row('mod namespace: minecraft', 'heddle eval condition {"type":"minecraft:h2_refused"}', function (n) { return n == 1 }, 'a script type under minecraft: is refused and reads as unknown')
     var engine = row('medium engine', 'heddle medium engine', function (n) { return n == 0 || n == 1 || n == 2 }, 'none, a script\'s or a mod\'s engine answers (0 none, 1 script, 2 Java)')
-    // Open air above the world's spawn chunk, which stays loaded.
+    // Open air above the world's spawn chunk. It stays loaded in the test tier only: the full pack's Ksyxis
+    // removes the spawn chunks, so there this needs a player near the spawn.
     var at = 'execute in minecraft:overworld positioned 0 150 0 run '
     row('medium emit', at + 'heddle medium emit faetouched:steam 250', function (n) { return n == 250 }, 'all 250 mB accepted (vented with no engine, placed by the gas engine)')
     row('medium read', at + 'heddle medium read', function (n) { return engine > 0 ? n == 250 : n == 0 }, engine > 0 ? 'the gas engine reads the steam back' : 'with no engine nothing is read')

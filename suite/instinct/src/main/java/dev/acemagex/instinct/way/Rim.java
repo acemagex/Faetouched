@@ -9,8 +9,8 @@ import java.util.random.RandomGenerator;
 public final class Rim {
     /** Blocks from the eye beyond which there are none. */
     public static final double FAR = 24;
-    /** New places a tick on each block of the sphere right beside the eye. With what stays there for two seconds and more, one on eight blocks. */
-    private static final double NEW = 0.0027;
+    /** New places a tick on each block of the sphere right beside the eye. With what stays there for two seconds and more, one on three blocks: with one on eight a player saw no edge. */
+    private static final double NEW = 0.008;
     /** Blocks further in, where the area must be for the sphere to be its edge. */
     private static final double IN = 0.25;
 

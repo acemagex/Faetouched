@@ -20,7 +20,7 @@ A hidden client walks, rides and throws things through a portal of Immersive Por
 ## What it needs and what it leaves alone
 
 - 7.5 GB of free memory (a heap of 2 GB), Prism's libraries, and the pack's jars of Immersive Portals, Sodium and Cloth Config. It reads them from the instance and writes nothing there.
-- The client is silent, hidden and offline, under a test name. It ends at once when the author starts their game.
+- The client is silent, [hidden](../../knowledge/guides/testing/hidden-clients.md) and offline, under a test name. It ends at once when the author starts their game.
 - Only these few mods are loaded. The pack's other listeners are not tried here.
 
 ## The parts of the scene

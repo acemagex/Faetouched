@@ -67,7 +67,7 @@ All of it is a placeholder: sound, spark and words.
 
 ## Its edge
 
-A sparse field of motes that come and go on the sphere, in the part of it within 24 blocks of the player's eye: thick beside them, about one on eight blocks, and thinner with distance, to none. It is seen from inside and from outside.
+A sparse field of motes that come and go on the sphere, in the part of it within 24 blocks of the player's eye: thickest beside them, about one on three blocks, and thinner with distance, to none. It is seen from inside and from outside.
 
 - **Only where the sphere is the edge:** none beneath the floor, and none where a block stands, so nothing shows inside rock.
 - **The server tells a player's game the shape once,** as they come within 64 blocks of the edge: the numbers of the area and the heights of its land, about 2 KB for the Leshy's. It tells it again when the last of the land is read, and once more when they are far off or the land is free. The game does the rest by itself.
@@ -99,9 +99,10 @@ One that has not stood well for ten seconds, in deep water say, and has no place
 - **A block that is asked for** costs one look into a map by its chunk. Only in a chunk that some area reaches is the shape asked.
 - **Each player** is looked for every five ticks, by the same map.
 - **A piston** near an area has its blocks counted once more.
-- **Its record** is looked at once a second. A guardian whose land is spoiled costs 40 places looked at in a tick, for some two and a half seconds of every ten.
-- **The edge** costs a player's game one distance a tick while they are far from it. Beside it, about five places a tick are tried and at most some 70 motes are there at once, for a radius of 200 as for one of 16: it looks only at the part near by.
+- **Its record** is looked at once a second. A guardian whose land is spoiled costs 40 places looked at in a tick, for some two and a half seconds of every ten. Such a tick took 0.2 to 0.7 ms at the most, on two servers just started.
+- **The edge** costs a player's game one distance a tick while they are far from it. Beside it, about 15 places a tick are tried and at most some 200 motes are there at once, for a radius of 200 as for one of 16: it looks only at the part near by.
+- **Measured in the pack** on 2026-12-30, at the edge of a radius of 48, with a third of these motes: a median frame of 2.02 ms with them and without (0.987 to 1.014 times as long), and 0.02 to 0.07 ms a tick to choose them. With all of them it was not measured.
 
 ## Tests
 
-On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death), `guard-saved` (its file), `guard-back` (it comes back once, whole, where it stood; one that was beaten does not), `guard-copy` (no second one of it is let in, and it lives on once its land is free), `guard-spoiled` (land where it can stand nowhere, and mended again) and `guard-edge` (a player's game has the same shape as the server). Without the game: `RimTest` (where the motes are, and how many). What a player sees and hears was not looked at in a game yet.
+On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death), `guard-saved` (its file), `guard-back` (it comes back once, whole, where it stood; one that was beaten does not), `guard-copy` (no second one of it is let in, and it lives on once its land is free), `guard-spoiled` (land where it can stand nowhere, and mended again) and `guard-edge` (a player's game has the same shape as the server). Without the game: `RimTest` (where the motes are, and how many). What a player sees was looked at in pictures of the pack, by day, by night and with shaders, with a third of the motes; what they hear was not.

@@ -3,7 +3,7 @@ title: "Lessons: Worldgen & Biomes"
 summary: "Path-scoped TerraBlender, Lithostitched injector priority, C2ME density function, weirdness slicing, and /locate traps."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - "minecraft/kubejs/data/faetouched/lithostitched/**"
   - "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**"
@@ -15,6 +15,8 @@ covers:
   - "minecraft/config/regions_unexplored/**"
   - "minecraft/config/lithostitched.json"
   - "minecraft/config/terrablender.toml"
+  - "minecraft/config/terralith.json"
+  - "visualizer/biome-picks.json"
   - "tools/apply-biome-picks.js"
   - "tools/biome-replacements.json"
   - "knowledge/world/worldgen/**"
@@ -41,3 +43,4 @@ Loaded on demand when working on matching paths (mirrored to `.claude/rules/` an
 - `tools/apply-biome-picks.js` refuses to write since the 2026-11-20 retarget: a run would have rewritten the 56 replacement injectors without `priority: 900`, brought back the 13 originals the retarget recycled and listed the balancer's `balance_*`, `retarget_*` and `rare_borealis_*` files as stale, while decision 0012 still called it "the way to change this" (the B-063 audit). Edit the injector folder by hand; `--check` only validates the picks. (2026-11-25)
 - The router's `depth` is read only by the biome lookup and the aquifers' deep-dark rule, and it is negative above the terrain (water over ocean floors): a wrap that negates it must clamp first (`-max(depth, 0)`), or the cave windows match the ocean surface (7.25 points of surface share moved, caves run zones2). (2026-11-21)
 - `/locate biome` searches a fixed range of about 6,400 blocks and it cannot be widened (vanilla `LocateCommand` calls `findClosestBiome3d` with radius 6400, read in the client srg jar): for a rare biome, teleport elsewhere (say 10,000 blocks away) and search again; write test steps that way. (2026-11-25, B-063 audit)
+- Two launches with the same seed gave the same biomes and heights but different ores and blobs below Y 64 (cause unknown; not looked at again since). Before blaming a change for different land, compare two runs without it. (2026-12-03)
