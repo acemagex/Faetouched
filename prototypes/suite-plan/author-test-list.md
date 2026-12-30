@@ -223,16 +223,16 @@ Known: tiny hands can't break or place these blocks yet, a big hand breaks the w
 
 ### DDD. Slower wings (Faetouched Fixes 1.37.0)
 
-In your own world, in survival, with Icarus' wings on, high above open land. Everything is slower than you know it, by the numbers I would take; they are in `minecraft/config/faetouched_fixes-server.toml`, and a change there holds at once, while you fly.
+In your own world, in survival, with Icarus' wings on, high above open land. Everything is at half the speed you know. `/faetouched_flight` shows the numbers, and `/faetouched_flight speed 10` or any other changes them at once, while you fly, and for good; `/faetouched_flight back` undoes it.
 
-1. Hold forward and keep your height for a while: about as fast as a horse. Is that the pace you want between places?
+1. Hold forward and keep your height for a while: as fast as a good horse, and gliding straight ahead 20. Is that the pace you want between places?
 2. Look straight down for some seconds, then pull up: you should feel the speed carry you on and fade, never stop short.
 3. Climb as steeply as you can.
 4. The same with a plain elytra.
 
-**Choose:** try `pace` at 0.3 and 0.5 in that file too, and say which one it should be. 1 is flight as it was, held by the limit alone.
+**Choose:** the speed, by trying: 7.5 is a boat, 10 an average horse, 12.6 is set now, 25.2 is flight as it was, held by the limits alone. Above 12.6 a glide gets no faster unless you raise `level` too, and beyond 20 new land may fall behind.
 
-Known: the hang glider, the jetpack and creative flight are as they were. Icarus' own limits (tiring, food, height, armour) are still off.
+Known: the hang glider, the jetpack and creative flight are as they were. Wings never tire, and heavy armour doesn't slow them.
 
 ### YY. The land of a guardian (Instinct 0.31.0)
 

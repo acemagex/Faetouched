@@ -76,7 +76,7 @@
     "fixes/docs/flight-speed.md": {
       "id": "fixes/docs/flight-speed.md",
       "title": "Faetouched Fixes: How Fast One Flies",
-      "summary": "flight_speed_limit: a slower pace for every glide, and the most ahead, down and up. Its settings, where it reaches in, and what a server checks.",
+      "summary": "flight_speed_limit: a slower pace for every glide, and the most ahead, down and up. Its settings and command, where it reaches in, and what a server checks.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-30",
@@ -86,6 +86,7 @@
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/GlideMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/GlideCheckMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/RocketPullMixin.java",
+        "fixes/src/faultmod/java/net/faetouched/faults/Guest.java",
         "minecraft/config/faetouched_fixes-server.toml"
       ],
       "depends_on": [

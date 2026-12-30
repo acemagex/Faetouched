@@ -1,64 +1,52 @@
 package net.faetouched.fixes.fix.flight;
 
+import java.util.EnumMap;
+import java.util.Map;
+
+import net.faetouched.fixes.core.FixesMixinPlugin;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
- * The numbers of {@code flight_speed_limit}, in {@code config/faetouched_fixes-server.toml}. The server's hold for everybody:
- * NeoForge hands them to each player who joins, so the game that decides a flight and the one that checks it read the same.
+ * The numbers of {@code flight_speed_limit}, in {@code config/faetouched_fixes-server.toml}. The server's hold for everybody. NeoForge
+ * hands a file to players only as they join, so the mod sends the numbers itself, then and at each change, whoever made it.
  */
 public final class FlightSettings {
 
-    public static final String FILE_NAME = "faetouched_fixes-server.toml";
+    static final String FILE_NAME = "faetouched_fixes-server.toml";
 
-    static final double PACE = 0.4;
-    static final double LEVEL = 20;
-    static final double DIVE = 30;
-    static final double CLIMB = 8;
-    static final double BEGINS = 0.75;
-    static final double LOSES = 0.05;
-    static final double PATIENCE = 5;
-    static final double SPARE = 1.1;
+    private static final ModConfigSpec SPEC;
+    private static final Map<FlightNumber, ModConfigSpec.DoubleValue> VALUES = new EnumMap<>(FlightNumber.class);
 
-    /** A speed that nobody reaches, for whoever wants none of the limits. */
-    private static final double NONE = 1000;
-    private static final double TICKS = 20;
-
-    static final ModConfigSpec SPEC;
-    private static final ModConfigSpec.DoubleValue pace;
-    private static final ModConfigSpec.DoubleValue level;
-    private static final ModConfigSpec.DoubleValue dive;
-    private static final ModConfigSpec.DoubleValue climb;
-    private static final ModConfigSpec.DoubleValue begins;
-    private static final ModConfigSpec.DoubleValue loses;
-    private static final ModConfigSpec.DoubleValue patience;
-    private static final ModConfigSpec.DoubleValue spare;
+    /** What the server goes by; null while none runs. */
+    private static volatile FlightNumbers server;
+    /** What this computer's own player goes by: what the server sent last, or null if it sent nothing. */
+    private static volatile FlightNumbers client;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Flight on open wings: Icarus' wings, the elytra and whatever else glides. Speeds are blocks a second.",
                 "For a small player every number is as much smaller as they fall more slowly.",
-                "In a game of your own a change holds at once. On a server, players get it when they join.").push("flight");
-        pace = b.comment("How fast the whole flight goes, as a share of what it would be without this. Gravity and every push are cut alike,",
-                "so a glide keeps its shape and is only slower. 1 leaves flight as it was.")
-                .defineInRange("pace", PACE, 0.05, 1);
-        level = b.comment("The most ahead, in level flight and on every slant. This is what bounds how fast new land must be made.",
-                (int) NONE + " is as good as no limit, here and below.")
-                .defineInRange("level", LEVEL, 1, NONE);
-        dive = b.comment("The most straight down.").defineInRange("dive", DIVE, 1, NONE);
-        climb = b.comment("The most straight up.").defineInRange("climb", CLIMB, 1, NONE);
-        begins = b.comment("From which share of the limit the air begins to hold. Nearer to 1 it is felt later and harder.")
-                .defineInRange("begins", BEGINS, 0, 0.99);
-        loses = b.comment("Which share of what is over the limit goes in each tick, after a dive or with wings opened in a fall.",
-                "0.05 halves it in 0.7 seconds.")
-                .defineInRange("loses", LOSES, 0.001, 1);
+                "A change holds at once, for everybody. Operators change the first four with /faetouched_flight as well.").push("flight");
+        for (FlightNumber n : FlightNumber.values()) if (!n.ofServer()) define(b, n);
         b.pop();
         b.comment("What a server does about a player whose own game holds to other numbers: it sets them back, as the game does with",
                 "whoever moves too quickly. Whoever opened their own world to others is trusted.").push("server");
-        patience = b.comment("How many seconds of flight at the limit may arrive at once, after a connection has stood still.")
-                .defineInRange("patience", PATIENCE, 1, 60);
-        spare = b.comment("How much faster than the limit somebody may be for good, as a factor.").defineInRange("spare", SPARE, 1, 10);
+        for (FlightNumber n : FlightNumber.values()) if (n.ofServer()) define(b, n);
         b.pop();
         SPEC = b.build();
     }
@@ -66,29 +54,70 @@ public final class FlightSettings {
     private FlightSettings() {
     }
 
-    public static void register(ModContainer mod) {
+    private static void define(ModConfigSpec.Builder b, FlightNumber n) {
+        VALUES.put(n, b.comment(n.says()).defineInRange(n.key(), n.shipped(), n.least(), n.most()));
+    }
+
+    public static void setup(IEventBus mods, ModContainer mod) {
         mod.registerConfig(ModConfig.Type.SERVER, SPEC, FILE_NAME);
+        mods.addListener(ModConfigEvent.Reloading.class, event -> read(event.getConfig()));
+        mods.addListener(RegisterPayloadHandlersEvent.class, FlightMessage::register);
+        final IEventBus game = NeoForge.EVENT_BUS;
+        game.addListener(ServerStartingEvent.class, event -> take(event.getServer()));
+        game.addListener(ServerStoppedEvent.class, event -> server = null);
+        game.addListener(RegisterCommandsEvent.class, event -> FlightCommand.register(event.getDispatcher()));
+        game.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> {
+            if (event.getEntity() instanceof ServerPlayer player) tell(player);
+        });
+        if (FMLEnvironment.dist.isClient()) FlightClient.setup();
     }
 
-    /** Without them (the fix is off, or a server doesn't have it) flight is the game's own. */
-    static boolean there() {
-        return SPEC.isLoaded();
+    /** What one side goes by. Null where the fix is off or the server doesn't have it: there flight is the game's own. */
+    static FlightNumbers of(boolean clientSide) {
+        return clientSide ? client : server;
     }
 
-    static double pace() {
-        return pace.get();
+    static FlightNumbers server() {
+        return server;
     }
 
-    static AirBrake brake() {
-        return new AirBrake(level.get() / TICKS, dive.get() / TICKS, climb.get() / TICKS, begins.get(), loses.get());
+    /** A client was told, or has left (null). */
+    static void told(FlightNumbers numbers) {
+        client = numbers;
     }
 
-    /** In ticks. */
-    static double patience() {
-        return patience.get() * TICKS;
+    /** Writes other numbers into the file; everybody goes by them at once. */
+    static void change(MinecraftServer on, FlightNumbers to) {
+        VALUES.forEach((n, v) -> v.set(to.get(n)));
+        SPEC.save();
+        take(on);
     }
 
-    static double spare() {
-        return spare.get();
+    /** The file was read again, on whatever thread that was, and also after our own writing. The server takes it over on its own. */
+    private static void read(ModConfig config) {
+        final MinecraftServer on = ServerLifecycleHooks.getCurrentServer();
+        if (config.getSpec() == SPEC && on != null) on.execute(() -> take(on));
+    }
+
+    /** The server goes by the file as it is now, and tells everybody if that is something else. */
+    private static void take(MinecraftServer on) {
+        final FlightNumbers now = file();
+        if (now.equals(server)) return;
+        server = now;
+        FixesMixinPlugin.LOG.info("Flight on open wings goes by: {}", now);
+        for (ServerPlayer player : on.getPlayerList().getPlayers()) tell(player);
+    }
+
+    /** Whoever plays without the mod isn't told: the game would refuse to send it. */
+    private static void tell(ServerPlayer player) {
+        final FlightNumbers now = server;
+        if (now != null && player.connection.hasChannel(FlightMessage.TYPE)) PacketDistributor.sendToPlayer(player, new FlightMessage(now));
+    }
+
+    private static FlightNumbers file() {
+        if (!SPEC.isLoaded()) return FlightNumbers.SHIPPED;
+        final double[] values = new double[FlightNumber.values().length];
+        VALUES.forEach((n, v) -> values[n.ordinal()] = v.get());
+        return FlightNumbers.of(values);
     }
 }

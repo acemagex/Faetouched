@@ -12,12 +12,11 @@ import org.junit.jupiter.api.Test;
 class AirBrakeTest {
 
     private static final double TICKS = 20;
-    private static final AirBrake AIR = air(FlightSettings.LEVEL, FlightSettings.DIVE, FlightSettings.CLIMB);
+    private static final FlightNumbers SHIPPED = FlightNumbers.SHIPPED;
+    private static final AirBrake AIR = SHIPPED.brake();
+    private static final double LEVEL = SHIPPED.get(FlightNumber.LEVEL);
+    private static final double LOSES = SHIPPED.get(FlightNumber.LOSES);
     private static final double WINGS = 0.0125;
-
-    private static AirBrake air(double level, double dive, double climb) {
-        return new AirBrake(level / TICKS, dive / TICKS, climb / TICKS, FlightSettings.BEGINS, FlightSettings.LOSES);
-    }
 
     /** One who glides: their speed, what it was a tick ago as the air gave it, and the way they have made. */
     private static final class Glider {
@@ -88,12 +87,12 @@ class AirBrakeTest {
 
     @Test
     void withTheNumbersAsTheyShip() {
-        final Glider level = settled(AIR, FlightSettings.PACE, 5.5);
-        assertEquals(10.1, level.ahead, 0.1);
+        final Glider level = settled(AIR, SHIPPED.pace(), 5.5);
+        assertEquals(12.6, level.ahead, 0.1);
         assertEquals(0, level.up, 0.05);
-        assertEquals(16.0, settled(AIR, FlightSettings.PACE, 0).ahead, 0.1);
-        assertEquals(-27.0, settled(AIR, FlightSettings.PACE, -90).up, 0.1);
-        assertEquals(19.9, settled(AIR, FlightSettings.PACE, -24).ahead, 0.1);
+        assertEquals(19.9, settled(AIR, SHIPPED.pace(), 0).ahead, 0.1);
+        assertEquals(-30.0, settled(AIR, SHIPPED.pace(), -90).up, 0.1);
+        assertEquals(19.9, settled(AIR, SHIPPED.pace(), -20).ahead, 0.1);
     }
 
     /** At the game's own pace every look but the steepest would go faster than the limit: none does, and they come close to it. */
@@ -102,16 +101,16 @@ class AirBrakeTest {
         for (double look = -90; look <= 90; look += 5) {
             final Glider glider = settled(AIR, 1, look);
             assertTrue(glider.share() <= 1 + 1e-9, "looking " + look + " up: " + glider.share() + " of the limit");
-            assertTrue(Math.abs(glider.ahead) <= FlightSettings.LEVEL + 1e-9, "looking " + look + " up: " + glider.ahead + " ahead");
+            assertTrue(Math.abs(glider.ahead) <= LEVEL + 1e-9, "looking " + look + " up: " + glider.ahead + " ahead");
         }
-        assertEquals(FlightSettings.LEVEL, settled(AIR, 1, 0).ahead, 0.2);
-        assertEquals(-FlightSettings.DIVE, settled(AIR, 1, -90).up, 0.2);
+        assertEquals(LEVEL, settled(AIR, 1, 0).ahead, 0.2);
+        assertEquals(-SHIPPED.get(FlightNumber.DIVE), settled(AIR, 1, -90).up, 0.2);
     }
 
     /** Far below the limit the air is the game's own, bit for bit. */
     @Test
     void whoeverIsSlowFeelsNothing() {
-        final double ahead = 0.7 * FlightSettings.LEVEL / TICKS;
+        final double ahead = 0.7 * LEVEL / TICKS;
         assertEquals(ahead, AIR.hold(0, ahead, 0));
         assertEquals(0, AIR.hold(0, 0, 0));
     }
@@ -119,18 +118,18 @@ class AirBrakeTest {
     /** What feels like a wall is a speed that is gone at once: here the largest loss in a tick is a twentieth of what is too much. */
     @Test
     void aFallIsSlowedLittleByLittle() {
-        final Glider glider = new Glider(AIR, FlightSettings.PACE, WINGS);
+        final Glider glider = new Glider(AIR, SHIPPED.pace(), WINGS);
         glider.y = -3.9;
         glider.fly(100, 5);
         assertTrue(glider.kept < 0.98, "it was braked at all: " + glider.kept);
-        assertTrue(glider.kept >= 1 - FlightSettings.LOSES, "in one tick the air left only " + glider.kept);
-        assertTrue(Math.hypot(glider.ahead, glider.up) < FlightSettings.LEVEL, "after five seconds it is down to " + glider.ahead);
+        assertTrue(glider.kept >= 1 - LOSES, "in one tick the air left only " + glider.kept);
+        assertTrue(Math.hypot(glider.ahead, glider.up) < LEVEL, "after five seconds it is down to " + glider.ahead);
     }
 
     /** One push of a rocket or a dash: it lifts a slow flight to the limit and no further. */
     @Test
     void noPushThrowsAnyoneOverTheLimit() {
-        final double level = FlightSettings.LEVEL / TICKS;
+        final double level = LEVEL / TICKS;
         assertEquals(level, AIR.hold(0.2, 5, 0), 1e-12);
         assertEquals(level, AIR.hold(level, 5, 0), 0.05 * 5, "who was at it stays near it");
         assertTrue(AIR.hold(level * 1.5, 5, 0) <= level * 1.5, "who was over it gains nothing");
@@ -147,7 +146,7 @@ class AirBrakeTest {
     /** Whoever flies by the rules never empties the server's allowance, however they swing. */
     @Test
     void anHonestFlightIsNeverSetBack() {
-        for (final double pace : new double[] {FlightSettings.PACE, 1}) {
+        for (final double pace : new double[] {SHIPPED.pace(), 1}) {
             for (int down = -90; down <= 0; down += 15) {
                 for (int up = 0; up <= 60; up += 15) {
                     for (final int ticks : new int[] {10, 40, 100}) {
@@ -156,7 +155,7 @@ class AirBrakeTest {
                         glider.y = -3.9; // out of a fall as fast as there is
                         for (int i = 0; i < 2400; i++) {
                             glider.fly(1, i / ticks % 2 == 0 ? down : up);
-                            assertTrue(allowance.takes(glider.share(), i * 50L, 50, FlightSettings.PATIENCE * TICKS, FlightSettings.SPARE),
+                            assertTrue(allowance.takes(glider.share(), i * 50L, 50, SHIPPED.patience(), SHIPPED.get(FlightNumber.SPARE)),
                                     "pace " + pace + ", from " + down + " to " + up + " every " + ticks + " ticks, set back in tick " + i);
                         }
                     }

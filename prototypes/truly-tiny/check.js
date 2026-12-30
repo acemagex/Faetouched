@@ -171,13 +171,18 @@ function selfTest() {
   f('nothing wrong', 'cheats', 1, {}, 0);
   f('as fast as without the limit', 'limit alone: wings, ahead', 1, { rows: Array.from({ length: 121 }, (_, i) => [0, -0.13 * i, 2 * i]) });
   f('the slower pace is missing', 'wings, height held', 1, { rows: Array.from({ length: 121 }, (_, i) => [0, 0, 1.23 * i]) });
-  f('a tiny one flies like a big one', 'wings, ahead', SIZE, { rows: Array.from({ length: 121 }, (_, i) => [0, -0.0545 * i, 0.7865 * i]) });
+  f('a tiny one flies like a big one', 'wings, ahead', SIZE, { rows: Array.from({ length: 121 }, (_, i) => [0, -0.0675 * i, 0.9335 * i]) });
   f('the wings closed on the way', 'elytra, ahead', 1, { glides: false });
   f('an honest flight is set back', 'wings, straight down', 1, { put: 1 });
   f('a fall stops dead', 'wings, opened in a fall', 1, { rows: Array.from({ length: 101 }, (_, i) => [0, -0.6 * i, 0]) });
   f('the rocket pulls as ever', 'elytra with a rocket', 1, { rows: Array.from({ length: 26 }, (_, i) => [0, 0, 1.65 * i]) });
   f('a cheat gets through', 'cheats', 1, { way: 560, put: 0 });
   f('the control was held too', 'cheats in their own world', SIZE, { way: 62 });
+  t('numbers: nothing wrong', () => {}, 0, judgeNumbers, goodNumbers);
+  t('numbers: a client that was never told', (o, all) => { for (const v of all) if (v.when) v.client = 1; }, 4, judgeNumbers, goodNumbers);
+  t('numbers: whoever is in is not told', (o) => { o('numbers', { when: 'set to 10' }).client = 0.5; }, 1, judgeNumbers, goodNumbers);
+  t('numbers: a client that is told late', (o) => { o('numbers', { when: 'joined again' }).client = 1; }, 1, judgeNumbers, goodNumbers);
+  t('numbers: forgotten when the world closed', (o) => { Object.assign(o('numbers', { when: 'joined again' }), { client: 0.5, server: 0.5 }); }, 1, judgeNumbers, goodNumbers);
   t('spells: nothing wrong', () => {}, 0, judgeSpells, goodSpells);
   t('spells: a small hand as far off as a large one', (o) => { o('spell', { what: 'bolt', size: SIZE }).count = 0; }, 1, judgeSpells, goodSpells);
   t('spells: full-size sparks at a tiny hand', (o) => { o('spell', { what: 'bolt', size: SIZE }).wide = 0.15; }, 1, judgeSpells, goodSpells);
@@ -403,7 +408,7 @@ function goodSpells() {
 
 /** Mean speeds over the last second, blocks a second: ahead and up. From reference/research/2026-12-30-flight-speed/speeds.js, begun from rest as here. */
 const FLIGHTS = {
-  'wings, height held': [10.06, 0], 'wings, ahead': [15.73, -1.09], 'wings, straight down': [0, -26.41], 'wings, 75 up': [2.2, 6.17], 'elytra, ahead': [10.15, -1.2],
+  'wings, height held': [12.57, 0], 'wings, ahead': [18.67, -1.35], 'wings, straight down': [0, -29.6], 'wings, 75 up': [2.69, 7.36], 'elytra, ahead': [12.69, -1.49],
 };
 /** The same without the slower pace: all that holds them is the limit of 20 ahead, 30 down and 8 up. */
 const LIMITED = {
@@ -423,10 +428,10 @@ function judgeFlights(all) {
       say(o.put === 0, `${what}, ${who}: the server lets them`, o.put);
     }
     const fall = of('wings, opened in a fall', size), v = speeds(fall).map((x) => Math.hypot(...x) / share);
-    say(v.length === 100 && near(v[0], 47.1, 2) && near(v[29], 20.9, 2) && near(v[99], 11.5, 1), `wings opened in a fall of 78, ${who}: 47 in the fourth tick, 21 a second and a half later, then 11.5`, [v[0], v[10], v[29], v[99]].map((x) => x && Number(x.toFixed(1))));
+    say(v.length === 100 && near(v[0], 47.3, 2) && near(v[29], 21.8, 2) && near(v[99], 13.7, 1), `wings opened in a fall of 78, ${who}: 47 in the fourth tick, 22 a second and a half later, then 13.7`, [v[0], v[10], v[29], v[99]].map((x) => x && Number(x.toFixed(1))));
     say(fall.put === 0, `wings opened in a fall, ${who}: the server lets them`, fall.put);
     const rocket = of('elytra with a rocket', size), top = fast(speeds(rocket)) / share;
-    say(near(top, 13.4, 0.8), `elytra with a rocket, ${who}: 13.4 at the most`, Number(top.toFixed(2)));
+    say(near(top, 16.7, 0.8), `elytra with a rocket, ${who}: 16.7 at the most`, Number(top.toFixed(2)));
     const caught = of('cheats', size), free = of('cheats in their own world', size), ticks = caught.ticks;
     say(free.way / share > 2.5 * ticks && free.put === 0, `who leaps three blocks a tick in their own world is let, ${who} (the control)`, free);
     say(caught.put > 0 && caught.way / share < 1.05 * (100 + 1.1 * ticks) && caught.way / share > 100, `and as a guest comes no farther than five seconds and a tenth over the limit, ${who}`, caught);
@@ -443,18 +448,32 @@ function goodFlights() {
     const s = size === 1 ? 1 : 0.25;
     for (const [what, [ahead, up]] of Object.entries(size === 1 ? { ...FLIGHTS, ...LIMITED } : FLIGHTS)) all.push({ part: 'flight', what, size, put: 0, glides: true, rows: line(120, ahead * s, up * s) });
     const fall = [[0, 0, 0]];
-    for (let i = 0; i < 100; i++) fall.push([0, fall[i][1] - (s * (11.5 + 35.6 * 0.95 ** i)) / 20, 0]);
-    all.push({ part: 'flight', what: 'wings, opened in a fall', size, put: 0, glides: true, rows: fall }, { part: 'flight', what: 'elytra with a rocket', size, put: 0, glides: true, rows: line(25, 13.4 * s, 0) },
+    for (let i = 0; i < 100; i++) fall.push([0, fall[i][1] - (s * (13.7 + 33.4 * 0.95 ** i)) / 20, 0]);
+    all.push({ part: 'flight', what: 'wings, opened in a fall', size, put: 0, glides: true, rows: fall }, { part: 'flight', what: 'elytra with a rocket', size, put: 0, glides: true, rows: line(25, 16.7 * s, 0) },
       { part: 'flight', what: 'cheats', size, way: 250 * s, ticks: 160, put: 60 }, { part: 'flight', what: 'cheats in their own world', size, way: 560 * s, ticks: 160, put: 0 });
   }
   all.push({ part: 'over' });
   return all;
 }
 
+/** Both sides go by what the operator set: 12.6 of the game's own 25.2 as it ships, then 10, also after joining again. */
+function judgeNumbers(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  for (const [when, speed] of NUMBERS) {
+    const o = all.find((x) => x.part === 'numbers' && x.when === when) || {};
+    say(near(o.client, speed / 25.2, 1e-4) && near(o.server, speed / 25.2, 1e-4), `${when}: the player's own game and the server both go by ${speed}`, o);
+  }
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+const NUMBERS = [['as they joined', 12.6], ['set to 10', 10], ['joined again', 10], ['set back', 12.6]];
+const goodNumbers = () => [...NUMBERS.map(([when, speed]) => ({ part: 'numbers', when, client: speed / 25.2, server: speed / 25.2 })), { part: 'over' }];
+
 if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = lines.some((l) => l.part === 'numbers') ? judgeNumbers(lines) : lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'flight') ? judgeFlights(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');

@@ -1,6 +1,6 @@
 // How fast one flies: the game's own gliding (LivingEntity.travel, 1.21.1) replayed tick by tick, with the push of each mod, and with our limit.
 //   node speeds.js                     today, and with the limit as it ships
-//   node speeds.js level=16 pace=0.5   the same with other settings
+//   node speeds.js level=16 pace=0.4   the same with other settings; the pace is the setting `speed` as a share of 25.2
 //   node speeds.js --choices           what was weighed, one line each
 // Speeds are blocks a second. Looking up is positive here (the game counts down as positive).
 'use strict';
@@ -8,8 +8,8 @@
 const TICKS = 20;
 const rad = (deg) => (deg * Math.PI) / 180;
 
-/** Ours, as it ships. The same rules and numbers stand in fixes/, in fix/flight/AirBrake.java and FlightSettings.java. */
-const SHIPPED = { pace: 0.4, level: 20, dive: 30, climb: 8, begins: 0.75, loses: 0.05 };
+/** Ours, as it ships. The same rules and numbers stand in fixes/, in fix/flight/AirBrake.java and FlightNumber.java. */
+const SHIPPED = { pace: 0.5, level: 20, dive: 30, climb: 8, begins: 0.75, loses: 0.05 };
 
 /** How fast one may go in the direction one goes: along an ellipse, so that no slant is faster ahead than level flight. */
 function limit(x, y, l) {
@@ -176,7 +176,7 @@ if (args[0] === '--choices') {
   for (const c of [
     { pace: 1, level: 14, dive: 28, climb: 7 }, { pace: 1, level: 20, dive: 30, climb: 8 },
     { pace: 0.3 }, { pace: 0.35 }, { pace: 0.4 }, { pace: 0.45 }, { pace: 0.5 }, { pace: 0.6 },
-    { pace: 0.4, level: 16 }, { pace: 0.4, level: 200, dive: 200, climb: 200 },
+    { pace: 0.5, level: 16 }, { pace: 0.5, level: 200, dive: 200, climb: 200 },
   ]) {
     const l = { ...SHIPPED, ...c }, of = (d) => settles(d, WINGS, l), flat = of(0), sail = settles(0, pushes['nothing (elytra)'], l), sw = swings(WINGS, l);
     console.log([l.pace, l.level, l.dive, l.climb].map((v) => String(v).padStart(5)).join(' ') + ` |${n(held(WINGS, l).ahead)}${n(flat.ahead)} (${(-flat.up).toFixed(1)})${n(best(-90, 60, 1, of, (r) => r.ahead).ahead)}`

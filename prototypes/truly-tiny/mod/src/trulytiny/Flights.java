@@ -2,12 +2,11 @@ package trulytiny;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import net.faetouched.fixes.fix.flight.Flight;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -25,7 +24,6 @@ final class Flights {
 
     private static final int HIGH = 300;
     private static final double FALL = 3.9, CHEAT = 3;
-    private static final Path SETTINGS = Path.of("config/faetouched_fixes-server.toml");
 
     private final Driver d;
     private final Scene scene;
@@ -42,7 +40,8 @@ final class Flights {
         d.command("gamemode survival");
         all(1);
         d.section("the limit alone");
-        d.client(Flights::wholePace);
+        // the game's own pace: without the slower one every flight comes to the limit
+        d.command("faetouched_flight speed 25.2");
         d.ticks(60);
         wears(true);
         fly("limit alone: wings, ahead", 1, 0, 200, false);
@@ -73,6 +72,40 @@ final class Flights {
             d.client(() -> guest = false);
             if (size != 1) scene.tiny(false);
         }
+    }
+
+    /** Nobody flies: whether the player's own game goes by what an operator sets while they are in, and by it still when they come back. */
+    void numbers() {
+        pace("as they joined");
+        d.command("faetouched_flight speed 10");
+        d.ticks(20);
+        pace("set to 10");
+        d.leaveAndJoin();
+        pace("joined again");
+        d.command("faetouched_flight back");
+        d.ticks(20);
+        pace("set back");
+    }
+
+    /** The share of the game's own speeds at which each side would let the player glide right now. */
+    private void pace(final String when) {
+        final double[] of = new double[2];
+        d.client(() -> of[0] = pace(mc.player));
+        d.server(() -> of[1] = pace(Driver.player()));
+        d.client(() -> {
+            final JsonObject o = Driver.part("numbers");
+            o.addProperty("when", when);
+            o.addProperty("client", Driver.round(of[0]));
+            o.addProperty("server", Driver.round(of[1]));
+            Driver.say(o);
+        });
+    }
+
+    private static double pace(final Player player) {
+        player.startFallFlying();
+        final double pace = Flight.pace(player);
+        player.stopFallFlying();
+        return pace;
     }
 
     // ---- flights ----------------------------------------------------------------------------------------------------
@@ -182,16 +215,5 @@ final class Flights {
         d.command("item replace entity @s armor.chest with minecraft:" + (feathers ? "air" : "elytra"));
         if (feathers) d.command("curios replace back 0 @s with icarus:white_feathered_wings");
         d.ticks(10);
-    }
-
-    /** As the author would: a number in the file, while the game runs. Without the slower pace every flight comes to the limit. */
-    private static void wholePace() {
-        try {
-            final String text = Files.readString(SETTINGS), changed = text.replaceFirst("pace = 0\\.4", "pace = 1.0");
-            if (changed.equals(text)) throw new IllegalStateException("no pace = 0.4 in " + SETTINGS);
-            Files.writeString(SETTINGS, changed);
-        } catch (final IOException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

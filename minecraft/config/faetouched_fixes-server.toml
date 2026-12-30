@@ -1,12 +1,13 @@
 #Flight on open wings: Icarus' wings, the elytra and whatever else glides. Speeds are blocks a second.
 #For a small player every number is as much smaller as they fall more slowly.
-#In a game of your own a change holds at once. On a server, players get it when they join.
+#A change holds at once, for everybody. Operators change the first four with /faetouched_flight as well.
 [flight]
-	#How fast the whole flight goes, as a share of what it would be without this. Gravity and every push are cut alike,
-	#so a glide keeps its shape and is only slower. 1 leaves flight as it was.
-	# Default: 0.4
-	# Range: 0.05 ~ 1.0
-	pace = 0.4
+	#How fast Icarus' wings fly while they hold their height, forward held. The whole flight follows, since gravity and every push
+	#are cut alike: looking straight ahead one glides 1.6 times as fast, and an elytra 1.2 times.
+	#25.2 leaves flight as it is without this, but for the limits below.
+	# Default: 12.6
+	# Range: 1.0 ~ 25.2
+	speed = 12.6
 	#The most ahead, in level flight and on every slant. This is what bounds how fast new land must be made.
 	#1000 is as good as no limit, here and below.
 	# Default: 20.0

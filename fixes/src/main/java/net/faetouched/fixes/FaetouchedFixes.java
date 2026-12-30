@@ -11,6 +11,7 @@ import net.faetouched.fixes.fix.flight.FlightSettings;
 import net.faetouched.fixes.fix.flywheel.HelperCommand;
 import net.faetouched.fixes.fix.lithostitched.CellularCells;
 import net.faetouched.fixes.fix.unium.ParityProbe;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -22,7 +23,7 @@ public final class FaetouchedFixes {
 
     public static final String MOD_ID = "faetouched_fixes";
 
-    public FaetouchedFixes(ModContainer mod) {
+    public FaetouchedFixes(IEventBus mods, ModContainer mod) {
         int armed = 0;
         for (FixGate.Decision d : FixesMixinPlugin.decisions()) {
             if (d.active()) {
@@ -41,7 +42,7 @@ public final class FaetouchedFixes {
             ParityProbe.setup();
         }
         if (armed(Fixes.FLIGHT_SPEED_LIMIT.id())) {
-            FlightSettings.register(mod);
+            FlightSettings.setup(mods, mod);
         }
         // Client classes: the fix is never armed on a dedicated server.
         if (armed(Fixes.FLYWHEEL_HELPERS.id())) {

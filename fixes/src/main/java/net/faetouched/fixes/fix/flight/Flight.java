@@ -15,7 +15,9 @@ public final class Flight {
 
     /** The share of the game's own speeds that a glide has here; 1 for whoever doesn't glide. */
     public static double pace(LivingEntity body) {
-        return body instanceof Player && body.isFallFlying() && FlightSettings.there() ? FlightSettings.pace() : 1;
+        if (!(body instanceof Player) || !body.isFallFlying()) return 1;
+        final FlightNumbers numbers = numbers(body);
+        return numbers == null ? 1 : numbers.pace();
     }
 
     /** The share of a push through the air that is right for this player: by their size, and by the pace if they glide. */
@@ -29,21 +31,27 @@ public final class Flight {
      * @param last their speed in the tick before, or less than 0 if they didn't glide then
      */
     public static Vec3 hold(LivingEntity body, double last, Vec3 step) {
-        if (!(body instanceof Player) || !FlightSettings.there()) return step;
+        final FlightNumbers numbers = body instanceof Player ? numbers(body) : null;
+        if (numbers == null) return step;
         final double now = step.length();
-        final double held = brake(body).hold(last < 0 ? now : last, step.horizontalDistance(), step.y);
+        final double held = brake(numbers, body).hold(last < 0 ? now : last, step.horizontalDistance(), step.y);
         return held < now ? step.scale(held / now) : step;
     }
 
     /** Whether the server lets a gliding player make this step. */
     public static boolean lets(FlightAllowance allowance, ServerPlayer player, double x, double y, double z) {
-        if (!FlightSettings.there()) return true;
-        return allowance.takes(brake(player).share(Math.sqrt(x * x + z * z), y), Util.getMillis(),
-                player.server.tickRateManager().millisecondsPerTick(), FlightSettings.patience(), FlightSettings.spare());
+        final FlightNumbers numbers = numbers(player);
+        if (numbers == null) return true;
+        return allowance.takes(brake(numbers, player).share(Math.sqrt(x * x + z * z), y), Util.getMillis(),
+                player.server.tickRateManager().millisecondsPerTick(), numbers.patience(), numbers.get(FlightNumber.SPARE));
     }
 
-    private static AirBrake brake(LivingEntity body) {
+    private static FlightNumbers numbers(LivingEntity body) {
+        return FlightSettings.of(body.level().isClientSide());
+    }
+
+    private static AirBrake brake(FlightNumbers numbers, LivingEntity body) {
         final double size = SmallPace.air(body);
-        return size > 0 ? FlightSettings.brake().at(size) : FlightSettings.brake();
+        return size > 0 ? numbers.brake().at(size) : numbers.brake();
     }
 }

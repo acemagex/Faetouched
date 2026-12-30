@@ -67,6 +67,10 @@ public final class Scene {
             new Flights(d, this).script();
             return;
         }
+        if ("numbers".equals(System.getProperty("trulytiny.only"))) {
+            new Flights(d, this).numbers();
+            return;
+        }
         if ("held".equals(System.getProperty("trulytiny.only"))) {
             new Held(d, this).script();
             return;
