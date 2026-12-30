@@ -3,6 +3,7 @@
 //   node run.js build         compile the test mod only (takes a build slot by itself)
 //   node run.js               compile, play the scene, say what held; the pictures lie in the run's folder
 //   --mods <folder>           the folder that holds suite/, where Heddle, Helve and Cantrip are built (default: this checkout)
+//   --only setup              only what sets the workshop up for the author (/function faetouched:try/workshop)
 //   --work <folder>           results and the small game folder (default local/temp/workshop-look)
 //   --visible                 on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -116,7 +117,8 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', '-Dcantrip.test=true', ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', '-Dcantrip.test=true', `-Dworkshoplook.only=${option('only') || ''}`, `-Dworkshoplook.function=${path.join(__dirname, '../../minecraft/kubejs/data/faetouched/function/try/workshop.mcfunction')}`,
+    ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'WorkshopLook', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000019',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1600', '--height', '900'];
 }

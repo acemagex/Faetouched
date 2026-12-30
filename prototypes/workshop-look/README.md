@@ -9,6 +9,7 @@ A small hidden, muted client plays the workshop's blocks as a player meets them,
 
 **What it plays,** with Heddle, Helve, Cantrip and its test content, Photon, LDLib2, Sodium, and Iris with the pack's shader:
 
+- `/function faetouched:try/workshop`, which hands the author what the workshop needs in any world: the pack's own text, with the names of Cantrip's test content. `--only setup` plays this alone.
 - A staff laid on its stand by a click on the block, seen from four sides, turned, and the words of each part.
 - A gem in the hand before a socket, set and taken off again.
 - Looking closer: the key held as a finger holds it, the page in the world, the crosshair on the page, the wheel, a walk round it, and the page on the screen.
@@ -18,7 +19,7 @@ A small hidden, muted client plays the workshop's blocks as a player meets them,
 - Words and page with stone standing before them: the text must be there all the same.
 - Words, page, the stone and the arc again with shaders.
 
-**Last run: 2026-12-30,** with Heddle 0.31.0, Helve 0.7.0 and Cantrip 0.25.0: all 38 checks held, in 2.3 minutes, and the pictures were looked at one by one.
+**Last run: 2026-12-30,** with Heddle 0.31.0, Helve 0.7.0 and Cantrip 0.25.0: all 38 checks held, in 2.3 minutes, and the pictures were looked at one by one. The setup came after that and was played alone, 9 checks in half a minute.
 
 | Seen | What it is |
 |---|---|

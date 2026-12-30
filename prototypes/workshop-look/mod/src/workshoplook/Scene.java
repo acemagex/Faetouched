@@ -7,7 +7,10 @@ import dev.acemagex.cantrip.workshop.StandEntity;
 import dev.acemagex.heddle.api.client.ClientHover;
 import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.helve.api.Part;
+import java.io.IOException;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
@@ -42,6 +46,8 @@ final class Scene {
     }
 
     void script() {
+        setup();
+        if (System.getProperty("workshoplook.only", "").equals("setup")) return;
         d.command("fill -9 -61 -5 12 -61 6 minecraft:smooth_quartz");
         put(STAND, "staff_stand");
         put(CUT, "cutting_block");
@@ -61,6 +67,54 @@ final class Scene {
         book();
         old();
         shaders();
+    }
+
+    // ---- what sets the workshop up for the author ------------------------------------------------------------------------------
+
+    /** The pack's own function, with the names of Cantrip's test content in the place of the pack's: what it gives must be there, and nothing twice. */
+    private void setup() {
+        d.server(() -> {
+            try {
+                final String text = Files.readString(Path.of(System.getProperty("workshoplook.function"))).replaceAll("faetouched:([fwnsl][0-9])\\b", "cantrip_test:$1")
+                        .replaceAll("faetouched:cantrip_(raw_j[0-9]|spellbook|r1)", "minecraft:amethyst_shard").replace("faetouched:cantrip_", "cantrip:test_");
+                final Path pack = Driver.server().getWorldPath(LevelResource.DATAPACK_DIR).resolve("look");
+                Files.createDirectories(pack.resolve("data/look/function"));
+                Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":48,\"description\":\"\"}}");
+                Files.writeString(pack.resolve("data/look/function/workshop.mcfunction"), text);
+            } catch (final IOException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        d.command("reload");
+        d.ticks(100);
+        d.command("give @s minecraft:stick");
+        d.command("function look:workshop");
+        d.ticks(20);
+        there("with something in the hand the setup does nothing", () -> Driver.player().getMainHandItem().is(Items.STICK) && count("cantrip:test_staff_stand") == 0);
+        empty();
+        d.command("function look:workshop");
+        d.ticks(60);
+        d.server(() -> {
+            final var staves = new java.util.ArrayList<StaffData>();
+            for (int i = 0; i < 36; i++) if (Driver.player().getInventory().getItem(i).has(CantripItems.STAFF.get())) staves.add(data(Driver.player().getInventory().getItem(i)));
+            final StaffData mine = data(Driver.player().getMainHandItem());
+            Driver.check("the setup gives two staves: " + staves.size(), staves.size() == 2);
+            Driver.check("the one in the hand is one's own, with its first face empty", mine.id().isPresent() && CantripItems.CASTER.get(Driver.player()).staff().equals(mine.id()) && gems(mine) == 3 && mine.faces().get(0).gem().isEmpty());
+            Driver.check("the other is whole and nobody's", staves.stream().filter(s -> s != mine).allMatch(s -> gems(s) == 4 && s.wood().isPresent() && s.id().isEmpty()));
+            for (final String one : List.of("cutting_block", "attuning_stone", "reading_stand")) Driver.check("the setup gives a " + one, count("cantrip:test_" + one) == 1);
+            Driver.check("and two stands", count("cantrip:test_staff_stand") == 2);
+            Driver.check("no staff lies about", Driver.player().serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, Driver.player().getBoundingBox().inflate(8)).isEmpty());
+        });
+        shoot("00-setup");
+        empty();
+    }
+
+    private static int count(final String item) {
+        return Driver.player().getInventory().countItem(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(item)));
+    }
+
+    private static long gems(final StaffData staff) {
+        return staff.faces().stream().filter(f -> !f.gem().isEmpty()).count();
     }
 
     // ---- the staff stand --------------------------------------------------------------------------------------------------
