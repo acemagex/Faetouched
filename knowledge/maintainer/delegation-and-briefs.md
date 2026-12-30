@@ -46,7 +46,6 @@ The session that hands out a project's work plans, writes briefs, tracks session
 ## Scheduled Tasks
 
 - The scheduled-task tools set prompt, schedule, model, effort and whether it is on. Working folder, permission mode and worktree are set by the author in the app's Edit form (and run once manually to pre-approve tools).
-- Keep non-urgent scheduled runs outside weekday peak hours (`13:00–18:59 UTC`) to minimize plan consumption.
 - Inside scheduled runs, `PushNotification` can occasionally report `"Not sent — this terminal is active"` and direct `WebFetch` discovery may fail — log the issue and fall back to a web-capable subagent when needed.
 
 ## Writing Cold-Start Briefs

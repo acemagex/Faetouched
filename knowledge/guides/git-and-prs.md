@@ -85,6 +85,8 @@ The check is not required by branch protection, but the merge tool below honours
 
 ## Merging Several Pull Requests
 
+Traps met so far: [Merging](../lessons/merging.md).
+
 A branch must hold the newest `main` before it merges, so each merge puts every other pull request out of date. `tools/merge-train.js` (maintainer only; one person or session runs it) takes them in the order given:
 
 ```bash
@@ -122,6 +124,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 - **Never link to git-ignored files in markdown:** Reference git-ignored files (logs, local visualizer data, `reference/source/`) in inline backticks, never markdown links, or CI link checks fail.
 - **Files the game rewrites on launch:** Do not stage runtime-dirtied configs unless intentionally modified (`iris.properties`, `jade/*.json`, `fabric/indigo-renderer.properties`, `zfastnoise.mixin.properties`, `sound_physics_remastered/`, `spark/activity.json`, `world_preview/`, `biomeswevegone/world_generation.json`, `.claude/routing-log.md`).
 - **Never stash.** Every checkout and every session shares one stash list, so `git stash`, `pop` and `--autostash` can take or hide another session's work. Commit on your own branch instead. Never `git checkout --` a file that another session edited.
+- **A branch with unmerged work is deleted only with the author's word** (their call, 2026-12-30), here and on GitHub, whoever made it. `git branch -d` refuses such a branch; never reach for `-D` to get past that.
 - **A commit message gives only results already run,** never the count you expect from a run still going.
 - **Search with `git grep` from the main folder:** a plain search there also walks every checkout under `.tasks/` and `.claude/worktrees/`.
 - **Stage explicit paths:** Never run `git add -A` or `git add .` in a shared working copy. Always inspect `git diff --cached --stat` before committing.

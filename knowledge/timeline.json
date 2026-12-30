@@ -87,6 +87,18 @@
       "summary": "House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles."
     },
     {
+      "id": "0018-knowledge-v2-fractal-architecture",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0018 Knowledge v2 Bounded-Fractal Architecture",
+      "status": "active",
+      "verdict": null,
+      "supersedes": "knowledge/archive/decisions/0002-okf-knowledge-base.md",
+      "superseded_by": null,
+      "path": "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+      "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -901,18 +913,6 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0010-pack-visualizer.md",
       "summary": "Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data."
-    },
-    {
-      "id": "0018-knowledge-v2-fractal-architecture",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0018 Knowledge v2 Bounded-Fractal Architecture",
-      "status": "active",
-      "verdict": null,
-      "supersedes": "knowledge/archive/decisions/0002-okf-knowledge-base.md",
-      "superseded_by": null,
-      "path": "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
-      "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized..."
     },
     {
       "id": "economy",
