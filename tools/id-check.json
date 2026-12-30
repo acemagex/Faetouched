@@ -1,10 +1,42 @@
 {
-  "note": "Documented optional-mod namespaces referenced behind runtime ModList checks in test_world scripts.",
+  "note": "optionalNamespaces: mods that are not in the pack, named only behind a ModList check. harmless: names that tools/id-check.js knows from nowhere and that are right all the same, with their files and the reason; what nothing needs any more fails the check.",
   "optionalNamespaces": [
     {
       "namespace": "mowziesmobs",
       "pathPrefix": "minecraft/kubejs/server_scripts/test_world/",
       "reason": "Guarded behind runtime ModList checks in n3_tin_vein_removers.js; Mowzie's Mobs left the pack on 2026-12-17."
+    }
+  ],
+  "harmless": [
+    {
+      "names": ["c:dyed", "c:glass", "c:glass_blocks", "c:glass_panes", "minecraft:impermeable"],
+      "in": ["minecraft/kubejs/server_scripts/faetouched_gases.js"],
+      "reason": "tags that gasSkyShade() asks for from a list, or passes over by name: KubeJS names a tag without its #"
+    },
+    {
+      "names": ["minecraft:needs_iron_tool", "minecraft:needs_stone_tool"],
+      "in": ["minecraft/kubejs/server_scripts/faetouched_metals.js"],
+      "reason": "tags in the table of ores, given to e.add() in the tag event, which takes them without their #"
+    },
+    {
+      "names": ["c:ores", "c:stones", "minecraft:dragon_immune", "minecraft:wither_immune"],
+      "in": ["minecraft/kubejs/server_scripts/test_world/tests/n1_tin_vein_blocks.js"],
+      "reason": "tags compared with a block's own, whose names have no #"
+    },
+    {
+      "names": ["faetouched:glyph_1", "faetouched:glyph_2", "faetouched:glyph_3", "faetouched:glyph_4", "faetouched:glyph_5", "faetouched:glyph_6"],
+      "in": ["minecraft/kubejs/data/faetouched/cantrip/glyph/l1.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l2.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l3.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l4.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l5.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l6.json"],
+      "reason": "the glyphs' paths, Stint files that are not made yet (B-212): Cantrip reads the name and looks nothing up"
+    },
+    {
+      "names": ["heddle:test_other"],
+      "in": ["minecraft/kubejs/server_scripts/test_world/tests/h19_heddle_game_guards.js"],
+      "reason": "a name the test makes up: the asker its guard refuses"
+    },
+    {
+      "names": ["faetouched:stint/target/t_old_vein"],
+      "in": ["minecraft/kubejs/server_scripts/test_world/tests/n9_tin_vein_notes.js"],
+      "reason": "no name but a path: the Stint file the test makes itself, through ServerEvents.generateData"
     }
   ]
 }

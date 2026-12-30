@@ -104,7 +104,7 @@ async function main() {
     {
       name: 'id-check',
       script: 'tools/id-check.js',
-      args: [...(changed ? ['--changed'] : [])],
+      args: [], // always all of it: a name can also go from the lists, and it takes two seconds
     },
     {
       name: 'kubejs-lint',
