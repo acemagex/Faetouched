@@ -84,7 +84,7 @@ For operators: `/stint golem on|off`, `/stint golem setup` (a place to try it) a
 
 `testing/golems.json` holds nine rows on a bare server, at a table of two traced lines whose second line needs a part of its own, so that something is still in the golem's hands half-way: `charm`, `works`, `full`, `cold`, `taken-over`, `goes-on`, `killed`, `stale` (a changed craft or a lost file) and `off`. In most of them the parts and pieces in chest, stint, hands and on the ground are counted at the end of every tick. Nine faults are planted, where items or files could be lost or doubled, fuel not paid, or the switch passed over. The rows run with Heddle's test switch, under which any stand-in counts as a player, so they don't show that a machine is refused: Heddle's own rows do.
 
-In a client, `node prototypes/truly-tiny/run.js --golem` makes a sheaf at Nock's fletching table by the player's own clicks, wakes a golem and takes pictures of its work ([how to start it](../../../prototypes/truly-tiny/README.md)).
+In a client, `node prototypes/truly-tiny/run.js --golem` makes a sheaf at Nock's fletching table tap by tap, wakes a golem and takes pictures of its work ([how to start it](../../../prototypes/truly-tiny/README.md)).
 
 ## Files to Replace
 

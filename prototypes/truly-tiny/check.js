@@ -178,6 +178,11 @@ function selfTest() {
   f('the rocket pulls as ever', 'elytra with a rocket', 1, { rows: Array.from({ length: 26 }, (_, i) => [0, 0, 1.65 * i]) });
   f('a cheat gets through', 'cheats', 1, { way: 560, put: 0 });
   f('the control was held too', 'cheats in their own world', SIZE, { way: 62 });
+  t('golem: nothing wrong', () => {}, 0, judgeGolem, goodGolem);
+  t('golem: only one sheaf', (o) => { o('golem').sheaves = 1; }, 1, judgeGolem, goodGolem);
+  t('golem: its sheaves differ', (o) => { o('golem').unlike = 1; }, 1, judgeGolem, goodGolem);
+  t('golem: alike, but worse than it was taught', (o) => { o('golem').arrows = '8 nock:arrow{nock:made=>Made[crooked=2]}'; }, 1, judgeGolem, goodGolem);
+  t('golem: it was never woken', (o, all) => { all.splice(0, 1, { part: 'stopped', what: 'a golem is woken', why: 'x' }); }, 3, judgeGolem, goodGolem);
   t('numbers: nothing wrong', () => {}, 0, judgeNumbers, goodNumbers);
   t('numbers: a client that was never told', (o, all) => { for (const v of all) if (v.when) v.client = 1; }, 4, judgeNumbers, goodNumbers);
   t('numbers: whoever is in is not told', (o) => { o('numbers', { when: 'set to 10' }).client = 0.5; }, 1, judgeNumbers, goodNumbers);
@@ -470,11 +475,15 @@ function judgeNumbers(all) {
 const NUMBERS = [['as they joined', 12.6], ['set to 10', 10], ['joined again', 10], ['set back', 12.6]];
 const goodNumbers = () => [...NUMBERS.map(([when, speed]) => ({ part: 'numbers', when, client: speed / 25.2, server: speed / 25.2 })), { part: 'over' }];
 
+const goodGolem = () => [{ part: 'golem', taught: 1, taps: 7, sheaves: 2, unlike: 0, arrows: '8 nock:arrow{nock:made=>Made[crooked=0]}' }, { part: 'over' }];
+
 /** Stint's golem: what it makes is as good as the sheaf it was taught, and each like the last, so its arrows lie together. */
 function judgeGolem(all) {
   const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
   const g = all.find((o) => o.part === 'golem') || {};
-  say(g.sheaves >= 2 && g.unlike === 0 && g.taught > 0, 'a golem makes sheaf after sheaf like the one that was made by hand', g);
+  say(g.sheaves >= 2 && g.unlike === 0, 'a golem makes sheaf after sheaf, all alike', g);
+  // taught a sheaf that is fully true, it must make fully true ones; the scene taps until every part is
+  say(g.taught === 1 && /crooked=0\b/.test(g.arrows), 'its arrows are as true as those it was taught', g);
   const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
   say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
   return out;
