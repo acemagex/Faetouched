@@ -858,7 +858,9 @@ final class Rows {
             check(!mob[0].saveWithoutId(new net.minecraft.nbt.CompoundTag()).toString().contains("weightless"), () -> "that it has no weight is saved with it");
         }).after(40, () -> {
             check(Math.abs(mob[0].getY() - seen[3]) < 0.3, () -> "it did not stay in the air: " + (mob[0].getY() - seen[3]) + " blocks up in 40 ticks");
-            final List<String> told = minds.trees.take(with(with(were, tree, were.get(tree).replace("\"pace\": \"fly\"", "\"pace\": \"fly\", \"ways\": [\"walk\"]")), body, were.get(body).replaceFirst("\"fly\": \\{[^}]*}", "")));
+            // one that walks leads nobody through the air: its tree would be refused
+            final String walks = were.get(tree).replace("\"pace\": \"fly\"", "\"pace\": \"fly\", \"ways\": [\"walk\"]").replaceFirst("\"type\": \"float_ahead\",\\s*\"of\": \"prey\",\\s*\"toward\": \"goal\",\\s*\"by\": 5", "\"type\": \"wander\", \"within\": 2");
+            final List<String> told = minds.trees.take(with(with(were, tree, walks), body, were.get(body).replaceFirst("\"fly\": \\{[^}]*}", "")));
             check(told.isEmpty(), () -> "its files are refused: " + told);
         }).when("it to fall once it walks", 40, () -> mob[0].onGround(), () -> minds.trees.take(were));
     }

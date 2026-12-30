@@ -26,6 +26,11 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **The ward block is in the pack:** 64 blocks to every side and four tokens, for undead, spiders, creepers and endermen (the author's calls). Each of the pack's own creatures will say in its file whether it heeds wards; guardians never do.
 - **The second creature is chosen (the author's calls):** the [Sheerie](world/creatures/sheerie.md), a light that leads now and then, to deep mud or to something that was there anyway, with nothing to tell which. Instinct can move creatures through the air since 0.33.0, which is in `main` and not in the game yet.
 - **Begun:** the first factory, and a screen for tuning creatures in the game, switchable between off, side panel and full screen (the author's calls).
+- **Three more systems are begun (the author's calls):** the [lobby world](gameplay/lobby-world.md), whose mod is called Wicket; [golems](gameplay/professions/golems.md), a part of Stint that can be switched off; and [textiles](gameplay/textiles.md), from the plant to cloth, with three grades and three qualities.
+- **The first factory stands (off in normal play):** the [Bone Works](gameplay/factories.md) runs round a millstone and gives twice as much as a millstone alone. What is missing shows as ghosts, tinted and gently pulsing (the author's call); that part follows.
+- **The first golem works at a fletching table** (Stint 0.26.0, off as shipped). It shows with its body alone what it lacks, never with words, and the stations' words for each tap are for players only (the author's calls); both follow.
+- **Stations can give off a gas while they work** (Hand and Hearth 0.8.0), and a creature's file can say that wards keep it away (Instinct 0.35.0). Both are in `main`, not in the game yet.
+- **Sheeries (the author's calls):** anywhere in the bog, one always near each place they can lead to, with a sound while one leads. Wards never keep away creatures that aren't hostile. Their outer shell becomes a soft orb of particles.
 
 ## 2026-12-29
 

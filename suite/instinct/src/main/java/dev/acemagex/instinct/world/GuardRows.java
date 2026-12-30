@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.way.Area;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -76,6 +77,7 @@ final class GuardRows {
         all.put("guard-edge", this::edge);
         all.put("guard-judge", this::judge);
         all.put("guard-places", this::places);
+        all.put("guard-ward", this::ward);
     }
 
     private Mob guardian(final Rows.Plot plot, final double x) {
@@ -379,6 +381,29 @@ final class GuardRows {
             plot.mobs.add(pig); // the row's end takes it away
             Rows.check(land(plot, pig) != null && land(plot, pig).holds(at(plot, 26, 1)), () -> "it is there, and guards nothing");
             Rows.check(rows.life(pig).keepsTo() == land(plot, pig).shape(), () -> "it keeps to another land than it guards");
+        });
+    }
+
+    /** Who says nothing of wards in its file is not even asked about; who heeds them is asked about once, right where its home would be. */
+    private void ward(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final List<Judging> done = new ArrayList<>();
+        final List<String> asked = new ArrayList<>();
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>(minds.trees.files);
+        final InstinctApi.KeepsAway before = Judging.keeps;
+        s.run(() -> {
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(0, 0, -15), plot.origin.offset(39, 0, 24))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            InstinctApi.keepsAway((level, type, at) -> asked.add(type + " at " + at.toShortString()));
+        }).after(21, () -> asks(plot, done)).when("its verdict", 400, () -> !done.isEmpty(), () -> {
+            Rows.check(done.get(0).against.isEmpty() && asked.isEmpty(), () -> "its file says nothing of wards, and against it is " + done.get(0).against + "; asked about: " + asked);
+            final List<String> told = minds.trees.take(changed(were, "\"appears\": false", "\"appears\": false, \"wards\": true"));
+            Rows.check(told.isEmpty(), () -> "refused, though nothing is wrong: " + told);
+            asks(plot, done);
+        }).when("its verdict on a ward", 400, () -> !done.isEmpty(), () -> {
+            minds.trees.take(were);
+            InstinctApi.keepsAway(before);
+            Rows.check(done.get(0).against.equals(List.of("a ward keeps it away from there")), () -> "it heeds wards, and against it is only " + done.get(0).against);
+            Rows.check(asked.size() == 1 && done.get(0).says.contains(asked.get(0).replace("minecraft:pig at ", "its home would be at ")), () -> "asked about: " + asked + ", and " + done.get(0).says);
         });
     }
 

@@ -95,9 +95,10 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
             Strict.optional("eats", Strict.NAMED).forGetter(Dose::eats),
             Strict.optional("right", StationFile.SPAN).forGetter(d -> Optional.of(d.right()).filter(s -> !s.equals(Span.ALL))),
             Strict.field("most", Strict.amount(1, Amount.MOST), Amount.MOST).forGetter(Dose::most),
-            Strict.field("carries", Codec.BOOL, false).forGetter(Dose::carries)
-    ).apply(i, (name, gains, eats, right, most, carries) -> new Dose(name, gains, eats, right.orElse(Span.ALL), most, carries))),
-            "name", "gains", "eats", "right", "most", "carries");
+            Strict.field("carries", Codec.BOOL, false).forGetter(Dose::carries),
+            Strict.optional("gives_off", ResourceLocation.CODEC).forGetter(d -> d.airs().map(ResourceLocation::parse))
+    ).apply(i, (name, gains, eats, right, most, carries, airs) -> new Dose(name, gains, eats, right.orElse(Span.ALL), most, carries, airs.map(ResourceLocation::toString)))),
+            "name", "gains", "eats", "right", "most", "carries", "gives_off");
 
     private static final Codec<Pour> POUR = Strict.object(RecordCodecBuilder.<Pour>create(i -> i.group(
             Strict.field("fluid", ResourceLocation.CODEC).forGetter(Pour::fluid),
@@ -137,14 +138,17 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
                 l -> l instanceof Lift.Gives<Yield<I>> g ? Either.right(g) : Either.left(l));
     }
 
-    /** All that a batch makes once over. */
-    private static <I> Codec<Lift.Gives<Yield<I>>> batch(final Codec<I> items) {
-        final Codec<Thing<I>> thing = Strict.object(RecordCodecBuilder.<Thing<I>>create(i -> i.group(
+    private static <I> Codec<List<Thing<I>>> things(final Codec<I> items) {
+        return Strict.list(Strict.object(RecordCodecBuilder.<Thing<I>>create(i -> i.group(
                 Strict.field("item", items).forGetter(Thing::item),
                 Strict.field("count", Strict.whole(1, STACK), 1L).forGetter(t -> (long) t.count())
-        ).apply(i, (item, count) -> new Thing<>(item, count.intValue()))), "item", "count");
+        ).apply(i, (item, count) -> new Thing<>(item, count.intValue()))), "item", "count"), 1, Mix.KINDS);
+    }
+
+    /** All that a batch makes once over. */
+    private static <I> Codec<Lift.Gives<Yield<I>>> batch(final Codec<I> items) {
         return Strict.object(RecordCodecBuilder.<Lift.Gives<Yield<I>>>create(i -> i.group(
-                Strict.field("gives", Strict.list(thing, 1, Mix.KINDS), List.of()).forGetter(g -> g.thing().things()),
+                Strict.field("gives", things(items), List.of()).forGetter(g -> g.thing().things()),
                 Strict.optional("fluid", POUR).forGetter(g -> g.thing().pour()),
                 Strict.unsent("run", Strict.JSON).forGetter(g -> g.thing().run())
         ).apply(i, (things, pour, run) -> new Lift.Gives<>(new Yield<>(things, pour, run), Optional.empty()))), "gives", "fluid", "run");
@@ -163,9 +167,10 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
                 Strict.field("goes", GOES, Map.of()).forGetter(t -> t.stage().goes()),
                 Strict.field("lift", lifts, Map.of()).forGetter(t -> t.stage().lift()),
                 Strict.optional("shows", SHOWS).forGetter(t -> t.stage().shows()),
+                Strict.optional("falls", things(items)).forGetter(t -> t.stage().falls().map(Yield::things)),
                 Strict.unsent("look", Strict.JSON).forGetter(Told::look),
                 Strict.unsent("colour", Strict.COLOUR).forGetter(Told::colour)
-        ).apply(i, (name, doses, goes, lifted, shows, look, colour) -> new Told<>(new Stage<>(name, doses, goes, lifted, shows), look, colour))), "name", "doses", "goes", "lift", "shows", "look", "colour");
+        ).apply(i, (name, doses, goes, lifted, shows, falls, look, colour) -> new Told<>(new Stage<>(name, doses, goes, lifted, shows, falls.map(t -> new Yield<>(t, Optional.empty(), Optional.empty()))), look, colour))), "name", "doses", "goes", "lift", "shows", "falls", "look", "colour");
     }
 
     public static <I> Codec<ProcessFile<I>> codec(final Codec<I> items) {
@@ -215,7 +220,7 @@ public record ProcessFile<I>(List<ResourceLocation> at, Optional<What<I>> takes,
             lift.put(Fit.RIGHT, new Lift.Refused<>());
             if (much) lift.put(Fit.TOO_MUCH, new Lift.Refused<>());
             lift.putAll(s.lift());
-            return new Stage<>(s.name(), s.doses(), s.goes(), lift, s.shows());
+            return new Stage<>(s.name(), s.doses(), s.goes(), lift, s.shows(), s.falls());
         }).toList();
     }
 

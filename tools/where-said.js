@@ -15,7 +15,7 @@
 //   --expect-none    exit 1 if any line outside the history files matches (for "is the old wording gone?")
 //   --json           print the hits as JSON
 //   --root DIR       the Faetouched checkout (default: the one holding this script)
-//   --mods DIR       the claude-mods checkout (default D:/Modding/claude-mods; skipped with a note if absent)
+//   --mods DIR       the claude-mods checkout (default D:/Programming/claude-mods; skipped with a note if absent)
 //
 // Corpus: every .md under knowledge/, .claude/rules/, AGENTS.md, CLAUDE.md, and claude-mods' CLAUDE.md and
 // ARCHITECTURE.md (working copies, so uncommitted edits count). A line scores the summed rarity (idf) of the
@@ -27,7 +27,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const HISTORY = /(^|\/)knowledge\/(?:(?:log|lessons-archive|reserve-archive)\.md|(?:archive|lessons\/archive)\/)/
-const DEFAULT_MODS = 'D:/Modding/claude-mods'
+const DEFAULT_MODS = 'D:/Programming/claude-mods'
 
 function walk(dir, out) {
   if (!fs.existsSync(dir)) return out
