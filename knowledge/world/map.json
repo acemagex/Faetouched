@@ -516,7 +516,7 @@
       "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized knowledge/lessons/.",
       "kind": "decision",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/check-knowledge-v2.js",
@@ -595,10 +595,10 @@
     "knowledge/decisions/index.md": {
       "id": "knowledge/decisions/index.md",
       "title": "Architectural Decisions (ADRs)",
-      "summary": "Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.",
+      "summary": "Active records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1914,7 +1914,7 @@
       "summary": "Inspecting mod jars, nested archives, bytecode and source clones with tools/jar.js; finding work done every tick or frame with tools/hot-paths.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/prism-data.js",
@@ -1928,7 +1928,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/guides/refresh-reference.md",
-        "knowledge/lessons/shells-and-git.md"
+        "knowledge/lessons/mod-jars.md"
       ]
     },
     "knowledge/guides/refresh-reference.md": {
@@ -2238,7 +2238,7 @@
       "summary": "Retired lessons kept verbatim with their retirement reason so any rule can be restored; never auto-loaded into sessions.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2249,10 +2249,10 @@
     "knowledge/lessons/archive/retired-2026.md": {
       "id": "knowledge/lessons/archive/retired-2026.md",
       "title": "Retired Lessons (2026)",
-      "summary": "55 lessons retired through Dec 2026 with the exact tool, check, or doc that superseded each one.",
+      "summary": "56 lessons retired through Dec 2026 with the exact tool, check, or doc that superseded each one.",
       "kind": "lexicon",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2363,6 +2363,45 @@
         "knowledge/lessons/suite-and-testing.md"
       ]
     },
+    "knowledge/lessons/merging.md": {
+      "id": "knowledge/lessons/merging.md",
+      "title": "Lessons: Merging",
+      "summary": "Path-scoped traps when merging: the merge train, stacked pull requests, version numbers and joined Java conflicts.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 1,
+      "covers": [
+        "tools/merge-train.js",
+        "knowledge/guides/git-and-prs.md"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/guides/git-and-prs.md"
+      ]
+    },
+    "knowledge/lessons/mod-jars.md": {
+      "id": "knowledge/lessons/mod-jars.md",
+      "title": "Lessons: Mod Jars & Sources",
+      "summary": "Path-scoped traps when reading mod jars, class files and source clones: nested jars, false empties, commented JSON, hanging clones.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 1,
+      "covers": [
+        "tools/jar.js",
+        "tools/hot-paths.js",
+        "knowledge/guides/reading-mod-jars.md",
+        "reference/sources.json",
+        "knowledge/technical/mods/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/guides/reading-mod-jars.md"
+      ]
+    },
     "knowledge/lessons/node-tools.md": {
       "id": "knowledge/lessons/node-tools.md",
       "title": "Lessons: Node Tools & Scripts",
@@ -2387,7 +2426,7 @@
       "summary": "Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2455,8 +2494,8 @@
     },
     "knowledge/lessons/shells-and-git.md": {
       "id": "knowledge/lessons/shells-and-git.md",
-      "title": "Lessons: Shells, Jars & Git",
-      "summary": "Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.",
+      "title": "Lessons: Shells & Git",
+      "summary": "Always-loaded PowerShell 5.1, Git Bash/MSYS, and shared-worktree git traps.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-30",
