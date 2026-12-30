@@ -82,43 +82,45 @@ TEST_WORLD_TESTS['TX4'] = {
       if (grade != 'plain') Qualia.set(one, GRADE, grade)
       return one
     }
-    check('fleece', 'the wool is as fine as its sheep', function (ok) {
-      var player = Java.loadClass('net.neoforged.neoforge.common.util.FakePlayerFactory').getMinecraft(t.level)
-      function shear(one) {
-        near(ItemEntity).forEach(function (e) { e.discard() })
-        player.setItemInHand('main_hand', Item.of('minecraft:shears'))
-        player.interactOn(one, 'main_hand')
-        var worn = Number(player.getMainHandItem().getDamageValue()), kinds = {}, count = 0
-        player.setItemInHand('main_hand', Item.of('minecraft:air'))
-        near(ItemEntity).forEach(function (e) { kinds[String(e.getItem().id) + ' ' + level(e.getItem(), GRADE)] = true; count += Number(e.getItem().getCount()) })
-        return { kinds: Object.keys(kinds).join(', '), count: count, worn: worn }
-      }
-      clear()
-      ;['fine', 'poor', 'plain'].forEach(function (grade) {
-        var one = sheep(grade), first = shear(one), then = shear(one)
-        ok(first.kinds == 'minecraft:white_wool ' + grade && first.count >= 1 && first.count <= 3, 'a ' + grade + ' sheep gives ' + first.count + ' of ' + (first.kinds || 'nothing'))
-        ok(first.worn == 1, 'the shears wear by ' + first.worn + ' on a ' + grade + ' one')
-        ok(then.count == 0 && then.worn == 0, 'shorn, a ' + grade + ' one gives ' + then.count + ' and wears them by ' + then.worn)
-        one.discard()
-      })
-      clear()
-    })
-    check('lambs', 'a lamb takes after its parents, now and then better or worse', function (ok) {
-      function lambs(grade, many) {
-        var born = { poor: 0, plain: 0, fine: 0 }
-        clear()
-        var a = sheep(grade), b = sheep(grade)
-        for (var n = 0; n < many; n++) {
-          a.spawnChildFromBreeding(t.level, b)
-          near(Sheep).forEach(function (e) { if (e.isBaby()) { born[level(e, GRADE)]++; e.discard() } })
+    function sheepRows() {
+      check('fleece', 'the wool is as fine as its sheep', function (ok) {
+        var player = Java.loadClass('net.neoforged.neoforge.common.util.FakePlayerFactory').getMinecraft(t.level)
+        function shear(one) {
+          near(ItemEntity).forEach(function (e) { e.discard() })
+          player.setItemInHand('main_hand', Item.of('minecraft:shears'))
+          player.interactOn(one, 'main_hand')
+          var worn = Number(player.getMainHandItem().getDamageValue()), kinds = {}, count = 0
+          player.setItemInHand('main_hand', Item.of('minecraft:air'))
+          near(ItemEntity).forEach(function (e) { kinds[String(e.getItem().id) + ' ' + level(e.getItem(), GRADE)] = true; count += Number(e.getItem().getCount()) })
+          return { kinds: Object.keys(kinds).join(', '), count: count, worn: worn }
         }
         clear()
-        return born
-      }
-      var fine = lambs('fine', 30), plain = lambs('plain', 60)
-      ok(fine.fine + fine.plain == 30 && fine.fine > 15, 'of two fine sheep: ' + JSON.stringify(fine))
-      ok(plain.fine > 0 && plain.poor > 0 && plain.plain > 20 && plain.fine + plain.poor + plain.plain == 60, 'of two plain ones: ' + JSON.stringify(plain))
-    })
+        ;['fine', 'poor', 'plain'].forEach(function (grade) {
+          var one = sheep(grade), first = shear(one), then = shear(one)
+          ok(first.kinds == 'minecraft:white_wool ' + grade && first.count >= 1 && first.count <= 3, 'a ' + grade + ' sheep gives ' + first.count + ' of ' + (first.kinds || 'nothing'))
+          ok(first.worn == 1, 'the shears wear by ' + first.worn + ' on a ' + grade + ' one')
+          ok(then.count == 0 && then.worn == 0, 'shorn, a ' + grade + ' one gives ' + then.count + ' and wears them by ' + then.worn)
+          one.discard()
+        })
+        clear()
+      })
+      check('lambs', 'a lamb takes after its parents, now and then better or worse', function (ok) {
+        function lambs(grade, many) {
+          var born = { poor: 0, plain: 0, fine: 0 }
+          clear()
+          var a = sheep(grade), b = sheep(grade)
+          for (var n = 0; n < many; n++) {
+            a.spawnChildFromBreeding(t.level, b)
+            near(Sheep).forEach(function (e) { if (e.isBaby()) { born[level(e, GRADE)]++; e.discard() } })
+          }
+          clear()
+          return born
+        }
+        var fine = lambs('fine', 30), plain = lambs('plain', 60)
+        ok(fine.fine + fine.plain == 30 && fine.fine > 15, 'of two fine sheep: ' + JSON.stringify(fine))
+        ok(plain.fine > 0 && plain.poor > 0 && plain.plain > 20 && plain.fine + plain.poor + plain.plain == 60, 'of two plain ones: ' + JSON.stringify(plain))
+      })
+    }
 
     check('washing', 'clean wool keeps its grade, with lanolin now and then', function (ok) {
       function wash(stack) {
@@ -195,7 +197,16 @@ TEST_WORLD_TESTS['TX4'] = {
         })
       })
       t.cmd('time set ' + before)
-      t.fromRows('')
+      // The blocks of a plot can be set as soon as its chunk is there, but a search finds no creature in it until it ticks.
+      var first = sheep('plain'), left = 100
+      t.poll(2, function () {
+        if (Number(near(Sheep).size()) == 0 && --left > 0) return false
+        first.discard()
+        if (left > 0) sheepRows()
+        else t.row('sheep', 'error', 'no sheep to be found in the plot after 200 ticks')
+        t.fromRows('')
+        return true
+      })
     })
   }
 }
