@@ -53,7 +53,7 @@ Candidate inputs from BetterNether, BetterEnd, and Twilight Forest kept open for
 
 - **Twilight biome restrictions work in any dimension:** `twilightforest:twilight/restrictions/` is keyed by biome ID and enforced globally whenever gamerule `tfEnforcedProgression` is true.
 - **InControl + AStages:** InControl `gamestage` reads player AStages via `AModRuleCompatibilityLayer` (server-wide stages unverified).
-- **Spawn overrides:** `neoforge:add_spawns` or InControl `spawner.json` / `spawn.json` / `loot.json` place mobs across dimensions. Note: BetterNether injects `betternether:naga` into vanilla Nether biomes via `data/wover/worldgen/biome_modifications/entities.json`.
+- **Spawn overrides:** `neoforge:add_spawns` or InControl `spawner.json` / `spawn.json` / `loot.json` place mobs across dimensions. Note: BetterNether injects `betternether:naga` into vanilla Nether biomes via `data/betternether/wover/worldgen/biome_modifications/entities.json`.
 
 ## Pending Economy-Leak Cuts (B-013 / B-022)
 
