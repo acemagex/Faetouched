@@ -29,7 +29,7 @@ Maintain one pack-owned compatibility mod (`faetouched_fixes` under `fixes/`, Mo
 - **Single registry & dynamic mixin plugin:** Every fix registers in `Fixes.java` (ID/toggle key, side, exact tested target versions, mixin classes, summary) under its own `fix/` + `mixin/` package. `FixesMixinPlugin.getMixins()` activates a fix only when side matches, all target mods match exact tested versions, and `config/faetouched_fixes.properties` has not set `<id>=false`.
 - **Exact tested versions, fail loudly inside them:** Unverified target versions skip cleanly with a log message until re-tested; mismatches inside tested versions crash loudly (`required: true`, `defaultRequire: 1`) so half-applied patches never hide.
 - **Chaining-safe mixin style:** Core classes never import Minecraft or target-mod classes; prefer MixinExtras (`@ModifyExpressionValue`, `@WrapOperation`) over `@Redirect`/`@Overwrite`.
-- **Delivery (`node tools/fixes.js build|check|install`):** Manifest embeds `fixes/` git tree hash; `tools/testpack.js` ships the jar only when its stamp matches the release commit (`full` test-pack tier).
+- **Delivery (`node tools/fixes.js build|check|install`):** Manifest embeds `fixes/` git tree hash; `tools/testpack.js` ships the jar only when its stamp matches the release commit (`test` tier of the test pack, the author's call of 2026-12-12).
 
 ## Alternatives Rejected
 

@@ -21,7 +21,10 @@ covers:
 
 ## Role in the pack
 
-It grows most of the pack's trees; which species grow in which biome is set by `tools/apply-tree-hosts.js` in `minecraft/trees/dynamictrees/world_gen/default.json` ([tree hosts](../../../archive/proposals/tree-hosts.md)).
+It grows most of the pack's trees; which species grow in which biome is set by `tools/apply-tree-hosts.js` in `minecraft/trees/dynamictrees/world_gen/default.json` ([tree hosts](../../../archive/proposals/tree-hosts.md)). Dynamic Trees never reads `kubejs/data` for this, so it can't be done by a data pack.
+
+- **Every wood and tree kind of a disabled biome keeps a home in an active one** (the author's wish). The rows, shares and calls are in `tools/tree-hosts.json`; [Switching off one more biome](../../../world/worldgen/biomes-and-injectors.md#switching-off-one-more-biome) has the steps.
+- **Open:** whether EMI shows a player how a seed becomes a sapling.
 
 ### Felling
 

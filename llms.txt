@@ -55,7 +55,7 @@
 
 - [The Lobby World](knowledge/gameplay/lobby-world.md): A walkable fae castle in place of the title menu, running beside the world that loads.
 
-- [Magic (Faetouched Pack Design)](knowledge/gameplay/magic.md): Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,...
+- [Magic (Faetouched Pack Design)](knowledge/gameplay/magic.md): Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.
 
 - [Backbone Chains & Material Catalogue](knowledge/gameplay/materials/chains-and-catalogue.md): Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions.
 
@@ -146,6 +146,8 @@
 - [Structure Tools, Trees & Pack Rules](knowledge/world/structures/tools-and-rules.md): Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack...
 
 - [Biomes & Lithostitched Injectors](knowledge/world/worldgen/biomes-and-injectors.md): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
+
+- [Caves](knowledge/world/worldgen/caves.md): What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them.
 
 - [Dimensions](knowledge/world/worldgen/dimensions.md): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.
 
@@ -273,7 +275,7 @@
 
 - [Mobs & Combat Mods](knowledge/technical/mods/mobs-and-combat/index.md): Curated creature, combat-attribute and melee mods (4 curated docs).
 
-- [Content & QoL Mods](knowledge/technical/mods/content-and-qol/index.md): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).
+- [Content & QoL Mods](knowledge/technical/mods/content-and-qol/index.md): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods and wings (6 curated docs).
 
 - [Performance & Rendering Mods](knowledge/technical/mods/performance/index.md): Chunk generation, rendering, shader, threading, and compatibility library mods (10 curated docs).
 

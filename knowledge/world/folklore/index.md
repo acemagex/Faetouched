@@ -17,7 +17,7 @@ Creative world-building library for Faetouched's creatures, structures, events, 
 ## Invariants
 
 - **All global traditions are open:** No folklore creature or place is excluded for belonging to a living religion or Indigenous tradition (author call, 2026-12-16).
-- **Recognizable names for creatures:** Creatures keep their recognizable folklore names in game; the main plotline's cast uses original titles (author call, 2026-12-16; whether structures use real or pack names remains open).
+- **Recognizable names for creatures:** Creatures keep their recognizable folklore names in game; (author call, 2026-12-16). The plotline's cast has draft titles of its own, which are not decided: the author's notes of 2026-12-14 name Oberon, Titania and Puck ([notes](../../../reference/research/2026-12-14-author-cast-and-places.md)). Whether structures use real or pack names is open too.
 - **Public domain only:** Draw only from folklore, myth, and out-of-copyright literature. Avoid modern copyrighted names/versions (e.g., Disney's Tinker Bell, Harry Potter's Dobby, Dunsany/Mirrlees titles — motifs only).
 - **Verify before shipping:** Lexicon entries were drafted from general folklore knowledge; verify against the primary references below before naming an entity or structure in game.
 
@@ -38,6 +38,11 @@ Recurring motifs that define how Faerie *behaves*, not just how it looks:
 11. **Threes and sevens:** Three tasks, three warnings, seven-day cycles.
 12. **Night processions:** The Fairy Rade, Sluagh, and Wild Hunt ride set trods on set nights.
 13. **Offerings:** Milk, bread, butter, pins, or first harvest left at stones, wells, and hearths earn favours.
+
+## How to Read an Entry
+
+- **Creatures, "pack angle":** *mob* is hostile; *neutral* leaves the player alone until provoked or offended; *ambient* is harmless life; *NPC* trades, gives quests or bargains; *boss* is a set-piece fight; *mount* and *companion* are ridden or tamed; *spirit of place* is bound to one block, building, tree or water and answers how it is treated; *event* is a timed or conditional meeting.
+- **Places, "Pack":** *structure* is built from pieces; *feature* is small and scattered by biome; *region* is a patch of land with its own rules; *realm* means the Overworld; *block* is a single block; *event* happens at a set time; *mechanic* is a rule that many places share. *(unsure)* marks lore that was not certain when written.
 
 ## Lexicon Files
 
