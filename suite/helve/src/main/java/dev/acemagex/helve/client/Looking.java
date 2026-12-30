@@ -50,6 +50,10 @@ final class Looking {
     private int turn;                         // clicks so far: an answer to a question from before the last one is out of date
     private int waiting;                      // ticks to wait for the answer to a click before asking again
 
+    private boolean closer;
+    private boolean pageAsked;                // for the part that is looked at now
+    private Optional<SurfaceMessages.Pages> page = Optional.empty();   // stays while the player goes from one part to the next, until that one's comes
+
     /** @param elsewhere whether the player is busy with something that hangs before all surfaces */
     Looking(final ClientSurfaces surfaces, final BooleanSupplier elsewhere) {
         this.surfaces = surfaces;
@@ -132,6 +136,23 @@ final class Looking {
         askSend(another);
     }
 
+    /** Whether the player looks closer now: only then is a page asked for. */
+    void closer(final boolean on) {
+        if (on == closer) return;
+        closer = on;
+        pageAsked = false;
+        page = Optional.empty();
+    }
+
+    /** The page, and what it is of. */
+    Optional<SurfaceMessages.Pages> page() {
+        return page;
+    }
+
+    void paged(final SurfaceMessages.Pages m) {
+        if (closer && at(m.id(), m.part())) page = Optional.of(m);
+    }
+
     List<Component> words() {
         return look.words();
     }
@@ -173,6 +194,10 @@ final class Looking {
             off = p.getOffhandItem().copy();
         }
         if (waiting > 0 && --waiting > 0) return;
+        if (closer && !onArrow() && (!pageAsked || hands || ticks % ASK_EVERY == 0)) {
+            pageAsked = true;
+            PacketDistributor.sendToServer(new SurfaceMessages.AskPage(surface, part));
+        }
         if (ticks >= PAUSE && (hands || (ticks - PAUSE) % ASK_EVERY == 0)) {
             if (onArrow()) askSend(false);
             else PacketDistributor.sendToServer(new SurfaceMessages.AskLook(surface, part));
@@ -190,6 +215,7 @@ final class Looking {
         surface = id;
         part = id == null ? "" : key;
         ticks = 0;
+        pageAsked = false;
         look = Look.NOTHING;
         aim = Optional.empty();
         aimed = false;
