@@ -147,6 +147,18 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
+      "id": "caves",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Caves",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/caves.md",
+      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
+    },
+    {
       "id": "tuning-ladder",
       "category": "world",
       "date": "2026-12-30",

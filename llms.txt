@@ -147,6 +147,8 @@
 
 - [Biomes & Lithostitched Injectors](knowledge/world/worldgen/biomes-and-injectors.md): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
 
+- [Caves](knowledge/world/worldgen/caves.md): What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them.
+
 - [Dimensions](knowledge/world/worldgen/dimensions.md): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.
 
 - [Fae Glades & Wandering Side Quests](knowledge/world/worldgen/fae-glades.md): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.

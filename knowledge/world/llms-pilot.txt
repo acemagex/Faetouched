@@ -137,7 +137,7 @@
 
 - `knowledge/world/creatures/hunting-together.md` (spec, 16 KB): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 
-- `knowledge/world/creatures/leshy-design.md` (spec, 15 KB): Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
+- `knowledge/world/creatures/leshy-design.md` (spec, 16 KB): Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design. [covers: minecraft/kubejs/startup_scripts/faetouched_leshy.js, minecraft/kubejs/server_scripts/faetouched_leshy.js, ...]
 
 - `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 7 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...]
 
@@ -145,7 +145,7 @@
 
 ## World: folklore
 
-- `knowledge/world/folklore/index.md` (router, 4 KB): The 13 Rules of Faerie, naming and tradition invariants, copyright guardrails, and the 298-creature / 220-place folklore lexicons.
+- `knowledge/world/folklore/index.md` (router, 5 KB): The 13 Rules of Faerie, naming and tradition invariants, copyright guardrails, and the 298-creature / 220-place folklore lexicons.
 
 - `knowledge/world/folklore/creatures-celtic-british.md` (lexicon, 19 KB): 116 folklore fae entries covering courts, hosts, Ireland, Scotland, Isle of Man, Wales, Cornwall, Brittany, and England.
 
@@ -163,20 +163,22 @@
 
 - `knowledge/world/structures/index.md` (router, 2 KB): Keep-list invariants (40 kept structures, zero strongholds/End cities), jigsaw/Beardifier terrain physics, placement tools, and custom fae structure candidates.
 
-- `knowledge/world/structures/candidates.md` (proposal, 6 KB): Pack-specific story and system structures, fae counterparts for ADR 0016 disabled structures, 12-item priority shortlist, and open design questions.
+- `knowledge/world/structures/candidates.md` (proposal, 7 KB): Pack-specific story and system structures, fae counterparts for ADR 0016 disabled structures, 12-item priority shortlist, and open design questions.
 
 - `knowledge/world/structures/placement-and-terrain.md` (reference, 5 KB): How 1.21.1 jigsaw structures meet terrain — chunk generation order, Beardifier kernel reach and 116-block cap, heightmaps, projection, and water.
 
-- `knowledge/world/structures/tools-and-rules.md` (reference, 7 KB): Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack structure rules. [covers: minecraft/config/structurify.json, minecraft/kubejs/data/minecraft/worldgen/structure_set/strongholds.json, ...]
+- `knowledge/world/structures/tools-and-rules.md` (reference, 8 KB): Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack structure rules. [covers: minecraft/config/structurify.json, minecraft/kubejs/data/minecraft/worldgen/structure_set/strongholds.json, ...]
 
 ## World: worldgen
 
-- `knowledge/world/worldgen/index.md` (router, 2 KB): Overworld biome pipeline, 274 Lithostitched injectors, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.
+- `knowledge/world/worldgen/index.md` (router, 3 KB): Overworld biome pipeline, 274 Lithostitched injectors, caves, 10-level tuning ladder, Nether/End/Twilight dimensions, and Fae Glades RFC.
 
-- `knowledge/world/worldgen/biomes-and-injectors.md` (spec, 9 KB): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts. [covers: minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**, minecraft/config/biomesoplenty/biome_toggles.json, ...]
+- `knowledge/world/worldgen/biomes-and-injectors.md` (spec, 10 KB): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts. [covers: minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**, minecraft/config/biomesoplenty/biome_toggles.json, ...]
 
-- `knowledge/world/worldgen/dimensions.md` (spec, 7 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
+- `knowledge/world/worldgen/caves.md` (spec, 5 KB): What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them. [covers: minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json, minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json, ...]
+
+- `knowledge/world/worldgen/dimensions.md` (spec, 8 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
 
 - `knowledge/world/worldgen/fae-glades.md` (proposal, 6 KB): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
 
-- `knowledge/world/worldgen/tuning-ladder.md` (reference, 7 KB): 10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise. [covers: minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**, minecraft/kubejs/data/faetouched/worldgen/**]
+- `knowledge/world/worldgen/tuning-ladder.md` (reference, 8 KB): 10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise. [covers: minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**, minecraft/kubejs/data/faetouched/worldgen/**]

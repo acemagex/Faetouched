@@ -31,7 +31,7 @@ relates_to:
 
 - **Never hand-edit generated mob files:** Run `node tools/mob-export.js leshy` (~15 s) after changing `leshy_v2.bbmodel`, `leshy_v2_walk|jog|sprint.glb`, texture, or glowmask. Restart the game after clip edits; existing world entities cache walking speed, so respawn via `/leshy remove` + `/leshy spawn`.
 - **Clips never rescale playback speed mid-stride:** GeckoLib multiplies total elapsed clip time by speed (jumping the pose). Movement speed matches each clip's measured stride instead.
-- **Pose-adaptive hitbox (`1.9` wide):** Height adjusts every tick on both sides — `4.95` standing/walking/rearing, `4.5` jogging, `3.4` sprinting/leaping/landing — while registered bounding size stays `1.9 × 4.95` so vanilla pathfinding still requires 2×5 clearance. Never shrinks into blocks; stays crouched under roofs without suffocating. (Do not hook NeoForge's global entity-size event from KubeJS — chunk-gen threads would deadlock on Rhino's script lock.)
+- **Pose-adaptive hitbox (`1.9` wide):** Height adjusts every tick on both sides — `4.95` standing/walking/rearing, `4.5` jogging, `3.4` sprinting/leaping/landing — while registered bounding size stays `1.9 × 4.95` so vanilla pathfinding still requires 2×5 clearance. Never grows into a block; stays crouched under roofs without suffocating. (Do not hook NeoForge's global entity-size event from KubeJS — chunk-gen threads would deadlock on Rhino's script lock.)
 - **Territorial sensing (author call, 2026-12-17):** Attacks any sensed player within **30 blocks** standing, **10 blocks** crouching, or **5 blocks** crouching behind it.
 - **Stair speed cap:** Drops from sprint to jog 12 blocks before any 6+ block rise/fall within 8 blocks until < 2 blocks remain (prevents airborne outrunning at 7 blocks/s).
 
@@ -44,7 +44,7 @@ relates_to:
 | Sprint (all fours) | 5.60 blocks / 0.80 s | 7.00 | feet 0.44 px; R palm 0.88 px; L palm 2.76 px |
 
 - **Speed & steering:** Server switches pace via transient `movement_speed` (never saved); client chooses clips from actual displacement. Turns at most 4° a tick and steps up a full block with no hopping. Wherever its tree sends it (after its prey, to its caller, home, to a wall with whom it holds) it goes by [a way of its own](#its-own-way-built); strolls and the paces shown by command go by the game's (`SmoothSwimmingMoveControl`, straight one-point paths on clear ground, vanilla pathfinding round obstacles).
-- **8-phase clip copies:** Because GeckoLib blends to frame 0 of the next clip, `mob-export.js` writes 8 phase-shifted copies (`.0`..`.7`) per gait and `tools/mob-paces.js` precomputes optimal phase, delay (≤ 6 ticks), and blend (3–8 ticks) across 16 stride slices with joint-velocity limits. Worst-case transition slide drops from 1.56–4.20 blocks down to **0.32–0.78 blocks** (with 60% hysteresis to stop flickering).
+- **8-phase clip copies:** Because GeckoLib blends to frame 0 of the next clip, `mob-export.js` writes 8 phase-shifted copies (the plain name, then `.1` to `.7`) per gait and `tools/mob-paces.js` precomputes optimal phase, delay (≤ 6 ticks), and blend (3–8 ticks) across 16 stride slices with joint-velocity limits. Worst-case transition slide drops from 1.56–4.20 blocks down to **0.32–0.78 blocks** between paces (with 60% hysteresis to stop flickering); a stop slides 0.85 from the walk and 1.0 to 1.1 from a jog or a sprint.
 - **Placeholder recall distances (`/leshy come`):** Sprint > 24 blocks, jog > 12 blocks, walk final 8 blocks.
 - **Its hounds** also come by `/leshy hounds [count]`; `stay`, `come`, `auto` and `remove` act on them too. `alone` keeps it from howling for them, until `auto`.
 
@@ -108,6 +108,9 @@ The times a tick are rough: the same thing measured twice that day differed by 1
 `/leshy gore`, `grab` and `miss` show the clips alone (timings in `prototypes/leshy-moves/states.md`); the gore and the grab are built (The Hunt, above). Drops, sounds, natural Guardian placement and hit parts of its own for head and shoulders are not.
 
 - **Slopes (author call, 2026-12-17):** Future pathing should switch movement states by terrain: it climbs ledges with its hands (above), and is still to go up 1-block slopes straight via IK without block-by-block right-angle turns (acceptable CPU budget since players rarely meet more than one Leshy at once).
+- **How its clips should feel (the author):** good weight, and a quick but noticeable wind-up before a jump. After landing it judges again whether to jump once more or run on. The clips are drafts that the author may redo.
+- **Trees in its way:** at a sprint it is to break them down with its hands without slowing (the author, 2026-12-12), through Dynamic Trees' own felling. Not built.
+- **A head or a hand that follows a target of its own,** apart from the way the body goes (the author, 2026-12-12). Not built as a general ability; the hold's view and the hunt's looks are single cases.
 
 ## Open Questions
 
@@ -118,4 +121,4 @@ The times a tick are rough: the same thing measured twice that day differed by 1
 
 - Archived v1 snapshot: [leshy.md](../../archive/pilot-v1-world/leshy.md).
 - How other games move creatures, warn, surround and cross water, with five proposed steps: [creature movement](../../../reference/research/2026-12-24-creature-movement.md) (research; decides nothing).
-- Clip authoring & move states: `art/blockbench/mobs/leshy-v2-locomotion-report.md`, `prototypes/leshy-moves/states.md`.
+- Clip authoring & move states: `art/blockbench/mobs/leshy-v2-locomotion-report.md` (where its figures differ, this page's hold), `prototypes/leshy-moves/states.md`.
