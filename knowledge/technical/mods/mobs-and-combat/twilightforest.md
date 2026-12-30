@@ -3,7 +3,7 @@ title: The Twilight Forest
 summary: "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/config/twilightforest-client.toml
   - minecraft/config/twilightforest-common.toml
@@ -49,7 +49,7 @@ Installed for its mobs and 12 of its biomes ([0011 Fae and fantasy mobs](../../.
 ## Dependencies
 
 - It requires no other pack mod.
-- **Required by:** [Dynamic Trees for The Twilight Forest](../../../archive/mods-legacy/dttwilightforest.md).
+- **Required by:** [Dynamic Trees for The Twilight Forest](../../../archive/mods-legacy/dttwilightforest.md), one person's unofficial port (`dannykim2011` on GitHub; the official addon stops at Forge 1.20.1). It comes from a plain link, so Prism never offers an update: look there by hand before a new Twilight Forest goes in.
 - **Bundled in the jar** (plain text): s.tf-asm, a nested jar.
 - **Used with:** [InControl](../core-and-tooling/incontrol.md), which is to place its mobs (a pack plan, not a dependency).
 

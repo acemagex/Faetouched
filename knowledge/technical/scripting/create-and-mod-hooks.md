@@ -3,7 +3,7 @@ title: Create & Mod Scripting Hooks
 summary: KubeJS Create, Diesel Generators, Create Heat JS functional heat API, MBD2 hook summary, Amendments/PonderJS/AgriCraft/Fan APIs, and world-interaction summary.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 relates_to:
   - knowledge/technical/scripting/kubejs-events-and-recipes.md
   - knowledge/technical/scripting/recipe-types.md
@@ -73,7 +73,7 @@ Processing techniques ([Processing](../../gameplay/processing/index.md)) can aff
 
 ## Open Questions
 
-- Verify in game: Create Heat JS blaze-burner override, `CreateHeatJS` builder argument types, and which `processing.json` schema wins at load between `kubejs_create` and `create_heat_js`.
+- Verify in game: Create Heat JS blaze-burner override, `CreateHeatJS` builder argument types, and which `processing.json` schema wins at load: `kubejs_create`, `create_heat_js` and `dg_js` all ship that one file. Only the last two know `heatLevel`, each in its own way.
 - Verify whether `AgriApi` methods work cleanly from KubeJS scripts.
 - Confirm whether registering an open-pipe handler directly on Create (bypassing `CreateEvents.pipeFluidEffect`) crashes dedicated servers (the pack uses the wrapper).
 

@@ -3,7 +3,7 @@ title: Test Pack Tiers
 summary: Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - reference/testpack-tiers.json
   - tools/testpack-list.ps1
@@ -24,7 +24,7 @@ Launching the full modpack takes significant time. Most recipe, script, and mach
 
 ## Classification Rules
 
-The first matching tier wins (`light` → `test` → `full`): any block, item, fluid, or entity outranks "cosmetic".
+The first matching tier wins (`light` → `test` → `full`): any block, item, fluid, or entity outranks "cosmetic", and a mod that fits neither of the first two rows is `full`. The mods named under `light` and as overrides are closed lists: add one only on purpose, with its reason in the JSON file.
 
 | Tier | Inclusion Rules |
 |---|---|

@@ -3,7 +3,7 @@ title: Worldgen Tuning Ladder
 summary: 10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**
   - minecraft/kubejs/data/faetouched/worldgen/**
@@ -36,6 +36,10 @@ relates_to:
 | 8. Caves | Carved caves per biome; global noise caves | Better Caves carver JSON; wrap `overworld/caves/*` density functions (note: deep iron/copper veins are noise, not features) |
 | 9. Structures | Whitelist, spacing, pools, palettes | Structurify (coarse pack-wide); Lithostitched structure set, pool & processor modifiers |
 | 10. Single features | Density, Y-band, placement rules, tree decorators | `placed_feature` JSON + Lithostitched placement conditions (`sample_density`, `in_biome`, `ore`, `stack_feature`) |
+
+**Level 8, the caves are larger on purpose:** `minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json` is Better Caves' own file with two values lowered by 0.03 (`noise_threshold` 0.92 and 0.79), which makes its caves about half again larger (the author's choice, 2026-11-21). Deleting this file shrinks them without a word.
+
+**WorldWeaver's two "force" settings** (`client.json` and `main.json` in `minecraft/config/wover/`) change no world that exists. `force_betterx_world_type` only preselects BetterX on the Create World screen, and Default gives the same Nether and End (read in the saves of 21.0.32). `force_default_world_preset` works on a server alone: it replaces the world type that `server.properties` names ([server rows](../../lessons/server-rows.md)).
 
 *Note:* BCLib and WorldWeaver only govern the Nether and End (`wover:betterx`); the Overworld stays plain `minecraft:noise` under Lithostitched. TerraBlender 4.1.0.8 regions are Java/config only.
 
