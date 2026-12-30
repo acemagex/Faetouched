@@ -369,10 +369,13 @@ Snag, the hitch recorder.
 
 ## Pack tools
 
-Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.
+Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.
 
 | Command | What it does | Needs |
 |---|---|---|
+| `/faetouched_flight` | Lists how fast one flies on open wings: the speed, and the most ahead, down and up, each as it is, as shipped, and what is allowed. | op 2 |
+| `/faetouched_flight speed\|level\|dive\|climb <blocks a second>` | Changes one of them for everybody at once and for good (it is written into the settings file). `speed` is that of wings holding their height; 25.2 is the game's own. Example: `/faetouched_flight speed 10` | op 2 |
+| `/faetouched_flight back` | All four as shipped. | op 2 |
 | `/flywheel_helpers` | Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority. | client, anyone |
 | `/flywheel_helpers flywheel\|higher\|none` | Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land. Example: `/flywheel_helpers flywheel` | client, anyone |
 | `/vein [tin\|deepslate] [<size>]` | Places a test vein directly above you. Example: `/vein deepslate 40` | op 2 |
@@ -428,6 +431,8 @@ The author never types these; the test scripts do.
 | `/heddle test row clocks` | Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran. | test switch: heddle, op 2 |
 | `/heddle test row hold-restart-before\|hold-restart-after` | The chunk holds' restart row, one half before the server stops and one after it starts again on the same world. | test switch: heddle, op 2 |
 | `/heddle test row watch-unloads\|watch-catches-up` | Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard. | test switch: heddle, op 2 |
+| `/guest join\|heard` | For the server row of Fixes' flight limit (the test mod only): a player with no computer joins, or says what Fixes sent them since last asked. | op 2 |
+| `/guest writes <setting> <value>` | Changes a line of Fixes' settings file, as somebody with an editor would. | op 2 |
 | `/trough build\|row` | For the server row of Fixes' liquid reactions (the test mod only): writes lava and water across four chunks with nothing reacted, or says what each block of it is now. | op 2 |
 | `/trough await made\|unmade <chunk>` | Holds a command list until a chunk of that trough is made, or is not. | op 2 |
 | `/trough await reacted` | Holds a command list until no lava is left in that trough. | op 2 |

@@ -37,6 +37,15 @@ public final class Scene {
     private final Driver d;
     private final Minecraft mc = Minecraft.getInstance();
 
+    /** For the mixins, which live in a package of their own. */
+    public static boolean guest() {
+        return Flights.guest;
+    }
+
+    public static void wasPut() {
+        Flights.put++;
+    }
+
     Scene(final Driver d) {
         this.d = d;
     }
@@ -52,6 +61,14 @@ public final class Scene {
         }
         if ("moves".equals(System.getProperty("trulytiny.only"))) {
             new Moves(d, this).script();
+            return;
+        }
+        if ("flight".equals(System.getProperty("trulytiny.only"))) {
+            new Flights(d, this).script();
+            return;
+        }
+        if ("numbers".equals(System.getProperty("trulytiny.only"))) {
+            new Flights(d, this).numbers();
             return;
         }
         if ("held".equals(System.getProperty("trulytiny.only"))) {

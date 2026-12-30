@@ -42,6 +42,7 @@ At startup, the plugin logs `Fix <id> armed` or `Fix <id> skipped (<reason>)` fo
 ## Config & System Properties
 
 - **Optional config file:** `config/faetouched_fixes.properties` (never created or overwritten by the mod). Add `<fix_id>=false` to disable a fix. Unknown keys or invalid values emit warnings and leave fixes enabled. A byte-order mark at the start of the file is skipped.
+- **A fix with numbers of its own** keeps them in a NeoForge settings file, registered only when it is armed: `config/faetouched_fixes-server.toml` for [`flight_speed_limit`](flight-speed.md), the only one so far. NeoForge hands such a file to players only as they join, so a fix whose numbers may change while people play sends them itself.
 - **JVM property overrides:** `-Dfaetouched.fixes.<fix_id>=false|true` overrides the properties file in either direction, enabling single-jar A/B runs on headless servers (logs `skipped (turned off by -D...)`). A `-D` name that matches no fix changes nothing and logs nothing: check the `armed` and `skipped` lines.
 - **Verify mode:** `-Dfaetouched.fixes.<fix_id>.verify=true` enables side-by-side verification on exactness-critical speed/repair fixes (`FixSwitches.verify(id)` + `VerifyCounter`). Mixins whose class name ends in `VerifyMixin` are supplied by `FixGate.activeMixins` **only** when verify mode is on, so normal play pays zero overhead. Mismatches log as `Fix <id> verify MISMATCH ...` (first 10) and summarize at shutdown (`Fix <id> verify: N checks, M mismatches`).
 

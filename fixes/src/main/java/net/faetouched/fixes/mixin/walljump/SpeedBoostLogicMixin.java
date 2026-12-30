@@ -2,7 +2,7 @@ package net.faetouched.fixes.mixin.walljump;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.faetouched.fixes.fix.small.SmallPace;
+import net.faetouched.fixes.fix.flight.Flight;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +16,6 @@ public abstract class SpeedBoostLogicMixin {
             @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;scale(D)Lnet/minecraft/world/phys/Vec3;", ordinal = 1),
             @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;scale(D)Lnet/minecraft/world/phys/Vec3;", ordinal = 3)})
     private static Vec3 faetouched_fixes$boosts(Vec3 own, @Local(argsOnly = true) LocalPlayer player) {
-        return own.scale(SmallPace.air(player));
+        return own.scale(Flight.push(player));
     }
 }

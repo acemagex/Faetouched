@@ -6,7 +6,7 @@ const fs = require('fs');
 const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { findGaps, optOut, changesBehaviour, pageChanged, coveringPages, describe } = require('./check-docs-follow.js');
+const { findGaps, unnamedVersions, optOut, changesBehaviour, pageChanged, coveringPages, describe } = require('./check-docs-follow.js');
 
 let passed = 0;
 const test = (name, fn) => {
@@ -101,6 +101,24 @@ test('the reason line: read anywhere on its own line, never from the template\'s
   optOut('<!--'.repeat(20000)); optOut(`Docs: none needed, because ${' .'.repeat(40000)}`); optOut('* '.repeat(40000));
   assert.ok(Date.now() - start < 1000, 'hostile text is read quickly');
 });
+test('a raised version stands on a page of its own mod that changed with it', () => {
+  const raise = (area, from, to) => edit(`${area}/gradle.properties`, [`mod_version=${from}`], [`mod_version=${to}`]);
+  const asked = (text, ...changes) => unnamedVersions(changes, () => text).map((v) => `${v.area} ${v.version}`);
+  const page = edit('suite/stint/docs/veins.md', ['a'], ['b']);
+  const up = raise('suite/stint', '0.30.2', '0.31.0');
+  assert.deepStrictEqual(asked('Veins sing (since 0.31.0).', up, page), []);
+  assert.deepStrictEqual(asked('Veins sing, since 0.31.0', up, add('suite/stint/docs/new.md')), [], 'a new page');
+  assert.deepStrictEqual(asked('Built as stint-0.31.0.jar', up, page), []);
+  // the planted faults: no version, another version that holds its figures, no page of this mod, only a new date, a page that went
+  for (const text of ['Veins sing.', 'since 0.30.2', 'since 0.31.01', 'since 10.31.0', 'since 0.31.0.1', 'since 0a31b0']) assert.deepStrictEqual(asked(text, up, page), ['suite/stint 0.31.0'], text);
+  for (const other of [[], [edit('suite/knack/docs/index.md', ['a'], ['b'])], [edit('knowledge/now.md', ['a'], ['b'])], [edit('suite/stint/README.md', ['a'], ['b'])],
+    [edit('suite/stint/docs/veins.md', ['updated: 1'], ['updated: 2'])], [{ path: 'suite/stint/docs/veins.md', status: 'D' }]]) assert.deepStrictEqual(asked('since 0.31.0', up, ...other), ['suite/stint 0.31.0'], JSON.stringify(other));
+  assert.deepStrictEqual(asked('', raise('fixes', '1.36.0', '1.37.0'), up), ['fixes 1.37.0', 'suite/stint 0.31.0'], 'each mod for itself');
+  // nothing is raised: another line, a respaced one, a new mod, the file of all mods
+  assert.deepStrictEqual(asked('', edit('suite/stint/gradle.properties', ['mod_description=a'], ['mod_description=b'])), []);
+  assert.deepStrictEqual(asked('', edit('suite/stint/gradle.properties', ['mod_version=0.31.0'], ['mod_version = 0.31.0'])), []);
+  assert.deepStrictEqual(asked('', add('suite/new/gradle.properties'), edit('suite/gradle.properties', ['neo_version=1'], ['neo_version=2'])), []);
+});
 test('a hostile file name cannot start a line or carry a command to GitHub Actions', () => {
   const out = describe([{ area: 'x', files: ['a\n::error::gotcha\u001b[31m'], pages: ['p.md'] }]);
   assert.doesNotMatch(out, /^\s*::/m);
@@ -127,6 +145,7 @@ try {
   write('knowledge/guides/one.md', page('minecraft/kubejs/one.js'));
   write('suite/fresh/docs/guts.md', page('suite/fresh/src/main/java/**')); // a mod no list names yet
   write('suite/fresh/src/main/java/F.java', 'class F {\n  int a = 1;\n}\n');
+  write('suite/fresh/gradle.properties', 'mod_id=fresh\nmod_version=0.1.0\n');
   write('minecraft/kubejs/one.js', 'let a = 1\n');
   write('minecraft/kubejs/sp ace \u00e9.js', 'let b = 1\n');
   commit();
@@ -178,12 +197,27 @@ try {
     write('minecraft/kubejs/one.js', '// why\nlet a = 1\n');
     assert.match(run([]).out, /docs-follow: OK/);
   });
+  test('a raised version on no page fails on GitHub, warns here, and passes with the version or a reason', () => {
+    write('suite/fresh/gradle.properties', 'mod_id=fresh\nmod_version=0.2.0\n');
+    write('suite/fresh/docs/guts.md', `${page('suite/fresh/src/main/java/**')}It hums now.\n`);
+    const here = run([]);
+    assert.strictEqual(here.code, 0, here.out);
+    assert.match(here.out, /WARNING, a new version stands on no page[\s\S]*suite\/fresh: mod_version is 0\.2\.0 now/);
+    commit();
+    const r = run(['--base', 'main']);
+    assert.strictEqual(r.code, 1, r.out);
+    assert.match(r.out, /FAILED, a new version stands on no page/);
+    write('suite/fresh/docs/guts.md', `${page('suite/fresh/src/main/java/**')}It hums (since 0.2.0).\n`);
+    assert.match(run([]).out, /docs-follow: OK/);
+    assert.strictEqual(run(['--base', 'main']).code, 1, 'what is not committed does not count there');
+    commit();
+    assert.match(run(['--base', 'main']).out, /docs-follow: OK/);
+  });
   test('a bad base is an error, not a pass', () => {
     assert.strictEqual(run(['--base', 'nowhere']).code, 2);
     assert.strictEqual(run(['--base']).code, 2);
   });
   test('local: a clone that does not show where the branch began is not a failure', () => {
-    commit();
     git('switch', '-q', '--orphan', 'alone');
     git('commit', '-q', '--allow-empty', '-m', 'alone');
     for (const f of ['check-docs-follow.js', 'gen-knowledge-v2-map.js', 'check-knowledge-v2.js']) write(`tools/${f}`, fs.readFileSync(path.join(__dirname, f), 'utf8'));
