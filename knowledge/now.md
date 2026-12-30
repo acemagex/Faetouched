@@ -3,7 +3,7 @@ type: Status
 title: Now
 summary: Executive snapshot of Faetouched's current focus; live task tracking lives on GitHub Issues and the Project board.
 status: active
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T02:51:17Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T03:57:44Z }
 ---
 
 # Current Focus
@@ -30,5 +30,4 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-30T02:51:17Z }
 
 ## Open Maintenance Follow-Ups
 
-- Prism's data folder, this repository included, lies on another drive since 2026-12-29 ([how](maintainer/moving-prism.md)). The pack hasn't been started from there yet.
 - Port or close parked archive branches when ready: `#27` (`task/B-064` ward block, 4 commits ready for playtest/PR) and `#28` (`claude/quest-catalogue-885577` old visualizer tab — keep its 610-entry `catalogue-descriptions.json` as reference for the visualizer rework).
