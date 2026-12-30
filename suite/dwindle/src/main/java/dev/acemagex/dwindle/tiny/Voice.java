@@ -1,7 +1,6 @@
 package dev.acemagex.dwindle.tiny;
 
 import dev.acemagex.dwindle.body.Settings;
-import dev.acemagex.dwindle.rules.Numbers;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +19,7 @@ public final class Voice {
 
     public static void register(final IEventBus game) {
         game.addListener(PlayLevelSoundEvent.AtPosition.class, Voice::speaks);
+        game.addListener(PlayLevelSoundEvent.AtEntity.class, Voice::carries);
     }
 
     private static void speaks(final PlayLevelSoundEvent.AtPosition e) {
@@ -28,10 +28,26 @@ public final class Voice {
         for (final Player p : e.getLevel().players()) {
             // a server has made the sounds of others small before it sent them
             if (p.getScale() >= 1 || client && !p.isLocalPlayer() || p.position().distanceToSqr(e.getPosition()) > HERE * HERE) continue;
-            final Numbers n = Settings.of(client);
-            e.setNewVolume((float) (e.getNewVolume() * n.loud(p.getScale())));
-            e.setNewPitch((float) (e.getNewPitch() * n.pitch(p.getScale())));
+            small(e, p);
             return;
         }
+    }
+
+    /** A sound that goes along with whoever makes it. A client is told of it when a server has made it small already. */
+    private static void carries(final PlayLevelSoundEvent.AtEntity e) {
+        if (e.getSource() == SoundSource.PLAYERS && !e.getLevel().isClientSide && e.getEntity() instanceof Player p) small(e, p);
+    }
+
+    private static void small(final PlayLevelSoundEvent e, final Player from) {
+        e.setNewVolume(loud(from, e.getNewVolume()));
+        e.setNewPitch(pitch(from, e.getNewPitch()));
+    }
+
+    public static float loud(final Player from, final float own) {
+        return from.getScale() >= 1 ? own : (float) (own * Settings.of(from.level().isClientSide).loud(from.getScale()));
+    }
+
+    public static float pitch(final Player from, final float own) {
+        return from.getScale() >= 1 ? own : (float) (own * Settings.of(from.level().isClientSide).pitch(from.getScale()));
     }
 }

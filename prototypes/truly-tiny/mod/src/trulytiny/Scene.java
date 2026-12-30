@@ -148,6 +148,16 @@ public final class Scene {
         d.ticks(10);
     }
 
+    /** In mid-air: on a block that is taken away once they stand on it. (Taking their gravity doesn't do: the jetpack's mod gives it back every tick.) */
+    void hang(final double x, final double y, final double z) {
+        final BlockPos under = BlockPos.containing(x, y - 1, z);
+        d.server(() -> level().setBlock(under, Blocks.BARRIER.defaultBlockState(), 3));
+        d.ticks(5);
+        place(x, y, z, 0, 0, false);
+        d.server(() -> level().setBlock(under, Blocks.AIR.defaultBlockState(), 3));
+        d.until(() -> mc.level.getBlockState(under).isAir() && !mc.player.onGround());
+    }
+
     private void look(final float yaw, final float pitch) {
         d.client(() -> {
             final LocalPlayer p = mc.player;
@@ -164,6 +174,8 @@ public final class Scene {
         mc.options.keyUp.setDown(false);
         mc.options.keyJump.setDown(false);
         mc.options.keyShift.setDown(false);
+        mc.options.keySprint.setDown(false);
+        mc.options.keyUse.setDown(false);
     }
 
     void tiny(final boolean tiny) {

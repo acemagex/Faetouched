@@ -145,6 +145,8 @@ function selfTest() {
   m('the held key spends the second jump', 'a jump', SIZE, { top: 0.18 });
   m('the leap of a full-size player', 'wall jump', SIZE, { rows: way(14, 0.14, -0.02) });
   m('a stripped log is climbed', 'up a stripped log', SIZE, { rows: way(30, 0.0294, 0) });
+  m('a ladder at its full pace', 'up a ladder', SIZE, { rows: way(30, 0.1176, 0) });
+  m('drops from a wall', 'letting go of a cobblestone', SIZE, { rows: way(8, -0.18, 0) });
   m('slides while sneaking', 'sneaking on a cobblestone', SIZE, { rows: way(10, -0.0375, 0) });
   m('the wings fold as they grow', 'grows: elytra', 1, { goesOn: false });
   m('dust of a full-size player', 'dust of a sprint', SIZE, { wide: 0.19 });
@@ -158,6 +160,8 @@ function selfTest() {
   m('a web holds nobody', 'in the threads of a web', SIZE, { way: 0.31 });
   m('steps as far apart as a full-size one\'s', 'footsteps', SIZE, { count: 1 });
   m('steps as loud', 'footsteps', SIZE, { loud: 0.15 });
+  m('they slide along on still legs', 'footsteps', SIZE, { legs: 0.11 });
+  t('moves: a section broke off', (o, all) => { all.unshift({ part: 'stopped', what: 'dust, tiny', why: 'the player did not arrive' }); }, 1, judgeMoves, goodMoves);
   console.log(bad ? `${bad} BAD` : 'self-test: all found');
   process.exit(bad ? 1 : 0);
 }
@@ -214,18 +218,25 @@ function judgeMoves(all) {
   const leap = [1, SIZE].map((s) => Math.max(...rows('wall jump', s).map((r) => r[1]))), away = [1, SIZE].map((s) => -end('wall jump', s)[2]);
   say(leap[0] > 1 && leap[1] / leap[0] > 0.08 && leap[1] / leap[0] < 0.16 && away[0] > 0.5 && away[1] > 0.02, 'the leap from it is as much lower as their jump', { up: leap.map(short), away: away.map(short) });
   const rate = (what, size) => { const r = rows(what, size); return r.length < 2 ? NaN : r.at(-1)[1] / (r.length - 1); };
-  const UP = 0.0294, climbs = (what, size, want, by) => say(near(rate(what, size), want, by), `${what}, ${size === 1 ? 'full-size' : 'tiny'}: ${want} blocks a tick`, short(rate(what, size)));
-  climbs('up a ladder', 1, 0.1176, 0.003);
-  for (const what of ['ladder', 'cobblestone', 'bark', 'banner']) climbs('up a ' + what, SIZE, UP, 0.002);
+  const climbs = (what, size, want, by) => say(near(rate(what, size), want, by), `${what}, ${size === 1 ? 'full-size' : 'tiny'}: ${want} blocks a tick`, short(rate(what, size)));
+  // Better Climbing makes everybody faster the longer they climb: so not the pace of the game alone, but a quarter of the full-size one
+  const up = [1, SIZE].map((s) => rate('up a ladder', s));
+  say(up[0] > 0.115 && near(up[1] / up[0], 0.25, 0.01), 'up a ladder: a quarter as fast', up.map(short));
+  // a banner has no body: they are at the wall behind it a little later
+  for (const [what, least] of [['cobblestone', 0.95], ['bark', 0.95], ['banner', 0.8]]) {
+    const r = rows('up a ' + what, SIZE), as = 4 * r.at(-1)[1] / (rows('up a ladder', 1)[r.length - 1] || [0, NaN])[1];
+    say(r.length > 10 && as > least && as < 1.05, `up a ${what}, tiny: a quarter as fast as up a ladder`, short(as));
+  }
   climbs('up a stripped log', SIZE, 0, 0.001);
   for (const what of ['cobblestone', 'bark', 'banner', 'stripped log']) climbs('up a ' + what, 1, 0, 0.001);
   for (const what of ['ladder', 'cobblestone']) {
     climbs('sneaking on a ' + what, SIZE, 0, 0.001);
     climbs('letting go of a ' + what, SIZE, -0.0375, 0.01);
   }
+  // a key is held, so they fly on at their new pace for some ticks: no more than that
   for (const what of ['creative', 'elytra', 'feathered wings', 'hang glider', 'jetpack']) {
     const o = of('grows: ' + what, 1);
-    say(o && o.scale === 1 && o.there === 1 && o.goesOn && o.moved < 1.5 && o.hurt === 0, `who grows in the middle of it goes on where they are: ${what}`, o);
+    say(o && o.scale === 1 && o.there === 1 && o.goesOn && o.moved < 5 && o.hurt === 0, `who grows in the middle of it goes on where they are: ${what}`, o);
   }
   for (const what of ['dust of a sprint', 'dust of a landing', 'crumbs']) {
     const big = of(what, 1), small = of(what, SIZE), share = (k) => (big && small ? short(small[k] / big[k]) : NaN);
@@ -242,7 +253,9 @@ function judgeMoves(all) {
   const feet = [1, SIZE].map((s) => of('footsteps', s) || {});
   say(feet[0].count >= 4 && near(feet[1].count / feet[0].count, 1.55, 0.35), 'their steps follow each other half as quickly again', feet);
   say(near(feet[1].loud / feet[0].loud, 0.4, 0.01) && near(feet[1].pitch / feet[0].pitch, 1.5, 0.01), 'and are softer and higher', feet);
-  say(all.at(-1).part === 'over', 'the scene was played to its end', all.at(-1));
+  say(feet[0].legs > 0.7 && feet[1].legs > 0.9 * feet[0].legs, 'their legs swing as far', feet.map((f) => f.legs));
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
   return out;
 }
 
@@ -263,7 +276,7 @@ function goodMoves() {
   for (const what of ['dust of a sprint', 'dust of a landing', 'crumbs']) put(what, { count: 40, wide: 0.19, high: 0.8, far: 1.7 }, { count: 40, wide: 0.0058, high: 0.024, far: 0.055 });
   for (const what of ['under a fence', 'under a gate']) put(what, { way: 0.575, there: 0.575 }, { way: 1.6, there: 1.6 });
   put('between the threads of a web', { way: 0.4, there: 0.4 }, { way: 0.31, there: 0.31 }); put('in the threads of a web', { way: 0.4, there: 0.4 }, { way: 0.04, there: 0.04 });
-  put('footsteps', { count: 6, loud: 0.15, pitch: 1 }, { count: 9, loud: 0.06, pitch: 1.5 });
+  put('footsteps', { count: 6, loud: 0.15, pitch: 1, legs: 0.86 }, { count: 9, loud: 0.06, pitch: 1.5, legs: 1 });
   all.push({ part: 'over' });
   return all;
 }

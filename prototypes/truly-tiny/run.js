@@ -100,6 +100,9 @@ function prepare(test) {
   // a gust turns the glider by chance, and no two flights could be compared
   const wind = path.join(game, 'config/hangglider-server.toml');
   if (moves) fs.writeFileSync(wind, fs.readFileSync(wind, 'utf8').replace(/allow_wind = true/, 'allow_wind = false'));
+  // the pack's rockets push nobody; the mod's own setting that lets them is what is tried
+  const wings = path.join(game, 'config/aileron.json');
+  if (moves) fs.writeFileSync(wings, JSON.stringify({ ...JSON.parse(fs.readFileSync(wings, 'utf8')), fireworkUseBehaviour: 'NORMAL' }, null, 2));
   // a room is all there is to see
   fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 
     'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:6', 'maxFps:260', 'enableVsync:false', 'guiScale:1', 'fovEffectScale:0.0', 'renderClouds:"false"', 'bobView:false', 'joinedFirstServer:true', ''].join('\n'));

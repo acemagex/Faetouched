@@ -99,18 +99,36 @@ final class Moves {
     }
 
     private void all(final double size) {
-        d.command("gamemode creative");
-        creative(size);
-        d.command("gamemode survival");
-        dust(size);
-        meets(size);
-        jumps(size);
-        wallJump(size);
-        climbs(size);
-        elytra(size);
-        wings(size);
-        glider(size);
-        jetpack(size);
+        section("creative", size, () -> {
+            d.command("gamemode creative");
+            creative(size);
+            d.command("gamemode survival");
+        });
+        section("dust", size, () -> dust(size));
+        section("what they meet", size, () -> meets(size));
+        section("jumps", size, () -> jumps(size));
+        section("wall jump", size, () -> wallJump(size));
+        section("climbing", size, () -> climbs(size));
+        section("elytra", size, () -> elytra(size));
+        section("feathered wings", size, () -> wings(size));
+        section("hang glider", size, () -> glider(size));
+        section("jetpack", size, () -> jetpack(size));
+    }
+
+    /** One that broke off may have left them in another size, dressed for something else, or looking from behind. */
+    private void section(final String name, final double size, final Runnable plays) {
+        d.section(name + (size == 1 ? ", full-size" : ", tiny"));
+        d.server(() -> {
+            if (!d.broke()) return;
+            for (final String c : new String[] {"gamemode survival", size == 1 ? "dwindle grow" : "dwindle", "item replace entity @s armor.chest with minecraft:air", "item replace entity @s weapon.mainhand with minecraft:air",
+                "curios clear @s back"}) Driver.say(c);
+        });
+        d.ticks(10);
+        d.client(() -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = true;
+        });
+        plays.run();
     }
 
     // ---- through the air --------------------------------------------------------------------------------------------
@@ -158,7 +176,7 @@ final class Moves {
     /** Falls, and spreads the wings with the key that jumps; the flight then begins from rest. */
     private void opens() {
         final int[] n = {0};
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         d.client(() -> mc.options.keyJump.setDown(true));
         d.until(() -> {
             if (++n[0] > 40) throw new IllegalStateException("the wings don't open: " + mc.player.getItemBySlot(EquipmentSlot.CHEST));
@@ -171,7 +189,7 @@ final class Moves {
     private void glider(final double size) {
         final int[] n = {0};
         hold("hangglider:hang_glider");
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         d.client(() -> KeyMapping.click(mc.options.keyUse.getKey()));
         d.until(() -> {
             if (++n[0] > 40) throw new IllegalStateException("the glider doesn't open");
@@ -187,13 +205,13 @@ final class Moves {
 
     private void jetpack(final double size) {
         wears("ACCELERATE");
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         rest();
         d.client(() -> mc.options.keyJump.setDown(true));
         record("jetpack, up", size, 40);
         home(size);
         wears("HOVER");
-        scene.place(0.5, HIGH, 0.5, 0, 0, false);
+        scene.hang(0.5, HIGH, 0.5);
         rest();
         d.client(() -> mc.options.keyUp.setDown(true));
         record("jetpack, hovering ahead", size, 60);
@@ -335,20 +353,21 @@ final class Moves {
     /** How often their own feet are heard on a straight walk, how loud and how high. */
     private void steps(final double size) {
         final double[] heard = new double[3];
-        final Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
-            if (!e.getLevel().isClientSide || e.getSource() != SoundSource.PLAYERS || e.getSound() == null || !e.getSound().value().getLocation().getPath().endsWith(".step")) return;
+        final Consumer<PlayLevelSoundEvent.AtEntity> ear = e -> {
+            if (e.getEntity() != mc.player || e.getSource() != SoundSource.PLAYERS || e.getSound() == null || !e.getSound().value().getLocation().getPath().endsWith(".step")) return;
             heard[0]++;
             heard[1] = e.getNewVolume();
             heard[2] = e.getNewPitch();
         };
         scene.place(0.5, STAGE, -7.5, 0, 0, false);
-        d.client(() -> NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, PlayLevelSoundEvent.AtPosition.class, ear));
+        d.client(() -> NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, PlayLevelSoundEvent.AtEntity.class, ear));
         keys(() -> mc.options.keyUp.setDown(true));
         d.ticks(45);
         d.client(() -> {
             NeoForge.EVENT_BUS.unregister(ear);
             mc.options.keyUp.setDown(false);
             final JsonObject o = part("footsteps", size);
+            o.addProperty("legs", mc.player.walkAnimation.speed());
             o.addProperty("count", heard[0]);
             o.addProperty("loud", heard[1]);
             o.addProperty("pitch", heard[2]);
@@ -367,7 +386,7 @@ final class Moves {
             mc.options.keySprint.setDown(true);
         });
         specks("dust of a sprint", "TerrainParticle", size, 30);
-        scene.place(0.5, STAGE + 7, -3.5, 0, 0, false);
+        scene.hang(0.5, STAGE + 7, -3.5);
         d.client(() -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         specks("dust of a landing", "TerrainParticle", size, 60);
         d.client(() -> mc.options.setCameraType(CameraType.FIRST_PERSON));

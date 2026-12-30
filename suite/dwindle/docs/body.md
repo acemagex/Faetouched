@@ -85,7 +85,8 @@ NeoForge reads the file again when it changes, but sends it to players only as t
 | Climbing | `LivingEntity.onClimbable` asks [another question](climbing.md); the speeds there, up, down and aside, times `climb` |
 | Dust of a sprint and a landing, splashes, crumbs, sparks and smoke of a flight | [See below](#dust) |
 | Footsteps, one for each 1.7 blocks | `Entity.move`: as many more on the same way as keep the `tempo` at every pace. Others on a server without a player of its own hear them at the game's |
-| Every sound that comes from them: steps, splashes, bites | `PlayLevelSoundEvent`, by its place and its kind: `loud` and `pitch` |
+| Every sound that comes from them: steps, splashes, bites | `PlayLevelSoundEvent`, by its place or whom it goes along with, and its kind: `loud` and `pitch`. What the player at this computer hears of themselves goes past the first: `LocalPlayer.playSound` |
+| Legs that walk, and that a glide holds still | `LivingEntity.updateWalkAnimation`: by the same steps. `HumanoidModel.setupAnim`: the speed over `glide` |
 | Slow steps: the game stops what moves less than 0.003 a tick, along each axis alone | `LivingEntity.aiStep`: 0.003 times `walk`. Without it a small player veers toward the axes, and sneaks at half the pace |
 | The hop out of water and lava | `LivingEntity.travel`: the push that lifts by `hop` |
 

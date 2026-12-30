@@ -41,7 +41,14 @@ final class FirstRows {
             heard[0] = e.getNewVolume();
             heard[1] = e.getNewPitch();
         };
+        final float[] along = {0, 0};
+        final Consumer<PlayLevelSoundEvent.AtEntity> other = e -> {
+            if (e.getEntity() != p) return;
+            along[0] = e.getNewVolume();
+            along[1] = e.getNewPitch();
+        };
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, PlayLevelSoundEvent.AtPosition.class, ear);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, PlayLevelSoundEvent.AtEntity.class, other);
         try {
             p.playSound(SoundEvents.PLAYER_BURP, 1, 1);
             s.near(heard[0], 1, 0, "how loud a full-size player is");
@@ -51,10 +58,14 @@ final class FirstRows {
             s.near(heard[0], Settings.server().loud(p.getScale()), 1e-6, "how loud a tiny player is");
             s.near(heard[1], Settings.server().pitch(p.getScale()), 1e-6, "how high they sound");
             s.check(heard[0] < 1 && heard[1] > 1, "as shipped they are softer and higher");
+            s.level.playSound(null, p, SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 1, 1);
+            s.near(along[0], Settings.server().loud(p.getScale()), 1e-6, "how loud a sound that goes along with them is");
+            s.near(along[1], Settings.server().pitch(p.getScale()), 1e-6, "how high it is");
             s.level.playSound(null, p.getX() + 1, p.getY(), p.getZ(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 1, 1);
             s.near(heard[0], 1, 0, "how loud somebody beside them is");
         } finally {
             NeoForge.EVENT_BUS.unregister(ear);
+            NeoForge.EVENT_BUS.unregister(other);
         }
         s.ok();
     }

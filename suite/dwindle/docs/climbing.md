@@ -22,7 +22,7 @@ To the game a block with a ladder in it is a ladder from wall to wall. For someb
 | **Cloth without a body:** wall banners, curtains, ropes in the tag `dwindle:rough` | The same |
 | **Rough walls:** blocks with a body in the tag `dwindle:rough` | They press against it: the keys lead into the wall, or up to 45 degrees along it. In a corner either wall will do |
 
-On a rough wall one climbs by walking into it, without a jump. **Sneaking** holds on where one is, as on a ladder. It doesn't take hold by itself, since a wall jump begins with the same key. Letting go of all keys slides down, and so does turning away. Who flies or glides climbs no wall.
+On a rough wall one climbs by walking into it, without a jump. **Sneaking** holds on where one is, as on a ladder. It doesn't take hold by itself, since a wall jump begins with the same key. Letting go of all keys slides down beside the wall, as on a ladder; turning away from it with a key held lets go of it. Who flies or glides climbs no wall.
 
 If another mod says that somebody climbs who stands at no ladder, that counts as ever.
 
