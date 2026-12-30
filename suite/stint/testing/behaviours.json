@@ -529,6 +529,11 @@
       "name": "unpaid-is-not-over",
       "says": "a stint whose own pay could not be taken gives nothing, keeps what was laid in and waits for the next touch (0.23.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
+    },
+    {
+      "name": "inline-tag",
+      "says": "a tag named in a file's own predicate is known at a server's first start",
+      "file": "stint/src/main/java/dev/acemagex/stint/Stint.java"
     }
   ]
 }

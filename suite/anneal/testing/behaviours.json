@@ -314,6 +314,11 @@
       "name": "hammered-clean-it-goes-on",
       "says": "a piece whose last blow makes the blank of another work lies there as that work's piece: the same metal, as hot, with its cracks, its Purity and its name, and its smith reads whether it can take the next blow and what can take it",
       "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java"
+    },
+    {
+      "name": "inline-tag",
+      "says": "a tag named in a file's own predicate is known at a server's first start",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/data/AnnealData.java"
     }
   ]
 }
