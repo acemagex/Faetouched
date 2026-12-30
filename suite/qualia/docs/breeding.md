@@ -3,7 +3,7 @@ title: "Qualia Breeding Rules"
 summary: "Schema-validated JSON format for Qualia breeding rules: inheritance, mutations, parent/offspring subjects, and hooks."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/qualia/schemas/breeding.schema.json
 depends_on:
@@ -11,7 +11,7 @@ depends_on:
 ---
 # Breeding and spawning rules
 
-For a pack maker. Two kinds of data file set qualia on entities at the moment a child is born and at the moment a mob first spawns. They use the same entries as [carry rules](carry-rules.md), plus any Heddle outcome for what the entries cannot say. No script is needed. The quale must list `entity` ([Qualia on entities](entities.md)).
+For a pack maker. Two kinds of data file set qualia on entities: breeding files (this page) at the moment a child is born, and [spawn files](spawning.md) at the moment a mob first spawns. Running either [by hand](spawning.md#by-hand), checking them and [what is refused](spawning.md#when-a-file-is-refused) are on that page too. They use the same entries as [carry rules](carry-rules.md), plus any Heddle outcome for what the entries cannot say. No script is needed. The quale must list `entity` ([Qualia on entities](entities.md)).
 
 ## Breeding files
 

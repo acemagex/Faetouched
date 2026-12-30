@@ -81,7 +81,7 @@ function listRepoFiles(root) {
   const out = [];
   function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (skip.has(e.name)) continue;
+      if (skip.has(e.name) || (dir === root && e.name === 'local')) continue; // local/temp: the tools' own (tools/temp.js)
       const p = path.join(dir, e.name);
       if (e.isDirectory()) walk(p);
       else out.push(toPosix(path.relative(root, p)));
@@ -436,6 +436,7 @@ module.exports = {
   parseFrontmatter,
   globToRegex,
   collectScopeFiles,
+  listRepoFiles,
   DEFAULT_PILOT_TARGETS,
   DEFAULT_LEGACY_FORBIDDEN,
 };

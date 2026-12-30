@@ -7,7 +7,7 @@
 //   node tools/instinct-compare.js [--check]    --check: write nothing, say whether the resources match the trial
 'use strict'
 const fs = require('fs')
-const os = require('os')
+const { tempDir } = require('./temp.js')
 const path = require('path')
 
 const ROOT = path.resolve(__dirname, '..')
@@ -23,7 +23,7 @@ const want = {}
 for (const f of ['leshy.tree.json', 'leshy.body.json', 'wisp.tree.json', 'wisp.body.json']) want[f] = fs.readFileSync(path.join(TRIAL, f), 'utf8')
 for (const n of stories.names) want[`stories/${n}.json`] = fs.readFileSync(path.join(stories.dir, n + '.json'), 'utf8')
 // The trial's logs, written as if beside the stories' trees (trial/ is one folder below creatures/), so their head names ../<tree>.
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'instinct-compare-'))
+const tmp = tempDir('instinct-compare-')
 try {
   const logs = path.join(tmp, 'trial')
   fs.mkdirSync(logs)

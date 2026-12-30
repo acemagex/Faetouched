@@ -3,7 +3,7 @@ title: "Heddle Target Kinds & Anchors"
 summary: "Pluggable target kinds (block, block_blob, zone, entity), non-chunk-loading flood fills, anchors, and target_number quantities."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/target/**
 depends_on:
@@ -64,6 +64,8 @@ Every type below has a `CODEC` (saved files) and a `STREAM_CODEC` (messages).
 | `TargetId` | `{ "type": "block", "pos": <packed long> }`, `{ "type": "zone", "corner": [x, y, z], "size": [x, y, z] }`, `{ "type": "entity", "uuid": <int array> }` |
 | `Target` | `{ "identity", "members"?: [<packed long>...], "data"? }`: members lowest first, the first the identity's position, at most 4,096; `data` the kind's own, at most 1,024 bytes as NBT |
 | `Anchor` | `{ "type": "face", "format": 1, "pos", "face", "u", "v" }`, `{ "type": "zone", "format": 1, "offset", "normal" }`, `{ "type": "entity", "format": 1, "uuid", "part", "local", "normal" }`; a missing format reads as 1, a higher one is refused |
+
+**Changing one of these forms reaches old worlds.** Stint saves a `Target` in every record, and `Target` has no format number of its own: a changed codec needs a migration of Stint's record file, or worlds lose their running stints.
 
 `TargetIdentity.asKey()` is a string of at most 256 characters, used as an activity's key.
 

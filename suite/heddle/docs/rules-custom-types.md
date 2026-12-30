@@ -3,7 +3,7 @@ title: "Heddle Rules: Late Binding & Registering Custom Types"
 summary: "Late binding, unknown-type fallbacks, client-safety declarations, reading rules in Java, and registering custom rule types."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/rule/**
 depends_on:
@@ -76,4 +76,4 @@ record Roofed(JsonElement source) implements Condition {
 ## What is left for later
 
 - Script-registered types joined the same registries as a second source of types in 0.3.0 ([scripts](scripts-rules.md)); nothing above changed.
-- Every type declares whether it can answer on a client since 0.6.0 (server-only by default); a watch service by which the server evaluates a server-only rule and sends its answer to a client comes later (phase 2a, with Knack).
+- Every type declares whether it can answer on a client since 0.6.0 (server-only by default); a watch service by which the server evaluates a server-only rule and sends its answer to a client comes with its first caller ([architecture](architecture.md#registries--rule-evaluation)); no mod has needed it yet.

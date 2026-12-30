@@ -3,7 +3,7 @@
 // class each mutant names. Most are for the engine, whose test replays recorded runs of the live script engine
 // (prototypes/gases/traces/).
 //
-// The work is done in one copy of suite/, the traces and the pack's gas files in the system's temp folder. The clean copy runs first and must
+// The work is done in one copy of suite/, the traces and the pack's gas files in local/temp. The clean copy runs first and must
 // pass; each replacement must occur exactly once.
 //
 //   node tools/effluvia-mutants.js [--only <part of a name>[,<another>]] [--from <part of a name>] [--part <n>/<of>] [--java <JDK folder>]
@@ -15,7 +15,7 @@
 // one ordinary build, and then given up: queueing for each one took minutes apiece while other sessions were building.
 
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
@@ -423,7 +423,7 @@ function main() {
   const twice = MUTANTS.find((m, i) => MUTANTS.findIndex((o) => o.name === m.name) !== i);
   if (twice) throw new Error(`two mutants are called "${twice.name}"`);
   const java = findJdk(opt('--java') || undefined).home;
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'effluvia-mutants-'));
+  const tmp = tempDir('effluvia-mutants-');
   const suite = path.join(tmp, 'suite');
   let bad = 0;
   try {

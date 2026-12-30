@@ -4,7 +4,7 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { parseArgs, packJar, chooseMods, rowsOf, serverCommand, rowWords, judge, TOLERATED } = require('./suite-rows.js');
 const suite = require('./suite.js');
@@ -52,7 +52,7 @@ test("Effluvia's rows run with their property, and its times by themselves", () 
 
 test('the server takes the arguments of every mod that has rows', () => {
   let mods = 0;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-rows-test-'));
+  const dir = tempDir('suite-rows-test-');
   const [a, b] = ['a.jar', 'b.jar'].map((f) => path.join(dir, f));
   for (const f of [a, b]) fs.writeFileSync(f, '');
   for (const { id } of suite.SUITE_MODS) {

@@ -3,7 +3,7 @@ title: "Stint Data Formats: Carving, Tracing & Patterns"
 summary: "Schema-validated JSON formats for stint:carve, stint:trace, sequence remains, and stint:pattern files."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-30
 covers:
   - suite/stint/schemas/pattern.schema.json
   - suite/stint/schemas/sequence.schema.json
@@ -18,7 +18,7 @@ Three step types and one sequence key, for work done on a shaped piece or along 
 
 ### `stint:carve`: chip a workpiece around a guide
 
-The player holds attack on the workpiece and chips it cell by cell. A chip takes a cube of cells (1, 2x2x2 or 3x3x3, the player's choice) going into the material, or, on a workpiece (resolution 16) only, a plane: the whole layer of cells through the aimed one, square to the face (Heddle 0.14.0's planing), taken on the press. A chip that takes any guide cell **fails the step at once**, with no warning before (the author's 94 A: the player may ruin their staff). The step **passes with score 1** once no cell outside the guide shares a face with a guide cell ("until it is free"). A carve or trace step is required, never optional: the load refuses an optional one (two open at once would share one scene and its picks).
+The player holds attack on the workpiece and chips it cell by cell. A chip takes a cube of cells (1, 2x2x2 or 3x3x3, the player's choice) going into the material, or, on a workpiece (resolution 16) only, a plane: the whole layer of cells through the aimed one, square to the face (Heddle 0.14.0's planing), taken on the press. A chip that takes any guide cell **fails the step at once**, with no warning before (the author's 94 A: the player may ruin their staff). The step **passes with score 1** once no cell outside the guide shares a face with a guide cell ("until it is free"). A carve step is required, never optional: the load refuses an optional one (two open at once would share one scene and its picks).
 
 <!-- schema: stint_sequence#/$defs/carve -->
 ```json

@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The hard switch for Qualia's mixins (suite/qualia/docs/look.md, "The switch"): {@code mixins = false} in
+ * The hard switch for Qualia's mixins (suite/qualia/docs/look-overlays-and-items.md, "The client config"): {@code mixins = false} in
  * {@code config/qualia-client.toml}, read as text when Mixin asks, before NeoForge's config system has loaded. Kept apart
  * from the plugin, with no Mixin class in it, so plain JUnit tests it. Internal.
  */

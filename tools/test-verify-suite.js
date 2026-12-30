@@ -5,7 +5,7 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
@@ -18,7 +18,7 @@ const { exportRef } = require('./prepare-public');
 const { covered, changedFiles, findTests } = require('./test-editors');
 
 function mkTmp() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'ft-verify-test-'));
+  return tempDir('ft-verify-test-');
 }
 
 function write(dir, rel, text) {

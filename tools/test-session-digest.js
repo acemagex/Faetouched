@@ -6,11 +6,11 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const sd = require('./session-digest');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-digest-test-'));
+const dir = tempDir('session-digest-test-');
 let n = 0;
 function test(name, fn) { fn(); n++; console.log('ok ' + n + ' - ' + name); }
 

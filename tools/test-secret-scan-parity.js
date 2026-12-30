@@ -8,14 +8,14 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { scanSecrets, listTrackedFiles, TOKEN_FORMATS, LABELS } = require('./check-repo-hygiene.js');
 
 const PS1 = path.join(__dirname, 'secret-scan.ps1');
 const SHELL = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
-const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-parity-'));
+const repo = tempDir('scan-parity-');
 const git = (...args) => {
   const r = spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8' });
   assert.strictEqual(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);

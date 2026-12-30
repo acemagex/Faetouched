@@ -6,11 +6,11 @@
 //   node tools/cascadeur-show.js <mob> <clip> [<clip> ...] --speed <blocks a tick> [--loop <clip>]
 //     makes a new tab with the bare model, the clips one after another, going ahead at that speed; --loop plays that loop for
 //     a stride before and after each, joined where the numbers of the copies say. Prints where each clip lies, and
-//     writes the creature's way to show.path.json in the system's folder for temporary files, for tools/cascadeur-sheet.js (--out <file> for another place).
+//     writes the creature's way to show.path.json in local/temp, for tools/cascadeur-sheet.js (--out <file> for another place).
 // Writes nothing to the pack, and saves no scene.
 
 const fs = require('fs');
-const os = require('os');
+const { tempRoot } = require('./temp.js');
 const path = require('path');
 const { call, scriptCode } = require('./cascadeur.js');
 const mobx = require('./mob-export.js');
@@ -64,7 +64,7 @@ function film(mob, names, speed, loop) {
 
 async function main(argv) {
   const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv.splice(i, 2)[1]; };
-  const speed = Number(opt('--speed', 0)), loop = opt('--loop'), [mob, ...names] = argv, out = opt('--out', path.join(os.tmpdir(), 'show.path.json'));
+  const speed = Number(opt('--speed', 0)), loop = opt('--loop'), [mob, ...names] = argv, out = opt('--out', path.join(tempRoot(), 'show.path.json'));
   if (!mob || !names.length || !(speed >= 0)) throw new Error('usage: see the head of the file');
   const { frames, marks, way, model } = film(mob, names.filter((n) => n !== '--out' && n !== out), speed, loop);
   const ask = async (tool, args) => { const r = await call(tool, args, 300), t = r.content.map((c) => c.text || '').join(''); if (r.isError || /"ok": false/.test(t)) throw new Error(t.slice(0, 900)); return t; };
