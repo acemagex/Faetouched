@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -39,7 +40,7 @@ public final class StationScreen {
     private static StationView told;
 
     private Board board;
-    private final CodexView codex = new CodexView();
+    private final CodexView codex = new CodexView(false);
     private boolean reading;
     private int face;
     private int cutsScroll;
@@ -314,16 +315,18 @@ public final class StationScreen {
         if (bench.isPresent()) {
             final List<StationView.Reached> all = bench.get().bonuses();
             final int room = 4;
+            final Set<ResourceLocation> known = CantripItems.CASTER.get(Minecraft.getInstance().player).known();
+            final Predicate<ResourceLocation> secret = s -> CantripItems.sentParts().secret(s, known);
             for (int i = 0; i < Math.min(all.size(), all.size() > room ? room - 1 : room); i++) {
                 final StationView.Reached r = all.get(i);
                 final int colour = r.faces() == 0 ? Pen.BAD : Pen.WHITE;
-                pen.line(Words.bonus(r), 9, y, 128, colour);
+                pen.line(Words.bonus(r, secret), 9, y, 128, colour);
                 pen.line(r.faces() == 0 ? Component.translatable("cantrip.station.no_face") : Component.translatable("cantrip.station.reaches", r.faces(), Loadout.FACES), 140, y, 62, colour);
                 y += Pen.LINE;
             }
             if (all.size() > room) {
                 final List<Component> rest = new ArrayList<>();
-                for (final StationView.Reached r : all.subList(room - 1, all.size())) rest.add(Component.translatable("cantrip.station.reach_line", Words.bonus(r), r.faces(), Loadout.FACES));
+                for (final StationView.Reached r : all.subList(room - 1, all.size())) rest.add(Component.translatable("cantrip.station.reach_line", Words.bonus(r, secret), r.faces(), Loadout.FACES));
                 pen.line(Component.translatable("cantrip.station.more", rest.size()), 9, y, 120, Pen.DIM);
                 pen.tip(9, y - 1, 120, Pen.LINE, rest);
             }

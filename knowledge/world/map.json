@@ -641,10 +641,10 @@
     "knowledge/gameplay/diegetic-ui/index.md": {
       "id": "knowledge/gameplay/diegetic-ui/index.md",
       "title": "Diegetic UI (Hands Instead of Menus)",
-      "summary": "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.",
+      "summary": "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -659,7 +659,7 @@
       "summary": "Seven small parts for in-world interfaces, their home in a mod over Heddle, who needs which, build pieces with sizes, and trials to run first.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -677,7 +677,7 @@
       "summary": "One page for the author: the staff workshop's four blocks, how they feel, what is lost, and what is decided.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -690,9 +690,9 @@
       "id": "knowledge/gameplay/diegetic-ui/staff-station.md",
       "title": "The Staff Workshop, Worked by Hand",
       "summary": "Replaces Cantrip's staff menu with four blocks, one for each job: what is done at each, how they work together, and what code stays.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-24",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -3794,7 +3794,7 @@
       "summary": "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
@@ -3824,7 +3824,7 @@
     "knowledge/technical/suite-bridges/suite-cantrip.md": {
       "id": "knowledge/technical/suite-bridges/suite-cantrip.md",
       "title": "Cantrip (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
+      "summary": "Faetouched pack integration notes for Cantrip (0.22.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-30",
@@ -4515,7 +4515,7 @@
       "summary": "Six-part staff and curio model, engine invariants, components/attachments, sync channels, network v6 payloads, configs, and public API.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/**"
@@ -4622,10 +4622,10 @@
     "suite/cantrip/docs/index.md": {
       "id": "suite/cantrip/docs/index.md",
       "title": "Cantrip Documentation",
-      "summary": "Canonical standalone technical documentation for Cantrip (0.18.0), the carved-staff real-time magic and enemy-break mod.",
+      "summary": "Canonical standalone technical documentation for Cantrip (0.22.0), the carved-staff real-time magic and enemy-break mod.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -4659,7 +4659,7 @@
       "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -4728,7 +4728,7 @@
       "summary": "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -4738,6 +4738,21 @@
       "depends_on": [
         "suite/cantrip/docs/architecture.md"
       ],
+      "relates_to": []
+    },
+    "suite/cantrip/docs/workshop.md": {
+      "id": "suite/cantrip/docs/workshop.md",
+      "title": "Cantrip Staff Workshop",
+      "summary": "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, sending a cut gem, and who may touch them.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/workshop/**",
+        "suite/cantrip/src/main/java/dev/acemagex/cantrip/api/block/**"
+      ],
+      "depends_on": [],
       "relates_to": []
     },
     "suite/heddle/docs/actions-and-guards.md": {

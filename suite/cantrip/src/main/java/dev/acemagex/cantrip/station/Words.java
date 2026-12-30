@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -55,8 +56,20 @@ public final class Words {
 
     /** What a pair does, in one or more phrases: the pack's own line for it, else its file's. */
     public static List<Component> pair(final PairWords.Pair p) {
-        final String own = "cantrip.pair." + p.id().getNamespace() + "." + p.id().getPath().replace('/', '.');
-        if (Language.getInstance().has(own)) return List.of(Component.translatable(own));
+        final String own = own(p);
+        return Language.getInstance().has(own) ? List.of(Component.translatable(own)) : made(p);
+    }
+
+    /** The same in one line, for a server to send: whether the pack has a line of its own is for the client to find. */
+    public static Component pairLine(final PairWords.Pair p) {
+        return Component.translatableWithFallback(own(p), "%s", joined(made(p), "; "));
+    }
+
+    private static String own(final PairWords.Pair p) {
+        return "cantrip.pair." + p.id().getNamespace() + "." + p.id().getPath().replace('/', '.');
+    }
+
+    private static List<Component> made(final PairWords.Pair p) {
         final List<Component> out = new ArrayList<>();
         p.changes().forEach(c -> out.add(change(c.stat(), c.percent(), c.flat(), c.varies())));
         p.elements().forEach(e -> out.add(Component.translatable("cantrip.words.adds_hit", name("tag", e))));
@@ -68,25 +81,55 @@ public final class Words {
         return out;
     }
 
-    /** "Fire damage +25%". */
-    public static MutableComponent bonus(final StationView.Reached r) {
-        return Component.translatable("cantrip.words.bonus", to(r.scope(), r.of(), r.stat()), change(r.stat(), r.percent(), r.flat(), r.varies()));
+    /**
+     * "Fire damage +25%".
+     *
+     * @param secret the cuts that its reader has not found: a bonus for one of them is told, and the cut not named
+     */
+    public static MutableComponent bonus(final StationView.Reached r, final Predicate<ResourceLocation> secret) {
+        return Component.translatable("cantrip.words.bonus", to(r.scope(), r.of(), r.stat(), secret), change(r.stat(), r.percent(), r.flat(), r.varies()));
     }
 
-    /** @param secret whether it is for one cut that its reader has not learned: said, and not named */
-    public static MutableComponent bonus(final MadeParts.Gives g, final boolean secret) {
-        return Component.translatable("cantrip.words.bonus", secret ? Component.translatable("cantrip.station.not_found") : to(g.scope(), g.of(), g.stat()),
-                change(g.stat(), g.percent(), g.flat(), g.varies()));
+    public static MutableComponent bonus(final MadeParts.Gives g, final Predicate<ResourceLocation> secret) {
+        return Component.translatable("cantrip.words.bonus", to(g.scope(), g.of(), g.stat(), secret), change(g.stat(), g.percent(), g.flat(), g.varies()));
     }
 
-    private static MutableComponent to(final Bonus.Scope scope, final Optional<ResourceLocation> of, final ResourceLocation stat) {
+    /** What a frame or a wood has its bearer resist, and what it makes them weak to: a line for each that there is. */
+    public static List<Component> resists(final MadeParts.Part p) {
+        final List<Component> out = new ArrayList<>();
+        resists(p, true).ifPresent(l -> out.add(Component.translatable("cantrip.page.resists", l)));
+        resists(p, false).ifPresent(l -> out.add(Component.translatable("cantrip.page.weak", l)));
+        return out;
+    }
+
+    /** "Fire 50%, Ice 25%". */
+    private static Optional<Component> resists(final MadeParts.Part p, final boolean more) {
+        final List<Component> all = p.resists().entrySet().stream().filter(e -> more ? e.getValue() > 0 : e.getValue() < 0)
+                .map(e -> (Component) Component.empty().append(name("tag", e.getKey())).append(" " + Math.abs(e.getValue()) + "%")).toList();
+        return all.isEmpty() ? Optional.empty() : Optional.of(joined(all, ", "));
+    }
+
+    private static MutableComponent to(final Bonus.Scope scope, final Optional<ResourceLocation> of, final ResourceLocation stat, final Predicate<ResourceLocation> secret) {
+        if (scope == Bonus.Scope.SPELL && of.filter(secret).isPresent()) return Component.translatable("cantrip.station.not_found");
         return scope == Bonus.Scope.GLOBAL ? Component.translatable("cantrip.words.every_spell") : name(scope == Bonus.Scope.TAG ? "tag" : "spell", of.orElse(stat));
     }
 
     /** What an enchantment does on a break: the pack's own line for it, else its file's pieces. */
     public static List<Component> enchantment(final ResourceLocation id, final MadeParts.Enchantment e) {
-        final String own = "cantrip.enchantment_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
-        if (Language.getInstance().has(own)) return List.of(Component.translatable(own));
+        final String own = own(id);
+        return Language.getInstance().has(own) ? List.of(Component.translatable(own)) : made(e);
+    }
+
+    /** The same in one line, for a server to send: whether the pack has a line of its own is for the client to find. */
+    public static Component enchantmentLine(final ResourceLocation id, final MadeParts.Enchantment e) {
+        return Component.translatableWithFallback(own(id), "%s", joined(made(e), ", "));
+    }
+
+    private static String own(final ResourceLocation id) {
+        return "cantrip.enchantment_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    private static List<Component> made(final MadeParts.Enchantment e) {
         final List<Component> out = new ArrayList<>();
         e.pieces().forEach(p -> out.add(name("piece", p)));
         e.statuses().forEach(s -> out.add(Component.translatable("cantrip.words.leaves", name("status", s))));
@@ -96,6 +139,21 @@ public final class Words {
     /** Ticks as seconds: "5", "1.5". */
     public static String seconds(final int ticks) {
         return new BigDecimal(ticks).divide(BigDecimal.valueOf(20)).stripTrailingZeros().toPlainString();
+    }
+
+    /** The pack's own line for a curio, if it has one. For a client: whose language it is. */
+    public static Optional<Component> curio(final boolean source, final ResourceLocation id) {
+        final String own = own(source, id);
+        return Language.getInstance().has(own) ? Optional.of(Component.translatable(own)) : Optional.empty();
+    }
+
+    /** The same for a server to send: a dash where the pack has none. */
+    public static Component curioLine(final boolean source, final ResourceLocation id) {
+        return Component.translatableWithFallback(own(source, id), "–");
+    }
+
+    private static String own(final boolean source, final ResourceLocation id) {
+        return "cantrip." + (source ? "curio_source" : "curio_result") + "_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
     }
 
     /** What is worn of one effect, and which half is missing [contract 3.8, the third warning]. */

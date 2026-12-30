@@ -4,7 +4,7 @@ summary: "One page for the author: the staff workshop's four blocks, how they fe
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/gameplay/diegetic-ui/staff-station.md
   - knowledge/gameplay/diegetic-ui/library.md
@@ -12,7 +12,7 @@ depends_on:
 
 # Diegetic UI: Plain Words and Decisions
 
-**The staff menu goes, and a workshop takes its place: four blocks, one for each job.** You chose this on 2026-12-22. Nothing is built yet.
+**The staff menu goes, and a workshop takes its place: four blocks, one for each job.** You chose this on 2026-12-22, and on 2026-12-30 you chose it as the next thing to build.
 
 ![The workshop](workshop.svg)
 
@@ -61,11 +61,13 @@ Partly. **Diegesis** is free to use and close to the idea, with a view that flie
 - **One block for each job,** with gem cutting at its own.
 - **The shared parts are a mod of their own,** called **Helve**, after the handle of an axe or hammer.
 - **You recharge a staff at the attuning stone.**
-- **The reading stand comes last.** Until then the spellbook keeps its present screen, with a page added for what you wear.
+- **The reading stand comes last.** The spellbook keeps its screen, with a page added for what you wear.
 - **A small throwaway test may be built.**
 - **One click sends a finished thing to a block nearby.** Your words: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
 - **Words stand beside the part you look at,** and always in front (2026-12-23, after the test).
 
 ## What Comes First
 
-The **small throwaway test** is done: two stands, a cutting block and a stone, with real staves and nothing saved. You tried it on 2026-12-23, preferred the words beside the part and always in front, and said that everything else works. None of it is kept. The real workshop starts once you have read the design.
+The **small throwaway test** is done: two stands, a cutting block and a stone, with real staves and nothing saved. You tried it on 2026-12-23, preferred the words beside the part and always in front, and said that everything else works. None of it is kept.
+
+The real blocks come one at a time: the staff stand, the cutting block, the attuning stone, then sending a cut gem. The reading stand is last. The present staff station and its menu stay until you have played the workshop and say that they may go.
