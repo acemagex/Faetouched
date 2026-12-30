@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "harvest": false,
+  "steps": [
+    {
+      "id": "first",
+      "type": "stint:trace",
+      "input": [
+        {
+          "item": "minecraft:stick",
+          "count": 2,
+          "name": "wood"
+        },
+        {
+          "item": "minecraft:string",
+          "count": 1
+        }
+      ],
+      "settings": {
+        "path": {
+          "type": "stint:points",
+          "paths": [
+            {
+              "points": [
+                [
+                  0.3,
+                  0.9,
+                  0
+                ],
+                [
+                  0.3,
+                  0.2,
+                  0
+                ]
+              ],
+              "face": "north"
+            }
+          ]
+        },
+        "tolerance": 0.06,
+        "complete": 0.95
+      }
+    },
+    {
+      "id": "second",
+      "type": "stint:trace",
+      "input": [
+        {
+          "item": "minecraft:flint",
+          "count": 1
+        }
+      ],
+      "settings": {
+        "path": {
+          "type": "stint:points",
+          "paths": [
+            {
+              "points": [
+                [
+                  0.7,
+                  0.9,
+                  0
+                ],
+                [
+                  0.7,
+                  0.2,
+                  0
+                ]
+              ],
+              "face": "north"
+            }
+          ]
+        },
+        "tolerance": 0.06,
+        "complete": 0.95
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:bow",
+      "name": "piece"
+    }
+  ],
+  "yield": [
+    {
+      "score": {
+        "first": 1,
+        "second": 1
+      },
+      "run": {
+        "type": "stint:test_name",
+        "subject": "piece"
+      }
+    }
+  ]
+}
