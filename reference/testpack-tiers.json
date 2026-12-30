@@ -14,15 +14,6 @@
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
     },
-    "agcraftcompat": {
-      "title": "AgriCraft Create Compat",
-      "tier": "test",
-      "integrates": [
-        "agricraft",
-        "create"
-      ],
-      "reason": "`test`: it needs AgriCraft, which is in `test`."
-    },
     "agricraft": {
       "title": "AgriCraft ReReloaded",
       "tier": "test",
@@ -2078,12 +2069,6 @@
         "supplementaries"
       ],
       "reason": "`test`: adds 119 items, 118 blocks, no recipe types."
-    },
-    "surveyor": {
-      "title": "Surveyor Map Framework",
-      "tier": "full",
-      "integrates": [],
-      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library, utility)."
     },
     "tendon": {
       "title": "Tendon",
