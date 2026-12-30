@@ -15,7 +15,7 @@
   { "id": "haft-pack-kit-pieces", "cmd": "loot insert 1 201 0 loot faetouched:haft_pieces", "waitFor": "Dropped 13 items", "failOn": "Failed to parse|Dropped ([0-9]|1[0-2]) items", "timeoutMin": 2 },
   { "id": "haft-pack-doublet", "cmd": "haftandhelm list", "waitFor": "build faetouched:doublet: .*makes faetouched:haft_doublet", "failOn": "refused ", "timeoutMin": 2 },
   { "id": "haft-pack-struck", "cmd": "haftandhelm list", "waitFor": "causes of struck: \\[.*faetouched:struck_shot", "failOn": "refused ", "timeoutMin": 2 },
-  { "id": "haft-pack-worn-wet", "cmd": "haftandhelm list", "waitFor": "causes of worn: \\[faetouched:worn_dry, faetouched:worn_rusts, faetouched:worn_wet\\]", "failOn": "refused ", "timeoutMin": 2 },
+  { "id": "haft-pack-worn-wet", "cmd": "haftandhelm list", "waitFor": "causes of worn: \\[faetouched:worn_dry, faetouched:worn_dry_fast, faetouched:worn_rusts, faetouched:worn_wet\\]", "failOn": "refused ", "timeoutMin": 2 },
   { "id": "haft-pack-chest-three", "cmd": "setblock 2 201 0 minecraft:barrel", "waitFor": "Changed the block at 2, 201, 0", "failOn": "not loaded", "timeoutMin": 2 },
   { "id": "haft-pack-kit-armour", "cmd": "loot insert 2 201 0 loot faetouched:haft_armour", "waitFor": "Dropped 16 items", "failOn": "Failed to parse|Dropped ([0-9]|1[0-5]) items", "timeoutMin": 2 },
   { "id": "haft-pack-traits", "cmd": "haftandhelm list", "waitFor": "trait faetouched:dye_red: ", "failOn": "refused ", "timeoutMin": 2 },
