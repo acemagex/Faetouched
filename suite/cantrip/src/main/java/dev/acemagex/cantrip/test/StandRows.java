@@ -436,7 +436,7 @@ public final class StandRows {
             for (final String s : List.of("s2", "s3", "s4", "s6")) r.check(!list.contains("spell.cantrip_test." + s), "a cut they don't know is named: " + s + " in " + list);
 
             hold(p, gem("s3"));
-            r.check(paged(stand, p, "face_2").get(1).contains("cantrip.workshop.with_gem(spell.cantrip_test.s3)"), "the gem in the hand has no column: " + paged(stand, p, "face_2"));
+            r.check(paged(stand, p, "face_2").get(1).contains("cantrip.workshop.with_gem(" + say(dev.acemagex.cantrip.station.Words.name("spell", slice("s3"))) + ")"), "the gem in the hand has no column: " + paged(stand, p, "face_2"));
             hold(p, staff(data("s4+l6")));
             r.check(paged(stand, p, "face_0").get(1).contains("cantrip.workshop.the_hand"), "the staff in the hand has no column: " + paged(stand, p, "face_0"));
             hold(p, ItemStack.EMPTY);
