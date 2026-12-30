@@ -261,7 +261,7 @@ public final class Heddle {
             // 0.10.0: the test scenes' pick handlers, for /heddle test draw and /heddle test scene (testing.md, 0.10.0)
             picks.register(dev.acemagex.heddle.scene.TestSceneCommand.LOCAL, new dev.acemagex.heddle.scene.TestSceneCommand.Handler(false));
             picks.register(dev.acemagex.heddle.scene.TestSceneCommand.WATCHED, new dev.acemagex.heddle.scene.TestSceneCommand.Handler(true));
-            // 0.13.0: the carving test round (testing.md, the carving section): its handler, commands and watchers
+            // 0.13.0: the carving test round (suite/heddle/docs/testing.md): its handler, commands and watchers
             final dev.acemagex.heddle.scene.TestCarve carve = new dev.acemagex.heddle.scene.TestCarve();
             picks.register(dev.acemagex.heddle.scene.TestCarve.SCENE, carve);
             // 0.16.0: the faces pick's server-side test handler, for H26 (B-187)

@@ -57,7 +57,7 @@ public final class ClientConfig {
                 "own: drawn at once, before them. Use it only if cues vanish under water or behind stained glass with a shader pack on;",
                 "chests, other block entities and mobs then draw over a cue, even from behind the cued block.")
                 // a null-safe check, never defineInList with List.of: NeoForge asks a missing key's validator about null,
-                // and List.of(...).contains(null) throws (Qualia 0.6.0's first-launch crash; suite-qualia.md's rule)
+                // and List.of(...).contains(null) throws (Qualia 0.6.0's first-launch crash; suite/qualia/docs/architecture.md)
                 .define("cue_draw", CUE_DRAW_DEFAULT, ClientConfig::isCueDrawWord);
         // 0.12.0 (B-171): the fallback for a shader pack that hides or garbles lines drawn through blocks
         OUTLINE_THROUGH = b.comment("Whether outlines a mod asks to be seen through everything (a stint's flashed block) are drawn through blocks.",

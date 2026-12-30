@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CellReplay {
 
-    /** The slack a chip's face may lie past the reach, as a pick's sample may (scenes.md: "within your reach plus 1 block"). */
+    /** The slack a chip's face may lie past the reach, as a pick's sample may (suite/heddle/docs/scenes-picking-and-effects.md: "within your reach plus 1 block"). */
     public static final double SLACK = 1.0;
 
     private CellReplay() {

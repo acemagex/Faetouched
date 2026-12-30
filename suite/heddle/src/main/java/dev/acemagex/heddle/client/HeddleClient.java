@@ -204,7 +204,7 @@ public final class HeddleClient {
             NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle test draw", () -> test.register(e.getDispatcher())));
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("/heddle test draw's tick", test::tick));
             testDraw = test;
-            // 0.13.0: the carving test round's client half (testing.md, the carving section); its frame hook runs after the picker's
+            // 0.13.0: the carving test round's client half (suite/heddle/docs/testing.md); its frame hook runs after the picker's
             final TestCarveClient carve = new TestCarveClient(scenes, picker);
             scenes.register(dev.acemagex.heddle.scene.TestCarve.SCENE, carve.listener());
             NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, e -> guard("the carving test's frame", () -> carve.frame(e)));
