@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { STEPS, UNDO_STEPS, blockers, compare, compareContent, count, extras, fits, folders, lookAgain, parseArgs, roboFailed, settings, standing, strays, table, who } = require('./move-prism.js');
@@ -11,7 +11,7 @@ const { STEPS, UNDO_STEPS, blockers, compare, compareContent, count, extras, fit
 if (process.platform !== 'win32') { console.log('test-move-prism: skipped, the script is for Windows'); process.exit(0); }
 
 const SCRIPT = path.join(__dirname, 'move-prism.js');
-const TMP = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'move-prism-'));
+const TMP = tempDir('move-prism-');
 const NAME = `MOVE_PRISM_TEST_${process.pid}`;
 const slash = (p) => p.split('\\').join('/');
 const LONG = path.join('assets', 'a'.repeat(120), 'b'.repeat(120), 'c'.repeat(60) + '.txt');

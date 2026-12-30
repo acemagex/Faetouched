@@ -2,7 +2,7 @@
 // there is one. Run with: node tools/test-jar.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const zlib = require('zlib');
 const { findJar, grepExit, modsFolder, readEntries, readEntry, searchRegex, searchZip } = require('./jar');
@@ -205,7 +205,7 @@ test('something that is not a zip is refused', () => {
   assert.throws(() => readEntries(Buffer.alloc(40)), /not a zip/);
 });
 
-const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'jar-test-'));
+const folder = tempDir('jar-test-');
 for (const f of ['twilightforest-1.0.jar', 'dttwilightforest-2.0.jar', 'c2me-a-1.jar', 'c2me-b-1.jar', 'off-1.0.jar.disabled', 'createaddon-1.jar', 'create-6.jar']) {
   fs.writeFileSync(path.join(folder, f), '');
 }
@@ -232,7 +232,7 @@ fs.rmSync(folder, { recursive: true });
 // A task worktree has no jars (they aren't in git): jar.js reads the main
 // folder's, found through git's common directory (B-056).
 test('a task worktree finds the main folder\'s mods; a checkout with jars keeps its own', () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'jar-wt-'));
+  const base = tempDir('jar-wt-');
   try {
     const main = path.join(base, 'main');
     fs.mkdirSync(path.join(main, 'minecraft', 'mods'), { recursive: true });

@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict')
 const { spawnSync } = require('node:child_process')
 const fs = require('node:fs')
-const os = require('node:os')
+const { tempDir } = require('./temp.js')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const tool = require('./pillar-check.js')
@@ -180,7 +180,7 @@ async function main() {
   })
 
   test('command line: a bad config or a stray argument exits 2 before anything is loaded', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pillar-check-test-'))
+    const dir = tempDir('pillar-check-test-')
     try {
       const bad = path.join(dir, 'bad.json')
       fs.writeFileSync(bad, JSON.stringify({ hand_types: [] }))

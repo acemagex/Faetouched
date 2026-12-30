@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Tests for tools/agy-live.js and the printing in tools/agy-watch.js (B-113):
 //   node tools/test-agy-live.js
-// Every test works in a fresh folder under the OS temp folder, which it leaves there; nothing
+// Every test works in a fresh folder in local/temp, removed at the end; nothing
 // under ~/.gemini or the project's .claude/ is read or written.
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('./temp.js');
 const path = require('path');
 const live = require('./agy-live.js');
 const watch = require('./agy-watch.js');
@@ -22,7 +22,7 @@ function test(name, fn) {
   } catch (err) { fail(err); }
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'agy-live-test-'));
+const scratch = () => tempDirTillExit('agy-live-test-');
 const BACKSLASH = String.fromCharCode(92);
 
 // A transcript as the CLI writes it: one JSON line per step.

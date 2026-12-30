@@ -5,7 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -19,7 +19,7 @@ const test = (name, fn) => {
   passed++;
 };
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'main-guard-test-'));
+const scratch = tempDir('main-guard-test-');
 // Neither this session's Claude variables nor a git variable of a hook that runs this test may leak in.
 const base = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|GIT_)/.test(k)));
 Object.assign(base, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(scratch, 'no-config'), GIT_EDITOR: 'true' });

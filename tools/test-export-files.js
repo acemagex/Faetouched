@@ -4,11 +4,11 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { exportFiles } = require('./export-files');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'export-files-test-'));
+const dir = tempDir('export-files-test-');
 let n = 0;
 function test(name, fn) { fn(); n++; console.log('ok ' + n + ' - ' + name); }
 const write = (rel, data) => { fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fs.writeFileSync(path.join(dir, rel), JSON.stringify(data)); };

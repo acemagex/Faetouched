@@ -104,6 +104,7 @@
 'use strict';
 const fs = require('fs');
 const os = require('os');
+const { tempDir, tempRoot } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const jar = require('./jar.js');
@@ -431,7 +432,7 @@ function readProps(file) {
 
 // The tree hash of suite/ without suite/spike/: of the working files (ref null) or of a commit.
 function sourceTree(root = ROOT, ref = null) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-stamp-'));
+  const dir = tempDir('suite-stamp-');
   const env = { ...process.env, GIT_INDEX_FILE: path.join(dir, 'index') };
   const run = (args) => spawnSync('git', args, { cwd: root, env, encoding: 'utf8' });
   try {
@@ -1428,7 +1429,7 @@ const BESIDE_SUITE = ['prototypes/gases/traces/data', 'minecraft/kubejs/data'];
 // BESIDE_SUITE next to dir. A folder missing there is left out: the test that reads it then fails or is skipped, and says so.
 function copySuite(suiteDir, dir) {
   const beside = path.resolve(dir, '..');
-  if (beside === path.resolve(os.tmpdir())) throw new Error(`copySuite: ${dir} needs a folder of its own around it, because ${BESIDE_SUITE.join(', ')} goes next to it`);
+  if ([tempRoot(), path.resolve(os.tmpdir())].includes(beside)) throw new Error(`copySuite: ${dir} needs a folder of its own around it, because ${BESIDE_SUITE.join(', ')} goes next to it`);
   const skip = new Set(['build', '.gradle', 'run']);
   const spike = path.join(suiteDir, 'spike');
   // Build output sits at the suite's top or a mod's top (suite/build, suite/<mod>/run): skipped only there, so a Java
@@ -1489,10 +1490,10 @@ function makeMutantCopy(suiteDir, dir) {
 }
 
 function mutants(opts) {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-'));
+  const base = tempDir('suite-mutants-');
   const dir = path.join(base, 'suite');
   // The test-world tests rule 8 reads, with the stand-in's own (B-179): a copy, so the pack's folder is never written.
-  const testsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-mutants-tests-'));
+  const testsDir = tempDir('suite-mutants-tests-');
   try {
     fs.cpSync(TEST_WORLD_TESTS, testsDir, { recursive: true });
     fs.writeFileSync(path.join(testsDir, 'zz1_stintuser.js'), STINTUSER_TEST);

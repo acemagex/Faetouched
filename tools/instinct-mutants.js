@@ -12,6 +12,7 @@
 // It waits for a build slot, as a build does: it takes three processors for minutes.
 
 const fs = require('fs');
+const { tempDir } = require('./temp.js');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -1073,7 +1074,7 @@ async function main() {
   const plain = (f) => /[\\/]instinct[\\/](core|tool|way)[\\/]/.test(f);
   const cp = (...p) => p.join(path.delimiter);
   const jars = junitJars();
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'instinct-mutants-'));
+  const base = tempDir('instinct-mutants-');
   const argFile = (name, list) => {
     const f = path.join(base, name);
     fs.writeFileSync(f, list.map((x) => `"${x.split(path.sep).join('/')}"`).join('\n'));

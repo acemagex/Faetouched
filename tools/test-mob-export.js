@@ -6,7 +6,7 @@
 // converted, and compared bone by bone with the walk it was made from. The last test builds the Leshy from its real one.
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const mobx = require('./mob-export.js');
 const paces = require('./mob-paces.js');
@@ -25,7 +25,7 @@ let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log(`  PASS: ${name}`); } catch (e) { console.error(`  FAIL: ${name}\n${e.stack}`); process.exitCode = 1; }
 }
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mob-export-test-'));
+const tmp = tempDir('mob-export-test-');
 
 // ---- a made-up Cascadeur export ----
 
