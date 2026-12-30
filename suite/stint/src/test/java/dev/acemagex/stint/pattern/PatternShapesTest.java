@@ -18,7 +18,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** B-197 (docs/api-sketch-patterns.md, sections 3 and 4.2): the editor's shapes, and where a ray through the log lands. */
+/** B-197 (docs/pattern-editor.md): the editor's shapes, and where a ray through the log lands. */
 class PatternShapesTest {
 
     private static final Size LOG = Size.LOG;

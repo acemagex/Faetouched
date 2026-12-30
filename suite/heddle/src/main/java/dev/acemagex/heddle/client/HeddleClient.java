@@ -49,7 +49,7 @@ public final class HeddleClient {
         uses = useReports;
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> guard("the use key (mouse)", () -> useReports.onMouse(e)));
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> guard("the use key (keyboard)", () -> useReports.onKey(e)));
-        // 0.7.0: timed input's client half (api-sketch-0.7.md, section 7)
+        // 0.7.0: timed input's client half (suite/heddle/docs/timed-input.md)
         final TimedClient timed = new TimedClient();
         final HudLayer hud = new HudLayer();
         TimedClientBridge.set(p -> guard("a timed input message", () -> timed.receive(p)));
@@ -75,13 +75,13 @@ public final class HeddleClient {
         // RegisterHeddleClientEvent, to each mod with its container active, during client setup
         modBus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(() -> guard("RegisterHeddleClientEvent",
                 () -> ModLoader.postEventWrapContainerInModOrder(new RegisterHeddleClientEvent(new Registrar(useReports, timed, hud, () -> sceneParts.scenes()))))));
-        // 0.7.0: the HUD row, one GUI layer above the crosshair (api-sketch-0.7.md, section 8; G9)
+        // 0.7.0: the HUD row, one GUI layer above the crosshair (suite/heddle/docs/client-cues-and-hud.md)
         modBus.addListener(RegisterGuiLayersEvent.class, e -> guard("the HUD layer", () -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath("heddle", "pieces"), hud)));
         final CueService cues = new CueService();
         final OutlineService outlines = new OutlineService();
         final PlayerDataListeners playerData = new PlayerDataListeners();
         playerData.install();
-        // 0.10.0: scenes, picking and the effect slot (api-sketch-0.10.md, sections 6 to 9)
+        // 0.10.0: scenes, picking and the effect slot (suite/heddle/docs/scenes-picking-and-effects.md)
         final ClientEntities entities = new ClientEntities();
         final SceneService scenes = new SceneService();
         final Picker picker = new Picker(scenes, entities, timed);
@@ -90,7 +90,7 @@ public final class HeddleClient {
         final EffectPlayer effects = new EffectPlayer(entities, hooks);
         sceneParts = new SceneParts(scenes, picker, hooks, effects);
         useReports.holdBackWhile(picker::takesUse);
-        // 0.11.0: a client's input claim reads the local player's crosshair and the picker's hover (api-sketch-0.11.md, 2.1)
+        // 0.11.0: a client's input claim reads the local player's crosshair and the picker's hover (suite/heddle/docs/claims.md)
         dev.acemagex.heddle.claim.ClaimClientBridge.set(p -> {
             final net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             return p == mc.player ? java.util.Optional.ofNullable(mc.hitResult) : java.util.Optional.empty();
@@ -117,7 +117,7 @@ public final class HeddleClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ScreenEvent.Opening.class, e -> guard("a screen over a pick", () -> {
             if (e.getNewScreen() != null) picker.onScreen();
         }));
-        // 0.11.0: effect runs count down and replay each tick; a beam is aimed each frame (api-sketch-0.11.md, 4.4)
+        // 0.11.0: effect runs count down and replay each tick; a beam is aimed each frame (suite/heddle/docs/scenes-picking-and-effects.md)
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("an effect run's tick", effects::tick));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> guard("an effect run's frame", effects::frame));
         modBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener(effects));
@@ -149,7 +149,7 @@ public final class HeddleClient {
         // 0.9.0 (H4): /heddle describe, the described lines of the held stack
         final DescribeCommand describe = new DescribeCommand();
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle describe", () -> describe.register(e.getDispatcher())));
-        // 0.13.0: /heddle look, the carving settings set from the game (api-sketch-0.13.md, 10.1)
+        // 0.13.0: /heddle look, the carving settings set from the game (suite/heddle/docs/commands.md)
         final LookCommand look = new LookCommand();
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle look", () -> look.register(e.getDispatcher())));
         // 0.26.0: /heddle effects, the tools of whoever makes them
@@ -161,7 +161,7 @@ public final class HeddleClient {
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> guard("/heddle effects", () -> effectsCommand.register(e.getDispatcher())));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, cues::render);
         // 0.13.0: one pass for every see-through drawing, in a fixed order: face outlines, block outlines
-        // (0.12.0's, which listened itself), chip outlines, x-ray guides (api-sketch-0.13.md, section 6; 0.18.2)
+        // (0.12.0's, which listened itself), chip outlines, x-ray guides (suite/heddle/docs/client-outlines.md; 0.18.2)
         final GuideDraw guides = new GuideDraw();
         draw.guides = guides;   // 0.16.1: the depth copy is taken in the scene pass, before the bodies
         draw.outlines = outlines;   // 0.18.2: the face outlines' own copy too, and what is cut out of them

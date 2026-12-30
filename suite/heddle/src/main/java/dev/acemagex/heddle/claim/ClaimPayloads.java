@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The input claim's two messages to a client (api-sketch-0.11.md, section 2.2): {@code heddle:input_claims} (a
+ * The input claim's two messages to a client (suite/heddle/docs/claims.md): {@code heddle:input_claims} (a
  * dimension's placed claims, the whole set or changes by id) and {@code heddle:input_kinds} (every owner's kind claim,
  * always whole). Internal.
  */

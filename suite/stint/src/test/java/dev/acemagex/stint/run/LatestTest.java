@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.9.0: a live session's views kept to a rate (docs/api-sketch-live-sessions.md, 3.4). */
+/** Stint 0.9.0: a live session's views kept to a rate (docs/architecture.md). */
 class LatestTest {
 
     @Test

@@ -14,7 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
-/** The memory step's rules and spike accuracy (docs/api-sketch-0.3.md, sections 4 and 5), with no game. */
+/** The memory step's rules and spike accuracy (docs/data-formats-veins-core.md), with no game. */
 class RecallRulesTest {
 
     @Test

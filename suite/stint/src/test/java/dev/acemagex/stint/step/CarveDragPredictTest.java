@@ -8,7 +8,7 @@ import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.7.0 (docs/api-sketch-0.7.md, 3.4; the analyst's check, finding 5): while this client's chips wait for the server, a
+ * 0.7.0 (docs/carving-and-tracing.md; the analyst's check, finding 5): while this client's chips wait for the server, a
  * frame with nothing under the crosshair keeps the pair remembered, so the face a chip uncovered is not taken for a new
  * one when the server's word lands. Not predicting, it forgets.
  */

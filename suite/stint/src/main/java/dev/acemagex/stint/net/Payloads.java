@@ -15,7 +15,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Stint's payloads (docs/api-sketch-0.1.md, section 8), network version {@link #VERSION}: a change to any of them moves
+ * Stint's payloads (docs/architecture.md), network version {@link #VERSION}: a change to any of them moves
  * it, and NeoForge then refuses a client of another version at login, as {@code stint:format} exists to make sure.
  */
 public final class Payloads {

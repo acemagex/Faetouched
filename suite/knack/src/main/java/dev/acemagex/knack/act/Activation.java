@@ -45,8 +45,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import org.slf4j.Logger;
 
 /**
- * Activation from the unused right-click, the per-block cost and the break-speed composition (api-sketch-0.1.md,
- * section 6). Server side, but for {@link #compose}, which the client entry also calls for the local player.
+ * Activation from the unused right-click, the per-block cost and the break-speed composition (suite/knack/docs/behaviours.md).
+ * Server side, but for {@link #compose}, which the client entry also calls for the local player.
  */
 public final class Activation {
 

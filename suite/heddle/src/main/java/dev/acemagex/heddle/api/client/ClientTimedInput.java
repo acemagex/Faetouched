@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * What the client knows of a timed input of its player. Implemented by Heddle only. Client thread.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 7).
+ * <p>Since 0.7.0 (suite/heddle/docs/timed-input.md).
  */
 public interface ClientTimedInput {
 

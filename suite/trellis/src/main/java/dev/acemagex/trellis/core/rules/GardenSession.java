@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /**
  * One garden session: the board and everything on it, run by its host (the contract's "The boundary, as an interface";
- * suite/trellis/docs/api-sketch-0.1.md, sections 5, 7 and 8). Plain Java. Time is counted in ticks of the simulation
+ * suite/trellis/docs/gameplay.md). Plain Java. Time is counted in ticks of the simulation
  * (20 a second); the data's seconds are turned into ticks where they are read. Not thread-safe: one thread drives it.
  */
 public final class GardenSession {

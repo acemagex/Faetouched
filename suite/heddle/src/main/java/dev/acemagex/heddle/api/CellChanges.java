@@ -11,7 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * What one change did to a {@link CellGrid}: the grid's identity, the cells removed and the cells added, each in the
- * order they changed, taking the grid from version {@code from} to {@code to} (api-sketch-0.13.md, section 2). A change
+ * order they changed, taking the grid from version {@code from} to {@code to} (suite/heddle/docs/scenes-cell-bodies.md). A change
  * that did anything has {@code to == from + 1}; an empty one ({@link #none}) has {@code to == from} and is never worth
  * sending. At most {@link #MAX_CELLS} cells in both lists together, refused when made, read or written; the lists are
  * kept as unmodifiable copies.

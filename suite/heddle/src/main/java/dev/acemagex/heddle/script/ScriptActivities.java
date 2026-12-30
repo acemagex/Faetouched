@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * {@code Heddle.activities} in server scripts (0.7.0; api-sketch-0.7.md, section 11): read only. A kind of activity is
+ * {@code Heddle.activities} in server scripts (0.7.0; suite/heddle/docs/scripts-services.md): read only. A kind of activity is
  * startup Java with a listener, so a script reads what runs and the player's clock, and begins nothing. Server thread.
  */
 public final class ScriptActivities {

@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * One click's cut going dark outward from the place clicked, a chunk at a time (0.13.0, B-223,
- * docs/api-sketch-0.13.md, section 1; the author: "the affected area should spread out from where you click in chunks,
+ * docs/data-formats-veins-order.md; the author: "the affected area should spread out from where you click in chunks,
  * with a small particle effect and tink sound on each chunk as it propogates"). Pure. The cut counts at the click; this
  * is how it is shown, worked out from the game's time alone, so every client sees the same of it whenever it comes.
  *

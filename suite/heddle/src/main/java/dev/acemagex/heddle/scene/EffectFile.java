@@ -10,7 +10,7 @@ import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * An effect file (H7; api-sketch-0.10.md, section 9): {@code assets/<ns>/heddle_effects/<path>.json} names effect
+ * An effect file (H7; suite/heddle/docs/scenes-picking-and-effects.md): {@code assets/<ns>/heddle_effects/<path>.json} names effect
  * {@code <ns>:<path>}: an optional Photon effect file's ID, and 1 to 8 particle bursts, each a vanilla particle's options
  * (kept as JSON here and read by vanilla's {@code ParticleTypes.CODEC} on the client when first played, since they reach
  * the game's registries), a count (1 to 64), a spread (0 to 4 blocks), a speed (0 to 4), and whether a dust takes the

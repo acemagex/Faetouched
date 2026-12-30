@@ -12,7 +12,7 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** 0.7.0 (docs/api-sketch-0.7.md, section 4): the sequence key {@code remains} read and refused at load, the same way ReadersTest reads sequences. */
+/** 0.7.0 (docs/data-formats-carving-and-patterns.md): the sequence key {@code remains} read and refused at load, the same way ReadersTest reads sequences. */
 class RemainsReadTest {
 
     private static final ResourceLocation T = ResourceLocation.parse("mypack:vein");

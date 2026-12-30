@@ -56,7 +56,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.slf4j.Logger;
 
 /**
- * Stint 0.7.0's server rows (docs/api-sketch-0.7.md, 9.2), under {@code -Dstint.test=true}: {@code /stint test row
+ * Stint 0.7.0's server rows (docs/testing.md), under {@code -Dstint.test=true}: {@code /stint test row
  * <name>}. Each builds its own place on a stone floor at y 110 near the world's spawn (spawn chunks tick, so entities
  * fall), works it with a stand-in through the paths a player's picks take ({@code CarvePicks}, {@code TracePicks}, the
  * engine's touch and act), and logs {@code [stint-test] <name> ok} or {@code [stint-test] <name> FAIL <why>}; the

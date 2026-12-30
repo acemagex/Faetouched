@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The recolour cache's bookkeeping (api-sketch-0.6.md section 18 e), pure and generic over a key and a texture handle,
+ * The recolour cache's bookkeeping (suite/qualia/docs/look-tints.md), pure and generic over a key and a texture handle,
  * so plain JUnit checks it with fake handles; the client's {@code RecolourTextures} gives it the maker (read, recolour,
  * register) and the release (the texture manager's). Render thread only, so not synchronised. Internal.
  *

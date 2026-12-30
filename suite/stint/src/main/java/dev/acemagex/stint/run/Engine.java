@@ -86,7 +86,7 @@ import org.slf4j.Logger;
 
 /**
  * Stint's engine: begins stints, runs their steps, resolves, completes and fails them, and keeps deadlines on the world's
- * game time (docs/api-sketch-0.1.md, sections 9 and 10). Server thread only. One per running server; made at server
+ * game time (docs/architecture.md). Server thread only. One per running server; made at server
  * start, dropped at its stop.
  */
 public final class Engine implements Stints, StintRecords {
@@ -903,7 +903,7 @@ public final class Engine implements Stints, StintRecords {
         file().setDirty();
     }
 
-    // ---- 0.8.0: the sequence's clock (docs/api-sketch-0.8.md, section 7) ---------------------------------------------
+    // ---- 0.8.0: the sequence's clock (docs/data-formats-veins-order.md) ---------------------------------------------
 
     /** The step a {@link Due} names when it is the sequence's clock that is due, not a step's deadline. */
     private static final String CLOCK = "";
@@ -2162,7 +2162,7 @@ public final class Engine implements Stints, StintRecords {
     }
 
     /**
-     * 0.7.0 (docs/api-sketch-0.7.md, section 4): a failed stint's remains. The sequence's stacks, after its outcomes ran
+     * 0.7.0 (docs/data-formats-carving-and-patterns.md): a failed stint's remains. The sequence's stacks, after its outcomes ran
      * over them, go to the player whose act failed it (what does not fit at their feet) or, with no player, are dropped
      * at the target; then the target is consumed when the sequence says so (members destroyed with no drops, an entity
      * discarded; never a zone, refused at load).

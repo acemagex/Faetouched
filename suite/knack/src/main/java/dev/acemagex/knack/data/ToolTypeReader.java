@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Reads one tool type file into a {@link ToolType}, or refuses it with a message naming the tool type
- * (api-sketch-0.1.md, section 4.2). A knack a slot names that has no file, or that cannot sit in a passive slot, is left
+ * (suite/knack/docs/knack-files.md). A knack a slot names that has no file, or that cannot sit in a passive slot, is left
  * out of the slot with a warning; the file is kept.
  */
 public final class ToolTypeReader {

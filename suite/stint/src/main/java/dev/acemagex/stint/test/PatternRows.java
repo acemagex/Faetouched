@@ -49,7 +49,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.slf4j.Logger;
 
 /**
- * The pattern editor's server rows (docs/api-sketch-patterns.md, section 8), run and logged as {@link CarveRows}' are. A
+ * The pattern editor's server rows (docs/testing.md), run and logged as {@link CarveRows}' are. A
  * stand-in of the owner's level edits through the server's own payload handlers; saves, loads and removals go through the
  * commands. Patterns are saved as {@code stint_test:...} in the folder the config names. Internal: test only.
  */

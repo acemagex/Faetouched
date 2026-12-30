@@ -21,7 +21,7 @@ public final class Definitions {
     private volatile KnackSet server = KnackSet.EMPTY;
     private volatile KnackSet client = KnackSet.EMPTY;
     /** The server's set before the last load, kept until the reload's OnDatapackSyncEvent (where Heddle ends runs), so a
-     *  run whose file was removed still ends through its behaviour (api-sketch-0.1.md, section 6, the /reload row). */
+     *  run whose file was removed still ends through its behaviour (suite/knack/docs/behaviours.md, the /reload row). */
     private volatile KnackSet previousServer;
 
     public KnackSet get(final LogicalSide side) {

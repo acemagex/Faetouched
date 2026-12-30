@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * <pre>{@code BreakRequest.of(cause).maxHardness(5)            // a strike: the right tool, in reach, nothing harder than 5
  * BreakRequest.of(cause).anyDistance().collectDrops()  // a harvest: far blocks too, the drops to the caller}</pre>
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 3).
+ * <p>Since 0.7.0 (suite/heddle/docs/actions-and-guards.md).
  */
 public final class BreakRequest {
 

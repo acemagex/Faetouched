@@ -4,7 +4,7 @@ import java.util.Locale;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * What a recoloured texture is made from (api-sketch-0.6.md section 18 e, api-sketch-0.7.md section 4): the source
+ * What a recoloured texture is made from (suite/qualia/docs/look-tints.md): the source
  * texture, a texture mode with its argument or none, and a multiply colour or none. Its location is named by the key, so
  * a texture dropped and made again gets the same location, and the render types the game remembers by location for the
  * rest of its run grow only with the distinct keys. Internal.

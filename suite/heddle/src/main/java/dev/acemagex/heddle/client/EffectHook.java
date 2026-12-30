@@ -8,7 +8,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * What Heddle's Photon hook does (api-sketch-0.10.md, section 9): play a Photon effect file at a block, offset from the
+ * What Heddle's Photon hook does (suite/heddle/docs/scenes-picking-and-effects.md): play a Photon effect file at a block, offset from the
  * block's centre, turned and scaled; or on an entity, offset from its eye. Implemented only by
  * {@code dev.acemagex.heddle.compat.photon.client.PhotonEffects}, loaded when Photon is present. Internal.
  */
@@ -23,7 +23,7 @@ public interface EffectHook {
     /** Plays on an entity, offset from its eye position; false when it could not. */
     boolean playOn(ClientLevel level, Entity entity, Vec3 offsetFromEye, Quaternionf rotation, float scale, ResourceLocation fx);
 
-    // ---------- 0.11.0 (api-sketch-0.11.md, section 4.4): all unseen, behind the client switches ----------
+    // ---------- 0.11.0 (suite/heddle/docs/scenes-picking-and-effects.md): all unseen, behind the client switches ----------
 
     /**
      * Starts at a block as {@link #playAt} does and answers a handle to stop it (null when it could not); with {@code argb}

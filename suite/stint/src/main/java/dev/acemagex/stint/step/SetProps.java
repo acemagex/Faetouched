@@ -36,7 +36,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:set_props} (docs/api-sketch-0.2.md, section 4.1): the player sets a number of props (the tier-2 vein's
+ * {@code stint:set_props} (docs/data-formats-veins-core.md): the player sets a number of props (the tier-2 vein's
  * spikes) on the target's exposed faces, one per click, at a snapped cell, each refused with a reason where the face is
  * buried, a prop is too close, or the web could not join it. Its inputs are drawn by Stint before it begins, so a player
  * without them is refused then; {@link #ready} refuses a vein too buried to take them before anything is drawn. The

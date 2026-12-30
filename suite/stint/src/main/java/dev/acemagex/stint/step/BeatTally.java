@@ -1,7 +1,7 @@
 package dev.acemagex.stint.step;
 
 /**
- * The beat's tally (docs/api-sketch-0.2.md, section 4.2), pure: one byte per beat, numbered as Heddle numbers a run's
+ * The beat's tally (docs/data-formats-veins-core.md), pure: one byte per beat, numbered as Heddle numbers a run's
  * beats from 0 across pauses and restarts ({@code BeatLedger}). A beat is recorded once; the score is the share hit
  * (the author's B3), every beat not hit counting as missed.
  */

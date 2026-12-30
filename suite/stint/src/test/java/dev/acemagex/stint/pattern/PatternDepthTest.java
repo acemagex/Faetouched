@@ -12,7 +12,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** B-216 (docs/api-sketch-patterns.md, 4.7): the box, the patch of a face that is pushed or pulled, and how deep either goes. */
+/** B-216 (docs/pattern-editor.md): the box, the patch of a face that is pushed or pulled, and how deep either goes. */
 class PatternDepthTest {
 
     private static final Size LOG = Size.LOG;

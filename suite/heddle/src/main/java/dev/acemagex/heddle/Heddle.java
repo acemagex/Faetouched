@@ -92,14 +92,14 @@ public final class Heddle {
     /**
      * The version every Heddle payload registers under: "5" since 0.11.0, whose {@code Anchor} can carry a free point (type
      * byte 3) inside any payload, Heddle's or a mod's own, which a 0.10.0 peer cannot read, so a 0.10.0 peer is turned away
-     * at login, before anything is sent; every 0.10.0 payload keeps its layout (api-sketch-0.11.md, section 9). "4" from
-     * 0.10.0, which added {@code heddle:pick},
-     * {@code heddle:effect} and {@code heddle:test_scene} (api-sketch-0.10.md, section 4); "3" from 0.9.0, when the unused right-click's notes became one
-     * {@code long} each in the same payload {@code heddle:unused_use}; "2" from 0.7.0. A 0.6 side already fails a 0.7 one at login on
-     * the payloads it lacks (NeoForge's NetworkComponentNegotiator refuses missing required channels before it compares
+     * at login, before anything is sent; every 0.10.0 payload keeps its layout (knowledge/archive/suite-api-sketches/heddle/api-sketch-0.11.md,
+     * section 9). "4" from 0.10.0, which added {@code heddle:pick},
+     * {@code heddle:effect} and {@code heddle:test_scene} (suite/heddle/docs/scenes-picking-and-effects.md); "3" from 0.9.0, when the unused
+     * right-click's notes became one {@code long} each in the same payload {@code heddle:unused_use}; "2" from 0.7.0. A 0.6 side already fails a 0.7
+     * one at login on the payloads it lacks (NeoForge's NetworkComponentNegotiator refuses missing required channels before it compares
      * versions); the bump marks the change for later versions that keep the same payload IDs but change what they carry.
      */
-    // "6" from 0.13.0: a scene's drawings and pick shapes gained cases, and a pick sample its chips (api-sketch-0.13.md)
+    // "6" from 0.13.0: a scene's drawings and pick shapes gained cases, and a pick sample its chips (suite/heddle/docs/scenes-cell-bodies.md)
     // "7" from 0.16.0: a scene's pick shapes gained a case, a set of block faces (type byte 3, B-187); a pick report is unchanged
     // "8" from 0.19.0: a decal, a ribbon and a mark each end with their blend (B-219)
     // "9" from 0.20.0: a mark ends with its grain (B-223)
@@ -113,19 +113,19 @@ public final class Heddle {
     private final MediumService medium = new MediumService();
     private final ToolRulesImpl tools = new ToolRulesImpl();
     private final PlayerActionsImpl actions = new PlayerActionsImpl(tools);
-    /** 0.9.0 (H1): kinds of target (api-sketch-0.9.md, section 3). */
+    /** 0.9.0 (H1): kinds of target (suite/heddle/docs/targets.md). */
     private final dev.acemagex.heddle.target.TargetsImpl targets = new dev.acemagex.heddle.target.TargetsImpl();
-    /** 0.9.0 (H4): a describer per data component type (api-sketch-0.9.md, section 8). */
+    /** 0.9.0 (H4): a describer per data component type (suite/heddle/docs/describers.md). */
     private final dev.acemagex.heddle.describe.DescribersImpl describers = new dev.acemagex.heddle.describe.DescribersImpl();
     /** 0.9.0 (H2, the author's rule of 2026-12-11): watching a held zone, noticing a change rather than refusing it. */
     private final dev.acemagex.heddle.zone.ZoneWatchesImpl zoneWatches = new dev.acemagex.heddle.zone.ZoneWatchesImpl();
-    /** 0.10.0 (H5): what picks in a mod's scenes mean, and the server's checks on them (api-sketch-0.10.md, section 4). */
+    /** 0.10.0 (H5): what picks in a mod's scenes mean, and the server's checks on them (suite/heddle/docs/scenes-picking-and-effects.md). */
     private final dev.acemagex.heddle.scene.PickService picks = new dev.acemagex.heddle.scene.PickService();
     /** 0.10.0 (H7): the effect slot's sending. */
     private final dev.acemagex.heddle.scene.EffectService effects = new dev.acemagex.heddle.scene.EffectService();
-    /** 0.11.0: claims on places for a player's input, both sides (api-sketch-0.11.md, section 2). */
+    /** 0.11.0: claims on places for a player's input, both sides (suite/heddle/docs/claims.md). */
     private final dev.acemagex.heddle.claim.InputClaimsImpl inputClaims = new dev.acemagex.heddle.claim.InputClaimsImpl();
-    /** 0.11.0: what a living entity wears, with the Curios hook when Curios is present (api-sketch-0.11.md, section 5). */
+    /** 0.11.0: what a living entity wears, with the Curios hook when Curios is present (suite/heddle/docs/zone-watches-and-input.md). */
     private final dev.acemagex.heddle.worn.WornService worn = dev.acemagex.heddle.worn.WornService.load(net.neoforged.fml.ModList.get()::isLoaded);
     /** 0.22.0: places kept loaded while something runs in them, within the server's caps (suite/heddle/docs/chunk-holds.md). */
     private final dev.acemagex.heddle.hold.ChunkHoldsImpl chunkHolds = new dev.acemagex.heddle.hold.ChunkHoldsImpl(ServerConfig::holdsPerPlayer, ServerConfig::holdsPerServer,
@@ -149,7 +149,7 @@ public final class Heddle {
 
     public Heddle(final IEventBus modBus, final ModContainer container) {
         Builtins.register(lookup);
-        // 0.7.0: a tool's rules, asked of the stack (api-sketch-0.7.md, section 4)
+        // 0.7.0: a tool's rules, asked of the stack (suite/heddle/docs/actions-and-guards.md)
         lookup.registerJava(RuleKind.CONDITION, Builtins.id("tool_can"), tools.toolCan());
         // 0.5.0: the bridge to vanilla's predicates and loot tables (the only vanilla registry entries Heddle makes)
         PredicateRules.register(lookup);
@@ -159,7 +159,7 @@ public final class Heddle {
         HeddleApi.install(new Services());
         // a PlayerData for the test world's H17 (Heddle.playerData from a script), only with the test switch on (-Dheddle.test=true or /heddle test on)
         if (ServerConfig.testRun()) dev.acemagex.heddle.script.TestPlayerData.register(attachments);
-        // 0.13.0: the walkable carved test block, only with the test switch on (-Dheddle.test=true or /heddle test on) (api-sketch-0.13.md, 10.3)
+        // 0.13.0: the walkable carved test block, only with the test switch on (-Dheddle.test=true or /heddle test on) (suite/heddle/docs/testing.md)
         if (ServerConfig.testRun()) dev.acemagex.heddle.scene.TestWorkpiece.register(modBus);
         attachments.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC, ServerConfig.FILE);
@@ -183,9 +183,9 @@ public final class Heddle {
             timed.onServerStopped();
             activities.onServerStopped();
         });
-        // 0.7.0: a collecting break takes its drops after every loot-changing mod has spoken (api-sketch-0.7.md, section 3)
+        // 0.7.0: a collecting break takes its drops after every loot-changing mod has spoken (suite/heddle/docs/actions-and-guards.md)
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BlockDropsEvent.class, actions::onDrops);
-        // 0.9.0 (H2): the touch guards asked from the game's own events (api-sketch-0.9.md, section 7)
+        // 0.9.0 (H2): the touch guards asked from the game's own events (suite/heddle/docs/actions-and-guards.md)
         final dev.acemagex.heddle.action.GameGuards gameGuards = new dev.acemagex.heddle.action.GameGuards(actions);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class, gameGuards::onBreak);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate.class, gameGuards::onDetonate);
@@ -210,7 +210,7 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> commands.register(e.getDispatcher(), e.getBuildContext()));
         // 0.14.0: /heddle test on|off, the test switch for the next launch (B-183), registered always, permission level 4
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> TestSwitchCommand.register(e.getDispatcher()));
-        // 0.7.0: the unused right-click (api-sketch-0.7.md, section 6): its switches reach every client through a channel
+        // 0.7.0: the unused right-click (suite/heddle/docs/zone-watches-and-input.md): its switches reach every client through a channel
         useService.setChannel(sync.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "input"), InputSettings.STREAM_CODEC, server -> ServerConfig.inputSettings()));
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> e.registrar(NETWORK_VERSION).playToServer(UnusedUsePayload.TYPE, UnusedUsePayload.STREAM_CODEC, useService::onPayload));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> useService.forget(e.getEntity().getUUID()));
@@ -287,7 +287,7 @@ public final class Heddle {
                 RuleKind.QUANTITY.word, lookup.ids(RuleKind.OUTCOME).size(), mergers.count(), sync.channelIds().size());
     }
 
-    /** The game's events the arbiter answers (api-sketch-0.7.md, section 5, "Life events and time"). */
+    /** The game's events the arbiter answers (suite/heddle/docs/activities.md). */
     private void listenForActivities() {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer p) activities.onLogin(p);
@@ -320,7 +320,7 @@ public final class Heddle {
         });
     }
 
-    /** Timed input's payloads and the game's events it answers (api-sketch-0.7.md, section 7). */
+    /** Timed input's payloads and the game's events it answers (suite/heddle/docs/timed-input.md). */
     private void listenForTimedInput(final IEventBus modBus) {
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> {
             final var r = e.registrar(NETWORK_VERSION);
@@ -364,7 +364,7 @@ public final class Heddle {
     }
 
     /**
-     * 0.11.0's input claims (api-sketch-0.11.md, section 2): their two messages to a client, the end-of-tick sending, and
+     * 0.11.0's input claims (suite/heddle/docs/claims.md): their two messages to a client, the end-of-tick sending, and
      * the whole set on login, dimension change and respawn; cleared on level unload and server stop.
      */
     private void listenForClaims(final IEventBus modBus) {
@@ -420,7 +420,7 @@ public final class Heddle {
     }
 
     /**
-     * 0.10.0's payloads (api-sketch-0.10.md, section 4): a pick to the server, an effect and the test scene to a client;
+     * 0.10.0's payloads (suite/heddle/docs/scenes-picking-and-effects.md): a pick to the server, an effect and the test scene to a client;
      * 0.11.0 adds effect runs and their stops, and the server's live runs.
      */
     private void listenForScenes(final IEventBus modBus) {
@@ -445,7 +445,7 @@ public final class Heddle {
                 final dev.acemagex.heddle.scene.TestCarve carve = dev.acemagex.heddle.scene.TestCarve.instance();
                 if (carve != null && ctx.player() instanceof ServerPlayer sp) carve.onAsk(sp, p.target());
             });
-            // 0.11.0: effect runs (api-sketch-0.11.md, section 4.2)
+            // 0.11.0: effect runs (suite/heddle/docs/scenes-picking-and-effects.md)
             r.playToClient(dev.acemagex.heddle.scene.ScenePayloads.EffectRunMsg.TYPE, dev.acemagex.heddle.scene.ScenePayloads.EffectRunMsg.STREAM_CODEC,
                     (p, ctx) -> dev.acemagex.heddle.scene.SceneClientBridge.receive(p));
             r.playToClient(dev.acemagex.heddle.scene.ScenePayloads.EffectStop.TYPE, dev.acemagex.heddle.scene.ScenePayloads.EffectStop.STREAM_CODEC,
@@ -471,7 +471,7 @@ public final class Heddle {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer p) effects.onPlayerMoved(p);
         });
-        // a stroke still open ends with a cancel to its handler (api-sketch-0.10.md, section 4)
+        // a stroke still open ends with a cancel to its handler (suite/heddle/docs/scenes-picking-and-effects.md)
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer p) picks.endStroke(p, true);
         });

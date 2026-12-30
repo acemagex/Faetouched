@@ -42,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Heddle's {@link PlayerActions} (api-sketch-0.7.md, section 3): the touch point with its guards, a player's break
+ * Heddle's {@link PlayerActions} (suite/heddle/docs/actions-and-guards.md): the touch point with its guards, a player's break
  * through the game's own {@code ServerPlayerGameMode.destroyBlock}, and a cost that never breaks the tool. Internal.
  */
 public final class PlayerActionsImpl implements PlayerActions {

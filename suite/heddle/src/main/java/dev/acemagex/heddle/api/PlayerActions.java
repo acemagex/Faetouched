@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * its events, the tool's ordinary damage method. Implemented by Heddle only; reached through {@link HeddleApi#actions()}.
  * Server thread only: every method throws {@link IllegalStateException} from another thread.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 3). Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.7.0. Documentation: suite/heddle/docs/actions-and-guards.md.
  */
 public interface PlayerActions {
 

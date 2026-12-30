@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * H2 (api-sketch-0.9.md, section 7): Heddle's touch guards asked from the game's own events, with origin
+ * H2 (suite/heddle/docs/actions-and-guards.md): Heddle's touch guards asked from the game's own events, with origin
  * {@link TouchOrigin#GAME}: a break, the blocks an explosion would take, a block placed, and a block a fluid makes. A
  * fluid spreading is not asked: there is no event for it, and the author ruled out a server-side mixin (2026-12-11: a
  * held zone that is disturbed fails its stint instead). The game's own checks are not asked again: the game made them.

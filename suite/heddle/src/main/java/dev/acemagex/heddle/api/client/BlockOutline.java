@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
  * after the translucent terrain); false tests it against depth like a block's own lines. The player's client setting
  * {@code outline_through} may turn every {@code through} outline into a depth-tested one on their screen.
  *
- * <p>Since 0.12.0 (B-171; suite/stint/docs/api-sketch-0.5.md, section 3).
+ * <p>Since 0.12.0 (B-171; suite/heddle/docs/client-outlines.md).
  */
 public record BlockOutline(BlockPos pos, int argb, OutlineWidth width, boolean through) {
 

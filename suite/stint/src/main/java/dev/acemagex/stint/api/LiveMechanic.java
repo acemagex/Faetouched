@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * A live mechanic: what a {@code stint:live_session} step runs on the world's clock while its session is held (the
  * garden's board). A system mod implements it; it only ever gains {@code default} methods. Made real in Stint 0.9.0
- * (docs/api-sketch-live-sessions.md); before it the step was a stub that called only {@link #deadline}.
+ * (docs/architecture.md); before it the step was a stub that called only {@link #deadline}.
  *
  * <p><b>Its state</b> is the checkpoint, kept in memory by reference while the target's zone is loaded: every call is
  * handed the same instance ({@link LiveContext#state()}), and a mutable type is the expected use. Stint encodes it only

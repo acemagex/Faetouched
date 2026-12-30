@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.13.0: chips in a held stroke's samples (api-sketch-0.13.md, sections 7.2 to 7.4): their forms, the cap, chips on
+ * 0.13.0: chips in a held stroke's samples (suite/heddle/docs/scenes-picking-and-effects.md): their forms, the cap, chips on
  * samples only, and the server's own cancel carrying none.
  */
 class ChipPicksTest {

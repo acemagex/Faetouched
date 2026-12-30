@@ -14,7 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
  * Stored {@code { "call": {...}, "to"?: <anchor>, "ticks"?: 0 }}. Played by {@link Effects} (server) or
  * {@code ClientEffects} (one client); 0.10.0's {@code play(EffectCall)} is unchanged and draws as it did.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 4). Documentation: suite/heddle/docs/scenes.md.
+ * <p>Since 0.11.0. Documentation: suite/heddle/docs/scenes-picking-and-effects.md.
  */
 public record EffectRun(EffectCall call, Optional<Anchor> to, int ticks) {
 

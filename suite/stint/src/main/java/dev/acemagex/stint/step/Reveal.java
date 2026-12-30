@@ -11,8 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 /**
- * How a vein in play is shown (0.5.0's tint, B-171, docs/api-sketch-0.5.md; since 0.8.0 also an outline like a
- * wireframe, docs/api-sketch-0.8.md, section 8): a target file's look, and which faces of each member it covers, by the
+ * How a vein in play is shown (0.5.0's tint, B-171, docs/veins.md; since 0.8.0 also an outline like a
+ * wireframe, docs/veins.md): a target file's look, and which faces of each member it covers, by the
  * open-face rule on the outer shell ({@link VeinFaces#exposed}). Pure, so a plain test reaches what the client draws.
  */
 public final class Reveal {

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
- * What the client draws from, checked with no client (api-sketch-0.10.md, section 12): a ribbon's corners (shortened
+ * What the client draws from, checked with no client (suite/heddle/docs/scenes-props-and-drawings.md): a ribbon's corners (shortened
  * at a concave one, lengthened at a convex one, by the lift), its mitred bends on one surface, a mark cut from its
  * quads across a corner; and the effect file's reading.
  */

@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * How a {@link Drawing.Body} looks (api-sketch-0.13.md, section 3.1): two sprites of the block atlas, named as the atlas
+ * How a {@link Drawing.Body} looks (suite/heddle/docs/scenes-cell-bodies.md): two sprites of the block atlas, named as the atlas
  * names them ({@code minecraft:block/stripped_oak_log}, not a texture path as a decal's), one for the sides (its grain
  * running along y, as a log stands) and one for the two ends, and the colour the guide (the staff) is drawn in, its alpha
  * ignored (how see-through the guide is is the player's setting). Stored

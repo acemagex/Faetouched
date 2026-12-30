@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Replays a held sample's chips against the grid a handler keeps (api-sketch-0.13.md, section 7.3): the client asks, the
+ * Replays a held sample's chips against the grid a handler keeps (suite/heddle/docs/scenes-picking-and-effects.md): the client asks, the
  * server decides. For each chip in order, refused when its cell is outside the grid or not solid, its face (in the
  * grid's frame) not open now, the centre of that face farther than the reach plus the slack from the eye, farther than
  * {@link ReplayLimits#fromHit()} cells from the sample's hit cell, past {@link ReplayLimits#perSecond()} for the stroke,

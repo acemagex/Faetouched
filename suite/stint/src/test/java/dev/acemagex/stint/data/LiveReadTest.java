@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.9.0: what a sequence with a live session may be (docs/api-sketch-live-sessions.md, section 4), and whose its acts are. */
+/** Stint 0.9.0: what a sequence with a live session may be (docs/data-formats-targets-and-sequences.md), and whose its acts are. */
 class LiveReadTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:s");

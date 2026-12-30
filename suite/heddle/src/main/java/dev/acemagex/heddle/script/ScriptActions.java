@@ -17,7 +17,7 @@ import net.minecraft.world.InteractionHand;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * {@code Heddle.actions} in server scripts (0.7.0; api-sketch-0.7.md, section 11): acting on the world as a player, the
+ * {@code Heddle.actions} in server scripts (0.7.0; suite/heddle/docs/scripts-services.md): acting on the world as a player, the
  * same way Java does it ({@code HeddleApi.actions()}). KubeJS turns {@code [x, y, z]} into a position, a string into an
  * ID and a name into an enum constant. Server thread.
  */

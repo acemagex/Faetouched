@@ -6,7 +6,7 @@ package dev.acemagex.heddle.api;
  * (a placement and a fluid); the others are named so a {@link TouchGuard} written today already receives them when later
  * versions ask. Not frozen: a switch over it needs a default branch (0.9.0 added {@code PLACE}).
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 3).
+ * <p>Since 0.7.0 (suite/heddle/docs/actions-and-guards.md).
  */
 public enum TouchKind {
     BREAK,

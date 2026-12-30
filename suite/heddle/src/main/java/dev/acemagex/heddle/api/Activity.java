@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
  * across the player's respawn; after that {@link #running()} answers false and {@link #touch()} and {@link #end()} do
  * nothing. Server thread only.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5).
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md).
  */
 public interface Activity {
 

@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * One shown body on this client (0.13.0, api-sketch-0.13.md, section 3): its form as last put, its cells (the server's
+ * One shown body on this client (0.13.0, suite/heddle/docs/scenes-cell-bodies.md): its form as last put, its cells (the server's
  * grid and this client's predictions, {@link BodyCells}), where the crosshair aims on it, and what {@link BodyDraw} keeps
  * to draw it (the mesh, the buffer, the light it was baked with). A failure drawing it stops this body alone. Client
  * thread only. Internal.
@@ -62,7 +62,7 @@ final class BodyState implements BodyHandle {
         }
         final BodyState fresh = new BodyState(now);
         if (old != null) {
-            fresh.outline = old.outline;   // the outline is kept across a put of the same key (section 3.3)
+            fresh.outline = old.outline;   // the outline is kept across a put of the same key
             old.close();
         }
         return fresh;

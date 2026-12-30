@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
 /** The beat (window edges, offsets, validation), the beat cue's colours, the test command's colour parsing, and the
- *  cue's quads lifted off their faces (api-sketch-0.7.md, sections 7 and 8). No game needed. */
+ *  cue's quads lifted off their faces (suite/heddle/docs/timed-input.md). No game needed. */
 class BeatCueTest {
 
     private static final Beat BEAT = new Beat(8, 2);
@@ -95,7 +95,7 @@ class BeatCueTest {
         }
     }
 
-    /** The constructor over a running timed input reads its beat and its clock (section 7): the cue and the judging agree. */
+    /** The constructor over a running timed input reads its beat and its clock: the cue and the judging agree. */
     @Test
     void aCueOverATimedInputKeepsItsTime() {
         final double[] phase = {3.0};

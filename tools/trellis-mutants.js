@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Trellis's rule mutants (B-163; suite/trellis/docs/api-sketch-0.1.md, section 10): proves that the plain tests catch each
+// Trellis's rule mutants (B-163; suite/trellis/docs/testing.md): proves that the plain tests catch each
 // rule of the garden that could break silently: the edge, charges and spares, magic, the harvest's group, wilting,
 // pollination, defences and the win, reachability, the tiers' mechanics, the weeds' tile cap, the architecture rule, the
 // checkpoint, the readers' refusals. The runner is tools/stint-mutants.js' (each mutant alone in one copy of suite/, one

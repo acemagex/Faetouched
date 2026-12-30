@@ -26,8 +26,8 @@ import net.minecraft.core.Direction;
 /**
  * How a vein in play is shown on this client: for each record whose summary carries a look and is not released, its open
  * faces ({@link Reveal#faces}), worked out again each client tick from the level so a face opened by digging shows
- * within a tick. A tint (0.5.0, B-171; docs/api-sketch-0.5.md, section 3) is one of Heddle's block cues on each member,
- * depth tested, lifted under every decal. An outline (0.8.0, the author's answer 109; docs/api-sketch-0.8.md, section 8)
+ * within a tick. A tint (0.5.0, B-171; docs/veins.md) is one of Heddle's block cues on each member,
+ * depth tested, lifted under every decal. An outline (0.8.0, the author's answer 109; docs/veins.md)
  * is one of Heddle's face outlines round all of them, seen through blocks. What Heddle cleared (a respawn) is shown
  * again; everything goes when the record is released or forgotten. Client thread only. Internal.
  */

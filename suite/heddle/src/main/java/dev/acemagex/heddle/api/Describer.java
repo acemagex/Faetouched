@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
  * default methods. Registered in {@link RegisterHeddleEvent#describer}; asked through {@link Describers}. Either side;
  * keep it cheap. A describer that throws gives no lines, logged once per type.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 8). Documentation: suite/heddle/docs/describers.md.
+ * <p>Since 0.9.0. Documentation: suite/heddle/docs/describers.md.
  *
  * @param <T> the component's value type
  */

@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One player's running activities and the arbiter's rules over them (api-sketch-0.7.md, section 5), with no game in
+ * One player's running activities and the arbiter's rules over them (suite/heddle/docs/activities.md), with no game in
  * it, so plain tests run it whole: conflicts by claim and priority, pause and resume in order, end times, time-outs,
  * and ends by a rule. Every change comes back as a list of events for the caller to tell the owners. Server thread.
  * Internal.
@@ -185,7 +185,7 @@ public final class ActivitySet {
         return begin(kind, key, anchor, ends, OptionalInt.empty(), OptionalDouble.empty(), now);
     }
 
-    /** Begins an activity (the rules in api-sketch-0.7.md, section 5, "Conflicts"); an idle time or a distance given here is this activity's own. */
+    /** Begins an activity (the rules in suite/heddle/docs/activities.md); an idle time or a distance given here is this activity's own. */
     public Begin begin(final Kind kind, final String key, final Optional<ActivityAnchor> anchor, final OptionalLong ends, final OptionalInt idle,
             final OptionalDouble reach, final long now) {
         final Optional<Live> same = find(kind.id(), key);

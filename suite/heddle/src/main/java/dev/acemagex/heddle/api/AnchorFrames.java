@@ -9,7 +9,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Where a drawing sits (api-sketch-0.10.md, section 5): the frame of an anchor, a posed frame, and a world point turned
+ * Where a drawing sits (suite/heddle/docs/scenes-props-and-drawings.md): the frame of an anchor, a posed frame, and a world point turned
  * back into an anchor. Pure maths on values (an entity's frame is handed in, already worked out and interpolated by the
  * caller), so it runs on either side and in a plain test. Implemented by Heddle only.
  *

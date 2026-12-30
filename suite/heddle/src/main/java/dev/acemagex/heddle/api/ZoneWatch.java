@@ -7,7 +7,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 /**
  * A running watch ({@link ZoneWatches#watch}). Implemented by Heddle only. Server thread only.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 7, "A held zone's watch"). Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.9.0. Documentation: suite/heddle/docs/zone-watches-and-input.md.
  */
 public interface ZoneWatch {
     BoundingBox watched();

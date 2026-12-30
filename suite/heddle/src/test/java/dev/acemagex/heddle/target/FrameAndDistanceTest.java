@@ -7,7 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
- * The entity frame's signs (Heddle 0.9.0, H1; api-sketch-0.9.md, "Anchors, stored and sent"): local +z is the entity's
+ * The entity frame's signs (Heddle 0.9.0, H1; suite/heddle/docs/targets.md, "Anchors"): local +z is the entity's
  * forward, as vanilla's view vector (Entity.calculateViewVector: x = -sin yaw cos pitch, y = -sin pitch, z = cos yaw cos pitch).
  */
 class FrameAndDistanceTest {

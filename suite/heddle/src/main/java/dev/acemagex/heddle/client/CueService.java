@@ -29,7 +29,7 @@ import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 /**
- * Heddle's cues on block faces (api-sketch-0.7.md, section 8): each face a translucent quad lifted
+ * Heddle's cues on block faces (suite/heddle/docs/client-cues-and-hud.md): each face a translucent quad lifted
  * {@link CueGeometry#LIFT} off the face, depth-tested and not written to depth, drawn at {@code AFTER_BLOCK_ENTITIES}.
  * That stage comes before the translucent terrain layer, as vanilla's breaking overlay and hit outline do, so water and
  * stained glass are drawn over a cue and tint it. NeoForge's {@code LevelRenderer.renderLevel} fires the stage itself,

@@ -30,7 +30,7 @@ import org.joml.Vector3f;
 import org.slf4j.Logger;
 
 /**
- * Heddle's {@link Targets} (api-sketch-0.9.md, section 3): the registry of kinds, reading a target file, finding an
+ * Heddle's {@link Targets} (suite/heddle/docs/targets.md): the registry of kinds, reading a target file, finding an
  * entity across levels, and placing an anchor in the world. Internal.
  */
 public final class TargetsImpl implements Targets {
@@ -143,7 +143,7 @@ public final class TargetsImpl implements Targets {
         return entityFrame(entity, p.part()).map(f -> dev.acemagex.heddle.api.AnchorFrames.of(p, f).origin());
     }
 
-    /** 0.13.0: where a grid at an anchor and pose sits now, as a body is placed on a client (api-sketch-0.13.md, 7.3). */
+    /** 0.13.0: where a grid at an anchor and pose sits now, as a body is placed on a client (suite/heddle/docs/scenes-picking-and-effects.md). */
     @Override
     public Optional<dev.acemagex.heddle.api.CellWorld> cellWorld(final MinecraftServer server, final TargetIdentity target, final Anchor at,
                                                                  final dev.acemagex.heddle.api.PropPose pose, final int resolution) {

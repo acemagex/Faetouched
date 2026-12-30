@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
  * logs and answers), the level, the place, the band (0 to 29, activities.md's bands: a stint's 20, a spell asks from 10)
  * and the buttons it takes (not empty).
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 2.1). Documentation: suite/heddle/docs/claims.md.
+ * <p>Since 0.11.0. Documentation: suite/heddle/docs/claims.md.
  */
 public record InputClaimRequest(ResourceLocation owner, ServerLevel level, ClaimPlace place, int band, Set<PickButton> buttons) {
     /** The highest band (activities.md: 0 to 29). */
