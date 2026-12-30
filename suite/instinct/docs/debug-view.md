@@ -37,7 +37,7 @@ Shows what a creature with a mind thinks, while it goes on as if nobody looked. 
 | `/instinct show pin <creature>` | pins it, or lets go of it, as the key does |
 | `/instinct show cost` | what looking on took of the server's ticks and sent, over the last 200 in which somebody did, and for how long nothing was done since; and what drawing it takes of your own frames, and keeping it to look back of your own ticks and memory |
 
-The panel, the ranges, the home and the area are shown for one pinned creature: the one last nearest the middle of your view. All else is shown for each. Pins end when the creature dies or unloads, and when you leave the world or change dimension.
+The panel, the ranges, the home and the area are shown for one pinned creature: the one last nearest the middle of your view. All else is shown for each. While the [tuning](tuning.md#joined-to-the-debug-view) is open, the number it points at is marked here. Pins end when the creature dies or unloads, and when you leave the world or change dimension.
 
 ## The layers
 

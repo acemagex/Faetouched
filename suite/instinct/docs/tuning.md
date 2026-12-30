@@ -17,7 +17,7 @@ depends_on:
 
 # Tuning a Creature in the Game
 
-Turns the numbers of a creature's files while it lives, for operators (level 2). It needs Instinct 0.36.0 on both sides.
+Turns the numbers of a creature's files while it lives, for operators (level 2). The numbers need Instinct 0.36.0 on both sides, the marks in the debug view 0.37.0.
 
 ## Using it
 
@@ -31,6 +31,16 @@ Turns the numbers of a creature's files while it lives, for operators (level 2).
 Both keys can be changed under Instinct in the key settings. The game goes on in either. The panel lies at the lower right, clear of the hotbar, of the [debug view's](debug-view.md) Choices and of a minimap at the upper right. The keys for looking back, else over the hotbar, stand at the top of the screen while it is shown.
 
 It begins with the kind of the nearest creature that has a mind, within 64 blocks. A number has a slider and its value: drag the one, or click the other and type. A value past the slider's ends can be typed. What is turned is amber, with its old value before it, and a mark on the slider stays where the file has it. The full screen shows the words of every number, a search over all of them, and a list of what is turned and by whom, each with a way back.
+
+## Joined to the debug view
+
+Pin a creature of the kind with F7, and the [debug view](debug-view.md) and the numbers show each other. While you play with the panel open, Choices is hidden, since it would hide the creature too: it is back with the mouse (F4), while stopped (F8), and without the panel.
+
+- **On the ground:** the number last pointed at has an amber ring if it is a distance, and the ring moves while the slider does. It lies round the creature, behind it for what counts there alone, or round its home for its area. Without a pin it is round the nearest of the kind. No ring means that the number is no distance, or that its home isn't known: the Senses layer tells that.
+- **On its slider:** a green tick is what the creature has just now of what the tree holds the number against, such as its gap to its prey, and the words say it. Drag the number across the tick, and the condition turns.
+- **In Choices:** each door that asks for the number has an amber edge, and the comparison is underlined.
+- **From Choices back:** with the mouse free (F4), click a door there, and the panel shows its numbers and those of the facts in it.
+- **While stopped with F8,** the ticks and the marks are those of that moment. The words say what the number was then, if it is another now.
 
 ## What can be turned
 
