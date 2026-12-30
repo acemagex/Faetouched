@@ -110,7 +110,7 @@ public final class CuttingEntity extends WorkshopEntity {
     }
 
     /** Cuts one, if it may still be: of two players who are done with the last raw gem at once, the second gets nothing. */
-    boolean cut(final ServerPlayer player, final ResourceLocation spell) {
+    public boolean cut(final ServerPlayer player, final ResourceLocation spell) {
         if (!mayCut(player, spell).yes()) return false;
         final ItemStack gem = Cutting.cut(Cantrip.definitions(), raw, spell);
         raw = raw.getCount() > 1 ? raw.copyWithCount(raw.getCount() - 1) : ItemStack.EMPTY;
