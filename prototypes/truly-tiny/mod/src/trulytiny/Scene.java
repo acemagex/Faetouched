@@ -75,6 +75,15 @@ public final class Scene {
             new Held(d, this).script();
             return;
         }
+        if ("golem".equals(System.getProperty("trulytiny.only"))) {
+            // by name: it is compiled only with the mods it needs
+            try {
+                ((Runnable) Class.forName("trulytiny.Golems").getDeclaredConstructor(Driver.class, Scene.class).newInstance(d, this)).run();
+            } catch (final ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            return;
+        }
         if ("spells".equals(System.getProperty("trulytiny.only"))) {
             new Spells(d, this).script();
             return;

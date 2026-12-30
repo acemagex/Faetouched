@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "kind": "heddle:block",
+  "blocks": "minecraft:honeycomb_block",
+  "floor": "none",
+  "sequence": "stint:test/golem_table"
+}
