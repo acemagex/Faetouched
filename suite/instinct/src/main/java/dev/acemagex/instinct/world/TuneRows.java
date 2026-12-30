@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +36,43 @@ final class TuneRows {
     void into(final Map<String, Consumer<Rows.Script>> all) {
         all.put("tune", this::tune);
         all.put("tune-save", this::save);
+        all.put("tune-try", this::tries);
+    }
+
+    /** Switched off, it is not entered although one is near; sent, it goes there all the same; and all back, it goes by itself again. */
+    private void tries(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final Mob[] husk = new Mob[1];
+        final Path[] log = new Path[1];
+        final String kind = "minecraft:husk";
+        s.run(() -> {
+            husk[0] = plot.put(EntityType.HUSK, 3);
+            try {
+                log[0] = rows.life(husk[0]).log();
+            } catch (final IOException ex) {
+                throw new UncheckedIOException(ex);
+            }
+            final ServerPlayer p = plot.join("tries", 12).player;
+            ShowRows.may(p, true);
+            minds.tuner.act(p, new TuneNet.Act(TuneNet.Act.SWITCH, kind, List.of("hunt"), 0));
+            Rows.check(minds.trees.of(EntityType.HUSK).tree().off.equals(Set.of("hunt")), () -> "it is not switched off");
+        }).after(40, () -> {
+            Rows.check(rows.state(husk[0]).equals("rest"), () -> "it is in " + rows.state(husk[0]) + ", which is switched off");
+            final ServerPlayer p = plot.players.get(0).player;
+            minds.tuner.act(p, new TuneNet.Act(TuneNet.Act.DO, kind, List.of("hunt.reach"), husk[0].getId()));
+        }).after(3, () -> {
+            Rows.check(rows.state(husk[0]).equals("hunt.reach"), () -> "sent to stand before them, it is in " + rows.state(husk[0]));
+            final ServerPlayer p = plot.players.get(0).player;
+            minds.tuner.act(p, new TuneNet.Act(TuneNet.Act.DO, kind, List.of("rest"), husk[0].getId()));
+        }).after(20, () -> {
+            Rows.check(rows.state(husk[0]).equals("rest"), () -> "back at rest, it is in " + rows.state(husk[0]));
+            minds.tuner.act(plot.players.get(0).player, new TuneNet.Act(TuneNet.Act.ALL_BACK, "", List.of(), 0));
+        }).when("it to hunt by itself again", 100, () -> rows.state(husk[0]).startsWith("hunt"), () -> {
+            Rows.check(rows.life(husk[0]).unlog("the row is over"), () -> "its log had ended by itself");
+            final Stories.Again a = Stories.again(log[0].resolve("log.txt"), Integer.MAX_VALUE, List.of());
+            Rows.check(a.told().size() >= 4, () -> "the log holds only " + a.told());
+            Rows.check(a.same(), () -> "the log says " + a.told() + ", and plays again as " + a.got());
+        });
     }
 
     private void turn(final ServerPlayer who, final List<String> place, final double to) {

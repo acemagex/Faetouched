@@ -18,6 +18,7 @@ import java.util.Set;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -66,13 +67,17 @@ public final class TuneClient implements TuneNet.Client {
     private boolean shown;
     private boolean moused;
     List<String> creatures = List.of();
-    Desk desk = new Desk("", List.of(), List.of());
+    Desk desk = Desk.NONE;
     Map<Dial.Key, Changes.Change> changes = Map.of();
+    /** By each kind of creature what is switched off. */
+    Map<String, Set<String>> off = Map.of();
+    /** The state whose doors are before them too, among all that it does. */
+    String unfolded = "";
     /** What it is about that is before them; empty for all of it. */
     String topic = "";
     String search = "";
-    /** The names in the door of a creature's choices whose numbers are before them, in place of a topic; empty for none. */
-    Set<String> door = Set.of();
+    /** A door of a creature's choices whose numbers are before them, in place of a topic. */
+    @Nullable ShowClient.Door door;
     /** A door of another kind of creature, whose numbers are under way. */
     @Nullable private ShowClient.Door wanted;
     /** The nearest creature of the kind, or -1. */
@@ -108,8 +113,9 @@ public final class TuneClient implements TuneNet.Client {
             mode = Mode.OFF;
             asked = false;
             creatures = List.of();
-            desk = new Desk("", List.of(), List.of());
+            desk = Desk.NONE;
             changes = Map.of();
+            off = Map.of();
             turning = null;
             unsent = false;
             says = "";
@@ -127,8 +133,7 @@ public final class TuneClient implements TuneNet.Client {
     public static Ring ring() {
         final Dial d = only == null || only.mode == Mode.OFF ? null : only.dial(only.at);
         if (d == null || d.ring().isEmpty()) return null;
-        final ShowClient.Known known = ShowClient.known(only.desk.creature());
-        final int who = known != null ? known.creature() : only.nearest;
+        final int who = only.who();
         return who < 0 ? null : new Ring(who, only.value(d), d.ring());
     }
 
@@ -161,6 +166,12 @@ public final class TuneClient implements TuneNet.Client {
         if (ticks % 10 == 0) nearest = nearest(mc);
         if (unsent && ticks - sentAt >= EVERY) send();
         if (!says.isEmpty() && good && ticks - saidAt > SAID) says = "";
+    }
+
+    /** The one of the kind before them that the debug view looks at, or else the nearest; -1 for none. */
+    private int who() {
+        final ShowClient.Known known = ShowClient.known(desk.creature());
+        return known != null ? known.creature() : nearest;
     }
 
     private int nearest(final Minecraft mc) {
@@ -250,6 +261,49 @@ public final class TuneClient implements TuneNet.Client {
         tell(new TuneNet.Act(what, "", List.of(), 0));
     }
 
+    // ---- what it does ----
+
+    boolean on(final Desk.Does d) {
+        return !off.getOrDefault(desk.creature(), Set.of()).contains(d.id());
+    }
+
+    void turn(final Desk.Does d, final boolean on) {
+        tell(new TuneNet.Act(TuneNet.Act.SWITCH, desk.creature(), List.of(d.id()), on ? 1 : 0));
+    }
+
+    /** How many are switched off, of every kind. */
+    int off() {
+        return off.values().stream().mapToInt(Set::size).sum();
+    }
+
+    /** Has the one looked at, or else the nearest, go to that state now. */
+    void send(final Desk.Does d) {
+        if (who() >= 0) tell(new TuneNet.Act(TuneNet.Act.DO, desk.creature(), List.of(d.id()), who()));
+        else say(I18n.get("instinct.tune.none_near"), false);
+    }
+
+    void say(final String what, final boolean good) {
+        says = what;
+        this.good = good;
+        saidAt = ticks;
+    }
+
+    /** What stands over the numbers: the state they are of with its doors, a door of the choices, or all that it does. */
+    List<Desk.Does> does() {
+        final String s = search.toLowerCase(Locale.ROOT).trim();
+        final List<Desk.Does> out = new ArrayList<>();
+        for (final Desk.Does d : desk.does()) {
+            final String of = d.state() ? d.id() : d.of();
+            final boolean shown;
+            if (door != null) shown = d.id().equals(door.at());
+            else if (!s.isEmpty()) shown = d.state() && (d.id() + " " + d.says()).toLowerCase(Locale.ROOT).contains(s);
+            else if (topic.equals(Desk.DOES)) shown = d.state() || of.equals("anytime") || of.equals(unfolded);
+            else shown = !topic.isEmpty() && of.equals(topic);
+            if (shown) out.add(d);
+        }
+        return out;
+    }
+
     // ---- what is before them ----
 
     /** The numbers of the topic before them, or those that a search finds in all of them. */
@@ -257,8 +311,8 @@ public final class TuneClient implements TuneNet.Client {
         final String s = search.toLowerCase(Locale.ROOT).trim();
         final List<Dial> out = new ArrayList<>();
         for (final Dial d : desk.dials()) {
-            if (!door.isEmpty()) {
-                if (door.stream().anyMatch(n -> d.named(n) || d.uses().stream().anyMatch(u -> u.startsWith("facts." + n + ".")))) out.add(d);
+            if (door != null) {
+                if (door.names().stream().anyMatch(n -> d.named(n) || d.uses().stream().anyMatch(u -> u.startsWith("facts." + n + ".")))) out.add(d);
                 continue;
             }
             if (s.isEmpty() ? topic.isEmpty() || d.topic().equals(topic) : (d.name() + " " + d.says() + " " + d.topic()).toLowerCase(Locale.ROOT).contains(s)) out.add(d);
@@ -288,14 +342,14 @@ public final class TuneClient implements TuneNet.Client {
             return;
         }
         topic(topic);
-        door = of.names();
+        door = of;
         final List<Dial> its = shown();
         if (!its.isEmpty()) at = its.get(0).key();
     }
 
     void topic(final String id) {
         topic = id;
-        door = Set.of();
+        door = null;
         search = "";
         at = null;
         board.top();
@@ -320,7 +374,9 @@ public final class TuneClient implements TuneNet.Client {
     @Override
     public void now(final TuneNet.Now now) {
         try {
-            changes = Desk.changes(now.changes());
+            final Desk.Now is = Desk.now(now.changes());
+            changes = is.changes();
+            off = is.off();
         } catch (final IOException ex) {
             LOG.warn("Instinct: what is turned could not be read: {}", ex.toString());
             return;
@@ -328,8 +384,6 @@ public final class TuneClient implements TuneNet.Client {
         if (!unsent && !board.holds()) turning = null; // its answer is here; while it is dragged, others are under way
         if (!now.good()) turning = null;
         if (now.says().isEmpty() && good) return;
-        says = now.says();
-        good = now.good();
-        saidAt = ticks;
+        say(now.says(), now.good());
     }
 }

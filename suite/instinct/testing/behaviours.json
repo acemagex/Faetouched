@@ -726,6 +726,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tuner.java"
     },
     {
+      "name": "tune-try",
+      "says": "a state that an operator switched off is entered by no creature of the kind, one that is sent to a state goes there all the same, and its log still plays again",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tuner.java"
+    },
+    {
       "name": "guard-hands",
       "says": "in the land of a guardian no player breaks, places, uses a machine or a tool, or pours, and none of it costs them anything",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"

@@ -43,7 +43,7 @@ public final class Wire {
         return List.copyOf(l);
     }
 
-    static <T> void map(final DataOutput out, final Map<String, T> m, final Out<T> each) throws IOException {
+    public static <T> void map(final DataOutput out, final Map<String, T> m, final Out<T> each) throws IOException {
         out.writeShort(m.size());
         for (final Map.Entry<String, T> e : m.entrySet()) {
             out.writeUTF(e.getKey());
@@ -51,7 +51,7 @@ public final class Wire {
         }
     }
 
-    static <T> Map<String, T> map(final DataInput in, final In<T> each) throws IOException {
+    public static <T> Map<String, T> map(final DataInput in, final In<T> each) throws IOException {
         final int n = in.readUnsignedShort();
         final Map<String, T> m = new LinkedHashMap<>();
         for (int i = 0; i < n; i++) {

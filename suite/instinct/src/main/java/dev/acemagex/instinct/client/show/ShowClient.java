@@ -3,6 +3,7 @@ package dev.acemagex.instinct.client.show;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.Instinct;
+import dev.acemagex.instinct.core.show.Choices;
 import dev.acemagex.instinct.core.show.Layer;
 import dev.acemagex.instinct.core.show.Pose;
 import dev.acemagex.instinct.core.show.Sheet;
@@ -128,17 +129,17 @@ public final class ShowClient implements ShowNet.Client {
         return sheet == null || !sheet.creature().equals(kind) ? null : new Known(only.focus(), sheet, shot, only.past.stopped() != null);
     }
 
-    /** A line of the panel of choices: whose it is, and every name in its conditions. */
-    public record Door(String kind, Set<String> names) {
+    /** A line of the panel of choices: whose it is, where its door stands in the tree, or empty, and every name in its conditions. */
+    public record Door(String kind, String at, Set<String> names) {
     }
 
-    /** The line of that panel at a place of the screen, if there are conditions in it. */
+    /** The line of that panel at a place of the screen, if it is a door. */
     @Nullable
     public static Door door(final double x, final double y) {
         final Shot shot = only == null ? null : only.moment().shots().get(only.focus());
         final Sheet sheet = shot == null ? null : only.sheet(shot);
-        final Set<String> names = sheet == null ? Set.of() : only.text.names(x, y);
-        return names.isEmpty() ? null : new Door(sheet.creature(), names);
+        final Choices.Line line = sheet == null ? null : only.text.line(x, y);
+        return line == null || line.at().isEmpty() ? null : new Door(sheet.creature(), line.at(), line.names());
     }
 
     // ---- what is shown ----

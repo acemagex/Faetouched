@@ -3,6 +3,7 @@ package dev.acemagex.instinct.world;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.core.Mind;
 import dev.acemagex.instinct.core.Tree;
+import dev.acemagex.instinct.tool.Stories;
 import dev.acemagex.instinct.way.Area;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Line;
@@ -601,7 +602,13 @@ public final class Life {
         }
     }
 
-    /** Only numbers of its files are others now: it goes on as it is, and by the new ones from its next tick. */
+    /** Somebody has it do something at its next tick. */
+    void send(final String state, final String by) {
+        mind.send(state);
+        if (log != null) log.tuned(mind.t() + 1, List.of(Stories.sent(state, by)));
+    }
+
+    /** Only numbers of its files are others now, or what is switched off: it goes on as it is, and by the new ones from its next tick. */
     void tune(final Trees.Grown next, final List<String> turned) {
         final Tree.Body was = grown.tree().body;
         grown = next;
@@ -744,6 +751,7 @@ public final class Life {
         begin(from);
         said.clear();
         log = next;
+        if (!grown.tree().off.isEmpty()) log.tuned(mind.t() + 1, List.of(Stories.switched(grown.tree().off, "before")));
         return next.folder;
     }
 

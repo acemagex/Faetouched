@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
  * </ol>
  */
 public final class Mind {
+    private static final String OFF = " is switched off";
     private static final Pattern DIGITS = Pattern.compile("[0-9.]+");
     private static final int RECENT = 20;
     /** More changes than this asked for from inside one another would never end. */
@@ -50,6 +51,8 @@ public final class Mind {
     private final Map<String, Object> facts = new LinkedHashMap<>();
     private final Map<String, Object> memory = new LinkedHashMap<>();
     private String refused = "";
+    /** Where somebody sends it at its next tick, or null. */
+    private String sent;
     private List<String> no = new ArrayList<>();
     private final List<Lost> lost = new ArrayList<>();
     private Double roll;
@@ -306,9 +309,15 @@ public final class Mind {
 
     /** Why a state will not be entered now, or null. */
     String bars(final String name) {
+        return bars(name, true);
+    }
+
+    /** @param switches whether what is switched off counts: not where a state must have somewhere to go */
+    private String bars(final String name, final boolean switches) {
         final List<String> way = line();
         for (final String n : Tree.line(name)) {
             if (way.contains(n) && !n.equals(name)) continue;
+            if (switches && tree.off.contains(n)) return n + OFF;
             final Tree.State s = tree.states.get(n);
             if (s.rest != 0 && rests.containsKey(n) && rests.get(n) > t) return n + " rests " + (rests.get(n) - t) + " more";
             if (s.needs != null && !ask(s.needs, null)) return n + " needs " + tell(s.needs, null);
@@ -321,6 +330,15 @@ public final class Mind {
     }
 
     private record Open(Tree.Choice c, double n, String bar) {
+    }
+
+    private List<Open> open(final Tree.Door d, final String owner, final List<String> deaf, final boolean switches) {
+        final List<Open> open = new ArrayList<>();
+        for (final Tree.Choice o : d.of) {
+            if (deaf.contains(o.to) || (o.when != null && !ask(o.when, owner))) continue;
+            open.add(new Open(o, Expr.num(round(value(o.by, owner))), switches && tree.off.contains(o.at) ? o.at + OFF : bars(o.to, switches)));
+        }
+        return open;
     }
 
     /** The first door of a list that opens, or null. deaf: states not to be asked after. must: its last always opens. */
@@ -337,17 +355,19 @@ public final class Mind {
             if (d.when != null) parts.add(tell(d.when, owner));
             parts.addAll(shut);
             final String said = String.join("; ", parts);
+            final boolean last = must && d == list.get(list.size() - 1);
+            if (!last && tree.off.contains(d.at)) {
+                no.add(d.at + OFF);
+                continue;
+            }
             if (d.pick == null) {
-                final String bar = bars(d.to);
+                final String bar = bars(d.to, !last);
                 if (bar == null) return new Took(d.to, said, d.at, null);
                 no.add(d.to + ": " + bar);
                 continue;
             }
-            final List<Open> open = new ArrayList<>();
-            for (final Tree.Choice o : d.of) {
-                if (deaf.contains(o.to) || (o.when != null && !ask(o.when, owner))) continue;
-                open.add(new Open(o, Expr.num(round(value(o.by, owner))), bars(o.to)));
-            }
+            List<Open> open = open(d, owner, deaf, true);
+            if (last && !tree.off.isEmpty() && open.stream().noneMatch(o -> o.bar() == null)) open = open(d, owner, deaf, false);
             for (final Open o : open) if (o.bar() != null) no.add(o.c().to + ": " + o.bar());
             final List<Open> able = open.stream().filter(o -> o.bar() == null).toList();
             if (able.isEmpty()) continue;
@@ -493,7 +513,8 @@ public final class Mind {
                     }
                 }
             }
-            final Took d = door();
+            final Took d = sent != null && tree.states.containsKey(sent) ? new Took(sent, "somebody has it do this", null, null) : door();
+            sent = null;
             if (d != null) change(d);
             final String said = String.join("; ", no);
             final String which = DIGITS.matcher(said).replaceAll(""); // once for each refusal, not again as its count runs down
@@ -648,6 +669,12 @@ public final class Mind {
         if (!next.states.keySet().equals(tree.states.keySet()) || !next.names.keySet().equals(tree.names.keySet())) throw new IllegalArgumentException("another tree, and not only other numbers");
         if (busy) later.add(() -> tree = next);
         else tree = next;
+    }
+
+    /** At its next tick it goes to that state, whatever its doors say: no rest, no need and no switch holds it back. */
+    public void send(final String state) {
+        if (!tree.states.containsKey(state)) throw new IllegalArgumentException("there is no state " + state);
+        sent = state;
     }
 
     private void renew(final Tree next, final String why) {

@@ -104,6 +104,10 @@ final class ShowLines {
     private Shot.@Nullable Land edgeOf;
     private long edgeAt;
     private Vec3[] edge = {};
+    /** The same of the area whose radius somebody tunes. */
+    private Shot.@Nullable Land tunedOf;
+    private long tunedAt;
+    private Vec3[] tunedEdge = {};
 
     ShowLines(final ShowClient view) {
         this.view = view;
@@ -306,8 +310,15 @@ final class ShowLines {
         }
         final Shot s = is.shots().get(ring.creature());
         if (s == null || s.sight() == null || s.sight().land() == null) return; // where its home is, is known with its senses alone
-        final Shot.Land land = s.sight().land();
-        strip(edge(level, new Shot.Land(land.home(), ring.radius(), land.under(), land.free())), TuneClient.TURNED);
+        final Shot.Land own = s.sight().land();
+        final Shot.Land land = new Shot.Land(own.home(), ring.radius(), own.under(), own.free());
+        final long now = is.time();
+        if (!land.equals(tunedOf) || now - tunedAt >= KEPT || now < tunedAt) {
+            tunedOf = land;
+            tunedAt = now;
+            tunedEdge = edge(level, land);
+        }
+        strip(tunedEdge, TuneClient.TURNED);
     }
 
     private void ring(final ClientLevel level, final Pose who, final double radius, final int from, final int to, final int colour) {

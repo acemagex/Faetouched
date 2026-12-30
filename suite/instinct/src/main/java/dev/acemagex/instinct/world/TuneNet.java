@@ -43,12 +43,18 @@ public final class TuneNet {
         }
     }
 
-    /** What somebody does: turns one number, sets one or all of a creature's back to what the files say, or has the files say what is turned. */
+    /**
+     * What somebody does: turns one number, sets one or all back to what the files say, or has the files say what is turned. To
+     * switch a state or a door off or on, {@code file} is the kind of creature, {@code place} its name and {@code value} 0 or 1;
+     * to have a creature do a state now, {@code value} is that creature.
+     */
     public record Act(String what, String file, List<String> place, double value) implements CustomPacketPayload {
         public static final String TURN = "turn";
         public static final String BACK = "back";
         public static final String ALL_BACK = "all_back";
         public static final String SAVE = "save";
+        public static final String SWITCH = "switch";
+        public static final String DO = "do";
         public static final Type<Act> TYPE = named("tune_act");
         static final StreamCodec<ByteBuf, Act> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(16), Act::what, ByteBufCodecs.stringUtf8(256), Act::file,
                 ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(16)), Act::place, ByteBufCodecs.DOUBLE, Act::value, Act::new);
@@ -71,7 +77,7 @@ public final class TuneNet {
     }
 
     /**
-     * All that is changed now, and what is to be said of the last act: why it was refused, or what it did.
+     * All that is changed and switched off now, and what is to be said of the last act: why it was refused, or what it did.
      *
      * @param good whether {@code says} tells of something done
      */

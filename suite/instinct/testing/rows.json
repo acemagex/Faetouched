@@ -97,6 +97,7 @@
   {"id":"mind-show-way","watches":["instinct/show-way"],"cmd":"instinct test show-way","waitFor":"\\[instinct-test\\] show-way ok","failOn":"\\[instinct-test\\] show-way FAIL","timeoutMin":3},
   {"id":"mind-tune","watches":["instinct/tune"],"cmd":"instinct test tune","waitFor":"\\[instinct-test\\] tune ok","failOn":"\\[instinct-test\\] tune FAIL","timeoutMin":3},
   {"id":"mind-tune-save","watches":["instinct/tune-save"],"cmd":"instinct test tune-save","waitFor":"\\[instinct-test\\] tune-save ok","failOn":"\\[instinct-test\\] tune-save FAIL","timeoutMin":3},
+  {"id":"mind-tune-try","watches":["instinct/tune-try"],"cmd":"instinct test tune-try","waitFor":"\\[instinct-test\\] tune-try ok","failOn":"\\[instinct-test\\] tune-try FAIL","timeoutMin":3},
   {"id":"mind-guard-hands","watches":["instinct/guard-hands","instinct/guard-open"],"cmd":"instinct test guard-hands","waitFor":"\\[instinct-test\\] guard-hands ok","failOn":"\\[instinct-test\\] guard-hands FAIL","timeoutMin":2},
   {"id":"mind-guard-blast","watches":["instinct/guard-blast"],"cmd":"instinct test guard-blast","waitFor":"\\[instinct-test\\] guard-blast ok","failOn":"\\[instinct-test\\] guard-blast FAIL","timeoutMin":2},
   {"id":"mind-guard-hit","watches":["instinct/guard-hit"],"cmd":"instinct test guard-hit","waitFor":"\\[instinct-test\\] guard-hit ok","failOn":"\\[instinct-test\\] guard-hit FAIL","timeoutMin":2},

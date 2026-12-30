@@ -15,11 +15,16 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -117,7 +122,7 @@ public final class Tuner {
     private boolean may(final ServerPlayer who) {
         if (who.hasPermissions(MAY)) return true;
         open.remove(who.getUUID());
-        send(who, TuneNet.Now.of(Desk.write(Changes.NONE), REFUSED, false));
+        send(who, TuneNet.Now.of(Desk.write(Changes.NONE, Map.of()), REFUSED, false));
         return false;
     }
 
@@ -126,9 +131,9 @@ public final class Tuner {
         all.sort((a, b) -> a.creature().compareTo(b.creature()));
         final String wanted = open.get(who.getUUID());
         final Trees.Grown of = all.stream().filter(g -> g.creature().toString().equals(wanted)).findFirst().orElseGet(() -> near(who, all));
-        final Desk desk = of == null ? new Desk("", List.of(), List.of()) : desk(of);
+        final Desk desk = of == null ? Desk.NONE : desk(of);
         send(who, new TuneNet.Desk(all.stream().map(g -> g.creature().toString()).toList(), desk.write()));
-        send(who, TuneNet.Now.of(Desk.write(minds.trees.changes()), "", true));
+        send(who, TuneNet.Now.of(is(), "", true));
     }
 
     /** Those of whoever has a mind and is nearest, for one who named nobody; else the first. */
@@ -163,7 +168,22 @@ public final class Tuner {
         switch (act.what()) {
             case TuneNet.Act.TURN -> faults = turn(who.server, key, act.value(), by);
             case TuneNet.Act.BACK -> faults = change(who.server, now.without(List.of(key)), by);
-            case TuneNet.Act.ALL_BACK -> faults = change(who.server, Changes.NONE, by);
+            case TuneNet.Act.ALL_BACK -> {
+                faults = change(who.server, Changes.NONE, by);
+                for (final Trees.Grown g : minds.trees.all()) if (!g.tree().off.isEmpty()) switched(who.server, g, Set.of(), by);
+            }
+            case TuneNet.Act.SWITCH, TuneNet.Act.DO -> {
+                final Trees.Grown g = minds.trees.all().stream().filter(x -> x.creature().toString().equals(act.file())).findFirst().orElse(null);
+                final String name = act.place().isEmpty() ? "" : act.place().get(0);
+                if (g == null || !g.tree().switches().contains(name)) faults = List.of("There is no " + name + " in " + act.file());
+                else if (act.what().equals(TuneNet.Act.DO)) faults = send(who, g, name, (int) act.value(), by);
+                else {
+                    final Set<String> off = new HashSet<>(g.tree().off);
+                    if (act.value() == 0) off.add(name);
+                    else off.remove(name);
+                    switched(who.server, g, off, by);
+                }
+            }
             case TuneNet.Act.SAVE -> {
                 final List<String> said = new ArrayList<>();
                 faults = save(who.server, by, said);
@@ -173,7 +193,7 @@ public final class Tuner {
                 return;
             }
         }
-        final byte[] changes = Desk.write(minds.trees.changes());
+        final byte[] changes = is();
         for (final UUID id : open.keySet()) {
             final ServerPlayer p = who.server.getPlayerList().getPlayer(id);
             if (p != null && p != who) send(p, TuneNet.Now.of(changes, "", true));
@@ -231,6 +251,41 @@ public final class Tuner {
             if (name != null) its.add(Stories.tuned(name, k.place(), t.from, t.to, t.by));
         });
         if (!its.isEmpty()) life.tune(next, its);
+    }
+
+    // ---- trying: never kept ----
+
+    /** What is changed and switched off. */
+    private byte[] is() {
+        final Map<String, Set<String>> off = new TreeMap<>();
+        for (final Trees.Grown g : minds.trees.all()) if (!g.tree().off.isEmpty()) off.put(g.creature().toString(), new TreeSet<>(g.tree().off));
+        return Desk.write(minds.trees.changes(), off);
+    }
+
+    /** From its next tick on no creature of the kind enters what is switched off; one that is in it finishes it. */
+    private void switched(final MinecraftServer server, final Trees.Grown g, final Set<String> off, final String by) {
+        final Set<String> was = g.tree().off;
+        minds.trees.switched(g, off);
+        final Trees.Grown next = minds.trees.of(BuiltInRegistries.ENTITY_TYPE.get(g.creature()));
+        final List<String> its = List.of(Stories.switched(off, by));
+        for (final ServerLevel level : server.getAllLevels()) {
+            for (final Entity e : level.getAllEntities()) {
+                final Life life = minds.of(e);
+                if (life != null && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).equals(g.creature())) life.tune(next, its);
+            }
+        }
+        for (final String n : off) if (!was.contains(n)) LOG.info("Instinct: {} switched off {} of {}", by, n, g.creature());
+        for (final String n : was) if (!off.contains(n)) LOG.info("Instinct: {} switched {} of {} on again", by, n, g.creature());
+    }
+
+    private List<String> send(final ServerPlayer who, final Trees.Grown g, final String state, final int creature, final String by) {
+        final Life life = minds.of(who.serverLevel().getEntity(creature));
+        if (life == null || !BuiltInRegistries.ENTITY_TYPE.getKey(life.mob.getType()).equals(g.creature())) return List.of("There is none near that could do it");
+        if (!g.tree().states.containsKey(state)) return List.of(state + " is a door, and no state");
+        if (life.still != null) return List.of("It stands still: " + life.still);
+        life.send(state, by);
+        LOG.info("Instinct: {} has {} ({}) do {}", by, g.creature(), life.mob.getStringUUID(), state);
+        return List.of();
     }
 
     // ---- saving ----

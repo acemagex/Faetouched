@@ -2,9 +2,12 @@ package dev.acemagex.instinct.core;
 
 import dev.acemagex.instinct.core.json.Json;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * A tree as the checker leaves it: conditions read, doors made lists, names resolved. Only a tree with no fault is run.
@@ -31,6 +34,43 @@ public final class Tree {
     public Body body = new Body();
     public final List<String> order = new ArrayList<>();
     public Vocabulary vocabulary;
+    /** States and doors, by name, that somebody switched off for a while to try it without them; no file says so. */
+    public Set<String> off = Set.of();
+
+    /** The same tree with these switched off, and no others. */
+    public Tree without(final Set<String> off) {
+        final Tree t = new Tree();
+        t.file = file;
+        t.creature = creature;
+        t.says = says;
+        t.start = start;
+        t.area = area;
+        t.fresh = fresh;
+        t.numbers.putAll(numbers);
+        t.notes.putAll(notes);
+        t.names.putAll(names);
+        t.facts.putAll(facts);
+        t.memoryStart.putAll(memoryStart);
+        t.states.putAll(states);
+        t.anytime.addAll(anytime);
+        t.body = body;
+        t.order.addAll(order);
+        t.vocabulary = vocabulary;
+        t.off = Set.copyOf(off);
+        return t;
+    }
+
+    /** Everything that can be switched off: each state, and each door and each choice by its place. */
+    public Set<String> switches() {
+        final Set<String> out = new HashSet<>(states.keySet());
+        final List<Door> doors = new ArrayList<>(anytime);
+        for (final State s : states.values()) for (final List<Door> l : Arrays.asList(s.go, s.then, s.start)) if (l != null) doors.addAll(l);
+        for (final Door d : doors) {
+            out.add(d.at);
+            for (final Choice c : d.of) out.add(c.at);
+        }
+        return out;
+    }
 
     /** A state, by its full name. */
     public static final class State {

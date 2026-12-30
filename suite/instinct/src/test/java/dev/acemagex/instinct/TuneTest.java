@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -82,6 +83,46 @@ class TuneTest {
         // without that line it would have gone later
         final Path without = Files.writeString(tmp.resolve("other.txt"), String.join("\n", rec.lines.stream().filter(l -> !l.contains(" tuned ")).toList()));
         assertFalse(Stories.again(without, Integer.MAX_VALUE, List.of()).same());
+    }
+
+    @Test
+    void whatIsSwitchedOffIsNotEntered(@TempDir final Path tmp) throws Exception {
+        Files.writeString(tmp.resolve("x.tree.json"), WAITS);
+        final Tree tree = Load.tree(tmp.resolve("x.tree.json"), List.of());
+        final Stories.Recorder rec = new Stories.Recorder(tree, "x.tree.json", 1);
+        final Mind m = new Mind(tree, 1, null, rec.lines::add);
+        for (int t = 1; t <= 60; t++) {
+            if (t == 5) {
+                rec.lines.add("t=5 " + Stories.switched(List.of("b"), "Somebody"));
+                m.tune(tree.without(Set.of("b")));
+            }
+            if (t == 40) {
+                rec.lines.add("t=40 " + Stories.sent("b", "Somebody"));
+                m.send("b");
+            }
+            m.tick(Map.of(), MindTest.NONE);
+            assertEquals(t < 40 ? "a" : "b", m.at(), "at " + t);
+            rec.tick(t, Map.of(), Map.of());
+        }
+        rec.lines.add("t=60 end");
+        final Stories.Again again = Stories.again(Files.writeString(tmp.resolve("log.txt"), String.join("\n", rec.lines)), Integer.MAX_VALUE, List.of());
+        assertEquals(3, again.told().size(), "it begins, is refused once, and is sent");
+        assertEquals(again.told(), again.got());
+    }
+
+    /** A state that ends must lead somewhere: what alone it can lead to is entered although it is switched off, and the desk says so. */
+    @Test
+    void whatHasNowhereElseToGoGoesThereAllTheSame() throws Exception {
+        final Path p = pack().resolve("leshy.tree.json");
+        final Tree tree = Load.tree(p, List.of());
+        final Desk desk = Desk.of("x", tree, List.of());
+        final Desk.Does start = desk.does().stream().filter(d -> d.id().equals(tree.start)).findFirst().orElseThrow();
+        assertTrue(start.still().contains("its start"));
+        final Mind m = new Mind(tree.without(tree.switches()), 1, null, null);
+        for (int t = 1; t <= 50; t++) m.tick(Map.of(), MindTest.NONE);
+        assertTrue(Tree.line(m.at()).contains(tree.start), "it is in " + m.at());
+        assertEquals(tree.switches().size(), desk.does().size(), "each state, door and choice can be switched");
+        assertEquals(desk, Desk.read(desk.write()));
     }
 
     private static Tree tree(final String text) {
