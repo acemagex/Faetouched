@@ -8788,13 +8788,13 @@
         "mod_ids":  [
                         "faetouched_fixes"
                     ],
-        "version":  "1.36.0",
+        "version":  "1.37.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "faetouched_fixes-1.36.0.jar",
+        "file":  "faetouched_fixes-1.37.0.jar",
         "description":  "The Faetouched modpack's own compatibility fixes. Each fix applies only when the mods it patches are loaded at the versions it was tested with, and can be turned off in config/faetouched_fixes.properties.",
         "authors":  "acemagex",
         "license":  "MIT AND Apache-2.0",
@@ -8834,7 +8834,7 @@
 
                      },
         "configs":  [
-
+                        "minecraft/config/faetouched_fixes-server.toml"
                     ],
         "modrinth":  null
     },
@@ -19080,13 +19080,13 @@
         "mod_ids":  [
                         "tendon"
                     ],
-        "version":  "0.3.1",
+        "version":  "0.3.2",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "tendon-0.3.1.jar",
+        "file":  "tendon-0.3.2.jar",
         "description":  "Fits a creature to the ground it walks on: after its animation has played, the body sinks until the lower foot reaches, each knee bends so its foot stands on the slab, stair or ledge under it, the hop up a block is eased, arms fold out of the way of steps, and in a run on all fours the hands stand as feet do. Only what is drawn changes. Creatures are added by a small file each; GeckoLib creatures, EntityJS ones included.",
         "authors":  "acemagex",
         "license":  "MIT",
