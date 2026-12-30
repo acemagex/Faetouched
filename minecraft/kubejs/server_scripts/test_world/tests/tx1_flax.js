@@ -166,6 +166,7 @@ TEST_WORLD_TESTS['TX1'] = {
       })
       check('vat shut', 'under its lid it fouls', function (ok) {
         var be = vat(1)
+        ok(be.getBlockState().getBlock().body().lidded(), 'it has no lid for a hand to turn')
         be.turn()
         pass(be, 12300)
         ok(stage(be, 0) == 'fouled', 'it stands at ' + stage(be, 0))

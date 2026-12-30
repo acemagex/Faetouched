@@ -49,7 +49,7 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
 
 ## Flax by Hand (Built)
 
-Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stations (it needs 0.8.0). Every number is a line of a file in `minecraft/kubejs/data/faetouched/handandhearth/`; test `TX1` plays the whole chain.
+Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stations (it needs 0.8.1). Every number is a line of a file in `minecraft/kubejs/data/faetouched/handandhearth/`; test `TX1` plays the whole chain.
 
 | Step | Station | What the player does | What decides |
 |---|---|---|---|

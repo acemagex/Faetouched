@@ -16,7 +16,7 @@ if (Platform.isLoaded('handandhearth')) {
       try { what() } catch (err) { console.warn('Textiles: no ' + name + ': ' + err) }
     }
     make('retting vat', function () {
-      event.create('faetouched:retting_vat', 'handandhearth:vessel').height(0.875).inset(0.0625).holds(1000)
+      event.create('faetouched:retting_vat', 'handandhearth:vessel').height(0.875).inset(0.0625).holds(1000).lid()
         .hardness(2).woodSoundType().tagBlock('minecraft:mineable/axe')
     })
     make('retting frame', function () {
