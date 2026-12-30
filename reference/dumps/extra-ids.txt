@@ -140,8 +140,7 @@ faetouched:block/gas_layer_up_8
 faetouched:block/gas_vent
 minecraft:the_nether  # dimension key, from minecraft-1.21.1-client.jar: data/minecraft/worldgen/world_preset/normal.json (its "dimensions" key)
 
-# B-034 second slice: gases. The block tag and the eight down models are defined by the pack: the tag in minecraft/kubejs/server_scripts/faetouched_gases.js, the models in minecraft/kubejs/assets/faetouched/models/block/
-faetouched:gas_permeable
+# B-034 second slice: gases. The eight down models are defined by the pack in minecraft/kubejs/assets/faetouched/models/block/
 faetouched:block/gas_layer_down_1
 faetouched:block/gas_layer_down_2
 faetouched:block/gas_layer_down_3
@@ -421,9 +420,6 @@ faetouched:size_test_field
 # B-034 quest-gas slice 3 (R31): the registry dumps predate AgriCraft
 agricraft:crop  # AgriCraft-neoforge-1.21.1-4.0.29.jar: registered as "crop" in com/agricraft/agricraft/common/registry/ModBlocks.class (namespace agricraft); assets/agricraft/blockstates/crop.json; class com/agricraft/agricraft/common/block/CropBlock
 
-# B-034 quest-gas slice 4 (R35): the block tag is defined by the pack, built in the block tag event of minecraft/kubejs/server_scripts/faetouched_gases.js from #c:glass_blocks, #c:glass_panes, #c:glass, #c:dyed, #minecraft:impermeable and the tags named *stained_glass*, keeping blocks whose ID contains stained_glass
-faetouched:sky_shade
-
 # B-034 quest gases, slice 5 (2026-11-19). The mask and the lamp are items made by minecraft/kubejs/startup_scripts/faetouched_gases.js (listed here before the dumps had them; the refresh of 2026-11-20 has the items); their models and placeholder textures are in minecraft/kubejs/assets/faetouched/ (textures from tools/placeholder-art.mjs). minecraft:blue_ice, minecraft:packed_ice and the item tag curios:head are in the dumps; the K3 intake table and the K5 tables use them.
 faetouched:beaked_mask  # item, startup_scripts/faetouched_gases.js (item registry)
 faetouched:safety_lamp  # item, startup_scripts/faetouched_gases.js (item registry)
@@ -603,8 +599,6 @@ faetouched:cave_zone/dist
 faetouched:cave_zone/pick
 # Caves: Better Caves carver type, from YungsBetterCaves-1.21.1-NeoForge-3.1.6.jar data/bettercaves/worldgen/configured_carver/better_cave.json
 bettercaves:better_cave
-# MBD2 editor test machine: data.definition.id in minecraft/ldlib2/assets/mbd2/machine/new.sm (local, not in git); the author saw /give work and the item in the Redstone Blocks tab (2026-11-21, relayed by the gas session); missing from EMI only through EmiAccelerator's stale cache
-mbd2:new_machine
 # Caves (gt2, 2026-11-21): the wide tunnel carver; taken out of the pack the same day for sp (in commit 3e075eb), now defined only by prototypes/caves/build.js --tunnel overlays
 faetouched:great_tunnel
 # NeoForge biome modifier type, used by YungsBetterCaves-1.21.1-NeoForge-3.1.6.jar data/bettercaves/neoforge/biome_modifier/add_carvers.json
