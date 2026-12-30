@@ -29,6 +29,7 @@ import net.minecraft.world.item.EndCrystalItem;
 import net.minecraft.world.item.EnderEyeItem;
 import net.minecraft.world.item.EnderpearlItem;
 import net.minecraft.world.item.FireChargeItem;
+import net.minecraft.world.item.FireworkRocketItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.HangingEntityItem;
@@ -61,10 +62,9 @@ public enum Refused {
     PLACE(Component.translatable("dwindle.refused.place", WayBack.key())),
     SHOOT(Component.translatable("dwindle.refused.shoot", WayBack.key())),
     USE(Component.translatable("dwindle.refused.use", WayBack.key())),
-    SLEEP(Component.translatable("dwindle.refused.sleep", WayBack.key())),
-    FLY(Component.translatable("dwindle.refused.fly", WayBack.key()));
+    SLEEP(Component.translatable("dwindle.refused.sleep", WayBack.key()));
 
-    /** Items that are refused whatever they are: a pack's gliders and building tools. */
+    /** Items that are refused whatever they are: a pack's boats and building tools. */
     public static final TagKey<Item> ITEMS = TagKey.create(Registries.ITEM, Dwindle.id("not_while_tiny"));
     /** Blocks a tiny player may take away after all: work pieces, which are set down and lifted by hand. */
     public static final TagKey<Block> LIGHT = TagKey.create(Registries.BLOCK, Dwindle.id("light_enough"));
@@ -112,7 +112,7 @@ public enum Refused {
         game.addListener(EventPriority.LOWEST, PlayerInteractEvent.LeftClickBlock.class, Refused::digs);
         game.addListener(EventPriority.LOWEST, UseItemOnBlockEvent.class, Refused::usesOn);
         game.addListener(EventPriority.HIGH, PlayerInteractEvent.RightClickItem.class, e -> {
-            final Refused why = SmallBodies.tiny(e.getEntity()) ? of(e.getItemStack(), false) : null;
+            final Refused why = SmallBodies.tiny(e.getEntity()) && !pulls(e.getEntity(), e.getItemStack()) ? of(e.getItemStack(), false) : null;
             if (why == null) return;
             e.setCancellationResult(InteractionResult.FAIL);
             e.setCanceled(true);
@@ -129,6 +129,11 @@ public enum Refused {
             e.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM); // which has no words of its own
             SLEEP.tell(e.getEntity());
         });
+    }
+
+    /** A rocket lit on open wings isn't thrown: it pulls them on. */
+    private static boolean pulls(final Player player, final ItemStack with) {
+        return player.isFallFlying() && with.getItem() instanceof FireworkRocketItem;
     }
 
     /** Why this item can't be used, on a block or for itself; null when it can. */
@@ -217,13 +222,9 @@ public enum Refused {
         return stack.getItem() instanceof BlockItem item && item.getBlock() == block;
     }
 
-    /** What was begun before they shrank ends: a drawn bow, a line in the water, wings. */
+    /** What was begun before they shrank ends: a drawn bow, a line in the water. */
     public static void letGo(final ServerPlayer player) {
         if (player.isUsingItem() && of(player.getUseItem(), false) != null) player.stopUsingItem();
         if (player.fishing != null) player.fishing.discard();
-        if (player.isFallFlying()) {
-            player.stopFallFlying();
-            FLY.tell(player);
-        }
     }
 }

@@ -1,0 +1,1 @@
+{ "format": 1, "on": "break_block", "when": { "type": "predicate", "predicate": { "condition": "minecraft:match_tool", "predicate": { "items": "#haftandhelm_test:inline" } } }, "wear": { "edge": 1 } }

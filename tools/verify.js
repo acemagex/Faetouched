@@ -29,6 +29,25 @@ const SHORT_GB = 3;
 // The longest ones, which start first so that none of them is left to run alone at the end.
 const LONG = ['editor-tests', 'repo-hygiene'];
 
+// What is shown of a failed check, whose output can hold many warnings before its one error: first what it wrote to stderr,
+// then the lines that name a failure, then the rest, and the warnings last. The last line counts what was left out.
+const SHOWN = 25;
+const WARNS = /^\s*(WARN\b|warnings?\b)|: warning: /i;
+const FAILS = /\b(ERRORS?|FAIL(S|ED|URE)?)\b/;
+function failedLines([out, err], shown = SHOWN) {
+  const kinds = [[], [], [], []];
+  const sort = (text, kind) => {
+    for (const l of text.split(/\r?\n/)) if (l.trim()) kinds[WARNS.test(l) ? 3 : kind(l)].push(l);
+  };
+  sort(err, () => 0);
+  sort(out, (l) => (FAILS.test(l) ? 1 : 2));
+  const all = kinds.flat();
+  const warnings = Math.min(kinds[3].length, Math.max(0, all.length - shown));
+  const others = Math.max(0, all.length - shown) - warnings;
+  const left = [others && `${others} more line(s)`, warnings && `${warnings} more warning(s)`].filter(Boolean);
+  return [...all.slice(0, shown), ...(left.length ? [`... (${left.join(', ')})`] : [])];
+}
+
 async function runNode(scriptRel, extraArgs = []) {
   const abs = path.join(ROOT, scriptRel);
   if (!fs.existsSync(abs)) {
@@ -43,7 +62,7 @@ async function runNode(scriptRel, extraArgs = []) {
     child.on('error', (e) => { said[1] += e.message; resolve(1); });
     child.on('close', (c) => resolve(c ?? 1)); // null: ended by a signal
   });
-  return { skipped: false, code, ms: Date.now() - t0, out: said.join('').trim() };
+  return { skipped: false, code, ms: Date.now() - t0, out: said.join('').trim(), said };
 }
 
 async function main() {
@@ -117,6 +136,11 @@ async function main() {
       script: 'tools/agents-rules.js',
       args: ['--check'],
     },
+    {
+      name: 'planted-faults',
+      script: 'tools/check-faults.js',
+      args: [],
+    },
   ];
 
   // A local run has no pull request text, so this only warns; docs-follow.yml decides on GitHub.
@@ -145,9 +169,8 @@ async function main() {
       if (s.warns && ok && r.out.includes('WARNING')) console.log(r.out.replace(/^/gm, '       '));
       if (ok && r.out.includes('NOT RUN,')) console.log(`       ${r.out}`);
       if (!ok && r.out) {
-        const lines = r.out.split(/\r?\n/);
-        for (const l of lines.slice(0, 25)) console.error(`       ${l}`);
-        if (lines.length > 25) console.error(`       ... (${lines.length - 25} more lines)`);
+        for (const l of failedLines(r.said)) console.error(`       ${l}`);
+        console.error(`       all of it: node ${[s.script, ...s.args].join(' ')}`);
       }
     }
   }
@@ -161,4 +184,5 @@ async function main() {
   process.exit(allOk ? 0 : 1);
 }
 
+module.exports = { failedLines };
 if (require.main === module) main();
