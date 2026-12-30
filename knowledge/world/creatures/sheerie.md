@@ -1,14 +1,19 @@
 ---
 title: "The Sheerie: a Light in the Bog"
-summary: "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art."
+summary: "The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art."
 kind: proposal
 status: draft
 updated: 2026-12-30
 date: 2026-12-30
 depends_on:
   - suite/instinct/docs/index.md
-  - suite/instinct/docs/not-built.md
+  - suite/instinct/docs/places-near-by.md
   - knowledge/world/creatures/custom-mob-engineering.md
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_sheerie.js
+  - minecraft/kubejs/server_scripts/faetouched_sheerie.js
+  - minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json
+  - minecraft/kubejs/data/faetouched/instinct/sheerie.body.json
 relates_to:
   - knowledge/world/creatures/candidates.md
   - knowledge/world/creatures/guardians.md
@@ -17,7 +22,7 @@ relates_to:
 
 # The Sheerie
 
-> **Status: decided by the author on 2026-12-30, and partly built.** Instinct has all it needs (0.34.0); the creature itself is not in the pack yet. Every number, look and sound here is a placeholder.
+> **Status: decided by the author on 2026-12-30, and built but for the jar.** It is in the pack with placeholder looks, and never appears by itself: `/sheerie spawn`. Every number, look and sound here is a placeholder.
 
 The second creature with an [Instinct](../../../suite/instinct/docs/index.md) tree. [Instinct's design](../../archive/proposals/state-tree.md) chose a wisp for this, because it is so unlike the Leshy, and [drew its tree](../../../prototypes/state-tree/wisp.tree.json). The author's cast has that creature under another name ([their notes](../../../reference/research/2026-12-14-author-cast-and-places.md)):
 
@@ -73,14 +78,26 @@ By a menu, on 2026-12-30:
 
 **Built in Instinct for it,** and for any creature: [flying](../../../suite/instinct/docs/way-finding-air.md) (0.33.0); and since 0.34.0 [the facts `spot` and `find`, the task `float_ahead` and the aspect `glow`](../../../suite/instinct/docs/places-near-by.md).
 
-**To be built in the pack:** the entity `faetouched:sheerie`, its tree and body file, `/sheerie` for operators, its colours, what counts as deep mud and as a ruin, its light on the ground, and the jar.
+**In the pack,** under `minecraft/kubejs/` (it needs Instinct 0.34.0):
+
+| File | What |
+|---|---|
+| `startup_scripts/faetouched_sheerie.js` | the creature `faetouched:sheerie`: size, health, colours, sounds, how it is drawn |
+| `data/faetouched/instinct/sheerie.tree.json`, `sheerie.body.json` | what it does, with every number the author may turn; its paces and clips |
+| `data/faetouched/tags/block/deep_mud.json`, `predicate/deep_mud.json` | which blocks are mud, and that it must be two deep |
+| `data/faetouched/tags/worldgen/structure/sheerie_finds.json` | the buildings it leads to |
+| `assets/faetouched/dynamiclights/entity/sheerie.json` | its light on the ground |
+| `server_scripts/faetouched_sheerie.js` | `/sheerie spawn`, `kind`, `sly`, `auto`, `info`, `remove`, for operators |
+
+**Still to be built:** the jar.
 
 **Left out:** `give`, since it leaves nothing. A floating guardian, since its bog is open; [what stands in the way of one](../../../suite/instinct/docs/not-built.md#the-way-and-the-area) is on Instinct's list.
 
 **Mended in the drawn tree,** which has only run in text so far:
 
 - **It would never wake under the open sky.** It waits for light below 4, and the darkest night there reads exactly 4. It wakes at 5 or less and goes at 8 or more, so a lamp-lit path keeps it away.
-- **It would hardly wait.** It stops for one who is 12 blocks behind, and forgets them at 16. Once it leads, it keeps them to 32 blocks.
+- **It would hardly wait.** It stopped for one who is 12 blocks behind, and forgot them at 16. Once it leads, it keeps them to 32 blocks.
+- **It would wait for ever for one who stands still,** since it is never more than 6 blocks ahead of them. Now it also flickers once it has come to a stop, and gives up after 300 ticks.
 - **It gives nothing.** Its good end is the place itself.
 - **It ignores being hit.** A blow makes it go out, and its kindness starts again from nothing.
 
@@ -98,6 +115,28 @@ Told, not asked. Any of them can be overruled:
 - **Nobody in creative is led,** as with every creature on Instinct: test it in survival.
 - **It never appears by itself** until the author says so: only by `/sheerie` or a test.
 
+## Open for the Author
+
+**Does it heed [wards](wards.md)?** Each of the pack's own creatures says so for itself. **Proposed: yes.**
+
+- **It guards nothing.** A guardian doesn't heed them, since a ward would switch off what it is there for. A Sheerie that stays away from one village leaves the rest of the bog as it was.
+- **It already keeps away from people's light,** so a ward says the same thing on purpose.
+- **Nobody loses it by chance:** a ward keeps away only what its tokens name, and no token names the Sheerie. Which one should, if any, is a second choice, and can wait.
+- **Against it:** it harms nobody, so there is little to be protected from.
+
+It matters only once Sheeries appear by themselves. Until the author has chosen, its file says nothing of it.
+
+**Where do they appear by themselves, once they do?** One leads only with a find and deep mud 16 to 48 blocks off ([why finds are rare](#risks)). The figures are worked out from how far apart the buildings are laid, at the most; nothing is measured, and the mud isn't counted.
+
+| | What | Can lead |
+|---|---|---|
+| **A** (pick) | A few round each such building, and a few more anywhere in the bog that only drift | those at a building; the others nearly never |
+| **B** | As A, and the bogs get a small ruin of their own with a chest, every 128 to 192 blocks | those at a building, and 20 to 45% of the others |
+| **C** | Only round such buildings | nearly all; the rest of the bog stays dark |
+| **D** | Anywhere in the bog | 4 to 8% |
+
+**A fits what was decided,** that most only drift and shine, and needs nothing built in the world. **B is the better bog,** but the ruin is a building for the author to make; it can follow A at any time. C tells a traveller that a light means a building near by. D makes the leading so rare that most players would never see it.
+
 ## Steps
 
 One pull request each, and each useful alone.
@@ -106,7 +145,7 @@ One pull request each, and each useful alone.
 |---|---|---|---|
 | **1** | Instinct: flying | 14 unit tests on drawn land; server rows `way-flies` and `way-flies-area`; its time in a tick | done, 0.33.0 |
 | **2** | Instinct: `spot`, `find`, `float_ahead`, `glow` | server rows `spot`, `find` and `leads` | done, 0.34.0 |
-| **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its stories in text, one for each numbered line above that its tree plays; one test in the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end; one hidden client with a picture, which also shows whether the ground goes dark with it | next |
+| **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | now |
 | **4** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | after 3 |
 
 At the end this page becomes a `spec`, and the author's test list gets one short pass (letters GGG).
@@ -114,9 +153,10 @@ At the end this page becomes a `spec`, and the author's test list gets one short
 ## Risks
 
 - **A bog is open ground, so most ways through the air are straight.** What is hard is a roof of mangrove, where the search may look at many places. It has a limit, and then goes to the nearest place it found.
-- **Few bogs may have both.** Which blocks count as deep mud is a list in the pack (mud, peat, quicksand), and a bog may have no chest or ruin within 48 blocks. There every one only drifts. How often that is so is to be counted in the pack's own swamps.
+- **Few places in a bog have a find near by.** Of the 164 kinds of building in the pack's jars only seven can stand above ground in a bog of the overworld. Five are on its list: the swamp hut, two kinds of ruined portal, Terralith's witch hut and the bog trial. A swamp village and a road sign are not (read on 2026-12-30). Each kind has at most one in 430 to 640 blocks square, and 48 blocks round a random place cover 2 to 4% of that. So a Sheerie put anywhere would nearly always only drift. **When it is to appear by itself, it should be put near such a building;** or the bogs get more small finds of their own.
+- **By day it is hidden, not gone.** It can't be hurt then, but a crosshair can still rest on it.
 - **A player may learn the land:** who has opened every chest near by knows that only ruins and mud are left.
-- **Light on the ground** comes from LambDynamicLights, which is in the pack and takes one file for each kind of creature. Its own files give a kind one fixed brightness. It can ask for a flag that all players see, such as sprinting, and so may go dark with the creature: read in its jar, not tried.
+- **Light on the ground** comes from LambDynamicLights, which is in the pack and takes one file for each kind of creature. Its own files give a kind one fixed brightness. It can ask for a flag that every creature has, so the Sheerie carries the one for sprinting while it shines, on the player's computer only.
 - **The jar of Supplementaries** takes a creature that a data file names. That it keeps the creature's ID and memory is not tried.
 
 ## Art and Sound
@@ -126,9 +166,9 @@ The author's own, at the end. Until then a placeholder stands at each path, draw
 | File | What |
 |---|---|
 | `geo/entity/sheerie.geo.json` | the model: placeholder, a small core in a wider shell |
-| `animations/entity/sheerie.animation.json` | `idle` (loops), `bob` (30 ticks), `wink` (40 ticks) |
+| `animations/entity/sheerie.animation.json` | `idle` (loops), `bob` (30 ticks), `wink` (40 ticks), `dark` (nothing to be seen) |
 | `textures/entity/sheerie_gold.png`, `sheerie_green.png`, `sheerie_blue.png`, `sheerie_violet.png` | one for each colour; the names and the number are placeholders |
-| `sounds/entity/sheerie/beckon.ogg`, `wink.ogg` | the placeholder is a sound of the game's |
+| `sounds/entity/sheerie/beckon.ogg`, `wink.ogg` | not there yet: a chime of amethyst and a candle going out, both the game's, stand in for them |
 
 ## Sources
 

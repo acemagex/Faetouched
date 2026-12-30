@@ -1,0 +1,8 @@
+{
+  "ignoreIds": {
+    "faetouched:textures/entity/sheerie_gold.png": "a client texture that startup_scripts/faetouched_sheerie.js returns for one of its colours; a server holds no textures (reference/dumps/extra-ids-instinct.txt names it)",
+    "faetouched:textures/entity/sheerie_green.png": "as faetouched:textures/entity/sheerie_gold.png",
+    "faetouched:textures/entity/sheerie_blue.png": "as faetouched:textures/entity/sheerie_gold.png",
+    "faetouched:textures/entity/sheerie_violet.png": "as faetouched:textures/entity/sheerie_gold.png"
+  }
+}

@@ -1,2 +1,22 @@
 # The placeholder hound (issue 45): the entity type registered by minecraft/kubejs/startup_scripts/faetouched_hound.js, with no spawn egg
 faetouched:hound
+# The Sheerie (knowledge/world/creatures/sheerie.md): the entity type registered by minecraft/kubejs/startup_scripts/faetouched_sheerie.js, with no spawn egg
+faetouched:sheerie
+# and its data under minecraft/kubejs/data/faetouched/: predicate/deep_mud.json, tags/block/deep_mud.json, tags/worldgen/structure/sheerie_finds.json
+faetouched:deep_mud
+faetouched:sheerie_finds
+# Buildings above ground that may stand in the overworld's bogs (read on 2026-12-30 from the structure files and biome tags of all 287 jars)
+minecraft:ruined_portal  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/structure/ruined_portal.json
+minecraft:ruined_portal_swamp  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/structure/ruined_portal_swamp.json
+terralith:witch_hut  # Terralith_1.21.1_v2.6.2_Neoforge.jar: data/terralith/worldgen/structure/witch_hut.json
+# The Sheerie's placeholder sounds (net/minecraft/sounds/SoundEvents.java of Minecraft 1.21.1)
+minecraft:block.amethyst_block.chime
+minecraft:block.amethyst_block.hit
+minecraft:block.candle.extinguish
+# The Sheerie's placeholder textures, under minecraft/kubejs/assets/faetouched/
+faetouched:textures/entity/sheerie_gold.png
+faetouched:textures/entity/sheerie_green.png
+faetouched:textures/entity/sheerie_blue.png
+faetouched:textures/entity/sheerie_violet.png
+# What the chest of its test M13 holds, a loot table
+minecraft:chests/simple_dungeon  # minecraft-1.21.1-client.jar: data/minecraft/loot_table/chests/simple_dungeon.json
