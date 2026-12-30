@@ -325,7 +325,8 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
                         Math.min(4F, dust.getScale() * call.scale()));
             }
             final double spread = b.spread() * call.scale();
-            final Vec3 from = at.add(normal.scale(0.05));
+            // off the face it is played on; for a small effect less, or it would begin above a small body's head
+            final Vec3 from = at.add(normal.scale(0.05 * Math.min(1, call.scale())));
             final int n = count >= 0 ? count : b.count();
             for (int i = 0; i < n; i++) {
                 final double x = from.x + random.nextGaussian() * spread;

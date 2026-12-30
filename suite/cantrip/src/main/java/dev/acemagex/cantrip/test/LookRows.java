@@ -54,6 +54,7 @@ final class LookRows {
         rows.put("look-none", LookRows::none);
         rows.put("look-zone", LookRows::zone);
         rows.put("look-charge", LookRows::charge);
+        rows.put("look-small", LookRows::small);
         rows.put("look-wood", LookRows::wood);
         rows.put("look-summon", LookRows::summon);
         rows.put("look-break", LookRows::broken);
@@ -191,7 +192,7 @@ final class LookRows {
             r.equal(30, w.get(0).ticks(), "how long it takes");
             look(t.by.player, t.by.player.getEyePosition().add(10, 0, 0));
         }).then(3, () -> {
-            final Vec3 hand = Shows.hand(t.by.player.getEyePosition(), t.by.player.getLookAngle());
+            final Vec3 hand = Shows.hand(1, t.by.player.getEyePosition(), t.by.player.getLookAngle());
             r.equal(1, windUps(r).size(), "wind-ups while it is held");
             r.check(windUps(r).get(0).position().distanceTo(hand) < 0.01, "it stays where its caster's hand was");
             Cantrip.casting().release(t.by.player, presses);
@@ -205,6 +206,60 @@ final class LookRows {
             r.equal(List.of("effect cantrip_test:ember/impact", "sound minecraft:entity.generic.extinguish_fire", "sound minecraft:entity.ghast.shoot", "effect cantrip_test:ember/release"),
                     shown(t.on), "shown of the cast to a player beside them");
             r.equal(List.of(), shown(t.by), "shown of it to its caster, whose own client does");
+        });
+    }
+
+    private static final Pattern PLACED = Pattern.compile("effect=([a-z0-9_.:/-]+).*?\\((-?[0-9.E-]+), (-?[0-9.E-]+), (-?[0-9.E-]+)\\).*?scale=([0-9.E-]+)");
+
+    /** An effect a client was told of: where it begins, and at what scale. */
+    private record Placed(String effect, Vec3 at, double scale) { }
+
+    private static Optional<Placed> placed(final StandIn s, final String effect) {
+        return s.all().stream().filter(m -> m instanceof ClientboundCustomPayloadPacket c && c.payload().type().id().equals(RUN))
+                .map(m -> PLACED.matcher(((ClientboundCustomPayloadPacket) m).payload().toString())).filter(Matcher::find)
+                .map(m -> new Placed(m.group(1), new Vec3(Double.parseDouble(m.group(2)), Double.parseDouble(m.group(3)), Double.parseDouble(m.group(4))), Double.parseDouble(m.group(5))))
+                .filter(p -> p.effect().equals(effect)).findFirst();
+    }
+
+    /** Whether an effect of a small caster's begins at their hand, which is as much nearer, and at this scale. */
+    private static void atHand(final Row r, final Two t, final String effect, final double size, final double scale) {
+        final Optional<Placed> seen = placed(t.on, effect);
+        r.check(seen.isPresent(), effect + " was never shown");
+        if (seen.isEmpty()) return;
+        final Placed p = seen.get();
+        final Vec3 hand = Shows.hand(size, t.by.player.getEyePosition(), t.by.player.getLookAngle());
+        r.check(p.at().distanceTo(hand) < 1.0E-4, effect + " begins " + p.at().distanceTo(t.by.player.getEyePosition()) + " blocks from the eyes");
+        r.check(p.at().y > t.by.player.getY(), effect + " begins in the floor");
+        r.equal(scale, p.scale(), "the scale of " + effect);
+    }
+
+    /** A caster of a sixteenth: the bolt, the line, the wind-up and the cast itself. */
+    private static void small(final Row r) {
+        final double size = 0.0625;
+        final Two t = two(r, "s1");
+        final Vec3 aim = r.floor.getBottomCenter().add(0, 1.1, 5);   // level with such eyes: lower, and the bolt ends in the floor in its first step
+        r.then(2, () -> t.by.player.getAttribute(Attributes.SCALE).setBaseValue(size)).then(12, () -> {
+            look(t.by.player, aim);
+            forget(t);
+            press(t.by.player);
+            atHand(r, t, "cantrip_test:spark", size, size);
+            final List<SpellBolt> b = r.level.getEntities(CantripEntities.BOLT.get(), new AABB(r.floor).inflate(40), x -> true);
+            r.equal(1, b.size(), "bolts");
+            r.equal((float) size, b.get(0).size(), "the size its bolt's gem is drawn at");
+            give(r, t.by.player, data("s2"));
+        }).then(12, () -> {
+            look(t.by.player, aim);
+            forget(t);
+            press(t.by.player);
+            atHand(r, t, "cantrip:line", size, 1);
+            give(r, t.by.player, data("s7"));
+        }).then(12, () -> {
+            look(t.by.player, aim);
+            press(t.by.player);
+            r.equal(1, windUps(r).size(), "wind-ups");
+            final Vec3 hand = Shows.hand(size, t.by.player.getEyePosition(), t.by.player.getLookAngle());
+            r.check(windUps(r).get(0).position().distanceTo(hand) < 1.0E-4, "the wind-up isn't at the small hand");
+            Cantrip.casting().release(t.by.player, presses);
         });
     }
 

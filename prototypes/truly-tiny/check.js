@@ -167,6 +167,13 @@ function selfTest() {
   t('held: smoke far from the eyes', (o) => { o('held', { what: 'LargeSmokeParticle', size: SIZE }).far = 0.8; }, 1, judgeHeld, goodHeld);
   t('held: no sparks at all', (o) => { o('held', { what: 'LavaParticle', size: SIZE }).count = 0; }, 1, judgeHeld, goodHeld);
   t('held: it broke off', (o, all) => { all.unshift({ part: 'stopped', what: 'a burning piece, tiny', why: 'the size is 1' }); }, 1, judgeHeld, goodHeld);
+  t('spells: nothing wrong', () => {}, 0, judgeSpells, goodSpells);
+  t('spells: a small hand as far off as a large one', (o) => { o('spell', { what: 'bolt', size: SIZE }).count = 0; }, 1, judgeSpells, goodSpells);
+  t('spells: full-size sparks at a tiny hand', (o) => { o('spell', { what: 'bolt', size: SIZE }).wide = 0.15; }, 1, judgeSpells, goodSpells);
+  t('spells: a full-size gem from a tiny hand', (o) => { o('spell', { what: 'bolt', size: SIZE }).drawn = 1; }, 1, judgeSpells, goodSpells);
+  t('spells: a wind-up that shows nothing', (o) => { o('spell', { what: 'wind-up', size: SIZE }).sprites = [0, 0]; }, 1, judgeSpells, goodSpells);
+  t('spells: a wind-up in the floor', (o) => { o('spell', { what: 'wind-up', size: SIZE }).above = -0.2; }, 1, judgeSpells, goodSpells);
+  t('spells: it broke off', (o, all) => { all.unshift({ part: 'stopped', what: 'a bolt, tiny', why: 'the size is 1' }); }, 1, judgeSpells, goodSpells);
   t('moves: a section broke off', (o, all) => { all.unshift({ part: 'stopped', what: 'dust, tiny', why: 'the player did not arrive' }); }, 1, judgeMoves, goodMoves);
   const h = (name, change) => t('houses: ' + name, (o, all) => { if (change) change(all); }, change ? 1 : 0, judgeHouses, goodHouses);
   h('good results', null);
@@ -357,10 +364,36 @@ function goodHeld() {
   return all;
 }
 
+/** What leaves the hand: as far from the eyes as the hand is, and as large as its caster. A small flame is 0.2 wide at the most. */
+function judgeSpells(all) {
+  const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
+  for (const size of [1, SIZE]) {
+    const who = size === 1 ? 'full-size (the control)' : 'tiny', of = (what) => all.find((o) => o.part === 'spell' && o.what === what && o.size === size) || {};
+    const bolt = of('bolt'), wound = of('wind-up');
+    say(bolt.count >= 4 && bolt.wide > 0.3 * 0.2 * size && bolt.wide <= 1.001 * 0.2 * size, `the sparks of a cast begin at the hand and fit it, ${who}`, bolt);
+    say(near(bolt.drawn, size, 1e-6), `the bolt is drawn as large as its caster, ${who}`, bolt.drawn);
+    say(wound.count >= 1 && Math.max(0, ...(wound.sprites || [])) > 3 && near(wound.first / size, 0.768, 0.01) && wound.above > 0, `a wind-up is at the hand, above the floor, ${who}`, wound);
+  }
+  const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
+  say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
+  return out;
+}
+
+/** Results of the scene of spells as they should be. */
+function goodSpells() {
+  const all = [];
+  for (const size of [1, SIZE]) {
+    all.push({ part: 'spell', what: 'bolt', size, count: 6, wide: 0.18 * size, first: 0.6 * size, drawn: size },
+      { part: 'spell', what: 'wind-up', size, count: 2, sprites: [0, 4, 8], first: 0.768 * size, above: 1.2 * size });
+  }
+  all.push({ part: 'over' });
+  return all;
+}
+
 if (process.argv[2] === '--self-test') selfTest();
 
 const lines = fs.readFileSync(path.join(process.argv[2], 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
+const out = lines.some((l) => l.part === 'ride') ? judgeLift(lines) : lines.some((l) => l.part === 'among') ? judgeAmong(lines) : lines.some((l) => l.part === 'held') ? judgeHeld(lines) : lines.some((l) => l.part === 'spell') ? judgeSpells(lines) : lines.some((l) => l.part === 'move') ? judgeMoves(lines) : lines.some((l) => l.part === 'house' || l.part === 'set down') ? judgeHouses(lines) : lines.some((l) => l.part === 'hills') && !lines.some((l) => l.part === 'view') ? judgeOutside(lines) : judge(lines);
 for (const x of out) console.log(`${x.kind}  ${x.name}  ${x.row.slice(0, 600)}`);
 const failed = out.filter((x) => x.kind === 'FAIL').length;
 console.log(failed ? `${failed} FAILED` : 'all passed');
