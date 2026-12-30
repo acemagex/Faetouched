@@ -8,6 +8,8 @@
 //   again      the same after the script has forgotten everything and reads the server's saved data (a true restart: the
 //              hidden client's scene, prototypes/wards)
 //   groups     every token stands for some creature, and the one for spiders refuses a cave spider and lets a husk through
+//   rider      one spider in a hundred brings a skeleton. Refused, it must not stay on the spider's back: the spider would
+//              wait for it to steer, and never move
 //   far        a listed ward whose chunk isn't loaded keeps nothing away, and stays on the list
 //   itself     a ward that is missing from the list puts itself back within 6 seconds
 //   off        the same token again takes the imprint off
@@ -35,7 +37,7 @@ TEST_WORLD_TESTS['W1'] = {
     var ItemEntity = Java.loadClass('net.minecraft.world.entity.item.ItemEntity')
     var InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
     var Fakes = Java.loadClass('net.neoforged.neoforge.common.util.FakePlayerFactory')
-    var X = 5128, Y = 150, Z = 8, LINE = WARD_LIST + 'minecraft:overworld', had = String(saved.getString(LINE)), zombie = null
+    var X = 5128, Y = 150, Z = 8, LINE = WARD_LIST + 'minecraft:overworld', had = String(saved.getString(LINE)), zombie = null, spider = null
 
     function list() { return String(saved.getString(LINE)) }
     // Gives the server this list, as if it had been saved so. The script then knows nothing of its own any more.
@@ -123,6 +125,10 @@ TEST_WORLD_TESTS['W1'] = {
         wardImprint(ward(), 'undead')
         return !spider && husk && empty.length == 0 ? true : 'cave spider let in ' + spider + ', husk let in ' + husk + ', tokens for nothing: ' + empty
       }, 'every token stands for some creature; imprinted with spiders alone the ward refuses a cave spider and allows a husk')
+      for (var i = 0; i < 3000 && spider == null; i++) {
+        spider = EntityType.SPIDER.spawn(level, t.pos(X + 10, Y, Z), SpawnType.NATURAL)
+        if (spider != null && !spider.isVehicle()) { spider.discard(); spider = null }
+      }
       check('far', function () {
         var line = X + ' ' + Y + ' -33 undead', before = list()
         given(line)
@@ -137,6 +143,12 @@ TEST_WORLD_TESTS['W1'] = {
       t.poll(5, function () {
         var waited = Number(server.getTickCount()) - since
         if (list() == '' && waited < 120) return false
+        check('rider', function () {
+          if (spider == null) return 'no spider with a rider in 3000'
+          var alone = !spider.isVehicle(), there = spider.isAddedToLevel()
+          spider.discard()
+          return alone && there ? true : 'spider there ' + there + ', without its rider ' + alone
+        }, 'a spider whose skeleton the ward refuses is there without it, and free to move')
         check('itself', function () { return list() == X + ' ' + Y + ' ' + Z + ' undead' ? true : 'list "' + list() + '" after ' + waited + ' ticks' }, 'a ward missing from the list puts itself back within 6 seconds')
         check('off', function () {
           var on = wardImprint(ward(), 'undead')

@@ -18,6 +18,8 @@ The pictures are in the run's `shots`; the counts are the lines `[wardcount]` in
 
 ## What It Showed (2026-12-30)
 
+Played with the first version of the ward: a reach of 32 blocks and a token for zombies alone, the ward 60 blocks from the player. The scene has been set to today's 64 blocks and the undead token since, and not played again.
+
 One minute of night on flat land, in two circles of the same size. In the run without a ward the driver was too old to press a key, which makes it the control.
 
 | | Zombies that came | Stayed | Other creatures that came | Stayed |
