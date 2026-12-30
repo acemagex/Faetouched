@@ -1,5 +1,6 @@
 package dev.acemagex.helve.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.acemagex.heddle.api.client.ClientPick;
 import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import dev.acemagex.heddle.api.client.SceneListener;
@@ -104,10 +105,12 @@ public final class HelveClient {
             if (e.getNewPlayer().level() instanceof ClientLevel l) surfaces.closed(l);
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseButton.Pre.class, e -> {
+            closer.pressed(InputConstants.Type.MOUSE.getOrCreate(e.getButton()), e.getAction());
             if (Minecraft.getInstance().options.keyAttack.matchesMouse(e.getButton())) fan.attack(e.getAction());
             if (Minecraft.getInstance().options.keyUse.matchesMouse(e.getButton())) fan.pressed(e.getAction());
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> {
+            closer.pressed(InputConstants.getKey(e.getKey(), e.getScanCode()), e.getAction());
             if (Minecraft.getInstance().options.keyAttack.matches(e.getKey(), e.getScanCode())) fan.attack(e.getAction());
             if (Minecraft.getInstance().options.keyUse.matches(e.getKey(), e.getScanCode())) fan.pressed(e.getAction());
         });
