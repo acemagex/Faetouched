@@ -3,7 +3,7 @@ title: "0017 Faetouched Fixes Compat Mod"
 summary: House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles.
 kind: decision
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - fixes/build.gradle
   - fixes/src/main/java/net/faetouched/fixes/core/**
@@ -29,11 +29,17 @@ Maintain one pack-owned compatibility mod (`faetouched_fixes` under `fixes/`, Mo
 - **Single registry & dynamic mixin plugin:** Every fix registers in `Fixes.java` (ID/toggle key, side, exact tested target versions, mixin classes, summary) under its own `fix/` + `mixin/` package. `FixesMixinPlugin.getMixins()` activates a fix only when side matches, all target mods match exact tested versions, and `config/faetouched_fixes.properties` has not set `<id>=false`.
 - **Exact tested versions, fail loudly inside them:** Unverified target versions skip cleanly with a log message until re-tested; mismatches inside tested versions crash loudly (`required: true`, `defaultRequire: 1`) so half-applied patches never hide.
 - **Chaining-safe mixin style:** Core classes never import Minecraft or target-mod classes; prefer MixinExtras (`@ModifyExpressionValue`, `@WrapOperation`) over `@Redirect`/`@Overwrite`.
-- **Delivery (`node tools/fixes.js build|check|install`):** Manifest embeds `fixes/` git tree hash; `tools/testpack.js` ships the jar only when its stamp matches the release commit (`full` test-pack tier).
+- **Delivery (`node tools/fixes.js build|check|install`):** Manifest embeds `fixes/` git tree hash; `tools/testpack.js` ships the jar only when its stamp matches the release commit (`test` tier of the test pack, the author's call of 2026-12-12).
+
+## Alternatives Rejected
+
+- **Version ranges:** Maven orders versions like `7.0.1+1.21.1` wrongly.
+- **A mixin config per target mod** (FML's `requiredMods`): the plugin wouldn't run where a target is missing, so server runs wouldn't try it.
+- **`required: false`:** a broken fix would go unnoticed.
 
 ## Consequences
 
-- **No upstream bug reports until publishing (author call, 2026-12-16):** Do not file single upstream issues or draft bug reports unasked; keep each fix's cause, proof, and patch documented completely for batch reporting upon pack release (B-222).
+- **Nothing is reported to any mod's developer until the pack is published** (the author, 2026-12-16: "When the modpack is done, and I am publishing it, we will report all of the fixes we have. Until then, we will not."). Sessions don't ask about single reports and draft none; each fix's page keeps its cause, proof and patch complete enough to report from later (B-222).
 - Updating a target mod logs `"skipped (... is not a tested version)"` as an explicit reminder to re-audit and bump the tested version.
 
 ## Revisit If

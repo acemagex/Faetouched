@@ -64,7 +64,7 @@ Read from source (`reference/research/2026-11-27-apothic-mods.md`; mixins target
 | **Armour formula:** `a / (a + armor)` (`a = 10` below 20 dmg, no 20-point cap; toughness resists pierce/shred instead of flat DR). Example at 10 dmg: full iron blocks 60% vs vanilla 40%; full diamond blocks 67% vs 70%. | Yes (`combat_rules.Armor Formula`; EvalEx custom expressions are slower than built-in code) |
 | **Protection formula:** `2.5%/pt` up to `85%` (vanilla `4%/pt` up to `80%`; Prot IV×4 blocks 40% vs 64%). | Yes (`combat_rules.Protection Formula`) |
 | **5% random `1.5x` critical hits on every living attacker's hit** (mob or player, melee or ranged). | No config key; 3 untested workarounds below |
-| Sneaking clamps step-down to `0.6` blocks; fall damage scales with gravity; thrown tridents scale `4x` base damage; mob follow range updates dynamically (Blindness `-75%`); chest items glide under `elytra_flight`; Sundering wired into Resistance. | No |
+| Sneaking clamps step-down to `0.6` blocks; fall damage scales with gravity (no change at normal gravity); thrown tridents deal `4x` their base damage (still 8 by default); mob follow range updates dynamically (Blindness `-75%`); chest items glide under `elytra_flight`; Sundering wired into Resistance (does nothing until something gives Sundering). | No |
 
 ### Disabling Random Crits (3 Untested Routes)
 1. **Set `crit_chance` base to `0`** per entity via [EntityJS](../core-and-tooling/entityjs.md), AttributeSetter datapacks, or entity-join KubeJS script.

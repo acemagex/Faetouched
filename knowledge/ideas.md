@@ -35,7 +35,8 @@ Seeds for the reserve's creative work. The author or any session adds one whenev
 - A one-command smoke test: load the pack, load a test world, reload and report errors - added 2026-11-03
 - A review digest for reserve branches and proposals, and a one-step way to record a verdict - added 2026-11-03
 - A changes view in the visualizer: what a mod update or script edit added, removed or changed - added 2026-11-03
-- One data file that generates the metal chain's recipes, tags and lang, instead of hand-edited scripts - added 2026-11-03
+- Take up the generator that writes the metal chain's recipes, tags and lang from one data file: it is built (`tools/pack-data.js`, `prototypes/recipe-pipeline/`), matched all 105 metal recipes, and waits for one round trip in the game - added 2026-11-03, reworded 2026-12-30
+- Claim raids (the author, 2026-11-27): an area is claimed from the wild by winning a raid that depends on its biome, waves and then a boss, started by a tribute item; it grants a token for a ward that allows tiered blocks there. In KubeJS, not on Gateways to Eternity ([mods looked at](../reference/research/2026-11-27-claim-raid-mods.md)); the ward is issue 27 - added 2026-12-30
 - Biome zones by distance from spawn or by Seelie and Unseelie regions, through Lithostitched injector parameters instead of climate - added 2026-11-05
 - Pillars as tests: a linter that fails a commit when a survival tool needs a machine, a builder block has no machine-free route, or a pack recipe lacks a faetouched: ID - added 2026-11-10
 - A playtest journal: an in-game key drops a note with position, held item, biome and screenshot into a file that a session turns into backlog items - added 2026-11-10

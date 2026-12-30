@@ -30,11 +30,13 @@ Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.2`, network versi
 ## Faetouched Pack Integration & Mod Interactions
 
 - **Where qualia are lost:** Vanilla and Create recipes without a carry rule (which of Create's machines can have one: [Cotter](../../../suite/cotter/docs/grades.md#which-machines); the pack has no such rule yet), placing non-suite blocks, buckets, fluids/settling gases placed in-world, and Create crushing wheels deleting rejected stacks.
-- **Create `6.0.10` storage behaviour (accepted for now):**
+- **A thing without a grade must count as the lowest:** an input that stores no value is read at its quale's `default`, so a default above the bottom lets crafting wash off a bad grade.
+- **What values on creatures are for (the author):** behaviour, loot and look, a breeding system with traits that are inherited and mutate, and enemies that grow with quest progress. The means are built ([breeding](../../../suite/qualia/docs/breeding.md), [spawning](../../../suite/qualia/docs/spawning.md)); the pack uses them only in tests.
+- **Create `6.0.10` storage behaviour (accepted for now; the author: "storage system problems are for the player to solve", and a storage system of our own can come later if it becomes a problem):**
   - Stock keepers split entries per exact component combination (up to 303 lines for two-quale ore).
   - Factory gauges count only exact component matches (cannot query `"at least X"` until a Create compat filter is built).
   - Create filters with data-matching off pass all grades together; with data-matching on they match one exact grade.
   - Create sequenced assembly checks graded ingredients on its first step only; EMI lists JEI-borrowed Create mixing recipes under `jei:/<ns>/<path>` IDs.
 - **AttributeSetter tooltip fix:** Resolved in [Faetouched Fixes](../../../fixes/docs/runtime-and-ui.md) (`attributesetter_apothic_id`) so NeoForge/Apothic merged gold attack-damage lines display cleanly alongside Qualia item bonuses.
 - **Installed client visual stack:** Verified under Tooltip Overhaul, Jade `15.10.6`, EMI (`show-recipe-decorators` shipped enabled in `config/emi.css`), EntityJS (read-only client `Qualia` + `Qualia.recoloured`), and Complementary Reimagined shaders.
-- **Pre-release test data cleanup:** Test-world files (`h3_*`, `h4_*`, `h8_*`, `h10_*`, `h11_*` under `minecraft/kubejs/{data,assets}/faetouched/qualia/`, `startup_scripts/suite_test.js`, `mbd2/machines/h4_machine.json`, and test-world scripts — catalogued in [archived Qualia testing log](../../archive/suite-v1-testing/qualia/testing.md)) must be stripped before public pack release.
+- **Pre-release test data cleanup:** Test-world files (every `h<number>_*` file under `minecraft/kubejs/` and `mbd2/machines/`, among them recipes, loot tables, tags, models and textures; `startup_scripts/suite_test.js`; and test-world scripts — catalogued in [archived Qualia testing log](../../archive/suite-v1-testing/qualia/testing.md)) must be stripped before public pack release.

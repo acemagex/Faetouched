@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -72,9 +73,13 @@ final class StandWords {
         return out;
     }
 
-    static List<Component> shaft(final Component name, final StationView.Staff here, final Held held) {
+    /**
+     * @param made   what its wood gives and resists; empty without one, or if its file is gone
+     * @param secret the cuts that its reader has not found
+     */
+    static List<Component> shaft(final Component name, final StationView.Staff here, final Optional<MadeParts.Part> made, final Predicate<ResourceLocation> secret, final Held held) {
         final MutableComponent wood = here.wood().map(w -> Component.translatable("cantrip.staff.wood", Words.name("wood", w))).orElseGet(() -> Component.translatable("cantrip.workshop.no_wood"));
-        final List<Component> gives = gives(here, true);
+        final List<Component> gives = gives(here, true, made, secret);
         if (gives.isEmpty() && here.wood().isPresent()) gives.add(Component.translatable("cantrip.station.no_wood").withStyle(ChatFormatting.GRAY));
         gives.addFirst(wood);
         final List<Component> out = new ArrayList<>();
@@ -84,9 +89,10 @@ final class StandWords {
         return out;
     }
 
-    static List<Component> head(final StationView.Staff here) {
+    /** The same of its frame. */
+    static List<Component> head(final StationView.Staff here, final Optional<MadeParts.Part> made, final Predicate<ResourceLocation> secret) {
         if (here.frame().isEmpty()) return List.of(Component.translatable("cantrip.workshop.no_frame"));
-        final List<Component> gives = gives(here, false);
+        final List<Component> gives = gives(here, false, made, secret);
         final List<Component> out = new ArrayList<>();
         out.add(Component.translatable("cantrip.staff.frame", Words.name("frame", here.frame().get())));
         if (gives.isEmpty()) out.add(hint("cantrip.workshop.frame_gives_nothing"));
@@ -95,14 +101,15 @@ final class StandWords {
         return out;
     }
 
-    /** Each bonus of the wood or the frame with how many faces it reaches, and a warning for one that reaches none. */
-    private static List<Component> gives(final StationView.Staff here, final boolean wood) {
+    /** Each bonus of the wood or the frame with how many faces it reaches, and a warning for one that reaches none; then what it resists. */
+    private static List<Component> gives(final StationView.Staff here, final boolean wood, final Optional<MadeParts.Part> made, final Predicate<ResourceLocation> secret) {
         final List<Component> out = new ArrayList<>();
         for (final StationView.Reached r : here.bonuses()) {
             if (r.wood() != wood) continue;
-            final MutableComponent line = Component.translatable("cantrip.station.reach_line", Words.bonus(r), r.faces(), Loadout.FACES);
+            final MutableComponent line = Component.translatable("cantrip.station.reach_line", Words.bonus(r, secret), r.faces(), Loadout.FACES);
             out.add(r.faces() > 0 ? line : marked("!", ChatFormatting.YELLOW, line));
         }
+        made.ifPresent(m -> out.addAll(Words.resists(m)));
         return out;
     }
 

@@ -3,7 +3,7 @@ title: Supplementaries
 summary: "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/config/supplementaries-client.toml
   - minecraft/config/supplementaries-common.toml
@@ -11,7 +11,7 @@ covers:
 
 # Supplementaries
 
-**Mod ID:** `supplementaries` `1.21.1-4.1.7` (`supplementaries-1.21.1-4.1.7-neoforge.jar`)
+**Mod ID:** `supplementaries` `1.21.1-4.1.8`
 
 ## What it adds
 
@@ -71,5 +71,5 @@ No pack-specific role decided yet.
 
 ## Sources
 
-- Installed jar `supplementaries-1.21.1-4.1.7-neoforge.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `4.1.4` and the changelogs up to it (2026-11-26), not reread since; installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/supplementaries-client.toml`, `minecraft/config/supplementaries-common.toml`.
