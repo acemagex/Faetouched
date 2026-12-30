@@ -146,8 +146,13 @@ final class Guardians extends SavedData {
      * between would leave land without a guardian, or bring back one that was beaten.
      */
     void now(final ServerLevel level) {
+        write(level, this, FILE);
+    }
+
+    /** Writes what is saved with a world to its file, if there is anything new. */
+    static void write(final ServerLevel level, final SavedData what, final String file) {
         final Path world = DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT));
-        save(world.resolve("data").resolve(FILE + ".dat").toFile(), level.registryAccess());
+        what.save(world.resolve("data").resolve(file + ".dat").toFile(), level.registryAccess());
     }
 
     /** Those that are in the world are written as they are now. */

@@ -1,0 +1,65 @@
+# The edge of a guarded land in a real forest of the whole pack: some pictures, then what it costs, with and without it by turns.
+# For prototypes/performance/run.js; how to start it stands in this folder's README. It makes its world itself.
+# The middle of the land was picked from the heights of that seed: dry and level all round.
+world guard_look 4242
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 5000
+cmd weather clear
+shaders off
+opt maxFps 260
+opt vsync off
+fly on
+cmd tp @s 1152 160 232 -90 0
+settle 120
+fly off
+cmd execute positioned 1152.5 100 232.5 positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ -90 0
+settle 60
+sleep 2
+cmd execute at @s run summon minecraft:marker ~ ~ ~ {Tags:["home"]}
+cmd execute at @s run summon faetouched:leshy ~ ~ ~ {PersistenceRequired:1b,Tags:["g"]}
+sleep 1
+cmd instinct guard set @e[type=faetouched:leshy,tag=g,limit=1]
+sleep 6
+cmd instinct guard list
+# on the ground, from inside, seven blocks from the edge
+cmd execute at @e[tag=home,limit=1] positioned ~41 ~ ~ positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ -90 0
+settle 30
+sleep 5
+client instinct guard edge
+sleep 0.5
+shot 01-day-inside
+look 0 0
+sleep 1
+shot 02-day-along
+cmd time set 18000
+sleep 3
+shot 03-night-along
+shaders on
+settle 40
+sleep 6
+shot 04-shaders-night-along
+cmd time set 5000
+sleep 4
+shot 05-shaders-day-along
+shaders off
+settle 40
+# what it costs: seven blocks from the edge, looking along it
+sleep 5
+repeat 3
+measure edge-on 6
+cmd instinct guard free all
+sleep 7
+measure edge-off 6
+measure edge-off 6
+cmd instinct guard set @e[type=faetouched:leshy,tag=g,limit=1]
+sleep 7
+measure edge-on 6
+end
+sleep 1
+client instinct guard edge
+cmd instinct guard list
+sleep 1
+quit

@@ -12,6 +12,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
@@ -146,10 +147,19 @@ final class Keeper {
             }
             // what an effect did to its numbers is saved apart from the effect, and nothing would ever end it
             for (final MobEffect effect : BuiltInRegistries.MOB_EFFECT) effect.removeAttributeModifiers(mob.getAttributes());
+        } else {
+            begins(level, mob, at);
         }
         mob.setUUID(g.guardian);
         mob.moveTo(at.x, at.y, at.z, mob.getYRot(), 0);
         return mob;
+    }
+
+    /** One that never was: as the game makes any creature that appears. Nobody else is asked, so no ward keeps it away. */
+    @SuppressWarnings({"deprecation", "OverrideOnly"})
+    private static void begins(final ServerLevel level, final Mob mob, final Vec3 at) {
+        mob.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360, 0);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.STRUCTURE, null);
     }
 
     private static boolean hides(final Mob mob) {

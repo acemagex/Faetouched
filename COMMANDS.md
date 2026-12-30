@@ -200,7 +200,9 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct guard set <creature>` | Makes a creature the guardian of its area: while it lives nobody may build, break or work anything there. Page: suite/instinct/docs/guardians.md. Example: `/instinct guard set @n[type=faetouched:leshy]` | op 2 |
 | `/instinct guard free [all]` | Frees the guarded land you stand in, for good; with all, every one of this world. The creatures live on. | op 2 |
 | `/instinct guard edge` | What your own game knows of guarded land near you, how far its edge is, and how many motes it showed there. | client, anyone |
-| `/instinct guard list` | Every guardian of this world, and where its land is. | op 2 |
+| `/instinct guard judge <file>` | Whether a guardian of that file would do right here, and everything that is against it; changes nothing. Page: suite/instinct/docs/places.md. Example: `/instinct guard judge faetouched:leshy` | op 2 |
+| `/instinct guard place <file>` | The same, and puts a guardian here if nothing is against it. Example: `/instinct guard place faetouched:leshy` | op 2 |
+| `/instinct guard list` | Every guardian of this world, where its land is, and how many places wait for one. | op 2 |
 | `/instinct show` | The debug view: which layers are on, and how many creatures are pinned. F7 pins the creature you look at, and F8 stops to look back at the last 30 seconds. Page: suite/instinct/docs/debug-view.md. | op 2 |
 | `/instinct show mind\|choices\|senses\|pack\|route\|search\|ground` | Switches a layer of the debug view on or off, for you alone; your own game remembers it. | op 2 |
 | `/instinct show near` | A short label over every creature with a mind near you, on or off. | op 2 |
@@ -210,6 +212,7 @@ What a creature with a mind thinks, and what the minds cost. Full page: suite/in
 | `/instinct cost` | What all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it. | op 2 |
 | `/instinct test hunt\|sense\|own-goals\|told\|unload\|files\|fault\|ride\|far\|log\|death\|no-way\|back\|fell\|baby\|fresh\|world\|stroll\|called\|pack\|pack-lost\|pack-alone\|cost\|way-blocks\|way-kept\|way-edge\|way-crowd` | Runs one of Instinct's server rows with stand-in players on a bare server. | test switch: instinct, op 2 |
 | `/instinct test way-cost` | Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md. | test switch: instinct, op 2 |
+| `/instinct test real-places <file> <places>` | Has the land of so many places of a guardian file made, and logs what is against each; puts no guardian anywhere. Page: suite/instinct/docs/places.md. | test switch: instinct, op 2 |
 
 ## Check Stint and Lode
 
