@@ -33,8 +33,9 @@ A player wears a curio and makes one good piece at a station. A golem kindled fr
 8. **It burns fuel whenever it is lit,** so an idle golem costs too, and the player puts it out by hand. In land that is not loaded nothing burns and nothing works: time away spoils nothing.
 9. **When the hearth goes out in the middle of a piece** the golem stops, and goes on with the same piece once it burns again.
 10. **The curio keeps the last ten finished pieces,** and the player picks one. The picking belongs in the world or in the hand, not in a menu ([hands instead of menus](../diegetic-ui/index.md)); a plain list is enough for the first version.
+11. **At a station that shuts out machines a golem counts as a player,** and its work there comes out as recorded, the finest grade included. The price is known: taught one perfect piece, it makes the finest thread for as long as its hearth burns. This is for the later version with [handles](#work-done-by-handles).
 
-Answers 6 to 10 and the copying are of 2026-12-30.
+Answers 6 to 11 and the copying are of 2026-12-30.
 
 ## What "Exactly" Means
 
@@ -104,15 +105,19 @@ In Stint, as a part with its own switch ([how it behaves when off](../../../suit
 
 ## Work Done by Handles
 
-Spinning, scutching and hackling are to be Hand and Hearth's own blocks with handles and no stint on them, so nothing of them is recorded today. **Not built;** the shape proposed for it:
+Spinning, scutching and hackling are to be Hand and Hearth's own blocks with handles and no stint on them, so nothing of them is recorded today. **Agreed with the textiles work, not built;** for a later version of both mods:
 
-- **A recording of moves,** each of one kind: lay an item in, turn a handle, lift something off. With each stands what the station showed just before it, as a short text the station gives itself.
-- **It begins** with the first thing laid into an empty station **and ends** with the lift that empties it.
-- **The golem waits on the station, not on the clock.** It makes its next move once the station shows what it showed the player, so wool that takes longer is not lifted too soon. How good the thread is hangs on when it is taken off, and that is what the text says.
-- **The station judges each move** by its own rules and pace, and answers done, not yet, or never with the reason.
-- **A golem's hand is no machine:** a station that shuts out machines still takes it.
+- **A recording of moves,** each of one kind: lay an item into a slot, turn a handle, lift something off a slot. It begins with the first thing laid into an empty station and ends with the lift that empties it.
+- **What a slot shows** is a short text the station gives: `<process>/<stage>/<too_little|right|too_much>`, or nothing for a free slot. It is one for each slot, since a frame of eight layers with eight timers never stands the same way twice. What a lift gives follows from it and from the piece that went in.
+- **A run of turns is one move:** "turn this handle until that slot stands so", which is what the slot showed at the next lay or lift. The golem waits on the station, not on the clock, so the thread comes off right however the ticks fall.
+- **The station judges each move** by its own rules and pace, and answers done, not yet, or never with the reason. A slot that is past what was wanted, or in another process, is never: stages don't go back. The golem then stops and says so, and leaves the piece where it is.
+- **While it waits it asks** more often than the shortest stage lasts.
+- **An item laid in** is matched by its ID; grade and quality differ from piece to piece.
+- **The first version covers** stacks, surfaces and sites. Sending a thing on to the next station by the arrow, filling with fuel, pouring a fluid, lids and vessels (so the retting vat too) are left out.
 
 Hand and Hearth would tell Stint of each move that did something, and Stint would ask it to make one. Neither would need the other.
+
+**A golem's hand is no machine** (settled, 11 above). Hand and Hearth takes every stand-in player for a machine today, so it has to learn to tell a `Worker` apart; any other stand-in stays shut out.
 
 ## Beside Create and the Factories
 
