@@ -8,6 +8,7 @@ relates_to:
   - knowledge/world/creatures/index.md
   - knowledge/world/creatures/guardians.md
   - knowledge/world/creatures/roster-and-spawns.md
+  - knowledge/world/creatures/sheerie.md
 ---
 
 # Wards
@@ -27,7 +28,13 @@ A ward (`faetouched:ward`) is a block that keeps chosen creatures from spawning 
 - **It counts only while it is loaded,** and never loads land.
 - **No recipe:** wards and tokens are rewards of repeatable quests.
 
-**The pack's own creatures** (author call, 2026-12-30): each decides by a line in its file whether it heeds wards. [Guardians](guardians.md) never do. Those that spawn naturally heed one already, if a token names them; for places that Instinct chooses, Instinct doesn't ask yet.
+**The pack's own creatures** (author call, 2026-12-30): each decides by a line in its file whether it heeds wards. [Guardians](guardians.md) never do, and neither does a creature that isn't hostile: "non-hostile mobs definitely don't need to be warded". So the [Sheerie](sheerie.md) comes past every ward, and no token may name such a creature.
+
+| How it appears | What keeps it away |
+|---|---|
+| At a place that Instinct chooses, by its [guardian file](../../../suite/instinct/docs/places.md#wards) | A ward with a token that names it, and only if the file says `"wards": true`. **No line means that it never heeds a ward.** No creature has the line yet: the Leshy's file is without it |
+| By an ordinary spawn, as vanilla monsters do | A ward with a token that names it. No line is needed; to have it ignore wards, leave it out of every token. None of ours appears so yet |
+| By a command, a test or another creature | Nothing |
 
 ## Using One
 
@@ -76,6 +83,7 @@ Block and items: `minecraft/kubejs/startup_scripts/faetouched_wards.js`. All els
 - **The squares:** the script sorts the list into squares of the map as wide as a ward's area, once after each change. So a ward lies in four squares at most, whatever its reach is, and a spawn looks at one, and asks the world only for a ward that would refuse it.
 - **A ward that is gone** without a player breaking it (a drill, an explosion, a command) leaves the list when it would refuse a spawn, or when a player comes into its reach.
 - **A rider** is asked about like any other creature: one natural spider in a hundred carries a skeleton. The game sets it on the spider even when it is refused, and the spider would then stand still for good, so the script takes it off again.
+- **Instinct asks too,** through `InstinctApi.keepsAway`, right before it settles on a home for a creature whose file heeds wards.
 - **Other scripts** ask `wardAgainst(level, kind, x, z)`: the ward that keeps this kind away from there, or `null`.
 
 **It doesn't lower how many creatures there are.** The game goes on until its limit is reached, so what a ward refuses can appear outside its reach instead.

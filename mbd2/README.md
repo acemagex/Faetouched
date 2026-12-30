@@ -64,6 +64,9 @@ A `multiblock` spec adds two keys beside `definition`. [multiblock_test.json](ma
   `{Name, Properties}`), `partial_state` (`block` and `requirements`: `{property, value}`), `fluids` (`fluids`). All may add
   `minCount`, `maxCount` (over the whole structure, however many symbols name the predicate), `minLayerCount`, `maxLayerCount`,
   `previewCount`, `io`, `slotName`, `recipeLogics`, `nbt`, `controllerNbt`, `controllerFront`, `rotateFollowController`, `allowOpenUI`.
+- `"schematic": true` (optional, beside `pattern`) also writes the frame as a Create schematic, as drawn and facing north, to
+  `minecraft/schematics/<name>.nbt` (the player's copy) and `schematics/uploaded/faetouched/` (the server's). A symbol gives its
+  first predicate's first block; one that names a tag is a slot the player fills, and stays empty.
 - `definition` needs a state named `formed`; `multiblockSettings` is optional.
 
 Each predicate is written to its own file, `minecraft/ldlib2/assets/mbd2/predicate/<name>/<predicate>.predicate.nbt`, which the
@@ -105,7 +108,7 @@ node tools/mbd2-gen.js --decode <file> print any .sm/.cm/NBT file as a tree with
   names, toggles without `_enable`, renderer types, model, texture and animation files, fluid filter tags, forbidden keys, the
   keys every machine must write, the `.cm` rules, and a multiblock's drawing, predicates and counts (including counts that
   could never be met). A new machine's id is confirmed by adding it to
-  `reference/dumps/extra-ids.txt` with a comment naming its spec.
+  `reference/dumps/extra-ids.txt`, or the `extra-ids-<system>.txt` of its system, with a comment naming its spec.
 - Only `minecraft/ldlib2/assets/mbd2/create_machine/` is in git (`.gitignore` re-includes nothing else under
   `minecraft/ldlib2/`). A `kind: machine` spec writes to `machine/`, which is still ignored: the generator warns, and
   `machine/` must be added to the `.gitignore` chain before the first `.sm` is committed (it also holds the editor's

@@ -11,8 +11,13 @@ import java.util.function.IntToLongFunction;
  * @param goes which later stage it enters by itself, once its doses are right or too much
  * @param lift  what lifting it gives; the half-worked piece where nothing is said
  * @param shows as what it is seen whatever its doses; as it stands where nothing is said
+ * @param falls what is left of work that is not done when its station is broken; the half-worked piece where nothing is said
  */
-public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift, Optional<Fit> shows) {
+public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift, Optional<Fit> shows, Optional<R> falls) {
+
+    public Stage(final String name, final List<Dose> doses, final Map<Fit, String> goes, final Map<Fit, Lift<R>> lift, final Optional<Fit> shows) {
+        this(name, doses, goes, lift, shows, Optional.empty());
+    }
 
     public Stage(final String name, final List<Dose> doses, final Map<Fit, String> goes, final Map<Fit, Lift<R>> lift) {
         this(name, doses, goes, lift, Optional.empty());
@@ -42,6 +47,11 @@ public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map
     /** Whether there is a right measure to it at all: a stage without one is as it is, never right nor too much. */
     public boolean measured() {
         return doses.stream().anyMatch(d -> !d.right().equals(Span.ALL));
+    }
+
+    /** Whether something it gives off finds no way out. */
+    public boolean stuck(final Work work) {
+        return doses.stream().anyMatch(d -> d.stuck(work.dose(d.name())));
     }
 
     /** As what it is seen when it stands so. */

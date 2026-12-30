@@ -59,8 +59,17 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
      * @param gives what lifting makes of it, by how it then stands
      * @param goes  what it becomes by itself
      * @param measured whether there is a right measure to it, or it is as it is
+     * @param airs  the gases it gives off
+     * @param falls what is left of it if its station is broken, where that is no half-worked piece
      */
-    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes, boolean measured) { }
+    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes, boolean measured, List<Air> airs, Optional<Yield<I>> falls) { }
+
+    /**
+     * A gas that a stage gives off.
+     *
+     * @param spoils whether it is too much if it cannot get out
+     */
+    public record Air(ResourceLocation gas, boolean spoils) { }
 
     /** What one dose of a stage wants to be right. */
     public sealed interface Want {
@@ -111,7 +120,8 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
             if (lift instanceof final Lift.Gives<Yield<I>> thing) gives.put(fit, thing);
         });
         final List<Want> wants = stage.doses().stream().flatMap(d -> want(d, station, days).map(w -> carried(d, stage, all) ? new Want.Carried(w) : w).stream()).toList();
-        return new Step<>(stage.name(), wants, gives, stage.goes(), stage.measured());
+        final List<Air> airs = stage.doses().stream().flatMap(d -> d.airs().map(gas -> new Air(ResourceLocation.parse(gas), d.right().max() < d.most())).stream()).toList();
+        return new Step<>(stage.name(), wants, gives, stage.goes(), stage.measured(), airs, stage.falls());
     }
 
     /** Whether a stage that turns into this one has a dose of the name, which this one goes on from. What a hand starts over begins with none. */
@@ -119,8 +129,9 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         return dose.carries() && all.stream().anyMatch(s -> s.goes().containsValue(stage.name()) && s.doses().stream().anyMatch(d -> d.name().equals(dose.name())));
     }
 
-    /** Nothing for a dose that is right whatever happens, or that never gains. */
+    /** Nothing for a dose that is right whatever happens, or that never gains; nor for a gas, which no time says anything of. */
     private static Optional<Want> want(final Dose dose, final Station station, final boolean days) {
+        if (dose.airs().isPresent()) return Optional.empty();
         final Span right = dose.right();
         final boolean least = right.min() > 0;
         final boolean most = right.max() < dose.most();

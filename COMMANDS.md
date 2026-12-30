@@ -230,6 +230,10 @@ Stint's records and Lode's veins. The `test` branches need their test switch.
 | `/stint test row <name>` | Runs one carving or tracing test row. | test switch: stint, op 2 |
 | `/stint test carve` | Sets up the author's carving check. | test switch: stint, op 2 |
 | `/stint test pattern <id>` | A whole log two blocks tall in front of you, to carve a saved pattern out of. In survival only. | test switch: stint, op 2 |
+| `/stint golem on\|off` | Switches golems on or off in this world, and writes it into Stint's server config. | op 2 |
+| `/stint golem setup` | A place to try a golem in front of you: a fletching table, a chest with parts and a hearth, and what you need in your bag. | op 2 |
+| `/stint golem look` | What the nearest golem says, holds and has played. | op 2 |
+| `/stint golem test row <name>` | Runs one of the golems' test rows. | test switch: stint, op 2 |
 | `/lode stats` | What Lode's generator has done: chunks, veins, failed searches, timings. | op 2 |
 | `/lode rod [<file>]` | Lode's rod report for a vein file. | op 2 |
 | `/lode here` | The veins in the chunk you stand in. | op 2 |
@@ -373,6 +377,7 @@ Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.
 
 | Command | What it does | Needs |
 |---|---|---|
+| `/faetouched_factory kit` | Everything for one Bone Works, the first factory: its schematic, its blocks, fillers of each tier, bones, and a motor. Only while `minecraft/local/first-factory.json` exists. | op 2 |
 | `/faetouched_flight` | Lists how fast one flies on open wings: the speed, and the most ahead, down and up, each as it is, as shipped, and what is allowed. | op 2 |
 | `/faetouched_flight speed\|level\|dive\|climb <blocks a second>` | Changes one of them for everybody at once and for good (it is written into the settings file). `speed` is that of wings holding their height; 25.2 is the game's own. Example: `/faetouched_flight speed 10` | op 2 |
 | `/faetouched_flight back` | All four as shipped. | op 2 |

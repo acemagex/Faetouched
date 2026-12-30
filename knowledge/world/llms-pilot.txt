@@ -21,7 +21,7 @@
 
 - `suite/tendon/docs/index.md` (router, 2 KB): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance. [covers: suite/tendon/src/**, suite/tendon/schemas/**]
 
-- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.25.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
+- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.26.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
 
 - `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
 
@@ -147,7 +147,7 @@
 
 - `knowledge/world/creatures/sheerie.md` (proposal, 14 KB): The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art. [covers: minecraft/kubejs/startup_scripts/faetouched_sheerie.js, minecraft/kubejs/server_scripts/faetouched_sheerie.js, ...]
 
-- `knowledge/world/creatures/wards.md` (spec, 7 KB): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
+- `knowledge/world/creatures/wards.md` (spec, 8 KB): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
 
 ## World: folklore
 

@@ -269,7 +269,7 @@ public abstract class SlotsEntity extends HostEntity {
             final Slot slot = lay.get(k);
             final Work work = last == null ? null : last.slots().get(k).orElse(null);
             if (work == null) out.add(slot.thing());
-            else if (!(Hands.lift(engine(), last, k) instanceof final Lifted.Thing<Yield<Item>> t)) out.add(Pieces.half(HearthData.of(level), slot.thing(), work));
+            else if (!(Hands.lift(engine(), last, k) instanceof final Lifted.Thing<Yield<Item>> t)) out.addAll(left(work, 1).orElseGet(() -> List.of(Pieces.half(HearthData.of(level), slot.thing(), work))));
             else out.add(slot.made() != null && slot.made().end().equals(end(t)) ? slot.made().stack() : make(slot.thing(), t, null));
         }
         out.removeIf(ItemStack::isEmpty);
