@@ -1,5 +1,6 @@
 {
   "helve.refused.changed": "It changed. Look again",
+  "helve.refused.protected": "This place is protected",
   "helve.configuration.title": "Helve",
   "helve.configuration.section.helve.client.toml": "Your settings",
   "helve.configuration.section.helve.client.toml.title": "Your settings",

@@ -18,7 +18,7 @@ public interface EffectPiece<S> {
     PieceKind kind();
 
     /** Setting keys that a pair's design and a curio source may change; any other key in their {@code settings} is refused
-     *  at load. */
+     *  at load. A pair with no line of its own shows such a setting as its file writes it: open none whose value is an ID. */
     default Set<String> openSettings() {
         return Set.of();
     }
