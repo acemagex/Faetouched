@@ -1,0 +1,3 @@
+# Names the dumps do not hold, each seen where its heading says (2026-12-30). tools/id-check.js reads them.
+# A seed's data component: suite/trellis, core/world/TrellisRegistry.java
+trellis:species
