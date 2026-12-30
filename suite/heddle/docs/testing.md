@@ -55,7 +55,7 @@ Enable Heddle's built-in test commands, test workpiece block, and test guards vi
 - JVM property `-Dheddle.test=true`, or
 - Operator command `/heddle test on|off` (writes git-ignored `local/heddle-test.json` for the next launch; fake-player test activities need the JVM property or `debug.allow_fake_players` in the server config).
 
-Client diagnostic commands under the switch include `/heddle test draw`, `/heddle test scene`, `/heddle test carve`, `/heddle test chip`, and `/heddle test timed`. `/heddle look` and `/heddle timing` are always there, without the switch.
+Under the switch, `/heddle test draw` and `/heddle test chip` run on the client, for anybody; `/heddle test scene`, `carve` and `timed` run on the server and need an operator. `/heddle look` and `/heddle timing` are always there, without the switch.
 
 - **Single player only.** The switch registers a block and synced player data at launch, so a client that has it on differs from a server that hasn't. An old note says joining then fails; nobody has tried it.
 - **`/heddle test carve block` belongs in a throwaway world.** Without the switch the block is gone from the save; with it again it can come back invisible, solid and unknown to `carve clear`: break it.
