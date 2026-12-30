@@ -309,7 +309,7 @@
 
 - [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.6.0): bows carved from a stave and made by the bend, and arrows put together and tapped true.
 
-- [Pollard Documentation](suite/pollard/docs/index.md): Technical documentation for Pollard (0.7.1): Dynamic Trees that lean and are felled by hand, the way they fall, the log left, and how good its wood is.
+- [Pollard Documentation](suite/pollard/docs/index.md): Technical documentation for Pollard (0.8.0): Dynamic Trees that lean and are felled by hand, the way they fall, the log left, and how good its wood is.
 
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.2), data-driven properties on items, fluids, gases, and entities.
 
@@ -370,6 +370,8 @@
 - [Where Jobs Run](knowledge/guides/testing/where-jobs-run.md): One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.
 
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
+
+- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.
 
 ## Reference & Machine-Readable Data
 
