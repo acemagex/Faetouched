@@ -248,7 +248,7 @@ class Vein03Test {
                 ResourceLocation.parse("minecraft:overworld")), new TargetId.AtBlock(new BlockPos(30_000_000, -64, -30_000_000)));
         final Summary sum = new Summary(id, ResourceLocation.parse("faetouched:vein/deepslate_tin"), Optional.of(ResourceLocation.parse("faetouched:vein/tier2")), false,
                 steps, Map.of("richness", 100.0), List.of(new Summary.PreviewLine("stint.number.richness", 100)), members, Optional.empty(),
-                Optional.of(Reveal.Look.tint(0x3840D8C8)));   // 0.5.0: the tint's colour, as the pack's tier-2 target asks
+                Optional.of(Reveal.Look.tint(0x3840D8C8)), false);   // 0.5.0: the tint's colour, as the pack's tier-2 target asks
         final List<String> dropped = new ArrayList<>();
         sum.fit(dropped::add);
         System.out.println("Vein03Test: the tier-2 summary at its bounds: " + sum.bytes() + " bytes");

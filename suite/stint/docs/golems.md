@@ -54,12 +54,33 @@ No packet carries a recording: what a client sends is the use of an item, like a
 | Used with | What happens |
 |---|---|
 | A recording | It learns that piece, in place of the one it knew. The recording stays in the hand |
-| An empty hand | It says how it fares, and tries again after failures |
+| An empty hand | It tries again after failures |
 | An empty hand, sneaking | It forgets its work; a piece half done stays at the station |
 
-**Each second while it is idle** it goes down this list and stops, saying so, at the first thing in the way: what it still holds goes into the chest; it knows a piece, whose file can be read; the chest holds all of it; no unfinished piece lies at the station; its hearth burns. Then it takes exactly what the recording used and begins.
+It nods when it has understood, and says nothing.
+
+**Each second while it is idle** it goes down this list and stops at the first thing in the way: its hearth burns; what it still holds goes into the chest; it knows a piece, whose file can be read; the chest holds all of it; no unfinished piece lies at the station. Then it takes exactly what the recording used and begins.
 
 **While it works** it plays the recorded acts at their own ticks and swings its arm at each. When the hearth goes out it lets go of the piece, and goes on at the next act once the hearth burns. After three pieces in a row went wrong it waits for somebody.
+
+## How It Stands
+
+**A golem has no words: its body shows what is in the way** (the author, 2026-12-30). There is one stance for each thing that somebody can do about it (`golem/Fares`), set by code in `GolemModel` until it has clips of its own.
+
+| Stance | It means | So |
+|---|---|---|
+| At its station, the arm moving at each act | It works | |
+| Bent over, arms hanging, eyes dark | No fire, or golems are switched off | Light the hearth |
+| Turned to whoever is near, one hand held out | It knows no piece, or its recording can't be read | Show it a recording |
+| Bent over the chest, looking in; the missing thing hangs faintly over it | Something is missing from the chest | Put it in |
+| Before the chest, what it made on both hands | No room in the chest | Make room |
+| Arms spread, looking about | No chest behind or beside it | Set one there |
+| Arms crossed before its station | Somebody's unfinished piece lies there | Finish it |
+| A hand at its head | Nothing to work at, or the work goes wrong | Look at the station, then use an empty hand on it |
+
+A client is sent the stance, the item shown and the chest's side. **The words never leave the server** but by `/stint golem look`, so Jade and its like have none to show; they give its name, as of any creature.
+
+**A station says no words for a golem's taps,** only for a player's ([how it knows](acts-and-replay.md#what-others-are-told)). Its sounds are heard for both.
 
 ## Where Every Item Is
 
@@ -74,17 +95,17 @@ The golem's stand-in draws from and is paid into its own inventory, which is the
 ## Limits
 
 - One station, which must stand there by itself: a carving begins with a workpiece laid down, which a golem does not do.
-- A craft that needs a tool in the hand is refused by its step, and the golem says so.
+- A craft that needs a tool in the hand is refused by its step: the golem stands with a hand at its head.
 - Parts are taken by their item alone. Two of the same item that differ in what they carry count as the same.
 - A server that crashes may have saved the golem and the stint at different moments. A stop saves both.
 
 ## Commands and Tests
 
-For operators: `/stint golem on|off`, `/stint golem setup` (a place to try it) and `/stint golem look` (what the nearest golem says, holds and has played). `/stint golem test row <name>` exists only with the test switch.
+For operators: `/stint golem on|off`, `/stint golem setup` (a place to try it) and `/stint golem look` (in words why the nearest golem stands still, what it holds and how far it has played). `/stint golem test row <name>` exists only with the test switch.
 
-`testing/golems.json` holds nine rows on a bare server, at a table of two traced lines whose second line needs a part of its own, so that something is still in the golem's hands half-way: `charm`, `works`, `full`, `cold`, `taken-over`, `goes-on`, `killed`, `stale` (a changed craft or a lost file) and `off`. In most of them the parts and pieces in chest, stint, hands and on the ground are counted at the end of every tick. Nine faults are planted, where items or files could be lost or doubled, fuel not paid, or the switch passed over. The rows run with Heddle's test switch, under which any stand-in counts as a player, so they don't show that a machine is refused: Heddle's own rows do.
+`testing/golems.json` holds nine rows on a bare server, at a table of two traced lines whose second line needs a part of its own, so that something is still in the golem's hands half-way: `charm`, `works`, `full`, `cold`, `taken-over`, `goes-on`, `killed`, `stale` (a changed craft or a lost file) and `off`. In most of them the parts and pieces in chest, stint, hands and on the ground are counted at the end of every tick. Ten faults are planted, where items or files could be lost or doubled, fuel not paid, the switch passed over, or the body show nothing. The rows run with Heddle's test switch, under which any stand-in counts as a player, so they don't show that a machine is refused: Heddle's own rows do.
 
-In a client, `node prototypes/truly-tiny/run.js --golem` makes a sheaf at Nock's fletching table tap by tap, wakes a golem and takes pictures of its work ([how to start it](../../../prototypes/truly-tiny/README.md)).
+In a client, `node prototypes/truly-tiny/run.js --golem` makes a sheaf at Nock's fletching table tap by tap, wakes a golem, brings it into every stance and takes pictures ([how to start it](../../../prototypes/truly-tiny/README.md)).
 
 ## Files to Replace
 
@@ -92,8 +113,8 @@ All looks and sounds are placeholders. The golem's texture is made by a script; 
 
 | What | File, under `suite/stint/src/main/resources/assets/stint/` |
 |---|---|
-| Golem | `textures/entity/golem.png` (64 x 64, a player's layout), and a model of its own in place of `GolemRenderer` |
+| Golem | `textures/entity/golem.png` and `golem_cold.png`, the same with dark eyes (64 x 64, a player's layout), and a model of its own in place of `GolemModel` |
 | Hearth | `models/block/golem_hearth.json`, `models/block/golem_hearth_lit.json` (mud bricks, coal block, magma) |
 | Items | `models/item/golem_charm.json` (echo shard), `blank_recording.json` (paper), `recording.json` (map), `golem_body.json` (armour stand) |
 | Sounds | None of its own: setting the body down plays packed mud |
-| Movement | The arm's vanilla swing at each act; no clips |
+| Movement | The arm's vanilla swing at each act, and the eight stances above, set by code; no clips |

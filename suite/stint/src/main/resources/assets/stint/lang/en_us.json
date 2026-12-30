@@ -212,7 +212,5 @@
   "stint.golem.recording.takes": "Time: %s s, how well: %s%%",
   "stint.golem.charm.chosen": "Piece %s of %s: %s",
   "stint.golem.charm.piece": "%s, how well: %s%%, %s s",
-  "stint.golem.learnt": "It has learnt: %s",
-  "stint.golem.forgets": "It has forgotten its work",
   "stint.golem.off": "It stands still: golems are switched off here"
 }

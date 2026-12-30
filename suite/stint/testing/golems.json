@@ -1,6 +1,6 @@
 [
   { "id": "golem-charm", "watches": ["stint/golem-remembers"], "cmd": "stint golem test row charm", "waitFor": "\\[stint-test\\] golem-charm ok", "failOn": "\\[stint-test\\] golem-charm FAIL", "timeoutMin": 2 },
-  { "id": "golem-works", "watches": ["stint/golem-made-again", "stint/golem-nothing-lost"], "cmd": "stint golem test row works", "waitFor": "\\[stint-test\\] golem-works ok", "failOn": "\\[stint-test\\] golem-works FAIL", "timeoutMin": 2 },
+  { "id": "golem-works", "watches": ["stint/golem-made-again", "stint/golem-nothing-lost", "stint/golem-shows-why"], "cmd": "stint golem test row works", "waitFor": "\\[stint-test\\] golem-works ok", "failOn": "\\[stint-test\\] golem-works FAIL", "timeoutMin": 2 },
   { "id": "golem-full", "watches": ["stint/golem-waits-for-room"], "cmd": "stint golem test row full", "waitFor": "\\[stint-test\\] golem-full ok", "failOn": "\\[stint-test\\] golem-full FAIL", "timeoutMin": 2 },
   { "id": "golem-cold", "watches": ["stint/golem-cold"], "cmd": "stint golem test row cold", "waitFor": "\\[stint-test\\] golem-cold ok", "failOn": "\\[stint-test\\] golem-cold FAIL", "timeoutMin": 2 },
   { "id": "golem-taken-over", "watches": ["stint/golem-lets-others"], "cmd": "stint golem test row taken-over", "waitFor": "\\[stint-test\\] golem-taken-over ok", "failOn": "\\[stint-test\\] golem-taken-over FAIL", "timeoutMin": 2 },
