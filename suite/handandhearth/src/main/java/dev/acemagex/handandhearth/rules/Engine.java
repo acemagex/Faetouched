@@ -153,7 +153,8 @@ public final class Engine<R> {
     }
 
     /**
-     * When a slot next goes on or comes to stand otherwise, if all around the station stays as it is and somebody is there.
+     * When a slot next goes on or comes to stand otherwise, if all around the station stays as it is and somebody is there. What
+     * is given off and has found its way out goes on finding it, and what is stuck stays so.
      *
      * @param within in so many ticks at most
      * @param looks  how far ahead it is worked out at most: a station full of other work takes more looks to get anywhere
@@ -163,6 +164,7 @@ public final class Engine<R> {
         final Slot s = run.slots.get(slot);
         if (s.stage == null) return Optional.empty();
         run.watched = s;
+        run.airs = true;
         final StagePlan<R> stage = s.stage;
         final Fit fit = s.fit();
         final BooleanSupplier other = () -> s.stage != stage || s.fit() != fit;
@@ -238,6 +240,8 @@ public final class Engine<R> {
         private int looks;
         /** The slot whose every change of standing is an event; null for none. */
         private Slot watched;
+        /** Whether what is given off is let out as it gathers. Otherwise it only gathers, and whoever keeps the station lets it out. */
+        private boolean airs;
 
         Run(final State from, final boolean alone, final IntPredicate taken) {
             this.from = from;
@@ -356,6 +360,7 @@ public final class Engine<R> {
                 final Slot s = slots.get(k);
                 for (int i = 0; s.on && i < s.amounts.length; i++) {
                     if (s.stage.doses()[i].eats() == NONE) s.rates[i] = sum(s.stage.doses()[i], shortOf[k]);
+                    if (airs && s.stage.doses()[i].dose().airs().isPresent() && !s.stage.doses()[i].dose().stuck(s.amounts[i])) s.rates[i] = 0;
                 }
             }
         }

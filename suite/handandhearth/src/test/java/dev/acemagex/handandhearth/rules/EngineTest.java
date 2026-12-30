@@ -158,6 +158,21 @@ class EngineTest {
         assertEquals(Optional.empty(), engine.next(s, 0, Engine.LONGEST, 100));
     }
 
+    /** What gets out does not count towards the next change, for as long as it gets out; and what is stuck does. */
+    @Test
+    void aGasThatGetsOutSpoilsNothing() {
+        final Dose time = new Dose("t", List.of(new Gain(Amount.ONE, List.of(), Optional.empty())), Optional.empty(), new Span(1000 * Amount.ONE, Long.MAX_VALUE), Amount.MOST, false);
+        final Dose gas = new Dose("g", List.of(new Gain(Amount.ONE, List.of(), Optional.empty())), Optional.empty(), new Span(0, 400 * Amount.ONE), Amount.MOST, false, Optional.of("a:gas"));
+        final Engine<String> engine = new Engine<>(new Station(Map.of(), Map.of(), Map.of()),
+                Map.of("test:p", new Process<>(Amount.NEVER, true, false, List.of(new Stage<>("on", List.of(time, gas), Map.of(Fit.TOO_MUCH, "off"), Map.of()), new Stage<>("off", List.of(), Map.of(), Map.of())))));
+        final State fresh = State.empty(new Set("game", 0), 0, 1);
+        final State open = Hands.put(fresh, 0, new Work("test:p", "on", Map.of("g", 200 * Amount.ONE)));
+        assertEquals(Optional.of(new Engine.Next(1000, "on", Fit.RIGHT)), engine.next(open, 0, Engine.LONGEST, 100));
+        final State shut = Hands.put(fresh, 0, new Work("test:p", "on", Map.of("g", 200 * Amount.ONE + 1)));
+        assertEquals(Optional.of(new Engine.Next(200, "off", Fit.RIGHT)), engine.next(shut, 0, Engine.LONGEST, 100));
+        assertEquals("off", engine.run(open, 201, false).state().slots().getFirst().orElseThrow().stage(), "what nobody lets out gathers");
+    }
+
     @Test
     void noTimeChangesNothing() {
         for (int seed = 0; seed < 100; seed++) {

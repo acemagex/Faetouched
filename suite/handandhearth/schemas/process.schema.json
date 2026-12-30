@@ -83,7 +83,12 @@
           "additionalProperties": false,
           "properties": {
             "fluid": { "type": "string", "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" },
-            "amount": { "$ref": "#/$defs/poured" }
+            "amount": { "$ref": "#/$defs/poured" },
+            "once": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether it is a bath its items lie in: just so much of it, however many times over they are there. A batch of a fluid alone has none (checked at load)."
+            }
           },
           "description": "Its fluid, once over: an ID, or # and a tag."
         },
@@ -171,6 +176,21 @@
           "enum": ["too_little", "right", "too_much"],
           "description": "As what its block shows it, however its doses stand: too_much for a stage in which it is spoilt. Default: as it stands."
         },
+        "falls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["item"],
+            "additionalProperties": false,
+            "properties": {
+              "item": { "$ref": "#/$defs/id", "not": { "const": "minecraft:air" } },
+              "count": { "$ref": "#/$defs/count" }
+            }
+          },
+          "description": "What is left of work that is not done, once over, if its block is broken during this stage. Default: the half-worked piece. Not for a process that starts by itself (checked at load)."
+        },
         "look": {
           "$ref": "#/$defs/look",
           "description": "What is drawn in its place during this stage. Default: the thing a hand would get."
@@ -236,6 +256,10 @@
           "type": "boolean",
           "default": false,
           "description": "Whether it goes on from what the slot had under this name in the stage before."
+        },
+        "gives_off": {
+          "$ref": "#/$defs/id",
+          "description": "The gas it is, by the ID of its fluid: 1 of the dose is a thousandth of a bucket, for each time over a batch is there. Whenever there is a way out it leaves the station and the dose. Not for a dose that eats or loses (checked at load)."
         }
       }
     },
