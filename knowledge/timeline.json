@@ -3,6 +3,54 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "contracts-and-choices",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Contracts & Exclusive Choices",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/contracts-and-choices.md",
+      "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
+    },
+    {
+      "id": "builder-guidelines",
+      "category": "vision",
+      "date": "2026-12-30",
+      "title": "Decorative & Builder Guidelines",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/builder-guidelines.md",
+      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
+    },
+    {
+      "id": "tools-and-rules",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Structure Tools, Trees & Pack Rules",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/structures/tools-and-rules.md",
+      "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack..."
+    },
+    {
+      "id": "tuning-ladder",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Worldgen Tuning Ladder",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/tuning-ladder.md",
+      "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise."
+    },
+    {
       "id": "0011-fae-and-fantasy-mobs",
       "category": "decision",
       "date": "2026-12-29",
@@ -483,18 +531,6 @@
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
     },
     {
-      "id": "builder-guidelines",
-      "category": "vision",
-      "date": "2026-12-23",
-      "title": "Decorative & Builder Guidelines",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/builder-guidelines.md",
-      "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
-    },
-    {
       "id": "dimensions",
       "category": "world",
       "date": "2026-12-23",
@@ -915,18 +951,6 @@
       "summary": "First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques."
     },
     {
-      "id": "contracts-and-choices",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Contracts & Exclusive Choices",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/contracts-and-choices.md",
-      "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
-    },
-    {
       "id": "merchant-and-delivery",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -1033,30 +1057,6 @@
       "superseded_by": null,
       "path": "knowledge/world/structures/placement-and-terrain.md",
       "summary": "How 1.21.1 jigsaw structures meet terrain — chunk generation order, Beardifier kernel reach and 116-block cap, heightmaps, projection, and water."
-    },
-    {
-      "id": "tools-and-rules",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Structure Tools, Trees & Pack Rules",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/structures/tools-and-rules.md",
-      "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack..."
-    },
-    {
-      "id": "tuning-ladder",
-      "category": "world",
-      "date": "2026-12-20",
-      "title": "Worldgen Tuning Ladder",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/tuning-ladder.md",
-      "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise."
     },
     {
       "id": "biome-distribution",

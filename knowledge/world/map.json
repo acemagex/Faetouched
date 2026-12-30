@@ -1284,7 +1284,7 @@
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "prototypes/exclusive-choices/**",
@@ -1598,7 +1598,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2591,7 +2591,7 @@
       "summary": "Automated Modrinth 1.21.1 NeoForge mod discovery (tools/mod-scout.js), v3.1 scoring weights, verdict rules, digest publishing, and scheduled runs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/mod-scout.js",
@@ -2802,7 +2802,7 @@
       "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -2873,7 +2873,7 @@
       "summary": "A structure browser (key K) with 3D previews, chest loot, mobs and block lists, plus pack tools for editing loot.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/justenoughstructures/server.json5"
@@ -2887,7 +2887,7 @@
       "summary": "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/photon-client.toml"
@@ -2901,7 +2901,7 @@
       "summary": "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/supplementaries-client.toml",
@@ -2975,7 +2975,7 @@
       "summary": "NPC entities with dialogs, actions, trades and conditions, set up in game; the core of the Easy NPC set.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -2999,7 +2999,7 @@
       "summary": "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3011,7 +3011,7 @@
       "summary": "A quest book with chapters, tasks and rewards, edited in game; the planned home of the pack's contracts and story choices.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3023,7 +3023,7 @@
       "summary": "Animation engine for 3D keyframe animations of entities, blocks, items and armor.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3035,7 +3035,7 @@
       "summary": "Gives control over mob spawns.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/incontrol-server.toml",
@@ -3062,7 +3062,7 @@
       "summary": "JavaScript pack scripting, with KubeJS Create and PonderJS.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3086,7 +3086,7 @@
       "summary": "LowDragMC's library for rendering, GUIs, particles and syncing, behind Multiblocked2 and Photon.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/ldlib2-client.toml"
@@ -3192,7 +3192,7 @@
       "summary": "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/twilightforest-client.toml",
@@ -3225,7 +3225,7 @@
       "summary": "A NeoForge mod that improves chunk loading and world generation performance (C2ME).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/c2me.toml"
@@ -3308,7 +3308,7 @@
       "summary": "All-in-one mod that improves performance, reduces memory use and fixes many bugs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/modernfix-common.toml",
@@ -3323,7 +3323,7 @@
       "summary": "Rendering engine replacement that improves frame rates and reduces lag spikes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/sodium-fingerprint.json",
@@ -3369,7 +3369,7 @@
       "summary": "Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/bclib/client.json",
@@ -3436,7 +3436,7 @@
       "summary": "Sequel to Oh The Biomes You'll Go, with 50+ new biomes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/biomeswevegone/misc.json",
@@ -3537,7 +3537,7 @@
       "summary": "Adds flowing streams, rivers and lakes to any terrain.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/streamsreflowing/**",
@@ -3553,7 +3553,7 @@
       "summary": "Shapes terrain to structures before it generates, filling under them, sloping their edges and guarding them from carvers.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3637,7 +3637,7 @@
       "summary": "KubeJS Create, Diesel Generators, Create Heat JS functional heat API, MBD2 hook summary, Amendments/PonderJS/AgriCraft/Fan APIs, and world-interaction summary.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3913,7 +3913,7 @@
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4298,7 +4298,7 @@
       "summary": "Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack structure rules.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/config/structurify.json",
@@ -4397,7 +4397,7 @@
       "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**",

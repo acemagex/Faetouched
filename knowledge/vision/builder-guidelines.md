@@ -3,7 +3,7 @@ title: Decorative & Builder Guidelines
 summary: Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes.
 kind: proposal
 status: draft
-updated: 2026-12-23
+updated: 2026-12-30
 relates_to:
   - knowledge/vision/pack-vision.md
   - knowledge/gameplay/progression/stage-gating.md
@@ -40,7 +40,7 @@ When replacing mod recipes, decorative mods can be triaged into three lightweigh
 Two overlapping building-tool / disguise pairs remain enabled in `reference/modlist.csv` and are flagged for future pruning or role assignment:
 
 1. **Building tools:** `Effortless Building` (`effortlessbuilding` `4.2`) and `Sophisticated Building` (renamed/replaced on 2026-12-17 as `effortlessbuildingexpanded` `7.1.0`) are both enabled with overlapping mirrors, arrays, and build modes.
-2. **Disguise blocks:** `FramedBlocks` (`10.6.3`, ~236 blocks, starts from planks/sticks + iron Framing Saw), `Create: Copycats+` (`3.0.11`, ~46 blocks, zinc stonecutting with per-shape feature toggles), and Create's own two copycats cover the same job.
+2. **Disguise blocks:** `FramedBlocks` (`10.6.3`, ~236 blocks, starts from planks/sticks + iron Framing Saw), `Create: Copycats+` (`3.0.11`, ~46 blocks, zinc stonecutting with per-shape feature toggles), and Create's own two copycats cover the same job. **Athena stays with `FramedBlocks`:** no mod requires it, so a clean-up would take it out, but it gives the framed blocks their connected textures (the author, 2026-11-20).
 
 ## Open Questions
 

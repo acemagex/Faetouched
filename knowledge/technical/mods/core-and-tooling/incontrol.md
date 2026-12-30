@@ -3,7 +3,7 @@ title: InControl
 summary: Gives control over mob spawns.
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-30
 covers:
   - minecraft/config/incontrol-server.toml
   - minecraft/config/incontrol/**
@@ -44,6 +44,7 @@ None today: every rule file is empty. It is one of the two routes for moving Twi
 - `default` leaves the game's own checks (light, room) in force; `allow` passes over them.
 - Left out, `when` is `position`: the check of the place, for natural spawns and for spawner blocks. `onjoin`, `finalize` and `despawn` are the others.
 - A rule limits what already spawns there. It adds a mob to no biome.
+- **Let Me Despawn is a second hand in this:** mobs from spawner blocks and trial spawners may vanish even when something tells them to stay, and picking up an item no longer keeps a mob (its defaults, `letmedespawn.json5`). A creature that must stay needs a name, or a check in the game.
 - **`/incontrol reload`** reads the files again without a restart. **`/incontrol debug`** switches a record on, and `/incontrol debug lastfail <mob>` then says why a spawn failed.
 - The visualizer's spawn weights come from the biomes' lists, so they show a modifier but no rule.
 
@@ -72,5 +73,5 @@ None today: every rule file is empty. It is one of the two routes for moving Twi
 
 ## Sources
 
-- Installed jar `incontrol-1.21-10.5.0.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- The old page named `10.3.1` as its jar; `10.4.0` and `10.5.0` were not read through. Installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/incontrol-server.toml`, `minecraft/config/incontrol/**`.
