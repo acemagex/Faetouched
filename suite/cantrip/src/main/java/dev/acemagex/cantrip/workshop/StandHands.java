@@ -14,6 +14,7 @@ import dev.acemagex.cantrip.workshop.StandWords.Held;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.Look;
+import dev.acemagex.helve.api.Page;
 import dev.acemagex.helve.api.Places;
 import dev.acemagex.helve.api.SurfaceOwner;
 import dev.acemagex.helve.api.Use;
@@ -21,8 +22,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -240,9 +239,9 @@ public final class StandHands implements SurfaceOwner {
         final OptionalInt face = face(part);
         if (face.isPresent()) return face(player, read, face.getAsInt(), hand);
         return new Look(switch (part) {
-            case StandShape.HEAD -> StandWords.head(read, frame(read), secret(player));
-            case StandShape.GRIP -> StandWords.grip(read, read.enchantment().map(Cantrip.definitions().enchantments()::get).map(MadeParts.Enchantment::of));
-            default -> StandWords.shaft(staff.getHoverName(), read, wood(read), secret(player), held);
+            case StandShape.HEAD -> StandWords.head(read, frame(read), known(player)::secret);
+            case StandShape.GRIP -> StandWords.grip(read, enchantment(read));
+            default -> StandWords.shaft(staff.getHoverName(), read, wood(read), known(player)::secret, held);
         }, ItemStack.EMPTY);
     }
 
@@ -254,10 +253,12 @@ public final class StandHands implements SurfaceOwner {
         return read.wood().map(Cantrip.definitions().woods()::get).map(MadeParts.Part::of);
     }
 
-    /** The cuts that a player has not found, and that are not named to them. */
-    private static Predicate<ResourceLocation> secret(final ServerPlayer player) {
-        final Set<ResourceLocation> known = CantripItems.CASTER.get(player).known();
-        return s -> Sight.parts().secret(s, known);
+    private static Optional<MadeParts.Enchantment> enchantment(final StationView.Staff read) {
+        return read.enchantment().map(Cantrip.definitions().enchantments()::get).map(MadeParts.Enchantment::of);
+    }
+
+    private static StandPages.Known known(final ServerPlayer player) {
+        return new StandPages.Known(Sight.parts(), Sight.pairs(), CantripItems.CASTER.get(player).known());
     }
 
     private Look face(final ServerPlayer player, final StationView.Staff read, final int face, final ItemStack hand) {
@@ -271,6 +272,24 @@ public final class StandHands implements SurfaceOwner {
         }
         final boolean fits = StandWords.refusal(face, read, strange, gem.get()).isEmpty();
         return new Look(StandWords.tried(face, read, strange, Sight.of(player).tried(data(), hand, gem.get()), against), fits ? hand.copyWithCount(1) : ItemStack.EMPTY);
+    }
+
+    @Override
+    public Page page(final ServerPlayer player, final String part) {
+        if (here.staff().isEmpty() || part.equals(StandShape.TURN) || !data().readable()) return Page.NOTHING;
+        final Sight sight = Sight.of(player);
+        final StationView.Staff read = sight.staff(data());
+        final OptionalInt face = face(part);
+        if (face.isEmpty()) return switch (part) {
+            case StandShape.HEAD -> StandPages.head(read, frame(read), known(player));
+            case StandShape.GRIP -> StandPages.grip(read, enchantment(read));
+            default -> StandPages.shaft(here.staff().getHoverName(), read, wood(read), known(player));
+        };
+        final int i = face.getAsInt();
+        final boolean strange = gem(i).unreadable();
+        final ItemStack hand = player.getMainHandItem();
+        final Optional<StationView.Considered> gem = CantripItems.spellOf(hand).filter(s -> StandWords.refusal(i, read, strange, s).isEmpty()).map(s -> sight.tried(data(), hand, s));
+        return StandPages.face(i, read, strange, gem, against(player), known(player));
     }
 
     private Optional<Against> against(final ServerPlayer player) {

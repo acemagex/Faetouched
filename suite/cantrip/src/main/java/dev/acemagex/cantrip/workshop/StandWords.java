@@ -48,7 +48,7 @@ final class StandWords {
         return Component.translatable(key).withStyle(ChatFormatting.GRAY);
     }
 
-    private static MutableComponent marked(final String mark, final ChatFormatting colour, final Component text) {
+    static MutableComponent marked(final String mark, final ChatFormatting colour, final Component text) {
         return Component.literal(mark + " ").append(text).withStyle(colour);
     }
 
@@ -133,11 +133,11 @@ final class StandWords {
         return glyph.map(g -> Component.translatable("cantrip.workshop.pair", gem, Words.name("glyph", g))).orElseGet(() -> Component.empty().append(gem));
     }
 
-    private static MutableComponent pair(final StationView.Face f) {
+    static MutableComponent pair(final StationView.Face f) {
         return pair(f.spell().<Component>map(s -> Words.name("spell", s)).orElseGet(() -> Component.translatable("cantrip.staff.no_gem")), f.glyph());
     }
 
-    private static Component state(final Would would, final Optional<ResourceLocation> glyph) {
+    static Component state(final Would would, final Optional<ResourceLocation> glyph) {
         final Component name = glyph.<Component>map(g -> Words.name("glyph", g)).orElseGet(Component::empty);
         return switch (would) {
             case WORKS -> marked("✔", ChatFormatting.GREEN, Component.translatable("cantrip.station.works", name));
@@ -146,7 +146,12 @@ final class StandWords {
         };
     }
 
-    private static Would would(final ResolvedSpell.Design design) {
+    /** A glyph on a face with no gem. */
+    static Component waits(final ResourceLocation glyph) {
+        return marked("○", ChatFormatting.YELLOW, Component.translatable("cantrip.station.waits", Words.name("glyph", glyph)));
+    }
+
+    static Would would(final ResolvedSpell.Design design) {
         return switch (design) {
             case DESIGNED -> Would.WORKS;
             case NOTHING_DESIGNED -> Would.SLEEPS;
@@ -164,7 +169,7 @@ final class StandWords {
         };
     }
 
-    private static Component title(final int face, final Component what) {
+    static Component title(final int face, final Component what) {
         return Component.translatable("cantrip.station.face", face + 1, what);
     }
 
@@ -187,7 +192,7 @@ final class StandWords {
         } else {
             out.add(title(face, pair(f)));
             if (f.spell().isPresent()) out.add(state(would(f.design()), f.glyph()));
-            else if (f.glyph().isPresent()) out.add(marked("○", ChatFormatting.YELLOW, Component.translatable("cantrip.station.waits", Words.name("glyph", f.glyph().get()))));
+            else if (f.glyph().isPresent()) out.add(waits(f.glyph().get()));
             else out.add(hint("cantrip.workshop.no_glyph"));
             if (f.spell().isEmpty() && !works.isEmpty()) out.add(works(works));
         }
@@ -195,7 +200,7 @@ final class StandWords {
         return out;
     }
 
-    private static List<Component> strange(final int face, final StationView.Face f) {
+    static List<Component> strange(final int face, final StationView.Face f) {
         return List.of(title(face, pair(Component.translatable("cantrip.staff.strange_gem"), f.glyph())), hint("cantrip.workshop.strange"));
     }
 
@@ -264,15 +269,20 @@ final class StandWords {
         boolean differs = false;
         for (final ResourceLocation stat : of.keySet().stream().sorted(differing.thenComparing(Words.STATS)).limit(MOST_STATS).toList()) {
             final MutableComponent one = Component.translatable("cantrip.station.number", Words.stat(stat), plain(of.get(stat)));
-            final BigDecimal d = difference(of, others, stat);
-            if (d.signum() != 0) {
-                differs = true;
-                one.append(Component.literal(" (" + (d.signum() > 0 ? "+" : "") + plain(d) + ")").withStyle(ChatFormatting.AQUA));
-            }
-            out.add(one);
+            differs |= difference(of, others, stat).signum() != 0;
+            out.add(bracket(one, difference(of, others, stat)));
         }
         final Component line = Words.joined(out, ", ");
         return differs ? Component.translatable(than, line) : line;
+    }
+
+    private static MutableComponent bracket(final MutableComponent one, final BigDecimal d) {
+        return d.signum() == 0 ? one : one.append(Component.literal(" (" + (d.signum() > 0 ? "+" : "") + plain(d) + ")").withStyle(ChatFormatting.AQUA));
+    }
+
+    /** "7 (+2)": one number alone, with its difference to the other's. */
+    static MutableComponent number(final Map<ResourceLocation, BigDecimal> of, final Map<ResourceLocation, BigDecimal> others, final ResourceLocation stat) {
+        return bracket(Component.literal(plain(of.get(stat))), difference(of, others, stat));
     }
 
     private static BigDecimal difference(final Map<ResourceLocation, BigDecimal> of, final Map<ResourceLocation, BigDecimal> others, final ResourceLocation stat) {

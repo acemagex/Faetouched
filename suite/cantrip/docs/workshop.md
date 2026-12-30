@@ -11,7 +11,7 @@ covers:
 
 # Cantrip Staff Workshop
 
-Blocks for the jobs of staff making, each worked by hand where it stands. Their parts are **Helve's** (`>= 0.6.0`): a part is looked at for its words and clicked for its act, and no screen opens. The pack's design is `knowledge/gameplay/diegetic-ui/staff-station.md`; this page says what the mod does.
+Blocks for the jobs of staff making, each worked by hand where it stands. Their parts are **Helve's** (`>= 0.7.0`): a part is looked at for its words and clicked for its act, and no screen opens. The pack's design is `knowledge/gameplay/diegetic-ui/staff-station.md`; this page says what the mod does.
 
 The **workstation** and its screen ([Playable Core](playable-core.md)) stand beside the workshop and share nothing with it but the code that works out a staff's numbers (`station.Readings`).
 
@@ -53,6 +53,14 @@ At most three lines beside the part, each state with a mark as well as a colour 
 - **A cut gem in the hand** is tried on the face looked at: a ghost of it, what would stand there, and the numbers it would have, with the differences to now, or to the other staff that is read.
 
 The numbers come from the code that casts, for the player who looks, with what they wear. No status they have at the moment is counted. They are kept for each player for a second at most (`Sight`), since a bonus may be a quantity of Heddle's.
+
+### Its Page
+
+A player who [looks closer](../../helve/docs/looking-closer.md) (M) at a part of the staff gets all that the three lines leave out. `StandPages` writes it from the same worked-out staff. The ring, an empty stand, a head with no frame, a grip with no enchantment and a staff that a later version wrote have none.
+
+- **A face:** how its gem and glyph stand and what the pair does; every number, with a column each for the gem in the hand and for the other staff that is read, and the difference to now in brackets; its damage types and tags. Then, for its glyph, which of the staff's own gems it works with, and the full list by gem type.
+- **A cut the reader has not found is only counted,** never named. A gem that lies on the staff or in their hand is no secret: its name and what its pair does are told, found or not. What a pair does is the pack's line for it (`cantrip.pair.<namespace>.<path>`), else its file's changes.
+- **Shaft and head:** each bonus of the wood or frame and how many faces it reaches, and what it has its bearer resist. **Grip:** the enchantment.
 
 ### Compared With Another Staff
 
