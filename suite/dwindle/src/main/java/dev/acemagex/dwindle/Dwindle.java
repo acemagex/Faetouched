@@ -7,6 +7,7 @@ import dev.acemagex.dwindle.body.Floor;
 import dev.acemagex.dwindle.body.Settings;
 import dev.acemagex.dwindle.body.Sizes;
 import dev.acemagex.dwindle.body.Small;
+import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.command.DwindleCommands;
 import dev.acemagex.dwindle.net.GrowMessage;
 import dev.acemagex.dwindle.net.NumbersMessage;
@@ -88,6 +89,7 @@ public final class Dwindle {
         game.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer player) sizes.stands(player);
         });
+        TinyBlockEntity.register(modBus);
         WayIn.register(modBus, game);
         Unnoticed.register(game);
         Harmless.register(game);

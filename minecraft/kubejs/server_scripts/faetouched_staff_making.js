@@ -223,7 +223,7 @@ if (Item.exists('faetouched:cantrip_carving_tool')) {
     e.shapeless(SM_TOOL, ['minecraft:iron_ingot', 'minecraft:flint', 'minecraft:stick']).id('faetouched:staff_making/carving_tool')
     e.shapeless('faetouched:cantrip_tracing_table', ['minecraft:crafting_table', 'minecraft:flint', 'minecraft:amethyst_shard']).id('faetouched:staff_making/tracing_table')
     e.shapeless('faetouched:cantrip_study', ['minecraft:bookshelf', 'minecraft:amethyst_shard']).id('faetouched:staff_making/study')
-    e.shapeless('faetouched:cantrip_workstation', ['minecraft:crafting_table', 'minecraft:iron_ingot', 'minecraft:amethyst_shard']).id('faetouched:staff_making/workstation')
+    if (Item.exists('faetouched:cantrip_workstation')) e.shapeless('faetouched:cantrip_workstation', ['minecraft:crafting_table', 'minecraft:iron_ingot', 'minecraft:amethyst_shard']).id('faetouched:staff_making/workstation')
     if (Item.exists('faetouched:cantrip_staff_stand')) e.shapeless('faetouched:cantrip_staff_stand', ['minecraft:armor_stand', 'minecraft:amethyst_shard']).id('faetouched:staff_making/staff_stand')
     if (Item.exists('faetouched:cantrip_cutting_block')) e.shapeless('faetouched:cantrip_cutting_block', ['minecraft:stonecutter', 'minecraft:amethyst_shard']).id('faetouched:staff_making/cutting_block')
     if (Item.exists('faetouched:cantrip_attuning_stone')) e.shapeless('faetouched:cantrip_attuning_stone', ['minecraft:lapis_block', 'minecraft:amethyst_shard']).id('faetouched:staff_making/attuning_stone')

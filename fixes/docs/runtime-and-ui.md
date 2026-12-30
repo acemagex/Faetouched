@@ -1,14 +1,13 @@
 ---
 title: "Faetouched Fixes: Runtime, Startup & UI Patches"
-summary: "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signatures."
+summary: "Active compatibility patches for Create, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, and Mixin signatures."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/attributesetter/**
   - fixes/src/main/java/net/faetouched/fixes/fix/caelus/**
   - fixes/src/main/java/net/faetouched/fixes/fix/citadel/**
-  - fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**
   - fixes/src/main/java/net/faetouched/fixes/fix/create/**
   - fixes/src/main/java/net/faetouched/fixes/fix/emi/**
   - fixes/src/main/java/net/faetouched/fixes/fix/registrate/**
@@ -34,6 +33,7 @@ All 10 active non-worldgen fixes in `Fixes.ALL`. Each toggle key matches the fix
 - **Targets:** `create 6.0.10` (nested Registrate `1.3.0+67`) + `azimuth 1.4.10`.
 - **Problem:** Azimuth's `RegistrateOTERFix` flushes Registrate's queued mod listeners per registrate using an unlocked `HashSet` without emptying the queue, occasionally re-adding the same listener objects and crashing launch with duplicate `create:cardboard_helmet` client extensions.
 - **Fix:** Cancelling head inject on `OneTimeEventReceiver.addListener(IEventBus, EventPriority, Class, Consumer)` tracks `(bus, eventClass, priority, listener)` by identity, drops repeats, and logs `registrate_listener_dedupe: dropped a Registrate listener added twice for <event>`.
+- **Limits:** the crash came about one launch in many, so a clean launch proves little. A listener object that is made twice isn't caught.
 - **Remove when:** Azimuth fixes its flush (draft upstream patch lives in `prototypes/azimuth-oter-fix/`).
 - **Not covered:** the unbound-item launch crash below. That is another fault of the same start: entries lost from a registrate's table.
 
@@ -119,16 +119,9 @@ An early check then compared the registry with `Registrate.getAll`, which reads 
 
 - **Targets:** `zombieawareness 1.21.0-1.13.2` (string target).
 - **Problem:** `ZombieAwareness.getPersistentData` and `setPersistentData` mutate a static unsynchronized `HashMap<UUID, CompoundTag> entityData`. Under C2ME multi-threaded chunk generation, concurrent `NaturalSpawner` entity saves raced resizes, returning `null` and throwing `Invalid null NBT value with key za_data` (hanging world creation at `Preparing spawn area`).
-- **Fix:** `@WrapMethod` serializes both methods under a single lock (`PersistentDataLock`), covering all 5 jar accesses to `entityData`. Proven by `PersistentDataLockTest` (8-thread concurrency test + failing unlocked control) and headless seed run.
+- **Fix:** `@WrapMethod` serializes both methods under a single lock (`PersistentDataLock`), covering all 5 jar accesses to `entityData`. `PersistentDataLockTest` shows that eight threads lose nothing under the lock (without it the test failed in 5 of 5 builds), and a headless run that the fix applies. The hang itself was never brought about on purpose.
 - **Open note:** `entityData` is never evicted during a play session (~140–300 bytes/mob touched by wandering/repath hooks); measure size in long sessions before adding eviction.
 - **Remove when:** Zombie Awareness uses a thread-safe map or stops keeping a static map.
-
-## `commonnetworking_packet_queue` (both sides)
-
-- **Targets:** `commonnetworking 1.0.21-1.21.1` (string target).
-- **Problem:** `DelayedPacketRegistrationHandler.QUEUED_PACKET_MAP` is a plain static `HashMap`. During NeoForge's parallel mod construction, Sparkweave (Icarus's 3 packets) and JourneyMap (27 packets) race `registerPacket()`, dropping entries and causing `"packet not registered on the server"` / `"Couldn't place player in world"`.
-- **Fix:** Tail inject on `<clinit>` swaps `QUEUED_PACKET_MAP` to a `ConcurrentHashMap` (`PacketQueue`). Proven by `PacketQueueTest` (8-thread + real 27-vs-3 race simulation) and full-pack headless run.
-- **Remove when:** Common Network makes the queue thread-safe.
 
 ## `mixin_signature_repair` (both sides, Mixin extension)
 

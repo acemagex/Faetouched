@@ -1,14 +1,15 @@
 # Dwindle
 
-Makes a player truly small, down to 1/32 and less than a block's pixel tall, anywhere: how a body walks, jumps, reaches and sees follows its size, and growing back always finds room. NeoForge 1.21.1 (`dwindle`, package `dev.acemagex.dwindle`, version `0.3.0`, MIT).
+Makes a player truly small, down to 1/32 and less than a block's pixel tall, anywhere: how a body walks, jumps, reaches and sees follows its size, and growing back always finds room. NeoForge 1.21.1 (`dwindle`, package `dev.acemagex.dwindle`, version `0.6.0`, MIT).
 
-**Status:** players shrink by a drink and grow back by a key, wherever they are, in the air too. Tiny they walk, swim, glide, fly and climb at paces of their own. What a tiny body can't do is refused with a sign, creatures don't notice it, and it harms nobody larger. The drink is a stand-in without a recipe.
+**Status:** players shrink by a drink and grow back by a key, wherever they are, in the air too. Tiny they walk, swim, glide, fly and climb at paces of their own. What a tiny body can't do is refused with a sign, creatures don't notice it, and it harms nobody larger. The drink is a stand-in without a recipe. Tiny blocks exist as a trial of two sizes, 1/16 and 1/32: a small house in each, with a door, a lamp, a lever, a ladder and chests that work.
 
 ```
 /dwindle                          small, as the server's file says (1/32)
 /dwindle grow                     big again; anybody may type it
 /dwindle try walk 0.18            changes a number for everybody, at once
 /dwindle try all back             as shipped
+/dwindle trial                    the same tiny house in two sizes, to walk through
 ```
 
 ## Dependencies

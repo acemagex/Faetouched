@@ -7,3 +7,6 @@ dwindle:rough
 # Dwindle 0.5.0: the block tag of bushes and webs that are drawn as two crossed planes.
 # suite/dwindle/src/main/resources/data/dwindle/tags/block/crossed.json, suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/Crossed.java
 dwindle:crossed
+# Dwindle 0.6.0: the block that holds tiny ones, and its block entity type.
+# suite/dwindle/src/main/java/dev/acemagex/dwindle/cells/TinyBlockEntity.java
+dwindle:tiny_blocks

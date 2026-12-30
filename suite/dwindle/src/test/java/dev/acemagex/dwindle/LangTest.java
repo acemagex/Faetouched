@@ -18,9 +18,10 @@ import org.junit.jupiter.api.Test;
 class LangTest {
 
     private static final Pattern KEY = Pattern.compile("translatable\\(\"(dwindle[.][a-z_.]+)\"");
-    /** A key of the keyboard and its heading, and an item by the name it is registered under. */
+    /** A key of the keyboard and its heading, and an item and a block by the names they are registered under. */
     private static final Pattern KEYBOARD = Pattern.compile("\"(key[.](?:categories[.])?dwindle[a-z_.]*)\"");
     private static final Pattern ITEM = Pattern.compile("registerItem\\(\"([a-z_]+)\"");
+    private static final Pattern BLOCK = Pattern.compile("BLOCKS[.]register\\(\"([a-z_]+)\"");
 
     @Test
     void everyTextHasItsWords() throws IOException {
@@ -30,6 +31,7 @@ class LangTest {
                 final String code = Files.readString(f);
                 for (final Pattern p : List.of(KEY, KEYBOARD)) for (final Matcher m = p.matcher(code); m.find(); ) asked.add(m.group(1));
                 for (final Matcher m = ITEM.matcher(code); m.find(); ) asked.add("item.dwindle." + m.group(1));
+                for (final Matcher m = BLOCK.matcher(code); m.find(); ) asked.add("block.dwindle." + m.group(1));
             }
         }
         final Path words = Path.of(System.getProperty("dwindle.assets"), "lang/en_us.json");

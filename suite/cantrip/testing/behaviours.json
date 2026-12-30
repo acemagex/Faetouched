@@ -371,6 +371,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandEntity.java"
     },
     {
+      "name": "a-stand-takes-a-workstation-over-whole",
+      "says": "where a pack gives its workstation's name to the stand, all that lay in one is there still, and one player gets it once",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandEntity.java"
+    },
+    {
       "name": "a-stand-is-closed-where-its-place-is",
       "says": "nobody touches a stand that a stint has claimed or that lies where the game protects the land",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/WorkshopEntity.java"

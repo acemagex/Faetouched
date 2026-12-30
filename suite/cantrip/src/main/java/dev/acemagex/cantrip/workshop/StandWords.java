@@ -20,6 +20,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * What the staff stand says of each part, in at most three lines: what it is, how it stands, and its numbers. A state has a mark as
@@ -56,6 +57,14 @@ final class StandWords {
 
     static List<Component> empty(final Component stand, final Held held) {
         return List.of(stand, hint(held == Held.STAFF ? "cantrip.workshop.set_down" : "cantrip.workshop.no_staff"));
+    }
+
+    /** What an old workstation held beside its staff: another staff and raw gems, at most. */
+    static List<Component> remains(final List<ItemStack> what) {
+        final List<Component> out = new ArrayList<>();
+        what.stream().limit(2).forEach(s -> out.add(s.getCount() == 1 ? s.getHoverName() : Component.translatable("cantrip.workshop.many", s.getCount(), s.getHoverName())));
+        out.add(hint("cantrip.workshop.remains"));
+        return out;
     }
 
     private static Optional<Component> act(final Held held) {

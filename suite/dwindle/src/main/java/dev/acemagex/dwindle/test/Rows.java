@@ -73,6 +73,7 @@ public final class Rows {
         TinyRows.add(ROWS);
         MoveRows.add(ROWS);
         FirstRows.add(ROWS);
+        CellRows.add(ROWS);
     }
 
     private Rows() {
