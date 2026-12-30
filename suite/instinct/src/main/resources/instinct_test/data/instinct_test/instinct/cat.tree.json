@@ -1,7 +1,7 @@
 {
   "format": 1,
   "creature": "minecraft:cat",
-  "says": "The test creature that flies: to whoever calls it, to a player once it is told to, and about its home.",
+  "says": "The test creature that flies: to whoever calls it, to a player once it is told to, about its home, and before a player to a place that it found.",
   "body": "flyer.body.json",
   "area": {
     "radius": 8,
@@ -28,6 +28,40 @@
     "roam": {
       "type": "told",
       "word": "roam"
+    },
+    "seek": {
+      "type": "told",
+      "word": "seek"
+    },
+    "dig": {
+      "type": "told",
+      "word": "dig"
+    },
+    "lead": {
+      "type": "told",
+      "word": "lead"
+    },
+    "mud": {
+      "type": "spot",
+      "where": {
+        "type": "predicate",
+        "predicate": {
+          "condition": "minecraft:location_check",
+          "offsetY": -1,
+          "predicate": {
+            "block": {
+              "blocks": "minecraft:mud"
+            }
+          }
+        }
+      },
+      "within": 12,
+      "near": 3
+    },
+    "hoard": {
+      "type": "find",
+      "within": 12,
+      "structures": "instinct_test:finds"
     }
   },
   "states": {
@@ -49,6 +83,14 @@
         {
           "to": "roams",
           "when": "roam"
+        },
+        {
+          "to": "seeks",
+          "when": "seek"
+        },
+        {
+          "to": "digs",
+          "when": "dig"
         }
       ]
     },
@@ -117,7 +159,7 @@
       "go": [
         {
           "to": "calm",
-          "when": "not has(caller)"
+          "when": "not has(caller) and not lead"
         }
       ]
     },
@@ -152,6 +194,112 @@
           "when": "not roam"
         }
       ]
+    },
+    "seeks": {
+      "says": "Looks for mud.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not seek"
+        },
+        {
+          "to": "sought",
+          "when": "has(mud)"
+        }
+      ]
+    },
+    "sought": {
+      "says": "Knows of mud, and glows.",
+      "set": {
+        "goal": "mud"
+      },
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "glow": 12
+      },
+      "go": [
+        {
+          "to": "leads",
+          "when": "lead and has(prey)"
+        },
+        {
+          "to": "seeks",
+          "when": "not has(mud)"
+        }
+      ]
+    },
+    "digs": {
+      "says": "Looks for what the world hid.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not dig"
+        },
+        {
+          "to": "dug",
+          "when": "has(hoard)"
+        }
+      ]
+    },
+    "dug": {
+      "says": "Knows of something hidden.",
+      "set": {
+        "goal": "hoard"
+      },
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "digs",
+          "when": "not has(hoard)"
+        }
+      ]
+    },
+    "leads": {
+      "says": "Goes before a player to the mud.",
+      "stays": true,
+      "while": {
+        "pace": "fly"
+      },
+      "do": [
+        {
+          "type": "float_ahead",
+          "of": "prey",
+          "toward": "goal",
+          "by": 5
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(prey)"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived'"
+        },
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        }
+      ]
+    }
+  },
+  "memory": {
+    "goal": {
+      "is": "place",
+      "says": "where it leads them"
     }
   }
 }
