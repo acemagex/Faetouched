@@ -1,0 +1,66 @@
+# The building mode's ghosts, picture by picture: their pulse, one block built, then the player leaves and they shrink and fade.
+# Zoomed in (--option fov=-1.0), without the hotbar, and at 5 ticks a second, so that single ticks can be caught.
+# How to run it: README.md. 302 is F13, bound to "use"; 303 is F14, bound to "sneak".
+flat factoryfade
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 6000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd tp @s 0.5 -60 -2.4 0 4
+settle 60
+cmd kill @e[type=!minecraft:player]
+cmd item replace entity @s weapon.mainhand with minecraft:air
+cmd function faetouched:look_frame
+sleep 2
+press 303
+wait 4
+press 302
+wait 2
+release 302
+wait 4
+release 303
+fly on
+opt hideGui on
+# the pulse, with bricks in the dark of the frame: a picture every eighth tick of its 50
+cmd tp @s -5 -58 -5 -45 10
+cmd tick rate 5
+sleep 3
+shot 1-pulse
+wait 8
+shot 2-pulse
+wait 8
+shot 3-pulse
+wait 8
+shot 4-pulse
+wait 8
+shot 5-pulse
+# the upper half gone too, then one block of it built
+cmd fill 0 -58 0 2 -57 2 minecraft:air
+cmd tp @s -8.5 -56.5 -9.5 -42 12
+wait 12
+shot 6-many
+cmd setblock 0 -58 0 create:andesite_casing
+wait 10
+shot 7-one-built
+# out of the area, 16 blocks from the controller
+cmd tp @s -11 -56 -12.2 -42 11
+wait 4
+shot 8-leaving
+wait 3
+shot 9-leaving
+wait 3
+shot 10-leaving
+wait 3
+shot 11-leaving
+wait 3
+shot 12-leaving
+wait 3
+shot 13-leaving
+wait 12
+shot 14-gone
+cmd tick rate 20
+sleep 1
+quit
