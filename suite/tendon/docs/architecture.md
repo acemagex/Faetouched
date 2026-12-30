@@ -28,7 +28,8 @@ depends_on:
 3. `Walker` solves leg/palm footholds, body crouch, slope lean, and arm fold clearance, writing adjusted transforms back before child bones draw.
 4. Whole-model layers (such as glow masks) draw afterwards and follow the solved pose automatically.
 5. **A planted foot is read from the pose alone:** low, and moving back under the body (or still, on a standing creature), never from its speed over the ground. A creature that slows into a turn or turns on the spot still plays its walk, and a test of speed finds too few planted feet.
-6. **Shader pass caching:** Because shader pipelines render creatures multiple times per frame, `Walker` caches its solve per game-clock instant and returns the exact pose on repeated passes.
+6. **A world that was left** may be drawn once more by another mod (JuxtUI's picture for the title screen). NeoForge's server settings are unloaded by then, and the game reads them to say whether a creature climbs, so nothing is fitted in it (`ServerSettings`).
+7. **Shader pass caching:** Because shader pipelines render creatures multiple times per frame, `Walker` caches its solve per game-clock instant and returns the exact pose on repeated passes.
 
 ## Four Hard Traps (Each Covered by JUnit Tests)
 
@@ -59,8 +60,8 @@ Available to all players client-side:
 
 - **v0.3.1 single-pass optimization:** Computes each bone, block sample, and angle once (matching v0.3.0 angles within `0.00003°`), cutting warm per-creature cost ~4×: **3–3.5 µs** walking and **~6 µs** sprinting in microbenchmarks (~0.05 ms single cold entity; 10 wandering entities measured **0.114 ms avg / 0.278 ms worst** in game).
 - **30-creature benchmark:** 0.3–0.4 ms walking (within 0.5 ms target), 0.43–0.74 ms sprinting (occasional 1.6 ms spikes; 100 sprinting = 1.1–2 ms). Re-benchmark live before enabling IK on crowd-spawning mobs.
-- **Automated JUnit tests:** Random limb solver fuzzing, multi-surface walking (`WalkTest`) and quadrupedal sprint/cliff/gait-blend simulation (`RunTest` at 60/144/240 FPS), shader repeat-render invariance, scale/block-shape coverage, and malformed-JSON fault checks. Live render-layer firing, shaders, and multi-entity in-game sprint cost remain manual in-game checks.
+- **Automated JUnit tests:** Random limb solver fuzzing, multi-surface walking (`WalkTest`) and quadrupedal sprint/cliff/gait-blend simulation (`RunTest` at 60/144/240 FPS), shader repeat-render invariance, scale/block-shape coverage, malformed-JSON fault checks, and what is asked of the settings (`ClientConfigTest`, `ServerSettingsTest`). Live render-layer firing, shaders, and multi-entity in-game sprint cost remain manual in-game checks.
 
 ## Sources
 
-- Standalone technical specification for `suite/tendon/` (`0.3.1`).
+- Standalone technical specification for `suite/tendon/` (`0.3.2`).
