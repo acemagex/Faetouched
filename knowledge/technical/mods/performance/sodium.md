@@ -3,7 +3,7 @@ title: Sodium
 summary: Rendering engine replacement that improves frame rates and reduces lag spikes.
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-30
 covers:
   - minecraft/config/sodium-fingerprint.json
   - minecraft/config/sodium-mixins.properties
@@ -52,5 +52,5 @@ Client rendering engine required by [CreateBetterFps](../../../archive/mods-lega
 
 ## Sources
 
-- Installed jar `sodium-neoforge-0.8.15+mc1.21.1.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `0.8.13` and the changelogs of `0.8.14-beta.1` and `beta.2`; what is newer names its version in the text. Installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/sodium-fingerprint.json`, `minecraft/config/sodium-mixins.properties`, `minecraft/config/sodium-options.json`.

@@ -3,7 +3,7 @@ title: Structure Tools, Trees & Pack Rules
 summary: Jigsaw knobs across YUNG's API, Lithostitched, Better Nether Fortresses pillar processor, Structurify, Dynamic Trees avoidance, and the 10 pack structure rules.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/config/structurify.json
   - minecraft/kubejs/data/minecraft/worldgen/structure_set/strongholds.json
@@ -42,6 +42,11 @@ relates_to:
 
 ### Foundation Legs (`betterfortresses:pillar_processor`)
 - Installed via YUNG's Better Nether Fortresses 3.1.5: replaces `target_block` with `target_block_output` and extends `pillar_states` downward through air and fluids to the first solid block within the current chunk (does not read `direction`/`pillar_length` and has no depth cap — watch over caves). Adds Better Nether Fortresses as a dependency of any structure using it.
+
+### Looking In The Game
+
+- **`/wits`** names every structure you stand in, other mods' too.
+- **World Preview** has a tab on the Create World screen: a seed's biomes, structures and heights before the world is made.
 
 ## Placement Checks (Structurify 2.0.43)
 

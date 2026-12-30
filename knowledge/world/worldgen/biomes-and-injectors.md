@@ -3,7 +3,7 @@ title: Biomes & Lithostitched Injectors
 summary: Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts.
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**
   - minecraft/config/biomesoplenty/biome_toggles.json
@@ -87,7 +87,7 @@ A Biomes O' Plenty, Oh The Biomes We've Gone or Regions Unexplored biome has a t
 ## Verification Workflow
 
 - Generate a fresh test world with fixed seed; pregenerate with Chunky and profile with spark.
-- Confirm Lithostitched startup log reports zero codec/registry errors and all 165 disabled biomes show `dims: []` in visualizer exports.
+- Confirm Lithostitched startup log reports zero codec/registry errors and 154 of the 165 disabled biomes show `dims: []` in visualizer exports. The 11 taken out slice by slice (step 5 above) still list the overworld there: judge those by their share in `/biome share`, which is 0.
 - Run `/biome share` (grid sample without chunk generation) to measure real land shares into `minecraft/local/visualizer/biome-share.json`. The run of 2026-11-20 (radius 50,000, Y 64, all samples, oceans included: `minecraft:ocean` alone 7.4%) gave vanilla 35.9%, Regions Unexplored 19.1%, Oh The Biomes We've Gone 18.6% and Biomes O' Plenty 12.7%. Every run rewrites the file, so rerun before citing.
 
 ## Open Questions

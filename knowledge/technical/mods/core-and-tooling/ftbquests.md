@@ -3,7 +3,7 @@ title: FTB Quests
 summary: "A quest book with chapters, tasks and rewards, edited in game; the planned home of the pack's contracts and story choices."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 ---
 
 # FTB Quests
@@ -48,4 +48,4 @@ Its client config lives in the main folder's `minecraft/config/`, not in git yet
 
 ## Sources
 
-- Installed jar `ftb-quests-neoforge-2101.1.41.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `2101.1.38` (2026-11-17) and the changelog of `2101.1.39`, not reread since; installed version: `reference/modlist.csv`.

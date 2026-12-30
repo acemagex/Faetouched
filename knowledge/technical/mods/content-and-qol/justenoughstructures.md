@@ -3,14 +3,14 @@ title: Just Enough Structures
 summary: "A structure browser (key K) with 3D previews, chest loot, mobs and block lists, plus pack tools for editing loot."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/config/justenoughstructures/server.json5
 ---
 
 # Just Enough Structures
 
-**Mod ID:** `justenoughstructures` `1.3.1` (`JustEnoughStructures-neoforge-1.21.1-1.3.1.jar`)
+**Mod ID:** `justenoughstructures` `1.4.1`
 
 ## What it adds
 
@@ -70,5 +70,5 @@ One of the author's picks from the November [mod-scout](../../../maintainer/mod-
 
 ## Sources
 
-- Installed jar `JustEnoughStructures-neoforge-1.21.1-1.3.1.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `1.3.0` (2026-11-27), not reread since; installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/justenoughstructures/server.json5`.

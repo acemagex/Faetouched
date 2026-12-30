@@ -3,7 +3,7 @@ title: "Structure Generation Improver (SGI: Foundations!)"
 summary: "Shapes terrain to structures before it generates, filling under them, sloping their edges and guarding them from carvers."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 ---
 
 # Structure Generation Improver (SGI: Foundations!)
@@ -65,4 +65,4 @@ No code for other mods. What it meets in this pack:
 
 ## Sources
 
-- Installed jar `structure_generation_improver-2.1.3-neoforge-1.21.1.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `2.1.0` (2026-11-26), not reread since; installed version: `reference/modlist.csv`.
