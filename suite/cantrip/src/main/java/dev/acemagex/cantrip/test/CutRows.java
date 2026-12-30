@@ -44,6 +44,7 @@ final class CutRows {
         rows.put("cutting-two-players", CutRows::twoPlayers);
         rows.put("cutting-unknown", CutRows::unknown);
         rows.put("cutting-near", CutRows::near);
+        rows.put("cutting-closed", CutRows::closed);
         rows.put("cutting-keep", CutRows::keep);
     }
 
@@ -213,6 +214,31 @@ final class CutRows {
         }).then(6, () -> {
             r.check(at(r, pos[0]).arc(p).isEmpty(), "the arc stays for one who has gone");
             r.check(at(r, pos[0]).arc(far).isPresent(), "one who has come has no arc");
+        });
+    }
+
+    private static void closed(final Row r) {
+        final ServerPlayer p = r.player("cuttingclosed").player;
+        final BlockPos[] pos = new BlockPos[1];
+        r.then(5, () -> {
+            StationRows.know(p, "s1");
+            pos[0] = place(r);
+        }).then(5, () -> at(r, pos[0]).lay(gems(3, ""))).then(6, () -> {
+            final CuttingEntity block = at(r, pos[0]);
+            r.check(cut(r, block, p, "s1").yes(), "a cut they know is refused");
+            StandRows.guarded = pos[0];
+            try {
+                r.check(!cut(r, block, p, "s1").yes() && !block.cut(p, slice("s1")), "a gem is cut where somebody guards the land");
+                hold(p, gems(5, ""));
+                click(r, p, pos[0]);
+                r.check(!press(block.hands(), use(block, p, "raw")).yes(), "raw gems are laid where somebody guards the land");
+                hold(p, ItemStack.EMPTY);
+                for (final String part : List.of("raw", "tray")) r.check(!press(block.hands(), use(block, p, part)).yes(), "the gems at " + part + " are taken where somebody guards the land");
+            } finally {
+                StandRows.guarded = null;
+            }
+            r.equal(List.of(2, 1), List.of(block.raw().getCount(), block.tray().getCount()), "the gems nobody could touch");
+            r.check(cut(r, block, p, "s1").yes(), "a gem can't be cut where it is allowed");
         });
     }
 

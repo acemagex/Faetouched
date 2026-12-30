@@ -156,7 +156,7 @@ class StandWordsTest {
         final List<String> grip = say(StandWords.grip(s, Optional.of(new MadeParts.Enchantment(100, List.of(id("burning")), List.of()))));
         assertEquals("staff.enchantment(enchantment.t.n1)", grip.getFirst());
         assertTrue(grip.get(1).startsWith("page.on_break ") && grip.get(2).startsWith("page.once_in("), grip.toString());
-        assertTrue(grip.get(1).contains("enchantment_words.t.n1(piece.t.burning"), "a client that has the pack's own line can't find it: " + grip);
+        assertTrue(grip.get(1).contains("enchantment_words.t.n1(words.leaves(status.t.burning))"), "a client that has the pack's own line can't find it: " + grip);
         assertEquals(1, StandWords.grip(s, Optional.empty()).size(), "an enchantment whose file is gone is only named");
     }
 

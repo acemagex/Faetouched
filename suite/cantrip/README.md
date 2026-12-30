@@ -1,12 +1,12 @@
 # Cantrip
 
-Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.18.0`, network v6, MIT).
+Data-driven real-time carved-staff magic and enemy-break mod for NeoForge 1.21.1 (`cantrip`, package `dev.acemagex.cantrip`, version `0.20.0`, network v6, MIT).
 
 Players wield a four-faced carved staff combining swappable spell gems, permanent glyphs, a frame, an elemental wood, a break-effect enchantment, and worn curios against enemies with Kind/Type/Species resistances and universal break meters.
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.31.0`, LDLib2 `>= 2.2.49`, Photon `>= 2.2.13` (on the server too)
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.31.0`, Helve `>= 0.6.0`, LDLib2 `>= 2.2.49`, Photon `>= 2.2.13` (on the server too)
 - **Optional:** Jade, which then shows what a creature resists; EMI, which then has pages of every cut, staff part and glyph (worn curios come through Heddle's own Curios hook)
 
 ## What Cantrip Provides

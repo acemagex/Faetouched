@@ -46,8 +46,8 @@ import org.joml.Vector3f;
  */
 public final class Sight {
 
-    /** Different staves and gems remembered: two staves, and a gem tried on one of them, with some to spare. */
-    private static final int KEPT = 8;
+    /** Different staves and gems remembered: every staff on a stand near by, and a gem tried on each, with some to spare. */
+    private static final int KEPT = 32;
     /** Ticks a reading counts for: a bonus may be a quantity of Heddle's, which nothing here is told of when it changes. */
     private static final int FRESH = 20;
     /** Ticks a mark stays after it was last asked for: a caption is asked for every few ticks. */

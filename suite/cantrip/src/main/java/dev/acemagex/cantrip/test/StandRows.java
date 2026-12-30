@@ -62,7 +62,7 @@ public final class StandRows {
 
     /** The place that somebody guards, as a claim would, for the row about that. */
     @Nullable
-    private static BlockPos guarded;
+    static BlockPos guarded;
 
     private StandRows() {
     }
