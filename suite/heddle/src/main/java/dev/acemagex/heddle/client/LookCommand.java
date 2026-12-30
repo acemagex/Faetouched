@@ -10,7 +10,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /heddle look}, a client command (0.13.0, api-sketch-0.13.md, section 10.1; a branch of {@code /heddle} since 0.18.0, as
+ * {@code /heddle look}, a client command (0.13.0, suite/heddle/docs/commands.md; a branch of {@code /heddle} since 0.18.0, as
  * {@code /heddle timing}; was {@code /heddlelook}): the carving settings of {@code heddle-client.toml} set and saved from the game, with no restart,
  * so the author can compare them where he stands (his answer 92: "Let me toggle between all three"). With no word it shows
  * them. Registered always: they are the player's settings, not a test.

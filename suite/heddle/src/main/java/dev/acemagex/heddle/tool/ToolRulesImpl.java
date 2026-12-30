@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.ItemAbility;
 import org.slf4j.Logger;
 
 /**
- * Heddle's {@link ToolRules} and the condition {@code heddle:tool_can} (api-sketch-0.7.md, section 4). Internal.
+ * Heddle's {@link ToolRules} and the condition {@code heddle:tool_can} (suite/heddle/docs/actions-and-guards.md). Internal.
  */
 public final class ToolRulesImpl implements ToolRules {
 

@@ -4,7 +4,7 @@ import java.util.BitSet;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The chisel's rules (0.11.0, docs/api-sketch-0.11.md, section 1): which stations of a line a click cuts. Pure; the
+ * The chisel's rules (0.11.0, docs/data-formats-veins-order.md): which stations of a line a click cuts. Pure; the
  * stations are {@link Tracing.Layout}'s, spaced by the reach ({@link #spacing}), not by the tolerance.
  */
 public final class Chiselling {

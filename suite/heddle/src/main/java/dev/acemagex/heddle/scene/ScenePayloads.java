@@ -12,7 +12,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Heddle 0.10.0's payloads (api-sketch-0.10.md, section 4): a pick to the server, an effect to a client, and the test
+ * Heddle 0.10.0's payloads (suite/heddle/docs/scenes-picking-and-effects.md): a pick to the server, an effect to a client, and the test
  * scene to a client (registered in every build so a test client and a plain server agree on the channel list; acted on
  * only under the test switch ({@code -Dheddle.test=true} or {@code /heddle test on})). Internal.
  */

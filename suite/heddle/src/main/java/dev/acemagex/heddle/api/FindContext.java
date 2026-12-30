@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * What {@link TargetSpec#find} is asked about: the level, the player who touched (if any), and what was touched.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public record FindContext(ServerLevel level, Optional<ServerPlayer> player, Touched touched) {
     public FindContext {

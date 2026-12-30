@@ -3,7 +3,7 @@ package dev.acemagex.heddle.api;
 /**
  * The answer to {@link PlayerActions#charge}. The cases are frozen: a new one comes only with a new major version.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 3).
+ * <p>Since 0.7.0 (suite/heddle/docs/actions-and-guards.md).
  */
 public sealed interface Charge {
 

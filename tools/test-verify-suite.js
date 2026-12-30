@@ -364,6 +364,28 @@ async function runTests() {
     }
   });
 
+  await test('check-mods asks why a mod is off, and the catalog shows it', () => {
+    const d = mkTmp();
+    try {
+      const list = (enabled) => write(d, 'reference/modlist.csv', ['"name","mod_ids","version","enabled","file"', `"Beta","beta beta_api","1.0","${enabled}","beta.jar"`, '"No Id","","","False","noid.jar"'].join('\n'));
+      const off = (mods) => { write(d, 'reference/mods-off.json', JSON.stringify({ mods })); return checkMods(d, { ci: true }).errors.filter((e) => /mods-off/.test(e)); };
+      const noid = { since: '2026-12-30', reason: 'It hangs a world' };
+      list('False');
+      assert.strictEqual(checkMods(d, { ci: true }).errors.filter((e) => /nothing says why/.test(e)).length, 2, 'no file at all');
+      assert.deepStrictEqual(off({ beta: { since: '2026-12-30', reason: 'Too loud | at night' }, 'No Id': noid }), []);
+      const { buildModCatalog } = require('./gen-docs-index.js');
+      assert.match(buildModCatalog(d), /\| Beta \| .*\| Too loud \\\| at night \(since 2026-12-30\) \|/);
+      // the planted faults
+      assert.match(off({ 'No Id': noid }).join(), /Beta is switched off, and nothing says why: add "beta"/);
+      for (const beta of [{ reason: 'Too loud at night' }, { since: 'today', reason: 'Too loud at night' }, { since: '2026-12-30', reason: '' }, { since: '2026-12-30', reason: 'x' }]) assert.match(off({ beta, 'No Id': noid }).join(), /'beta' needs the day/, JSON.stringify(beta));
+      assert.match(off({ beta: { since: '2026-12-30', reason: 'not recorded' }, 'No Id': noid }).join(), /ask whoever switched it off/);
+      list('True');
+      assert.match(off({ beta: noid, 'No Id': noid }).join(), /'beta' is not switched off in modlist\.csv/);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
   await test('check-mods says when our own mods are built against another version than the pack has', () => {
     const d = mkTmp();
     try {

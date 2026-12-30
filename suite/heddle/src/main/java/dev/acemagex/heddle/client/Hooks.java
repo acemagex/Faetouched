@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 import org.slf4j.Logger;
 
 /**
- * Heddle's two optional hooks (api-sketch-0.10.md, section 9): the Photon effect player and the GeckoLib prop drawer.
+ * Heddle's two optional hooks (suite/heddle/docs/scenes-picking-and-effects.md): the Photon effect player and the GeckoLib prop drawer.
  * Heddle names neither class: it reads {@code META-INF/heddle/hooks.properties} from its own jar and loads a class by
  * that name only when its mod is present ({@code tools/suite.js}, rule 4, checks the file). A hook that fails to load,
  * or throws, is logged once and its fallback runs (particles; the prop's block model). Under the test switch ({@code -Dheddle.test=true} or {@code /heddle test on})

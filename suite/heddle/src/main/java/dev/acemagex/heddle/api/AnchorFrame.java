@@ -11,7 +11,7 @@ import org.joml.Quaternionf;
  * entity's frame is its yaw (a living entity's body yaw) about y, then its pitch about the turned x, yaw 0 facing +z.
  * Either side. May only gain default methods.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public interface AnchorFrame {
     Frame anchorFrame(FrameQuery query);

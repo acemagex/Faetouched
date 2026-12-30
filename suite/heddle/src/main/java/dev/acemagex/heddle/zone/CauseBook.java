@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>Since 0.11.0 a mob's griefing check is a guess, not a cause seen: the game posts it every tick or two for many mobs
  * whatever they then do. So a guess never replaces a live note of anything else, and a plant growing near a position
  * (NeoForge's {@code CropGrowEvent.Pre}, marked over a box around its position by the caller) drops a guess there and
- * keeps new guesses out until the tick ends (api-sketch-0.11.md, section 6.2).
+ * keeps new guesses out until the tick ends (suite/heddle/docs/zone-watches-and-input.md).
  */
 final class CauseBook {
 

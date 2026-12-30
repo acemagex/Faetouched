@@ -42,7 +42,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.slf4j.Logger;
 
 /**
- * Lode's entry (docs/api-sketch-0.1.md): the {@code lode:vein} datapack registry, the chunk record's attachment, the
+ * Lode's entry (docs/architecture.md): the {@code lode:vein} datapack registry, the chunk record's attachment, the
  * generator on NeoForge's chunk load, the api's backend and the {@code /lode} command; since 0.2.0 (B-173) the dowsing
  * rod, its {@code lode:attunement} component, the {@code lode:rod} datapack registry and the {@code lode:dowse} payload,
  * so Lode is needed on both sides. The rods' drawing is {@code dev.acemagex.lode.client.LodeClient}'s.

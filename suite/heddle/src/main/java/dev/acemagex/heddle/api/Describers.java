@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  * The describers registered per data component type (H4). Implemented by Heddle only; reached through
  * {@link HeddleApi#describers()}. Either side.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 8). Documentation: suite/heddle/docs/describers.md.
+ * <p>Since 0.9.0. Documentation: suite/heddle/docs/describers.md.
  */
 public interface Describers {
     /** Whether a describer is registered for this type. */

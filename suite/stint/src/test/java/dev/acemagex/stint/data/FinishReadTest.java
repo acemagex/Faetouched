@@ -13,7 +13,7 @@ import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** 0.11.0 (docs/api-sketch-0.11.md, section 4): a sequence's {@code finish} read at load, and what it is refused beside. */
+/** 0.11.0 (docs/data-formats-veins-order.md): a sequence's {@code finish} read at load, and what it is refused beside. */
 class FinishReadTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");

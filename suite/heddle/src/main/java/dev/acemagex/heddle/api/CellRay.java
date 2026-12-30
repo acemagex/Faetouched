@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The cell pick's ray (0.13.0, api-sketch-0.13.md, section 7.1; the second drawing trial's {@code CellRay}): a segment
+ * The cell pick's ray (0.13.0, suite/heddle/docs/scenes-picking-and-effects.md; the second drawing trial's {@code CellRay}): a segment
  * stepped cell to cell through a mask (Amanatides and Woo's walk), in the shape's frame, where one cell is
  * {@code 1 / resolution} of a unit and the grid's corner is the origin. Package-private: {@link PickShape.Cells} is its one
  * caller, so the api names no class outside it.

@@ -10,7 +10,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /**
- * One run of a timed input as the server keeps it (api-sketch-0.7.md, section 7), with no game in it: which beat is
+ * One run of a timed input as the server keeps it (suite/heddle/docs/timed-input.md), with no game in it: which beat is
  * due on the player's clock, the bound on hits (a bucket over real time), and every beat's result (a hit the server
  * accepted, a mistimed press the client reported, or not played once its window and a grace have passed). Server
  * thread. Internal.
@@ -82,7 +82,7 @@ public final class BeatLedger {
 
     /**
      * The beat most recently due at this clock. A run's first beat falls one period after its start (so a counted run of
-     * n beats has n beats to play, and ends at start + n periods + window + grace, api-sketch-0.7.md section 7); until
+     * n beats has n beats to play, and ends at start + n periods + window + grace, suite/heddle/docs/timed-input.md); until
      * then this answers firstBeat - 1.
      */
     public long currentBeat(final long now) {

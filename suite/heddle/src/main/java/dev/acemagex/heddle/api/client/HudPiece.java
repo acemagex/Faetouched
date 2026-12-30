@@ -8,7 +8,7 @@ package dev.acemagex.heddle.api.client;
  * pops two or more beyond its pushes (which also stops the row for that frame), is logged once and left out until the
  * game restarts.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 8). Documentation: suite/heddle/docs/client.md.
+ * <p>Since 0.7.0. Documentation: suite/heddle/docs/client-cues-and-hud.md.
  */
 public interface HudPiece {
 

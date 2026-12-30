@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * A place claimed for a player's input ({@link InputClaims}): a set of blocks, a box, or an entity. Sent with a type byte
  * (claims are never saved, so there is no stored form). <b>Not frozen:</b> a switch over it needs a default branch.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 2.1). Documentation: suite/heddle/docs/claims.md.
+ * <p>Since 0.11.0. Documentation: suite/heddle/docs/claims.md.
  */
 public sealed interface ClaimPlace {
 

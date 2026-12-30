@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The server half of the memory step's scene (docs/api-sketch-0.3.md, section 4): a left-click on one of the holder's
+ * The server half of the memory step's scene (docs/data-formats-veins-core.md): a left-click on one of the holder's
  * face volumes (keys {@code f.<member index>.<face index>}, as set_props') is an answer at the point clicked; a
  * right-click asks for the showing again. Both reach the record's open recall step through {@code Stints.act}, which
  * checks the holder; the step judges the point. Heddle has already checked the report's rate, order, time and reach.

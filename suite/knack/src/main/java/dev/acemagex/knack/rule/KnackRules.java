@@ -35,7 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Knack's Heddle rule types (api-sketch-0.1.md, section 7): the conditions {@code knack:has} (answers on a client) and
+ * Knack's Heddle rule types (suite/knack/docs/rules.md): the conditions {@code knack:has} (answers on a client) and
  * {@code knack:running}, the quantity {@code knack:charge}, and the outcomes {@code knack:grant}, {@code knack:remove}
  * and {@code knack:swap}, which end their actor's mode of a knack they take off a tool (R2). Settings are parsed by
  * static functions, so plain tests need no game; what they read and write at run time comes through {@link Host}.

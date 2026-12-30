@@ -10,7 +10,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import org.slf4j.Logger;
 
 /**
- * Prop models of their own (api-sketch-0.10.md, section 7): every model file under {@code models/heddle_prop/} in any
+ * Prop models of their own (suite/heddle/docs/scenes-props-and-drawings.md): every model file under {@code models/heddle_prop/} in any
  * resource pack is baked as a standalone model, so a {@link PropModel.Model} line draws it. Listed inside
  * {@code ModelEvent.RegisterAdditional}, which runs during the resource reload after its packs are in the client's
  * resource manager (read only; it runs on a worker thread). Internal.

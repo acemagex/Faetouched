@@ -56,7 +56,7 @@ public record LookFile(ResourceLocation id, ResourceLocation quale, Set<Resource
     public static final int NO_COLOUR = -1;
 
     /**
-     * A tint entry (api-sketch-0.6.md section 18, api-sketch-0.7.md): with {@code mode} {@code multiply} the mob's texture
+     * A tint entry (suite/qualia/docs/look-tints.md): with {@code mode} {@code multiply} the mob's texture
      * multiplied by {@code rgb}, by whichever route Qualia can use (0.7.0: a multiplied copy of the texture first, the
      * colour the model is passed where none can be made); with a texture mode a recoloured copy of the texture,
      * {@code rgb} then being {@code colourise}'s colour or a {@code hue_shift}'s stand-in ({@link #NO_COLOUR} for none).

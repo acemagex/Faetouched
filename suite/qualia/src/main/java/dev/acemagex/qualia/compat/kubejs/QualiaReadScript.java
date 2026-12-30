@@ -25,7 +25,7 @@ import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 
 /**
- * The read-only {@code Qualia} binding startup and client scripts see (0.6.0, api-sketch-0.6.md section 2): the server
+ * The read-only {@code Qualia} binding startup and client scripts see (0.6.0, suite/qualia/docs/scripts.md): the server
  * object's four reads, safe per frame on a client. It reads the carrier's own side (an entity's level, a stack's calling
  * thread), builds no rule context, writes nothing, and never throws: before the definitions arrive, or for an
  * undeclared quale or a carrier it cannot read, it answers 0, an empty string or false, with one log line per quale per
@@ -144,7 +144,7 @@ public final class QualiaReadScript {
 
     /**
      * A recoloured copy of a texture, for a script that chooses a texture (an EntityJS creature's {@code textureResource},
-     * api-sketch-0.6.md section 18 d): its location as text, or {@code texture} unchanged when it cannot be made (a
+     * suite/qualia/docs/look-tints.md): its location as text, or {@code texture} unchanged when it cannot be made (a
      * server, off the render thread, a look switch off, an unreadable texture, a bad argument). Never throws.
      *
      * @param givenMode {@code "multiply"} (0.7.0), {@code "colourise"} (or {@code "colorize"}, 0.9.2) or {@code "hue_shift"}

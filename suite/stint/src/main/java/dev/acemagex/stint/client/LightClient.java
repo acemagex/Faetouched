@@ -27,7 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A finish's light (0.11.0, docs/api-sketch-0.11.md, section 4): the line of the step it runs along, lit from its start to
+ * A finish's light (0.11.0, docs/data-formats-veins-order.md): the line of the step it runs along, lit from its start to
  * a front that moves on each frame, and lit whole once it is through; past the front the line as the chisel left it, the
  * chisel's own drawing gone meanwhile, so every bit of it is drawn once ({@link WebDrawing}, 0.12.1). A stretch whose
  * block has gone goes with it. Since when it runs comes with the step's shown data, so whoever starts watching midway sees what the others see.

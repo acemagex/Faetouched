@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import org.junit.jupiter.api.Test;
 
-/** B-197 (docs/api-sketch-patterns.md, sections 3 and 4.5): moving, turning and mirroring a piece, merging it, and undo. */
+/** B-197 (docs/pattern-editor.md): moving, turning and mirroring a piece, merging it, and undo. */
 class FloatingTest {
 
     private static final Size LOG = Size.LOG;

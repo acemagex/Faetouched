@@ -26,7 +26,7 @@ import net.minecraft.world.phys.HitResult;
  * looked at), {@code test all [AARRGGBB]} the same on every face ({@link CueFaces.Fixed#all()}, the service's promise of
  * any face a caller names; 0.7.1, the author's check), {@code miss} flashes it red, {@code clear} removes it. (0.7.1's
  * temporary {@code draw own|shared} went in 0.7.2: the draw path is the client setting {@code cue_draw}.) It exists so a person can look at
- * the cue under the pack's renderers (Sodium, Iris, Highlight) before any mod uses it (api-sketch-0.7.md, section 8).
+ * the cue under the pack's renderers (Sodium, Iris, Highlight) before any mod uses it (suite/heddle/docs/client-cues-and-hud.md).
  */
 final class CueCommand {
 

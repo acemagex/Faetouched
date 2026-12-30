@@ -52,7 +52,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
 /**
- * The workpiece block, {@code stint:workpiece} (0.7.0, docs/api-sketch-0.7.md, section 2): a block whose block entity
+ * The workpiece block, {@code stint:workpiece} (0.7.0, docs/carving-and-tracing.md): a block whose block entity
  * holds a grid of cells, 16 a block, carved only by the server ({@code stint:carve}). Its collision and outline shapes
  * are the cells exactly (Heddle's {@link CellShapes}, the author's answer 96 A), built at each change into a volatile
  * field (shapes are read off the server thread: pathfinding, the client's render regions); made with
@@ -68,7 +68,7 @@ public final class Workpiece {
 
     private static final Logger LOG = LogUtils.getLogger();
     public static final String NAME = "workpiece";
-    /** Cells a block side; the only resolution of a workpiece in 0.7.0 (section 2.6). */
+    /** Cells a block side; the only resolution of a workpiece in 0.7.0. */
     public static final int RESOLUTION = 16;
     /** Changes kept for the next update packet at most (more between two broadcasts: the client takes the grid whole). */
     public static final int RING = 64;

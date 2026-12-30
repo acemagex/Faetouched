@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
  * How an activity is begun ({@link Activities#begin}). Immutable: {@link #anchor(ActivityAnchor)}, {@link #endsAt(long)},
  * {@link #idleTicks(int)} and {@link #maxDistance(double)} return new requests.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5); its own idle time and distance since 0.21.0.
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md); its own idle time and distance since 0.21.0.
  */
 public record BeginRequest(ResourceLocation kind, String key, Optional<ActivityAnchor> anchor, OptionalLong endsAt, OptionalInt idleTicks, OptionalDouble maxDistance) {
 

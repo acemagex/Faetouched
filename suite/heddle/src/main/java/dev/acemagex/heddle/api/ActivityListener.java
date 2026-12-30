@@ -5,7 +5,7 @@ package dev.acemagex.heddle.api;
  * Every method has an empty default, so a listener overrides only what it needs. A listener that throws is logged
  * and the arbiter goes on.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5).
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md).
  */
 public interface ActivityListener {
 

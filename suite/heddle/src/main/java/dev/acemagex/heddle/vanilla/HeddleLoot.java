@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The loot condition {@code heddle:rule} and the loot function {@code heddle:outcome} (api-sketch-0.5.md, section 3):
+ * The loot condition {@code heddle:rule} and the loot function {@code heddle:outcome} (suite/heddle/docs/rules-vanilla-bridge.md):
  * the only two things Heddle registers in a vanilla registry. Internal.
  */
 public final class HeddleLoot {

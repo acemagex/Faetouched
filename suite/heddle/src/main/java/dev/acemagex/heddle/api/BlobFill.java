@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The flood fill a kind of target uses to find a blob of blocks (api-sketch-0.9.md, section 3): from a block touched,
+ * The flood fill a kind of target uses to find a blob of blocks (suite/heddle/docs/targets.md): from a block touched,
  * through every neighbour that is a member, up to a size limit, never loading a chunk. Pure: it reads only through the
  * {@link Probe} it is given, so plain tests need no game. A blob's members come back lowest first (by y, then x, then
  * z), so two fills from any two members of one blob give equal lists, and the first member is its identity.

@@ -14,7 +14,7 @@ relates_to:
 
 # AgriCraft ReReloaded
 
-**Mod ID:** `agricraft` `4.0.31` (CurseForge fork; requires [Resourceful Config](../../../archive/mods-legacy/resourcefulconfig.md); required by [AgriCraft Create Compat](../../../archive/mods-legacy/agcraftcompat.md)). Everything is datapack-driven under `data/<ns>/agricraft/{plants,soils,fertilizers,mutations,weeds}/`, shipping 18 built-in resource crops, 32 vanilla crops, 10 soils, bone meal, 1 weed, and bundled packs for Biomes O' Plenty and Farmer's Delight.
+**Mod ID:** `agricraft` `4.0.31` (CurseForge fork; requires [Resourceful Config](../../../archive/mods-legacy/resourcefulconfig.md)). Everything is datapack-driven under `data/<ns>/agricraft/{plants,soils,fertilizers,mutations,weeds}/`, shipping 18 built-in resource crops, 32 vanilla crops, 10 soils, bone meal, 1 weed, and bundled packs for Biomes O' Plenty and Farmer's Delight.
 
 ## Role in Faetouched
 
@@ -51,7 +51,7 @@ Only `fungus`, `summon`, and `tree` read `value`:
   - `override_vanilla_farming: true` (default) converts vanilla seeds into AgriCraft seeds on planting — **open decision** whether to set `false` so plain vanilla farming stays frictionless without forcing AgriCraft mechanics on every player.
   - `load_default_plants: true` (default) enables 18 metal/gem resource crops outside Faetouched's progression — **open decision.** Suggested: `false` first, then the pack's own plants.
   - `disable_fertilizer_weeds: true`, `allow_fertilizer_mutation: true`, `create_harvester_reverts_growth: true`, `fluidloggable_fluids: []`.
-- **Integrations:** [Create](../core-and-tooling/create.md) (built-in harvester mixin + contraption pass-through), [EMI](../core-and-tooling/emi.md)/JEI (mutation & growth pages), Jade plugin, Farmer's Delight & [Biomes O' Plenty](../worldgen/biomesoplenty.md) bundled crop packs.
+- **Integrations:** [Create](../core-and-tooling/create.md) (built-in harvester mixin + contraption pass-through; the add-on [AgriCraft Create Compat](../../../archive/mods-legacy/agcraftcompat.md) changed the harvester a second time and left the pack on 2026-12-30), [EMI](../core-and-tooling/emi.md)/JEI (mutation & growth pages), Jade plugin, Farmer's Delight & [Biomes O' Plenty](../worldgen/biomesoplenty.md) bundled crop packs.
 
 ## Test Pack
 

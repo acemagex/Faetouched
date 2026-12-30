@@ -14,7 +14,7 @@ import java.util.Objects;
 import net.minecraft.core.Vec3i;
 
 /**
- * A pattern as its file holds it (docs/api-sketch-patterns.md, 7.1): the cells to keep, and every key of another mod's
+ * A pattern as its file holds it (docs/data-formats-carving-and-patterns.md): the cells to keep, and every key of another mod's
  * ({@code "cantrip:stave"}), kept word for word and never read. Pure.
  */
 public record PatternFile(CellMask cells, Map<String, JsonElement> others) {

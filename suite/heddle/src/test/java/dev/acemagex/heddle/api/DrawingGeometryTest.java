@@ -20,7 +20,7 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 /**
- * Heddle 0.10.0's geometry with no client (api-sketch-0.10.md, section 12): an anchor to a world position and back for
+ * Heddle 0.10.0's geometry with no client (suite/heddle/docs/scenes-props-and-drawings.md): an anchor to a world position and back for
  * each anchor type, the face frame on all six faces, an entity frame at a yaw and pitch and between two ticks, a pick
  * shape's clip and its hit turned into each anchor type, ribbons over faces with their corners, a shortest path over a
  * blob's exposed faces, and a pose between two.

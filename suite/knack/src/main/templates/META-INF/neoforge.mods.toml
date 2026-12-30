@@ -10,7 +10,7 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
-# No [[mixins]]: Knack has no mixin (its tooltip line is an event, api-sketch-0.1.md K3).
+# No [[mixins]]: Knack has no mixin (its tooltip line is an event, knowledge/archive/suite-api-sketches/knack/api-sketch-0.1.md K3).
 
 [[dependencies.${mod_id}]]
 modId="neoforge"

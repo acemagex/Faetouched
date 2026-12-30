@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
  * bounded and its results kept by the server, ordinary mining suppressed where it applies. Implemented by Heddle only;
  * reached through {@link HeddleApi#timedInputs()}. Server thread.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 7). Documentation: suite/heddle/docs/timed-input.md.
+ * <p>Since 0.7.0. Documentation: suite/heddle/docs/timed-input.md.
  */
 public interface TimedInputs {
 

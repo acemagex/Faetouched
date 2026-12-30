@@ -5,7 +5,7 @@ package dev.acemagex.heddle.api;
  * when its entity anchor's entity is removed, when its level unloads, and (a run on a player) when that player respawns
  * or changes dimension. Implemented by Heddle only. Server thread.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 4.2).
+ * <p>Since 0.11.0 (suite/heddle/docs/scenes-picking-and-effects.md).
  */
 public interface EffectHandle {
     EffectRun run();

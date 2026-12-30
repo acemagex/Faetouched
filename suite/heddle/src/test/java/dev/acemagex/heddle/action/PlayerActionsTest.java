@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /**
- * What of acting as a player needs no game (api-sketch-0.7.md, section 3): a break request's defaults and switches,
+ * What of acting as a player needs no game (suite/heddle/docs/actions-and-guards.md): a break request's defaults and switches,
  * the never-break arithmetic at its edges, the override test for a tool's own wear, and the guards' registration
  * rules. Breaks, costs on real stacks and guards answering are test-world rows (module H).
  */

@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 
 /**
- * A ghost prop's buffers (api-sketch-0.10.md, section 7): every type a block or item model asks for is drawn through a
+ * A ghost prop's buffers (suite/heddle/docs/scenes-props-and-drawings.md): every type a block or item model asks for is drawn through a
  * translucent sheet of the block atlas, glint is dropped, and each vertex's alpha is scaled. Client thread. Internal.
  */
 final class AlphaBuffers {

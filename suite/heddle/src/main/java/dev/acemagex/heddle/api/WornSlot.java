@@ -7,7 +7,7 @@ import java.util.Objects;
  * within the group (an armour slot's name, {@code head} to {@code body}; a Curios slot type, {@code ring}) and its index
  * there (0 for armour; the place among that type's slots for Curios).
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 5).
+ * <p>Since 0.11.0 (suite/heddle/docs/zone-watches-and-input.md).
  */
 public record WornSlot(String group, String id, int index) {
     /** Armour: id is the {@code EquipmentSlot}'s name, index 0. */

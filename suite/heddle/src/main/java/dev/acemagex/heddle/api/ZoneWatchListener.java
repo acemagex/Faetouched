@@ -6,7 +6,7 @@ package dev.acemagex.heddle.api;
  * later). Heddle decides nothing: the holder decides whether the cause counts. After a notice the found state is what
  * is expected there, so one change gives one notice. A listener that throws is logged once and keeps its watch.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 7, "A held zone's watch"). Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.9.0. Documentation: suite/heddle/docs/zone-watches-and-input.md.
  */
 @FunctionalInterface
 public interface ZoneWatchListener {

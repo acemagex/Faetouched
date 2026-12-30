@@ -40,7 +40,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * Stint 0.11.0's rows for a finish (docs/api-sketch-0.11.md, section 4): {@link VeinRows}' vein of 36 blocks, worked to
+ * Stint 0.11.0's rows for a finish (docs/data-formats-veins-order.md): {@link VeinRows}' vein of 36 blocks, worked to
  * its last strike, then its light and its pop, whole and interrupted every way the sketch names. The sequence is
  * {@code stint:test/finish}: a light of {@value #LIGHT} ticks, a block every other tick, its yield doubling each stack, so
  * 72 items in the player's hands is every block paid once. Internal: test only.

@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * {@code stint:test_live} (Stint 0.9.0, docs/api-sketch-live-sessions.md, 7.1), registered only under the test switch: a
+ * {@code stint:test_live} (Stint 0.9.0, docs/testing.md), registered only under the test switch: a
  * toy live mechanic that plays every part of a live session on a small plot. It counts its ticks, places a block now and
  * then, adds up what its holders' acts give, and passes on a total or on a tick. What its hooks heard is kept in
  * {@link #LOG}, which the rows read ({@link LiveRows}). Internal: test only.

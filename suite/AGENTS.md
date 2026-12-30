@@ -31,6 +31,7 @@ The author's, 2026-12-30.
 
 - **Every settings file gets a small test of its first start:** with no file there, the defaults are written, read back, and pass their own checks. A wrong default can stop the game at its very first start, with a crash report that blames another mod, and no server loads a client's settings. `WordsConfigTest` in Stint is the shortest example. Prove a new one once with a broken default.
 - **No code from mods under a stricter licence than ours (MIT).** Their ideas may be learned from, where the licence allows reading. Code under MIT or Apache may be used with its notice. An exception, as [Gobo](gobo/README.md#licence) is, needs the author's yes.
+- **A comment names a page by its path, `suite/<mod>/docs/<page>.md`,** and a page that is split or moved takes the comments with it: search the code for its old name. A comment that says only "the sketch" means the mod's design pages of before, in `knowledge/archive/suite-api-sketches/<mod>/`.
 
 ## Documentation Home
 

@@ -42,7 +42,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The memory step's client half (docs/api-sketch-0.3.md, sections 4 and 6). For every client holding the record (the
+ * The memory step's client half (docs/data-formats-veins-core.md). For every client holding the record (the
  * author's I: every player sees everything): a scene under {@code stint:recall} with the web (when the notches flash),
  * a mark at each answer (gold where right, red where it landed wrong), and, each frame, the flash lit at the world's
  * game time, from the step's shown data, so every client lights the same flash at the same moment. For the holder alone,

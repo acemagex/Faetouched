@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.ItemAbility;
  * parts. Every answer reads only the stack and the block, so it is the same on a client as on the server. Implemented
  * by Heddle only; reached through {@link HeddleApi#tools()}. Either side, any thread.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 4). In data, the condition {@code heddle:tool_can} asks {@link #can}.
+ * <p>Since 0.7.0 (suite/heddle/docs/actions-and-guards.md). In data, the condition {@code heddle:tool_can} asks {@link #can}.
  */
 public interface ToolRules {
 

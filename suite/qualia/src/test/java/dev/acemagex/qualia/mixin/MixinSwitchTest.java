@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** The hard switch's text read of {@code mixins = false} (api-sketch-0.6.md, section 13). */
+/** The hard switch's text read of {@code mixins = false} (suite/qualia/docs/look-overlays-and-items.md). */
 class MixinSwitchTest {
 
     private static boolean on(final String... lines) {

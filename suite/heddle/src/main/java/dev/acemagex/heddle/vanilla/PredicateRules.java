@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Heddle's two rule types over vanilla's loot machinery (api-sketch-0.5.md, section 2): the condition {@code predicate}
+ * Heddle's two rule types over vanilla's loot machinery (suite/heddle/docs/rules-vanilla-bridge.md): the condition {@code predicate}
  * (a vanilla loot condition, inline or a predicate file named by its ID) and the quantity {@code loot_number} (a vanilla
  * number provider). Internal.
  */

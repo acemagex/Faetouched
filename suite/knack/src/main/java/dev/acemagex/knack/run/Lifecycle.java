@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * When Knack clears a knack's data, and when it drops what it noted (api-sketch-0.1.md, section 6, the lifecycle table).
+ * When Knack clears a knack's data, and when it drops what it noted (suite/knack/docs/behaviours.md, the lifecycle table).
  * Cooldowns are kept through all of it; runs are Heddle's to end.
  */
 public final class Lifecycle {

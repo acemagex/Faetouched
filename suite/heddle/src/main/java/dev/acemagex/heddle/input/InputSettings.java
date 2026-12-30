@@ -5,7 +5,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * The server's switches for the unused right-click (api-sketch-0.7.md, section 6), sent to every client through
+ * The server's switches for the unused right-click (suite/heddle/docs/zone-watches-and-input.md), sent to every client through
  * Heddle's sync channel {@code heddle:input}, since the client decides: {@code whileMining} (report a press made while a
  * block is being mined, which the game ignores) and {@code neverWhileSneaking} (the sneaking setting's {@code never}:
  * report nothing while the player sneaks; {@code allow} reports it). Internal.

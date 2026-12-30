@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 
 /**
- * The recolour cache on a client (api-sketch-0.6.md section 18 c and e): a texture is readable when a resource stands
+ * The recolour cache on a client (suite/qualia/docs/look-tints.md): a texture is readable when a resource stands
  * behind its location; it is read again from the resource manager (the game frees a texture's pixels once uploaded),
  * recoloured by {@link Recolour}, and registered with the texture manager as a {@link DynamicTexture} under its key's
  * location. The bookkeeping (caps, budget, drops, failures, script keys) is {@link RecolourCache}'s. Render thread only:
@@ -140,7 +140,7 @@ final class RecolourTextures {
     }
 
     /**
-     * {@code Qualia.recoloured} through the holder (section 18 d): the recoloured texture's location as text, or
+     * {@code Qualia.recoloured} through the holder: the recoloured texture's location as text, or
      * {@code texture} unchanged when it cannot (off the render thread, a look switch off, a failure); never throws.
      */
     static String forScript(final String texture, final Recolour.Mode mode, final int arg) {
