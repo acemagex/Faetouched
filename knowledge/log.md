@@ -4,12 +4,17 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-30
 
+- **Ten new versions are in the game (the author's yes):** Heddle 0.31.1, Cantrip 0.26.0, Helve 0.7.1, Dwindle 0.6.1, Instinct 0.32.0, Stint 0.24.1, Haft and Helm 0.5.2, Anneal 0.1.2, Qualia 0.11.3 and Faetouched Fixes 1.36.0. The whole pack started with them on the hidden desktop first.
+- **The staff workshop is built:** staff stand, cutting block, attuning stone, sending a gem, looking closer and the reading stand (Cantrip 0.19.0 to 0.25.0, Helve 0.7.0). The old station stays until the author has played it.
+- **A guardian is its record, and the game finds places for one:** it comes back once and whole (Instinct 0.31.0), and a Leshy's place is judged on the ground (0.32.0). None appears by itself until the author says so.
+- **Tiny blocks have a trial:** the same house in 1/16 and in 1/32 ([costs](../reference/research/2026-12-27-truly-tiny/11-two-block-sizes.md)); the author picks after walking through both.
+- **The 44 questions of the three comparisons are answered (the author's calls):** what each means goes onto its own page, by the sessions that asked.
 - **Next to be built (the author's calls):** the staff workshop [as designed](gameplay/diegetic-ui/staff-station.md); Dwindle's step 3 with flight, wall and double jump, climbing and smaller dust, then tiny blocks straight after; [guardians](world/creatures/guardians.md) with the page's defaults, their edge shown by "a sparse field of ephemeral particles", never a film or barrier, near the edge only.
 - **Tiny players (the author's calls):** spells always shrink with their caster; door, lamp, ladder, chest and lever are the first tiny blocks that work; the bag stays the same; big hands can't break into tiny places found in the world ([study](../reference/research/2026-12-27-truly-tiny/README.md)).
 - **What the knowledge refactor lost comes back (the author's call):** what is still true is restored in the new short form, changed meanings are checked against the code and later decisions, and only real questions go to the author.
 - **Test clients run on a hidden desktop** ([how](guides/testing/hidden-clients.md)): the author's call, once a trial had shown no window and a free mouse, which it did.
 - **17 leftover test branches are deleted on GitHub** (the author's call): planted faults and trials that never were for `main`.
-- **What the refactor lost is back,** from all three comparisons (guides and notes on mods; world, gameplay and technical pages; the suite's pages). Six findings on Cantrip's pages wait for the staff workshop, and 42 questions for the author.
+- **What the refactor lost is back,** from all three comparisons (guides and notes on mods; world, gameplay and technical pages; the suite's pages). The last six, on Cantrip's pages, came with pull request 528.
 - **Dwindle's step 3 is in `main`:** gliders and wings fly at a small player's pace, wall and double jumps, climbing on rough walls and cloth, small dust and steps, and what a tiny player meets first (Dwindle 0.5.0 with Faetouched Fixes 1.36.0, which belong together; [limits](../fixes/docs/small-players.md)).
 - **A guardian locks its land and shows its edge:** Instinct 0.30.0 refuses building, breaking and working there while it lives, and a sparse field of motes marks the edge from near by ([page](../suite/instinct/docs/guardians.md)). None appears by itself yet.
 - **Files of ours that name a tag load at every start:** Stint, Haft and Helm and Anneal refused them until `/reload`, on each start of a server. A misspelled tag now counts as an empty one, with a warning in the log.
