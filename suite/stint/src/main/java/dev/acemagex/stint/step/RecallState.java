@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 
 /**
- * The memory step's state as stored and shown (docs/api-sketch-0.3.md, section 4), read the same way on the server and
+ * The memory step's state as stored and shown (docs/data-formats-veins-core.md), read the same way on the server and
  * on every client: the sequence, the showing's timetable, the answers and whether each was right, the web when the
  * notches flash. Face points are packed (a long position, a face byte, u and v as 16 bits each), as the web's are.
  */

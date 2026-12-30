@@ -7,8 +7,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Collision and outline shapes from cells, the same on both sides (api-sketch-0.13.md, section 8): a workpiece block
- * builds its shape from the grid its block entity holds, on the server and on every client, so a client's prediction of
+ * Collision and outline shapes from cells, the same on both sides (knowledge/archive/suite-api-sketches/heddle/api-sketch-0.13.md, section 8): a
+ * workpiece block builds its shape from the grid its block entity holds, on the server and on every client, so a client's prediction of
  * its own player's movement agrees with the server. Pure: it reads the mask and builds a shape, no game state. Call it on
  * a change and cache the result (a shape is immutable). Implemented by Heddle only.
  *

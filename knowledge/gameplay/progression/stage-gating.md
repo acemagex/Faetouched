@@ -3,7 +3,7 @@ title: Stage Gating & Progression Scope
 summary: Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode, and EMI.
 kind: proposal
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/gameplay/progression/stage-mechanics-reference.md
 relates_to:
@@ -41,6 +41,10 @@ Placeholder outline derived from [Faetouched Vision](../../vision/pack-vision.md
 | **4. The War** | Largest factory modules require noble/crown-only materials | Automated selling technology built (also the historical unlock point for [Stock Demand](../economy.md)) |
 
 - **Create Heat JS tie-in:** Heat sources in [Create Heat JS](../../technical/scripting/create-and-mod-hooks.md) (`addBlockHeatSource`, `addFluidHeatSource`) are blocks and fluids, so higher heat tiers unlock naturally via the item graph once their source block or fluid can be crafted, without requiring separate stage hooks.
+
+## Settled: Chunk Loaders
+
+Create: Power Loader has no limit by recipe, stage or range. The author's call, 2026-12-30: "No limit, unless we determine that is a necessary restriction to apply later, through playtesting."
 
 ## Unified Open Progression Decisions (Unsettled)
 

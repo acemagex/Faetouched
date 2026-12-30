@@ -24,6 +24,8 @@ sources:
     title: Modrinth project page and API data (licence, source link), read 2026-11-17
 ---
 
+> **Left the pack on 2026-12-30** (the author): AgriCraft holds the same harvester code itself. This page describes it as it was.
+
 # What it adds
 
 One mixin, `CreateHarvesterMixin`, on Create's `HarvesterMovementBehaviour.visitNewPosition`: a harvester passing a mature AgriCraft crop harvests it with AgriCraft's rules and resets its weeds; an unripe crop and its weeds lose a stage.[^jar] No items, blocks or config.

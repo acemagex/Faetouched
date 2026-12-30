@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 /**
- * The texture modes' arithmetic on pixel arrays (api-sketch-0.6.md section 18 a): the properties the addendum claims,
+ * The texture modes' arithmetic on pixel arrays (suite/qualia/docs/look-tints.md): the properties the addendum claims,
  * which {@code prototypes/qualia-tint-modes/recolour.js} measured over every 8-bit colour, and its cow table pixel for
  * pixel.
  */
@@ -78,7 +78,7 @@ class RecolourTest {
 
     @Test
     void theCowTable() {
-        // section 18 a's table: #3A7BD5 and 190 degrees on two browns and a near-white
+        // the table of knowledge/archive/suite-api-sketches/qualia/api-sketch-0.6.md, section 18 a: #3A7BD5 and 190 degrees on two browns and a near-white
         final int[] px = {argb(255, 76, 58, 44), argb(255, 110, 85, 62), argb(255, 230, 230, 230)};
         assertArrayEquals(new int[] {argb(255, 23, 58, 106), argb(255, 33, 84, 155), argb(255, 216, 229, 247)}, Recolour.apply(px, Recolour.Mode.COLOURISE, 0x3A7BD5));
         assertArrayEquals(new int[] {argb(255, 44, 57, 76), argb(255, 62, 79, 110), argb(255, 230, 230, 230)}, Recolour.apply(px, Recolour.Mode.HUE_SHIFT, 190));
@@ -89,7 +89,7 @@ class RecolourTest {
 
     @Test
     void theTextureMultiplyIsTheColourRoutesArithmetic() {
-        // api-sketch-0.7.md section 3: multiplyChannel is exactly round(p * c / 255), half up, for every pair
+        // suite/qualia/docs/look-tints.md: multiplyChannel is exactly round(p * c / 255), half up, for every pair
         for (int p = 0; p < 256; p++) for (int c = 0; c < 256; c++) assertEquals((int) Math.floor(p * c / 255.0 + 0.5), LookPlan.multiplyChannel(p, c), p + " x " + c);
         // and the texture route applies it to every pixel, alpha kept, alpha 0 untouched
         final int[] px = {argb(255, 76, 58, 44), argb(0x80, 230, 230, 230), argb(0, 12, 34, 56)};

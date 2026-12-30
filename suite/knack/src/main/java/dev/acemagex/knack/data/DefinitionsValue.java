@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * What the {@code knack:definitions} sync channel carries: {@code {format, knacks: {id: json}, tool_types: {id: json}}},
  * each file as the server accepted it without its server-only parts (each cost's amount, and {@code on_activate}).
- * A client re-reads each with the same readers (api-sketch-0.1.md, section 4.3).
+ * A client re-reads each with the same readers (suite/knack/docs/behaviours.md).
  */
 public record DefinitionsValue(int format, Map<ResourceLocation, String> knacks, Map<ResourceLocation, String> toolTypes) {
 

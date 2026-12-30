@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A vein's exposed faces and where a prop may sit on them (docs/api-sketch-0.2.md, sections 4.1 and 6). A face of a
+ * A vein's exposed faces and where a prop may sit on them (docs/veins.md). A face of a
  * member is exposed when the block beside it is neither a member nor a block whose collision shape is a full block,
  * worked out live from the members and the world. Never loads a chunk: a member in an unloaded chunk has no exposed
  * faces. The rules take a predicate for "full block", so a plain test needs no world. Common code.

@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** The order a finish takes blocks in (docs/api-sketch-0.11.md, section 4). */
+/** The order a finish takes blocks in (docs/data-formats-veins-order.md). */
 class PopOrderTest {
 
     private static final double UP = 1.02;

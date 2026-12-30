@@ -9,7 +9,7 @@ import dev.acemagex.heddle.api.WornSlot;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.junit.jupiter.api.Test;
 
-/** What an entity wears, without the game (0.11.0, api-sketch-0.11.md, section 5): which slots are worn, the hook file. */
+/** What an entity wears, without the game (0.11.0, suite/heddle/docs/zone-watches-and-input.md): which slots are worn, the hook file. */
 class WornTest {
 
     @Test

@@ -25,7 +25,7 @@ import net.minecraft.util.GsonHelper;
 /**
  * {@code knack:test_flat}, registered only under {@code -Dknack.test=true}: a flat multiplier for a duration, then a
  * cooldown. The smallest behaviour that exercises activation, a run, a cooldown, both costs it takes, the break-speed
- * hook with its margin, the charge and every end (api-sketch-0.1.md, example 2).
+ * hook with its margin, the charge and every end (knowledge/archive/suite-api-sketches/knack/api-sketch-0.1.md, example 2).
  */
 public final class TestFlat implements KnackBehaviour<TestFlat.Settings> {
 

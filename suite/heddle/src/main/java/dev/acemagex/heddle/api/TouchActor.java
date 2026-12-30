@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
  * Who acts on a block: a player, or a block that has none (a hopper, a funnel, a machine), or nobody known. The cases
  * are frozen: a new one comes only with a new major version.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 3).
+ * <p>Since 0.7.0 (suite/heddle/docs/actions-and-guards.md).
  */
 public sealed interface TouchActor {
 

@@ -261,6 +261,13 @@ async function checkHygiene(root, opts = {}) {
     }
   }
 
+  // 6. A runner that starts a client itself sends it to a desktop that nobody sees (knowledge/guides/testing/hidden-clients.md).
+  for (const rel of files) {
+    if (!/^prototypes\/.*\.js$/.test(rel) || !fs.existsSync(path.join(root, rel))) continue;
+    const text = fs.readFileSync(path.join(root, rel), 'utf8');
+    if (text.includes("'--gameDir'") && !text.includes('hidden.again(')) errors.push(`${rel}: its client would open in the author's sight; add the two lines at the top of tools/hidden-desktop.js`);
+  }
+
   return { ok: errors.length === 0, scanned: files.length, errors, warnings };
 }
 

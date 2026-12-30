@@ -47,7 +47,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
 /**
- * The pattern editor, {@code stint:pattern_editor} (docs/api-sketch-patterns.md, section 5): a block holding a pattern
+ * The pattern editor, {@code stint:pattern_editor} (docs/pattern-editor.md): a block holding a pattern
  * while the author shapes it. Placed and taken away by command only: no item, no recipe, no loot, and no player breaks it,
  * since it may hold work not yet saved. Drawn and worked by the client half; every change is the server's.
  */

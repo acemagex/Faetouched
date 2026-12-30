@@ -29,7 +29,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Heddle 0.5.0's own world types (api-sketch-0.5.md, section 6b; the author's call, 2026-12-03): the quantities
+ * Heddle 0.5.0's own world types (suite/heddle/docs/rules-writing.md; the author's call, 2026-12-03): the quantities
  * {@code light}, {@code time_of_day}, {@code moon_phase} and {@code health}, and the condition {@code fluid_is}: what a
  * vanilla predicate cannot say (a number about the world, anything about a fluid). A missing field answers the stand-in
  * (0, or no) with no log, as a missing subject does.

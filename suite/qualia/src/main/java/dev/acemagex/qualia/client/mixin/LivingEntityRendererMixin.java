@@ -18,10 +18,10 @@ import org.spongepowered.asm.mixin.injection.At;
  * Two wraps on the living renderer, each making the original call exactly once on every path, outside Qualia's
  * decision, which never throws (it switches itself off instead):
  * <ul>
- * <li>The colour route (api-sketch-0.6.md section 4; since 0.7.0 only the texture route's stand-in, api-sketch-0.7.md
- * section 2): on the one call that draws a living mob's base model; a throw from the model's own drawing passes through
+ * <li>The colour route (suite/qualia/docs/look-tints.md; since 0.7.0 only the texture route's stand-in):
+ * on the one call that draws a living mob's base model; a throw from the model's own drawing passes through
  * untouched.</li>
- * <li>The texture route's swap (0.6 sketch section 18 b): on the one {@code getTextureLocation} call inside
+ * <li>The texture route's swap (suite/qualia/docs/look-tints.md): on the one {@code getTextureLocation} call inside
  * {@code getRenderType}, whose answer the body, the see-through body and the glow outline are all drawn with.</li>
  * </ul>
  */

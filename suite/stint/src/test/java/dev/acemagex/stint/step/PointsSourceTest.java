@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** 0.7.0 (docs/api-sketch-0.7.md, 5.1): {@code stint:points}' settings read and refused at load. */
+/** 0.7.0 (docs/data-formats-carving-and-patterns.md): {@code stint:points}' settings read and refused at load. */
 class PointsSourceTest {
 
     private static DataResult<Object> read(final String json) {

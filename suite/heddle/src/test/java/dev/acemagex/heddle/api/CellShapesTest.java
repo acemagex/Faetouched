@@ -17,8 +17,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.13.0's collision helper (api-sketch-0.13.md, section 8): a whole block, a carved one, a grain, the copy a client
- * reads, and a small bench of building and colliding (printed, not asserted: its numbers go to the report).
+ * 0.13.0's collision helper (knowledge/archive/suite-api-sketches/heddle/api-sketch-0.13.md, section 8): a whole block, a carved one, a grain, the
+ * copy a client reads, and a small bench of building and colliding (printed, not asserted: its numbers go to the report).
  */
 class CellShapesTest {
 

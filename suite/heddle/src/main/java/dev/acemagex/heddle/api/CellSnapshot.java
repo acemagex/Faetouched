@@ -8,7 +8,7 @@ import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * A {@link CellGrid} as it stood: its identity, its version and a copy of its cells (api-sketch-0.13.md, section 2).
+ * A {@link CellGrid} as it stood: its identity, its version and a copy of its cells (suite/heddle/docs/scenes-cell-bodies.md).
  * What a body in a scene, a cell pick shape and a mod's own message hold: a value, equal by content, safe to encode on
  * another thread while the server goes on editing the grid. A client makes its copy with {@link CellGrid#of(CellSnapshot)}.
  * Stored {@code { "id", "version"?: 0, "cells": <CellMask> }}; sent as the identity, the version and the mask.

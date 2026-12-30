@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 /**
- * The read-only script object's reads (api-sketch-0.6.md section 2), on stand-in carriers (a real stack needs a
+ * The read-only script object's reads (suite/qualia/docs/scripts.md), on stand-in carriers (a real stack needs a
  * bootstrapped game): reads and tests, the test cache's reuse and clearing, and the quiet answers.
  */
 class ClientReadTest {

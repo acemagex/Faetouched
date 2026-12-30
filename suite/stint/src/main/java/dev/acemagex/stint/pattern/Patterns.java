@@ -21,7 +21,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
 /**
- * The patterns the running server knows ({@code data/<ns>/stint/pattern/<path>.json}; docs/api-sketch-patterns.md, 7.2):
+ * The patterns the running server knows ({@code data/<ns>/stint/pattern/<path>.json}; docs/pattern-editor.md):
  * read on each data load, and added to by a save, which reads its own file back so a saved pattern is known at once. Set
  * on the server thread; read from any.
  */

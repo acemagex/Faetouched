@@ -17,7 +17,7 @@ okf_version: "0.2"
 
 # Reference & Decisions
 
-* [Decisions](decisions/index.md) - Active immutable Architectural Decision Records (ADRs): what was chosen and why.
+* [Decisions](decisions/index.md) - Active Architectural Decision Records (ADRs): what was chosen and why.
 * [Generated Reference](generated/index.md) - Auto-generated [Mod Catalog](generated/mod-catalog.md) and [Test Pack Drop Lists](generated/testpack-drop-lists.md).
 * [Contributor & Workflow Guides](guides/index.md) - Git/PRs, testing, Blockbench, Cascadeur, Custom NPCs, Structure Dev, Visualizer, reference refreshes, and mod inspection.
 

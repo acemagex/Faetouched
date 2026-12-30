@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * {@code stint:carve} (0.7.0, docs/api-sketch-0.7.md, section 3): chips a workpiece cell by cell around a guide named in
+ * {@code stint:carve} (0.7.0, docs/carving-and-tracing.md): chips a workpiece cell by cell around a guide named in
  * data. At resolution 16 the target is one {@code stint:workpiece} block, its grid the block entity's; at resolution 1
  * the target's own blocks are the cells, each removed through Heddle's no-tool break. Chips come from the holder's held
  * attack on the client half's body or cells volume, carried in Heddle's held samples and handed here by
@@ -65,7 +65,7 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
 
     private static final Logger LOG = LogUtils.getLogger();
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "carve");
-    /** Heddle's test handler's bounds (api-sketch-0.13.md, 7.3): a chip within 4 cells of its sample's hit; 200 chips a second. */
+    /** Heddle's test handler's bounds (suite/heddle/docs/scenes-picking-and-effects.md): a chip within 4 cells of its sample's hit; 200 chips a second. */
     public static final CellReplay.ReplayLimits LIMITS = new CellReplay.ReplayLimits(4, 200);
     public static final ResourceLocation BREAK_CAUSE = ID;
     /** The body's key, and its pick volume's, in the scene {@code stint:carve}. */
@@ -87,7 +87,7 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
 
     /**
      * {@code blocks}: a block's ID or a tag ({@code #...}); at resolution 1, its members are guide cells. At 16 the guide may
-     * instead be a saved pattern: the one named, or the one the workpiece itself names (docs/api-sketch-patterns.md, 7.4).
+     * instead be a saved pattern: the one named, or the one the workpiece itself names (docs/carving-and-tracing.md).
      */
     public record Settings(int resolution, List<int[]> boxes, Optional<ResourceLocation> guideBlock, Optional<TagKey<Block>> guideTag,
                            Optional<ResourceLocation> pattern, boolean ofWorkpiece, Look look) {

@@ -14,7 +14,7 @@ import net.minecraft.util.Unit;
 
 /**
  * {@code stint:mark}: the click that began the stint is the mark, so the step passes at once, scored 1, when it
- * begins. No settings. (The click itself, the fill and the drawn numbers are the engine's: docs/api-sketch-0.1.md, 10.2.)
+ * begins. No settings. (The click itself, the fill and the drawn numbers are the engine's: docs/data-formats-targets-and-sequences.md.)
  */
 public final class Mark implements StepType<Unit, Unit, Unit> {
 

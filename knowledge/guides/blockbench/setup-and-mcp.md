@@ -28,7 +28,7 @@ relates_to:
 
 - **Single active tab:** The desktop MCP plugin operates on Blockbench's active project on the UI thread. Confirm which tab is active before an agent runs, and avoid concurrent manual and agent edits on the same tab.
 - **Offscreen self-checks:** Agents verify geometry and paint via offscreen renders rather than asking the user to inspect every step.
-- **`risky_eval` safety:** Runs arbitrary Node-capable JavaScript inside Blockbench. Keep **Settings > General > Enable risky_eval** off by default; even when enabled, use it only with explicit user approval (or on isolated benchmark copies with standing approval).
+- **`risky_eval` safety:** Runs arbitrary Node-capable JavaScript inside Blockbench. Keep **Settings > General > Enable risky_eval** off by default. **On a test copy** (a [parallel profile](#parallel-profile-copies) with a port of its own) any code may run without asking. **Never on port 3000,** the window the author works in (the author's call, 2026-12-30): check the port before the call.
 - **Attribution & art boundary:** Models written through MCP carry `ai_used` and `ai_agents` metadata. Final art and textures belong to the author (`AGENTS.md` Rule #5). Agents build geometry, UVs, animations, exported JSON, and clearly labelled placeholders (`tools/placeholder-art.mjs` for 16x16 templates, or flat Blockbench fills for box-UV entities) — never image-generator assets unless explicitly requested.
 
 ## MCP Tool Quirks (v1.10.1)
@@ -45,7 +45,7 @@ relates_to:
 | **Linked textures** | `create_texture` from a file path may time out while still loading the linked PNG. Create a blank PNG on disk first, load it, then save edits cleanly via `trigger_action save_textures` (no dialog). Blockbench stores linked paths as absolute paths. |
 | **Saving `.bbmodel`** | No dedicated save tool exists. Call `export_model` with codec `project`, `path`, and `options: {"bitmaps": false}` (verify no `data:` URI leaked into the file). Because `export_model` does not clear dirty state, closing prompts Save/Discard — verify the file on disk first, then pick Discard (Save opens a native OS dialog). |
 | **Hidden window** | While Blockbench is minimized or hidden, `capture_app_screenshot` returns a stale frame, hiding save prompts. Bring the window forward or ask the user before clicking Discard. |
-| **Opening files** | No plain MCP tool opens an existing `.bbmodel` without a native dialog. Scripts running with explicit approval can call `loadModelFile({ path, content })` via `risky_eval`, checking `ModelProject.all` first so an open tab with unsaved work is not misidentified. |
+| **Opening files** | No plain MCP tool opens an existing `.bbmodel` without a native dialog. On a test copy a script can call `loadModelFile({ path, content })` via `risky_eval`, checking `ModelProject.all` first so an open tab with unsaved work is not misidentified. |
 | **Mirroring** | `flip_in_place` flips each cube around its own center rather than mirroring a selection across an axis. Scripted box-UV mirroring must negate X, swap east/west faces, and flip face textures horizontally — validate by applying the script twice and checking identity. |
 
 ## Parallel Profile Copies

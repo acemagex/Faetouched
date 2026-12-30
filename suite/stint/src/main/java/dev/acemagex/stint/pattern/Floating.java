@@ -8,7 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 
 /**
- * Cells off the log, before they are placed (docs/api-sketch-patterns.md, 4.5): a selection lifted to be moved, turned or
+ * Cells off the log, before they are placed (docs/pattern-editor.md): a selection lifted to be moved, turned or
  * mirrored, or a copy pasted. It keeps the cells as they were picked up, one {@link Turn} and one move, and works its place
  * out from those each time, so no number of turns drifts. Immutable and pure.
  *

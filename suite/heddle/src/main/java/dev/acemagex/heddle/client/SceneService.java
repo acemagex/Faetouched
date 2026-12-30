@@ -34,7 +34,7 @@ import net.minecraft.util.FormattedCharSequence;
 import org.slf4j.Logger;
 
 /**
- * The scenes shown on this client (api-sketch-0.10.md, section 6): the registered IDs and their listeners, every shown
+ * The scenes shown on this client (suite/heddle/docs/scenes-props-and-drawings.md): the registered IDs and their listeners, every shown
  * scene with its client state (a ribbon's appended points and marks, a meter's override, local stamps, and since 0.24.1
  * what of it failed: a prop by itself, or the scene at its one target). Client thread only. Internal.
  */
@@ -96,7 +96,7 @@ final class SceneService implements Scenes {
         final Key key = new Key(id, scene.target());
         final Shown old = shown.get(key);
         final Shown s = new Shown(id, scene, look);
-        // 0.13.0: bodies keep this client's cells when the put holds the same grid at the same version (api-sketch-0.13.md, 3.3)
+        // 0.13.0: bodies keep this client's cells when the put holds the same grid at the same version (suite/heddle/docs/scenes-cell-bodies.md)
         for (final Drawing d : scene.drawings()) {
             if (!(d instanceof Drawing.Body b)) continue;
             final BodyState state = BodyState.carry(old == null ? null : old.bodies.remove(b.key()), b);

@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Ribbons over block faces (H6; api-sketch-0.10.md, section 3), worked out from a question about blocks only, so it runs
+ * Ribbons over block faces (H6; suite/heddle/docs/scenes-props-and-drawings.md), worked out from a question about blocks only, so it runs
  * on either side and in a plain test. The turn at a face's edge is the drawing trial's rule (seen in the game): a block
  * diagonally in front (beside the next cell, out from the face) is a concave corner and the path climbs that block's
  * face; a block straight ahead continues on the same face; neither is a convex corner and the path wraps over the edge.

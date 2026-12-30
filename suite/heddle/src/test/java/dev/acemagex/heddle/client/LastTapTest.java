@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** The calibration's last tap (0.11.0, api-sketch-0.11.md, section 7): its own attack trigger is swallowed. */
+/** The calibration's last tap (0.11.0, suite/heddle/docs/timing-readout.md): its own attack trigger is swallowed. */
 class LastTapTest {
 
     private static final long MS = 1_000_000L;

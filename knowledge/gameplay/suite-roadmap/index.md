@@ -27,7 +27,7 @@ Pack-level roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, 
 | **Cantrip** (`cantrip`, `0.17.0`) | Real-time four-face carved-staff magic, 8 elements, enemy resistances & Break Meter | [suite/cantrip/docs](../../../suite/cantrip/docs/index.md) | [suite-cantrip.md](../../technical/suite-bridges/suite-cantrip.md) |
 | **Lode** (`lode`, `0.2.3`) | Sealed face-connected ore vein worldgen & attuned dowsing rods | [suite/lode/docs](../../../suite/lode/docs/index.md) | [suite-lode.md](../../technical/suite-bridges/suite-lode.md) |
 | **Trellis** (`trellis`, `0.6.0`) | Stint-based fae gardening & crossbreeding (first mod requiring `stint`) | [suite/trellis/docs](../../../suite/trellis/docs/index.md) | [suite-trellis.md](../../technical/suite-bridges/suite-trellis.md) |
-| **Tendon** (`tendon`, `0.3.1`) | Standalone client-only procedural IK for GeckoLib creatures | [suite/tendon/docs](../../../suite/tendon/docs/index.md) | [suite-tendon.md](../../technical/suite-bridges/suite-tendon.md) |
+| **Tendon** (`tendon`, `0.3.2`) | Standalone client-only procedural IK for GeckoLib creatures | [suite/tendon/docs](../../../suite/tendon/docs/index.md) | [suite-tendon.md](../../technical/suite-bridges/suite-tendon.md) |
 
 ## Begun & Planned Mods, Roadmap Docs
 
@@ -47,7 +47,7 @@ Begun, and in the game: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite
 Enforced across `suite/` via `node tools/suite.js check`:
 
 - **Professions are data (3-layer contract):** **Data** holds definitions, structure, curves, windows, and `condition/quantity/outcome` rules (no loops/variables); **KubeJS callbacks** handle server-side settling/custom outcomes only (never ticking/drawing); **Java registries** hold reusable step types, effect pieces, block kinds, renderers, and target providers.
-- **Amended Decision 9 (content boundary, 2026-12-20):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, broken staff) so that most mods play without a pack's scripts; all pack-themed content stays `faetouched:`. Effluvia and Haft and Helm register none: a pack brings those.
+- **Amended Decision 9 (content; author, confirmed 2026-12-30):** Suite mods **may** register generic, pack-agnostic mechanic primitives (`stint:workpiece`, `lode:dowsing_rod`, broken staff) so that most mods play without a pack's scripts; all pack-themed content stays `faetouched:`. Effluvia and Haft and Helm register none: a pack brings those.
 - **Enforced dependency tiers (`tools/suite.js`):** Shared libraries (`heddle`, `stint`, `helve`), one standalone exception (`tendon`, zero suite deps), and required outside mods (`cantrip`: LDLib2 and [Photon](deferred-and-compat.md), `pollard`: Dynamic Trees, `cotter`: Create). All other bridges (KubeJS, EMI, Jade, Curios, GeckoLib, FTB Teams; Photon in Heddle) load as optional hooks inside each mod; version-pinned mixin hooks into Create, Dynamic Trees, or AgriCraft live in dedicated compatibility mods.
 - **Fit-to-publish & parity bar:** MIT license, version ranges between our mods bounded before any release (the author, 2026-12-12), standalone docs & JSON schemas (`suite-schemas.js`), dedicated-server & single-player parity, EntityJS + scripts + suite mods for creatures, zero existing-world migration burden, market integration excluded ([Economy](../economy.md)), and full agent parity under [ADR 0019](../../decisions/0019-equal-agent-parity.md).
 

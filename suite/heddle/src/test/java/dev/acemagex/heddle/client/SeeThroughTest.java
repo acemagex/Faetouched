@@ -9,8 +9,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.13.0: the see-through pass's order (api-sketch-0.13.md, section 6) and the carving settings' defaults and words
- * (sections 3.2, 4 and 5; the author's answers 90 to 92).
+ * 0.13.0: the see-through pass's order (suite/heddle/docs/client-outlines.md) and the carving settings' defaults and words
+ * (the author's answers 90 to 92).
  */
 class SeeThroughTest {
 

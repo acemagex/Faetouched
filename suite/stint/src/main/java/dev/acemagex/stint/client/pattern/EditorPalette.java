@@ -13,8 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 
 /**
- * The pattern editor's palette (docs/api-sketch-patterns.md, 4.4): rows of the game's own buttons along the bottom of the
- * screen, the log still seen above them. It pauses nothing. Choosing a tool closes it; a turn, a mirror, an undo or
+ * The pattern editor's palette (knowledge/archive/suite-api-sketches/stint/api-sketch-patterns.md, section 4.4): rows of the game's own buttons along
+ * the bottom of the screen, the log still seen above them. It pauses nothing. Choosing a tool closes it; a turn, a mirror, an undo or
  * anything else that may be wanted again leaves it open. Turns and mirrors are named as the player sees the log.
  */
 final class EditorPalette extends Screen {

@@ -29,7 +29,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** 0.8.0 (docs/api-sketch-0.8.md, sections 5 to 7): the sequence's clock and {@code ended_by} read at load, unscored steps and a clock run out in a yield's mean, and the clock in the record. */
+/** 0.8.0 (docs/data-formats-veins-order.md): the sequence's clock and {@code ended_by} read at load, unscored steps and a clock run out in a yield's mean, and the clock in the record. */
 class ClockTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");

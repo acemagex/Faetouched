@@ -30,7 +30,7 @@ Each item below is intentionally deferred until its first real consumer arrives:
 | **Cantrip** | Segments 5–7 ([Magic](../magic.md)): real pack Kinds/immunities, the spells' own effects and sounds (the keys are built: `look`), gem veins, once-per-player dungeons, Stint stave carving/tracing, final pack roster (`tools/suite.js staves`), non-staff typed weapon triggers, late-game solo towers. |
 | **Lode (`0.2.3`)** | Remaining pack metal veins beyond tin, Cantrip gem veins, cave-biome host-rock ores (Alex's Caves Abyssal Chasm etc.), and final dowsing rod art. |
 | **Trellis (`0.6.0`)** | Segments 10–12 (`suite/trellis/docs/architecture.md`): switching modes by sneaking and scrolling, author art, final pack species/crossbreeds/loot, 4-plot author play stop. |
-| **Tendon (`0.3.1`)** | Stage 2, pushing off: an arm meets a wall or trunk in passing, on each client alone. Stage 3, reaching and holding: the server says what is reached for, so everyone sees the same. Both wait for the author's word. More of the pack's own creatures beside the Leshy. |
+| **Tendon (`0.3.2`)** | Stage 2, pushing off: an arm meets a wall or trunk in passing, on each client alone. Stage 3, reaching and holding: the server says what is reached for, so everyone sees the same. Both wait for the author's word. More of the pack's own creatures beside the Leshy. |
 
 ## 2. Planned Compatibility & System Mods (Unbuilt)
 
@@ -42,7 +42,7 @@ The compatibility mods:
 
 - **Cotter (`cotter`, Create `6.0.10`, [design](cotter.md)):** Built, and in the game: gas from open pipe ends (`0.1.0`), and grades carried through Create's machines (`0.2.0`), in place of the rejected 3×3 generated recipe variants. Planned: (1) the rest of Effluvia's Create half (fans, nozzles); later (2) an *"at least X"* Qualia attribute for Create's filter and Factory Gauge, and (3) blending where fluids of differing grades meet in tanks and pipes. The kinetic gas vent stays a Multiblocked2 machine.
 - **Pollard (`pollard`, [#52](https://github.com/acemagex/Faetouched/issues/52)):** One mod for woodcutting, in place of the two planned before. It requires Heddle, Stint and Dynamic Trees, and brings the tree as a target, its lean, the 4-way branch rule, the felling steps and the log a felled tree leaves, limbed, cut into lengths and carried or dragged away ([Felling by the Lean](../professions/felling-by-the-lean.md)). Later: the Carpenter's reading of timber (`bole`, `crook`, `fork`, `burl`).
-- **AgriCraft Compatibility Mod (Conditional):** Built only if AgriCraft remains beside Trellis and needs native `AgriGrowthConditionRegistry` / Qualia / Effluvia bridges.
+- **AgriCraft Compatibility Mod (Conditional):** Whether AgriCraft stays beside Trellis is decided when farming is designed (the author, 2026-12-30). Built only if it stays and needs native `AgriGrowthConditionRegistry` / Qualia / Effluvia bridges.
 - **Exception-Only Pack Java Jar (Reserve Only):** Unpublished pack-only jar created *only* if single-profession Java fits no reusable mechanism mod; registers strictly into suite registries.
 
 ## 3. Independent Proposals

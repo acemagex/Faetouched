@@ -5,7 +5,7 @@ import java.util.Iterator;
 
 /**
  * Which entities the swap gave a recoloured texture, so the wrap knows the colour is already in the texture and tints
- * nothing (api-sketch-0.7.md, section 2; before 0.7.0 the wrap's own marks told Qualia's layer when to draw the wash).
+ * nothing (suite/qualia/docs/look-tints.md; before 0.7.0 the wrap's own marks told Qualia's layer when to draw the wash).
  * A small stack, not one field: a layer of a recoloured mob may draw another entity through the dispatcher, whose swap
  * and wrap push and take their own mark above the outer one. Marks are matched by identity, from the top; a take
  * removes the match and everything above it (marks of render calls whose wrap never ran). Cleared each frame and capped.

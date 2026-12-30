@@ -35,3 +35,41 @@ cantrip:staff_stand
 cantrip:cutting_block
 cantrip:attuning_stone
 cantrip:reading_stand
+# What a trigger answers to (EventKind): suite/cantrip, engine/Model.java
+cantrip:break
+cantrip:hit
+cantrip:kill
+cantrip:moved
+cantrip:summon_lost
+# Numbers a spell has: suite/cantrip, engine/StatDef.java
+cantrip:duration
+cantrip:max_charges
+cantrip:minion_damage
+cantrip:minion_health
+cantrip:num_summons
+cantrip:radius
+cantrip:range
+# Pieces of a spell: suite/cantrip, piece/Builtins.java
+cantrip:blink
+cantrip:bolt
+cantrip:burst
+cantrip:cast
+cantrip:chain
+cantrip:damage
+cantrip:none
+cantrip:status
+cantrip:ward
+# What a species does: suite/cantrip, piece/Behaviours.java
+cantrip:blink_away
+cantrip:turn_aside
+# What Cantrip gives Heddle: suite/cantrip, world/Worlds.java
+cantrip:break_step
+cantrip:broken
+cantrip:give_status
+# What a staff sequence does: suite/cantrip, staff/MakeSettings.java
+cantrip:carve_glyph
+cantrip:learn_spell
+cantrip:make_staff
+# What a staff sequence asks: suite/cantrip, staff/AskSettings.java
+cantrip:knows_spell
+cantrip:staff_takes

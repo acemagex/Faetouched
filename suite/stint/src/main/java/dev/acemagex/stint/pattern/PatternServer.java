@@ -29,8 +29,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 /**
- * The pattern editor's server half (docs/api-sketch-patterns.md, section 6): registers its pieces, and takes a client's
- * messages after checking who sent them, from where, how often and over which cells. Every message that reaches an editor
+ * The pattern editor's server half (knowledge/archive/suite-api-sketches/stint/api-sketch-patterns.md, section 6): registers its pieces, and takes a
+ * client's messages after checking who sent them, from where, how often and over which cells. Every message that reaches an editor
  * is answered with the editor as it stands, refused or not, changed or not, so the sender's screen is put right; one that
  * reaches none (too far, no permission) is not, and the client's own time limit ends its wait.
  */

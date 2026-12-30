@@ -27,7 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.AABB;
 
 /**
- * {@code stint:hammer}'s client half (0.8.0, docs/api-sketch-0.8.md, section 4): for the holder, a volume to strike (the
+ * {@code stint:hammer}'s client half (0.8.0, docs/data-formats-veins-order.md): for the holder, a volume to strike (the
  * attack button) on each prop not yet home, while the hammer step is open or while the open step is one that a later
  * step's act ends ({@link #ENDED_BY} in its shown data, written by the engine). It draws only the cracks of a strained wedge (0.15.0): the
  * props are {@link PropScene}'s. Worked out from each record as it arrives, since the hammer step shows nothing before it begins.

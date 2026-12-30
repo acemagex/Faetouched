@@ -7,7 +7,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The cells of each shape the pattern editor works with (docs/api-sketch-patterns.md, section 3), each clipped to the
+ * The cells of each shape the pattern editor works with (docs/pattern-editor.md), each clipped to the
  * log. Pure: what becomes of the cells (taken, added, selected) is the caller's.
  */
 public final class PatternShapes {

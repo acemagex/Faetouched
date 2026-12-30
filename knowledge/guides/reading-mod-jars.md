@@ -3,7 +3,7 @@ title: Reading Mod Jars & Sources
 summary: Inspecting mod jars, nested archives, bytecode and source clones with tools/jar.js; finding work done every tick or frame with tools/hot-paths.js.
 kind: guide
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - tools/prism-data.js
   - tools/test-prism-data.js
@@ -14,7 +14,7 @@ covers:
   - tools/test-hot-paths.js
 relates_to:
   - knowledge/guides/refresh-reference.md
-  - knowledge/lessons/shells-and-git.md
+  - knowledge/lessons/mod-jars.md
 ---
 
 # Reading Mod Jars & Sources
@@ -40,6 +40,8 @@ Prism's Java, `libraries/` and `meta/` are looked up in the data folder that Pri
 Every search prints a coverage footer (e.g., `0 hits in 303802 entries of 267 jars, 317 nested, 0 skipped, 1 not opened`). Exit codes: `0` = found, `1` = clean miss, `2` = error or skipped entries (never treat exit `2` as proof of absence).
 
 ## Essential Gotchas
+
+More, with what happened each time: [Mod Jars & Sources](../lessons/mod-jars.md).
 
 - **Filename prefix matching:** `<mod>` matches jar **filenames**, not mod IDs (`easy_npc`, `create`, `kubejs`, and `c2me` collide across multiple jars — pass the exact jar name such as `easy_npc-neoforge-1.21.1-7.22.2.jar`). Ambiguous prefixes exit `2` instead of guessing.
 - **Disabled jars in `grep --all`:** `grep --all` scans `.jar.disabled` files too. Confirm a matching jar is enabled in `reference/modlist.csv` before citing it.

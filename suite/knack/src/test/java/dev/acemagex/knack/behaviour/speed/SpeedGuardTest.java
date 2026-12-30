@@ -9,7 +9,7 @@ import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** The guarded fall's arithmetic and the modifiers' names (behaviours-plan-0.2.md, section 2). */
+/** The guarded fall's arithmetic and the modifiers' names (suite/knack/docs/behaviours.md). */
 class SpeedGuardTest {
 
     private static SpeedGuard.Applied a(final double applied, final double allowed) {

@@ -3,7 +3,7 @@ title: Tendon
 summary: Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/tendon/src/**
   - suite/tendon/schemas/**
@@ -11,7 +11,7 @@ covers:
 
 # Tendon
 
-Client-side inverse kinematics mod (`tendon`, package `dev.acemagex.tendon`, v0.3.1) for Minecraft 1.21.1 NeoForge. Adjusts GeckoLib creature bones post-animation so planted feet hold ground, bodies sink to uneven steps, quadrupedal palms bear weight on slopes, and arms fold clear of terrain — without changing server hitboxes, damage, or pathfinding.
+Client-side inverse kinematics mod (`tendon`, package `dev.acemagex.tendon`, v0.3.2) for Minecraft 1.21.1 NeoForge. Adjusts GeckoLib creature bones post-animation so planted feet hold ground, bodies sink to uneven steps, quadrupedal palms bear weight on slopes, and arms fold clear of terrain — without changing server hitboxes, damage, or pathfinding.
 
 ## Invariants
 

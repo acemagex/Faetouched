@@ -11,7 +11,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where a ray through the log lands (docs/api-sketch-patterns.md, 4.2): on a solid cell, or else on the backstop, the
+ * Where a ray through the log lands (docs/pattern-editor.md): on a solid cell, or else on the backstop, the
  * inside of the log's box where the ray leaves it or, with a layer set, that layer. {@code face} is the side of the cell
  * toward the player and {@code point} the place hit, in cells. Pure: every position is in cells of the log's own frame.
  */

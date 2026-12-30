@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
  * A running timed input. Implemented by Heddle only. The same object lasts across a respawn, a change of dimension and
  * a pause, so an owner may key its records by it; after it ends, {@link #running()} answers false. Server thread.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 7).
+ * <p>Since 0.7.0 (suite/heddle/docs/timed-input.md).
  */
 public interface TimedInput {
 

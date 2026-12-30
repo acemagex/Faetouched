@@ -75,7 +75,7 @@ node tools/mod-scout.js runs                                            # List r
 ## Digest Publishing & Scheduled Run
 
 - **Digest artifact:** Publishes `minecraft/local/mod-scout/page/index.html`, `data/index.json`, and `data/<label>.json` to the private `Faetouched Mod Scout` artifact (read both the page and `data/index.json` first so prior runs stay preserved).
-- **Daily scheduled task (`faetouched-mod-scout`):** Runs outside weekday peak hours (`05:40` local / `12:40 UTC`; its model is set on the task's page in the app):
+- **Daily scheduled task (`faetouched-mod-scout`):** Runs at `05:40` local time; its model is set on the task's page in the app:
   1. Run `node tools/mod-scout.js daily`; stop if shortlist is empty.
   2. Write `verdicts.json` using the rules above.
   3. Run `page` and republish the digest artifact.
@@ -86,6 +86,7 @@ node tools/mod-scout.js runs                                            # List r
 
 - **Modrinth only:** CurseForge search refuses scripted calls (`403`); covering CurseForge-only releases requires an official CurseForge API key.
 - **Point-in-time counts & undeclared deps:** Backfills see current download counts, not historical window counts. Undeclared mod dependencies and Fabric builds tagged NeoForge (meant for Sinytra Connector) must be caught during verdict review.
+- **Create Aeronautics:** perhaps later (the author, 2026-12-30), so its addons stay in the digest.
 - **Open:** Whether to add Keep/Skip feedback buttons to the digest page to calibrate scoring weights from real picks.
 
 ## Sources

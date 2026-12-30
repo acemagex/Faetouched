@@ -10,7 +10,7 @@ import dev.acemagex.heddle.api.Beat;
 import org.junit.jupiter.api.Test;
 
 /**
- * The client's clock of a timed input's run (api-sketch-0.7.md, section 7), with no game: the first beat one period
+ * The client's clock of a timed input's run (suite/heddle/docs/timed-input.md), with no game: the first beat one period
  * after the start, the press judged from its own time (not the tick), a beat spent by every judged press, a press
  * before the first beat not a strike, numbers continuing after a restart, the clock standing still while the game is
  * paused, and a counted run's end.

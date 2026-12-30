@@ -21,7 +21,8 @@ import org.junit.jupiter.api.Test;
 import sun.misc.Unsafe;
 
 /**
- * Promises in rules.md that no plain test held before the review round (B-114, S3): each test here fails on one of
+ * Promises in suite/heddle/docs/rules-writing.md and
+ * suite/heddle/docs/rules-custom-types.md that no plain test held before the review round (B-114, S3): each test here fails on one of
  * the mutants the Fable reviewer's engine analyst ran (B-112-fable-analyst-heddle.md, finding 9: M1 to M4).
  */
 class PromisesTest {
@@ -41,7 +42,7 @@ class PromisesTest {
         reader = new Reader(lookup, null);
     }
 
-    /** M1: "an unknown type ... with one log line" (rules.md): reading a rule of an unknown type warns, once. */
+    /** M1: "an unknown type ... with one log line" (suite/heddle/docs/rules-custom-types.md): reading a rule of an unknown type warns, once. */
     @Test
     void readingAnUnknownTypeWarns() {
         final ResourceLocation absent = ResourceLocation.fromNamespaceAndPath("absentmod", "x");
@@ -50,7 +51,7 @@ class PromisesTest {
         // "once" per kind and ID is warnUnknown's own promise, held by RulesTest
     }
 
-    /** M2: chance "draws one number ... before the probability is evaluated" (rules.md), even when the probability draws too. */
+    /** M2: chance "draws one number ... before the probability is evaluated" (rules-writing.md), even when the probability draws too. */
     @Test
     void chanceDrawsBeforeItsProbability() {
         final Condition c = reader.condition(JsonParser.parseString("{\"type\":\"chance\",\"probability\":{\"type\":\"random\"}}")).getOrThrow();
@@ -65,7 +66,7 @@ class PromisesTest {
         assertTrue(differs, "the control: the other order would answer differently for some seed");
     }
 
-    /** M3: pick makes "one draw first (whatever the weights), then each weight in order" (rules.md). */
+    /** M3: pick makes "one draw first (whatever the weights), then each weight in order" (rules-writing.md). */
     @Test
     void pickDrawsBeforeItsWeights() {
         final String rule = "{\"type\":\"pick\",\"options\":[{\"weight\":{\"type\":\"random\"},\"outcome\":{\"type\":\"pack:spy_outcome\"}},"
@@ -92,7 +93,7 @@ class PromisesTest {
         return Builtins.choose(draw, weights, weights[0] + weights[1]) == 0;
     }
 
-    /** M4: "asked on the client, an outcome skips itself and logs once" (rules.md). */
+    /** M4: "asked on the client, an outcome skips itself and logs once" (rules-custom-types.md). */
     @Test
     void anOutcomeOnAClientLevelSkipsItself() throws ReflectiveOperationException {
         final var spy = reader.outcome(JsonParser.parseString("{\"type\":\"pack:spy_outcome\"}")).getOrThrow();

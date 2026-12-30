@@ -16,7 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
 /**
  * {@code /heddle describe} (0.9.0, H4; a client command): prints the described lines of the stack in the main hand, as a
  * tooltip or a Jade line would show them, through {@code HeddleApi.describers()}. The path a real client runs for H4 in
- * 0.9.0 (api-sketch-0.9.md, section 12, point 7). Client thread. Internal.
+ * 0.9.0 (knowledge/archive/suite-api-sketches/heddle/api-sketch-0.9.md, section 12, point 7). Client thread. Internal.
  */
 final class DescribeCommand {
 

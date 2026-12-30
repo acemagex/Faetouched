@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The held trace stroke on the holder's client, as a ribbon that grows with each sample (docs/api-sketch-0.7.md, 5.5),
+ * The held trace stroke on the holder's client, as a ribbon that grows with each sample (docs/carving-and-tracing.md),
  * and the order its drawings reach Heddle in (B-194, Stint 0.7.3). Heddle refuses a stamped drawing whose key the scene
  * as put already holds ({@code SceneHandle.putDrawing}) and stops a scene's ID for the session when its listener throws.
  * 0.7.2 put the stroke inside the scene whenever the scene was put again (each record update from the server, which

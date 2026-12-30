@@ -45,7 +45,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * {@code stint:beat}'s client half (docs/api-sketch-0.2.md, section 5.2), Heddle's timed input client handler and
+ * {@code stint:beat}'s client half (docs/data-formats-veins-core.md), Heddle's timed input client handler and
  * Stint's step client in one. On the vein (tier 1) it shows Heddle's cue on the member looked at, as Knack's strike
  * does. Along a web (tier 2) it puts a scene under {@code stint:beat}: the web as one ribbon, a mark at each notch, and
  * a crack decal at each notch hit, from the step's shown data, so every watcher sees the same; and each frame it lights

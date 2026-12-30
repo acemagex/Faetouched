@@ -44,7 +44,7 @@ import org.joml.Vector3f;
 import org.slf4j.Logger;
 
 /**
- * The effect slot on the client (H7; api-sketch-0.10.md, section 9): effect files from {@code heddle_effects/}, read at
+ * The effect slot on the client (H7; suite/heddle/docs/scenes-picking-and-effects.md): effect files from {@code heddle_effects/}, read at
  * each resource reload; a call played through Photon when Photon is present, its hook on and the file names a Photon
  * effect Photon has, else as vanilla particles. An unknown effect, or a file or particle that fails to read, is logged
  * once and plays nothing; a moment of a spell shows the plain mark and says why (0.28.0). Client thread only. Internal.
@@ -339,7 +339,7 @@ final class EffectPlayer extends SimpleJsonResourceReloadListener implements Cli
         }
     }
 
-    // ---------- 0.11.0: effect runs (api-sketch-0.11.md, section 4.4) ----------
+    // ---------- 0.11.0: effect runs (suite/heddle/docs/scenes-picking-and-effects.md) ----------
 
     /** A run playing on this client: its ticks left, the ticks to its next replay, and a Photon handle if one plays it. */
     static final class Live {

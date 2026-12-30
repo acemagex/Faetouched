@@ -38,7 +38,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code set_props}' client half (docs/api-sketch-0.2.md, section 5.1): while this client's player holds a record
+ * {@code set_props}' client half (docs/data-formats-veins-core.md): while this client's player holds a record
  * whose {@code set_props} step is open, a Heddle scene under {@code stint:set_props} with a click volume (the use
  * button) on each exposed face of the members nearest the player, at most a scene's 64, chosen again when the player
  * has moved a block; and a ghost of the next prop at the cell aimed at, dimmer where the server would refuse it for

@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Where a {@code stint:trace} step's paths come from, and since 0.11.0 a {@code stint:chisel} step's line
- * (since 0.7.0, docs/api-sketch-0.7.md, 5.2), registered under an ID
+ * (since 0.7.0, docs/carving-and-tracing.md), registered under an ID
  * in {@link RegisterStintEvent#tracePath} and named in a step's settings ({@code "path": { "type": <ID>, ... }}). Stint's
  * own is {@code stint:points} (points in the target's frame); a system mod may add others (a vein's web over its faces).
  * A system mod implements it; it only ever gains {@code default} methods.

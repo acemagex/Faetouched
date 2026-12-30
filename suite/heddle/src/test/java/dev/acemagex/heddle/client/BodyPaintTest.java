@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** 0.13.0: a body face's colour, shade and texture place (api-sketch-0.13.md, 3.2 and 4.4). */
+/** 0.13.0: a body face's colour, shade and texture place (suite/heddle/docs/scenes-cell-bodies.md). */
 class BodyPaintTest {
 
     private static final int GOLD = 0xFFE8B040;

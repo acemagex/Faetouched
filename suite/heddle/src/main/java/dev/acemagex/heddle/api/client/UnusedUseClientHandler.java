@@ -10,7 +10,7 @@ import java.util.OptionalLong;
  * and a small index in its two halves, never for a message. Client thread; keep it cheap. A handler that throws sends no
  * note, with one log line.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 6); a {@code long} since 0.9.0 (api-sketch-0.9.md, section 9).
+ * <p>Since 0.7.0 (suite/heddle/docs/zone-watches-and-input.md); a {@code long} since 0.9.0.
  */
 @FunctionalInterface
 public interface UnusedUseClientHandler {

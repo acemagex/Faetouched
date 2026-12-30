@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.LogicalSide;
 import org.junit.jupiter.api.Test;
 
-/** knack:ramp without a game: its settings, its step, a streak's grace and cap, the meter (behaviours-plan-0.2.md). */
+/** knack:ramp without a game: its settings, its step, a streak's grace and cap, the meter (suite/knack/docs/ramp.md). */
 class RampTest {
 
     private static Ramp.Settings read(final String json) {

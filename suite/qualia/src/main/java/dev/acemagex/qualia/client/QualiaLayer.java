@@ -8,8 +8,8 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The one layer Qualia adds to every {@code LivingEntityRenderer} (api-sketch-0.6.md section 5): look files' overlays
- * (since 0.7.0 nothing else: the wash is gone, api-sketch-0.7.md). Added unconditionally; it looks the files up at draw time.
+ * The one layer Qualia adds to every {@code LivingEntityRenderer} (suite/qualia/docs/look-overlays-and-items.md): look files' overlays
+ * (since 0.7.0 nothing else: the wash is gone, suite/qualia/docs/look-tints.md). Added unconditionally; it looks the files up at draw time.
  */
 final class QualiaLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
 

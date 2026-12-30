@@ -30,7 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 /**
- * {@code stint:beat} (docs/api-sketch-0.2.md, section 4.2): Heddle's timed input on the stint's session, struck on the
+ * {@code stint:beat} (docs/data-formats-veins-core.md): Heddle's timed input on the stint's session, struck on the
  * vein's members (tier 1) or along a web joining a {@code set_props} step's props, a notch for each beat (tier 2). The
  * tally is Stint's ({@link BeatTally}): a beat counts as hit when Heddle took a hit for it at the right block. It passes
  * with the share of beats hit when the run ends, and also when the session ends first (the beats left count missed),

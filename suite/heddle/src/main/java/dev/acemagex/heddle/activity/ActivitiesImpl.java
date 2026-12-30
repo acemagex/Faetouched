@@ -40,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Heddle's {@link Activities} (api-sketch-0.7.md, section 5): the registered kinds, each online player's
+ * Heddle's {@link Activities} (suite/heddle/docs/activities.md): the registered kinds, each online player's
  * {@link ActivitySet}, the saved and synced running set ({@code heddle:activities}, a {@link PlayerData}) and the
  * player's clock ({@code heddle:player_clock}). The game's events reach it through the {@code on*} methods, which
  * Heddle's entry wires. Server thread. Internal.

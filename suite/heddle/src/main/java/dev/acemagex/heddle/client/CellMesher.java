@@ -3,7 +3,7 @@ package dev.acemagex.heddle.client;
 import java.util.Arrays;
 
 /**
- * Meshes a body of cells (0.13.0, api-sketch-0.13.md, section 3.2; the second drawing trial's mesher, B-145): one quad
+ * Meshes a body of cells (0.13.0, suite/heddle/docs/scenes-cell-bodies.md; the second drawing trial's mesher, B-145): one quad
  * per open cell face, packed into ints, no merging. Faces of a grid meet edge to edge at the same corners, so no cracks
  * open between them (merging would make T-junctions). Pure Java, so a plain test counts what it makes.
  *

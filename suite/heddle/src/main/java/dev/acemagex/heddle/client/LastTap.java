@@ -1,7 +1,7 @@
 package dev.acemagex.heddle.client;
 
 /**
- * The tap that ends a calibration round (0.11.0, api-sketch-0.11.md, section 7). The round hears a tap in
+ * The tap that ends a calibration round (0.11.0, suite/heddle/docs/timing-readout.md). The round hears a tap in
  * {@code InputEvent.MouseButton.Pre} or {@code InputEvent.Key} and may end on it; the game posts the same press's
  * {@code InteractionKeyMappingTriggered} later, in the client tick, when no round is left to cancel it, so the tap would
  * mine, hit, or reach the picker. This mark remembers the ending tap's time and swallows every attack trigger within
