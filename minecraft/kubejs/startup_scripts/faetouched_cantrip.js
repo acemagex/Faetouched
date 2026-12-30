@@ -2,7 +2,8 @@
 // staff and its five cut gems, of Cantrip's own item classes, and the test creatures of the pens. All placeholders with plain
 // names. The parts' files are written by prototypes/magic/pack-slice.js, the pens and the ready staves by
 // server_scripts/test_world/cantrip_pens.js, the textures by tools/placeholder-art.mjs. With 0.5.0 (B-220, api-sketch-0.5.md, section 9)
-// come the workstation, raw gems, the spellbook and seven test curios.
+// come the workstation, raw gems, the spellbook and seven test curios, and with 0.19.0 the staff workshop's blocks, worked by hand in the
+// world (knowledge/gameplay/diegetic-ui/staff-station.md).
 
 // Cantrip before 0.4.0 has no staff to register: with one the pack loads as if none of this were here.
 var CantripStaff = null
@@ -13,6 +14,13 @@ if (Platform.isLoaded('cantrip')) {
 var CantripStation = null
 if (CantripStaff != null) {
   try { CantripStation = Java.loadClass('dev.acemagex.cantrip.api.block.WorkstationBlock') } catch (err) { CantripStation = null }
+}
+// Before 0.19.0 no workshop: each of its blocks by its name here and the name of its class.
+var CantripWorkshop = {}
+if (CantripStation != null) {
+  ;[['faetouched:cantrip_staff_stand', 'StaffStandBlock']].forEach(function (b) {
+    try { CantripWorkshop[b[0]] = Java.loadClass('dev.acemagex.cantrip.api.block.' + b[1]) } catch (err) { /* an older Cantrip */ }
+  })
 }
 if (CantripStaff != null) {
   StartupEvents.registry('item', function (event) {
@@ -41,6 +49,9 @@ if (CantripStaff != null) {
     var Registries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
     var Location = Java.loadClass('net.minecraft.resources.ResourceLocation')
     event.createCustom('faetouched:cantrip_workstation', function () { return new BlockItem(Registries.BLOCK.get(Location.parse('faetouched:cantrip_workstation')), new Properties()) })
+    Object.keys(CantripWorkshop).forEach(function (id) {
+      event.createCustom(id, function () { return new BlockItem(Registries.BLOCK.get(Location.parse(id)), new Properties()) })
+    })
     event.createCustom('faetouched:cantrip_spellbook', function () { return new SpellbookItem(new Properties()) })
     ;['faetouched:cantrip_raw_j1', 'faetouched:cantrip_raw_j2', 'faetouched:cantrip_raw_j3', 'faetouched:cantrip_raw_j4', 'faetouched:cantrip_raw_j5'].forEach(function (id) {
       event.createCustom(id, function () { return new VanillaItem(new Properties()) })
@@ -55,6 +66,9 @@ if (CantripStaff != null) {
       var BlockProperties = Java.loadClass('net.minecraft.world.level.block.state.BlockBehaviour$Properties')
       var SoundType = Java.loadClass('net.minecraft.world.level.block.SoundType')
       event.createCustom('faetouched:cantrip_workstation', function () { return new CantripStation(BlockProperties.of().strength(2.5).sound(SoundType.WOOD)) })
+      Object.keys(CantripWorkshop).forEach(function (id) {
+        event.createCustom(id, function () { return new CantripWorkshop[id](BlockProperties.of().strength(2.5).sound(SoundType.WOOD).noOcclusion()) })
+      })
     })
   }
 

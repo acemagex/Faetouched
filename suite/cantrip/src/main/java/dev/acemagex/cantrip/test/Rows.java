@@ -117,6 +117,7 @@ public final class Rows {
         CastRows.add(ROWS);
         ChannelRows.add(ROWS);
         StationRows.add(ROWS);
+        StandRows.add(ROWS);
         WornRows.add(ROWS);
         MakeRows.add(ROWS);
         ShownRows.add(ROWS);

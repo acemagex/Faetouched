@@ -1,0 +1,209 @@
+package dev.acemagex.cantrip.workshop;
+
+import dev.acemagex.cantrip.Cantrip;
+import dev.acemagex.cantrip.engine.Loadout;
+import dev.acemagex.cantrip.staff.CantripItems;
+import dev.acemagex.cantrip.staff.GemStack;
+import dev.acemagex.cantrip.staff.MadeParts;
+import dev.acemagex.cantrip.staff.StaffData;
+import dev.acemagex.cantrip.staff.StaffEdits;
+import dev.acemagex.cantrip.station.Codex;
+import dev.acemagex.cantrip.station.StationView;
+import dev.acemagex.cantrip.workshop.StandWords.Against;
+import dev.acemagex.cantrip.workshop.StandWords.Held;
+import dev.acemagex.heddle.api.TouchKind;
+import dev.acemagex.helve.api.Answer;
+import dev.acemagex.helve.api.Look;
+import dev.acemagex.helve.api.SurfaceOwner;
+import dev.acemagex.helve.api.Use;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * What hands do at a staff stand, and what is said to whoever looks. It answers about what is in the player's main hand: a staff is
+ * put on it or traded, an empty hand takes, a cut gem is set. Every click asks the stand itself again, whatever the caption said.
+ */
+public final class StandHands implements SurfaceOwner {
+
+    /** What a click comes to. */
+    private enum Act { PUT, TAKE, TRADE, SET, PICK, TURN }
+
+    private final StandEntity here;
+
+    StandHands(final StandEntity here) {
+        this.here = here;
+    }
+
+    private static Held held(final ServerPlayer player) {
+        final ItemStack hand = player.getMainHandItem();
+        if (hand.isEmpty()) return Held.NOTHING;
+        if (StandEntity.isStaff(hand)) return Held.STAFF;
+        return CantripItems.spellOf(hand).isPresent() ? Held.GEM : Held.OTHER;
+    }
+
+    private Optional<Act> act(final ServerPlayer player, final String part) {
+        final Held held = held(player);
+        if (here.staff().isEmpty()) return held == Held.STAFF ? Optional.of(Act.PUT) : Optional.empty();
+        if (part.equals(StandShape.TURN)) return Optional.of(Act.TURN);
+        if (held == Held.STAFF) return Optional.of(Act.TRADE);
+        final OptionalInt face = face(part);
+        if (face.isEmpty()) return held == Held.NOTHING ? Optional.of(Act.TAKE) : Optional.empty();
+        if (held == Held.GEM) return Optional.of(Act.SET);
+        return held == Held.NOTHING && !gem(face.getAsInt()).isEmpty() ? Optional.of(Act.PICK) : Optional.empty();
+    }
+
+    private static OptionalInt face(final String part) {
+        final OptionalInt face = StandShape.face(part);
+        return face.isPresent() && face.getAsInt() >= 0 && face.getAsInt() < Loadout.FACES ? face : OptionalInt.empty();
+    }
+
+    private StaffData data() {
+        return StandEntity.data(here.staff());
+    }
+
+    private GemStack gem(final int face) {
+        return data().faces().get(face).gem();
+    }
+
+    /** Anywhere on an empty stand sets a staff down; beside the parts of one with a staff a click does nothing. */
+    Optional<String> beside(final ServerPlayer player) {
+        return held(player) == Held.STAFF && here.staff().isEmpty() ? Optional.of(StandShape.SHAFT) : Optional.empty();
+    }
+
+    // ---- a click -------------------------------------------------------------------------------------------------------------
+
+    @Override
+    public Answer mayUse(final Use use) {
+        return may(use.player(), use.part());
+    }
+
+    private Answer may(final ServerPlayer player, final String part) {
+        final Optional<Act> act = act(player, part);
+        if (act.isEmpty()) return Answer.NO;
+        final List<TouchKind> kinds = switch (act.get()) {
+            case PUT -> List.of(TouchKind.INSERT);
+            case TAKE, PICK -> List.of(TouchKind.EXTRACT);
+            case TRADE, SET -> List.of(TouchKind.EXTRACT, TouchKind.INSERT);
+            case TURN -> List.of(TouchKind.INTERACT);
+        };
+        for (final TouchKind kind : kinds) {
+            final Answer door = here.mayTouch(player, kind);
+            if (!door.yes()) return door;
+        }
+        final Optional<Component> no = switch (act.get()) {
+            case SET -> refusal(player, face(part).orElseThrow(), CantripItems.spellOf(player.getMainHandItem()).orElseThrow());
+            case PICK -> gem(face(part).orElseThrow()).unreadable() ? Optional.of(Component.translatable("cantrip.workshop.strange")) : Optional.empty();
+            default -> Optional.empty();
+        };
+        return no.map(Answer::no).orElse(Answer.YES);
+    }
+
+    private Optional<Component> refusal(final ServerPlayer player, final int face, final ResourceLocation spell) {
+        return data().readable() ? StandWords.refusal(face, Sight.of(player).staff(data()), gem(face).unreadable(), spell) : Optional.of(Component.translatable("cantrip.staff.newer"));
+    }
+
+    @Override
+    public void used(final Use use) {
+        if (use.phase() == Use.Phase.PRESS) act(use.player(), use.part()).ifPresent(act -> does(use.player(), act, face(use.part())));
+    }
+
+    private void does(final ServerPlayer player, final Act act, final OptionalInt face) {
+        switch (act) {
+            case PUT -> {
+                here.lay(fromHand(player));
+                here.sound(SoundEvents.ITEM_FRAME_ADD_ITEM);
+            }
+            case TAKE -> {
+                final ItemStack staff = here.staff();
+                here.lay(ItemStack.EMPTY);
+                here.give(player, staff.copy());
+                here.sound(SoundEvents.ITEM_FRAME_REMOVE_ITEM);
+            }
+            case TRADE -> {
+                final ItemStack staff = here.staff();
+                here.lay(fromHand(player));
+                here.give(player, staff.copy());
+                here.sound(SoundEvents.ITEM_FRAME_ADD_ITEM);
+            }
+            case SET -> set(player, face.orElseThrow());
+            case PICK -> pick(player, face.orElseThrow());
+            case TURN -> {
+                here.turn();
+                here.sound(SoundEvents.ITEM_FRAME_ROTATE_ITEM);
+            }
+        }
+    }
+
+    /** The staff in the hand, taken out of it with its newest charges on it, in creative mode too: a staff is one thing. */
+    private static ItemStack fromHand(final ServerPlayer player) {
+        Cantrip.staves().write(player);
+        return player.getMainHandItem().split(1);
+    }
+
+    private void set(final ServerPlayer player, final int face) {
+        final StaffData was = data();
+        final ItemStack hand = player.getMainHandItem();
+        final Optional<StaffData> next = StaffEdits.gem(was, face, GemStack.of(hand), g -> CantripItems.spellOf(g.stack())).result();
+        if (next.isEmpty()) return;
+        final ItemStack old = was.faces().get(face).gem().stack();
+        hand.shrink(1);
+        here.write(next.get(), face);
+        if (!old.isEmpty()) here.give(player, old);
+        here.sound(SoundEvents.AMETHYST_BLOCK_PLACE);
+    }
+
+    private void pick(final ServerPlayer player, final int face) {
+        final StaffData was = data();
+        final Optional<StaffData> next = StaffEdits.gem(was, face, GemStack.EMPTY, g -> CantripItems.spellOf(g.stack())).result();
+        if (next.isEmpty()) return;
+        final ItemStack gem = was.faces().get(face).gem().stack();
+        here.write(next.get(), face);
+        here.give(player, gem);
+        here.sound(SoundEvents.AMETHYST_BLOCK_HIT);
+    }
+
+    // ---- a look --------------------------------------------------------------------------------------------------------------
+
+    @Override
+    public Look look(final ServerPlayer player, final String part) {
+        final Held held = held(player);
+        final ItemStack hand = player.getMainHandItem();
+        final ItemStack staff = here.staff();
+        if (staff.isEmpty()) return new Look(StandWords.empty(here.getBlockState().getBlock().getName(), held), held == Held.STAFF ? hand : ItemStack.EMPTY);
+        if (part.equals(StandShape.TURN)) return Look.words(Component.translatable("cantrip.workshop.turn"));
+        final StaffData d = data();
+        if (!d.readable()) return new Look(StandWords.newer(staff.getHoverName(), held), ItemStack.EMPTY);
+        final StationView.Staff read = Sight.of(player).staff(d);
+        final OptionalInt face = face(part);
+        if (face.isPresent()) return face(player, read, face.getAsInt(), hand);
+        return new Look(switch (part) {
+            case StandShape.HEAD -> StandWords.head(read);
+            case StandShape.GRIP -> StandWords.grip(read, read.enchantment().map(Cantrip.definitions().enchantments()::get).map(MadeParts.Enchantment::of));
+            default -> StandWords.shaft(staff.getHoverName(), read, held);
+        }, ItemStack.EMPTY);
+    }
+
+    private Look face(final ServerPlayer player, final StationView.Staff read, final int face, final ItemStack hand) {
+        final Optional<Against> against = against(player);
+        final boolean strange = gem(face).unreadable();
+        final Optional<ResourceLocation> gem = CantripItems.spellOf(hand);
+        if (gem.isEmpty()) {
+            final List<Codex.GlyphLine> works = read.faces().get(face).spell().isPresent() ? List.of()
+                    : read.faces().get(face).glyph().map(g -> Codex.glyph(Sight.parts(), CantripItems.CASTER.get(player).known(), g)).orElse(List.of());
+            return new Look(StandWords.face(face, read, strange, against, works), ItemStack.EMPTY);
+        }
+        final boolean fits = StandWords.refusal(face, read, strange, gem.get()).isEmpty();
+        return new Look(StandWords.tried(face, read, strange, Sight.of(player).tried(data(), hand, gem.get()), against), fits ? hand.copyWithCount(1) : ItemStack.EMPTY);
+    }
+
+    private Optional<Against> against(final ServerPlayer player) {
+        final Sight sight = Sight.of(player);
+        return sight.reads(here.getLevel(), here.getBlockPos()).map(r -> new Against(sight.staff(r.staff()), r.inHand()));
+    }
+}

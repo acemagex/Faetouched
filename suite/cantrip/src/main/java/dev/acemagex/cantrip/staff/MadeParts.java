@@ -74,7 +74,7 @@ public record MadeParts(SortedMap<ResourceLocation, Cut> cuts, SortedMap<Resourc
             pieces = List.copyOf(pieces);
         }
 
-        static Enchantment of(final Defs.Enchantment e) {
+        public static Enchantment of(final Defs.Enchantment e) {
             final Set<ResourceLocation> statuses = new LinkedHashSet<>();
             final Set<ResourceLocation> pieces = new LinkedHashSet<>();
             e.breakEffect().forEach(c -> PairWords.name(c, statuses, pieces));

@@ -1,17 +1,17 @@
 ---
 title: "Cantrip Documentation"
-summary: "Canonical standalone technical documentation for Cantrip (0.18.0), the carved-staff real-time magic and enemy-break mod."
+summary: "Canonical standalone technical documentation for Cantrip (0.19.0), the carved-staff real-time magic and enemy-break mod."
 kind: router
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/cantrip/gradle.properties
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/api/**
 ---
 
-# Cantrip (`0.18.0`)
+# Cantrip (`0.19.0`)
 
-Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network v6, requires Heddle `>= 0.31.0`, LDLib2 `>= 2.2.49` and Photon `>= 2.2.13`, MIT). Provides a 6-part carved four-face staff engine, worn curios, enemy Kind/Type/Species resistances and break meters, an LDLib2 workstation/codex, and held spells.
+Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network v6, requires Heddle `>= 0.31.0`, Helve `>= 0.6.0`, LDLib2 `>= 2.2.49` and Photon `>= 2.2.13`, MIT). Provides a 6-part carved four-face staff engine, worn curios, enemy Kind/Type/Species resistances and break meters, an LDLib2 workstation/codex, a staff stand worked by hand, and held spells.
 
 ## Architecture & Systems
 
@@ -21,6 +21,7 @@ Standalone NeoForge 1.21.1 magic mod (`cantrip`, `dev.acemagex.cantrip`, network
 | [rules-engine.md](rules-engine.md) | spec | 8 elements, unified tags, 19 stats, 9-step damage function, charges/recharge, events/budgets, curios, CC clarity |
 | [enemies-and-break.md](enemies-and-break.md) | spec | Kind/Type/Species taxonomy, 5-step resistance order (99% Physical ceiling), break meters, weapon hits |
 | [playable-core.md](playable-core.md) | spec | Staff/gem/spellbook items, casting prediction/buffering, held spells, 17 effect pieces, workstation/codex, HUD |
+| [workshop.md](workshop.md) | spec | The workshop's blocks, worked by hand with no screen: the staff stand, its parts, words, comparison and who may touch it |
 | [slice-and-roadmap.md](slice-and-roadmap.md) | reference | `-Dcantrip.test=true` vertical slice, balance ceilings (`tools/suite.js staves`), Stint handoffs, segments 5–7 |
 
 ## Data Formats & Testing
