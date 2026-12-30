@@ -30,6 +30,7 @@ Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.2`, network versi
 ## Faetouched Pack Integration & Mod Interactions
 
 - **Where qualia are lost:** Vanilla and Create recipes without a carry rule (which of Create's machines can have one: [Cotter](../../../suite/cotter/docs/grades.md#which-machines); the pack has no such rule yet), placing non-suite blocks, buckets, fluids/settling gases placed in-world, and Create crushing wheels deleting rejected stacks.
+- **A thing without a grade must count as the lowest:** an input that stores no value is read at its quale's `default`, so a default above the bottom lets crafting wash off a bad grade.
 - **What values on creatures are for (the author):** behaviour, loot and look, a breeding system with traits that are inherited and mutate, and enemies that grow with quest progress. The means are built ([breeding](../../../suite/qualia/docs/breeding.md), [spawning](../../../suite/qualia/docs/spawning.md)); the pack uses them only in tests.
 - **Create `6.0.10` storage behaviour (accepted for now; the author: "storage system problems are for the player to solve", and a storage system of our own can come later if it becomes a problem):**
   - Stock keepers split entries per exact component combination (up to 303 lines for two-quale ore).
