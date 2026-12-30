@@ -18,6 +18,7 @@ node tools/suite-schemas.js          # Required if editing suite mod data under 
 - **Explicit `faetouched:` recipe IDs:** Every recipe added or replaced by the pack must call `.id('faetouched:...')`.
 - **Confirm all IDs:** Never guess an item, block, fluid, tag, or entity ID. Verify against `reference/dumps/` or `reference/modlist.csv`. Add newly confirmed IDs with a source comment to `reference/dumps/extra-ids-<mod or system>.txt` (`extra-ids.txt` holds the shared ones).
 - **Resource files for other mods** (`assets/<mod>/`) point only at files that exist: a model or texture of a mod or the game goes into `reference/dumps/extra-assets.txt` once seen in its jar, or `id-check.js` fails ([Client Resource Overrides](../../knowledge/technical/mods/client-resources.md)).
+- **Test data acts in every world:** files under `kubejs/data/` load in normal worlds too, not only in the test world. A test effect without a condition once gave every wooden axe a bonus. Give test data a condition that only the test world meets, such as a quale that only a test hands out (`when` in `data/faetouched/qualia/effect/h13_clock.json`).
 - **KubeJS `EventExit` gotcha:** `event.cancel()`, `event.success()`, and `event.exit()` throw `EventExit` in KubeJS 7 — never swallow them inside a `try/catch` block.
 - **Line endings on `minecraft/config/`:** Most mod config files use CRLF (`\r\n`). Preserve existing line endings so diffs stay minimal.
 - **Secrets:** Never read or commit `minecraft/kubejs/config/web_server.json` or `minecraft/config/resourceful-config-web.json`.

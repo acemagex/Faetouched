@@ -1,9 +1,9 @@
 ---
 title: Architectural Decisions (ADRs)
-summary: Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
+summary: Active records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-30
 ---
 
 # Architectural Decisions (ADRs)

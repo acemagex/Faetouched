@@ -19,7 +19,7 @@ node tools/doc-health.js               # Wiki lint report (oversized docs, stale
 | `vision/` | Pack pitch, pillars, audience, decorative guidelines | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB) | 2–8 KB |
 | `gameplay/` | Progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, suite roadmap | Living v2 (`active` specs & `draft` proposals; max depth 3) | ≤ 12 KB (cap 16 KB) |
 | `world/` | Worldgen, dimensions, structures, creatures, boss guardians, folklore | Living v2 (`covers:` drift-bound) | ≤ 12 KB (cap 16 KB) |
-| `decisions/` | Active Architectural Decision Records (**why**) | **Immutable** (superseded ADRs move to `archive/decisions/`) | 1–5 KB (cap 6.5 KB) |
+| `decisions/` | Active Architectural Decision Records (**why**) | **Kept:** may be shortened (rule 6), never turned into another decision; superseded ADRs move to `archive/decisions/` | 1–5 KB (cap 6.5 KB) |
 | `lessons/` | Categorized core & path-scoped agent traps (source of `.agents/rules/` + `.claude/rules/`) | Living v2 (`tools/agents-rules.js`) | ≤ 12 KB (cap 16 KB) |
 | `technical/` | Scripting APIs (`scripting/`), Multiblocked2 (`mbd2/`), suite pack bridges (`suite-bridges/`), and curated third-party mods (`mods/<group>/`) | Living v2 (`router` ≤ 6 KB; leaves ≤ 16 KB; max depth 3) | 2–12 KB |
 | `generated/` | Auto-generated manifests (`mod-catalog.md`, `testpack-drop-lists.md`) written by `gen-docs-index.js` / `testpack-list.ps1` | Generated (`kind: generated`) | Generated |
@@ -34,3 +34,10 @@ node tools/doc-health.js               # Wiki lint report (oversized docs, stale
 3. **No citation walls at the top:** Keep YAML frontmatter lean; link detailed jar/bytecode forensics in `reference/research/` or a footer section instead of 70-line `sources:` headers.
 4. **One canonical home:** Suite mod specs belong in `suite/<mod>/docs/`, linked via thin bridges in `knowledge/technical/suite-bridges/`; do not duplicate them into curated mod notes.
 5. **Tasks live on GitHub Issues, not `backlog.md`:** Use GitHub Issues and the Project board for active work tracking. `now.md` stays a ≤ 30-line executive focus snapshot.
+6. **Shortening keeps the warnings** (the author's call, 2026-12-30). This holds for decisions too.
+   - **A warning stays as one short line beside the thing it is about.** It goes once a check catches the mistake by itself, or once its cause is gone.
+   - **Split a page to keep it small.** Never make room by dropping what protects people.
+   - "Untested", "probably" and "read at version X" stay with their claim, or the claim goes too.
+   - The author's calls keep their date and their own words, and an open question stays open.
+   - Move text in one change and reword it in another.
+   - When a page loses more than a third, somebody who didn't write it compares old and new, and the pull request lists what was dropped on purpose.
