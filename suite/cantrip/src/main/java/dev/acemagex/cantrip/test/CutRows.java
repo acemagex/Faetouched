@@ -192,7 +192,7 @@ final class CutRows {
             r.check(arc.part(slice("s1")).isEmpty(), "a cut they don't know stands there");
             r.equal(2, arc.size(), "marks: the cut they know, and one for what they don't");
             final String said = StandRows.say(arc.look(p, "mark_1").words().getFirst());
-            r.equal("cantrip.codex.unknown(1)", said, "the last mark");
+            r.equal("cantrip.codex.unknown(" + (Cantrip.definitions().cuts(slice("j1")).size() - 1) + ")", said, "the last mark, for one who knows one of the gem's cuts");
             r.check(!press(arc, use(block, p, "mark_1")).yes(), "the last mark does something");
             r.check(!block.cut(p, slice("s1")) && block.raw().getCount() == 2, "a cut they don't know, asked for past the arc");
             StationRows.know(p, "s1", "s7");
