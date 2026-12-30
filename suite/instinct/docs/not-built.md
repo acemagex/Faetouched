@@ -21,12 +21,9 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 | Word | For | Until then |
 |---|---|---|
 | aspect `pose` | a clip looped or held as long as a state lasts | `play` a clip that is long enough |
-| aspect `glow` | how bright it glows | nothing |
 | task `shoot` | something sent flying at a mark of a clip | `throw`, for one it holds |
-| task `float_ahead` | one who leads the way | nothing |
 | task `give` | a Heddle outcome run once | the `then` of a `hit` |
 | `wade` among the `ways` | going through shallow water | it goes round. One with a `way` in its body file wades as deep as that says |
-| fact `spot` | a place near by where a Heddle condition holds | `home`, or a wall by `wall_near` |
 | fact `dry_ground` | leaving deep water: the trial's Leshy has a state for it, `flounder` | it keeps out of water, and does not swim out of what it is pushed into |
 
 ## The body
