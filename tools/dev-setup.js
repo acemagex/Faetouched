@@ -25,6 +25,7 @@
 'use strict';
 
 const fs = require('fs');
+const { tempDir } = require('./temp.js');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
@@ -432,7 +433,7 @@ async function resolveModrinthSwaps(metas, offline) {
 }
 
 function syncThirdPartyMods({ root, javaExe, bootstrapJar, cacheDir, bundle, gui }) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'faetouched-dev-mods-'));
+  const tmpDir = tempDir('faetouched-dev-mods-');
   try {
     fs.writeFileSync(path.join(tmpDir, 'pack.toml'), bundle.packData);
     fs.writeFileSync(path.join(tmpDir, 'index.toml'), bundle.indexData);

@@ -4,7 +4,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { run, build } = require('./agents-rules.js');
 
@@ -16,7 +16,7 @@ function test(name, fn) {
 
 const made = [];
 function fixture(rules, { lessons = '---\ntype: Lessons\n---\n\n# Lessons\n\n- one\n' } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agents-rules-'));
+  const root = tempDir('agents-rules-');
   made.push(root);
   fs.mkdirSync(path.join(root, 'knowledge'));
   fs.mkdirSync(path.join(root, '.claude', 'rules'), { recursive: true });

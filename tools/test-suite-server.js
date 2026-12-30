@@ -4,7 +4,7 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { outsideJars } = require('./suite-server.js');
@@ -62,7 +62,7 @@ test('no result: no slot, a server that was killed, the network, a stop between 
 });
 
 test("Gradle's download stands in for the pack's jar, under the pack's name; a missing one is an error", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-server-'));
+  const dir = tempDir('suite-server-');
   try {
     const file = path.join(dir, 'PROJ', 'VER', 'abc', 'PROJ-VER.jar');
     fs.mkdirSync(path.dirname(file), { recursive: true });

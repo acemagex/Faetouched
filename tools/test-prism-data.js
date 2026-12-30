@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { VARIABLE, prismData } = require('./prism-data.js');
@@ -50,7 +50,7 @@ test('no tool builds the path from APPDATA by itself', () => {
 });
 
 test('a tool that needs Java looks under the folder the variable names', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-data-'));
+  const tmp = tempDir('prism-data-');
   try {
     const env = { ...process.env, [VARIABLE]: tmp };
     const ask = (code) => {

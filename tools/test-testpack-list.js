@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -18,7 +18,7 @@ function test(name, fn) { fn(); passed++; console.log('ok - ' + name); }
 function jar(id, file) { return { name: id, mod_ids: [id], enabled: true, file, required_by: [], bundled_ids: [] }; }
 
 function jsonFixture(modsObj, jars, curatedDocs = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'testpack-list-'));
+  const root = tempDir('testpack-list-');
   made.push(root);
   for (const d of ['tools', 'knowledge/technical/mods/core-and-tooling', 'knowledge/generated', 'reference']) {
     fs.mkdirSync(path.join(root, d), { recursive: true });
