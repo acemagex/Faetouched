@@ -3,7 +3,7 @@ title: "0012 Disabling Biomes"
 summary: Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods.
 kind: decision
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/config/biomesoplenty/biome_toggles.json
   - minecraft/config/biomeswevegone/world_generation.json
@@ -37,7 +37,7 @@ Because `replace_fully` executes *after* TerraBlender and *after* RU's `replace_
 
 ## Consequences
 
-- **151 active Overworld biomes** remain; all 165 disabled biomes show `dims: []` and 0 occurrences in `/biomeshare`.
+- **151 active Overworld biomes** remain; all 165 disabled biomes have 0 occurrences in `/biome share`. 154 of them show `dims: []` in the export; the 11 that are taken out slice by slice still list the overworld, which is no fault ([which](../world/worldgen/biomes-and-injectors.md)).
 - **`#c:is_badlands` (cinnabar)** shrank to 5 kept Terralith biomes (~2.75% land), and vanilla `Adventuring Time` is uncompletable; accepted pending B-026 ore work.
 - **Living injector pipeline & retargeting:** Subsequent B-031 balancing/retargeting expanded `biome_injector/` to 274 files and locked `tools/apply-biome-picks.js` to `--check` only. See [Biomes & Injectors](../world/worldgen/biomes-and-injectors.md) for current live state and priority order.
 - **Historical Round 1/2 tables, superseded draft rows, `/biomeshare` logs, and TerraBlenderFix surface-bug notes** are preserved verbatim in [archive/pilot-v1-world/0012-disabling-biomes.md](../archive/pilot-v1-world/0012-disabling-biomes.md).

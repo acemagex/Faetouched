@@ -72,6 +72,7 @@ Cancelling `onTick` with `e.event.setCanceled(true)` skips MBD2's own tick (reci
 
 ## Open Questions
 
+- A one-sided half shaft is untested, and the fallback's quarter turn is worked out from the code, not seen.
 - Verify in game whether Create pipes visually connect to `NONE` tank faces and how pipes/funnels behave on shaft faces.
 - Verify whether Flywheel accepts an empty-element `json_model` to hide the rotating part (1-pixel transparent element is the safe fallback).
 

@@ -3,7 +3,7 @@ title: ModernFix
 summary: "All-in-one mod that improves performance, reduces memory use and fixes many bugs."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-30
 covers:
   - minecraft/config/modernfix-common.toml
   - minecraft/config/modernfix-mixins.properties
@@ -11,7 +11,7 @@ covers:
 
 # ModernFix
 
-**Mod ID:** `modernfix` `5.28.0+mc1.21.1` (`modernfix-neoforge-5.28.0+mc1.21.1.jar`)
+**Mod ID:** `modernfix` `5.29.1+mc1.21.1`
 
 ## What it adds
 
@@ -21,7 +21,7 @@ covers:
 
 ## Role in the pack
 
-No pack-specific role decided yet.
+**It has to stay.** ShetiPhianCore and MultiBeds register a reload listener on the wrong thread at every launch; ModernFix catches it, and says that this causes random crashes where ModernFix is missing (`registerReloadListener at the wrong time`, twice in the log of 2026-12-29). Whoever takes ModernFix out to look for a fault may meet a new one.
 
 ## Dependencies
 
@@ -50,5 +50,5 @@ No pack-specific role decided yet.
 
 ## Sources
 
-- Installed jar `modernfix-neoforge-5.28.0+mc1.21.1.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `5.27.27` (its mixins and their defaults), not reread since; installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/modernfix-common.toml`, `minecraft/config/modernfix-mixins.properties`.

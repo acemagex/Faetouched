@@ -3,7 +3,7 @@ title: Streams Reflowing
 summary: "Adds flowing streams, rivers and lakes to any terrain."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - minecraft/config/streamsreflowing/**
   - minecraft/config/reflowing-client.properties
@@ -24,6 +24,8 @@ covers:
 ## Role in the pack
 
 No pack-specific role decided yet. **The wands stay on for now** (the author's call, 2026-11-26): `wands=true`, so both recipes load.
+
+**Don't read its code.** The licence (all rights reserved) forbids decompiling, and `META-INF/NOTICE-AI.txt` says the same to AI assistants. Free to use: its settings, logs and crash reports, and the author's public documentation at `github.com/nice-john/SR-Public`.
 
 ## Config
 

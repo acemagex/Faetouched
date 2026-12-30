@@ -65,7 +65,7 @@ Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 20
 ## Open Questions
 
 1. Which specific processes receive factory modules, at which progression stage, and do standalone recipes remain afterward?
-2. Does the port → core machine → port auto-IO loop work cleanly in MBD2, and which sides of target Create machines accept/push items?
+2. Does the port → core machine → port auto-IO loop work cleanly in MBD2, and which sides of target Create machines accept/push items? The millstone is read (Create 6.0.10): every side is the same, it takes only what it can mill and gives only its output. Chutes have an item handler, funnels have none. The other machines are unread.
 3. Is multiblock structure recheck cost acceptable when busy hoppers/chutes update inside formed factories? (Measure on vertical slice `B-004`.)
 4. Does a pack-handed `create:schematic` item work cleanly in Create `6.0.10` (owner path, upload limits, `schematic_bounds`)?
 5. Do filler tags display clearly in MBD2's in-world preview, and which preview method (MBD2, Patchouli, Ponder, marker schematic) best teaches filler slots?

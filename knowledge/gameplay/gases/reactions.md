@@ -106,6 +106,8 @@ Placed last in each gas's rule list so partner rules run first.
 | **R36** `thunder_flash` | `firedamp` + `storm` | As R16 flash + `carbon_dioxide` 2:1; primes nearby explosives | `all` | `0.02` |
 | **R38** `slow_cooling` | `scalding_steam` + `always` (not ultrawarm) | Whole cell → `steam` (~10s settled, ~7s rising) | `all` | `0.05` |
 
+- **Steam at an open flame never comes to rest, by design:** it swings between `R40` and `R38` for as long as the flame stands, and loses nothing.
+- **Scalding steam is made only by an open flame (`R40`) or a machine,** such as a quench.
 - **Explosions & chains:** Calls 9-arg `level.explode(null, null, null, x, y, z, strength, fire, mode)`, capped at `GAS_IGNITIONS_PER_TICK = 2`. `ExplosionEvents.after` strips explosive gas cells from blast destruction and primes them for chained ignition.
 
 ## Bleaching (`R24`)

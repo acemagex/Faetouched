@@ -3,7 +3,7 @@ title: "0007 Shared Plugins Repository and Hardening"
 summary: Host reusable Claude Code plugins in acemagex/claude-mods, keep all project policy in .claude/ config files, and enforce secret-scan hooks and CI.
 kind: decision
 status: active
-updated: 2026-12-22
+updated: 2026-12-30
 covers:
   - .claude/settings.json
   - .githooks/pre-commit
@@ -32,7 +32,7 @@ Early Claude Code plugins lived inside the Faetouched repository with hard-coded
 
 ## Revisit If
 
-- GitHub marketplace updates fail reliably enough to switch to a local `directory` marketplace clone.
+- `tools/update-mods.ps1` stops working too. Lagging GitHub updates already came up on 2026-10-09: the author kept GitHub and had that script written, instead of a local `directory` marketplace.
 
 ## Sources
 
