@@ -60,6 +60,8 @@ public final class TuneClient implements TuneNet.Client {
     private static final int EVERY = 2;
     /** Ticks for which what was said of the last act is shown. */
     private static final int SAID = 160;
+    /** Ticks for which a refusal stays at the least, though another number is looked at. */
+    private static final int READ = 40;
 
     @Nullable private static TuneClient only;
 
@@ -146,6 +148,16 @@ public final class TuneClient implements TuneNet.Client {
     /** Whether it lies at the side of the screen now, for what else is drawn there. */
     public static boolean aside() {
         return only != null && only.mode == Mode.PANEL;
+    }
+
+    /** Whether they play with it at the side: what is over a creature's head is enough then, and its choices would only hide it. */
+    public static boolean playing() {
+        return aside() && !(Minecraft.getInstance().screen instanceof TuneScreen);
+    }
+
+    /** Whether it lies over all of the screen, where nothing else could be read. */
+    public static boolean full() {
+        return only != null && only.mode == Mode.FULL;
     }
 
     // ---- a tick ----
@@ -347,7 +359,14 @@ public final class TuneClient implements TuneNet.Client {
         if (!its.isEmpty()) at = its.get(0).key();
     }
 
+    /** Looks at one number. A refusal of another has been read by then, or it stays a little. */
+    void point(final Dial d) {
+        if (!d.key().equals(at) && !good && ticks - saidAt > READ) says = "";
+        at = d.key();
+    }
+
     void topic(final String id) {
+        if (!good) says = "";
         topic = id;
         door = null;
         search = "";

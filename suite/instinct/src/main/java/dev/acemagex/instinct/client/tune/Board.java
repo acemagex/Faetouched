@@ -36,6 +36,8 @@ final class Board {
     /** How far it lies before the interface, as the debug view's panel does, and behind it so dark that nothing is read through it. */
     private static final int BEFORE = 100;
     private static final int BACK = 0xE0101014;
+    /** Over all there is far more to read, and the minimap lies under it. */
+    private static final int BACK_FULL = 0xF4101014;
     private static final int FIELD = 0xFF26262E;
     private static final int LIT = 0xFF3A3A46;
     private static final int TRACK = 0xFF4A4A55;
@@ -102,8 +104,7 @@ final class Board {
         int at = EDGE;
         choose(EDGE, at, in, creature(of.desk.creature()), HEAD, by -> creature((int) by));
         at += LINE + 2;
-        final Desk.Topic topic = topic();
-        choose(EDGE, at, in, of.door != null ? I18n.get("instinct.tune.in_door") : topic == null ? I18n.get("instinct.tune.nothing") : name(topic.id()), PLAIN, by -> of.topic((int) by));
+        choose(EDGE, at, in, title(), PLAIN, by -> of.topic((int) by));
         at += LINE + 4;
         final int foot = h - LINE - 5;
         final int words = foot - 4 * LINE - 2;
@@ -114,11 +115,19 @@ final class Board {
         end();
     }
 
+    /** What the numbers at the side are of: a search made over all of the screen holds there too. */
+    private String title() {
+        if (of.door != null) return I18n.get("instinct.tune.in_door");
+        if (!of.search.isEmpty()) return I18n.get("instinct.tune.found", of.search);
+        final Desk.Topic topic = topic();
+        return topic == null ? I18n.get("instinct.tune.nothing") : name(topic.id());
+    }
+
     void full(final GuiGraphics g, final double mx, final double my) {
         begin(g, 0, 0, mx, my);
         final int w = (int) Math.ceil(g.guiWidth() / SIZE);
         final int h = (int) Math.ceil(g.guiHeight() / SIZE);
-        g.fill(0, 0, w, h, BACK);
+        g.fill(0, 0, w, h, BACK_FULL);
         final int side = Math.min(170, w / 5);
         final int right = Math.min(230, w * 3 / 10);
         sidebar(EDGE, side, h);
@@ -329,15 +338,14 @@ final class Board {
             line(now, EDGE + wide - across + 4, y + 2, HEAD);
             room -= across + 4;
         }
-        final String name = d.state() ? d.id() : (d.of().equals("anytime") ? I18n.get("instinct.tune.anytime") + " " : "") + "\u2192 " + d.to();
-        line(cut(name, room), x + 13, y + 2, !on ? FAINT : over ? HEAD : PLAIN);
+        line(cut(name(d, false), room), x + 13, y + 2, !on ? FAINT : over ? HEAD : PLAIN);
         for (int i = 0; i < words.size(); i++) to.drawString(font, words.get(i), x + 13, (int) y + LINE + 2 + i * LINE, FAINT, false);
     }
 
     /** Whether the mouse is over a number, which is then the one pointed at: not while another is dragged or typed. */
     private boolean over(final Dial d, final double y, final int wide, final int high) {
         final boolean over = zone(0, y, wide + 2 * EDGE, high, d, null);
-        if (over && held == null && typed == null) of.at = d.key();
+        if (over && held == null && typed == null) of.point(d);
         return over;
     }
 
@@ -357,10 +365,11 @@ final class Board {
     private void wide(final Dial d, final double y, final int wide, final int high, final List<FormattedCharSequence> words) {
         final boolean over = over(d, y, wide, high);
         if (over || d.key().equals(of.at)) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high - 1, FIELD);
-        final int name = wide * 2 / 5;
+        final int name = wide / 3;
+        final int across = wide * 2 / 9;
         line(cut(d.name(), name - 6), EDGE, y + 2, over ? HEAD : PLAIN);
-        slider(d, EDGE + name, y + 5, wide * 3 / 10);
-        final int from = EDGE + name + wide * 3 / 10 + 8;
+        slider(d, EDGE + name, y + 5, across);
+        final int from = EDGE + name + across + 8;
         zone(from - 4, y, wide - from + 4, LINE + 3, d, at -> begin(d));
         final boolean changed = of.changes.containsKey(d.key());
         line(cut(value(d), wide - from - (changed ? 10 : 0)), from, y + 2, colour(d));
@@ -465,7 +474,7 @@ final class Board {
             y += LINE + 3;
             for (final Desk.Does d : of.desk.does()) {
                 if (of.on(d) || y + LINE > h / 2) continue;
-                line(cut(d.id(), wide - 14), x, y, BAD);
+                line(cut(name(d, true), wide - 14), x, y, BAD);
                 final boolean over = zone(x + wide - 12, y - 1, 11, LINE + 2, null, at -> of.turn(d, true));
                 line("\u21A9", x + wide - 10, y, over ? HEAD : CHANGED);
                 y += LINE + 2;
@@ -492,6 +501,13 @@ final class Board {
     }
 
     // ---- names ----
+
+    /** A state by its name, and a door by where it leads: by itself, away from its state, by where it leads from too. */
+    private static String name(final Desk.Does d, final boolean alone) {
+        if (d.state()) return d.id();
+        final String from = d.of().equals("anytime") ? I18n.get("instinct.tune.anytime") + " " : alone ? d.of() + " " : "";
+        return from + "\u2192 " + d.to();
+    }
 
     @Nullable
     private Desk.Topic topic() {
@@ -534,8 +550,9 @@ final class Board {
         for (int i = zones.size() - 1; i >= 0; i--) {
             final Zone z = zones.get(i);
             if (!z.holds(x, y)) continue;
-            if (z.dial != null) of.at = z.dial.key();
+            if (z.dial != null) of.point(z.dial);
             if (z.press == null) continue;
+            finish();
             z.press.accept(x);
             return true;
         }
@@ -559,9 +576,17 @@ final class Board {
 
     // ---- the keys ----
 
+    /** The mouse goes back to the game: what was typed at the side holds, and nothing is typed or held any more. */
+    void leave() {
+        if (of.mode == TuneClient.Mode.PANEL) finish();
+        typed = null;
+        searching = false;
+        held = null;
+    }
+
     private void begin(final Dial d) {
         finish();
-        of.at = d.key();
+        of.point(d);
         typed = d.key();
         text = Json.number(of.value(d));
         fresh = true;

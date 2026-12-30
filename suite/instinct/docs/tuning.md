@@ -34,7 +34,7 @@ It begins with the kind of the nearest creature that has a mind, within 64 block
 
 ## Joined to the debug view
 
-Pin a creature of the kind with F7, and the [debug view](debug-view.md) and the numbers show each other:
+Pin a creature of the kind with F7, and the [debug view](debug-view.md) and the numbers show each other. While you play with the panel open, Choices is hidden, since it would hide the creature too: it is back with the mouse (F4), while stopped (F8), and without the panel.
 
 - **On the ground:** the number last pointed at has an amber ring if it is a distance, and the ring moves while the slider does. It lies round the creature, behind it for what counts there alone, or round its home for its area. Without a pin it is round the nearest of the kind. No ring means that the number is no distance, or that its home isn't known: the Senses layer tells that.
 - **On its slider:** a green tick is what the creature has just now of what the tree holds the number against, such as its gap to its prey, and the words say it. Drag the number across the tick, and the condition turns.

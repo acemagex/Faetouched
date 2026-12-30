@@ -109,7 +109,7 @@ final class ShowText {
         final Moment is = view.moment();
         bar(mc);
         final Shot shot = is.shots().get(view.focus());
-        if (shot == null || shot.now() == null || shot.now().state() == null || is.pose(view.focus(), 1) == null || !view.shows(Layer.CHOICES)) return;
+        if (shot == null || shot.now() == null || shot.now().state() == null || is.pose(view.focus(), 1) == null || !view.shows(Layer.CHOICES) || TuneClient.playing() && view.past.stopped() == null) return;
         final Sheet sheet = view.sheet(shot);
         if (sheet == null) return;
         final int t = (int) (is.time() - shot.now().clock());
@@ -295,7 +295,7 @@ final class ShowText {
     void render(final GuiGraphics to, final DeltaTracker time) {
         final Minecraft mc = Minecraft.getInstance();
         final Moment is = view.moment();
-        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui) return;
+        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui || TuneClient.full()) return;
         final long since = System.nanoTime();
         final float part = time.getGameTimeDeltaPartialTick(false);
         for (final Map.Entry<Integer, Shot> e : is.shots().entrySet()) {
