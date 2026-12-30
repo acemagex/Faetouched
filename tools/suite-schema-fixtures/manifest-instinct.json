@@ -14,6 +14,9 @@
     {"file":"instinct_group/bad-opening.json","kind":"instinct_group","path":"$.openings.asleep","keyword":"additionalProperties","expect":"an opening there is not"},
     {"file":"instinct_group/bad-attack-no-mark.json","kind":"instinct_group","path":"$.members.examplemod:hound.attacks.bite","keyword":"required","expect":"an attack that does not say when its blow falls"},
     {"file":"instinct_group/bad-half-tick.json","kind":"instinct_group","path":"$.between","keyword":"type","expect":"half a tick"},
+    {"file":"instinct_guardian/bad-no-appears.json","kind":"instinct_guardian","path":"$","keyword":"required","expect":"a guardian that does not say whether it appears by itself"},
+    {"file":"instinct_guardian/bad-biome-name.json","kind":"instinct_guardian","path":"$.biomes[0]","keyword":"pattern","expect":"a biome with no namespace"},
+    {"file":"instinct_guardian/bad-half-block.json","kind":"instinct_guardian","path":"$.pits","keyword":"type","expect":"half a block"},
     {"file":"instinct_story/bad-no-steps.json","kind":"instinct_story","path":"$","keyword":"required","expect":"a story with no steps"},
     {"file":"instinct_story/bad-step-at-zero.json","kind":"instinct_story","path":"$.steps[0].at","keyword":"minimum","expect":"a step before the first tick"},
     {"file":"instinct_story/bad-step-key.json","kind":"instinct_story","path":"$.steps[0].expects","keyword":"additionalProperties","expect":"a key no step has"}

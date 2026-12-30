@@ -1,20 +1,33 @@
 {
   "format": 2,
-  "note": "Placeholder, not final art: one mote on the edge of a guardian's land. Instinct plays it once for each place it picks, once or twice a tick, so it must be small and end by itself.",
+  "note": "Placeholder, not final art: one mote on the edge of a guardian's land. Instinct plays it once for each place it picks, once or twice a tick, so it must be small and end by itself. Both layers live equally long and stay in one place, so that they are one mote.",
   "layers": [
     {
+      "note": "Its body, laid over what is behind it: light alone is hardly seen by day, on grass and sky that are bright already.",
       "sprite": "minecraft:glow",
       "burst": 1,
       "length": 1,
-      "life": [30, 60],
-      "shape": "ball",
-      "radius": 0.1,
-      "speed": [0, 0.15],
+      "life": 60,
+      "shape": "point",
       "lift": 0.05,
-      "size": [0.04, 0.14, 0.04],
-      "vary": 0.5,
+      "size": [0.06, 0.24, 0.24, 0.06],
+      "vary": 0.3,
+      "colour": "#F6FFE6",
+      "opacity": [0, 1, 1, 0],
+      "glow": false
+    },
+    {
+      "note": "Its light, for the night.",
+      "sprite": "minecraft:glow",
+      "burst": 1,
+      "length": 1,
+      "life": 60,
+      "shape": "point",
+      "lift": 0.05,
+      "size": [0.06, 0.18, 0.18, 0.06],
+      "vary": 0.3,
       "colour": ["#EAFFC8", "#9FE8B0"],
-      "opacity": [0, 0.8, 0.8, 0]
+      "opacity": [0, 1, 1, 0]
     }
   ]
 }

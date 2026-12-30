@@ -80,7 +80,7 @@ function copy() {
 /** The master volume at nothing, in a copy's options only. The game then does not start its sounds at all. */
 function mute(file) {
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/), key = 'soundCategory_master:';
-  if (path.resolve(file).startsWith(path.resolve(env.main))) env.fail('that is the author\'s own options.txt');
+  if (path.resolve(file).startsWith(path.resolve(env.main, 'minecraft') + path.sep)) env.fail('that is the author\'s own options.txt');
   if (lines.filter((l) => l.startsWith(key)).length !== 1) env.fail('no single line ' + key + ' in ' + file);
   fs.writeFileSync(file, lines.map((l) => (l.startsWith(key) ? key + '0.0' : l)).join('\n'));
 }

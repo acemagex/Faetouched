@@ -355,7 +355,11 @@ final class Rows {
         void clear() {
             for (final StandIn p : players) p.leave();
             players.clear();
-            for (final Mob m : mobs) if (level.getEntity(m.getUUID()) instanceof Entity e) e.discard();
+            for (final Mob m : mobs) {
+                final Guarded g = Guardians.of(level).by(m.getUUID());
+                if (g != null) minds.lock.free(level, g, "its row is over");
+                if (level.getEntity(m.getUUID()) instanceof Entity e) e.discard();
+            }
             force(false);
             if (apart) minds.groups(true);
             if (alone) spawns(true);

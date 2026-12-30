@@ -10,10 +10,10 @@ import java.util.stream.IntStream;
  */
 public final class Surface {
     /** Blocks between two heights, and how many of them a chunk has to a side. */
-    private static final int EVERY = 4;
+    static final int EVERY = 4;
     private static final int SIDE = 16 / EVERY;
     static final int ROUND = 8;
-    private static final int UNREAD = Integer.MAX_VALUE;
+    static final int UNREAD = Integer.MAX_VALUE;
 
     /** The land it is read from. */
     public interface Land {
@@ -147,7 +147,7 @@ public final class Surface {
         return 31 * (31 * west + north) + wide;
     }
 
-    private int at(final int x, final int z) {
+    int at(final int x, final int z) {
         final int cx = (x >> 4) - west;
         final int cz = (z >> 4) - north;
         if (cx < 0 || cz < 0 || cx >= wide || cz >= deep) return UNREAD;

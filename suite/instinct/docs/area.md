@@ -72,7 +72,7 @@ One [whose body file asks for it](way-finding-walk.md) finds its ways inside, by
 
 ## Where it stands when it comes back
 
-**One that comes back `fresh`** is put where it last stood well: on dry ground out of harm, in its area, with room for the largest box of its body file. If that is blocked now it comes back at home, else at the nearest such place within 8 blocks of home. If there is none it stays where it is, and the log says so.
+**One that comes back `fresh`** is put where it last stood well: on dry ground out of harm, in its area, with room for the largest box of its body file. If that is blocked now it comes back at home, else at the nearest such place within 8 blocks of home. If there is none it stays where it is, and the log says so. [A guardian](guardians.md#coming-back) comes back by its record instead.
 
 ## Cost
 
