@@ -1,0 +1,157 @@
+{
+  "format": 1,
+  "creature": "minecraft:cat",
+  "says": "The test creature that flies: to whoever calls it, to a player once it is told to, and about its home.",
+  "body": "flyer.body.json",
+  "area": {
+    "radius": 8,
+    "under": 5
+  },
+  "start": "calm",
+  "facts": {
+    "caller": {
+      "type": "caller"
+    },
+    "prey": {
+      "type": "player_near",
+      "stands": 40,
+      "crouches": 40,
+      "keeps_within": 40
+    },
+    "going": {
+      "type": "going"
+    },
+    "go": {
+      "type": "told",
+      "word": "go"
+    },
+    "roam": {
+      "type": "told",
+      "word": "roam"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stays where it is, on the ground or in the air.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "come",
+          "when": "has(caller)"
+        },
+        {
+          "to": "goes",
+          "when": "go and has(prey)"
+        },
+        {
+          "to": "roams",
+          "when": "roam"
+        }
+      ]
+    },
+    "come": {
+      "says": "Flies to whoever calls it.",
+      "stays": true,
+      "while": {
+        "pace": "fly"
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller",
+          "within": 1.5
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived'"
+        },
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        }
+      ]
+    },
+    "goes": {
+      "says": "Flies to a player, and keeps to its area.",
+      "stays": true,
+      "while": {
+        "pace": "fly"
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "prey",
+          "within": 1.5
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not go or not has(prey)"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived'"
+        },
+        {
+          "to": "stuck",
+          "when": "going == 'no_way'"
+        }
+      ]
+    },
+    "there": {
+      "says": "Is there.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    },
+    "stuck": {
+      "says": "Is as near as it can come.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not go and not has(caller)"
+        }
+      ]
+    },
+    "roams": {
+      "says": "Flies about its home.",
+      "stays": true,
+      "while": {
+        "pace": "fly"
+      },
+      "do": [
+        {
+          "type": "wander",
+          "within": 12
+        }
+      ],
+      "go": [
+        {
+          "to": "calm",
+          "when": "not roam"
+        }
+      ]
+    }
+  }
+}

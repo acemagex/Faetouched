@@ -1,6 +1,8 @@
 package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.way.AirRoute;
+import dev.acemagex.instinct.way.AirSearch;
 import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Budget;
 import dev.acemagex.instinct.way.Floors;
@@ -8,6 +10,7 @@ import dev.acemagex.instinct.way.Journey;
 import dev.acemagex.instinct.way.Route;
 import dev.acemagex.instinct.way.Scout;
 import dev.acemagex.instinct.way.Search;
+import dev.acemagex.instinct.way.Soar;
 import dev.acemagex.instinct.way.Trace;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -31,6 +34,8 @@ final class Finder {
     private static final long TURN = 30_000;
     /** Places looked at between two looks at the clock. */
     private static final int BIT = 10;
+    /** The same in the air, where a place has more others about it. */
+    private static final int AIR_BIT = 3;
     /** Places a look has seen before anybody sets out by it: in a crowd its first turn may come late, and nothing leads anywhere yet. A placeholder. */
     private static final int FEW = 20;
 
@@ -84,6 +89,13 @@ final class Finder {
         return s;
     }
 
+    /** Begins to look for a way through the air, for a box so wide and high, on the terms of {@link #seek}. */
+    AirSeek seek(final ServerLevel level, final double wide, final double high, final AirSearch.Ask ask, final BooleanSupplier far) {
+        final AirSeek s = new AirSeek(land(level).view(ask.x0(), ask.y0(), ask.z0(), ask.x0(), ask.y0(), ask.z0(), ask.x1(), ask.y1(), ask.z1()), wide, high, ask, far);
+        budget.add(s);
+        return s;
+    }
+
     /**
      * The end of a tick: the looks go on.
      *
@@ -103,7 +115,7 @@ final class Finder {
     /** That level is no more, and nobody looks for a way in it. */
     void gone(final ServerLevel level) {
         final Land land = lands.remove(level);
-        budget.remove(l -> l instanceof Seek s && s.view.land() == land);
+        budget.remove(l -> l instanceof Seek s && s.view.land() == land || l instanceof AirSeek a && a.view.land() == land);
     }
 
     void clear() {
@@ -118,6 +130,82 @@ final class Finder {
         final int reaches = lands.values().stream().mapToInt(l -> l.reaches.kept()).sum();
         final long served = lands.values().stream().mapToLong(l -> l.reaches.served()).sum();
         return String.format(Locale.ROOT, "%d look for a way now; %d cubes of land are kept, %.1f MB; from %d places it is known how far one comes, which was of use %d times", waiting(), cubes, bytes / 1e6, reaches, served);
+    }
+
+    private void tells(final Throwable ex) {
+        if (told.add(ex.toString())) LOG.error("Instinct: a look for a way broke off; told once", ex);
+    }
+
+    /** A look for a way through the air. It knows nothing of others, and nobody waits for it. */
+    final class AirSeek implements Budget.Looks, Soar.Look {
+        final Land.View view;
+        private final BooleanSupplier far;
+        @Nullable private AirSearch search;
+        @Nullable private AirRoute route;
+
+        private AirSeek(final Land.View view, final double wide, final double high, final AirSearch.Ask ask, final BooleanSupplier far) {
+            this.view = view;
+            this.far = far;
+            search = new AirSearch(view.map, wide, high, ask);
+        }
+
+        @Override
+        public boolean go(final long nanos) {
+            if (search == null) return true;
+            final long until = clock.getAsLong() + nanos;
+            try {
+                view.renew(() -> clock.getAsLong() >= until);
+                do {
+                    final Search.Now now = search.work(AIR_BIT);
+                    if (now == Search.Now.WANTS) view.give(search.wants());
+                    else if (now == Search.Now.DONE) {
+                        route = search.route();
+                        search = null;
+                    }
+                } while (search != null && clock.getAsLong() < until);
+            } catch (final RuntimeException | LinkageError ex) { // as with one that walks
+                tells(ex);
+                search = null;
+            }
+            return search == null;
+        }
+
+        @Override
+        public int every() {
+            return far.getAsBoolean() ? Life.SELDOM : 1;
+        }
+
+        @Override
+        public boolean done() {
+            return search == null;
+        }
+
+        @Override
+        @Nullable
+        public AirRoute route() {
+            return route;
+        }
+
+        @Override
+        public Floors land() {
+            return view.map;
+        }
+
+        @Override
+        public void give(final int... cube) {
+            view.give(cube);
+        }
+
+        @Override
+        public void renew() {
+            view.renew(() -> false);
+        }
+
+        @Override
+        public void stop() {
+            search = null;
+            budget.remove(l -> l == this);
+        }
     }
 
     /** A look for a way that goes on in each tick. */
@@ -186,7 +274,7 @@ final class Finder {
 
         /** It alone comes to nothing: the others' looks and the server go on. */
         private void broke(final Throwable ex) {
-            if (told.add(ex.toString())) LOG.error("Instinct: a look for a way broke off; told once", ex);
+            tells(ex);
             broken = true;
             scout.stop();
         }

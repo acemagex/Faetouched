@@ -138,6 +138,9 @@ final class Rows {
         rows.put("way-said", this::waySaid);
         rows.put("way-area", this::wayArea);
         rows.put("way-floor", this::wayFloor);
+        rows.put("way-flies", this::wayFlies);
+        rows.put("way-flies-area", this::wayFliesArea);
+        rows.put("fly-cost", this::flyCost);
         rows.put("way-moves", this::wayMoves);
         rows.put("way-water", this::wayWater);
         rows.put("way-dives", this::wayDives);
@@ -814,6 +817,119 @@ final class Rows {
         }, () -> check(seen[2] - mob[0].getX() > 2.2, () -> "a blow threw it back " + (seen[2] - mob[0].getX()) + " blocks only")).when("it to be there", 200, () -> state(mob[0]).equals("there"), () -> {
             check(mob[0].distanceTo(plot.players.get(0).player) < 2.3 && mob[0].getY() > Y + 1.9, () -> "it is there, at " + mob[0].position().subtract(plot.at(0)));
         });
+    }
+
+    /** One that flies comes over a wall that no way leads round, touches nothing on it, and stays in the air where it ends; that it has no weight is never saved, and once its files say that it walks it falls. */
+    private void wayFlies(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final double[] seen = new double[4];
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>();
+        final ResourceLocation body = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/flyer.body.json");
+        final ResourceLocation tree = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/cat.tree.json");
+        s.run(() -> {
+            were.putAll(minds.trees.files);
+            // the strip hangs in the air, and so does the wall: past its sides and under it leads a longer way than over it
+            for (final BlockPos p : BlockPos.betweenClosed(plot.origin.offset(16, -15, -14), plot.origin.offset(17, 7, 22))) plot.level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }).after(21, () -> {
+            mob[0] = plot.put(EntityType.CAT, 8);
+            plot.join("behind the wall", 27);
+        }).after(5, () -> minds.call(mob[0], plot.players.get(0).player)).when("it to set out", 20, () -> "under_way".equals(life(mob[0]).going()) && !mob[0].onGround(), () -> { }).when("it to be there", 400, () -> {
+            final Vec3 went = life(mob[0]).moved;
+            if (mob[0].onGround() || mob[0].horizontalCollision || mob[0].verticalCollision) {
+                seen[0]++;
+                LOG.info("[instinct-test] way-flies: touches something at {} from its strip, ground {}, side {}, over or under {}, going {}", mob[0].position().subtract(Vec3.atLowerCornerOf(plot.origin)), mob[0].onGround(), mob[0].horizontalCollision, mob[0].verticalCollision, went);
+            }
+            seen[1] = Math.max(seen[1], Math.abs(went.y));
+            seen[2] = Math.max(seen[2], went.horizontalDistance());
+            seen[3] = Math.max(seen[3], mob[0].getY() - Y);
+            return state(mob[0]).equals("there");
+        }, () -> {
+            LOG.info("[instinct-test] way-flies: {} high over a wall of 8, {} a tick over the ground, {} up or down, touched something in {} ticks, {} looks", seen[3], seen[2], seen[1], (int) seen[0], life(mob[0]).looks);
+            check(seen[0] == 0, () -> "it touched something in " + seen[0] + " ticks");
+            check(seen[1] < 0.101 && seen[2] > 0.19 && seen[2] < 0.201, () -> "it goes " + seen[2] + " blocks a tick, not 0.2, and " + seen[1] + " up or down, not 0.1 at the most");
+            check(seen[3] >= 8 && seen[3] < 11, () -> "it was " + seen[3] + " high, and the wall is 8");
+            check(mob[0].position().distanceTo(plot.at(27).add(0, 2, 0)) < 1.6, () -> "it is not over them: " + plot.say());
+            seen[3] = mob[0].getY();
+            check(!mob[0].saveWithoutId(new net.minecraft.nbt.CompoundTag()).toString().contains("weightless"), () -> "that it has no weight is saved with it");
+        }).after(40, () -> {
+            check(Math.abs(mob[0].getY() - seen[3]) < 0.3, () -> "it did not stay in the air: " + (mob[0].getY() - seen[3]) + " blocks up in 40 ticks");
+            final List<String> told = minds.trees.take(with(with(were, tree, were.get(tree).replace("\"pace\": \"fly\"", "\"pace\": \"fly\", \"ways\": [\"walk\"]")), body, were.get(body).replaceFirst("\"fly\": \\{[^}]*}", "")));
+            check(told.isEmpty(), () -> "its files are refused: " + told);
+        }).when("it to fall once it walks", 40, () -> mob[0].onGround(), () -> minds.trees.take(were));
+    }
+
+    /** One that flies about its home, and after somebody who leaves its area, stays inside. */
+    private void wayFliesArea(final Script s) {
+        final Plot plot = s.plot;
+        final Mob[] mob = new Mob[1];
+        final Vec3[] home = new Vec3[1];
+        final double[] seen = new double[3];
+        final Runnable looks = () -> {
+            seen[0] = Math.max(seen[0], mob[0].position().distanceTo(home[0]));
+            seen[1] += life(mob[0]).speed;
+        };
+        s.run(() -> {
+            plot.yard(30);
+            mob[0] = plot.put(EntityType.CAT, 14);
+            home[0] = plot.at(14);
+            plot.join("far off", 29);
+        }).after(5, () -> minds.tell(mob[0], "roam", true)).when("it to leave the ground", 60, () -> !mob[0].onGround(), () -> { }).when("600 ticks", 650, () -> {
+            looks.run();
+            if (mob[0].onGround()) seen[2]++;
+            return life(mob[0]).age > 620;
+        }, () -> {
+            LOG.info("[instinct-test] way-flies-area: went {} blocks in 600 ticks, {} from home at the most, on the ground in {} ticks", seen[1], seen[0], (int) seen[2]);
+            check(seen[1] > 40, () -> "it flew only " + seen[1] + " blocks in 600 ticks");
+            check(seen[2] == 0, () -> "it touched the ground in " + seen[2] + " ticks");
+            check(seen[0] <= 8, () -> "it was " + seen[0] + " blocks from home, and its edge is at 8");
+            minds.tell(mob[0], "roam", false);
+            look(plot, plot.players.get(0), 20);
+            minds.tell(mob[0], "go", true);
+        }).when("it to come to one inside", 300, () -> {
+            looks.run();
+            return mob[0].distanceTo(plot.players.get(0).player) < 3;
+        }, () -> look(plot, plot.players.get(0), 29)).after(1, () -> seen[1] = 0).when("100 ticks", 110, () -> {
+            looks.run();
+            return ++seen[1] > 100;
+        }, () -> {
+            LOG.info("[instinct-test] way-flies-area: went after one who left, and was {} from home at the most", seen[0]);
+            check(seen[0] <= 8, () -> "it followed them out, " + seen[0] + " from home, and its edge is at 8");
+        });
+    }
+
+    /** What twenty that fly take of a tick, and twenty that walk by a way of their own: where they stay, and to somebody who is now on one side of a wall and now on the other. Only for its figures. */
+    private void flyCost(final Script s) {
+        final Plot plot = s.plot;
+        final List<EntityType<? extends Mob>> kinds = List.of(EntityType.CREEPER, EntityType.CAT);
+        s.run(() -> {
+            plot.yard(LONG - 1);
+            wall(plot, 18, -11, 14);
+            plot.join("to and fro", 30);
+        });
+        for (final EntityType<? extends Mob> kind : kinds) {
+            final int[] n = {0};
+            s.after(21, () -> {
+                for (int i = 0; i < 20; i++) {
+                    final Mob m = plot.put(kind, 3 + i % 10);
+                    m.setInvulnerable(true);
+                }
+            }).after(40, Cost::reset).after(199, () -> {
+                LOG.info("[instinct-test] fly-cost of 20 {} that stay: {}", kind.toShortString(), Cost.report().say());
+                Cost.reset();
+            }).when("200 ticks", 210, () -> {
+                if (n[0] % 50 == 0) {
+                    look(plot, plot.players.get(0), n[0] % 100 == 0 ? 30 : 6);
+                    for (final Mob m : plot.mobs) minds.call(m, null);
+                }
+                if (n[0] % 50 == 2) for (final Mob m : plot.mobs) minds.call(m, plot.players.get(0).player);
+                return ++n[0] >= 200;
+            }, () -> {
+                LOG.info("[instinct-test] fly-cost of 20 {} that go: {}", kind.toShortString(), Cost.report().say());
+                plot.mobs.forEach(Entity::discard);
+                plot.mobs.clear();
+            });
+        }
     }
 
     /** Over a gap and up a ledge: whoever plays its moves is asked for the one that its way has next, and it goes on by the same way, out of its stride. */

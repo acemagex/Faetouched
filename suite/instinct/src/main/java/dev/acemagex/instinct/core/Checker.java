@@ -24,6 +24,10 @@ public final class Checker {
     private static final List<String> WAY = List.of("turn", "length", "drop", "jump", "wade", "dives", "precision", "search", "eager");
     /** The moves among that, each with its numbers; the first of each must be there. */
     private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "level", "carried", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks", "high", "level", "whole"));
+    /** The numbers of one that flies; none may be left at 0 but the first. */
+    private static final List<String> FLY = List.of("over", "up", "down", "gather", "search");
+    /** What stands beside that: the rest is for one that walks. */
+    private static final List<String> FLY_BESIDE = List.of("turn", "precision");
     /** Places it may look at for a way at the least and the most. */
     private static final int MOST_LEAST = 100;
     private static final int MOST_MOST = 100000;
@@ -216,18 +220,40 @@ public final class Checker {
                 tree.body.moves = new LinkedHashMap<>();
                 if (!(bo.get("way") instanceof Json.Obj)) err(b0, "way must be an object: {} for a body as its box and its paces say");
                 for (final Map.Entry<String, Object> e : obj(bo.get("way")).entrySet()) {
+                    if (e.getKey().equals("fly")) {
+                        fly(b0, e.getValue());
+                        continue;
+                    }
                     if (MOVES.containsKey(e.getKey())) {
                         move(b0, e.getKey(), e.getValue());
                         continue;
                     }
                     final boolean share = WAY_SHARE.contains(e.getKey());
                     final boolean none = share || List.of("drop", "jump", "wade", "dives").contains(e.getKey()); // what it may do not at all
-                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), java.util.stream.Stream.concat(WAY.stream(), MOVES.keySet().stream().sorted()).toList()));
+                    if (!WAY.contains(e.getKey())) err(b0, "way." + e.getKey() + " is not known" + near(e.getKey(), java.util.stream.Stream.concat(WAY.stream(), java.util.stream.Stream.concat(MOVES.keySet().stream(), java.util.stream.Stream.of("fly")).sorted()).toList()));
                     else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none || d > 1 && share) err(b0, "way." + e.getKey() + " must be a number " + (share ? "from 0 to 1" : e.getKey().equals("dives") ? "of times, 0 or more" : none ? "of blocks, 0 or more" : "above 0"));
                     else if (e.getKey().equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST + ": about two thousand cost a millisecond");
                     else tree.body.way.put(e.getKey(), d);
                 }
+                if (obj(bo.get("way")).containsKey("fly")) for (final String k : obj(bo.get("way")).keySet()) if (!k.equals("fly") && !FLY_BESIDE.contains(k) && (WAY.contains(k) || MOVES.containsKey(k))) err(b0, "way." + k + (k.equals("search") ? " is for one that walks: one that flies has way.fly.search" : " is for one that walks, and way.fly says that it flies"));
                 if (tree.body.paces.values().stream().noneMatch(p -> p > 0)) err(b0, "way needs a pace above 0");
+            }
+        }
+
+        /** That it flies on its way, and how. */
+        private void fly(final String b0, final Object value) {
+            tree.body.fly = new LinkedHashMap<>();
+            if (!(value instanceof Json.Obj o)) {
+                err(b0, "way.fly must be an object: {} for one that flies by the numbers that are there");
+                return;
+            }
+            for (final Map.Entry<String, Object> e : o.entrySet()) {
+                final String k = e.getKey();
+                final boolean none = k.equals("over");
+                if (!FLY.contains(k)) err(b0, "way.fly." + k + " is not known" + near(k, FLY));
+                else if (!(e.getValue() instanceof Double d) || d < 0 || d == 0 && !none) err(b0, "way.fly." + k + " must be a number " + (none ? "of blocks, 0 or more" : "above 0"));
+                else if (k.equals("search") && (d < MOST_LEAST || d > MOST_MOST)) err(b0, "way.fly.search must be a number of places from " + MOST_LEAST + " to " + MOST_MOST);
+                else tree.body.fly.put(k, d);
             }
         }
 
@@ -854,13 +880,13 @@ public final class Checker {
                 final List<String> asked = new ArrayList<>();
                 for (final Tree.State x : l) for (final Tree.Door d : x.go) if (d.when != null) asked.add(Expr.show(d.when));
                 final Tree.State wayer = l.stream().filter(x -> x.holds.containsKey("ways")).findFirst().orElse(null);
-                if (wayer == null) {
+                if (wayer == null && tree.body.fly == null) { // one that flies has one way to go
                     err(n, goes + ", and no \"ways\" says how it may go");
                     continue;
                 }
                 final String crossing = factOf("crossing");
                 final String going = factOf("going");
-                final List<?> ways = wayer.holds.get("ways") instanceof List<?> w ? w : List.of();
+                final List<?> ways = wayer != null && wayer.holds.get("ways") instanceof List<?> w ? w : List.of();
                 for (final Object w : ways) {
                     if (!committing.contains(String.valueOf(w))) continue;
                     if (asked.stream().noneMatch(a -> a.contains(crossing + " == '" + w + "'"))) err(n, "allows way-finding to offer a " + w + ", and no door here or around it asks crossing == '" + w + "': the offer would lapse every time, and the way round it be taken, or none");

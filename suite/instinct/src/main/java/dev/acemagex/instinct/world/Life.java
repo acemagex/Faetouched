@@ -60,6 +60,8 @@ public final class Life {
     private Map<String, Object> held = Map.of();
     private final Share ways;
     final Finder finder;
+    /** Its weight, if it flies. */
+    final Aloft aloft = new Aloft(this);
 
     int age;
     /** Where its way-finding notes what it does; null while nobody looks at that ({@link Shows}). */
@@ -420,6 +422,7 @@ public final class Life {
     private void live() {
         offer = null;
         grip.tick();
+        aloft.holds();
         final Map<String, String> failed = new LinkedHashMap<>();
         final List<String> done = new ArrayList<>();
         for (final Map.Entry<Mind.Task, Tasks.Running> e : List.copyOf(running.entrySet())) {
@@ -429,6 +432,7 @@ public final class Life {
             if (end.done()) done.add(e.getKey().type());
             else failed.put(e.getKey().type(), end.why());
         }
+        aloft.rests();
         if ("no_way".equals(going())) noWayAt = age;
         final Map<String, String> lost = new LinkedHashMap<>();
         for (final Map.Entry<String, Object> h : held.entrySet()) {
@@ -528,6 +532,7 @@ public final class Life {
         running.clear();
         for (final String k : held.keySet()) quietly(() -> Aspects.of(k).drop(this));
         held = Map.of();
+        aloft.drops();
         mob.getNavigation().stop();
     }
 

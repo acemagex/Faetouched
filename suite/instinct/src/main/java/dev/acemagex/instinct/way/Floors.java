@@ -334,6 +334,52 @@ public final class Floors {
         return true;
     }
 
+    /** Whoever is handed the things of a column. */
+    interface Takes {
+        /**
+         * A thing of a kind, from {@code low} up to {@code high}, and the part of its block that it fills, all in sixteenths.
+         *
+         * @return whether it wants no more
+         */
+        boolean takes(int kind, int low, int high, int x0, int z0, int x1, int z1);
+    }
+
+    /** What {@link #things} says beside the number of a missing cube. */
+    static final int ALL = -1;
+    static final int STOPPED = -2;
+    static final int END = -3;
+    static final int NOT_LOADED = -4;
+
+    /**
+     * Hands over all that reaches into a column between two heights, in sixteenths: one that only touches them does not.
+     *
+     * @return ALL, or STOPPED where whoever takes them wants no more; END where the map ends, NOT_LOADED where the land does; else
+     *         the number of a cube that is missing
+     */
+    int things(final int x, final int z, final int from, final int to, final Takes who) {
+        final int cx = (x >> 4) - x0;
+        final int cz = (z >> 4) - z0;
+        if (cx < 0 || cx >= wide || cz < 0 || cz >= deep) return END;
+        final int at = (z & 15) << 4 | x & 15;
+        final int last = (to - 1 >> 8) - y0;
+        for (int cy = (from - OVER >> 8) - y0; cy <= last; cy++) {
+            if (cy < 0 || cy >= high) return END;
+            final int index = (cy * deep + cz) * wide + cx;
+            final Cube c = cubes[index];
+            if (c == null) return index;
+            if (c == Cube.GONE) return NOT_LOADED;
+            final int base = cy + y0 << 8;
+            for (int i = c.first[at]; i < c.first[at + 1]; i++) {
+                if (base + c.low[i] >= to) break;
+                if (base + c.high[i] <= from) continue;
+                final int part = c.foot == null ? WHOLE : c.foot[i];
+                final boolean stops = part == WHOLE ? who.takes(c.kind[i], base + c.low[i], base + c.high[i], 0, 0, BLOCK, BLOCK) : who.takes(c.kind[i], base + c.low[i], base + c.high[i], part & 255, part >> 8 & 255, part >> 16 & 255, part >> 24 & 255);
+                if (stops) return STOPPED;
+            }
+        }
+        return ALL;
+    }
+
     private static boolean wall(final Column out) {
         out.end = true;
         out.top = NONE;

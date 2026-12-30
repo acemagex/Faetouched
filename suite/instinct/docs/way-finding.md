@@ -16,7 +16,7 @@ relates_to:
 
 # Way-finding
 
-The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **One uses it whose body file asks for it,** of the pack's creatures the Leshy and its hounds ([going by it](way-finding-walk.md)); every other goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but for the cubes of a map, which are never changed once made.
+The package `way` finds a way for a body of any size over land it is handed, and takes the body along it. **One uses it whose body file asks for it,** of the pack's creatures the Leshy and its hounds ([going by it](way-finding-walk.md)); every other goes in a straight line, or by the game's own way-finding ([in the game](in-the-game.md)), or [flies](way-finding-air.md). It names the JDK and itself alone (`ArchitectureTest`), never reads the world, and holds nothing that two threads share, but the cubes of a map, never changed once made.
 
 ## The parts
 
@@ -61,7 +61,7 @@ The package `way` finds a way for a body of any size over land it is handed, and
 | `NOT_LOADED` | it came to land that is not loaded |
 | `CHANGED` | the land changed while it was looked for: ask again |
 
-Such a route still has legs, to the nearest place that can be got to. A goal that lies between places counts as reached at the nearest of them.
+Such a route has legs to the nearest place that can be got to. A goal that lies between places counts as reached at the nearest of them.
 
 ## The follower
 
@@ -103,14 +103,14 @@ Checked against the code on 2026-12-26; what creatures lack beside their ways ha
 - **Footing (note 9), room for arms and a slower pace on steep ground for the game's creatures:** the package has them, but no body file can name limbs for its `way`.
 - **One map of arrows for a pack** that hunts one prey (note 3): each finds its own way, which takes 5 to 70 places. Nor does anybody aim ahead of one who runs.
 - **Letting itself down** is in the search and the follower, but no creature of the game does it.
-- **Flying, walls and ceilings.**
+- **Walls and ceilings.**
 - **A long body's tail** at a corner. Its length makes it turn wider and no more.
 - **Steep ground in the search:** its lower pace counts when the way is pulled straight and followed, not when it is chosen.
 - **Knowing at once that no way leads there:** the first look over a piece of land sees all of it before it says so. No rough plan comes first, and nothing looks back from the goal.
 
 ## Figures
 
-`node tools/instinct.js way` prints them. Those below are of 2026-12-26: a hundred drawn lands of each kind, about 70 blocks to go, and a piece of the pack's own land. Times are for a whole search with the pulling straight, the best of three runs, on a computer that did other work.
+`node tools/instinct.js way` prints them. Those below are of 2026-12-26: 100 drawn lands of each kind, about 70 blocks to go, and a piece of the pack's own land. Times are for a whole search with the pulling straight, the best of three runs, on a computer that did other work.
 
 **Everyone with a way came there: 2,692 walks of 2,692.** One needed a second route: a Leshy that got stuck among fences. Nobody was ever inside anything, or stood where it must not.
 

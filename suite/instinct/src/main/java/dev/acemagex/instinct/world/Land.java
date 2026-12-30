@@ -110,9 +110,14 @@ final class Land {
      * far apart it ends short of the goal.
      */
     View view(final Search.Ask ask, final double bx, final double by, final double bz) {
-        final int[] x = span(bx, ask.x0(), ask.x1());
-        final int[] y = span(by, ask.y0(), ask.y1());
-        final int[] z = span(bz, ask.z0(), ask.z1());
+        return view(bx, by, bz, ask.x0(), ask.y0(), ask.z0(), ask.x1(), ask.y1(), ask.z1());
+    }
+
+    /** The same from one point to another. */
+    View view(final double bx, final double by, final double bz, final double x0, final double y0, final double z0, final double x1, final double y1, final double z1) {
+        final int[] x = span(bx, x0, x1);
+        final int[] y = span(by, y0, y1);
+        final int[] z = span(bz, z0, z1);
         return new View(new Floors(x[0], y[0], z[0], x[1], y[1], z[1]));
     }
 

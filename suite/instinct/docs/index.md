@@ -37,5 +37,6 @@ The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.inst
 | [way-finding.md](way-finding.md) | reference | how a body finds and follows a way, what the game must hand over, what is not built |
 | [way-finding-walk.md](way-finding-walk.md) | reference | how a creature goes by it: on the best way so far, until it knows better; and what it can't do yet |
 | [way-finding-moves.md](way-finding-moves.md) | reference | how it leaps and climbs on that way, and what its body file and its script owe it |
+| [way-finding-air.md](way-finding-air.md) | reference | how a creature flies: its height, pace and weight, and its way through free space |
 | [not-built.md](not-built.md) | reference | what is decided for these creatures and not built, and what happens until then |
 | [way-finding-cost.md](way-finding-cost.md) | reference | what way-finding costs on a real server, and how to measure it again |

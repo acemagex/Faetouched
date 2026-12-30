@@ -117,7 +117,7 @@ A creature that breathes water may go through it as the pack's hounds do: it sin
 
 - **No jumping over anything.** It jumps up, not over a gap or a fence: a [leap](way-finding-moves.md) is for that.
 - **No swimming.** It wades as deep as its body file says, and goes round deeper water, but for one that [goes along the bottom](#along-the-bottom-of-deep-water); its search counts water in whole blocks. One that was pushed into deeper water comes out on foot: it sinks slowly, as every creature with a mind does, and goes as if it stood on the bottom already, up to 64 blocks under it. A tick there counts ten, so it mostly takes the nearest shore, and then goes round. No way ends in deep water: where none leads to its goal it goes to the nearest dry land, and from there as near as it can. Off a shoal it does the same, also where it waded there by itself; with no dry land to come to, it stays there, and one in deep water goes to the nearest shoal. It does not go through more of it than half a breath lasts, but to the nearest shore. It gets no air, and needs a bank that it can step up, climb, or jump up: one that jumps rises there and comes up any bank no higher than the water. Beside its goal it stays, however deep it stands.
-- **`wander` and `stroll`** still go by the game's.
+- **`wander` and `stroll`** still go by the game's, but for one that [flies](way-finding-air.md).
 - **A box lower than the one it has now** is not thought of: a way that could be gone crouching is none.
 
 ## Tests

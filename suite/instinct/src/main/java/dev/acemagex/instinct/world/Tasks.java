@@ -76,9 +76,9 @@ final class Tasks {
     private static final Map<String, BiFunction<Life, Tree.TaskSpec, Running>> KNOWN = new HashMap<>();
 
     static {
-        KNOWN.put("go_to", (l, s) -> l.grown.tree().body.way == null ? new GoTo(l, s) : new Walks(l, s));
-        KNOWN.put("wander", (l, s) -> new Wander(l, s, false));
-        KNOWN.put("stroll", (l, s) -> new Wander(l, s, true));
+        KNOWN.put("go_to", (l, s) -> l.grown.tree().body.fly != null ? new Soars.Goes(l, s) : l.grown.tree().body.way == null ? new GoTo(l, s) : new Walks(l, s));
+        KNOWN.put("wander", (l, s) -> l.grown.tree().body.fly != null ? new Soars.Wanders(l, s, false) : new Wander(l, s, false));
+        KNOWN.put("stroll", (l, s) -> l.grown.tree().body.fly != null ? new Soars.Wanders(l, s, true) : new Wander(l, s, true));
         KNOWN.put("face", Face::new);
         KNOWN.put("play", Play::new);
         KNOWN.put("hit", Hit::new);

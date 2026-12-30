@@ -49,6 +49,18 @@
         "precision": { "type": "number", "minimum": 0, "maximum": 1, "description": "How good a way it looks for: 1 for the best there is, 0 for soon any that will do; left out, 0.75." },
         "search": { "type": "number", "minimum": 100, "maximum": 100000, "description": "Places it looks at before it is content with the nearest that it came to; about two thousand cost a millisecond. Left out, 20000." },
         "eager": { "type": "number", "minimum": 0, "maximum": 1, "description": "How soon it goes after a goal that moves: 1 for at once, 0 only once that is far off; left out, 0.5." },
+        "fly": {
+          "type": "object",
+          "description": "It flies, in place of walking: go_to, wander and stroll go through the air, and it has no weight as long as its tree runs. {} is enough; every number left out is a placeholder. Beside it only turn and precision may stand.",
+          "additionalProperties": false,
+          "properties": {
+            "over": { "type": "number", "minimum": 0, "description": "How many blocks over ground or water it keeps where it goes to; left out, 2." },
+            "up": { "type": "number", "exclusiveMinimum": 0, "description": "Blocks a tick that it rises at the most; left out, 0.1." },
+            "down": { "type": "number", "exclusiveMinimum": 0, "description": "Blocks a tick that it sinks at the most; left out, 0.1." },
+            "gather": { "type": "number", "exclusiveMinimum": 0, "description": "How much faster it gets in a tick, in blocks a tick, until it has its pace; it slows down as much before it stops. Left out, 0.02." },
+            "search": { "type": "number", "minimum": 100, "maximum": 100000, "description": "Places in the air it looks at before it is content with the nearest that it came to. Left out, 4000." }
+          }
+        },
         "leap": {
           "type": "object",
           "description": "It leaps on its way, where walking leads nowhere or a long way round and its state allows a leap. What a leap looks like, and whether it can be done there, whoever gave its kind its hands says; these say which ones are worth asking for.",
