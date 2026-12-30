@@ -17,8 +17,8 @@ relates_to:
 
 ## Invariants (Author Calls, 2026-12-17)
 
-- **Validated placement, never random pack spawns:** Bosses and minibosses (such as [The Leshy](leshy-design.md)) first select a candidate location matching biome/world conditions, validate that the creature can actually navigate the local terrain, and only then spawn. Never place a guardian where players have already built or spent significant time.
-- **Spherical defended territory (default radius ~48 blocks for Leshy):** Wider than aggro sensing (30 blocks), with a clear player message on entering and leaving the territory.
+- **Validated placement, never random pack spawns:** Bosses and minibosses (such as [The Leshy](leshy-design.md)) first select a candidate location matching biome/world conditions, validate that the creature can actually navigate the local terrain, and only then spawn.
+- **Spherical defended territory:** a sphere round the place where it spawned.
 - **Anti-cheese block & machine lock:** While the guardian lives, **no player** may place blocks, break blocks, use buckets, trigger explosions, or operate machines inside the territory. Doors and chests remain usable.
 - **Outside-the-ring immunity:** Attacks or projectiles hitting the guardian from *outside* its defended area deal **zero damage**, with a feedback message explaining why.
 - **Vertical depth caps:**
@@ -29,6 +29,14 @@ relates_to:
 - **Permanent liberation on defeat:** Once the guardian is killed, the territory is unlocked permanently for all players.
 - **Chunk persistence & leash:** Unloading chunks stores the guardian's **last standing position** (not merely its home origin). On chunk reload, it respawns at that last valid spot (falling back to home if obstructed) at **full health**. It never leaves its territory, and quickly de-aggros and regenerates whenever no player remains inside.
 - **Never out, not even to pursue (author call, 2026-12-26):** a chase past the edge would feel better, but out there players can build and break, and would cheat the fight with it. The chase is given up for that reason, in the author's words "unfortunately that's the reason for that sacrifice". It is no oversight to mend: the edge stops the guardian, whoever it hunts.
+
+### Told to the author with these, and not changed
+
+Three defaults that the author was told of on 2026-12-17 and let stand. They did not ask for them, so they are no invariants:
+
+- **A radius of about 48 blocks for the Leshy,** wider than the 30 it senses. Still only that: it was not among the defaults they said yes to on 2026-12-30.
+- **A message on going in and out.** An author call since 2026-12-30, as default 3.
+- **Never where players have built or spent much time.** The time is an author call since 2026-12-30, as default 1. For what is built nobody looks: who built there has mostly been near for longer than those 5 minutes.
 
 ## Defaults (Author Calls, 2026-12-30)
 
@@ -76,4 +84,4 @@ Built as below, on Heddle's touch guards and the game's own events; server tests
 ## Sources
 
 - Defaults: [Instinct's design](../../archive/proposals/state-tree.md), section 7 and its notes on other games; Heddle's [touch guards](../../../suite/heddle/docs/actions-and-guards.md); Minecraft 1.21.1, Create 6.0.10 and Gravestone Mod 1.0.40 source.
-- Rescued verbatim from [mobs.md](../../archive/pilot-v1-world/mobs.md) (`## Guardians`, author answers 171A, 172, 173A, 180 on 2026-12-17).
+- The invariants: a summary of what the author wrote and answered on 2026-12-17 (171 A, 172, 173 A and 180). Their own words are in [mobs.md](../../archive/pilot-v1-world/mobs.md), under "Guardians".
