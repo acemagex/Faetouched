@@ -25,7 +25,7 @@ Direction for Faetouched's craft professions, reusable questline patterns, and c
 | [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand: its lean, the notch, the back cut, the wedges, and what breaks (issue 52) |
 | [Grades in Use](grades-in-use.md) | proposal | draft | What a grade does once an item has it: a vein's Cut first |
 | [Grades by Craft](grades-by-craft.md) | proposal | draft | What a grade does in use for the bow and arrow, blade, tool head and felled log; what the first machines may make |
-| [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
+| [Golems That Repeat a Stint](golems.md) | proposal | draft | A player's recorded stint repeated at one station: recording, luck, items, hearth, interruptions, questions (issue 54) |
 | [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, worked through for the first carving, the first blade and the first garden |
 
 Research behind them, no decisions: [what makes hand crafting satisfying, and when it turns tedious](../../../reference/research/2026-12-24-hand-crafting.md), with one proposed change for each craft.
