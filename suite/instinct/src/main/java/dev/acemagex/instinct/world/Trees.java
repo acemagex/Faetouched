@@ -105,7 +105,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     /** The files of trees, groups and guardians that the last load refused, though some may go on by what they said before. */
     private Set<ResourceLocation> refused = Set.of();
     /** By each file the data pack that it came from; as the last load read it. */
-    private volatile Map<ResourceLocation, String> packs = Map.of();
+    volatile Map<ResourceLocation, String> packs = Map.of();
 
     /** @param after run once a load has put its trees in place */
     public Trees(final Runnable after) {
@@ -279,7 +279,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
 
     /** Other files, and what was turned holds over them too, where it still can. */
     private void again(final Map<ResourceLocation, String> files, final Changes before) {
-        base = files;
+        base = new TreeMap<>(files); // whoever gave them may change theirs
         changes = Changes.NONE;
         Changes all = changes;
         for (final Map.Entry<Dial.Key, Changes.Change> e : before.all().entrySet()) {
