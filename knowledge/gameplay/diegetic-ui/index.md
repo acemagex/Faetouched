@@ -1,9 +1,9 @@
 ---
 title: Diegetic UI (Hands Instead of Menus)
-summary: "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts."
+summary: "Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library."
 kind: router
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 relates_to:
   - knowledge/ideas.md
   - knowledge/gameplay/magic.md
@@ -25,8 +25,7 @@ It holds for **all of our own systems**, and not for other mods.
 - 2026-12-22, on blocks near each other: "Workshop blocks near each other should have a way a player can move an output with one click to a near compatible workshop block. That will feel the best and keep player interaction true."
 - 2026-12-23, after trying the throwaway workshop: "I prefer the workshop words beside the part." and "The text should always render in front." Apart from two drawing bugs: "Everything else works."
 - 2026-12-24, on the garden's ring of choices: the author chose "In the world, in front", not flat on the screen.
-
-The author allowed a throwaway test on 2026-12-22. The real workshop is not built until they have read [the design](plain-words.md).
+- 2026-12-30: the author chose the staff workshop as the next thing to build, as [the design](staff-station.md) has it. The present station and its screen stay until they have played it.
 
 ## Pages
 

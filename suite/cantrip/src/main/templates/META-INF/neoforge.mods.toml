@@ -25,13 +25,21 @@ versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
-# The one suite mod Cantrip depends on (tools/suite.js check: only Heddle). 0.11 is the first that says what a player wears;
+# Of the suite, Cantrip depends on Heddle and Helve (tools/suite.js check). 0.11 is the first that says what a player wears;
 # 0.21 since Cantrip 0.5.1: keys in either spelling (Spelling, issue 40). 0.26 since 0.14: effect files with a spell's moments, and
 # a second colour, the wood's. 0.28 since 0.17: it plays a spell's effects made in Photon.
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
 versionRange="[0.31,)"
+ordering="AFTER"
+side="BOTH"
+
+# The workshop's blocks are worked by hand through it (from 0.19.0). 0.6 is the first that sends a thing to a block nearby and draws in front.
+[[dependencies.${mod_id}]]
+modId="helve"
+type="required"
+versionRange="[0.6,)"
 ordering="AFTER"
 side="BOTH"
 
