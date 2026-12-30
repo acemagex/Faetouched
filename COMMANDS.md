@@ -171,7 +171,7 @@ A staff set up and looked at by command, until the workstation.
 | `/cantrip test pens again\|clear` | Fills the pens anew, or empties them and gives your game mode back. Example: `/cantrip test pens clear` | op 2 |
 | `/cantrip test staff <1-2>` | In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons. Example: `/cantrip test staff 1` | op 2 |
 | `/cantrip test station` | In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag. | op 2 |
-| `/cantrip test workshop` | In the test world: two staff stands on the lane, a ready staff on each, the left one yours, and a cutting block with raw gems. | op 2 |
+| `/cantrip test workshop` | In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone to their left and a cutting block with raw gems and a reading stand to their right. | op 2 |
 | `/cantrip test row <name>` | Runs one of Cantrip's server test rows. | test switch: cantrip, op 2 |
 
 ## Make a stave pattern

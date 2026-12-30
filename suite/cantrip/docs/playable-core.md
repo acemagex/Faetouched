@@ -18,7 +18,7 @@ The playable core (`0.4.0`–`0.5.0`) bridges the pure rules engine to Minecraft
 
 Packs register their own item IDs using Cantrip's public item classes (`api.item.StaffItem`, `CutGemItem`, `SpellbookItem`):
 
-- **One active staff:** A player may be attuned to only one staff UUID at a time (stored in `cantrip:caster` `PlayerData`). Unattuned staves are inert (`"Not attuned"` tooltip). Attunement switches **only at a workstation** (or via operator command in testing).
+- **One active staff:** A player may be attuned to only one staff UUID at a time (stored in `cantrip:caster` `PlayerData`). Unattuned staves are inert (`"Not attuned"` tooltip). Attunement switches **only at a workstation or an attuning stone** (or via operator command in testing).
 - **Unique spells per staff:** A spell can occupy at most one of a staff's four faces (a workstation and a staff stand refuse duplicates; command-built duplicates cast only the first). The same glyph may occupy multiple faces.
 - **Losing a staff:** Known cuts remain on the player; the lost staff's gems, glyphs, enchantment, and spent charge book are lost with it.
 - **Melee stab:** `StaffItem` carries attack damage (compatible with melee-combat mods' one-handed wand presets; avoid `battlestaff` in pack item IDs so two-handed presets do not block the off hand).
@@ -107,6 +107,6 @@ The author, 2026-12-29: "Tiny spells don't work on large enemies, period." The s
   - **Two-staff side-by-side live preview** computed server-side (`cantrip:preview` pushed on every change, excluding temporary caster statuses).
   - **Glyph compatibility list:** Shows every gem type a glyph supports, total matching cuts (`"3 of 5"`), full pair details for known cuts, and unnamed count placeholders for unlearned cuts.
   - **Non-blocking warnings:** Sleeping glyph on a face, frame/wood bonus reaching `0` faces, and unpaired worn curios.
-- **Codex & Spellbook:** Lists learned cuts grouped by gem type with compatible glyphs and pair effects (auto-generated from pair files if no custom prose is provided). Opens from the workstation or reading-only `SpellbookItem`.
+- **Codex & Spellbook:** Lists learned cuts grouped by gem type with compatible glyphs and pair effects (auto-generated from pair files if no custom prose is provided). Opens from the workstation or reading-only `SpellbookItem`. The spellbook has a second page, **What you wear:** each effect that a worn curio belongs to, whether it is whole or which half is missing, and the pack's line for each curio (`Words.curio`). The client works it out from the parts it was sent (`CurioParts.worn`), so nothing is asked of the server.
 - **Worn curios:** Read via `HeddleApi.worn()` and invalidated via `WornChangeEvent` (Curios slots only, never armour; no-op if Curios is absent). Tooltips name the curio's named effect and matching worn partner curios.
 - **HUD:** Cantrip GUI layer beside the hotbar (position/scale in `cantrip-client.toml`) showing 4 faces, charges, cooldown sweeps, selected outline, dimmed inactive glyphs, recovery bar, and dropped-action flicker. Channel progress renders on Heddle's HUD row above the crosshair.

@@ -736,6 +736,16 @@
    "palette": "cantrip_staff"
   },
   {
+   "id": "faetouched:block/cantrip_attuning_stone",
+   "template": "block",
+   "palette": "cantrip_staff"
+  },
+  {
+   "id": "faetouched:block/cantrip_reading_stand",
+   "template": "block",
+   "palette": "cantrip_staff"
+  },
+  {
    "id": "faetouched:item/cantrip_raw_j1",
    "template": "raw",
    "palette": "cantrip_j1"

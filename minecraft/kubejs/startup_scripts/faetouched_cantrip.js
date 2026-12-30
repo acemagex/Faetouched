@@ -18,10 +18,14 @@ if (CantripStaff != null) {
 // Before 0.19.0 no workshop: each of its blocks by its name here and the name of its class.
 var CantripWorkshop = {}
 if (CantripStation != null) {
-  ;[['faetouched:cantrip_staff_stand', 'StaffStandBlock'], ['faetouched:cantrip_cutting_block', 'CuttingBlock']].forEach(function (b) {
+  ;[['faetouched:cantrip_staff_stand', 'StaffStandBlock'], ['faetouched:cantrip_cutting_block', 'CuttingBlock'], ['faetouched:cantrip_attuning_stone', 'AttuningBlock'], ['faetouched:cantrip_reading_stand', 'ReadingBlock']].forEach(function (b) {
     try { CantripWorkshop[b[0]] = Java.loadClass('dev.acemagex.cantrip.api.block.' + b[1]) } catch (err) { /* an older Cantrip */ }
   })
 }
+// The old station goes only when the author has played the workshop and says so (staff-station.md, "Changing Over"). Switched on, its name
+// is one more name of the staff stand: a station in a world or a chest is a stand then, with all that lay in it. It can't be taken back.
+var OLD_STATION_GOES = false
+var cantripStationGone = false                                // set as the blocks are registered, which is before the items are
 if (CantripStaff != null) {
   StartupEvents.registry('item', function (event) {
     var Properties = Java.loadClass('net.minecraft.world.item.Item$Properties')
@@ -48,7 +52,7 @@ if (CantripStaff != null) {
     var BlockItem = Java.loadClass('net.minecraft.world.item.BlockItem')
     var Registries = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries')
     var Location = Java.loadClass('net.minecraft.resources.ResourceLocation')
-    event.createCustom('faetouched:cantrip_workstation', function () { return new BlockItem(Registries.BLOCK.get(Location.parse('faetouched:cantrip_workstation')), new Properties()) })
+    if (!cantripStationGone) event.createCustom('faetouched:cantrip_workstation', function () { return new BlockItem(Registries.BLOCK.get(Location.parse('faetouched:cantrip_workstation')), new Properties()) })
     Object.keys(CantripWorkshop).forEach(function (id) {
       event.createCustom(id, function () { return new BlockItem(Registries.BLOCK.get(Location.parse(id)), new Properties()) })
     })
@@ -65,7 +69,16 @@ if (CantripStaff != null) {
     StartupEvents.registry('block', function (event) {
       var BlockProperties = Java.loadClass('net.minecraft.world.level.block.state.BlockBehaviour$Properties')
       var SoundType = Java.loadClass('net.minecraft.world.level.block.SoundType')
-      event.createCustom('faetouched:cantrip_workstation', function () { return new CantripStation(BlockProperties.of().strength(2.5).sound(SoundType.WOOD)) })
+      if (OLD_STATION_GOES) {
+        var Location = Java.loadClass('net.minecraft.resources.ResourceLocation')
+        try {
+          CantripWorkshop['faetouched:cantrip_staff_stand'].takesOver(Location.parse('faetouched:cantrip_workstation'), Location.parse('faetouched:cantrip_staff_stand'))
+          cantripStationGone = true
+        } catch (err) {                                       // before Cantrip 0.25.0 what lies in a station would be lost
+          console.warn('The old staff station stays: this Cantrip has no stand that can take its place. ' + err)
+        }
+      }
+      if (!cantripStationGone) event.createCustom('faetouched:cantrip_workstation', function () { return new CantripStation(BlockProperties.of().strength(2.5).sound(SoundType.WOOD)) })
       Object.keys(CantripWorkshop).forEach(function (id) {
         event.createCustom(id, function () { return new CantripWorkshop[id](BlockProperties.of().strength(2.5).sound(SoundType.WOOD).noOcclusion()) })
       })

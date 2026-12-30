@@ -11,6 +11,7 @@ import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.engine.ResolvedSpell;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.StaffData;
+import dev.acemagex.cantrip.station.StationEntity;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.cantrip.workshop.Sight;
 import dev.acemagex.cantrip.workshop.StandEntity;
@@ -24,20 +25,25 @@ import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.HelveApi;
+import dev.acemagex.helve.api.Page;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Use;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -50,6 +56,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -80,6 +88,8 @@ public final class StandRows {
         rows.put("stand-closed", StandRows::closed);
         rows.put("stand-numbers", StandRows::numbers);
         rows.put("stand-compared", StandRows::compared);
+        rows.put("stand-page", StandRows::page);
+        rows.put("stand-old-station", StandRows::station);
     }
 
     // ---- hands on a stand ----------------------------------------------------------------------------------------------------
@@ -226,14 +236,19 @@ public final class StandRows {
         });
     }
 
+    /** A staff of these faces, the gem on its first from a mod that is gone. */
+    static ItemStack lost(final Row r, final String... faces) {
+        final CompoundTag tag = (CompoundTag) staff(data(faces)).save(r.level.registryAccess());
+        tag.getCompound("components").getCompound("cantrip:staff").getList("faces", 10).getCompound(0).getCompound("gem").putString("id", "gone:gem");
+        return ItemStack.parse(r.level.registryAccess(), tag).orElseThrow();
+    }
+
     private static void strange(final Row r) {
         final ServerPlayer p = r.player("standstrange").player;
         final BlockPos[] pos = new BlockPos[1];
         r.then(5, () -> pos[0] = place(r, 0, 2)).then(5, () -> {
             final StandEntity stand = at(r, pos[0]);
-            final CompoundTag tag = (CompoundTag) staff(data("s1")).save(r.level.registryAccess());
-            tag.getCompound("components").getCompound("cantrip:staff").getList("faces", 10).getCompound(0).getCompound("gem").putString("id", "gone:gem");
-            final ItemStack lost = ItemStack.parse(r.level.registryAccess(), tag).orElseThrow();
+            final ItemStack lost = lost(r, "s1");
             r.check(on(lost).faces().get(0).gem().unreadable(), "the gem is read after all");
             hold(p, lost);
             click(r, p, pos[0]);
@@ -310,6 +325,69 @@ public final class StandRows {
             click(r, machine, at);
             r.check(bare.staff().isEmpty(), "a machine sets a staff on a stand");
             hold(machine, ItemStack.EMPTY);
+        });
+    }
+
+    /** A workstation with this in it, saved by a pack that has given its name to the stand since, and read again as a chunk reads it. */
+    private static BlockPos taken(final Row r, final ItemStack bench, final ItemStack compare) {
+        final BlockPos at = r.floor.offset(0, 1, 2);
+        final StationEntity was = new StationEntity(at, BuiltInRegistries.BLOCK.get(Cantrip.id("test_workstation")).defaultBlockState());
+        was.stacks().setItem(StationEntity.BENCH, bench);
+        was.stacks().setItem(StationEntity.COMPARE, compare);
+        was.stacks().setItem(StationEntity.RAW, StationRows.raw(3));
+        final CompoundTag name = new CompoundTag();
+        name.putString("Name", Cantrip.id("test_old_station").toString());
+        final BlockState state = BlockState.CODEC.parse(NbtOps.INSTANCE, name).getOrThrow();
+        r.level.setBlockAndUpdate(at, state);
+        r.level.setBlockEntity(Objects.requireNonNull(BlockEntity.loadStatic(at, state, was.saveWithFullMetadata(r.level.registryAccess()), r.level.registryAccess()), "what lay in the workstation is lost"));
+        return at;
+    }
+
+    private static int things(final List<ItemEntity> ground) {
+        return ground.stream().mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    /** A pack that gives its workstation up loses nothing that lay in one, and nobody gets it twice. */
+    private static void station(final Row r) {
+        final ServerPlayer p = r.player("standstation").player;
+        final BlockPos[] pos = new BlockPos[1];
+        r.then(5, () -> pos[0] = taken(r, staff(data("s1")), staff(data("s2")))).then(5, () -> {
+            final BlockPos at = pos[0];
+            final StandEntity stand = at(r, at);
+            r.equal(Optional.of(slice("s1")), spell(stand.staff(), 0), "the staff from the bench");
+            r.equal(List.of(1, 3), stand.remains().stream().map(ItemStack::getCount).toList(), "what lies at its foot");
+            r.equal(Optional.of(slice("s2")), spell(stand.remains().getFirst(), 0), "the other staff");
+            r.check(ItemStack.matches(StationRows.raw(3), stand.remains().getLast()), "the raw gems are not as they were");
+            final StandEntity other = new StandEntity(at, r.level.getBlockState(at));
+            other.loadWithComponents(stand.saveWithoutMetadata(r.level.registryAccess()), r.level.registryAccess());
+            r.check(ItemStack.matches(stand.staff(), other.staff()) && ItemStack.listMatches(stand.remains(), other.remains()), "it is not the same, saved and read as a stand");
+            guarded = at;
+            try {
+                r.check(!press(stand, p, "remains").yes(), "it can be taken where somebody guards the land");
+            } finally {
+                guarded = null;
+            }
+            hold(p, ItemStack.EMPTY);
+            click(r, p, at);
+            r.equal(List.of(1L, 3), List.of(staves(p), p.getInventory().countItem(Items.AMETHYST_SHARD)), "staves and raw gems of who clicked first");
+            r.check(stand.remains().isEmpty() && !stand.staff().isEmpty(), "its foot is not bare, or its staff went too");
+            click(r, p, at);
+            r.check(!press(stand, p, "remains").yes(), "what was taken can be taken again");
+            r.equal(List.of(1L, 3), List.of(staves(p), p.getInventory().countItem(Items.AMETHYST_SHARD)), "staves and raw gems after a second click");
+            r.level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+            r.equal(1, things(fallen(r, at)), "things on the ground when it is broken");
+            fallen(r, at).forEach(net.minecraft.world.entity.Entity::discard);
+
+            final CompoundTag item = new CompoundTag();
+            item.putString("id", Cantrip.id("test_old_station").toString());
+            item.putInt("count", 1);
+            r.equal(BuiltInRegistries.ITEM.get(Cantrip.id("test_staff_stand")), ItemStack.parse(r.level.registryAccess(), item).orElseThrow().getItem(), "a workstation in a chest");
+            pos[0] = taken(r, ItemStack.EMPTY, staff(data("s2")));
+        }).then(5, () -> {
+            r.equal(Optional.of(slice("s2")), spell(at(r, pos[0]).staff(), 0), "with nothing on the bench, the other staff");
+            r.level.setBlockAndUpdate(pos[0], Blocks.AIR.defaultBlockState());
+            r.equal(4, things(fallen(r, pos[0])), "things on the ground when one is broken that nobody clicked");
+            fallen(r, pos[0]).forEach(net.minecraft.world.entity.Entity::discard);
         });
     }
 
@@ -398,6 +476,45 @@ public final class StandRows {
                 }
             }
         });
+    }
+
+    /** A part's page as its reader has it: the title, the heads and each row, the cells with " = " between them. */
+    private static List<String> paged(final StandEntity stand, final ServerPlayer p, final String part) {
+        final Page page = stand.hands().page(p, part);
+        return Stream.concat(Stream.of(List.of(page.title()), page.heads()), page.rows().stream()).map(l -> l.stream().map(StandRows::say).collect(Collectors.joining(" = "))).toList();
+    }
+
+    private static void page(final Row r) {
+        final ServerPlayer p = r.player("standpage").player;
+        final StaffData one = data("s1+l1", "s2", "+l4").withFrame(Optional.of(slice("f1"))).withWood(Optional.of(slice("w1"))).withEnchantment(Optional.of(slice("n1")));
+        final BlockPos[] pos = new BlockPos[1];
+        final List<String> shown = new ArrayList<>();
+        r.then(5, () -> pos[0] = place(r, 0, 2)).then(5, () -> {
+            final StandEntity stand = at(r, pos[0]);
+            StationRows.know(p, "s1");
+            r.check(stand.hands().page(p, "shaft").isEmpty(), "an empty stand has a page");
+            hold(p, staff(one));
+            click(r, p, pos[0]);
+            for (final String part : List.of("shaft", "head", "grip", "face_3")) r.check(!stand.hands().page(p, part).isEmpty(), "there is no page of its " + part);
+            r.check(stand.hands().page(p, "turn").isEmpty(), "the ring has a page");
+            shown.addAll(paged(stand, p, "face_0"));
+
+            final String list = String.join(" / ", paged(stand, p, "face_2"));
+            r.check(list.contains("spell.cantrip_test.s1"), "a cut they know is not in the glyph's list: " + list);
+            r.check(list.contains("cantrip.codex.unknown("), "the cuts they don't know are not counted: " + list);
+            for (final String s : List.of("s2", "s3", "s4", "s6")) r.check(!list.contains("spell.cantrip_test." + s), "a cut they don't know is named: " + s + " in " + list);
+
+            hold(p, gem("s3"));
+            r.check(paged(stand, p, "face_2").get(1).contains("cantrip.workshop.with_gem(" + say(dev.acemagex.cantrip.station.Words.name("spell", slice("s3"))) + ")"), "the gem in the hand has no column: " + paged(stand, p, "face_2"));
+            hold(p, staff(data("s4+l6")));
+            r.check(paged(stand, p, "face_0").get(1).contains("cantrip.workshop.the_hand"), "the staff in the hand has no column: " + paged(stand, p, "face_0"));
+            hold(p, ItemStack.EMPTY);
+            press(stand, p, "shaft");
+            give(r, p, one);
+        }).then(2, () -> Cantrip.worlds().at(r.level).battle().resolve(p.getUUID(), 0).orElseThrow().stats().forEach((stat, n) -> {
+            final String row = say(dev.acemagex.cantrip.station.Words.stat(stat)) + " = " + (n.signum() == 0 ? "0" : n.stripTrailingZeros().toPlainString());
+            r.check(shown.contains(row), "the page has not the cast's " + row + ": " + shown);
+        }));
     }
 
     private static void compared(final Row r) {

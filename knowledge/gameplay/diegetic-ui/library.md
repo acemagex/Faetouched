@@ -25,11 +25,9 @@ The smallest set of parts that lets a system be worked by hand. The mod is **Hel
 | **Socket** | A place for one item: set, take or swap by hand, with a ghost of what is held. The owner says what fits and why not | Heddle props and picks |
 | **Control** | Press, hold with a filling bar, or turn by steps | Heddle picks and meters |
 | **Look closer** | Zoom on a key, with a slower mouse | Stint's pattern editor already has it |
-| **Page** | A solid sheet with text, shown while looking closer | **New in Heddle: text in a scene** |
+| **Page** | A solid sheet with text beside the part, shown while looking closer ([as built](../../../suite/helve/docs/looking-closer.md)) | Heddle's text in a scene, drawn in front of the world |
 | **Fan** | A ring of up to nine choices around a point, for one player ([as built](../../../suite/helve/docs/fans.md)) | Heddle props and picks |
 | **Send** | One click moves a finished thing to a block nearby that accepts it | Two sockets, and a search for blocks nearby |
-
-**What Heddle lacks for this:** text in a scene, for pages and for labels on choices.
 
 **What Helve does itself, because Heddle's picks don't:**
 
@@ -62,7 +60,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 | Staff stand | yes | yes | yes | yes | yes | | accepts |
 | Cutting block | yes | yes | yes | | | yes | gives |
 | Attuning stone | yes | | yes | | | | |
-| Reading stand | yes | | yes | yes | yes | yes | |
+| Reading stand | yes | | yes | yes | yes | | |
 | Garden: begin | yes | yes | yes | | | | |
 | Garden: seeds, tool purchases | yes | | | | | yes | |
 | Hearth hosts, such as the 16-place frame | yes | yes | yes | | | | later |

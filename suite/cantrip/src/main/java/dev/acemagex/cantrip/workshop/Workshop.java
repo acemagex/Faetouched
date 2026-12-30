@@ -1,7 +1,9 @@
 package dev.acemagex.cantrip.workshop;
 
 import dev.acemagex.cantrip.Cantrip;
+import dev.acemagex.cantrip.api.block.AttuningBlock;
 import dev.acemagex.cantrip.api.block.CuttingBlock;
+import dev.acemagex.cantrip.api.block.ReadingBlock;
 import dev.acemagex.cantrip.api.block.StaffStandBlock;
 import dev.acemagex.cantrip.api.block.WorkshopBlock;
 import dev.acemagex.cantrip.api.block.WorkshopHooks;
@@ -35,6 +37,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /** The staff workshop: blocks worked by hand in the world, one for each job. What a pack's {@link WorkshopBlock}s do. */
 public final class Workshop {
@@ -50,6 +53,12 @@ public final class Workshop {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CuttingEntity>> CUTTING = ENTITIES.register("cutting_block", () -> BlockEntityType.Builder.of(CuttingEntity::new).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AttuningEntity>> ATTUNING = ENTITIES.register("attuning_stone", () -> BlockEntityType.Builder.of(AttuningEntity::new).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReadingEntity>> READING = ENTITIES.register("reading_stand", () -> BlockEntityType.Builder.of(ReadingEntity::new).build(null));
+
     private static final DeferredRegister.Blocks TEST_BLOCKS = DeferredRegister.createBlocks(Cantrip.MOD_ID);
     private static final DeferredRegister.Items TEST_ITEMS = DeferredRegister.createItems(Cantrip.MOD_ID);
 
@@ -58,6 +67,9 @@ public final class Workshop {
         if (Cantrip.TEST) {
             test("test_staff_stand", StaffStandBlock::new);
             test("test_cutting_block", CuttingBlock::new);
+            test("test_attuning_stone", AttuningBlock::new);
+            test("test_reading_stand", ReadingBlock::new);
+            modBus.addListener(RegisterEvent.class, e -> { if (e.getRegistryKey().equals(Registries.BLOCK)) StaffStandBlock.takesOver(Cantrip.id("test_old_station"), Cantrip.id("test_staff_stand")); });
             TEST_BLOCKS.register(modBus);
             TEST_ITEMS.register(modBus);
         }
@@ -84,6 +96,8 @@ public final class Workshop {
     private static void blocks(final BlockEntityTypeAddBlocksEvent e) {
         join(e, STAND.get(), StaffStandBlock.class);
         join(e, CUTTING.get(), CuttingBlock.class);
+        join(e, ATTUNING.get(), AttuningBlock.class);
+        join(e, READING.get(), ReadingBlock.class);
     }
 
     private static void join(final BlockEntityTypeAddBlocksEvent e, final BlockEntityType<?> type, final Class<? extends WorkshopBlock> of) {
@@ -101,7 +115,9 @@ public final class Workshop {
     private static final class Hooks implements WorkshopHooks {
         @Override
         public BlockEntity entity(final WorkshopBlock block, final BlockPos pos, final BlockState state) {
-            return block instanceof CuttingBlock ? new CuttingEntity(pos, state) : new StandEntity(pos, state);
+            if (block instanceof CuttingBlock) return new CuttingEntity(pos, state);
+            if (block instanceof ReadingBlock) return new ReadingEntity(pos, state);
+            return block instanceof AttuningBlock ? new AttuningEntity(pos, state) : new StandEntity(pos, state);
         }
 
         /** A stint's place is the stint's; any other click stays with the block, or the staff in the hand would cast. A machine's hand does nothing here, as at the parts. */

@@ -35,11 +35,11 @@ versionRange="[0.31,)"
 ordering="AFTER"
 side="BOTH"
 
-# The workshop's blocks are worked by hand through it (from 0.19.0). 0.6 is the first that sends a thing to a block nearby and draws in front.
+# The workshop's blocks are worked by hand through it (from 0.19.0). 0.7 is the first that shows a page of a part to who looks closer.
 [[dependencies.${mod_id}]]
 modId="helve"
 type="required"
-versionRange="[0.6,)"
+versionRange="[0.7,)"
 ordering="AFTER"
 side="BOTH"
 

@@ -228,7 +228,7 @@
         { "cmd": "/cantrip test pens again|clear", "does": "Fills the pens anew, or empties them and gives your game mode back.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test pens clear" },
         { "cmd": "/cantrip test staff <1-2>", "does": "In the test world: a ready staff in your hand, yours and full; the second has other glyphs and the summons.", "side": "server", "op": 2, "use": "check", "example": "/cantrip test staff 1" },
         { "cmd": "/cantrip test station", "does": "In the test world: a workstation on the lane with both ready staves in it, and raw gems, test curios and the spellbook in your bag.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/cantrip test workshop", "does": "In the test world: two staff stands on the lane, a ready staff on each, the left one yours, and a cutting block with raw gems.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/cantrip test workshop", "does": "In the test world: two staff stands on the lane, a ready staff on each, the left one yours, with an attuning stone to their left and a cutting block with raw gems and a reading stand to their right.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/cantrip test row <name>", "does": "Runs one of Cantrip's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "cantrip" }
       ]
     },

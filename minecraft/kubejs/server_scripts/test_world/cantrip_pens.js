@@ -6,7 +6,7 @@
 //   /cantrip test station       a workstation on the lane with both ready staves in it, raw gems, the curios and the spellbook for you,
 //                               and every cut known but S6 (B-220)
 //   /cantrip test workshop      two staff stands on the lane with a ready staff on each, the first one yours (0.19.0), and a cutting block
-//                               with raw gems beside them (0.20.0)
+//                               with raw gems (0.20.0), an attuning stone (0.21.0) and a reading stand (0.24.0) beside them
 // Only in a world made as "Faetouched Test"; elsewhere each says so and does nothing.
 //
 // The pens stand in a row along x, 9 by 9 inside, walls of solid stone 3 high, a block of space between two. The lane runs
@@ -205,6 +205,7 @@ function cpStaff(ctx, which) {
 function cpStation(ctx) {
   var player = cpPlayer(ctx)
   if (player == null) return 0
+  if (!Item.exists('faetouched:cantrip_workstation')) { cpTell(player, 'The old station is gone. /cantrip test workshop sets up the workshop.'); return 0 }
   var server = ctx.source.getServer()
   var name = String(player.getGameProfile().getName())
   var wait = 0                                              // where the pens come up first, all of it waits until you stand there
@@ -264,6 +265,8 @@ function cpWorkshop(ctx) {
   var xs = [CP_X + 12, CP_X + 8]
   xs.forEach(function (x) { twCmd(server, CP_LAB, 'setblock ' + x + ' ' + y + ' ' + z + ' faetouched:cantrip_staff_stand[facing=south]') })
   var cuts = Item.exists('faetouched:cantrip_cutting_block')
+  if (Item.exists('faetouched:cantrip_attuning_stone')) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 5) + ' ' + y + ' ' + z + ' faetouched:cantrip_attuning_stone[facing=south]')
+  if (Item.exists('faetouched:cantrip_reading_stand')) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 15) + ' ' + y + ' ' + z + ' faetouched:cantrip_reading_stand[facing=south]')
   if (cuts) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 10) + ' ' + y + ' ' + z + ' faetouched:cantrip_cutting_block[facing=south]')
   var made = 0
   xs.forEach(function (x, i) {
