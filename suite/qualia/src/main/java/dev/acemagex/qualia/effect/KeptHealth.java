@@ -10,7 +10,7 @@ import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 
 /**
  * {@code qualia:health}, on an entity that carries one of Qualia's maximum-health modifiers: its real health kept aside
- * across a load (suite/qualia/docs/effects.md, "Health"). Every modifier is transient, so during a load the game clamps
+ * across a load (suite/qualia/docs/effects-attributes.md, "Health"). Every modifier is transient, so during a load the game clamps
  * the saved health to the maximum without Qualia's modifier; this attachment holds the saved health as a pending value
  * until the join step has put the modifiers back and then the health. Saved with the entity, not synced, not copied on
  * death (NeoForge copies it on a clone that is not a death, which brings a player's health out of the End).

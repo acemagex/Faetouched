@@ -5,7 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const T = require('./task.js');
@@ -17,7 +17,7 @@ const test = (name, fn) => {
   passed++;
 };
 
-const scratch = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'task-test-')));
+const scratch = fs.realpathSync.native(tempDir('task-test-'));
 const repo = path.join(scratch, 'repo');
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|GIT_)/.test(k)));
 const run = (cmd, args, cwd) => {

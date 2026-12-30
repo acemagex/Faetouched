@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /**
- * One effect file ({@code data/<namespace>/qualia/effect/<path>.json}, suite/qualia/docs/effects.md): what one quale
+ * One effect file ({@code data/<namespace>/qualia/effect/<path>.json}, suite/qualia/docs/effects-attributes.md): what one quale
  * does to the entities or the items that carry it. Read by {@link EffectReader}; immutable.
  *
  * @param id the file's ID (its namespace and path), which every modifier id it makes starts from

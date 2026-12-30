@@ -1,9 +1,9 @@
 ---
 title: "Qualia (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/."
+summary: "Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 covers:
   - suite/qualia/gradle.properties
   - suite/qualia/docs/index.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Qualia (Pack Integration)
 
-Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.2`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
+Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.3`, network version `"5"`) attaches pack-defined properties (**qualia**) to items, fluids, gases, and entities, with carry/breeding/spawn/effect/look engines, recipe grade demands, and unified tooltip/Jade/EMI display.
 
 > **Canonical standalone technical docs:** [suite/qualia/docs/index.md](../../../suite/qualia/docs/index.md) ([README](../../../suite/qualia/README.md)).
 > **Historical Phase 0 contract & build diary:** [archive/apis/suite-qualia-legacy.md](../../archive/apis/suite-qualia-legacy.md) and [archive/suite-v1-mods/qualia.md](../../archive/suite-v1-mods/qualia.md).
@@ -39,4 +39,4 @@ Qualia (`qualia`, package `dev.acemagex.qualia`, version `0.11.2`, network versi
   - Create sequenced assembly checks graded ingredients on its first step only; EMI lists JEI-borrowed Create mixing recipes under `jei:/<ns>/<path>` IDs.
 - **AttributeSetter tooltip fix:** Resolved in [Faetouched Fixes](../../../fixes/docs/runtime-and-ui.md) (`attributesetter_apothic_id`) so NeoForge/Apothic merged gold attack-damage lines display cleanly alongside Qualia item bonuses.
 - **Installed client visual stack:** Verified under Tooltip Overhaul, Jade `15.10.6`, EMI (`show-recipe-decorators` shipped enabled in `config/emi.css`), EntityJS (read-only client `Qualia` + `Qualia.recoloured`), and Complementary Reimagined shaders.
-- **Pre-release test data cleanup:** Test-world files (every `h<number>_*` file under `minecraft/kubejs/` and `mbd2/machines/`, among them recipes, loot tables, tags, models and textures; `startup_scripts/suite_test.js`; and test-world scripts — catalogued in [archived Qualia testing log](../../archive/suite-v1-testing/qualia/testing.md)) must be stripped before public pack release.
+- **Pre-release test data cleanup:** Before a public release, strip every `h<number>_*` and `showcase_*` file under `minecraft/kubejs/` and `mbd2/machines/`, the three model overrides in `assets/minecraft/models/item/` (`iron_ingot`, `gold_ingot`, `iron_sword`), both `test_world/` script folders and `startup_scripts/suite_test.js`, then their lines in `tools/headless-test.json` and `reference/dumps/extra-ids.txt`. **Search for the prefixes: no list is complete.**

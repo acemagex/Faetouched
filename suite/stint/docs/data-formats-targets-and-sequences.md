@@ -3,7 +3,7 @@ title: "Stint Data Formats: Targets & Sequences"
 summary: "Schema-validated JSON formats for Stint target files, held-zone rules, hard limits, and sequence files."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/stint/schemas/target.schema.json
   - suite/stint/schemas/sequence.schema.json
@@ -89,11 +89,7 @@ What happens when (from Heddle 0.10.0's zone watch and the installed Create, rea
 - **A mob's cell and the one below it are named MOB** for the tick of its griefing check and the next. Mobs that pick up loot (villagers, zombies, piglins) and snow golems make that check every tick. So any change there counts as a mob's, and a named cause counts even for properties alone: a crop growing, farmland's moisture dropping, or gas or snow arriving under such a mob fails the plot.
 - **A change undone before Heddle's sweep reaches it** is not seen.
 
-**No other mod can name its own cause yet.** `DisturbanceCause` is a closed enum, and Heddle's own note of a cause is private. Another mod can post the NeoForge events Heddle listens to, but that only names one of the six causes. A gas mod reporting "gas" would need Heddle to add:
-- a public way to note a cause (`ZoneWatches.noteCause(level, pos, cause)`, say);
-- an open cause key beside the six.
-
-Stint would then count that cause as named.
+**A mod may name its own cause** ([`noteCause`](../../heddle/docs/zone-watches-and-input.md), Heddle 0.11.0). Stint counts it as named, so it fails the zone from the air too; the player reads "unknown", since Stint has no text for it. No mod does it today.
 
 ## When a session ends
 
@@ -124,7 +120,7 @@ A **session** (one player working one record, `stint:session`) ends when its pla
 | `ended_by` (0.8.0) | The ID of the next required step: an act on that step while this one is open ends this one with what it has, and goes on to that step. The first such act only warns; a second within 60 ticks means it (0.13.0: one is enough when this step has all it asks for and only waits, as a chisel's line cut whole and still spreading). Nothing ends if that step would not begin or would refuse the act. A step ended this way that does not pass counts as missed, whatever its `on_fail` |
 | `settings` | The step type's own settings: what they may hold is on the step type's page |
 
-The sequence's own keys: `steps` (1 to 32, the last required), `harvest` (default true: the kind's harvest takes the target when the stint completes; a zone's sequence usually says false; since 0.23.0 the yield of a sequence that says false may take the target itself, for the player paid), `yield` (Heddle outcomes run on the harvest's drops, each with an optional `score`, step IDs to weights, whose weighted mean is the outcome's context score; a step with no score counts 0), `hand_off` (the target file every target the harvest hands off is recorded under) and, since 0.7.0, `remains` (what a stint that ends failed leaves: [below](#remains-what-a-failed-stint-leaves-070)), and, since 0.8.0, `clock` ([below](#clock-a-clock-over-several-steps-080)), and, since 0.11.0, `finish` ([below](#finish-how-the-harvest-goes-0110)), and, since 0.14.0, `results` ([what a craft gives](data-formats-crafts.md#results)). A 0.6.0 Stint refuses a file that uses `remains` or the two new step types, as an older reader refuses newer data; every older file loads unchanged.
+The sequence's own keys: `steps` (1 to 32, the last required), `harvest` (default true: the kind's harvest takes the target when the stint completes; a zone's sequence usually says false; since 0.23.0 the yield of a sequence that says false may take the target itself, for the player paid), `yield` (Heddle outcomes run on the harvest's drops, each with an optional `score`, step IDs to weights, whose weighted mean is the outcome's context score; a step with no score counts 0), `hand_off` (the target file every target the harvest hands off is recorded under) and, since 0.7.0, `remains` (what a stint that ends failed leaves: [its page](data-formats-carving-and-patterns.md#remains-what-a-failed-stint-leaves-070)), and, since 0.8.0, `clock` ([its page](data-formats-veins-order.md#clock-a-clock-over-several-steps-080)), and, since 0.11.0, `finish` ([its page](data-formats-veins-order.md#finish-how-the-harvest-goes-0110)), and, since 0.14.0, `results` ([what a craft gives](data-formats-crafts.md#results)). A 0.6.0 Stint refuses a file that uses `remains` or the two new step types, as an older reader refuses newer data; every older file loads unchanged.
 
 A live stint is a sequence whose last step is a live session (made real in 0.9.0; before it a stub that only failed its stint at its deadline). What it plays is a **live mechanic**, Java a system mod registers (`LiveMechanic`, in Stint's api); the data names it and tunes it:
 

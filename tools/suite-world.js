@@ -51,7 +51,7 @@
 // A mod with no marks is read for nothing more and fails nothing.
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { GAVE_UP } = require('./headless-slots.js');
@@ -633,13 +633,13 @@ function runFaults(opts, deps, folders) {
     // target: { commands } (a console run on a bare server) or { test } (a test-world run on the pack's server, the
     // pack's suite jars swapped for the copy's: every suite mod the pack holds, and this mod with what it requires).
     // change(dir) edits the copy before its build (a fault) and returns what puts it back, or nothing (the clean rows).
-    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-'));
+    const base = tempDir('suite-world-');
     folders.push(base);
     const dir = path.join(base, 'suite');
     deps.copySuite(suiteDir, dir);
     const run = (target, label, change) => {
       console.log(`world-faults: ${label}`);
-      const collect = target.test ? fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-results-')) : null;
+      const collect = target.test ? tempDir('suite-world-results-') : null;
       let undo = null;
       try {
         if (change) undo = change(dir);

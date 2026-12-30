@@ -3,7 +3,7 @@ title: Systems Suite Roadmap
 summary: Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.
 kind: router
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/README.md
   - tools/suite.js
@@ -21,7 +21,7 @@ Pack-level roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, 
 | Mod (`id`, ver) | Role | Standalone Docs | Pack Integration Bridge |
 |---|---|---|---|
 | **Heddle** (`heddle`, `0.30.0`) | Shared library: rules, activities, scenes, picking, effects, `Medium`, `Worn`, `CellGrid` | [suite/heddle/docs](../../../suite/heddle/docs/index.md) | [suite-heddle.md](../../technical/suite-bridges/suite-heddle.md) |
-| **Qualia** (`qualia`, `0.11.2`) | Graded item/fluid/gas/entity traits, carry/combine rules, looks, EMI/Jade | [suite/qualia/docs](../../../suite/qualia/docs/index.md) | [suite-qualia.md](../../technical/suite-bridges/suite-qualia.md) |
+| **Qualia** (`qualia`, `0.11.3`) | Graded item/fluid/gas/entity traits, carry/combine rules, looks, EMI/Jade | [suite/qualia/docs](../../../suite/qualia/docs/index.md) | [suite-qualia.md](../../technical/suite-bridges/suite-qualia.md) |
 | **Knack** (`knack`, `0.4.4`) | Skill-based tool abilities (`Momentum`, `Surge`; `Tempo` archived) | [suite/knack/docs](../../../suite/knack/docs/index.md) | [suite-knack.md](../../technical/suite-bridges/suite-knack.md) |
 | **Stint** (`stint`, `0.24.0`) | Shared library: resumable scored sequences, veins, carving, tracing, live sessions | [suite/stint/docs](../../../suite/stint/docs/index.md) | [suite-stint.md](../../technical/suite-bridges/suite-stint.md) |
 | **Cantrip** (`cantrip`, `0.17.0`) | Real-time four-face carved-staff magic, 8 elements, enemy resistances & Break Meter | [suite/cantrip/docs](../../../suite/cantrip/docs/index.md) | [suite-cantrip.md](../../technical/suite-bridges/suite-cantrip.md) |

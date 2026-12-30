@@ -4,7 +4,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { addMod, className } = require('./suite-new.js');
 const { layoutProblems, tableProblems, SUITE_MODS } = require('./suite.js');
@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SHARED = ['suite/settings.gradle', 'suite/README.md', 'tools/suite.js'];
 let passed = 0;
 function test(name, fn) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-new-'));
+  const root = tempDir('suite-new-');
   try {
     for (const rel of SHARED) {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });

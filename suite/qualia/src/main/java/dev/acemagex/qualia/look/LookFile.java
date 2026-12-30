@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * One look file ({@code assets/<namespace>/qualia/look/<path>.json}, suite/qualia/docs/look.md): how one quale looks
+ * One look file ({@code assets/<namespace>/qualia/look/<path>.json}, suite/qualia/docs/look-tints.md): how one quale looks
  * on the mobs it names. Read by {@link LookReader} once the client's definitions are known; immutable. Internal.
  *
  * @param id the file's ID (its namespace and path), which orders files that name the same mob
