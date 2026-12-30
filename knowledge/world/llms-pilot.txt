@@ -145,6 +145,8 @@
 
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 6 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
 
+- `knowledge/world/creatures/wards.md` (spec, 6 KB): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
+
 ## World: folklore
 
 - `knowledge/world/folklore/index.md` (router, 5 KB): The 13 Rules of Faerie, naming and tradition invariants, copyright guardrails, and the 298-creature / 220-place folklore lexicons.

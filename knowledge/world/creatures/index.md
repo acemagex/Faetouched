@@ -34,6 +34,7 @@ Covers all living mobs in Faetouched: curated third-party mob mods, territorial 
 |---|---|---|
 | [Roster & Spawns](roster-and-spawns.md) | spec | 272-mob breakdown by mod, Twilight curation boundaries, which mob mods have left, and B-022 spawn tasks |
 | [Territorial Guardians](guardians.md) | spec | Boss/miniboss territory protection, depth caps, tree-felling, chunk persistence, and regen rules (B-227) |
+| [Wards](wards.md) | spec | The block that keeps chosen creatures from spawning around it: tokens, what it refuses, how it works, what it costs |
 | [Custom Mob Engineering](custom-mob-engineering.md) | reference | EntityJS 1.5.x API, flagged script goals, borrowable mod goals/navigators/projectiles, `createCustom` bases, and the 21-archetype mechanics menu |
 | [The Leshy: Design & Locomotion](leshy-design.md) | spec | `faetouched:leshy` gaits, speeds, pace transitions, pose-adaptive hitbox, leap plan, fight moves, sensing, and export pipeline |
 | [The Leshy: Rig, IK & Tests](leshy-rig-and-ik.md) | reference | Exact skeleton bone pivots, palm/sole gait windows, glowmask blending, Tendon IK contract, and `M1`–`M3` test suite |

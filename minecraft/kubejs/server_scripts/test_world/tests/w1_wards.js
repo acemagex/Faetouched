@@ -165,6 +165,7 @@ TEST_WORLD_TESTS['W1'] = {
           place(['zombie'])
           cost.one_refuses = timed(SpawnType.NATURAL, X + 10.5)
           cost.one_out_of_reach = timed(SpawnType.NATURAL, X + 39.5)
+          cost.ward_looks_at_itself = timedCall(1000, function () { wardListItself(ward()) })
           given(spread.concat([X + ' ' + Y + ' ' + Z + ' zombie']).join(';'))
           cost.spread_200_refuse = timed(SpawnType.NATURAL, X + 10.5)
           cost.spread_200_look_at_a_player = timedCall(1000, function () { wardAway({ level: level, x: X + 10.5, z: Z + 0.5 }) })

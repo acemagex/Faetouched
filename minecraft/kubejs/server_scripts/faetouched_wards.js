@@ -197,6 +197,6 @@ ServerEvents.tick(function (e) {
     var was = String(player.persistentData.getString(WARD_IN)), away = wardAway(player)
     if (away == was) return
     player.persistentData.putString(WARD_IN, away)
-    player.setStatusMessage(away == '' ? Text.gold("You leave the ward's reach") : Text.green('A ward keeps away from here: ' + away))
+    player.setStatusMessage(away == '' ? Text.gold("You leave the ward's reach") : Text.green('Warded against: ' + away))
   })
 })
