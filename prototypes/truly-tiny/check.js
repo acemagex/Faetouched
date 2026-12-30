@@ -470,11 +470,11 @@ function judgeNumbers(all) {
 const NUMBERS = [['as they joined', 12.6], ['set to 10', 10], ['joined again', 10], ['set back', 12.6]];
 const goodNumbers = () => [...NUMBERS.map(([when, speed]) => ({ part: 'numbers', when, client: speed / 25.2, server: speed / 25.2 })), { part: 'over' }];
 
-/** Stint's golem: what it made is as good as the sheaf it was taught, so both its sheaves lie in one stack. */
+/** Stint's golem: what it makes is as good as the sheaf it was taught, and each like the last, so its arrows lie together. */
 function judgeGolem(all) {
   const out = [], say = (ok, name, row) => out.push({ kind: ok ? 'PASS' : 'FAIL', name, row: JSON.stringify(row) || 'missing' });
   const g = all.find((o) => o.part === 'golem') || {};
-  say(g.sheaves === 2 && g.taught > 0, 'a golem makes two sheaves alike from one that was made by hand', g);
+  say(g.sheaves >= 2 && g.unlike === 0 && g.taught > 0, 'a golem makes sheaf after sheaf like the one that was made by hand', g);
   const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
   say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
   return out;

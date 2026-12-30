@@ -38,7 +38,7 @@ It is played in sections, once full-size and once tiny. A step that fails ends i
 
 **`--spells` casts with the real key** at full size and then tiny, with the test spells of Cantrip: a bolt, a line looked at from aside, and a wind-up held for 24 ticks. It measures the sparks at the hand, the size of the bolt's gem and where the wind-up is. The line is judged by its picture alone.
 
-**`--golem` shows Stint's golem** at a fletching table: the player trues one sheaf of arrows with the charm in the other hand, a golem is woken and makes two more, with pictures from three sides. Both sheaves must be alike.
+**`--golem` shows Stint's golem** at a fletching table: the player trues one sheaf of arrows with the charm in the other hand, a golem is woken and makes one after another, with pictures from three sides. All must be alike.
 
 **Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--held` needs Anneal and Stint built too; `--golem` needs Nock and Stint built; `--spells` needs Heddle, Cantrip and Helve built, and takes LDLib2 and Photon from the pack; `--among` needs Instinct built, and Fixes 1.32.0; `--moves` and `--houses` need Fixes 1.36.0, and `--flight` needs 1.37.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 

@@ -5,9 +5,11 @@ import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.rules.Truing;
 import dev.acemagex.stint.golem.GolemThings;
 import dev.acemagex.stint.golem.Golem;
-import dev.acemagex.stint.api.RecordView;
+import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.StepState;
 import dev.acemagex.stint.api.StintApi;
+import dev.acemagex.stint.api.StintStart;
+import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.stint.api.client.ClientRecord;
 import dev.acemagex.stint.api.client.ClientStep;
 import dev.acemagex.stint.api.client.StintClientApi;
@@ -44,6 +46,8 @@ final class Golems implements Runnable {
     private final Minecraft mc = Minecraft.getInstance();
     private double score;
     private boolean done;
+    /** So many taps the sheaf by hand took. */
+    private int taps;
 
     Golems(final Driver d, final Scene scene) {
         this.d = d;
@@ -63,8 +67,10 @@ final class Golems implements Runnable {
             final ServerPlayer p = Driver.player();
             final ItemStack charm = take(p, GolemThings.CHARM.get(), 1);
             p.setItemInHand(InteractionHand.OFF_HAND, charm);
-            use(p, Items.FLINT, 4, TABLE, Direction.UP);
-            if (sheaf().isEmpty()) throw new IllegalStateException("no sheaf begins on the table");
+            // a stint begins by a click that a client says nothing else took: here it is handed over as Stint gets it
+            p.setItemInHand(InteractionHand.MAIN_HAND, take(p, Items.FLINT, 4));
+            final StintStart start = StintApi.stints().touch(p, new Touched.Block(TABLE, Direction.UP, Vec3.atCenterOf(TABLE)));
+            if (!(start instanceof StintStart.Begun)) throw new IllegalStateException("no sheaf begins on the table: " + start);
         });
         d.ticks(20);
         d.client(() -> Driver.shot("golem-0-by-hand"));
@@ -95,13 +101,13 @@ final class Golems implements Runnable {
         d.section("it works");
         // from aside and behind, so that chest, golem, table and hearth are all seen
         stand(3.2, 1.6, 128, 22);
-        working(6, "golem-1-at-work");
+        working(0.4, "golem-1-at-work");
         stand(-2.2, -3.6, -48, 25);
-        working(12, "golem-2-from-before");
+        working(0.7, "golem-2-from-before");
         // looked at, it says what it makes
         d.client(() -> mc.options.hideGui = false);
         stand(0.5, 1.8, 180, 2);
-        working(4, "golem-3-says");
+        working(0.3, "golem-3-says");
         final int[] at = {0};
         d.until(() -> {
             if (++at[0] % 20 == 0) Driver.server().submit(() -> over[0] = sheaves() >= 2).join();
@@ -111,17 +117,20 @@ final class Golems implements Runnable {
         d.server(() -> {
             final JsonObject o = Driver.part("golem");
             o.addProperty("taught", score);
+            o.addProperty("taps", taps);
             o.addProperty("sheaves", sheaves());
+            o.addProperty("unlike", unlike());
             final ItemStack made = arrows();
             o.addProperty("arrows", made.toString() + made.getComponentsPatch());
             Driver.say(o);
         });
     }
 
-    /** Waits until so many acts of a piece are played, and takes the picture. */
-    private void working(final int acts, final String name) {
+    /** Waits until so much of a piece is made, and takes the picture. */
+    private void working(final double part, final String name) {
         final boolean[] so = new boolean[1];
         d.until(() -> {
+            final int acts = Math.max(1, Math.min(taps - 1, (int) Math.round(taps * part)));
             Driver.server().submit(() -> so[0] = golem().work().played() >= acts).join();
             return so[0];
         });
@@ -152,11 +161,7 @@ final class Golems implements Runnable {
         p.getInventory().add(left);
     }
 
-    private static Optional<RecordView> sheaf() {
-        return StintApi.records(Driver.server()).at(Scene.level().dimension(), TABLE).filter(r -> !r.released());
-    }
-
-    /** On the client's thread, as Nock's own client does it: taps the part that stands highest over the line, once it does. Whether it tapped. */
+    /** On the client's thread, by what the client is shown: taps the part that stands highest over the line, once it does. Whether it tapped. */
     private boolean tap() {
         final Optional<ClientRecord> r = StintClientApi.records().at(TABLE).filter(c -> !c.released());
         done = r.isEmpty();
@@ -167,7 +172,11 @@ final class Golems implements Runnable {
         final double angle = Truing.angle(mc.level.getGameTime(), 0);
         for (final Truing.Part part : Truing.Part.values()) {
             if (shown.get().off(part).isTrue() || shown.get().off(part).height(angle) < 0.97 * shown.get().off(part).size()) continue;
-            StintClientApi.act(r.get().identity(), step.get().id(), new TrueStep.Act.Tap(part, angle));
+            // as ArrowPicks hands it over: a client names the part, and the server makes the tap
+            Driver.server().submit(() -> {
+                if (StintApi.stints().act(Driver.player(), r.get().identity(), step.get().id(), new TrueStep.Act.Tap(part, angle)) instanceof ActResult.Refused no) throw new IllegalStateException(no.reason().getString());
+            }).join();
+            taps++;
             score = Driver.round(shown.get().tapped(part, angle).score());
             return true;
         }
@@ -182,6 +191,15 @@ final class Golems implements Runnable {
         final Container chest = (Container) Scene.level().getBlockEntity(CHEST);
         for (int i = 0; i < chest.getContainerSize(); i++) if (BuiltInRegistries.ITEM.getKey(chest.getItem(i).getItem()).toString().equals("nock:arrow")) return chest.getItem(i);
         return ItemStack.EMPTY;
+    }
+
+    /** Stacks of arrows in the chest that are not like the first. */
+    private static int unlike() {
+        final Container chest = (Container) Scene.level().getBlockEntity(CHEST);
+        final ItemStack first = arrows();
+        int n = 0;
+        for (int i = 0; i < chest.getContainerSize(); i++) if (chest.getItem(i).is(first.getItem()) && !ItemStack.isSameItemSameComponents(first, chest.getItem(i))) n++;
+        return n;
     }
 
     /** Sheaves of four arrows in the chest, as one stack: two of the same worth lie together. */
