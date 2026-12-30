@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
@@ -72,6 +73,11 @@ abstract class Soars extends Tasks.Running {
 
     /** A tick of its way to a point. */
     final Soar.Now flies(final Vec3 to, final double near, final double over, final boolean settles) {
+        return flies(to, near, over, settles, 1);
+    }
+
+    /** @param share how much of its pace it goes at: with 0 it stays where it is, and knows its way */
+    final Soar.Now flies(final Vec3 to, final double near, final double over, final boolean settles, final double share) {
         final Mob mob = life.mob;
         if (!mob.getNavigation().isDone()) mob.getNavigation().stop();
         final Tree.Body file = life.grown.tree().body;
@@ -86,7 +92,7 @@ abstract class Soars extends Tasks.Running {
         final AABB box = mob.getBoundingBox();
         final Vec3 push = push();
         given = Vec3.ZERO;
-        soar.tick(mob.getX(), mob.getY(), mob.getZ(), thousandths(box.getXsize()), thousandths(box.getYsize()), push.length() > PUSHED ? 0 : pace, pace > 0 ? pace : full, new Soar.Goal(to.x, to.y, to.z, near, over, settles, life.keepsTo()));
+        soar.tick(mob.getX(), mob.getY(), mob.getZ(), thousandths(box.getXsize()), thousandths(box.getYsize()), push.length() > PUSHED ? 0 : pace * share, pace > 0 ? pace : full, new Soar.Goal(to.x, to.y, to.z, near, over, settles, life.keepsTo()));
         going = soar.now().name().toLowerCase(Locale.ROOT);
         given = new Vec3(soar.x(), soar.y(), soar.z());
         if (soar.now() != Soar.Now.UNDER_WAY || given.lengthSqr() == 0) return soar.now();
@@ -167,6 +173,34 @@ abstract class Soars extends Tasks.Running {
                 return null;
             }
             flies(to, life.number(settings.get("within"), 2), over(), false);
+            return null;
+        }
+    }
+
+    /** {@code float_ahead}: before somebody on the way to a place, never further ahead of them than so many blocks. One that is behind them comes up first. */
+    static final class Leads extends Soars {
+        /** Blocks short of the most over which it slows, so that before one who walks on it goes as fast as they do. A placeholder. */
+        private static final double EASES = 2;
+        private static final double NEAR = 0.5;
+
+        Leads(final Life life, final Tree.TaskSpec spec) {
+            super(life, spec);
+        }
+
+        @Override
+        @Nullable
+        Tasks.Ended tick() {
+            if (waits()) return null;
+            final Vec3 to = life.where(settings.get("toward"));
+            final LivingEntity them = life.whom(settings.get("of"));
+            if (to == null || them == null || life.mob.isPassenger()) {
+                stop();
+                going = "idle";
+                return null;
+            }
+            final double gap = Tasks.flat(life.mob, them.position());
+            final boolean ahead = Tasks.flat(life.mob, to) < Math.hypot(to.x - them.getX(), to.z - them.getZ());
+            flies(to, NEAR, over(), true, ahead ? Mth.clamp((life.number(settings.get("by"), 0) - gap) / EASES, 0, 1) : 1);
             return null;
         }
     }
