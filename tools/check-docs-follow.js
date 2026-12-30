@@ -9,6 +9,7 @@
 //   - a file in suite/<mod>/ or fixes/ needs a page in that mod's own docs/ (each changed mod needs its own);
 //   - any other file needs one of the pages whose `covers:` list matches it. One changed page is enough for all
 //     such files. A file that no page covers needs nothing.
+//   - a mod whose mod_version changes (gradle.properties) needs that version on one of its pages that changed with it.
 // Lesson files and very wide patterns (tools/**) never count. A decision page counts when it changed, but never
 // asks for a change by itself.
 // Left out, because they cannot change behaviour: tests, generated files, art, prose, and edits that touch only
@@ -133,6 +134,23 @@ function findGaps(changes, pages) {
   return [...areas.values()].filter((a) => !a.followed).map(({ area, files, pages: p }) => ({ area, files, pages: [...p] }));
 }
 
+// The mods whose raised version stands on none of the pages in their docs/ that changed with it: [{ area, version }].
+// read(path) gives a page as it is after the change. A new mod raises nothing yet.
+function unnamedVersions(changes, read) {
+  const out = [];
+  for (const c of changes) {
+    const m = /^(suite\/[^/]+|fixes)\/gradle\.properties$/.exec(c.path);
+    if (!m || c.status !== 'M' || !c.hunks) continue;
+    const version = (side) => c.hunks.flatMap((h) => h[side]).map((l) => (/^\s*mod_version\s*=\s*(\S+)/.exec(l) || [])[1]).find(Boolean);
+    const now = version('added');
+    if (!now || now === version('removed')) continue;
+    const named = new RegExp(`(?<![\\d.])${now.replace(/[^A-Za-z0-9]/g, '\\$&')}(?!\\.?\\d)`);
+    const pages = changes.filter((p) => p.path.startsWith(`${m[1]}/docs/`) && p.path.endsWith('.md') && pageChanged(p));
+    if (!pages.some((p) => named.test(read(p.path)))) out.push({ area: m[1], version: now });
+  }
+  return out;
+}
+
 // The author's own reason for changing no page, on a line that may be a heading, a list item or a ticked box. Comments are taken out first, so the template's example is not one.
 function optOut(text) {
   const shown = String(text || '').replace(/<!--[\s\S]*?(?:-->|$)/g, '');
@@ -194,8 +212,9 @@ function describe(gaps) {
   return gaps.flatMap((g) => [`   ${clean(g.area)}: ${g.files.length} changed file(s), no page that describes them changed`,
     '    changed:', ...some(g.files, 4), '    described by:', ...some(g.pages, 6)]).join('\n');
 }
+const describeVersions = (list) => list.map((v) => `   ${clean(v.area)}: mod_version is ${clean(v.version)} now, and no page changed in ${clean(v.area)}/docs/ names it ("since ${clean(v.version)}", beside what is new)`).join('\n');
 const HOW = `   Two ways to pass:
-     1. update at least one of the pages above for each part listed, in this pull request; or
+     1. do what is asked above for each part listed, in this pull request: update one of its pages, name the version on one; or
      2. put this line in the pull request's description:  ${OPT_OUT}
         (on a line of its own, outside any <!-- comment -->, with a reason of at least two words)`;
 
@@ -214,10 +233,13 @@ function main(argv) {
     if (r.status !== 0) { console.log('docs-follow: this clone does not show where the branch left main, nothing checked'); return 0; }
     base = r.stdout.trim();
   }
-  const gaps = findGaps(readChanges(ROOT, base, strict ? 'HEAD' : null), readPages(ROOT));
-  if (!gaps.length) { console.log('docs-follow: OK, every changed part with a page of its own has one that changed too'); return 0; }
+  const changes = readChanges(ROOT, base, strict ? 'HEAD' : null);
+  const gaps = findGaps(changes, readPages(ROOT));
+  const versions = unnamedVersions(changes, (p) => (strict ? git(ROOT, ['show', `HEAD:${p}`]) : fs.readFileSync(path.join(ROOT, p), 'utf8')));
+  if (!gaps.length && !versions.length) { console.log('docs-follow: OK, every changed part with a page of its own has one that changed too'); return 0; }
   if (optOut(text)) { console.log('docs-follow: OK, the pull request says why no page needs a change'); return 0; }
-  console.log(`docs-follow: ${strict ? 'FAILED' : 'WARNING'}, behaviour changed but its pages did not\n${describe(gaps)}\n${HOW}`);
+  const told = [gaps.length && `behaviour changed but its pages did not\n${describe(gaps)}`, versions.length && `a new version stands on no page\n${describeVersions(versions)}`].filter(Boolean);
+  console.log(`docs-follow: ${strict ? 'FAILED' : 'WARNING'}, ${told.join('\n and ')}\n${HOW}`);
   return strict ? 1 : 0;
 }
 
@@ -225,4 +247,4 @@ if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(`docs-follow: could not check: ${clean(e.message)}`); process.exitCode = 2; }
 }
 
-module.exports = { findGaps, optOut, changesBehaviour, pageChanged, coveringPages, readChanges, readPages, describe };
+module.exports = { findGaps, unnamedVersions, optOut, changesBehaviour, pageChanged, coveringPages, readChanges, readPages, describe };

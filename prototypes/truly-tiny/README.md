@@ -5,7 +5,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 | File | What it is |
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
-| `check.js` | Judges the results; `--self-test` plants 66 faults in good results and must find each |
+| `check.js` | Judges the results; `--self-test` plants 72 faults in good results and must find each |
 | `needs.js` | Names what the mods need and the list lacks. `run.js` asks it first, `run.js build` too: do that before joining the line |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
@@ -28,6 +28,8 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 
 **`--moves` plays the ways of moving alone** (step 3), with the real keys, first at full size and then tiny: flying in creative, elytra, a rocket, Icarus' feathered wings, the hang glider (its wind off, since a gust comes by chance), the jetpack rising and hovering, a jump, a second one in the air, clinging to a wall and leaping off it, climbing, the dust of a sprint and a landing, a fence and a gate in the way, footsteps, and a web. Each flight begins from rest, so the tiny one must be the full-size one, a quarter as large. In the middle of each a tiny player grows.
 
+**`--flight` flies on open wings with the flight limit** of Faetouched Fixes: Icarus' wings level, ahead, straight down, steeply up and opened in a fall, an elytra, and a rocket, at full size and tiny. Each must come to the speed that [speeds.js](../../reference/research/2026-12-30-flight-speed/speeds.js) works out. Then `/faetouched_flight speed 25.2` gives the wings the game's own pace, so that only the limit holds. The server takes the player for a guest and must never set them back, until the player's own game cheats, leaping three blocks a tick. **`--numbers` flies nowhere:** it asks the player's own game and the server at what pace they would glide, as the player has joined, after `/faetouched_flight speed 10`, after leaving and joining again, and after `back`.
+
 **`--houses` plays the trial of two block sizes** (step 4), with the real keys, once in the house of 1/16 blocks and once in that of 1/32: in through the door, the lever, the chest, up the ladder onto the loft, eight blocks walked and a jump at two paces. Pictures by day and by night, with shaders and without. Then a hundred real blocks full of houses of each size, twice in turns: frame times from above and from the street, graphics memory, the heap, faces made anew while doors swing, and whether they are let go after. `--rooms` leaves out the villages and takes about three minutes. [What came out](../../reference/research/2026-12-27-truly-tiny/11-two-block-sizes.md).
 
 It is played in sections, once full-size and once tiny. A step that fails ends its own section, and the judge names it. What the game answers to each command stands in `console.log`.
@@ -36,7 +38,7 @@ It is played in sections, once full-size and once tiny. A step that fails ends i
 
 **`--spells` casts with the real key** at full size and then tiny, with the test spells of Cantrip: a bolt, a line looked at from aside, and a wind-up held for 24 ticks. It measures the sparks at the hand, the size of the bolt's gem and where the wind-up is. The line is judged by its picture alone.
 
-**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--held` needs Anneal and Stint built too; `--spells` needs Heddle, Cantrip and Helve built, and takes LDLib2 and Photon from the pack; `--among` needs Instinct built, and Fixes 1.32.0; `--moves` and `--houses` need Fixes 1.36.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
+**Needs:** `node tools/suite.js gradle :dwindle:build` first, and Faetouched Fixes 1.31.0 (`--fixes <jar>`); `--held` needs Anneal and Stint built too; `--spells` needs Heddle, Cantrip and Helve built, and takes LDLib2 and Photon from the pack; `--among` needs Instinct built, and Fixes 1.32.0; `--moves` and `--houses` need Fixes 1.36.0, and `--flight` needs 1.37.0. It takes a turn of the whole computer and stops when the author opens a game. Pictures and results land in `~/faetouched-truly-tiny/runs/`, never in git.
 
 **Played on 2026-12-28,** at 1/16, twice, 1.7 and 3.7 minutes. The first run found that the camera from behind saw through a wall at a view of 110, mended since. In the second every picture was clean and everything else held. Two of its lines failed by the scene's own fault, both mended here and not played again: a shader made the skin's purple eyes count as magenta (counted again with the stricter rule, every picture has none), and the lift came to its top after 14 blocks up.
 
@@ -53,5 +55,7 @@ It is played in sections, once full-size and once tiny. A step that fails ends i
 **`--held` played on 2026-12-30,** twice, under a minute each. Before Dwindle 0.6.1 the sparks were small in a tiny hand, but the smoke that they left behind was as wide as at full size, and so were the puffs. Since then all three are 1/32 as wide, and the smoke flies 3.7 of their body's lengths, 3.8 at full size.
 
 **`--spells` played on 2026-12-30,** six times, under a minute each; the last holds whole. At 1/32 the sparks of a cast, the gem and the wind-up are 1/32 as large and as near, and nothing begins in the floor. It found two faults of ours, both mended: Heddle lifted every speck 5 cm, above a tiny body's head, and a trail and a line made as small as the caster could not be seen. The rest were the scene's own: the staff's ID, a staff never attuned, one without a model that hid the picture, and a window without the focus, in which Cantrip takes a held key as let go.
+
+**`--flight` played on 2026-12-30,** twice, 4.3 minutes each: every flight comes to within 0.04 blocks a second of what was worked out, tiny as at full size, and a fall that opens its wings at 78 goes the worked-out way in each of a hundred ticks. The server sets nobody back who flies by the rules. Who leaps three blocks a tick comes 271 blocks far in 8 seconds instead of 484. The first run found that Wall-Jump's second jump ends a fall before the wings are open, so the scene turns it off. In the second the judge expected the wrong figures for the fall; they are mended, and the run holds. Both were flown at 0.4 of the game's own pace; it ships as half since. The judge's figures are the worked-out ones for half, and no run has flown it. **`--numbers`** took half a minute the same day: the player's own game goes by the server's numbers as it joins, at each change, and after joining again.
 
 The runner comes from the shelved door trial on the branch `feat/tiny-door-trial`.

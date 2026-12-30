@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "trulytiny.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["UnmendedMixin"],
+  "client": ["UnmendedMixin", "GuestMixin", "PutMixin"],
   "injectors": { "defaultRequire": 1 }
 }

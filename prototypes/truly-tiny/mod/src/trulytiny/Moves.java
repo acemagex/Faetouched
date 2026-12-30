@@ -581,7 +581,7 @@ final class Moves {
     }
 
     /** The hidden window never has the mouse, and without it the game uses nothing. */
-    private static void grabbed() {
+    static void grabbed() {
         try {
             final var f = net.minecraft.client.MouseHandler.class.getDeclaredField("mouseGrabbed");
             f.setAccessible(true);

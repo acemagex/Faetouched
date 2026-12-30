@@ -16,7 +16,7 @@ relates_to:
 
 # Test Pack Tiers
 
-Launching the full modpack takes significant time. Most recipe, script, and machine tests only need a subset of enabled mods, so Faetouched classifies every enabled mod into three tiers stored canonically in `reference/testpack-tiers.json` (its `counts` say how many each holds).
+Launching the full modpack takes significant time. Most recipe, script, and machine tests only need a subset of enabled mods, so Faetouched classifies every enabled mod into three tiers stored canonically in `reference/testpack-tiers.json` (the [drop lists](../../generated/testpack-drop-lists.md) say how many each holds).
 
 - **`light`:** Scripts, recipes, Multiblocked2 factories, and their dependencies (fastest launch for KubeJS/recipe/factory work).
 - **`test`:** Adds all remaining content mods (blocks, items, fluids, entities, worldgen) while dropping client visuals, shaders, HUDs, maps, menus, audio, and cosmetic tweaks.

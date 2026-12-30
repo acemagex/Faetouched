@@ -65,6 +65,8 @@
     "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
     "flywheel_helpers": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperThreads.java"] },
     "trough": { "src": ["fixes/src/faultmod/java/net/faetouched/faults/Trough.java"] },
+    "guest": { "src": ["fixes/src/faultmod/java/net/faetouched/faults/Guest.java"] },
+    "faetouched_flight": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flight/FlightCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flight/FlightNumber.java"] },
     "fttrees": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/unium/ParityProbe.java"] },
     "biome": { "src": ["minecraft/kubejs/server_scripts/zz_biome_patches.js", "minecraft/kubejs/server_scripts/zz_biome_share.js", "minecraft/kubejs/server_scripts/zz_biome_shots.js", "minecraft/kubejs/server_scripts/zz_unibench.js"] }
   },
@@ -428,8 +430,11 @@
     {
       "id": "pack",
       "title": "Pack tools",
-      "blurb": "Scripts of the pack itself (KubeJS), and a switch in Faetouched Fixes.",
+      "blurb": "Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.",
       "commands": [
+        { "cmd": "/faetouched_flight", "does": "Lists how fast one flies on open wings: the speed, and the most ahead, down and up, each as it is, as shipped, and what is allowed.", "side": "server", "op": 2, "use": "play" },
+        { "cmd": "/faetouched_flight speed|level|dive|climb <blocks a second>", "does": "Changes one of them for everybody at once and for good (it is written into the settings file). `speed` is that of wings holding their height; 25.2 is the game's own.", "side": "server", "op": 2, "use": "play", "example": "/faetouched_flight speed 10" },
+        { "cmd": "/faetouched_flight back", "does": "All four as shipped.", "side": "server", "op": 2, "use": "play" },
         { "cmd": "/flywheel_helpers", "does": "Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority.", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/flywheel_helpers flywheel|higher|none", "does": "Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land.", "side": "client", "op": 0, "use": "check", "example": "/flywheel_helpers flywheel" },
         { "cmd": "/vein [tin|deepslate] [<size>]", "does": "Places a test vein directly above you.", "side": "server", "op": 2, "use": "check", "example": "/vein deepslate 40" },
@@ -485,6 +490,8 @@
         { "cmd": "/heddle test row clocks", "does": "Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row hold-restart-before|hold-restart-after", "does": "The chunk holds' restart row, one half before the server stops and one after it starts again on the same world.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/guest join|heard", "does": "For the server row of Fixes' flight limit (the test mod only): a player with no computer joins, or says what Fixes sent them since last asked.", "side": "server", "op": 2, "use": "harness" },
+        { "cmd": "/guest writes <setting> <value>", "does": "Changes a line of Fixes' settings file, as somebody with an editor would.", "side": "server", "op": 2, "use": "harness" },
         { "cmd": "/trough build|row", "does": "For the server row of Fixes' liquid reactions (the test mod only): writes lava and water across four chunks with nothing reacted, or says what each block of it is now.", "side": "server", "op": 2, "use": "harness" },
         { "cmd": "/trough await made|unmade <chunk>", "does": "Holds a command list until a chunk of that trough is made, or is not.", "side": "server", "op": 2, "use": "harness" },
         { "cmd": "/trough await reacted", "does": "Holds a command list until no lava is left in that trough.", "side": "server", "op": 2, "use": "harness" },
