@@ -128,8 +128,9 @@ public final class InstinctCommands {
         places.ask(new Judging(level, by, minds.trees.of(by), minds.finder, at.getX(), at.getZ(), true), done -> {
             final StringBuilder out = new StringBuilder();
             for (final String s : done.says) out.append("\n- ").append(s);
+            final String why = puts && done.against.isEmpty() ? places.puts(level, done) : null;
+            if (why != null) done.against.add(why);
             if (done.against.isEmpty()) {
-                if (puts) places.puts(level, done);
                 who.sendSuccess(() -> Component.literal((puts ? "It guards this land from now on:" : "A good place:") + out), false);
             } else {
                 for (final String s : done.against) out.append("\n- against it: ").append(s);
@@ -146,14 +147,15 @@ public final class InstinctCommands {
             c.getSource().sendFailure(Component.literal("No guardian's land here: `/instinct guard list` names them"));
             return 0;
         }
-        minds.lock.free(c.getSource().getLevel(), here, "by command");
-        return say(c, "Free for good: " + here.say());
+        final boolean lives = minds.lock.free(c.getSource().getLevel(), here, "by command");
+        return say(c, "Free for good: " + here.say() + (lives ? "" : "; its guardian was not in the world, and is gone with it"));
     }
 
     private int freeAll(final CommandContext<CommandSourceStack> c) {
         final List<Guarded> all = List.copyOf(Guardians.of(c.getSource().getLevel()).all());
-        for (final Guarded g : all) minds.lock.free(c.getSource().getLevel(), g, "by command");
-        say(c, "Free for good: the land of " + all.size() + " in this world");
+        int gone = 0;
+        for (final Guarded g : all) if (!minds.lock.free(c.getSource().getLevel(), g, "by command")) gone++;
+        say(c, "Free for good: the land of " + all.size() + " in this world" + (gone == 0 ? "" : "; " + gone + " of the guardians were not in the world, and are gone with it"));
         return all.size();
     }
 

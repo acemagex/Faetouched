@@ -49,6 +49,8 @@ final class Guarded {
     /** A look for a place where it can stand that is not done yet, and the tick before which there is no other. */
     @Nullable Stands seek;
     int again;
+    /** Something in its land could not be looked at, and the log has it. */
+    boolean failed;
 
     Guarded(final UUID guardian, final ResourceLocation type, final Vec3 home, final double radius, final double under, final double free, final boolean roofed, final int @Nullable [] heights) {
         this.guardian = guardian;

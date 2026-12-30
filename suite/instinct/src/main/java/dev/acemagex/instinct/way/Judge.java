@@ -1,7 +1,6 @@
 package dev.acemagex.instinct.way;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Comparator;
 import java.util.List;
@@ -9,7 +8,7 @@ import java.util.List;
 /**
  * Whether an area would do for a guardian that is not there yet: how much of its ground it can come to from its home and back again,
  * where a player could stand out of its reach, and where one could not climb out. Asked by the steps it will take in play
- * ({@link Flood}), so the two cannot disagree. Like a search it does so many places at a time, and names a cube that is missing.
+ * ({@link Flood}). Like a search it does so many places at a time, and names a cube that is missing.
  */
 public final class Judge {
     /**
@@ -36,8 +35,13 @@ public final class Judge {
     private static final int MORE = 16;
     /** A height of the land stands for the four blocks after it to each side: a player is let in from so much above it to so much beneath. */
     private static final int SLOPE = 4;
-    /** So many columns read count as a place looked at, as for a search. */
+    /** The widest area it has a map for, in blocks to every side. */
+    public static final double WIDEST = (Floors.MOST - 1) * 8 - MORE;
+    /** So many columns read count as a place looked at, as for a search; and what counts as one of what comes after the walks: columns, places of the guardian, places of a player. */
     private static final int READ = 32;
+    private static final int COLUMNS = 8;
+    private static final int LINKS = 64;
+    private static final int STOOD = 4;
 
     private final Area area;
     private final double x;
@@ -53,6 +57,7 @@ public final class Judge {
     private int stage;
     private int next;
     private int wants = -1;
+    private Found found;
     private Verdict verdict;
 
     /**
@@ -107,7 +112,7 @@ public final class Judge {
         return land;
     }
 
-    /** Goes on, at so many places at the most, but for the last thing it does, which it finishes: {@link Search#work}. */
+    /** Goes on, at so many places at the most: {@link Search#work}. */
     public Search.Now work(final int places) {
         int left = places;
         wants = -1;
@@ -130,7 +135,8 @@ public final class Judge {
                 }
                 case 1, 4 -> f.done();
                 default -> {
-                    verdict = compares();
+                    if (found == null) found = new Found();
+                    else if (found.done()) verdict = found.verdict();
                     yield false;
                 }
             };
@@ -156,30 +162,50 @@ public final class Judge {
 
     // ---- what comes of it ----
 
-    private Verdict compares() {
-        final int wide = 2 * (int) Math.ceil(area.radius()) + 3;
-        final int x0 = (int) Math.floor(area.x() - area.radius()) - 1;
-        final int z0 = (int) Math.floor(area.z() - area.radius()) - 1;
-        int ground = 0;
-        for (int i = 0; i < wide * wide; i++) if (in(x0 + i % wide, z0 + i / wide)) ground++;
+    /** All that is counted once both have been everywhere, a little at a time. */
+    private final class Found {
+        private final int wide = 2 * (int) Math.ceil(area.radius()) + 3;
+        private final int x0 = (int) Math.floor(area.x() - area.radius()) - 1;
+        private final int z0 = (int) Math.floor(area.z() - area.radius()) - 1;
+        /** The guardian's places in each column, one after the other: the last of each, and of each place the one before it. */
+        private final int[] last = new int[wide * wide];
+        private final int[] before = new int[guardian.count];
+        private final int[][] about = about();
+        private final BitSet reached = new BitSet();
+        private final BitSet unreached = new BitSet();
+        private final BitSet pits = new BitSet();
+        private int[] unreachedAt;
+        private int[] pitAt;
+        private int ground;
+        // how far it is
+        private int columns;
+        private int links;
+        private int stood;
 
-        // the guardian's places in each column, one after the other
-        final int[] last = new int[wide * wide];
-        final int[] before = new int[guardian.count];
-        Arrays.fill(last, -1);
-        final BitSet reached = new BitSet();
-        for (int i = 0; i < guardian.count; i++) {
-            final int c = (guardian.z(i) - z0) * wide + guardian.x(i) - x0;
-            before[i] = last[c];
-            last[c] = i;
-            if (guardian.returns(i)) reached.set(c);
+        /** A few more; true once there are none. */
+        boolean done() {
+            if (columns < last.length) {
+                for (final int end = Math.min(last.length, columns + COLUMNS); columns < end; columns++) {
+                    last[columns] = -1;
+                    if (in(x0 + columns % wide, z0 + columns / wide)) ground++;
+                }
+                return false;
+            }
+            if (links < before.length) {
+                for (final int end = Math.min(before.length, links + LINKS); links < end; links++) {
+                    final int c = (guardian.z(links) - z0) * wide + guardian.x(links) - x0;
+                    before[links] = last[c];
+                    last[c] = links;
+                    if (guardian.returns(links)) reached.set(c);
+                }
+                return false;
+            }
+            for (final int end = Math.min(player.count, stood + STOOD); stood < end; stood++) stands(stood);
+            return stood >= player.count;
         }
-        final int[][] about = about();
-        final BitSet unreached = new BitSet();
-        final BitSet pits = new BitSet();
-        int[] unreachedAt = null;
-        int[] pitAt = null;
-        for (int i = 0; i < player.count; i++) {
+
+        /** What is to be said of a place that a player comes to. */
+        private void stands(final int i) {
             final int px = player.x(i);
             final int py = player.y(i);
             final int pz = player.z(i);
@@ -188,11 +214,14 @@ public final class Judge {
                 pits.set(c);
                 if (pitAt == null) pitAt = new int[] {px, Math.floorDiv(py, Floors.BLOCK), pz};
             }
-            if (player.deep(i) || unreached.get(c) || reaches(px, py, pz, about, last, before, x0, z0, wide) || !above(px, py, pz)) continue;
+            if (player.deep(i) || unreached.get(c) || reaches(px, py, pz, about, last, before, x0, z0, wide) || !above(px, py, pz)) return;
             unreached.set(c);
             if (unreachedAt == null) unreachedAt = new int[] {px, Math.floorDiv(py, Floors.BLOCK), pz};
         }
-        return new Verdict(ground, reached.cardinality(), unreached.cardinality(), unreachedAt, pits.cardinality(), pitAt, guardian.count + player.count, !guardian.gone && !player.gone);
+
+        Verdict verdict() {
+            return new Verdict(ground, reached.cardinality(), unreached.cardinality(), unreachedAt, pits.cardinality(), pitAt, guardian.count + player.count, !guardian.gone && !player.gone);
+        }
     }
 
     /** The steps from a player's column to every place of the guardian within its reach, the shortest first. */

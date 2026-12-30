@@ -35,8 +35,8 @@ public final class Kept {
     int @Nullable [] land;
     /** Where it last stood well ({@link Stands}), for one that comes back fresh or has an area. */
     @Nullable Vec3 stood;
-    /** It is a guardian: such a copy never comes back from the disk ({@link Keeper}). Its land is in its record alone. */
-    boolean guardian;
+    /** The guardian that it is, by the name of its record: whatever carries that name and was not put there by the record is a copy ({@link Keeper#copy}). */
+    @Nullable UUID guardian;
     /** It was read from the disk and has not been put back yet. */
     boolean loaded;
     /** It is whole again and in a wall, until its home can be looked at. */
@@ -91,7 +91,7 @@ public final class Kept {
         if (m != null) out.put("mind", write(m));
         if (home != null) out.put("home", place(home));
         if (stood != null) out.put("stood", place(stood));
-        if (guardian) out.putBoolean("guardian", true);
+        if (guardian != null) out.putUUID("guardian", guardian); // its land is in its record alone
         else if (land != null) out.putIntArray("land", land.clone());
         final Rising up = life != null ? life.rising : rising;
         if (up != null || rises != null) out.put("rises", place(up != null ? up.where() : rises));
@@ -113,7 +113,7 @@ public final class Kept {
         k.home = place(tag.getList("home", Tag.TAG_DOUBLE));
         k.stood = place(tag.getList("stood", Tag.TAG_DOUBLE));
         if (tag.contains("land", Tag.TAG_INT_ARRAY)) k.land = tag.getIntArray("land").clone();
-        k.guardian = tag.getBoolean("guardian");
+        if (tag.hasUUID("guardian")) k.guardian = tag.getUUID("guardian");
         k.rises = place(tag.getList("rises", Tag.TAG_DOUBLE));
         if (tag.contains("world", Tag.TAG_STRING)) k.world = tag.getString("world");
         k.loaded = true;

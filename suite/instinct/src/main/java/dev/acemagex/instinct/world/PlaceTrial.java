@@ -11,6 +11,7 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -73,6 +74,7 @@ final class PlaceTrial {
         final double radius = minds.trees.of(by).tree().area.get("radius");
         final int bx = Math.floorDiv(level.getSharedSpawnPos().getX(), square);
         final int bz = Math.floorDiv(level.getSharedSpawnPos().getZ(), square);
+        final Judging.Named<Biome> biomes = Judging.Named.of(Registries.BIOME, by.haunt().biomes);
         int thought = 0;
         int squares = 0;
         for (int ring = 2; next.size() < most && ring < 12; ring++) {
@@ -83,7 +85,7 @@ final class PlaceTrial {
                 int of = 0;
                 for (int i = 0; i < places.length && of < 2; i += 2) {
                     thought++;
-                    if (!Judging.named(level.getUncachedNoiseBiome(places[i] >> 2, level.getSeaLevel() + 8 >> 2, places[i + 1] >> 2), Registries.BIOME, by.haunt().biomes)) continue;
+                    if (!biomes.has(level.getUncachedNoiseBiome(places[i] >> 2, level.getSeaLevel() + 8 >> 2, places[i + 1] >> 2))) continue;
                     next.add(new int[] {places[i], places[i + 1]});
                     of++;
                 }

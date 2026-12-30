@@ -2,21 +2,27 @@ package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -27,11 +33,13 @@ import org.slf4j.Logger;
  */
 final class Guardians extends SavedData {
     private static final Logger LOG = LogUtils.getLogger();
-    private static final String FILE = "instinct_guardians";
+    static final String FILE = "instinct_guardians";
     private static final Factory<Guardians> FACTORY = new Factory<>(Guardians::new, Guardians::read);
 
     private final Map<UUID, Guarded> all = new LinkedHashMap<>();
     private final Long2ObjectOpenHashMap<List<Guarded>> chunks = new Long2ObjectOpenHashMap<>();
+    /** Those that were beaten: a copy of one that a crash has left with its land is not let in again. */
+    private final Set<UUID> beaten = new LinkedHashSet<>();
     /** What nobody could read stays in the file as it is. */
     private final List<Tag> unread = new ArrayList<>();
 
@@ -51,6 +59,10 @@ final class Guardians extends SavedData {
     @Nullable
     Guarded by(final UUID guardian) {
         return all.get(guardian);
+    }
+
+    boolean beaten(final UUID guardian) {
+        return beaten.contains(guardian);
     }
 
     /** Whose locked land a block is in, or null: land that lies open is nobody's. */
@@ -93,14 +105,16 @@ final class Guardians extends SavedData {
     }
 
     void add(final Guarded one) {
+        beaten.remove(one.guardian);
         all.put(one.guardian, one);
         each(one, key -> chunks.computeIfAbsent(key, k -> new ArrayList<>(1)).add(one));
         setDirty();
     }
 
-    /** Its land is free, for good. */
-    void free(final Guarded one, final String why) {
+    /** Its land is free, for good. One that is dead is never let in again. */
+    void free(final Guarded one, final String why, final boolean dead) {
         if (all.remove(one.guardian) == null) return;
+        if (dead) beaten.add(one.guardian);
         each(one, key -> {
             final List<Guarded> here = chunks.get(key);
             here.remove(one);
@@ -127,12 +141,33 @@ final class Guardians extends SavedData {
         }
     }
 
+    /**
+     * Writes it down at once, and not with the next save: the land's creatures are written whenever a chunk of it unloads. A crash in
+     * between would leave land without a guardian, or bring back one that was beaten.
+     */
+    void now(final ServerLevel level) {
+        write(level, this, FILE);
+    }
+
+    /** Writes what is saved with a world to its file, if there is anything new. */
+    static void write(final ServerLevel level, final SavedData what, final String file) {
+        final Path world = DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT));
+        what.save(world.resolve("data").resolve(file + ".dat").toFile(), level.registryAccess());
+    }
+
+    /** Those that are in the world are written as they are now. */
     @Override
     public CompoundTag save(final CompoundTag tag, final HolderLookup.Provider registries) {
         final ListTag out = new ListTag();
-        for (final Guarded g : all.values()) out.add(g.write());
+        for (final Guarded g : all.values()) {
+            Keeper.seen(g);
+            out.add(g.write());
+        }
         out.addAll(unread);
         tag.put("guardians", out);
+        final ListTag dead = new ListTag();
+        for (final UUID who : beaten) dead.add(NbtUtils.createUUID(who));
+        tag.put("beaten", dead);
         return tag;
     }
 
@@ -147,6 +182,7 @@ final class Guardians extends SavedData {
                 out.add(g);
             }
         }
+        for (final Tag t : tag.getList("beaten", Tag.TAG_INT_ARRAY)) out.beaten.add(NbtUtils.loadUUID(t));
         out.setDirty(false);
         return out;
     }

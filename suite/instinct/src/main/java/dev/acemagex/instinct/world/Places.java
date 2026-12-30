@@ -53,6 +53,8 @@ final class Places extends SavedData {
     /** How many were judged since the world was opened, and how many of them were good. */
     int judged;
     int good;
+    /** How many were found in new land since then. */
+    int thought;
 
     static Places of(final ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, FILE);
@@ -79,6 +81,7 @@ final class Places extends SavedData {
                         final Place one = new Place(h.file(), at[i], at[i + 1]);
                         if (here.taken.containsKey(new Square(h.file(), sx, sz)) || here.waiting.contains(one)) continue;
                         here.waiting.add(one);
+                        here.thought++;
                         here.setDirty();
                     }
                 }
@@ -113,17 +116,18 @@ final class Places extends SavedData {
         judged++;
         waiting.remove(new Place(done.by.file(), done.x, done.z));
         setDirty();
-        if (done.against.isEmpty()) puts(level, done);
-        else LOG.debug("Instinct: no guardian by {} at {}, {}: {}", done.by.file(), done.x, done.z, done.against);
+        final String why = done.against.isEmpty() ? puts(level, done) : String.join("; ", done.against);
+        if (why != null) LOG.debug("Instinct: no guardian by {} at {}, {}: {}", done.by.file(), done.x, done.z, why);
     }
 
-    /** The next that can be looked at. Those that nobody asks for any more are forgotten. */
+    /** The next that can be looked at. Those that nobody asks for any more are forgotten; while their file can't be read they only wait. */
     @Nullable
     private Judging next(final ServerLevel level, final Minds minds) {
         for (final Iterator<Place> all = waiting.iterator(); all.hasNext();) {
             final Place p = all.next();
             final Trees.Haunted by = minds.trees.haunt(p.file);
-            if (by == null || !by.haunt().appears || taken.containsKey(square(p.file, by.haunt(), p.x, p.z))) {
+            if (by == null) continue;
+            if (!by.haunt().appears || taken.containsKey(square(p.file, by.haunt(), p.x, p.z))) {
                 all.remove();
                 setDirty();
                 continue;
@@ -140,14 +144,20 @@ final class Places extends SavedData {
         return level.players().stream().anyMatch(p -> !p.isSpectator() && Math.hypot(p.getX() - what.x, p.getZ() - what.z) < what.wide());
     }
 
-    /** It gets its guardian: the record alone, which puts the creature there ({@link Keeper}). */
-    void puts(final ServerLevel level, final Judging what) {
+    /** It gets its guardian: the record alone, which puts the creature there ({@link Keeper}). Gives why not, or null. */
+    @Nullable
+    String puts(final ServerLevel level, final Judging what) {
         final Guarded g = what.guarded();
-        Guardians.of(level).add(g);
+        final Guardians there = Guardians.of(level);
+        for (final Guarded other : there.all()) if (g.touches(other)) return "it would touch " + other.say(); // one that came while this was looked at
+        there.add(g);
         taken.put(square(what.by.file(), what.by.haunt(), what.x, what.z), new ChunkPos(what.x >> 4, what.z >> 4));
         good++;
         setDirty();
+        Guardians.write(level, this, FILE); // or a crash would have the square get another
+        there.now(level);
         LOG.info("Instinct: {} ({}) is guarded from now on, by {}: {}", g.say(), g.guardian, what.by.file(), String.join("; ", what.says));
+        return null;
     }
 
     /** How many places wait in such a square of land. */

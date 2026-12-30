@@ -27,8 +27,8 @@ While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and
 | Command, for operators | |
 |---|---|
 | `/instinct guard set <creature>` | makes it the guardian of its area, round its home. Refused if its file gives it no area, or if that would touch the land of another |
-| `/instinct guard free` | frees the land in which it is given, for good. The creature lives on as any other |
-| `/instinct guard free all` | the same for all of this world. A guardian whose land is not loaded just then is gone with it |
+| `/instinct guard free` | frees the land in which it is given, for good. The creature lives on as any other, and is put there if it was away |
+| `/instinct guard free all` | the same for all of this world. One whose land is not loaded just then is there as that loads. Only one that could stand nowhere is gone, and the answer says so |
 | `/instinct guard list` | every guardian of this world, its land, and where it is or last stood |
 | `/instinct guard edge`, for everybody | what your own game knows of guarded land near you, how far its edge is, and how many motes it showed in the last five seconds |
 
@@ -81,18 +81,19 @@ A sparse field of motes that come and go on the sphere, in the part of it within
 **A guardian is its record, and not the creature.** The record is saved with the world, in `data/instinct_guardians.dat` of its dimension: which one, of what kind, its home, the numbers of its area as they were then, [its surface](area.md#the-surface), where it last stood well, and what it was when it was last seen (its name, what it wears). A later change of its file changes nothing in the area of one that is a guardian already.
 
 - **The lock holds while its chunks are away,** and after a restart.
-- **It ends** as the creature dies, `/kill` included, or by `/instinct guard free`. One that is only taken out of the world, by a script say, is back within seconds. It never goes through a portal.
-- **What can't be read** from the file is named in the log, stays in the file, and locks nothing.
+- **It ends** as the creature dies, `/kill` included, or by `/instinct guard free`. One that is only taken out of the world, by a script say, is back within seconds. It never goes through a portal, and one that is sent to another world by command is back at home.
+- **It is written to the disk at once** as a guardian is made and as it ends, and with every save of the game as it is then.
+- **What can't be read** from the file is named in the log, stays in the file, and locks nothing. The creature lives on as any other, and can be made a guardian again.
 
 ### Coming back
 
-- **As the land where it last stood loads,** it is made anew from the record and put there: whole, not poisoned, calm. If that place is blocked now it comes at home, else at the nearest place within 8 blocks of home.
-- **A copy that was saved with the land is thrown away as it is read.** So however a crash leaves the two files, there is one of it, never two or none. If it was beaten, no copy comes back.
+- **As the land where it last stood loads,** it is made anew from the record and put there: whole, free of every effect, calm. If that place is blocked now it comes at home, else at the nearest place within 8 blocks of home.
+- **Any other copy of it is thrown away as it joins the world:** the one that was saved with the land, one out of a jar that carried it off, one that was sent elsewhere. So however a crash leaves the two files, there is one of it, never two or none. If it was beaten, no copy comes back: the file keeps the names of those.
 - **Healing while nobody is in its area** is for its own file to say, by [`area_empty` and `heals`](writing-a-creature.md).
 
 ### When its land is spoiled
 
-One that has not stood well for ten seconds, in deep water say, and has no place left where it last stood nor within 8 blocks of home, is taken out of the world. **Its land is open then:** no lock, no motes, and whoever is in it reads so. It is asked again every ten seconds while that land is loaded, and with the first good place the guardian is back, whole, and the land locked. The same holds while there is no such creature: its mod is gone, its file is refused, or the world is peaceful and it is a monster.
+One that has not stood well for ten seconds, in deep water say, and has no place left where it last stood nor within 8 blocks of home, is taken out of the world. **Its land is open then:** no lock, no motes, and whoever is in it reads so. It is asked again every ten seconds while that land is loaded, and with the first good place the guardian is back, whole, and the land locked. The same holds while there is no such creature: its mod is gone, its file is refused, something keeps it out, or the world is peaceful and the game would take it away.
 
 ## Cost
 
@@ -104,4 +105,4 @@ One that has not stood well for ten seconds, in deep water say, and has no place
 
 ## Tests
 
-On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death), `guard-saved` (its file), `guard-back` (it comes back once, whole, where it stood; one that was beaten does not), `guard-spoiled` (land where it can stand nowhere, and mended again) and `guard-edge` (a player's game has the same shape as the server). Without the game: `RimTest` (where the motes are, and how many). What a player sees and hears was not looked at in a game yet.
+On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death), `guard-saved` (its file), `guard-back` (it comes back once, whole, where it stood; one that was beaten does not), `guard-copy` (no second one of it is let in, and it lives on once its land is free), `guard-spoiled` (land where it can stand nowhere, and mended again) and `guard-edge` (a player's game has the same shape as the server). Without the game: `RimTest` (where the motes are, and how many). What a player sees and hears was not looked at in a game yet.

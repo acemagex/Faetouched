@@ -11,6 +11,7 @@ import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.Vocabulary;
 import dev.acemagex.instinct.core.group.Group;
 import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.way.Judge;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -252,6 +253,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
                 final Map<String, Double> area = of == null ? null : of.tree().area;
                 if (area == null) faults.add("creature: " + r.haunt().creature + (of == null ? " has no tree" : " has no area to guard: its tree names none"));
                 else if (area.containsKey("free")) faults.add("creature: " + r.haunt().creature + " lives beneath the surface, and no place is chosen there yet");
+                else if (area.get("radius") > Judge.WIDEST) faults.add("creature: " + r.haunt().creature + " has an area of " + Json.number(area.get("radius")) + " blocks to every side, and land for more than " + Json.number(Judge.WIDEST) + " can't be judged");
                 else if (!r.haunt().fits(area.get("radius"))) faults.add("square: is too small for areas of " + Json.number(area.get("radius")) + " blocks to every side");
             }
             if (faults.isEmpty()) {

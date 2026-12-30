@@ -34,7 +34,7 @@ A [guardian file](data-formats.md#a-guardian) says which kind of creature guards
 
 1. **Each square of the land has a few places thought of beforehand,** drawn from the world's seed. All lie so far inside that no area touches one of the next square.
 2. **As the land of such a place is made for the first time,** it waits. Land that was there before the file was switched on never gets a guardian.
-3. **Once all of its area is loaded and nobody is in it or within 16 blocks,** it is judged. No land is loaded for it, and until then it waits, over a restart too.
+3. **Once all of its area is loaded and nobody is in it or within 16 blocks,** it is judged. No land is loaded for it, and until then it waits, over a restart too, and while a mistake keeps its file from being read.
 4. **The first good one of a square gets the guardian.** The others are forgotten, and the square never gets another, whatever becomes of the first.
 
 It gets [the record](guardians.md#the-record) alone, and that puts the creature there as soon as its land runs.
@@ -52,7 +52,7 @@ The cheap questions come first, and the first that is answered with no ends it. 
 | Can it stand there? | the nearest place within 8 blocks, which becomes its home |
 | Can it move in it? | the two walks below |
 
-**Two walks are done on a map of the land, by the same steps that [way-finding](way-finding.md) takes in play:** wherever one of them comes, a creature that looks for a way comes too.
+**Two walks are done on a map of the land, by the same steps that [way-finding](way-finding.md) takes in play.** They come wherever a creature that looks for a way would, and now and then to a place more: a creature leaps only towards where it is going, and these to every side.
 
 - **The guardian's,** from its home, as low as its boxes let it be, by all its [moves](way-finding-moves.md), and never out of its area. A place counts if it leads back home too. `ground` is the least share of the land that must.
 - **A player's,** from the home and from the whole rim, at whatever height the land has there (so the top of a rock on the rim counts as a place they come to): who runs, jumps, leaps four blocks, swims, sneaks and falls 22 blocks deep.
@@ -66,11 +66,11 @@ What it does not ask:
 - caves: from in there nobody sees far, so they are not counted as out of reach. Pits in them are;
 - whether deep water keeps the guardian from a swimmer.
 
-A creature that lives beneath the surface (`free` in its area) has no such file yet: it is refused as it loads.
+A creature that lives beneath the surface (`free` in its area) has no such file yet: it is refused as it loads. So is one whose area reaches more than 232 blocks to every side, the largest there is a map for.
 
 ## Cost
 
-While no file says `appears`, one look at an empty list in each tick, and one for each chunk that is made. Judging takes at most half a millisecond of a tick, one place at a time, and only one is under way in each world.
+While no file says `appears`, one look at an empty list in each tick, and one for each chunk that is made. Judging stops after half a millisecond of a tick and goes on in the next: it looks at the clock after each chunk that it asks and every ten places that it walks. Only one place is under way in each world.
 
 ## Tests
 

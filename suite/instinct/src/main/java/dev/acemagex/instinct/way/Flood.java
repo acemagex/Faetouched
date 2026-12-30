@@ -5,6 +5,8 @@ import java.util.Arrays;
 /**
  * Every place of an area that a body can come to from where it is let in, by the very steps and moves that a {@link Search} takes; and
  * from which of them it can come back. It knows no price and no best way, only whether there is one. Limbs are not asked for a foothold.
+ * What a search finds a way to, it comes to. The other way round there may be a place more: a search leaps only towards its goal, and
+ * this one, which has none, to every side.
  */
 final class Flood extends Looker {
     /** What is known of a place: walking is cut short there, so that the dear ways are asked too; it can come back from it; it is in water deeper than the body wades. */

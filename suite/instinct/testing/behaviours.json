@@ -731,6 +731,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Keeper.java"
     },
     {
+      "name": "guard-copy",
+      "says": "whatever makes a second one of a guardian, there is one; and one whose land is freed lives on, wherever it was then",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Keeper.java"
+    },
+    {
       "name": "guard-spoiled",
       "says": "a guardian that can stand nowhere in its land is gone and its land is open, until there is a place for it again",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Keeper.java"
