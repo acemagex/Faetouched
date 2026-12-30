@@ -68,7 +68,7 @@ final class Golems implements Runnable {
             final ItemStack charm = take(p, GolemThings.CHARM.get(), 1);
             p.setItemInHand(InteractionHand.OFF_HAND, charm);
             // a stint begins by a click that a client says nothing else took: here it is handed over as Stint gets it
-            p.setItemInHand(InteractionHand.MAIN_HAND, take(p, Items.FLINT, 4));
+            hold(p, take(p, Items.FLINT, 4));
             final StintStart start = StintApi.stints().touch(p, new Touched.Block(TABLE, Direction.UP, Vec3.atCenterOf(TABLE)));
             if (!(start instanceof StintStart.Begun)) throw new IllegalStateException("no sheaf begins on the table: " + start);
         });
@@ -86,14 +86,14 @@ final class Golems implements Runnable {
         d.server(() -> {
             final ServerPlayer p = Driver.player();
             final ItemStack blank = take(p, GolemThings.BLANK.get(), 1);
-            p.setItemInHand(InteractionHand.MAIN_HAND, blank);
+            hold(p, blank);
             p.gameMode.useItem(p, p.level(), blank, InteractionHand.MAIN_HAND);
             if (!p.getMainHandItem().is(GolemThings.RECORDING)) throw new IllegalStateException("the blank did not become a recording: " + p.getMainHandItem());
             final ItemStack recording = p.getMainHandItem();
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             use(p, Items.COAL, 4, HEARTH, Direction.UP);
             use(p, GolemThings.BODY.get(), 1, PLACE.below(), Direction.UP);
-            p.setItemInHand(InteractionHand.MAIN_HAND, recording);
+            hold(p, recording);
             golem().interact(p, InteractionHand.MAIN_HAND);
             if (golem().work().craft() == null) throw new IllegalStateException("the golem did not learn");
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -150,10 +150,17 @@ final class Golems implements Runnable {
         throw new IllegalStateException("the player has no " + what);
     }
 
+    /** Into the hand; what was there goes into the pack, since the setup and every item put back fill the chosen slot first. */
+    private static void hold(final ServerPlayer p, final ItemStack what) {
+        final ItemStack was = p.getMainHandItem();
+        p.setItemInHand(InteractionHand.MAIN_HAND, what);
+        if (!was.isEmpty() && !p.getInventory().add(was)) throw new IllegalStateException("no room for " + was);
+    }
+
     /** A right click on a block with this in the hand; what is left goes back into the pack. */
     private static void use(final ServerPlayer p, final Item what, final int count, final BlockPos at, final Direction face) {
         final ItemStack held = take(p, what, count);
-        p.setItemInHand(InteractionHand.MAIN_HAND, held);
+        hold(p, held);
         final InteractionResult said = p.gameMode.useItemOn(p, p.level(), held, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).relative(face, 0.5), face, at, false));
         if (!said.consumesAction()) throw new IllegalStateException("a click with " + what + " did nothing: " + said);
         final ItemStack left = p.getMainHandItem();
