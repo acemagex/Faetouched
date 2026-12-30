@@ -9,7 +9,6 @@ import dev.acemagex.heddle.api.WornStack;
 import java.util.List;
 import java.util.TreeSet;
 import net.minecraft.ChatFormatting;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -27,10 +26,8 @@ final class CurioTips {
         final CurioParts parts = CantripItems.sentCurios();
         if (parts.parts().isEmpty()) return;
         for (final CurioParts.Part p : parts.of(e.getItemStack())) {
-            final String kind = p.source() ? "curio_source" : "curio_result";
             e.getToolTip().add(Component.translatable(p.source() ? "cantrip.curio.starts" : "cantrip.curio.adds", Words.name("effect", p.effect()).withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.GRAY));
-            final String own = "cantrip." + kind + "_words." + p.id().getNamespace() + "." + p.id().getPath().replace('/', '.');
-            if (Language.getInstance().has(own)) e.getToolTip().add(Component.literal(" ").append(Component.translatable(own)).withStyle(ChatFormatting.GRAY));
+            Words.curio(p.source(), p.id()).ifPresent(own -> e.getToolTip().add(Component.literal(" ").append(own).withStyle(ChatFormatting.GRAY)));
             final List<ResourceLocation> met = met(e.getEntity(), parts, p);
             final MutableComponent line = met.isEmpty() ? Component.translatable(p.source() ? "cantrip.curio.nothing_adds" : "cantrip.curio.nothing_starts").withStyle(ChatFormatting.DARK_GRAY)
                     : Component.translatable("cantrip.curio.with", Words.all(p.source() ? "curio_result" : "curio_source", met)).withStyle(ChatFormatting.GREEN);

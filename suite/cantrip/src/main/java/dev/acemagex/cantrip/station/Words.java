@@ -122,6 +122,12 @@ public final class Words {
         return new BigDecimal(ticks).divide(BigDecimal.valueOf(20)).stripTrailingZeros().toPlainString();
     }
 
+    /** The pack's own line for a curio, if it has one. For a client: whose language it is. */
+    public static Optional<Component> curio(final boolean source, final ResourceLocation id) {
+        final String own = "cantrip." + (source ? "curio_source" : "curio_result") + "_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+        return Language.getInstance().has(own) ? Optional.of(Component.translatable(own)) : Optional.empty();
+    }
+
     /** What is worn of one effect, and which half is missing [contract 3.8, the third warning]. */
     public static MutableComponent worn(final Curios.Worn w) {
         final MutableComponent effect = name("effect", w.effect());
