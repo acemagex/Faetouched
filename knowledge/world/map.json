@@ -5783,7 +5783,7 @@
       "summary": "Schema-validated JSON format for data/<ns>/qualia/quale/ files: shapes, defaults, carriers, combine rules, min_share, and bands.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/quale.schema.json"
