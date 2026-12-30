@@ -141,11 +141,11 @@ All numbers are placeholders, in `data/faetouched/sheerie.json`. `"appears": fal
 | **Where** | 28 to 32 blocks from the side of the building, two blocks over the surface | anywhere in the bog, 24 to 48 blocks from a player |
 | **When** | always: as soon as a player is within about 80 blocks of it and the land round it is loaded | by night, one try in 5 seconds for each player, until three are about them |
 | **Leads** | every night whoever comes near; without mud after 30 seconds, and then kindly | takes notice on one night in three, and leads only where chest and mud happen to be near |
-| **Goes** | never: it is saved with the land, and hides by day. If it is killed or carried off, another comes after a minute | by day, and with no player within 96 blocks. One with a name stays |
+| **Goes** | never: it is saved with the land, and hides by day. If it is killed or carried off, another comes after a minute | by day, and with no player within 96 blocks; where its land stops running before that, as soon as it runs again by day. One with a name stays |
 
 - **A destination** is a building of the tag `sheerie_finds` that isn't deep under the ground. An ordinary ruined portal counts only in a bog.
 - **It knows its building by its own data,** so there is no list that could disagree with the world. While a part of its land isn't loaded, nobody decides that it is missing.
-- **It costs the server** 27 microseconds a tick for each player (M14, 2026-12-30): one row of chunks every five ticks.
+- **It costs the server** 15 to 27 microseconds a tick for each player (M14 twice, 2026-12-30): one row of chunks every five ticks.
 - **On a server that shows little land** (under 9 chunks) the land round a building may never be loaded whole, and then none comes to it.
 - **While one leads, a low hum is heard** every three seconds, 24 blocks far; its light is noticed at 16. It is the game's own sound of resonating amethyst, with its subtitle, and the same whether it means well or not.
 
