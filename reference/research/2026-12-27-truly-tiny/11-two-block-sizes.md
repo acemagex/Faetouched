@@ -21,6 +21,7 @@ The player is 0.9 blocks tall among 1/16 blocks, and 1.8 among 1/32, as in the n
 | Door | Twice one's height; the handle is above the eyes | As in the normal game |
 | Table, chest, workbench | The top is above the eyes. One sees no tool lying on it | One looks down on it |
 | Stairs and slabs | A half block is climbed, a whole one is a wall to the chest | As in the normal game at the true pace. At the shipped pace whole blocks are steps too |
+| A ladder on the far wall, through a hole of one block | One falls back into it: the floor's edge is 1.7 bodies away, and small hands hold a ladder from one body away | As in the normal game |
 | A jump at the true pace | 1.25 blocks (`stately`) | 1.25 blocks (`snug`) |
 | A jump at the shipped pace | 2.5 blocks | 5 blocks: over the fence, against the ceiling |
 | The same room crossed at the shipped pace | About twice as quick as at full size | About four times |

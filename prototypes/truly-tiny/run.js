@@ -9,7 +9,7 @@
 //   --moves                 only step 3's ways of moving: flying, jumping, climbing, and growing in the middle of a flight (about four minutes)
 //   --outside               only the far hills (about two minutes)
 //   --houses                only step 4's trial: the same house of 1/16 and of 1/32 blocks, lived in, and what a village of each costs (about twelve minutes)
-//   --rooms                 of --houses only the way through both, without pictures and villages (about a minute)
+//   --rooms                 of --houses all but the villages (about three minutes)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //   --visible               on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //

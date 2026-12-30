@@ -1,6 +1,7 @@
 package dev.acemagex.dwindle.test;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.dwindle.body.Body;
 import dev.acemagex.dwindle.cells.TinyBlock;
 import dev.acemagex.dwindle.cells.TinyBlockEntity;
 import dev.acemagex.dwindle.cells.TinyCells;
@@ -27,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
@@ -160,6 +162,31 @@ final class CellRows {
         s.check(Rough.hangs(s.who.player()), "they hold on to no ladder of 1/" + c.side());
         s.stands(s.level, foot.relative(c.state(ladder).getValue(LadderBlock.FACING), 1.0 / c.side()));
         s.check(!Rough.hangs(s.who.player()), "they hold on to a ladder of 1/" + c.side() + " from a step away");
+        climbs(s, foot, c.state(ladder).getValue(LadderBlock.FACING).getOpposite(), 1.0 / c.side());
+    }
+
+    /**
+     * With the key for forward held, and nothing else, one comes up the ladder and onto the loft. A player's own computer moves them, so
+     * here each tick is worked out as it does it: a push ahead, a push up at the ladder, and the fall.
+     */
+    private static void climbs(final Scene s, final Vec3 foot, final Direction ahead, final double one) {
+        final ServerPlayer p = s.who.player();
+        final double loft = foot.y + 5 * one;
+        s.stands(s.level, foot.relative(ahead, -one));
+        double most = 0;
+        double on = 0;
+        double up = 0;
+        int n = 0;
+        while (n++ < 300 && !(p.onGround() && p.getY() > loft - 0.5 * one)) {
+            on = (on + 0.02 * Body.push(p)) * 0.91;
+            p.move(MoverType.SELF, Vec3.atLowerCornerOf(ahead.getNormal()).scale(on).add(0, up, 0));
+            if (p.horizontalCollision) on = 0;
+            if (p.verticalCollision) up = 0;
+            if (p.horizontalCollision && Rough.hangs(p)) up = Body.climbs(p, 0.2);
+            up = (up - p.getAttributeValue(Attributes.GRAVITY)) * 0.98;
+            most = Math.max(most, p.getY());
+        }
+        s.near(p.getY(), loft, 0.01 * one, "on the loft of 1/" + Math.round(1 / one) + " after " + n + " ticks, " + (most - foot.y) / one + " blocks up at the most: the height");
     }
 
     private static void chest(final Scene s, final BlockPos in) {

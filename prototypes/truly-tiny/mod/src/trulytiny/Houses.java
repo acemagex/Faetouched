@@ -62,7 +62,7 @@ final class Houses {
         });
     }
 
-    /** With `rooms` nothing but the way through both houses, at both paces. */
+    /** With `rooms` all but the villages. */
     void script(final boolean rooms) {
         d.section("set down");
         d.command("gamemode survival @s");
@@ -78,18 +78,14 @@ final class Houses {
             Driver.say(o);
         });
 
-        if (rooms) {
-            d.client(() -> Driver.say(Driver.part("rooms only")));
-        } else {
-            d.section("pictures by day, unlit");
-            pictures("day", false);
-        }
+        if (rooms) d.client(() -> Driver.say(Driver.part("rooms only")));
+        d.section("pictures by day, unlit");
+        pictures("day", false);
         for (final int side : new int[] {16, 32}) {
             lives(side, "brisk");
             lives(side, side == 16 ? "stately" : "snug");
         }
         d.command("dwindle pace brisk");
-        if (rooms) return;
 
         d.section("the lamps of both on");
         for (final BlockPos in : new BlockPos[] {LEFT, RIGHT}) {
@@ -126,6 +122,7 @@ final class Houses {
         d.command("dwindle trial away");
         d.until(() -> !mc.level.getBlockState(LEFT).is(TinyBlockEntity.BLOCK.get()) && !mc.level.getBlockState(RIGHT).is(TinyBlockEntity.BLOCK.get()));
 
+        if (rooms) return;
         for (final int side : new int[] {0, 16, 32, 32, 16, 0}) village(side, false);
         d.section("shaders for the villages");
         d.client(() -> Driver.shaders(true));
@@ -227,21 +224,17 @@ final class Houses {
         use(o, "lever", () -> state(in, lamp).getValue(RedstoneLampBlock.LIT) != was[0]);
 
         d.section("the ladder of " + name);
-        stands(side, 2.2, 1, 3.5, 90, 0);
+        stands(side, 2.5, 1, 8, 180, 0);
         d.client(() -> {
             n[0] = 0;
             mc.options.keyUp.setDown(true);
         });
-        d.until(() -> ++n[0] > 300 || mc.player.getY() > in(side, 0, 6.4, 0).y);
+        // nothing but forward: up the ladder, over the edge, a step onto the loft
+        d.until(() -> ++n[0] > 300 || mc.player.getZ() < in(side, 0, 0, 4.5).z);
         d.client(() -> {
             o.addProperty("climb", n[0]);
-            // the key stays down while they turn, as a player does it
-            mc.player.setYRot(-90);
-            mc.player.yRotO = -90;
+            mc.options.keyUp.setDown(false);
         });
-        final int[] m = {0};
-        d.until(() -> ++m[0] > 100 || mc.player.getX() > in(side, 3, 0, 0).x);
-        d.client(() -> mc.options.keyUp.setDown(false));
         d.ticks(20);
         d.client(() -> o.addProperty("loft", Driver.round((mc.player.getY() - in(side, 0, 6, 0).y) * side)));
 

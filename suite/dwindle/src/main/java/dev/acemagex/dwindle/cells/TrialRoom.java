@@ -71,11 +71,13 @@ final class TrialRoom {
         door(p, x0 + DOOR, y0 + 1, z1);
         p.put(x0 + DOOR + 1, y0 + 3, z1 + 1, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH));
 
-        // the loft over the back half, with a lamp in its floor. The ladder goes one block higher than that: its hole is so wide for somebody
-        // of half a block that they would drop back into it
+        // the loft over the back half, with a lamp in its floor. The ladder stands on a post at its edge, so that one climbs straight on over
+        // it: beside a ladder on the far wall, somebody of half a block falls into the hole
         p.fill(x0 + 1, y0 + 5, z0 + 1, x1 - 1, y0 + 5, z0 + 5, Blocks.OAK_PLANKS);
         p.put(x0 + 6, y0 + 5, z0 + 4, Blocks.REDSTONE_LAMP);
-        for (int y = 1; y <= 6; y++) p.put(x0 + 1, y0 + y, z0 + 3, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST));
+        p.fill(x0 + 2, y0 + 1, z0 + 5, x0 + 2, y0 + 4, z0 + 5, Blocks.OAK_LOG);
+        for (int y = 1; y <= 5; y++) p.put(x0 + 2, y0 + y, z0 + 6, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
+        p.put(x0 + 1, y0 + 6, z0 + 5, Blocks.OAK_FENCE);
         p.fill(x0 + 3, y0 + 6, z0 + 5, x1 - 1, y0 + 6, z0 + 5, Blocks.OAK_FENCE);
         p.fill(x0 + 9, y0 + 6, z0 + 2, x0 + 10, y0 + 6, z0 + 3, Blocks.HAY_BLOCK);
         p.put(x0 + 7, y0 + 6, z0 + 2, chest(Direction.SOUTH));
