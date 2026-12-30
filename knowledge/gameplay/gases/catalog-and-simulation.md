@@ -89,6 +89,8 @@ For a cell of `L` layers ("ahead" = up for rising, down for sinking):
 - **Conservation:** The target is written before the source. Gas put in at a cell fills it, spills ahead and then sideways.
 - **Wake-ups (Rule E):** Emptied cells, swaps, reactions, and block breaks/placements wake the `3×3×3` cube, 4-cell horizontal lines on `y-1..y+1`, cells `±2` and `±3` vertically, and the first gas cell beyond a permeable run in all 6 directions.
 
+- **The Nether's ceiling of Y 120** is the author's call, made for the game's roof at 128, so that gas does not pool under it for ever. In this pack Amplified Nether puts the roof near Y 250, so 120 lies in the middle of the cavern; the author may want it changed.
+
 ## Permeable Blocks & Crop Interaction
 
 - **`effluvia:permeable`:** The mod's own block tag: `#minecraft:leaves`, `#minecraft:fences`, `#c:chains`, `#c:glass_panes` (glass panes leak), `minecraft:iron_bars`, and `minecraft:scaffolding`.

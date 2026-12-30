@@ -55,7 +55,7 @@ No pack-specific role decided yet. The pack changes none of its fuels or recipes
 
 ## Open questions
 
-- None open.
+- **Wood chips multiply without end:** 4 chips make a block, the block counts as planks, planks cut into 4 sticks, and 4 sticks crush into 6 chips (read in the 1.3.16 jar). Nothing in the pack closes it yet. Which recipe goes belongs to the later task on recipes; the chip block that counts as planks is the simplest place.
 
 ## Sources
 

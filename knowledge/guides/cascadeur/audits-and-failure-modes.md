@@ -3,7 +3,7 @@ title: Cascadeur Audit Gates, Failure Modes & Repair
 summary: Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - tools/cascadeur-rig-audit.py
   - tools/cascadeur-leshy-audit.py
@@ -16,7 +16,7 @@ relates_to:
 
 # Cascadeur Audit Gates, Failure Modes & Repair
 
-Never judge a clip from a single zoomed-out 3/4 or side contact sheet. Every animation must clear **both** Gate 1 and Gate 2 with zero open dialogs (`ui_inspect.dialogs` empty) before export.
+Never judge a clip from a single zoomed-out 3/4 or side contact sheet. Every animation must clear **both** Gate 1 and Gate 2 with zero open dialogs (`ui_inspect.dialogs` empty) before you export it or show it to the author. For a move laid over a loop, run both on the finished clips (`tools/cascadeur-show.js`), not on the scene.
 
 ## Gate 1: Per-Frame Rig Health Audits
 
@@ -76,7 +76,7 @@ Render clean shaded contact sheets (`cell_width >= 360`; for long travelling mov
 | 10 | Secondary leaf bones (claws/loincloth) flip 180° backward | `csc.math.Quaternion` takes `(w, x, y, z)`, not `(x, y, z, w)` (passes Gate 1 silently!). **Fix:** use `(w, x, y, z)` or `from_angle_axis` and verify in Gate 2 close-ups. |
 | 11 | Real-toe push-off dips `-4.85 cm` underground | `38°` push-off over `Y=0` under `bezier_clamped` pulls the mid-interval chord down. **Fix:** cap push-off at `24–26°`, add `+1.8..+2.5 cm` Y compensation, keep `*_toe_DirectionPoint` flat. |
 | 12 | False `arm_twist` spike on quadruped sprint + stride-2 drift | Horizontal arms hit chest-plane `atan2` gimbal amplification; ballistic bounds still settle in stride 2. **Fix:** cross-check `max_step_deg` + Gate 2; slice **stride 3 (`48..72`)**. |
-| 13 | Ledge landing sails past target | AutoPhysics knows only `Y = 0` as ground. **Fix:** solve each landing on `Y = 0` in its own scene and check `planted_off`. |
+| 13 | Ledge landing sails past target | AutoPhysics knows only `Y = 0` as ground, and Gate 1 passes such a clip: it doesn't see a missed landing. **Fix:** solve each landing on `Y = 0` in its own scene and check `planted_off`. |
 | 14 | Overhead-to-rear arm swing flips `105°` in 1 frame | Key targets > 180° apart or threshold-switching elbow rules. **Fix:** insert an intermediate forward-arm key and blend elbow rules continuously. |
 | 15 | Knee snaps open `33–47°/f` at jump lift-off | Hips rise too late in the drive while ankles lag behind. **Fix:** spread hip rise earlier and add an ankle key 2 frames after lift-off. |
 | 16 | Angled claw tips clip `-3.9 px` underground silently | Gate 1 checks soles/palms, not rotated leaf boxes. **Fix:** `tools/mob-export.js` audits every corner of every box on moves. |

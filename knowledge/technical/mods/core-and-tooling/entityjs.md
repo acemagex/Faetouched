@@ -3,12 +3,12 @@ title: EntityJS
 summary: "KubeJS addon that registers new entities from scripts, with AI goals, GeckoLib models and animation, and spawn control."
 kind: reference
 status: active
-updated: 2026-12-22
+updated: 2026-12-30
 ---
 
 # EntityJS
 
-**Mod ID:** `entityjs` `1.5.3` (`entityjs-1.5.3.jar`)
+**Mod ID:** `entityjs` `1.5.5`
 
 ## What it adds
 
@@ -53,4 +53,4 @@ No config files.
 
 ## Sources
 
-- Installed jar `entityjs-1.5.3.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `1.5.2` (the jar 2026-11-26, its source 2026-12-16), not reread since; installed version: `reference/modlist.csv`.

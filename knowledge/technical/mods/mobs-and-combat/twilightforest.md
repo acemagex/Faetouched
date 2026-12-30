@@ -3,7 +3,7 @@ title: The Twilight Forest
 summary: "An enchanted forest mod; its dimension is closed, and the pack uses its fae-fitting mobs and 12 of its biomes in the overworld."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/config/twilightforest-client.toml
   - minecraft/config/twilightforest-common.toml
@@ -22,12 +22,17 @@ covers:
 - 22 biomes and 21 structures (hollow hills, the Lich tower, the labyrinth, the hydra lair, the knight stronghold, troll caves and more) with boss progression. The dimension and its dimension type are data files, so they always register.
 - Registers 80 entity types, 660 items (block items included), 523 blocks and 2 recipe types, `twilightforest:drying` and `twilightforest:uncrafting`; the jar holds 538 recipes and 530 advancements.
 - The Uncrafting Table (`twilightforest:uncrafting_table`; disabled entirely in this pack by the author's call, 2026-11-17: `disableUncraftingTable = true`), magic tree cores, wood and stone sets, armour and tools, charms and boss trophies.
-- No overworld worldgen: the jar has no biome modifiers, and its biomes, structures and features are used only by its own generator.
+- No overworld worldgen of its own: the jar has no biome modifiers. Where the pack places its biomes, their structures, features and locks come along, so the pack holds them back (next section).
 
 ## Role in the pack
 
 Installed for its mobs and 12 of its biomes ([0011 Fae and fantasy mobs](../../../decisions/0011-fae-and-fantasy-mobs.md), the author, 2026-10-29). [InControl](../core-and-tooling/incontrol.md) will spawn them in overworld biomes; the dimension is closed and the bosses go unused.
 
+- **Twelve biomes in the overworld,** under their own IDs, because the pattern of the leaves' colour goes by biome ID.
+  - Each needs a biome file, an injector, `#minecraft:is_overworld`, and to be taken out of the `valid_*_biomes` tags. Those files need `"replace": true`: tags merge, and without it Twilight's landmarks would stand there.
+  - Three more need their lock dropped: swamp, dark forest and fire swamp (`twilight/restrictions/`).
+  - The author kept all their plants and left the small ruins out.
+  - The dark forest brings its roof of hardened leaves, about 14 blocks above the ground. That is accepted; `biome_mask` of `dark_forest_canopy` switches it off (read in the jar).
 - **Shortlist, strong fae fit** (every ID checked in the entity dump):
   - `twilightforest:redcap`: a hostile small goblin that lights TNT; the redcap is a Border-ballad goblin.
   - `twilightforest:redcap_sapper`: a redcap variant with an ironwood pickaxe.
@@ -49,7 +54,7 @@ Installed for its mobs and 12 of its biomes ([0011 Fae and fantasy mobs](../../.
 ## Dependencies
 
 - It requires no other pack mod.
-- **Required by:** [Dynamic Trees for The Twilight Forest](../../../archive/mods-legacy/dttwilightforest.md).
+- **Required by:** [Dynamic Trees for The Twilight Forest](../../../archive/mods-legacy/dttwilightforest.md), one person's unofficial port (`dannykim2011` on GitHub; the official addon stops at Forge 1.20.1). It comes from a plain link, so Prism never offers an update: look there by hand before a new Twilight Forest goes in.
 - **Bundled in the jar** (plain text): s.tf-asm, a nested jar.
 - **Used with:** [InControl](../core-and-tooling/incontrol.md), which is to place its mobs (a pack plan, not a dependency).
 

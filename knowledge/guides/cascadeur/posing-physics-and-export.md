@@ -3,7 +3,7 @@ title: Cascadeur Posing, AutoPhysics, Moves & GeckoLib Export
 summary: Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - tools/gltf-to-geckolib.js
   - tools/test-cascadeur-bridge.js
@@ -25,7 +25,7 @@ relates_to:
 
 1. Set a 1-stride timeline (e.g., `0..72` for walk), place sparse keys (`[0, 9, 18, 27, 36, 45, 54, 63, 72]`), and set `bezier_clamped` interpolation across the range.
 2. Solve the 8 unique beats (`0..63`) via `csc.domain.Strategy`:
-   - **Lock before setting Position:** Call `store_entity_data(sess, eid, EntityDataType.Locked, True, f)` on every driven handle before writing `Position`.
+   - **Lock before setting Position:** Call `store_entity_data(sess, eid, EntityDataType.Locked, True, f)` on every driven handle before writing `Position`: the solver overwrites an unlocked one.
    - **Drive `neck_MainPoint` forward:** `neck_MainPoint` starts locked at rest; leaving it unmoved tethers the head backward as the body advances.
    - **Two-pass exact-shoulder elbow solve:** Run Pass 1 with elbows unlocked so AutoPosing solves pelvis, spine, shoulders, neck, head, feet, and hands. Read exact solved `left_arm_MainPoint` / `right_arm_MainPoint`, clamp hand reach within `<= 0.972 * (L1 + L2)` (`0.96` for quadruped bounds) with pendulum swing lift, then run Pass 2 locking `*_forearm_MainPoint` to `rig_mod.exact_elbow(p_sh, p_hand, L1, L2, side_sign, out_bias=0.12)`.
    - Keep `direction_controller_chest` yaw modest (`~10°`) on broad-shouldered mobs and keep hand arcs clear of bulky torsos.

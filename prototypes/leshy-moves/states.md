@@ -2,7 +2,7 @@
 
 Every state it can be in, what follows from each, and every way from one to another. One path is active at a time, such as `hunting > travel > sprint`. The tree that runs this is B-225's to design; this page says what it must be able to say. All numbers are placeholders but the clips' ticks, which are measured, and the author's three distances. A tick is a twentieth of a second.
 
-The author's words are in `knowledge/systems/leshy.md`; the plan and the reasons in [README.md](README.md).
+The author's words are in `knowledge/archive/pilot-v1-world/leshy.md`; the plan and the reasons in [README.md](README.md).
 
 ## 1. What each state decides
 

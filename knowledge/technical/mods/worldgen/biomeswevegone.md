@@ -3,7 +3,7 @@ title: "Oh The Biomes We've Gone"
 summary: "Sequel to Oh The Biomes You'll Go, with 50+ new biomes."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/config/biomeswevegone/misc.json
   - minecraft/config/biomeswevegone/mob_spawn.json
@@ -50,5 +50,5 @@ No pack-specific role decided yet. It shares the overworld with Biomes O' Plenty
 
 ## Sources
 
-- Installed jar `Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `2.6.3`, not reread since; installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/biomeswevegone/misc.json`, `minecraft/config/biomeswevegone/mob_spawn.json`, `minecraft/config/biomeswevegone/trades.json`, `minecraft/config/biomeswevegone/world_generation.json`.
