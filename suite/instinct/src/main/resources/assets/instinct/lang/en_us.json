@@ -3,6 +3,7 @@
   "instinct.guardian.rule": "While it lives, nothing here can be built, broken or worked",
   "instinct.guardian.leave": "You leave the land of: %s",
   "instinct.guardian.free": "The guardian is gone. This land is free",
+  "instinct.guardian.open": "Its guardian can stand nowhere here. Until it can, this land is open",
   "instinct.guardian.no": "Not while this lives: %s",
   "instinct.guardian.no_hit": "%s can't be hurt from outside its land",
   "key.categories.instinct": "Instinct",

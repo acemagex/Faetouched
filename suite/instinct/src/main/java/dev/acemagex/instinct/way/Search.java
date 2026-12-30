@@ -10,7 +10,7 @@ import java.util.Set;
  * in ticks, then pulled straight. It does so many places at a time and no more ({@link #work}), so it can go on tick after tick,
  * and the best route so far is at hand meanwhile. It never reads the world: a cube of the map that is missing it asks for.
  */
-public final class Search {
+public final class Search extends Looker {
     /** How a piece of work ended. */
     public enum Now {
         /** It used up its places, and goes on in the next call. */
@@ -605,7 +605,7 @@ public final class Search {
     /** For one on a shoal: the way to where it stays on that, as it was before deep water was open to it. A cheaper one may lead through that since. */
     private Straight stays;
 
-    /** Called by what looks about: the map ends there, or the land that is loaded does. */
+    @Override
     void ends(final boolean notLoaded) {
         if (notLoaded) unloaded = true;
         else ended = true;
@@ -651,7 +651,7 @@ public final class Search {
         return Math.max(0, Math.hypot(ask.x1() - area.x(), ask.z1() - area.z()) - wide) + AS_NEAR;
     }
 
-    /** Blocks over the ground from a place to where it is going. */
+    @Override
     double off(final int px, final int pz) {
         return Math.hypot(ask.x1() - here.middle(px), ask.z1() - here.middle(pz));
     }
@@ -689,6 +689,7 @@ public final class Search {
     }
 
     /** Whether coming to a place in so many ticks from another would be sooner than any way there so far. */
+    @Override
     boolean sooner(final int from, final int px, final int py, final int pz, final double ticks) {
         if (!within(px, pz) || py < ky) return false;
         final int says = says(px, py, pz);
@@ -697,7 +698,7 @@ public final class Search {
         return n < 0 || cost[from] + ticks + beside(from, px, pz, ticks, says) < cost[n] - 1e-4f;
     }
 
-    /** @param more what is added to the price of it, beside the ticks it takes */
+    @Override
     void offer(final int from, final Way way, final int px, final int py, final int pz, final double ticks, final double more) {
         if (!within(px, pz) || py < ky) return;
         final int says = says(px, py, pz);
@@ -780,7 +781,7 @@ public final class Search {
         return (at[i] >>> 2 * BITS) + ky;
     }
 
-    /** The number of a place that was looked at already, or -1. */
+    @Override
     int cameBy(final int px, final int py, final int pz) {
         if (!within(px, pz) || py < ky) return -1;
         final int i = known(px, py, pz);
@@ -838,7 +839,7 @@ public final class Search {
         return n;
     }
 
-    private static int slot(final int key, final int many) {
+    static int slot(final int key, final int many) {
         final int h = key * 0x9E3779B9;
         return (h ^ h >>> 15) & many - 1;
     }
