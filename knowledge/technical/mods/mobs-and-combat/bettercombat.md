@@ -41,6 +41,7 @@ No pack-specific role decided yet.
 
 ## Integration points
 
+- **Switching it off for one player:** `CombatFlags.setAttacksDisabled(ServerPlayer, boolean)`, or the player tag `bettercombat_disabled` ([read in the jar](../../../../reference/research/2026-12-01-spike-tier-c-code-reads.md)). Heddle's planned stand-down switch needs it.
 - Also has compat for Pehkui, First-person Model, Real Camera, Spell Engine and FTB Teams, which are not in the pack.
 
 ## Test pack

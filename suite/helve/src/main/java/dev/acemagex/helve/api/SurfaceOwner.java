@@ -17,6 +17,14 @@ public interface SurfaceOwner {
     Look look(ServerPlayer player, String part);
 
     /**
+     * Everything there is to say of a part, for a player who looks closer at it: what {@link #look} has no room for. Asked again about four
+     * times a second meanwhile. Since 0.7.0.
+     */
+    default Page page(final ServerPlayer player, final String part) {
+        return Page.NOTHING;
+    }
+
+    /**
      * A press is about to be checked against what the player saw. An owner whose record is elsewhere than in the world (in a
      * player's save, say) puts its surface right here; if that changes the part, the press is refused as out of date.
      */

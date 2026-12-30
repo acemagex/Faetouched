@@ -3,7 +3,7 @@ title: NPC Presets, Behavior & Config
 summary: Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - tools/npc-check.js
   - minecraft/kubejs/data/faetouched/easy_npc/preset/**
@@ -15,7 +15,7 @@ relates_to:
 
 # NPC Presets, Behavior & Config
 
-Faetouched authors NPCs as text presets (`.npc.snbt`) in git rather than building them exclusively in Easy NPC's in-game editor. Use the editor only for visual tweaks (hand-built poses, picking skins by eye), then export and diff the SNBT before committing.
+The author doesn't build NPCs in Easy NPC's editor (the author's call, 2026-11-21): they describe the NPC in plain words, the agent writes it as a text preset (`.npc.snbt`) in git, and the author places it with one command. The editor stays for what is easier by eye (a pose, a skin); export afterwards and diff the SNBT before committing.
 
 ## Text-First Preset Workflow
 
@@ -36,6 +36,8 @@ Faetouched authors NPCs as text presets (`.npc.snbt`) in git rather than buildin
    /easy_npc preset import_new data faetouched:easy_npc/preset/<type>/<name>.npc.snbt ~ ~ ~
    ```
    Use `import_new` for a fresh UUID, or `import` to restore stored UUID and coordinates for a fixed structure NPC. Server-side imports without a player execute at `ADMINS` level; player imports clamp to the player's permission level.
+
+4. **Change a placed NPC:** a placed NPC keeps the version it was placed with. Edit the file, `/reload` (restart for texts), remove the old NPC, then place it again.
 
 ### Exporting from the In-Game Editor
 

@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.Hold;
 import dev.acemagex.helve.api.Look;
+import dev.acemagex.helve.api.Page;
 import dev.acemagex.helve.api.Part;
 import dev.acemagex.helve.api.SurfaceHandle;
 import dev.acemagex.helve.api.SurfaceId;
@@ -272,6 +273,12 @@ public final class SurfaceService implements Surfaces {
         if (tooMany(p)) return;
         final Surface s = within(p, m.id(), m.part());
         if (s != null) PacketDistributor.sendToPlayer(p, new SurfaceMessages.Looks(m.id(), m.part(), ask(s, "look", () -> s.owner.look(p, m.part()), Look.NOTHING)));
+    }
+
+    void askedPage(final ServerPlayer p, final SurfaceMessages.AskPage m) {
+        if (tooMany(p)) return;
+        final Surface s = within(p, m.id(), m.part());
+        if (s != null) PacketDistributor.sendToPlayer(p, new SurfaceMessages.Pages(m.id(), m.part(), ask(s, "page", () -> s.owner.page(p, m.part()), Page.NOTHING)));
     }
 
     /**

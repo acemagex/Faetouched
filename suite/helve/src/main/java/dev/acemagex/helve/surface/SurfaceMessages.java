@@ -2,6 +2,7 @@ package dev.acemagex.helve.surface;
 
 import dev.acemagex.helve.Helve;
 import dev.acemagex.helve.api.Look;
+import dev.acemagex.helve.api.Page;
 import dev.acemagex.helve.api.Part;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Surfaces;
@@ -10,6 +11,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -87,6 +89,30 @@ public final class SurfaceMessages {
 
         @Override
         public Type<Looks> type() {
+            return TYPE;
+        }
+    }
+
+    /** "What is there to say of this?", asked while the player looks closer at a part. */
+    public record AskPage(SurfaceId id, String part) implements CustomPacketPayload {
+        public static final Type<AskPage> TYPE = SurfaceMessages.type("ask_page");
+        static final StreamCodec<RegistryFriendlyByteBuf, AskPage> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, AskPage::id, KEY, AskPage::part, AskPage::new);
+
+        @Override
+        public Type<AskPage> type() {
+            return TYPE;
+        }
+    }
+
+    public record Pages(SurfaceId id, String part, Page page) implements CustomPacketPayload {
+        public static final Type<Pages> TYPE = SurfaceMessages.type("page");
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<Component>> CELLS = ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(Page.MAX_COLUMNS));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Page> PAGE = StreamCodec.composite(
+                ComponentSerialization.STREAM_CODEC, Page::title, CELLS, Page::heads, CELLS.apply(ByteBufCodecs.list(Page.MAX_ROWS)), Page::rows, Page::new);
+        static final StreamCodec<RegistryFriendlyByteBuf, Pages> CODEC = StreamCodec.composite(SurfaceId.STREAM_CODEC, Pages::id, KEY, Pages::part, PAGE, Pages::page, Pages::new);
+
+        @Override
+        public Type<Pages> type() {
             return TYPE;
         }
     }
@@ -199,15 +225,19 @@ public final class SurfaceMessages {
     public static volatile Consumer<Show> onShow = m -> { };
     public static volatile Consumer<Gone> onGone = m -> { };
     public static volatile Consumer<Looks> onLooks = m -> { };
+    public static volatile Consumer<Pages> onPages = m -> { };
     public static volatile Consumer<Holding> onHolding = m -> { };
     public static volatile Consumer<Aims> onAims = m -> { };
     public static volatile Consumer<Flew> onFlew = m -> { };
 
     public static void register(final RegisterPayloadHandlersEvent e) {
-        final PayloadRegistrar r = e.registrar("2");
+        final PayloadRegistrar r = e.registrar("3");
         final SurfaceService s = SurfaceService.INSTANCE;
         r.playToServer(AskLook.TYPE, AskLook.CODEC, (m, c) -> {
             if (c.player() instanceof ServerPlayer p) s.asked(p, m);
+        });
+        r.playToServer(AskPage.TYPE, AskPage.CODEC, (m, c) -> {
+            if (c.player() instanceof ServerPlayer p) s.askedPage(p, m);
         });
         r.playToServer(PressPart.TYPE, PressPart.CODEC, (m, c) -> {
             if (c.player() instanceof ServerPlayer p) s.pressed(p, m);
@@ -226,6 +256,7 @@ public final class SurfaceMessages {
         r.playToClient(Show.TYPE, Show.CODEC, (m, c) -> onShow.accept(m));
         r.playToClient(Gone.TYPE, Gone.CODEC, (m, c) -> onGone.accept(m));
         r.playToClient(Looks.TYPE, Looks.CODEC, (m, c) -> onLooks.accept(m));
+        r.playToClient(Pages.TYPE, Pages.CODEC, (m, c) -> onPages.accept(m));
         r.playToClient(Holding.TYPE, Holding.CODEC, (m, c) -> onHolding.accept(m));
     }
 }

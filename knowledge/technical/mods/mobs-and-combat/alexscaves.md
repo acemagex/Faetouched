@@ -26,18 +26,18 @@ Installed for mechanically interesting mobs beyond stat buffs ([ADR 0011](../../
   - **Primordial Caves** (even cave-zone slices): Subterranodon, Vallumraptor (raids chests), Grottoceratops, Tremorsaurus, Relicheirus (fells trees), Atlatitan (block-breaking stomps), Trilocaris, Luxtructosaurus boss.
   - **Forlorn Hollows** (even cave-zone slices): Underzealot, Corrodent (digs), Vesper, Gloomoth, Watcher (camera possession), Forsaken. Ores: `alexscaves:coprolith_coal_ore`, `alexscaves:guanostone_redstone_ore`.
   - **Abyssal Chasm** (every zone under deep ocean): Deep One / Knight / Mage (barter/trade), Hullbreaker, Lanternfish, Tripodfish, Sea Pig, Gossamer Worm, Mine Guardian.
-- **Disabled (`"disabled_completely": true` in `alexscaves_biome_generation/`):**
+- **Disabled (`"disabled_completely": true` in `alexscaves_biome_generation/`), for theme, by the author's call:**
   - **Magnetic Caves** (galena iron ore, neodymium, magnets, magnetic quarry, 5 mobs).
   - **Toxic Caves** (radrock uranium ore, acid/radiation, 6 mobs incl. Brainiac/Tremorzilla; without Brainiac's `alexscaves:charred_remnant`, the Nuclear Furnace cannot be crafted).
   - **Candy Cavity** (candy chain, Confection Oven, Conversion Crucible, 9 mobs).
-- **Biome-source caveat:** `CommonEvents` appends all 6 `ACBiomeRegistry.ALEXS_CAVES_BIOMES` to the overworld biome source regardless of `disabled_completely`, so disabled biomes still appear in biome listings and biome-tag queries.
+- **Biome-source caveat:** `CommonEvents` appends all 6 `ACBiomeRegistry.ALEXS_CAVES_BIOMES` to the overworld biome source regardless of `disabled_completely`, so disabled biomes still appear in biome listings and biome-tag queries (read in the jar, not seen in game).
 - **Disabled items:** Still visible in EMI pending item-cleanup review (`reference/research/2026-11-21-alexscaves-disabled-content.md`: uranium/Nuclear Furnace, neodymium/magnets/quarry, candy chain, 19 mobs, ~59 advancements).
-- **Mob spawning:** Controllable via biome JSON overrides (`minecraft/kubejs/data/alexscaves/worldgen/biome/`), [InControl](../core-and-tooling/incontrol.md), or KubeJS `EntityEvents.checkSpawn`. Note `NaturalSpawnerMixin` also spawns cave creatures at chunk generation (`cave_creature_spawn_count_modifier = 1.75`).
+- **Mob spawning:** Controllable via biome JSON overrides (`minecraft/kubejs/data/alexscaves/worldgen/biome/`), [InControl](../core-and-tooling/incontrol.md), or KubeJS `EntityEvents.checkSpawn`. Note `NaturalSpawnerMixin` also spawns cave creatures at chunk generation (`cave_creature_spawn_count_modifier = 1.75`; read in the jar, not seen in game).
 
 ## Machines, Loot & World Effects
 
 - **Machines:** Nuclear Furnace (`alexscaves:nuclear_furnace`), Spelunkery Table (cave maps/tablets), Conversion Crucible, Confection Oven, magnetic quarry, scarlet/azure magnets, nuclear bomb, submarine.
-- **Loot & trades:** Cave tablets and underground-cabin maps inject into vanilla structure chests (mineshafts, bastions, temples, underwater ruins, mansions, witch huts, suspicious sand) and cartographer/wandering-trader trades; underground cabins spawn in `#minecraft:stronghold_biased_to`.
+- **Structures & loot ([ADR 0016](../../../decisions/0016-structure-keep-list.md)):** only `dino_bowl`, `forlorn_canyon` and `ocean_trench` are left. Underground cabins are off, and cave tablets have no chests to lie in. The config still lets cartographers and wandering traders sell maps to those cabins (`cartographers_sell_cabin_maps`, `wandering_traders_sell_cabin_maps`), which lead nowhere.
 - **World destruction:** Nuclear bomb, Tremorzilla beam, and block-breaking mobs (Atlatitan, Luxtructosaurus, Corrodent, Relicheirus) can alter terrain; partly bounded by config keys.
 - **Trees:** Pewen, ancient, and thornwood saplings/trees sit outside [Dynamic Trees](../worldgen/dynamictrees.md).
 
@@ -56,7 +56,7 @@ Installed for mechanically interesting mobs beyond stat buffs ([ADR 0011](../../
 
 - **Coal & iron ore leak (important):** `alexscaves:coprolith_coal_ore` (Forlorn Hollows) carries `#minecraft:coal_ores` / `#c:ores/coal`, and the three active biome files list vanilla coal and iron features without being in `#minecraft:is_overworld` (where `remove_coal_and_iron.json` acts). Verify in game and strip coal/iron to preserve Faetouched's coal-less overworld ([Materials](../../../gameplay/materials/index.md)).
 - **Name/material overlaps:** `alexscaves:galena` is a stone while Faetouched's Galena is lead ore; sulfur and limestone overlap pack materials.
-- **Machines & disabled-biome hiding:** Decide fate of the Spelunkery Table and hide disabled biomes' items/recipes/advancements (GitHub Issues).
+- **Machines & disabled-biome hiding:** The author goes through the disabled biomes' content and picks what to adopt elsewhere, what to hide and what to leave ([issue 19](https://github.com/acemagex/Faetouched/issues/19)); until then everything stays visible. The Spelunkery Table is open too.
 - **Structure fit & performance:** Verify kept cave structures fit pack cave zones cleanly (runs with Better Caves lowered carver thresholds + Underground Rivers were played by the author, but individual structure fit and Alex's Caves' isolated chunkgen share — ore-placement mixin + `pathfinding_threads = 5` — are unmeasured).
 
 ## Sources

@@ -45,7 +45,7 @@ Retained for Nether worldgen, atmosphere, and materials:
 ## Open Questions
 
 - Verify ADR 0016 structure toggles in the Nether in game (only Overworld checks were done on 2026-11-28).
-- Decide Nether biome coexistence across BetterNether (23), [Biomes O' Plenty](biomesoplenty.md) (5), and [Regions Unexplored](regions_unexplored.md) (4), plus compatibility with YUNG's Better Nether Fortresses, Amplified Nether, and Hearths.
+- Decide Nether biome coexistence across BetterNether (23), [Biomes O' Plenty](biomesoplenty.md) (5), and [Regions Unexplored](regions_unexplored.md) (4), plus compatibility with YUNG's Better Nether Fortresses and Amplified Nether.
 - Decide roles/ore policy for cincinnasite, nether ruby, and Nether lapis/redstone ores, and strip the 11 `bclib` vanilla recipe duplicates whenever those vanilla recipes are gated.
 - Implement KubeJS/EMI removal and hiding for `cincinnasite_forge` and `cincinnasite_anvil`.
 
