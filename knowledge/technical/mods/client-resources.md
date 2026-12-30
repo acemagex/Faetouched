@@ -64,7 +64,7 @@ Three more lines at every launch or world load are normal here, though they aren
 | Line | Why |
 |---|---|
 | About 90 times `Just prevented a crash between ...` | Feature Recycler mends an order that Twilight Forest's biomes bring along. That is its job, and the reason it stays. |
-| `Error parsing recipe dramaticdoors:tall_bwg_...` and `short_bwg_...`, 12 of them | Dramatic Doors has doors for six woods that Oh The Biomes We've Gone no longer registers. |
+| `Error parsing recipe dramaticdoors:tall_bwg_...` and `short_bwg_...`, 12 of them | Dramatic Doors has doors for six woods that Oh The Biomes We've Gone no longer registers. `client_scripts/faetouched_dead_doors.js` hides them in EMI. |
 | `Unable to find Paxi repository source` | Paxi says itself what it costs: at worst a pack is listed twice. |
 
 `Error whilst loading type "Species" with name "dtbop:aspen"` comes at every launch too. What it costs in the game hasn't been tried.

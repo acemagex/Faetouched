@@ -3,7 +3,7 @@ title: Dimensions
 summary: Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-30
 covers:
   - minecraft/config/betterend/**
   - minecraft/config/betternether/**
@@ -24,7 +24,7 @@ relates_to:
 - **Overworld = Faerie:** Curated 151-biome pool across Terralith, BOP, BWG, RU, vanilla, and 12 rebuilt Twilight Forest biomes (with Twilight progression locks dropped on swamp, dark forest, and fire swamp; untested in game: stand a minute in the swamp in survival and see that no debuff or message comes).
 - **Twilight Forest dimension = closed (author, 2026-12-23):** no new portal can be made (`disablePortalCreation = true`; portals made before still work), bosses are unused, items with no source left that no design names are hidden in EMI, and the Uncrafting Table is disabled. How it is done: [The Twilight Forest](../../technical/mods/mobs-and-combat/twilightforest.md).
 - **BetterNether & BetterEnd crafting stations = to be disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge (author call, 2026-11-18). Not applied yet: no pack script or config does it (pending cuts below).
-- **BetterNether & BetterEnd items/materials remain open for pack chains (author call, 2026-12-19):** Do not bulk-hide their materials, crops, or foods yet; final per-mod item curation happens later once pack chains settle.
+- **BetterNether & BetterEnd items/materials remain open for pack chains (author, confirmed 2026-12-30):** Do not bulk-hide their materials, crops, or foods yet; final per-mod item curation happens later once pack chains settle.
 - **Twilight Drying Rack = early hand route only:** A second, optional way to a result in Stage 1, never a step in a processing chain (2026-11-18).
 - **No End strongholds or vanilla End portals:** Strongholds are disabled ([ADR 0016](../../decisions/0016-structure-keep-list.md)); End access will be player-earned.
 - **Builder sets stay:** Wood, stone, and plant sets across BetterNether, BetterEnd, and Twilight Forest remain available for builders.
@@ -38,7 +38,7 @@ relates_to:
 | **End** | Veil's edge — quiet and uncanny *(open framing)* | BetterEnd + WorldWeaver (`wover:betterx`) | Worldgen active; biome/mob/cut cleanup pending |
 | **Twilight Forest** | Closed — biomes & select mobs moved out | Twilight Forest 4.8.3345 | Portal creation and uncrafting off; 12 biomes in Overworld |
 
-**Where the author leans:** rework both the Nether and the End, probably with many of their biomes off (2026-10-24). The author's notes make the Unseelie the Nether's nobility: aggressive, not to be spoken with, in dungeons that can't be broken through ([notes](../../../reference/research/2026-12-14-author-cast-and-places.md)).
+**Where the author leans:** rework both the Nether and the End, probably with many of their biomes off (2026-10-24). The author's notes make the Unseelie the Nether's nobility: aggressive, not to be spoken with, in dungeons that can't be broken through ([notes](../../../reference/research/2026-12-14-author-cast-and-places.md)). Whether that holds for all of them is undecided ([cast](../../gameplay/story/cast-and-plotline.md)).
 
 ## Open Material, Crop & Economy Hooks (Unfinalized)
 

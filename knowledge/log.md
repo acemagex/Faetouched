@@ -14,6 +14,8 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **A guardian locks its land and shows its edge:** Instinct 0.30.0 refuses building, breaking and working there while it lives, and a sparse field of motes marks the edge from near by ([page](../suite/instinct/docs/guardians.md)). None appears by itself yet.
 - **Files of ours that name a tag load at every start:** Stint, Haft and Helm and Anneal refused them until `/reload`, on each start of a server. A misspelled tag now counts as an empty one, with a warning in the log.
 - **Each checkout has its own temp folder,** `local/temp` (the author's rule), and `verify.js` finds planted faults whose text is gone.
+- **Settings after the audits (the author's calls):** gas in the Nether rises to Y 245, the underground rivers have an eighth of their lichen, Terralith's cave dungeons are gone, Chunks Fade In is on, the building tool places at most 10,000 blocks at once, twelve doors without a recipe are hidden, and the Veilwright's Court is retired.
+- **The rulings of 19 and 20 December are the author's:** confirmed, all seven, where the pages state them.
 
 ## 2026-12-29
 

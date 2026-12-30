@@ -1,5 +1,7 @@
 # The Veilwright's Court — Qualia & Heddle Showcase
 
+> **Retired (the author, 2026-12-30).** Nothing is built on it any more, and its eight tests (S1 to S8, with S0) are off in a plain run. `/testworld showcase` still builds it, and `/testworld start S` still runs the tests.
+
 ## The place and its fiction
 
 **The Veilwright's Court** is a stone-and-timber working yard floating inside the Faetouched test realm, reached by `/testworld showcase`. An engineer stranded beyond the Veil has laid out seven interlocking artisan benches leading up to a Veil-Gate Shrine at the court's far end: an ore assay yard, a moonwell alchemy bench, a fae-touched paddock, a split quench forge, a warding sigil lectern, a tailor's loom, and a trial hunting ring. You walk the yard in order, working each craft with your own hands — choosing rich ore or dross, pure moonwater or turbid splashes, silvered stock or iron-blighted beasts, open fae air or the cold iron shadow, bright day or deep night — and carrying what you make from one bench to the next until every piece meets in the Veil-Gate Finale. Nothing runs until you touch it, every choice produces a visibly different outcome, and every bench keeps a small catch-up chest beside it so you can either walk the full chain or compare good and poor results directly at any stop.

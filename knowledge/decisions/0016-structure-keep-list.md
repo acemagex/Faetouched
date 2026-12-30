@@ -34,7 +34,7 @@ Disable every structure and structure-like ruin feature in the pack **except** t
 
 **Explicit removals:**
 - **Strongholds & End portals:** Empty the entire `strongholds` structure set (so Eyes of Ender fail immediately instead of scanning 128 ring positions) and disable BetterEnd's Eternal Portal ruin; End access will become player-earned.
-- **End cities** (elytra, shulker shells), **wild Waystones** (custom placement later), and **ruin features** (dungeons, desert wells, fossils, Artifacts campsites, Supplementaries urns, Alex's Caves ruins, YUNG's Bridges, BetterEnd crashed ships).
+- **End cities** (elytra, shulker shells), **wild Waystones** (custom placement later), and **ruin features** (dungeons, Terralith's own in its Infested Caves too, desert wells, fossils, Artifacts campsites, Supplementaries urns, Alex's Caves ruins, YUNG's Bridges, BetterEnd crashed ships).
 
 ## Consequences
 

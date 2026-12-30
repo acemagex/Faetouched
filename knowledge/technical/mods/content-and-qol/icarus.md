@@ -24,7 +24,7 @@ Flight slow enough to balance against travel on the ground and to keep chunk gen
 
 ## The Limits Are Off
 
-Stamina, hunger, the height limit and slower flight in armour are all switched off in `icarus.jsonc`. That is the author's experiment of 2026-12-18, made while trying to slow flight, not a settled choice.
+Stamina, hunger, the height limit and slower flight in armour are all switched off in `icarus.jsonc`. That began as the author's experiment of 2026-12-18, made while trying to slow flight. They stay off until our own speed limit exists; then both are decided together (the author, 2026-12-30).
 
 ## How Flight Starts
 
