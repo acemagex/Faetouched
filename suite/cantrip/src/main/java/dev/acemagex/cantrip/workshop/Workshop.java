@@ -1,6 +1,7 @@
 package dev.acemagex.cantrip.workshop;
 
 import dev.acemagex.cantrip.Cantrip;
+import dev.acemagex.cantrip.api.block.CuttingBlock;
 import dev.acemagex.cantrip.api.block.StaffStandBlock;
 import dev.acemagex.cantrip.api.block.WorkshopBlock;
 import dev.acemagex.cantrip.api.block.WorkshopHooks;
@@ -8,6 +9,7 @@ import dev.acemagex.cantrip.api.item.StaffItem;
 import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.InputClaims;
 import dev.acemagex.heddle.api.PickButton;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -44,31 +46,48 @@ public final class Workshop {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StandEntity>> STAND = ENTITIES.register("staff_stand", () -> BlockEntityType.Builder.of(StandEntity::new).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CuttingEntity>> CUTTING = ENTITIES.register("cutting_block", () -> BlockEntityType.Builder.of(CuttingEntity::new).build(null));
+
     private static final DeferredRegister.Blocks TEST_BLOCKS = DeferredRegister.createBlocks(Cantrip.MOD_ID);
     private static final DeferredRegister.Items TEST_ITEMS = DeferredRegister.createItems(Cantrip.MOD_ID);
 
     public static void register(final IEventBus modBus, final IEventBus bus) {
         ENTITIES.register(modBus);
         if (Cantrip.TEST) {
-            TEST_ITEMS.registerItem("test_staff_stand", p -> new BlockItem(BuiltInRegistries.BLOCK.get(Cantrip.id("test_staff_stand")), p), new Item.Properties());
-            TEST_BLOCKS.registerBlock("test_staff_stand", StaffStandBlock::new, BlockBehaviour.Properties.of().strength(1));
+            test("test_staff_stand", StaffStandBlock::new);
+            test("test_cutting_block", CuttingBlock::new);
             TEST_BLOCKS.register(modBus);
             TEST_ITEMS.register(modBus);
         }
         modBus.addListener(BlockEntityTypeAddBlocksEvent.class, Workshop::blocks);
         bus.addListener(PlayerInteractEvent.RightClickBlock.class, Workshop::sneaking);
-        bus.addListener(ServerTickEvent.Post.class, e -> Sight.tick(e.getServer()));
+        bus.addListener(ServerTickEvent.Post.class, e -> {
+            Sight.tick(e.getServer());
+            CuttingEntity.tick(e.getServer().getTickCount());
+        });
         bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> Sight.left(e.getEntity().getUUID()));
         bus.addListener(ServerStoppedEvent.class, e -> {
             Sight.clear();
             StandEntity.clear();
+            CuttingEntity.clear();
         });
         WorkshopHooks.install(new Hooks());
     }
 
+    private static void test(final String name, final Function<BlockBehaviour.Properties, WorkshopBlock> block) {
+        TEST_ITEMS.registerItem(name, p -> new BlockItem(BuiltInRegistries.BLOCK.get(Cantrip.id(name)), p), new Item.Properties());
+        TEST_BLOCKS.registerBlock(name, block, BlockBehaviour.Properties.of().strength(1));
+    }
+
     private static void blocks(final BlockEntityTypeAddBlocksEvent e) {
-        final Block[] stands = BuiltInRegistries.BLOCK.stream().filter(b -> b instanceof StaffStandBlock).toArray(Block[]::new);
-        if (stands.length > 0) e.modify(STAND.get(), stands);
+        join(e, STAND.get(), StaffStandBlock.class);
+        join(e, CUTTING.get(), CuttingBlock.class);
+    }
+
+    private static void join(final BlockEntityTypeAddBlocksEvent e, final BlockEntityType<?> type, final Class<? extends WorkshopBlock> of) {
+        final Block[] blocks = BuiltInRegistries.BLOCK.stream().filter(of::isInstance).toArray(Block[]::new);
+        if (blocks.length > 0) e.modify(type, blocks);
     }
 
     /** The game passes a block over for one who sneaks with something in a hand, and the staff there would cast at it. */
@@ -81,7 +100,7 @@ public final class Workshop {
     private static final class Hooks implements WorkshopHooks {
         @Override
         public BlockEntity entity(final WorkshopBlock block, final BlockPos pos, final BlockState state) {
-            return new StandEntity(pos, state);
+            return block instanceof CuttingBlock ? new CuttingEntity(pos, state) : new StandEntity(pos, state);
         }
 
         /** A stint's place is the stint's; any other click stays with the block, or the staff in the hand would cast. */

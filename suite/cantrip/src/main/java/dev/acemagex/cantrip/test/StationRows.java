@@ -160,7 +160,7 @@ final class StationRows {
         return p.containerMenu;
     }
 
-    private static void know(final ServerPlayer p, final String... spells) {
+    static void know(final ServerPlayer p, final String... spells) {
         final Set<ResourceLocation> known = new TreeSet<>();
         for (final String s : spells) known.add(slice(s));
         CantripItems.CASTER.update(p, c -> c.withKnown(known));

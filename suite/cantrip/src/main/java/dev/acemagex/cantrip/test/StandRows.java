@@ -315,7 +315,7 @@ final class StandRows {
     // ---- what it says --------------------------------------------------------------------------------------------------------
 
     /** A text as its keys and what fills them: a server has no mod's words. */
-    private static String say(final Component c) {
+    static String say(final Component c) {
         final StringBuilder b = new StringBuilder();
         if (c.getContents() instanceof TranslatableContents t) {
             b.append(t.getKey());
