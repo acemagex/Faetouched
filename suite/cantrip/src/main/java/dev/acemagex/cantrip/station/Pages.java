@@ -1,7 +1,6 @@
 package dev.acemagex.cantrip.station;
 
 import dev.acemagex.cantrip.data.Defs;
-import dev.acemagex.cantrip.engine.Bonus;
 import dev.acemagex.cantrip.staff.MadeParts;
 import dev.acemagex.cantrip.staff.PairWords;
 import dev.acemagex.cantrip.staff.PartsValue;
@@ -13,7 +12,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -123,17 +121,9 @@ public final class Pages {
 
     private static void part(final List<Line> out, final Sent sent, final Set<ResourceLocation> known, final MadeParts.Part p) {
         if (p == null) return;
-        p.gives().forEach(g -> out.add(new Line(Words.bonus(g, g.scope() == Bonus.Scope.SPELL && g.of().filter(s -> sent.parts().cut(s).isPresent() && !known.contains(s)).isPresent()), 0, Tone.PLAIN)));
-        resists(p, true).ifPresent(l -> out.add(new Line(Component.translatable("cantrip.page.resists", l), 0, Tone.PLAIN)));
-        resists(p, false).ifPresent(l -> out.add(new Line(Component.translatable("cantrip.page.weak", l), 0, Tone.PLAIN)));
+        p.gives().forEach(g -> out.add(new Line(Words.bonus(g, s -> sent.parts().secret(s, known)), 0, Tone.PLAIN)));
+        Words.resists(p).forEach(l -> out.add(new Line(l, 0, Tone.PLAIN)));
         if (out.size() == 1) out.add(new Line(Component.translatable("cantrip.page.nothing"), 0, Tone.DIM));
-    }
-
-    /** "Fire 50%, Ice 25%", of what it resists or of what it is weak to. */
-    private static Optional<MutableComponent> resists(final MadeParts.Part p, final boolean more) {
-        final List<Component> all = p.resists().entrySet().stream().filter(e -> more ? e.getValue() > 0 : e.getValue() < 0)
-                .map(e -> (Component) Component.empty().append(Words.name("tag", e.getKey())).append(" " + Math.abs(e.getValue()) + "%")).toList();
-        return all.isEmpty() ? Optional.empty() : Optional.of(Words.joined(all, ", "));
     }
 
     private static void enchantment(final List<Line> out, final ResourceLocation id, final MadeParts.Enchantment e) {
