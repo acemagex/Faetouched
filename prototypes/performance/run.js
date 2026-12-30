@@ -18,6 +18,7 @@
 //   --jars <folder>      takes perfrecord.jar and perfdrive.jar from there instead of the work folder
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
 //   --sound on           leaves the author's volume. Without it every client is silent: a hidden one was heard on 2026-12-23
+//   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // Every timed run belongs in a turn of the whole computer:
 //   node tools/headless-test.js whole --what "..." --minutes 28 --wait 240 -- node prototypes/performance/run.js ...
@@ -33,6 +34,7 @@ const { spawn, spawnSync } = require('child_process');
 const env = require('./env.js');
 const others = require('./others.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
+const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const work = env.work();
 const client = path.join(work, 'client'), pristine = path.join(work, 'pristine'), parked = path.join(work, 'parked');
@@ -294,6 +296,7 @@ async function watch(label, hours) {
   const argv = process.argv.slice(2);
   if (argv[0] === 'copy') return copy();
   if (argv[0] === 'watch') return watch(argv[1], Number(argv[2] || 4));
+  if (hidden.again(argv)) return;
   const runs = [[]];
   for (const a of argv) a === '+' ? runs.push([]) : runs[runs.length - 1].push(a);
   const all = runs.map(readOptions);
