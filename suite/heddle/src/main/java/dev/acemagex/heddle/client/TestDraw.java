@@ -85,7 +85,7 @@ final class TestDraw {
                 .then(Commands.literal("entity").executes(this::entity))
                 .then(Commands.literal("geo").executes(this::geo))
                 .then(Commands.literal("effect").executes(this::effect))
-                // 0.11.0: a free point, a line between two points and a timed run on the player (testing.md, section 7)
+                // 0.11.0: a free point, a line between two points and a timed run on the player (suite/heddle/docs/testing.md)
                 .then(Commands.literal("point").executes(c -> point(c, 0)).then(Commands.literal("colour").executes(c -> point(c, TEST_COLOUR)))
                         .then(Commands.literal("photon").executes(this::pointPhoton)))
                 .then(Commands.literal("beam").executes(this::beam))

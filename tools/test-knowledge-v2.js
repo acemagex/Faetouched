@@ -54,6 +54,25 @@ function makeFixture() {
   return { dir, put, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
+test('unit: the lessons that every session loads share one cap', () => {
+  const fx = makeFixture();
+  try {
+    const told = () => validateV2({ root: fx.dir, targets: ['knowledge/demo'] }).errors.filter((x) => /every session loads/.test(x));
+    const put = (name, kb) => fx.put(`knowledge/lessons/${name}.md`, 'x'.repeat(kb * 1024));
+    fx.put('CLAUDE.md', '@AGENTS.md\n@knowledge/lessons/a.md\n@knowledge/lessons/b.md\n');
+    put('a', 14);
+    put('b', 14);
+    put('other', 90); // loads only when needed
+    assert.deepEqual(told(), [], 'just as much as they may');
+    fx.put('knowledge/lessons/b.md', 'x'.repeat(14 * 1024 + 1));
+    assert.equal(told().length, 1, 'the planted fault: one byte more');
+    put('b', 1);
+    assert.deepEqual(told(), []);
+    fx.put('CLAUDE.md', '@knowledge/lessons/a.md\n@knowledge/lessons/b.md\n@knowledge/lessons/other.md\n');
+    assert.match(told().join(), /a\.md \+ b\.md \+ other\.md: 105\.0 KB/, 'a third file loaded into every session counts too');
+  } finally { fx.cleanup(); }
+});
+
 test('unit: clean fixture passes with 0 errors', () => {
   const fx = makeFixture();
   try {

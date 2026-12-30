@@ -6,7 +6,7 @@ import java.util.Set;
 import net.minecraft.core.Direction;
 
 /**
- * Carving's drag rule (docs/api-sketch-0.7.md, 3.4), from the author's words: "The removal should be applied not to a
+ * Carving's drag rule (docs/carving-and-tracing.md), from the author's words: "The removal should be applied not to a
  * newly revealed pixel face that happens on the initial click, but to the next new face they aim at, when they move
  * their mouse", and his answer 93 "A": a face the drag uncovered may be chipped once the crosshair has left it and comes
  * back. A pure rule on a remembered pair, in a common package so a plain test runs it; the client half holds one per

@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
- * The server's checks on picks (api-sketch-0.10.md, section 4): a stroke's order and the cancel a new press gives, the
+ * The server's checks on picks (suite/heddle/docs/scenes-picking-and-effects.md): a stroke's order and the cancel a new press gives, the
  * server's own cancel, the times, the rate, the reach with its slack (and an entity's lead), an unknown handler, a dead
  * player, a target in another level, a sample on another entity. Every report is built and then sent through the
  * mod's own codec, as a real one arrives.

@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.junit.jupiter.api.Test;
 
-/** The input claim's table, places and messages without the game (0.11.0, api-sketch-0.11.md, section 2). */
+/** The input claim's table, places and messages without the game (0.11.0, suite/heddle/docs/claims.md). */
 class ClaimsTest {
 
     private static final String OVER = "overworld";

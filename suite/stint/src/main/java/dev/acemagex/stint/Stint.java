@@ -64,7 +64,7 @@ import org.slf4j.Logger;
 
 /**
  * Stint's entry point. Internal: other mods use {@code dev.acemagex.stint.api} only (suite/README.md, the rules; the
- * package boundary in docs/api-sketch-0.1.md, section 3). Registers the session's activity kind and Stint's touch guard
+ * package boundary in docs/architecture.md). Registers the session's activity kind and Stint's touch guard
  * with Heddle, posts {@link RegisterStintEvent}, reads target and sequence files on each data load, runs one engine per
  * server, sends records to their watchers, and marks a stint on Heddle's unused right-click ahead of a knack. Its client
  * half is {@code dev.acemagex.stint.client.StintClient}, a {@code @Mod} of its own for the client dist (rule 4).

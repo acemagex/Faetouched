@@ -9,7 +9,7 @@ import java.util.List;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** 0.7.0 (docs/api-sketch-0.7.md, 5.3 and 5.4): tracing's pure rules. */
+/** 0.7.0 (docs/carving-and-tracing.md): tracing's pure rules. */
 class TracingTest {
 
     private static final List<List<Vec3>> LINE = List.of(List.of(new Vec3(0, 0, 0), new Vec3(1, 0, 0)));

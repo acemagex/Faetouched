@@ -4,7 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * How many layers deep a box or a push/pull goes, set by looking or by the wheel (docs/api-sketch-patterns.md, 4.7). Seen
+ * How many layers deep a box or a push/pull goes, set by looking or by the wheel (docs/pattern-editor.md). Seen
  * from the side, the crosshair is followed along the line the layers go by. Seen nearly end on that line is a point on the
  * screen, where a hair's turn would run through the whole log, so there looking up makes it deeper and down shallower.
  * Which of the two it is, is settled at the start. Once the wheel has set the depth, looking leaves it alone. Pure: every

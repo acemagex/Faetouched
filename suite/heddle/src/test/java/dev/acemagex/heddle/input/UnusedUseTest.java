@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
- * The unused right-click's payload and settings without the game (api-sketch-0.7.md, section 6): the payload's round
+ * The unused right-click's payload and settings without the game (suite/heddle/docs/zone-watches-and-input.md): the payload's round
  * trip with notes (one long each since 0.9.0, extremes included), its limit of 16 notes, and the settings' wire form. The client's fresh flag is FreshPressTest; the
  * server's checks are test-world rows (they need a player).
  */

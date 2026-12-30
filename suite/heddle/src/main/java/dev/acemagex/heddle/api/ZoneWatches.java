@@ -6,7 +6,7 @@ package dev.acemagex.heddle.api;
  * being what it expects; it decides what counts. Implemented by Heddle only; reached through
  * {@link HeddleApi#zoneWatches()}. Server thread only.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 7, "A held zone's watch"). Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.9.0. Documentation: suite/heddle/docs/zone-watches-and-input.md.
  */
 public interface ZoneWatches {
     /** The most positions one watch covers (64 x 16 x 64). */
@@ -33,7 +33,7 @@ public interface ZoneWatches {
      * A later note at a position replaces an earlier one, as the game's events' do (a mob's griefing guess too, unless the
      * server setting {@code mob_guess_yields} is on; off by default). Does nothing at a position no watch holds.
      *
-     * <p>Since 0.11.0 (api-sketch-0.11.md, section 6.3).
+     * <p>Since 0.11.0 (suite/heddle/docs/zone-watches-and-input.md).
      */
     void noteCause(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.resources.ResourceLocation key,
             @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity by, int ticks);

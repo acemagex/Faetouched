@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
  * it came from a claimed place, a claimed kind, or a scene's pick volume under this client's crosshair (band
  * {@link Integer#MAX_VALUE}: the picker consumes that press whatever asks).
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 2.1). Documentation: suite/heddle/docs/claims.md.
+ * <p>Since 0.11.0. Documentation: suite/heddle/docs/claims.md.
  */
 public record ClaimedInput(ResourceLocation owner, int band, ClaimSource source) {
     public ClaimedInput {

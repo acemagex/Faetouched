@@ -1,7 +1,7 @@
 package dev.acemagex.heddle.client;
 
 /**
- * How a body's faces are coloured and textured (0.13.0, api-sketch-0.13.md, sections 3.2 and 4.4), with no game class, so
+ * How a body's faces are coloured and textured (0.13.0, suite/heddle/docs/scenes-cell-bodies.md), with no game class, so
  * a plain test checks it: the guide's colour where a face's cell is the guide's, the wood warmed over the guide in
  * {@code tint}, the face's shade baked into the colour, and where on the block's texture a corner falls (the second
  * trial's mapping: each cell one pixel at 16 a block, the side's grain running along y).

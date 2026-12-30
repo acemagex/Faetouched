@@ -132,7 +132,7 @@ public final class Effects {
     // ---- files
 
     /**
-     * The client entry point hands over the client's level (0.6.0, api-sketch-0.6.md section 9), so a client reads an
+     * The client entry point hands over the client's level (0.6.0, suite/qualia/docs/effects-attributes.md), so a client reads an
      * item file's {@code number} with its registries and computes it for the tooltip. Common code names no client class.
      */
     public void setClientLevel(final Supplier<Optional<Level>> level) {

@@ -27,7 +27,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import software.bernie.geckolib.util.RenderUtil;
 
 /**
- * Heddle's GeckoLib hook (api-sketch-0.10.md, section 9): one animatable per shown prop with a GeckoLib model, keyed by
+ * Heddle's GeckoLib hook (suite/heddle/docs/scenes-props-and-drawings.md): one animatable per shown prop with a GeckoLib model, keyed by
  * scene, target and prop, its own instance cache kept while the prop is drawn; drawn by a renderer whose
  * {@code preRender} leaves out GeckoLib's {@code translate(0.5, 0.51, 0.5)}, so the model's origin (its floor centre)
  * sits on the prop's pivot as a block model's does; its one controller loops the animation the prop's state names.

@@ -7,7 +7,7 @@ import java.util.Random;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The memory step's rules, pure (docs/api-sketch-0.3.md, section 4): drawing a sequence from a pool of anchors, the
+ * The memory step's rules, pure (docs/data-formats-veins-core.md): drawing a sequence from a pool of anchors, the
  * showing's timetable on the world's game time (the same on every client), judging an answer, and the score. No game
  * state: a plain test runs it.
  */

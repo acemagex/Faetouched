@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
  * {@link TouchGuard} can tell them apart: a player's break, an explosion, a block placed, a fluid making a block. A fluid
  * spreading is not asked (no event exists for it).
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 7).
+ * <p>Since 0.9.0 (suite/heddle/docs/actions-and-guards.md).
  */
 public final class GameCauses {
     /** A player's break ({@code BlockEvent.BreakEvent}), a machine's stand-in player's included. */

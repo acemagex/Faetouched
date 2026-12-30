@@ -182,7 +182,7 @@ public final class LookReader {
         final DataResult<JsonObject> settled = Spelling.settle(element.getAsJsonObject(), TINT_KEYS);
         if (settled.error().isPresent()) return settled.map(v -> null);
         final JsonObject o = settled.getOrThrow();
-        // before the unknown-key check, so a 0.6 file gets the reason, not a bare "unknown key" (api-sketch-0.7.md section 1)
+        // before the unknown-key check, so a 0.6 file gets the reason, not a bare "unknown key" (suite/qualia/docs/look-tints.md)
         if (o.has("by")) return DataResult.error(() -> "\"by\" is gone in 0.7.0: Qualia picks the route itself; remove it");
         final DataResult<Void> k = keys(o, TINT_KEYS, "a tint entry");
         if (k.error().isPresent()) return k.map(v -> null);

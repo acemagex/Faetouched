@@ -14,7 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
  * is an item (a describer may read more of it than its value), the tooltip context and flag, and the
  * player looking, if known. The stack is the caller's: a describer must not change it.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 8).
+ * <p>Since 0.9.0 (suite/heddle/docs/describers.md).
  */
 public record Describing<T>(DataComponentType<T> type, T value, DataComponentMap components, Optional<ItemStack> stack, Item.TooltipContext context,
         TooltipFlag flag, Optional<Player> viewer) {

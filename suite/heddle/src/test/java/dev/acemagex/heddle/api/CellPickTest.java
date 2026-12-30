@@ -18,8 +18,8 @@ import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.13.0: the cell pick shape's ray, its forms, the server's replay of chips with every reason it refuses (api-sketch-0.13.md,
- * sections 7.1 and 7.3), and the JOML pin (section 11).
+ * 0.13.0: the cell pick shape's ray, its forms, the server's replay of chips with every reason it refuses
+ * (suite/heddle/docs/scenes-picking-and-effects.md), and the JOML pin.
  */
 class CellPickTest {
 

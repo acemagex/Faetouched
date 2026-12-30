@@ -19,7 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** set_props' placement rules and the web (docs/api-sketch-0.2.md, sections 4.1 and 6), with no game. */
+/** set_props' placement rules and the web (docs/veins.md), with no game. */
 class VeinRulesTest {
 
     /** A bar of three members along x at y 0, on a floor of full blocks at y -1 (so their down faces are buried). */

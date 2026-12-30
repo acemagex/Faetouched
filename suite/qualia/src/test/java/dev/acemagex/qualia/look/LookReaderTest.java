@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** The look file's reader, with no game (api-sketch-0.6.md, section 13): each part, every default, every refusal naming the file. */
+/** The look file's reader, with no game (suite/qualia/docs/look-tints.md): each part, every default, every refusal naming the file. */
 class LookReaderTest {
 
     static final QualeSet SET = new QualeSet(List.of(
@@ -97,7 +97,7 @@ class LookReaderTest {
 
     @Test
     void byIsGone() {
-        // api-sketch-0.7.md section 1: refused with the reason, before the bare unknown-key refusal, whatever its value
+        // suite/qualia/docs/look-tints.md: refused with the reason, before the bare unknown-key refusal, whatever its value
         for (final String by : new String[] {"vertex", "colour", "model"}) {
             assertTrue(refused(read(HEAD + "\"tint\":[{\"colour\":\"#808080\",\"by\":\"" + by + "\"}]}")).contains("\"by\" is gone in 0.7.0"), by);
         }
@@ -107,7 +107,7 @@ class LookReaderTest {
 
     @Test
     void tintModes() {
-        // section 18 a: the multiply is the default; colourise needs a colour; hue_shift needs degrees and may carry a stand-in colour
+        // the multiply is the default; colourise needs a colour; hue_shift needs degrees and may carry a stand-in colour
         assertEquals(Recolour.Mode.MULTIPLY, ok(HEAD + "\"tint\":[{\"colour\":\"#808080\"}]}").tints().get(0).mode());
         final LookFile.Tint c = ok(HEAD + "\"tint\":[{\"mode\":\"colourise\",\"colour\":\"#3A7BD5\"}]}").tints().get(0);
         assertEquals(Recolour.Mode.COLOURISE, c.mode());

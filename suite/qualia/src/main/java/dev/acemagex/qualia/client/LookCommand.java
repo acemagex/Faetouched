@@ -24,8 +24,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
 /**
- * {@code /qualia look}, a client command under {@code /qualia} since 0.9.1, was {@code /qualialook} (api-sketch-0.6.md section 11): {@code list},
- * {@code refused}, {@code status} and {@code at}, each returning a number as Qualia's commands do.
+ * {@code /qualia look}, a client command under {@code /qualia} since 0.9.1, was {@code /qualialook} (suite/qualia/docs/look-overlays-and-items.md):
+ * {@code list}, {@code refused}, {@code status} and {@code at}, each returning a number as Qualia's commands do.
  */
 final class LookCommand {
 
@@ -170,7 +170,7 @@ final class LookCommand {
                 + ", overlays " + plan.overlays().size() + ", glow " + (plan.glow().isPresent() ? plan.glow().get().rgb().isPresent()
                         ? String.format("#%06X", plan.glow().get().rgb().getAsInt()) : "(the game's colour)" : "none")
                 + ", particles " + plan.particles().size() + ", name " + (plan.name().isPresent() ? plan.name().get().text().getString() : "none"));
-        // the one texture the plan asks for (api-sketch-0.7.md section 4), and its stand-in by the colour route
+        // the one texture the plan asks for (suite/qualia/docs/look-tints.md), and its stand-in by the colour route
         final RecolourKey key = plan.key(ResourceLocation.fromNamespaceAndPath("qualia", "texture"));
         final ClientLook.Route tr = ClientLook.textureRoute();
         final boolean texRecent = tr != null && tr.entityId() == e.getId() && ClientLook.currentFrame() - tr.frame() <= 2;

@@ -13,8 +13,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The pattern editor's messages (docs/api-sketch-patterns.md, section 6), under a registrar version of their own. The
- * server's answer to each is the editor's block entity packet.
+ * The pattern editor's messages (knowledge/archive/suite-api-sketches/stint/api-sketch-patterns.md, section 6), under a registrar version of their
+ * own. The server's answer to each is the editor's block entity packet.
  */
 public final class PatternPayloads {
 

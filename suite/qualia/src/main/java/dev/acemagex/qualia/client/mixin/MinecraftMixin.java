@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * L7, whether an outline is drawn (api-sketch-0.6.md section 6): the game's one question "does this entity glow?" also
+ * L7, whether an outline is drawn (suite/qualia/docs/look-overlays-and-items.md): the game's one question "does this entity glow?" also
  * answers yes when a look file's glow holds. It only adds a yes; the answer is one get on an immutable snapshot, so it is
  * safe on EntityCulling's thread.
  */

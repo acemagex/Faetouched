@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * A fixed set of cells, read only: a guide inside a body (the staff), a pattern, or a snapshot of a {@link CellGrid}
- * (api-sketch-0.13.md, section 2). Same size rules, index order and forms as a grid's, with no version. Implemented by
+ * (suite/heddle/docs/scenes-cell-bodies.md). Same size rules, index order and forms as a grid's, with no version. Implemented by
  * Heddle only. Stored {@code { "resolution", "size": [nx, ny, nz], "cells": "<base64>" }}.
  *
  * <p>Since 0.13.0.

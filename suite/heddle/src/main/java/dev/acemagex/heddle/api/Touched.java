@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * What was touched, for {@link TargetSpec#find}. <b>Not frozen:</b> a switch over it needs a default branch.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public sealed interface Touched {
     /** A block face, with the point hit. */

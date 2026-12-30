@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
  * resumes and ends. The arbiter keeps the running set on the player (saved, sent to that player only) and keeps the
  * player's own clock. Implemented by Heddle only; reached through {@link HeddleApi#activities()}.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5). Documentation: suite/heddle/docs/activities.md.
+ * <p>Since 0.7.0. Documentation: suite/heddle/docs/activities.md.
  */
 public interface Activities {
 

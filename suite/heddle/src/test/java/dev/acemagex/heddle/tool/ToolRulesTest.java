@@ -24,7 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code heddle:tool_can} and {@link ToolRulesImpl} without the game (api-sketch-0.7.md, section 4): the settings it
+ * {@code heddle:tool_can} and {@link ToolRulesImpl} without the game (suite/heddle/docs/actions-and-guards.md): the settings it
  * refuses, the answer with no stack, an ability looked up at test time (made late), and that it answers on a client.
  * A real stack needs the game's registries, so a pickaxe's yes is a test-world row (module H).
  */

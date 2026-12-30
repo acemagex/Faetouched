@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readOff, offKey } = require('./check-mods.js');
 const { parseFrontmatter } = require('./check-docs');
 
 const stripBom = (s) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s);
@@ -99,6 +100,7 @@ function extractDate(fields, relPath) {
 
 function buildModCatalog(root) {
   const rows = loadModlist(root);
+  const off = readOff(root);
   const curatedModsDir = path.join(root, 'knowledge', 'technical', 'mods');
   const curated = new Map(); // modId -> relative link from knowledge/generated/
   let maxUpdated = '2026-12-20';
@@ -135,6 +137,10 @@ function buildModCatalog(root) {
     const src = r.source || '';
     return `| ${link.replace(/\|/g, '\\|')} | ${idCol} | ${ver} | ${src} |`;
   };
+  const why = (r) => {
+    const e = off[offKey(r)];
+    return e ? `${e.reason.replace(/\|/g, '\\|')} (since ${e.since})` : '';
+  };
 
   const out = [
     '---',
@@ -161,9 +167,11 @@ function buildModCatalog(root) {
     '',
     '## Disabled mods',
     '',
-    '| Mod | ID(s) | Version | Source |',
-    '|---|---|---|---|',
-    ...disabled.map(formatRow),
+    'The reasons stand in `reference/mods-off.json`; `tools/check-mods.js` asks for one.',
+    '',
+    '| Mod | ID(s) | Version | Source | Why it is off |',
+    '|---|---|---|---|---|',
+    ...disabled.map((r) => `${formatRow(r)} ${why(r)} |`),
     '',
   ];
   return out.join('\n');
@@ -376,5 +384,5 @@ function main() {
   process.exit(res.ok ? 0 : 1);
 }
 
-module.exports = { generateAll, run, shortSummary };
+module.exports = { generateAll, buildModCatalog, run, shortSummary };
 if (require.main === module) main();

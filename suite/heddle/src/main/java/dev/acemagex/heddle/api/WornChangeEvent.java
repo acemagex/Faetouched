@@ -11,7 +11,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent;
  * entity joins a level or is cloned) and, with Curios installed, from Curios' {@code CurioChangeEvent} (cosmetic slots
  * left out). The stacks are the event's own: copy them before keeping them.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 5).
+ * <p>Since 0.11.0 (suite/heddle/docs/zone-watches-and-input.md).
  */
 public final class WornChangeEvent extends LivingEvent {
     private final WornSlot slot;

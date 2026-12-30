@@ -5,7 +5,7 @@ import java.util.Objects;
 import net.minecraft.world.phys.AABB;
 
 /**
- * What a chip would take, outlined on a body through wood and blocks (api-sketch-0.13.md, section 5; the author's answer
+ * What a chip would take, outlined on a body through wood and blocks (suite/heddle/docs/client-outlines.md; the author's answer
  * 92): the cells it takes (indices in the body's grid) and the box round its whole cube, in cell units of the grid's own
  * frame (an {@link AABB}: min and max both edges, so a single cell at (x, y, z) is x to x+1); the box may reach outside the
  * grid and hold empty cells. Heddle draws it as the player's {@code chip_outline} says: one box round the cube, a box

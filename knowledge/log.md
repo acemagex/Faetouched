@@ -21,6 +21,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Each checkout has its own temp folder,** `local/temp` (the author's rule), and `verify.js` finds planted faults whose text is gone.
 - **Settings after the audits (the author's calls):** gas in the Nether rises to Y 245, the underground rivers have an eighth of their lichen, Terralith's cave dungeons are gone, Chunks Fade In is on, the building tool places at most 10,000 blocks at once, twelve doors without a recipe are hidden, and the Veilwright's Court is retired.
 - **The rulings of 19 and 20 December are the author's:** confirmed, all seven, where the pages state them.
+- **Two mods leave (the author's calls):** AgriCraft Create Compat, whose code AgriCraft holds itself, and Surveyor, which no other mod used.
 
 ## 2026-12-29
 

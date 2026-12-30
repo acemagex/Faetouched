@@ -58,8 +58,8 @@ final class RuleSupport {
      * The carrier a quantity or a condition reads: the named one; else the one kind the quale lists among item, fluid
      * and entity, if it lists one; else, among the kinds it lists, the context's item, fluid, entity, the first present;
      * else 0.3.0's own step unchanged: the context's item when it has one, else its fluid. The entity is chosen only for
-     * a quale that lists it, so a quale written for 0.3.0 answers as before on every context (api-sketch-0.4.md, choice 5).
-     * Gas is chosen only for a quale that lists nothing else (0.11.0).
+     * a quale that lists it, so a quale written for 0.3.0 answers as before on every context
+     * (knowledge/archive/suite-api-sketches/qualia/api-sketch-0.4.md, choice 5). Gas is chosen only for a quale that lists nothing else (0.11.0).
      */
     static Carrier readCarrier(final Optional<Carrier> named, final Quale quale, final RuleContext ctx) {
         if (named.isPresent()) return named.get();

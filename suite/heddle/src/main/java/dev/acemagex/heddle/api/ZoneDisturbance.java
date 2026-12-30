@@ -12,12 +12,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * it where known (a player, the entity behind an explosion, a grazing mob), and, for a cause a mod noted
  * ({@link DisturbanceCause#OTHER}), the mod's key (since 0.11.0).
  *
- * <p>0.11.0 added {@code key}, the one component added to a 0.10.0 record (api-sketch-0.11.md, section 6.3): the
+ * <p>0.11.0 added {@code key}, the one component added to a 0.10.0 record: the
  * six-argument constructor of 0.9.0 is kept, so every call compiled against it links and runs; only a record pattern
  * written in source with six components needs the seventh. {@code equals}, {@code hashCode} and {@code toString} include
  * the key.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 7, "A held zone's watch"). Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.9.0. Documentation: suite/heddle/docs/zone-watches-and-input.md.
  */
 public record ZoneDisturbance(ZoneWatch watch, BlockPos pos, BlockState expected, BlockState found, DisturbanceCause cause, Optional<Entity> by,
         Optional<ResourceLocation> key) {

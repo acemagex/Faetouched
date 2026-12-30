@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
- * Stint 0.6.0's looks and the answer's note (B-172; docs/api-sketch-0.6.md): the spectrum, the fade, the rising note,
+ * Stint 0.6.0's looks and the answer's note (B-172; docs/data-formats-veins-core.md): the spectrum, the fade, the rising note,
  * the whole flash, the dots, which answers are highlighted, and the settings that carry them.
  */
 class Vein06Test {

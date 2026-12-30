@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.LogicalSide;
 import org.junit.jupiter.api.Test;
 
-/** The tool type reader: slots, sources, the one active slot, client-safe conditions and warnings (api-sketch-0.1.md, 4.2). */
+/** The tool type reader: slots, sources, the one active slot, client-safe conditions and warnings (suite/knack/docs/knack-files.md). */
 class ToolTypeReaderTest {
 
     private static final ResourceLocation ID = ResourceLocation.parse("mypack:pickaxe");

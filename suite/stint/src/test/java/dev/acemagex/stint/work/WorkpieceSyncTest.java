@@ -12,8 +12,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.7.0 (docs/api-sketch-0.7.md, 2.4): how a client brings its copy of a workpiece's grid up to the server's, as a pure
- * function: it applies the run of changes from its own version to the server's, in order, or nothing at all.
+ * 0.7.0 (knowledge/archive/suite-api-sketches/stint/api-sketch-0.7.md, section 2.4): how a client brings its copy of a workpiece's grid up to the
+ * server's, as a pure function: it applies the run of changes from its own version to the server's, in order, or nothing at all.
  */
 class WorkpieceSyncTest {
 

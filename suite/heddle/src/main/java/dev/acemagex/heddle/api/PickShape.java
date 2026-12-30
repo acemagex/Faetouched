@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A pick volume's shape, in its volume's posed frame (api-sketch-0.10.md, sections 3 and 8; interface point 2): the
+ * A pick volume's shape, in its volume's posed frame (suite/heddle/docs/scenes-picking-and-effects.md; interface point 2): the
  * picker asks only {@link #clip} and {@link #outline}, so a new shape is a new case and nothing else changes.
  * Implemented by Heddle only.
  *
@@ -80,7 +80,7 @@ public sealed interface PickShape {
     }
 
     /**
-     * A grid of cells (since 0.13.0, api-sketch-0.13.md, section 7.1): one cell is {@code 1 / resolution} of a unit of the
+     * A grid of cells (since 0.13.0, suite/heddle/docs/scenes-picking-and-effects.md): one cell is {@code 1 / resolution} of a unit of the
      * shape's frame, the grid's corner at the frame's origin. A ray is stepped cell to cell (the second drawing trial's
      * walk, Amanatides and Woo's); the hit is the first solid cell, its part the cell's index and its face the face it
      * was entered by, in the shape's own frame. Its outline is no box: a body draws its chip's outline instead.

@@ -57,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
 
 /**
- * {@code stint:carve}'s client half (docs/api-sketch-0.7.md, 3.7). While a record's carve step is open, every client
+ * {@code stint:carve}'s client half (docs/carving-and-tracing.md). While a record's carve step is open, every client
  * watching it shows the workpiece: at resolution 16 a Heddle body of the workpiece block's grid with the guide in x-ray,
  * at resolution 1 the guide's blocks outlined through blocks. The holder alone picks: a held attack on the body (or, at
  * resolution 1, on a cells volume over the target's blocks) chips by the drag rule ({@link CarveDrag}) and the cube rule

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.9.0: a live mechanic's client half hears a record go once, however it goes (docs/api-sketch-live-sessions.md, 2.5). */
+/** Stint 0.9.0: a live mechanic's client half hears a record go once, however it goes (docs/architecture.md). */
 class LiveKnownTest {
 
     @Test

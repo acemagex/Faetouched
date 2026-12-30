@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The unused right-click (api-sketch-0.7.md, section 6): Heddle's notes at the start and at the last instruction of the
+ * The unused right-click (suite/heddle/docs/zone-watches-and-input.md): Heddle's notes at the start and at the last instruction of the
  * game's own right-click, {@code Minecraft.startUseItem}. Every return inside its loop over the hands is an instruction
  * of its own, so only a click that fell through both hands reaches the tail with the press past the guards.
  */

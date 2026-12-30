@@ -36,7 +36,7 @@ import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 /**
- * Drawing bodies of cells (0.13.0, api-sketch-0.13.md, section 3.2), solid, at {@code AFTER_BLOCK_ENTITIES} with the
+ * Drawing bodies of cells (0.13.0, suite/heddle/docs/scenes-cell-bodies.md), solid, at {@code AFTER_BLOCK_ENTITIES} with the
  * scenes. Two ways, the player's {@code body_draw}:
  * <ul>
  * <li>{@code buffer}: each body's surface is a {@link VertexBuffer} in the block format, built through a
@@ -219,7 +219,7 @@ final class BodyDraw {
     /**
      * About once a second, builds one quad in the block format the way a body's buffer is built and keeps the format it
      * came back in: when Iris starts or stops extending it (a shader pack switched on or off), every buffer is rebuilt
-     * (api-sketch-0.13.md, 3.2; the analyst's check, finding 3).
+     * (suite/heddle/docs/scenes-cell-bodies.md; the analyst's check, finding 3).
      */
     private void probeFormat() {
         final long now = System.nanoTime();

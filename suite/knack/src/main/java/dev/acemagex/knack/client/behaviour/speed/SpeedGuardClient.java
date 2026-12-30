@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * held, each Knack speed modifier the client's attribute still holds is divided down to what the client's own view
  * allows (the ramp's step in the client's data, the burst's multiplier while the client's run speeds, and 1 for a knack
  * the held stack does not carry). The server lowers its modifier a margin later, so the client is never the faster side
- * (behaviours-plan-0.2.md, section 2). Only ever multiplies by 1 or less.
+ * (suite/knack/docs/behaviours.md). Only ever multiplies by 1 or less.
  */
 public final class SpeedGuardClient {
 

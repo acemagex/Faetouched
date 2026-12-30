@@ -16,7 +16,7 @@ import net.minecraft.world.phys.AABB;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.7.0 (docs/api-sketch-0.7.md, 3.4 and 3.5): carving's pure rules. The cube is checked case by case against Heddle's
+ * 0.7.0 (docs/carving-and-tracing.md): carving's pure rules. The cube is checked case by case against Heddle's
  * test handler ({@code CarveCube}: tests may name Heddle's internals, the jars may not), so the two copies of the rule
  * agree cell for cell; and the guide, ruin and "free".
  */

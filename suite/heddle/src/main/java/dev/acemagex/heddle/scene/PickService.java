@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The server side of picking (H5; api-sketch-0.10.md, section 4): the registered pick handlers, one {@link PickGate}
+ * The server side of picking (H5; suite/heddle/docs/scenes-picking-and-effects.md): the registered pick handlers, one {@link PickGate}
  * per player, the {@code heddle:pick} payload's handling on the server thread, and the strokes Heddle ends itself (a
  * player logging out, dying, changing dimension or pressing again, or a stroke's own end that the gate refused) with a
  * {@code CANCEL} to the handler. A report that fails a check is dropped whole, logged once per player and kind of refusal ({@link PickGate.Refusal}) at debug; a handler that throws is

@@ -42,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Heddle's {@link TimedInputs} (api-sketch-0.7.md, section 7): the registered handlers, each player's timed inputs and
+ * Heddle's {@link TimedInputs} (suite/heddle/docs/timed-input.md): the registered handlers, each player's timed inputs and
  * their runs (one {@link BeatLedger} each), kept with their owning activity, restarted after a respawn, a change of
  * dimension or a resume, ended and scored by the server. The game's events reach it through the {@code on*} methods,
  * which Heddle's entry wires; the arbiter tells it of its activities through {@link ActivityObserver}. Server thread.

@@ -1,7 +1,7 @@
 package dev.acemagex.heddle.scene;
 
 /**
- * A timed effect run's count on a client (api-sketch-0.11.md, section 4.4): its ticks left, and its vanilla bursts
+ * A timed effect run's count on a client (suite/heddle/docs/scenes-picking-and-effects.md): its ticks left, and its vanilla bursts
  * replayed every {@code repeat} ticks, the first at once. Pure, so the schedule is tested without the game. Internal.
  */
 public final class RunCountdown {

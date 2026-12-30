@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Spike accuracy (docs/api-sketch-0.3.md, section 5): the ideal places for a step's props, spread as far apart over
+ * Spike accuracy (docs/data-formats-veins-core.md): the ideal places for a step's props, spread as far apart over
  * the target's exposed faces as they allow, and a prop's accuracy against them. Pure and deterministic, so the
  * server's ideal places are the ones every client is shown.
  */
@@ -50,7 +50,7 @@ public final class Ideals {
     }
 
     /**
-     * 0.8.0 ({@code "layout": "sphere"}, docs/api-sketch-0.8.md, section 2): {@code count} ideal places laid evenly round
+     * 0.8.0 ({@code "layout": "sphere"}, docs/veins.md): {@code count} ideal places laid evenly round
      * the whole vein, buried faces included: the lattice's directions stretched to the vein's half-extents round its
      * members' mean centre, each brought to the nearest free cell of the outer shell (ties to the earlier cell in member,
      * face, cell order).

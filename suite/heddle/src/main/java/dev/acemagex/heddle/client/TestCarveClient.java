@@ -26,8 +26,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The carving test round's client half (0.13.0, api-sketch-0.13.md, section 10.2), only under the test switch ({@code -Dheddle.test=true} or {@code /heddle test on}):
- * Heddle's stand-in for Stint's client step. It shows each workpiece the server sends ({@code heddle:test_carve}), applies
+ * The carving test round's client half (0.13.0, suite/heddle/docs/testing.md), only under the test switch ({@code -Dheddle.test=true} or
+ * {@code /heddle test on}): Heddle's stand-in for Stint's client step. It shows each workpiece the server sends ({@code heddle:test_carve}), applies
  * its changes (asking for it whole again when one does not apply), outlines the chip under the crosshair each frame, and
  * while the attack button is held on a workpiece decides each chip by the author's drag rule ({@link DragRule}), hands it
  * to the picker ({@code Picks.chip}) and predicts it. Sneak and scroll the wheel while aiming at a workpiece to change the

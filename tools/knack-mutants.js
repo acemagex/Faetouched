@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Knack's behaviour mutants (B-125, B-126; suite/knack/docs/behaviours-plan-0.2.md, section 6): proves that the plain
+// Knack's behaviour mutants (B-125, B-126; suite/knack/docs/testing.md): proves that the plain
 // tests catch each rule of the ramp and the burst that could break silently, and that the activation
 // note is exact and checked on the server (B-129; since Knack 0.3.0 on Heddle 0.9.0 a note is one long, the slot's and
 // the knack's hashes in its two halves, and B-129's size-limit mutant is gone with the limit); and Heddle's own rules
