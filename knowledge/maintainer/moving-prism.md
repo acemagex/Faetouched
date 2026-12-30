@@ -33,7 +33,7 @@ The repository lies inside Prism Launcher's data folder ([ADR 0001](../decisions
    - write the new place into git's worktree records and settings, those of each worktree included (`core.hooksPath` holds a full path there);
    - put a link at the old place, so that old paths go on working;
    - correct `JavaPath` in Prism's settings and set the user variable `PRISMLAUNCHER_DATA_DIR`, which Prism and the pack's tools read ([Reading Mod Jars](../guides/reading-mod-jars.md)).
-5. Sign out and in, so that every program sees the variable.
+5. Work in neither folder until it says "Moved". Then sign out and in, so that every program sees the variable.
 
 **Checks afterwards:** Prism's log names the system environment as the source of its data path, and the account is still signed in; the pack loads a world; `git worktree list` shows only new paths, apart from worktrees whose folder was gone before (`prunable`); `node tools/verify.js` passes.
 
@@ -42,7 +42,8 @@ The repository lies inside Prism Launcher's data folder ([ADR 0001](../decisions
 The screen shows the reason and the full line to go on with. It runs a copy of the script in `PrismLauncher.move-tool`, because the original may lie in the folder that has just been renamed. How far it got stands in `PrismLauncher.move.json`, and everything it said in `PrismLauncher.move.log`, both beside the old folder.
 
 - **It copies only while that record says "copying".** Once the old folder has been renamed, a real folder at the old place means that some program made it anew, and the script refuses rather than copy it over newer work. Give that folder another name and start again.
-- **Files deleted from the old folder since an unfinished copy** are listed. `--purge` takes them out of the copy.
+- **Files deleted from the old folder since an unfinished copy** are counted and listed, all of them in the log. The copy may be the last one of them; `--purge` takes them out of it.
+- **After a crash at the rename** both sides are compared again. If they differ, nothing is changed, and the message says what to do.
 - **"LOOK AT" lines** name a worktree or setting that still points to the old place, and what it should say. The link keeps it working meanwhile, and every start names it again until it is right.
 
 ## The Way Back

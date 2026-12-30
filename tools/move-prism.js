@@ -90,11 +90,12 @@ function git(dir, ...args) {
 
 function readRecord(file) {
   if (!lstat(file)) return null;
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Stop(`the record ${file} can't be read (${e.message}): look at it and at the log beside it before anything else`); }
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Stop(`the record ${file} can't be read (${e.message}). The log beside it says how far it got, and knowledge/maintainer/moving-prism.md has the way back by hand`); }
 }
 
 function writeRecord(file, record) {
-  fs.writeFileSync(`${file}.new`, `${JSON.stringify(record, null, 2)}\n`);
+  const fd = fs.openSync(`${file}.new`, 'w');
+  try { fs.writeSync(fd, `${JSON.stringify(record, null, 2)}\n`); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } // on the disk before it has its name
   fs.renameSync(`${file}.new`, file);
 }
 
@@ -202,6 +203,25 @@ const wouldCopy = (from, to, extra = [], drop = []) => {
   return { exit: r.status, text: r.stdout };
 };
 const listed = (from, to) => wouldCopy(from, to, ['/NJS', '/FP', '/NS'], ['/NFL', '/BYTES']).text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+/** What the unfinished copy has and the old folder no longer: { rel, files }, a folder that is gone counted with all in it. */
+function extras(from, to) {
+  const found = [];
+  const stack = [''];
+  while (stack.length) {
+    const at = stack.pop();
+    for (const e of fs.readdirSync(path.join(to, at), { withFileTypes: true })) {
+      const rel = path.join(at, e.name);
+      const here = lstat(path.join(from, rel));
+      const dir = e.isDirectory();
+      if (!here || here.isDirectory() !== dir) found.push({ rel: dir ? `${rel}${path.sep}` : rel, files: dir ? count(path.join(to, rel)).files : 1 });
+      else if (dir) stack.push(rel);
+    }
+  }
+  return found;
+}
+const extrasText = (list) => `${list.reduce((n, x) => n + x.files, 0)} files in ${list.length} places`;
+const extrasLines = (list) => list.map((x) => (x.rel.endsWith(path.sep) ? `${x.rel} (${x.files} files)` : x.rel));
 
 function copy(from, to, bytes, purge, say) {
   return new Promise((resolve, reject) => {
@@ -316,39 +336,53 @@ function repositories(data) {
   return found;
 }
 
-/** Full paths into the old folder that stand in git's settings, the settings of each worktree included. */
-function repointSettings(dir, from, to, say) {
-  const problems = [];
+/** A worktree has a file named .git. A folder of that name is a repository of its own, made where a worktree used to be. */
+const isWorktree = (tree) => { const s = lstat(path.join(tree, '.git')); return Boolean(s && s.isFile()); };
+
+/** Full paths into a folder that stand in git's settings, those of each worktree included: { file, key, value, once }. */
+function settingsInto(dir, folder) {
+  const found = [];
   const records = path.join(dir, '.git', 'worktrees');
   const files = [path.join(dir, '.git', 'config'), path.join(dir, '.git', 'config.worktree'),
     ...(fs.existsSync(records) ? fs.readdirSync(records).map((n) => path.join(records, n, 'config.worktree')) : [])].filter((f) => fs.existsSync(f));
-  let changed = 0;
   for (const file of files) {
-    const all = git(dir, 'config', '--file', file, '--list', '-z').out.split('\0').filter(Boolean).map((l) => { const at = l.indexOf('\n'); return [l.slice(0, at), l.slice(at + 1)]; });
+    const r = git(dir, 'config', '--file', file, '--list', '-z');
+    if (!r.ok) { found.push({ file, key: `git can not read it (${r.err})` }); continue; }
+    const all = r.out.split('\0').filter(Boolean).map((l) => { const at = l.indexOf('\n'); return [l.slice(0, at), l.slice(at + 1)]; });
     for (const [key, value] of all) {
-      if (!path.isAbsolute(value) || !inside(value, from)) continue;
-      const once = all.filter(([k]) => k === key).length === 1;
-      const r = once ? git(dir, 'config', '--file', file, key, slash(path.join(to, path.relative(from, path.resolve(value))))) : { ok: false, err: 'it has several values' };
-      if (r.ok) changed++; else problems.push(`${file}: ${key} still names the old folder (${r.err})`);
+      if (path.isAbsolute(value) && inside(value, folder)) found.push({ file, key, value, once: all.filter(([k]) => k === key).length === 1 });
     }
   }
-  if (changed) say(`   ${path.basename(dir)}: ${changed} of git's settings have the new place`);
-  return problems;
+  return found;
 }
 
-/** Worktrees whose two pointers, read as text, don't name each other at the place where the data is now. */
+/** What it can not change it logs; strays() names it then, now and on every later start. */
+function repointSettings(dir, from, to, say, log) {
+  let changed = 0;
+  for (const { file, key, value, once } of settingsInto(dir, from)) {
+    if (!value) continue;
+    const r = once ? git(dir, 'config', '--file', file, key, slash(path.join(to, path.relative(from, path.resolve(value))))) : { ok: false, err: 'it has several values' };
+    if (r.ok) changed++; else log(`${file}: ${key} could not be changed: ${r.err}`);
+  }
+  if (changed) say(`   ${path.basename(dir)}: ${changed} of git's settings have the new place`);
+}
+
+/** What in git still leads elsewhere: worktrees whose two pointers, read as text, don't name each other at the place where the data is now, and settings. */
 function strays(data, elsewhere) {
   const bad = [];
   for (const { dir, trees } of repositories(data)) {
+    for (const { file, key, value } of settingsInto(dir, elsewhere)) bad.push(`${file}: ${key}${value ? ` still says "${value}"` : ''}`);
     for (const { record, tree } of trees) {
       const file = path.join(tree, '.git');
       if (inside(tree, elsewhere)) {
-        const moved = path.join(data, path.relative(elsewhere, tree), '.git');
-        if (fs.existsSync(moved)) bad.push(`${path.join(record, 'gitdir')} should say "${slash(moved)}", but names the other place`);
-        continue; // a folder that is at neither place was gone before
+        const moved = path.join(data, path.relative(elsewhere, tree));
+        if (isWorktree(moved)) bad.push(`${path.join(record, 'gitdir')} should say "${slash(moved)}/.git", but names the other place`);
+        continue; // a worktree that is at neither place was gone before
       }
-      if (!fs.existsSync(file)) continue;
-      const m = /^gitdir: (.*)$/m.exec(fs.readFileSync(file, 'utf8'));
+      if (!isWorktree(tree)) continue;
+      let text = '';
+      try { text = fs.readFileSync(file, 'utf8'); } catch (e) { bad.push(`${file} can not be read (${e.code})`); continue; }
+      const m = /^gitdir: (.*)$/m.exec(text);
       const points = m ? path.resolve(tree, m[1].trim()) : '';
       if (!points || inside(points, elsewhere) || !same(real(points), real(record))) bad.push(`${file} should say "gitdir: ${slash(record)}", but says "${m ? m[1].trim() : 'nothing git can read'}"`);
       else if (git(tree, 'rev-parse', '--is-inside-work-tree').out !== 'true') bad.push(`git does not work in ${tree} (repository ${dir})`);
@@ -357,13 +391,12 @@ function strays(data, elsewhere) {
   return bad;
 }
 
-/** Writes the place where the data is now (`to`) into git's records. Never throws for one worktree: it gives a list. */
+/** Writes the place where the data is now (`to`) into git's records, and gives what is still wrong as a list. */
 function repairWorktrees(from, to, say, log) {
-  const problems = [];
   for (const { dir, trees } of repositories(to)) {
-    problems.push(...repointSettings(dir, from, to, say));
+    repointSettings(dir, from, to, say, log);
     const now = trees.map(({ tree }) => (inside(tree, from) ? path.join(to, path.relative(from, tree)) : tree));
-    const there = now.filter((t) => fs.existsSync(path.join(t, '.git')));
+    const there = now.filter(isWorktree);
     // A few at a time: Windows allows a command line of 32,767 characters.
     for (let i = 0; i < there.length; i += 40) {
       const r = git(dir, 'worktree', 'repair', ...there.slice(i, i + 40));
@@ -371,7 +404,7 @@ function repairWorktrees(from, to, say, log) {
     }
     say(`   ${path.basename(dir)}: ${there.length} worktrees repaired, ${now.length - there.length} whose folder was already gone`);
   }
-  return [...problems, ...strays(to, from)];
+  return strays(to, from);
 }
 
 // ---------- settings ----------
@@ -418,7 +451,7 @@ function dryRun(c) {
     say(`  ${n.files} files in ${n.dirs} folders, ${gb(t.bytes.total)}, of which ${gb(t.bytes.copied)} still to copy; ${gb(freeSpace(c.to))} free there`);
     if (!fits(freeSpace(c.to), t.bytes.copied)) say('  IN THE WAY: not enough space there');
     if (n.links.length) say(`  IN THE WAY: ${n.links.length} links inside, such as ${n.links.slice(0, 3).join(', ')}`);
-    if (t.files.extras || t.dirs.extras) say(`  IN THE WAY: ${t.files.extras} files and ${t.dirs.extras} folders of the unfinished copy are gone from the old folder since (--purge takes them out)`);
+    if (t.files.extras || t.dirs.extras) say(`  IN THE WAY: ${extrasText(extras(c.from, c.to))} of the unfinished copy are gone from the old folder since (--purge takes them out)`);
     say(`  rights to carry over: ${who(c.from)}`);
   }
   for (const r of repositories(at === 'fresh' || at === 'copying' ? c.from : c.to)) say(`  ${path.basename(r.dir)}: a repository with ${r.trees.length} worktrees, ${r.trees.filter((t) => inside(t.tree, c.from) || inside(t.tree, c.to)).length} of them inside`);
@@ -438,9 +471,28 @@ function fromBeside(c) {
   return r.status === null ? 1 : r.status;
 }
 
+/**
+ * By the old path nobody can write any more, so what was saved during the comparison shows now. In the same run the
+ * folder gets its name back, to be copied again. After a crash somebody may have worked in the new one: then nothing is changed.
+ */
+function lookAgain({ from, to, old }, sameRun, record) {
+  const { problems } = compare(old, to);
+  if (!problems.length) return;
+  const what = `\n  ${problems.join('\n  ')}`;
+  let back = false;
+  if (sameRun) try { fs.renameSync(old, from); back = true; } catch { /* a program has it open: as after a crash */ }
+  if (back) {
+    record('copying');
+    throw new Stop(`something was written to ${from} while it was compared. The folder has its name back; close what wrote there and start this again:${what}`);
+  }
+  throw new Stop(`${old} and ${to} differ, and nothing is changed. If nobody has worked in ${to}, something was saved just before the rename: give ${old} its name ${path.basename(from)} back and start this again. `
+    + `If somebody has, look at both sides first: starting again would copy the old files over that work:${what}`);
+}
+
 async function go(c) {
   const { from, to, old, o, say, done } = c;
   let at = standing(c, readRecord(c.record));
+  const again = at === 'renaming';
   if (at === 'fresh' || at === 'copying') {
     if (!fs.existsSync(path.join(from, 'instances')) || !fs.existsSync(path.join(from, 'prismlauncher.cfg'))) throw new Stop(`${from} does not look like Prism's data folder`);
     if (inside(__dirname, from)) return fromBeside(c);
@@ -453,9 +505,14 @@ async function go(c) {
     const n = count(from);
     if (n.links.length) throw new Stop(`${n.links.length} links inside, such as ${n.links.slice(0, 3).join(', ')}: robocopy would copy what they point to`);
     const plan = table(wouldCopy(from, to).text);
-    if (at === 'copying' && !o.purge && (plan.files.extras || plan.dirs.extras)) {
-      throw new Stop(`since the copy was begun, ${plan.files.extras} files and ${plan.dirs.extras} folders went from ${from} that the unfinished copy still has:\n  ${listed(from, to).filter((l) => l.startsWith('*')).slice(0, 10).join('\n  ')}\n`
-        + 'If they were meant to go, start this again with --purge as well: it takes them out of the copy');
+    if (at === 'copying' && (plan.files.extras || plan.dirs.extras)) {
+      const gone = extras(from, to);
+      c.log(`gone from ${from} since the copy was begun: ${extrasText(gone)}\n${extrasLines(gone).join('\n')}`);
+      if (!o.purge) {
+        throw new Stop(`since the copy was begun, ${extrasText(gone)} went from ${from} that the unfinished copy still has, which may be the last one of them (all are in the log):\n  ${extrasLines(gone).slice(0, 10).join('\n  ')}\n`
+          + 'If they were meant to go, start this again with --purge as well: it takes them out of the copy');
+      }
+      say(`Taking ${extrasText(gone)} out of the unfinished copy, as asked`);
     }
     if (!fits(freeSpace(to), plan.bytes.copied)) throw new Stop(`not enough space on ${path.parse(to).root} for ${gb(plan.bytes.copied)}`);
     record('copying');
@@ -491,13 +548,7 @@ async function go(c) {
     at = 'renaming';
   }
   if (at === 'renaming') {
-    // By the old path nobody can write any more, so what was saved during the comparison shows now.
-    const d = compare(old, to);
-    if (d.problems.length) {
-      fs.renameSync(old, from);
-      record('copying');
-      throw new Stop(`something was written to ${from} while it was compared. The folder has its name back; close what wrote there and start this again:\n  ${d.problems.join('\n  ')}`);
-    }
+    lookAgain(c, !again, record);
     record('renamed');
     say(`4. The old folder is now ${old}, and nothing was written to it in the meantime`);
     done('rename');
@@ -541,6 +592,7 @@ function undo(c) {
   }
   if (at && !link && lstat(old)) throw new Stop(`${from} is a real folder again, made by some program since the move. Give it another name and start this again`);
   if (!at && !lstat(old)) throw new Stop(`neither ${from} nor ${old} is there`);
+  if (link && !same(fs.readlinkSync(from), to)) throw new Stop(`${from} is a link to ${fs.readlinkSync(from)}, not to ${to}: this script did not make it`);
   const closing = inTheWay(c);
   if (closing) throw new Stop(closing);
   writeRecord(c.record, { ...r, phase: 'undoing', at: new Date().toISOString() }); // from here on, no start copies anything
@@ -589,7 +641,7 @@ async function main(argv) {
   }
 }
 
-module.exports = { STEPS, UNDO_STEPS, Stop, blockers, compare, compareContent, count, fits, folders, main, parseArgs, repositories, roboFailed, settings, standing, strays, table, who };
+module.exports = { STEPS, UNDO_STEPS, Stop, blockers, compare, compareContent, count, extras, fits, folders, lookAgain, main, parseArgs, repositories, roboFailed, settings, standing, strays, table, who };
 
 if (isMainThread && require.main === module) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => {

@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
-const { STEPS, UNDO_STEPS, blockers, compare, compareContent, count, fits, folders, parseArgs, roboFailed, settings, standing, strays, table, who } = require('./move-prism.js');
+const { STEPS, UNDO_STEPS, blockers, compare, compareContent, count, extras, fits, folders, lookAgain, parseArgs, roboFailed, settings, standing, strays, table, who } = require('./move-prism.js');
 
 if (process.platform !== 'win32') { console.log('test-move-prism: skipped, the script is for Windows'); process.exit(0); }
 
@@ -356,12 +356,33 @@ job('a new folder at the old place weeks later is never copied over the new one'
   await refused(p, /is gone, so there is nothing to put back/, '--undo');
 });
 
-job('what is saved while it compares is not lost', async () => {
+job('what is saved between the comparison and the rename: the folder gets its name back in the same run', () => {
+  const c = { from: path.join(TMP, 'look', 'P'), to: path.join(TMP, 'look', 'new'), old: path.join(TMP, 'look', 'P.old') };
+  const phases = [];
+  for (const d of [c.old, c.to]) { put(path.join(d, 'a'), 'x'); fs.utimesSync(path.join(d, 'a'), 1e9, 1e9); }
+  lookAgain(c, true, (ph) => phases.push(ph)); // the control: no difference, nothing done
+  put(path.join(c.old, 'saved-late.txt'), 'x');
+  assert.throws(() => lookAgain(c, true, (ph) => phases.push(ph)), /something was written to .* while it was compared[^]*saved-late/);
+  assert.ok(fs.existsSync(path.join(c.from, 'saved-late.txt')) && !fs.existsSync(c.old));
+  assert.deepStrictEqual(phases, ['copying']);
+});
+
+job('after a crash at the rename, work in the new folder is not copied over', async () => {
+  const p = build('crash');
+  await refused(p, /stopped after/, '--go', '--stop-after', 'renaming');
+  const before = fs.readFileSync(path.join(p.to, 'accounts.json'), 'utf8');
+  put(path.join(p.to, 'accounts.json'), 'NEW WORK');
+  for (let i = 0; i < 2; i++) await refused(p, /differ, and nothing is changed[^]*look at both sides first[^]*accounts\.json/, '--go');
+  assert.strictEqual(fs.readFileSync(path.join(p.to, 'accounts.json'), 'utf8'), 'NEW WORK');
+  assert.strictEqual(fs.readFileSync(path.join(p.old, 'accounts.json'), 'utf8'), before);
+});
+
+job('after a crash at the rename, what was saved in the old folder comes along as the message says', async () => {
   const p = build('late');
   await refused(p, /stopped after/, '--go', '--stop-after', 'renaming');
-  put(path.join(p.old, 'saved-late.txt'), 'x'); // as if it had come between the comparison and the rename
-  await refused(p, /something was written to .* while it was compared[^]*saved-late/, '--go');
-  assert.ok(fs.existsSync(path.join(p.from, 'saved-late.txt')) && !fs.existsSync(p.old), 'the folder has its name back');
+  put(path.join(p.old, 'saved-late.txt'), 'x');
+  await refused(p, /give .*PrismLauncher\.old its name PrismLauncher back[^]*saved-late/, '--go');
+  fs.renameSync(p.old, p.from);
   await ok(p, '--go');
   checkMoved(p);
   assert.ok(fs.existsSync(path.join(p.to, 'saved-late.txt')));
@@ -384,10 +405,13 @@ job('a file deleted after an unfinished copy is told, and leaves the copy only w
   const p = build('purge');
   await refused(p, /stopped after/, '--go', '--stop-after', 'copy');
   fs.unlinkSync(path.join(p.from, 'icons', 'Gl\u00fchw\u00fcrmchen \u2744.png'));
-  await refused(p, /1 files and 0 folders went[^]*--purge/, '--go');
+  fs.rmSync(path.join(p.from, 'assets'), { recursive: true });
+  await refused(p, /2 files in 2 places went[^]*assets. \(1 files\)[^]*--purge/, '--go');
+  assert.match(await ok(p), /IN THE WAY: 2 files in 2 places/);
   assert.strictEqual(fs.readdirSync(path.join(p.to, 'icons')).length, 1, 'not taken out unasked');
-  await ok(p, '--go', '--purge');
-  checkMoved(p);
+  assert.match(await ok(p, '--go', '--purge'), /Taking 2 files in 2 places out/);
+  assert.deepStrictEqual(extras(p.old, p.to), []);
+  assert.ok(isLink(p.from) && listing(p.old) === listing(p.to));
 });
 
 job('a folder that a program stands in is not renamed, and the next start finishes', async () => {
@@ -426,6 +450,56 @@ job('a program that names the folder, or a window in it, stops it before anythin
   await user.stop();
   await refused({ ...p, cwd: p.pack }, /this window stands in/, '--go');
   assert.deepStrictEqual([p.to, p.record, p.log].map((f) => fs.existsSync(f)), [false, false, false]);
+});
+
+job('a program started while it copies is seen before the rename', async () => {
+  const p = build('started-late');
+  const moving = refused(p, /nothing was renamed; close these first/, '--go');
+  while (!fs.existsSync(p.log)) await new Promise((r) => { setTimeout(r, 10); }); // the first look is over once the log begins
+  const user = await sleeper({}, slash(p.from));
+  await moving;
+  assert.ok(fs.statSync(p.pack).isDirectory() && !fs.existsSync(p.old));
+  await user.stop();
+  await ok(p, '--go');
+  checkMoved(p);
+});
+
+job('a clone where a worktree used to be stops neither the move nor the undo', async () => {
+  const p = build('clone');
+  const before = listing(p.from);
+  for (const [tree, name] of [[path.join(p.home, 'was-outside'), 'x'], [path.join(p.pack, '.tasks', 'was-inside'), 'y']]) {
+    must(git(p.pack, 'worktree', 'add', '-q', '-b', name, tree));
+    fs.rmSync(tree, { recursive: true });
+    must(git(p.home, 'init', '-q', tree));
+  }
+  const full = listing(p.from);
+  assert.notStrictEqual(full, before);
+  assert.match(await ok(p, '--go'), /2 worktrees repaired, 3 whose folder was already gone/);
+  await ok(p, '--undo');
+  checkUndone(p, full);
+});
+
+job('a git setting that could not be changed is told on every start', async () => {
+  const p = build('setting');
+  const lock = path.join(p.pack, '.git', 'worktrees', 'in', 'config.worktree.lock');
+  put(lock, '');
+  for (let i = 0; i < 2; i++) await refused(p, /LOOK AT .*config\.worktree: core\.hookspath still says[^]*Moved, but 1 things/, '--go');
+  fs.unlinkSync(path.join(p.to, path.relative(p.from, lock)));
+  must(git(path.join(p.to, path.relative(p.from, p.inner)), 'config', '--worktree', 'core.hooksPath', `${slash(p.to)}/instances/Pack/.githooks`));
+  await ok(p, '--go');
+});
+
+job('an emptied record and a link that leads elsewhere stop the undo', async () => {
+  const p = build('odd');
+  await ok(p, '--go');
+  const record = fs.readFileSync(p.record);
+  fs.writeFileSync(p.record, '');
+  for (const way of ['--go', '--undo']) await refused(p, /can't be read[^]*moving-prism\.md/, way);
+  fs.writeFileSync(p.record, record);
+  fs.rmdirSync(p.from);
+  fs.symlinkSync(p.side, p.from, 'junction');
+  await refused(p, /is a link to .*side.*did not make it/, '--undo');
+  assert.ok(isLink(p.from));
 });
 
 job('a link inside stops it', async () => {
