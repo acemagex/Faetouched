@@ -37,8 +37,14 @@ Run with `./suite/gradlew -p suite :cantrip:test` or `node tools/suite.js check`
 ## 3. Bare Dedicated Server & Rule 8 World Faults
 
 - `node tools/suite.js server --bare` boots NeoForge with Heddle, Helve, LDLib2, Photon and Cantrip alone (confirming LDLib2 client screens never load server-side). Add `--extra-mod <Jade's jar>` to load its plugin too.
-- `suite/cantrip/testing/` (`behaviours.json`, `world.json`, `world-again.json`, `world-curios.json`, `world-instinct.json`, `world-faults.json`) drives bare-server rows watched over ticks; verify with `node tools/suite.js world-faults --mod cantrip`. It runs `world-instinct.json` with Instinct's jar beside Cantrip's (`with` in `world-faults.json`) and every other file without it.
+- `suite/cantrip/testing/` (`behaviours.json`, `world.json`, `world-again.json`, `world-curios.json`, `world-instinct.json`, `world-faults.json`) drives bare-server rows watched over ticks; verify with `node tools/suite.js world-faults --mod cantrip`. It runs `world-instinct.json` with Instinct's jar beside Cantrip's (`with` in `world-faults.json`), and `world.json` without it. Two files it leaves out:
+  - `node tools/suite-rows.js cantrip` runs `world.json`, then `world-again.json` after a restart.
+  - `node tools/suite-rows.js cantrip --with curios --list world-curios.json` runs the worn curios.
 
 ## 4. Built-In Test Slice Switch
 
 Passing `-Dcantrip.test=true` loads Cantrip's built-in placeholder datapack (`data/cantrip_test/`) containing spells `S1`–`S9`, glyphs `L1`–`L6`, frames `F1`–`F2`, woods `W1`–`W2`, enchantments `N1`–`N3`, curios, and test enemies `E1`–`E4`. A second one, `cantrip_rows/`, holds what only the server's rows need. Without the switch, Cantrip loads only pack-supplied data.
+
+## 5. In The Pack's Test World
+
+`node tools/headless-test.js run --test-world C1,C2,C3 --jvm-prop cantrip.standin=true` works the pack's own parts with a stand-in player: `C1` the pens and both ready staves, `C2` the station, held spells and curios, `C3` one staff from a log to a cast. Without the property all three say "skipped". Never pass `cantrip.test=true` there: the test slice and the pack's copy of it would claim the same gems. `C2` and `C3` work the old workstation, so they need new steps once the pack gives it up.

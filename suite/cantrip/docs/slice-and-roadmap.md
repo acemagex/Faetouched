@@ -3,7 +3,7 @@ title: "Cantrip Test Slice, Stint Handoffs & Roadmap"
 summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/cantrip/src/main/resources/cantrip_slice/**
   - suite/cantrip/src/main/resources/cantrip_rows/**
@@ -74,6 +74,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 
 **Open technical items:**
 - Final Kind immunity profiles (pack data, Segment 5).
+- What a better gem grade gives: decided, in the one way each spell file names; no key for it yet.
 - Non-staff weapon typed-damage & effect-source schema (awaits smithing/engraving design; whether multi-element weapon hits make separate judged hits).
 - Whether protection enchantments (`bypasses_enchantments`) should apply to player spell damage.
 - Client feel checks: real-network held-spell responsiveness, high-ping aim-assist accuracy, and break audio/flash feedback when not looking at the target.
