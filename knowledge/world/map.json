@@ -1504,7 +1504,7 @@
       "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "reference/research/2026-11-27-gas-mod-plans/compared.md"
@@ -1544,7 +1544,7 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1604,7 +1604,7 @@
       "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "prototypes/textiles/plan.md"

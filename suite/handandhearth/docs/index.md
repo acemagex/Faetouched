@@ -1,19 +1,19 @@
 ---
 title: "Hand and Hearth Documentation"
-summary: "Documentation of Hand and Hearth (0.7.1): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts."
+summary: "Documentation of Hand and Hearth (0.8.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts."
 kind: router
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - suite/handandhearth/gradle.properties
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/**
 ---
 
-# Hand and Hearth (`0.7.1`)
+# Hand and Hearth (`0.8.0`)
 
 Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.
 
-**Built:** the core, its data files, the layered stack, the slotted surface, the vessel and the process site, with six placeholder blocks; blocks from KubeJS scripts, and what Jade and EMI show. **Not built:** the gas modes of a site. The mod requires Heddle `>= 0.23.0` and Helve `>= 0.4.0`, works with KubeJS, Jade and EMI where they are, loads on both sides, and adds one command.
+**Built:** the core, its data files, the layered stack, the slotted surface, the vessel and the process site, with six placeholder blocks; blocks from KubeJS scripts, what Jade and EMI show, and work that gives off a gas. The mod keeps no chunk loaded for any of it ([why](../../../knowledge/gameplay/suite-roadmap/hand-and-hearth.md)). It requires Heddle `>= 0.23.0` and Helve `>= 0.4.0`, works with KubeJS, Jade and EMI where they are, loads on both sides, and adds one command.
 
 | Page | Holds |
 |---|---|

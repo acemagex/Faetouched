@@ -243,6 +243,18 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
+      "id": "effluvia",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Effluvia (Planned Phase 3a Gas Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
+      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
+    },
+    {
       "id": "haft-and-helm",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -253,6 +265,30 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
       "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
+    },
+    {
+      "id": "hand-and-hearth",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
+    },
+    {
+      "id": "textiles",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Textiles (Fibre to Magical Cloth)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/textiles.md",
+      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
     },
     {
       "id": "builder-guidelines",
@@ -447,30 +483,6 @@
       "summary": "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps."
     },
     {
-      "id": "effluvia",
-      "category": "gameplay",
-      "date": "2026-12-26",
-      "title": "Effluvia (Planned Phase 3a Gas Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
-      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
-    },
-    {
-      "id": "hand-and-hearth",
-      "category": "gameplay",
-      "date": "2026-12-26",
-      "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
-      "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
-    },
-    {
       "id": "leaning-trees-drawn",
       "category": "proposal-archived",
       "date": "2026-12-24",
@@ -577,18 +589,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/cotter.md",
       "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
-    },
-    {
-      "id": "textiles",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Textiles (Fibre to Magical Cloth)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/textiles.md",
-      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
     },
     {
       "id": "candidates",

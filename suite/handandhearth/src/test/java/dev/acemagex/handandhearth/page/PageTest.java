@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** What a page says of a process is what the rules do with it. */
@@ -88,6 +89,15 @@ class PageTest {
         assertTrue(shipped("trial_salting").machines());
         final Read read = Read.of("{ \"format\": 1, \"machines\": false }", "{ \"format\": 1, \"at\": [\"test:station\"], \"takes\": \"egg\", \"stages\": [{ \"name\": \"one\" }] }");
         assertFalse(Page.all(read.data()).getFirst().machines());
+    }
+
+    /** A gas is no measure of time: how long it may gather depends on whether it gets out. */
+    @Test
+    void aGasIsNamedAndNotTimed() {
+        final Step<String> on = only("{ \"name\": \"one\", \"falls\": [{ \"item\": \"mud\" }], \"doses\": [{ \"name\": \"bog\", \"gains\": 0.5, \"gives_off\": \"a:bog\", \"right\": { \"max\": 400 } }, { \"name\": \"air\", \"gains\": 1, \"gives_off\": \"a:air\" }] }").steps().getFirst();
+        assertEquals(List.of(), on.wants());
+        assertEquals(List.of(new Page.Air(ResourceLocation.parse("a:bog"), true), new Page.Air(ResourceLocation.parse("a:air"), false)), on.airs());
+        assertEquals("mud", on.falls().orElseThrow().item());
     }
 
     @Test
