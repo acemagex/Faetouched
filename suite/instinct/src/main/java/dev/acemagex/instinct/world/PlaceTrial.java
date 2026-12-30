@@ -1,13 +1,16 @@
 package dev.acemagex.instinct.world;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.core.Haunt;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.registries.Registries;
@@ -23,15 +26,24 @@ import org.slf4j.Logger;
 /**
  * How a guardian file fares in a real world (test switch only): {@code /instinct test real-places <file> <places>} goes through the squares
  * about the world's beginning as {@link Places} would, has the land of each place made whose middle lies in the file's biomes, and
- * logs what is against it. Each line begins with {@code [instinct-places]}. It puts no guardian anywhere.
+ * logs what is against it. {@code /instinct test real-squares <file> <squares>} takes every place of a square until one is good, which is
+ * how rare a guardian is. Each line begins with {@code [instinct-places]}. It puts no guardian anywhere.
  */
 final class PlaceTrial {
     private static final Logger LOG = LogUtils.getLogger();
     /** Ticks that the land of one place may take to be made. */
     private static final int LONGEST = 2400;
+    /** How much less of its land may seem to be in the biomes before that land is made: the biome at the ground can be another one. */
+    private static final double DOUBT = 0.15;
 
     private final Minds minds;
     private final Deque<int[]> next = new ArrayDeque<>();
+    /** Squares to go through whole; the one under way, how many places of it were good before; how many are done, and how many have a good place. */
+    private final Deque<int[]> squares = new ArrayDeque<>();
+    private int[] in;
+    private int goodBefore;
+    private int through;
+    private int had;
     private Trees.Haunted by;
     private ServerLevel level;
     private int[] at;
@@ -51,32 +63,74 @@ final class PlaceTrial {
 
     void register(final IEventBus game) {
         game.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(Commands.literal("instinct").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("test").then(Commands.literal("real-places").then(Commands.argument("file", ResourceLocationArgument.id()).then(Commands.argument("places", IntegerArgumentType.integer(1, 500)).executes(c -> {
-                    final ResourceLocation file = ResourceLocationArgument.getId(c, "file");
-                    by = minds.trees.haunts().stream().filter(h -> h.name().equals(file)).findFirst().orElse(null);
-                    if (by == null || at != null || !next.isEmpty()) {
-                        LOG.info("[instinct-places] done: nothing, for {}", by == null ? "there is no file " + file : "it is under way");
-                        return 0;
-                    }
-                    level = c.getSource().getServer().overworld();
-                    begins(IntegerArgumentType.getInteger(c, "places"));
-                    return 1;
-                })))))));
+                .then(Commands.literal("test")
+                        .then(Commands.literal("real-places").then(Commands.argument("file", ResourceLocationArgument.id()).then(Commands.argument("places", IntegerArgumentType.integer(1, 500)).executes(c -> starts(c, "places")))))
+                        .then(Commands.literal("real-squares").then(Commands.argument("file", ResourceLocationArgument.id()).then(Commands.argument("squares", IntegerArgumentType.integer(1, 100)).executes(c -> starts(c, "squares"))))))));
         game.addListener(ServerTickEvent.Post.class, e -> tick());
         game.addListener(ServerStoppingEvent.class, e -> {
             next.clear();
+            squares.clear();
             at = null;
+            in = null;
         });
+    }
+
+    private int starts(final CommandContext<CommandSourceStack> c, final String what) {
+        final ResourceLocation file = ResourceLocationArgument.getId(c, "file");
+        final Trees.Haunted named = minds.trees.haunts().stream().filter(h -> h.name().equals(file)).findFirst().orElse(null);
+        if (named == null || at != null || in != null || !next.isEmpty() || !squares.isEmpty()) {
+            LOG.info("[instinct-places] done: nothing, for {}", named == null ? "there is no file " + file : "it is under way");
+            return 0;
+        }
+        by = named;
+        level = c.getSource().getServer().overworld();
+        looked = 0;
+        good = 0;
+        took = 0;
+        most = 0;
+        swept = 0;
+        slow = 0;
+        through = 0;
+        had = 0;
+        final int many = IntegerArgumentType.getInteger(c, what);
+        if (what.equals("places")) begins(many);
+        else for (int ring = 2; squares.size() < many; ring++) for (final int[] s : ring(ring)) if (squares.size() < many) squares.add(s);
+        return 1;
+    }
+
+    /** The square under way is done with, and the places of the next one are thought of. */
+    private void turns() {
+        if (in != null) {
+            through++;
+            if (good > goodBefore) had++;
+            LOG.info("[instinct-places] square {}, {}: {}; that is {} of {} squares, with {} places looked at", in[0], in[1], good > goodBefore ? "has one" : "has none", had, through, looked);
+            in = null;
+            if (squares.isEmpty()) LOG.info("[instinct-places] done: {} of {} squares have a good place; {} looked at, {} ms each, {} ms at the most in a tick; {} ticks took over {} ms, {} of them with a collection of garbage", had, through, looked, looked == 0 ? 0 : took / looked / 1_000_000, most / 1e6, slow, 10 * Places.TIME / 1e6, swept);
+        }
+        in = squares.poll();
+        if (in == null) return;
+        goodBefore = good;
+        final Haunt h = by.haunt();
+        final double radius = minds.trees.of(by).tree().area.get("radius");
+        final Judging.Named<Biome> biomes = Judging.Named.of(Registries.BIOME, h.biomes);
+        final int[] places = h.middles(level.getSeed(), Math.floorDiv(level.getSharedSpawnPos().getX(), h.square) + in[0], Math.floorDiv(level.getSharedSpawnPos().getZ(), h.square) + in[1], radius);
+        for (int i = 0; i < places.length; i += 2) if (share(biomes, places[i], places[i + 1], radius) >= h.biomeShare - DOUBT) next.add(new int[] {places[i], places[i + 1]});
+    }
+
+    /** About which share of the land there lies in the biomes, asked before that land is made. */
+    private double share(final Judging.Named<Biome> biomes, final int x, final int z, final double radius) {
+        int of = 0;
+        int within = 0;
+        for (int dx = -(int) radius; dx <= radius; dx += 12) for (int dz = -(int) radius; dz <= radius; dz += 12) {
+            if (dx * dx + dz * dz > radius * radius) continue;
+            of++;
+            if (biomes.has(level.getUncachedNoiseBiome(x + dx >> 2, level.getSeaLevel() + 8 >> 2, z + dz >> 2))) within++;
+        }
+        return (double) within / of;
     }
 
     /** The squares in rings about the beginning, and of each the first two places in its biomes. */
     private void begins(final int most) {
-        looked = 0;
-        good = 0;
-        took = 0;
-        this.most = 0;
-        swept = 0;
-        slow = 0;
         final int square = by.haunt().square;
         final double radius = minds.trees.of(by).tree().area.get("radius");
         final int bx = Math.floorDiv(level.getSharedSpawnPos().getX(), square);
@@ -110,10 +164,13 @@ final class PlaceTrial {
     private void tick() {
         if (at == null) {
             at = next.poll();
-            if (at == null) return;
+            if (at == null) {
+                if (in != null || !squares.isEmpty()) turns();
+                return;
+            }
             waited = 0;
             force(true);
-            now = new Judging(level, by, minds.trees.of(by), minds.finder, at[0], at[1], true);
+            now = new Judging(level, by, minds.trees.of(by), minds.finder, at[0], at[1], in == null);
         }
         if (!now.ready()) {
             if (++waited > LONGEST) ends("its land is not made after " + LONGEST + " ticks");
@@ -128,7 +185,10 @@ final class PlaceTrial {
         }
         if (!done) return;
         looked++;
-        if (now.against.isEmpty()) good++;
+        if (now.against.isEmpty()) {
+            good++;
+            if (in != null) next.clear();
+        }
         took += now.took;
         most = Math.max(most, now.most);
         ends((now.against.isEmpty() ? "good" : "against it: " + String.join("; ", now.against)) + " | " + String.join("; ", now.says));
@@ -143,7 +203,7 @@ final class PlaceTrial {
         force(false);
         at = null;
         now = null;
-        if (next.isEmpty()) LOG.info("[instinct-places] done: {} looked at, {} good, {} ms each, {} ms at the most in a tick; {} ticks took over {} ms, {} of them with a collection of garbage", looked, good, looked == 0 ? 0 : took / looked / 1_000_000, most / 1e6, slow, 10 * Places.TIME / 1e6, swept);
+        if (in == null && next.isEmpty()) LOG.info("[instinct-places] done: {} looked at, {} good, {} ms each, {} ms at the most in a tick; {} ticks took over {} ms, {} of them with a collection of garbage", looked, good, looked == 0 ? 0 : took / looked / 1_000_000, most / 1e6, slow, 10 * Places.TIME / 1e6, swept);
     }
 
     /** The chunks of its land: one that is held brings two more each way with it. */

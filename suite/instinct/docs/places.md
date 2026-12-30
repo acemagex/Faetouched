@@ -78,6 +78,6 @@ While no file says `appears`, one look at an empty list in each tick, and one fo
 
 On a server: `guard-judge` (flat land, a pit, a village, and the command that puts one there) and `guard-places` (switched off none, switched on one in a square and no second). Without the game: `JudgeTest` (drawn lands, each with one thing that is wrong; and that it comes wherever a search in play finds a way) and `HauntTest` (the file, and the places thought of).
 
-**In a real world:** `testing/places.json`, on a server with the whole pack and `--jvm-prop instinct.test=true`. It has the land of 40 places in the Leshy's biomes made, and logs what is against each, the longest step of it, and how many of the long ticks had a collection of garbage in them (`[instinct-places]`).
+**In a real world:** `testing/places.json`, on a server with the whole pack and `--jvm-prop instinct.test=true`. It has the land of 40 places in the Leshy's biomes made, and logs what is against each, the longest step of it, and how many of the long ticks had a collection of garbage in them (`[instinct-places]`). `testing/squares.json` says how rare a guardian is: it takes every place of 16 squares, each until one is good.
 
 **Open:** the same code, run outside the game over the saved land of such a run, counted far more blocks out of reach than the game had in 4 of 13 places, and in one of them found no way about at all; in the others both agree to within a few blocks. Why is not known. Only what the game counts decides.
