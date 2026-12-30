@@ -1,6 +1,7 @@
 package dev.acemagex.instinct.world;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.Haunt;
 import dev.acemagex.instinct.way.Area;
 import dev.acemagex.instinct.way.Judge;
@@ -60,6 +61,8 @@ final class Judging {
     /** Places about the home looked at in a tick, and places of the judge's between two looks at the clock. */
     private static final int STANDS = 40;
     private static final int BIT = 10;
+    /** Who knows where wards keep creatures away; null for nobody. */
+    @Nullable static InstinctApi.KeepsAway keeps;
 
     final ServerLevel level;
     final Trees.Haunted by;
@@ -182,7 +185,9 @@ final class Judging {
                     against.add("it can't stand there, nor within 8 blocks");
                     return true;
                 }
-                says.add("its home would be at " + BlockPos.containing(home).toShortString());
+                final BlockPos at = BlockPos.containing(home);
+                says.add("its home would be at " + at.toShortString());
+                if (by.haunt().wards && keeps != null && keeps.keepsAway(level, grown.creature().toString(), at)) against.add("a ward keeps it away from there");
                 land = new Surface(home.x, home.z, radius, null);
                 stage++;
             }
