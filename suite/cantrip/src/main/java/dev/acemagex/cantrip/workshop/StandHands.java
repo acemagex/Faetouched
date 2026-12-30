@@ -201,7 +201,8 @@ public final class StandHands implements SurfaceOwner {
         final Optional<Component> has = StandWords.has(staff, spell.get());
         if (has.isPresent()) return Places.none(has.get());
         final StationView.Considered would = sight.tried(data(), thing, spell.get());
-        return Places.of(IntStream.range(0, Loadout.FACES).filter(i -> !gem(i).unreadable()).boxed()
+        final boolean takes = here.mayTouch(player, TouchKind.EXTRACT).yes();                 // the gem that is replaced comes off
+        return Places.of(IntStream.range(0, Loadout.FACES).filter(i -> gem(i).isEmpty() || takes && !gem(i).unreadable()).boxed()
                 .sorted(Comparator.comparing((Integer i) -> !gem(i).isEmpty()).thenComparing(i -> would.faces().get(i).would() != StationView.Would.WORKS))
                 .map(i -> StandWords.place(StandShape.face(i), i, here.staff().getHoverName(), staff, would)).toList());
     }

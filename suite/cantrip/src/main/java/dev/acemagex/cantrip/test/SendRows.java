@@ -11,6 +11,7 @@ import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.test.Rows.Row;
 import dev.acemagex.cantrip.workshop.CuttingEntity;
+import dev.acemagex.cantrip.workshop.CuttingMarks;
 import dev.acemagex.cantrip.workshop.StandEntity;
 import dev.acemagex.helve.api.Offer;
 import dev.acemagex.helve.api.Place;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -138,8 +140,12 @@ final class SendRows {
             r.equal(Optional.of(slice("s1")), spell(stand, 1), "the gem on face 2");
             r.equal(List.of(0, 1), List.of(block.tray().getCount(), p.getInventory().items.stream().filter(s -> CantripItems.spellOf(s).equals(Optional.of(slice("s3")))).mapToInt(ItemStack::getCount).sum()),
                     "gems left on the tray, and the replaced gem in the pack");
-            stand.lay(StandRows.lost(r, "s2", "s3"));
+            stand(r, pos[2]).lay(ItemStack.EMPTY);
+            stand.lay(StandRows.lost(r, "s2+l1", "s3+l4"));
             r.equal(List.of("face_2", "face_3", "face_1"), stand.hands().places(p, gem("s1")).places().stream().map(Place::part).toList(), "the faces of a staff with a gem nobody knows on its first");
+            final CuttingMarks arc = block.arc(p).orElseThrow();
+            final String says = arc.look(p, arc.part(slice("s1")).orElseThrow()).words().stream().map(StandRows::say).collect(Collectors.joining(" / "));
+            r.check(says.contains("cantrip.workshop.works_on_stand(2)"), "the cut is said to work where a gem nobody knows sits: " + says);
         });
     }
 

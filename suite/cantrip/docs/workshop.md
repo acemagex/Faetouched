@@ -1,6 +1,6 @@
 ---
 title: "Cantrip Staff Workshop"
-summary: "The workshop's blocks, worked by hand in the world with no screen: the staff stand, the cutting block, the attuning stone, sending a cut gem, and who may touch them."
+summary: "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, sending a cut gem, and who may touch them."
 kind: spec
 status: active
 updated: 2026-12-30
@@ -80,10 +80,9 @@ A click on the block itself lays raw gems or adds to the same kind, and does not
 
 A click on the arrow sends one gem from the tray to a face of a staff on a stand near by, by Helve's rules (`suite/helve/docs/sending.md`): a right click sends, a left click points at the next place, and one that holds something is never proposed.
 
-- **Which face:** an empty one whose glyph works with the gem, then any other empty one, then the full ones. The player's own staff goes before other staves. A face whose gem the game can't read is not among them.
+- **Which face:** an empty one whose glyph works with the gem, then any other empty one, then the full ones. The player's own staff goes before other staves. A face whose gem the game can't read is not among them, nor a full one on a stand the player may lay on but not take from.
 - **The words** name the staff and the face, and what the gem would come to there; for a full face, what it would replace. That one goes to the player, as when a gem is set by hand.
 - **None is named,** with the reason, on a staff that has the spell already, on one that a later version wrote, and on a stand the player [may not touch](#who-may-touch-it). Both blocks are asked again as the gem goes.
-
 
 ## The Attuning Stone
 

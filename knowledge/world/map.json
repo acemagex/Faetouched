@@ -4643,7 +4643,7 @@
     "suite/cantrip/docs/workshop.md": {
       "id": "suite/cantrip/docs/workshop.md",
       "title": "Cantrip Staff Workshop",
-      "summary": "The workshop's blocks, worked by hand in the world with no screen: the staff stand, the cutting block, the attuning stone, sending a cut gem, and who may touch them.",
+      "summary": "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, sending a cut gem, and who may touch them.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-30",
