@@ -65,7 +65,7 @@ All but the first come from the game's attributes, so whoever makes a player sma
 | `jetpack_small_players` (both sides) | `oilcanister 1.0.0` | Thrust, highest climb, and the speeds of hovering (`air`) |
 | `jetpack_small_exhaust` (client) | the same | How far behind, apart and high its two flames begin (`length`) |
 
-- **Aileron's boost** stands in a method that Aileron's own mixin adds to `Player`, under a name that Mixin makes up (`handler$...$postTick`). `PlayerTickMixin` finds it by a pattern, and has a higher priority, since Mixin lets nobody change what a later mixin added.
+- **Aileron's boost** stands in a method that Aileron's own mixin adds to `Player`, under a name that Mixin makes up (`handler$...$postTick`). `PlayerTickMixin` finds it by [our own selector](architecture.md#changing-what-another-mods-mixin-brought-in-mergedmethod), and has a higher priority, since Mixin lets nobody change what a later mixin added.
 - **Better Climbing** needs no fix: whoever makes a player small can take a share of whatever speed it asks for.
 - **Remove when:** the mods measure by the body's size.
 

@@ -23,6 +23,7 @@ const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
+const { missing } = require('./needs.js');
 
 const argv = process.argv.slice(2);
 if (argv[0] !== 'build' && hidden.again(argv)) return;
@@ -55,6 +56,8 @@ const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-'
   // step 3: whatever pushes a player through the air
   ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
+const lacking = missing(jars);
+if (lacking.length) env.fail('the game would not start without ' + lacking.join(', '));
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;
 
