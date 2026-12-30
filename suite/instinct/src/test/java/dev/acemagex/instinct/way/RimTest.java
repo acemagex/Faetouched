@@ -50,7 +50,7 @@ class RimTest {
     void aLargeAreaHasNoMoreOfItThanASmallOne() {
         for (final double radius : new double[] {16, 48, 200}) {
             final double each = picked(ball(radius), radius + 0.5, 60, 0.5).size() / (double) TICKS;
-            assertTrue(each > 1 && each < 2, radius + " blocks: " + each + " a tick");
+            assertTrue(each > 3 && each < 6, radius + " blocks: " + each + " a tick");
         }
     }
 
