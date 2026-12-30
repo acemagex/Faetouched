@@ -3,7 +3,7 @@ title: "BCLib: New Dawn"
 summary: "Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/config/bclib/client.json
   - minecraft/config/bclib/main.json
@@ -52,5 +52,5 @@ A library required by [BetterEnd](betterend.md) and [BetterNether](betternether.
 
 ## Sources
 
-- Installed jar `bclib-21.0.35.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `21.0.28`, not reread since; installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/bclib/client.json`, `minecraft/config/bclib/main.json`.
