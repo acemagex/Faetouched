@@ -1,3 +1,6 @@
 # Dwindle 0.2.0: the item suite/dwindle registers; no registry dump holds it until 0.2.0 is installed.
 # suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/WayIn.java
 dwindle:draught
+# Dwindle 0.3.0: the block tag of what a tiny player climbs.
+# suite/dwindle/src/main/resources/data/dwindle/tags/block/rough.json, suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/Rough.java
+dwindle:rough

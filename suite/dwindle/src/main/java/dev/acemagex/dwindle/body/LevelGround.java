@@ -24,6 +24,7 @@ final class LevelGround implements Room.Ground {
     private final ServerPlayer player;
     private final EntityDimensions body;
     private final Vec3 eyes;
+    private boolean carried;
 
     /**
      * @param body the box of the size to come
@@ -38,6 +39,12 @@ final class LevelGround implements Room.Ground {
 
     double halfWidth() {
         return body.width() / 2.0;
+    }
+
+    /** Asks for no floor, if something carries them through the air here, as wings do. */
+    LevelGround carried(final boolean is) {
+        carried = is;
+        return this;
     }
 
     /** Has the land around a place there. In a chunk that isn't, the game calls solid rock free. */
@@ -81,9 +88,9 @@ final class LevelGround implements Room.Ground {
         return false;
     }
 
-    /** Something to stand on within a block below, or water; one who flies needs neither. */
+    /** Something to stand on within a block below, or water; one who flies or is carried needs neither. */
     private boolean stands(final AABB box) {
-        if (player.getAbilities().flying) return true;
+        if (carried || player.getAbilities().flying) return true;
         final AABB below = box.move(0, -1, 0);
         if (!level.noCollision(player, below)) return true;
         for (final BlockPos pos : inside(below)) if (level.getFluidState(pos).is(FluidTags.WATER)) return true;

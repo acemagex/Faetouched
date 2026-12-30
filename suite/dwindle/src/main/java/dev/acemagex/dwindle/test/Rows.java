@@ -1,5 +1,7 @@
 package dev.acemagex.dwindle.test;
 
+import dev.acemagex.dwindle.api.DwindleApi;
+import dev.acemagex.dwindle.api.SizeChange;
 import dev.acemagex.dwindle.body.Small;
 import dev.acemagex.dwindle.net.NumbersMessage;
 import dev.acemagex.dwindle.rules.Num;
@@ -69,6 +71,7 @@ public final class Rows {
         ROWS.put("end", Rows::end);
         ROWS.put("nether", Rows::nether);
         TinyRows.add(ROWS);
+        MoveRows.add(ROWS);
     }
 
     private Rows() {
@@ -344,7 +347,7 @@ public final class Rows {
             s.isAt(s.level, Vec3.atBottomCenterOf(s.at), 0.01, "where they shrank");
             s.smallAt(s.level, Vec3.atBottomCenterOf(hole));
             Scene.fill(s.level, s.at.offset(-1, 0, -1), s.at.offset(1, 2, 1), Blocks.STONE);
-            s.types("dwindle grow @");
+            s.check(DwindleApi.grow(p) == SizeChange.HOME, "they are told that they grew where they would wake");
             s.bigAndFree();
             s.isAt(s.level, Vec3.atBottomCenterOf(bed), 0.2, "where they would wake");
             // shrinks at the bed itself, which is built over too

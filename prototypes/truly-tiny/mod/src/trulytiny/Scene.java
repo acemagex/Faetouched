@@ -50,6 +50,10 @@ public final class Scene {
             new Among(d, this).script();
             return;
         }
+        if ("moves".equals(System.getProperty("trulytiny.only"))) {
+            new Moves(d, this).script();
+            return;
+        }
         final Outside outside = new Outside(d, this);
         build();
         outside.build();

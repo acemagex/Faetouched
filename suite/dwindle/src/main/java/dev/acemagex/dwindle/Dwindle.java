@@ -67,6 +67,7 @@ public final class Dwindle {
                 if (SmallBodies.tiny(player)) {
                     Unnoticed.tick(player);
                     Refused.letGo(player);
+                    Comforts.tick(player);
                 }
             } else if (e.getEntity().isLocalPlayer()) Body.follow(e.getEntity());
         });

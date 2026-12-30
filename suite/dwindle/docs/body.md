@@ -3,7 +3,7 @@ title: "Dwindle: The Body"
 summary: "What follows from a small player's size: the numbers of taste and their limits, paces, pushes, the camera, and trying numbers while playing."
 kind: spec
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Num.java
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/rules/Numbers.java
@@ -42,6 +42,9 @@ The game stops every size at a sixteenth (`minecraft:generic.scale`). Dwindle lo
 | `sprint` | 0.25 | 0.02 to 1 | The same attribute while sprinting |
 | `jump` | 0.167 | 0.02 to 1 | How hard a jump takes off |
 | `gravity` | 0.25 | 0.02 to 1 | How fast a small body falls |
+| `glide` | 0.25 | 0.02 to 1 | The gravity on open wings, in the place of `gravity`. With it goes all that keeps a glide in the air: at a quarter it is the same flight at a quarter of the speed |
+| `fly` | 0.25 | 0.02 to 1 | Flying in creative, forward and up |
+| `climb` | 0.25 | 0.02 to 1 | [Climbing](climbing.md), up, down and aside |
 | `step` | 0.0625 | 0.02 to 1 | How high it steps up without a jump, against a normal player's 0.6 blocks: 0.0375, two thirds of a body of 1/32 |
 | `reach` | 1.0 | 0.1 to 4.5 | Reach to blocks, in blocks |
 | `reach_creatures` | 0.67 | 0.1 to 3 | Reach to creatures, in blocks |
@@ -51,9 +54,9 @@ The game stops every size at a sixteenth (`minecraft:generic.scale`). Dwindle lo
 | `bob` | 1 | 0 to 2 | How much the view bobs, against a full-size walk |
 | `near` | 0.9 | 0.1 to 0.95 | How close to the eye the picture begins, as a share of the way to the nearest wall |
 
-A value that isn't allowed is refused by the command, and in the file set back to the shipped one. A file from before 1/32 calls the first number `size`: that line is dropped, and `tiny_size` stands in its place as shipped. **As shipped** a player of a sixteenth or less walks 0.54 blocks a second, sprints 1.40, and jumps 0.156 blocks high, five blocks of somebody of 1/32.
+A value that isn't allowed is refused by the command, and in the file set back to the shipped one. A file from before 1/32 calls the first number `size`: that line is dropped, and `tiny_size` stands in its place as shipped. **As shipped** a player of a sixteenth or less walks 0.54 blocks a second, sprints 1.40, climbs 0.59, and jumps 0.156 blocks high, five blocks of somebody of 1/32.
 
-`falls` alone goes in a straight line to 1, since no power leads there from nothing. `hop` is a height and no factor: the push is worked out from the gravity of the moment, so a change of pace never makes a pond a trap.
+`falls` alone goes in a straight line to 1, since no power leads there from nothing. `hop` is a height and no factor, and the push up a ladder has to win against the gravity of the moment: both are worked out from it, so a change of pace never makes a trap of a pond or a ladder.
 
 ### Paces
 
@@ -75,15 +78,17 @@ NeoForge reads the file again when it changes, but sends it to players only as t
 | Being thrown by a blast | The same, but added: the attribute's own value is 0, and any multiple of that stays 0 |
 | Being thrown by a blow | `LivingKnockBackEvent`, times `walk` |
 | The push at a sprinting jump, a fixed 0.2 | `LivingJumpEvent` takes the surplus off again |
-| The push in the air | `Player.getFlyingSpeed`, times `walk`; not while flying in creative |
+| Gliding | The game works out a glide from the gravity attribute alone, and all of it in proportion. So that attribute holds `glide` while the wings are open, on both sides. A rocket's pull (`FireworkRocketEntity.tick`) takes the same share |
+| The push in the air | `Player.getFlyingSpeed`, times `walk`; in creative flight times `fly`, and so is the push up and down (`LocalPlayer.aiStep`) |
+| Climbing | `LivingEntity.onClimbable` asks [another question](climbing.md); the speeds there, up, down and aside, times `climb` |
 | Slow steps: the game stops what moves less than 0.003 a tick, along each axis alone | `LivingEntity.aiStep`: 0.003 times `walk`. Without it a small player veers toward the axes, and sneaks at half the pace |
 | The hop out of water and lava | `LivingEntity.travel`: the push that lifts by `hop` |
 
-The last three are mixins on the client, since a player's own computer moves them. They act for whoever is small there, the server of a world played alone included.
+Where a method is named, it is a mixin on the client, since a player's own computer moves them. Those act for whoever is small there, the server of a world played alone included.
 
 ## What Stays as It Is
 
-Dwindle has no number for these, so a small player has them as at full size: health, the harm they take (falls aside) and how fast they strike. What they do to anybody larger, and that they break nothing while tiny, is [a rule of its own](tiny.md). The hand is drawn as large as ever. A length that another mod adds in blocks stays that long, unless that mod asks [`BodySize`](../../heddle/docs/body-size.md).
+Dwindle has no number for these, so a small player has them as at full size: health, the harm they take (falls aside) and how fast they strike. What they do to anybody larger, and that they break nothing while tiny, is [a rule of its own](tiny.md). The hand is drawn as large as ever. A length or a push that another mod adds in blocks stays as it is, unless that mod asks [`BodySize`](../../heddle/docs/body-size.md) or goes by the gravity and the jump strength that are left.
 
 ## The Camera
 

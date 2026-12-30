@@ -30,6 +30,9 @@ class NumbersTest {
             assertEquals(0.67, 3 * n.reachCreatures(size), 1e-9);
             assertEquals(0, n.falls(size), 1e-9);
             assertEquals(0.175, n.hopLifts(size), 1e-9);
+            assertEquals(0.25, n.glide(size), 1e-9);
+            assertEquals(0.25, n.fly(size), 1e-9);
+            assertEquals(0.25, n.climb(size), 1e-9);
         }
         assertEquals(TINY, n.get(Num.SIZE));
     }
@@ -47,7 +50,9 @@ class NumbersTest {
         Numbers odd = n;
         for (final Num num : Num.values()) odd = odd.with(num, num.least());
         for (final Numbers of : new Numbers[] {n, odd}) for (final double size : new double[] {1, 1.0001, 3, 16}) {
-            for (final double f : new double[] {of.walk(size), of.pace(size, true), of.jump(size), of.gravity(size), of.step(size), of.swim(size), of.reach(size), of.reachCreatures(size), of.falls(size)}) assertEquals(1, f);
+            for (final double f : new double[] {of.walk(size), of.pace(size, true), of.jump(size), of.gravity(size), of.step(size), of.swim(size), of.reach(size), of.reachCreatures(size), of.falls(size),
+                    of.glide(size), of.fly(size), of.climb(size)}) assertEquals(1, f);
+            assertEquals(0.2, of.climbs(size, 0.2, 0.08));
             assertEquals(0.3, of.hop(size, 0.08));
             for (final double view : new double[] {30, 70, 110, 140}) assertEquals(0.05, of.near(size, view, 21 / 9.0, 0.05));
         }
@@ -93,6 +98,16 @@ class NumbersTest {
         }
         assertEquals(0.7003, Numbers.lift(0.3, 0.08), 1e-4);
         assertEquals(0.12, Numbers.lift(n.with(Num.HOP, 0.12).hop(TINY, 0.02), 0.02), 1e-3);
+    }
+
+    /** What is left of the speed after the same tick's gravity is the share asked for, whatever pulls, and however fast another mod makes the climb. */
+    @Test
+    void aClimbKeepsItsShareUnderAnyGravity() {
+        for (final double pull : new double[] {0.25, 0.0625, 1}) for (final double climb : new double[] {0.25, 0.5}) {
+            final Numbers of = n.with(Num.GRAVITY, pull).with(Num.CLIMB, climb);
+            final double gravity = 0.08 * of.gravity(TINY);
+            for (final double own : new double[] {0.2, 0.25, 0.5}) assertEquals((own - 0.08) * climb, of.climbs(TINY, own, gravity) - gravity, 1e-9);
+        }
     }
 
     @Test
