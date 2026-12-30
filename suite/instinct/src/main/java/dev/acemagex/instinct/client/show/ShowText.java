@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -69,7 +70,8 @@ final class ShowText {
     /** How a reason names somebody. */
     private static final Pattern ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
 
-    private record Row(int x, FormattedCharSequence text) {
+    /** @param names what is in the conditions of its line; @param lit whether the number that is being tuned is */
+    private record Row(int x, FormattedCharSequence text, Set<String> names, boolean lit) {
     }
 
     /** A label's lines, where it would lie, the size of its letters and how far off its place is. */
@@ -114,12 +116,15 @@ final class ShowText {
         final int t = (int) (is.time() - shot.now().clock());
         final List<MutableComponent> text = new ArrayList<>();
         final List<Integer> indents = new ArrayList<>();
+        final List<Set<String>> names = new ArrayList<>(List.of(Set.of()));
+        final String tuned = TuneClient.pointed(sheet.creature());
         text.add(coloured(name(mc.level, view.focus()) + ": " + I18n.get("instinct.show.state", shot.now().state(), many("ticks", Math.max(0, t - shot.now().since()))), HEAD).withStyle(ChatFormatting.BOLD));
         indents.add(0);
         for (final Choices.Line l : Choices.of(sheet, shot, t, new Words(mc.level, view.past))) {
             final MutableComponent c = Component.empty();
-            for (final Choices.Span s : l.spans()) c.append(coloured(s.text(), colour(s.tone())));
+            for (final Choices.Span s : l.spans()) c.append(coloured(s.text(), colour(s.tone())).withStyle(st -> st.withUnderlined(s.names().contains(tuned))));
             text.add(c);
+            names.add(l.names());
             indents.add(l.indent());
         }
         if (!shot.changes().isEmpty()) {
@@ -130,10 +135,17 @@ final class ShowText {
                 indents.add(1);
             }
         }
-        lay(mc, text, indents);
+        lay(mc, text, indents, names, tuned);
     }
 
-    private void lay(final Minecraft mc, final List<MutableComponent> text, final List<Integer> indents) {
+    /** The names in the line of the panel that is there. */
+    Set<String> names(final double x, final double y) {
+        final int row = (int) Math.floor(((y - EDGE) / size - 3) / LINE);
+        return x < EDGE || x >= EDGE + wide * size || row < 0 || row >= panel.size() ? Set.of() : panel.get(row).names();
+    }
+
+    /** @param names for the first of the lines what is in their conditions; those after them have none */
+    private void lay(final Minecraft mc, final List<MutableComponent> text, final List<Integer> indents, final List<Set<String>> names, final String tuned) {
         final int across = Math.min(320, mc.getWindow().getGuiScaledWidth() * 2 / 5);
         for (final float s : SIZES) {
             size = s;
@@ -143,8 +155,9 @@ final class ShowText {
             for (int i = 0; i < text.size(); i++) {
                 final int in = indents.get(i) * 8;
                 boolean first = true;
+                final Set<String> its = i < names.size() ? names.get(i) : Set.of();
                 for (final FormattedCharSequence l : mc.font.split(text.get(i), wide - in - 14)) {
-                    rows.add(new Row(first ? in : in + 8, l));
+                    rows.add(new Row(first ? in : in + 8, l, its, its.contains(tuned)));
                     first = false;
                 }
             }
@@ -347,7 +360,10 @@ final class ShowText {
         pose.translate(EDGE, EDGE, BEFORE); // to the left: a minimap lies at the right
         pose.scale(size, size, 1);
         to.fill(0, 0, wide, panel.size() * LINE + 4, PANEL);
-        for (int i = 0; i < panel.size(); i++) to.drawString(font, panel.get(i).text(), 4 + panel.get(i).x(), 3 + i * LINE, HEAD, false);
+        for (int i = 0; i < panel.size(); i++) {
+            if (panel.get(i).lit()) to.fill(0, 2 + i * LINE, 2, 2 + (i + 1) * LINE, TuneClient.TURNED);
+            to.drawString(font, panel.get(i).text(), 4 + panel.get(i).x(), 3 + i * LINE, HEAD, false);
+        }
         pose.popPose();
     }
 

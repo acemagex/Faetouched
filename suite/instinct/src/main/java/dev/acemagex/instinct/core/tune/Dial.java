@@ -13,8 +13,15 @@ import java.util.List;
  * @param topic what it is about: a state's name, or one of {@link Dials}'s own
  * @param least where a slider for it begins, and with {@code most} where it ends: a value typed in may lie beyond
  * @param uses where the tree asks for it: doors by their place, and settings of facts, tasks and states
+ * @param ring how it lies on the ground, if it is a distance: one of the rings below, or empty
+ * @param against the facts that a condition holds it against, by name
  */
-public record Dial(String file, List<String> place, String name, double value, String unit, String topic, String says, double least, double most, double step, List<String> uses) {
+public record Dial(String file, List<String> place, String name, double value, String unit, String topic, String says, double least, double most, double step, List<String> uses, String ring, List<String> against) {
+    /** Round the creature; round it, where it doesn't look; round its home. */
+    public static final String ROUND = "round";
+    public static final String BEHIND = "behind";
+    public static final String HOME = "home";
+
     /** One number of one file. */
     public record Key(String file, List<String> place) {
         /** As a log says it: leshy.tree.json numbers.reach.value. */
@@ -26,6 +33,15 @@ public record Dial(String file, List<String> place, String name, double value, S
 
     public Key key() {
         return new Key(file, place);
+    }
+
+    Dial with(final String ring, final List<String> against) {
+        return new Dial(file, place, name, value, unit, topic, says, least, most, step, uses, ring, List.copyOf(against));
+    }
+
+    /** Whether it is the number that its tree calls so. */
+    public boolean named(final String n) {
+        return place.size() == 3 && place.get(0).equals("numbers") && place.get(1).equals(n);
     }
 
     /** The value where a slider stands at that share of its way, from 0 to 1: whole steps. */
@@ -55,7 +71,7 @@ public record Dial(String file, List<String> place, String name, double value, S
         while (step * 1000 <= most) step *= 10;
         if (step * 500 <= most) step *= 5;
         if (ticks || unit.isEmpty() && size > 0 && size == Math.rint(size)) step = Math.max(1, step);
-        return new Dial(file, List.copyOf(place), name, value, unit, topic, says, value < 0 ? -most : 0, most, tidy(step), List.copyOf(uses));
+        return new Dial(file, List.copyOf(place), name, value, unit, topic, says, value < 0 ? -most : 0, most, tidy(step), List.copyOf(uses), "", List.of());
     }
 
     /** The next round number from there up. */

@@ -2,6 +2,8 @@ package dev.acemagex.instinct.client.tune;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.acemagex.instinct.client.show.ShowClient;
+import dev.acemagex.instinct.core.Expr;
 import dev.acemagex.instinct.core.json.Json;
 import dev.acemagex.instinct.core.tune.Changes;
 import dev.acemagex.instinct.core.tune.Desk;
@@ -42,7 +44,7 @@ final class Board {
     private static final int FAINT = 0xFF999999;
     private static final int GOOD = 0xFF66EE77;
     private static final int BAD = 0xFFFF7766;
-    private static final int CHANGED = 0xFFFFCC55;
+    private static final int CHANGED = TuneClient.TURNED;
 
     /** At the side: as wide as what is left beside the hotbar, and below what a minimap takes of the right side (ShowText's MAP_HIGH). */
     private static final int HOTBAR = 182;
@@ -67,6 +69,8 @@ final class Board {
     private double clipFrom;
     private double clipTo;
 
+    /** What the debug view knows of one of the kind, for this picture. */
+    private ShowClient.@Nullable Known known;
     /** The slider that is held, and where it lies. */
     @Nullable private Dial held;
     private double heldAt;
@@ -97,12 +101,12 @@ final class Board {
         choose(EDGE, at, in, creature(of.desk.creature()), HEAD, by -> creature((int) by));
         at += LINE + 2;
         final Desk.Topic topic = topic();
-        choose(EDGE, at, in, topic == null ? I18n.get("instinct.tune.nothing") : name(topic.id()), PLAIN, by -> of.topic((int) by));
+        choose(EDGE, at, in, !of.door.isEmpty() ? I18n.get("instinct.tune.in_door") : topic == null ? I18n.get("instinct.tune.nothing") : name(topic.id()), PLAIN, by -> of.topic((int) by));
         at += LINE + 4;
         final int foot = h - LINE - 5;
-        final int words = foot - 3 * LINE - 2;
+        final int words = foot - 4 * LINE - 2;
         list(of.shown(), at, words - 3, in, false);
-        words(EDGE, words, in, 3);
+        words(EDGE, words, in, 4);
         if (mx < 0) line(I18n.get("instinct.tune.keys", TuneClient.MOUSE.getTranslatedKeyMessage().getString(), TuneClient.SHOW.getTranslatedKeyMessage().getString()), EDGE, foot + 2, FAINT);
         else buttons(EDGE, foot, in, true);
         end();
@@ -136,6 +140,7 @@ final class Board {
     private void begin(final GuiGraphics g, final double x, final double y, final double mx, final double my) {
         to = g;
         font = Minecraft.getInstance().font;
+        known = ShowClient.known(of.desk.creature());
         zones = new ArrayList<>();
         left = x;
         top = y;
@@ -215,12 +220,28 @@ final class Board {
     private void words(final int x, final int y, final int wide, final int lines) {
         final Dial d = of.dial(of.at);
         final boolean said = !of.says.isEmpty();
-        final String s = said ? of.says : d == null ? topic() == null ? "" : topic().says() : d.says();
+        final boolean door = !said && ShowClient.door(mouseX, mouseY) != null;
+        final String s = said ? of.says : door ? I18n.get("instinct.tune.door") : d == null ? topic() == null ? "" : topic().says() : d.says();
         int at = y;
-        for (final FormattedCharSequence l : split(s, wide, lines)) {
+        final String is = d == null || said || door ? "" : moment(d);
+        if (!is.isEmpty()) {
+            line(cut(is, wide), x, at, GOOD);
+            at += LINE;
+        }
+        for (final FormattedCharSequence l : split(s, wide, is.isEmpty() ? lines : lines - 1)) {
             to.drawString(font, l, x, at, said ? of.good ? GOOD : BAD : PLAIN, false);
             at += LINE;
         }
+    }
+
+    /** What the facts are that a condition holds it against, and what it was itself in a moment they look back at. */
+    private String moment(final Dial d) {
+        if (known == null) return "";
+        final List<String> out = new ArrayList<>();
+        final Double then = known.stopped() && d.place().get(0).equals("numbers") ? known.sheet().numbers().get(d.place().get(1)) : null;
+        if (then != null && then != of.value(d)) out.add(I18n.get("instinct.tune.then", Json.number(then)));
+        for (final String a : d.against()) if (known.is(a) != null) out.add(I18n.get("instinct.tune.is", a, Expr.say(known.is(a))));
+        return String.join(", ", out);
     }
 
     private List<FormattedCharSequence> split(final String s, final int wide, final int lines) {
@@ -268,10 +289,17 @@ final class Board {
         if (dials.isEmpty()) line(I18n.get("instinct.tune.nothing"), EDGE, from, FAINT);
     }
 
+    /** Whether the mouse is over a number, which is then the one pointed at: not while another is dragged or typed. */
+    private boolean over(final Dial d, final double y, final int wide, final int high) {
+        final boolean over = zone(0, y, wide + 2 * EDGE, high, d, null);
+        if (over && held == null && typed == null) of.at = d.key();
+        return over;
+    }
+
     /** At the side: its name and what it is, and the slider under both. */
     private void slim(final Dial d, final double y, final int wide, final int high) {
-        final boolean over = zone(0, y, wide + 2 * EDGE, high, d, null);
-        if (over) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high, FIELD);
+        final boolean over = over(d, y, wide, high);
+        if (over || d.key().equals(of.at)) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high, FIELD);
         final String is = value(d);
         final int across = font.width(is);
         zone(EDGE + wide - across - 4, y, across + 8, LINE, d, at -> begin(d));
@@ -282,8 +310,8 @@ final class Board {
 
     /** Over all: name, slider and value in one line, and what it does under them. */
     private void wide(final Dial d, final double y, final int wide, final int high, final List<FormattedCharSequence> words) {
-        final boolean over = zone(0, y, wide + 2 * EDGE, high, d, null);
-        if (over) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high - 1, FIELD);
+        final boolean over = over(d, y, wide, high);
+        if (over || d.key().equals(of.at)) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high - 1, FIELD);
         final int name = wide * 2 / 5;
         line(cut(d.name(), name - 6), EDGE, y + 2, over ? HEAD : PLAIN);
         slider(d, EDGE + name, y + 5, wide * 3 / 10);
@@ -337,6 +365,12 @@ final class Board {
         if (changed) to.fill(Math.min(own, now), line, Math.max(own, now), line + 2, CHANGED);
         to.fill(own, line - 1, own + 1, line + 3, FAINT);
         to.fill(now - 1, line - 2, now + 2, line + 4, changed ? CHANGED : HEAD);
+        if (known == null) return;
+        for (final String a : d.against()) {
+            if (!(known.is(a) instanceof Double v) || v < d.least() || v > d.most()) continue;
+            final int is = x + (int) Math.round(d.share(v) * wide);
+            to.fill(is, line - 2, is + 1, line + 4, GOOD);
+        }
     }
 
     // ---- over all: what there is, and what is changed ----

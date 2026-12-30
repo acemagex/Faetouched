@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 /** What goes between a server and one who tunes its creatures. Either side may be without it. */
 public final class TuneNet {
     /** Raise it when what is sent is read another way. */
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final int MOST = 1 << 19;
     private static final int WORDS = 4096;
 

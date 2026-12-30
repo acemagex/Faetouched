@@ -58,6 +58,8 @@ public record Desk(String creature, List<Topic> topics, List<Dial> dials) {
                 out.writeDouble(d.most());
                 out.writeDouble(d.step());
                 Wire.list(out, d.uses(), out::writeUTF);
+                out.writeUTF(d.ring());
+                Wire.list(out, d.against(), out::writeUTF);
             });
         });
     }
@@ -66,7 +68,7 @@ public record Desk(String creature, List<Topic> topics, List<Dial> dials) {
         final DataInputStream in = new DataInputStream(new ByteArrayInputStream(from));
         return new Desk(in.readUTF(), Wire.list(in, () -> new Topic(in.readUTF(), in.readUTF())), Wire.list(in, () -> {
             final Dial.Key k = key(in);
-            return new Dial(k.file(), k.place(), in.readUTF(), in.readDouble(), in.readUTF(), in.readUTF(), in.readUTF(), in.readDouble(), in.readDouble(), in.readDouble(), Wire.list(in, in::readUTF));
+            return new Dial(k.file(), k.place(), in.readUTF(), in.readDouble(), in.readUTF(), in.readUTF(), in.readUTF(), in.readDouble(), in.readDouble(), in.readDouble(), Wire.list(in, in::readUTF), in.readUTF(), Wire.list(in, in::readUTF));
         }));
     }
 

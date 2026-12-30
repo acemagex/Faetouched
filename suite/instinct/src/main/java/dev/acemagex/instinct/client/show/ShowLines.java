@@ -8,8 +8,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import dev.acemagex.instinct.client.tune.TuneClient;
 import dev.acemagex.instinct.core.show.Pose;
 import dev.acemagex.instinct.core.show.Shot;
+import dev.acemagex.instinct.core.tune.Dial;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -124,7 +126,8 @@ final class ShowLines {
     void render(final RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || own == null || event.getCamera() != own) return;
         final Moment is = view.moment();
-        if (is.shots().isEmpty()) {
+        final TuneClient.Ring tuned = TuneClient.ring();
+        if (is.shots().isEmpty() && tuned == null) {
             places.forget();
             return;
         }
@@ -147,6 +150,7 @@ final class ShowLines {
             if (s.sight() != null) sight(mc.level, is, e.getKey(), who, s.sight(), part, e.getKey() == view.focus());
         }
         if (is != view.live) stood(is);
+        if (tuned != null) tuned(mc.level, is, tuned, part);
         if (places.end() | strips > 0) draw(mc, event);
         view.cost.add(since);
     }
@@ -292,9 +296,28 @@ final class ShowLines {
         strip(edge, LAND);
     }
 
-    /** Part of a ring round its feet, along the ground where that is near; degrees from where it faces. */
+    /** The distance that somebody tunes, as it is while they drag it: round the creature, or the edge of its area. */
+    private void tuned(final ClientLevel level, final Moment is, final TuneClient.Ring ring, final float part) {
+        final Pose who = is.pose(ring.creature(), part);
+        if (who == null || ring.radius() <= 0) return;
+        if (!ring.how().equals(Dial.HOME)) {
+            strip(ring.how().equals(Dial.BEHIND) ? around(level, who, ring.radius(), 90, 270) : around(level, who, ring.radius(), 0, 360), TuneClient.TURNED);
+            return;
+        }
+        final Shot s = is.shots().get(ring.creature());
+        if (s == null || s.sight() == null || s.sight().land() == null) return; // where its home is, is known with its senses alone
+        final Shot.Land land = s.sight().land();
+        strip(edge(level, new Shot.Land(land.home(), ring.radius(), land.under(), land.free())), TuneClient.TURNED);
+    }
+
     private void ring(final ClientLevel level, final Pose who, final double radius, final int from, final int to, final int colour) {
         if (radius <= 0) return;
+        rings.add(around(level, who, radius, from, to));
+        ringColours.add(colour);
+    }
+
+    /** Part of a ring round its feet, along the ground where that is near; degrees from where it faces. */
+    private static Vec3[] around(final ClientLevel level, final Pose who, final double radius, final int from, final int to) {
         final int steps = RING * (to - from) / 360;
         final Vec3[] at = new Vec3[steps + 1];
         for (int i = 0; i <= steps; i++) {
@@ -304,8 +327,7 @@ final class ShowLines {
             final double ground = ground(level, Mth.floor(x), Mth.floor(z));
             at[i] = new Vec3(x, (Math.abs(ground - who.y()) <= SLOPE ? ground : who.y()) + 0.15, z);
         }
-        rings.add(at);
-        ringColours.add(colour);
+        return at;
     }
 
     /** The top of the ground as it lies there now, leaves passed over: a client is sent no such map, only the one that counts them. */

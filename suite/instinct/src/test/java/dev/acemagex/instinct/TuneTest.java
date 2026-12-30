@@ -129,6 +129,20 @@ class TuneTest {
         assertTrue(trees >= 2);
     }
 
+    @Test
+    void aNumberKnowsItsRingAndWhatItIsHeldAgainst() throws Exception {
+        final Path p = pack().resolve("leshy.tree.json");
+        final Map<String, Dial> by = new java.util.HashMap<>();
+        for (final Dial d : Dials.tree("x", Load.tree(p, List.of()), Load.text(p))) by.put(d.name(), d);
+        assertEquals(Dial.ROUND, by.get("sense_range").ring());
+        assertEquals(Dial.BEHIND, by.get("sneak_behind").ring());
+        assertEquals(Dial.HOME, by.get("area_radius").ring());
+        assertEquals(Dial.ROUND, by.get("gore_range").ring());
+        assertEquals("", by.get("wall_height").ring());
+        assertEquals(List.of("gap"), by.get("gore_range").against(), "a speed in the same comparison is nothing to lay on its slider");
+        assertEquals(List.of("home_gap"), by.get("area_radius").against());
+    }
+
     private interface At {
         void take(List<String> place);
     }

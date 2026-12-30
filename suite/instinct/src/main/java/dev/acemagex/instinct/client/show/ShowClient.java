@@ -65,6 +65,8 @@ public final class ShowClient implements ShowNet.Client {
     /** Ticks between two askings for what could not be read. */
     private static final int AGAIN = 100;
 
+    @Nullable private static ShowClient only;
+
     private final ShowChoice choice = new ShowChoice();
     private final Set<Integer> pins = new LinkedHashSet<>();
     final Map<Integer, Shot> shots = new LinkedHashMap<>();
@@ -87,6 +89,7 @@ public final class ShowClient implements ShowNet.Client {
 
     public ShowClient(final IEventBus bus) {
         ShowNet.client = this;
+        only = this;
         bus.addListener(RegisterKeyMappingsEvent.class, e -> {
             e.register(PIN);
             ShowPast.register(e);
@@ -103,6 +106,39 @@ public final class ShowClient implements ShowNet.Client {
         // before Heddle, which clears the depth at the same stage
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, RenderLevelStageEvent.class, lines::render);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> forget());
+    }
+
+    // ---- for the tuning, which draws beside it ----
+
+    /** What is known of the one looked at, in this moment or in the one they look back at. */
+    public record Known(int creature, Sheet sheet, Shot shot, boolean stopped) {
+        /** What a fact was when it was last read; null for one that is not known. */
+        @Nullable
+        public Object is(final String fact) {
+            final int i = sheet.names().indexOf(fact);
+            return i < 0 || shot.values() == null || i >= shot.values().is().size() ? null : shot.values().is().get(i);
+        }
+    }
+
+    /** The one looked at, if it is of this kind and its choices are shown. */
+    @Nullable
+    public static Known known(final String kind) {
+        final Shot shot = only == null ? null : only.moment().shots().get(only.focus());
+        final Sheet sheet = shot == null ? null : only.sheet(shot);
+        return sheet == null || !sheet.creature().equals(kind) ? null : new Known(only.focus(), sheet, shot, only.past.stopped() != null);
+    }
+
+    /** A line of the panel of choices: whose it is, and every name in its conditions. */
+    public record Door(String kind, Set<String> names) {
+    }
+
+    /** The line of that panel at a place of the screen, if there are conditions in it. */
+    @Nullable
+    public static Door door(final double x, final double y) {
+        final Shot shot = only == null ? null : only.moment().shots().get(only.focus());
+        final Sheet sheet = shot == null ? null : only.sheet(shot);
+        final Set<String> names = sheet == null ? Set.of() : only.text.names(x, y);
+        return names.isEmpty() ? null : new Door(sheet.creature(), names);
     }
 
     // ---- what is shown ----

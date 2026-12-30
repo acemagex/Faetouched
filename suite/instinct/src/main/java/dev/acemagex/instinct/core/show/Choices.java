@@ -4,8 +4,10 @@ import dev.acemagex.instinct.core.Expr;
 import dev.acemagex.instinct.core.Tree;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The ways out of the states a creature is in, as text with colours: in the order in which its mind asks them, each with its
@@ -23,11 +25,22 @@ public final class Choices {
         OPEN, BARRED, SHUT, OTHER
     }
 
-    public record Span(String text, Tone tone) {
+    /** @param names every name of the tree in it */
+    public record Span(String text, Tone tone, Set<String> names) {
+        Span(final String text, final Tone tone) {
+            this(text, tone, Set.of());
+        }
     }
 
     /** @param to where it leads, or null for a line that is no door */
     public record Line(int indent, String to, Is is, List<Span> spans) {
+        /** Every name of the tree in its conditions. */
+        public Set<String> names() {
+            final Set<String> all = new LinkedHashSet<>();
+            for (final Span s : spans) all.addAll(s.names);
+            return all;
+        }
+
         public String text() {
             final StringBuilder b = new StringBuilder();
             for (final Span s : spans) b.append(s.text);
@@ -124,7 +137,7 @@ public final class Choices {
         final List<Span> bars = bars(to);
         final List<Span> spans = new ArrayList<>();
         spans.add(new Span("→ " + to, !holds ? Tone.BAD : bars != null ? Tone.WAIT : Tone.GOOD));
-        if (by != null) spans.add(new Span(" " + Expr.say(Math.round(Expr.num(Expr.run(by, n -> value(n, owner))) * 100) / 100.0), Tone.PLAIN));
+        if (by != null) spans.add(new Span(" " + Expr.say(Math.round(Expr.num(Expr.run(by, n -> value(n, owner))) * 100) / 100.0), Tone.PLAIN, Expr.names(by)));
         condition(spans, when, owner);
         if (bars != null) spans.addAll(bars);
         return new Line(indent, to, !holds ? Is.SHUT : bars != null ? Is.BARRED : more ? Is.OTHER : Is.OPEN, spans);
@@ -166,7 +179,7 @@ public final class Choices {
             into.add(new Span("not (", Tone.PLAIN));
             parts(into, o.a(), owner, !good);
             into.add(new Span(")", Tone.PLAIN));
-        } else into.add(new Span(Expr.show(e, n -> shown(n, owner)), holds(e, owner) == good ? Tone.GOOD : Tone.BAD));
+        } else into.add(new Span(Expr.show(e, n -> shown(n, owner)), holds(e, owner) == good ? Tone.GOOD : Tone.BAD, Expr.names(e)));
     }
 
     private void part(final List<Span> into, final Expr.Node e, final String owner, final boolean good, final String in) {
