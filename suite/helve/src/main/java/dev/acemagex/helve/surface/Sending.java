@@ -51,8 +51,10 @@ final class Sending {
         return Math.abs(a.getX() - b.getX()) <= NEAR && Math.abs(a.getZ() - b.getZ()) <= NEAR && Math.abs(a.getY() - b.getY()) <= NEAR_UP;
     }
 
-    private Places places(final ServerPlayer p, final Surface to, final ItemStack thing) {
-        return service.ask(to, "places", () -> to.owner().places(p, thing.copy()), Places.NONE);
+    /** Protected land is told of only where the thing would go otherwise: what never takes it has nothing to say. */
+    Places places(final ServerPlayer p, final Surface to, final ItemStack thing) {
+        final Places here = service.ask(to, "places", () -> to.owner().places(p, thing.copy()), Places.NONE);
+        return here.places().isEmpty() || SurfaceService.open(p, to) ? here : Places.none(SurfaceService.PROTECTED);
     }
 
     private Found find(final ServerPlayer p, final Surface from, final ItemStack thing) {

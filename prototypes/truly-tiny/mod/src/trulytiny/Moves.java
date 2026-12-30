@@ -432,13 +432,13 @@ final class Moves {
         });
     }
 
-    private static List<Particle> specks(final String kind) {
+    static List<Particle> specks(final String kind) {
         final List<Particle> out = new ArrayList<>();
         try {
             final var f = ParticleEngine.class.getDeclaredField("particles");
             f.setAccessible(true);
             for (final Object queue : ((Map<?, ?>) f.get(Minecraft.getInstance().particleEngine)).values()) {
-                for (final Object p : (Queue<?>) queue) if (p.getClass().getSimpleName().equals(kind)) out.add((Particle) p);
+                for (final Object p : (Queue<?>) queue) if (kind == null || p.getClass().getSimpleName().equals(kind)) out.add((Particle) p);
             }
         } catch (final ReflectiveOperationException e) {
             throw new IllegalStateException(e);

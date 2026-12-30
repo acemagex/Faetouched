@@ -95,9 +95,9 @@ Where a method is named, it is a mixin on the client, since a player's own compu
 
 ## Dust
 
-The dust of a sprint and of a landing is the game's own: bits of the block below, up to 0.2 blocks wide, that fly up to a block high. The game and other mods make such specks in dozens of places, all beside the body. So a speck is known by where it is born: within a width and a half of the way that a small player went in the last ten ticks, since a server's word comes late. It is made as small as they are and falls by their `gravity`; its speed is cut by the root of both together, so it flies as many of their heights high as at full size (`Specks`, where `ParticleEngine` makes it).
+The dust of a sprint and of a landing is the game's own: bits of the block below, up to 0.2 blocks wide, that fly up to a block high. The game and other mods make such specks in dozens of places, all beside the body. So a speck is known by where it is born: within two widths of the way that a small player went in the last ten ticks, an arm's length,, since a server's word comes late. It is made as small as they are and falls by their `gravity`; its speed is cut by the root of both together, so it flies as many of their heights high as at full size (`Specks`, where `ParticleEngine` makes it).
 
-Two of the game's begin at a fixed distance, which is cut too: a sprint's a tenth of a block above the ground, and crumbs before the mouth. A speck that belongs to a block or a creature and is born that close to them, such as a torch's flame, is small for once.
+Two of the game's begin at a fixed distance, which is cut too: a sprint's a tenth of a block above the ground, and crumbs before the mouth. What a small speck leaves behind as it flies, such as the smoke of a spark, is as small, however far it has gone. A speck that belongs to a block or a creature and is born that close to them, such as a torch's flame, is small for once.
 
 ## What Stays as It Is
 

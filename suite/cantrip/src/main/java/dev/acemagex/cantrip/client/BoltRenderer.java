@@ -33,17 +33,18 @@ final class BoltRenderer extends EntityRenderer<SpellBolt> {
         if (!bolt.getItem().isEmpty()) {
             final Vec3 way = bolt.getDeltaMovement();
             final float age = bolt.tickCount + partialTick;
-            final double off = Math.max(0, 1 - age * way.length() / DRIFT);
+            final float size = bolt.size();
+            final double off = size * Math.max(0, 1 - age * way.length() / (DRIFT * size));
             final Vec3 side = way.cross(new Vec3(0, 1, 0));
             pose.pushPose();
             if (off > 0 && side.lengthSqr() > 1.0E-6) {
                 final Vec3 hand = side.normalize().scale(0.35 * off);
                 pose.translate(hand.x, -0.25 * off, hand.z);
             }
-            pose.translate(0, 0.125, 0);
+            pose.translate(0, 0.125 * size, 0);
             pose.mulPose(entityRenderDispatcher.cameraOrientation());
             pose.mulPose(Axis.ZP.rotationDegrees(age * 25 % 360));
-            pose.scale(0.6F, 0.6F, 0.6F);
+            pose.scale(0.6F * size, 0.6F * size, 0.6F * size);
             // As in a frame, about its own middle: on the ground an item stands above its place, and would circle as it turns.
             items.renderStatic(bolt.getItem(), ItemDisplayContext.FIXED, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pose, buffers, bolt.level(), bolt.getId());
             pose.popPose();

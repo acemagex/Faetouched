@@ -146,6 +146,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
     },
     {
+      "name": "a-station-moved-by-command-is-in-one-place",
+      "says": "what lies in a workstation that /clone moves goes with it, and none of it falls out where it stood",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
+    },
+    {
       "name": "rule-make-staff",
       "says": "cantrip:make_staff gives a plain staff item its frame and its wood, and touches no other stack",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"
@@ -279,6 +284,11 @@
       "name": "a-wind-up-is-shown-while-it-is-held",
       "says": "a spell being wound up is shown at its caster's hand, and no longer once it is cast, let go or broken off",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/cast/Casting.java"
+    },
+    {
+      "name": "a-small-hand-is-nearer",
+      "says": "what leaves a small caster's hand begins as much nearer to their eyes, a line too; a cast's effect, a wind-up and a bolt's gem are shown as much smaller",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/world/Shows.java"
     },
     {
       "name": "a-summon-is-shown-as-it-comes",

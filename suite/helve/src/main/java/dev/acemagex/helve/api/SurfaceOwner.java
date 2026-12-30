@@ -9,7 +9,8 @@ import net.minecraft.world.item.ItemStack;
  * asks, checks and reports. Called on the server thread. Only default methods are ever added.
  *
  * <p>Before any call about a use, Helve has checked that the player is a real one, alive, no spectator, near enough to the part, and
- * that the surface and the part are there. Claims and protected land are the owner's to ask about (in {@link #mayUse}).
+ * that the surface and the part are there. Before {@link #mayUse} it has also asked the game whether the player may touch the surface's
+ * place at all (the spawn's protection, the world's border), since 0.7.1. Claims are the owner's to ask about there.
  */
 public interface SurfaceOwner {
 

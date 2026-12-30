@@ -23,9 +23,10 @@ public final class Cues {
      *
      * @param at   where it is seen
      * @param seen what the last call returned
+     * @param size how far its smoke spreads: 1 on a station, less in a small hand
      * @return the colour it has now, for the next call; {@link #NONE} with no piece
      */
-    public static int tick(final Level level, final Vec3 at, final Optional<Reading> reading, final int seen) {
+    public static int tick(final Level level, final Vec3 at, final double size, final Optional<Reading> reading, final int seen) {
         if (reading.isEmpty()) return NONE;
         final Reading r = reading.get();
         final int bands = r.metal().bands().size();
@@ -40,7 +41,7 @@ public final class Cues {
         }
         // now and then: a puff each tick hid the piece from the smith who has to save it
         if ((r.burningAway() && now.burns() || r.doomed()) && random.nextInt(4) == 0) {
-            level.addParticle(ParticleTypes.LARGE_SMOKE, at.x + spread(random), at.y, at.z + spread(random), 0, 0.05, 0);
+            level.addParticle(ParticleTypes.LARGE_SMOKE, at.x + spread(random) * size, at.y, at.z + spread(random) * size, 0, 0.05, 0);
         }
         return colour;
     }

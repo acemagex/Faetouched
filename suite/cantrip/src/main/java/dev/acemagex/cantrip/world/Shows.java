@@ -12,6 +12,7 @@ import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.CutGem;
 import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.BodySize;
 import dev.acemagex.heddle.api.EffectCall;
 import dev.acemagex.heddle.api.EffectRun;
 import dev.acemagex.heddle.api.HeddleApi;
@@ -84,12 +85,20 @@ public final class Shows {
     private static final ResourceLocation BURST = Cantrip.id("burst");
     private static final int OPAQUE = 0xFF000000;
 
+    /** What the lengths at a caster's hand are multiplied by: a small one's arm is as much shorter, and what is seen at it as much
+     *  smaller. 1 for nobody. What shows the way a spell goes or how far it reaches keeps its size, as the spell does. */
+    public static double size(final @Nullable Entity of) {
+        return of == null ? 1 : BodySize.length(BodySize.of(of));
+    }
+
     // ---- each look, for either side ------------------------------------------------------------------------------------------
 
-    /** From a little below and beside the eye, so that the caster sees a line and not a dot. */
-    public static Vec3 hand(final Vec3 eye, final Vec3 way) {
+    /** From a little below and beside the eye, so that the caster sees a line and not a dot.
+     *  @param size the caster's ({@link #size}) */
+    public static Vec3 hand(final double size, final Vec3 eye, final Vec3 way) {
         final Vec3 flat = way.cross(new Vec3(0, 1, 0));
-        return eye.add(0, -0.25, 0).add(flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize().scale(0.3)).add(way.lengthSqr() < 1.0E-6 ? Vec3.ZERO : way.normalize().scale(0.6));
+        return eye.add(0, -0.25 * size, 0).add(flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize().scale(0.3 * size))
+                .add(way.lengthSqr() < 1.0E-6 ? Vec3.ZERO : way.normalize().scale(0.6 * size));
     }
 
     /** What a spell's bolt is drawn as: what its look names, else its cut gem.
@@ -113,9 +122,9 @@ public final class Shows {
                 Math.max(1, Math.min(EffectRun.MAX_TICKS, ticks)));
     }
 
-    public static Optional<EffectRun> line(final ResourceKey<Level> in, final Vec3 from, final Vec3 to, final Look look, final Hues hues) {
+    public static Optional<EffectRun> line(final ResourceKey<Level> in, final double size, final Vec3 from, final Vec3 to, final Look look, final Hues hues) {
         // None beside it for a line that ends at the hand: there is no room for one.
-        final Vec3 start = to.subtract(from).lengthSqr() < 1 ? from.add(0, -0.25, 0) : hand(from, to.subtract(from));
+        final Vec3 start = to.subtract(from).lengthSqr() < size * size ? from.add(0, -0.25 * size, 0) : hand(size, from, to.subtract(from));
         return effect(look.cue(Moment.TRAVEL), LINE).map(e -> EffectRun.between(call(e, new Anchor.Point(in, start), 1, hues), new Anchor.Point(in, to)));
     }
 
@@ -144,8 +153,9 @@ public final class Shows {
             final @Nullable ServerPlayer shown) {
         final ServerLevel level = by.serverLevel();
         final Look look = Look.of(Cantrip.definitions(), Optional.of(spell));
+        final double size = size(by);
         CastSounds.of(look, kind).ifPresent(s -> sound(level, s, eye, shown));
-        look.cue(Moment.CAST).seen().ifPresent(e -> play(level, at(level.dimension(), e, hand(eye, way), 1, hues(level, Optional.of(spell), by.getUUID())), Optional.ofNullable(shown)));
+        look.cue(Moment.CAST).seen().ifPresent(e -> play(level, at(level.dimension(), e, hand(size, eye, way), size, hues(level, Optional.of(spell), by.getUUID())), Optional.ofNullable(shown)));
     }
 
     /** A player winds a spell up: shown at their hand until it is taken away; nothing where the spell has no look for it. */
@@ -158,7 +168,7 @@ public final class Shows {
     }
 
     static void line(final ServerLevel level, final Vec3 from, final Vec3 to, final Arena.Delivery d) {
-        line(level.dimension(), from, to, look(d.record()), hues(level, d.record())).ifPresent(run -> play(level, run, shown(level, d)));
+        line(level.dimension(), size(level.getEntity(d.caster())), from, to, look(d.record()), hues(level, d.record())).ifPresent(run -> play(level, run, shown(level, d)));
     }
 
     static void burst(final ServerLevel level, final Vec3 at, final Arena.Delivery d) {

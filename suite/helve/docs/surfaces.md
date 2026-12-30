@@ -68,7 +68,7 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 **The server counts the ticks.** The client only says when the player let go or looked away, so it can't shorten a hold.
 
 - **The press ends** when the player lets go, looks away, moves out of reach, dies, leaves or changes level, or when the part goes.
-- **Only the hold stops** (the press goes on to its end) when either hand changes to another item, when somebody else changed the part, or when `mayUse` says no as the time is full. What the press itself changed, in the part or in the hands, doesn't stop it.
+- **Only the hold stops** (the press goes on to its end) when either hand holds another thing (another item, or one of the same kind that isn't exactly alike), when somebody else changed the part, or when `mayUse` says no as the time is full. What the press itself changed, in the part or in the hands, doesn't stop it.
 - **If your code throws,** Helve logs it once for each kind and call and goes on: `beforeUse` and `mayUse` count as a no, `hold` as none, `look` as nothing to show.
 
 `Use.player()` is the live player: read both hands there, and take from them what the work costs.
@@ -82,7 +82,9 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 | The eye is within the player's block range of the part's box, plus 1 block | nothing happens |
 | At most 40 messages a second from one player (letting go always counts) | the rest are dropped |
 
-**Protected land and claims are not checked:** ask in `mayUse`, where you can give one reason for all of it.
+**Protected land is checked too:** before every `mayUse`, Helve asks the game whether the player may touch the surface's position at all (the spawn's protection, the world's border). If not, the player reads "This place is protected", and your code isn't asked. The game itself asks so only at a click on a block, and a click on a part is none.
+
+**Claims are not checked:** ask in `mayUse`, where you can give the reason.
 
 ## What the Player Is Shown
 

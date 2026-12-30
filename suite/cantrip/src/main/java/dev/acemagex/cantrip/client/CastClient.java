@@ -227,12 +227,13 @@ final class CastClient {
         final ResourceKey<Level> in = p.level().dimension();
         final Vec3 eye = p.getEyePosition();
         final Vec3 way = p.getLookAngle();
+        final double size = Shows.size(p);
         final Look look = view.get().spell().map(CantripItems.sentParts()::look).orElse(Look.NONE);
         final Look.Cue cast = look.cue(Look.Moment.CAST);
         CastSounds.of(look, s.kind()).ifPresent(x -> sound(p, x, eye));
-        cast.seen().ifPresent(e -> play(Shows.at(in, e, Shows.hand(eye, way), 1, hues)));
+        cast.seen().ifPresent(e -> play(Shows.at(in, e, Shows.hand(size, eye, way), size, hues)));
         switch (s.kind()) {
-            case LINE -> Shows.line(in, eye, Aim.toBlock(p.level(), eye, way, s.range()).at(), look, hues).ifPresent(CastClient::play);
+            case LINE -> Shows.line(in, size, eye, Aim.toBlock(p.level(), eye, way, s.range()).at(), look, hues).ifPresent(CastClient::play);
             case BURST -> {
                 final Vec3 centre = Aim.point(p.level(), p, eye, way, s.range());
                 Shows.burst(in, centre, s.radius(), look, hues).ifPresent(CastClient::play);
@@ -246,7 +247,7 @@ final class CastClient {
                 if (look.cue(Look.Moment.POOL).effect().isEmpty()) Aim.place(p.level(), p, eye, way, s.range()).ifPresent(at -> LAID.add(new Laid(AreaKind.POOL, in, at, s.radius(), colour, ticks + 10)));
             }
             case BOLT -> {
-                if (cast.effect().isEmpty()) flash(p, eye, way, colour);
+                if (cast.effect().isEmpty()) flash(p, size, eye, way, colour);
                 if (press > 0) view.get().spell().ifPresent(x -> Ghosts.shoot(p, press, s, x, eye, way, hues));
             }
             case BLINK -> {
@@ -264,12 +265,14 @@ final class CastClient {
         p.level().playSound(p, at.x, at.y, at.z, s.sound(), SoundSource.PLAYERS, s.volume(), s.pitch());
     }
 
-    private static void flash(final LocalPlayer p, final Vec3 eye, final Vec3 look, final int colour) {
+    /** Its dust is asked for at its usual size: a mod that makes players small fits every speck born beside one. */
+    private static void flash(final LocalPlayer p, final double size, final Vec3 eye, final Vec3 look, final int colour) {
         final Vec3 side = look.cross(new Vec3(0, 1, 0));
-        final Vec3 at = eye.add(look.scale(0.8)).add(side.lengthSqr() < 1.0E-6 ? Vec3.ZERO : side.normalize().scale(0.35)).add(0, -0.25, 0);
+        final Vec3 at = eye.add(look.scale(0.8 * size)).add(side.lengthSqr() < 1.0E-6 ? Vec3.ZERO : side.normalize().scale(0.35 * size)).add(0, -0.25 * size, 0);
         final DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 0.8F);
+        final double wide = 0.15 * size;
         for (int i = 0; i < 5; i++) {
-            p.level().addParticle(dust, at.x + (p.getRandom().nextDouble() - 0.5) * 0.15, at.y + (p.getRandom().nextDouble() - 0.5) * 0.15, at.z + (p.getRandom().nextDouble() - 0.5) * 0.15, 0, 0, 0);
+            p.level().addParticle(dust, at.x + (p.getRandom().nextDouble() - 0.5) * wide, at.y + (p.getRandom().nextDouble() - 0.5) * wide, at.z + (p.getRandom().nextDouble() - 0.5) * wide, 0, 0, 0);
         }
     }
 

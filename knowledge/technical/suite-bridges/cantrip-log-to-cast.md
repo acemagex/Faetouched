@@ -29,7 +29,9 @@ It needs Cantrip `0.13.0` and Stint `0.21.0`. Without Cantrip or Stint, the scri
 | 2 | Carves the stave free | A staff with the frame `faetouched:f1`. A chip out of the stave itself gives a broken staff | `stint/sequence/staff/carve.json` |
 | 3 | Uses the staff on the tracing table, then follows the line with the right button held | The table takes the staff and shows it above itself. Then the staff comes back with the glyph `faetouched:l1` on the first free face, for good | `stint/sequence/staff/glyph.json` |
 | 4 | Follows the line on the study | The cut `faetouched:s1` is known | `stint/sequence/staff/study.json` |
-| 5 | At the workstation: cuts the raw gem, sets it, attunes the staff | A staff that casts | Cantrip's own station |
+| 5 | At the workstation: cuts the raw gem, sets it, attunes the staff. Or by hand in the [staff workshop](../../../suite/cantrip/docs/workshop.md): cuts at the cutting block, sets at the staff stand, attunes at the attuning stone; the reading stand shows every cut the player knows | A staff that casts | Cantrip's own blocks |
+
+The raw gem for `faetouched:s1` is `faetouched:cantrip_raw_j1`, crafted from an amethyst shard and a piece of coal. Its recipe and those of the tool and the blocks are in `server_scripts/faetouched_staff_making.js`.
 
 A broken staff burns for 400 ticks, or crafts into four sticks.
 
