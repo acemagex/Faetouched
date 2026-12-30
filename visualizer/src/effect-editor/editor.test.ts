@@ -2,8 +2,8 @@
 // what it writes, and that it still says what is recorded for Heddle's test.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { change, redo, startHistory, undo, type History } from '../components/editor/history.ts'
 import type { Json } from '../components/editor/pointer.ts'
@@ -13,6 +13,8 @@ import { deskOf, readDisk, saveToDisk } from './disk.ts'
 import { record, RECORDED, recordedText, ROOT } from './record.ts'
 import { costOf, curve, notesOf, problemsOf, settle, type World } from './rules.ts'
 import { afterSave, changedOf, changeOf, follow, fromAssetPath, isChanged, isStale, keepOver, madeFrom, newlyRefused, packPath, putDraft, touched, uidOf, valueOf, worldOf, writable, type Drafts, type Work } from './state.ts'
+
+const { tempDir } = createRequire(import.meta.url)('../../../tools/temp.js') as { tempDir(prefix: string): string }
 
 const disk = readDisk(ROOT)
 const world = (layers: Record<string, Json> = {}): World => ({ schemas: disk.schemas, effects: new Map(), layers: new Map(Object.entries(layers)) })
@@ -80,7 +82,7 @@ test('paths: only the pack’s own effect and layer files may be written', () =>
 })
 
 test('a save writes, an undo after it is a change again, and a file changed outside stops it', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'effect-editor-'))
+  const root = tempDir('effect-editor-')
   t.after(() => rmSync(root, { recursive: true, force: true }))
   mkdirSync(join(root, 'suite'), { recursive: true })
   for (const part of ['schemas', 'src/main/resources/assets/heddle']) cpSync(join(ROOT, 'suite/heddle', part), join(root, 'suite/heddle', part), { recursive: true })

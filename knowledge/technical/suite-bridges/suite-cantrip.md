@@ -31,7 +31,7 @@ Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.21.0`, requiring 
 - **Pack-defined schools & Kinds:** Faetouched declares three playstyle school tags (`Summoning`, `Sorcery`, `Ritualism`) and three placeholder Kinds (`k1` to `k3`). `Enchanting` and the four real Kinds (`construct`, `living`, `undead`, `elemental`) come with Segment 5, where the author defines their immunities.
 - **Spared entities (`#cantrip:spared`):** Includes custom NPCs (`easy_npc`), so area spells do not harm merchants; teammates follow the server's PvP setting.
 - **Third-party mod interactions:**
-  - **Apothic Attributes (`2.11.0`):** Physical spells and weapons follow Apothic's armour formula; `cantrip:cannot_crit` disables Apothic's 5% base crit on spells; non-Physical spells carry `neoforge:is_magic`.
+  - **Apothic Attributes (`2.11.0`):** Physical spells and weapons follow Apothic's armour formula; `cantrip:cannot_crit` disables Apothic's 5% base crit on spells; non-Physical spells carry `neoforge:is_magic`. Its extra melee hits name the player as what struck, so each would count as another sword swing and fill the break meter: the pack keeps them in `#cantrip:not_weapon_hits`. Add any new damage type that a player deals beside their swing.
   - **Better Combat (`2.4.0`):** `StaffItem` uses the one-handed `wand` preset. Never include `battlestaff` in a pack staff ID, or Better Combat assigns its two-handed preset and blocks the off-hand.
   - **Curios (`9.6.1`):** Magic curios use ordinary Curios slots with no hard cap.
   - **EntityJS (`1.5.3`):** Summons and custom enemies are authored via EntityJS + scripts, consuming Cantrip's ownership attachment and Species data.

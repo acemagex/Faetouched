@@ -3,7 +3,7 @@ title: How Much Is Tested
 summary: Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - tools/suite-world.js
   - tools/needs-build.js
@@ -25,7 +25,7 @@ The author, 2026-12-25: "How much is necessary to ensure things function, as opp
 | Every change | `node tools/verify.js --changed`. For a mod also its build, its unit tests and `suite.js check` or `fixes.js check` |
 | A mod's behaviour changes | That mod's server rows, once, on the final text: `node tools/jobs.js github <mod>` |
 | Code is only moved or renamed | The build and the unit tests |
-| A new visible feature | One short hidden client that shows it. Again only if it failed or that code changed |
+| A new visible feature | One short [hidden client](hidden-clients.md) that shows it. Again only if it failed or that code changed |
 | Jars are about to be installed | One start of the full pack for the whole batch. If saved items or worlds change their form, one world made with the old jars is opened with the new ones |
 | A new test guards against lost items, duplicated items or damaged saves | One planted fault for it, once: `jobs.js github <mod> --only "<its name>"` |
 | Work on stutter, or code that runs every tick or frame | A timing: one pair, before and after. A second pair only if the first is unclear |

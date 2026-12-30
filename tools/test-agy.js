@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Tests for tools/agy-guard.js, tools/agy.js and tools/ask-claude.js (B-051):
 //   node tools/test-agy.js          (mutants: node tools/test-agy-mutants.js)
-// The worktree test makes a throwaway repository in the OS temp folder.
+// The worktree test makes a throwaway repository in local/temp.
 'use strict';
 const assert = require('assert');
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { decide, secretProblem } = require('./agy-guard.js');
 const { latestWeekly, readingFrom, overflowGate, worktreeProblem, runArgs } = require('./agy.js');
@@ -280,7 +280,7 @@ test('peek.js: list, tree and grep with no options, while it matches main (B-117
   no(decide(tool('write_file', { Path: WT + '/tools/peek.js', Content: 'x' }), writeRun, false), /protected/);
 });
 test('peek.js looks only inside the main folder and never shows a secrets file, .git or node_modules (B-117)', () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'peek-'));
+  const base = tempDir('peek-');
   try {
     const put = (rel, text) => { const f = path.join(base, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
     put('reference/source/mod/A.java', 'class A {\n  int steam;\n}\n');
@@ -289,6 +289,7 @@ test('peek.js looks only inside the main folder and never shows a secrets file, 
     put('.git/config', 'steam');
     put('node_modules/x/steam.js', 'steam');
     put('.env', 'steam=1');
+    put('local/temp/copy/steam.js', 'steam');
     put('big.bin', 'steam' + String.fromCharCode(0) + 'steam');
     const all = (r) => r.lines.join('\n');
     const listed = peek.list(base, 'minecraft/kubejs/config');
@@ -296,7 +297,7 @@ test('peek.js looks only inside the main folder and never shows a secrets file, 
     assert.match(all(listed), /1 entries in minecraft\/kubejs\/config/);
     assert.ok(!/\.git|\.env/.test(all(peek.list(base, '.'))), all(peek.list(base, '.')));
     const t = all(peek.tree(base, '.'));
-    assert.ok(/reference\/source\/mod\/A\.java/.test(t) && !/web_server|\.git|node_modules|\.env/.test(t), t);
+    assert.ok(/reference\/source\/mod\/A\.java/.test(t) && !/web_server|\.git|node_modules|\.env|steam\.js/.test(t), t);
     const g = peek.grep(base, '.', 'steam');
     assert.ok(g.found && /A\.java:2: int steam;/.test(all(g)) && /common\.json:1:/.test(all(g)), all(g));
     assert.ok(!/HIDDEN|web_server|node_modules|\.git|\.env|big\.bin/.test(all(g)), all(g));
@@ -312,13 +313,17 @@ test('peek.js looks only inside the main folder and never shows a secrets file, 
     assert.throws(() => peek.run(['grep', '.'], base), /usage/);
     assert.throws(() => peek.run(['list', '.', 'extra'], base), /usage/);
     assert.ok(peek.run(['tree', 'reference'], base).found);
+    // only the checkout's own local/ is passed over, and not when it is asked for
+    put('minecraft/local/note.txt', 'x');
+    assert.match(all(peek.tree(base, 'minecraft')), /minecraft\/local\/note\.txt/);
+    assert.match(all(peek.tree(base, 'local/temp')), /copy\/steam\.js/);
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }
 });
 
 test('a secrets file is refused under every name Windows gives it, in every session (B-117 reviews)', () => {
-  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'guard-names-')));
+  const base = fs.realpathSync.native(tempDir('guard-names-'));
   const BS = String.fromCharCode(92);
   const devices = [BS + BS + '?' + BS, BS + BS + '.' + BS];
   const sessions = [interactive, readRun, writeRun];
@@ -426,8 +431,8 @@ test('a write run gets one read rule for the main folder and no second workspace
   assert.ok(!r.includes('--settings') && r.includes('accept-edits') && r.includes('30m'));
 });
 test('peek.js judges a junction by where it leads (B-117 review)', () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'peek-links-'));
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'peek-out-'));
+  const base = tempDir('peek-links-');
+  const outside = tempDir('peek-out-');
   try {
     const put = (root, rel, text) => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
     put(base, 'minecraft/kubejs/config/web_server.json', '{"note": "HIDDEN-steam-LINE"}');
@@ -503,7 +508,7 @@ test('the latest seven_day reading is found past torn and unrelated lines', () =
   assert.strictEqual(latestWeekly('{"kind":"agent"}'), null);
 });
 test('the newest reading wins, whether in the plugin store or an old decision log', () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-reading-'));
+  const base = tempDir('agy-reading-');
   try {
     const line = (at, seven) => JSON.stringify({ kind: 'turn', at, limits: { seven_day: seven } });
     const store = path.join(base, 'store');
@@ -559,7 +564,7 @@ test('overflow is on only at 95% or more, fresh and before the reset', () => {
 // --- runs: the run list and one run, from a fixture log and result files
 test('runs lists newest first and shows a run with its brief, reply and reopen command', () => {
   const { readRuns, formatRunList, formatRun } = require('./agy.js');
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-runs-'));
+  const base = tempDir('agy-runs-');
   try {
     fs.mkdirSync(path.join(base, '.claude', 'handoffs'), { recursive: true });
     const put = (name, obj) => fs.writeFileSync(path.join(base, '.claude', 'handoffs', name), JSON.stringify(obj));
@@ -598,7 +603,7 @@ test('runs lists newest first and shows a run with its brief, reply and reopen c
 // --- runs: failed runs, crafted log lines, and titles
 test('runs shows a failed run in full and refuses a log line naming a file outside handoffs', () => {
   const { readRuns, runDetails } = require('./agy.js');
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-runs-guard-'));
+  const base = tempDir('agy-runs-guard-');
   try {
     fs.mkdirSync(path.join(base, '.claude', 'handoffs'), { recursive: true });
     fs.writeFileSync(path.join(base, '.claude', 'handoffs', 'y-result.json'), JSON.stringify({ brief: 'by', spawnError: 'ETIMEDOUT timed out', stderr: 'boom', result: null }));
@@ -648,7 +653,7 @@ test('a write run may not recreate the dropped runs pane, which an installed plu
 });
 test('a delegated run gets its role\'s own instructions from .claude/agents, adapted (B-056)', () => {
   const { preamble } = require('./agy.js');
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-role-'));
+  const base = tempDir('agy-role-');
   try {
     fs.mkdirSync(path.join(base, '.claude', 'agents'), { recursive: true });
     const agent = (name, body, nl = '\n') => fs.writeFileSync(path.join(base, '.claude', 'agents', name + '.md'), ['---', 'name: ' + name, 'model: claude-x', '---', '', body, ''].join(nl));
@@ -689,7 +694,7 @@ test('a delegated run gets its role\'s own instructions from .claude/agents, ada
 });
 test('runs shows an ask-claude question kept in its result file, with no side file', () => {
   const { runDetails } = require('./agy.js');
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-ask-q-'));
+  const base = tempDir('agy-ask-q-');
   try {
     fs.mkdirSync(path.join(base, '.claude', 'handoffs'), { recursive: true });
     fs.writeFileSync(path.join(base, '.claude', 'handoffs', 'q-ask-claude-result.json'), JSON.stringify({ question: '# Is the gate right?', result: { result: 'yes', is_error: false } }));
@@ -701,7 +706,7 @@ test('runs shows an ask-claude question kept in its result file, with no side fi
   }
 });
 test('agy.js run --dry-run reports the title it would log', () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-title-'));
+  const base = tempDir('agy-title-');
   try {
     const brief = path.join(base, 'brief.md');
     fs.writeFileSync(brief, '# Count the stone variants\nDo it.');
@@ -721,7 +726,7 @@ test('agy.js run --dry-run reports the title it would log', () => {
 
 // --- the worktree check, on a throwaway repository
 test('a write worktree must be this repo, on task/*, with the guard hook', () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-test-'));
+  const base = tempDir('agy-test-');
   try {
     const repo = path.join(base, 'repo');
     const g = (...a) => execFileSync('git', a, { cwd: repo, stdio: 'ignore' });
@@ -875,7 +880,7 @@ test('creative: the command runs writer and critic on Gemini Neon XHigh, read-on
   const go = (args, env = {}) => spawnSync(process.execPath, [agy, 'creative', ...args], { encoding: 'utf8', env: { ...process.env, FAETOUCHED_DELEGATE: '', ...env } });
   const handoffs = path.join(__dirname, '..', '.claude', 'handoffs');
   const count = () => (fs.existsSync(handoffs) ? fs.readdirSync(handoffs).length : 0);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-creative-'));
+  const dir = tempDir('agy-creative-');
   const brief = path.join(dir, 'brief.md');
   fs.writeFileSync(brief, '# The Tailor\'s dialogue\n\nWrite it.\n');
   try {
@@ -943,7 +948,7 @@ test('a guard\'s answer is passed on, and anything else is a deny', () => {
 });
 test('a guard that does not load, crashes, hangs or is gone is a deny', async () => {
   const { Readable } = require('stream');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-guard-run-'));
+  const dir = tempDir('agy-guard-run-');
   const ask = async (text, deadline) => {
     const f = path.join(dir, 'g.js');
     if (text === null) fs.rmSync(f, { force: true }); else fs.writeFileSync(f, text);
@@ -969,7 +974,7 @@ test('the runner answers well before Antigravity stops waiting for the hook', ()
 });
 if (process.platform === 'win32') test('the hook\'s own command line denies when the runner or node does not start', () => {
   const command = JSON.parse(fs.readFileSync(path.join(HOOKS, 'hooks.json'), 'utf8'))['faetouched-guard'].PreToolUse[0].hooks[0].command;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-hook-line-'));
+  const dir = tempDir('agy-hook-line-');
   const go = (env = process.env) => spawnSync(path.join(process.env.SystemRoot, 'System32', 'cmd.exe'), ['/c', command], { cwd: path.join(dir, '.agents'), input: CALL, encoding: 'utf8', env });
   try {
     fs.mkdirSync(path.join(dir, '.agents')); fs.mkdirSync(path.join(dir, 'tools'));
@@ -992,7 +997,7 @@ if (process.platform === 'win32') test('the hook\'s own command line denies when
 });
 
 test('the guard as a process judges the folder a commit names by its real branch', () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-main-'));
+  const base = tempDir('agy-main-');
   const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@localhost', '-c', 'core.hooksPath=', ...a], { stdio: 'ignore' });
   try {
     const main = path.join(base, 'main'); const task = path.join(base, 'task');

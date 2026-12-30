@@ -1,9 +1,9 @@
 ---
 title: "Knack Behaviours & Registration API"
-summary: "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackBehavioursEvent."
+summary: "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackEvent."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/knack/src/main/java/dev/acemagex/knack/api/**
 ---

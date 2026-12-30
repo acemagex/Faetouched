@@ -4,7 +4,7 @@
 // Control: mutants.js breaks one behaviour at a time and expects this to fail on each.
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('../../../tools/temp.js');
 const path = require('path');
 const vm = require('vm');
 const dir = process.argv[2] || path.join(__dirname, '../../../minecraft/kubejs/server_scripts/test_world');
@@ -86,7 +86,7 @@ function loadCopy(files, writes, textOverride) {
 }
 
 const runner = path.join(dir, 'runner.js');
-const synthetic = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tw-stub-')), 'synthetic-tests.js');
+const synthetic = path.join(tempDirTillExit('tw-stub-'), 'synthetic-tests.js');
 fs.writeFileSync(synthetic, `
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 TEST_WORLD_TESTS['T1'] = { id: 'T1', run: function (t) { t.after(50, function () { t.pass('fine') }) } }

@@ -3,7 +3,7 @@ title: "Tendon (Faetouched Pack Integration)"
 summary: "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/tendon/gradle.properties
   - minecraft/kubejs/assets/faetouched/tendon/**
@@ -34,4 +34,4 @@ Tendon (`tendon`, package `dev.acemagex.tendon`, version `0.3.1`, standalone cli
 - **Live creature configs (`minecraft/kubejs/assets/faetouched/tendon/`):**
   - `leshy.json` — Fits the five-block Leshy's legs, pelvis sink, quadrupedal sprint palms, and arm clearance; see [Leshy Rig & IK](../../world/creatures/leshy-rig-and-ik.md) for bone pivots, palm windows, and tuning history.
 - **Hot-reload & debugging:** Edit resource-pack JSON under `minecraft/kubejs/assets/faetouched/tendon/` and restart the game to see it (`F3+T` reloads it too, but hangs this pack with a world open); use `/tendon` client debug commands (`architecture.md`) to inspect ground hits, target pins, and per-frame timing (ceiling ≤ 0.5 ms/frame for 30 fitted creatures).
-- **Upcoming pack scope:** Additional EntityJS/GeckoLib creatures beyond the Leshy and Stage 2+ procedural IK features (see [Suite Roadmap](../../gameplay/suite-roadmap/index.md)).
+- **Only the pack's own creatures get a file** (the author, 2026-12-16): a vanilla leg is one stiff box, and Alex's Caves' dinosaurs have a leg solver of their own. What stages 2 and 3 are: [Deferred work](../../gameplay/suite-roadmap/deferred-and-compat.md).

@@ -3,7 +3,7 @@ title: Custom Mob Engineering
 summary: EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js
 depends_on:
@@ -18,7 +18,7 @@ relates_to:
 
 ## Invariants
 
-- **Primary mob architecture (author call, 2026-12-19):** Each custom mob is built with **EntityJS 1.5.x + KubeJS scripts** (Blockbench/Cascadeur → GeckoLib 4.9.x animations, borrowed mod goals/projectiles, flagged script goals) while utilizing the pack's relevant custom `suite/` mods (such as [Tendon](../../../suite/tendon/docs/index.md) for client IK and [Instinct](../../../suite/instinct/docs/index.md) for state-tree pathfinding).
+- **Primary mob architecture (author call, 2026-12-19):** Each custom mob is built with **EntityJS 1.5.x + KubeJS scripts** (Blockbench/Cascadeur → GeckoLib 4.9.x animations, borrowed mod goals/projectiles, flagged script goals) while utilizing the pack's relevant custom `suite/` mods (such as [Tendon](../../../suite/tendon/docs/index.md) for client IK and [Instinct](../../../suite/instinct/docs/index.md) for what a creature decides and does, by a state tree). **Goals or a tree, not both:** a creature with an Instinct tree runs none of its flagged goals, but while a state says [`own_goals`](../../../suite/instinct/docs/in-the-game.md).
 - **Order of new movement kinds (author call, 2026-12-17):** packs and swarms, then walls and ceilings, then follow-the-leader segmented bodies (none built yet). Block-burrowing movers are out of scope (author call, 2026-11-23).
 - **Every new mob is mechanically engaging, never a new model on zombie behaviour** (the author's rule). The checklist below is our test for it.
 
