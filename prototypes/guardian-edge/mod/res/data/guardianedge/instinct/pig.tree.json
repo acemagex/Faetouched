@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "creature": "minecraft:pig",
+  "says": "Stands still, and has the area of a Leshy.",
+  "body": "plain.body.json",
+  "area": { "radius": 48, "under": 15 },
+  "start": "calm",
+  "facts": {
+    "empty": { "type": "area_empty" }
+  },
+  "states": {
+    "calm": {
+      "says": "Somebody is in its area.",
+      "while": { "pace": "still" },
+      "stays": true,
+      "go": [{ "to": "alone", "when": "empty >= 40" }]
+    },
+    "alone": {
+      "says": "Nobody has been for a while.",
+      "while": { "pace": "still" },
+      "stays": true,
+      "go": [{ "to": "calm", "when": "empty < 40" }]
+    }
+  }
+}

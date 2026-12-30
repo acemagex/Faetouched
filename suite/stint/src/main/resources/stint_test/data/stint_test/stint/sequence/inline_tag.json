@@ -1,0 +1,2 @@
+{ "format": 1, "harvest": false,
+  "steps": [ { "id": "work", "type": "stint:test_open", "needs": { "type": "predicate", "predicate": { "condition": "minecraft:match_tool", "predicate": { "items": "#stint_test:inline" } } } } ] }

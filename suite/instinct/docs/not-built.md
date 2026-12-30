@@ -44,8 +44,7 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 - **Routes of the game's that keep to the area.** One that leads out [counts as none](area.md#who-and-what-is-outside), though a longer one inside may be there. Instinct's own way-finding [finds that one](way-finding-walk.md#how-it-is-moved), so a creature with an area is better off with a `way`.
 - **A way home from where it last stood:** its floor, room and area are looked at, not whether a way leads home from there.
 - **Judging a place, and a map kept for an area** (note 1, step 8).
-- **An area that opens** while its guardian can stand nowhere in it. Today the creature stays where it is, and the log says so. This belongs to [the guardians](../../../knowledge/world/creatures/guardians.md), as do the next two.
-- **A field of particles on the edge** of a guardian's land. Today there is only [a message](guardians.md#how-players-are-told) on crossing it.
+- **An area that opens** while its guardian can stand nowhere in it. Today the creature stays where it is, and the log says so. This belongs to [the guardians](../../../knowledge/world/creatures/guardians.md), as does the next.
 - **A guardian whose record is the truth.** Today the creature is saved with its chunk, and [the record](guardians.md#the-record) holds its land alone. None becomes a guardian by itself.
 
 ## Groups
