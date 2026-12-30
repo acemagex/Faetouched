@@ -103,7 +103,7 @@ So the real lobby should look at the free memory before it starts its process, a
 
 ## Not Covered
 
-- The door and the crossing in the full pack: Distant Horizons, SpectreLib and the messages that mods hold back until then.
+- The door and the crossing in the full pack: SpectreLib and the messages that mods hold back until then. Distant Horizons too, if it is switched on again.
 - A save lost while the player waits, and a crossing while riding.
 - The first world of a session beside the lobby, and a save with real quests, stages and trains in it.
 - Shaders, sound, a view beyond 6 chunks, a heap of 12 GB, more than a minute side by side.

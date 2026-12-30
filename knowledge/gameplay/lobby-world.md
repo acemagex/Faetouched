@@ -90,7 +90,7 @@ These are the times of a session's first world, measured without a lobby beside 
 2. **The world in the door.** Two sessions, the live view, the crossing. Large; this is the heart.
 3. **Multiplayer, shaders, sounds, HUD, a crash of either side.** Medium.
 
-**The next trial is the same door in the full pack,** with Distant Horizons and the mods whose messages wait at the guard.
+**The next trial is the same door in the full pack,** with the mods whose messages wait at the guard. Distant Horizons is switched off in the pack; it needs a trial of its own if it comes back.
 
 ## Idea 2: The Lobby Inside the World Played Last (not taken)
 
