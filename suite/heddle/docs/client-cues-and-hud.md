@@ -3,7 +3,7 @@ title: "Heddle Client: Block Cues, HUD Row & Settings"
 summary: "Block-face cues, shared HUD row pieces, client config settings in heddle-client.toml, and /heddle cue inspection."
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/**
 depends_on:
@@ -37,7 +37,7 @@ cue.remove();
   | Block entities drawn by their renderer (chests, beds, banners, shulker boxes, skulls, hanging signs, a sign's text) | under the cue (a chest seen, shaders off) | over the cue, from inside the block or behind it (a chest seen) |
   | Entities (mobs, dropped items, armour stands) | under the cue | over the cue, from inside the block or behind it |
 
-  With a shader pack, the order is the same as long as the pack leaves Iris's `separateEntityDraws` unset, as Complementary Reimagined r5.6.1 does; what the pack's own programs then do was not traced, and `shared` with a shader pack on is not yet seen. A pack that sets `separateEntityDraws=true` makes Iris draw the see-through types after the translucent terrain, which would put a `shared` cue behind water: that is what `own` is for.
+  With a shader pack, the order is the same as long as the pack leaves Iris's `separateEntityDraws` unset, as Complementary Reimagined r5.6.1 does; what the pack's own programs then do was not traced. The author saw `own` and `shared` behave alike with and without shaders (2026-12-10). A pack that sets `separateEntityDraws=true` makes Iris draw the see-through types after the translucent terrain, which would put a `shared` cue behind water: that is what `own` is for.
 - **Shape:** a cue covers the full block's face, whatever the block's shape: on a sign, stairs or a slab it is the face of the whole cube, not of the block's model. A known limit, left as it is for now (the author, 2026-12-09: "I believe that is fine for now").
 
 ### The beat cue
@@ -89,7 +89,7 @@ static void registerClient(RegisterHeddleClientEvent e) {
 | `cue_opacity` | 1.0 | Scales every cue's alpha, from 0 (no cues) to 1 (as the mod asks). For a player who finds them too strong |
 | `outline_through` | true | Since 0.12.0: whether outlines a mod asks to be seen through everything are drawn so; false draws every outline depth tested, hidden by what stands in front (for a shader pack that hides or garbles lines drawn through blocks). Read at once on a change to the file |
 | `carving.body_draw` | buffer | Since 0.13.0: how a body of cells is drawn: `buffer`, kept on the graphics card and redrawn only when it changes; `immediate`, every face sent each frame as the second drawing trial did (try it if a body looks wrong with a shader pack on) |
-| `carving.guide_mode` | xray | Since 0.13.0: how a body's guide (the staff inside the wood) shows: `xray`, drawn through the wood; `tint`, the wood's own colour warmed over it (kept as a fallback until the guide has been seen with shader packs on) |
+| `carving.guide_mode` | xray | Since 0.13.0: how a body's guide (the staff inside the wood) shows: `xray`, drawn through the wood; `tint`, the wood's own colour warmed over it (a fallback, should a shader pack garble the guide) |
 | `carving.xray_layer` | target | Since 0.13.0: `target` or `cull` ([seen through](client-outlines.md#seen-through-the-order-of-heddles-see-through-drawings-0130)) |
 | `carving.xray_alpha` | 0.25 | Since 0.13.0: the x-ray guide's strength, 0.1 to 1; 0.5 is half see-through (the default before 0.16.1) |
 | `carving.guide_wireframe` | true | Since 0.16.1: whether the x-ray guide's own edges are outlined too |

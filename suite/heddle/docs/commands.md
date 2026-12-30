@@ -3,7 +3,7 @@ title: "Heddle Commands"
 summary: "Server and client /heddle subcommands for rule evaluation, cues, looks, component description, chunk holds, timing/calibration, and test switches."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/command/**
 depends_on:
@@ -77,4 +77,4 @@ Since 0.18.0 (B-201) these are all branches of `/heddle`, not roots of their own
 - **`/heddle timing`**, a client command (no permission level; since 0.9.1, B-138): the timing readout's running figures, whether it is on and where its file is; `reset` starts the figures again. The readout itself is the client setting `timing_readout`: [timing-readout.md](timing-readout.md).
 - **`/heddle calibrate`**, a client command for every player (since 0.9.1, B-138): `sound` and `sight` run a calibration round that sets `sound_lead_ms` or `cue_lead_ms`, `stop` ends one, `reset` puts both back to 0, and with no word it shows the leads and `judge_centre_ms`: [timing-readout.md](timing-readout.md), "Calibration".
 - **`/heddle test`** (since 0.14.0, B-183), registered in every launch: with no word (permission level 2) it says whether Heddle's test switch is on in this launch and at the next; `on` and `off` (permission level 4: the single-player host with cheats on, a server's console) write `local/heddle-test.json` in the game's folder for the next launch (the test commands, the test block and the test kinds are made at launch, so it says when to restart). `-Dheddle.test=true` turns the switch on whatever the file says, and of the two only it lets fake players begin activities (the server setting `allow_fake_players` does too: [activities](activities.md)).
-- **`/heddle test timed`**, registered only with the test switch on (`-Dheddle.test=true`, or `/heddle test on` and a restart): starts and stops the test timed input; its steps are in [testing.md](testing.md), section 4.
+- **`/heddle test timed`**, registered only with the test switch on (`-Dheddle.test=true`, or `/heddle test on` and a restart): starts and stops the test timed input; what to look at is in [testing.md](testing.md#5-what-no-test-shows).

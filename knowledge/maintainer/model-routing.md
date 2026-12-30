@@ -3,7 +3,7 @@ title: Agents, Models & Usage Meter
 summary: The Claude Code agents in .claude/agents/, when to use each, choosing a session's model and effort, and model-router's usage meter.
 kind: guide
 status: active
-updated: 2026-12-22
+updated: 2026-12-30
 covers:
   - .claude/agents/analyst.md
   - .claude/agents/builder.md
@@ -59,7 +59,7 @@ GitHub Actions CI is the merge gate on `main` ([Git, Branches & PRs](../guides/g
 
 ## Overflow to Antigravity
 
-When the weekly or the 5-hour meter is at 95% or more (`node tools/agy.js status`), `builder`, `researcher`, `scout` and `analyst` jobs go to `node tools/agy.js run <role> <brief.md>` with the same full brief; a builder job needs `--worktree`, and its commits are reviewed on the task branch like any other. Reviews stay on Claude. Below 95% use the Agent tool, and never pass `--force` unless the author asked for that run. Starting a Gemini run is the author's choice. Details: [Antigravity Delegation & Guard](antigravity-delegation.md).
+When the weekly or the 5-hour meter is at 95% or more (`node tools/agy.js status`), `builder`, `researcher`, `scout` and `analyst` jobs go to `node tools/agy.js run <role> <brief.md>` with the same full brief; a builder job needs `--worktree`. Such a run can't build or test, and the guard over it is best effort, so the session that started it always reads the whole diff and runs the checks; that review is not optional. Reviews stay on Claude. Below 95% use the Agent tool, and never pass `--force` unless the author asked for that run. Starting a Gemini run is the author's choice. Details: [Antigravity Delegation & Guard](antigravity-delegation.md).
 
 ## Usage Meter & Companion
 

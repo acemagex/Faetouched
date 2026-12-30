@@ -1,6 +1,6 @@
 # The Prospector's script: the vein stints, their steps, and the words a player reads (writer brief for phase 2b)
 
-> **Shelved, not to be sent (B-133, 2026-12-10).** The author: "Yeah we ain't doin any writing yet. Shelving is right." The vein it describes has since changed: it is tiered, with a sequence per ore, spikes drawn from the inventory, tin in place of copper for testing, no enchantment effects and no smelter, and teaching is put off ([Stint's contract](../../knowledge/apis/suite-stint.md), "The tiered vein"). Before any run, the brief is rewritten against that page, its reading list and its "what is fixed" brought in line (`suite-first-vein-stint.md` is deprecated), and it goes to a creative run only on the plan session's word.
+> **Shelved, not to be sent (B-133, 2026-12-10).** The author: "Yeah we ain't doin any writing yet. Shelving is right." The vein it describes has since changed: it is tiered, with a sequence per ore, spikes drawn from the inventory, tin in place of copper for testing, no enchantment effects and no smelter, and teaching is put off ([Stint's contract](../../knowledge/archive/apis/suite-stint-legacy.md), "The tiered vein"). Before any run, the brief is rewritten against that page, its reading list and its "what is fixed" brought in line (`suite-first-vein-stint.md` is deprecated), and it goes to a creative run only on the plan session's word.
 
 A brief for a creative writing run (`node tools/agy.js creative writer <this file>`), started by the systems suite's plan session. It is written by the session that planned phase 2b (B-132, 2026-12-10). It gives every piece of context and every rule the script must keep, and leaves the voice, the mood and the inventions to you. Where it says "the author decided", that is fixed; everything else is yours to propose.
 
@@ -12,7 +12,7 @@ The gameplan records the author's approval (2026-12-01) that "the rest of the Pr
 
 ## Read these first (in the pack's repository)
 
-- `knowledge/apis/suite-stint.md`: the Stint contract. Above all "The contract" (what a stint, a step, a sequence and the record are), "The play stop", and "The author's choices" (B4 on teaching, B6 on an optional step).
+- `knowledge/archive/apis/suite-stint-legacy.md`: the Stint contract. Above all "The contract" (what a stint, a step, a sequence and the record are), "The play stop", and "The author's choices" (B4 on teaching, B6 on an optional step).
 - `knowledge/apis/suite-first-vein-stint.md`: the first vein stint, the one already agreed, as data, with what the exercise found.
 - `knowledge/proposals/systems-suite-gameplan.md`: "Ore and the builder", "Stints are resumable", "The lines between the mods".
 - `knowledge/proposals/systems-suite.md`: "The author's present direction" and "The author's direction for mining".

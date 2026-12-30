@@ -45,8 +45,8 @@ Installed by the author on 2026-11-24 from the [structure research](../../../../
 
 ## Open questions
 
-- Not yet run in game: the last game log (2026-11-23) predates the install. Its speed-up in this pack is unmeasured; given the reach above, the gain is likely mostly from the template-placement filter (inference).
-- [Moonlight Lib](../../../archive/mods-legacy/moonlight.md) also injects into `JigsawPlacement$Placer.tryPlacingChildren`, at the same `getShuffledJigsawBlocks` call this mod wraps; mixins of these kinds normally stack, but check the first launch log for mixin errors.
+- Its speed-up in this pack is unmeasured; given the reach above, the gain is likely mostly from the template-placement filter (inference).
+- [Moonlight Lib](../../../archive/mods-legacy/moonlight.md) also injects into `JigsawPlacement$Placer.tryPlacingChildren`, at the same `getShuffledJigsawBlocks` call this mod wraps; mixins of these kinds normally stack.
 - The template filter assumes processors that skip `finalizeProcessing` don't depend on blocks outside the chunk; a mod processor that draws from one shared random sequence, rather than a per-position random, could place differently (inference, untested).
 - No known incompatibilities are listed on the mod page or in the README; 1.0.13's only change fixed a memory leak in the finalize-processor check.
 

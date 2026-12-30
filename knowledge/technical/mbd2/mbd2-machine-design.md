@@ -38,16 +38,16 @@ Architecture and design rules for Multiblocked2 (`21.1.3`) machines in Faetouche
 ## Recipes, Conditions & Block Effects
 
 - **Built-in content (`MBDRecipeSchema`):** Items (`inputItems`/`outputItems` + durability), fluids, Forge energy, entities (`EntityHandlerTrait` scans an AABB around the machine; consumption untested), Create stress, and Create RPM — with `perTick`, `chance`, `tierChanceBoost`, `priority`, `duration`, `slotName`, `uiName`, custom data fields, and viewer-hiding flags.
-- **Item output data components:** Verified working through MBD2 item outputs (confirmed in spike B2 and `Qualia 0.9.1`).
+- **Item output data components:** A script can write them on a finished run's outputs (seen working: spike B2, Qualia's carry rules). Whether components written in the recipe's own output survive is untested, and the default Java builder strips them.
 - **Built-in conditions:** `biome`, `dimension`, `dayTime`, `raining`, `thundering`, `positionY`, `light`, `redstoneSignal`, `blocksInStructure`, `machineLevel`, `machineData`, and `rotationCondition` (Create); each can be inverted or grouped as alternatives.
 - **Scripted behaviors (not built in):** XP, loot-table, and command outputs, chunkload/effect requirements, and block-placing/breaking actions use machine event scripts:
-  - **Block requirement:** Check offset coordinates (rotated via `getFrontFacing()` from `getPos()`) in `onBeforeRecipeWorking`; call `e.event.setCanceled(true)` to abort before starting.
+  - **Block requirement:** Check offset coordinates (rotated via `getFrontFacing()` from `getPos()`) in `onBeforeRecipeWorking`; call `e.event.setCanceled(true)` to abort before starting. Recipe viewers probably don't show such a requirement (unchecked): tell the player another way.
   - **Block effect:** Call `setBlock` / `destroyBlock` in `onRecipeFinish` or `onAfterRecipeWorking` on `e.event.machine.getLevel()`. Keep target blocks outside the pattern or in slots accepting both before/after states so mutating them does not break the multiblock.
   - **Data-driven scripts:** Attach per-recipe parameters with `.addDataString`/`.addDataNumber`/`.addDataBoolean` and read `e.event.recipe.data` from one shared handler.
 
 ## Proxy-While-Formed Visuals & Rendering
 
-- **Proxy rendering (`ProxyWhileFormed`):** Formed multiblocks can swap matched blocks for `ProxyPartBlock` entities that render from their predicate's own state machine (`formed` > `working` > `waiting`, `suspend`, `unformed`) keyed by the controller's active state name, restoring the original block + block entity data when unformed.
+- **Proxy rendering (`ProxyWhileFormed`):** Formed multiblocks can swap matched blocks for `ProxyPartBlock` entities that render from their predicate's own state machine (`formed` > `working` > `waiting`, `suspend`, `unformed`) keyed by the controller's active state name, restoring the original block + block entity data when unformed. A proxied slot can also pass on the controller's capabilities (`proxyCapabilities`, untested). `tools/mbd2-gen.js` refuses `proxyWhileFormed` until something needs it.
   - **Layered models (recommended):** The controller renders the frame shell while each filler predicate renders its own formed piece, keeping model count additive (`frames + fillers × roles`) rather than multiplicative.
   - **Variant states:** An `onStructureFormed` script can pick `setMachineState('formed_<variant>')` so both controller and proxies switch together.
   - **Custom script renderer (`custom_script`):** Draws dynamically from synced custom data every frame; reserve for rare showpieces.
@@ -60,13 +60,14 @@ Architecture and design rules for Multiblocked2 (`21.1.3`) machines in Faetouche
 MBD2's `RecipeLogic` already polls idle machines only every 5 ticks on a staggered offset (`getOffsetTimer() % 5`), running full recipe searches only after a notified trait change, recipe reload, or 20 quiet polls (100 ticks). Preserve that efficiency with five rules:
 
 1. **React to events, never poll every tick:** Put logic in recipe/neighbor/structure events rather than `onTick`. When periodic work is unavoidable, gate on `machine.getOffsetTimer() % N == 0`, never raw game time.
-2. **Preserve change tracking:** Only `item_slot`, `fluid_tank`, and `forge_energy_storage` implement `notifiesAllChanges() == true`; adding any other input trait (e.g., `entity_handler`) forces a full recipe search on every idle poll. Keep `alwaysReSearchRecipe` off and never override `searchRecipe`.
+2. **Preserve change tracking:** Only `item_slot`, `fluid_tank`, and `forge_energy_storage` implement `notifiesAllChanges() == true`; adding any other input trait (e.g., `entity_handler`) forces a full recipe search on every idle poll. Keep `alwaysSearchRecipe` off (the key in the file; a wrong key is ignored without a word) and never override `searchRecipe`.
 3. **Keep idle machines silent:** Do not run world scans while idle, and do not cancel `onTick` to throttle (cancelling `onTick` skips MBD2's own recipe logic and auto-IO).
 4. **Batch fast recipes:** Scale high-speed tiers with `maxParallel` and duration modifiers rather than sub-second cycles.
 5. **Measure before and after:** Profile with `spark` on identical worlds across ≥ 3 runs, checking worst tick alongside average ([Testing Loop](../../guides/testing/index.md)).
 
 ## Open Questions
 
+- Not seen in the game yet, only read in the source: cancelling a recipe from `onBeforeRecipeWorking`, block changes from recipe events, and proxy looks.
 - Measure formed-structure recheck cost when Create belts, funnels, and hoppers change state inside a frame.
 - Confirm whether `EntityHandlerTrait` inputs consume matched entities.
 - Verify MBD2's GeckoLib renderer in game with installed GeckoLib `4.9.6`.

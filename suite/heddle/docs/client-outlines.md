@@ -3,7 +3,7 @@ title: "Heddle Client: Outlines & See-Through Pass"
 summary: "Block outlines, face-set outlines (NEAR/FACING/ALL), occlusion cutout, and Heddle see-through render ordering."
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/client/**
 depends_on:
@@ -17,7 +17,7 @@ depends_on:
 
 - **Width:** `THIN`, `MEDIUM`, `THICK` are the game's line widths 1.5, 2.5 and 4, **fixed in pixels**. The game's own selection box asks for no width, and the game then widens it with the window (`max(2.5, window width / 1920 x 2.5)`); an outline does not grow so. Six render types serve every outline (three widths, each seen through or depth tested).
 - **Seen through everything** (`through` true): the depth test switched off (since 0.18.3 by the line itself), drawn at `AFTER_TRANSLUCENT_BLOCKS` on a buffer source of Heddle's own whose batch is ended at once. By then the opaque and translucent terrain, block entities and mobs are drawn (under Iris too: what Iris holds back is flushed before the translucent terrain), so the lines lie over all of them; particles, weather and the hand come after. With `through` false, or the player's `outline_through` false, the lines are depth tested, with the game's view offset, as its own lines are.
-- **Shader packs:** with shaders on, Iris draws the lines with the pack's own line program, which widens them itself; what the pack's later passes do with a line where nearer rock's depth stands was not traced. Unseen as yet; `outline_through = false` is the fallback.
+- **Shader packs:** with shaders on, Iris draws the lines with the pack's own line program, which widens them itself; what the pack's later passes do with a line where nearer rock's depth stands was not traced. No check of it is waiting (the author says if they see a fault); `outline_through = false` is the fallback.
 - **A failure** while writing or drawing stops outlines for the session (logged) rather than break the frame.
 - **Thread:** the client thread only.
 

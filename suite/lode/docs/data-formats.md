@@ -3,7 +3,7 @@ title: "Lode Data Formats: Veins & Dowsing Rods"
 summary: "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/lode/schemas/vein.schema.json
   - suite/lode/schemas/rod.schema.json
@@ -52,6 +52,8 @@ A file that does not read stops the world loading, naming the file, as any world
 | `tries` | spots tried for each vein sought, before the chunk gives up on it | 1 to 64; default 20 |
 
 Any other key is refused, in the file and in `size`, `height` and each host line.
+
+**For more veins raise `chance`:** more chunks roll, and the slowest chunk stays as it is. `tries` makes the slowest chunk slower, all in one server tick, so lower it first if new chunks stutter. A wide `spacing` on one ore makes the search dearer for every ore: 27 blocks looked at for each candidate at 2, 3,375 at 8.
 
 ## How a vein is placed
 
