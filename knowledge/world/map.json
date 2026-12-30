@@ -7,7 +7,7 @@
       "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
@@ -42,7 +42,7 @@
       "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/build.gradle",

@@ -6,6 +6,7 @@ A small hidden, muted client plays one scene as a player of 1/32 and writes down
 |---|---|
 | `run.js` | Compiles the test mod, prepares a game folder of its own, plays, judges. Its head says how to call it |
 | `check.js` | Judges the results; `--self-test` plants 29 faults in good results and must find each |
+| `needs.js` | Names what the mods need and the list lacks. `run.js` asks it first, `run.js build` too: do that before joining the line |
 | `mod/` | The scene. `UnmendedMixin` puts the picture's beginning back to 0.05 blocks for the control pictures |
 
 **What it plays,** with Heddle, Dwindle, Faetouched Fixes, Sodium, Iris with the pack's shader, Immersive Portals, Steppy, Create and Amendments:
