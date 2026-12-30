@@ -60,7 +60,7 @@ A timed run, a scripted client or a quiet gap needs a turn in which nothing else
 
 ## What a Run Copies (and Pinning Rules)
 
-- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
+- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `create_machine/`, `multiblock/` and `predicate/` of `ldlib2/assets/mbd2/` (applied last: `--overlay <dir>`).
 - **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Edit no pack file until the whole batch has ended: each run copies the pack anew.
 
 ## Core Modes & Options

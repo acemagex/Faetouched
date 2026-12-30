@@ -125,9 +125,13 @@
       ]
     },
     "shaft": {
-      "type": "blocks",
-      "blocks": [
-        "create:shaft"
+      "type": "partial_state",
+      "block": "create:shaft",
+      "requirements": [
+        {
+          "property": "axis",
+          "value": "x"
+        }
       ]
     },
     "drum": {

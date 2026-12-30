@@ -24,8 +24,8 @@
 !/minecraft/trees/
 !/minecraft/mods/
 !/minecraft/icon.png
-# Multiblocked2 machine files written by tools/mbd2-gen.js from mbd2/machines/ (create_machine/ only: the editor's
-# machine/ test file, its layouts and LDLib2's own assets stay out)
+# Multiblocked2 machine files written by tools/mbd2-gen.js from mbd2/machines/ (the editor's machine/ test file, its
+# layouts and LDLib2's own assets stay out)
 !/minecraft/ldlib2/
 /minecraft/ldlib2/*
 !/minecraft/ldlib2/assets/
@@ -33,6 +33,8 @@
 !/minecraft/ldlib2/assets/mbd2/
 /minecraft/ldlib2/assets/mbd2/*
 !/minecraft/ldlib2/assets/mbd2/create_machine/
+!/minecraft/ldlib2/assets/mbd2/multiblock/
+!/minecraft/ldlib2/assets/mbd2/predicate/
 
 # Mods: keep Prism's per-mod metadata, not the jars
 /minecraft/mods/*

@@ -29,7 +29,7 @@ Base folder: `minecraft/ldlib2/assets/mbd2/` (`CommonProxy` loads recursively on
 | Create kinetic machine | `create_machine/` | `.cm` | `create_machine_project` | `CreateKineticMachineDefinition` (Create only) |
 | Recipe type | `recipe_type/` | `.rt` | *(unread)* | `MBDRecipeType` |
 
-Generated `create_machine/` files are explicitly allow-listed in `.gitignore` so both headless runs and players receive them; clients also require the referenced models, textures, and lang entries under `minecraft/kubejs/assets/`.
+Generated `create_machine/`, `multiblock/` and `predicate/` files are explicitly allow-listed in `.gitignore` so both headless runs and players receive them; clients also require the referenced models, textures, and lang entries under `minecraft/kubejs/assets/`.
 
 ## NBT Container & Envelopes
 

@@ -64,6 +64,7 @@ Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stati
 | Bleaching | The ground | Lays up to 8 linens out, and lifts them with shears | 5 minutes with glimmermist over them, open sky and daylight turn **colour** from raw to white. The rest stays as it was |
 
 - **Eight layers** of any fibre make a heap on the ground, lifted with shears.
+- **The mist fades** in the same daylight that bleaches (rule `R35` of [Gases Reactions](gases/reactions.md)): eight layers last about 24 seconds, so one heap takes about 100 layers (12.5 buckets) from a vent that keeps it covered. While it is gone the linen waits and loses nothing.
 - **Flax itself** is Supplementaries' wild flax and its seeds. The plant sets no grade yet: retting alone does.
 - **Glimmermist rises,** so it leaves an open meadow. Clear glass holds it in and lets the sky through.
 - **Colour** is a third scale on the one linen item (`textile_colour`), where the vat's dyes can follow.

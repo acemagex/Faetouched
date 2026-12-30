@@ -1,4 +1,5 @@
 // The scutcher and the hackler (knowledge/gameplay/textiles.md; faetouched_textile_machines.js; mbd2/machines/), with nobody near.
+//   wrong way    a shaft from front to back: no machine, and it says which way the shaft has to run
 //   A  a scutcher with plain fillers, and a hackler right behind it
 //      too slow   below its least speed it does nothing, and says why
 //      line       stalks go in at the front, and fibre and tow lie in a heap behind the second machine: the grade as it was,
@@ -70,11 +71,20 @@ TEST_WORLD_TESTS['TX3'] = {
       })
     }
     function row(name, right, note) { t.row(name, right ? 'pass' : 'fail', note) }
-    function end() { if (++ended == 3) t.fromRows() }
+    function end() { if (++ended == 4) t.fromRows() }
 
     row('files', ['scutch_flax', 'hackle_flax', 'scutcher', 'hackler', 'textile_drum'].every(function (n) {
       return t.server.getRecipeManager().byKey(TextileRL.parse('faetouched:' + n)).isPresent()
     }), 'the two runs and the three things to craft')
+
+    // ---- a shaft that lies the wrong way, in a frame that turns with its front
+    var askew = build('scutcher', 16, 1, PLAIN, 128)
+    t.setblock(askew.x - 1, askew.y + 1, askew.z, 'create:shaft[axis=z]')
+    t.after(60, function () {
+      var what = says(askew)
+      row('wrong way', !formed(askew) && what.indexOf('from side to side') > 0, 'with one shaft from front to back: ' + what)
+      end()
+    })
 
     // ---- A
     var scutcher = build('scutcher', 1, 1, PLAIN, 16), hackler = build('hackler', 1, 3, PLAIN, 128)

@@ -201,6 +201,8 @@
   "block.faetouched.hackle": "Hackle",
   "block.faetouched.scutcher": "Scutcher",
   "block.faetouched.hackler": "Hackler",
+  "recipe_type.faetouched.scutcher_run": "Scutcher",
+  "recipe_type.faetouched.hackler_run": "Hackler",
   "block.faetouched.textile_drum": "Drum",
   "block.faetouched.spinning_wheel": "Spinning Wheel",
   "block.faetouched.flax_heap": "Flax Heap",
