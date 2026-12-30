@@ -1,0 +1,35 @@
+{
+  "kind": "machine",
+  "name": "bone_works_intake",
+  "comment": "The intake of the first factory (bone_works.json). Raw goods go in on every side but the underside; only charges leave, and only downward, into the hopper. A charge that fell out of a broken factory goes back in at the top or a side. No side depends on which way the block is turned, so it isn't turned at all.",
+  "gate": "local/first-factory.json",
+  "definition": {
+    "id": "faetouched:bone_works_intake",
+    "blockProperties": { "rotationState": "NONE" },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "children": [],
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/dropper_vertical" } } }
+      }
+    },
+    "machineSettings": {
+      "hasUI": false,
+      "dropMachineItem": true,
+      "traitDefinitions": [
+        {
+          "type": "item_slot", "name": "raw", "slotSize": 2, "recipeHandlerIO": "IN", "guiIO": "BOTH",
+          "capabilityIO": { "internal": "BOTH", "frontIO": "BOTH", "backIO": "BOTH", "leftIO": "BOTH", "rightIO": "BOTH", "topIO": "BOTH", "bottomIO": "NONE" },
+          "itemFilterSettings": { "_enable": true, "isWhitelist": true, "filterTags": ["faetouched:bone_works/raw"] }
+        },
+        {
+          "type": "item_slot", "name": "charge", "slotSize": 1, "slotLimit": 4, "recipeHandlerIO": "OUT", "guiIO": "BOTH",
+          "capabilityIO": { "internal": "BOTH", "frontIO": "IN", "backIO": "IN", "leftIO": "IN", "rightIO": "IN", "topIO": "IN", "bottomIO": "OUT" },
+          "itemFilterSettings": { "_enable": true, "isWhitelist": true, "filterTags": ["faetouched:bone_works/charge"] }
+        }
+      ]
+    },
+    "recipeLogicSettings": { "_enable": false },
+    "partSettings": { "_enable": true, "canShare": false }
+  }
+}
