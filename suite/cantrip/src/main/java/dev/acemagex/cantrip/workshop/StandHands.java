@@ -19,6 +19,8 @@ import dev.acemagex.helve.api.Use;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -183,10 +185,24 @@ public final class StandHands implements SurfaceOwner {
         final OptionalInt face = face(part);
         if (face.isPresent()) return face(player, read, face.getAsInt(), hand);
         return new Look(switch (part) {
-            case StandShape.HEAD -> StandWords.head(read);
+            case StandShape.HEAD -> StandWords.head(read, frame(read), secret(player));
             case StandShape.GRIP -> StandWords.grip(read, read.enchantment().map(Cantrip.definitions().enchantments()::get).map(MadeParts.Enchantment::of));
-            default -> StandWords.shaft(staff.getHoverName(), read, held);
+            default -> StandWords.shaft(staff.getHoverName(), read, wood(read), secret(player), held);
         }, ItemStack.EMPTY);
+    }
+
+    private static Optional<MadeParts.Part> frame(final StationView.Staff read) {
+        return read.frame().map(Cantrip.definitions().frames()::get).map(MadeParts.Part::of);
+    }
+
+    private static Optional<MadeParts.Part> wood(final StationView.Staff read) {
+        return read.wood().map(Cantrip.definitions().woods()::get).map(MadeParts.Part::of);
+    }
+
+    /** The cuts that a player has not found, and that are not named to them. */
+    private static Predicate<ResourceLocation> secret(final ServerPlayer player) {
+        final Set<ResourceLocation> known = CantripItems.CASTER.get(player).known();
+        return s -> Sight.parts().secret(s, known);
     }
 
     private Look face(final ServerPlayer player, final StationView.Staff read, final int face, final ItemStack hand) {
