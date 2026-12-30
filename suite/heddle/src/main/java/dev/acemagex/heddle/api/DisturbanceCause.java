@@ -5,7 +5,7 @@ package dev.acemagex.heddle.api;
  * {@link #UNKNOWN} covers what no event names: grass spreading, snow forming, a mod's own block change it noted no cause
  * for (since 0.11.0 a mod may note one: {@link #OTHER}).
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 7, "A held zone's watch"). Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.9.0. Documentation: suite/heddle/docs/zone-watches-and-input.md.
  */
 public enum DisturbanceCause {
     /** A player broke or placed a block (a machine's stand-in player included). */

@@ -5,7 +5,7 @@ package dev.acemagex.heddle.api.client;
  * same ID as its server half. Every method has an empty default and takes one record. Client thread. A handler that
  * throws is logged once and the timed input goes on.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 7). Documentation: suite/heddle/docs/timed-input.md.
+ * <p>Since 0.7.0. Documentation: suite/heddle/docs/timed-input.md.
  */
 public interface TimedInputClientHandler {
 

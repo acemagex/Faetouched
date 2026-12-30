@@ -25,7 +25,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import org.slf4j.Logger;
 
 /**
- * The client's half of the unused right-click (api-sketch-0.7.md, section 6, "The flow"). The game's own right-click
+ * The client's half of the unused right-click (suite/heddle/docs/zone-watches-and-input.md). The game's own right-click
  * runs in {@code Minecraft.startUseItem}; Heddle's mixin calls {@link #head} at its start and {@link #tail} at its last
  * instruction, which only a click that fell through both hands reaches (every return inside the loop is an instruction
  * of its own; the guards at the top jump to the last one too, so {@link #head} notes whether the press passed them).
@@ -93,7 +93,7 @@ public final class UseReports {
         final boolean destroying = mc.gameMode.isDestroying();
         passed = !destroying && !mc.player.isHandsBusy();
         // the game ignores a right-click while a block is being broken; with input.while_mining on it is unused
-        // ... unless a pick volume taking use is under the crosshair: the click is the pick's (api-sketch-0.10.md, section 8)
+        // ... unless a pick volume taking use is under the crosshair: the click is the pick's (suite/heddle/docs/scenes-picking-and-effects.md)
         if (took && destroying && settings.get().whileMining() && !holdBack.getAsBoolean()) report(mc, true);
     }
 

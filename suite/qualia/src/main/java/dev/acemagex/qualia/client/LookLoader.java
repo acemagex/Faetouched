@@ -15,8 +15,8 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
 /**
- * Reads {@code assets/<namespace>/qualia/look/*.json} at every resource reload, for its form only (api-sketch-0.6.md
- * section 3): no definitions or server registries exist at the first reload. Only the JSON of a file whose form passes is
+ * Reads {@code assets/<namespace>/qualia/look/*.json} at every resource reload, for its form only (suite/qualia/docs/look-tints.md):
+ * no definitions or server registries exist at the first reload. Only the JSON of a file whose form passes is
  * kept; the client binds it to the definitions later, and only the bound result is ever planned with.
  */
 final class LookLoader extends SimpleJsonResourceReloadListener {

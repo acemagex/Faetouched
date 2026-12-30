@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The server's half of the unused right-click (api-sketch-0.7.md, section 6): receives {@code heddle:unused_use}, makes
+ * The server's half of the unused right-click (suite/heddle/docs/zone-watches-and-input.md): receives {@code heddle:unused_use}, makes
  * the checks it can, and posts {@link UnusedUseEvent}. Also holds the switches' sync channel. Internal.
  */
 public final class UnusedUseService {

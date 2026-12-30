@@ -5,7 +5,7 @@
  * <p>A system mod registers step types and live mechanics in {@code RegisterStintEvent}, begins stints on targets it
  * found through {@code StintApi.stints()}, reads records through {@code StintApi.records(server)}, and listens to
  * Stint's events. A pack declares target files and sequence files as data. Docs: suite/stint/docs/; rules:
- * suite/README.md; the design record: docs/api-sketch-0.1.md.
+ * suite/README.md; the design record: knowledge/archive/suite-api-sketches/stint/api-sketch-0.1.md.
  *
  * <p><b>Who implements what.</b> A mod implements {@code StepType} and {@code LiveMechanic} and, on the client,
  * {@code StepClient} and {@code LiveClient} (they may only gain {@code default} methods). Only Stint implements

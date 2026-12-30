@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
  * a client answers from what it was sent (armour of every entity it sees; Curios syncs a player's curios to the players
  * tracking them). Implemented by Heddle only; reached through {@link HeddleApi#worn()}.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 5). Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.11.0. Documentation: suite/heddle/docs/zone-watches-and-input.md.
  */
 public interface Worn {
     /** The non-empty stacks it wears: its armour slots (head, chest, legs, feet, body), then its Curios slots, cosmetic ones left out. */

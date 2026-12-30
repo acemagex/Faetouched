@@ -34,7 +34,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.Test;
 
-/** The three types' settings at load, the props in the record, and the tier-2 summary at its bounds (docs/api-sketch-0.2.md, sections 3, 4, 9.1). */
+/** The three types' settings at load, the props in the record, and the tier-2 summary at its bounds (docs/data-formats-veins-core.md). */
 class VeinDataTest {
 
     private static final ResourceLocation T = ResourceLocation.parse("mypack:vein");

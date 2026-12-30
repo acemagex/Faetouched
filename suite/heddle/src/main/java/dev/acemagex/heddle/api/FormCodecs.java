@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Codecs the 0.10.0 forms share (api-sketch-0.10.md, section 3): keys, capped lists, and points and boxes sent as floats.
+ * Codecs the 0.10.0 forms share (suite/heddle/docs/scenes-props-and-drawings.md): keys, capped lists, and points and boxes sent as floats.
  * Package-private: part of the api package so the forms can name it, never part of the public surface.
  */
 final class FormCodecs {

@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code heddle:unused_use}, client to server (api-sketch-0.7.md, section 6): a fresh right-click the game found nothing
+ * {@code heddle:unused_use}, client to server (suite/heddle/docs/zone-watches-and-input.md): a fresh right-click the game found nothing
  * to do with. What it was aimed at (a block with its face and the point hit, an entity's ID, or a miss), the hotbar slot
  * selected, whether a block was being mined, and the mods' client notes, one {@code long} each (since 0.9.0). Internal.
  */

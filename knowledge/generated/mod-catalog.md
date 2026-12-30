@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 # Mod Catalog
 
-Enabled mods: **288** | Disabled mods: **11** | Curated third-party notes: **51**
+Enabled mods: **286** | Disabled mods: **11** | Curated third-party notes: **51**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -20,7 +20,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 |---|---|---|---|
 | Addons Lib | `addonslib` | 1.21.1-1.14 | modrinth |
 | [AgriCraft](../technical/mods/content-and-qol/agricraft.md) | `agricraft` | 4.0.31 | curseforge |
-| AgriCraft Create Compat | `agcraftcompat` | 1.0.0 | modrinth |
 | AI Improvements | `aiimprovements` | 0.5.3 | modrinth |
 | Aileron | `aileron` | 1.21.1-neoforge-1.1.4 | modrinth |
 | [Alexs Caves Neo](../technical/mods/mobs-and-combat/alexscaves.md) | `alexscaves` | 2.0.4 | modrinth |
@@ -279,7 +278,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Strut Your Stuff (Struts) | `struts` | 1.3.1 | modrinth |
 | [Supplementaries](../technical/mods/content-and-qol/supplementaries.md) | `supplementaries` | 1.21.1-4.1.8 | modrinth |
 | Supplementaries Squared | `suppsquared` | 1.21-1.2.18 | modrinth |
-| Surveyor Map Framework | `surveyor` | 1.2.4+1.21 | modrinth |
 | [Tendon](../../suite/tendon/docs/index.md) | `tendon` | 0.3.1 | manual |
 | [TerraBlender](../technical/mods/worldgen/terrablender.md) | `terrablender` | 4.1.0.8 | modrinth |
 | [Terralith](../technical/mods/worldgen/terralith.md) | `terralith` | 2.6.2 | modrinth |

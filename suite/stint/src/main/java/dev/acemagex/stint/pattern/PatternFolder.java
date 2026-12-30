@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Where a pattern's file goes under the folder the config names (docs/api-sketch-patterns.md, 7.2), and writing it there.
+ * Where a pattern's file goes under the folder the config names (docs/pattern-editor.md), and writing it there.
  * A {@link ResourceLocation} may hold {@code ..}, so each part of an ID is checked by a stricter rule than the game's: no
  * dot at all, and no name Windows keeps for a device. Nothing is made on disk for an ID that fails. Pure but for the disk.
  */

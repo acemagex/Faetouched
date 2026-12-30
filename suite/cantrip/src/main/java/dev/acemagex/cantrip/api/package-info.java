@@ -4,7 +4,7 @@
  *
  * <p>A Java mod may add effect pieces: it implements {@code EffectPiece} and registers it in {@code RegisterCantripEvent}. A
  * pack registers its staff and its cut gems of the classes in {@code api.item} (0.4.0), under IDs of its own. A pack declares everything else as data: elements, tags, gem types, spells,
- * glyphs, pairs, frames, woods, enchantments, curios, statuses, creatures and the rest (suite/cantrip/docs/data-formats.md). Rules:
+ * glyphs, pairs, frames, woods, enchantments, curios, statuses, creatures and the rest (the data-formats pages in suite/cantrip/docs). Rules:
  * suite/README.md.
  *
  * <p><b>Who implements what.</b> A mod implements {@code EffectPiece} (it may only gain {@code default} methods).

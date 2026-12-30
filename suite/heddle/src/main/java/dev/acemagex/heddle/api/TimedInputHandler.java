@@ -4,7 +4,7 @@ package dev.acemagex.heddle.api;
  * A timed input's server half, implemented by mods; registered in {@link RegisterHeddleEvent#timedInput}. Server thread.
  * Every method takes one record. A handler that throws is logged and the timed input goes on.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 7). Documentation: suite/heddle/docs/timed-input.md.
+ * <p>Since 0.7.0. Documentation: suite/heddle/docs/timed-input.md.
  */
 public interface TimedInputHandler {
 

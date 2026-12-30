@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 /**
- * A vein's outer shell (0.8.0, docs/api-sketch-0.8.md, section 1): the member faces whose neighbour is not a member and
+ * A vein's outer shell (0.8.0, docs/veins.md): the member faces whose neighbour is not a member and
  * is joined to the world outside the members' box by a run of non-member blocks, face to face, whatever fills them
  * (air or rock). A pocket the members close round is not on it, nor is one open to the outside only across an edge or a
  * corner: no digging ever opens its faces, vein blocks being unbreakable. Worked out from the members alone, so it is

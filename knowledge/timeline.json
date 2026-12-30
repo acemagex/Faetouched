@@ -99,6 +99,30 @@
       "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized..."
     },
     {
+      "id": "enchanting-and-mining",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Enchanting Removal & Skill Mining",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/enchanting-and-mining.md",
+      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
+    },
+    {
+      "id": "catalog-and-simulation",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Gases — Catalog & Simulation",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
+      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -109,6 +133,54 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/magic.md",
       "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
+    },
+    {
+      "id": "chains-and-catalogue",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Backbone Chains & Material Catalogue",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/materials/chains-and-catalogue.md",
+      "summary": "Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions."
+    },
+    {
+      "id": "metals-and-ores",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Metals, Ores & Live Veins",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/materials/metals-and-ores.md",
+      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
+    },
+    {
+      "id": "techniques-shaping-growth-and-attunement",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Processing — Shaping, Surfaces, Growth & Attunement (19)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
+      "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
+    },
+    {
+      "id": "craft-designs",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Pack Craft Designs (Suite-Backed)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/craft-designs.md",
+      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
     },
     {
       "id": "contracts-and-choices",
@@ -135,6 +207,18 @@
       "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
     },
     {
+      "id": "cast-and-plotline",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Cast & Branching Plotline",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/cast-and-plotline.md",
+      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
       "id": "deferred-and-compat",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -147,6 +231,18 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
     },
     {
+      "id": "haft-and-helm",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Haft and Helm (Phase 5 Equipment Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
+    },
+    {
       "id": "builder-guidelines",
       "category": "vision",
       "date": "2026-12-30",
@@ -157,6 +253,18 @@
       "superseded_by": null,
       "path": "knowledge/vision/builder-guidelines.md",
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
+    },
+    {
+      "id": "pack-vision",
+      "category": "vision",
+      "date": "2026-12-30",
+      "title": "Faetouched Vision",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/pack-vision.md",
+      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
     },
     {
       "id": "custom-mob-engineering",
@@ -219,6 +327,18 @@
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
+      "id": "sheerie",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Sheerie: a Light in the Bog",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/sheerie.md",
+      "summary": "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art."
+    },
+    {
       "id": "tools-and-rules",
       "category": "world",
       "date": "2026-12-30",
@@ -253,6 +373,18 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/caves.md",
       "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
+    },
+    {
+      "id": "dimensions",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Dimensions",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/dimensions.md",
+      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
     },
     {
       "id": "tuning-ladder",
@@ -339,18 +471,6 @@
       "summary": "Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does."
     },
     {
-      "id": "enchanting-and-mining",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Enchanting Removal & Skill Mining",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/enchanting-and-mining.md",
-      "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
-    },
-    {
       "id": "factories",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -361,18 +481,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/factories.md",
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
-    },
-    {
-      "id": "catalog-and-simulation",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Gases — Catalog & Simulation",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
-      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
     },
     {
       "id": "testing-and-open-items",
@@ -387,42 +495,6 @@
       "summary": "Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions."
     },
     {
-      "id": "chains-and-catalogue",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Backbone Chains & Material Catalogue",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/materials/chains-and-catalogue.md",
-      "summary": "Cold-iron folklore spine, 7-step tool ladder, 8 Factorio backbone chains, 184-entry catalogue summary, dropped Ore Growth note, and open rework questions."
-    },
-    {
-      "id": "metals-and-ores",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Metals, Ores & Live Veins",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/materials/metals-and-ores.md",
-      "summary": "Live 15-metal/13-ore B-017 slice, 112 recipes, 151-biome coal-less worldgen, Lode/Stint tin veins, dowsing rod, Qualia ore grades, and KubeJS 7 traps."
-    },
-    {
-      "id": "techniques-shaping-growth-and-attunement",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Processing — Shaping, Surfaces, Growth & Attunement (19)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md",
-      "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
-    },
-    {
       "id": "bloomery",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -433,18 +505,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/bloomery.md",
       "summary": "Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests."
-    },
-    {
-      "id": "craft-designs",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Pack Craft Designs (Suite-Backed)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/craft-designs.md",
-      "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
     },
     {
       "id": "grades-by-craft",
@@ -483,18 +543,6 @@
       "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,..."
     },
     {
-      "id": "cast-and-plotline",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Cast & Branching Plotline",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/cast-and-plotline.md",
-      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
-    },
-    {
       "id": "choice-matrix",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -519,18 +567,6 @@
       "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
     },
     {
-      "id": "haft-and-helm",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Haft and Helm (Phase 5 Equipment Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
-    },
-    {
       "id": "textiles",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -541,18 +577,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/textiles.md",
       "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite."
-    },
-    {
-      "id": "pack-vision",
-      "category": "vision",
-      "date": "2026-12-24",
-      "title": "Faetouched Vision",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/pack-vision.md",
-      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
     },
     {
       "id": "candidates",
@@ -625,18 +649,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/felling-by-the-lean.md",
       "summary": "Short design for felling Dynamic Trees by hand, read by how each tree leans: notch the side it should fall, saw until it creaks, wedge it over."
-    },
-    {
-      "id": "dimensions",
-      "category": "world",
-      "date": "2026-12-23",
-      "title": "Dimensions",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/dimensions.md",
-      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
     },
     {
       "id": "0005-model-routing-mod",

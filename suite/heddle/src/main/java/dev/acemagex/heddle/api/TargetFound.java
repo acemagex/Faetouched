@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 /**
  * What {@link TargetSpec#find} answers. The cases are frozen.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public sealed interface TargetFound {
     /** A target. */

@@ -4,8 +4,8 @@ import dev.acemagex.heddle.input.InputSettings;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * {@code config/heddle-server.toml}, Heddle's first server config (0.7.0, api-sketch-0.7.md, section 12): read
- * into volatile fields when NeoForge loads or reloads it. NeoForge 21.1 reads a server config from the instance's
+ * {@code config/heddle-server.toml}, Heddle's first server config (0.7.0, knowledge/archive/suite-api-sketches/heddle/api-sketch-0.7.md, section 12):
+ * read into volatile fields when NeoForge loads or reloads it. NeoForge 21.1 reads a server config from the instance's
  * {@code config} folder; a copy in a world's {@code serverconfig} folder overrides it for that world (0.7.0's pages named
  * {@code serverconfig/} alone, corrected in 0.7.1). Internal.
  */
@@ -49,7 +49,7 @@ public final class ServerConfig {
         TIMED_GRACE = b.comment("How many ticks after a beat's window its result waits for the client's late report before it counts as not played.")
                 .defineInRange("result_grace_ticks", 20, 0, 200);
         b.pop();
-        // 0.11.0 (api-sketch-0.11.md, section 6.2): the author kept today's behaviour (2026-12-12); the narrowing waits behind this
+        // 0.11.0 (suite/heddle/docs/zone-watches-and-input.md): the author kept today's behaviour (2026-12-12); the narrowing waits behind this
         b.push("zone_watch");
         MOB_GUESS_YIELDS = b.comment("A held zone's watch: a mob's griefing check (posted every tick or two for villagers, zombies, snow golems,",
                 "whatever they then do) names MOB at its feet. True: that guess yields to any other cause noted there, and to a plant",

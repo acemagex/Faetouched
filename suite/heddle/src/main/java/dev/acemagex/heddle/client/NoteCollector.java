@@ -9,8 +9,8 @@ import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Gathers the mods' notes for one unused right-click. A note is one {@code long} per mod (0.9.0, api-sketch-0.9.md,
- * section 9), so no note can be too big: before, a note was a {@code CompoundTag} measured against a limit, and one over
+ * Gathers the mods' notes for one unused right-click. A note is one {@code long} per mod (0.9.0, suite/heddle/docs/zone-watches-and-input.md),
+ * so no note can be too big: before, a note was a {@code CompoundTag} measured against a limit, and one over
  * it was left out (B-129, B-130). What is left out now: a handler that throws, and notes past
  * {@link UnusedUsePayload#MAX_NOTES}; the report goes on with the others, so one mod's mistake never costs another mod
  * its click. A problem is logged once per handler for the session. Client thread. Internal; package-private for tests.

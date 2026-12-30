@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:chisel}'s client half (0.11.0, docs/api-sketch-0.11.md, section 1): every client watching the record draws
+ * {@code stint:chisel}'s client half (0.11.0, docs/data-formats-veins-order.md): every client watching the record draws
  * the line, its uncut stretches in the guide's colour and its cut ones as a groove, each bit of it once
  * ({@link WebDrawing}); the holder alone, while the step is open, has a volume over the faces the line lies on, clicked
  * with the use button. The line stays drawn once the step has passed, for as long as the record is in play, until a

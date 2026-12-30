@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
-/** 0.13.0: the test handler's drag rule, the analyst's four cases and the author's answer 93 (api-sketch-0.13.md, 10.2). */
+/** 0.13.0: the test handler's drag rule, the analyst's four cases and the author's answer 93 (suite/heddle/docs/testing.md). */
 class DragRuleTest {
 
     private static final DragRule.Pair A = new DragRule.Pair(10, Direction.NORTH);

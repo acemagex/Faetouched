@@ -139,7 +139,7 @@ public final class Defs {
     }
 
     /**
-     * What a stint that ends failed leaves (0.7.0, docs/api-sketch-0.7.md, section 4): stacks given to the failing
+     * What a stint that ends failed leaves (0.7.0, docs/data-formats-carving-and-patterns.md): stacks given to the failing
      * player (or dropped at the target), outcomes run over them first, and whether the target is consumed.
      */
     public record RemainsDef(List<RemainsItem> items, List<YieldDef> run, boolean consume) {
@@ -150,7 +150,7 @@ public final class Defs {
     }
 
     /**
-     * A sequence's clock (0.8.0, docs/api-sketch-0.8.md, section 7): it starts when {@code from} opens and runs through
+     * A sequence's clock (0.8.0, docs/data-formats-veins-order.md): it starts when {@code from} opens and runs through
      * {@code through}; run out, the steps in {@code zero} count as 0 and {@code through} waits to be played.
      */
     public record ClockDef(String from, String through, Quantity length, java.util.Set<String> zero) {
@@ -163,7 +163,7 @@ public final class Defs {
     }
 
     /**
-     * How a sequence's harvest goes (0.11.0, docs/api-sketch-0.11.md, section 4): a light runs along the paths of the step
+     * How a sequence's harvest goes (0.11.0, docs/data-formats-veins-order.md): a light runs along the paths of the step
      * {@code along} for {@code lightTicks}, then the target's blocks go one by one over {@code popTicks}, in its order.
      */
     public record FinishDef(String along, int lightTicks, int popTicks, int lightColour, Optional<ResourceLocation> popSound, Optional<ResourceLocation> effect) {

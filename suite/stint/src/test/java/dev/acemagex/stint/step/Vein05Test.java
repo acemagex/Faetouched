@@ -17,7 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.5.0's data and rules (B-171; docs/api-sketch-0.5.md): the flash's outline and the vein's tint. */
+/** Stint 0.5.0's data and rules (B-171; docs/veins.md): the flash's outline and the vein's tint. */
 class Vein05Test {
 
     private static final ResourceLocation T = ResourceLocation.parse("mypack:vein");

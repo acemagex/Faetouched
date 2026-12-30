@@ -27,7 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 /**
- * The server half of {@code stint:carve}'s scene (docs/api-sketch-0.7.md, 3.5): a held stroke on the client's
+ * The server half of {@code stint:carve}'s scene (docs/carving-and-tracing.md): a held stroke on the client's
  * {@code "workpiece"} volume (a body at resolution 16, a cells volume at 1). Each {@code SAMPLES} report's samples that
  * carry chips become {@link CarveStep.Chips} acts on the record's open carve step, through {@code Stints.act}, so only the
  * record's holder carves; the step replays them. One {@link Stroke} per open stroke (player and stroke number): the

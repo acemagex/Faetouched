@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
-/** The beat's tally and the drive's timings (docs/api-sketch-0.2.md, sections 4.2 and 4.3), with no game. */
+/** The beat's tally and the drive's timings (docs/data-formats-veins-core.md), with no game. */
 class BeatAndDriveTest {
 
     @Test

@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One side's claims on places for a player's input (api-sketch-0.11.md, section 2): placed claims by dimension, and kind
+ * One side's claims on places for a player's input (suite/heddle/docs/claims.md): placed claims by dimension, and kind
  * claims by owner. Answers the strongest claim taking a button at a block or an entity: the highest band, a tie to the
  * claim made first (each claim and each kind set carries a number from one counter). Pure: dimensions, blocks and entity
  * types are any objects, so it is tested without the game. Not thread-safe: one thread a side. Internal.

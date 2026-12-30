@@ -42,7 +42,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 /**
- * Claims on places for a player's input, both sides (api-sketch-0.11.md, section 2). The server's table holds the claims
+ * Claims on places for a player's input, both sides (suite/heddle/docs/claims.md). The server's table holds the claims
  * made and sends them: a dimension's changes at the end of the tick they were made in, to the players in it; the whole
  * set on login, on a change of dimension and on every respawn; kinds whole to every player on a change and on login. A
  * client's table holds what it was sent, its own dimension only. The side is chosen by the level, never the dist, so in

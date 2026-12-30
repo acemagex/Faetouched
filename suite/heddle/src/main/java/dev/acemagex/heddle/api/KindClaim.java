@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Block;
  * owner: a later one replaces the owner's earlier one; both sets empty clears it ({@code buttons} may then be anything).
  * Not saved: cleared when the server stops.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 2.1). Documentation: suite/heddle/docs/claims.md.
+ * <p>Since 0.11.0. Documentation: suite/heddle/docs/claims.md.
  */
 public record KindClaim(ResourceLocation owner, int band, Set<PickButton> buttons, Set<Block> blocks, Set<EntityType<?>> entities) {
     public KindClaim {

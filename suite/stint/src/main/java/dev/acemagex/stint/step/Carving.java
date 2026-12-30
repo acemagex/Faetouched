@@ -13,8 +13,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Carving's rules, pure and the same on the client (the chip's outline, its prediction) and the server (its replay)
- * (docs/api-sketch-0.7.md, sections 3.4 and 3.5). Written from the specification of Heddle's test handler
- * (suite/heddle/docs/api-sketch-0.13.md, 10.2), which Stint may not name (rule 2), and tested against the same cases:
+ * (docs/carving-and-tracing.md). Written from the specification of Heddle's test handler
+ * (suite/heddle/docs/testing.md), which Stint may not name (rule 2), and tested against the same cases:
  * a chip of size n at a cell and the face it was taken by (in the grid's frame) is the n by n by n cube going n cells
  * into the material from that face, across the face's two other axes, an even size leaning toward the side of the cell
  * the crosshair is on; it takes every solid cell inside it, buried ones and the guide's included (the author's answers

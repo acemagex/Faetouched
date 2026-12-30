@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.9.0: who holds a record, one player or a party (docs/api-sketch-live-sessions.md, 2.4). */
+/** Stint 0.9.0: who holds a record, one player or a party (docs/architecture.md). */
 class HoldersTest {
 
     private static UUID id(final String name) {

@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Heddle's {@link ZoneWatches} (the author's rule of 2026-12-11; api-sketch-0.9.md, section 7, "A held zone's watch"). A
+ * Heddle's {@link ZoneWatches} (the author's rule of 2026-12-11; suite/heddle/docs/zone-watches-and-input.md). A
  * change at a watched position is found three ways, never loading a chunk or keeping one loaded ({@link #loadedState}): at once, from NeoForge's
  * {@code BlockEvent.NeighborNotifyEvent}, which the game posts at a block that changed with neighbour updates (a break, a
  * placement, an explosion's blocks, a fluid flowing in, grass spreading); at the end of the tick, at every watched

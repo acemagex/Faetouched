@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /**
- * The recolour cache's bookkeeping with fake handles (api-sketch-0.6.md section 18 e): the caps, least recently used
+ * The recolour cache's bookkeeping with fake handles (suite/qualia/docs/look-tints.md): the caps, least recently used
  * out but never one used in this frame or the last, the budget per frame, failures remembered, the script keys' bound,
  * every handle released exactly once.
  */
@@ -346,7 +346,7 @@ class RecolourCacheTest {
         assertEquals("qualia:recoloured/hue_shift/190/minecraft/textures/entity/cow/cow.png", new RecolourKey(cow, Recolour.Mode.HUE_SHIFT, 190).location().toString());
         assertEquals("colourise #3A7BD5", new RecolourKey(cow, Recolour.Mode.COLOURISE, 0x3A7BD5).describe());
         assertEquals(new RecolourKey(cow, Recolour.Mode.HUE_SHIFT, 190), new RecolourKey(cow, Recolour.Mode.HUE_SHIFT, 190));
-        // 0.7.0: a multiply alone, and a texture mode with a multiply (api-sketch-0.7.md section 4)
+        // 0.7.0: a multiply alone, and a texture mode with a multiply (suite/qualia/docs/look-tints.md)
         assertEquals("qualia:recoloured/multiply/e040c0/minecraft/textures/entity/cow/cow.png", RecolourKey.multiply(cow, 0xE040C0).location().toString());
         assertEquals("qualia:recoloured/colourise/3a7bd5/m808080/minecraft/textures/entity/cow/cow.png", new RecolourKey(cow, Recolour.Mode.COLOURISE, 0x3A7BD5, 0x808080).location().toString());
         assertEquals("multiply #E040C0", RecolourKey.multiply(cow, 0xE040C0).describe());

@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Quaternionf;
 
 /**
- * The pattern editor's client half (docs/api-sketch-patterns.md, section 4): what the author holds in mind while shaping a
+ * The pattern editor's client half (docs/pattern-editor.md): what the author holds in mind while shaping a
  * pattern (the tool, the selection, the clipboard, a floating piece, the turned view) and what each press makes of it.
  * Every change of the pattern is worked out here by the pure half, shown at once on this client's own copy and sent as
  * cells taken off and put on. What reads the keys and the mouse is {@link EditorInput}; what draws the lines and the

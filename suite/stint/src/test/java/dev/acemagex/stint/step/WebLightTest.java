@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** What a line shows while a finish runs, and the finish a record keeps (docs/api-sketch-0.11.md, section 4). */
+/** What a line shows while a finish runs, and the finish a record keeps (docs/data-formats-veins-order.md). */
 class WebLightTest {
 
     private static final int GOLD = 0xFFFFE082;

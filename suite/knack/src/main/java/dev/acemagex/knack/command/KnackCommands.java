@@ -34,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.LogicalSide;
 
 /**
- * {@code /knack}: debug and test commands, each returning a number a script can read (api-sketch-0.1.md, section 15
+ * {@code /knack}: debug and test commands, each returning a number a script can read (suite/knack/docs/commands.md
  * step 8). Reading at permission 0 (another player's needs 2); every command that writes at 2, but
  * {@code /knack end}, which ends only the caller's own run (0.3.1, B-138). Writes on a stack go
  * through Knack's own outcomes, so a command takes a knack off exactly as {@code knack:remove} does (R2 included).

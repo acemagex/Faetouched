@@ -7,7 +7,7 @@ import dev.acemagex.heddle.input.InputSettings;
 import org.junit.jupiter.api.Test;
 
 /**
- * The fresh-press rule (api-sketch-0.7.md, section 6): a press sets the flag, the first call after it takes it, and
+ * The fresh-press rule (suite/heddle/docs/zone-watches-and-input.md): a press sets the flag, the first call after it takes it, and
  * any further call (a held button's repeats, the second call of a mining press's first tick) finds none until the key
  * goes down again. The game's own calls and the hit need a client: they are the person-only checks.
  */

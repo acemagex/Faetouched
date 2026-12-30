@@ -17,7 +17,7 @@ import net.minecraft.world.phys.HitResult;
  * <p>Each side answers from its own table: the server from the claims made, a client from what the server sent it (its
  * own dimension only). A side is told by the level ({@code isClientSide()}), never by the dist.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 2). Documentation: suite/heddle/docs/claims.md.
+ * <p>Since 0.11.0. Documentation: suite/heddle/docs/claims.md.
  */
 public interface InputClaims {
     /** The band a spell asks from (activities.md: 10 to 19, beside a knack's mode). */

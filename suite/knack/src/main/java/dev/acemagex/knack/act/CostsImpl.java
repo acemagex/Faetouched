@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Knack's {@link KnackCosts}: every cost through Heddle's {@code PlayerActions.charge}, which never takes a tool's last
- * point (api-sketch-0.1.md, section 3.5; P8).
+ * point (suite/knack/docs/knack-files.md).
  */
 public final class CostsImpl implements KnackCosts {
 

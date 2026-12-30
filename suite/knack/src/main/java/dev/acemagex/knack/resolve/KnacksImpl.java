@@ -37,7 +37,7 @@ import net.neoforged.fml.LogicalSide;
  * Knack's {@link Knacks}: the two sets by side, and what a stack carries. A stack's resolution is cached per side, keyed
  * by its item and what the stack adds to the item's own components (confirmed with
  * {@code ItemStack.isSameItemSameComponents}), the set's generation and Heddle's rule types' generation, since its
- * conditions are asked of the stack alone (api-sketch-0.1.md, section 4.2).
+ * conditions are asked of the stack alone (suite/knack/docs/knack-files.md).
  */
 public final class KnacksImpl implements Knacks {
 

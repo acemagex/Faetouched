@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 /**
- * A point props, drawings and effects attach to (api-sketch-0.9.md, section 3): on a block face, in a zone, or in an
+ * A point props, drawings and effects attach to (suite/heddle/docs/targets.md): on a block face, in a zone, or in an
  * entity's own frame. Read against its target (a zone point needs the zone's corner), placed in the world by
  * {@link Targets#position}. Stored with a type tag and a format number, so a record written now holds entities:
  * {@code { "type": "face", "format": 1, "pos": <long>, "face": "north", "u": 0.5, "v": 0.5 }},
@@ -95,7 +95,7 @@ public sealed interface Anchor {
     /**
      * A free point (H-C1): a position in a dimension, not on a face, in a zone or on an entity, with an optional normal (a
      * unit vector; up when absent). Read without a target. Not in a pick volume (a {@code PickVolume} at a point is refused).
-     * Since 0.11.0 (api-sketch-0.11.md, section 3).
+     * Since 0.11.0 (suite/heddle/docs/targets.md).
      */
     record Point(ResourceKey<Level> dimension, Vec3 pos, Optional<Vec3> normal) implements Anchor {
         public Point {

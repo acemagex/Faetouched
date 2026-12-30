@@ -8,7 +8,7 @@ import dev.acemagex.knack.api.RunningKind;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
-/** Knack's two activity kinds (api-sketch-0.1.md, section 6; choice P1). */
+/** Knack's two activity kinds (suite/knack/docs/behaviours.md). */
 public final class Kinds {
 
     /** {@code knack:run}: priority 0, no claims, so any number run side by side. */

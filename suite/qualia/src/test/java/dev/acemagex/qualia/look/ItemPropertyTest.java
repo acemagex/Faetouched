@@ -26,7 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** L9's item property values, with no game (api-sketch-0.6.md, section 8). */
+/** L9's item property values, with no game (suite/qualia/docs/look-overlays-and-items.md). */
 class ItemPropertyTest {
 
     static final Quale PURITY = TestQualia.quale("m:purity", "{\"format\":1,\"shape\":\"percentage\",\"carriers\":[\"item\"],\"default\":20}");

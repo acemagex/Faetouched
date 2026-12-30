@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Unit;
 
 /**
- * {@code stint:drive}'s client half (docs/api-sketch-0.2.md, section 5.3): it draws nothing of its own (the props'
+ * {@code stint:drive}'s client half (docs/data-formats-veins-core.md): it draws nothing of its own (the props'
  * moves are in the props scene); from the one start message it plays the drive's sound at each prop as that prop
  * starts in, on the world's game time, skipping starts already past when the message arrived. Client only.
  */

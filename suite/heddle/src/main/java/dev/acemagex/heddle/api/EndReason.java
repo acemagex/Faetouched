@@ -5,7 +5,7 @@ package dev.acemagex.heddle.api;
  * in its own events. The Knack contract's list maps onto it: activated again is {@link #OWNER}, ran out is
  * {@link #EXPIRED}, death is {@link #DEATH}, a reload is {@link #RELOAD}.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5).
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md).
  */
 public enum EndReason {
     /** The owner ended it ({@link Activity#end()}). */

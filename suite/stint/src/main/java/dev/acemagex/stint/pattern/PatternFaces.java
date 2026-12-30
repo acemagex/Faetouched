@@ -8,7 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 
 /**
- * Push/pull (docs/api-sketch-patterns.md, 4.7): the open patch of a face, and what moving it out or in by some layers
+ * Push/pull (docs/pattern-editor.md): the open patch of a face, and what moving it out or in by some layers
  * adds or takes. Each cell of the patch moves along a column of its own, which ends at the log's edge, where an adding one
  * meets wood, or where a taking one breaks through into a gap. Pure.
  */

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 /**
- * The HUD row's layout (api-sketch-0.7.md, section 8), with no game: centred, in order, gapped, offset below or above,
+ * The HUD row's layout (suite/heddle/docs/client-cues-and-hud.md), with no game: centred, in order, gapped, offset below or above,
  * scaled, rounded to the nearest GUI pixel, negative widths as 0.
  */
 class HudLayoutTest {

@@ -370,7 +370,7 @@ interface HeddleRefused {
 /**
  * What `breakBlock` answers: tell them apart by `String(result)`, which starts with `Broken[` or `Refused[`. A plain
  * script cannot narrow the union for the type checker, so once you know which, use a JSDoc `@type` cast to
- * `HeddleBroken` or `HeddleRefused` (written out in docs/scripts.md).
+ * `HeddleBroken` or `HeddleRefused` (written out in docs/scripts-services.md).
  */
 type HeddleBreakResult = HeddleBroken | HeddleRefused;
 
@@ -394,7 +394,7 @@ interface HeddleChargeFree {}
 
 /**
  * What `charge` answers: tell them apart by `String(result)` (`Taken[`, `WouldBreak[`, `Free[`), then use a JSDoc
- * `@type` cast to the case, as for `HeddleBreakResult` (docs/scripts.md).
+ * `@type` cast to the case, as for `HeddleBreakResult` (docs/scripts-services.md).
  */
 type HeddleCharge = HeddleChargeTaken | HeddleChargeWouldBreak | HeddleChargeFree;
 

@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import org.slf4j.Logger;
 
 /**
- * {@code config/qualia-client.toml} (api-sketch-0.6.md section 1): a switch per look mechanism, read into volatile fields
+ * {@code config/qualia-client.toml} (suite/qualia/docs/look-overlays-and-items.md): a switch per look mechanism, read into volatile fields
  * when NeoForge loads or reloads the file (a saved edit applies within a second, no restart), so every hook reads a plain
  * field from any thread. {@code mixins} is listed here so a player finds it beside the others, but it is read as text by
  * {@link MixinSwitch} before the mixins apply, and takes effect at the next start.
@@ -29,7 +29,7 @@ public final class ClientConfig {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         LOOK = b.comment("Every look mechanism at once (look files' tints, overlays, glows, particles and names; item models by value).",
                 "The tooltip fix for zero bonuses is not look and stays.").define("look", true);
-        // A boolean since 0.7.0 (api-sketch-0.7.md section 1): a 0.6 file's "model", "wash" or "off" fails the spec's
+        // A boolean since 0.7.0 (suite/qualia/docs/look-tints.md): a 0.6 file's "model", "wash" or "off" fails the spec's
         // check and NeoForge corrects it to true at the first load, with a backup. (0.6.0's first build defined it with
         // defineInList over List.of, whose contains(null) threw in correct on a first launch: the author's crash of
         // 2026-12-03; a boolean's validator is null-safe, and ClientConfigTest loads the spec as FML does.)

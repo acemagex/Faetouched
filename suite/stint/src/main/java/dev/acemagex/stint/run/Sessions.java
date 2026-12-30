@@ -38,7 +38,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * Heddle activity of their own, of the kind {@code stint:session} (a live session's: {@code stint:live}) at priority 20
  * (the band for a stint's session), claiming attack, use and, for an act-driven one, the beat ({@link Claims}), anchored around
  * the target; and Stint's touch guard, which keeps another player's hands off a held target and the members of every
- * record (docs/api-sketch-0.1.md, 10.1). Holders are never saved. Server thread only.
+ * record (docs/architecture.md). Holders are never saved. Server thread only.
  */
 public final class Sessions {
 

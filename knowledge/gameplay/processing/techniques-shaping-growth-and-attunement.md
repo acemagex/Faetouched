@@ -3,7 +3,7 @@ title: Processing — Shaping, Surfaces, Growth & Attunement (19)
 summary: Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
 kind: reference
 status: draft
-updated: 2026-12-24
+updated: 2026-12-30
 depends_on:
   - knowledge/gameplay/processing/index.md
 relates_to:
@@ -37,7 +37,7 @@ Part of [Processing Techniques](index.md). Continues from [Extraction, Binding &
 35. **Putrefaction:** Controlled cold, dark decay releasing new breakdown compounds. *Chain:* **`createdieselgenerators:basin_fermenting` needing a `"dark and cold"` heat** → milling residue. *World:* vents rot gas ([Gases](../gases/index.md)).
 36. **Congelation:** Thickening/setting a fluid into a solid via chill. *Chain:* **compacting fluid needing a `"chill"` heat** (cold blocks or pooled live `rime`). *World:* alternative Spout pouring fluid onto a cold block sets it in place.
 37. **Sublimation:** Solid vaporized and re-deposited directly as crystals. *Chain:* heated mixing produces vapour → **Spout deposits onto a cold block, growing a crystal block** → crushing.
-- *(Dropped 2026-12-20 — formerly #38 **Exaltation**: depended on `modestmagic:infusing` altar; `Modest Magic` was disabled 2026-12-17 and Exaltation retired by author call.)*
+- *(Dropped 2026-12-20 — formerly #38 **Exaltation**: depended on `modestmagic:infusing` altar; `Modest Magic` was disabled 2026-12-17 and Exaltation retired by author call, confirmed 2026-12-30.)*
 
 ## Charging & Attunement (6)
 

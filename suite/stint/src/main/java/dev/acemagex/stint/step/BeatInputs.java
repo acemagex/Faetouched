@@ -15,7 +15,7 @@ import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Stint's timed input handler for {@code stint:beat} (docs/api-sketch-0.2.md, section 4.2): finds the record from the
+ * Stint's timed input handler for {@code stint:beat} (docs/data-formats-veins-core.md): finds the record from the
  * run's data (the identity's key and the step's ID) and hands the step what Heddle reports, as server acts through
  * {@code Stints.act}, so the record is checked (the player holds the session, the step is open) as for any act. It
  * applies at the record's members; the notch, where the step asks for one, is judged by the step itself.

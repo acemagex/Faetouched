@@ -10,7 +10,7 @@ import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The bound look files, as one snapshot (suite/qualia/docs/look-tints.md; api-sketch-0.6.md, section 1): published through one
+ * The bound look files, as one snapshot (suite/qualia/docs/look-tints.md; suite/qualia/docs/look-overlays-and-items.md): published through one
  * volatile field and swapped whole at a rebind, immutable apart from its thread-safe lazy cache of which files name an
  * entity type (tags are matched lazily, so the cache fills as types are drawn and dies with the snapshot). Safe to read
  * from any thread. Generic over the entity type, so plain JUnit tests it. Internal.

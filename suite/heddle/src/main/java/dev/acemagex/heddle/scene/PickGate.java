@@ -13,7 +13,7 @@ import java.util.function.Function;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The server's checks on one player's picks before a handler hears them (api-sketch-0.10.md, section 4): the rate, the
+ * The server's checks on one player's picks before a handler hears them (suite/heddle/docs/scenes-picking-and-effects.md): the rate, the
  * stroke's order, its times, and each sample's place and reach. Pure: the caller hands it what the world says, so it
  * runs in a plain test. One per player; server thread. Internal.
  */

@@ -12,7 +12,7 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** The look plan and the hooks' decisions, with no game (api-sketch-0.6.md, sections 4 to 7 and 13). */
+/** The look plan and the hooks' decisions, with no game (suite/qualia/docs/look-tints.md). */
 class LookPlanTest {
 
     static LookFile file(final String id, final String body) {
@@ -106,7 +106,7 @@ class LookPlanTest {
 
     @Test
     void theTextureFirstNeverBoth() {
-        // api-sketch-0.7.md section 2: a multiply asks for a texture; recoloured, the colour route draws nothing
+        // suite/qualia/docs/look-tints.md: a multiply asks for a texture; recoloured, the colour route draws nothing
         final LookPlan.Plan p = LookPlan.plan(List.of(COW), LookReaderTest.SET.lookup(), values(COAT, SILVER));
         final ResourceLocation cow = ResourceLocation.parse("minecraft:textures/entity/cow/cow.png");
         assertEquals(RecolourKey.multiply(cow, 0xC8CCD8), p.key(cow));
@@ -124,7 +124,7 @@ class LookPlanTest {
 
     @Test
     void theFirstTextureModeWins() {
-        // section 18 a: a texture mode is not a multiply; the first that holds wins, in file then entry order
+        // a texture mode is not a multiply; the first that holds wins, in file then entry order
         final LookPlan.Plan silver = LookPlan.plan(List.of(MODES, SHIFT), LookReaderTest.SET.lookup(), values(COAT, SILVER));
         assertEquals(LookPlan.NO_TINT, silver.tint());
         assertEquals(new LookPlan.Texture(Recolour.Mode.COLOURISE, 0x3A7BD5, 0x3A7BD5), silver.texture().get());

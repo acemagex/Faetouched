@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * L7, the outline's colour (api-sketch-0.6.md section 6): a wrap on {@code getTeamColor} in the outline pass, which
+ * L7, the outline's colour (suite/qualia/docs/look-overlays-and-items.md): a wrap on {@code getTeamColor} in the outline pass, which
  * chains with Citadel's. The game's answer is always asked; a look file's glow colour, when one holds, replaces it.
  */
 @Mixin(LevelRenderer.class)

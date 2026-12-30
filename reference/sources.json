@@ -20,24 +20,6 @@
       "how": "UNCERTAIN: no tag names version 1.21.1-1.14 or 1.14; took default branch main, last commit before the Modrinth version date 2026-07-02 (2026-07-02); no candidate declares 1.21.1-1.14"
     },
     {
-      "id": "agcraftcompat",
-      "dir": "agcraftcompat",
-      "name": "AgriCraft Create Compat",
-      "version": "1.0.0",
-      "file": "agcraftcompat-1.0.0.jar",
-      "resolved_at": "2026-12-01T22:59:06Z",
-      "repo": "https://github.com/kuki2008/Agricraft-Create-Compat",
-      "found_by": "Modrinth project's source link",
-      "license": "MIT",
-      "default_branch": "main",
-      "repo_size_kb": 1053,
-      "ref": "main",
-      "commit": "39a50966ba33a9f9c5d985cd806e29e4e186b593",
-      "match": "uncertain",
-      "match_kind": "date+declared",
-      "how": "UNCERTAIN: no tag names version 1.0.0; took default branch main, last commit before the Modrinth version date 2026-06-09 (2026-06-09), whose gradle.properties says mod_version=1.0.0 (matches)"
-    },
-    {
       "id": "agricraft",
       "dir": "agricraft",
       "name": "AgriCraft",
@@ -4443,24 +4425,6 @@
       "repo": null,
       "match": "none",
       "how": "none found; looked at: Modrinth source link, jar's issue and display URLs; rejected: https://github.com/MehVahdJukaar/suppsquared (the jar's issue tracker URL): GitHub answered 404"
-    },
-    {
-      "id": "surveyor",
-      "dir": "surveyor",
-      "name": "Surveyor Map Framework",
-      "version": "1.2.4+1.21",
-      "file": "surveyor-1.2.4+1.21.jar",
-      "resolved_at": "2026-12-01T23:01:00Z",
-      "repo": "https://github.com/sleepingdragoninn/surveyor",
-      "found_by": "Modrinth project's source link (redirects to https://github.com/sleepingdragoninn/surveyor)",
-      "license": "LGPL-3.0",
-      "default_branch": "1.20",
-      "repo_size_kb": 1564,
-      "ref": "1.21",
-      "commit": "22e24e092b22249b3601746bfaf29c838ad78a1d",
-      "match": "uncertain",
-      "match_kind": "date",
-      "how": "UNCERTAIN: no tag names version 1.2.4+1.21 or 1.2.4; took branch 1.21 (named for 1.21), last commit before the Modrinth version date 2026-05-10 (2026-05-10); also tried: default branch 1.20, last commit before the Modrinth version date 2026-05-10 (2026-05-10); no candidate declares 1.2.4+1.21"
     },
     {
       "id": "tendon",

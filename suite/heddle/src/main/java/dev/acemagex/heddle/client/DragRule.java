@@ -4,7 +4,7 @@ import java.util.Objects;
 import net.minecraft.core.Direction;
 
 /**
- * Heddle's test handler's drag rule (0.13.0, api-sketch-0.13.md, section 10.2; the analyst's check, finding 4), from the
+ * Heddle's test handler's drag rule (0.13.0, suite/heddle/docs/testing.md; the analyst's check, finding 4), from the
  * author's words: "The removal should be applied not to a newly revealed pixel face that happens on the initial click,
  * but to the next new face they aim at, when they move their mouse", and answer 93 "A": a face the drag uncovered may be
  * chipped once the crosshair has left it and comes back. A pure function on a remembered pair {@code seen}:

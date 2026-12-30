@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.9.0: how many acts a client may send (docs/api-sketch-live-sessions.md, 3.3). */
+/** Stint 0.9.0: how many acts a client may send (docs/data-formats-targets-and-sequences.md). */
 class ActBucketsTest {
 
     private static int taken(final ActBuckets b, final UUID who, final int tries) {
