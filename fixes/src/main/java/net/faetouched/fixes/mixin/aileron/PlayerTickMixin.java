@@ -2,7 +2,7 @@ package net.faetouched.fixes.mixin.aileron;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.faetouched.fixes.core.MergedMethod;
-import net.faetouched.fixes.fix.small.SmallPace;
+import net.faetouched.fixes.fix.flight.Flight;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Dynamic;
@@ -45,6 +45,6 @@ public abstract class PlayerTickMixin {
 
     @Unique
     private double faetouched_fixes$share() {
-        return SmallPace.air((Player) (Object) this);
+        return Flight.push((Player) (Object) this);
     }
 }

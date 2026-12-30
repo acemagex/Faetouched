@@ -39,7 +39,7 @@
 
 ## Faetouched Fixes Router
 
-- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.36.0): 37 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.37.0): 38 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
@@ -129,7 +129,7 @@
 
 ## World: creatures
 
-- `knowledge/world/creatures/index.md` (router, 3 KB): Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
+- `knowledge/world/creatures/index.md` (router, 4 KB): Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
 
 - `knowledge/world/creatures/candidates.md` (proposal, 6 KB): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.
 
@@ -146,6 +146,8 @@
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 6 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
 
 - `knowledge/world/creatures/sheerie.md` (proposal, 11 KB): Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art.
+
+- `knowledge/world/creatures/wards.md` (spec, 7 KB): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
 
 ## World: folklore
 

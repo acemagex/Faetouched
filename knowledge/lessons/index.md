@@ -27,7 +27,7 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 
 ## Always-Loaded Core Lessons
 
-**Together at most 28 KB** (28,672 bytes; the author's call, 2026-12-30). When they near it, move the lessons that only concern some tasks to a page that loads when needed, word for word, and leave a signpost. None is deleted for room.
+**Together at most 28 KB** (28,672 bytes; the author's call, 2026-12-30). `tools/check-knowledge-v2.js` fails above it. When they near it, move the lessons that only concern some tasks to a page that loads when needed, word for word, and leave a signpost. None is deleted for room.
 
 | File | Scope |
 |---|---|

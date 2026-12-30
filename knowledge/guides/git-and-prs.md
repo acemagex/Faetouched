@@ -76,6 +76,7 @@ A pull request that changes behaviour also updates a page that describes it. `to
 
 - **A mod** (`suite/<mod>/`, `fixes/`): a page in that mod's own `docs/`. Each changed mod needs one.
 - **Anything else:** one of the pages whose `covers:` list matches a changed file. A file that no page covers needs nothing, so a page's `covers:` list decides whether it is kept up.
+- **A raised version:** a pull request that changes `mod_version` in a mod's `gradle.properties` names that version on a page in the mod's `docs/` that it changes ("since 0.31.0", beside what is new).
 - **Never counted:** lesson files, patterns as wide as `tools/**`, and a page where only the `updated:` date changed. **Never asked about:** tests, generated files, art, and edits to white space or comments only.
 - **No page needs it?** Put this line in the pull request's description; editing it runs the check again: `Docs: none needed, because <reason>`
 
@@ -120,7 +121,7 @@ node tools/merge-train.js 93 95 94             # merge them, in this order
 
 ## Safety, Hygiene & Worktree Gotchas
 
-- **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically, and GitHub applies the same rules in `tools/check-repo-hygiene.js`: change both together (`node tools/test-secret-scan-parity.js` compares them). Never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
+- **Never commit secrets or machine paths:** Credential files (`minecraft/kubejs/config/web_server.json`, `minecraft/config/resourceful-config-web.json`, `.claude/settings.local.json`, `.env*`) must never be read into prompts or committed. `.githooks/pre-commit` runs `tools/secret-scan.ps1` automatically, and GitHub applies the same rules in `tools/check-repo-hygiene.js`: change both together (`node tools/test-secret-scan-parity.js` compares them). It also stops a harmless `token = ...` in a script: give the variable another name rather than an entry in `.secret-scan-ignore`. Never bypass hooks (`--no-verify`, `commit -n`). Inspect any new file over `10 MB` manually before committing.
 - **Never link to git-ignored files in markdown:** Reference git-ignored files (logs, local visualizer data, `reference/source/`) in inline backticks, never markdown links, or CI link checks fail.
 - **Files the game rewrites on launch:** Do not stage runtime-dirtied configs unless intentionally modified (`iris.properties`, `jade/*.json`, `fabric/indigo-renderer.properties`, `zfastnoise.mixin.properties`, `sound_physics_remastered/`, `spark/activity.json`, `world_preview/`, `biomeswevegone/world_generation.json`, `.claude/routing-log.md`).
 - **Never stash.** Every checkout and every session shares one stash list, so `git stash`, `pop` and `--autostash` can take or hide another session's work. Commit on your own branch instead. Never `git checkout --` a file that another session edited.

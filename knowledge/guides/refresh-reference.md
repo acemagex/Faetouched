@@ -35,6 +35,7 @@ Rewrites `reference/modlist.csv` (name, mod IDs, version, enabled, loader `neofo
 - **Commit Prism `.pw.toml` indexes in the same change:** Check `git status --short minecraft/mods/.index/`. `tools/testpack.js` reads `.pw.toml` files from git and refuses releases missing index metadata for enabled third-party jars.
 - **Verify `neoforge.mods.toml` dependencies directly:** Modrinth pages occasionally omit hard dependencies (e.g., LDLib2) or list already-bundled jars (`META-INF/jarjar/`). Check `node tools/jar.js read <jar> META-INF/neoforge.mods.toml` for every `type = "required"` entry before launching.
 - **Prism toggles:** Disabling a mod in Prism renames it to `.jar.disabled` without touching tracked files — re-run `tools\modlist.ps1` before trusting `enabled` flags.
+- **Say why a mod is off:** one line in `reference/mods-off.json` with the day and the reason, taken out again when the mod comes back. `node tools/check-mods.js` fails without it, and the [catalog of mods](../generated/mod-catalog.md) shows it. Don't guess: ask whoever switched it off.
 - **Search every page for the mod's name,** not only its own, whenever one is added, removed, switched on or off: `node tools/where-said.js <name>`. Other pages go on calling it "disabled" or build on it.
 - **After an update, a mod's note was still read in the old jar.** Read again what the note claims, or leave its "read in `<version>`" line as it stands. Never put the new version there unread.
 

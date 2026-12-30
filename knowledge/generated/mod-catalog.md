@@ -135,7 +135,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.5 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.1.0 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.36.0 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.37.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -278,7 +278,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Strut Your Stuff (Struts) | `struts` | 1.3.1 | modrinth |
 | [Supplementaries](../technical/mods/content-and-qol/supplementaries.md) | `supplementaries` | 1.21.1-4.1.8 | modrinth |
 | Supplementaries Squared | `suppsquared` | 1.21-1.2.18 | modrinth |
-| [Tendon](../../suite/tendon/docs/index.md) | `tendon` | 0.3.1 | manual |
+| [Tendon](../../suite/tendon/docs/index.md) | `tendon` | 0.3.2 | manual |
 | [TerraBlender](../technical/mods/worldgen/terrablender.md) | `terrablender` | 4.1.0.8 | modrinth |
 | [Terralith](../technical/mods/worldgen/terralith.md) | `terralith` | 2.6.2 | modrinth |
 | Terralith: No Structures | `terralith_no_structures` | 1.1 | modrinth |
@@ -307,16 +307,18 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 
 ## Disabled mods
 
-| Mod | ID(s) | Version | Source |
-|---|---|---|---|
-| AlexsMobsNeo | `alexsmobs` | 1.22.10 | modrinth |
-| Artifacts | `artifacts` | 13.2.5 | modrinth |
-| C2ME OpenCL Acceleration Module |  |  | modrinth |
-| Creeper Overhaul | `creeperoverhaul` | 4.0.6 | modrinth |
-| Critters and Companions | `crittersandcompanions` | 2.7.1 | modrinth |
-| Distant Horizons | `distanthorizons` | 3.5.0 | modrinth |
-| Dynamic FPS | `dynamic_fps` | 3.11.4 | modrinth |
-| Keeper Wisps | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth |
-| Longwings | `longwings` | 0.9.5 | modrinth |
-| Modest Magic | `modestmagic` | 1.4.2 | modrinth |
-| Zombie Awareness | `zombieawareness` | 1.21.0-1.13.2 | modrinth |
+The reasons stand in `reference/mods-off.json`; `tools/check-mods.js` asks for one.
+
+| Mod | ID(s) | Version | Source | Why it is off |
+|---|---|---|---|---|
+| AlexsMobsNeo | `alexsmobs` | 1.22.10 | modrinth | The pack makes its own creatures and their behaviour (since 2026-12-17) |
+| Artifacts | `artifacts` | 13.2.5 | modrinth | Our own systems do it: gear comes from our own tools and armour (since 2026-12-17) |
+| C2ME OpenCL Acceleration Module |  |  | modrinth | It hangs a world beside Structure Generation Improver, and its caves differ from the processor's (since 2026-12-18) |
+| Creeper Overhaul | `creeperoverhaul` | 4.0.6 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
+| Critters and Companions | `crittersandcompanions` | 2.7.1 | modrinth | The pack makes its own creatures and their behaviour (since 2026-12-17) |
+| Distant Horizons | `distanthorizons` | 3.5.0 | modrinth | Tried for a day: flying is smoother without it (since 2026-12-26) |
+| Dynamic FPS | `dynamic_fps` | 3.11.4 | modrinth | A hitch on returning to the window (since 2026-12-23) |
+| Keeper Wisps | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
+| Longwings | `longwings` | 0.9.5 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
+| Modest Magic | `modestmagic` | 1.4.2 | modrinth | Our own systems do it: magic comes from Cantrip (since 2026-12-17) |
+| Zombie Awareness | `zombieawareness` | 1.21.0-1.13.2 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
