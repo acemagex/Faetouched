@@ -7,7 +7,7 @@ A multi-project Gradle build (NeoForge `21.1.268`, Minecraft `1.21.1`, Gradle `9
 | Mod | ID | Version | Depends On | Canonical Docs | Summary |
 |---|---|---|---|---|---|
 | [Heddle](heddle/README.md) | `heddle` | `0.31.0` | NeoForge (opt: KubeJS, Curios, Photon, GeckoLib) | [heddle/docs/](heddle/docs/index.md) | Shared library: rule registries, mergers, `MadeEvent`, sync, medium, world actions, activities, claims, scenes, carving, outlines, layered effects, spell files played in Photon |
-| [Qualia](qualia/README.md) | `qualia` | `0.11.2` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
+| [Qualia](qualia/README.md) | `qualia` | `0.11.3` | Heddle (opt: KubeJS, Jade, EMI) | [qualia/docs/](qualia/docs/index.md) | Data-driven named values on items, fluids, gases, and entities; carry rules, recipes, effects, client looks, unified display |
 | [Knack](knack/README.md) | `knack` | `0.4.4` | Heddle (opt: KubeJS) | [knack/docs/](knack/docs/index.md) | Data-driven tool abilities (`knack:ramp`, `knack:burst`) with unused-right-click activation and player-bound runs/cooldowns |
 | [Stint](stint/README.md) | `stint` | `0.24.0` | Heddle (opt: KubeJS) | [stint/docs/](stint/docs/index.md) | Shared library for physical world stints: records, sync, world clock, tiered ore veins, carving, tracing, pattern editor, live sessions |
 | [Cantrip](cantrip/README.md) | `cantrip` | `0.18.0` | Heddle, LDLib2, Photon (opt: Jade, EMI, Instinct) | [cantrip/docs/](cantrip/docs/index.md) | Carved four-faced staff magic engine, enemy Kind/Type/Species resistances & break meters, held spells, LDLib2 workstation/codex |
@@ -46,23 +46,25 @@ node tools/suite-rows.js <mod> [--with <mod>] [--list <file>]     # All of one m
 node tools/suite.js staves [--data <dir>]                         # Run Cantrip's random-loadout balance audit
 node tools/suite.js install           # Install stamped jars to main minecraft/mods/ and refresh modlist/mod-meta
 node tools/suite.js remove            # Recycle suite jars from main minecraft/mods/
-node tools/suite.js status            # Compare built jar stamps against current source stamp & installed jars
+node tools/suite.js status            # Compare built jar stamps against the current source; of the installed jars it lists only the file names
 node tools/suite-schemas.js           # Audit every JSON Schema, pack files, doc JSON examples, and negative fixtures
 node tools/suite-typings.js           # Verify KubeJS .d.ts typings against Java classes and tsc compilation
 ```
+
+*Is the installed jar the new one?* A rebuild keeps the jar's name, so compare the file itself with the built one.
 
 *Note on JUnit tests:* Tests run in `build/test-run` without bootstrapping Minecraft registries. Avoid touching `BuiltInRegistries` or rich hover-event JSON codecs in plain tests (use injected registry callbacks and translation keys).
 
 ## The Eight Automated Build Rules (`tools/suite.js check`)
 
-`check` inspects compiled jar constant pools and resources so reflection strings and descriptors cannot hide:
+`check` inspects compiled jar constant pools and resources so reflection strings and descriptors cannot hide. When a rule has to change, change `suite.js` and say why; never work around a failing check.
 
 1. **Public API surface:** Every class sits under `dev/acemagex/<mod>/`, `dev/acemagex/<mod>/api/package-info.class` exists, and `api` never references internal classes.
-2. **Strict inter-mod isolation:** Standalone mods (`standalone: true`, e.g. Tendon) depend on zero suite mods. Other mods may depend only on `SUITE_LIBRARIES` (`heddle`, plus `stint` and `helve` where declared in `SUITE_MODS`; Heddle, Qualia and Knack never on `stint`, nor they or Stint on `helve`) and may reference **only** those libraries' `api` packages (`api.client` from client packages only). The one exception is `SUITE_OPTIONAL` (`qualia`, `instinct`): a mod that lists one under `optional` in `SUITE_MODS` may name its `api` from classes under its own `compat/<that mod>/`, declares it `optional` in `neoforge.mods.toml`, and runs without it. It goes one way: no two mods list each other. Version ranges must be satisfied by the workspace's versions.
+2. **Strict inter-mod isolation:** Standalone mods (`standalone: true`, e.g. Tendon) depend on zero suite mods. Other mods may depend only on `SUITE_LIBRARIES` (`heddle`, plus `stint` and `helve` where declared in `SUITE_MODS`; Heddle, Qualia and Knack never on `stint`, nor they or Stint on `helve`) and may reference **only** those libraries' `api` packages (`api.client` from client packages only). The one exception is `SUITE_OPTIONAL` (`qualia`, `instinct`): a mod that lists one under `optional` in `SUITE_MODS` may name its `api` from classes under its own `compat/<that mod>/`, declares it `optional` in `neoforge.mods.toml`, and runs without it. It goes one way: no two mods list each other. The check only shows that the workspace's version lies in a dependency's range: raise the low end by hand when a mod starts using a newer call. Version ranges must be satisfied by the workspace's versions.
 3. **Zero pack namespace coupling:** No class, path, or resource may contain `faetouched:` or `faetouched_fixes`, and individual mod docs under `suite/<mod>/**` must stay pack-agnostic.
 4. **Server safety & declared dependencies:** Common code never references client-only classes (Minecraft/NeoForge client, `api.client`, or the mod's own `client/` packages except `@Mod` entry dist-checks). Optional mod code stays strictly inside `compat/<opt>/` (reached via optional mod entrypoints or `META-INF/<mod>/{hooks,common-hooks}.properties`). Mixins stay strictly client-only, but for one mod that patches another on the server: Cotter, by [rules of its own](cotter/docs/grades.md#the-patches).
 5. **Verified mixin targets:** `@Mixin` classes, method selectors, and `@At` targets are verified against NeoForge's patched game classes (`tools/mixin-targets.js`), and Cotter's against Create's own jar (`tools/suite-patches.js`).
-6. **Complete translation keys:** Every full literal `<mod>.<key>...` referenced in bytecode exists in `assets/<mod>/lang/en_us.json`.
+6. **Complete translation keys:** Every full literal `<mod>.<key>...` referenced in bytecode exists in `assets/<mod>/lang/en_us.json`. It can't see keys built at run time from a prefix: keep those in the language file by hand. `Component.translatable` takes only components, strings, numbers and booleans: development runs refuse anything else, and a released game breaks only when the text is sent or saved.
 7. **Embedded schemas & typings:** Every jar ships byte-identical copies of `suite/<mod>/schemas/**/*.schema.json` under `META-INF/<mod>/schemas/` and `typings/<mod>.d.ts` under `META-INF/<mod>/typings/`.
 8. **World rows:** Every world-acted data key (`schemas/kinds.json` `"world"`) and non-data behaviour (`testing/behaviours.json`) has a server row that watches it. `testing/world-faults.json` names the mod's rows file (`"commands"`), which GitHub's rows job runs, and its planted faults: a list that may be empty, since [only rows that guard items or saves need one](../knowledge/guides/testing/how-much-is-tested.md). `suite.js check` says what is missing only after a queued build; `worldProblems` (`tools/suite-world.js`) and `tableProblems` (`tools/suite.js`) say it at once, and each fault's and mutant's `from` text must stand once in its file.
 
