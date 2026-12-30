@@ -49,9 +49,11 @@ TEST_WORLD_TESTS['TX2'] = {
     }
     function laid(x) { return lay(cloth(x), linen('fine', 'fine')) }
     function stage(be, slot) { return be.work(slot).isPresent() ? String(be.work(slot).get().stage()) : 'free' }
-    // So many ticks with the gas over it, or without; what the lowest layer stands at then.
+    // So many ticks with the gas over it, or without; what the lowest layer stands at then. A station reads its
+    // surroundings once a tick, and has done so as the cloth was laid: one tick more, and it sees the cloud.
     function pass(be, x, ticks, gas) {
       t.setblock(X + x, Y + 1, Z + 2, gas ? 'faetouched:glimmermist_cloud' : 'minecraft:air')
+      be.older(1)
       be.look()
       be.older(ticks)
       be.look()
