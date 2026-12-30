@@ -419,7 +419,7 @@ job('a folder that a program stands in is not renamed, and the next start finish
   const before = listing(p.from);
   const icons = (d) => path.join(d, 'icons');
   let holder = await sleeper({ cwd: icons(p.from) }); // its command line does not name the folder
-  await refused(p, /can't be renamed .*Nothing is changed/, '--go');
+  await refused(p, /can't be renamed .*Nothing is changed.*Windows Explorer/, '--go');
   assert.ok(fs.statSync(p.pack).isDirectory() && !fs.existsSync(p.old));
   await holder.stop();
   await ok(p, '--go');

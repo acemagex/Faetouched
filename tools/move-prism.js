@@ -162,6 +162,9 @@ function described(list) {
   }).join('');
 }
 
+/** Windows Explorer keeps folders of its Quick access open without any window, and its command line does not name them. */
+const EXPLORER = 'It may be Windows Explorer, even without a window: "taskkill /f /im explorer.exe" before this and "start explorer.exe" after it (the taskbar is gone meanwhile)';
+
 const inTheWay = (c) => { const b = blockers(processes(), c.from, c.prisms); return b.length ? `close these first (what a build started ends by itself):${described(b)}` : ''; };
 
 /** Counts by reading the folders alone, so that robocopy's own count has something to be held against. */
@@ -542,7 +545,7 @@ async function go(c) {
     record('renaming');
     try { fs.renameSync(from, old); } catch (e) {
       record('copying');
-      throw new Stop(`${from} can't be renamed (${e.code}): some program or window still has it open. Nothing is changed there; close it and start this again`);
+      throw new Stop(`${from} can't be renamed (${e.code}): some program still has it open. Nothing is changed there; close it and start this again. ${EXPLORER}`);
     }
     done('renaming');
     at = 'renaming';
@@ -575,7 +578,7 @@ async function go(c) {
   problems.push(...strays(to, from));
   record('done', { problems });
   for (const p of problems) say(`   LOOK AT ${p}`);
-  say(problems.length ? `Moved, but ${problems.length} things need a look (above and in ${c.logFile}).` : `Moved. Sign out and in again, so that every program sees the new place. ${old} is untouched.`);
+  say(problems.length ? `Moved, but ${problems.length} things need a look (above and in ${c.logFile}).` : `Moved. Programs started from now on see the new place, and the link leads the ones that were open meanwhile to it, this window included. ${old} is untouched.`);
   return problems.length ? 1 : 0;
 }
 
@@ -601,7 +604,7 @@ function undo(c) {
   if (lstat(old)) {
     try { fs.renameSync(old, from); } catch (e) {
       if (link) { fs.symlinkSync(to, from, 'junction'); writeRecord(c.record, r); }
-      throw new Stop(`${old} can't be renamed (${e.code}): some program or window has it open. ${link ? 'The link is back, so everything works as before; ' : ''}close it and start this again`);
+      throw new Stop(`${old} can't be renamed (${e.code}): some program has it open. ${link ? 'The link is back, so everything works as before; ' : ''}close it and start this again. ${EXPLORER}`);
     }
   }
   say(`${from} is the old folder again`);
