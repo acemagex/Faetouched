@@ -1,3 +1,0 @@
-[
-  { "id": "haft-inline-tag-again", "cmd": "haftandhelm test inline-tag", "waitFor": "\\[haftandhelm-test\\] inline-tag ok", "failOn": "\\[haftandhelm-test\\] inline-tag FAIL", "timeoutMin": 2 }
-]

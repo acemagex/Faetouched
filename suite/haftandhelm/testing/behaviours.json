@@ -327,7 +327,7 @@
     },
     {
       "name": "inline-tag",
-      "says": "A tag named in a file's own predicate is known at a server's first start.",
+      "says": "A tag named in a file's own predicate is known as a server starts.",
       "file": "haftandhelm/src/main/java/dev/acemagex/haftandhelm/HaftAndHelm.java"
     }
   ]

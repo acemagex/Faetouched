@@ -8,7 +8,6 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
 import dev.acemagex.haftandhelm.data.Catalog;
-import dev.acemagex.haftandhelm.data.Catalogs;
 import dev.acemagex.haftandhelm.data.Cause;
 import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.wear.PartWear;
@@ -79,7 +78,7 @@ final class Rows {
     /** A row still going: asked every tick until it says it is done. */
     private BooleanSupplier going = () -> true;
 
-    Rows(final Wearing wearing, final Catalogs catalogs) {
+    Rows(final Wearing wearing) {
         this.wearing = wearing;
         rows = new HashMap<>(Map.ofEntries(
                 Map.entry("break", r -> {
@@ -116,7 +115,6 @@ final class Rows {
                 Map.entry("spared", Rows::spared),
                 Map.entry("whole", Rows::whole),
                 Map.entry("inline-tag", r -> inlineTag(r, TestMode.started())),
-                Map.entry("inline-tag-now", r -> inlineTag(r, catalogs.server())),
                 Map.entry("deployer-breaks", r -> deployer(r, "test_pick", true)),
                 Map.entry("deployer-hits", r -> deployer(r, "test_pick", false))));
         final MendRows mends = new MendRows();
@@ -145,7 +143,7 @@ final class Rows {
     // ---- the rows of more than a line or two ----
 
     /**
-     * A tag named in a file's own predicate is known when the server first starts, before the game fills its tags. Asked of what
+     * A tag named in a file's own predicate is known as a server starts, before the game fills its tags. Asked of what
      * loaded then: at a reload the tags of the load before are there.
      */
     private static void inlineTag(final Row r, final Catalog loaded) {

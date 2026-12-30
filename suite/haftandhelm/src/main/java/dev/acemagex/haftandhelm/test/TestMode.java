@@ -76,7 +76,7 @@ public final class TestMode {
             }
         });
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(
-                Commands.literal("haftandhelm").then(Commands.literal("test").requires(s -> s.hasPermission(2)).then(new Rows(wearing, catalogs).node()))));
+                Commands.literal("haftandhelm").then(Commands.literal("test").requires(s -> s.hasPermission(2)).then(new Rows(wearing).node()))));
         LogUtils.getLogger().warn("Haft and Helm: -Dhaftandhelm.test=true: the test tools and /haftandhelm test are added");
     }
 }

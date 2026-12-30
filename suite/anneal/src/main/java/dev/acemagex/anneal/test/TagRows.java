@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
- * A tag named in a file's own predicate is known when the server first starts, before the game fills its tags ({@code inline-tag}).
+ * A tag named in a file's own predicate is known as a server starts, before the game fills its tags ({@code inline-tag}).
  * Asked of what loaded then: at a reload the tags of the load before are there. The work file and its tag, which no other file names,
  * are in the folder {@code anneal_test/} of the jar, server data under the test switch alone.
  */

@@ -532,7 +532,7 @@
     },
     {
       "name": "inline-tag",
-      "says": "a tag named in a file's own predicate is known at a server's first start",
+      "says": "a tag named in a file's own predicate is known as a server starts",
       "file": "stint/src/main/java/dev/acemagex/stint/Stint.java"
     }
   ]
