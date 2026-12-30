@@ -92,7 +92,7 @@ public final class VesselRows {
     private static final String SHUNS_FLUID = """
             { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "fluid": { "fluid": "minecraft:water", "amount": 1000 } },
               "stages": [{ "name": "on", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "fluid": { "fluid": "minecraft:lava", "amount": 1000 } } } }] }""";
-    /** A brick that gives off water as if it were a gas, and is spoilt if that stays; nothing takes it out. Between two looks, 100 ticks, 500 more gather. */
+    /** A brick that gives off water as if it were a gas, and is spoilt if that stays; nothing takes it out. Between two looks, 100 ticks, 500 more gather; it says that it cannot get out from 1500. */
     private static final ResourceLocation AIRS = ResourceLocation.fromNamespaceAndPath("handandhearth", "row_airs");
     private static final String AIRS_FILE = """
             { "format": 1, "at": ["handandhearth:trial_vessel"], "takes": { "items": [{ "item": "minecraft:brick" }], "fluid": { "fluid": "minecraft:water", "amount": 1000, "once": true }, "most": 4 },
@@ -717,10 +717,10 @@ public final class VesselRows {
                 s.check(here.outlet().equals(Optional.of(s.at.above(3))), "under two blocks of water its gas leaves at " + here.outlet());
                 s.level.setBlock(s.at.above(2), Blocks.AIR.defaultBlockState(), 3);
                 s.level.setBlock(s.at.above(), Blocks.STONE.defaultBlockState(), 3);
-                pass(here, 160);
+                pass(here, 250);
                 s.later(110, () -> {
                     here.look();
-                    s.check(gas(here) >= 800 && here.work(0).orElseThrow().stage().equals("on"), "under a stone it stands at " + here.work(0));
+                    s.check(gas(here) > 1500 && here.work(0).orElseThrow().stage().equals("on"), "under a stone it stands at " + here.work(0));
                     s.check(key(here.telling(0).get(1)).equals("handandhearth.telling.stuck"), "under a stone it says " + here.telling(0));
                     s.level.setBlock(s.at.above(), Blocks.AIR.defaultBlockState(), 3);
                     s.until(110, () -> gas(here) == 0, "its gas to get out from under the stone", () -> {
