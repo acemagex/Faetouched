@@ -1,0 +1,79 @@
+---
+title: "Instinct: The Land of a Guardian"
+summary: "A creature made a guardian locks its area: what nobody may do there while it lives, what stays open, how players are told, and how the land is freed."
+kind: reference
+status: active
+updated: 2026-12-30
+covers:
+  - suite/instinct/src/main/java/dev/acemagex/instinct/world/Lock.java
+  - suite/instinct/src/main/java/dev/acemagex/instinct/world/Guarded.java
+  - suite/instinct/src/main/java/dev/acemagex/instinct/world/Guardians.java
+depends_on:
+  - suite/instinct/docs/area.md
+relates_to:
+  - suite/instinct/docs/not-built.md
+  - knowledge/world/creatures/guardians.md
+---
+
+# The Land of a Guardian
+
+While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and what the author decided about it, is on [the guardians' page](../../../knowledge/world/creatures/guardians.md). **A creature is a guardian only by command:** none becomes one by itself.
+
+| Command, for operators | |
+|---|---|
+| `/instinct guard set <creature>` | makes it the guardian of its area, round its home. Refused if its file gives it no area, or if that would touch the land of another |
+| `/instinct guard free` | frees the land in which it is given, for good. The creature lives on as before |
+| `/instinct guard free all` | the same for all of this world |
+| `/instinct guard list` | every guardian of this world, and where |
+
+## What is refused
+
+| Change | How |
+|---|---|
+| Breaking and placing by a player, a stand-in player of another mod too | [Heddle's touch guard](../../heddle/docs/actions-and-guards.md) `instinct:guardian`. The suite's own mods ask it before they do anything |
+| Explosions, wherever they go off; lava and water that would make stone | the same: a block in the area is spared |
+| A block used by hand: a lever, a furnace, a machine | the click. All but the tag `instinct:guardian/open` |
+| An item used on a block: flint and steel, bone meal, a hoe, an axe on a log | the click, before the item does anything, so it loses nothing. Tools are refused as they would change a block |
+| Buckets, and whatever else holds a liquid | the click, by what the player looks at: a block of the area, or one beside it |
+| Pistons, outside too | if one stands in the area, or a block that it moves comes from there, goes there or breaks there |
+| Hits on the guardian | by where the one who hits stands, or where a blast without anybody goes off. `/kill` and the void still work |
+
+- **It holds for everybody,** in creative too. An operator frees the land first.
+- **The guardian itself, and all that is no player,** may change its land: a tree that it fells, sand that falls, crops that grow.
+- **Not stopped,** by the author's word for now: water and lava that flow in, fire, dispensers, Create's drills. Nor are boats, poison that was put on it from outside, or things that are no blocks, such as paintings.
+- **One block about the edge:** an item used on the block beside the area is refused too, since it may act on the next one.
+
+## What stays open
+
+Two block tags. A pack adds its own, as this one does for its graves in [`gives.json`](../../../minecraft/kubejs/data/instinct/tags/block/guardian/gives.json):
+
+| Tag | What it lets through |
+|---|---|
+| `instinct:guardian/open` | may be used by hand: doors, trapdoors, fence gates, chests (`#c:chests`), barrels, and all of the next |
+| `instinct:guardian/gives` | may be broken too: graves. Empty in the mod |
+
+## How players are told
+
+All of it is a placeholder: sound, spark and words.
+
+- **Going in:** words in the middle of the screen, and the rule above the hotbar. **Leaving:** words above the hotbar, once they are two blocks outside, so that no walk along the edge tells them again and again. Up and down count too: whoever digs out under its floor has left.
+- **A refusal:** a short sound, a spark at the place, and words above the hotbar, for that player alone, and at most four sounds in a second. One who digs at a block that takes long is told after a third of a second, not when it would break.
+- **The end:** whoever is in the land as its guardian dies reads that it is free.
+
+## The record
+
+What is guarded is saved with the world, in `data/instinct_guardians.dat` of its dimension, not with the creature: which one, of what kind, its home, the numbers of its area as they were then, and [its surface](area.md#the-surface). The creature takes its area from there, so the two can't differ. A later change of its file changes nothing for one that is a guardian already.
+
+- **The lock holds while its chunks are away,** and after a restart. The creature takes its land up again as it comes back.
+- **It ends** as the creature dies, or is taken out of the world by a command or a script. It never goes through a portal, and the game never lets it go for being far off.
+- **What can't be read** from the file is named in the log, stays in the file, and locks nothing.
+
+## Cost
+
+- **A block that is asked for** costs one look into a map by its chunk. Only in a chunk that some area reaches is the shape asked.
+- **Each player** is looked for every five ticks, by the same map.
+- **A piston** near an area has its blocks counted once more.
+
+## Tests
+
+On a server: `guard-hands` (all that hands do, inside and outside), `guard-blast` (an explosion over the edge, a piston outside), `guard-hit`, `guard-free` (in and out, two that would touch, its death) and `guard-saved` (its file, and coming back with its chunk). What a player sees and hears was not looked at in a game yet.

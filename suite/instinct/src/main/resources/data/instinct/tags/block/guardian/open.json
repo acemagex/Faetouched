@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:doors",
+    "#minecraft:trapdoors",
+    "#minecraft:fence_gates",
+    "#c:chests",
+    "#c:barrels",
+    "#instinct:guardian/gives"
+  ]
+}
