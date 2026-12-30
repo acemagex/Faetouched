@@ -461,6 +461,26 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/way/AirSearch.java"
     },
     {
+      "name": "spot",
+      "says": "a creature finds ground where a rule holds, no nearer and no farther than asked and inside its area, and has none once the rule no longer holds there",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Spots.java"
+    },
+    {
+      "name": "find",
+      "says": "a creature finds a chest that nobody has opened and that lies near the surface, or a building of a tag, and forgets a chest once it is opened",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Spots.java"
+    },
+    {
+      "name": "glow",
+      "says": "how bright a state has it glow is told to all who see it, and nothing is once that state is over",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Aspects.java"
+    },
+    {
+      "name": "leads",
+      "says": "one that flies goes before somebody to a place, never further ahead of them than asked, and waits while they stand",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Soars.java"
+    },
+    {
       "name": "way-moves",
       "says": "where its own way has a leap or a climb next, whoever plays its moves is asked for that one, and it goes on by the same way after it",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"

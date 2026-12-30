@@ -102,6 +102,17 @@ final class Aspects {
             }
         });
         KNOWN.put("untouchable", new Quiet()); // asked as a blow falls: Minds.onHurt
+        KNOWN.put("glow", new Aspect() {
+            @Override
+            public void hold(final Life life, final Object value) {
+                life.glows((int) Math.round(Math.clamp(life.number(value, 0), 0.0, 15.0)));
+            }
+
+            @Override
+            public void drop(final Life life) {
+                life.glows(0);
+            }
+        });
         KNOWN.put("heals", new Quiet() {
             @Override
             public void tick(final Life life, final Object value) {
