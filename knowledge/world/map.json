@@ -1333,7 +1333,7 @@
       "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode, and EMI.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2011,7 +2011,7 @@
       "summary": "Building and publishing self-updating packwiz releases (with bundled suite and Fixes jars) for playtesters, local testing, and sync troubleshooting.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/testpack.js",
