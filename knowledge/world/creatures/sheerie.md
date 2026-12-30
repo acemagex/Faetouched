@@ -22,7 +22,7 @@ relates_to:
 
 # The Sheerie
 
-> **Status: decided by the author on 2026-12-30, and built but for the jar.** It is in the pack with placeholder looks, and never appears by itself: `/sheerie spawn`. Every number, look and sound here is a placeholder.
+> **Status: decided by the author on 2026-12-30, and built but for the jar.** It is in the pack with placeholder looks, and doesn't appear by itself yet: `/sheerie spawn`. Every number, look and sound here is a placeholder.
 
 The second creature with an [Instinct](../../../suite/instinct/docs/index.md) tree. [Instinct's design](../../archive/proposals/state-tree.md) chose a wisp for this, because it is so unlike the Leshy, and [drew its tree](../../../prototypes/state-tree/wisp.tree.json). The author's cast has that creature under another name ([their notes](../../../reference/research/2026-12-14-author-cast-and-places.md)):
 
@@ -57,6 +57,14 @@ By a menu, on 2026-12-30:
 | **Its bog** | open to build in. It only never leaves it |
 | **Light** | it lights the ground softly, and goes dark with itself |
 
+And on the same day, once they had seen the first pictures, in their own words:
+
+| | Decision |
+|---|---|
+| **Where they appear** | "Anywhere in the bog. One leading will have an audio cue. There will always be one near a given leading destination." |
+| **[Wards](wards.md)** | "Wards don't keep away Sheeries, as non-hostile mobs definitely don't need to be warded." |
+| **The look** | "The Sheeries are fine, but I was hoping for an actual particle effect for the soft orb that would be the outer shell of their body, so they look more like a wisp and less like a flying cube." |
+
 ## Why This One
 
 | | **Sheerie** (pick) | **Spriggan** | **Sluagh** |
@@ -89,7 +97,7 @@ By a menu, on 2026-12-30:
 | `assets/faetouched/dynamiclights/entity/sheerie.json` | its light on the ground |
 | `server_scripts/faetouched_sheerie.js` | `/sheerie spawn`, `kind`, `sly`, `auto`, `info`, `remove`, for operators |
 
-**Still to be built:** the jar.
+**Still to be built:** the orb, the appearing with its sound, and the jar.
 
 **Left out:** `give`, since it leaves nothing. A floating guardian, since its bog is open; [what stands in the way of one](../../../suite/instinct/docs/not-built.md#the-way-and-the-area) is on Instinct's list.
 
@@ -114,29 +122,16 @@ Told, not asked. Any of them can be overruled:
 - **Kindness belongs to the creature,** not to a player: help from one traveller serves the next.
 - **A few in one bog, each for itself.** No group.
 - **Nobody in creative is led,** as with every creature on Instinct: test it in survival.
-- **It never appears by itself** until the author says so: only by `/sheerie` or a test.
 
-## Open for the Author
+## How the Answers Are Read
 
-**Does it heed [wards](wards.md)?** Each of the pack's own creatures says so for itself. **Proposed: yes.**
+Our reading, not the author's words:
 
-- **It guards nothing.** A guardian doesn't heed them, since a ward would switch off what it is there for. A Sheerie that stays away from one village leaves the rest of the bog as it was.
-- **It already keeps away from people's light,** so a ward says the same thing on purpose.
-- **Nobody loses it by chance:** a ward keeps away only what its tokens name, and no token names the Sheerie. Which one should, if any, is a second choice, and can wait.
-- **Against it:** it harms nobody, so there is little to be protected from.
-
-It matters only once Sheeries appear by themselves. Until the author has chosen, its file says nothing of it.
-
-**Where do they appear by themselves, once they do?** One leads only with a find and deep mud 16 to 48 blocks off ([why finds are rare](#risks)). The figures are worked out from how far apart the buildings are laid, at the most; nothing is measured, and the mud isn't counted.
-
-| | What | Can lead |
-|---|---|---|
-| **A** (pick) | A few round each such building, and a few more anywhere in the bog that only drift | those at a building; the others nearly never |
-| **B** | As A, and the bogs get a small ruin of their own with a chest, every 128 to 192 blocks | those at a building, and 20 to 45% of the others |
-| **C** | Only round such buildings | nearly all; the rest of the bog stays dark |
-| **D** | Anywhere in the bog | 4 to 8% |
-
-**A fits what was decided,** that most only drift and shine, and needs nothing built in the world. **B is the better bog,** but the ruin is a building for the author to make; it can follow A at any time. C tells a traveller that a light means a building near by. D makes the leading so rare that most players would never see it.
+- **Drifting ones come anywhere in the bog by night.** Besides those there is always one at each building that is a destination, whenever a player is about there. That is a promise and not a chance, so it gets a test row of its own.
+- **A destination with no deep mud in reach** would break that promise, since a lead needs both ends today. The one that belongs to it leads kindly there.
+- **One sound while it leads,** the same for kind and sly, heard a little further off than the light is noticed.
+- **Wards are never heeded,** by this one or by any creature that isn't hostile. Its file says nothing of them.
+- **The orb is a soft glow of particles** in its colour, with a soft bright point inside in place of the inner cube. It follows the creature, its brightness and its going dark, and is there only near players.
 
 ## Steps
 
@@ -147,14 +142,16 @@ One pull request each, and each useful alone.
 | **1** | Instinct: flying | 14 unit tests on drawn land; server rows `way-flies` and `way-flies-area`; its time in a tick | done, 0.33.0 |
 | **2** | Instinct: `spot`, `find`, `float_ahead`, `glow` | server rows `spot`, `find` and `leads` | done, 0.34.0 |
 | **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | done; needs Instinct 0.34.0 |
-| **4** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | next |
+| **4** | The orb of particles in place of the cubes | Pictures close by, from 15 blocks and with the shader pack; what twenty in sight cost a frame | next |
+| **5** | They appear by themselves, and the sound while leading | A row for the promise: one is always there at a destination | after 4 |
+| **6** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | after 5 |
 
 At the end this page becomes a `spec`, and the author's test list gets one short pass (letters GGG).
 
 ## Risks
 
 - **A bog is open ground, so most ways through the air are straight.** What is hard is a roof of mangrove, where the search may look at many places. It has a limit, and then goes to the nearest place it found.
-- **Few places in a bog have a find near by.** Of the 164 kinds of building in the pack's jars only seven can stand above ground in a bog of the overworld. Five are on its list: the swamp hut, two kinds of ruined portal, Terralith's witch hut and the bog trial. A swamp village and a road sign are not (read on 2026-12-30). Each kind has at most one in 430 to 640 blocks square, and 48 blocks round a random place cover 2 to 4% of that. So a Sheerie put anywhere would nearly always only drift. **When it is to appear by itself, it should be put near such a building;** or the bogs get more small finds of their own.
+- **Few places in a bog have a find near by.** Of the 164 kinds of building in the pack's jars only seven can stand above ground in a bog of the overworld. Five are on its list: the swamp hut, two kinds of ruined portal, Terralith's witch hut and the bog trial. A swamp village and a road sign are not (read on 2026-12-30). Each kind has at most one in 430 to 640 blocks square, and 48 blocks round a random place cover 2 to 4% of that. So a Sheerie put anywhere would nearly always only drift. So those that drift anywhere nearly never lead, and the one at each destination does.
 - **By day it is hidden, not gone.** It can't be hurt then, but a crosshair can still rest on it.
 - **A player may learn the land:** who has opened every chest near by knows that only ruins and mud are left.
 - **Light on the ground** comes from LambDynamicLights, which is in the pack and takes one file for each kind of creature. Its own files give a kind one fixed brightness. It can ask for a flag that every creature has, so the Sheerie carries the one for sprinting while it shines, on the player's computer only.
