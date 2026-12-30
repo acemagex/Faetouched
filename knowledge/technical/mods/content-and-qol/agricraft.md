@@ -32,6 +32,7 @@ Adopted for **cultivation that feeds processing chains**, not for 10/10/10 stat 
 - **Create deployers apply fertilizers and consume them** (`DeployerHandler` fires `CommonHooks.onRightClickBlock`; dispensers only handle bone meal).
 - With `disable_fertilizer_weeds: true` (default), each dose advances one stage regardless of growth chance; `trigger_mutation` forces one cross-stick breeding tick.
 - **Recommended lock pattern:** `growth_chance: 0`, `growth_bonus: 0`, `harvest_stage: 0` (every harvest costs doses per stage), `cloneable: false`, `spread_chance: 0`, add species to `minecraft:bone_meal`'s `neutral_on`/`negative_on`, and gate initial acquisition behind a rare mutation.
+- **It locks growth, not seeds** (read at 4.0.29): a broken plant always drops its seed, a mutation can't be tied to one fertilizer, and random ticks breed too.
 
 ### 4. Plant Modifiers (`"modifiers": [{"id": "agricraft:<name>", "value": "<id>"}]`)
 Only `fungus`, `summon`, and `tree` read `value`:
@@ -39,14 +40,16 @@ Only `fungus`, `summon`, and `tree` read `value`:
 - **`redstone` is broken in bytecode:** Overrides light emission instead of `getRedstonePower` and never emits redstone.
 
 ### 5. Fluid-Logged Crops & Gas Boundary
-- **Liquid crops (`4.0.30+`):** `core.fluidloggable_fluids` in `agricraft.jsonc` accepts custom fluid IDs (e.g., `faetouched:quicksilver` — currently empty). Buckets submerge crop sticks, `fluid_condition` requires them, and Create open-ended pipes can drain them. **Keep the list tiny:** each added fluid adds `816` crop blockstates, requires a restart, and server/client lists must match identically or clients disconnect.
-- **Gases stay out of `fluidloggable_fluids` (author call, 2026-11-27):** Pack [gases](../../../gameplay/gases/index.md) act on crops from beneath the soil via `block_conditions` rather than fluidlogging crop sticks. (External mods can also register custom conditions via `AgriGrowthConditionRegistry.getInstance().add`.)
+- **Liquid crops (`4.0.30+`):** `core.fluidloggable_fluids` in `agricraft.jsonc` accepts custom fluid IDs (e.g., `faetouched:quicksilver` — currently empty). Buckets submerge crop sticks, `fluid_condition` requires them, and Create open-ended pipes can drain them. **Keep the list tiny:** each added fluid adds `816` crop blockstates, requires a restart, and server/client lists must match identically or clients disconnect. **A plant without a matching `fluid_condition` shrinks back in any listed fluid,** and lava kills it, so gas or water in an ordinary crop withers it.
+- **What the player sees:** a `block_conditions` need shows as AgriCraft's riddle in the tooltip; an effect from a script shows nowhere.
+- **No general fluidlogging mod reaches the crop** (both for 1.21.1 were read on 2026-11-17), and they are a risk beside C2ME, ScalableLux and Sodium.
+- **Gases stay out of `fluidloggable_fluids` (author call, 2026-11-27):** Pack [gases](../../../gameplay/gases/index.md) act on crops from beneath the soil via `block_conditions` or a script (chosen, not built, and which of the two is open) rather than fluidlogging crop sticks. (External mods can also register custom conditions via `AgriGrowthConditionRegistry.getInstance().add`.)
 
 ## Config & Integrations
 
 - **`minecraft/config/agricraft.jsonc` (open config decisions):**
   - `override_vanilla_farming: true` (default) converts vanilla seeds into AgriCraft seeds on planting — **open decision** whether to set `false` so plain vanilla farming stays frictionless without forcing AgriCraft mechanics on every player.
-  - `load_default_plants: true` (default) enables 18 metal/gem resource crops outside Faetouched's progression — **open decision** whether to set `false` once pack plants are authored.
+  - `load_default_plants: true` (default) enables 18 metal/gem resource crops outside Faetouched's progression — **open decision.** Suggested: `false` first, then the pack's own plants.
   - `disable_fertilizer_weeds: true`, `allow_fertilizer_mutation: true`, `create_harvester_reverts_growth: true`, `fluidloggable_fluids: []`.
 - **Integrations:** [Create](../core-and-tooling/create.md) (built-in harvester mixin + contraption pass-through), [EMI](../core-and-tooling/emi.md)/JEI (mutation & growth pages), Jade plugin, Farmer's Delight & [Biomes O' Plenty](../worldgen/biomesoplenty.md) bundled crop packs.
 

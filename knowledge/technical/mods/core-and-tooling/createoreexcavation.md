@@ -55,6 +55,8 @@ The removal is `e.remove({ type: ... })` on the mod's three recipe types (`creat
 
 ## Config
 
+NeoForge 21.1 reads server configs from `minecraft/config/` for every world, and a copy in a world's `serverconfig/` folder overrides them. The comment in the common file that says "PER WORLD" is out of date.
+
 - [createoreexcavation-common.toml](../../../../minecraft/config/createoreexcavation-common.toml): shared settings.
 - [createoreexcavation-server.toml](../../../../minecraft/config/createoreexcavation-server.toml): server settings. `maxExtractorsPerVein = 0` (0 means unlimited; range 0-64), so any number of drills may work one vein and a "second drill" modulator would change nothing.
 

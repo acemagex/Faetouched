@@ -3,7 +3,7 @@ title: "Lessons: Worldgen & Biomes"
 summary: "Path-scoped TerraBlender, Lithostitched injector priority, C2ME density function, weirdness slicing, and /locate traps."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - "minecraft/kubejs/data/faetouched/lithostitched/**"
   - "minecraft/kubejs/data/faetouched/neoforge/biome_modifier/**"
@@ -15,6 +15,8 @@ covers:
   - "minecraft/config/regions_unexplored/**"
   - "minecraft/config/lithostitched.json"
   - "minecraft/config/terrablender.toml"
+  - "minecraft/config/terralith.json"
+  - "visualizer/biome-picks.json"
   - "tools/apply-biome-picks.js"
   - "tools/biome-replacements.json"
   - "knowledge/world/worldgen/**"

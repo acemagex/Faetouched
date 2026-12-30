@@ -9,6 +9,7 @@
 //   --moves                 only step 3's ways of moving: flying, jumping, climbing, and growing in the middle of a flight (about four minutes)
 //   --outside               only the far hills (about two minutes)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
+//   --visible               on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // The client needs a turn of the whole computer:
 //   node tools/line.js add --kind whole --what "..." -- node tools/headless-test.js whole --minutes 16 --what "..." -- node prototypes/truly-tiny/run.js
@@ -21,8 +22,10 @@ const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
+const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
+if (argv[0] !== 'build' && hidden.again(argv)) return;
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : path.resolve(argv[i + 1] || env.fail(`--${k} wants a value`)); };
 const work = option('work') || path.join(os.homedir(), 'faetouched-truly-tiny');
 const pack = path.join(env.main, 'minecraft');
@@ -50,7 +53,7 @@ const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-'
   // step 2 has a line in Instinct, and Faetouched Fixes in the others; Pollard's line has a row of its own, and it needs Dynamic Trees
   ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : []),
   // step 3: whatever pushes a player through the air
-  ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-'].map(packJar) : [])];
+  ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;

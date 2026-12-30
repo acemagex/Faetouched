@@ -3,7 +3,7 @@ title: "Knack Data Formats: Knacks & Tool Types"
 summary: "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - suite/knack/schemas/knack.schema.json
   - suite/knack/schemas/tool_type.schema.json
@@ -83,7 +83,7 @@ Which stacks are of this tool type, and its slots. A stack belongs to **one** to
 | Key | Required | Meaning |
 |---|---|---|
 | `format` | yes | `1` |
-| `stacks` | yes | A Heddle condition, tested with the stack as the context's item. **It must answer on a client** (the client decides activation and draws the tooltip), and **it is asked of the stack alone**: never the world, the player, the time or the light, since a condition that reads the world can answer differently on the two sides. `heddle:tool_can` can be relied on from Heddle 0.26.1: before it, NeoForge's own abilities could be missing on a server until some mod had used them |
+| `stacks` | yes | A Heddle condition, tested with the stack as the context's item. **It must answer on a client** (the client decides activation and draws the tooltip), and **it is asked of the stack alone**: never the world, the player, the time or the light, since a condition that reads the world can answer differently on the two sides. **Knack does not refuse one that does:** it loads, and its first answer is kept for that stack until a reload. `heddle:tool_can` can be relied on from Heddle 0.26.1: before it, NeoForge's own abilities could be missing on a server until some mod had used them |
 | `order` | no | A whole number, default 0; lowest first. Two tool types with the same order are logged, naming both |
 | `slots` | yes | At least one slot, in the order the tooltip shows them; **at most one active** |
 | `slots[].id` | yes | 1 to 32 of `a-z`, `0-9`, `_`; unique in the file. A conferred knack is stored under it |

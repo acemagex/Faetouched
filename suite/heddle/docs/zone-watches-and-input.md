@@ -3,7 +3,7 @@ title: "Heddle Services: Zone Watches, Worn Equipment & Unused Right-Click"
 summary: "Non-chunk-loading ZoneWatches with DisturbanceCause, Worn equipment (Curios hook), and UnusedUseEvent fresh-press reporting."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/zone/**
   - suite/heddle/src/main/java/dev/acemagex/heddle/worn/**
@@ -44,10 +44,9 @@ NeoForge.EVENT_BUS.addListener(WornChangeEvent.class, e -> cachedLoadouts.remove
 
 `WornChangeEvent` (a `LivingEvent`, server only, not cancellable) is posted when a worn stack changes: from the game's equipment change for armour (in the entity's tick, also when it joins a level or is cloned; the hands are not worn) and from Curios' own change event. No suite mod names Curios: Heddle reads it through a class loaded only when Curios is present, named in `META-INF/heddle/common-hooks.properties` (`suite/README.md`, rule 4).
 
-
 ## The unused right-click
 
-`UnusedUseEvent` tells the server that a player's fresh right-click found nothing to do: the game ran its own right-click on the player's client, tried the main hand and then the offhand on the thing looked at and on the item itself, and nothing was used and nothing refused. Knack activates a knack on it; Stint will mark a vein on it. Heddle's client notices it at the end of the game's own right-click (a mixin on `Minecraft.startUseItem`), reports it, and the server posts the event after its own checks.
+`UnusedUseEvent` tells the server that a player's fresh right-click found nothing to do: the game ran its own right-click on the player's client, tried the main hand and then the offhand on the thing looked at and on the item itself, and nothing was used and nothing refused. Knack activates a knack on it, and Stint marks a vein on it. Heddle's client notices it at the end of the game's own right-click (a mixin on `Minecraft.startUseItem`), reports it, and the server posts the event after its own checks.
 
 ```java
 NeoForge.EVENT_BUS.addListener((UnusedUseEvent e) -> {
@@ -59,6 +58,7 @@ NeoForge.EVENT_BUS.addListener((UnusedUseEvent e) -> {
 ```
 
 - **A fresh press only.** The use key's own press sets a flag, and the first right-click after it takes it, used or not. A held button's repeats (the game repeats every 4 ticks) are never reported, even after a first click a lever took and the aim swept to stone.
+- **Redstone ore uses up a tool's right-click** (it lights up), so nothing is reported there unless the player sneaks: a knack or a vein mark on it needs sneaking.
 - **What the server checks:** the player is alive, not a spectator, has no menu open, is not using an item, still has the same hotbar slot, is in reach of the block or entity, has sent no more than `input.unused_use_per_second` (default 10) this second, and the sneaking setting. What it cannot check is that the click really found nothing on the client: a modified client can claim one.
 - **Notes from the client.** A mod's client may attach a note to every report through `RegisterHeddleClientEvent.unusedUse(id, handler)`: since 0.9.0 **one `long` per mod** (`OptionalLong`; before, a `CompoundTag` under a size limit, which 0.8.0's `UnusedUseNotes` measured). A long holds a hash the server checks against what it works out itself, or a hash and a small index in its two halves; it cannot hold a message, so there is no limit to keep. `e.note(id)` reads it on the server as an `OptionalLong`. A report carries at most 16 notes (the 17th mod's and later are left out, logged once); a handler that throws sends nothing, logged once. Knack sends a hash of the knack slot it would activate this way.
 - **Not cancellable:** the event is a notice. Mods that share it take turns by listener priority, and the first that acts calls `setHandled()`. **The order, for every suite mod** (Stint's contract, fixed in 0.9.0): a stint's mark listens at `EventPriority.HIGH`, a knack at `NORMAL` (Knack's own), so at a block a stint claims the mark goes first; a mod that is neither picks a priority outside those two and says why on its page.

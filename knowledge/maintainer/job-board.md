@@ -3,7 +3,7 @@ title: The Job Board
 summary: Asynchronous cross-app job queue (tools/board.js, .board/, visualizer /board) letting the author, Claude Code, and Antigravity hand off tasks safely.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - tools/board.js
   - tools/board-lib.js
@@ -64,7 +64,7 @@ One designated Claude session runs `node tools/board.js wait` in the background 
 4. Surface only author-requested completions, author questions, and stuck/paused alerts.
 
 - Only one Claude session listens at a time (a second listener exits `3`; use `--take-over` only if the old listener is gone or on author instruction).
-- If `wait` exits `4` with empty output (rare app process interruption), restart `wait` and check `node tools/board.js` so nothing is missed. After a Claude Desktop restart, check `node tools/board.js` on the first turn before restarting `wait`.
+- If `wait` exits `4` with empty output (rare; probably the app interrupting the process), restart `wait` and check `node tools/board.js` so nothing is missed. After Claude Desktop has restarted nobody listens until that session gets a message. In that first turn read `node tools/board.js` before restarting `wait`: a job marked as at work with no report was taken before the restart.
 
 ## Antigravity Watcher (`node tools/board.js watch`)
 
@@ -96,6 +96,7 @@ Use `node tools/board.js show J-<N>` to verify the exact model and token counts 
 ## Open Questions
 
 - Headless board-spawned Antigravity chats have no Hub browser window (`browser` subagent reports unavailable).
+- Whether a chat the board starts can open Cascadeur itself has not been tried.
 - Whether one automation can launch chats directly in per-issue worktrees instead of routing through `.tasks/board`.
 
 ## Sources

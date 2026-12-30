@@ -26,12 +26,14 @@ Settled by the author (2026-10-24 & 2026-12-20): the fae Merchant is the player'
 1. **Purchasing from the player:** Buys engineered goods and local products the player makes to resell to curious fae across the realm.
 2. **Selling human-world items:** Ferries trinkets, components, and other human-world items across the Veil and offers them for purchase by the player (introducing multi-step chains and the earliest factory blocks).
 
-## Settled NPC & Contract Stack
+## NPC & Contract Stack
+
+**Settled by the author:** the pack's NPCs are Easy NPC text presets (2026-11-21), and contracts are FTB Quests quests (2026-10-24). **Open:** whether the Merchant himself is one of them. A creature of our own takes the part if an Easy NPC feels shoehorned for him.
 
 Earlier v1 proposals ([archived merchant.md](../../archive/wave3-v1-systems/merchant.md), [archived story-delivery.md](../../archive/proposals/story-delivery.md)) predated the NPC/quest mod additions and pitched a KubeJS vanilla-villager prototype and Numismatics Vendors (Numismatics was removed 2026-12-17). The active pack stack is now:
 
 - **Talking NPCs:** **Easy NPC** (`7.22.2` + `easy_npc_bundle`, `easy_npc_config_ui`) paired with **Easy Model Entities** (`2.7.0`) and **EasyNPC × FTB Quests Compat** (`1.0.2`), authored as version-controlled `.npc.snbt` text presets under `minecraft/kubejs/data/faetouched/easy_npc/preset/` ([Custom NPCs Playbook](../../guides/custom-npcs/index.md)). All `easy_npc:*` entities are already spared from spell collateral damage via `minecraft/kubejs/data/cantrip/tags/entity_type/spared.json`.
-  - Capabilities verified from jars & playtest: branching dialogue with conditions (`PLAYER_TAG`, `SCOREBOARD`, `EXECUTION_LIMIT` — verified once-per-player lock 2026-11-21), up to 25 trades with restock, command/dialog/trade actions, and quest-linked dialog tasks/rules.
+  - Seen in the game (2026-11-21): dialogue, and its once-per-player lock (`EXECUTION_LIMIT`). Read, never tried: other conditions (`PLAYER_TAG`, `SCOREBOARD`), up to 25 trades with restock, command and trade actions, and quest-linked dialog tasks/rules.
   - Known Easy NPC caveats: skins live in `minecraft/config/easy_npc/skin/` (tracked in git) rather than the resource pack; one player trades at a time; trade stock limits are per-offer and shared per entity; invulnerability against Create contraptions and EMI trade display remain unconfirmed.
 - **Contracts & story text:** **FTB Quests** (`2101.1.41`, native `M1` exclusive branches) optionally paired with a Patchouli ledger if in-world book tone is preferred alongside quests.
 - **Custom EntityJS fallback:** Only if an NPC needs custom non-humanoid behavior beyond Easy NPC + Easy Model Entities ([Custom Mob Engineering](../../world/creatures/custom-mob-engineering.md)). AI-chat NPC mods remain explicitly ruled out.

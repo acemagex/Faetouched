@@ -527,7 +527,7 @@ public class PerfDrive {
                     }
                     default -> LOG.error("STEP FAILED unknown window step {}", rest);
                 }
-                LOG.info("WINDOW visible={} focused={} active={} {}x{}", GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE), GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED),
+                LOG.info("WINDOW mouse grabbed={} visible={} focused={} active={} {}x{}", mc.mouseHandler.isMouseGrabbed(), GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE), GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED),
                         mc.isWindowActive(), mc.getWindow().getWidth(), mc.getWindow().getHeight());
             }
             case "shaders" -> {
