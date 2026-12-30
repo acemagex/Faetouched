@@ -72,6 +72,15 @@ public final class Dials {
         final String topic = root(s.name);
         if (raw.get("most") instanceof Double most) literal(file, List.of("states", s.name, "most"), s.name + ": most", most, "ticks", topic, "ticks it is in this state at the most", s.name + ".most", out);
         if (raw.get("rest") instanceof Double rest) literal(file, List.of("states", s.name, "rest"), s.name + ": rest", rest, "ticks", topic, "ticks from its end until it may begin again", s.name + ".rest", out);
+        if (raw.get("while") instanceof Json.Obj holds) {
+            for (final Map.Entry<String, Object> e : holds.entrySet()) {
+                final boolean by = e.getValue() instanceof Json.Obj; // { is, from, until }
+                if (!((by ? ((Json.Obj) e.getValue()).get("is") : e.getValue()) instanceof Double d)) continue;
+                final List<String> place = by ? List.of("states", s.name, "while", e.getKey(), "is") : List.of("states", s.name, "while", e.getKey());
+                final Json.Obj aspect = tree.vocabulary.aspects().get(e.getKey());
+                literal(file, place, s.name + ": " + e.getKey().replace('_', ' '), d, "", topic, "while it is in this state: " + (aspect == null ? e.getKey() : aspect.get("says")), s.name + ".while." + e.getKey(), out);
+            }
+        }
         int i = 0;
         for (final Tree.TaskSpec k : s.tasks) {
             i++;

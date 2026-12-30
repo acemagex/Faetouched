@@ -266,6 +266,7 @@ public final class Stories {
         boolean other = false;
         for (final Json.Obj o : turned) {
             final String name = String.valueOf(o.get("file"));
+            if (name.indexOf(':') >= 0) continue; // one by its id lies in another place, and no path may hold that sign
             final Path at = file.getParent().resolve(name);
             if (!texts.containsKey(name) && !Files.isRegularFile(at)) continue;
             texts.put(name, Json.put(texts.containsKey(name) ? texts.get(name) : Load.text(at), ((List<?>) o.get("place")).stream().map(String::valueOf).toList(), Expr.num(o.get("to"))));

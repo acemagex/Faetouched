@@ -610,10 +610,16 @@ public final class Life {
 
     /** Only numbers of its files are others now, or what is switched off: it goes on as it is, and by the new ones from its next tick. */
     void tune(final Trees.Grown next, final List<String> turned) {
+        if (still != null) { // perhaps by the very number that is another now
+            reload(next);
+            return;
+        }
         final Tree.Body was = grown.tree().body;
+        mind.tune(next.tree()); // before all else: it refuses a tree that is not the same but for its numbers
         grown = next;
-        mind.tune(next.tree());
         if (log != null) log.tuned(mind.t() + 1, turned);
+        final Object glow = held.get("glow");
+        if (glow != null) Aspects.of("glow").hold(this, glow);
         if (was == next.tree().body) return;
         final Object pace = held.get("pace");
         if (pace != null) Aspects.of("pace").hold(this, pace); // whom it grips it does not let go for a number

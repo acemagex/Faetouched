@@ -64,15 +64,20 @@ final class TuneScreen extends Screen {
     @Override
     public boolean keyPressed(final int key, final int scan, final int modifiers) {
         if (of.board.key(key)) return true;
-        if (TuneClient.SHOW.matches(key, scan)) {
-            of.next();
-            return true;
-        }
-        if (TuneClient.MOUSE.matches(key, scan) && of.mode == TuneClient.Mode.PANEL) {
-            onClose();
+        final boolean show = TuneClient.SHOW.matches(key, scan);
+        if (show || TuneClient.MOUSE.matches(key, scan) && of.mode == TuneClient.Mode.PANEL) {
+            if (!of.pressed()) return true; // held down, it comes again and again
+            if (show) of.next();
+            else onClose();
             return true;
         }
         return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public boolean keyReleased(final int key, final int scan, final int modifiers) {
+        if (TuneClient.SHOW.matches(key, scan) || TuneClient.MOUSE.matches(key, scan)) of.released();
+        return super.keyReleased(key, scan, modifiers);
     }
 
     /** Back to the game: what lay at the side stays there, and what lay over all is put away. */
@@ -83,9 +88,10 @@ final class TuneScreen extends Screen {
         else super.onClose();
     }
 
+    /** By whatever: another screen may have taken its place, as when they die. */
     @Override
     public void removed() {
         of.board.leave();
-        if (of.mode == TuneClient.Mode.FULL && minecraft != null && minecraft.player != null && minecraft.screen != this) of.go(TuneClient.Mode.OFF);
+        if (of.mode == TuneClient.Mode.FULL) of.off();
     }
 }

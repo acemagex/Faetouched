@@ -226,9 +226,13 @@ final class Board {
     private void buttons(final int x, final int y, final int wide, final boolean panel) {
         final int n = of.changes.size();
         final int all = n + of.off();
+        final String back = I18n.get("instinct.tune.all_back", all);
+        final String full = I18n.get("instinct.tune.full");
         int at = button(x, y, I18n.get("instinct.tune.save", n), n > 0 ? GOOD : FAINT, () -> act(n, TuneNet.Act.SAVE));
-        at = button(at, y, I18n.get("instinct.tune.all_back", all), all > 0 ? PLAIN : FAINT, () -> act(all, TuneNet.Act.ALL_BACK));
-        if (panel) button(x + wide - font.width(I18n.get("instinct.tune.full")) - 8, y, I18n.get("instinct.tune.full"), PLAIN, () -> of.go(TuneClient.Mode.FULL));
+        final boolean slim = panel && at + font.width(back) + font.width(full) + 19 > x + wide; // a small window
+        at = button(at, y, slim ? "\u21A9 " + all : back, all > 0 ? PLAIN : FAINT, () -> act(all, TuneNet.Act.ALL_BACK));
+        if (panel && at + font.width(full) + 8 <= x + wide) button(x + wide - font.width(full) - 8, y, full, PLAIN, () -> of.go(TuneClient.Mode.FULL));
+        else if (panel) return; // its key does it too
         else button(at, y, I18n.get("instinct.tune.panel"), PLAIN, () -> of.go(TuneClient.Mode.PANEL));
     }
 
@@ -317,12 +321,12 @@ final class Board {
         clipTo = 1e9;
         most = Math.max(0, y + scrolled - until);
         scrolled = Math.min(scrolled, most);
+        if (dials.isEmpty() && does.isEmpty()) line(I18n.get("instinct.tune.nothing"), EDGE, from, FAINT);
         if (most <= 0) return;
         final double all = most + until - from;
         final int bar = (int) Math.max(8, (until - from) * (until - from) / all);
         final int at = (int) (from + (until - from - bar) * scrolled / most);
         to.fill(wide + EDGE + 2, at, wide + EDGE + 4, at + bar, TRACK);
-        if (dials.isEmpty() && does.isEmpty()) line(I18n.get("instinct.tune.nothing"), EDGE, from, FAINT);
     }
 
     /** A state with its switch and what sends one there, or one of its doors with its switch. */
