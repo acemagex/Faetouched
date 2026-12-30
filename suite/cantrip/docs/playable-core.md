@@ -85,7 +85,7 @@ Two pieces with the same settings, which lie in different places (the author, 20
 ### Whom spells reach
 
 - **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and other players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. The game refuses their damage to a player where PvP is off, or to a teammate without friendly fire; [a root or a silence holds them all the same](rules-engine.md#settled-by-the-author). Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
-- **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot, and neither turn nor split into another creature; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish on owner death, logout, or chunk unload.
+- **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot, and neither turn nor split into another creature; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish when their owner dies, logs out or changes dimension, or when their chunk unloads.
 - **From a tiny caster** see [below](#cast-while-tiny).
 - **Per-dimension battles:** Each dimension maintains its own battle instance so coordinates never collide across levels.
 

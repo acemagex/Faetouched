@@ -11,7 +11,7 @@ What the knowledge refactor of 2026-12-20 changed or lost in the suite mods' pag
 
 **To answer:** the numbers run through the whole report. "Do all but 12 and 40" is enough, and the questions have letters. Every finding told in full has its proposed line in Appendix B.
 
-**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 58 corrected, 43 restored, 4 asked, 8 left for good with the reason, and 8 left for now, since other work is going on in their pages. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
+**What was done (2026-12-30):** the author chose to have what was lost and still true put back, and every changed meaning checked against today's code and their later decisions. Each finding below ends with what became of it: 63 corrected, 46 restored, 4 asked, and 8 left for good with the reason. The numbers in brackets are pull requests. Line numbers and "today" are those of 2026-12-25.
 
 ## 1. The pages compared
 
@@ -83,11 +83,11 @@ Most harmful first in each class. Paths leave out the common start: `suite-stint
 
 **4. Stint: a ruined carving fails the stint only if the file says so.** Was: a chipped staff cell "ruins it, which fails the stint", said of the staff, whose file is written that way. Now: chipping any guide cell fails the stint and gives the `remains`. Without `"on_fail": "fail_stint"` the default goes on to the next step, and the broken piece never comes.<br>Old: suite-stint.md:676. Today: stint/docs/carving-and-tracing.md:63. **→ Correct.** **Done: corrected (508).**
 
-**5. Cantrip: two of its test files are never run by the command the page names.** Was: worn curios and the restart test are runs of their own. Now: `world-faults` runs "every other file" too. It skips both, so a break in worn curios, or in what survives a restart, looks tested. *(Not the refactor's doing.)*<br>Old: cantrip/docs/testing.md:19, :34. Today: cantrip/docs/testing.md:40. **→ Correct.** **Done: left for now: Cantrip's pages are being worked on; the words are ready.**
+**5. Cantrip: two of its test files are never run by the command the page names.** Was: worn curios and the restart test are runs of their own. Now: `world-faults` runs "every other file" too. It skips both, so a break in worn curios, or in what survives a restart, looks tested. *(Not the refactor's doing.)*<br>Old: cantrip/docs/testing.md:19, :34. Today: cantrip/docs/testing.md:40. **→ Correct.** **Done: corrected (528).**
 
 **6. Cantrip: carving a staff in the pack is told as there, and it is only planned.** Was: planned for segment 16. Now: "The pack's sequences make staves, glyphs and enchantments" and "Faetouched supplies" the broken staff's fuel value and recipe. Nothing in the pack names any of them, and Stint's bridge page says they are still to be added.<br>Old: mods/cantrip.md:129. Today: technical/suite-bridges/suite-cantrip.md:38. **→ Correct.** **Done: left: the pack carves a staff now, so the page is right.**
 
-**7. Cantrip: gem grades are told as working, and nothing of them is built.** Was: "Not built, and where it goes". Now: "Better gem grades improve the spell in the single way its spell file specifies." A spell file with such a key is refused, and the open work is on no list.<br>Old: suite-cantrip.md:1066. Today: cantrip/docs/architecture.md:22. **→ Correct, and list it as open.** **Done: left for now: Cantrip's pages are being worked on; the words are ready.**
+**7. Cantrip: gem grades are told as working, and nothing of them is built.** Was: "Not built, and where it goes". Now: "Better gem grades improve the spell in the single way its spell file specifies." A spell file with such a key is refused, and the open work is on no list.<br>Old: suite-cantrip.md:1066. Today: cantrip/docs/architecture.md:22. **→ Correct, and list it as open.** **Done: corrected (528).**
 
 **8. Qualia: the list of test files to take out before a release misses many.** Was: a full list in the testing page. Now: five name patterns. They miss every `h12_`, `h13_` and `showcase_` file, two test recipes that load for every player, and test copies that replace the look of the vanilla iron ingot, gold ingot and iron sword.<br>Old: suite-qualia.md:339; qualia/docs/testing.md:307-348. Today: technical/suite-bridges/suite-qualia.md:40. **→ Correct, as a search instead of a list.** **Done: corrected (510).**
 
@@ -147,7 +147,7 @@ More in Appendix A: 41 to 46 in full, 65 to 111 as a table of small ones.
 
 **31. Four mods no longer say what only a real game shows.** Heddle, Stint, Knack and Trellis had a list of things no automatic test can see (what is drawn, whether a click lands, a second player joining) and how to check them. Two Heddle pages still point to those steps. Trellis's page names only three screens that aren't built, and its "restart" test never restarts a server.<br>Old: each mod's docs/testing.md (heddle :282-302, stint :200, knack :52 and :79, trellis :63 and :92). Today: nowhere. **→ Put back, about six lines a mod.** **Done: restored (506, 508 and 509).**
 
-**32. How to run three mods' tests in the pack's world is gone.** Cantrip's C1 and C2, Lode's L1 to L3 (the only tests that judge real generated veins) and Stint's T, V and U each need special switches, and without them every row says "skipped". The test files still send readers to the pages that no longer say it.<br>Old: cantrip/docs/testing.md:40; lode/docs/testing.md:112; stint/docs/testing.md:49. Today: nowhere (only the test files' own heads). **→ Put back, two or three lines a mod.** **Done: restored for Stint and Lode (508, 509); left for now for Cantrip, whose pages wait.**
+**32. How to run three mods' tests in the pack's world is gone.** Cantrip's C1 and C2, Lode's L1 to L3 (the only tests that judge real generated veins) and Stint's T, V and U each need special switches, and without them every row says "skipped". The test files still send readers to the pages that no longer say it.<br>Old: cantrip/docs/testing.md:40; lode/docs/testing.md:112; stint/docs/testing.md:49. Today: nowhere (only the test files' own heads). **→ Put back, two or three lines a mod.** **Done: restored (508, 509, 528).**
 
 **33. Heddle's test switch: a throwaway world, and off before joining a server.** The test block vanishes from a world opened without the switch, and can come back invisible. A code comment says the testing page tells you, and it no longer does.<br>Old: suite-heddle.md:309; heddle/docs/testing.md:399. Today: nowhere. **→ Put back.** **Done: restored (506).**
 
@@ -259,10 +259,10 @@ A star marks the ones that are not the refactor's doing.
 |---|---|---|---|---|
 | 65 | A creature that hunts only a friend counts as at peace with you. | suite-cantrip.md:778 | cantrip/docs/enemies-and-break.md:76 ("neither targeting the player/allies") | correct; **corrected (513)** |
 | 66 | Every spell hit ignores the short pause after a hit; the page says it "can", "where needed". | suite-cantrip.md:616 | gameplay/magic.md:41 | correct; **corrected (510)** |
-| 67 | Only the staff and the cut gem keep fields they don't know; the page says "every stored form". | suite-cantrip.md:906 | cantrip/docs/architecture.md:48 | correct; **left for now: Cantrip's pages are being worked on; the words are ready** |
+| 67 | Only the staff and the cut gem keep fields they don't know; the page says "every stored form". | suite-cantrip.md:906 | cantrip/docs/architecture.md:48 | correct; **corrected (528)** |
 | 68 | A machine's stand-in player (a deployer) deals no weapon hits; the page leaves that out. | cantrip/docs/api-sketch-0.4.md:365 | cantrip/docs/enemies-and-break.md:59 | put back; **restored (513)** |
-| 69 | Summons also go when their owner changes dimension. | cantrip/docs/api-sketch-0.4.md:216 | cantrip/docs/playable-core.md:77 | put back; **left for now: Cantrip's pages are being worked on; the words are ready** |
-| 70 | The README leaves Instinct out of the optional mods. * | (came later) | cantrip/README.md:10 | correct; **left for now: Cantrip's pages are being worked on; the words are ready** |
+| 69 | Summons also go when their owner changes dimension. | cantrip/docs/api-sketch-0.4.md:216 | cantrip/docs/playable-core.md:77 | put back; **restored (528)** |
+| 70 | The README leaves Instinct out of the optional mods. * | (came later) | cantrip/README.md:10 | correct; **corrected (528)** |
 | 71 | Lode has five test classes, not four. * | (came later) | lode/docs/testing.md:20; index.md:22 | drop the number; **corrected (509)** |
 | 72 | The dowsing rods can still turn a little when a third vein comes in; the page says "without snapping". | lode/README.md:46 | lode/docs/architecture.md:35 | correct; **corrected (509)** |
 | 73 | Tendon's public code surface is empty, not "minimal". | tendon/README.md:13 | tendon/docs/architecture.md:22 | correct; **corrected (509)** |
@@ -303,7 +303,7 @@ A star marks the ones that are not the refactor's doing.
 | 108 | A summary names an event that does not exist (`RegisterKnackBehavioursEvent`). | knack/README.md:10 | knack/docs/behaviours.md:3 | correct; **corrected (509)** |
 | 109 | A summary names a rule type that does not exist (`has_knack`) and leaves out `running`. | knack/README.md:13 | knack/docs/rules.md:3 | correct; **corrected (509)** |
 | 110 | The index promises a swap command that does not exist, and 17 test classes (there are 19). | knack/README.md:14 | knack/docs/index.md:27, :28 | correct, and drop the number; **corrected (509)** |
-| 111 | One checksum is named for two different Gradle files; the wrapper jar never matches it. | playbooks/faetouched-fixes.md | fixes/docs/development.md:49 | correct; **left for now: the pages under `fixes/` are being worked on; the words are ready** |
+| 111 | One checksum is named for two different Gradle files; the wrapper jar never matches it. | playbooks/faetouched-fixes.md | fixes/docs/development.md:49 | correct; **corrected (524)** |
 
 | No. | Lost | Old | Today | Suggestion |
 |---|---|---|---|---|
@@ -313,8 +313,8 @@ A star marks the ones that are not the refactor's doing.
 | 115 | Why Tendon finds a planted foot from the pose alone: a creature that turns on the spot still plays its walk. | archive/proposals/ik-mod.md:262 | nowhere | put back, as a code comment; **restored (509)** |
 | 116 | Streams Reflowing's cheaper settings change the streams' shape, for a small gain. | archive/proposals/unium-port.md:137 | nowhere (nearest: technical/mods/worldgen/streamsreflowing.md:34) | put back the first half; leave the estimates out; **restored (510)** |
 | 117 | When a rule of the build check has to change, change `suite.js` and say why; never work around a failing check. | suite/README.md:88 | nowhere | put back; **restored (513)** |
-| 118 | How to measure a drawing fix on a server: a control that must be worse, and the same Java for both runs. | playbooks/faetouched-fixes.md | nowhere | put back; **left for now: the pages under `fixes/` are being worked on; the words are ready** |
-| 119 | C2ME writes the OpenCL code it generates to `cache/c2me-dfc/cl/`, handy when that add-on fails. | playbooks/faetouched-fixes.md:57 | nowhere | put back; **left for now: the pages under `fixes/` are being worked on; the words are ready** |
+| 118 | How to measure a drawing fix on a server: a control that must be worse, and the same Java for both runs. | playbooks/faetouched-fixes.md | nowhere | put back; **restored (524)** |
+| 119 | C2ME writes the OpenCL code it generates to `cache/c2me-dfc/cl/`, handy when that add-on fails. | playbooks/faetouched-fixes.md:57 | nowhere | put back; **restored (524)** |
 | 120 | Chunk data goes out on NeoForge's `Sent` event, not `Watch`. | suite-stint.md:278 | the choice without the reason: stint/docs/architecture.md:59 | leave out: NeoForge's own comment says it; **left: NeoForge's own comment says it** |
 | 121 | How to mend the clash of Structure Generation Improver with YUNG's API: take its wrapper off before YUNG's check. Only if the treehouse village keeps `aquifer_override` and a test world shows the fault. | archive/proposals/fixes-candidates.md:83 | the risk without the cure: technical/mods/worldgen/structure_generation_improver.md | put back; **restored (510)** |
 

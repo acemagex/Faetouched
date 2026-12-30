@@ -530,6 +530,8 @@ function pairSummary(lines) {
 const USAGE = `usage: node tools/github-twin.js start|local|compare <job> [--only <name prefix>] [--again] [--commit <sha>], or pairs
 jobs: ${Object.keys(JOBS).join(', ')}`;
 
+const MOST_ONLY = 81;
+
 function parseArgs(argv) {
   const [command, ...rest] = argv;
   if (command === 'pairs' && !rest.length) return { command };
@@ -543,8 +545,9 @@ function parseArgs(argv) {
     else if (a === '--commit' && command === 'compare' && rest.length) opts.commit = rest.shift();
     else throw new Error(`unknown or incomplete option ${a}\n${USAGE}`);
   }
-  // It becomes part of a run's title and a shell variable there: words only.
-  if (opts.only !== undefined && !/^[A-Za-z0-9][A-Za-z0-9 ,.'-]{0,80}$/.test(opts.only)) throw new Error('--only takes letters, digits, spaces and , . \' - only');
+  // It becomes part of a run's title and a shell variable there: words only, and no more than a title holds.
+  if (opts.only !== undefined && opts.only.length > MOST_ONLY) throw new Error(`--only takes ${MOST_ONLY} characters at most, and this has ${opts.only.length}: give only how the names begin, or run them in two goes`);
+  if (opts.only !== undefined && !/^[A-Za-z0-9][A-Za-z0-9 ,.'-]*$/.test(opts.only)) throw new Error('--only takes letters, digits, spaces and , . \' - only');
   return opts;
 }
 

@@ -146,6 +146,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
     },
     {
+      "name": "a-station-moved-by-command-is-in-one-place",
+      "says": "what lies in a workstation that /clone moves goes with it, and none of it falls out where it stood",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/station/StationEntity.java"
+    },
+    {
       "name": "rule-make-staff",
       "says": "cantrip:make_staff gives a plain staff item its frame and its wood, and touches no other stack",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/staff/Making.java"

@@ -10,6 +10,8 @@ import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.engine.Model;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +43,16 @@ class PairWordsTest {
         final PairWords.Pair p = adding("{\"piece\":\"cantrip:remove_status\",\"status\":\"cantrip_test:burning\"}");
         assertEquals(List.of(), p.statuses());
         assertEquals(List.of(id("cantrip:remove_status")), p.pieces());
+    }
+
+    /** A setting is shown as its file writes it. One that names a spell or a status would show the player its ID, so no pair may change one. */
+    @Test
+    void noSettingAPairMayChangeNamesAThing() {
+        TestEnv.PIECES.forEach((id, piece) -> {
+            final Set<String> named = new TreeSet<>(piece.openSettings());
+            named.retainAll(Set.of("spell", "tag", "status", "element", "entity"));
+            assertEquals(Set.of(), named, id + ": give PairWords.Setting a name for these first");
+        });
     }
 
     /** Another mod's piece reads whatever it is given: its "status" is its own affair. */

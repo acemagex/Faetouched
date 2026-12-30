@@ -9,7 +9,7 @@ covers:
 ---
 # Cantrip Architecture, Bounds & Storage
 
-Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.25.0`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.31.0`), **Helve** (`>= 0.7.0`), **LDLib2** (`>= 2.2.49`) and **Photon** (`>= 2.2.13`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
+Cantrip (`cantrip`, package `dev.acemagex.cantrip`, version `0.25.1`) is the systems suite's real-time magic mod built on **Heddle** (`>= 0.31.0`), **Helve** (`>= 0.7.0`), **LDLib2** (`>= 2.2.49`) and **Photon** (`>= 2.2.13`). A player wields a carved four-faced staff whose gems cast spells, whose permanent glyphs customize those spells, whose frame and wood shape build focus, whose enchantment triggers on breaking enemies, and whose worn curios compose bounded event chains through named effects.
 
 ## The Staff & Curio Model
 
@@ -19,7 +19,7 @@ Every staff has **four faces**, regardless of frame or wood. Each component has 
 |---|---|---|---|
 | **Frame** | Carved stave pattern heavily buffing a playstyle (school tags) | No (permanent) | Sets bonuses and optional bearer resistances; never changes face count. |
 | **Wood** | Carved log type buffing elements, themes, or non-playstyle stats | No (permanent) | Multiple damage bonuses allowed; a log with no wood file yields a plain wood bonus of none. |
-| **Gem** | **Is the spell.** A raw gem is cut into one learned spell of its gem type, at a workstation or a cutting block | Yes (swapped at a workstation or a staff stand) | Each spell belongs to at most one gem type; a cut is final. Better gem grades improve the spell in the single way its spell file specifies. |
+| **Gem** | **Is the spell.** A raw gem is cut into one learned spell of its gem type, at a workstation or a cutting block | Yes (swapped at a workstation or a staff stand) | Each spell belongs to at most one gem type; a cut is final. **Decided, not built:** a better gem grade improves the spell in the one way its spell file names (no key for it yet). |
 | **Glyph** | Modifies the spell on its face via a freely designed `(spell, glyph)` pair file | No (carved permanently) | Occupies the 4 long sides (ends hold none). Same glyph allowed on multiple faces. Sleeps harmlessly if no pair exists for the socketed gem. |
 | **Enchantment** | Grants the staff's **break effect** and nothing else | No (permanent) | Cantrip data file (not a vanilla enchantment); staff with none still breaks enemies normally. |
 | **Curios** | Worn in ordinary Curios slots (via Heddle hook, no hard cap) | Yes (equipped/unequipped) | Split into **sources** (triggers creating a named effect) and **results** (actions appended to that effect). Active whenever worn, staff in hand or not. |
@@ -45,7 +45,7 @@ Cantrip separates hard engine invariants from authoring discipline: a flaw visib
 
 ## Stored Forms, Sync & Config
 
-Every stored form and datapack file carries `"format": 1` with JSON Schemas shipped under `META-INF/cantrip/schemas/` (see [data-formats.md](data-formats-spells.md)). Unknown fields are preserved on save; a newer format version on disk makes a staff inert rather than wiping data.
+Every stored form and datapack file carries `"format": 1` with JSON Schemas shipped under `META-INF/cantrip/schemas/` (see [data-formats.md](data-formats-spells.md)). Only a staff and a cut gem write back fields they don't know. A staff of a newer format is kept whole and does nothing; a creature's statuses of a newer format are kept whole and not taken up.
 
 | Form | Storage | Persistence & Sync |
 |---|---|---|

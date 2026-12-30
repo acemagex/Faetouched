@@ -33,6 +33,8 @@ Put an arrow beside the thing, never on it: a click on the thing itself takes it
 | `mayReceive(player, part, thing)` | whether this player may put it there: claims, or somebody at work |
 | `receive(player, part, thing)` | it is yours: lay it down, call the part changed, and then give the player what it replaced |
 
+A surface on protected land takes nothing, as [no part there can be worked](surfaces.md). Helve sees to that itself.
+
 A place has a name ("The stand: north face") and a note ("Fits well", or what it would replace). It is `full` if something lies there, and `first()` puts the player's own before the rest.
 
 ## Which Place Comes First

@@ -27,8 +27,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -69,12 +67,13 @@ public final class SurfaceService implements Surfaces {
     private int revision;
 
     static final Component CHANGED = Component.translatable("helve.refused.changed");
+    static final Component PROTECTED = Component.translatable("helve.refused.protected");
 
     private SurfaceService() {
     }
 
-    /** @param hands what both hands held after this press last did something: another item in either ends the hold */
-    private record Pressing(ServerPlayer player, Surface surface, Use use, Press press, Item[] hands) {
+    /** @param hands what both hands held after this press last did something: another thing in either ends the hold */
+    private record Pressing(ServerPlayer player, Surface surface, Use use, Press press, Held[] hands) {
     }
 
     public void listen(final IEventBus bus) {
@@ -352,8 +351,13 @@ public final class SurfaceService implements Surfaces {
         if (presses.get(p.getUUID()) == now && now.press().counting()) PacketDistributor.sendToPlayer(p, new SurfaceMessages.Holding(hold.ticks()));
     }
 
+    /** Whether the game lets this player work anything where the surface stands. It asks so at a click on a block, and a click on a part is none. */
+    static boolean open(final ServerPlayer p, final Surface s) {
+        return s.level.mayInteract(p, s.id.pos());
+    }
+
     boolean refused(final Surface s, final Use use) {
-        final Answer a = ask(s, "mayUse", () -> s.owner.mayUse(use), Answer.NO);
+        final Answer a = open(use.player(), s) ? ask(s, "mayUse", () -> s.owner.mayUse(use), Answer.NO) : Answer.no(PROTECTED);
         a.reason().ifPresent(r -> tell(use.player(), r));
         return !a.yes();
     }
@@ -362,8 +366,8 @@ public final class SurfaceService implements Surfaces {
         p.displayClientMessage(why, true);
     }
 
-    private static Item[] hands(final ServerPlayer p) {
-        return new Item[] {p.getItemInHand(InteractionHand.MAIN_HAND).getItem(), p.getItemInHand(InteractionHand.OFF_HAND).getItem()};
+    private static Held[] hands(final ServerPlayer p) {
+        return new Held[] {Held.of(p.getMainHandItem()), Held.of(p.getOffhandItem())};
     }
 
     /** What this press just did, to the part or to the player's hands, is no surprise to it. */
@@ -401,8 +405,7 @@ public final class SurfaceService implements Surfaces {
             return;
         }
         if (!now.press().counting()) return;
-        final Item[] hands = hands(p);
-        if (hands[0] != now.hands()[0] || hands[1] != now.hands()[1]) {
+        if (!now.hands()[0].still(p.getMainHandItem()) || !now.hands()[1].still(p.getOffhandItem())) {
             stop(now);
             return;
         }
