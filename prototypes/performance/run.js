@@ -14,7 +14,7 @@
 //   --overlay <folder>   copy this tree over the scratch game folder, e.g. <folder>/config/x.toml (may repeat)
 //   --option <k>=<v>     change one line of options.txt (may repeat)
 //   --jvm <argument>     one more Java argument (may repeat); --xms <MB>, --xmx <MB> replace the instance's heap sizes
-//   --quiet <s>          wait at most so long for a quiet processor (default 180; 0: do not wait)
+//   --quiet <s>          wait at most so long for a quiet processor (default 180; 0: do not wait, a run that times nothing)
 //   --jars <folder>      takes perfrecord.jar and perfdrive.jar from there instead of the work folder
 //   --set <NAME>=<text>  replaces $NAME in the scene file (may repeat)
 //   --sound on           leaves the author's volume. Without it every client is silent: a hidden one was heard on 2026-12-23
@@ -218,7 +218,8 @@ async function one(o) {
   const begun = Date.now(), needs = took.get(o.scene) || Number(o.minutes) * 60 * 0.8;
   if (begun + needs * 1000 > turnEnd) { console.log(`${clock()} ${o.label}: LEFT OUT, it needs about ${Math.round(needs)} s and the turn has ${Math.round((turnEnd - begun) / 1000)} s left`); return true; }
   if (gameOpen() || listJavaProcesses().some((p) => isClient(p))) { console.log(`${o.label}: NOT STARTED, a game client is running (${gameOpen() || 'java.exe'})`); process.exitCode = 6; return false; }
-  const large = others.big();
+  // Windows' own desktop draws more than the limit while somebody looks on from afar: that spoils a timing, and no picture
+  const large = others.big({ except: Number(o.quiet) > 0 ? [] : ['dwm'] });
   if (large.length) { console.log(`${o.label}: NOT STARTED, too big to measure beside: ${large.join('; ')}`); process.exitCode = 7; return false; }
   const changed = prepare(o);
   const out = path.join(work, 'runs', o.label);
