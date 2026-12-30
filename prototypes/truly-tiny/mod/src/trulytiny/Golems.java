@@ -5,11 +5,12 @@ import dev.acemagex.nock.arrow.TrueStep;
 import dev.acemagex.nock.rules.Truing;
 import dev.acemagex.stint.golem.GolemThings;
 import dev.acemagex.stint.golem.Golem;
-import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepState;
-import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
+import dev.acemagex.stint.api.client.ClientRecord;
+import dev.acemagex.stint.api.client.ClientStep;
+import dev.acemagex.stint.api.client.StintClientApi;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -42,6 +43,7 @@ final class Golems implements Runnable {
     private final Scene scene;
     private final Minecraft mc = Minecraft.getInstance();
     private double score;
+    private boolean done;
 
     Golems(final Driver d, final Scene scene) {
         this.d = d;
@@ -69,8 +71,10 @@ final class Golems implements Runnable {
         final boolean[] over = new boolean[1];
         final int[] waited = {0};
         d.until(() -> {
-            if (++waited[0] % 2 == 0) Driver.server().submit(() -> over[0] = tap()).join();
-            return over[0];
+            // a tap takes a moment to the server and back
+            if (--waited[0] > 0) return false;
+            waited[0] = tap() ? 6 : 1;
+            return done;
         });
         d.section("a golem is woken");
         d.server(() -> {
@@ -152,18 +156,20 @@ final class Golems implements Runnable {
         return StintApi.records(Driver.server()).at(Scene.level().dimension(), TABLE).filter(r -> !r.released());
     }
 
-    /** Taps the part that stands highest over the line, once it does; true when the sheaf is done. */
+    /** On the client's thread, as Nock's own client does it: taps the part that stands highest over the line, once it does. Whether it tapped. */
     private boolean tap() {
-        final Optional<RecordView> r = sheaf();
-        if (r.isEmpty()) return true;
-        final StepView step = r.get().steps().stream().filter(s -> s.state() == StepState.PENDING).findFirst().orElseThrow();
-        final Truing arrow = step.shown().flatMap(t -> TrueStep.State.CODEC.parse(NbtOps.INSTANCE, t).result()).flatMap(TrueStep.State::truing).orElseThrow();
-        final double angle = Truing.angle(Scene.level().getGameTime(), 0);
+        final Optional<ClientRecord> r = StintClientApi.records().at(TABLE).filter(c -> !c.released());
+        done = r.isEmpty();
+        if (done) return false;
+        final Optional<ClientStep> step = r.get().steps().stream().filter(s -> s.state() == StepState.PENDING).findFirst();
+        final Optional<Truing> shown = step.flatMap(ClientStep::shown).flatMap(tag -> TrueStep.State.CODEC.parse(NbtOps.INSTANCE, tag).result()).flatMap(TrueStep.State::truing);
+        if (shown.isEmpty()) return false;
+        final double angle = Truing.angle(mc.level.getGameTime(), 0);
         for (final Truing.Part part : Truing.Part.values()) {
-            if (arrow.off(part).isTrue() || arrow.off(part).height(angle) < 0.97 * arrow.off(part).size()) continue;
-            if (StintApi.stints().act(Driver.player(), r.get().identity(), step.id(), new TrueStep.Act.Tap(part, angle)) instanceof ActResult.Refused no) throw new IllegalStateException(no.reason().getString());
-            score = Driver.round(arrow.tapped(part, angle).score());
-            break;
+            if (shown.get().off(part).isTrue() || shown.get().off(part).height(angle) < 0.97 * shown.get().off(part).size()) continue;
+            StintClientApi.act(r.get().identity(), step.get().id(), new TrueStep.Act.Tap(part, angle));
+            score = Driver.round(shown.get().tapped(part, angle).score());
+            return true;
         }
         return false;
     }
