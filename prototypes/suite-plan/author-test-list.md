@@ -211,7 +211,7 @@ In creative. No guardian appears by itself yet: this pass is how you decide whet
 
 Choose:
 
-A. A Leshy may appear by itself in large forests that nobody has explored: by an estimate about one in every four squares of 1,024 blocks (it may be one in three or one in seven), so roughly 2 km from one to the next.
+A. A Leshy may appear by itself in large forests that nobody has explored: counted in one world, four of 16 squares of 1,024 blocks had a place for one, so roughly 2 km from one to the next.
 B. Not yet: only by command, until something is changed. Say what.
 
 Known: the numbers are placeholders, not yet yours. A place may have 50 blocks of land where the Leshy can't reach you (of about 7,000), 100 in crevices too narrow for it and 50 in pits; and how many Leshies there are is one number in its file. Forests are those the game's own tag names, so some of the mods' woods may be missing. `/instinct guard free` frees the land you stand in.

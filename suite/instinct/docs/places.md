@@ -72,7 +72,7 @@ A creature that lives beneath the surface (`free` in its area) has no such file 
 
 ## Cost
 
-While no file says `appears`, one look at an empty list in each tick, and one for each chunk that is made. Judging stops after half a millisecond of a tick and goes on in the next: it looks at the clock after each chunk that it asks and every ten places that it walks. Only one place is under way in each world. One step can't be cut: to make a creature to measure by, 10 ms for the first of its kind. So one of each kind is kept for all places, outside the world. In the whole pack a place takes 159 ms of the server's time, spread over some 330 ticks.
+While no file says `appears`, one look at an empty list in each tick, and one for each chunk that is made. Judging stops after half a millisecond of a tick and goes on in the next: it looks at the clock after each chunk that it asks and every ten places that it walks. Only one place is under way in each world. One step can't be cut: to make a creature to measure by, 10 ms for the first of its kind. So one of each kind is kept for all places, outside the world. In the whole pack a place that is walked to its end takes 159 ms of the server's time, spread over some 330 ticks. The first one after a start has one tick of 12 to 14 ms, while Java loads the code for it.
 
 ## Tests
 
