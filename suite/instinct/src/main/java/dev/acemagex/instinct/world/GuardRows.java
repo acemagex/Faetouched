@@ -425,6 +425,7 @@ final class GuardRows {
             Rows.check(plot.level.getEntity(pig[0].getUUID()) == null, () -> "its land is open, and it is still there");
             Rows.check(minds.lock.where(p[0]) == null, () -> "its land is open, and nobody tells them");
             Rows.check(p[0].gameMode.destroyBlock(at(plot, 14, 0)), () -> "its land is open, and nobody can dig there");
+            plot.level.setBlock(at(plot, 14, 0), Blocks.HONEY_BLOCK.defaultBlockState(), 2); // with its middle over a hole it could stand on the honey about it
         }).after(Keeper.AGAIN + 100, () -> {
             Rows.check(land(plot, pig[0]).open && plot.level.getEntity(pig[0].getUUID()) == null, () -> "it came back, and can stand nowhere");
             plot.fill(0, 39, 0, 0, Blocks.STONE);
