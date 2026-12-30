@@ -152,18 +152,105 @@ async function runTests() {
   });
 
   await test('id-check catches unknown/disabled namespace and respects id-check-ignore', () => {
-    const allowed = new Set(['minecraft', 'create', 'faetouched']);
-    const confirmed = new Set(['minecraft:stone', 'create:andesite_alloy']);
-    const declared = new Set();
+    const known = { allowedNs: new Set(['minecraft', 'create', 'faetouched']), ids: new Set(['minecraft:stone', 'create:andesite_alloy']), tags: new Set() };
     const code = [
       'const a = "create:andesite_alloy";',
       'const b = "feywild:fake_item";',
       'const c = "feywild:ignored_item"; // id-check-ignore',
       'const d = "https://example.com";',
     ].join('\n');
-    const hits = scanText(code, 'test.js', allowed, confirmed, declared, true);
+    const hits = scanText(code, 'test.js', known);
     assert.strictEqual(hits.length, 1);
     assert.strictEqual(hits[0].id, 'feywild:fake_item');
+  });
+
+  await test('id-check knows a wrong name within a known mod, wherever in a line it stands, and a tag from a thing', () => {
+    const known = { allowedNs: new Set(['minecraft', 'create', 'c']), ids: new Set(['minecraft:stone', 'minecraft:pig', 'create:cogwheel']), tags: new Set(['minecraft:logs', 'c:ores']) };
+    const told = (code, file = 'a.js', exceptions, used) => scanText(code, file, known, exceptions, used).map((h) => h.id);
+    const right = [
+      "e.shaped('2x create:cogwheel', ['minecraft:stone[custom_name=x]', '#minecraft:logs'])",
+      "run('execute as @e[type=minecraft:pig] run setblock ~ ~ ~ minecraft:stone') // not minecraft:stoone",
+      "if (b.hasTag('minecraft:logs')) x = { \"tag\": \"c:ores\" }",
+      "var id = 'minecraft:st' + kind, all = 'minecraft:*', t = `minecraft:${wood}_log and minecraft:oak_${what}`, at = 'x:y'",
+      '// see "minecraft:nothing"',
+    ];
+    for (const line of right) assert.deepStrictEqual(told(line), [], line);
+    assert.deepStrictEqual(told("ServerEvents.tags('block', e => { e.add('c:ores', 'minecraft:stone') })"), []);
+    assert.deepStrictEqual(told('give @s minecraft:stone 1', 'a.mcfunction'), []);
+    for (const [line, id, file] of [
+      ["x = 'minecraft:not_a_real_item_xyz'", 'minecraft:not_a_real_item_xyz'],
+      ['x = "3x create:cogwhel"', 'create:cogwhel'],
+      ["x = 'minecraft:stoone[custom_name=x]'", 'minecraft:stoone'],
+      ["run('setblock ~ ~ ~ minecraft:stoone')", 'minecraft:stoone'],
+      ['give @s minecraft:stoone 1', 'minecraft:stoone', 'a.mcfunction'],
+      ['x = "#minecraft:log"', '#minecraft:log'],
+      ["x = '#c:ore'", '#c:ore'],
+      ["x = '#minecraft:stone'", '#minecraft:stone'],
+      ["e.shapeless('minecraft:stone', ['minecraft:logs'])", 'minecraft:logs'],
+      ["if (b.hasTag('minecraft:logz')) x()", 'minecraft:logz'],
+      ["e.add('c:ores', 'minecraft:stone')", 'c:ores'], // no tag event in this file
+    ]) assert.deepStrictEqual(told(line, file), [id], line);
+    const excuse = { optionalNamespaces: [], harmless: [{ names: ['minecraft:made_up'], in: ['a.js'], reason: 'a test makes it' }] };
+    const used = new Set();
+    assert.deepStrictEqual(told("x = 'minecraft:made_up'", 'a.js', excuse, used), []);
+    assert.deepStrictEqual([...used], ['minecraft:made_up in a.js']);
+    assert.deepStrictEqual(told("x = 'minecraft:made_up'", 'b.js', excuse), ['minecraft:made_up'], 'an excuse holds in its own files only');
+  });
+
+  await test("id-check: the pack's and the suite's own files define names, what git ignores counts for nothing, and an idle excuse is told", () => {
+    const d = mkTmp();
+    const git = (...a) => execFileSync('git', ['-C', d, ...a], { stdio: 'ignore' });
+    const told = () => checkIds(d).errors.map((e) => `${e.file.split('/').pop()} ${e.id}`).sort();
+    try {
+      write(d, 'reference/modlist.csv', '"name","mod_ids","version","enabled"\n');
+      write(d, 'reference/dumps/item.txt', 'minecraft:stone\n');
+      write(d, 'reference/dumps/tag-names.txt', '#minecraft:logs\n');
+      write(d, 'reference/dumps/extra-ids-x.txt', '# seen in a jar\nminecraft:block.wood.hit\n');
+      write(d, '.gitignore', 'trial*.json\n');
+      write(d, 'suite/cantrip/src/main/resources/data/cantrip/cantrip/element/ice.json', '{}');
+      write(d, 'suite/cantrip/src/test/resources/data/cantrip/cantrip/element/mud.json', '{}');
+      write(d, 'minecraft/kubejs/data/faetouched/tags/block/veins/tin.json', '{}');
+      write(d, 'minecraft/kubejs/data/faetouched/loot_table/chest/old.json', '{}');
+      write(d, 'minecraft/kubejs/data/faetouched/loot_table/trial_loot.json', '{ "x": "minecraft:not_there" }');
+      write(d, 'minecraft/kubejs/assets/faetouched/heddle_effects/puff.json', '{}');
+      write(d, 'minecraft/kubejs/server_scripts/a.js', [
+        "e.shapeless('minecraft:stone', '#faetouched:veins/tin').id('faetouched:gases/stone')",
+        "x = ['cantrip:ice', 'faetouched:chest/old', 'faetouched:puff', 'faetouched:gases/stone', 'minecraft:block.wood.hit', '#minecraft:logs']",
+      ].join('\n'));
+      git('init', '-q');
+      assert.deepStrictEqual(told(), []);
+      write(d, 'minecraft/kubejs/server_scripts/b.js', "x = ['cantrip:mud', 'faetouched:trial_loot', 'faetouched:veins/tin', 'faetouched:gases/stoone', 'minecraft:gone']");
+      assert.deepStrictEqual(told(), ['b.js cantrip:mud', 'b.js faetouched:gases/stoone', 'b.js faetouched:trial_loot', 'b.js faetouched:veins/tin', 'b.js minecraft:gone']);
+      fs.rmSync(path.join(d, 'minecraft/kubejs/server_scripts/b.js'));
+      write(d, 'reference/dumps/item.txt', 'minecraft:dirt\n');
+      assert.deepStrictEqual(told(), ['a.js minecraft:stone'], 'a name that leaves the lists');
+      const harmless = (names) => write(d, 'tools/id-check.json', JSON.stringify({ harmless: [{ names, in: ['minecraft/kubejs/server_scripts/a.js'], reason: 'r' }] }));
+      harmless(['minecraft:stone']);
+      assert.deepStrictEqual(told(), []);
+      harmless(['minecraft:stone', 'minecraft:gravel']);
+      assert.deepStrictEqual(told(), ['id-check.json minecraft:gravel']);
+      write(d, 'tools/id-check.json', '{ "harmless": [{ "names": ["minecraft:stone"], "in": ["a.js"] }] }');
+      assert.throws(() => checkIds(d), /needs names, in \(files\) and a reason/);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  await test('id-check: a made-up name fails against the real lists, and an option it does not know is refused', () => {
+    const d = mkTmp();
+    const run = (...a) => spawnSync(process.execPath, [path.join(__dirname, 'id-check.js'), ...a], { encoding: 'utf8' });
+    try {
+      write(d, 'planted.js', "e.shapeless('minecraft:stone', ['minecraft:not_a_real_item_xyz'])\n");
+      const r = run(path.join(d, 'planted.js'));
+      assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stderr, /planted\.js:1 minecraft:not_a_real_item_xyz \(/);
+      assert.match(r.stdout, / 1 error\(s\)/);
+      write(d, 'planted.js', "e.shapeless('minecraft:stone', ['minecraft:dirt'])\n");
+      assert.strictEqual(run(path.join(d, 'planted.js')).status, 0);
+      assert.strictEqual(run('--full-ids').status, 2);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
   });
 
   await test('id-check tells what our resource files for other mods name and nothing has', () => {

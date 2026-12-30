@@ -41,7 +41,11 @@ Every contributor and CI check relies on cross-platform Node verifiers ([ADR 001
 
 - **ID guard (`okf-knowledge`):** Validates quoted `namespace:path` strings when Claude writes under `minecraft/kubejs/`, `datapacks/`, `config/`, or `defaultconfigs/` against enabled namespaces in `reference/modlist.csv` (plus `minecraft`, `c`, `neoforge`, `kubejs`, `faetouched`) and `reference/dumps/` + `reference/dumps/extra-ids.txt`.
   - Reloads dumps only after a PowerShell command naming `dumps` or `modlist.ps1`, and reads `.claude/knowledge.json` from the active worktree (so merging `main` updates `guard.namespaces` immediately).
-  - Node/PowerShell generator scripts bypass Write/Edit hooks, so look up the IDs they will write in the dumps first. **`tools/id-check.js` in `verify.js` is no safety net for that:** it fails on an unknown or disabled mod name, not on a wrong name within a known mod (`--full-ids` lists those as warnings), and it doesn't read `config/`, `trees/` or `ldlib2/`.
+  - Node/PowerShell generator scripts bypass Write/Edit hooks, so look up the IDs they will write in the dumps first; `tools/id-check.js` finds the rest afterwards.
+- **`tools/id-check.js`** (in `verify.js`, here and on GitHub) fails on every name in the strings of `minecraft/kubejs/`'s scripts and data, commands in them included, that is unknown: not in `reference/dumps/`, and defined by no file of the pack or the suite.
+  - **A right name it doesn't know** goes into an `extra-ids-<mod or system>.txt`, once seen in the jar or the source, under a line that says where.
+  - **What is no name of a thing** (a tag that KubeJS wants without its `#`, a name a test makes up) goes into `harmless` in `tools/id-check.json`, with its files and the reason. An entry that nothing needs any more fails.
+  - **What it can't see:** that a name is of the wrong kind (a sound where an item belongs), a name put together while the script runs, and whatever stands in `config/`, `trees/` or `ldlib2/`.
 - **Command checks (`commandChecks`):** Regex guards (`block` or `warn`, optionally scoped to `Bash` or `PowerShell` with `ignoreCase`) enforcing shell/git traps mechanically.
   - **A blocked command means: do it another way,** never rephrase it until the check lets it pass. If a check blocks what it shouldn't, mend its pattern.
   - Use `[ \t]+` instead of `\s+` so patterns do not match across newlines; edit `.claude/knowledge.json` surgically instead of re-serializing.
@@ -52,7 +56,7 @@ Every contributor and CI check relies on cross-platform Node verifiers ([ADR 001
 - **Session integrity ([ADR 0009](../decisions/0009-session-integrity.md)):** The `[session]` note runs at session start, after `/clear`, and after 6 idle hours, reporting git state, hook status, plugin health, and `now.md` age across this repo and `<claude-mods>`. Keep `knowledge/now.md` concise (`<= 60` lines, `<= 8` active items).
 - **Lessons routing:** Put new lessons in the narrowest home first ([Lessons](../lessons/index.md)): command check → path-scoped lesson under `knowledge/lessons/` → owning doc's Invariants → always-loaded core lesson (`shells-and-git.md`, `agent-tools.md`, `pack.md`). Run `node tools/agents-rules.js` after editing `knowledge/lessons/` or command checks (it writes `.claude/rules/`).
 - **Game watch (`.claude/game-watch.json`):** Watches KubeJS logs, script lines in `latest.log`, and crash reports during playtests (`/game`, `/game clear`); reports unreadable or `> 4 MB` logs once in a `[game]` note.
-- **Author-only slash commands:** `/knowledge`, `/verify-concept`, `/handoff`, `/route chart`, `/game`, and `/companion` are invoked directly by the user in Claude Code (not callable by models).
+- **Author-only slash commands:** `/knowledge`, `/handoff`, `/route chart`, `/game`, and `/companion` are invoked directly by the user in Claude Code (not callable by models).
 - **Desktop session RAM:** Each open unarchived desktop session holds ~200–400 MB; archiving a parent session also archives its nested child sessions.
 
 ## Claude Code Plugins & Spare-Process Mitigations

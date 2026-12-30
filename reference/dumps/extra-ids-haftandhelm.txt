@@ -20,3 +20,10 @@ faetouched:haft_plate
 faetouched:haft_mail
 faetouched:haft_sea_silk
 faetouched:haft_moon_silk
+# Data components: suite/haftandhelm, HaftTypes.java
+haftandhelm:made_of
+haftandhelm:wear
+# Conditions Haft and Helm gives Heddle: suite/haftandhelm, rule/HaftRules.java
+haftandhelm:part_state
+haftandhelm:right_tool
+haftandhelm:wet
