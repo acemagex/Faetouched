@@ -4,14 +4,20 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.instinct.way.Area;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -29,6 +35,9 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -58,6 +67,8 @@ final class GuardRows {
         all.put("guard-back", this::back);
         all.put("guard-spoiled", this::spoiled);
         all.put("guard-edge", this::edge);
+        all.put("guard-judge", this::judge);
+        all.put("guard-places", this::places);
     }
 
     private Mob guardian(final Rows.Plot plot, final double x) {
@@ -302,6 +313,99 @@ final class GuardRows {
             Rows.check(rows.life(back).keepsTo() == land(plot, back).shape(), () -> "it came back, and keeps to another land than it guards");
             Rows.check(minds.lock.guards(rows.life(back)) != null, () -> "it came back as no guardian");
         });
+    }
+
+    // ---- choosing a place ----
+
+    private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/pig.guardian.json");
+    /** Blocks to a side of the squares that the test pig's file draws. */
+    private static final int SQUARE = 64;
+
+    /** Judges the land round the middle of the plot, with all that is against it. */
+    private void asks(final Rows.Plot plot, final List<Judging> done) {
+        done.clear();
+        final Trees.Haunted by = minds.trees.haunt(FILE);
+        final BlockPos at = at(plot, 20, 1);
+        Places.of(plot.level).ask(new Judging(plot.level, by, minds.trees.of(by), minds.finder, at.getX(), at.getZ(), true), done::add);
+    }
+
+    /** Flat land is good; with a pit that nobody climbs out of, or a village about, it is not; and where it is good a command puts one there, which locks it. */
+    private void judge(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final List<Judging> done = new ArrayList<>();
+        final LevelChunk[] chunk = new LevelChunk[1];
+        s.run(() -> {
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(0, 0, -15), plot.origin.offset(39, 0, 24))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }).after(21, () -> asks(plot, done)).when("its verdict", 400, () -> !done.isEmpty(), () -> {
+            Rows.check(done.get(0).against.isEmpty(), () -> "flat land is refused: " + done.get(0).against + ", " + done.get(0).says);
+            LOG.info("[instinct-test] guard-judge: {}", String.join("; ", done.get(0).says));
+            Rows.check(Guardians.of(plot.level).at(at(plot, 20, 1)) == null, () -> "only asking put one there");
+            // walls 3 high round 2 x 2 blocks, and steps up to them
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(22, 1, 3), plot.origin.offset(25, 3, 6))) plot.level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(23, 1, 4), plot.origin.offset(24, 3, 5))) plot.level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
+            for (final int[] b : new int[][] {{21, 1}, {22, 1}, {22, 2}}) plot.level.setBlock(plot.origin.offset(b[0], b[1], 2), Blocks.STONE.defaultBlockState(), 2);
+        }).after(21, () -> asks(plot, done)).when("its verdict on a pit", 400, () -> !done.isEmpty(), () -> {
+            Rows.check(done.get(0).against.stream().anyMatch(a -> a.startsWith("4 blocks") && a.contains("in pits")), () -> "a pit of 4 blocks is no reason against it: " + done.get(0).against + ", " + done.get(0).says);
+            for (final BlockPos b : BlockPos.betweenClosed(plot.origin.offset(21, 1, 2), plot.origin.offset(25, 3, 6))) plot.level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
+            chunk[0] = plot.level.getChunkAt(at(plot, 20, 1));
+            final Structure village = plot.level.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.VILLAGE_PLAINS);
+            chunk[0].addReferenceForStructure(village, chunk[0].getPos().toLong());
+        }).after(21, () -> asks(plot, done)).when("its verdict on a village", 400, () -> !done.isEmpty(), () -> {
+            chunk[0].setAllReferences(Map.of());
+            Rows.check(done.get(0).against.equals(List.of("there is a minecraft:village_plains")), () -> "a village about, and against it is only " + done.get(0).against);
+            final MinecraftServer server = plot.level.getServer();
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(plot.level).withPosition(plot.at(20)), "instinct guard place instinct_test:pig");
+        }).when("the command to put one there", 600, () -> pigs(plot).size() == 1, () -> { }).after(20, () -> {
+            final Pig pig = pigs(plot).get(0);
+            plot.mobs.add(pig); // the row's end takes it away
+            Rows.check(land(plot, pig) != null && land(plot, pig).holds(at(plot, 26, 1)), () -> "it is there, and guards nothing");
+            Rows.check(rows.life(pig).keepsTo() == land(plot, pig).shape(), () -> "it keeps to another land than it guards");
+        });
+    }
+
+    /** Land that is made while the file is switched off never gets one. Switched on, a square of new land gets one, and no second at the next place. */
+    private void places(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final ServerLevel level = plot.level;
+        final Places here = Places.of(level);
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>(minds.trees.files);
+        final BlockPos off = new BlockPos((Math.floorDiv(level.getSharedSpawnPos().getX(), SQUARE) + 30) * SQUARE, 0, (Math.floorDiv(level.getSharedSpawnPos().getZ(), SQUARE) + 30) * SQUARE);
+        final BlockPos on = off.offset(6 * SQUARE, 0, 0);
+        final Guarded[] one = new Guarded[1];
+        s.run(() -> {
+            minds.trees.take(changed(were, "\"#minecraft:village\"", "")); // the game may put one of those there
+            force(level, off, true);
+        }).when("new land to be made", 1200, () -> Judging.ready(level, off.getX() + SQUARE / 2, off.getZ() + SQUARE / 2, SQUARE / 2.0), () -> { }).after(60, () -> {
+            Rows.check(here.waits(off.getX(), off.getZ(), SQUARE) == 0 && in(level, off).isEmpty(), () -> "it is switched off, and places wait");
+            final List<String> told = minds.trees.take(changed(changed(were, "\"#minecraft:village\"", ""), "\"appears\": false", "\"appears\": true"));
+            Rows.check(told.isEmpty(), () -> "refused, though nothing is wrong: " + told);
+            force(level, on, true);
+        }).when("a guardian in new land", 2400, () -> !in(level, on).isEmpty(), () -> one[0] = in(level, on).get(0)).when("it to be there", 200, () -> one[0].mob != null, () -> {
+            Rows.check(one[0].holds(one[0].mob.position()), () -> "it is not in its land");
+        }).when("the other places to be forgotten", 200, () -> here.waits(on.getX(), on.getZ(), SQUARE) == 0, () -> { }).after(100, () -> {
+            Rows.check(in(level, on).size() == 1, () -> in(level, on).size() + " in one square");
+            Rows.check(in(level, off).isEmpty() && here.waits(off.getX(), off.getZ(), SQUARE) == 0, () -> "land that was made before has one now");
+            minds.trees.take(were);
+            minds.lock.free(level, one[0], "its row is over");
+            one[0].mob.discard();
+            force(level, off, false);
+            force(level, on, false);
+        });
+    }
+
+    private static Map<ResourceLocation, String> changed(final Map<ResourceLocation, String> files, final String from, final String to) {
+        Rows.check(files.get(FILE).contains(from), () -> "nothing in " + FILE + " is as this row wants to change it");
+        final Map<ResourceLocation, String> out = new LinkedHashMap<>(files);
+        out.put(FILE, files.get(FILE).replace(from, to));
+        return out;
+    }
+
+    private static List<Guarded> in(final ServerLevel level, final BlockPos square) {
+        return Guardians.of(level).all().stream().filter(g -> Math.floorDiv((int) Math.floor(g.home.x), SQUARE) * SQUARE == square.getX() && Math.floorDiv((int) Math.floor(g.home.z), SQUARE) * SQUARE == square.getZ()).toList();
+    }
+
+    private static void force(final ServerLevel level, final BlockPos square, final boolean on) {
+        for (int x = 0; x < SQUARE; x += 16) for (int z = 0; z < SQUARE; z += 16) level.setChunkForced(square.getX() + x >> 4, square.getZ() + z >> 4, on);
     }
 
     private static List<Pig> pigs(final Rows.Plot plot) {

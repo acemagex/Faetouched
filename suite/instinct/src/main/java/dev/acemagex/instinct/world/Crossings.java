@@ -87,6 +87,10 @@ final class Crossings {
         return KNOWN.containsKey(type(life));
     }
 
+    static boolean known(final ResourceLocation kind) {
+        return KNOWN.containsKey(kind.toString());
+    }
+
     /** Its way in each tick from now on, as fast as in the last: along the line it is sent, which may have been laid in this very tick. */
     private static Vec3 step(final Life life) {
         final Path path = life.mob.getNavigation().getPath();

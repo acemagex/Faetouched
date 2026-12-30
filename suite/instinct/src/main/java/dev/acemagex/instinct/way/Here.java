@@ -1,7 +1,7 @@
 package dev.acemagex.instinct.way;
 
 /**
- * The place a search looks from, for the ways of going: where it is, what the land about it is like, and {@link #offer}. A place is
+ * The place a {@link Looker} looks from, for the ways of going: where it is, what the land about it is like, and {@link #offer}. A place is
  * a point of the block grid where the body's box covers whole columns: a corner for a body two wide, a middle for one or three.
  */
 public final class Here {
@@ -32,7 +32,7 @@ public final class Here {
 
     final Going going;
     final Sweep sweep;
-    private final Search search;
+    private final Looker looker;
     /** From a place to the least column under it. */
     private final int back;
     private final double off;
@@ -75,8 +75,8 @@ public final class Here {
     private Way asked;
     private int from;
 
-    Here(final Search search, final Sweep sweep) {
-        this.search = search;
+    Here(final Looker looker, final Sweep sweep) {
+        this.looker = looker;
         this.sweep = sweep;
         going = sweep.going;
         body = going.body;
@@ -145,7 +145,7 @@ public final class Here {
                 water[i] = col.water;
                 harm[i] = col.harm;
                 odd[i] = col.odd;
-                if (col.end) search.ends(col.gone);
+                if (col.end) looker.ends(col.gone);
             }
         }
         harmed = false;
@@ -262,7 +262,7 @@ public final class Here {
         gone |= 1 << d;
         if ((beside || low) && strays(d)) return;
         final double counts = sunk || wet[d] > going.wade ? ticks * going.deep : ticks;
-        search.offer(from, asked, x + DX[d], to[d], z + DZ[d], counts, counts * (tight + (hurts[d] ? HURTS : 0)));
+        looker.offer(from, asked, x + DX[d], to[d], z + DZ[d], counts, counts * (tight + (hurts[d] ? HURTS : 0)));
     }
 
     /** Whether a step leads out of its land on its way, though it ends inside: level first and then up, over something high, or down from there. */
@@ -295,26 +295,26 @@ public final class Here {
 
     /** Offers a place that the way being asked leads to, and the ticks it takes there. It must be one where the body can stand. */
     public void offer(final int toX, final int toY, final int toZ, final double ticks) {
-        search.offer(from, asked, toX, toY, toZ, ticks, 0);
+        looker.offer(from, asked, toX, toY, toZ, ticks, 0);
     }
 
     /** Whether going there in so many ticks would be any sooner than what is known: ask before looking whether it can be done. */
     public boolean sooner(final int toX, final int toY, final int toZ, final double ticks) {
-        return search.sooner(from, toX, toY, toZ, ticks);
+        return looker.sooner(from, toX, toY, toZ, ticks);
     }
 
     /** The same from another place that it came by, and offered from there. */
     boolean sooner(final int start, final int toX, final int toY, final int toZ, final double ticks) {
-        return search.sooner(start, toX, toY, toZ, ticks);
+        return looker.sooner(start, toX, toY, toZ, ticks);
     }
 
     void offer(final int start, final int toX, final int toY, final int toZ, final double ticks) {
-        search.offer(start, asked, toX, toY, toZ, ticks, 0);
+        looker.offer(start, asked, toX, toY, toZ, ticks, 0);
     }
 
     /** The number of a place as high as this one, if it was looked at already; or less than 0. */
     int cameBy(final int px, final int pz) {
-        return search.cameBy(px, y, pz);
+        return looker.cameBy(px, y, pz);
     }
 
     /** How much higher the ground lies right past what cuts it short that way: more than it climbs or steps, and no more than {@code most}; else 0. */
@@ -327,7 +327,7 @@ public final class Here {
 
     /** Whether a place lies nearer to where it is going than this one, or as near. */
     public boolean nearer(final int toX, final int toZ) {
-        return search.off(toX, toZ) <= search.off(x, z);
+        return looker.off(toX, toZ) <= looker.off(x, z);
     }
 
     /**

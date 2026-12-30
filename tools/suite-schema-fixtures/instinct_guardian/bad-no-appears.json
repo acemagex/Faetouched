@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "says": "Where the test pig guards its land: a row judges it, puts one down, and switches it on.",
+  "creature": "minecraft:pig",
+  "dimension": "minecraft:overworld",
+  "biomes": [
+    "#minecraft:is_overworld"
+  ],
+  "biome_share": 0.8,
+  "square": 64,
+  "tries": 4,
+  "from_spawn": 500,
+  "lived_in": 6000,
+  "not_with": [
+    "#minecraft:village"
+  ],
+  "reach": 2,
+  "ground": 0.6,
+  "unreached": 4,
+  "pits": 0
+}

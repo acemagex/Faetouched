@@ -26,6 +26,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/debug-view.md](docs/debug-view.md) | seeing in the game what a creature thinks, senses and means to do, now or up to 30 seconds ago (`/instinct show`, F7, F8) |
 | [docs/area.md](docs/area.md) | the land a creature guards: its shape and surface, its edge and floor |
 | [docs/guardians.md](docs/guardians.md) | the land that nobody may change while its guardian lives (`/instinct guard`) |
+| [docs/places.md](docs/places.md) | where a guardian appears by itself, and how the land there is judged |
 | [docs/groups.md](docs/groups.md) | creatures that hunt together, and one that calls others in |
 | [docs/engine.md](docs/engine.md) | how the mind runs: the tick's order, saving and reloading, its seams to a host, what each package may name |
 | [docs/way-finding.md](docs/way-finding.md) | how a body finds and follows a way, what the game must hand over for it, the figures |

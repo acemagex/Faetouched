@@ -6,13 +6,14 @@ status: active
 updated: 2026-12-30
 relates_to:
   - suite/instinct/docs/guardians.md
+  - suite/instinct/docs/places.md
   - knowledge/world/creatures/leshy-design.md
   - knowledge/world/creatures/index.md
 ---
 
 # Territorial Boss Guardians
 
-> **Status ([issue 44](https://github.com/acemagex/Faetouched/issues/44)):** the invariants are the author's calls, and so are the defaults below them (their yes of 2026-12-30). **Built, for a creature that a command makes a guardian: the lock, its messages, the particle field on the edge, coming back and healing** ([how it works](../../../suite/instinct/docs/guardians.md)). Not built: choosing places. **No guardian appears by itself** until the author has played one set by command and said yes. Every boss and miniboss spec binds to this page.
+> **Status ([issue 44](https://github.com/acemagex/Faetouched/issues/44)):** the invariants are the author's calls, and so are the defaults below them (their yes of 2026-12-30). **Built, for a creature that a command makes a guardian: the lock, its messages, the particle field on the edge, coming back and healing** ([how it works](../../../suite/instinct/docs/guardians.md)). **Built and switched off: choosing places,** with the Leshy as the first guardian ([how it works](../../../suite/instinct/docs/places.md)). No guardian appears by itself until the author has played one set by command and said yes: then `appears` in `leshy.guardian.json` becomes true. Every boss and miniboss spec binds to this page.
 
 ## Invariants (Author Calls, 2026-12-17)
 
@@ -70,7 +71,7 @@ Built as below, on Heddle's touch guards and the game's own events; server tests
 - **Time spent in a place** is kept by the game for each chunk (`getInhabitedTime`).
 - **Graves:** the Gravestone Mod places a grave without asking, and crouching on it returns the items without a player's break. Breaking one by hand would be refused, so the guard lets `gravestone:gravestone` through.
 - **The record of a guardian is the truth, not the creature,** so a crash can't leave two or none. The game has no way to keep a creature out of its chunk's file, so a copy found there is thrown away.
-- **What is left:** choosing places, which needs Instinct's judging of the land, with the Leshy as the first guardian.
+- **The Leshy's numbers** are in `minecraft/kubejs/data/faetouched/instinct/leshy.guardian.json`: at least 60 % of its ground within its walk, at most 12 blocks out of its reach and 12 in pits, and no village. Placeholders, like the rest.
 
 ## Sources
 

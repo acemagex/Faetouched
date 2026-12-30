@@ -734,6 +734,16 @@
       "name": "guard-spoiled",
       "says": "a guardian that can stand nowhere in its land is gone and its land is open, until there is a place for it again",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Keeper.java"
+    },
+    {
+      "name": "guard-judge",
+      "says": "land is refused for a pit that nobody climbs out of and for a village, with the reason in words; good land gets its guardian by command",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Judging.java"
+    },
+    {
+      "name": "guard-places",
+      "says": "a guardian appears by itself only where its file switches that on, only in new land, and once in a square",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Places.java"
     }
   ]
 }

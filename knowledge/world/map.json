@@ -4003,6 +4003,7 @@
       "depends_on": [],
       "relates_to": [
         "suite/instinct/docs/guardians.md",
+        "suite/instinct/docs/places.md",
         "knowledge/world/creatures/leshy-design.md",
         "knowledge/world/creatures/index.md"
       ]

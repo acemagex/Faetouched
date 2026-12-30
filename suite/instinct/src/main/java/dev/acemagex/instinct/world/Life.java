@@ -789,6 +789,10 @@ public final class Life {
     }
 
     Line.Steep steep() {
+        return steep(grown);
+    }
+
+    static Line.Steep steep(final Trees.Grown grown) {
         final double[] s = grown.tree().body.steep;
         return s == null ? Line.Steep.NEVER : new Line.Steep(s[0], s[1], s[2], s[3]);
     }

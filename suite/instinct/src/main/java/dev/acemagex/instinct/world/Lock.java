@@ -55,6 +55,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -170,6 +171,9 @@ public final class Lock {
         bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> forget(e.getEntity().getUUID()));
         bus.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> news.forget(e.getEntity().getUUID()));
         bus.addListener(ServerTickEvent.Post.class, e -> tick(e.getServer()));
+        bus.addListener(ChunkEvent.Load.class, e -> {
+            if (e.isNewChunk() && e.getLevel() instanceof ServerLevel level) Places.made(level, e.getChunk().getPos(), minds.trees);
+        });
         bus.addListener(ServerStoppedEvent.class, e -> {
             where.clear();
             digs.clear();
@@ -328,6 +332,7 @@ public final class Lock {
     private void tick(final MinecraftServer server) {
         final int now = server.getTickCount();
         for (final ServerLevel level : server.getAllLevels()) {
+            Places.of(level).tick(level, minds, now);
             final Guardians here = Guardians.of(level);
             if (here.none()) continue;
             here.tick(level);

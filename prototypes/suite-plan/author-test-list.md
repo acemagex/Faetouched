@@ -185,6 +185,21 @@ In creative, on open ground of a test world. Put a chest, a door and a lever dow
 
 Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in, and `/instinct guard list` says where each guardian is.
 
+### ZZ. A place for a guardian (Instinct 0.32.0)
+
+In creative. No guardian appears by itself yet: this pass is how you decide whether one may. Fly to a large forest, more than 1,000 blocks from where the world begins, where you have not been for longer than 5 minutes.
+
+1. Stand on the ground in the middle of it and run `/instinct guard judge faetouched:leshy`. After some seconds you read what it found, and everything that is against this place. Try three or four places: a flat wood, a steep one, one beside a village. Is it right each time?
+2. Where it says "A good place", run `/instinct guard place faetouched:leshy`: a Leshy stands near you, and its land is locked.
+3. Fight it there in survival. Does the land fit the fight: room enough, nowhere to stand out of its reach?
+
+Choose:
+
+A. A Leshy may appear by itself in large forests that nobody has explored, one at the most in each 1,024 blocks.
+B. Not yet: only by command, until something is changed. Say what.
+
+Known: the numbers are placeholders. Forests are those the game's own tag names, so some of the mods' woods may be missing. `/instinct guard free` frees the land you stand in.
+
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.

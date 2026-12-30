@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -104,10 +105,19 @@ final class Keeper {
                 LOG.error("Instinct: the guardian {} of {} comes back as a new one, for it can't be read: {}", g.guardian, g.say(), g.body, e);
                 mob = (Mob) type.create(level);
             }
+        } else {
+            begins(level, mob, at);
         }
         mob.setUUID(g.guardian);
         mob.moveTo(at.x, at.y, at.z, mob.getYRot(), 0);
         return mob;
+    }
+
+    /** One that never was: as the game makes any creature that appears. Nobody else is asked, so no ward keeps it away. */
+    @SuppressWarnings({"deprecation", "OverrideOnly"})
+    private static void begins(final ServerLevel level, final Mob mob, final Vec3 at) {
+        mob.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360, 0);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.STRUCTURE, null);
     }
 
     private void comes(final ServerLevel level, final Guardians here, final Guarded g, final Mob mob, final Vec3 to) {

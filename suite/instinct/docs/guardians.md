@@ -15,13 +15,14 @@ covers:
 depends_on:
   - suite/instinct/docs/area.md
 relates_to:
+  - suite/instinct/docs/places.md
   - suite/instinct/docs/not-built.md
   - knowledge/world/creatures/guardians.md
 ---
 
 # The Land of a Guardian
 
-While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and what the author decided about it, is on [the guardians' page](../../../knowledge/world/creatures/guardians.md). **A creature is a guardian only by command:** none becomes one by itself.
+While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and what the author decided about it, is on [the guardians' page](../../../knowledge/world/creatures/guardians.md). **A creature becomes a guardian by command,** or by itself as new land is made, where [a file switches that on](places.md).
 
 | Command, for operators | |
 |---|---|

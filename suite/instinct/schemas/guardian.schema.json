@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Instinct guardian",
+  "description": "Where a kind of creature may be put down to guard its area, and what the land there must be like (suite/instinct/docs/data-formats.md). The game says the rest as it loads the file: that the creature has a tree with an area.",
+  "type": "object",
+  "required": [
+    "format",
+    "says",
+    "creature",
+    "appears",
+    "dimension",
+    "biomes",
+    "biome_share",
+    "square",
+    "tries",
+    "from_spawn",
+    "lived_in",
+    "not_with",
+    "reach",
+    "ground",
+    "unreached",
+    "pits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "says": {
+      "type": "string",
+      "minLength": 1
+    },
+    "creature": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "What guards the land. It has a tree, and that names its area."
+    },
+    "appears": {
+      "type": "boolean",
+      "description": "Whether it appears by itself. If not, only a command puts it down."
+    },
+    "dimension": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+      "description": "The world it appears in."
+    },
+    "biomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "description": "Biomes, and tags of them after a #."
+    },
+    "biome_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The least share of its land that lies in one of those biomes."
+    },
+    "square": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 65536,
+      "description": "At most one in each square of so many blocks to a side. It must hold a whole area, which the game says as it loads the file."
+    },
+    "tries": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256,
+      "description": "Places thought of in each square. The first good one that is explored gets the guardian."
+    },
+    "from_spawn": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Blocks from where the world begins that its land keeps away."
+    },
+    "lived_in": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "Ticks that players may have been near any part of its land, at the most."
+    },
+    "not_with": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+      },
+      "description": "Structures, and tags of them after a #, none of which may reach into its land."
+    },
+    "reach": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 16,
+      "description": "Blocks over the ground from its middle to a player's at which it hurts them."
+    },
+    "ground": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The least share of its ground that it comes to and back from."
+    },
+    "unreached": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Blocks at the most on which a player can stand out of its reach."
+    },
+    "pits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Blocks at the most from which no way leads a player out."
+    }
+  }
+}

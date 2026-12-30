@@ -1,16 +1,16 @@
 ---
 title: "Instinct Data Formats"
-summary: "The body file, declarations, groups, stories and the log: what each holds, its JSON Schema, and an example the tests run."
+summary: "The body file, declarations, groups, guardians, stories and the log: what each holds, its JSON Schema, and an example the tests run."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 covers:
   - suite/instinct/schemas/**
 ---
 
 # Instinct's Files
 
-Five kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also in the jar, under `META-INF/instinct/schemas/`), and the log. A schema says the shape; `node tools/instinct.js check` says the rest. They lie side by side in one folder, as Instinct's test creatures do (`src/test/resources/creatures/`); in a data pack that folder is `data/<namespace>/instinct/` or one within it, and stories stay out of it.
+Six kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also in the jar, under `META-INF/instinct/schemas/`), and the log. A schema says the shape; `node tools/instinct.js check` says the rest. They lie side by side in one folder, as Instinct's test creatures do (`src/test/resources/creatures/`); in a data pack that folder is `data/<namespace>/instinct/` or one within it, and stories stay out of it.
 
 | File | Schema | What |
 |---|---|---|
@@ -18,6 +18,7 @@ Five kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also i
 | `<creature>.body.json` | `body.schema.json` | what its body offers the tree |
 | `*.declares.json` | `declarations.schema.json` | names a pack script or another mod adds |
 | `<name>.group.json` | `group.schema.json` | creatures that hunt together |
+| `<name>.guardian.json` | `guardian.schema.json` | where a kind of creature may guard its area |
 | a story | `story.schema.json` | a creature's test in text |
 
 ## The body
@@ -95,6 +96,41 @@ Who hunts together, and how: `<name>.group.json`, beside the trees of its member
 - **`calls`:** a sound for each; one left out is silent. `hunt`, `answer`, `cut_off` and `lost` are given by the group, `feint` by whichever clip has it as its `call`. All of them, and the attacks' sounds, are heard `heard` blocks off, 16 when left out. Below 16 they are only quieter.
 
 The checker refuses a blow whose clip or mark the body has not got, an attack heavier than the calm room, an angry room smaller than the calm one, a pause shorter than `between`, a cut-off as far off as the places, and a leader that is not a member.
+
+## A guardian
+
+Where a kind of creature may be put down to guard its area: `<name>.guardian.json`, beside its tree. `node tools/instinct.js check` reads it too. How a place is chosen and judged is in [its own page](places.md).
+
+<!-- schema: instinct_guardian -->
+```json
+{
+  "format": 1,
+  "says": "A warden in the middle of a wood.",
+  "creature": "examplemod:warden",
+  "appears": false,
+  "dimension": "minecraft:overworld",
+  "biomes": ["#minecraft:is_forest"],
+  "biome_share": 0.8,
+  "square": 1024,
+  "tries": 16,
+  "from_spawn": 1000,
+  "lived_in": 6000,
+  "not_with": ["#minecraft:village"],
+  "reach": 3.5,
+  "ground": 0.6,
+  "unreached": 12,
+  "pits": 12
+}
+```
+
+- **`appears`:** whether it appears by itself. If not, only a command puts one down.
+- **`biomes`, `biome_share`:** biomes, and tags of them after a `#`; and the least share of its land that lies in one of those.
+- **`square`, `tries`:** at most one in each square of so many blocks to a side, and how many places are thought of in it.
+- **`from_spawn`, `lived_in`, `not_with`:** blocks that its land keeps from where the world begins, ticks that players may have been near any part of it, and structures that may not reach into it.
+- **`reach`:** blocks over the ground from its middle to a player's at which it hurts them.
+- **`ground`, `unreached`, `pits`:** the least share of its ground that it comes to and back from, and how many blocks at the most may be out of its reach, or without a way out for a player.
+
+All keys are needed. The game refuses a file whose creature has no tree or no area, and a square too small to hold that area.
 
 ## Stories
 
