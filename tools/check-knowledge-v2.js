@@ -19,6 +19,7 @@ const BUDGETS_KB = {
   lexicon: { warn: 20, fail: 24 },
   generated: { warn: 100, fail: 250 },
 };
+const EVERY_SESSION_KB = 28; // the lesson files that CLAUDE.md loads into every session, together (the author, 2026-12-30)
 const MAX_FM_LINES = 24; // covers + depends_on + relates_to lists stay compact; blocks 40-75L citation walls
 const MAX_SUMMARY_CHARS = 165;
 const MAX_LINE_CHARS = 2000;
@@ -130,6 +131,12 @@ function extractLinks(body) {
   return links;
 }
 
+// The lesson files that every session loads, as CLAUDE.md names them ("@knowledge/lessons/x.md"), so a fourth one counts too.
+function everySessionLessons(root) {
+  const p = path.join(root, 'CLAUDE.md');
+  return fs.existsSync(p) ? [...fs.readFileSync(p, 'utf8').matchAll(/^@(knowledge\/lessons\/\S+\.md)\s*$/gm)].map((m) => m[1]) : [];
+}
+
 function validateV2({ root, targets, legacyForbidden = [] }) {
   const errors = [];
   const warnings = [];
@@ -146,6 +153,12 @@ function validateV2({ root, targets, legacyForbidden = [] }) {
     if (fs.existsSync(path.join(root, leg))) {
       errors.push(`duplicate legacy file still live: ${leg}`);
     }
+  }
+
+  const lessons = everySessionLessons(root).filter((f) => fs.existsSync(path.join(root, f)));
+  const lessonsKb = lessons.reduce((sum, f) => sum + fs.statSync(path.join(root, f)).size, 0) / 1024;
+  if (lessonsKb > EVERY_SESSION_KB) {
+    errors.push(`${lessons.map((f) => path.basename(f)).join(' + ')}: ${lessonsKb.toFixed(1)} KB together, over the ${EVERY_SESSION_KB} KB for lessons that every session loads (move one to the page of its area: knowledge/lessons/index.md)`);
   }
 
   const parsed = new Map();

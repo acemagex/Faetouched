@@ -73,6 +73,27 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/flight-speed.md": {
+      "id": "fixes/docs/flight-speed.md",
+      "title": "Faetouched Fixes: How Fast One Flies",
+      "summary": "flight_speed_limit: a slower pace for every glide, and the most ahead, down and up. Its settings and command, where it reaches in, and what a server checks.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/flight/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/GlideMixin.java",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/GlideCheckMixin.java",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/RocketPullMixin.java",
+        "fixes/src/faultmod/java/net/faetouched/faults/Guest.java",
+        "minecraft/config/faetouched_fixes-server.toml"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
     "fixes/docs/flywheel-helpers.md": {
       "id": "fixes/docs/flywheel-helpers.md",
       "title": "Faetouched Fixes: Flywheel's Helper Threads",
@@ -113,7 +134,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.36.0): 37 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.37.0): 38 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",
@@ -2692,6 +2713,7 @@
         ".claude/knowledge.json",
         "tools/stale-pages*",
         "tools/check-mods.js",
+        "tools/id-check.js",
         "tools/where-said.js",
         "tools/open-items.js",
         "tools/mods-guard.js",
@@ -2978,7 +3000,7 @@
     "knowledge/technical/mods/content-and-qol/icarus.md": {
       "id": "knowledge/technical/mods/content-and-qol/icarus.md",
       "title": "Icarus",
-      "summary": "Wings worn in the Curios back slot; what its speed setting does, why the flight limits are off, and how flight starts beside Wall-Jump.",
+      "summary": "Wings worn in the Curios back slot; what its speed setting does, what holds their speed, its other limits, and how flight starts beside Wall-Jump.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-30",
@@ -4292,6 +4314,22 @@
         "knowledge/world/creatures/candidates.md",
         "knowledge/world/creatures/guardians.md",
         "knowledge/world/creatures/leshy-design.md"
+      ]
+    },
+    "knowledge/world/creatures/wards.md": {
+      "id": "knowledge/world/creatures/wards.md",
+      "title": "Wards",
+      "summary": "The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/world/creatures/index.md",
+        "knowledge/world/creatures/guardians.md",
+        "knowledge/world/creatures/roster-and-spawns.md"
       ]
     },
     "knowledge/world/folklore/creatures-celtic-british.md": {

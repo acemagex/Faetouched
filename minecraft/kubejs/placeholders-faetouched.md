@@ -6,7 +6,6 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 
 | Texture | Template | Palette |
 |---|---|---|
-| `textures/block/cantrip_reading_stand.png` | block | cantrip_staff |
 | `textures/item/tin_ingot.png` | ingot | tin |
 | `textures/item/tin_nugget.png` | nugget | tin |
 | `textures/item/lead_ingot.png` | ingot | lead |
@@ -103,6 +102,7 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/block/cantrip_staff_stand.png` | block | cantrip_staff |
 | `textures/block/cantrip_cutting_block.png` | block | cantrip_staff |
 | `textures/block/cantrip_attuning_stone.png` | block | cantrip_staff |
+| `textures/block/cantrip_reading_stand.png` | block | cantrip_staff |
 | `textures/item/cantrip_raw_j1.png` | raw | cantrip_j1 |
 | `textures/item/cantrip_raw_j2.png` | raw | cantrip_j2 |
 | `textures/item/cantrip_raw_j3.png` | raw | cantrip_j3 |
@@ -149,5 +149,10 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/item/haft_sea_silk.png` | sheet | haft_sea_silk |
 | `textures/item/haft_moon_silk.png` | sheet | haft_moon_silk |
 | `textures/item/haft_on/points.png` | haft_points | haft_wood |
+| `textures/block/ward.png` | block | ward |
+| `textures/item/ward_token_undead.png` | gem | ward_token_undead |
+| `textures/item/ward_token_spiders.png` | gem | ward_token_spiders |
+| `textures/item/ward_token_creepers.png` | gem | ward_token_creepers |
+| `textures/item/ward_token_endermen.png` | gem | ward_token_endermen |
 | `textures/item/haft_on/rivets.png` | haft_rivets | haft_iron |
 | `textures/item/haft_on/rust.png` | haft_rust | haft_copper |

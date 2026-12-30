@@ -93,4 +93,17 @@ test('control: an unknown tier writes nothing and exits 1 beside a warning', () 
   assert.strictEqual(playbookOf(root), PLAYBOOK);
 });
 
+test('-Fix lowers a mod to the tier of the one that requires it, and the lists follow', () => {
+  const mods = { a: baseMods.a, b: { ...baseMods.b, reason: '`full`: a library.' } };
+  const root = jsonFixture(mods, [jar('a', 'a-1.0.jar'), { ...jar('b', 'b-1.0.jar'), required_by: ['a'] }]);
+  assert.strictEqual(run(root, '-Write').code, 1, 'refused until it is mended');
+  const r = run(root, '-Fix');
+  assert.strictEqual(r.code, 0, r.lines.join('\n') + r.err);
+  assert.ok(r.lines.includes('fixed: b full -> light (required by a)'));
+  const tiers = JSON.parse(fs.readFileSync(path.join(root, 'reference/testpack-tiers.json'), 'utf8'));
+  assert.deepStrictEqual([Object.keys(tiers), tiers.mods.a.tier, tiers.mods.b.tier], [['schemaVersion', 'mods'], 'light', 'light']);
+  assert.strictEqual(run(root, '-Write').code, 0);
+  assert.ok(playbookOf(root).includes('light 2, test 0, full 0'), 'the lists say how many each tier holds');
+});
+
 console.log(`${passed} passed`);

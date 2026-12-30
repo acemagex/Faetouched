@@ -170,9 +170,6 @@ foreach ($c in $pulled) {
     }
 }
 if ($Fix -and $useJson -and $pulled.Count -gt 0) {
-    $tiersData.counts.light = @($concepts.Values | Where-Object { $_.jar -and $_.tier -eq 'light' }).Count
-    $tiersData.counts.test  = @($concepts.Values | Where-Object { $_.jar -and $_.tier -eq 'test' }).Count
-    $tiersData.counts.full  = @($concepts.Values | Where-Object { $_.jar -and $_.tier -eq 'full' }).Count
     [IO.File]::WriteAllText($tiersFile, (($tiersData | ConvertTo-Json -Depth 6) + "`n"), (New-Object Text.UTF8Encoding($false)))
 }
 

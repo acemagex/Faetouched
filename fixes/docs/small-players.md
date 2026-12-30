@@ -52,7 +52,7 @@ Mods that jump, glide or fly push the player by a fixed speed. A wall jump of 0.
 | `air` | the gravity that is left, of the usual 0.08 | speeds in the air |
 | `rise` | what a jump has left after its first tick | the speed below which a second jump may come |
 
-All but the first come from the game's attributes, so whoever makes a player small sets the pace of all these mods with them. A glide whose gravity and whose pushes are all cut by one share is the same glide, only slower (`SmallPaceTest` flies one).
+All but the first come from the game's attributes, so whoever makes a player small sets the pace of all these mods with them. A glide whose gravity and whose pushes are all cut by one share is the same glide, only slower (`SmallPaceTest` flies one). Everybody's glide is cut that way once more: Icarus, Aileron and Wall-Jump ask for both shares at once (`Flight.push`, [how fast one flies](flight-speed.md)).
 
 | Fix | Target | What it cuts |
 |---|---|---|

@@ -143,5 +143,10 @@
   "minecraft/kubejs/assets/faetouched/textures/block/cantrip_staff_stand.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
   "minecraft/kubejs/assets/faetouched/textures/block/cantrip_cutting_block.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
   "minecraft/kubejs/assets/faetouched/textures/block/cantrip_attuning_stone.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
-  "minecraft/kubejs/assets/faetouched/textures/block/cantrip_reading_stand.png": "b5f41360f220ec6ac2407baab1246d629bb24a82"
+  "minecraft/kubejs/assets/faetouched/textures/block/cantrip_reading_stand.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
+  "minecraft/kubejs/assets/faetouched/textures/block/ward.png": "883fafe688651b4b1da1289868c9247b3c642f32",
+  "minecraft/kubejs/assets/faetouched/textures/item/ward_token_undead.png": "6c2c4e3016fd6243a0d13fbe2f331fa5e1c2a5b1",
+  "minecraft/kubejs/assets/faetouched/textures/item/ward_token_spiders.png": "d0812e205e732ee49cd2ab67981f7e7d2cbeaa23",
+  "minecraft/kubejs/assets/faetouched/textures/item/ward_token_creepers.png": "469b00ce18cb94a9333b83f487e2b33f77fcb8c4",
+  "minecraft/kubejs/assets/faetouched/textures/item/ward_token_endermen.png": "c9ae4f672d3ce238fcd940f7e209d24537844435"
 }
