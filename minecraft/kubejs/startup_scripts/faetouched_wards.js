@@ -31,6 +31,6 @@ StartupEvents.registry('item', function (e) {
     return
   }
   Object.keys(WardsAtStart.tokens).forEach(function (name) {
-    e.create(WARD_BLOCK + '_token_' + name).displayName(WardsAtStart.tokens[name].name + ' Ward Token').maxStackSize(16)
+    e.create(WARD_BLOCK + '_token_' + name).displayName('Ward Token: ' + WardsAtStart.tokens[name].name).maxStackSize(16)
   })
 })

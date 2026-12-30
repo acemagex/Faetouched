@@ -8,7 +8,7 @@ if (!to) { console.error('which folder?'); process.exit(1); }
 const kube = path.join(__dirname, '../../minecraft/kubejs');
 const files = [
   'startup_scripts/faetouched_wards.js', 'server_scripts/faetouched_wards.js', 'data/faetouched/wards.json',
-  'assets/faetouched/textures/block/ward.png', 'assets/faetouched/textures/item/ward_token_zombie.png',
+  'assets/faetouched/textures/block/ward.png', 'assets/faetouched/textures/item/ward_token_undead.png',
 ];
 function put(from, name) {
   const at = path.join(to, 'kubejs', name);

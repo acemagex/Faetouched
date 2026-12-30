@@ -6,7 +6,7 @@
 //
 // Where it is kept:
 //   - a ward's imprints: in its block entity (the names of its tokens, joined by commas). That is what counts;
-//   - the list of all imprinted wards: server.persistentData, one text for each dimension, "x y z zombie,creeper;x y z ...".
+//   - the list of all imprinted wards: server.persistentData, one text for each dimension, "x y z undead,spiders;x y z ...".
 //     It is there so that a spawn needs no block entity but the one that refuses it. A ward compares its line with its
 //     imprints on its first tick after loading and every 5 seconds, so one that a machine or a command put there is listed
 //     as well. One whose block is gone leaves the list when it would refuse a spawn, or when a player is in its reach;
