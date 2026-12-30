@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "stint:block/golem_hearth"
+    },
+    "lit=true": {
+      "model": "stint:block/golem_hearth_lit"
+    }
+  }
+}
