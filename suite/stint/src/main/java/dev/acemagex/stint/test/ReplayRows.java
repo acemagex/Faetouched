@@ -60,7 +60,7 @@ final class ReplayRows {
     /** What the piece is carved to: a shaft with a knob on one side and a tooth on another, so no two turns of it are alike. */
     private static final CellMask GUIDE = Carving.guide(N, N, 2 * N, N, List.of(new int[] {7, 2, 7, 9, 16, 9}, new int[] {7, 16, 7, 9, 30, 9}, new int[] {9, 13, 7, 12, 16, 8}, new int[] {6, 11, 8, 7, 13, 9}), new IntArrayList());
     private static final int CHIPS_A_TICK = 60;
-    private static final double NEAR = 2.2;
+    static final double NEAR = 2.2;
     /** From here the near side is within reach and the far one is not, so which chips are refused hangs on the side the eye is on. */
     private static final double FAR = 5.2;
 
@@ -76,6 +76,8 @@ final class ReplayRows {
             case "act-log" -> carve(level, row, CarveRows.place(level, SLOT), c -> CarveRows.later(row, 1, () -> logged(c)));
             case "act-replay" -> carve(level, row, CarveRows.place(level, SLOT + 1), c -> replays(level, row, CarveRows.place(level, SLOT + 2), c, List.of(Rotation.CLOCKWISE_90, Rotation.CLOCKWISE_180, Rotation.COUNTERCLOCKWISE_90)));
             case "act-refused" -> carve(level, row, CarveRows.place(level, SLOT + 3), c -> CarveRows.later(row, 1, () -> refused(level, CarveRows.place(level, SLOT + 4), c)));
+            // figures, not a proof: testing/replay-load.json
+            case "replay-load" -> carve(level, row, CarveRows.place(level, SLOT + 5), c -> ReplayLoad.run(level, c.log));
             default -> {
                 return false;
             }
@@ -118,7 +120,7 @@ final class ReplayRows {
         return recorder;
     }
 
-    private static FakePlayer standing(final ServerLevel level, final GameProfile who, final BlockPos pos, final double away) {
+    static FakePlayer standing(final ServerLevel level, final GameProfile who, final BlockPos pos, final double away) {
         final FakePlayer p = FakePlayerFactory.get(level, who);
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         final Vec3 at = Vec3.atBottomCenterOf(pos).add(0, 0.5, away);
@@ -127,7 +129,7 @@ final class ReplayRows {
     }
 
     /** A whole tall piece, to be carved to the guide turned so. Why it did not stand, or null. */
-    private static String lay(final ServerLevel level, final BlockPos pos, final Rotation turn) {
+    static String lay(final ServerLevel level, final BlockPos pos, final Rotation turn) {
         final ResourceLocation id = ResourceLocation.fromNamespaceAndPath("stint_test", "row/replay_" + turn.getSerializedName());
         try {
             Patterns.save(PatternConfig.path(), id, Turn.cells(GUIDE, turn), Map.of(), true);
