@@ -6,6 +6,7 @@ import dev.acemagex.cantrip.station.Words;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -52,23 +53,24 @@ final class CuttingWords {
 
     /**
      * @param staff what the cut would be on the staff that is read, if one is
+     * @param shut  faces of that staff with a gem the game can't read, which nothing replaces
      * @param hand  whether that staff is in the reader's hand, not on the marked stand
      * @param no    why it can't be cut now
      */
-    static List<Component> cut(final ResourceLocation spell, final Optional<StationView.Considered> staff, final boolean hand, final Optional<Component> no) {
+    static List<Component> cut(final ResourceLocation spell, final Optional<StationView.Considered> staff, final Set<Integer> shut, final boolean hand, final Optional<Component> no) {
         final List<Component> out = new ArrayList<>();
         out.add(Words.name("spell", spell));
-        staff.ifPresent(s -> out.add(on(s, hand)));
+        staff.ifPresent(s -> out.add(on(s, shut, hand)));
         out.add(no.<Component>map(why -> Component.literal("✖ ").append(why).withStyle(ChatFormatting.RED)).orElseGet(() -> hint("cantrip.workshop.hold_to_cut")));
         return out;
     }
 
     /** Which faces of a staff a cut would work on: a cut is final, so this is said before it. */
-    private static Component on(final StationView.Considered staff, final boolean hand) {
+    private static Component on(final StationView.Considered staff, final Set<Integer> shut, final boolean hand) {
         final List<Component> works = new ArrayList<>();
         int own = -1;
         for (int i = 0; i < staff.faces().size(); i++) {
-            if (staff.faces().get(i).would() == Would.WORKS) works.add(Component.literal(String.valueOf(i + 1)));
+            if (staff.faces().get(i).would() == Would.WORKS && !shut.contains(i)) works.add(Component.literal(String.valueOf(i + 1)));
             // The face that has the spell is the only one that is not refused for it.
             if (staff.faces().get(i).would() != Would.ELSEWHERE && staff.faces().stream().filter(f -> f.would() == Would.ELSEWHERE).count() == staff.faces().size() - 1) own = i;
         }

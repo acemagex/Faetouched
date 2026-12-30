@@ -100,8 +100,10 @@ public final class CuttingEntity extends WorkshopEntity {
 
     /** Whether this player may cut one of the raw gems into that now, and the reason if they may not. */
     Answer mayCut(final ServerPlayer player, final ResourceLocation spell) {
-        final Answer door = mayTouch(player, TouchKind.INTERACT);
-        if (!door.yes()) return door;
+        for (final TouchKind kind : List.of(TouchKind.EXTRACT, TouchKind.INSERT)) {           // it uses up what lies there and lays another
+            final Answer door = mayTouch(player, kind);
+            if (!door.yes()) return door;
+        }
         if (!CantripItems.CASTER.get(player).known().contains(spell)) return Answer.NO;
         final ItemStack gem = Cutting.cut(Cantrip.definitions(), raw, spell);
         if (gem.isEmpty()) return Answer.NO;

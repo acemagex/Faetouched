@@ -20,6 +20,7 @@ import dev.acemagex.helve.api.Use;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -139,7 +140,8 @@ public final class CuttingMarks implements SurfaceOwner {
         final Sight sight = Sight.of(player);
         final Optional<Sight.Read> staff = sight.reads(block.getLevel(), block.getBlockPos());
         final Optional<StationView.Considered> would = staff.map(s -> sight.tried(s.staff(), Cutting.cut(Cantrip.definitions(), block.raw(), spell), spell));
-        return CuttingWords.cut(spell, would, staff.filter(Sight.Read::inHand).isPresent(), block.mayCut(player, spell).reason());
+        final Set<Integer> shut = staff.map(s -> IntStream.range(0, s.staff().faces().size()).filter(i -> s.staff().faces().get(i).gem().unreadable()).boxed().collect(Collectors.toSet())).orElse(Set.of());
+        return CuttingWords.cut(spell, would, shut, staff.filter(Sight.Read::inHand).isPresent(), block.mayCut(player, spell).reason());
     }
 
     @Override

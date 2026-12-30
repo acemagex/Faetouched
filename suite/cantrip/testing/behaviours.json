@@ -406,6 +406,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
     },
     {
+      "name": "a-cutting-block-is-closed-where-its-place-is",
+      "says": "nobody cuts, lays or takes gems at a cutting block that lies where somebody guards the land",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
       "name": "a-cutting-block-keeps-its-gems",
       "says": "raw and cut gems on a cutting block come through a save and fall once when it is broken, and no hopper reaches them",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"

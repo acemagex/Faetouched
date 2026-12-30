@@ -24,7 +24,7 @@ A pack registers each class of `api.block` under its own ID, with item, model, d
 | `StaffStandBlock` | 4/16 | Where the staff's first face points |
 | `CuttingBlock` | 12/16 | The side its tray and the arc of cuts face |
 
- Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
+Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
 
 With `-Dcantrip.test=true` there are a `cantrip:test_staff_stand` and a `cantrip:test_cutting_block`.
 
@@ -70,8 +70,8 @@ It holds raw gems of one kind and a tray of cut ones, both kept over a save and 
 A click on the block itself lays raw gems or adds to the same kind, and does nothing else.
 
 - **The arc is each player's own** (`CuttingMarks`): the cuts they know for this gem, the lightest first, then one mark that says how many more there are, without a name. More than seven marks are on pages, and then both ends turn them. It comes to a player within 5 blocks and goes beyond 6.5.
-- **A cut's caption** says on which faces of a staff it would work: the one in the main hand, else the player's own on a [stand](#the-staff-stand) near by, else the nearest there, which is marked. That is asked before the hold, since a cut is final.
-- **A cut** spends one raw gem and lays one cut gem on the tray, with all the raw one had on it. It is refused before the hold while another cut lies on the tray or the tray is full. It is asked again when the hold is over, so of two players who are done with the last raw gem at once the second gets nothing. Another kind of raw gem laid there ends a hold.
+- **A cut's caption** says on which faces of a staff it would work: the one in the main hand, else the player's own on a [stand](#the-staff-stand) near by, else the nearest there, which is marked. A face whose gem the game can't read is not named, since nothing takes its place. That is asked before the hold, since a cut is final.
+- **A cut** spends one raw gem and lays one cut gem on the tray, with all the raw one had on it. Whoever may not both take from the block and lay on it may not cut. It is refused before the hold while another cut lies on the tray or the tray is full. It is asked again when the hold is over, so of two players who are done with the last raw gem at once the second gets nothing. Another kind of raw gem laid there ends a hold.
 
 ## Who May Touch It
 
