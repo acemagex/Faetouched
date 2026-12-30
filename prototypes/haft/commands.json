@@ -31,5 +31,8 @@
   { "id": "haft-pack-dyed-fine", "cmd": "execute as @e[tag=lined] run attribute @s minecraft:generic.water_movement_efficiency get", "waitFor": "is 0\\.3", "failOn": "is 0\\.[0-24-9]|No entity", "timeoutMin": 2 },
   { "id": "haft-pack-lined-struck", "cmd": "damage @e[tag=lined,limit=1] 4 minecraft:mob_attack", "waitFor": "Applied 4\\.0 damage", "failOn": "invulnerable|No entity", "timeoutMin": 2 },
   { "id": "haft-pack-lined-fine", "cmd": "data get entity @e[tag=lined,limit=1] ArmorItems[2].components.\"haftandhelm:wear\".lining.wear", "waitFor": "entity data: 2\\.0", "failOn": "Found no elements|entity data: ([013-9]|2\\.[1-9])", "timeoutMin": 2 },
+  { "id": "haft-pack-linen", "cmd": "summon minecraft:husk 0 202 0 {NoAI:1b,Tags:[\"haft\",\"linen\"],ArmorItems:[{},{},{id:\"faetouched:haft_doublet\",count:1,components:{\"haftandhelm:made_of\":[{place:\"garment\",item:{id:\"faetouched:haft_doublet_cloth\",count:1}},{place:\"lining\",item:{id:\"faetouched:linen\",count:1,components:{\"qualia:values\":{format:1,values:{\"faetouched:textile_grade\":3}}}}}]}},{}]}", "waitFor": "Summoned new Husk", "failOn": "Unable|Expected|not loaded", "timeoutMin": 2 },
+  { "id": "haft-pack-linen-struck", "cmd": "damage @e[tag=linen,limit=1] 4 minecraft:mob_attack", "waitFor": "Applied 4\\.0 damage", "failOn": "invulnerable|No entity", "timeoutMin": 2 },
+  { "id": "haft-pack-linen-plain", "cmd": "data get entity @e[tag=linen,limit=1] ArmorItems[2].components.\"haftandhelm:wear\".lining.wear", "waitFor": "entity data: 3\\.0", "failOn": "Found no elements|entity data: ([0-24-9]|3\\.[1-9])", "timeoutMin": 2 },
   { "id": "haft-pack-gone", "cmd": "kill @e[tag=haft]", "waitFor": "Killed", "timeoutMin": 2 }
 ]

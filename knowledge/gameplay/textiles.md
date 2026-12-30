@@ -65,6 +65,7 @@ Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stati
 - **Flax itself** is Supplementaries' wild flax and its seeds. The plant sets no grade yet: retting alone does.
 - **Glimmermist rises,** so it leaves an open meadow. Clear glass holds it in and lets the sky through.
 - **Colour** is a third scale on the one linen item (`textile_colour`), where the vat's dyes can follow.
+- **As a lining,** linen makes a doublet dry fast, and wears by the weaker of its grade and quality ([Haft and Helm](../technical/suite-bridges/suite-haftandhelm.md#the-garments)).
 - **Rotten stalks** are what a fouled or broken batch leaves. Three make one bone meal.
 
 ## Thread, Weaving & Finishing
