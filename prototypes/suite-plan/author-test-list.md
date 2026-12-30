@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.31.0, Dwindle 0.2.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.28.0, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.18.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.8.0, Nock 0.6.0, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.33.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.31.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.24.1, Lode 0.2.3, Trellis 0.6.0, Instinct 0.32.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.7.1, Pollard 0.8.0, Nock 0.6.0, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.36.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
