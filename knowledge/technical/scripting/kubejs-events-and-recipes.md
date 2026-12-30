@@ -36,7 +36,7 @@ Verified from the installed KubeJS 7 (`2101.7.2-build.381`) and NeoForge `21.1.2
 | `ItemEvents.crafted`, `smelted` | `player`, `item`, `grid` | Player-side events; Create crafters, deployers, and hopper-fed furnaces likely skip them (unconfirmed). |
 | `ItemEvents.canPickUp`, `pickedUp`, `dropped`, `foodEaten`, `destroyed` | item / player context | Standard inventory and drop lifecycle hooks. |
 | `ItemEvents.modification` (startup) | item properties | Modifies properties including crafting remainder (`ItemModifications`). |
-| `EntityEvents.death`, `beforeHurt`, `afterHurt`, `checkSpawn`, `spawned`, `drops` | `entity`, damage source, drops | Results on all except `afterHurt`. |
+| `EntityEvents.death`, `beforeHurt`, `afterHurt`, `checkSpawn`, `spawned`, `drops` | `entity`, damage source, drops | Results on all except `afterHurt`. `checkSpawn` comes once for each creature about to appear, after the game has judged place, distance, light and room, not for each attempt; `getType()` says what kind of spawn it is ([Wards](../../world/creatures/wards.md#how-it-works)). |
 | `LevelEvents.tick` (per dimension), `beforeExplosion`, `afterExplosion` | `level`, `explosion` | Keep per-tick polls cheap. No native weather-change or lightning event: compare `level.raining` / `level.thundering` on tick and catch lightning via `EntityEvents.spawned('minecraft:lightning_bolt')`. |
 | `PlayerEvents.tick`, `inventoryChanged`, `loggedOut`, `stageAdded` | `player` | `loggedOut` fires `SimplePlayerKubeEvent` (`e.player`); always clear held references to block entities on logout. |
 | `ServerEvents.commandRegistry` | `register` | Adds a command: [below](#adding-a-command). |

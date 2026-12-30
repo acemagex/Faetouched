@@ -4,7 +4,7 @@
 // retired tools/check-mod-coverage.ps1 into Node.js for Windows, macOS, and Linux CI.
 //
 // Usage:
-//   node tools/check-mods.js            standard check (errors on missing deps/tiers; warns on untracked .pw.toml, sources lag & what our own mods are built against)
+//   node tools/check-mods.js            standard check (errors on missing deps/tiers and on a mod that is off without a reason; warns on untracked .pw.toml, sources lag & what our own mods are built against)
 //   node tools/check-mods.js --ci       CI mode (skips local untracked-file check)
 //   node tools/check-mods.js --strict   promote warnings to errors
 //   node tools/check-mods.js --json     structured JSON output
@@ -52,6 +52,29 @@ function parseModlist(csvText) {
     header.forEach((h, idx) => { row[h] = cols[idx] || ''; });
     return row;
   });
+}
+
+// Why each mod that is off is off, by its first ID (by its name when it has none): { since: 'YYYY-MM-DD', reason }.
+// Written by hand: modlist.csv is made from the jars, which can't know. The catalog of mods shows it.
+const OFF_FILE = 'reference/mods-off.json';
+const offKey = (row) => (row.mod_ids || '').split(/\s+/).filter(Boolean)[0] || row.name;
+function readOff(root) {
+  const p = path.join(root, ...OFF_FILE.split('/'));
+  return (fs.existsSync(p) && JSON.parse(stripBom(fs.readFileSync(p, 'utf8'))).mods) || {};
+}
+function offProblems(rows, off) {
+  const out = [];
+  const keys = new Set();
+  for (const r of rows.filter((x) => x.enabled !== 'True')) {
+    const key = offKey(r);
+    keys.add(key);
+    const e = off[key];
+    if (!e) out.push(`${r.name} is switched off, and nothing says why: add "${key}": { "since": "<YYYY-MM-DD>", "reason": "<why>" } to ${OFF_FILE}`);
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(e.since || '') || ((e.reason || '').match(/[\p{L}\p{N}]{2,}/gu) || []).length < 2) out.push(`${OFF_FILE}: '${key}' needs the day ("since") and a reason in words`);
+    else if (/^not recorded/i.test(e.reason)) out.push(`${OFF_FILE}: '${key}' went off on ${e.since} with no reason: ask whoever switched it off`);
+  }
+  for (const key of Object.keys(off)) if (!keys.has(key)) out.push(`${OFF_FILE}: '${key}' is not switched off in modlist.csv (any more): take its entry out`);
+  return out;
 }
 
 function checkMods(root, opts = {}) {
@@ -127,6 +150,9 @@ function checkMods(root, opts = {}) {
       }
     }
   }
+
+  // A mod that is off says why.
+  errors.push(...offProblems(rows, readOff(root)));
 
   // 3. Untracked Prism .pw.toml mod index files (local working copy check)
   if (!opts.ci) {
@@ -223,5 +249,5 @@ function main() {
   process.exit(res.ok ? 0 : 1);
 }
 
-module.exports = { checkMods, parseModlist };
+module.exports = { checkMods, parseModlist, readOff, offKey };
 if (require.main === module) main();

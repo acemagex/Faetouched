@@ -7,7 +7,6 @@
     {"kind":"effect icon","id":"icarus:second_wind","seen":"no","what":"an instant effect, like Instant Health: no icon is ever drawn for it"},
     {"kind":"break particles","id":"copycats:copycat_glass_fluid_pipe","seen":"no","what":"Create's copycat model gives the bits of the copied block, or of the copycat base"},
     {"kind":"blockstate","id":"heddle:test_workpiece","seen":"no","what":"Heddle's test block, there only with its test switch on, and drawn by code"},
-    {"kind":"texture in data","layer":"paxi: adeptcraft_machines","seen":"no","what":"a machine for Custom Machinery, which is not installed"},
     {"kind":"texture in data","layer":"ftblibrary","seen":"no","what":"faces of creatures from mods that are not installed","n":2},
     {"kind":"texture in data","layer":"immersive_paintings","seen":"no","what":"the frame called none: the renderer skips it"},
     {"kind":"animated texture","id":"assets/corgilib/textures/gui/sprites/alert.png","seen":"no","what":"two frames and a list of three: the game drops the third and says so in the log"},

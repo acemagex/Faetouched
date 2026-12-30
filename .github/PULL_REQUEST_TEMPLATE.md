@@ -12,7 +12,7 @@ Closes #
 - [ ] Art / models / structures (`art/`, `structures/`)
 
 ## Docs
-<!-- If this changes behaviour, update a page that describes it in this pull request. If no page needs it,
+<!-- If this changes behaviour, update a page that describes it in this pull request (with a raised mod_version, name the version there). If no page needs it,
      write this line below the comment, with your reason:
      Docs: none needed, because <reason> -->
 

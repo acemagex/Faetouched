@@ -144,6 +144,18 @@
    "#9aa8b8",
    "#cfe6f4"
   ],
+  "ward": [
+   "#2e3a4a",
+   "#4f6e7a",
+   "#8fc4b8",
+   "#e2fff2"
+  ],
+  "ward_token_zombie": [
+   "#1e3a1a",
+   "#3c6e30",
+   "#6aa84f",
+   "#b6e39a"
+  ],
   "cantrip_staff": [
    "#2e1e10",
    "#5c4022",
@@ -974,6 +986,16 @@
    "id": "faetouched:item/haft_on/points",
    "template": "haft_points",
    "palette": "haft_wood"
+  },
+  {
+   "id": "faetouched:block/ward",
+   "template": "block",
+   "palette": "ward"
+  },
+  {
+   "id": "faetouched:item/ward_token_zombie",
+   "template": "gem",
+   "palette": "ward_token_zombie"
   },
   {
    "id": "faetouched:item/haft_on/rivets",
