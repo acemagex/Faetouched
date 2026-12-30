@@ -34,13 +34,19 @@ public Page page(ServerPlayer player, String part) {   // default: Page.NOTHING
 |---|---|
 | Press the key (M, "Look closer") at a part | The view comes nearer and the mouse turns as much slower, so the crosshair crosses what is seen as fast as before |
 | Look at another part | Its page takes the place of the first |
-| Turn the wheel at a page longer than the screen | It moves by two lines, and the hotbar stays |
-| Press the key again, look at no part for a second, open a screen or die | The view goes back |
+| Turn the wheel at a page with more rows than fit | It moves by two rows, and the hotbar stays. The last line says which rows these are |
+| Press the key again, look at neither a part nor the page for a second, open a screen or die | The view goes back |
 
 **The key works only at a part or while looking closer.** Anywhere else the same key is free for others: Stint's pattern editor uses it for its own zoom.
 
-**Settings** (`helve-client.toml`): `zoom` is how many times larger things are, 1 to 8 with 2.5 as the default; 1 leaves the view alone and shows only the page. `ease` off makes the change at once.
+**Settings** (`helve-client.toml`): `zoom` is how many times larger things are, 1 to 8 with 2.5 as the default; 1 leaves the view alone and shows only the page. `ease` off makes the change at once. `page` is `WORLD` (the default) or `SCREEN`.
 
 ## How It Is Drawn
 
-The page stands left of the crosshair, since the words stand to its right. It is drawn on the screen like them, over everything in the world, so no ghost, glass or shader pack covers it. Columns keep the width of their widest cell if all fit. If not, the narrow ones keep theirs and the others share the rest, so numbers aren't broken for a long name's sake.
+**On a sheet in the world,** left of the part, since the words stand to its right. It faces the eye, as far away as the part (0.6 to 4 blocks), and its letters are as large as words on the screen. Heddle draws it in front of the world and in full light, so no ghost, glass, wall or night hides it. Only the reader has it.
+
+**It keeps its place** while the player looks about beside it. It is set up anew when they look at a part behind it or far to the side, or have walked half a block.
+
+**With `page = "SCREEN"`** the same lines stand on the screen, left of the crosshair.
+
+**A page is one text.** Its columns are set by spaces of two widths, so they stand within a pixel of their place. They keep the width of their widest cell if all fit. If not, the narrow ones keep theirs and the others share the rest, so numbers aren't broken for a long name's sake. At most 32 lines are shown at once, which is what one text of Heddle's holds.

@@ -1,122 +1,194 @@
 package dev.acemagex.helve.client;
 
-import dev.acemagex.helve.api.Page;
+import dev.acemagex.heddle.api.Anchor;
+import dev.acemagex.heddle.api.Drawing;
+import dev.acemagex.heddle.api.PropPose;
+import dev.acemagex.heddle.api.Scene;
+import dev.acemagex.heddle.api.TargetId;
+import dev.acemagex.heddle.api.TargetIdentity;
+import dev.acemagex.heddle.api.client.HeddleClientApi;
+import dev.acemagex.heddle.api.client.SceneLook;
+import dev.acemagex.helve.Helve;
 import dev.acemagex.helve.surface.SurfaceMessages;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
+import org.joml.Vector3f;
 
 /**
- * Draws a part's page while the player looks closer: left of the crosshair, since the words stand to its right. On the screen like them,
- * so nothing in the world covers it. The mouse wheel turns a page that is longer than the screen.
+ * Shows a part's page while the player looks closer: a sheet that stands in the world left of the part, where the words don't, or the
+ * same on the screen. Nothing in the world covers either. The mouse wheel turns a page with more lines than there is room for.
  */
 final class PageDraw {
 
     private static final int WHITE = 0xFFFFFFFF;
-    private static final int GREY = 0xFFA8A8A8;
-    private static final int BACKING = 0xB0000000;
+    private static final int SHEET = 0xE0101010;
+    /** Pixels of a sheet beyond its letters on each side, as Heddle draws it. */
+    private static final int MARGIN = 2;
+    /** Blocks. Nearer than that a sheet would be cut off by the eye. */
+    private static final double NEAREST = 0.6;
+    private static final double FARTHEST = 4;
+    /** Heddle takes no wider text. */
+    private static final double WIDEST = 16;
 
-    /** @param cells one for each column, or a single one over the whole width */
-    private record Line(List<FormattedCharSequence> cells) {
-    }
+    private static final PageText.Letters LETTERS = new PageText.Letters() {
+        @Override
+        public int width(final Component words) {
+            return Minecraft.getInstance().font.width(words);
+        }
 
-    private record Laid(SurfaceMessages.Pages of, int screenWide, int[] columns, int wide, List<Line> heads, List<Line> rows) {
-    }
+        @Override
+        public List<Component> split(final Component words, final int room) {
+            return Minecraft.getInstance().font.getSplitter().splitLines(words, room, Style.EMPTY).stream().map(PageDraw::words).toList();
+        }
+    };
 
     private final Looking looking;
-    private Laid laid;
+    private SurfaceMessages.Pages of;
+    private PageText text;
+    private int screenWide;
+    private int screenHigh;
     private int top;
     private int shown;
+    /** What is read now: the heads, and the rows that fit. */
+    private List<Component> lines = List.of();
+    private PageStand stand;
+    private TargetIdentity placed;
 
     PageDraw(final Looking looking) {
         this.looking = looking;
     }
 
-    void screen(final GuiGraphics g) {
+    private static Component words(final FormattedText row) {
+        final MutableComponent out = Component.empty();
+        row.visit((style, words) -> {
+            out.append(Component.literal(words).withStyle(style));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return out;
+    }
+
+    /** After {@link Closer#tick}. */
+    void tick() {
         final Minecraft mc = Minecraft.getInstance();
         final Optional<SurfaceMessages.Pages> now = looking.page().filter(p -> !p.page().isEmpty());
-        if (now.isEmpty()) {
-            laid = null;
+        if (now.isEmpty() || mc.player == null || mc.level == null || mc.options.hideGui) {
+            away();
             return;
         }
-        if (mc.options.hideGui || mc.screen != null) return;
-        final SurfaceMessages.Pages of = now.get();
-        if (laid == null || !laid.of().id().equals(of.id()) || !laid.of().part().equals(of.part())) top = 0;
-        if (laid == null || laid.of() != of || laid.screenWide() != g.guiWidth()) laid = lay(mc.font, of, g.guiWidth());
-
-        final int fits = PageBox.lines(g.guiHeight()) - laid.heads().size();
-        shown = Math.max(1, Math.min(laid.rows().size(), fits));
-        top = PageBox.scrolled(top, 0, laid.rows().size(), shown);
-        final int high = (laid.heads().size() + shown) * WordBox.ROW;
-        final int x = Math.max(PageBox.EDGE, g.guiWidth() / 2 - PageBox.BESIDE - laid.wide());
-        final int y = Math.max(PageBox.EDGE, (g.guiHeight() - high) / 2);
-        g.fill(x - 3, y - 2, x + laid.wide() + 3, y + high, BACKING);
-        int at = y;
-        for (int i = 0; i < laid.heads().size(); i++, at += WordBox.ROW) write(g, mc.font, laid.heads().get(i), x, at, i == 0 ? WHITE : GREY);
-        for (int i = 0; i < shown; i++, at += WordBox.ROW) write(g, mc.font, laid.rows().get(top + i), x, at, WHITE);
-        if (shown < laid.rows().size()) {
-            // Beside the rows: which of them these are.
-            final int from = y + laid.heads().size() * WordBox.ROW;
-            final int whole = shown * WordBox.ROW;
-            final int bar = Math.max(6, whole * shown / laid.rows().size());
-            final int down = (whole - bar) * top / (laid.rows().size() - shown);
-            g.fill(x + laid.wide() + 1, from + down, x + laid.wide() + 2, from + down + bar, WHITE);
+        final int wide = mc.getWindow().getGuiScaledWidth();
+        final int high = mc.getWindow().getGuiScaledHeight();
+        final boolean resized = wide != screenWide || high != screenHigh;
+        final boolean other = of == null || !of.id().equals(now.get().id()) || !of.part().equals(now.get().part());
+        final boolean anew = other || resized || !of.page().equals(now.get().page());
+        screenWide = wide;
+        screenHigh = high;
+        of = now.get();
+        if (other) top = 0;
+        if (anew) {
+            text = PageText.of(of.page(), PageBox.room(wide), LETTERS);
+            read();
         }
+        if (ClientConfig.PAGE.get() == ClientConfig.Sheet.SCREEN) {
+            unplace();
+            return;
+        }
+        final boolean moved = stand == null || resized || looking.surface() != null && !stand.keeps(mc.player.getEyePosition(), mc.player.getViewVector(1), wide, high);
+        if (moved) stand = stand(mc.player);
+        if (anew || moved || placed == null || HeddleClientApi.scenes().get(Helve.PAGE, placed).isEmpty()) place();
+    }
+
+    /** Which lines are read now. A text of Heddle's has at most so many. */
+    private void read() {
+        final int fits = Math.min(Drawing.Text.MAX_LINES, PageBox.lines(screenHigh)) - text.heads().size();
+        final int all = text.rows().size();
+        shown = all <= fits ? all : Math.max(1, fits - 1);
+        top = PageBox.scrolled(top, 0, all, shown);
+        lines = new ArrayList<>(text.heads());
+        lines.addAll(text.rows().subList(top, top + shown));
+        if (shown < all) lines.add(Component.translatable("helve.page.more", top + 1, top + shown, all).withStyle(ChatFormatting.GRAY));
+    }
+
+    private int wide() {
+        return Math.max(text.wide(), shown < text.rows().size() ? LETTERS.width(lines.getLast()) : 0);
+    }
+
+    // ---- in the world ----------------------------------------------------------------------------------------------------------
+
+    private PageStand stand(final LocalPlayer p) {
+        final Vec3 eye = p.getEyePosition();
+        final double far = looking.box().map(AABB::getCenter).map(eye::distanceTo).orElse(FanRing.REACH);
+        return PageStand.before(eye, p.getViewVector(1), p.getYRot(), Mth.clamp(far, NEAREST, FARTHEST), Zoom.fov(Minecraft.getInstance().options.fov().get(), ClientConfig.ZOOM.get()), screenHigh);
+    }
+
+    /** Whether the crosshair lies on the sheet: its reader looks at no part, and is not done. */
+    boolean aimed() {
+        final LocalPlayer p = Minecraft.getInstance().player;
+        return placed != null && p != null && stand.on(p.getEyePosition(), p.getViewVector(1), wide() + 2 * MARGIN, high());
+    }
+
+    private int high() {
+        return lines.size() * WordBox.ROW + 2 * MARGIN;
+    }
+
+    private void place() {
+        final double wide = wide() + 2 * MARGIN + 1;   // one to spare, so that no rounding breaks the widest line
+        final Vec3 at = stand.at(-PageBox.BESIDE - wide / 2, high() / 2.0);
+        final Vector3f turn = new FanScene.Facing(stand.ahead(), stand.right(), stand.up()).turn();
+        final Drawing.Text sheet = Drawing.Text.of("page", new Anchor.Point(Minecraft.getInstance().level.dimension(), at), lines, (float) Math.min(WIDEST, wide * stand.pixel()), (float) (WordBox.ROW * stand.pixel()))
+                .withPose(PropPose.DEFAULT.withTurn(new Vector3f(turn.x + 90, turn.y, 0))).withBacking(SHEET);   // a text lies on its back until it is turned up
+        final TargetIdentity target = TargetIdentity.of(Helve.PAGE, Minecraft.getInstance().level.dimension(), new TargetId.AtBlock(BlockPos.containing(at)));
+        if (!target.equals(placed)) unplace();
+        HeddleClientApi.scenes().put(Helve.PAGE, Scene.of(target).withDrawings(List.of(sheet)), SceneLook.FRONT);
+        placed = target;
+    }
+
+    private void unplace() {
+        if (placed != null) HeddleClientApi.scenes().remove(Helve.PAGE, placed);
+        placed = null;
+    }
+
+    void away() {
+        unplace();
+        of = null;
+        text = null;
+        stand = null;
+        lines = List.of();
+        top = 0;
+    }
+
+    // ---- on the screen ---------------------------------------------------------------------------------------------------------
+
+    void screen(final GuiGraphics g) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (text == null || placed != null || ClientConfig.PAGE.get() != ClientConfig.Sheet.SCREEN || mc.options.hideGui || mc.screen != null) return;   // hidden since the last tick
+        final Font font = mc.font;
+        final int x = Math.max(PageBox.EDGE, g.guiWidth() / 2 - PageBox.BESIDE - wide());
+        final int y = Math.max(PageBox.EDGE, (g.guiHeight() - high()) / 2);
+        g.fill(x - MARGIN, y - MARGIN, x + wide() + MARGIN, y + lines.size() * WordBox.ROW, SHEET);
+        for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), x, y + i * WordBox.ROW, WHITE);
     }
 
     /** Before the hotbar has it. */
     void scrolled(final InputEvent.MouseScrollingEvent e) {
-        if (laid == null || Minecraft.getInstance().screen != null || shown >= laid.rows().size() || e.getScrollDeltaY() == 0) return;
-        top = PageBox.scrolled(top, e.getScrollDeltaY() > 0 ? -2 : 2, laid.rows().size(), shown);
+        if (text == null || Minecraft.getInstance().screen != null || shown >= text.rows().size() || e.getScrollDeltaY() == 0) return;
         e.setCanceled(true);
-    }
-
-    private void write(final GuiGraphics g, final Font font, final Line line, final int x, final int y, final int colour) {
-        int at = x;
-        for (int i = 0; i < line.cells().size(); i++) {
-            g.drawString(font, line.cells().get(i), at, y, colour);
-            if (i < laid.columns().length) at += laid.columns()[i] + PageBox.GAP;
-        }
-    }
-
-    private static Laid lay(final Font font, final SurfaceMessages.Pages of, final int screenWide) {
-        final Page page = of.page();
-        final int room = PageBox.room(screenWide);
-        final List<List<Component>> all = new ArrayList<>(page.rows());
-        all.add(page.heads());
-        final int[] widest = new int[Math.max(1, all.stream().mapToInt(List::size).max().orElse(1))];
-        for (final List<Component> row : all) if (row.size() > 1) {
-            for (int i = 0; i < row.size(); i++) widest[i] = Math.max(widest[i], font.width(row.get(i)));
-        }
-        final int[] columns = PageBox.columns(widest, room);
-        int wide = Arrays.stream(columns).sum() + PageBox.GAP * (columns.length - 1);
-        wide = Math.max(wide, Math.min(room, font.width(page.title())));
-        for (final List<Component> row : all) if (row.size() == 1) wide = Math.max(wide, Math.min(room, font.width(row.getFirst())));
-
-        final List<Line> heads = new ArrayList<>(lines(font, List.of(page.title()), columns, wide));
-        if (!page.heads().isEmpty()) heads.addAll(lines(font, page.heads(), columns, wide));
-        final List<Line> rows = new ArrayList<>();
-        for (final List<Component> row : page.rows()) rows.addAll(lines(font, row, columns, wide));
-        return new Laid(of, screenWide, columns, wide, heads, rows);
-    }
-
-    /** One row as the lines it takes: a cell too long for its column goes on under itself. */
-    private static List<Line> lines(final Font font, final List<Component> row, final int[] columns, final int wide) {
-        final List<List<FormattedCharSequence>> cells = new ArrayList<>();
-        for (int i = 0; i < row.size(); i++) cells.add(font.split(row.get(i), Math.max(1, row.size() == 1 ? wide : columns[i])));
-        final int high = Math.max(1, cells.stream().mapToInt(List::size).max().orElse(1));
-        final List<Line> out = new ArrayList<>();
-        for (int n = 0; n < high; n++) {
-            final int line = n;
-            out.add(new Line(cells.stream().map(c -> line < c.size() ? c.get(line) : FormattedCharSequence.EMPTY).toList()));
-        }
-        return out;
+        top = PageBox.scrolled(top, e.getScrollDeltaY() > 0 ? -2 : 2, text.rows().size(), shown);
+        read();
+        if (placed != null) place();
     }
 }

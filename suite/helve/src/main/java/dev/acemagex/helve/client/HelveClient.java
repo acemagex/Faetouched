@@ -42,9 +42,9 @@ public final class HelveClient {
         final ClientFan fan = new ClientFan();
         final Looking looking = new Looking(surfaces, fan::isOpen);
         HelveClientApi.install(fan::isOpen, fan::pressTaken);
-        final Closer closer = new Closer(looking, fan::isOpen);
-        final WordsDraw words = new WordsDraw(surfaces, looking, fan);
         final PageDraw page = new PageDraw(looking);
+        final Closer closer = new Closer(looking, fan::isOpen, page::aimed);
+        final WordsDraw words = new WordsDraw(surfaces, looking, fan);
         FanMessages.onShow = fan::show;
         FanMessages.onGone = fan::gone;
         SurfaceMessages.onShow = surfaces::show;
@@ -63,6 +63,8 @@ public final class HelveClient {
             });
             e.scene(Helve.FAN, new SceneListener() {
             });
+            e.scene(Helve.PAGE, new SceneListener() {
+            });
         });
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(closer.key()));
         modBus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Helve.MOD_ID, "words"), (g, delta) -> {
@@ -73,6 +75,7 @@ public final class HelveClient {
             fan.tick();
             looking.tick();
             closer.tick();
+            page.tick();
             surfaces.place(looking);
         });
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, words::world);
@@ -87,6 +90,7 @@ public final class HelveClient {
         });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             closer.off();
+            page.away();
             surfaces.clear();
             fan.clear();
         });

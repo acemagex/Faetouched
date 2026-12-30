@@ -18,6 +18,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What the player looks at, what they were told of it, and the press they hold. */
@@ -70,6 +71,11 @@ final class Looking {
 
     String part() {
         return part;
+    }
+
+    /** Where the part under the crosshair is, in the world. */
+    Optional<AABB> box() {
+        return surface == null ? Optional.empty() : surfaces.box(surface, part);
     }
 
     /** Where the arrow under the crosshair points. */

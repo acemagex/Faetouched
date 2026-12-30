@@ -15,21 +15,26 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
  */
 final class Closer {
 
-    /** Ticks without a part under the crosshair before it ends: from one part to the next there is often a gap. */
+    /** Ticks with neither a part nor its page under the crosshair before it ends: from one part to the next there is often a gap. */
     private static final int LOST = 20;
 
     private final Looking looking;
     private final BooleanSupplier elsewhere;
+    private final BooleanSupplier reading;
     private final Zoom zoom = new Zoom();
     private final KeyMapping key;
     private boolean on;
     private int lost;
     private long lastFrame;
 
-    /** @param elsewhere whether the player is busy with something that hangs before all surfaces */
-    Closer(final Looking looking, final BooleanSupplier elsewhere) {
+    /**
+     * @param elsewhere whether the player is busy with something that hangs before all surfaces
+     * @param reading   whether the crosshair lies on a page
+     */
+    Closer(final Looking looking, final BooleanSupplier elsewhere, final BooleanSupplier reading) {
         this.looking = looking;
         this.elsewhere = elsewhere;
+        this.reading = reading;
         // Only while there is something to look at, so the same key is free for anything else. Stint's pattern editor zooms with it too.
         this.key = new KeyMapping("key.helve.closer", new IKeyConflictContext() {
             @Override
@@ -53,7 +58,7 @@ final class Closer {
         final Minecraft mc = Minecraft.getInstance();
         final boolean may = mc.player != null && mc.player.isAlive() && mc.screen == null && !elsewhere.getAsBoolean();
         while (key.consumeClick()) if (may) turn();
-        lost = looking.surface() == null ? lost + 1 : 0;
+        lost = looking.surface() == null && !reading.getAsBoolean() ? lost + 1 : 0;
         if (!may || lost > LOST) on = false;
         looking.closer(on);
     }

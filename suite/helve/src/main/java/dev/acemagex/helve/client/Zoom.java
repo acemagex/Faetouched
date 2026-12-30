@@ -25,7 +25,11 @@ final class Zoom {
 
     /** The field of view, in degrees, in which everything is so many times larger. */
     double fov(final double usual) {
-        return on() ? Math.toDegrees(2 * Math.atan(Math.tan(Math.toRadians(usual) / 2) / now)) : usual;
+        return on() ? fov(usual, now) : usual;
+    }
+
+    static double fov(final double usual, final double strength) {
+        return Math.toDegrees(2 * Math.atan(Math.tan(Math.toRadians(usual) / 2) / strength));
     }
 
     /** The mouse setting with which the crosshair crosses what is seen as fast as before: the game turns by (0.6 s + 0.2)³ for a setting of s. */
