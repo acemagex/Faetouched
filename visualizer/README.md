@@ -109,7 +109,8 @@ Taken in game (B-024, decision 0010). In a test world with cheats on, un-maximiz
 /biome shots stop | status
 /biome shots redo <filter>       shoot the matching biomes again
 /biome shots restart             forget every result and start over
-/biome shots reshoot <ids>       twelve shots of each biome (exact IDs): four at each of three places 10,000+ blocks apart
+/biome shots reshoot <ids>       twelve shots of each biome (exact IDs): four at each of three places 10,000+ blocks apart;
+                                 about seven IDs fit in one command, and a new run replaces one still going
 /biome shots far [filter]        eight shots of each biome: four at each of two such places; no filter means Terralith's biomes and the 15 kept vanilla ones it changes
 /biome shots surface [filter]    the same for the biomes whose ground TerraBlenderFix had buried (BS_SURFACE_LIST); review them with the Surface filter
 ```
@@ -156,4 +157,4 @@ Right-click any entry (an icon, a tree node, a recipe row, a recipe type) for it
 
 A new tab adds its links to `LINKS` in `src/lib/links.ts`, their counts as a contributor in `scripts/lib/links.ts`, and `data-entry` on its entries. The professions tab is the exception: its counts come from `professions.json` at view time, since that file is rebuilt on its own.
 
-Not in git: `node_modules/`, `dist/` and `public/data/` (built from the export). Icons are served from `minecraft/icon-exports-x32/` (Icon Exporter, git-ignored) at `/icons/`; where it has none, the pack's own items fall back to their KubeJS textures (`scripts/lib/textures.ts`), and anything else shows a lettered tile.
+Not in git: `node_modules/`, `dist/` and `public/data/` (built from the export). Icons are served from `minecraft/icon-exports-x32/` (git-ignored) at `/icons/`. To make them, run `/iconexporter export 32` in the game (Icon Exporter), again after new items came in; where it has none, the pack's own items fall back to their KubeJS textures (`scripts/lib/textures.ts`), and anything else shows a lettered tile.

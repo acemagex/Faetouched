@@ -1634,7 +1634,7 @@
       "summary": "File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/mob-export.js",
@@ -1655,7 +1655,7 @@
       "summary": "Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         ".mcp.json",
@@ -1675,7 +1675,7 @@
       "summary": "Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/cascadeur-rig-audit.py",
@@ -1707,7 +1707,7 @@
       "summary": "Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/gltf-to-geckolib.js",
@@ -1732,7 +1732,7 @@
       "summary": "Installing Cascadeur 2026.3.2 with CLI/MCP control, exporting AutoPosing-ready .glb rigs from .bbmodel, and building calibrated walk/jog/sprint biped rigs.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/bbmodel-to-cascadeur-gltf.js",
@@ -1770,7 +1770,7 @@
       "summary": "Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "art/blockbench/npcs/README.md",
@@ -1801,7 +1801,7 @@
       "summary": "Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/npc-check.js",
@@ -1838,7 +1838,7 @@
       "summary": "Unified worktree branch-and-PR workflow for contributors, Claude Code, and Antigravity, plus verification, KubeJS linting, secrets hygiene, and git safety.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/task.js",
@@ -1920,7 +1920,7 @@
       "summary": "Post-mod-change workflow for regenerating modlist.csv, Prism .pw.toml indexes, registry dumps, mod-meta.json, testpack tiers, source clones, and docs indexes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "tools/modlist.ps1",
@@ -1944,7 +1944,7 @@
       "summary": "File layout, Structure Dev world commands, spec.json connector and orientation rules, and piece-building guidelines for clean terrain seating.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "structures/**",
@@ -1975,7 +1975,7 @@
       "summary": "CLI commands for layout, validation, export, and pool wiring, in-game placement tests, open tooling slices, and release exclusions.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/structure-dev.js",
@@ -2015,7 +2015,7 @@
       "summary": "Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2033,7 +2033,7 @@
       "summary": "Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "tools/headless-test.js",
@@ -2076,7 +2076,7 @@
       "summary": "Dev testing workflow, author playtest rules, headless server slots and checks, and light/test pack tiers.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -2088,7 +2088,7 @@
       "summary": "Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "reference/testpack-tiers.json",
@@ -2157,6 +2157,25 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/guides/testing/headless-server.md"
+      ]
+    },
+    "knowledge/guides/testing/whole-computer.md": {
+      "id": "knowledge/guides/testing/whole-computer.md",
+      "title": "The Whole Computer & Places",
+      "summary": "Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.",
+      "kind": "guide",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "tools/headless-test.js",
+        "tools/headless-slots.js",
+        "tools/whole-run.js"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/guides/testing/headless-server.md",
+        "knowledge/guides/testing/waiting-in-line.md"
       ]
     },
     "knowledge/lessons/agent-tools.md": {

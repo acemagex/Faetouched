@@ -369,6 +369,8 @@
 
 - [While the Author Plays](knowledge/guides/testing/while-the-author-plays.md): Our builds, servers and tests stand still beside the author's Minecraft; for another heavy game the author chooses (off, gentle or still).
 
+- [The Whole Computer & Places](knowledge/guides/testing/whole-computer.md): Taking every slot in one turn with headless-test.js whole, for timed runs and scripted clients, and keeping one slot for another program with place.
+
 ## Reference & Machine-Readable Data
 
 - [Mod Catalog](knowledge/generated/mod-catalog.md): Complete list of installed and disabled mods with versions and links to curated mod docs.
