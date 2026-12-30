@@ -36,21 +36,21 @@ class StandWordsTest {
     private static final ResourceLocation RANGE = ResourceLocation.fromNamespaceAndPath("cantrip", "range");
     private static final StationView.Face NONE = new StationView.Face(Optional.empty(), Optional.empty(), Design.NO_GLYPH, List.of(), List.of(), Map.of());
 
-    private static ResourceLocation id(final String path) {
+    static ResourceLocation id(final String path) {
         return ResourceLocation.fromNamespaceAndPath("t", path);
     }
 
-    private static StationView.Face face(final String spell, final String glyph, final Design design, final Map<ResourceLocation, BigDecimal> stats) {
+    static StationView.Face face(final String spell, final String glyph, final Design design, final Map<ResourceLocation, BigDecimal> stats) {
         return new StationView.Face(Optional.of(spell).filter(s -> !s.isEmpty()).map(StandWordsTest::id), Optional.of(glyph).filter(s -> !s.isEmpty()).map(StandWordsTest::id), design, List.of(), List.of(), stats);
     }
 
-    private static StationView.Staff staff(final StationView.Face... faces) {
+    static StationView.Staff staff(final StationView.Face... faces) {
         final List<StationView.Face> all = new ArrayList<>(List.of(faces));
         while (all.size() < 4) all.add(NONE);
         return new StationView.Staff(false, Optional.empty(), Optional.empty(), Optional.empty(), all, List.of());
     }
 
-    private static Map<ResourceLocation, BigDecimal> stats(final String damage, final String range) {
+    static Map<ResourceLocation, BigDecimal> stats(final String damage, final String range) {
         return Map.of(DAMAGE, new BigDecimal(damage), RANGE, new BigDecimal(range));
     }
 
@@ -60,7 +60,7 @@ class StandWordsTest {
         return lines.stream().map(StandWordsTest::say).toList();
     }
 
-    private static String say(final Component c) {
+    static String say(final Component c) {
         final StringBuilder b = new StringBuilder();
         if (c.getContents() instanceof TranslatableContents t) {
             b.append(t.getKey().replaceFirst("^cantrip[.](workshop[.]|station[.])?", ""));

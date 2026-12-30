@@ -24,9 +24,11 @@ import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.helve.api.Answer;
 import dev.acemagex.helve.api.HelveApi;
+import dev.acemagex.helve.api.Page;
 import dev.acemagex.helve.api.SurfaceId;
 import dev.acemagex.helve.api.Use;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +36,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -80,6 +83,7 @@ public final class StandRows {
         rows.put("stand-closed", StandRows::closed);
         rows.put("stand-numbers", StandRows::numbers);
         rows.put("stand-compared", StandRows::compared);
+        rows.put("stand-page", StandRows::page);
     }
 
     // ---- hands on a stand ----------------------------------------------------------------------------------------------------
@@ -403,6 +407,45 @@ public final class StandRows {
                 }
             }
         });
+    }
+
+    /** A part's page as its reader has it: the title, the heads and each row, the cells with " = " between them. */
+    private static List<String> paged(final StandEntity stand, final ServerPlayer p, final String part) {
+        final Page page = stand.hands().page(p, part);
+        return Stream.concat(Stream.of(List.of(page.title()), page.heads()), page.rows().stream()).map(l -> l.stream().map(StandRows::say).collect(Collectors.joining(" = "))).toList();
+    }
+
+    private static void page(final Row r) {
+        final ServerPlayer p = r.player("standpage").player;
+        final StaffData one = data("s1+l1", "s2", "+l4").withFrame(Optional.of(slice("f1"))).withWood(Optional.of(slice("w1"))).withEnchantment(Optional.of(slice("n1")));
+        final BlockPos[] pos = new BlockPos[1];
+        final List<String> shown = new ArrayList<>();
+        r.then(5, () -> pos[0] = place(r, 0, 2)).then(5, () -> {
+            final StandEntity stand = at(r, pos[0]);
+            StationRows.know(p, "s1");
+            r.check(stand.hands().page(p, "shaft").isEmpty(), "an empty stand has a page");
+            hold(p, staff(one));
+            click(r, p, pos[0]);
+            for (final String part : List.of("shaft", "head", "grip", "face_3")) r.check(!stand.hands().page(p, part).isEmpty(), "there is no page of its " + part);
+            r.check(stand.hands().page(p, "turn").isEmpty(), "the ring has a page");
+            shown.addAll(paged(stand, p, "face_0"));
+
+            final String list = String.join(" / ", paged(stand, p, "face_2"));
+            r.check(list.contains("spell.cantrip_test.s1"), "a cut they know is not in the glyph's list: " + list);
+            r.check(list.contains("cantrip.codex.unknown("), "the cuts they don't know are not counted: " + list);
+            for (final String s : List.of("s2", "s3", "s4", "s6")) r.check(!list.contains("spell.cantrip_test." + s), "a cut they don't know is named: " + s + " in " + list);
+
+            hold(p, gem("s3"));
+            r.check(paged(stand, p, "face_2").get(1).contains("cantrip.workshop.with_gem(spell.cantrip_test.s3)"), "the gem in the hand has no column: " + paged(stand, p, "face_2"));
+            hold(p, staff(data("s4+l6")));
+            r.check(paged(stand, p, "face_0").get(1).contains("cantrip.workshop.the_hand"), "the staff in the hand has no column: " + paged(stand, p, "face_0"));
+            hold(p, ItemStack.EMPTY);
+            press(stand, p, "shaft");
+            give(r, p, one);
+        }).then(2, () -> Cantrip.worlds().at(r.level).battle().resolve(p.getUUID(), 0).orElseThrow().stats().forEach((stat, n) -> {
+            final String row = say(dev.acemagex.cantrip.station.Words.stat(stat)) + " = " + (n.signum() == 0 ? "0" : n.stripTrailingZeros().toPlainString());
+            r.check(shown.contains(row), "the page has not the cast's " + row + ": " + shown);
+        }));
     }
 
     private static void compared(final Row r) {

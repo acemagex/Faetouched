@@ -4,6 +4,7 @@ import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.data.Definitions;
 import dev.acemagex.cantrip.staff.CantripItems;
 import dev.acemagex.cantrip.staff.GemStack;
+import dev.acemagex.cantrip.staff.PairWords;
 import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.cantrip.staff.StaffData;
 import dev.acemagex.cantrip.staff.WornCurios;
@@ -132,14 +133,24 @@ public final class Sight {
 
     private static Definitions partsOf;
     private static PartsValue parts;
+    private static PairWords pairs;
 
     static PartsValue parts() {
-        final Definitions now = Cantrip.definitions();
-        if (partsOf != now) {
-            parts = PartsValue.of(now);
-            partsOf = now;
-        }
+        look();
         return parts;
+    }
+
+    static PairWords pairs() {
+        look();
+        return pairs;
+    }
+
+    private static void look() {
+        final Definitions now = Cantrip.definitions();
+        if (partsOf == now) return;
+        parts = PartsValue.of(now);
+        pairs = PairWords.of(now);
+        partsOf = now;
     }
 
     // ---- the mark ------------------------------------------------------------------------------------------------------------
@@ -198,5 +209,6 @@ public final class Sight {
         for (final Iterator<Sight> all = ALL.values().iterator(); all.hasNext(); all.remove()) all.next().unmark();
         partsOf = null;
         parts = null;
+        pairs = null;
     }
 }

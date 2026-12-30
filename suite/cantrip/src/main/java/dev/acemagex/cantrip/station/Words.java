@@ -55,8 +55,20 @@ public final class Words {
 
     /** What a pair does, in one or more phrases: the pack's own line for it, else its file's. */
     public static List<Component> pair(final PairWords.Pair p) {
-        final String own = "cantrip.pair." + p.id().getNamespace() + "." + p.id().getPath().replace('/', '.');
-        if (Language.getInstance().has(own)) return List.of(Component.translatable(own));
+        final String own = own(p);
+        return Language.getInstance().has(own) ? List.of(Component.translatable(own)) : made(p);
+    }
+
+    /** The same in one line, for a server to send: whether the pack has a line of its own is for the client to find. */
+    public static Component pairLine(final PairWords.Pair p) {
+        return Component.translatableWithFallback(own(p), "%s", joined(made(p), "; "));
+    }
+
+    private static String own(final PairWords.Pair p) {
+        return "cantrip.pair." + p.id().getNamespace() + "." + p.id().getPath().replace('/', '.');
+    }
+
+    private static List<Component> made(final PairWords.Pair p) {
         final List<Component> out = new ArrayList<>();
         p.changes().forEach(c -> out.add(change(c.stat(), c.percent(), c.flat(), c.varies())));
         p.elements().forEach(e -> out.add(Component.translatable("cantrip.words.adds_hit", name("tag", e))));

@@ -386,6 +386,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/Sight.java"
     },
     {
+      "name": "a-page-names-only-what-was-found",
+      "says": "a stand's page of a face counts the cuts its reader has not found and names none of them",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandPages.java"
+    },
+    {
       "name": "raw-gems-come-back-whole",
       "says": "raw gems laid on a cutting block, added to it and traded there are all taken back, whichever way",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingHands.java"
