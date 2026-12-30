@@ -57,7 +57,6 @@ function parseModlist(csvText) {
 // Why each mod that is off is off, by its first ID (by its name when it has none): { since: 'YYYY-MM-DD', reason }.
 // Written by hand: modlist.csv is made from the jars, which can't know. The catalog of mods shows it.
 const OFF_FILE = 'reference/mods-off.json';
-const NOT_RECORDED_UNTIL = '2026-12-29'; // whoever switches a mod off later still knows why
 const offKey = (row) => (row.mod_ids || '').split(/\s+/).filter(Boolean)[0] || row.name;
 function readOff(root) {
   const p = path.join(root, ...OFF_FILE.split('/'));
@@ -72,7 +71,7 @@ function offProblems(rows, off) {
     const e = off[key];
     if (!e) out.push(`${r.name} is switched off, and nothing says why: add "${key}": { "since": "<YYYY-MM-DD>", "reason": "<why>" } to ${OFF_FILE}`);
     else if (!/^\d{4}-\d{2}-\d{2}$/.test(e.since || '') || ((e.reason || '').match(/[\p{L}\p{N}]{2,}/gu) || []).length < 2) out.push(`${OFF_FILE}: '${key}' needs the day ("since") and a reason in words`);
-    else if (/^not recorded/i.test(e.reason) && e.since > NOT_RECORDED_UNTIL) out.push(`${OFF_FILE}: '${key}' went off on ${e.since} with no reason: ask whoever switched it off`);
+    else if (/^not recorded/i.test(e.reason)) out.push(`${OFF_FILE}: '${key}' went off on ${e.since} with no reason: ask whoever switched it off`);
   }
   for (const key of Object.keys(off)) if (!keys.has(key)) out.push(`${OFF_FILE}: '${key}' is not switched off in modlist.csv (any more): take its entry out`);
   return out;

@@ -378,7 +378,6 @@ async function runTests() {
       // the planted faults
       assert.match(off({ 'No Id': noid }).join(), /Beta is switched off, and nothing says why: add "beta"/);
       for (const beta of [{ reason: 'Too loud at night' }, { since: 'today', reason: 'Too loud at night' }, { since: '2026-12-30', reason: '' }, { since: '2026-12-30', reason: 'x' }]) assert.match(off({ beta, 'No Id': noid }).join(), /'beta' needs the day/, JSON.stringify(beta));
-      assert.deepStrictEqual(off({ beta: { since: '2026-12-17', reason: 'not recorded' }, 'No Id': noid }), []);
       assert.match(off({ beta: { since: '2026-12-30', reason: 'not recorded' }, 'No Id': noid }).join(), /ask whoever switched it off/);
       list('True');
       assert.match(off({ beta: noid, 'No Id': noid }).join(), /'beta' is not switched off in modlist\.csv/);

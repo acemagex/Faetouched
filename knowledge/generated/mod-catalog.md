@@ -313,14 +313,14 @@ The reasons stand in `reference/mods-off.json`; `tools/check-mods.js` asks for o
 
 | Mod | ID(s) | Version | Source | Why it is off |
 |---|---|---|---|---|
-| AlexsMobsNeo | `alexsmobs` | 1.22.10 | modrinth | Not recorded: switched off when the mod list was finalised, no reason given (since 2026-12-17) |
-| Artifacts | `artifacts` | 13.2.5 | modrinth | Not recorded: switched off when the mod list was finalised, no reason given (since 2026-12-17) |
+| AlexsMobsNeo | `alexsmobs` | 1.22.10 | modrinth | The pack makes its own creatures and their behaviour (since 2026-12-17) |
+| Artifacts | `artifacts` | 13.2.5 | modrinth | Our own systems do it: gear comes from our own tools and armour (since 2026-12-17) |
 | C2ME OpenCL Acceleration Module |  |  | modrinth | It hangs a world beside Structure Generation Improver, and its caves differ from the processor's (since 2026-12-18) |
 | Creeper Overhaul | `creeperoverhaul` | 4.0.6 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
-| Critters and Companions | `crittersandcompanions` | 2.7.1 | modrinth | Not recorded: switched off when the mod list was finalised, no reason given (since 2026-12-17) |
+| Critters and Companions | `crittersandcompanions` | 2.7.1 | modrinth | The pack makes its own creatures and their behaviour (since 2026-12-17) |
 | Distant Horizons | `distanthorizons` | 3.5.0 | modrinth | Tried for a day: flying is smoother without it (since 2026-12-26) |
 | Dynamic FPS | `dynamic_fps` | 3.11.4 | modrinth | A hitch on returning to the window (since 2026-12-23) |
 | Keeper Wisps | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
 | Longwings | `longwings` | 0.9.5 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
-| Modest Magic | `modestmagic` | 1.4.2 | modrinth | Not recorded: switched off when the mod list was finalised, no reason given (since 2026-12-17) |
+| Modest Magic | `modestmagic` | 1.4.2 | modrinth | Our own systems do it: magic comes from Cantrip (since 2026-12-17) |
 | Zombie Awareness | `zombieawareness` | 1.21.0-1.13.2 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
