@@ -54,6 +54,31 @@ Laid on the mending bench in any order they become the tool, and flint or shears
 | `haft_sword_hilt` | the hilt | flint |
 | leather or a carpet | a slightly quicker swing | shears |
 
+### Another metal for a head
+
+As the soft pickaxe head is made. For a bronze one:
+
+1. **The item:** its ID in the `plain.push(...)` list of `startup_scripts/faetouched_haft.js`, a name in `assets/faetouched/lang/en_us.json`, and a line in `reference/dumps/extra-ids-haftandhelm.txt`.
+2. **The piece:** `minecraft/kubejs/data/faetouched/haftandhelm/piece/bronze_pickaxe_head.json`. The pickaxe's build asks for the shape `pick` at `head`, so no build file changes. What each key does: [pieces](../../../suite/haftandhelm/docs/making.md).
+
+   ```json
+   {
+     "format": 1,
+     "items": "faetouched:haft_bronze_pickaxe_head",
+     "place": "head",
+     "shape": "pick",
+     "parts": { "edge": "faetouched:edge" },
+     "mining_speed": 0.9,
+     "sound": "minecraft:block.copper.place"
+   }
+   ```
+
+3. **Its looks:** `models/item/haft_bronze_pickaxe_head.json` for the loose item and `models/haftandhelm/piece/bronze_pickaxe_head.json` for the head on a tool, each a copy of the soft head's with a picture of its own.
+
+With the part `faetouched:edge` it wears and is mended as the iron one. **To wear otherwise** it needs a part file of its own in `part/`, with the states `worn` and `keen`, and that part's name under `parts` in `mend/whet.json` and `mend/regrind.json`: a part that no mend file names can't be mended.
+
+The item and its looks need a restart, the data files `/reload`.
+
 ## The Garments
 
 | Item | Parts | Worn out |

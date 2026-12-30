@@ -13,7 +13,7 @@ depends_on:
 
 # Helve Looking Closer: the Page of a Part
 
-The words beside a part have three lines. Everything else goes on its **page**, which a player sees only while they look closer.
+The words beside a part have three lines. Everything else goes on its **page**, which a player sees only while they look closer. Since Helve 0.7.0. Your owner answers `page`, and nothing else has to be registered:
 
 ```java
 public Page page(ServerPlayer player, String part) {   // default: Page.NOTHING

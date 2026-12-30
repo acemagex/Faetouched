@@ -78,9 +78,19 @@ Then update `reference/testpack-tiers.json` for any added/removed mods and regen
 powershell -ExecutionPolicy Bypass -File tools\testpack-list.ps1 -Write
 ```
 
-## 4. Faetouched Fixes
+## 4. Faetouched Fixes & Suite Jars
 
 Each fix names the exact versions of the mod it was tested with. After an update of that mod the fix switches itself off, with a line in the log, until the new jar has been [looked through](../../fixes/docs/development.md). Search `fixes/src/main/java/net/faetouched/fixes/core/Fixes.java` for the mod's ID. `node tools/fixes.js check` compares the versions Fixes compiles against with `minecraft/mods/.index/`.
+
+### The suite's jars
+
+`node tools/suite.js install` runs `modlist.ps1` and `mod-meta.ps1` itself. It installs every suite mod whose entry in `SUITE_MODS` (`tools/suite.js`) has no `notInstalled`, and refuses while the game runs, or when a jar isn't built from the source as it is: build with `node tools/suite.js check` after the last commit.
+
+**A mod that goes in for the first time** (made with `tools/suite-new.js`, [Adding a Mod](../../suite/README.md#adding-a-mod-or-command)):
+
+1. Remove `notInstalled` from its entry, commit, build, install.
+2. Give it a tier in `reference/testpack-tiers.json`: `node tools/check-mods.js` fails without one. Then `testpack-list.ps1 -Write` as in step 3.
+3. Commit the changed lists with it, and restart the game.
 
 ## 5. Source Clones (`reference/source/`)
 
