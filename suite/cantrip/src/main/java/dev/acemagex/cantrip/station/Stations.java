@@ -8,6 +8,8 @@ import com.lowdragmc.lowdraglib2.gui.ui.elements.ItemSlot;
 import dev.acemagex.cantrip.Cantrip;
 import dev.acemagex.cantrip.api.ChargeSelector;
 import dev.acemagex.cantrip.api.block.BlockHooks;
+import dev.acemagex.cantrip.api.block.StaffStandBlock;
+import dev.acemagex.cantrip.api.block.WorkshopHooks;
 import dev.acemagex.cantrip.api.block.WorkstationBlock;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.ChargeBook;
@@ -85,7 +87,7 @@ public final class Stations {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Cantrip.MOD_ID);
     /** Its blocks are the packs', which join it in {@link #blocks}. */
     @SuppressWarnings("DataFlowIssue")
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StationEntity>> ENTITY = ENTITIES.register("workstation", () -> BlockEntityType.Builder.of(StationEntity::new).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntity>> ENTITY = ENTITIES.register("workstation", () -> BlockEntityType.Builder.<BlockEntity>of(Stations::behind).build(null));
 
     private static final DeferredRegister.Blocks TEST_BLOCKS = DeferredRegister.createBlocks(Cantrip.MOD_ID);
     private static final DeferredRegister.Items TEST_ITEMS = DeferredRegister.createItems(Cantrip.MOD_ID);
@@ -103,6 +105,11 @@ public final class Stations {
         bus.addListener(ServerTickEvent.Post.class, e -> e.getServer().getPlayerList().getPlayers().forEach(Stations::look));
         bus.addListener(PlayerInteractEvent.RightClickBlock.class, Stations::site);
         BlockHooks.install(new Hooks());
+    }
+
+    /** Behind a block that was saved as a workstation: it may be a stand by now ({@link StaffStandBlock#takesOver}), and the game drops what doesn't fit its block. */
+    private static BlockEntity behind(final BlockPos pos, final BlockState state) {
+        return state.getBlock() instanceof StaffStandBlock stand ? WorkshopHooks.get().entity(stand, pos, state) : new StationEntity(pos, state);
     }
 
     private static void blocks(final BlockEntityTypeAddBlocksEvent e) {

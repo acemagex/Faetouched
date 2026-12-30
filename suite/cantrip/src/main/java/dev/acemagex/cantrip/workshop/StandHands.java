@@ -36,7 +36,7 @@ import net.minecraft.world.item.ItemStack;
 public final class StandHands implements SurfaceOwner {
 
     /** What a click comes to. */
-    private enum Act { PUT, TAKE, TRADE, SET, PICK, TURN }
+    private enum Act { PUT, TAKE, TRADE, SET, PICK, TURN, GATHER }
 
     private final StandEntity here;
 
@@ -53,6 +53,7 @@ public final class StandHands implements SurfaceOwner {
 
     private Optional<Act> act(final ServerPlayer player, final String part) {
         final Held held = held(player);
+        if (part.equals(StandShape.REMAINS)) return here.remains().isEmpty() ? Optional.empty() : Optional.of(Act.GATHER);
         if (here.staff().isEmpty()) return held == Held.STAFF ? Optional.of(Act.PUT) : Optional.empty();
         if (part.equals(StandShape.TURN)) return Optional.of(Act.TURN);
         if (held == Held.STAFF) return Optional.of(Act.TRADE);
@@ -75,9 +76,10 @@ public final class StandHands implements SurfaceOwner {
         return data().faces().get(face).gem();
     }
 
-    /** Anywhere on an empty stand sets a staff down; beside the parts of one with a staff a click does nothing. */
+    /** Anywhere on an empty stand sets a staff down. Any other click beside its parts takes what is left of an old workstation, or does nothing. */
     Optional<String> beside(final ServerPlayer player) {
-        return held(player) == Held.STAFF && here.staff().isEmpty() ? Optional.of(StandShape.SHAFT) : Optional.empty();
+        if (held(player) == Held.STAFF && here.staff().isEmpty()) return Optional.of(StandShape.SHAFT);
+        return here.remains().isEmpty() ? Optional.empty() : Optional.of(StandShape.REMAINS);
     }
 
     // ---- a click -------------------------------------------------------------------------------------------------------------
@@ -92,7 +94,7 @@ public final class StandHands implements SurfaceOwner {
         if (act.isEmpty()) return Answer.NO;
         final List<TouchKind> kinds = switch (act.get()) {
             case PUT -> List.of(TouchKind.INSERT);
-            case TAKE, PICK -> List.of(TouchKind.EXTRACT);
+            case TAKE, PICK, GATHER -> List.of(TouchKind.EXTRACT);
             case TRADE, SET -> List.of(TouchKind.EXTRACT, TouchKind.INSERT);
             case TURN -> List.of(TouchKind.INTERACT);
         };
@@ -146,6 +148,10 @@ public final class StandHands implements SurfaceOwner {
             case TURN -> {
                 here.turn();
                 here.sound(SoundEvents.ITEM_FRAME_ROTATE_ITEM);
+            }
+            case GATHER -> {
+                here.gather().forEach(s -> here.give(player, s));
+                here.sound(SoundEvents.ITEM_FRAME_REMOVE_ITEM);
             }
         }
     }
@@ -231,6 +237,7 @@ public final class StandHands implements SurfaceOwner {
         final Held held = held(player);
         final ItemStack hand = player.getMainHandItem();
         final ItemStack staff = here.staff();
+        if (part.equals(StandShape.REMAINS)) return new Look(StandWords.remains(here.remains()), ItemStack.EMPTY);
         if (staff.isEmpty()) return new Look(StandWords.empty(here.getBlockState().getBlock().getName(), held), held == Held.STAFF ? hand : ItemStack.EMPTY);
         if (part.equals(StandShape.TURN)) return Look.words(Component.translatable("cantrip.workshop.turn"));
         final StaffData d = data();
@@ -276,7 +283,7 @@ public final class StandHands implements SurfaceOwner {
 
     @Override
     public Page page(final ServerPlayer player, final String part) {
-        if (here.staff().isEmpty() || part.equals(StandShape.TURN) || !data().readable()) return Page.NOTHING;
+        if (here.staff().isEmpty() || part.equals(StandShape.TURN) || part.equals(StandShape.REMAINS) || !data().readable()) return Page.NOTHING;
         final Sight sight = Sight.of(player);
         final StationView.Staff read = sight.staff(data());
         final OptionalInt face = face(part);

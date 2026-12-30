@@ -205,6 +205,7 @@ function cpStaff(ctx, which) {
 function cpStation(ctx) {
   var player = cpPlayer(ctx)
   if (player == null) return 0
+  if (!Item.exists('faetouched:cantrip_workstation')) { cpTell(player, 'The old station is gone. /cantrip test workshop sets up the workshop.'); return 0 }
   var server = ctx.source.getServer()
   var name = String(player.getGameProfile().getName())
   var wait = 0                                              // where the pens come up first, all of it waits until you stand there
