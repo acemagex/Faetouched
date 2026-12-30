@@ -15,7 +15,9 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -46,6 +48,9 @@ public final class Driver {
 
     private final Deque<BooleanSupplier> steps = new ArrayDeque<>();
     private boolean hidden;
+    /** The section that is played, and whether one before it broke off since anybody asked. */
+    private String section = "";
+    private volatile boolean broke;
     private int waited;
 
     public Driver() {
@@ -70,9 +75,15 @@ public final class Driver {
             done = steps.peek().getAsBoolean();
             if (!done && ++waited > STEP_LIMIT) throw new IllegalStateException("not done after " + STEP_LIMIT + " ticks, screen " + mc.screen);
         } catch (final Throwable t) {
-            LOG.error("STEP FAILED", t);
-            steps.clear();
-            mc.stop();
+            LOG.error("STEP FAILED {}", section, t);
+            while (!steps.isEmpty() && !(steps.peek() instanceof Section)) steps.poll();
+            if (steps.isEmpty()) mc.stop();
+            final JsonObject o = part("stopped");
+            o.addProperty("what", section);
+            o.addProperty("why", String.valueOf(t.getMessage()));
+            say(o);
+            broke = true;
+            waited = 0;
             return;
         }
         if (done) {
@@ -88,6 +99,26 @@ public final class Driver {
             r.run();
             return true;
         });
+    }
+
+    private record Section(Runnable begins) implements BooleanSupplier {
+        @Override
+        public boolean getAsBoolean() {
+            begins.run();
+            return true;
+        }
+    }
+
+    /** From here to the next one the steps belong together: when one of them fails, the rest are left out and the next section begins. */
+    void section(final String name) {
+        steps.add(new Section(() -> section = name));
+    }
+
+    /** Whether a section broke off since this was last asked. */
+    boolean broke() {
+        final boolean was = broke;
+        broke = false;
+        return was;
     }
 
     void until(final BooleanSupplier done) {
@@ -111,7 +142,33 @@ public final class Driver {
     }
 
     void command(final String text) {
-        server(() -> server().getCommands().performPrefixedCommand(player().createCommandSourceStack().withPermission(4), text));
+        server(() -> say(text));
+    }
+
+    /** On the server's thread. What the game answers goes to the log: a command that is refused throws nothing. */
+    static void say(final String text) {
+        final CommandSource log = new CommandSource() {
+            @Override
+            public void sendSystemMessage(final Component answer) {
+                LOG.info("/{}: {}", text, answer.getString());
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+        server().getCommands().performPrefixedCommand(player().createCommandSourceStack().withSource(log).withPermission(4), text);
     }
 
     static MinecraftServer server() {

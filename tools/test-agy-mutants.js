@@ -117,6 +117,8 @@ const mutants = [
   ['agy-guard.js', "'tools/secret-scan.ps1', 'tools/commit-gate.ps1',", '', 'hook scripts unprotected'],
 ];
 
+module.exports = { planted: { in: 'tools', faults: mutants.map(([file, from, , name]) => ({ file, from, name })) } }; // for tools/check-faults.js
+if (require.main !== module) return;
 const work = tempDir('agy-mutants-');
 let survived = 0;
 // A fresh copy of everything test-agy.js loads.

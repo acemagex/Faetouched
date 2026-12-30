@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.mixin.injection.selectors.TargetSelector;
 
 /**
  * The mixin config's plugin: it lists the mixins of the fixes that apply (side, target mods at a
@@ -84,6 +85,7 @@ public final class FixesMixinPlugin implements IMixinConfigPlugin {
             return;
         }
         extensionRegistered = true;
+        TargetSelector.register(MergedMethod.class, "Faetouched");
         for (FixGate.Decision d : decisions()) {
             if (d.active() && d.fix() == Fixes.MIXIN_SIGNATURE_REPAIR) {
                 // Mixin selects configs (this call) before it picks its active extensions, so this one is live

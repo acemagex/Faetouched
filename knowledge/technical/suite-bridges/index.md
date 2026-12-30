@@ -3,7 +3,7 @@ title: Suite Pack Integration Bridges
 summary: Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 # Suite Pack Integration Bridges
@@ -21,3 +21,4 @@ Each custom NeoForge mod in `suite/` keeps its canonical standalone technical do
 | Trellis | [suite-trellis.md](suite-trellis.md) | [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) |
 | Tendon | [suite-tendon.md](suite-tendon.md) | [suite/tendon/docs/index.md](../../../suite/tendon/docs/index.md) |
 | Haft and Helm | [suite-haftandhelm.md](suite-haftandhelm.md) | [suite/haftandhelm/docs/index.md](../../../suite/haftandhelm/docs/index.md) |
+| Dwindle | [suite-dwindle.md](suite-dwindle.md) | [suite/dwindle/docs/index.md](../../../suite/dwindle/docs/index.md) |

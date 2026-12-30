@@ -3,7 +3,7 @@ title: "Truly tiny: less than a pixel tall in the normal world"
 summary: "The author's chosen way to fairy scale: the player really is 1/32, anywhere, with tiny blocks and creatures. The design, the risks, what is still to decide."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Truly Tiny: Less Than a Pixel Tall in the Normal World
@@ -25,7 +25,7 @@ updated: 2026-12-29
 
 > "You may build Dwindle's next step. The current settings on Dwindle are fine. Tiny spells don't work on large enemies, period. A tiny player hitting a full size player is the equivalent of a snowball hit, regardless of damage source. No damage, hit sound, small knockback."
 
-- **Step 2 is approved** and built: [among the large](../../../suite/dwindle/docs/tiny.md) (Dwindle 0.2.0). It is not in their game yet.
+- **Step 2 is approved** and built: [among the large](../../../suite/dwindle/docs/tiny.md) (Dwindle 0.2.0), in their game since that night.
 - **Questions 2, 3, 4, 14 and 10: as shipped.** Quicker walk and quick sprint, 1/16, a reach of 1 block, no harm from falls, and you wake up big after death.
 - **Question 18: none.** A tiny player's spell does nothing at all to a full-size creature: no damage, push, slowing or fire.
 - **Question 19: a snowball's hit,** whatever it comes from (hand, weapon, arrow, spell): no damage, the sound of a hit, a small push.
@@ -46,6 +46,19 @@ updated: 2026-12-29
 - **A player is 1/32 now: 5.6 cm, nine tenths of a pixel** (Dwindle 0.2.0). The game itself stops at 1/16, so Dwindle lowers that.
 - **Pace, reach, jump, falls and death stay as they were judged,** in blocks, and not by the body's size.
 - **Pages 1 to 10 were written for 1/16 and 11 cm.** Halve the lengths of the body in them; paces, reach and jumps hold.
+
+## What They Decided for Steps 3 to 6, 2026-12-30
+
+> "With Dwindle, include solving the movement integrations (flight should still work, wall/double jumping), and dust cloud particles being kicked up too large."
+
+By menu, the same night:
+
+- **Straight on to step 4** once step 3 is merged. It begins with a small trial of two block sizes side by side (question 26), and they pick the size from it.
+- **Question 6: spells always shrink with the caster,** in reach and looks (step 5).
+- **Question 7: door, lamp, ladder, chest and lever** are the first tiny blocks that work.
+- **Question 8: the same bag, drawn at your size.** Lugging full-size things about is a later extra.
+- **Question 15: yes, a tiny player climbs** rough walls, bark and curtains. It is built with the movement, not after it.
+- **Question 17: a big player can't break into a found tiny place,** and its chests open only for tiny hands. What players build themselves can be broken as usual.
 
 ## The Answer
 
@@ -83,12 +96,7 @@ Numbers stay as they were first given; those answered are gone from here.
 
 | # | Question | Options | My pick |
 |---|---|---|---|
-| 6 | Do spells shrink with the caster? (step 5) In reach and looks: that they do full-size creatures no harm is settled | A. Always. B. Only against tiny things and in tiny places. C. Never | **A**: the wish was "all the systems scaling with the player size" |
-| 7 | Which tiny blocks work first? (step 6) | A. Door, lamp, ladder, chest, lever. B. Also a bed and one workshop station | **A** |
 | 26 | How large is a tiny block, now that the player is 1/32? (step 4) At 1/16 one block is as tall as a whole tiny player, twice what was planned | A. 1/16 all the same: one pixel, 4,096 to a block. B. 1/32: right beside the player, but 32,768 to a block, and pictures at half a pixel. C. 1/16, with half blocks and slabs for what the hand touches | None yet: a trial at the start of step 4 shows it |
-| 17 | May a big player break into a tiny place? (step 6) | A. Not into found ones; tiny chests open only for tiny hands. B. Yes | **A** |
-| 8 | Things while tiny? | A. The same bag, things look tiny. B. Big things must be carried by hand. C. Tiny items of their own | **A**, B as a later joy |
-| 15 | Can a tiny player climb rough walls, bark and curtains? (after step 3) | A. Yes, as content of its own. B. No | **A** |
 
 Question 11, a trial of Gulliver Unbound, falls away: step 1 shows the same with our own numbers.
 

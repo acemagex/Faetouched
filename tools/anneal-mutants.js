@@ -354,9 +354,12 @@ function main() {
   console.log(`anneal-mutants: OK, each of the ${chosen.length} mutant(s) failed its test`);
 }
 
-try {
-  main();
-} catch (e) {
-  console.error(e.message);
-  process.exit(e.exit || 2);
+module.exports = { planted: { in: 'suite', faults: MUTANTS } }; // for tools/check-faults.js
+if (require.main === module) {
+  try {
+    main();
+  } catch (e) {
+    console.error(e.message);
+    process.exit(e.exit || 2);
+  }
 }

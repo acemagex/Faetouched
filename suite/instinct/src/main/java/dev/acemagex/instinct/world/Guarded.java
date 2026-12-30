@@ -76,6 +76,16 @@ final class Guarded {
         return wide.holds(at.x, at.y, at.z);
     }
 
+    /** Blocks from a place to its sphere, from inside or from outside. */
+    double gap(final Vec3 at) {
+        return Math.abs(at.distanceTo(home) - whole.radius());
+    }
+
+    /** What a player's own game is told of it. The heights are its own copy: in a world of one's own nothing is written out on the way. */
+    GuardNet.Near near() {
+        return new GuardNet.Near(guardian, home, whole.radius(), whole.under(), whole.free(), shape().land() == null ? null : land.heights().clone());
+    }
+
     /** Whether the land of another would touch it. */
     boolean touches(final Guarded other) {
         return home.distanceTo(other.home) < whole.radius() + other.whole.radius();
