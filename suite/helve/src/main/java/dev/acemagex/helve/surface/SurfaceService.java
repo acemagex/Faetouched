@@ -52,11 +52,14 @@ public final class SurfaceService implements Surfaces {
     private static final int MOST_MESSAGES = 40;
     /** Of these, questions about an arrow: each asks every surface nearby. The client asks 4 times a second, and once for each click. */
     private static final int MOST_ARROWS = 10;
+    /** And questions for a page, which may be long. The client asks as often. */
+    private static final int MOST_PAGES = 10;
 
     private final Map<ServerLevel, Map<SurfaceId, Surface>> levels = new HashMap<>();
     private final Map<UUID, Pressing> presses = new LinkedHashMap<>();
     private final Map<UUID, PressGate.Rate> rates = new HashMap<>();
     private final Map<UUID, PressGate.Rate> arrows = new HashMap<>();
+    private final Map<UUID, PressGate.Rate> pages = new HashMap<>();
     /** Which owners failed in which call: each is logged once, since words are asked for four times a second. */
     private final Set<String> failed = new HashSet<>();
 
@@ -82,6 +85,7 @@ public final class SurfaceService implements Surfaces {
                 end(p);
                 rates.remove(p.getUUID());
                 arrows.remove(p.getUUID());
+                pages.remove(p.getUUID());
             }
         });
         bus.addListener(LevelEvent.Unload.class, e -> {
@@ -98,6 +102,7 @@ public final class SurfaceService implements Surfaces {
             presses.clear();
             rates.clear();
             arrows.clear();
+            pages.clear();
         });
     }
 
@@ -276,9 +281,9 @@ public final class SurfaceService implements Surfaces {
     }
 
     void askedPage(final ServerPlayer p, final SurfaceMessages.AskPage m) {
-        if (tooMany(p)) return;
+        if (tooMany(p) || !pages.computeIfAbsent(p.getUUID(), u -> new PressGate.Rate(MOST_PAGES)).take(p.server.getTickCount())) return;
         final Surface s = within(p, m.id(), m.part());
-        if (s != null) PacketDistributor.sendToPlayer(p, new SurfaceMessages.Pages(m.id(), m.part(), ask(s, "page", () -> s.owner.page(p, m.part()), Page.NOTHING)));
+        if (s != null && !s.parts.part(m.part()).arrow()) PacketDistributor.sendToPlayer(p, new SurfaceMessages.Pages(m.id(), m.part(), ask(s, "page", () -> s.owner.page(p, m.part()), Page.NOTHING)));
     }
 
     /**

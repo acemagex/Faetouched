@@ -42,7 +42,7 @@ public final class HelveClient {
         final ClientFan fan = new ClientFan();
         final Looking looking = new Looking(surfaces, fan::isOpen);
         HelveClientApi.install(fan::isOpen, fan::pressTaken);
-        final PageDraw page = new PageDraw(looking);
+        final PageDraw page = new PageDraw(surfaces, looking);
         final Closer closer = new Closer(looking, fan::isOpen, page::aimed);
         final WordsDraw words = new WordsDraw(surfaces, looking, fan);
         FanMessages.onShow = fan::show;

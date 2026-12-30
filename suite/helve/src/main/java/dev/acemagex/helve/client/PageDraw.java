@@ -57,6 +57,7 @@ final class PageDraw {
         }
     };
 
+    private final ClientSurfaces surfaces;
     private final Looking looking;
     private SurfaceMessages.Pages of;
     private PageText text;
@@ -67,9 +68,14 @@ final class PageDraw {
     /** What is read now: the heads, and the rows that fit. */
     private List<Component> lines = List.of();
     private PageStand stand;
+    /** How far left of where the crosshair lay the part began when the sheet was set up. */
+    private double part;
+    /** The page is of another part since that part was last looked at. */
+    private boolean another;
     private TargetIdentity placed;
 
-    PageDraw(final Looking looking) {
+    PageDraw(final ClientSurfaces surfaces, final Looking looking) {
+        this.surfaces = surfaces;
         this.looking = looking;
     }
 
@@ -98,7 +104,10 @@ final class PageDraw {
         screenWide = wide;
         screenHigh = high;
         of = now.get();
-        if (other) top = 0;
+        if (other) {
+            top = 0;
+            another = true;
+        }
         if (anew) {
             text = PageText.of(of.page(), PageBox.room(wide), LETTERS);
             read();
@@ -107,8 +116,14 @@ final class PageDraw {
             unplace();
             return;
         }
-        final boolean moved = stand == null || resized || looking.surface() != null && !stand.keeps(mc.player.getEyePosition(), mc.player.getViewVector(1), wide, high);
-        if (moved) stand = stand(mc.player);
+        final Optional<AABB> box = surfaces.box(of.id(), of.part());
+        final boolean at = looking.at(of.id(), of.part());
+        final boolean moved = stand == null || resized || at && !fits(mc.player, box);
+        if (at) another = false;
+        if (moved) {
+            stand = stand(mc.player, box);
+            part = box.map(b -> stand.left(mc.player.getEyePosition(), b)).orElse(0.0);
+        }
         if (anew || moved || placed == null || HeddleClientApi.scenes().get(Helve.PAGE, placed).isEmpty()) place();
     }
 
@@ -129,16 +144,26 @@ final class PageDraw {
 
     // ---- in the world ----------------------------------------------------------------------------------------------------------
 
-    private PageStand stand(final LocalPlayer p) {
+    /** Whether the sheet may stay where it is for who looks at the part it is about. Another part than before must not lie behind it. */
+    private boolean fits(final LocalPlayer p, final Optional<AABB> box) {
         final Vec3 eye = p.getEyePosition();
-        final double far = looking.box().map(AABB::getCenter).map(eye::distanceTo).orElse(FanRing.REACH);
+        return stand.keeps(eye, p.getViewVector(1), screenWide, screenHigh) && (!another || box.filter(b -> stand.left(eye, b) > beside()).isEmpty());
+    }
+
+    private PageStand stand(final LocalPlayer p, final Optional<AABB> box) {
+        final Vec3 eye = p.getEyePosition();
+        final double far = box.map(AABB::getCenter).map(eye::distanceTo).orElse(FanRing.REACH);
         return PageStand.before(eye, p.getViewVector(1), p.getYRot(), Mth.clamp(far, NEAREST, FARTHEST), Zoom.fov(Minecraft.getInstance().options.fov().get(), ClientConfig.ZOOM.get()), screenHigh);
     }
 
     /** Whether the crosshair lies on the sheet: its reader looks at no part, and is not done. */
     boolean aimed() {
         final LocalPlayer p = Minecraft.getInstance().player;
-        return placed != null && p != null && stand.on(p.getEyePosition(), p.getViewVector(1), wide() + 2 * MARGIN, high());
+        return placed != null && p != null && stand.on(p.getEyePosition(), p.getViewVector(1), beside(), wide() + 2 * MARGIN, high());
+    }
+
+    private double beside() {
+        return PageBox.beside(part, wide() + 2 * MARGIN, screenWide);
     }
 
     private int high() {
@@ -147,7 +172,7 @@ final class PageDraw {
 
     private void place() {
         final double wide = wide() + 2 * MARGIN + 1;   // one to spare, so that no rounding breaks the widest line
-        final Vec3 at = stand.at(-PageBox.BESIDE - wide / 2, high() / 2.0);
+        final Vec3 at = stand.at(-beside() - wide / 2, high() / 2.0);
         final Vector3f turn = new FanScene.Facing(stand.ahead(), stand.right(), stand.up()).turn();
         final Drawing.Text sheet = Drawing.Text.of("page", new Anchor.Point(Minecraft.getInstance().level.dimension(), at), lines, (float) Math.min(WIDEST, wide * stand.pixel()), (float) (WordBox.ROW * stand.pixel()))
                 .withPose(PropPose.DEFAULT.withTurn(new Vector3f(turn.x + 90, turn.y, 0))).withBacking(SHEET);   // a text lies on its back until it is turned up
