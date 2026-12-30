@@ -74,9 +74,9 @@ TEST_WORLD_TESTS['TX3'] = {
     function row(name, right, note) { t.row(name, right ? 'pass' : 'fail', note) }
     function end() { if (++ended == 4) t.fromRows() }
 
-    row('files', ['scutch_flax', 'hackle_flax', 'scutcher', 'hackler', 'textile_drum'].every(function (n) {
+    row('files', ['scutch_flax', 'hackle_flax', 'comb_wool', 'scutcher', 'hackler', 'textile_drum'].every(function (n) {
       return t.server.getRecipeManager().byKey(TextileRL.parse('faetouched:' + n)).isPresent()
-    }), 'the two runs and the three things to craft')
+    }), 'the three runs and the three things to craft')
 
     // ---- a shaft that lies the wrong way, in a frame that turns with its front
     var askew = build('scutcher', 16, 1, PLAIN, 128)
@@ -162,7 +162,22 @@ TEST_WORLD_TESTS['TX3'] = {
       row('by hand', dirt == 'PASS 3' && flax.indexOf('SUCCESS') == 0 && flax.endsWith(' 0') && back == 3, 'dirt: ' + dirt + '; three stalks: ' + flax + '; a sneaking click gives back ' + back)
     }
 
-    // ---- C
+    // ---- C, and then wool in the same machine, with a flax heap in its way first
+    function wool() {
+      t.setblock(comb.x, comb.y, comb.z + 2, 'faetouched:flax_heap[layers=1]')
+      t.be(comb.x, comb.y, comb.z + 2).lay(thing('flax_tow', 1, 'fine'))
+      feed(comb, thing('washed_wool', 1, 'fine', 'poor'))
+      when('wool', 15, function () { return says(comb).indexOf('no room') > 0 }, function () {
+        t.setblock(comb.x, comb.y, comb.z + 2, 'minecraft:air')
+        when('wool', 10, function () { return t.blockId(comb.x, comb.y, comb.z + 2) == 'faetouched:wool_heap' && says(comb).indexOf('no room') < 0 }, function () {
+          var be = t.be(comb.x, comb.y, comb.z + 2), all = []
+          for (var n = Number(be.layers()) - 1; n >= 0; n--) all.push(said(be.lift(n, null).orElse(null)))
+          all = all.sort().join(', ')
+          row('wool', all == '1 combed_wool fine/fine, 1 combed_wool fine/fine, 1 wool_noils fine/poor', 'it waits before a flax heap; with that gone, on a heap of its own lie ' + all)
+          end()
+        })
+      })
+    }
     var comb = build('hackler', 11, 1, BRASS, 128)
     t.setblock(comb.x, comb.y, comb.z + 2, 'minecraft:barrel')
     when('kept', 15, function () { return formed(comb) }, function () {
@@ -170,7 +185,7 @@ TEST_WORLD_TESTS['TX3'] = {
       when('kept', 10, function () { return feed(comb, thing('scutched_flax', 1, 'fine', 'fine')) == 0 }, function () {
         when('kept', 10, function () { return barrel(comb).split(', ').length == 4 }, function () {
           row('kept', barrel(comb) == '1 flax_tow fine/poor, 1 flax_tow plain/poor, 2 flax_fibre fine/fine, 2 flax_fibre plain/poor', 'a poorly and a finely scutched stalk became ' + barrel(comb))
-          end()
+          wool()
         })
       })
     })

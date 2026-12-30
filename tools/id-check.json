@@ -29,6 +29,11 @@
       "reason": "a tag given to the block builder's tagBlock(), which takes it without its #"
     },
     {
+      "names": ["minecraft:wool"],
+      "in": ["minecraft/kubejs/server_scripts/faetouched_textiles.js"],
+      "reason": "the tag of a recipe's ingredient, under the key \"tag\", which takes it without its #"
+    },
+    {
       "names": ["c:ores", "c:stones", "minecraft:dragon_immune", "minecraft:wither_immune"],
       "in": ["minecraft/kubejs/server_scripts/test_world/tests/n1_tin_vein_blocks.js"],
       "reason": "tags compared with a block's own, whose names have no #"

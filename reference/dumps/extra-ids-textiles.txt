@@ -1,4 +1,4 @@
-# Textiles, registered by minecraft/kubejs/startup_scripts/faetouched_textiles.js: items, then the stations (blocks; all but flax_heap and linen_laid_out are items too)
+# Textiles, registered by minecraft/kubejs/startup_scripts/faetouched_textiles.js: items, then the stations (blocks; all but the heaps and the cloths laid out are items too)
 faetouched:retted_flax
 faetouched:rotten_stalks
 faetouched:scutched_flax
@@ -14,6 +14,15 @@ faetouched:hackle
 faetouched:spinning_wheel
 faetouched:flax_heap
 faetouched:linen_laid_out
+faetouched:washed_wool
+faetouched:lanolin
+faetouched:combed_wool
+faetouched:wool_noils
+faetouched:wool_thread
+faetouched:wool_cloth_on_the_loom
+faetouched:wool_cloth
+faetouched:wool_heap
+faetouched:wool_cloth_laid_out
 # Its quales, IDs by file name (minecraft/kubejs/data/faetouched/qualia/quale/textile_*.json): data that Qualia loads, held by no registry
 faetouched:textile_grade
 faetouched:textile_quality
@@ -28,6 +37,7 @@ faetouched:hackler_run
 # Their recipes, and the tags of what they take and of their frame's fillers (server_scripts/faetouched_textile_machines.js)
 faetouched:scutch_flax
 faetouched:hackle_flax
+faetouched:comb_wool
 faetouched:scutcher_takes
 faetouched:hackler_takes
 faetouched:textile_filler
@@ -35,3 +45,7 @@ faetouched:textile_filler
 minecraft:block.wood.step
 minecraft:block.wood.place
 minecraft:block.wood.fall
+# Create's washing of any wool, which ours replaces: data/create/recipe/splashing/wool.json in create-1.21.1-6.0.10.jar
+create:splashing/wool
+# NeoForge's ingredient "this but not that" (base, subtracted): NeoForgeMod and DifferenceIngredient in neoforge-21.1.268-universal.jar
+neoforge:difference

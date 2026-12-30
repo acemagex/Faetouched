@@ -1,11 +1,12 @@
-// Flax, from the stalk to the cloth: its things and the stations it is worked at (knowledge/gameplay/textiles.md). What happens at
+// Flax and wool, up to the cloth: their things and the stations they are worked at (knowledge/gameplay/textiles.md). What happens at
 // each station is data/faetouched/handandhearth/, what a thing carries data/faetouched/qualia/quale/textile_*.json. All of it is a
 // placeholder: plain boxes, each in the picture of its own name (assets/faetouched/textures/{item,block}/), until the author's art.
 
 // Without Hand and Hearth there are no stations, and nothing else of it either: nobody could make it.
 if (Platform.isLoaded('handandhearth')) {
   StartupEvents.registry('item', function (event) {
-    ['retted_flax', 'rotten_stalks', 'scutched_flax', 'flax_fibre', 'flax_tow', 'linen_thread', 'linen_on_the_loom', 'linen'].forEach(function (name) {
+    ['retted_flax', 'rotten_stalks', 'scutched_flax', 'flax_fibre', 'flax_tow', 'linen_thread', 'linen_on_the_loom', 'linen',
+      'washed_wool', 'lanolin', 'combed_wool', 'wool_noils', 'wool_thread', 'wool_cloth_on_the_loom', 'wool_cloth'].forEach(function (name) {
       event.create('faetouched:' + name)
     })
   })
@@ -48,6 +49,14 @@ if (Platform.isLoaded('handandhearth')) {
     })
     make('linen laid out', function () {
       event.create('faetouched:linen_laid_out', 'handandhearth:stack').heap().tool('#c:tools/shear')
+        .hardness(0.5).soundType('wool')
+    })
+    make('wool heap', function () {
+      event.create('faetouched:wool_heap', 'handandhearth:stack').heap().tool('#c:tools/shear')
+        .hardness(0.5).soundType('wool')
+    })
+    make('wool cloth laid out', function () {
+      event.create('faetouched:wool_cloth_laid_out', 'handandhearth:stack').heap().tool('#c:tools/shear')
         .hardness(0.5).soundType('wool')
     })
   })

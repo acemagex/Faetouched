@@ -27,6 +27,13 @@ function textileRun(id) {
   })
   return found
 }
+// The heap a good is piled on: the one of the run that gives it, else the file's.
+var TEXTILE_HEAPS = {}
+Object.keys(TEXTILE_MACHINES.machines).forEach(function (machine) {
+  TEXTILE_MACHINES.machines[machine].runs.forEach(function (run) {
+    run.gives.forEach(function (made) { TEXTILE_HEAPS[made.item] = run.heap || TEXTILE_MACHINES.heap })
+  })
+})
 // A quality's or grade's place on its scale, from 1.
 function textileLevel(name) { return TEXTILE_MACHINES.levels.indexOf(name) + 1 }
 
@@ -66,14 +73,14 @@ function textileBehind(machine) {
 // Sends out what lies ready, as much as there is room for. True once nothing is left.
 function textileSend(machine) {
   var store = machine.getTraitByName('out').storage, level = machine.getLevel(), left = false
-  var behind = textileBehind(machine), heap = TextileBlocks.get(TextileRL.parse(TEXTILE_MACHINES.heap))
+  var behind = textileBehind(machine)
   for (var i = 0; i < store.getSlots(); i++) {
     var stack = store.getStackInSlot(i)
     if (stack.isEmpty()) continue
-    var rest = stack.copy(), chest = null
-    if (String(level.getBlock(behind.pos).id) != TEXTILE_MACHINES.heap) chest = level.getCapability(TextileItemCaps.BLOCK, behind.pos, behind.side)
+    var rest = stack.copy(), chest = null, heap = TEXTILE_HEAPS[String(stack.id)] || TEXTILE_MACHINES.heap
+    if (String(level.getBlock(behind.pos).id) != heap) chest = level.getCapability(TextileItemCaps.BLOCK, behind.pos, behind.side)
     if (chest != null) rest = TextileItems.insertItemStacked(chest, rest, false)
-    else if (TextileStacks != null) rest = TextileStacks.pile(level, behind.pos, heap, rest, false)
+    else if (TextileStacks != null) rest = TextileStacks.pile(level, behind.pos, TextileBlocks.get(TextileRL.parse(heap)), rest, false)
     store.setStackInSlot(i, rest)
     if (!rest.isEmpty()) left = true
   }
@@ -212,5 +219,5 @@ function textileSays(machine) {
   if (full) return says(' waits: there is no room behind it for what it made.').yellow()
   var best = TEXTILE_MACHINES.levels[Math.max(1, Number(machine.getCustomData().getInt(TEXTILE_BEST))) - 1]
   var at = machine.getRecipeLogics().some(function (logic) { return logic.isWorking() })
-  return says((at ? ' is at work' : stalks.isEmpty() ? ' waits for stalks' : ' is about to begin') + '. With these fillers its work is ' + best + ' at best.').green()
+  return says((at ? ' is at work' : stalks.isEmpty() ? ' waits for something to work' : ' is about to begin') + '. With these fillers its work is ' + best + ' at best.').green()
 }

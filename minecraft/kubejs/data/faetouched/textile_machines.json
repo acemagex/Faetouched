@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "says": "The textile craft's machines (knowledge/gameplay/textiles.md). Placeholder goods and numbers. best: the finest quality a machine makes by the tier of its plainest filler; the tiers and their blocks are factories.json's. A run takes one of takes and gives what gives names, in ticks at the speed rpm; twice as fast at twice the speed, down to least_ticks, and below rpm the machine stands. quality of a product: best is the machine's own best, kept the weaker of that and what went in, and a level's name always that level. The grade is the fibre's and stays as it was. What comes out goes to whatever stands behind the machine, else onto heap there. Numbers and goods need /reload.",
+  "says": "The textile craft's machines (knowledge/gameplay/textiles.md). Placeholder goods and numbers. best: the finest quality a machine makes by the tier of its plainest filler; the tiers and their blocks are factories.json's. A run takes one of takes and gives what gives names, in ticks at the speed rpm; twice as fast at twice the speed, down to least_ticks, and below rpm the machine stands. quality of a product: best is the machine's own best, kept the weaker of that and what went in, and a level's name always that level. The grade is the fibre's and stays as it was. What comes out goes to whatever stands behind the machine, else onto heap there, or the heap a run names. Numbers and goods need /reload.",
   "levels": ["poor", "plain", "fine"],
   "best": { "plain": "plain", "brass": "fine" },
   "rpm": 32,
@@ -28,6 +28,16 @@
             { "item": "faetouched:flax_fibre", "count": 2, "quality": "kept" },
             { "item": "faetouched:flax_tow", "count": 1, "quality": "poor" }
           ],
+          "ticks": 160
+        },
+        {
+          "id": "faetouched:comb_wool",
+          "takes": "faetouched:washed_wool",
+          "gives": [
+            { "item": "faetouched:combed_wool", "count": 2, "quality": "best" },
+            { "item": "faetouched:wool_noils", "count": 1, "quality": "poor" }
+          ],
+          "heap": "faetouched:wool_heap",
           "ticks": 160
         }
       ]

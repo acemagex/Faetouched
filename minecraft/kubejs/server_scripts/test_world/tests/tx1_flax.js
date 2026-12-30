@@ -10,7 +10,7 @@
 //   hackling   long fibre first and tow after it; combed through is as good as it went in, half combed is plain at most
 //   spinning   coarse, plain and fine by when it is taken off, snapped after that; tow makes coarse thread alone
 //   heap       eight layers of one thing keep their grade
-//   weaving    a real deployer and press: four fine threads make fine linen, and one poor one makes it poor
+//   weaving    a real deployer and press: four fine threads make fine linen, and one poor one makes it poor; wool cloth too
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 
 TEST_WORLD_TESTS['TX1'] = {
@@ -215,7 +215,7 @@ TEST_WORLD_TESTS['TX1'] = {
     function step(stack) { var is = stack.get(Parts.SEQUENCED_ASSEMBLY); return is == null ? 0 : Number(is.step()) }
     function empty() { return Item.of('minecraft:air') }
     // Weaves a warp and three threads, and hands on what comes out.
-    function weave(threads, then) {
+    function weave(cloth, threads, then) {
       lays.setHeldItem(threads[0])
       var round = function (n) {
         if (n == 4) { var made = beats.getHeldItem().copy(); beats.setHeldItem(empty()); then(made); return }
@@ -226,7 +226,7 @@ TEST_WORLD_TESTS['TX1'] = {
           lays.setHeldItem(empty())
           t.poll(2, function () {
             var now = beats.getHeldItem()
-            if (n == 3 ? String(now.id) != 'faetouched:linen' : step(now) != 2 * n) return false
+            if (n == 3 ? String(now.id) != 'faetouched:' + cloth : step(now) != 2 * n) return false
             if (n < 3) { lays.setHeldItem(now.copy()); beats.setHeldItem(empty()) }
             round(n + 1)
             return true
@@ -236,17 +236,20 @@ TEST_WORLD_TESTS['TX1'] = {
       }
       round(1)
     }
-    function thread(quality) { return thing('linen_thread', 1, 'fine', quality, 'fine') }
+    function thread(quality, of) { return thing(of || 'linen_thread', 1, 'fine', quality, 'fine') }
     t.after(5, function () {
-      weave([thread('fine'), thread('fine'), thread('fine'), thread('fine')], function (good) {
-        weave([thread('fine'), thread('fine'), thread('fine'), thread('poor')], function (bad) {
+      weave('linen', [thread('fine'), thread('fine'), thread('fine'), thread('fine')], function (good) {
+        weave('linen', [thread('fine'), thread('fine'), thread('fine'), thread('poor')], function (bad) {
+         weave('wool_cloth', ['fine', 'plain', 'fine', 'fine'].map(function (q) { return thread(q, 'wool_thread') }), function (wool) {
           check('weaving', 'the weakest thread counts', function (ok) {
+            ok(said(wool) == '1 wool_cloth fine/plain' && Number(Qualia.read(wool, GRAIN)) == 3, 'wool with one plain thread makes ' + said(wool))
             ok(said(good) == '1 linen fine/fine', 'four fine threads make ' + said(good))
             ok(said(bad) == '1 linen fine/poor', 'with a poor one among them they make ' + said(bad))
             ok(Number(Qualia.read(good, GRAIN)) == 3, 'the cloth has forgotten how fine its thread was')
           })
           givesOff()
           t.fromRows('')
+         })
         })
       })
     })

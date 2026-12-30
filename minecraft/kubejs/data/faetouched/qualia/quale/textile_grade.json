@@ -10,7 +10,8 @@
   },
   "default": "plain",
   "carriers": [
-    "item"
+    "item",
+    "entity"
   ],
   "bands": [
     {

@@ -22,7 +22,7 @@ relates_to:
 
 # Textiles (Fibre to Magical Cloth)
 
-No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). **Flax is built by hand from stalk to cloth** ([below](#flax-by-hand-built)); the rest is design. Implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
+No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched builds its own. Settled as the author's craft design on 2026-11-29, this chain also sets the **target complexity baseline** for all other [Professions](professions/index.md). **Flax and wool are built**, from [stalk](#flax-by-hand-built) and [fleece](#wool-built) to cloth; the rest is design. Implementation targets the **Systems Suite** (`Qualia`, `Hand and Hearth`, `MBD2`, `Create compat`, `Effluvia`), superseding the earlier KubeJS-only feasibility sketch in `prototypes/textiles/plan.md`.
 
 ## Core Principles (Author Spec, 2026-11-29)
 
@@ -47,7 +47,7 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
   - Fragile, waterloggable underwater clam clusters generated as world features (cannot be harvested or moved).
   - Fed the right gas from an air pocket beneath their supporting block, clams grow an unharvestable underwater strand upward like kelp; where it touches air at the surface, it converts into a single harvestable layer of **byssus**.
   - Fed a more expensive gas, a clam instead grows a valuable **pearl** periodically and opens to display it.
-- **Wool:** Washed with a Create fan into washed wool + **lanolin** (also an Alchemy input for enfleurage; see [Craft Designs](professions/craft-designs.md)), then follows the standard thread/weaving sequence.
+- **Wool:** Washed with a Create fan into washed wool + **lanolin** (also an Alchemy input for enfleurage; see [Craft Designs](professions/craft-designs.md)), then follows the standard thread/weaving sequence ([built](#wool-built), but for what lanolin is good for).
 
 ## Flax by Hand (Built)
 
@@ -81,13 +81,30 @@ A **scutcher** and a **hackler** on [Multiblocked2](factories.md), on placeholde
 - **Grade** stays the fibre's. **Quality** is plain at best with plain fillers and fine with a full set of brass ones, and a hackler never betters the stalk it was given. Tow is poor, as by hand.
 - **When it stands still,** a click with an empty hand says why: what is missing from the frame, a shaft that is still or too slow, no room behind it. A sneaking click takes out what is in it.
 
+## Wool (Built)
+
+On flax's own stations and machines, with placeholder numbers beside flax's. Tests: `TX4` from the sheep to the thread and the bleaching, `TX1` the loom, `TX3` the hackler.
+
+| Step | Where | What decides |
+|---|---|---|
+| Breeding | Sheep | A sheep's fleece has the **grade**, plain in the wild. A lamb has one parent's; of five, one is a step finer. Of the other four, one in eight is a step poorer |
+| Shearing | Shears, by hand or deployer | The wool has the sheep's grade. A dispenser's shears and a killed sheep give plain wool |
+| Washing | A Create fan through water | White wool comes clean and keeps its grade; one in four leaves **lanolin**. Dyed wool only turns white, so it is washed twice |
+| Combing | Hackle | **Quality** by the pulls: poor from 8, plain from 12, fine from 16; at 19 it tears to noils. Two combed wool, then one tuft of noils |
+| Combing | Hackler | As its fillers allow: plain, or fine with brass |
+| Spinning, weaving, bleaching | As flax | Noils are wool's tow: coarse thread alone |
+
+- **Quality starts at the combing:** wool has no scutching, so nothing before it counts.
+- **A heap holds one material.** A machine that finds flax lying behind it waits with its wool.
+- **As a lining,** wool cloth stops what plain wool does, and wears by the weaker of its grade and quality.
+
 ## Thread, Weaving & Finishing
 
 - **Thread:** A **spinning wheel** (hand station), where the grain is chosen by **when the spinner stops**: coarse, then plain, then fine, and too long snaps the thread; progressing to a **spinning frame** (powered) with variable thread grain; a **rope plyer** machine; and **spinning gold** (endgame straw into gold thread, linked to fae debts — exact contract link open).
 - **Weaving:** **Warp and weft** via Create sequenced assembly, plus a **Jacquard loom** multiblock whose rune cards select patterns — **every pattern applies with every thread type to every fabric type**.
 - **Finishing & magical colour:**
   - **Fulling mill:** Dedicated animated MBD2 multiblock.
-  - **Grass bleaching (settled 2026-12-20):** **Linen and wool cloth** laid out under **glimmermist + sky/day** bleaches in place while **preserving its Qualia (`grade` / `quality`)**. Linen is [built](#flax-by-hand-built) as a Hand and Hearth station; wool cloth follows with wool. It stands apart from live gas rule `R24` (which needs chlorine and skips block entities; see [Gases Reactions](gases/reactions.md)).
+  - **Grass bleaching (settled 2026-12-20):** **Linen and wool cloth** laid out under **glimmermist + sky/day** bleaches in place while **preserving its Qualia (`grade` / `quality`)**. Both are [built](#flax-by-hand-built) as Hand and Hearth stations. It stands apart from live gas rule `R24` (which needs chlorine and skips block entities; see [Gases Reactions](gases/reactions.md)).
   - **Magical woad vat:** The sole dye system — specific fluid mixtures yield magical dyes restricted to pack textiles. On equipment/linings ([Haft and Helm](suite-roadmap/haft-and-helm.md)) dyes grant real gameplay effects; on placed cloth blocks they trigger dynamic visuals (animated texture overlays or sparkle particles).
 
 ### Explicit Author Cuts (2026-11-29)

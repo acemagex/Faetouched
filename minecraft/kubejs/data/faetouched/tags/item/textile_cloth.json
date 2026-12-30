@@ -4,6 +4,10 @@
     {
       "id": "faetouched:linen",
       "required": false
+    },
+    {
+      "id": "faetouched:wool_cloth",
+      "required": false
     }
   ]
 }
