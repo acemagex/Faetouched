@@ -31,6 +31,8 @@ Keyed by machine definition ID (`MBDMachineEvents.onTick('faetouched:<id>', e =>
 `MBDMachineEvents.onClientTick`, `onCustomDataUpdate`, `onCustomKeyframe` (GeckoLib), `MBDRecipeTypeEvents.onRecipeUI`, and `MBDClientEvents.registerCustomRenderers`.
 
 ### Critical Traps
+- **A modified recipe is used again for the next run** while its inputs still match, so a script that stamps one batch's values in `onBeforeRecipeModify` puts them on the next batch too. Set `alwaysModifyRecipe` in the machine's `recipeLogicSettings`, or stamp the output when the run finishes. MBD2 does not tell a script which units it drained. (Read in the source.)
+
 1. **Cancellation requires `e.event.setCanceled(true)`:** MBD2 registers its KubeJS handlers **without** `.hasResult()`. Calling `e.cancel()` throws an ignored KubeJS error (`"Event returned result when it's not cancellable"`), and returning `false` is discarded. For cancellable NeoForge events (`onBeforeRecipeWorking`, `onRecipeWorking`, `onBefore/AfterRecipeModify`, `onFuelRecipeModify`, `onStateChanged`, `onTick`, `onOpenUI`, `onUseCatalyst`, `onCustomDataUpdate`), call `e.event.setCanceled(true)` directly. Note that cancelling `onTick` skips MBD2's own recipe logic and trait auto-IO.
 2. **Physical-side posting:** `postKubeJSEvent` dispatches to server scripts whenever `LDLib2.isClient()`, so events MBD2 also raises on the client thread (`onUseWithoutItem`) hit server scripts in singleplayer but never on a dedicated-server client. Put game logic only in server-side events (`onTick`, `onLoad`, `onOpenUI` with `ServerPlayer`, recipe events) and guard shared hooks with `machine.getLevel().isClientSide()`. There is no MBD2 KubeJS event for using an item on a machine.
 3. **Machine & trait handles:** `e.event.machine` (`IMachine`) exposes `getHolder()` (block entity), `getLevel()`, `getPos()`, `getBlockState()`, `getFrontFacing()` (`Optional`, empty for `rotationState: NONE`), `getTraitByName(name)`, `getOffsetTimer()`, and `setMachineState(name)`. A fluid tank trait exposes public `storages` (`FluidStorage[]`: `getFluid()`, `fill`, `drain`, `setFluid`).
@@ -60,7 +62,7 @@ Supported chain methods include `.duration`, `.priority`, `.inputItems`, `.outpu
 |---|---|
 | New, removed, or renamed machine file, or changed `id` | **Full game restart** (registries freeze after mod construction) |
 | `blockProperties` (incl. `rotationState`), `maxStackSize`, `rarity` | **Full game restart** (baked into block/item instances) |
-| States, renderers, traits, recipe logic, `kineticMachineSettings`, tooltips | `/mbd2 reload_machine_projects` (**singleplayer only**, perm level 2; skips KubeJS-registered machines; placed machines refresh live values like tank capacity/filters) |
+| States, renderers, traits, recipe logic, `kineticMachineSettings`, tooltips | `/mbd2 reload_machine_projects` (**singleplayer only**, perm level 2; skips KubeJS-registered machines; placed machines refresh live values like tank capacity/filters, but get an added or removed trait only once they are placed again or their chunk is loaded again) |
 | New model ID or edited block model JSON | **Full game restart** (`F3+T` hangs this pack with a world open: [dev loop](../../guides/testing/dev-loop-and-author-checks.md)) |
 
 ### World-Save Hazards

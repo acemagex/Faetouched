@@ -53,7 +53,7 @@ Processes that *are* their machine's native function and may remain plain recipe
 21. **Cold Metal Processing:** Material worked cold where heat ruins it. *Chain:* crushing → **mixing needing a `"cold"` heat** (cold blocks or pooled live `rime` gas; smelting/blasting gives slag). *Hand:* Diesel Generators cold-hammering (`createdieselgenerators:hammering`).
 22. **Annealing:** Slow heating and controlled cooling softens hard material. *Chain:* bulk fan smoking → **warm piece rests on an annealing bed (`Hand and Hearth` / script block releasing annealed work after cooldown)**. *Requires:* bed kept dry; early removal yields brittle work. *Hand:* `minecraft:campfire_cooking` → annealing bed.
 23. **Cementation:** Material packed in reagent inside a sealed heated vessel absorbs it through the surface. *Chain:* milling packing → **sealed heated vessel (`Hand and Hearth` / script host) converting slowly**. *Requires:* heat below; opening early resets timer.
-24. **Quenching:** Plunging hot work into a liquid locks in hardness based on fluid choice. *Chain:* heated mixing makes hot billet placed as a glowing block → **Spout pours quench fluid onto block** (spout handler), one outcome per fluid. *Requires:* quench within seconds before cooling soft. *World:* bursts a `steam` cloud ([Gases](../gases/index.md)).
+24. **Quenching:** Plunging hot work into a liquid locks in hardness based on fluid choice. *Chain:* heated mixing makes hot billet placed as a glowing block → **Spout pours quench fluid onto block** (spout handler), one outcome per fluid. *Requires:* quench within seconds before cooling soft. *World:* bursts a `scalding_steam` cloud ([Gases](../gases/index.md)).
 
 ## Sources
 

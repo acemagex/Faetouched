@@ -3,7 +3,7 @@ title: "Stint In-Game Pattern Editor"
 summary: "Controls and /stint pattern commands for sculpting, selecting, transforming, and saving 16x32x16 stave patterns in stint:pattern_editor."
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
 depends_on:
@@ -38,7 +38,7 @@ They work while a pattern is edited (begun by placing the editor or right-clicki
 | Sneak and scroll | The shape: cell, 2x2x2, 3x3x3, line, plane, box, push/pull |
 | Middle click | The tools: select, copy, paste, move, turn, mirror, layer |
 | `;` | Edit or Select. Selecting, right adds to the selection and left takes out of it |
-| `,` and `.` | Undo and redo |
+| `,` and `.` | Undo and redo. Not Ctrl+Z: NeoForge gives a key to every mapping on it, so a building mod's undo there would take back blocks in the world too |
 | Arrows | Turn the log |
 | M, then scroll | Zoom, and its strength |
 
