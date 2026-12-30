@@ -40,7 +40,9 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 
 ## The way and the area
 
-- **Swimming** (step 7). Instinct's own way-finding does [not swim yet](way-finding-walk.md#what-it-cannot-do-yet), and `wander` and `stroll` go by the game's. The search lacks [some things too](way-finding.md#not-built).
+- **Swimming** (step 7). Instinct's own way-finding does [not swim yet](way-finding-walk.md#what-it-cannot-do-yet), and `wander` and `stroll` go by the game's, but for one that flies. The search lacks [some things too](way-finding.md#not-built).
+- **More of flying:** a creature flies, and [that page](way-finding-air.md#what-it-cannot-do-yet) says what it lacks: a height kept on the way, others in the air seen, the debug view.
+- **A guardian that flies: do not make one that flies a guardian.** One that never touches the ground never counts as standing well (`Life.feel`, `Stands`, `Keeper`). It would come back at home on the ground, or over deep water be taken out of the world, and [its land opened](guardians.md#the-record).
 - **Routes of the game's that keep to the area.** One that leads out [counts as none](area.md#who-and-what-is-outside), though a longer one inside may be there. Instinct's own way-finding [finds that one](way-finding-walk.md#how-it-is-moved), so a creature with an area is better off with a `way`.
 - **A way home from where it last stood:** its floor, room and area are looked at, not whether a way leads home from there.
 - **A map kept for an area** (note 1, step 8).
@@ -49,7 +51,7 @@ The shelf has them, so `instinct.js check` takes them. A tree that uses one is r
 
 ## Groups
 
-- **A swarm of bats** for the Leshy (note 3, step 12), which needs flying and flocking.
+- **A swarm of bats** for the Leshy (note 3, step 12), which needs flocking.
 - **One map of arrows for a pack** (note 3). Today each finds its own way.
 - **Whoever is called keeps to the caller's area** (note 3). Today they may come up or be put down outside it, and go in.
 

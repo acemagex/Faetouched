@@ -2,6 +2,7 @@ package dev.acemagex.instinct;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.core.Checker;
@@ -264,8 +265,25 @@ class CheckerTest {
         assertTrue(way("{ \"precision\": 0, \"search\": 100, \"eager\": 1 }").good());
         assertEquals(List.of("body (leshy.body.json): way.precision must be a number from 0 to 1"), way("{ \"precision\": 1.5 }").errors());
         assertEquals(List.of("body (leshy.body.json): way.search must be a number of places from 100 to 100000: about two thousand cost a millisecond"), way("{ \"search\": 20 }").errors());
-        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, jump, wade, dives, precision, search, eager, climb, leap"), way("{ \"width\": 2 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, jump, wade, dives, precision, search, eager, climb, fly, leap"), way("{ \"width\": 2 }").errors());
         assertEquals(List.of("body (leshy.body.json): way must be an object: {} for a body as its box and its paces say"), way("true").errors());
+    }
+
+    /** One that flies says so in its way, and then only what a flyer can use. */
+    @Test
+    void flies() {
+        assertNull(way("{}").tree().body.fly);
+        final Checker.Result r = way("{ \"turn\": 9, \"precision\": 0.5, \"fly\": { \"over\": 0, \"up\": 0.08 } }");
+        assertTrue(r.good(), () -> r.errors().toString());
+        assertEquals(java.util.Map.of("over", 0.0, "up", 0.08), r.tree().body.fly);
+        assertTrue(way("{ \"fly\": {} }").good());
+        assertEquals(List.of("body (leshy.body.json): way.fly must be an object: {} for one that flies by the numbers that are there"), way("{ \"fly\": true }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.fly.down must be a number above 0"), way("{ \"fly\": { \"down\": 0 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.fly.over must be a number of blocks, 0 or more"), way("{ \"fly\": { \"over\": -1 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.fly.search must be a number of places from 100 to 100000"), way("{ \"fly\": { \"search\": 5 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.fly.speed is not known. There are: over, up, down, gather, search"), way("{ \"fly\": { \"speed\": 5 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.drop is for one that walks, and way.fly says that it flies"), way("{ \"drop\": 2, \"fly\": {} }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.search is for one that walks: one that flies has way.fly.search"), way("{ \"search\": 2000, \"fly\": {} }").errors());
     }
 
     @Test

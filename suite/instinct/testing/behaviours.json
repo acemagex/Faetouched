@@ -451,6 +451,16 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"
     },
     {
+      "name": "way-flies",
+      "says": "one whose body file says that it flies goes through the air by Instinct's own way, touches nothing on it, and has its weight again once it no longer flies",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Soars.java"
+    },
+    {
+      "name": "way-flies-area",
+      "says": "one that flies stays inside its area, as it wanders and where whom it goes to leaves that",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/way/AirSearch.java"
+    },
+    {
       "name": "way-moves",
       "says": "where its own way has a leap or a climb next, whoever plays its moves is asked for that one, and it goes on by the same way after it",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Walks.java"

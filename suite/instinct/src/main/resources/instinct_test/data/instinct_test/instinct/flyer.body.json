@@ -1,0 +1,12 @@
+{
+  "note": "The body of the test creature that flies.",
+  "paces": {
+    "still": 0,
+    "fly": 0.2
+  },
+  "boxes": {},
+  "clips": {},
+  "way": {
+    "fly": { "over": 2, "up": 0.1, "down": 0.1 }
+  }
+}

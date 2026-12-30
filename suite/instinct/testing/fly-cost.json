@@ -1,0 +1,4 @@
+[
+  {"cmd":"instinct test cost","waitFor":"\\[instinct-test\\] cost ok","failOn":"\\[instinct-test\\] cost FAIL","timeoutMin":3},
+  {"cmd":"instinct test fly-cost","waitFor":"\\[instinct-test\\] fly-cost ok","failOn":"\\[instinct-test\\] fly-cost FAIL","timeoutMin":4}
+]
