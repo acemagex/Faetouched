@@ -74,6 +74,6 @@ While no file says `appears`, one look at an empty list in each tick, and one fo
 
 ## Tests
 
-On a server: `guard-judge` (flat land, a pit, a village, and the command that puts one there) and `guard-places` (switched off none, switched on one in a square and no second). Without the game: `JudgeTest` (drawn lands, each with one thing that is wrong, and the same answer as a search gives) and `HauntTest` (the file, and the places thought of).
+On a server: `guard-judge` (flat land, a pit, a village, and the command that puts one there) and `guard-places` (switched off none, switched on one in a square and no second). Without the game: `JudgeTest` (drawn lands, each with one thing that is wrong; and that it comes wherever a search in play finds a way) and `HauntTest` (the file, and the places thought of).
 
 **In a real world:** `testing/places.json`, on a server with the whole pack and `--jvm-prop instinct.test=true`. It has the land of 40 places in the Leshy's biomes made, and logs what is against each (`[instinct-places]`).
