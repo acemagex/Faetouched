@@ -7,7 +7,7 @@ Players wield a four-faced carved staff combining swappable spell gems, permanen
 ## Dependencies
 
 - **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.31.0`, Helve `>= 0.7.0`, LDLib2 `>= 2.2.49`, Photon `>= 2.2.13` (on the server too)
-- **Optional:** Jade, which then shows what a creature resists; EMI, which then has pages of every cut, staff part and glyph (worn curios come through Heddle's own Curios hook)
+- **Optional:** Jade, which then shows what a creature resists; EMI, which then has pages of every cut, staff part and glyph (worn curios come through Heddle's own Curios hook); Instinct `>= 0.2`, whose trees then answer a blow in place of `blink_away`
 
 ## What Cantrip Provides
 
