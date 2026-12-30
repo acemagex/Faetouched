@@ -3,7 +3,7 @@ title: "The Leshy: Skeleton, Tendon IK & Tests"
 summary: Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/assets/faetouched/tendon/leshy.json
   - minecraft/kubejs/assets/faetouched/gait/leshy.json
@@ -25,7 +25,7 @@ relates_to:
 ## Invariants
 
 - **Authoritative model source:** `leshy_v2.bbmodel` (33 bones: added `stomach`, `left/right_clavicle`, `left/right_toe`). Legacy `leshy_feet.bbmodel` (28) and `leshy.bbmodel` (26) remain for archive reference only.
-- **Root bone & update-rate contract (`tools/test-mob-export.js` enforced):** Top bone `leshy` holds **no cubes** and **no animation keyframes**, and the entity keeps EntityJS default `updateInterval: 1`. Both are required by [Tendon](../../../suite/tendon/docs/data-formats.md).
+- **Root bone & update-rate contract (`tools/test-mob-export.js` enforced):** Top bone `leshy` holds **no cubes** and **no animation keyframes**, as [Tendon](../../../suite/tendon/docs/data-formats.md) requires. The entity keeps EntityJS default `updateInterval: 1`: Tendon works with a slower rate too, but the drawn body then trails more on steps.
 - **28-bone idle rule:** Any future final idle clip must key all **28 bones** moved by walk/jog/sprint (even at rest); otherwise GeckoLib snaps unkeyed bones to rest over 5 ticks instead of blending smoothly (`tools/test-mob-export.js` checks this).
 - **Tendon disabled during leaps:** `assets/faetouched/tendon/leshy.json` lists both leaping clips in `off_during` because Tendon waits 0.3 s before treating an entity as airborne and would otherwise stretch hind legs toward the ground at takeoff.
 

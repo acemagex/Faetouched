@@ -937,7 +937,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1446,7 +1446,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2334,7 +2334,7 @@
       "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2832,7 +2832,7 @@
       "summary": "Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -3428,7 +3428,7 @@
       "summary": "Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/unium-common.toml"
@@ -3558,7 +3558,7 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
@@ -3827,7 +3827,7 @@
       "summary": "Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/cantrip/gradle.properties",
@@ -3867,7 +3867,7 @@
       "summary": "Faetouched pack integration notes for Heddle (0.30.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -3884,7 +3884,7 @@
       "summary": "Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/knack/gradle.properties",
@@ -3901,7 +3901,7 @@
       "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/lode/gradle.properties",
@@ -3919,7 +3919,7 @@
       "summary": "Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -3953,7 +3953,7 @@
       "summary": "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/tendon/gradle.properties",
@@ -4054,7 +4054,7 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
@@ -4108,7 +4108,7 @@
       "summary": "Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4128,7 +4128,7 @@
       "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
@@ -4157,7 +4157,7 @@
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/faetouched/tendon/leshy.json",
@@ -5367,10 +5367,10 @@
     "suite/knack/docs/behaviours.md": {
       "id": "suite/knack/docs/behaviours.md",
       "title": "Knack Behaviours & Registration API",
-      "summary": "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackBehavioursEvent.",
+      "summary": "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackEvent.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/src/main/java/dev/acemagex/knack/api/**"
@@ -5417,7 +5417,7 @@
       "summary": "Canonical standalone technical documentation for Knack (0.4.4), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/gradle.properties",
@@ -5432,7 +5432,7 @@
       "summary": "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -5463,10 +5463,10 @@
     "suite/knack/docs/rules.md": {
       "id": "suite/knack/docs/rules.md",
       "title": "Knack Heddle Rule Types",
-      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
+      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has, running, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -5498,7 +5498,7 @@
       "summary": "Plain JUnit tests, behaviour mutants, schema and KubeJS typing validation, bare-server runs, and -Dknack.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
@@ -5532,7 +5532,7 @@
       "summary": "Chunk-complete sealed ore vein generator, chunk attachment record, LodeApi, dowsing rod aiming/closing/blending maths, and /lode commands.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/src/main/java/dev/acemagex/lode/**"
@@ -5546,7 +5546,7 @@
       "summary": "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/schemas/vein.schema.json",
@@ -5561,7 +5561,7 @@
       "summary": "Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/gradle.properties",
@@ -5576,7 +5576,7 @@
       "summary": "Plain JUnit tests, JSON Schema checks, bare-server runs, Rule 8 world-fault checks, and -Dlode.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/src/test/java/**",
@@ -5593,7 +5593,7 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -5607,7 +5607,7 @@
       "summary": "Schema-validated JSON format for Qualia breeding rules: inheritance, mutations, parent/offspring subjects, and hooks.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/breeding.schema.json"
@@ -5704,7 +5704,7 @@
       "summary": "Qualia-driven mob effects, server particles, entity reconciliation lifecycle, commands/scripts, and worked JSON examples.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/effect.schema.json",
@@ -5787,7 +5787,7 @@
       "summary": "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/look.schema.json",
@@ -5804,7 +5804,7 @@
       "summary": "Schema-validated JSON format for data/<ns>/qualia/quale/ files: shapes, defaults, carriers, combine rules, min_share, and bands.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/quale.schema.json"
@@ -5917,7 +5917,7 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -6219,7 +6219,7 @@
       "summary": "Client render-layer pipeline, debug/benchmark commands, four GeckoLib/JOML/VoxelShape invariants, v0.3.1 frame timings, and JUnit test coverage.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/tendon/src/main/java/dev/acemagex/tendon/**"
