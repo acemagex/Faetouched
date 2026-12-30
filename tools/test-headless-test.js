@@ -2,8 +2,13 @@
 //   node tools/test-headless-test.js
 const assert = require('assert');
 const path = require('path');
-const { tempDir, tempRoot } = require('./temp.js');
+const { tempDir, tempDirTillExit, tempRoot } = require('./temp.js');
 const vm = require('vm');
+// While standIn is set, a program that the tool starts is this one, and no process.
+let standIn = null;
+const cp = require('child_process');
+const { spawn } = cp;
+cp.spawn = (...args) => (standIn ? standIn(...args) : spawn(...args));
 const h = require('./headless-test.js');
 
 let passed = 0;
@@ -291,6 +296,27 @@ test('scanLog: counts, loggers and the kinds of data failure', () => {
   assert.strictEqual(s.lootProblems.length, 1);
   assert.strictEqual(s.byLogger['mojang/TagLoader/'].count, 1);
   assert.deepStrictEqual(h.scanLog('').byLogger, {});
+});
+
+// A game that runs over midnight packs the day's latest.log and begins a new one; and one that was killed may leave a packed
+// file cut short, or both.
+const dayLogs = (server, files) => {
+  require('fs').mkdirSync(path.join(server, 'logs'), { recursive: true });
+  for (const [name, text] of Object.entries(files)) require('fs').writeFileSync(path.join(server, 'logs', name), text);
+};
+const zipped = (text) => require('zlib').gzipSync(text);
+
+test('readServerLog: a run over midnight is read whole and in order', () => {
+  const server = tempDirTillExit('logs-');
+  assert.strictEqual(h.readServerLog(server), '', 'no log at all');
+  dayLogs(server, { 'latest.log': 'last\n', '2026-12-30-10.log.gz': zipped('c\n'), '2026-12-30-2.log.gz': zipped('b'), '2026-12-29-1.log.gz': zipped('a\n'), 'debug.log': 'no\n', 'debug-1.log.gz': zipped('no\n') });
+  assert.strictEqual(h.readServerLog(server), 'a\nb\nc\nlast\n');
+  const both = tempDirTillExit('logs-');
+  dayLogs(both, { 'latest.log': 'last\n', '2026-12-29-1.log': 'whole\n', '2026-12-29-1.log.gz': zipped('whole\n').subarray(0, 12) });
+  assert.strictEqual(h.readServerLog(both), 'whole\nlast\n');
+  const cut = tempDirTillExit('logs-');
+  dayLogs(cut, { '2026-12-29-1.log.gz': zipped('some text that stands there\n').subarray(0, -9) });
+  assert.match(h.readServerLog(cut), /^some/);
 });
 
 test('scanLog: a "Couldn\'t parse element" key keeps its whole ResourceKey[...] text', () => {
@@ -1352,4 +1378,61 @@ const runHoldAsync = runAsync.then(async () => {
   }
 });
 
-Promise.all([runHoldAsync, runPortCases]).then(() => console.log(`${passed} tests passed${process.exitCode ? ', some failed' : ''}`));
+// Bare runs whose game goes over midnight, with a stand-in for the server that keeps its logs as log4j does: what lies there
+// when it starts, and what it has when the day ends, is packed under the date.
+const runMidnight = Promise.all([runHoldAsync, runPortCases]).then(async () => {
+  const { EventEmitter } = require('events');
+  const server = (before) => (exe, args, { cwd }) => {
+    const dir = path.join(cwd, 'logs');
+    const latest = path.join(dir, 'latest.log');
+    fs.mkdirSync(dir, { recursive: true });
+    const pack = () => {
+      const n = fs.readdirSync(dir).filter((x) => x.startsWith('2026-12-29-')).length + 1;
+      fs.writeFileSync(path.join(dir, `2026-12-29-${n}.log.gz`), zipped(fs.readFileSync(latest)));
+    };
+    if (fs.existsSync(latest)) pack();
+    fs.writeFileSync(latest, `[23:59] [main/INFO] [x/]: Mod List:\n\t\tMinecraft 1.21.1 (minecraft)\n\t\tNeoForge 21.1.268 (neoforge)\n${before}`);
+    pack();
+    fs.writeFileSync(latest, '[00:00] [Server thread/INFO] [x/]: another day\n');
+    const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter(), stdin: new EventEmitter() });
+    for (const s of [child.stdout, child.stderr]) s.setEncoding = () => s;
+    child.stdin.write = (text) => setImmediate(() => (text === 'stop\n' ? child.emit('close', 0) : child.stdout.emit('data', 'row ok\n')));
+    setImmediate(() => child.stdout.emit('data', 'Done (1.0s)! For help\n'));
+    return child;
+  };
+  const say = console.log;
+  try {
+    for (const [name, before, then, failed] of [
+      ['one start', '', false, []],
+      ['an error before midnight', '[23:59] [main/FATAL] [x/]: Mod loading has failed\n', false, ['Mods load on a bare server']],
+      ['two starts', '', true, []],
+    ]) {
+      const scratch = tempDirTillExit('midnight-');
+      fs.writeFileSync(path.join(scratch, '.faetouched-headless'), '');
+      const serverDir = path.join(scratch, 'server');
+      fs.mkdirSync(serverDir);
+      const row = h.parseCommands('[{ "cmd": "row", "waitFor": "row ok" }]');
+      const opts = { scratch, serverDir, slot: { slot: 'none', update() {} }, memory: 1, timeout: 1, bare: true, extraMods: [], allowClient: true, pack: scratch };
+      const said = [];
+      console.log = (x) => said.push(x);
+      standIn = server(before);
+      const code = await h.bareInSlot(opts, { minecraft: '1.21.1', neoforge: '21.1.268' }, { exe: 'java', args: [], major: 21 }, [], row, then ? row : null);
+      console.log = say;
+      standIn = null;
+      assert.deepStrictEqual(said.join('\n').split('\n').filter((l) => /^FAIL/.test(l)).map((l) => l.replace(/^FAIL +([^:]+):.*$/, '$1')), failed, `${name}:\n${said.join('\n')}`);
+      assert.strictEqual(code, failed.length ? 1 : 0, name);
+      // The second start's log is its own: nothing of the first is read for it, and the first's is kept.
+      assert.strictEqual(h.readServerLog(serverDir).match(/Mod List:/g).length, 1, name);
+      assert.strictEqual(fs.existsSync(path.join(serverDir, 'logs-first', 'latest.log')), then, name);
+    }
+    passed++;
+  } catch (e) {
+    console.log = say;
+    console.error(`FAIL a run over midnight\n  ${e.stack}`);
+    process.exitCode = 1;
+  } finally {
+    standIn = null;
+  }
+});
+
+Promise.all([runHoldAsync, runPortCases, runMidnight]).then(() => console.log(`${passed} tests passed${process.exitCode ? ', some failed' : ''}`));

@@ -28,7 +28,7 @@ const { spawn, spawnSync } = require('child_process');
 const slots = require('./headless-slots.js');
 const game = require('./game-pause.js');
 
-const VERSION = 2; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
+const VERSION = 3; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
 const PASS_MS = 5000;
 const DEAD_MS = 60000; // a runner that has not written for so long is gone
 const REST_MS = 10 * 60000; // without a job for so long, the runner ends
@@ -82,7 +82,7 @@ function nextTime(option, text, now) {
 }
 const shown = (ms) => `${slots.clockOf(new Date(ms))}${new Date(ms).toDateString() === new Date().toDateString() ? '' : ` on ${new Date(ms).toDateString()}`}`;
 
-// What a command waits for: { kind, needGb, what, series }.
+// What a command waits for: { kind, needGb, what, series, client }.
 function wants(command, given = {}) {
   const late = given.notAfter !== undefined;
   const at = command.findIndex((a) => /\.js$/.test(a));
@@ -95,7 +95,7 @@ function wants(command, given = {}) {
     if (o.noWait) throw new Error('--no-wait does not wait: start it by itself');
     const kind = o.command === 'whole' ? 'whole' : o.bare || o.command === 'series' ? 'bare' : 'pack';
     const needGb = kind === 'whole' ? undefined : o.memory + (kind === 'bare' ? slots.BARE_NONHEAP_GB : slots.NONHEAP_GB) + slots.KEEP_FREE_GB;
-    found = { kind, needGb, what: o.what && kind === 'whole' ? `${o.what} (up to ${o.minutes} min)` : o.what, ...(o.command === 'series' ? { series: true } : {}), ...(o.pauses ? { pauses: true } : {}), wait: o.wait };
+    found = { kind, needGb, what: o.what && kind === 'whole' ? `${o.what} (up to ${o.minutes} min)` : o.what, ...(o.command === 'series' ? { series: true } : {}), ...(o.client ? { client: true } : {}), ...(o.pauses ? { pauses: true } : {}), wait: o.wait };
   } else if (BUILDERS.test(script)) found = { kind: 'build' };
   const kind = given.kind || (found && found.kind);
   if (!KINDS.includes(kind)) throw new Error(`what does this command wait for first? Say --kind ${KINDS.join('|')}`);
@@ -202,7 +202,7 @@ function pass(scratch, state, deps = {}) {
       continue;
     }
     const body = { toolPid: process.pid, tool: path.basename(__filename), line: job.id, what: job.what, since: new Date(job.at).toISOString(), givesUp: new Date(job.givesUp).toISOString(),
-      ...(job.kind === 'whole' ? { id: job.id, ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, ...(job.series ? { series: true } : {}) }) };
+      ...(job.kind === 'whole' ? { id: job.id, ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, client: Boolean(job.client), ...(job.series ? { series: true } : {}) }) };
     if (!fs.existsSync(ticket) || later || stood) put(ticket, body);
     if (slots.olderTicket(scratch, job.kind, path.basename(ticket), alive, (e) => slots.cannotUse(e, job.kind, slots.locksNow(scratch)))) continue;
     job.started = at;

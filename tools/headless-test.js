@@ -48,7 +48,8 @@
 // queueing. At most 30 minutes and two series at once, so that a single run always finds a bare slot. When the time is up the slot
 // is let go and the command goes on: the run in progress finishes, later ones queue one by one. Builds queue as always, so
 // build before the series, not in it. When the author's game opens, its runs stop and start again as single ones do, and
-// its minutes stand still. --memory <GB>: the largest heap its runs use (default 1). Ctrl+C or the stop file (named in the
+// its minutes stand still. --memory <GB>: the largest heap its runs use (default 1). --client: its command starts a game client
+// as well, which never works gently beside another heavy game. Ctrl+C or the stop file (named in the
 // first line) ends the command too. Exit: the command's own code; 2 if it never held the slot.
 // When only series keep a whole turn waiting, a series gives way before its next run (SERIES GIVES WAY) and goes on after the turn
 // (SERIES GOES ON); the run waits meanwhile, and neither its --wait nor the series' minutes count that time.
@@ -179,6 +180,7 @@
 // Exit 0: every check passed. 1: a check failed. 2: the run could not be made.
 const fs = require('fs');
 const os = require('os');
+const zlib = require('zlib');
 const path = require('path');
 const net = require('net');
 const https = require('https');
@@ -205,7 +207,8 @@ const SECRET_FILES = ['kubejs/config/web_server.json', 'config/resourceful-confi
 // ldlib2: Multiblocked2's machine files (B-062: earlier runs' and overlays' test machines lingered there).
 // ops.json: the game guards 16 blocks round the spawn as soon as anyone is an operator, and one run's operators made
 // later runs' rows near the spawn fail in the same slot (B-182). Protection itself stays on: module H's H14 tests it.
-const FRESH = ['ops.json', 'world', 'logs', 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees', 'ldlib2'];
+const FIRST_LOGS = 'logs-first'; // a --then run's first start, once the second begins
+const FRESH = ['ops.json', 'world', 'logs', FIRST_LOGS, 'crash-reports', 'local', 'kubejs', 'config', 'defaultconfigs', 'datapacks', 'patchouli_books', 'moonlight-global-datapacks', 'trees', 'ldlib2'];
 const PROBE_NAME = 'zzz_headless_probe.js';
 const ID_STRING = /(['"`])(#?[a-z0-9_.-]+:[a-z0-9_.\/-]+)\1/g;
 // A structure template the game can load, in a jar or a data pack: 1.21.1's StructureTemplateManager lists only
@@ -226,7 +229,7 @@ function parseArgs(argv) {
     argv = argv.slice(0, argv.indexOf('--'));
     if (!opts.run.length) throw new Error('nothing follows --: give a command, or leave -- out');
   }
-  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait', '--pauses': 'pauses', '--first': 'first' };
+  const flags = { '--accept-eula': 'acceptEula', '--flat': 'flat', '--allow-client': 'allowClient', '--working-tree': 'workingTree', '--bare': 'bare', '--no-wait': 'noWait', '--pauses': 'pauses', '--first': 'first', '--client': 'client' };
   const extraMods = [];
   const dropMods = [];
   const jvmProps = [];
@@ -280,6 +283,7 @@ function parseArgs(argv) {
   }
   if (opts.pauses && !(opts.command === 'whole' && opts.run)) throw new Error('--pauses is for whole with a command that pauses by itself (tools/whole-run.js, whileGame)');
   if (opts.first && opts.command !== 'whole') throw new Error('--first is for whole, and only at the author\'s word');
+  if (opts.client && opts.command !== 'series') throw new Error('--client is for series only: a run starts a server, and in a whole turn a client is expected');
   if (opts.command === 'place') {
     if (!opts.memoryGiven) throw new Error('place needs --memory <GB>: all the memory the other program may use');
     if (/whole computer/i.test(opts.what) || /[\r\n]/.test(opts.what)) throw new Error('a place\'s --what is one line and does not say "whole computer": scripts look for that');
@@ -1817,7 +1821,7 @@ function analyse(opts, selection, run) {
   // 1. Did it start and stop?
   const crashDir = path.join(server, 'crash-reports');
   a.crashes = fs.existsSync(crashDir) ? fs.readdirSync(crashDir) : [];
-  a.log = scanLog(read(path.join(server, 'logs', 'latest.log')));
+  a.log = scanLog(readServerLog(server));
   if (run.doneSeconds === null) check('The server starts', 'fail', run.eula ? 'it stopped at the EULA: run with --accept-eula' : `it never reported "Done" (${run.killed || `exit code ${run.exit}`})`);
   else check('The server starts', 'pass', `"Done" after ${Math.round(run.doneAfter)} s (${run.doneSeconds} s of that making the world)`);
   if (a.crashes.length) check('No crash report', 'fail', `${a.crashes.length} written: ${a.crashes.join(', ')}`);
@@ -1958,7 +1962,7 @@ function analyse(opts, selection, run) {
 
   // 7. The rest of the log.
   const other = a.log.errors;
-  check('The server log', other ? 'warn' : 'pass', `${other} ERROR lines and ${a.log.warnings} WARN lines in logs/latest.log`);
+  check('The server log', other ? 'warn' : 'pass', `${other} ERROR lines and ${a.log.warnings} WARN lines in its log`);
   return a;
 }
 
@@ -2219,6 +2223,39 @@ async function runInSlot(opts, versions, java, selection, commands) {
   return report.failed ? 1 : 0;
 }
 
+// The whole log of the server's last start. The game begins a new latest.log at midnight and packs the old one as
+// <date>-<n>.log.gz, so a run over midnight has written several. FRESH empties the folder before a run, and a second start
+// puts the first's aside, so what lies there is one start's. A game that was killed may leave a packed file cut short, or
+// the unpacked one beside it.
+function readServerLog(server) {
+  const dir = path.join(server, 'logs');
+  if (!fs.existsSync(dir)) return '';
+  const old = new Map(); // by date and number; the unpacked one, where both are there, is whole
+  for (const f of fs.readdirSync(dir)) {
+    const m = /^(\d{4}-\d\d-\d\d)-(\d+)\.log(\.gz)?$/.exec(f);
+    if (m && !(m[3] && old.has(`${m[1]}-${m[2].padStart(3, '0')}`))) old.set(`${m[1]}-${m[2].padStart(3, '0')}`, f);
+  }
+  const files = [...old.keys()].sort().map((k) => old.get(k));
+  if (fs.existsSync(path.join(dir, 'latest.log'))) files.push('latest.log');
+  return files.map((f) => {
+    const b = fs.readFileSync(path.join(dir, f));
+    const text = (f.endsWith('.gz') ? zlib.gunzipSync(b, { finishFlush: zlib.constants.Z_SYNC_FLUSH }) : b).toString('utf8');
+    return text && !text.endsWith('\n') ? `${text}\n` : text;
+  }).join('');
+}
+
+// Renames a folder. Windows refuses while a virus scanner still reads a file in it.
+async function putAside(from, to) {
+  for (let left = 50; ; left--) {
+    try {
+      return fs.renameSync(from, to);
+    } catch (e) {
+      if (!left || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+      await sleep(200);
+    }
+  }
+}
+
 // The mod IDs in FML's "Mod List:" block of a server log ("\t\tName Version (modid)" lines).
 function parseModList(text) {
   const ids = [];
@@ -2271,12 +2308,12 @@ async function bareInSlot(opts, versions, java, metas, commands = null, then = n
 
   const checks = [];
   const check = (name, status, summary) => checks.push({ name, status, summary });
-  // --then: the same world again, after a clean stop whose commands all finished; its log goes over the first's, which is
-  // read before it starts.
+  // --then: the same world again, after a clean stop whose commands all finished. The first's logs are read and put aside.
   if (then) {
     if (run.exit !== 0 || !run.commands || !run.commands.ok) check('The second start', 'fail', 'not made: the first start did not finish cleanly');
     else {
-      const first = scanLog(fs.readFileSync(path.join(server, 'logs', 'latest.log'), 'utf8'));
+      const first = scanLog(readServerLog(server));
+      await putAside(path.join(server, 'logs'), path.join(server, FIRST_LOGS));
       const againDir = path.join(runDir, 'again');
       fs.mkdirSync(againDir, { recursive: true });
       console.log('starting the server again on the same world');
@@ -2287,7 +2324,7 @@ async function bareInSlot(opts, versions, java, metas, commands = null, then = n
       console.log(`second start's console output: ${path.join(againDir, 'console.log')}`);
     }
   }
-  const logText = fs.existsSync(path.join(server, 'logs', 'latest.log')) ? fs.readFileSync(path.join(server, 'logs', 'latest.log'), 'utf8') : '';
+  const logText = readServerLog(server);
   const log = scanLog(logText);
   const crashDir = path.join(server, 'crash-reports');
   const crashes = fs.existsSync(crashDir) ? fs.readdirSync(crashDir) : [];
@@ -2959,7 +2996,7 @@ async function wholeCommand(opts) {
     });
   }
   let turn = null;
-  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, pauses: opts.pauses, first: opts.first }, { stopped: () => fs.existsSync(stopFile) });
+  turn = await slots.acquireAll({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { what: `${opts.what} (up to ${opts.minutes} min)`, minutes: opts.minutes, pauses: opts.pauses, first: opts.first }, { stopped: () => fs.existsSync(stopFile) });
   const from = Date.now();
   const timers = [];
   try {
@@ -2978,12 +3015,14 @@ async function wholeCommand(opts) {
         if (!opts.pauses) return;
         clearTimeout(limit);
         left -= Date.now() - since;
+        turn.update({ ends: undefined }); // nobody knows until the game has closed
       },
       onClosed: () => {
         if (!opts.pauses) return;
         console.log('the turn goes on');
         since = Date.now();
         limit = setTimeout(overAt, left);
+        turn.update({ ends: new Date(since + left).toISOString() });
       },
       onOver: () => opts.pauses || end({ why: 'the author\'s game opened', code: opts.run ? 1 : 0, cut: true }),
     });
@@ -3085,7 +3124,7 @@ async function seriesCommand(opts) {
   let comeBack = () => {}; // removes the word that the series will be back
   let away = null; // the wait for a slot after it gave way
   let over = false;
-  const take = (wait, series) => slots.acquireSlot(wait, { kind: 'bare', command: 'series', heapGb: opts.memory, series, what: opts.what }, { stopped: () => over || fs.existsSync(stopFile) });
+  const take = (wait, series) => slots.acquireSlot(wait, { kind: 'bare', command: 'series', heapGb: opts.memory, series, what: opts.what, client: opts.client }, { stopped: () => over || fs.existsSync(stopFile) });
   try {
     handle = await take({ scratch: opts.scratch, wait: opts.wait, noWait: opts.noWait }, { minutes: opts.minutes });
     const from = Date.now();
@@ -3114,7 +3153,7 @@ async function seriesCommand(opts) {
     go();
     // The author's game: each run makes room and starts again by itself (runServer), so only the time stands still.
     const watchGame = () => game.watch({
-      look: () => slots.gameLook(opts.scratch, { small: true }),
+      look: () => slots.gameLook(opts.scratch, { small: !opts.client }),
       onOpen: (s) => {
         console.log(`${s.why}. The series stands still until it has closed`);
         stand();
@@ -3231,3 +3270,4 @@ module.exports = { readOverrides, FRESH, commandsStopLine, withDropMods, namedRe
 Object.assign(module.exports, { checkNoClient, takeSlotNoClient, inSlotAgain, runServer });
 Object.assign(module.exports, { nestedModIds });
 Object.assign(module.exports, { packParts });
+Object.assign(module.exports, { readServerLog, bareInSlot });

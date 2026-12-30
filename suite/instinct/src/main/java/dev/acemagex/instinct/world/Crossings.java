@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
@@ -85,6 +86,10 @@ final class Crossings {
     /** Whether someone knows how its kind crosses. */
     static boolean known(final Life life) {
         return KNOWN.containsKey(type(life));
+    }
+
+    static boolean known(final ResourceLocation kind) {
+        return KNOWN.containsKey(kind.toString());
     }
 
     /** Its way in each tick from now on, as fast as in the last: along the line it is sent, which may have been laid in this very tick. */

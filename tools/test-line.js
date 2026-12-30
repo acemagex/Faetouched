@@ -98,7 +98,7 @@ function world() {
     w.pass();
     const list = s.queueEntries(w.scratch, 'build', [{ pid: process.pid, ppid: 1, name: 'node.exe', cmd: 'node C:/x/tools/line.js runner' }]);
     assert.strictEqual(list.length, 2);
-    assert.deepStrictEqual([list[0].line, list[0].needGb, list[0].slots, list[0].what], [a, 4.5, 3, 'x']);
+    assert.deepStrictEqual([list[0].line, list[0].needGb, list[0].slots, list[0].what, list[0].client], [a, 4.5, 3, 'x', false]);
     assert.strictEqual(Number(list[0].file.split('-')[1]), START + 1000);
   });
 
@@ -344,6 +344,7 @@ function world() {
     const whole = kind(['node', 'headless-test.js', 'whole', '--what', 'w', '--minutes', '5', '--', 'node', 'y.js']);
     assert.deepStrictEqual([whole.kind, whole.what], ['whole', 'w (up to 5 min)']);
     const series = kind(['node', 'headless-test.js', 'series', '--what', 'w', '--minutes', '5', '--', 'node', 'y.js']);
+    assert.deepStrictEqual([series.client, kind(['node', 'headless-test.js', 'series', '--client', '--what', 'w', '--minutes', '5', '--', 'node', 'y.js']).client], [undefined, true]);
     assert.deepStrictEqual([series.kind, series.series, series.needGb], ['bare', true, 5.75]);
     assert.deepStrictEqual([kind(['node', 'headless-test.js', 'run']).kind, kind(['node', 'headless-test.js', 'run']).needGb], ['pack', 11.5]);
     assert.strictEqual(kind(['node', 'suite.js', 'check']).kind, 'build');
