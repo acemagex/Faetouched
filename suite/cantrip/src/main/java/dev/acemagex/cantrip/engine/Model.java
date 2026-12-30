@@ -32,6 +32,11 @@ public final class Model {
         public List<PieceCall> children(final String list) {
             return children.getOrDefault(list, List.of());
         }
+
+        /** Whether it is this piece, or one stands anywhere under it. */
+        public boolean has(final ResourceLocation other) {
+            return piece.equals(other) || children.values().stream().flatMap(List::stream).anyMatch(c -> c.has(other));
+        }
     }
 
     /** The one kind of object that holds bonuses, resistance changes, triggers and controls [contract 2.3]. */

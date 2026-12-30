@@ -3,7 +3,7 @@ title: Blockbench Setup, MCP & Editor Sharing
 summary: Installing Blockbench and the MCP plugin, navigating tool quirks, running isolated profile copies, and sharing the editor safely across agents and humans.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - .mcp.json
   - art/blockbench/README.md
@@ -37,9 +37,9 @@ relates_to:
 |---|---|
 | **GeckoLib export** | Absent from `list_export_formats`. Use `geckolib_export_model`, `geckolib_export_animations`, `geckolib_export_display` (compile mode returns JSON in memory for inspection before writing). |
 | **Loose cubes** | Unparented cubes export into an automatic `bb_main` bone. Place every cube in a named group (bone). |
-| **Offscreen views** | `delete_offscreen_view` throws `"onContextMenu is not defined"` in 1.10.1, but its `finally` block still frees the view (verify with `list_views`). Views drop on MCP reconnect; recreate them before calling camera tools. |
+| **Offscreen views** | The plugin has only 4, so a script deletes its own when done. `delete_offscreen_view` throws `"onContextMenu is not defined"` in 1.10.1, but its `finally` block still frees the view (verify with `list_views`). Views drop on MCP reconnect; recreate them before calling camera tools. |
 | **Camera zoom** | Orthographic zoom is inverted: `1.6` zooms tight on a face; `0.3`–`0.35` frames a 32–55 px model in a 640 px render. |
-| **Modes & tools** | Paint tools load only in Paint mode; `modify_cube` loads only in Edit mode (`set_mode`). Switching unloads the previous mode's tools; if deferred tool loading returns empty immediately after `set_mode`, retry once. |
+| **Modes & tools** | Paint tools load only in Paint mode; `modify_cube` loads only in Edit mode (`set_mode`). Switching unloads the previous mode's tools; if deferred tool loading returns empty immediately after `set_mode`, retry once. Closing the project unloads every project tool, and `close_project` can hang at the save question. |
 | **Project UV size** | New projects default to 16×16. Run `trigger_action project_window` (without auto-confirm), load `fill_dialog` while the dialog is open, and submit `{"texture_size":[128,64]}`. |
 | **Painting & erasing** | `draw_shape_tool`'s `blend_mode` and `opacity` persist globally — pass `blend_mode: "default"` and `opacity: 255` on every call (rectangle ends are inclusive). Use `paint_fill_tool` with `fill_mode: "element"` for base colors. Erase with `eraser_tool` (size `100` wipes a 128×64 sheet in two stamps; size `1` with `connect_strokes: false` clears exact pixels). Before resizing a painted cube, erase its old UV area or stale paint remains. |
 | **Linked textures** | `create_texture` from a file path may time out while still loading the linked PNG. Create a blank PNG on disk first, load it, then save edits cleanly via `trigger_action save_textures` (no dialog). Blockbench stores linked paths as absolute paths. |
@@ -50,7 +50,7 @@ relates_to:
 
 ## Parallel Profile Copies
 
-Run isolated Blockbench instances with `Blockbench.exe --userData <folder>` (parsed before the single-instance lock). Copy `%APPDATA%\Blockbench` to inherit plugins, assign each copy a unique **Settings > General > MCP Server Port** (press **Enter** — Tab does not save — then close cleanly and restart), and immediately run **File > Recent > Clear Recent Files** so an isolated agent copy cannot click into live repo models.
+Run isolated Blockbench instances with `Blockbench.exe --userData <folder>` (parsed before the single-instance lock). Copy `%APPDATA%\Blockbench` to inherit plugins, assign each copy a unique **Settings > General > MCP Server Port** (press **Enter** — Tab does not save — then close cleanly and restart), and immediately run **File > Recent > Clear Recent Files** so an isolated agent copy cannot click into live repo models. Set each port with only that copy running: every window is titled "Blockbench", and a copy whose port is already taken starts no MCP server and says nothing.
 
 Scripts can render PNG views directly over HTTP against a copy's MCP port (see `prototypes/blockbench-bench/render-views.js`, which reads base64 transparent PNGs from `set_camera_angle`).
 

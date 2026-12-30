@@ -1,0 +1,2 @@
+{ "format": 1, "kind": "heddle:block_blob", "blocks": "stint:workpiece", "max_size": 1, "floor": "none",
+  "placed_from": "#minecraft:jungle_logs", "pattern": "stint_test:row/chosen", "sequence": "stint:test/carve" }

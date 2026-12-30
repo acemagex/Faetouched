@@ -87,7 +87,7 @@ JourneyMap, unread here, is 2.3% of the looks at the drawing thread and fills 61
 | 4 | **Sound Physics' numbers:** row 4 | Fewer held frames when much sounds at once | Echoes change; the author's ear decides | Minutes, and a listen |
 | 5 | **A new land batch in Faetouched Fixes:** rows 10, 11 and 12 | Flying over new land, and rain | Low; land and picture must stay identical, and a test can prove it | One to two days with tests |
 
-**Switch spark off first, and record again after it:** its stops lie inside the other numbers. Proposals 2 and 3 should wait for the table of normal frames and ticks that performance has queued. In late frames their rows are small, so a mend there would not cure stutter; a row that is small in normal frames too is not worth one. The two faults are worth mending in any case.
+**Switch spark off first, and record again after it:** its stops lie inside the other numbers. **Decided since by [the table of normal frames and ticks](2026-12-25-what-each-mod-costs.md) (2026-12-25):** of proposals 2 and 3 only row 2 is worth a mend. The rows of FancyMenu, Fairy Lights, Alex's Caves, Zombie Awareness, BCLib and Citadel are small in normal frames and ticks too. The two faults are worth mending in any case.
 
 **Mods that do nothing here,** by their settings: Chunks Fade In (switched off), Reliable Remover (no rules), Item Obliterator (only the shipped example), Surveyor (no mod uses it). Leaving them out saves little; the author's choice.
 

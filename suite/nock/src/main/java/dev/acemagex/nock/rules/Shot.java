@@ -51,6 +51,12 @@ public record Shot(double weight, double trueness) {
         return (int) Math.min(Integer.MAX_VALUE, (long) ticks * GAMES_DRAW / drawTicks());
     }
 
+    /** How far back the hand is that draws it, after so many ticks: from 0 to 1, and slowly at first, as the game's own bow is held. */
+    public double back(final double ticks) {
+        final double drawn = Math.max(0, ticks) / drawTicks();
+        return Math.min(1, (drawn * drawn + drawn * 2) / 3);
+    }
+
     private static double share(final double value, final double least, final double most) {
         return Math.clamp((value - least) / (most - least), 0, 1);
     }

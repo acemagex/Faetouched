@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.haftandhelm.HaftAndHelm;
 import dev.acemagex.haftandhelm.api.item.WearingItem;
+import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.wear.PartWear;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
@@ -110,7 +111,10 @@ final class Rows {
                 Map.entry("whole", Rows::whole),
                 Map.entry("deployer-breaks", r -> deployer(r, "test_pick", true)),
                 Map.entry("deployer-hits", r -> deployer(r, "test_pick", false))));
-        rows.putAll(new MendRows().rows());
+        final MendRows mends = new MendRows();
+        rows.putAll(mends.rows());
+        rows.putAll(new MakeRows(mends.sounds).rows());
+        rows.putAll(new WornRows(mends.sounds).rows());
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> {
             if (going.getAsBoolean()) going = () -> true;
         });
@@ -364,6 +368,26 @@ final class Rows {
             return setPart(place, wear().part(place).wornTo(wear));
         }
 
+        /** Makes it of these, as a loot table may: each item by the place it goes. */
+        Row madeOf(final Map<String, Item> pieces) {
+            wearing.setMadeOf(stack, MadeOf.of(pieces.entrySet().stream().map(e -> new MadeOf.In(e.getKey(), new ItemStack(e.getValue()))).toList()));
+            return this;
+        }
+
+        /** This row goes on after its turn: it is asked every tick, till it says that it is done or a minute has gone by. */
+        void later(final String what, final BooleanSupplier done, final Runnable then) {
+            later = true;
+            final int[] ticks = {0};
+            going = () -> {
+                final boolean now = done.getAsBoolean();
+                if (!now && ticks[0]++ < 1200) return false;
+                if (!now) bad.add(what + " did not happen in 1200 ticks");
+                then.run();
+                report();
+                return true;
+            };
+        }
+
         Row setPart(final String place, final PartWear own) {
             wearing.setWear(stack, wear().with(place, own));
             return this;
@@ -380,9 +404,19 @@ final class Rows {
         }
 
         List<String> tooltip() {
+            return hover().stream().map(Component::getString).toList();
+        }
+
+        /** The tooltip with its colours. */
+        List<Component> hover() {
             final List<Component> lines = new ArrayList<>();
             stack.getItem().appendHoverText(stack, Item.TooltipContext.of(level), lines, TooltipFlag.NORMAL);
-            return lines.stream().map(Component::getString).toList();
+            return lines;
+        }
+
+        /** What the tooltip of a loose piece says of it. */
+        List<String> loose(final ItemStack piece) {
+            return wearing.pieceLines(piece).stream().map(Component::getString).toList();
         }
 
         void want(final String what, final Object wanted, final Object got) {

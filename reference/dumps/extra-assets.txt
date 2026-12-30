@@ -1,0 +1,87 @@
+# Models and textures that our resource files for other mods point at (minecraft/kubejs/assets/<mod>/), each seen in the jar named above it.
+# Read by tools/id-check.js. Add a path only after finding it in the jar: node tools/jar.js list <mod> <name>
+
+# bclib-21.0.35.jar
+bclib:models/block/furnace_glow.json
+
+# BetterEnd-21.0.44.jar
+betterend:textures/block/azure_jadestone_furnace_front_on.png
+betterend:textures/block/azure_jadestone_furnace_glow.png
+betterend:textures/block/azure_jadestone_furnace_side.png
+betterend:textures/block/azure_jadestone_furnace_top.png
+betterend:textures/block/end_stone_furnace_front_on.png
+betterend:textures/block/end_stone_furnace_glow.png
+betterend:textures/block/end_stone_furnace_side.png
+betterend:textures/block/end_stone_furnace_top.png
+betterend:textures/block/flavolite_furnace_front_on.png
+betterend:textures/block/flavolite_furnace_glow.png
+betterend:textures/block/flavolite_furnace_side.png
+betterend:textures/block/flavolite_furnace_top.png
+betterend:textures/block/sandy_jadestone_furnace_front_on.png
+betterend:textures/block/sandy_jadestone_furnace_glow.png
+betterend:textures/block/sandy_jadestone_furnace_side.png
+betterend:textures/block/sandy_jadestone_furnace_top.png
+betterend:textures/block/sulphuric_rock_furnace_front_on.png
+betterend:textures/block/sulphuric_rock_furnace_glow.png
+betterend:textures/block/sulphuric_rock_furnace_side.png
+betterend:textures/block/sulphuric_rock_furnace_top.png
+betterend:textures/block/umbralith_furnace_front_on.png
+betterend:textures/block/umbralith_furnace_glow.png
+betterend:textures/block/umbralith_furnace_side.png
+betterend:textures/block/umbralith_furnace_top.png
+betterend:textures/block/violecite_furnace_front_on.png
+betterend:textures/block/violecite_furnace_glow.png
+betterend:textures/block/violecite_furnace_side.png
+betterend:textures/block/violecite_furnace_top.png
+betterend:textures/block/virid_jadestone_furnace_front_on.png
+betterend:textures/block/virid_jadestone_furnace_glow.png
+betterend:textures/block/virid_jadestone_furnace_side.png
+betterend:textures/block/virid_jadestone_furnace_top.png
+
+# bits_n_bobs-2.3.5.jar
+bits_n_bobs:models/block/chain_pulley/chain_pulley_magnet_chain_half.json
+bits_n_bobs:models/block/throttle_lever/block.json
+bits_n_bobs:textures/block/throttle_lever.png
+
+# create-1.21.1-6.0.10.jar
+create:textures/block/axis.png
+create:textures/block/axis_top.png
+
+# create_power_loader-2.0.5-mc1.21.1.jar
+create_power_loader:models/block/andesite_chunk_loader/item.json
+create_power_loader:models/block/brass_chunk_loader/item.json
+
+# dtbwg-1.1.0-BETA02.jar
+dtbwg:models/block/fruit/baobab_fruit_age0.json
+dtbwg:models/block/fruit/baobab_fruit_age1.json
+dtbwg:models/block/fruit/baobab_fruit_age2.json
+dtbwg:models/block/fruit/baobab_fruit_age3.json
+dtbwg:textures/block/baobab_fruit.png
+
+# FramedBlocks-10.6.3.jar
+framedblocks:models/block/framed_tank.json
+framedblocks:textures/block/framed_block.png
+
+# the game, 1.21.1
+minecraft:models/block/cube_bottom_top.json
+minecraft:models/block/template_single_face.json
+minecraft:models/item/generated.json
+minecraft:models/item/handheld.json
+minecraft:textures/block/iron_block.png
+minecraft:textures/item/gold_ingot.png
+minecraft:textures/item/iron_ingot.png
+minecraft:textures/item/iron_sword.png
+
+# oilcanister-2.0.0.jar
+oilcanister:models/item/large_oil_canister.json
+oilcanister:models/item/medium_oil_canister.json
+oilcanister:models/item/small_oil_canister.json
+
+# regions-unexplored-0.6.3-neoforge-21.1.jar
+regions_unexplored:models/block/mycotoxic_nylium.json
+regions_unexplored:textures/block/blue_bioshroom_block.png
+regions_unexplored:textures/block/glowing_blue_bioshroom_block.png
+regions_unexplored:textures/block/glowing_green_bioshroom_block.png
+regions_unexplored:textures/block/glowing_pink_bioshroom_block.png
+regions_unexplored:textures/block/green_bioshroom_block.png
+regions_unexplored:textures/block/pink_bioshroom_block.png

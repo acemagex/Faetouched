@@ -32,7 +32,7 @@ class HeldCountTest {
                 new SpellShape(SpellShape.Kind.LINE, 24, 0, 0.5F, 0, 1, 0, false), 0, 10, Optional.ofNullable(hold));
     }
 
-    private static final LoadoutView STAFF = new LoadoutView(List.of(face("x:slow", new Hold(false, 130, 0)), face("x:jet", new Hold(true, 60, 10)), face("x:quick", null)));
+    private static final LoadoutView STAFF = new LoadoutView(List.of(face("x:slow", new Hold(false, 130, 0)), face("x:jet", new Hold(true, 60, 10)), face("x:quick", null)), 0);
 
     private static HandCount hand() {
         final HandCount h = new HandCount();
@@ -68,7 +68,7 @@ class HeldCountTest {
     @Test
     void theLongestHoldIsNotTakenForLost() {
         final HandCount h = new HandCount();
-        h.loadout(new LoadoutView(List.of(face("x:slow", new Hold(false, Integer.MAX_VALUE, 0)))));
+        h.loadout(new LoadoutView(List.of(face("x:slow", new Hold(false, Integer.MAX_VALUE, 0))), 0));
         h.charges(new Charges(List.of(new FaceCharges(5, 5, 0, -1)), 0), 0);
         h.answer(begin(h, 0, 0), Answer.CHANNEL, 2);
         h.lapse(HandCount.LOST + 1);

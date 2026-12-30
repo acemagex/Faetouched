@@ -50,22 +50,23 @@ const JOBS = {
   'stint-mutants': MUTANTS('stint', "Stint's planted faults", 4),
   'trellis-mutants': MUTANTS('trellis', "Trellis's planted faults", 2),
   'suite-server': { what: 'the suite on bare servers: all its mods, then each with only what it requires', kind: 'servers', command: ['tools/suite-server.js'], read: serverVerdicts },
+  'rows-fixes': { what: "the Fixes' server row on a bare server, its fix on and off", kind: 'servers', command: ['tools/fixes-server.js'], read: fixesVerdicts },
   ...faultJobs(),
 };
 
 // Two jobs per mod with planted faults for its server rows (suite/<mod>/testing/world-faults.json), found and not listed,
-// so a new mod's faults need no change here: rows-<mod>, the rows those faults use on the code as it is, and
-// faults-<mod>. Without the faults whose row needs the whole pack: no other machine has it.
+// so a new mod's faults need no change here: rows-<mod>, the mod's own rows file and those the faults use, on the code as
+// it is, and faults-<mod>, if it has any. Without the faults whose row needs the whole pack: no other machine has it.
 function faultJobs(suite = path.join(ROOT, 'suite')) {
   const jobs = {};
   for (const mod of fs.readdirSync(suite).sort()) {
     const file = path.join(suite, mod, 'testing', 'world-faults.json');
     if (!fs.existsSync(file)) continue;
-    const { faults } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const { faults, commands } = JSON.parse(fs.readFileSync(file, 'utf8'));
     const bare = faults.filter((f) => f.test === undefined).length;
-    if (!bare) continue;
+    if (!bare && !commands) continue;
     jobs[`rows-${mod}`] = { what: `${mod}'s rows on bare servers, no fault planted`, kind: 'servers', command: ['tools/suite-server.js', '--rows', mod], read: faultVerdicts };
-    jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, kind: 'servers', command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
+    if (bare) jobs[`faults-${mod}`] = { what: `${mod}'s ${bare} planted faults on bare servers`, kind: 'servers', command: ['tools/suite-server.js', '--faults', mod], only: true, read: faultVerdicts, parts: Math.min(MAX_PARTS, Math.ceil(bare / FAULTS_A_MACHINE)) };
   }
   return jobs;
 }
@@ -148,6 +149,20 @@ function junit(xml) {
   const read = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&');
   return [...xml.matchAll(/<testcase name="([^"]*)" classname="([^"]*)"[^>]*?(\/>|>([\s\S]*?)<\/testcase>)/g)]
     .map((m) => [`${read(m[2]).replace(/^.*\./, '')} > ${read(m[1])}`, /<(failure|error)\b/.test(m[4] || '') ? 'fails' : /<skipped\b/.test(m[4] || '') ? 'skipped' : 'passes']);
+}
+
+// tools/fixes-server.js's log: one verdict for the run with the fix and one for the run without it.
+function fixesVerdicts(text, { exit }) {
+  const verdicts = new Map();
+  for (const line of plain(text)) {
+    const m = /^fixes-server: (mend on|mend off): (passes|fails)$/.exec(line);
+    if (m) verdicts.set(m[1], m[2]);
+  }
+  const cause = exit !== 0 && NOT_THE_CODE.exec(text);
+  if (cause) return { verdicts, done: false, why: cause[0] };
+  const failed = [...verdicts.values()].includes('fails');
+  if (verdicts.size === 2 && exit === (failed ? 1 : 0)) return { verdicts, done: true };
+  return { verdicts, done: false, why: `exit code ${exit} after ${verdicts.size} of 2 runs` };
 }
 
 // tools/suite-server.js's log: the rules, each outside mod's file, and one verdict per server, named after its suite mods.

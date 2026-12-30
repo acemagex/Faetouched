@@ -39,7 +39,7 @@ public final class HandCount {
     /** A button held down sends again only when this little is left, so nothing is cast after it is let go. */
     static final int HELD = 4;
 
-    private LoadoutView view = new LoadoutView(List.of());
+    private LoadoutView view = LoadoutView.NONE;
     private Charges told = new Charges(List.of(), 0);
     private long toldAt;
     private final Map<Integer, Sent> sent = new LinkedHashMap<>();
@@ -72,7 +72,7 @@ public final class HandCount {
     }
 
     public void clear() {
-        view = new LoadoutView(List.of());
+        view = LoadoutView.NONE;
         told = new Charges(List.of(), 0);
         sent.clear();
         recoversAt = 0;
@@ -86,6 +86,11 @@ public final class HandCount {
 
     public List<FaceView> faces() {
         return view.faces();
+    }
+
+    /** The staff's wood's colour, as {@code Shows.Hues} holds it. */
+    public int wood() {
+        return view.wood();
     }
 
     public Optional<FaceView> face(final int i) {

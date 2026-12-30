@@ -6,10 +6,14 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import dev.acemagex.haftandhelm.data.Build;
 import dev.acemagex.haftandhelm.data.Catalog;
 import dev.acemagex.haftandhelm.data.Cause;
 import dev.acemagex.haftandhelm.data.Mend;
+import dev.acemagex.haftandhelm.data.Piece;
 import dev.acemagex.haftandhelm.data.Tool;
+import dev.acemagex.haftandhelm.data.Trait;
+import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.wear.PartWear;
 import dev.acemagex.haftandhelm.wear.Wear;
 import dev.acemagex.haftandhelm.wear.Wearing;
@@ -45,6 +49,9 @@ public final class HaftCommands {
     private static int list(final CommandContext<CommandSourceStack> c, final Catalog catalog) {
         say(c, "parts: " + catalog.parts().keySet());
         for (final Tool t : catalog.tools().values()) say(c, "tool " + t.id() + ": " + t.items() + ", parts " + t.parts().keySet());
+        for (final Piece p : catalog.pieces().values()) say(c, "piece " + p.id() + ": " + p.place() + " " + p.shape() + ", parts " + p.parts().keySet());
+        for (final Trait t : catalog.traits().values()) say(c, "trait " + t.id() + ": " + t.name() + (t.places().isEmpty() ? "" : ", at " + t.places()));
+        for (final Build b : catalog.builds().values()) say(c, "build " + b.id() + ": " + b.of() + (b.mayHave().isEmpty() ? "" : ", may have " + b.mayHave()) + ", makes " + b.makes());
         for (final Mend m : catalog.mends().values()) say(c, "mend " + m.id() + " (" + m.where().key() + "): " + m.parts() + " to " + m.to());
         for (final Cause.On on : Cause.On.values()) say(c, "causes of " + on.key() + ": " + catalog.causes(on).stream().map(Cause::id).toList());
         catalog.refused().forEach((file, why) -> say(c, "refused " + file + ": " + why));
@@ -54,8 +61,13 @@ public final class HaftCommands {
     /** Each part of the held tool, its state and its wear. Returns the number of parts. */
     private static int held(final CommandContext<CommandSourceStack> c, final Wearing wearing) throws CommandSyntaxException {
         final Tool tool = heldTool(c, wearing);
-        final Wear wear = wearing.wearOf(c.getSource().getPlayerOrException().getMainHandItem());
+        final ItemStack stack = c.getSource().getPlayerOrException().getMainHandItem();
+        final Wear wear = wearing.wearOf(stack);
         say(c, tool.id().toString());
+        final MadeOf made = wearing.madeOf(stack);
+        for (final MadeOf.In in : made.pieces()) say(c, "made of " + in.place() + ": " + in.stack());
+        for (final Wearing.Has has : wearing.traits(stack, wearing.catalog(c.getSource().getLevel()), c.getSource().getLevel())) say(c, "trait " + has.trait().id() + " at " + has.place());
+        if (made.unread()) say(c, "made of something that cannot be read now: " + made);
         for (final String place : tool.parts().keySet()) say(c, line(tool, wear, place));
         return tool.parts().size();
     }

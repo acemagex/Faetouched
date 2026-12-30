@@ -37,6 +37,10 @@ final class StandIn {
         final EmbeddedChannel channel = new EmbeddedChannel(connection);
         NetworkRegistry.configureMockConnection(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
+        if (!p.isAlive()) { // the game kept that they died in an earlier row
+            p.setHealth(p.getMaxHealth());
+            p.deathTime = 0;
+        }
         p.setGameMode(GameType.SURVIVAL);
         p.teleportTo(level, x, y, z, 0, 0);
         return new StandIn(p, channel);

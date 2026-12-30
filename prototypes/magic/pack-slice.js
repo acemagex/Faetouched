@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The pack's copy of Cantrip's vertical slice (B-212, the first playable staff), written from the mod's own test slice
-// (suite/cantrip/src/main/resources/cantrip_slice/), so the numbers he plays with are the ones the mod is tested on.
+// (suite/cantrip/src/main/resources/cantrip_slice/), so the numbers the author plays with are the ones the mod is tested on.
 //
 //   node prototypes/magic/pack-slice.js           write the files
 //   node prototypes/magic/pack-slice.js --check   compare; exit 1 if the slice has changed since they were written
@@ -11,7 +11,8 @@
 // same folders is none of this script's business.
 //
 // What is changed on the way: the namespace cantrip_test becomes faetouched; the vanilla creatures become the five test
-// creatures of startup_scripts/faetouched_cantrip.js; each gem type's raw and cut gems and each curio are the pack's items (B-220).
+// creatures of startup_scripts/faetouched_cantrip.js; each gem type's raw and cut gems and each curio are the pack's items (B-220);
+// the slice's effects become the pack's, as faetouched:cantrip_<name>; C2 and C3, whose Species answer spells, are E4 and E1.
 // Added: which Curios slot each test curio goes in, what shows on a creature (a
 // labels quale and a number quale of Qualia's, for the five test creatures only), the entity types spells spare, and the damage
 // that looks like a weapon's and is none. Every part is a placeholder with a plain name.
@@ -20,12 +21,21 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SLICE = path.join(ROOT, 'suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip');
+const WHOLE = path.join(ROOT, 'suite/cantrip/src/main/resources/cantrip_slice');
+const SLICE = path.join(WHOLE, 'data/cantrip_test/cantrip');
+const EFFECTS = path.join(WHOLE, 'assets/cantrip_test/heddle_effects');
 const DATA = path.join(ROOT, 'minecraft/kubejs/data');
 const ASSETS = path.join(ROOT, 'minecraft/kubejs/assets');
 
-// Two statuses only the mod's own tests lay.
-const SKIP = ['status/hushed.json', 'status/honed.json'];
+// Two statuses only the mod's own tests lay; a display that writes a test's note (Jade shows a creature's resistances in this pack); and a
+// creature there for Instinct's word alone.
+const SKIP = ['status/hushed.json', 'status/honed.json', 'resistance_display/fire.json', 'species/c4.json', 'tag/c4.json'];
+// A Species is the whole answer for its creature, so each of these says again which Kind and Types E4 and E1 have without one.
+// C3's first way to blink is a word for an Instinct tree, and no tree drives E1.
+const SPECIES = {
+  c2: (s) => ({ ...s, kind: 'faetouched:k1', types: ['faetouched:y4'] }),
+  c3: (s) => ({ ...s, kind: 'faetouched:k1', behaviours: [{ behaviour: 'cantrip:blink_away', cooldown: 60, range: 5, least: 3 }] }),
+};
 // What shows over a creature: the others do their work unseen.
 const SHOWN = ['chill', 'burning', 'rooted'];
 // The Curios slots every player has in this pack (Artifacts gives them: data/artifacts/curios/entities/slots.json in its jar), so
@@ -37,6 +47,8 @@ const CREATURES = {
   'minecraft:silverfish': 'faetouched:cantrip_e3',
   'minecraft:ravager': 'faetouched:cantrip_e4',
   'minecraft:wolf': 'faetouched:cantrip_minion',
+  'minecraft:polar_bear': 'faetouched:cantrip_e4',
+  'minecraft:goat': 'faetouched:cantrip_e1',
 };
 const FIVE = ['faetouched:cantrip_e1', 'faetouched:cantrip_e2', 'faetouched:cantrip_e3', 'faetouched:cantrip_e4', 'faetouched:cantrip_minion'];
 const STATUS = 'faetouched:cantrip_status';
@@ -64,17 +76,25 @@ function walk(dir, out = []) {
   return out;
 }
 
+const effects = walk(EFFECTS).map((e) => path.basename(e, '.json'));
+const inPack = (text) => effects.reduce((t, e) => t.split(`"cantrip_test:${e}"`).join(`"faetouched:cantrip_${e}"`), text).split('cantrip_test:').join('faetouched:');
+for (const e of effects) put(path.join(ASSETS, `faetouched/heddle_effects/cantrip_${e}.json`), JSON.parse(inPack(fs.readFileSync(path.join(EFFECTS, `${e}.json`), 'utf8'))));
+
 const seen = new Set();
 for (const file of walk(SLICE)) {
   const rel = path.relative(SLICE, file).split(path.sep).join('/');
   if (SKIP.includes(rel)) continue;
-  let text = fs.readFileSync(file, 'utf8').split('cantrip_test:').join('faetouched:');
+  let text = inPack(fs.readFileSync(file, 'utf8'));
   for (const [from, to] of Object.entries(CREATURES)) {
     if (text.includes(`"${from}"`)) seen.add(from);
     text = text.split(`"${from}"`).join(`"${to}"`);
   }
-  const json = JSON.parse(text);
+  let json = JSON.parse(text);
   const [kind, name] = [rel.split('/')[0], path.basename(rel, '.json')];
+  if (kind === 'species' && SPECIES[name]) json = SPECIES[name](json);
+  // Every other creature in the author's worlds stays as it is.
+  const outside = ['kind', 'type', 'species'].includes(kind) ? (json.entities || []).filter((x) => !FIVE.includes(x)) : [];
+  if (outside.length) throw new Error(`pack-slice: ${rel} names ${outside.join(', ')}: give it one of the five test creatures, or skip it`);
   if (kind === 'gem') {
     json.raw = [`faetouched:cantrip_raw_${name}`];
     json.cut = `faetouched:cantrip_gem_${name}`;
@@ -88,6 +108,9 @@ for (const c of Object.keys(CREATURES)) if (!seen.has(c)) throw new Error(`pack-
 // Cantrip's own clarity, with the word over the creature's head (the contract lets a pack write it anew).
 const clear = JSON.parse(fs.readFileSync(path.join(ROOT, 'suite/cantrip/src/main/resources/data/cantrip/cantrip/status/clear_of_holds.json'), 'utf8'));
 put(path.join(DATA, 'cantrip/cantrip/status/clear_of_holds.json'), { ...clear, show: shows('clear') });
+
+// The look of the element Fire: what a spell of Fire shows where its own file says nothing. Only the test spells are of Fire.
+put(path.join(DATA, 'cantrip/cantrip/element/fire.json'), JSON.parse(inPack(fs.readFileSync(path.join(WHOLE, 'data/cantrip/cantrip/element/fire.json'), 'utf8'))));
 
 put(path.join(DATA, 'faetouched/cantrip/break_display/test.json'), {
   format: 1,
@@ -110,7 +133,7 @@ put(path.join(DATA, 'faetouched/qualia/quale/cantrip_break.json'), {
   shape: { type: 'number', min: 0, max: 4, decimals: 0 },
   default: 0,
   carriers: ['entity'],
-  name: { text: 'Break' },
+  name: { text: 'Break step' }, // Cantrip calls its own meter "Break" in Jade
   colour: '#E8C040',
 });
 put(path.join(ASSETS, 'faetouched/qualia/look/cantrip_test.json'), {
@@ -144,7 +167,11 @@ put(path.join(DATA, 'cantrip/tags/damage_type/not_weapon_hits.json'), {
 for (const [slot, items] of Object.entries(SLOTS)) put(path.join(DATA, `curios/tags/item/${slot}.json`), { values: items.map((x) => `faetouched:cantrip_${x}`) });
 
 // An axe breaks the workstation faster. Not required: without Cantrip the block is not registered.
-put(path.join(DATA, 'minecraft/tags/block/mineable/axe.json'), { values: [{ id: 'faetouched:cantrip_workstation', required: false }] });
+// Other blocks of the pack stand in the same file, so theirs are kept.
+const AXE = path.join(DATA, 'minecraft/tags/block/mineable/axe.json');
+const station = 'faetouched:cantrip_workstation';
+const others = fs.existsSync(AXE) ? JSON.parse(fs.readFileSync(AXE, 'utf8')).values.filter((v) => (v.id || v) !== station) : [];
+put(AXE, { values: [{ id: station, required: false }, ...others] });
 
 const RECORD = path.join(__dirname, 'pack-slice.json');
 const sum = (text) => require('crypto').createHash('sha256').update(text).digest('hex').slice(0, 16);

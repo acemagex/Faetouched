@@ -47,7 +47,7 @@ Settled by the author (2026-10-22 & 2026-10-23):
 
 Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 2026-12-19):
 
-- **Use [Multiblocked2](../technical/mods/core-and-tooling/mbd2.md) (`21.1.3` + LDLib2 `2.2.51` + Photon `2.2.13`)** for any machine that is **recipe-shaped and only needs to run while chunk-loaded** — including both large factory modules and smaller animated kinetic machines (such as textile scutchers, hacklers, fulling mills, and Jacquard looms).
+- **Use [Multiblocked2](../technical/mods/core-and-tooling/mbd2.md) (`21.1.3` + LDLib2 `2.2.52` + Photon `2.2.14`)** for any machine that is **recipe-shaped and only needs to run while chunk-loaded** — including both large factory modules and smaller animated kinetic machines (such as textile scutchers, hacklers, fulling mills, and Jacquard looms).
 - **Use planned [Hand and Hearth](suite-roadmap/hand-and-hearth.md)** for interactive or world-process blocks needing **multiple clickable parts, player-read physical states, or progression while unloaded**.
 
 ## Implementation Architecture (`Multiblocked2` + `Create`)
@@ -65,7 +65,7 @@ Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 20
 ## Open Questions
 
 1. Which specific processes receive factory modules, at which progression stage, and do standalone recipes remain afterward?
-2. Does the port → core machine → port auto-IO loop work cleanly in MBD2, and which sides of target Create machines accept/push items?
+2. Does the port → core machine → port auto-IO loop work cleanly in MBD2, and which sides of target Create machines accept/push items? The millstone is read (Create 6.0.10): every side is the same, it takes only what it can mill and gives only its output. Chutes have an item handler, funnels have none. The other machines are unread.
 3. Is multiblock structure recheck cost acceptable when busy hoppers/chutes update inside formed factories? (Measure on vertical slice `B-004`.)
 4. Does a pack-handed `create:schematic` item work cleanly in Create `6.0.10` (owner path, upload limits, `schematic_bounds`)?
 5. Do filler tags display clearly in MBD2's in-world preview, and which preview method (MBD2, Patchouli, Ponder, marker schematic) best teaches filler slots?

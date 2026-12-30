@@ -3,7 +3,7 @@ title: Structure Authoring & Spec Rules
 summary: File layout, Structure Dev world commands, spec.json connector and orientation rules, and piece-building guidelines for clean terrain seating.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - structures/**
   - minecraft/kubejs/server_scripts/structure_dev.js
@@ -54,7 +54,7 @@ relates_to:
 Apply [Structure Tools & Placement Rules](../../world/structures/tools-and-rules.md) to every built piece:
 
 - **Ground pieces carry their ground:** Include a foundation skirt or roots below the floor (`beard_thin` fills only ~4–6 blocks) and place the floor at layer `1` (layer `0` and below fill; layer `1+` carves).
-- **Elevated pieces stand on legs, not earth mounds:** Place a marker block where posts descend so pillar processors can extend struts downward, and disable terrain adaptation on elevated pieces.
+- **Elevated pieces stand on legs, not earth mounds:** Place a marker block where posts descend so pillar processors can extend struts downward, and disable terrain adaptation on elevated pieces. `wire` can't yet do either for single pieces: it writes one processor list and one terrain setting for the whole structure.
 - **Use `structure_void` outside rooms:** Save real `air` only inside rooms and immediately above walkways; fill the rest of the box with `structure_void` so structures do not shear neighboring trees. Use `/fillstructurevoid <radius>` (Command Structures) before restoring interior air.
 - **Flat, terrain-matching paths:** Place path doorways in the walking layer and use processor rules to convert water crossings into planks or bridge blocks.
 

@@ -15,7 +15,7 @@ relates_to:
 
 # Custom Creature Candidates
 
-> **Status: Draft design menu.** For the complete 298-entry folklore reference catalog, see [Folklore](../folklore/index.md). Every pick is custom work on [EntityJS + GeckoLib](custom-mob-engineering.md) (or Easy NPC for dialogue figures), with final models/textures/sounds owned by the author.
+> **Status: Draft design menu.** The author's own notes of 2026-12-14 ([word for word](../../../reference/research/2026-12-14-author-cast-and-places.md)) come first where they differ. In them the Seelie are the Overworld's nobility, who give contracts from act 3; the Unseelie are the Nether's, aggressive and not to be spoken with; tradespeople live in rare pairs of biome and structure from act 2. For the complete 298-entry folklore reference catalog, see [Folklore](../folklore/index.md). Every pick is custom work on [EntityJS + GeckoLib](custom-mob-engineering.md) (or Easy NPC for dialogue figures), with final models/textures/sounds owned by the author.
 
 ## First Shortlist by Pack Role
 
@@ -32,11 +32,11 @@ The highest-leverage picks are **spirits of the machines** (reacting to mills, w
 | **Factory Helpers** | Brownie, fenodyree, Heinzelmännchen, minairons, iratxoak, bwbach | Small chores; minairons/iratxoak turn mischievous if idle; brownies leave if paid in clothes |
 | **Builder-Track Figures** | Laurin, Mélusine, lamiak, janas | Gardens, castles, overnight bridges, looms — non-machine sights and contracts |
 | **Ambient Life** | Ellyllon, Ghillie Dhu, moss people, asrai, selkies, merrows, arkan sonney, feeorin | Make curated biomes feel inhabited |
-| **Already Covered** | Twilight Forest redcap, kobold, troll, wraith, mist wolf | Avoid duplicating these roles |
+| **Planned From the Twilight Forest** | Redcap, kobold, troll, wraith, mist wolf | Nobody meets them yet: B-022 gives them spawns. No need to duplicate these roles |
 
 ## Folklore Models for the Plotline Cast
 
-The main cast keeps original titles while drawing traits, requests, and taboos from folklore:
+The draft cast has titles of its own, which are not decided, and draws traits, requests, and taboos from folklore:
 
 | Cast Member | Folklore Models | Traits & Hooks to Borrow |
 |---|---|---|
@@ -64,7 +64,7 @@ The main cast keeps original titles while drawing traits, requests, and taboos f
 ## Questions for the Author
 
 1. **Cold-iron reactions:** Which creatures flee, refuse housing near, or take insult from human-world iron/steel vs. tolerated bog iron?
-2. **Machine-spirit severity:** Flavour only, light nuisance (stalled wheel until appeased — default), or real hazard?
+2. **Machine-spirit severity:** Flavour only (a sound, a sight), a small cost (a wheel stalled until appeased), or a real hazard? A light touch is the default, since the vision is against grind.
 3. **Next picks after Leshy:** Which archetypes excite you most, which to ban (e.g., player-item thieves), and should the Merchant model + one machine spirit (Kilmoulis or nuggle) come next?
 4. **War enemy (Stage 4):** Fomorians, Unseelie host, or another faction?
 5. **Audio pipeline:** Source plan for creature audio telegraphs (author-owned).

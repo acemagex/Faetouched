@@ -1,0 +1,3 @@
+[
+  { "id": "cotter-heddle", "watches": ["cotter/given-to-heddle"], "cmd": "cotter test row heddle", "waitFor": "\\[cotter-test\\] heddle ok", "failOn": "\\[cotter-test\\] heddle FAIL", "timeoutMin": 2 }
+]

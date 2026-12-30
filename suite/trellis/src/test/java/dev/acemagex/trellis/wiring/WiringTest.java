@@ -29,10 +29,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /** What the wiring does that needs no game: its wire forms, what Stint keeps of a garden, and whose call the host speaks to. */
@@ -49,6 +51,25 @@ class WiringTest {
     private static <T> T saved(final Codec<T> codec, final T value) {
         final Tag t = codec.encodeStart(NbtOps.INSTANCE, value).getOrThrow();
         return codec.parse(NbtOps.INSTANCE, t).getOrThrow();
+    }
+
+    // ---- where the sockets hang -------------------------------------------------------------------------------------
+
+    @Test
+    void theSocketsHangWithinReachHoweverLargeThePlotAndFaceTheirPlayer() {
+        final BlockPos a = new BlockPos(0, 64, 0);
+        for (final int side : new int[] {6, 26}) {
+            for (final double[] at : new double[][] {{-1.5, -1.5}, {side + 1, side + 1}, {side / 2.0, -2}, {side / 2.0, side / 2.0}}) {
+                final Vec3 player = new Vec3(at[0], 65, at[1]);
+                final SeedSockets.Place p = SeedSockets.Place.of(player, a, a.offset(side - 1, 0, side - 1));
+                final Vec3 back = player.subtract(p.origin()).multiply(1, 0, 1);
+                assertEquals(2, back.length(), 1e-6);
+                assertEquals(66.1, p.origin().y, 1e-6);
+                assertEquals(0, p.right().dot(back), 1e-6, "the sockets lie across the way they are looked at");
+                final double turn = Math.toRadians(p.yaw());
+                assertEquals(1, back.normalize().dot(new Vec3(Math.sin(turn), 0, Math.cos(turn))), 1e-6, "their faces look at the player");
+            }
+        }
     }
 
     // ---- the wire ---------------------------------------------------------------------------------------------------

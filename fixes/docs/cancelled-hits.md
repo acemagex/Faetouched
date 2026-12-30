@@ -5,8 +5,8 @@ kind: reference
 status: active
 updated: 2026-12-24
 covers:
-  - fixes/src/main/java/net/faetouched/fixes/fix/neoforge/**
-  - fixes/src/main/java/net/faetouched/fixes/mixin/neoforge/**
+  - fixes/src/main/java/net/faetouched/fixes/fix/neoforge/CancelledHit.java
+  - fixes/src/main/java/net/faetouched/fixes/mixin/neoforge/CancelledHitMixin.java
 depends_on:
   - fixes/docs/architecture.md
 ---

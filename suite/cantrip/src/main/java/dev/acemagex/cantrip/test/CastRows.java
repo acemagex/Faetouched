@@ -245,7 +245,7 @@ final class CastRows {
             press(p, 1);
             press(p, 2);
             press(p, 3);
-            r.equal(List.of(Answer.NO_PLACE, Answer.NO_PLACE, Answer.NO_PLACE), answers(s), "a zone, a summon and a blink at the sky");
+            r.equal(List.of(Answer.NO_PLACE, Answer.NO_PLACE, Answer.NO_PLACE), answers(s), "a pool, a summon and a blink at the sky");
             r.check(StaffRows.on(p.getItemInHand(InteractionHand.MAIN_HAND)).charges().spells().values().stream().allMatch(x -> x.spent() == 0), "a charge went");
             // Ground under them, taken by another creature, and stone all round it.
             for (final BlockPos b : BlockPos.betweenClosed(r.floor.offset(-4, 1, -4), r.floor.offset(4, 4, 4))) {
@@ -259,7 +259,7 @@ final class CastRows {
             for (final BlockPos b : BlockPos.betweenClosed(r.floor.offset(-4, 1, -4), r.floor.offset(4, 4, 4))) r.level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
             WorldRows.look(p, Vec3.atBottomCenterOf(r.floor.offset(0, 1, 4)));
             press(p, 1);
-            r.equal(List.of(Answer.CAST), answers(s), "the zone at the ground");
+            r.equal(List.of(Answer.CAST), answers(s), "the pool at the ground");
         });
     }
 

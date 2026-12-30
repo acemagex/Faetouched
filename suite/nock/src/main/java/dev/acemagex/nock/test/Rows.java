@@ -74,6 +74,7 @@ public final class Rows {
         StaveRows.addTo(ROWS);
         MakingRows.addTo(ROWS);
         ROWS.put("string-full", Rows::stringFull);
+        StringRows.addTo(ROWS);
     }
 
     private Rows() {

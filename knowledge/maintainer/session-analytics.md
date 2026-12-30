@@ -3,7 +3,7 @@ title: Session Analytics & Timeline
 summary: Extracting Claude Code session transcripts with session-digest.js, running batch knowledge audits, and serving the /timeline activity chart via histogram.js.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - tools/session-digest.js
   - tools/test-session-digest.js
@@ -42,7 +42,7 @@ Compresses raw session JSONL transcripts (Faetouched, its worktrees, and `<claud
 
 ### Multi-Stage Knowledge Audit Pipeline
 
-When auditing accumulated digests against live knowledge docs, run in four offline/batch stages (all artifacts under git-ignored `reference/sessions/`):
+When auditing accumulated digests against live knowledge docs, run in four offline/batch stages (all artifacts under git-ignored `reference/sessions/`). The scripts and brief templates of the November 2026 audit still lie there in the main folder, where no search finds them: `check-claims.js`, `merge-prep.js`, `merge-assemble.js`, `check-evidence.js`, `check-step5.js`, `check-report.js`, `open-collect.js`, `open-report.js` and four `*brief-template.md`.
 
 1. **Claim extraction:** Pack digests (`<= 240 KB` or `<= 12` digests/batch) and extract typed JSONL claims using `node tools/out-file.js` (to avoid `ENAMETOOLONG` and parallel write races).
 2. **Bucket merge:** Number claims, group by domain, classify each as `current`, `duplicate`, `superseded`, or `transient`, and assemble `merge/current.jsonl`.
@@ -60,7 +60,7 @@ Serves a local interactive browser chart on port `5179` (`.claude/launch.json` `
 ### Automatic Haiku Summaries
 
 - **`node tools/histogram.js auto [--if-due] [--force]`:** Batches unsummarized sessions (`pending`, 30/batch, 8–160 chars each) and completed past days (10/batch, 20–320 chars each, fingerprinted against session summaries) through headless Haiku (`--no-session-persistence --strict-mcp-config --tools ""`, `FAETOUCHED_HISTOGRAM_AUTO=1` loop guard), writing `reference/sessions/histogram/{summaries,days,auto}.json`.
-- A `SessionStart` hook triggers `auto --background` detached when `>= 1 h` since the last run, `auto.lock` is free (`> 30 min` counts stale), and neither usage meter has hit the 95% overflow threshold (`--force` bypasses meters only when requested).
+- A `SessionStart` hook triggers `auto --background` detached when `>= 1 h` since the last run finished or began (a run that fails is not repeated at every session start), no `whole` turn holds the PC and no game of the author's is open, `auto.lock` is free (`> 30 min` counts stale), and neither usage meter has hit the 95% overflow threshold (`--force` bypasses meters only when requested). The run has no console, so every program it starts is hidden (`windowsHide`): else Windows opens a terminal window for it, over whatever is on the screen ([lesson](../lessons/node-tools.md)).
 - `/timeline nosum` opens the chart without running summarization.
 - **Testing UI edits in a worktree:** Serve the branch copy on an alternate port (`--port 5180`), restart the `histogram` server after merge (20 s page cache), and use `location.reload()` when only the `#hash` changed.
 

@@ -1,0 +1,1 @@
+{ "format": 1, "on": "struck", "tools": "haftandhelm_test:coat", "when": { "type": "haftandhelm:part_state", "part": "lining", "at_least": "packed" }, "wear": { "plate": 0.5 } }

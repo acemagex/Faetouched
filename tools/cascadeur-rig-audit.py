@@ -4,7 +4,7 @@ cascadeur-rig-audit.py
 Automated per-frame animation health audit for Faetouched rigs inside Cascadeur.
 Run inside Cascadeur via MCP `run_python`:
 
-    exec(open(r"C:\\Users\\Ace\\AppData\\Roaming\\PrismLauncher\\instances\\Faetouched\\tools\\cascadeur-rig-audit.py", encoding="utf-8").read())
+    exec(open(r"<repository>\\tools\\cascadeur-rig-audit.py", encoding="utf-8").read())
 
 Checks EVERY frame in [first_frame, last_frame] (not just keyframes) for:
   1. Single-frame rotation jumps / 180-deg flips (default limit: 14 deg/frame).

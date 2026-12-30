@@ -87,9 +87,14 @@ Below it are the threads beside the game with the processors they used. They cos
 
 ## Tests
 
-- **`PageTest`, `CountingTest`:** the page, the table and the counting; that Snag's way of looking stops nobody while a profiler's does; and that the wait for the last thread counts.
+- **`PageTest`, `CountingTest`, `PaceTest`:** the page, the table and the counting; that Snag's way of looking stops nobody while a profiler's does; and that a look names who holds the lock.
 - **`JudgeTest`, `OwnersTest`:** verdicts and sentences from stacks recorded in this pack, and the cases in which nobody may be named.
-- **`RecorderTest`:** the whole recorder on real threads: planted work, a lock held by a helper, a wait, a memory pause, stops asked for the way spark does, a smooth run in which it may find nothing, and a fault inside Snag, which has to be told and may not touch the game.
+- **`RecorderTest`:** the whole recorder on a made-up computer: planted work, a lock held by a helper, a wait, a memory pause, stops asked for the way spark does, a thread that gets no processor, a smooth run in which it may find nothing, and a fault inside Snag, which has to be told and may not touch the game. The test sets the clock, says what the game's thread is doing and gives the watcher and the clerk their turns (`look/Senses` is the one place where Snag asks the computer for anything). So each run is the same, however busy the real computer is.
+- **`ThreadsTest`:** that the two threads start, look and judge on the real computer. It waits for that and never asks how long it took.
+
+**A test that every build runs may not depend on real time.** GitHub's build server is often so full that a thread gets no processor for a quarter of a second; such a test then stops a pull request that has nothing to do with Snag. What only the real clock can prove has the tag `real-time` and is left out of every build: that hitches on real threads are seen in time (`RecorderRealTimeTest`), and that the figures read from Windows and Java are right (`SensesRealTimeTest`). Run them by hand on a quiet PC after a change to `look/` or `Recorder`; they take about a minute:
+
+    node tools/headless-test.js whole --what "Snag on the real clock" --minutes 5 -- node tools/suite.js gradle -PsourceTree=unstamped :snag:realTimeTest
 
 ## When Snag Itself Breaks
 

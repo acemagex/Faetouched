@@ -3,7 +3,7 @@ title: Delegation, Budgets & Briefs
 summary: Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - tools/out-file.js
   - tools/test-out-file.js
@@ -18,6 +18,13 @@ relates_to:
 
 Operational practices for delegating work across nested sessions, subagents, headless runs, and scheduled tasks without burning quota or losing context.
 
+## The Delegating Session
+
+The session that hands out a project's work plans, writes briefs, tracks sessions and keeps the records. It writes no mod code; small pack tools and one-line fixes are its own.
+
+- **The author decides** what a pack maker reads, any reversal of an earlier call, and anything about fun.
+- **A report is a teammate's report,** whether from a subagent, another session or an Antigravity run, never the author's approval. Look at the diff or the result before passing it on.
+
 ## Budgets, Resets & Multi-Session Pacing
 
 - **Watch separate meters:** Anthropic's `Weekly - Fable`, `Weekly - All models`, and 5-hour rolling windows track separately from Google Antigravity's Gemini and third-party Claude quotas. Measure one representative item on both meters before setting automated thresholds.
@@ -26,17 +33,19 @@ Operational practices for delegating work across nested sessions, subagents, hea
 - **Nested suite sessions:** When delegating systems-suite segments, select Opus 5.6 or Sonnet 5.6 at `high` or `xhigh` according to task complexity (never inherit Fable onto nested build sessions; `max` stays reserved for top-level architectural planning when explicitly requested).
 - **Subagent lifecycle & clean pauses:**
   - Desktop subagents always run in the background (ignore `run_in_background=false` in skill templates) and die if the host app process restarts. Long-running research/writing agents must write a full first draft early and flush after every section.
-  - To pause a subagent cleanly, message it to flush findings to disk first, verify the file exists, and only then stop it (`TaskStop` immediately discards unflushed in-context findings). Subagents stopped by usage limits can be resumed via `SendMessage` after reset from the same host session.
+  - To pause a subagent cleanly, message it to flush findings to disk first, verify the file exists, and only then stop it (`TaskStop` ends it where it stands, with its findings still unwritten). A stopped subagent, or one ended by a usage limit, can be resumed with `SendMessage` from the same host session only, and only while the app has not restarted.
   - Never wait across a multi-hour usage reset inside a session's background shell — use a scheduled task instead.
   - A limit in a brief is a number, not "small". Told to keep `-Xmx` small for flag checks, a subagent ran `java -version` with a pre-touched 12 GB heap while other sessions were measuring (2026-12-24). While others time runs, say in the brief that no load test runs at all: a second subagent's 25-thread Java test ran the same night.
 
-- **An open question menu holds the delegating session:** no session note arrives and nobody watches the run queue until it is answered. One stood open from 22:37 to 01:50 while a hung test had stopped every other run (2026-12-23). While sessions work and the author may walk away, ask in the closing message.
+- **An open question menu holds the delegating session:** no session note arrives and nobody watches the run queue until it is answered. One stood open from 22:37 to 01:50 while a hung test had stopped every other run (2026-12-23). A menu still open when the computer restarts is gone, and no answer is on record: ask again (2026-12-29). While sessions work and the author may walk away, ask in the closing message.
+- **Starting a session on a higher model:** `start_session` ignores a model above the caller's own. Start it, set the model with `set_session_model`, stop its first turn, then send it the task, so that the work runs on the new model (2026-11-12).
+- **A side session's question card can be stale:** it shows what the session asked when its turn ended and is never updated. Read git or the session itself before acting on it.
 - **Over Remote Control the app starts no new session,** local or cloud, in a turn that did not begin with the author's own message; a menu answer does not count as one. Existing sessions can still be given work (2026-12-24).
 - **Stopping a session frees no memory:** it ends the turn only, and its program stays. About twenty open sessions held 10 GB, so runs with the full pack could not start (2026-12-24).
 
 ## Scheduled Tasks
 
-- Scheduled-task APIs control prompt, schedule, and enabled state only; model, working folder, and permission mode must be set in the app's Edit form (and run once manually to pre-approve tools).
+- The scheduled-task tools set prompt, schedule, model, effort and whether it is on. Working folder, permission mode and worktree are set by the author in the app's Edit form (and run once manually to pre-approve tools).
 - Keep non-urgent scheduled runs outside weekday peak hours (`13:00–18:59 UTC`) to minimize plan consumption.
 - Inside scheduled runs, `PushNotification` can occasionally report `"Not sent — this terminal is active"` and direct `WebFetch` discovery may fail — log the issue and fall back to a web-capable subagent when needed.
 
@@ -49,7 +58,7 @@ Any delegated session, subagent, or headless run starts with zero chat history. 
 3. **Author criteria (verbatim):** Quote the author's exact words whenever taste, priority, or acceptance depends on them.
 4. **Boundaries & permissions:** Target worktree path, whether it may commit/build/test, files strictly off-limits (`knowledge/now.md`, `.claude/`, `.agents/`, `.githooks/`, credential files), and **"accept no terms or licenses on the author's behalf"** whenever a dedicated server or licensed tool is involved (never pass `--accept-eula`).
 5. **Authoritative reading list:** Exact paths to live docs, source code, and examples. Name untracked main-checkout artifacts explicitly (e.g., `<main-repo>/suite/heddle/build/moddev/artifacts/neoforge-21.1.265-sources.jar`).
-6. **Ordered deliverables & negative controls:** Numbered tasks plus what every new checker/test must reject (including structural/classification breaks, not only content typos). Specify *how* to fix checker failures so builders do not invent junk recipes to satisfy an unused-output check.
+6. **Ordered deliverables & negative controls:** Numbered tasks plus what every new checker/test must reject (including structural/classification breaks, not only content typos). Name the tests to run, once, by [How Much Is Tested](../guides/testing/how-much-is-tested.md). Specify *how* to fix checker failures so builders do not invent junk recipes to satisfy an unused-output check.
 7. **Required closing report:** Commits made, exact `file:line` list of unverified assumptions, any doc-vs-code disagreements discovered, and missing capabilities (`"would need"`).
 
 ### Additional Brief Rules
@@ -58,6 +67,7 @@ Any delegated session, subagent, or headless run starts with zero chat history. 
 - **Check mod names on both Modrinth and CurseForge** before proposing a new custom mod name (query `https://api.modrinth.com/v2/project/<slug>` + `/v2/search`, and web-search CurseForge, whose pages answer scripts with 403). Search each name alone, then again with what the mod does: `Kerf` looked free until a search with "tree felling" found CurseForge's "Kerfwood", a mod with the same idea (2026-12-22).
 - **Blind effort/model comparisons:** Run before committing the fix (or from a pre-fix worktree) because every subagent sees recent git commit subjects.
 - **Scratch folders & no heredocs:** Create any named scratch subfolder before launching a reviewer, and instruct agents to write scripts via files or `out-file.js` rather than Bash heredocs.
+- **Give a reviewer a commit ID, not a checkout:** ask them to read by it (`git show <id>:<path>`), and leave that checkout's code alone until they answer. One review of Instinct broke off as the checkout moved on under it. (2026-12-26)
 - **Long single-line edits (`now.md`):** Use `node tools/knowledge-edit.js` (`outline`, `find`, `slice`, `replace`, `stamp`) rather than replacing whole files when editing dense lines.
 
 ## Safe Output Files (`tools/out-file.js`)

@@ -9,8 +9,9 @@
     { "id": "lode", "name": "Lode test switch", "how": "`-Dlode.test=true` (Java argument only).", "gates": "`/lode test ...` and the test ores" },
     { "id": "cantrip", "name": "Cantrip test switch", "how": "`-Dcantrip.test=true` (Java argument only).", "gates": "`/cantrip test row`, the test staff and the test slice" },
     { "id": "trellis", "name": "Trellis test switch", "how": "`-Dtrellis.test=true` (Java argument only).", "gates": "`/trellis test ...`, used by the headless tests" },
-    { "id": "haftandhelm", "name": "Haft and Helm test switch", "how": "`-Dhaftandhelm.test=true` (Java argument only).", "gates": "`/haftandhelm test ...`, the seven test tools and the test bench" },
+    { "id": "haftandhelm", "name": "Haft and Helm test switch", "how": "`-Dhaftandhelm.test=true` (Java argument only).", "gates": "`/haftandhelm test ...`, the nine test tools, three test garments and the test bench" },
     { "id": "effluvia", "name": "Effluvia test switch", "how": "`-Deffluvia.test=true` (Java argument only).", "gates": "`/effluvia test ...`, three test clouds, a collector with its filters and a block that throws, used by the headless tests" },
+    { "id": "cotter", "name": "Cotter test switch", "how": "`-Dcotter.test=true` (Java argument only).", "gates": "`/cotter test row` and its test data, in which milk is a gas" },
     { "id": "instinct", "name": "Instinct test switch", "how": "`-Dinstinct.test=true` (Java argument only).", "gates": "`/instinct test ...` and the minds of its three test creatures (husk, cow, villager)" },
     { "id": "fttrees", "name": "Far-trees probe switch", "how": "`-Dfaetouched.fixes.unium_dt_preview.probe=true` (Java argument only).", "gates": "`/fttrees parity ...`, used by the headless far-trees test" }
   ],
@@ -24,7 +25,8 @@
       { "cmd": "node tools/headless-test.js slots", "does": "Shows who holds and who waits for each slot, a Minecraft client running outside them, and the memory." },
       { "cmd": "node tools/headless-test.js slots --other-games <off|gentle|still>", "does": "Your choice of what a heavy game other than Minecraft does: nothing (off, until you choose), only small builds and servers at the lowest priority (gentle), or everything waits as beside Minecraft (still)." },
       { "cmd": "node tools/headless-test.js whole --what \"<why>\" --minutes <n> [-- <command>]", "does": "Has the whole computer for one command or a quiet gap: waits its turn, then no test server or build runs beside it until the command ends, the minutes are over or its stop file appears." },
-      { "cmd": "node tools/line.js add [--what \"<text>\"] -- <command>", "does": "Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes." },
+      { "cmd": "node tools/line.js add [--what \"<text>\"] [--not-after <HH:MM>] -- <command>", "does": "Puts a build, test server run or whole turn in the lean line, where it waits as a file and not as a program; prints the job's name and where its output goes. --not-after: it never begins later than that." },
+      { "cmd": "node tools/line.js longer <job> --until <HH:MM>|--minutes <n> [--anyone]", "does": "Lets a job that still waits in the lean line give up later; it keeps its place. Another session's job only with --anyone." },
       { "cmd": "node tools/line.js list|show <job>|cancel <job>", "does": "Shows the jobs of the lean line, how one ended with its last lines and exit code, or takes one back." },
       { "cmd": "sh tools/line-wait.sh <job> [<job>...]", "does": "Sleeps until the first of these jobs has ended, then says so and ends with its exit code: run it in the background to be woken." },
       { "cmd": "node tools/headless-test.js series --what \"<why>\" --minutes <n> -- <command>", "does": "Takes one bare slot for many short bare runs in a row, with one wait in the queue: for a set of planted faults. At most 30 minutes, two series at once." },
@@ -40,26 +42,29 @@
     "knack": { "src": ["suite/knack/src/main/java/dev/acemagex/knack/command/KnackCommands.java", "suite/knack/src/main/java/dev/acemagex/knack/test/KnackRows.java"] },
     "stint": { "src": ["suite/stint/src/main/java/dev/acemagex/stint/command/StintCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/pattern/PatternCommands.java", "suite/stint/src/main/java/dev/acemagex/stint/client/StintClient.java"] },
     "cantrip": { "src": ["suite/cantrip/src/main/java/dev/acemagex/cantrip/command/CantripCommands.java", "suite/cantrip/src/main/java/dev/acemagex/cantrip/client/TimingCommand.java", "minecraft/kubejs/server_scripts/test_world/cantrip_pens.js"] },
-    "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java"] },
+    "instinct": { "src": ["suite/instinct/src/main/java/dev/acemagex/instinct/world/InstinctCommands.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Shows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/Rows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayRows.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/WayCost.java", "suite/instinct/src/main/java/dev/acemagex/instinct/world/LandRows.java"] },
     "anneal": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/command/AnnealCommands.java"] },
     "handandhearth": { "src": ["suite/handandhearth/src/main/java/dev/acemagex/handandhearth/command/HearthCommands.java"] },
     "annealc": { "src": ["suite/anneal/src/main/java/dev/acemagex/anneal/client/AnnealClient.java"] },
     "nock": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/command/NockCommands.java"] },
     "nockc": { "src": ["suite/nock/src/main/java/dev/acemagex/nock/client/NockClient.java"] },
+    "dwindle": { "src": ["suite/dwindle/src/main/java/dev/acemagex/dwindle/command/DwindleCommands.java"] },
     "pollard": { "src": ["suite/pollard/src/main/java/dev/acemagex/pollard/command/PollardCommands.java"] },
     "cotter": { "src": ["suite/cotter/src/main/java/dev/acemagex/cotter/test/Rows.java"] },
     "lode": { "src": ["suite/lode/src/main/java/dev/acemagex/lode/command/LodeCommands.java", "suite/lode/src/main/java/dev/acemagex/lode/test/LodeTestCommand.java"] },
     "haftandhelm": { "src": ["suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/command/HaftCommands.java", "suite/haftandhelm/src/main/java/dev/acemagex/haftandhelm/test/TestMode.java", "minecraft/kubejs/server_scripts/faetouched_haft.js"] },
     "trellis": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisCommands.java", "suite/trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRows.java"] },
+    "trellisc": { "src": ["suite/trellis/src/main/java/dev/acemagex/trellis/wiring/client/RingRow.java"] },
     "effluvia": { "src": ["suite/effluvia/src/main/java/dev/acemagex/effluvia/test/TestCommand.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/world/GasData.java", "suite/effluvia/src/main/java/dev/acemagex/effluvia/rig/RigCommand.java"] },
-    "gas": { "src": ["minecraft/kubejs/server_scripts/faetouched_gases.js"] },
     "vein": { "src": ["minecraft/kubejs/server_scripts/faetouched_vein_command.js"] },
     "leshy": { "src": ["minecraft/kubejs/server_scripts/faetouched_leshy.js"] },
     "tendon": { "src": ["suite/tendon/src/main/java/dev/acemagex/tendon/client/TendonCommand.java"] },
+    "gobo": { "src": ["suite/gobo/src/main/java/dev/acemagex/gobo/client/GoboCommand.java"] },
     "snag": { "src": ["suite/snag/src/main/java/dev/acemagex/snag/client/SnagCommand.java"] },
     "structuredev": { "src": ["minecraft/kubejs/server_scripts/structure_dev.js"] },
     "testworld": { "src": ["minecraft/kubejs/server_scripts/test_world/runner.js"] },
     "flywheel_helpers": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperThreads.java"] },
+    "trough": { "src": ["fixes/src/faultmod/java/net/faetouched/faults/Trough.java"] },
     "fttrees": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/unium/ParityProbe.java"] },
     "biome": { "src": ["minecraft/kubejs/server_scripts/zz_biome_patches.js", "minecraft/kubejs/server_scripts/zz_biome_share.js", "minecraft/kubejs/server_scripts/zz_biome_shots.js", "minecraft/kubejs/server_scripts/zz_unibench.js"] }
   },
@@ -247,8 +252,17 @@
         { "cmd": "/instinct log <creature>", "does": "Begins that creature's log in `logs/instinct/`; given again, ends it. `node tools/instinct.js replay` and `ask` read it.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct tell <creature> <word> [true|false]", "does": "Tells a creature a word its file listens for, or takes it back.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/instinct call <creature> [true|false]", "does": "You are its caller, for a file that comes when called; or nobody is.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/instinct cost", "does": "What all minds took of the server's time in the last ten seconds.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|cost", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
+        { "cmd": "/instinct groups <true|false>", "does": "Whether creatures with a group file hunt together, until the server stops: to see what the group changes, or costs.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct rise <creature>", "does": "It comes up out of the ground where it stands, as a hound that a Leshy howls for: to look at that, and at a clip or an effect for it. Only out of solid blocks.", "side": "server", "op": 2, "use": "check", "example": "/instinct rise @n[type=faetouched:hound]" },
+        { "cmd": "/instinct show", "does": "The debug view: which layers are on, and how many creatures are pinned. F7 pins the creature you look at, and F8 stops to look back at the last 30 seconds. Page: suite/instinct/docs/debug-view.md.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct show mind|choices|senses|pack|route|search|ground", "does": "Switches a layer of the debug view on or off, for you alone; your own game remembers it.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct show near", "does": "A short label over every creature with a mind near you, on or off.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct show off", "does": "Lets go of every pinned creature and takes the labels away.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct show pin <creature>", "does": "Pins a creature for the debug view, or lets go of it, as F7 does.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct show cost", "does": "What looking on took of the server's ticks, how much was sent, and what drawing it and keeping the last 30 seconds take of your own game.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct cost", "does": "What all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/instinct test hunt|sense|own-goals|told|unload|files|fault|ride|far|log|death|no-way|back|fell|baby|fresh|world|stroll|called|pack|pack-lost|pack-alone|cost|way-blocks|way-kept|way-edge|way-crowd", "does": "Runs one of Instinct's server rows with stand-in players on a bare server.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" },
+        { "cmd": "/instinct test way-cost", "does": "Measures way-finding on a bare server, a figure to a line in the log (a minute). Page: suite/instinct/docs/way-finding-cost.md.", "side": "server", "op": 2, "use": "harness", "switch": "instinct" }
       ]
     },
     {
@@ -276,17 +290,20 @@
       "title": "Check Haft and Helm",
       "blurb": "What wears tools made of parts, and how worn the held one is. Full page: suite/haftandhelm/docs/item-class.md.",
       "commands": [
-        { "cmd": "/haftandhelm list", "does": "The parts, tools, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
-        { "cmd": "/haftandhelm held", "does": "Each part of the held tool, its state, its wear, the metal it has lost and its marks.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/haftandhelm list", "does": "The parts, tools, pieces, traits, builds, mends and causes loaded, and each refused file with its reason.", "side": "server", "op": 0, "use": "check" },
+        { "cmd": "/haftandhelm held", "does": "Each part of the held tool or garment, its state, its wear, the metal it has lost and its marks, and the pieces it is made of with their traits.", "side": "server", "op": 0, "use": "check" },
         { "cmd": "/haftandhelm wear <part> <amount>", "does": "Wears that part of the held tool; below 0 mends it.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm kit", "does": "Gives the three test tools of parts, a pickaxe that is nearly worn out, and what mends them.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit pieces", "does": "Gives what the test tools are put together from, a mending bench, and what takes them apart.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit armour", "does": "Gives a sound test doublet, one that is nearly worn out, a cap, and what they are put together from and mended with.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/haftandhelm kit cloth", "does": "Gives a test doublet lined with a fine dyed cloth, linings of other cloths and dyes, and what to change them with.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/haftandhelm test <row>", "does": "Runs one of the server rows with a test tool and prints whether it held.", "side": "server", "op": 2, "use": "check", "switch": "haftandhelm" }
       ]
     },
     {
       "id": "effluvia",
       "title": "Check Effluvia",
-      "blurb": "The Java gas engine being built beside the live one. Its test commands need its test switch.",
+      "blurb": "The mod that runs the pack's gases. Its test commands need its test switch.",
       "commands": [
         { "cmd": "/effluvia data", "does": "What Effluvia read from the data packs, and each file it left out with why.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/effluvia rig all|solo|density|side|permeable|reactions|blasts", "does": "Builds glass test chambers 3 blocks east of you, in place of what stands there: each gas, pair or reaction, asleep until you break its red block. The next build takes it away. `all` is too big for one build in the pack; the answer says so.", "side": "server", "op": 2, "use": "check" },
@@ -330,6 +347,7 @@
       "commands": [
         { "cmd": "/nock setup", "does": "A tillering stick two blocks ahead with a rough bow on it, and a drawknife and a second rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup tillered", "does": "A tillering stick two blocks ahead with a tillered bow on it, and three bowstrings and a second tillered bow in your pack.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/nock setup unstrung", "does": "A tillering stick two blocks ahead with an unstrung longbow on it, and three bowstrings, arrows and a longbow with one shot left in your pack. A string gives way in survival mode only.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup stave", "does": "Three bow staves and a drawknife in your pack. Set a stave on the ground and use the knife on it, in survival mode.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock setup arrows", "does": "A fletching table two blocks ahead, and the parts of eight sheaves of arrows and a longbow in your pack.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/nock bow", "does": "A rough bow in your pack.", "side": "server", "op": 2, "use": "check" },
@@ -350,6 +368,33 @@
       ]
     },
     {
+      "id": "dwindle",
+      "title": "Dwindle: truly small",
+      "blurb": "Become a sixteenth as large and big again, and change how a small body moves while you walk about. Every number changed is kept in config/dwindle-server.toml.",
+      "commands": [
+        { "cmd": "/dwindle [<players>]", "does": "Makes you, or them, small: a sixteenth, unless the number `size` says otherwise.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle grow [<players>]", "does": "Big again. With no room where you are, you come out where there was some.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle size <players> <size>", "does": "A size of their own, from 0.0625 to 1.", "side": "server", "op": 2, "use": "check", "example": "/dwindle size @s 0.125" },
+        { "cmd": "/dwindle pace stately|brisk|quick", "does": "Walking, sprinting, jumping and falling together. `stately` is true proportion, `brisk` is as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle pace stately" },
+        { "cmd": "/dwindle try", "does": "Lists every number: as it is, as shipped, and what is allowed.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle try <number> <value>|back", "does": "Changes a number for everybody at once, or sets it back as shipped.", "side": "server", "op": 2, "use": "check", "example": "/dwindle try walk 0.18" },
+        { "cmd": "/dwindle try stay_tiny_after_death true|false|back", "does": "Whether who dies small wakes small. As shipped they wake big.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle try all back", "does": "Every number as shipped.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle look [<player>]", "does": "What the server holds of a body: its size, its box, every factor, the two places it can grow at, and what else changes its size.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/dwindle test row <name>", "does": "Runs one of Dwindle's server test rows.", "side": "server", "op": 2, "use": "check", "switch": "heddle" }
+      ]
+    },
+    {
+      "id": "gobo",
+      "title": "Make a spell's effect",
+      "blurb": "Gobo, the spell editor: Photon's own with a cast's moments and the colours of its gem and wood.",
+      "commands": [
+        { "cmd": "/gobo", "does": "Opens the spell editor, or brings it back as it was when you minimised it.", "side": "client", "op": 0, "use": "check" },
+        { "cmd": "/gobo new <spell>", "does": "A new spell with its six moments ready, written when you save it.", "side": "client", "op": 0, "use": "check", "example": "/gobo new mypack:sparks" },
+        { "cmd": "/gobo open <spell>", "does": "Opens a spell file, by the ID that a cast names it by.", "side": "client", "op": 0, "use": "check", "example": "/gobo open mypack:sparks" }
+      ]
+    },
+    {
       "id": "tendon",
       "title": "Check how creatures stand",
       "blurb": "Tendon, which fits creatures' legs to the ground and folds their arms out of the way of steps (B-214).",
@@ -363,7 +408,7 @@
     {
       "id": "snag",
       "title": "Find out why the game stuttered",
-      "blurb": "Snag, the hitch recorder. It isn't in the game yet.",
+      "blurb": "Snag, the hitch recorder.",
       "commands": [
         { "cmd": "/snag", "does": "Says how many pictures come late and what holds them up most, shows the last five standstills with their causes, and links to the page with everything (`logs/snag/latest.html`).", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/snag costs [<seconds>] [<name>]", "does": "Watches for 30 seconds, or as many as you say, and adds a table to the page: what each mod costs in a frame and in a tick. The name stands above it; the page keeps the last twelve.", "side": "client", "op": 0, "use": "check", "example": "/snag costs 60" },
@@ -377,10 +422,6 @@
       "commands": [
         { "cmd": "/flywheel_helpers", "does": "Says what Flywheel's helper threads (they prepare what Create draws) do in this game: how many there are, and at what priority.", "side": "client", "op": 0, "use": "check" },
         { "cmd": "/flywheel_helpers flywheel|higher|none", "does": "Changes it until the game closes: as Flywheel has it, at a higher priority (every start), or not used, so the drawing thread does their work. For comparing hitches over new land.", "side": "client", "op": 0, "use": "check", "example": "/flywheel_helpers flywheel" },
-        { "cmd": "/gas <layers> [<gas>]", "does": "Places a gas cloud of that many layers (steam when no gas is named) at your feet.", "side": "server", "op": 2, "use": "check", "example": "/gas 8 steam" },
-        { "cmd": "/gas debug [<section>]", "does": "Prints the gas engine's state, a section at a time.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/gas debug gas|rule [<key>]", "does": "Focuses the debug print on one gas or one rule.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/gas debug clear [force]", "does": "Clears the gas test rig recorded in this dimension.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/vein [tin|deepslate] [<size>]", "does": "Places a test vein directly above you.", "side": "server", "op": 2, "use": "check", "example": "/vein deepslate 40" },
         { "cmd": "/vein ear [<size>]", "does": "Places a deepslate tin vein above you, marked for the test sequence worked by ear, with spikes and a pickaxe.", "side": "server", "op": 2, "use": "check", "example": "/vein ear" },
         { "cmd": "/vein ear tin [<size>]", "does": "Places a stone tin vein above you, marked for the test sequence worked by ear: one flaw to find by tapping, one blow.", "side": "server", "op": 2, "use": "check", "example": "/vein ear tin" },
@@ -389,9 +430,12 @@
         { "cmd": "/leshy walk|jog|sprint", "does": "The nearest Leshy goes to and fro across your view, ten blocks ahead of you, at that pace; a sprint drops to a jog on long stairs and round obstacles. Needs open ground.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy jump", "does": "The nearest Leshy makes for the block you look at, at most 48 blocks off, and leaps what is in its way: out of its sprint, or from standing where it has no run-up. /leshy info says how it went, or why it would not.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy gore|grab|miss", "does": "Shows a move of the nearest Leshy, with an armor stand for the player: it gores at it in its sprint, each time it comes by; or, where it stands, grabs, lifts, carries and throws it; or grabs at nothing. Nothing is hit or held.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy course [off]", "does": "Builds a course for its leaps 30 blocks above you, in clear air: a gap six wide between a Leshy and you, and a ledge four high behind you with steps only you fit. Puts you there in survival. With off, takes the course and its Leshys away.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy auto", "does": "It does as it likes again: hunts, comes to whom it was called by, or strolls.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy alone", "does": "The nearest Leshy calls no hounds as it begins to hunt, until auto.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/leshy info", "does": "Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went.", "side": "server", "op": 2, "use": "check" },
-        { "cmd": "/leshy remove", "does": "Removes every Leshy within 64 blocks.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy hounds [count]", "does": "Puts three placeholder hounds beside the nearest Leshy, or up to eight.", "side": "server", "op": 2, "use": "check" },
+        { "cmd": "/leshy remove", "does": "Removes every Leshy within 64 blocks, and every hound.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/fttrees", "does": "Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/structuredev save|list <structure>", "does": "Saves a Structure Dev structure's pieces to disk, or lists them.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/testworld start [<tests>]", "does": "Runs the test world's tests (`all`, one id, or several joined by commas).", "side": "server", "op": 2, "use": "check" },
@@ -431,16 +475,20 @@
         { "cmd": "/heddle test row clocks", "does": "Runs the row of the two clocks on a bare server: a curve on each, the day at half speed, a night slept through and a day set back, and says how far the day ran.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row hold-restart-before|hold-restart-after", "does": "The chunk holds' restart row, one half before the server stops and one after it starts again on the same world.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/heddle test row watch-unloads|watch-catches-up", "does": "Runs one of the zone watch's rows on a bare server: a watched zone unloads, and a change made while it was away is heard.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/trough build|row", "does": "For the server row of Fixes' liquid reactions (the test mod only): writes lava and water across four chunks with nothing reacted, or says what each block of it is now.", "side": "server", "op": 2, "use": "harness" },
+        { "cmd": "/trough await made|unmade <chunk>", "does": "Holds a command list until a chunk of that trough is made, or is not.", "side": "server", "op": 2, "use": "harness" },
+        { "cmd": "/trough await reacted", "does": "Holds a command list until no lava is left in that trough.", "side": "server", "op": 2, "use": "harness" },
         { "cmd": "/fttrees parity <label> <biome> <x> <z> [inner]", "does": "The far-trees test (B-230): builds Unium's previews of a patch of the biome nearest to x z, lets the real chunks generate and compares their trees, heights and leaf cover; writes local/unium-parity/<label>-<biome>.json.", "side": "server", "op": 2, "use": "harness", "switch": "fttrees" },
         { "cmd": "/anneal test row <name>", "does": "Runs one of Anneal's rows on a bare server: a piece heated, struck, lost, left and unloaded, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/nock test row <name>", "does": "Runs one of Nock's rows on a bare server: a bow laid on, drawn, scraped, cracked, left and shared, with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/handandhearth test row <name>", "does": "Runs one of Hand and Hearth's rows on a bare server: the files load, the two clocks, what a station sees, time with nobody there, and what hands and machines do at a stack, a surface, a vessel and a site.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/nock test stand <part> <pixels>", "does": "Puts one part (head, wood or feathers) of the arrow you are making that far off and the others true, for pictures and tests.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
         { "cmd": "/pollard test row <name>", "does": "Runs one of Pollard's rows on a bare server with Dynamic Trees: a planted tree found, refused, felled each way, and its wood counted.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
-        { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly.", "side": "server", "op": 2, "use": "harness", "switch": "heddle" },
+        { "cmd": "/cotter test row <name>", "does": "Runs one of Cotter's rows on a bare server with Create: gas run out of an open pipe end, or a grade carried through a fan, a basin, a deployer, a spout or an assembly.", "side": "server", "op": 2, "use": "harness", "switch": "cotter" },
         { "cmd": "/trellis test begin <from> <to> <species>", "does": "Begins a test plot.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test row <name>", "does": "Runs one of the garden's rows on a bare server: a whole garden on Stint with stand-in players.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
-        { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory, until the begin screen exists.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
+        { "cmd": "/trellis test garden <from> <to> <species>", "does": "Begins a real garden for the player who types it, with four seeds from their inventory and no sockets.", "side": "server", "op": 2, "use": "harness", "switch": "trellis" },
+        { "cmd": "/trellisc ring", "does": "Plays the garden's rings of choices with a scripted player in a garden of its own, high above you, and takes pictures. Single player only; it empties your inventory.", "side": "client", "op": 0, "use": "harness", "switch": "trellis" },
         { "cmd": "/trellis test stake|act|plant|buy|hit|tick|view|expire|restart|end|seeds|pest|put|lure|probe|watch ...", "does": "The harness's steps: stake a plot, act, plant, buy, hit, tick time, view, expire, restart, end, seeds, pests, put, lure, probe movement, watch a value.", "side": "server", "op": 2, "use": "harness", "switch": "trellis", "also": ["clear"] }
       ]
     }

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "tags": [
+    "cantrip:zone",
+    "cantrip:fire"
+  ],
+  "damage_types": [
+    "cantrip:fire"
+  ],
+  "level": 1,
+  "stats": {
+    "damage": 1,
+    "range": 24,
+    "max_charges": 9,
+    "recovery": 0
+  },
+  "recharge": "cantrip_test:heavy",
+  "cast": {
+    "piece": "cantrip:zone",
+    "radius": 1,
+    "duration": 10,
+    "pulse": 5,
+    "each_pulse": [
+      {
+        "piece": "cantrip:damage"
+      }
+    ]
+  }
+}

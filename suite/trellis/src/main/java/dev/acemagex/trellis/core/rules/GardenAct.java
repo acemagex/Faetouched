@@ -21,7 +21,7 @@ public sealed interface GardenAct {
     record Plant(Tile tile, String species, boolean bred) implements GardenAct {
     }
 
-    /** A purchase from the radial menu; {@code mode} for a raise or a spare (else ignored). */
+    /** A purchase with the garden's mana; {@code mode} for a raise or a spare (else ignored). */
     record Buy(Purchase what, Mode mode) implements GardenAct {
     }
 

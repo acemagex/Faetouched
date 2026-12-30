@@ -3,7 +3,7 @@ title: "Gas from Open Pipe Ends"
 summary: "How Cotter lets gas out of an open end of Create's pipes: which fluids, whole layers to Heddle's medium, what waits, the settings file, and its tests."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - suite/cotter/src/main/java/dev/acemagex/cotter/pipe/**
   - suite/cotter/src/main/java/dev/acemagex/cotter/test/**
@@ -54,7 +54,8 @@ Lowering `waits` throws nothing away: an end with more than that takes no more u
 ## Tests
 
 - **Plain tests** (every build): the sums of an end, over fixed cases and 200 random runs, and the settings file.
-- **Server rows** (`testing/world.json`): `/cotter test row <name>` with Heddle's test switch on, on a bare server with Create. Each fills the end of a pipe of Create's own, as its pipes do each tick. The rows bring a data pack that puts milk, which has no block, and Create's chocolate, which has one, into `c:gaseous`, and has a settings file with other numbers than the mod's own. The row `heddle` stands in for a gas engine, so it needs a server without one.
+- **Server rows** (`testing/world.json`): `/cotter test row <name>`, on a bare server with Create, under Cotter's own switch (`-Dcotter.test=true`). Heddle's test switch alone adds nothing of Cotter's, since it is also on in worlds that are played in. All but `engine` and `heddle` fill the end of a pipe of Create's own, as its pipes do each tick. The rows bring a data pack that puts milk, which has no block, and Create's chocolate, which has one, into `c:gaseous`, and has a settings file with other numbers than the mod's own. No row registers a gas engine: Heddle takes one from a mod, and then refuses a script's. The row `engine` checks that Cotter never holds that place.
+- **With a real engine** (`testing/world-effluvia.json`): the row `heddle` runs with Effluvia beside, which takes the layers that wait at a pipe end and has them in its cell. They are put there without a pipe, since Effluvia's test gases are fluids with a block.
 - **Planted faults** (`testing/world-faults.json`): each caught by its own row.
 
 No row builds a pump and a line of pipes: how fast a real line runs is Create's.

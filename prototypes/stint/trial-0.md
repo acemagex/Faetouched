@@ -2,7 +2,7 @@
 
 > **Retired (B-201, 2026-12-16).** `/spiketrial` and `/spiketrial2` no longer exist; their code (`suite/spike/src/main/java/net/faetouched/spike/client/Trial.java`, `Trial2.java` and their helpers) is in git at commit `562fbe84`.
 
-A short, throwaway test of how the things Stint will draw in the world look in this pack, with and without your shader pack, before Heddle's drawing api is written (segment 2, Heddle 0.10.0). Nothing here stays: the code is in the spike's test mod (`suite/spike/`, `faetouched_spike`, its jar still `faetouched_spike-0.1.0.jar`), which is removed when the spike ends. The plan is [Stint's contract](../../knowledge/apis/suite-stint.md), section "0. The drawing-and-picking trial".
+A short, throwaway test of how the things Stint will draw in the world look in this pack, with and without your shader pack, before Heddle's drawing api is written (segment 2, Heddle 0.10.0). Nothing here stays: the code is in the spike's test mod (`suite/spike/`, `faetouched_spike`, its jar still `faetouched_spike-0.1.0.jar`), which is removed when the spike ends. The plan is [Stint's contract](../../knowledge/archive/apis/suite-stint-legacy.md), section "0. The drawing-and-picking trial".
 
 What you are judging: does each piece sit where it should, lit like the blocks around it, with nothing flickering, in every light and with shaders on? Each row of the checklist at the end gets a pass, or the change it asks of segment 2.
 

@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * One showing of an effect in the preview, in ticks. Pure. Internal.
@@ -21,26 +22,38 @@ public record Showing(Map<EffectMoment, Integer> begins, int ends) {
 
     /** A whole effect: a spell from its charge to its fade. */
     public static Showing of(final LayeredEffect file) {
-        final Map<EffectMoment, Integer> out = new EnumMap<>(EffectMoment.class);
+        if (!file.moments().isEmpty()) return of(file.moments().keySet(), longest(file));
         int ends = 0;
-        if (file.moments().isEmpty()) {
-            for (final EffectLayer l : file.plain()) ends = Math.max(ends, l.start() + l.ticks(0));
-        } else {
-            final int leaves = file.moments().containsKey(EffectMoment.CHARGE) ? CHARGE : 0;
-            final int lands = leaves + (file.moments().containsKey(EffectMoment.FLIGHT) ? FLIGHT : 0);
-            if (leaves > 0) out.put(EffectMoment.CHARGE, 0);
-            out.put(EffectMoment.RELEASE, leaves);
-            if (lands > leaves) out.put(EffectMoment.FLIGHT, leaves);
-            out.put(EffectMoment.IMPACT, lands);
-            if (file.moments().containsKey(EffectMoment.LINGER)) out.put(EffectMoment.LINGER, lands);
-            ends = lands + (file.moments().containsKey(EffectMoment.LINGER) ? LINGER : 0);
-        }
-        return new Showing(Collections.unmodifiableMap(out), ends + PAUSE + longest(file));
+        for (final EffectLayer l : file.plain()) ends = Math.max(ends, l.start() + l.ticks(0));
+        return new Showing(Map.of(), ends + PAUSE + longest(file));
+    }
+
+    /**
+     * A spell from its charge to its fade.
+     *
+     * @param has  the moments its file has
+     * @param rest how long what it let go last is still seen
+     */
+    public static Showing of(final Set<EffectMoment> has, final int rest) {
+        final Map<EffectMoment, Integer> out = new EnumMap<>(EffectMoment.class);
+        final int leaves = has.contains(EffectMoment.CHARGE) ? CHARGE : 0;
+        final int lands = leaves + (has.contains(EffectMoment.FLIGHT) ? FLIGHT : 0);
+        if (leaves > 0) out.put(EffectMoment.CHARGE, 0);
+        out.put(EffectMoment.RELEASE, leaves);
+        if (lands > leaves) out.put(EffectMoment.FLIGHT, leaves);
+        out.put(EffectMoment.IMPACT, lands);
+        if (has.contains(EffectMoment.LINGER)) out.put(EffectMoment.LINGER, lands);
+        return new Showing(Collections.unmodifiableMap(out), lands + (has.contains(EffectMoment.LINGER) ? LINGER : 0) + PAUSE + rest);
     }
 
     /** One moment by itself. */
     public static Showing of(final LayeredEffect file, final EffectMoment only) {
-        return new Showing(Map.of(only, 0), lasts(only) + PAUSE + longest(file));
+        return of(only, longest(file));
+    }
+
+    /** One moment of a spell by itself; {@code rest} as above. */
+    public static Showing of(final EffectMoment only, final int rest) {
+        return new Showing(Map.of(only, 0), lasts(only) + PAUSE + rest);
     }
 
     /** How long a moment is played for: 0 for one that does not last by itself. */

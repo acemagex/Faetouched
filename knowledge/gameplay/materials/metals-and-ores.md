@@ -61,6 +61,7 @@ Configured via NeoForge biome modifiers under `minecraft/kubejs/data/faetouched/
   - `nickel`: `ore_nickel_deep` `2` (`Y -64..0`) + `ore_nickel_mountain` `8` in `#c:is_mountain` (`Y 0..160`)
   - `cinnabar`: `8` in `#c:is_badlands` (`Y 0..80`) — currently reachable only in 5 Terralith badlands biomes (`white_mesa`, `snowy_badlands`, `savanna_badlands`, `red_oasis`, `painted_mountains`, ~`2.75%` surface share; rebalancing tracked separately)
   - `bog_iron`: `24` in `#c:is_swamp` (`Y 50..70`, buried in dirt/mud/clay/gravel, never touching air) + `ore_bog_iron_river` `12` in `#minecraft:is_river` (`Y 40..64`)
+- **Ores bound to a surface biome mostly fail underground** (cinnabar, `ore_nickel_mountain`): their biome check meets the cave biome, which holds about 86% of the space of the noise caves. Read from the files, not seen in the game; for the ore rebalance (B-026).
 - **Loose tin ore DEPRECATED (author call, 2026-12-20):** Loose underground `faetouched:tin_ore` (`add_ore_tin.json` / `ore_tin.json`, currently `10`/chunk `Y 0..96`) is **deprecated** — tin is mined exclusively through Lode/Stint veins below. *(Pending cleanup in a dedicated pack PR: removing `add_ore_tin.json` requires updating `test_world/tests/n2_tin_vein_worldgen.js`, while `faetouched:tin_ore` and `deepslate_tin_ore` blocks stay registered for `tier2_chiselled.json` and `n1`/`n3` test controls.)*
 
 ## Live Ore Veins, Dowsing Rod & Ore Qualia (`Lode` + `Stint` + `Qualia`)
@@ -70,7 +71,7 @@ Configured via NeoForge biome modifiers under `minecraft/kubejs/data/faetouched/
   - `lode/vein/deepslate_tin.json`: `#minecraft:deepslate_ore_replaceables`, `1/8` chunks, `Y -48..0`.
 - **Dowsing rod (`faetouched_dowsing.js`, `lode/rod/tin.json`):** Placeholder shapeless recipe `faetouched:lode/dowsing_rod_tin` (`2` sticks + `1` tin ingot) crafts an attuned `lode:dowsing_rod` detecting both tin vein tiers (`range: 64`, `close: 8`, `blend: 6`).
 - **Live Ore Qualia ([Qualia](../../technical/suite-bridges/suite-qualia.md), `data/faetouched/qualia/quale/`):**
-  - `richness.json` (`percentage`, default `0`, plain ore shows nothing = "ordinary"): vein-rolled `0–100%` richer than ordinary.
+  - `richness.json` (`percentage`, default `0`, plain ore shows nothing = "ordinary"): vein-rolled `0–100%` richer than ordinary. Pure chance for now (the author).
   - `cut.json` (`levels`: `rough` `0`, `fair` `0.6`, `clean` `0.9`; default `rough`): how cleanly ore was extracted from waste rock. In live `stint/target/vein/deepslate_tin.json` → `tier2_plain.json`, `faetouched:cut` is weighted equally across **both `spikes: 1` AND `chisel: 1`** (Tier 1 stone tin carries no `cut`, which counts as rough).
   - `vein_memory.json` (`percentage`, default `0`): the retired memory game's score, shown as "Recall". No vein writes it (the author, 2026-12-23) and nothing reads it; the file stays so tin already mined keeps its line. Such tin does not stack with newly mined tin.
 

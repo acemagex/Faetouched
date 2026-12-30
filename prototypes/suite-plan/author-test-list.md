@@ -2,20 +2,176 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.24.0, Qualia 0.11.0, Knack 0.4.1, Stint 0.13.1, Lode 0.2.3, Trellis 0.5.0, Instinct 0.2.0, Haft and Helm 0.2.0, Anneal 0.1.0, Faetouched Fixes 1.26.0, Immersive Portals 6.0.7, Unium 2.1, Tendon 0.3.1 and Cantrip 0.6.0, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.31.0, Dwindle 0.2.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.28.0, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.18.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.8.0, Nock 0.6.0, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.33.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-### II. The morning's install (Faetouched Fixes 1.26.0, and our display by the crosshair)
+### II. The morning's install (Faetouched Fixes 1.26.0, Snag, and our display by the crosshair)
 
 Any world.
 
 1. Break a block or two with Haft and Helm's pickaxe or work a vein: our mods' own display shows by the crosshair again. It was switched off (`hide_hud`), and you chose to show it.
 2. Put a lead on a Biomes O' Plenty boat, tie it to a fence, leave the world and come back: the boat is still tied.
+3. Play for 20 to 30 minutes, over new land and over land you know. Then type `/snag` and open the link it gives: the page says what stuttered and which mod it was. Say where it is wrong, or where you could not tell what it means.
 
 Known, no need to try: the game now guards Create's items while it starts, and Create's drawing helpers run at the higher priority from every start.
+
+### JJ. Gases on their new engine (Effluvia)
+
+Any world, creative, open ground. Run `/effluvia put faetouched:steam 24`: steam appears three blocks above you.
+
+1. The cloud drifts and spreads as it did before the switch.
+2. Fly into it: your view takes the gas's colour, stronger deeper in.
+3. Place a gas collector and a gas vent, and right-click both: their screens open, and the collector fills beside a cloud.
+
+Known, no need to report: gas that stood in collectors from before the switch is gone, and in steam with shaders the picture changes slightly at the cloud's edge.
+
+### KK. Felling a tree by hand (Pollard)
+
+Beside any tree with a trunk of about a block. Run `/function faetouched:try/felling`.
+
+1. Trees stand leaning a little, each its own way, and the outline and the crosshair follow the wood you see. Hang the plumb line on a trunk with a right-click: it shows which way and how hard.
+2. Sneak and right-click the trunk with the axe on the side it leans to. Cut the notch along the two lines, then hold on the far side and let go when the trunk creaks: it falls towards the notch.
+3. Fell one against its lean: it asks for wedges first, and then falls your way too.
+4. Sneak and right-click the log with the axe: hold on limbs to take them off, then hold on the stem to cut it in two.
+5. With a wedge in your other hand, hold on a trimmed length: it splits into staves.
+
+Known: no recipes yet, and all looks and sounds are placeholders.
+
+### LL. Bows and arrows (Nock)
+
+Open ground, survival. Each command sets its place two blocks ahead of you.
+
+1. `/nock setup`: bend the bow on the stick and shave the stiff parts until both arms bend alike.
+2. `/nock setup arrows`: put arrows together at the fletching table and shoot some.
+3. `/nock setup unstrung`: shoot the longbow in your pack once. Its string gives way and the bow stays; string it again on the stick.
+
+### MM. One staff, from a log to a cast (Cantrip)
+
+Run `/function faetouched:try/staff` and place what it gives you.
+
+1. Place a stripped log with two free blocks above it and use the carving tool on it. Take chips with the left button until the staff is free (sneak and turn the wheel for larger chips).
+2. Use the staff on the tracing table, then follow the line with the right button held: the glyph is on the staff.
+3. Follow the line on the study: you learn a spell.
+4. At the workstation, cut the raw gem, set it and attune the staff. Then cast.
+
+Known: shapes, recipes and the spell are placeholders. Every chip now needs the carving tool in hand.
+
+### NN. A garden, from staking to harvest (Trellis)
+
+On flat, open grass. Run `/function faetouched:try/garden`.
+
+1. Right-click two opposite corners with the gardening tool, about 10 blocks apart: four pots and a tool hang in the air before you.
+2. Click each pot with another seed in hand, then hold on the tool for a second: the garden begins.
+3. Click an empty tilled tile: the ring of seeds opens in the world, in front of everything, and stays steady as you move. Two quick clicks plant the last kind again.
+4. Hold the button for a moment instead: the ring of what mana buys opens.
+
+### OO. Stations (Hand and Hearth)
+
+Creative, open ground. Each command sets its station in front of you: turn a quarter before the next.
+
+1. `/handandhearth trial`: lay hides on the empty rack. Each click makes it a step higher, and an empty hand takes the top one off.
+2. `/handandhearth trial surface`: the words at each place on the table fit what lies there, and a ghost shows what in your hand would fit. The small arrow on the rack moves the bricks to the table.
+3. `/handandhearth trial vessel`: the pot's lid lifts and shuts with a click.
+4. `/handandhearth trial site`: hold on the wheel's crank. The wool is spun, and the wheel stops soon after you let go.
+
+If something looks wrong, run `/handandhearth look` while looking at it and send its lines.
+
+### PP. A stone vein worked by ear
+
+Run `/vein ear tin`: a tin vein grows above your head. Tap it with the left button and listen for the one hidden flaw, then strike there with a right-click.
+
+**Choose:** should every stone tin vein work like this from now on? A. Yes. B. Not yet, and say what is missing.
+
+### QQ. The Leshy hunts with its hounds (Instinct)
+
+On open ground with a few trees or hills, in survival. Run `/leshy spawn`.
+
+1. As it begins to hunt it stands up and howls, and a little over a second later three hounds come: from behind something near, running in from farther off, or, where nothing hides them, up out of the ground.
+2. Get away over ledges and gaps: it climbs and leaps after you by itself.
+3. When it grabs you, your view is turned to it. Then it throws you.
+4. Get out of its reach until the hunt is over (about ten seconds without seeing you): the hounds run off.
+
+Known: every look, sound and number is a placeholder. A hound's muzzle is dark for a moment as it comes out of the ground.
+
+### RR. Tools and armour put together from pieces (Haft and Helm)
+
+Run `/haftandhelm kit pieces`, `/haftandhelm kit armour` and `/haftandhelm kit cloth`, and place the mending bench.
+
+1. Lay a pickaxe head, a handle and a wedge on the bench, in any order: they become a pickaxe. Flint takes it apart again.
+2. Lay the doublet's cloth, a lining and string on it: they become a doublet. A plate or mail goes over it.
+3. Take the lining out with a stick, and put a dyed one in: the doublet says in its tooltip what it gives now.
+4. Wear a doublet through a few fights or falls: its parts wear one by one, and what is worn can be mended on the bench.
+
+Known: no recipes yet, all looks are placeholders, and garments for legs and feet are not made yet.
+
+### SS. The spell effects editor (Gobo)
+
+Run `/gobo new mypack:sparks`.
+
+1. The editor opens with a spell of six moments. Put an effect under one of them, and give it the colour "Gem or wood".
+2. The panel "Spell" under the list says whether the game can play it, and plays one moment alone.
+3. Save, close, and open it again with `/gobo open mypack:sparks`: it is as you left it.
+
+Known: what isn't saved is lost if you close the game, or die, with the editor minimised.
+
+### TT. What the Leshy thinks (Instinct's debug view)
+
+On open ground, in creative. Run `/leshy spawn`.
+
+1. Look at it and press F7: its state and the reason for it stand over its head, and a panel at the left edge shows what it is waiting for, green where a part holds and red where not.
+2. Run `/instinct show senses`: rings on the ground show how far it senses you, and a green line the edge of its area.
+3. Go into survival and let it hunt you: the blue line is the way it follows, a pink arc a leap or a climb.
+4. Run `/instinct show pack` once its hounds are there: each one's part, its place, and whose turn it is.
+5. When it has done something odd, press F8: the view stops. Left and Right go tick by tick, Up and Down from one change of state to the next, and a white outline shows where it stood then. F8 again goes on.
+6. Press F7 on it again, or run `/instinct show off`: all of it is gone.
+
+Known: `~` before a value means that the Leshy hasn't looked lately, and `?` after it that it hasn't looked since you watch. All commands: `suite/instinct/docs/debug-view.md`.
+
+### UU. The Leshy keeps to its land (Instinct)
+
+On open ground, in survival. Run `/leshy spawn`. With `/instinct show senses` (pass TT) a green line marks the edge of its land.
+
+1. Let it hunt you and run more than 48 blocks from where it stood: it stops at the edge and never crosses it, though it sees you.
+2. Build a roof high over a place in its land and stand under it: it still hunts you.
+3. Go into a cave more than 15 blocks under open ground in its land: it leaves you be.
+4. Out of its land run `/leshy come`, and once it is there `/leshy stay`: it comes, stands a while, then strolls home by itself.
+
+Known: one that stood in your world before this version measures its land the first time it loads again.
+
+### VV. The Leshy finds its own way (Instinct)
+
+In creative, beside a house or a steep hill with open ground about it. Run `/leshy spawn`, then `/leshy alone`. Press F7 while you look at it to see its way as a blue line.
+
+1. Walk about 30 blocks off, so that the house or hill lies between you, and run `/leshy come`: it jogs and sprints round the corner in one line. It doesn't slow to a walk at the bend, run into the wall or look to and fro.
+2. Stand on a ledge three blocks high and run `/leshy come` again: it climbs up with its hands.
+3. Run `/leshy course`, which puts you in survival, 30 blocks up: it leaps the gap to you. Go up the steps behind you: it leaps up the ledge after you. `/leshy course off` takes it away.
+
+### WW. The hounds find their own way (Instinct)
+
+In survival, on the bank of a pond or river at least three blocks deep. Run `/summon faetouched:hound`: it hunts you at once. Press F7 while you look at it to see its way as a blue line.
+
+1. Swim out to where it is deep: it runs in after you, sinks, and comes along the bottom. Stay there for half a minute: it doesn't drown.
+2. Get out and run round the corner of a house, a rock or a steep hill: it follows you round in one line. It doesn't run into the wall or stop at the bend.
+3. Shut yourself in a room of 3 by 3 blocks with one, or stand at the bottom of a small pond with it: after some 8 seconds it stops before you, opens its jaws and bites from where it stands, then again every few seconds. Step aside as its jaws open: it misses.
+
+`/leshy remove` takes it away. Known: hounds don't swim up to you, they stay on the bottom. They sink slowly: about ten seconds for five blocks. Where every bank is higher than the water, they can't get out again.
+
+### XX. Less than a pixel tall (Dwindle)
+
+In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:draught 4` and drink one: you are 1/32 of yourself, and the chat says how to grow back.
+
+1. Stand beside a block: you are as tall as nine tenths of one of its pixels. `/dwindle size @s 0.0625` and `/dwindle size @s 0.03125` switch between the old size and this one; pace and reach are the same at both.
+2. With shaders on, look along a wall you touch, and at far hills: you see through no wall, and the hills look as they do when you are big.
+3. Hold the left button on a block, place the stone, draw the bow: each time you read that you are too small, and hear a dull knock.
+4. Stand in tall grass and point at a chest behind it: it opens.
+5. Have a creature chase you, a Leshy too (`/leshy spawn`), and drink as it comes: it loses you, and doesn't grab you. Strike it: it doesn't care, and is unhurt.
+6. Press **Home** anywhere, also in a covered hole: you are big, in no block.
+
+Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. You make no footsteps yet, and tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn. The chat then still says "where there last was some".
+
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
@@ -29,16 +185,8 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 Each arrives as one pass.
 
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
-- **Bows by the bend:** carving a stave to its last cut takes about 180 strokes. Does that feel good or long? (Nock)
-- **The garden's ring in front of the world:** does it stay whole and steady while you walk, and in third person? (Heddle 0.27, Helve)
-- **A stone vein worked by ear, in the live game:** you play it first, then it replaces today's. (Stint 0.18.0)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
-- **Mending with gold, once more:** the seam lies on the haft without flickering. (Haft and Helm)
-- **Playing a garden, with its display:** waits for the in-world menus that begin one. (Trellis, Helve)
-- **The Leshy's gore with a stun:** after the hunt. (Cantrip 0.6.0)
-- **Vein mining by ear, on tin.** (Issue 51)
 - **Placing a workpiece and taking it back in survival.** (Stint 0.14.0)
-- **The Leshy's ledge climb:** its clips are made and wait for Instinct, which gives it the way up. (B-224)
 - **The chiselled vein's last checks** change nothing you see. (B-206)
 
 ## Only if you switch far land on

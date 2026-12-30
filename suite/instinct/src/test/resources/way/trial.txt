@@ -1,0 +1,40 @@
+open rolling hills|1|722306|10|49|82|65|true|224.521|true|224.521|true|224.521
+open rolling hills|2|908743|10|16|82|48|true|243.446|true|243.446|true|243.446
+open rolling hills|3|860353|10|53|82|31|true|231.618|true|231.618|true|231.618
+open rolling hills|4|240448|10|20|82|14|true|212.694|true|212.694|true|212.694
+open rolling hills|5|354162|10|57|82|67|true|217.425|true|217.425|true|217.425
+open rolling hills|6|866724|10|24|82|50|true|236.349|true|236.349|true|236.349
+open rolling hills|7|307482|10|61|82|33|true|238.715|true|238.715|true|238.715
+open rolling hills|8|914523|10|28|82|16|true|219.790|true|219.790|true|219.790
+steep hills|1|720888|10|49|82|65|true|224.521|true|224.521|true|224.521
+steep hills|2|357682|10|16|82|48|true|243.446|true|243.446|true|243.446
+steep hills|3|533765|10|53|82|31|true|231.618|true|231.618|true|231.618
+steep hills|4|374900|10|20|82|14|true|212.694|true|212.694|true|212.694
+steep hills|5|30123|10|57|82|67|true|223.829|true|223.829|true|223.829
+steep hills|6|691202|10|24|82|50|true|241.368|true|241.368|true|241.368
+steep hills|7|673561|10|61|82|33|true|252.790|true|252.790|true|252.790
+steep hills|8|936644|10|28|82|16|true|219.790|true|219.790|true|219.790
+wooded hills|1|899518|10|49|82|65|true|224.521|true|224.521|true|224.521
+wooded hills|2|446508|10|16|82|48|true|243.446|true|243.446|true|243.446
+wooded hills|3|299960|10|53|82|31|true|231.618|true|231.618|true|231.618
+wooded hills|4|982743|10|20|82|14|true|212.694|true|212.694|true|212.694
+wooded hills|5|294187|10|57|82|67|true|217.425|true|217.425|true|217.425
+wooded hills|6|324852|10|24|82|50|true|236.349|true|236.349|true|236.349
+wooded hills|7|545355|10|61|82|33|true|238.715|true|238.715|true|238.715
+wooded hills|8|655903|10|28|82|16|true|219.790|true|219.790|true|219.790
+terraces 3 high|1|694170|10|49|82|65|false|0|true|287.831|true|285.800
+terraces 3 high|2|434234|10|16|82|48|false|0|true|376.313|true|372.251
+terraces 3 high|3|64606|10|53|82|31|false|0|true|305.196|true|303.165
+terraces 3 high|4|784246|10|20|82|14|false|0|true|389.138|true|360.694
+terraces 3 high|5|225054|10|57|82|67|false|0|true|291.003|true|257.085
+terraces 3 high|6|902514|10|24|82|50|false|0|true|339.216|true|311.377
+terraces 3 high|7|692181|10|61|82|33|true|289.134|true|289.134|true|289.134
+terraces 3 high|8|894674|10|28|82|16|false|0|true|348.679|true|319.876
+a gorge 7 wide|1|626472|10|49|82|65|false|0|false|0|true|251.780
+a gorge 7 wide|2|494182|10|16|82|48|false|0|false|0|true|270.704
+a gorge 7 wide|3|57400|10|53|82|31|false|0|false|0|true|258.876
+a gorge 7 wide|4|449416|10|20|82|14|false|0|false|0|true|239.952
+a gorge 7 wide|5|214938|10|57|82|67|false|0|false|0|true|244.683
+a gorge 7 wide|6|242172|10|24|82|50|false|0|false|0|true|263.608
+a gorge 7 wide|7|654593|10|61|82|33|false|0|false|0|true|265.973
+a gorge 7 wide|8|464836|10|28|82|16|false|0|false|0|true|247.048

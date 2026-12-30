@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "description": "Authoritative test-pack tier assignments (light, test, full) for every enabled mod in Faetouched, consumed by tools/testpack-list.ps1.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-29",
   "counts": {
     "light": 35,
-    "test": 127,
-    "full": 119
+    "test": 135,
+    "full": 122
   },
   "mods": {
     "addonslib": {
@@ -462,15 +462,23 @@
     },
     "coroutil": {
       "title": "CoroUtil",
-      "tier": "test",
+      "tier": "full",
       "integrates": [],
-      "reason": "`test`: required by [Zombie Awareness](/mods/zombieawareness.md), which is in the test pack."
+      "reason": "`full`: only What Are They Up To needs it, which is only in the full pack."
     },
     "cosmeticarmoursmod": {
       "title": "CosmeticArmours",
       "tier": "test",
       "integrates": [],
       "reason": "`test`: adds 684 items, 1 block, no recipe types."
+    },
+    "cotter": {
+      "title": "Cotter",
+      "tier": "full",
+      "integrates": [
+        "create"
+      ],
+      "reason": "`full`: stands between Create and the suite (gas at open pipe ends, grades through machines); adds no blocks or items of its own."
     },
     "craftingtweaks": {
       "title": "Crafting Tweaks",
@@ -614,12 +622,6 @@
       "tier": "test",
       "integrates": [],
       "reason": "`test`: required by [Spice of Life Onion](/mods/solonion.md), which is in the test pack."
-    },
-    "creeperoverhaul": {
-      "title": "Creeper Overhaul",
-      "tier": "test",
-      "integrates": [],
-      "reason": "`test`: adds 17 items, 2 blocks, 16 entity types, no recipe types."
     },
     "cupboard": {
       "title": "Cupboard mod",
@@ -780,6 +782,12 @@
       ],
       "reason": "`test`: adds Dynamic Trees content."
     },
+    "dwindle": {
+      "title": "Dwindle",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: makes players tiny by a drink or a command, adds that one item, no blocks, fluids, entities or worldgen."
+    },
     "dynamictrees": {
       "title": "Dynamic Trees",
       "tier": "test",
@@ -844,6 +852,12 @@
         "ftbquests"
       ],
       "reason": "`full`: adds no blocks, items, fluids or entities."
+    },
+    "effluvia": {
+      "title": "Effluvia",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: the engine of the pack's gases, which the pack's own scripts need."
     },
     "effortlessbuilding": {
       "title": "Effortless Building",
@@ -1103,6 +1117,12 @@
       "integrates": [],
       "reason": "`test`: required by [Biomes O' Plenty](/mods/biomesoplenty.md), which is in the test pack."
     },
+    "gobo": {
+      "title": "Gobo",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: client-only spell editor, adds no blocks, items, fluids, entities or worldgen."
+    },
     "gravestone": {
       "title": "Gravestone Mod",
       "tier": "test",
@@ -1129,6 +1149,12 @@
       ],
       "reason": "`test`: tools of parts that wear and are mended by hand, from the pack's own data files."
     },
+    "handandhearth": {
+      "title": "Hand and Hearth",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: stations worked by hand, blocks of our own."
+    },
     "hangglider": {
       "title": "Hang Glider",
       "tier": "test",
@@ -1150,6 +1176,12 @@
         "kubejs"
       ],
       "reason": "`light`: suite foundation required by light-tier suite mods."
+    },
+    "helve": {
+      "title": "Helve",
+      "tier": "test",
+      "integrates": [],
+      "reason": "`test`: a library that Trellis and Hand and Hearth require."
     },
     "highlight": {
       "title": "Highlight",
@@ -1306,7 +1338,6 @@
       "title": "Just Enough Breeding",
       "tier": "full",
       "integrates": [
-        "creeperoverhaul",
         "emi",
         "jei",
         "supplementaries",
@@ -1326,14 +1357,6 @@
         "jei"
       ],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (a viewer)."
-    },
-    "keeper_wisps": {
-      "title": "Keeper Wisps",
-      "tier": "test",
-      "integrates": [
-        "curios"
-      ],
-      "reason": "`test`: adds 1 entity type."
     },
     "kiwi": {
       "title": "Kiwi Library",
@@ -1471,12 +1494,6 @@
         "yet_another_config_lib_v3"
       ],
       "reason": "`test`: adds 22 items, 22 blocks, no recipe types."
-    },
-    "longwings": {
-      "title": "Longwings",
-      "tier": "test",
-      "integrates": [],
-      "reason": "`test`: adds 25 items, 21 blocks, 2 entity types, no recipe types."
     },
     "mbd2": {
       "title": "Multiblocked2",
@@ -1665,6 +1682,14 @@
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: game-mechanics, social, utility)."
     },
+    "nock": {
+      "title": "Nock",
+      "tier": "test",
+      "integrates": [
+        "stint"
+      ],
+      "reason": "`test`: bows and arrows made by hand, items and a block of our own."
+    },
     "ohthetreesyoullgrow": {
       "title": "Oh The Trees You'll Grow",
       "tier": "test",
@@ -1704,11 +1729,11 @@
     },
     "photon": {
       "title": "Photon",
-      "tier": "full",
+      "tier": "test",
       "integrates": [
         "iris"
       ],
-      "reason": "`full`: an optional effects library; no enabled mod requires it."
+      "reason": "`test`: the suite's Cantrip, which is in the test pack, requires it from 0.17.0."
     },
     "placebo": {
       "title": "Placebo",
@@ -1727,6 +1752,15 @@
       "tier": "full",
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: library)."
+    },
+    "pollard": {
+      "title": "Pollard",
+      "tier": "test",
+      "integrates": [
+        "stint",
+        "dynamictrees"
+      ],
+      "reason": "`test`: felling Dynamic Trees by hand; hooks into how trees are drawn."
     },
     "polymorph": {
       "title": "Polymorph",
@@ -1813,7 +1847,7 @@
       "title": "Resourceful Config",
       "tier": "test",
       "integrates": [],
-      "reason": "`test`: required by [Creeper Overhaul](/mods/creeperoverhaul.md), which is in the test pack."
+      "reason": "`test`: required by [AgriCraft](/mods/agricraft.md) and [Icarus](/mods/icarus.md)."
     },
     "resourcefullib": {
       "title": "Resourceful Lib",
@@ -1871,6 +1905,12 @@
       "tier": "full",
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (Modrinth categories: decoration)."
+    },
+    "snag": {
+      "title": "Snag",
+      "tier": "full",
+      "integrates": [],
+      "reason": "`full`: client-only hitch recorder, adds no blocks, items, fluids, entities or worldgen."
     },
     "sodium": {
       "title": "Sodium",
@@ -2239,12 +2279,6 @@
       "tier": "full",
       "integrates": [],
       "reason": "`full`: adds no blocks, items, fluids or entities."
-    },
-    "zombieawareness": {
-      "title": "Zombie Awareness",
-      "tier": "test",
-      "integrates": [],
-      "reason": "`test`: adds 1 entity type (the invisible scent marker), no blocks, items or recipe types."
     }
   }
 }

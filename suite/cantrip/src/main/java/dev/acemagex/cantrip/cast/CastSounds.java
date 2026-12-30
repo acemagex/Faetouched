@@ -25,7 +25,7 @@ public record CastSounds(SoundEvent sound, float volume, float pitch) {
             case BOLT -> new CastSounds(SoundEvents.BLAZE_SHOOT, 0.5F, 1.4F);
             case LINE -> new CastSounds(SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5F, 1.6F);
             case BURST -> new CastSounds(SoundEvents.AMETHYST_CLUSTER_BREAK, 1F, 0.8F);
-            case ZONE -> new CastSounds(SoundEvents.BREWING_STAND_BREW, 1F, 0.8F);
+            case ZONE, POOL -> new CastSounds(SoundEvents.BREWING_STAND_BREW, 1F, 0.8F);
             case SUMMON -> new CastSounds(SoundEvents.EVOKER_CAST_SPELL, 0.7F, 1.2F);
             case BLINK -> new CastSounds(SoundEvents.ENDERMAN_TELEPORT, 0.5F, 1.4F);
             case OTHER -> null;

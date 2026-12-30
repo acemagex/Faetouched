@@ -30,7 +30,7 @@ public record PackFiles(DefinitionReader.Loaded loaded, Map<String, Map<String, 
         assertTrue(Files.isDirectory(traces), "the recorded gas traces are missing: there is no folder " + traces
                 + ". They are in the repository at prototypes/gases/traces/data, and a copy of suite/ needs them beside it");
         final String folder = System.getProperty("effluvia.pack");
-        assertNotNull(folder, "the pack's gas files are missing: no folder in minecraft/kubejs/data holds an effluvia folder. A copy of suite/ needs minecraft/kubejs/data beside it");
+        assertNotNull(folder, "the pack's gas files are missing: no folder in prototypes/gases/traces/data/pack holds an effluvia folder. A copy of suite/ needs prototypes/gases/traces/data beside it");
         final JsonObject tables = json(traces.resolve("tables.json")).getAsJsonObject();
         final Path pack = Path.of(folder);
         final String prefix = pack.getParent().getFileName() + ":";

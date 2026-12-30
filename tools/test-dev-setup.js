@@ -173,4 +173,14 @@ test('looksInsidePrismInstances detects standard Prism Launcher folders', () => 
   assert.strictEqual(devSetup.looksInsidePrismInstances('/home/user/projects/Faetouched'), false);
 });
 
+test('a data folder named by PRISMLAUNCHER_DATA_DIR counts as Prism\'s, whatever it is called', () => {
+  const data = path.join(os.tmpdir(), 'my-launcher');
+  const env = { PRISMLAUNCHER_DATA_DIR: data };
+  assert.strictEqual(devSetup.looksInsidePrismInstances(path.join(data, 'instances', 'Faetouched'), env), true);
+  assert.strictEqual(devSetup.looksInsidePrismInstances(path.join(data, 'instances', 'Faetouched'), {}), false);
+  assert.strictEqual(devSetup.looksInsidePrismInstances(path.join(data, 'elsewhere', 'Faetouched'), env), false);
+  assert.strictEqual(devSetup.prismInstancesHint(process.platform, env), path.join(data, 'instances') + path.sep);
+  assert.match(devSetup.prismInstancesHint('win32', {}), /^%APPDATA%.PrismLauncher.instances.$/);
+});
+
 console.log(`${passed} tests passed`);

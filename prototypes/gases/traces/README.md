@@ -1,6 +1,6 @@
 # Gas engine traces (EFF-T)
 
-What the live gas engine (the two KubeJS scripts) does, tick by tick, under fixed seeds. The planned Java engine
+What the pack's first gas engine (the two KubeJS scripts in `../engine/`) does, tick by tick, under fixed seeds. The planned Java engine
 ([Effluvia](../../../knowledge/gameplay/suite-roadmap/effluvia.md)) is judged against these: same start, same seed, same cells
 after every tick.
 
@@ -15,7 +15,8 @@ node prototypes/gases/traces/control.js           # breaks the engine 88 ways an
 - `data/tables.json` is the script's own gas, reaction and bleach tables. `data/index.json` has the scripts' hashes and, per rule,
   how many traces it fires in.
 
-**The live scripts stay as they are.** If either must change, run `--check`, read every difference, then `--write`.
+**The scripts are those in `../engine/`,** which the game no longer loads. They stay as they are. `data/pack/` is the pack's data files as they
+were when Effluvia took over; its tests read them with these traces.
 
 ## Format
 

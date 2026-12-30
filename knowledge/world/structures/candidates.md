@@ -19,6 +19,8 @@ relates_to:
 
 ## Pack-Specific Story & System Places
 
+The author's own places of 2026-12-14 ([notes](../../../reference/research/2026-12-14-author-cast-and-places.md)) come first where they differ from this list.
+
 Places called for directly by Faetouched's vision, plotline, materials, and gases (dressed in [Folklore](../folklore/index.md) motifs):
 
 - **Arrival site:** Half-swallowed survey camp near spawn (tent, tripod, field notes) introducing the Veil and Stage 1.
@@ -73,6 +75,8 @@ Places called for directly by Faetouched's vision, plotline, materials, and gase
 | 10 | Lone thorns & fairy paths | feature/mechanic | S | Cheap environmental rule (Rule 10) giving Faerie teeth |
 | 11 | Goblin Market | event structure | L | Face of the living economy (Easy NPC) |
 | 12 | Finfolkaheem | structure | L | Replaces ocean monument |
+
+*Cost:* **S** a feature or one piece, **M** a jigsaw of a few pieces, **L** a large jigsaw, characters, or a structure that changes.
 
 *Performance note:* Static structures cost generation time only. Keep dynamic/shifting structures (rotating Create castles, moon-phase doors, vanishing mirages — see [Folklore Places Sec. 13](../folklore/places-courts-and-haunts.md)) few to avoid tick overhead.
 

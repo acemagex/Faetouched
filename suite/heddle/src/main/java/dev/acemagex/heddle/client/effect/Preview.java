@@ -4,11 +4,13 @@ import dev.acemagex.heddle.client.effect.MomentRun.Place;
 import dev.acemagex.heddle.effect.EffectMoment;
 import dev.acemagex.heddle.effect.LayeredEffect;
 import dev.acemagex.heddle.effect.Showing;
+import dev.acemagex.heddle.effect.SpellFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -33,6 +35,8 @@ public final class Preview {
     /** From the eye to just over the ground, where a zone lies. */
     private static final double DOWN = 1.55;
     private static final int LINE_EVERY = 10;
+    /** How long a spell file's moment is watched that says no length, in ticks. */
+    private static final int REST = 40;
 
     private final LayeredEffects effects;
     private final PhotonAt photon;
@@ -98,19 +102,24 @@ public final class Preview {
 
     private void plan() {
         showing = NOTHING;
-        final LayeredEffect file = file();
-        if (file == null) return;
-        showing = effects.files().containsKey(id) ? Showing.of(file) : EffectMoment.split(id).map(p -> Showing.of(file, p.moment())).orElse(NOTHING);
+        if (id == null) return;
+        final ResourceLocation name = name();
+        final Optional<EffectMoment> only = name.equals(id) ? Optional.empty() : EffectMoment.split(id).map(EffectMoment.Part::moment);
+        if (effects.spells().has(name)) {
+            // one that can't be played shows the mark at every moment
+            final Set<EffectMoment> has = effects.moments(effects.spells().why(name).isPresent() ? LayeredEffects.MARK : name);
+            final SpellFile file = effects.spells().files().get(name);
+            final int rest = file == null ? REST : file.parts().values().stream().mapToInt(p -> p.length() > 0 ? p.length() : REST).max().orElse(REST);
+            showing = only.map(m -> Showing.of(m, rest)).orElseGet(() -> Showing.of(has, rest));
+            return;
+        }
+        final LayeredEffect file = effects.files().get(name);
+        if (file != null) showing = only.map(m -> Showing.of(file, m)).orElseGet(() -> Showing.of(file));
     }
 
-    private @Nullable LayeredEffect file() {
-        if (id == null) return null;
-        final LayeredEffect whole = effects.files().get(id);
-        return whole != null ? whole : EffectMoment.split(id).map(p -> effects.files().get(p.file())).orElse(null);
-    }
-
+    /** The file shown: the ID itself, or its moment's. */
     private ResourceLocation name() {
-        return effects.files().containsKey(id) ? id : EffectMoment.split(id).map(EffectMoment.Part::file).orElse(id);
+        return effects.files().containsKey(id) || effects.spells().has(id) ? id : EffectMoment.split(id).map(EffectMoment.Part::file).orElse(id);
     }
 
     /** Each client tick. */
@@ -156,7 +165,7 @@ public final class Preview {
     }
 
     private void begin(final ResourceLocation effect, final int lasts, final Supplier<Optional<Place>> where) {
-        runs.removeIf(r -> r.over() && r.clouds.isEmpty());
+        runs.removeIf(r -> r.over() && r.clouds.isEmpty() && r.faded);
         final Vec3 at = where.get().map(Place::at).orElse(from);
         effects.begin(effect, lasts, 1, gem, wood, where, photon.apply(at, 1F)).ifPresent(runs::add);
     }
@@ -182,9 +191,14 @@ public final class Preview {
             say("Not read: " + refused);
             return;
         }
-        final LayeredEffect file = file();
-        if (file == null) {
-            say("There is no layered effect " + id);
+        final ResourceLocation name = name();
+        if (effects.spells().has(name)) {
+            say(effects.spells().why(name).map(why -> "The plain mark, since " + name + " can't be played: " + why)
+                    .orElseGet(() -> String.format(Locale.ROOT, "%s: %d sprites, %d at most", id, sprites(), meter.most)));
+            return;
+        }
+        if (!effects.files().containsKey(name)) {
+            say("There is no effect " + id);
             return;
         }
         final double draw = frames == 0 ? 0 : meter.drawNanos / 1.0E6 / frames;

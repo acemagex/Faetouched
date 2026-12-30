@@ -38,7 +38,7 @@ The pack has **112 enchantments**: 42 from the game and 70 from nine mods.
 | **Any of it, in survival** | Knacks are the replacement, and a player can't get one: only a test item gives them | A way to earn knacks, not designed yet |
 | **Silk Touch** | 554 blocks drop themselves only to it, and 279 of those drop nothing otherwise, among them plain and stained glass, packed and blue ice, coral plants and the game's sculk blocks | Knack has no way to change what a block drops |
 | **Mending, Unbreaking** | Tools wear out for good, or are repaired on an anvil | Haft and Helm: wear and mending are built, with three test tools |
-| **Armour and weapon bonuses** | Armour, swords and bows only get weaker | Haft and Helm; typed weapon damage |
+| **Armour and weapon bonuses** | Armour, swords and bows only get weaker | Haft and Helm: linings and dyes are built, [with placeholders](../technical/suite-bridges/suite-haftandhelm.md#what-stands-in-for-armours-enchantments) on one test doublet; typed weapon damage |
 | **Trident and mace abilities** | A trident no longer returns or carries its thrower | Nothing is planned |
 
 **So the switch waits for three things (the author, 2026-12-23):** a way for survival players to get knacks, a knack for Silk Touch, and replacements for the armour and weapon bonuses. Mending tools comes with the last.

@@ -2,7 +2,7 @@
 //
 //   node prototypes/unium-bench/compare.js <dir or .json> [...] [--json <out.json>] [--base <setup>]
 //
-// --base: the setup the others' speed is compared against (default off; b111-off, then unium-order-off, when there is no off run).
+// --base: the setup the others' speed is compared against (default off; without an off run the first of b111-off, unium-order-off, lean-off and fastnoise-biome-on).
 // Each argument is a results file or a folder searched for them (any *.json with a "pregen" block). A run's setup is
 // the folder name's prefix (off-1 -> off) when it is one of run.js's, else it is read from the file: Unium loaded or
 // not, and its chunkyInFlight. Timing is compared only between runs of the same slot and radius (the same land);
@@ -30,7 +30,7 @@ function setupOf(file, r) {
   const parts = file.replace(/\\/g, '/').split('/');
   for (const p of parts.reverse()) {
     // b111 setup names may hold hyphens (b111-order-memo-1 -> b111-order-memo): the round is the last number.
-    const m = p.match(/^(off|on|on-stats|on-stats-nomemo|nochunky|sr-[a-z0-9]+|(?:b111|b231|unium)-[a-z0-9-]+?)-\d+$/);
+    const m = p.match(/^(off|on|on-stats|on-stats-nomemo|nochunky|sr-[a-z0-9]+|(?:b111|b231|unium|lean|fastnoise)-[a-z0-9-]+?)-\d+$/);
     if (m) return m[1];
   }
   const u = r.mods && r.mods.unium;
@@ -111,7 +111,7 @@ function main() {
   // The setup the others are compared against: --base, else the first of these that ran (B-111's batches have no plain off).
   const has = (s) => rows.some((x) => x.setup === s);
   if (baseArg && !has(baseArg)) { console.error(`--base ${baseArg}: no run of that setup`); process.exit(2); }
-  const baseSetup = baseArg || ['off', 'b111-off', 'unium-order-off'].find(has) || 'off';
+  const baseSetup = baseArg || ['off', 'b111-off', 'unium-order-off', 'lean-off', 'fastnoise-biome-on'].find(has) || 'off';
 
   console.log('\n# Runs\n');
   const wide = Math.max(9, ...rows.map((x) => x.setup.length + 3)); // room for the * and ! marks

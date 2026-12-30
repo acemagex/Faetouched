@@ -30,6 +30,11 @@ public final class Main {
               replay <log>                          a log's facts again: does the same come out?
               ask <log> <state> <tick>              why it did or did not go to that state at that tick
               shelf                                 every kind of fact, task and aspect there is
+              way [lands] [folder] [--precision <p>]  the long trial of way-finding: figures over so many made-up lands of
+                                                    each kind (100), and over the pack's own land in that folder;
+                                                    with that precision, 0 to 1, in place of each body's own
+              chase [lands]                         what it costs to hunt somebody who runs, for one and for forty, and
+                                                    how far behind they are, over so many lands of each kind (10)
             A *.declares.json beside the tree is read with it; --declares names another.""";
 
     private Main() {
@@ -45,9 +50,11 @@ public final class Main {
         final List<String> args = new ArrayList<>();
         final List<Path> declares = new ArrayList<>();
         Path logTo = null;
+        double precision = Double.NaN;
         for (int i = 0; i < argv.length; i++) {
             if (argv[i].equals("--declares") && i + 1 < argv.length) declares.add(Path.of(argv[++i]));
             else if (argv[i].equals("--log") && i + 1 < argv.length) logTo = Path.of(argv[++i]);
+            else if (argv[i].equals("--precision") && i + 1 < argv.length) precision = Double.parseDouble(argv[++i]);
             else args.add(argv[i]);
         }
         if (args.isEmpty()) {
@@ -58,7 +65,7 @@ public final class Main {
         final int wants = switch (cmd) {
             case "check", "picture", "play", "stories", "wild", "replay" -> 1;
             case "ask" -> 3;
-            case "shelf" -> 0;
+            case "shelf", "way", "chase" -> 0;
             default -> -1;
         };
         if (wants < 0) {
@@ -147,6 +154,15 @@ public final class Main {
                 case "ask":
                     out.println(Stories.why(Path.of(args.get(1)), args.get(2), Integer.parseInt(args.get(3)), declares));
                     return 0;
+                case "chase":
+                    Chase.run(args.size() > 1 ? Integer.parseInt(args.get(1)) : 10, out);
+                    return 0;
+                case "way":
+                    try {
+                        return WayTrial.run(args.size() > 1 ? Integer.parseInt(args.get(1)) : 100, args.size() > 2 ? Path.of(args.get(2)) : null, precision, out);
+                    } catch (final IOException ex) {
+                        throw new UncheckedIOException(ex);
+                    }
                 default: // shelf
                     out.print(Load.vocabulary(null, declares, new ArrayList<>()).print());
                     return 0;

@@ -39,13 +39,31 @@
       "properties": {
         "mining_speed": { "type": "number", "minimum": 0, "maximum": 10, "default": 1, "description": "How fast the tool mines, against a sound one's 1; never slower than an empty hand. The parts' numbers multiply." },
         "damage": { "type": "number", "minimum": 0, "maximum": 10, "default": 1, "description": "How hard it hits, against a sound one's 1. The parts' numbers multiply." },
-        "works": { "type": "boolean", "default": true, "description": "false: the tool digs and hits as an empty hand, has no abilities, and nothing wears it." },
-        "rattle": { "$ref": "#/$defs/id", "description": "A sound at each block, hit and use." },
+        "protection": { "type": "number", "minimum": 0, "maximum": 10, "default": 1, "description": "How well a garment protects: its armour and its toughness, and what its pieces do against some kinds of damage, against a sound one's 1. The parts' numbers multiply." },
+        "attributes": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "What it adds, while it is in this state, to the attributes of whoever holds the tool or wears the garment, by the attribute's ID.",
+          "propertyNames": { "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+          "additionalProperties": { "type": "number", "minimum": -1024, "maximum": 1024 }
+        },
+        "gap": {
+          "type": "object",
+          "required": ["chance"],
+          "additionalProperties": false,
+          "description": "A blow on a garment may find a way through it, and then this garment's armour does nothing against it. The wearer's other garments still do.",
+          "properties": {
+            "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "The chance at each blow." },
+            "sound": { "$ref": "#/$defs/id", "description": "A sound as one does." }
+          }
+        },
+        "works": { "type": "boolean", "default": true, "description": "false: the tool digs and hits as an empty hand, has no abilities, and nothing wears it; a garment gives no armour, and what it is made of stops nothing." },
+        "rattle": { "$ref": "#/$defs/id", "description": "A sound at each block, hit and use, and at each blow on a garment." },
         "slips": {
           "type": "object",
           "required": ["chance", "to"],
           "additionalProperties": false,
-          "description": "At each block, hit and use it may go to a later state at once.",
+          "description": "At each block, hit and use, and at each blow on a garment, it may go to a later state at once.",
           "properties": {
             "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "The chance at each use." },
             "to": { "$ref": "#/$defs/state", "description": "The later state (checked at load)." }
@@ -57,7 +75,8 @@
           "additionalProperties": false,
           "description": "As the state begins, the part is seen to fly off. Its owner has it back on by walking into it. Nothing is lost if they never do: a mend puts it back too.",
           "properties": {
-            "shows": { "$ref": "#/$defs/id", "description": "The item that is seen to fly." },
+            "piece": { "$ref": "#/$defs/state", "description": "Where the tool was put together from pieces, the piece at this place is what is seen to fly." },
+            "shows": { "$ref": "#/$defs/id", "description": "The item that is seen to fly from any other tool." },
             "back_to": { "$ref": "#/$defs/state", "description": "The earlier state it is in once it is back on (checked at load)." }
           }
         },

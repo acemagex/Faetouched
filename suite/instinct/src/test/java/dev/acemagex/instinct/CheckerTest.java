@@ -168,6 +168,31 @@ class CheckerTest {
     }
 
     @Test
+    void aClipCarriesItsBodyByANumber() {
+        final String body = Creatures.text("leshy.body.json").replace("\"gore\": { \"ticks\": 24,", "\"gore\": { \"ticks\": 24, \"carries\": \"far\",");
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): clips.gore.carries must be a number of blocks a tick, 0 or more"), r.errors().toString());
+    }
+
+    @Test
+    void aBlowThatCouldNeverFallIsRefused() {
+        final String text = Creatures.text("leshy.tree.json");
+        final String back = text.replace("\"at\": \"hook\", \"until\": \"hook_end\"", "\"at\": \"hook_end\", \"until\": \"hook\"");
+        final Checker.Result r = Checker.check("leshy.tree.json", back, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? Creatures.text(n) : null);
+        assertTrue(r.errors().stream().anyMatch(e -> e.contains("comes before \"hook_end\", so it would never act")), r.errors().toString());
+        final String body = Creatures.text("leshy.body.json").replace("\"hook\": 9, \"hook_end\": 13", "\"hook\": 0, \"hook_end\": 0");
+        final Checker.Result s = Checker.check("leshy.tree.json", text, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(s.errors().stream().anyMatch(e -> e.contains("its last mark is where the clip begins")), s.errors().toString());
+    }
+
+    @Test
+    void everyRuleInAListIsLookedAt() {
+        final String text = Creatures.text("leshy.tree.json").replace("{ \"type\": \"cantrip:stun\", \"ticks\": 30 }", "[{ \"type\": \"nobody:has_this\" }]");
+        final Checker.Result r = Checker.check("leshy.tree.json", text, Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? Creatures.text(n) : null);
+        assertTrue(r.warnings().stream().anyMatch(w -> w.contains(".then[1]") && w.contains("nobody:has_this")), r.warnings().toString());
+    }
+
+    @Test
     void seenARuleWhoseNameNobodyHereKnows() {
         final Json.Obj t = Creatures.raw("wisp.tree.json");
         ((Json.Obj) t.get("facts")).put("light", o("{\"type\": \"rule\", \"quantity\": {\"type\": \"faetouched:light_level\"}, \"range\": [0, 15]}"));
@@ -213,6 +238,51 @@ class CheckerTest {
         final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"steep\": { \"rise\": 6, \"within\": 8 },");
         final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
         assertTrue(r.errors().contains("body (leshy.body.json): steep must have rise, within, level and ahead, each a number of blocks"), r.errors().toString());
+    }
+
+    @Test
+    void refusedAFrontThatIsTurnedRound() {
+        final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"front\": [0.6, 0.25],");
+        final Checker.Result r = Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+        assertTrue(r.errors().contains("body (leshy.body.json): front must be [from, to] in blocks aside of its middle, the second the larger"), r.errors().toString());
+    }
+
+    private static Checker.Result way(final String way) {
+        final String body = Creatures.text("leshy.body.json").replaceFirst("\\{", "{ \"way\": " + way + ",");
+        return Checker.check("leshy.tree.json", Creatures.text("leshy.tree.json"), Creatures.vocabulary(), n -> n.equals("leshy.body.json") ? body : null);
+    }
+
+    @Test
+    void aBodySaysHowItGoes() {
+        assertTrue(way("{}").good(), () -> way("{}").errors().toString());
+        final Checker.Result r = way("{ \"turn\": 7.5, \"wade\": 0, \"jump\": 0, \"dives\": 4 }");
+        assertTrue(r.good(), () -> r.errors().toString());
+        assertEquals(java.util.Map.of("turn", 7.5, "wade", 0.0, "jump", 0.0, "dives", 4.0), r.tree().body.way);
+        assertEquals(List.of("body (leshy.body.json): way.turn must be a number above 0"), way("{ \"turn\": 0 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.drop must be a number of blocks, 0 or more"), way("{ \"drop\": -1 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.dives must be a number of times, 0 or more"), way("{ \"dives\": -1 }").errors());
+        assertTrue(way("{ \"precision\": 0, \"search\": 100, \"eager\": 1 }").good());
+        assertEquals(List.of("body (leshy.body.json): way.precision must be a number from 0 to 1"), way("{ \"precision\": 1.5 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.search must be a number of places from 100 to 100000: about two thousand cost a millisecond"), way("{ \"search\": 20 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.width is not known. There are: turn, length, drop, jump, wade, dives, precision, search, eager, climb, leap"), way("{ \"width\": 2 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way must be an object: {} for a body as its box and its paces say"), way("true").errors());
+    }
+
+    @Test
+    void aBodySaysWhatMovesItHasOnItsWay() {
+        final Checker.Result r = way("{ \"leap\": { \"near\": 4, \"far\": 12, \"up\": 4, \"down\": 0 }, \"climb\": { \"up\": 3, \"ticks\": 48 } }");
+        assertTrue(r.good(), () -> r.errors().toString());
+        assertEquals(java.util.Map.of("leap", java.util.Map.of("near", 4.0, "far", 12.0, "up", 4.0, "down", 0.0), "climb", java.util.Map.of("up", 3.0, "ticks", 48.0)), r.tree().body.moves);
+        assertEquals(List.of("body (leshy.body.json): way.leap must be an object with \"far\", a number of blocks"), way("{ \"leap\": {} }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb must be an object with \"up\", a number of blocks"), way("{ \"climb\": 3 }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb.far is not known. There are: up, ticks, high, level, whole"), way("{ \"climb\": { \"up\": 3, \"far\": 2 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb.up must be a number above 0"), way("{ \"climb\": { \"up\": 0 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.leap.down must be a number 0 or above"), way("{ \"leap\": { \"far\": 8, \"down\": -1 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.leap.far must be at least a block more than way.leap.near, which is 1 where it is left out"), way("{ \"leap\": { \"far\": 4.5, \"near\": 4 } }").errors());
+        assertTrue(way("{ \"leap\": { \"far\": 12, \"near\": 4, \"level\": 2.9, \"carried\": 2.8 }, \"climb\": { \"up\": 3, \"high\": 5, \"level\": 3, \"whole\": 0 } }").good());
+        assertEquals(List.of("body (leshy.body.json): way.leap.carried must be no more than way.leap.near, which is 1 where it is left out: a leap goes through the air first"), way("{ \"leap\": { \"far\": 12, \"carried\": 2 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb.whole must be less than 0.5: no height is farther than that from a whole number of blocks"), way("{ \"climb\": { \"up\": 3, \"whole\": 0.5 } }").errors());
+        assertEquals(List.of("body (leshy.body.json): way.climb.high must be a number above 0"), way("{ \"climb\": { \"up\": 3, \"high\": 0 } }").errors());
     }
 
     @Test

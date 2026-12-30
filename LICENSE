@@ -23,5 +23,7 @@ SOFTWARE.
 ---
 Scope note: This MIT License applies to code, custom NeoForge mods (`suite/`,
 `fixes/`), scripts (`minecraft/kubejs/`, `tools/`, `visualizer/`), datapacks,
-and configuration files in this repository. Original art, 3D models,
+and configuration files in this repository, except the mod in `suite/gobo/`,
+which extends classes of Photon and is under the GNU General Public License,
+version 3 (`suite/gobo/LICENSE`). Original art, 3D models,
 animations, audio, and narrative/lore assets are governed by `LICENSE-ASSETS`.

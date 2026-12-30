@@ -3,6 +3,7 @@ package dev.acemagex.trellis.core.world;
 import dev.acemagex.trellis.core.rules.GardenAct;
 import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.PestState;
+import dev.acemagex.trellis.core.rules.Tile;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,15 @@ public interface Board {
 
     /** A holder's act. A refusal is told to the player. */
     void act(ServerPlayer player, GardenAct act);
+
+    /** Lets the player choose a seed for an empty tilled tile. False when they are shown nothing: their click then plants the first there is. */
+    default boolean offerSeeds(final ServerPlayer player, final Tile tile) {
+        return false;
+    }
+
+    /** Lets a holder choose what the garden's mana buys; {@code tile} is where they asked. */
+    default void offerPurchases(final ServerPlayer player, final Tile tile) {
+    }
 
     /** What a pest's entity tells the rules. Not heard while nobody holds the garden. */
     void report(UUID pest, PestState.Report report);

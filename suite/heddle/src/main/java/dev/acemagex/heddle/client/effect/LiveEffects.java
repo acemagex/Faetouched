@@ -2,7 +2,9 @@ package dev.acemagex.heddle.client.effect;
 
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.effect.LiveFolder;
+import dev.acemagex.heddle.effect.SpellFile;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -14,7 +16,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -31,10 +35,16 @@ public final class LiveEffects {
     private final Consumer<LiveFolder.Change> changed;
     private final Map<ResourceLocation, Optional<JsonElement>> effects = new HashMap<>();
     private final Map<ResourceLocation, Optional<JsonElement>> layers = new HashMap<>();
+    private final Map<ResourceLocation, Optional<DataResult<SpellFile>>> spells = new HashMap<>();
+    private final Function<CompoundTag, DataResult<SpellFile>> project;
     private @Nullable ScheduledExecutorService looking;
 
-    /** @param changed told on the client thread, once what changed is laid over */
-    public LiveEffects(final Consumer<LiveFolder.Change> changed) {
+    /**
+     * @param project reads a spell file's project, on the client thread
+     * @param changed told on the client thread, once what changed is laid over
+     */
+    public LiveEffects(final Function<CompoundTag, DataResult<SpellFile>> project, final Consumer<LiveFolder.Change> changed) {
+        this.project = project;
         this.changed = changed;
     }
 
@@ -44,10 +54,9 @@ public final class LiveEffects {
 
     public void start(final List<Path> roots) {
         if (looking != null) return;
-        if (!effects.isEmpty() || !layers.isEmpty()) {   // from the last time it was on: files may have gone since
-            effects.clear();
-            layers.clear();
-            changed.accept(new LiveFolder.Change(Map.of(), Map.of(), Map.of()));
+        if (!effects.isEmpty() || !layers.isEmpty() || !spells.isEmpty()) {   // from the last time it was on: files may have gone since
+            clear();
+            changed.accept(new LiveFolder.Change(Map.of(), Map.of(), Map.of(), Map.of()));
         }
         final List<LiveFolder> folders = new ArrayList<>();
         for (final Path r : roots) folders.add(new LiveFolder(r));
@@ -76,6 +85,7 @@ public final class LiveEffects {
                 if (looking != mine) return;
                 effects.putAll(c.effects());
                 layers.putAll(c.layers());
+                c.spells().forEach((id, p) -> spells.put(id, p.map(project)));
                 changed.accept(c);
             });
         } catch (final IOException | RuntimeException e) {
@@ -85,9 +95,13 @@ public final class LiveEffects {
 
     /** After a resource reload the packs have what was on disk. While the files are looked at, what was laid over stays: it is what is there. */
     public void reloaded() {
-        if (on()) return;
+        if (!on()) clear();
+    }
+
+    private void clear() {
         effects.clear();
         layers.clear();
+        spells.clear();
     }
 
     public Map<ResourceLocation, JsonElement> effectsOver(final Map<ResourceLocation, JsonElement> packs) {
@@ -98,10 +112,14 @@ public final class LiveEffects {
         return over(packs, layers);
     }
 
-    private static Map<ResourceLocation, JsonElement> over(final Map<ResourceLocation, JsonElement> packs, final Map<ResourceLocation, Optional<JsonElement>> live) {
-        final Map<ResourceLocation, JsonElement> out = new HashMap<>(packs);
-        live.forEach((id, json) -> {
-            if (json.isPresent()) out.put(id, json.get());
+    public Map<ResourceLocation, DataResult<SpellFile>> spellsOver(final Map<ResourceLocation, DataResult<SpellFile>> packs) {
+        return over(packs, spells);
+    }
+
+    private static <T> Map<ResourceLocation, T> over(final Map<ResourceLocation, T> packs, final Map<ResourceLocation, Optional<T>> live) {
+        final Map<ResourceLocation, T> out = new HashMap<>(packs);
+        live.forEach((id, read) -> {
+            if (read.isPresent()) out.put(id, read.get());
             else out.remove(id);
         });
         return out;

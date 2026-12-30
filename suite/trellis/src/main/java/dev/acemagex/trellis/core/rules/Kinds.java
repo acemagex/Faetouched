@@ -51,7 +51,7 @@ public final class Kinds {
     /** How a session ended. */
     public enum EndKind { WON, FAILED }
 
-    /** What the radial menu sells. */
+    /** What mana buys. */
     public enum Purchase { SUMMON, RAISE, SPARE, TROWEL }
 
     /** Reads an enum from its lower-case key; null when none matches. */

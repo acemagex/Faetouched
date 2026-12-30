@@ -3,7 +3,7 @@ title: "Effluvia Architecture"
 summary: "The service that runs the gas, the cloud block and its face hiding, the cells the engine reads and writes, wakes, and each chunk's saved gas table."
 kind: spec
 status: active
-updated: 2026-12-25
+updated: 2026-12-29
 covers:
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/**
 relates_to:
@@ -21,7 +21,7 @@ Open gas is real blocks. Each gas has one cloud block with 1 to 8 layers, and th
 | `compat/kubejs/` | The object `Effluvia` in server scripts: the same calls on gas, with nothing but numbers and strings; its [typings](../typings/effluvia.d.ts) |
 | `compat/qualia/` | Qualia's [values of gas](values.md), loaded only with Qualia |
 | `compat/jade/`, `compat/emi/`, `guide/` | The [lines and pages](viewers.md) of Jade and EMI, loaded only with those mods, and what the pages say |
-| `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`) |
+| `cloud/` | The block, its face hiding (`CloudFaces`), the wakes it gives (`Wakes`) and whom it tells of who is inside (`Insides`). A body smaller than normal is inside only where the layers of the block reach it: heavy gas lies at the block's foot, light gas under its top |
 | `engine/` | The [engine](engine.md), with `CellAccess` and `Surroundings`, which it works through: no Minecraft types, so it runs in a plain test |
 | `data/` | What the [data files](data-formats.md) say (`Definitions`) and their reader, which asks the game for names only through `GameNames` |
 | `world/` | What runs it all (`GasService`), what gas does to a living thing inside it (`CloudEffects`), `CellAccess` over cloud blocks (`WorldCells`), what reactions read and do in the world (`WorldSurroundings`), the chunk attachment (`GasTable` with its `GradeTable`, `ChunkTables`), who knows the [values of gas](values.md) (`Gradings`), the loading of data files (`GasData`) and their way to a client (`SharedData`) |
@@ -76,6 +76,7 @@ if (cell.kind() == GasCell.Kind.GAS && EffluviaApi.move(level, from, to, cell.la
 - It can be replaced, has no shape and no collision, drops nothing, and is destroyed by pistons and explosions. Flowing water and lava stop at it. It gives its gas's light.
 - The mod registers no gas of its own. A pack script does, under its own namespace: `e.createCustom(id, () => EffluviaApi.cloud(...))`. The property is vanilla's `layers`, so a world saved with another block class under the same ID and property loads unchanged.
 - **Faces between two cells of one gas:** a side face is hidden when the cell beside it has as many layers or more. The face the gas rests on is hidden against a full cell, and the open face is hidden only when this cell is full. Everything goes through `skipRendering`, which vanilla, Sodium 0.8.15 and More Culling 1.0.11 all ask first. Clouds never hide the faces of other blocks.
+- **From inside, the view is tinted** (`client/GasView`, `GasViewDraw`), since a body of gas has no faces in it. The colour and cover are the mean of the cloud's own texture (its model's `particle`) in the gas's tint, about as bright as the light there; one layer tints about 40% of what eight do. As the eye goes through a face, the tint takes over what that face covered, so the edge makes no jump; every other change eases. It is drawn once the level is finished, after a shader pack's last pass, and with the interface hidden too.
 
 ## Cells
 

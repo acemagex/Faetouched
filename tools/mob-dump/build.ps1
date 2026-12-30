@@ -33,7 +33,9 @@ if ($Remove) {
     exit 0
 }
 
-$jdk = Join-Path $env:APPDATA 'PrismLauncher\java\java-runtime-delta\bin'
+# Prism's data folder, found as tools/prism-data.js finds it.
+$prism = if ($env:PRISMLAUNCHER_DATA_DIR) { $env:PRISMLAUNCHER_DATA_DIR } else { Join-Path $env:APPDATA 'PrismLauncher' } # prism-data: ok
+$jdk = Join-Path $prism 'java\java-runtime-delta\bin'
 $javac = Join-Path $jdk 'javac.exe'
 $jarExe = Join-Path $jdk 'jar.exe'
 foreach ($t in @($javac, $jarExe)) { if (-not (Test-Path -LiteralPath $t)) { throw "Missing $t (Prism's bundled Java runtime)" } }

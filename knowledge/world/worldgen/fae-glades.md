@@ -15,10 +15,14 @@ relates_to:
 
 > **Status: On hold (draft RFC).** Building custom biomes waits until the author settles the broader custom biome, structure, and NPC plan (author call, 2026-11-24). Nothing below is built.
 
+## What the Author Asked For
+
+A few discreet characters in the glades, not the main quest givers, each with one line of quests and a reward nobody needs to progress. It has to work with any number of characters and many glades, and chance must never make players feel locked out.
+
 ## Settled Constraints
 
 - **Explicit host lists per custom biome:** Do not use a shared tag like `#is_forest`; each custom biome names its own explicit list of base host biomes (author call, 2026-11-24).
-- **Optional rewards only:** Glade side-quest rewards are decorative, cosmetic, lore, or pleasant utility items — never required for main progression.
+- **Optional rewards only:** Never required for main progression. Which kinds is question 4 below.
 - **No new mod required:** Uses data-driven biomes, Lithostitched `replace_partially`, Structure Dev (YUNG's jigsaw), Easy NPC presets, FTB Quests, and KubeJS.
 
 ## Architecture Overview

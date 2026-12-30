@@ -48,7 +48,7 @@ class DataReaderTest {
         assertEquals(List.of(), d.refused());
         assertEquals(8, d.elements().size());
         assertEquals(List.of(), r.reports(), "the slice keeps every writing rule the loader can see");
-        assertEquals("{elements=8, tags=30, spells=8, gems=5, glyphs=6, pairs=17, statuses=9, control groups=2, recharge profiles=2, frames=2, woods=2, "
+        assertEquals("{elements=8, tags=31, spells=9, gems=5, glyphs=6, pairs=17, statuses=9, control groups=2, recharge profiles=2, frames=2, woods=2, "
                 + "enchantments=3, named effects=2, curio sources=3, curio results=4, kinds=3, types=4, species=4, resistance displays=1, break displays=0}", d.counts().toString());
         assertEquals(List.of(rl("cantrip_test:s5"), rl("cantrip_test:s6")), d.cuts(rl("cantrip_test:j5")), "a gem type's cuts are the spells that name it");
     }
@@ -58,7 +58,7 @@ class DataReaderTest {
         final DataReader.Result r = DataReader.read(TestEnv.modFiles(), TestEnv.env());
         assertEquals(List.of(), r.log());
         assertEquals(8, r.definitions().elements().size());
-        assertEquals(15, r.definitions().tags().size());
+        assertEquals(16, r.definitions().tags().size());
         assertEquals(List.of(rl("cantrip:immobilize"), rl("cantrip:silence")), List.copyOf(r.definitions().controlGroups().keySet()));
         assertEquals(List.of(), r.reports());
         assertEquals(0, r.definitions().elements().get(rl("cantrip:poison")).defaultResistance());
@@ -170,7 +170,7 @@ class DataReaderTest {
                 + "\"cast\":{\"piece\":\"cantrip:blink\"},\"colour\":\"red\"}");
         assertTrue(refusal(r, "refused spell cantrip_test:s1: ").contains("unknown key \"colour\""));
         assertFalse(r.definitions().spells().containsKey(rl("cantrip_test:s1")));
-        assertEquals(7, r.definitions().spells().size());
+        assertEquals(8, r.definitions().spells().size());
     }
 
     @Test
@@ -222,7 +222,7 @@ class DataReaderTest {
     void aPairsAddedChildrenMustBeInAListThePieceOpens() {
         final DataReader.Result r = slicePlus("pair", "cantrip_test:l5_s4", "{\"format\":1,\"spell\":\"cantrip_test:s4\",\"glyph\":\"cantrip_test:l5\","
                 + "\"add_children\":{\"on_end\":[{\"piece\":\"cantrip:status\",\"status\":\"cantrip_test:chill\"}]}}");
-        assertTrue(refusal(r, "refused pair cantrip_test:l5_s4: ").contains("child list \"on_end\" of cantrip:zone at cast is not open"));
+        assertTrue(refusal(r, "refused pair cantrip_test:l5_s4: ").contains("child list \"on_end\" of cantrip:pool at cast is not open"));
         final DataReader.Result noPiece = slicePlus("pair", "cantrip_test:l6_s3", "{\"format\":1,\"spell\":\"cantrip_test:s3\",\"glyph\":\"cantrip_test:l6\","
                 + "\"piece_settings\":{\"cast/on_hit/5\":{\"extra_duration\":60}}}");
         assertTrue(refusal(noPiece, "refused pair cantrip_test:l6_s3: ").contains("the spell has no piece at cast/on_hit/5"));
@@ -238,7 +238,10 @@ class DataReaderTest {
 
     @Test
     void aZonesEachPulseMayNotHoldACastAtAnyDepth() {
-        final String zone = "{\"format\":1,\"tags\":[\"cantrip:zone\"],\"recharge\":\"cantrip_test:heavy\",\"cast\":{\"piece\":\"cantrip:zone\",\"each_pulse\":";
+        for (final String lies : List.of("zone", "pool")) eachPulse("{\"format\":1,\"tags\":[\"cantrip:" + lies + "\"],\"recharge\":\"cantrip_test:heavy\",\"cast\":{\"piece\":\"cantrip:" + lies + "\",\"each_pulse\":");
+    }
+
+    private static void eachPulse(final String zone) {
         final DataReader.Result direct = slicePlus("spell", "cantrip_test:s4", zone + "[{\"piece\":\"cantrip:summon\",\"entity\":\"minecraft:wolf\"}]}}");
         assertTrue(refusal(direct, "refused spell cantrip_test:s4: ").contains("cantrip:summon may not run inside a pulse"));
         final DataReader.Result deep = slicePlus("spell", "cantrip_test:s4", zone + "[{\"piece\":\"cantrip:burst\",\"on_hit\":[{\"piece\":\"cantrip:cast\","
@@ -457,7 +460,7 @@ class DataReaderTest {
         assertFalse(d.statuses().containsKey(rl("cantrip_test:chill")));
         assertFalse(d.spells().containsKey(rl("cantrip_test:s3")));
         assertFalse(d.pairs().containsKey(rl("cantrip_test:l6_s3")));
-        assertEquals(7, d.spells().size());
+        assertEquals(8, d.spells().size());
         assertEquals(9 - 1, d.statuses().size());
         assertEquals(2, d.curioSources().size());
         assertEquals(17 - 5, d.pairs().size());
@@ -478,8 +481,8 @@ class DataReaderTest {
 
     @Test
     void aFileNamingSomethingThatIsNotThereIsRefusedAtOnce() {
-        final DataReader.Result r = slicePlus("pair", "cantrip_test:l1_s1", "{\"format\":1,\"spell\":\"cantrip_test:s9\",\"glyph\":\"cantrip_test:l1\"}");
-        assertTrue(refusal(r, "refused pair cantrip_test:l1_s1: ").contains("names spell cantrip_test:s9, and there is no such file"));
+        final DataReader.Result r = slicePlus("pair", "cantrip_test:l1_s1", "{\"format\":1,\"spell\":\"cantrip_test:nothing\",\"glyph\":\"cantrip_test:l1\"}");
+        assertTrue(refusal(r, "refused pair cantrip_test:l1_s1: ").contains("names spell cantrip_test:nothing, and there is no such file"));
         assertEquals(1, r.log().size());
     }
 
@@ -490,7 +493,7 @@ class DataReaderTest {
         assertEquals(a.definitions().counts(), b.definitions().counts());
         assertEquals(List.copyOf(a.definitions().spells().keySet()), List.copyOf(b.definitions().spells().keySet()));
         assertEquals(rl("cantrip_test:s1"), a.definitions().spells().firstKey());
-        assertEquals(rl("cantrip_test:s8"), a.definitions().spells().lastKey());
+        assertEquals(rl("cantrip_test:s9"), a.definitions().spells().lastKey());
     }
 
     @Test

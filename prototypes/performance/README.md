@@ -6,8 +6,8 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 
 | File | What it does |
 |---|---|
-| `probe/` | Two small mods. `perfrecord` is the recorder: every frame and tick as a row of times, the stack of the render or server thread while it is late, heap, collections and processor use once a second. `perfdrive` follows the lines of `probe.txt` and is only for scripted runs. |
-| `build-probe.js` | Compiles both, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
+| `probe/` | Three small mods. `perfrecord` is the recorder: every frame and tick as a row of times, the stack of the render or server thread while it is late, heap, collections and processor use once a second. `perfdrive` follows the lines of `probe.txt` and is only for scripted runs. `perfliquid` writes to the log why a liquid waited for land, and the share of liquid ticks beyond simulation distance; only a run that names it with `--add` carries it. |
+| `build-probe.js` | Compiles the three, against the game classes Gradle leaves in the main checkout and Prism's libraries. |
 | `run.js` | Copies the game, starts the clients one after another, keeps the results. Its options are at the top of the file. |
 | `scenes/*.txt` | What a run does. `prepare.txt` makes the test world once; the others start from a fresh copy of it. |
 | `scenes/make-switch.js` | Writes the four `switch-*.txt` scenes, balanced. |
@@ -23,6 +23,8 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `late.js` | Every late frame of a run on one line: its block, its length, and what the drawing thread did meanwhile. With `--ticks` the world's long ticks instead. |
 | `pieces.js` | Every piece of a run by itself, with the share of its time inside late frames. For broken rounds, and for a game that stands still. |
 | `pace.js` | How evenly the pictures come, round by round: the small steady stutter that late frames don't show. |
+| `g1-stops.js` | What G1's stops consist of: how much new memory there was, how much was copied, and how long that took, by part of the flight. |
+| `collectors.js` | Two ways of clearing Java's memory beside each other, over several runs each: late pictures, what a screen of 60, 120 and 144 Hz missed, stops, memory taken and left, by part of the flight. |
 | `asked.js` | Which code made the world wait for land that wasn't finished, over any number of runs. |
 | `snag.js` | Whether the hitch recorder Snag (`suite/snag`) found the hitches planted by `scenes/snag.txt`, named them right, and missed or invented none beside `perfrecord`. It also lays the stops of the whole game that Snag counted beside Java's own log. |
 | `stutter.js` | Whether Snag's list of late pictures holds the ones `perfrecord` measured by the same rule, whether short planted hitches got their right cause, how much stays unknown, and what recording costs. Reads `scenes/snag-stutter.txt`. |
@@ -64,7 +66,7 @@ node prototypes/performance/analyze.js --hitches "fly-a*"
 node prototypes/performance/analyze.js --causes "fly-a*" --phase flynew --thread server
 ```
 
-On a busy computer two separate runs differ by more than most causes do. What can be switched while the game runs is compared within one run instead: a scene with `repeat` puts the two states in the order A B B A, over and over, so both see the same load.
+On a busy computer two separate runs differ by more than most causes do. What can be switched while the game runs is compared within one run instead: a scene with `repeat` puts the two states in the order A B B A, over and over, so both see the same load. The game still gets faster for minutes after its start: in one scene the frames of the very same state fell from 7.6 to 6.8 ms, and one creature drawn seemed dearer than seven. So the first round is thrown away, measured under a name of its own (`warm`). Where two rounds disagree, look at the parts of a frame that the change can't touch, such as the sky, and at `machine.csv` and `programs.csv` for those seconds: once another program had taken the whole processor for ten of them.
 
 | Scene | What takes turns |
 |---|---|
@@ -84,6 +86,15 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `menu.txt` | a start as far as the title screen, about a minute, for comparing what loading does with and without one mod; read with `starts.js` |
 | `snag-busy.txt` | a full computer planted six times, with spark's profiler off, for Snag to name |
 | `limits.txt` (written by `make-limits.js`) | the game's frame limit and vsync: both, each alone, neither |
+| `allocations.txt` | nothing: Java's flight recorder counts who asks for memory over new land, known land and standing still. Then `JfrReport.java <file> alloc` |
+| `collectors.txt` | nothing within the run: one path for runs with different collectors, the last part beside a full computer |
+| `newland-liquid.txt` | nothing: one glide over new land on the seed given with `--set SEED=`, for `perfliquid` |
+| `instinct-show.txt` | nothing timed: a picture of each layer of Instinct's debug view with shaders, and what looking on takes of the server |
+| `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, a forest, and the start of the flight |
+| `far-look.txt` | nothing timed: pictures of far land with and without shaders, the seam to the near land, a portal and the way back |
+| `far-trees.txt` | nothing timed: trees of four mods from one spot each, made far, near, and seen far |
+| `far-fly.txt` | a far-land mod in and out, in separate runs: a real glide over new land at 33 and 45 blocks a second, back over it, standing; `AHEAD` and `FAR` in its log say how far land reaches ahead |
+| `far-fill.txt`, `far-settings.txt` | far land made while the player stands; then five settings of Distant Horizons in turn over it. Written by `make-far.js` |
 
 ```bash
 node prototypes/performance/run.js alt-ranks1 prototypes/performance/scenes/ranks.txt --world base --minutes 14

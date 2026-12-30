@@ -3,7 +3,7 @@ title: Maintainer Operations
 summary: Maintainer-only guides for verification tools, Claude Code mods, session analytics, agents and models, Antigravity delegation, briefs, job board, and mod scouting.
 kind: router
 status: active
-updated: 2026-12-22
+updated: 2026-12-29
 ---
 
 # Maintainer Operations
@@ -19,5 +19,6 @@ Internal workflows and tooling maintained for running multi-agent sessions on th
 | [Delegation, Budgets & Briefs](delegation-and-briefs.md) | Multi-session budgets, scheduled tasks, writing cold-start briefs, output-file locking (`out-file.js`), and web-source constraints |
 | [The Job Board](job-board.md) | Asynchronous cross-app job queue (`tools/board.js`, `.board/`, visualizer `/board`) bridging Claude Code, Antigravity, and the author |
 | [Mod Scout](mod-scout.md) | Automated Modrinth 1.21.1 NeoForge discovery (`tools/mod-scout.js`), v3.1 scoring weights, verdict rules, digest publishing, and scheduled runs |
+| [Moving Prism's Data](moving-prism.md) | Moving Prism's data folder, instances and git worktrees included, to another drive with `tools/move-prism.js`: steps, stops, way back |
 
 For universal contributor and PR workflows (branching, `gh-new`/`gh-pr`, CI gates, testing), see [Contributor & Workflow Guides](../guides/index.md).

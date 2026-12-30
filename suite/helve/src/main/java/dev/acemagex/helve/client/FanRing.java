@@ -6,18 +6,20 @@ import java.util.List;
 /** Where the choices of a fan lie on its plane, and which one a point there means. In blocks, as if the ring stood {@link #REACH} from the eye: right and up from its middle. */
 final class FanRing {
 
-    /** Blocks from the eye to the ring. Drawn nearer it is made as much smaller, and looks the same. */
+    /** Blocks from the eye to the ring. */
     static final double REACH = 1.5;
     static final double RADIUS = 0.45;
     /** From the middle; beyond it the player looks well away. */
     static final double AWAY = 1;
     private static final double WIDEST = 0.2;
+    private static final double WIDEST_SHEET = 0.32;
 
     record Spot(double right, double up) {
     }
 
     private final List<Spot> spots = new ArrayList<>();
     private final double hit;
+    private final double sheet;
 
     /** @param middle which of them lies in the middle, or -1 */
     FanRing(final int count, final int middle) {
@@ -33,6 +35,19 @@ final class FanRing {
         }
         final double apart = round < 2 ? RADIUS : Math.min(RADIUS, 2 * RADIUS * Math.sin(Math.PI / round));
         hit = Math.min(WIDEST, apart * 0.47);
+        double clear = WIDEST_SHEET / 0.95;
+        for (int i = 0; i < spots.size(); i++) for (int j = 0; j < i; j++) clear = Math.min(clear, beside(spots.get(i), spots.get(j)));
+        sheet = clear * 0.95;
+    }
+
+    /** How wide two upright squares may be that stand there and only touch: their sides count, not the straight line between them. */
+    static double beside(final Spot a, final Spot b) {
+        return Math.max(Math.abs(a.right() - b.right()), Math.abs(a.up() - b.up()));
+    }
+
+    /** How wide and high the sheet behind each choice is: as large as leaves a gap to the next one. */
+    double sheet() {
+        return sheet;
     }
 
     List<Spot> spots() {

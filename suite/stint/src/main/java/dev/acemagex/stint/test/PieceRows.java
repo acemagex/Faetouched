@@ -63,7 +63,7 @@ final class PieceRows {
     private static final WorkpiecesImpl PIECES = WorkpiecesImpl.INSTANCE;
     private static final Component NAME = Component.literal("the piece's own log");
     private static final List<String> ROWS = List.of("piece-place", "piece-take", "piece-break", "piece-explode", "piece-used", "piece-lift", "piece-gone", "piece-moved");
-    /** The place of {@code piece-lift}, the two after it beside it: 33 to 43 are the crafts' and the ear's. */
+    /** The place of {@code piece-lift}, the two after it beside it: 33 to 45 are the crafts', 42, 43 and 47 the ear's. */
     private static final int LIFT_SLOT = 44;
     private static boolean cancelBreaking;
     private static boolean cancelPlacing;
@@ -237,6 +237,11 @@ final class PieceRows {
         level.setBlockEntity(BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess()));
     }
 
+    /** What a client reads, of the tag it is sent, that a right-click would do there (0.22.0). */
+    static Workpiece.Next told(final ServerLevel level, final BlockPos pos) {
+        return Workpiece.Next.values()[Workpiece.at(level, pos).orElseThrow().getUpdateTag(level.registryAccess()).getByte("next")];
+    }
+
     /** Taken back by either block, also after a save and a load, half worked once chipped; never when used, placed by code or while somebody else works on it. */
     private static String taken(final ServerLevel level, final BlockPos pos) {
         final FakePlayer p = player(level, pos);
@@ -250,14 +255,17 @@ final class PieceRows {
         // the next one goes into an empty hand, beside the log just taken
         p.getInventory().selected = 1;
         piece(p, pos, false);
+        if (told(level, pos) != Workpiece.Next.START) return "clients are told " + told(level, pos) + " of a new piece";
         Workpiece.at(level, pos).orElseThrow().carve(IntList.of(0));
         reload(level, pos);
+        if (told(level, pos) != Workpiece.Next.GO_ON) return "clients are told " + told(level, pos) + " of a chipped piece";
         r = PIECES.take(p, pos);
         if (r != WorkpieceResult.DONE || !half(level, p.getMainHandItem()) || held(p) != 1) return "a chipped piece after a load: " + r + ", in hand " + p.getMainHandItem();
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         piece(p, pos, false);
         Workpiece.use(level, List.of(pos));
         reload(level, pos);
+        if (told(level, pos) != Workpiece.Next.NOTHING) return "clients are told " + told(level, pos) + " of a used piece";
         r = PIECES.take(p, pos);
         if (r != WorkpieceResult.USED || level.getBlockState(pos).isAir()) return "a used piece after a load: " + r;
         PIECES.place(level, pos);

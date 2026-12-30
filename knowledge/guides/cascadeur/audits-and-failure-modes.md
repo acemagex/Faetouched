@@ -3,7 +3,7 @@ title: Cascadeur Audit Gates, Failure Modes & Repair
 summary: Mandatory Gate 1 per-frame rig audits, Gate 2 multi-angle contact sheets, 16 cataloged Cascadeur failure modes, repair checklists, and UI shortcuts.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - tools/cascadeur-rig-audit.py
   - tools/cascadeur-leshy-audit.py
@@ -16,7 +16,7 @@ relates_to:
 
 # Cascadeur Audit Gates, Failure Modes & Repair
 
-Never judge a clip from a single zoomed-out 3/4 or side contact sheet. Every animation must clear **both** Gate 1 and Gate 2 with zero open dialogs (`ui_inspect.dialogs` empty) before export.
+Never judge a clip from a single zoomed-out 3/4 or side contact sheet. Every animation must clear **both** Gate 1 and Gate 2 with zero open dialogs (`ui_inspect.dialogs` empty) before you export it or show it to the author. For a move laid over a loop, run both on the finished clips (`tools/cascadeur-show.js`), not on the scene.
 
 ## Gate 1: Per-Frame Rig Health Audits
 
@@ -30,7 +30,7 @@ AUDIT_REST_SHOULDERS = {"left_arm": [81.25, 68.75, 0.0], "right_arm": [-81.25, 6
 exec(open(r"<repo>\tools\cascadeur-rig-audit.py", encoding="utf-8").read())
 ```
 
-Any joint missing from the rig lands in `skipped` and forces `ok: False`. Default walk thresholds (override via `AUDIT_MAX_*` for faster gaits — e.g., jog/sprint need `~26°/f` step and `~105°` wrist — and record the limits used):
+Any joint missing from the rig lands in `skipped` and forces `ok: False`. The default thresholds are set on the walk. A good jog or sprint exceeds them (faster joints, and wrists bent by a palm on the ground), so set `AUDIT_MAX_*` for each gait from what an approved clip of that gait measures, and record the limits used with their result. For a clip that crosses its arms on purpose, set `AUDIT_CHECK_ELBOW_FLIP = False`.
 
 | Check | Walk Failure Threshold | Catches |
 |---|---|---|
@@ -58,7 +58,7 @@ Render clean shaded contact sheets (`cell_width >= 360`; for long travelling mov
 1. **`front`** — exposes shoulder pauldron twist, chest clipping, arm flare, wrist orientation, level footing, and skull alignment (include dense frames over a swing reversal).
 2. **`three_quarter`** — checks silhouette, contrapposto, shoulder corners, and claw/secondary-bone readability.
 3. **`right` (or `left`) side** — checks hunch, elbow/knee bend direction, pendulum swing, and ground clearance.
-4. **Foot close-up (side)** — aim directly at the planted stride's feet to verify heel strike, flat slap, carry, push-off, and shin-to-ankle overlap.
+4. **Foot close-up (side)** — aim the viewport at the feet of a planted stride (`camera.set`, then the sheet with `camera_preset="current"`), with frames from heel strike to push-off, to verify heel strike, flat slap, carry, push-off, and shin-to-ankle overlap.
 
 ## Failure Modes Catalog (16 Known Traps)
 
@@ -76,7 +76,7 @@ Render clean shaded contact sheets (`cell_width >= 360`; for long travelling mov
 | 10 | Secondary leaf bones (claws/loincloth) flip 180° backward | `csc.math.Quaternion` takes `(w, x, y, z)`, not `(x, y, z, w)` (passes Gate 1 silently!). **Fix:** use `(w, x, y, z)` or `from_angle_axis` and verify in Gate 2 close-ups. |
 | 11 | Real-toe push-off dips `-4.85 cm` underground | `38°` push-off over `Y=0` under `bezier_clamped` pulls the mid-interval chord down. **Fix:** cap push-off at `24–26°`, add `+1.8..+2.5 cm` Y compensation, keep `*_toe_DirectionPoint` flat. |
 | 12 | False `arm_twist` spike on quadruped sprint + stride-2 drift | Horizontal arms hit chest-plane `atan2` gimbal amplification; ballistic bounds still settle in stride 2. **Fix:** cross-check `max_step_deg` + Gate 2; slice **stride 3 (`48..72`)**. |
-| 13 | Ledge landing sails past target | AutoPhysics knows only `Y = 0` as ground. **Fix:** solve each landing on `Y = 0` in its own scene and check `planted_off`. |
+| 13 | Ledge landing sails past target | AutoPhysics knows only `Y = 0` as ground, and Gate 1 passes such a clip: it doesn't see a missed landing. **Fix:** solve each landing on `Y = 0` in its own scene and check `planted_off`. |
 | 14 | Overhead-to-rear arm swing flips `105°` in 1 frame | Key targets > 180° apart or threshold-switching elbow rules. **Fix:** insert an intermediate forward-arm key and blend elbow rules continuously. |
 | 15 | Knee snaps open `33–47°/f` at jump lift-off | Hips rise too late in the drive while ankles lag behind. **Fix:** spread hip rise earlier and add an ankle key 2 frames after lift-off. |
 | 16 | Angled claw tips clip `-3.9 px` underground silently | Gate 1 checks soles/palms, not rotated leaf boxes. **Fix:** `tools/mob-export.js` audits every corner of every box on moves. |
@@ -85,7 +85,8 @@ Render clean shaded contact sheets (`cell_width >= 360`; for long travelling mov
 
 - **Broken rig / collapsed shoulders:** Re-export `.glb`/`.qrigcasc` with default `--autopose-rig`, open a fresh tab (`scene.new`), close the old tab (`scene.close`), rebuild via `build_minecraft_biped_rig`, verify rest `LimbDir` points `-Z`, overwrite `<mob>.casc`.
 - **Elbow-pole shoulder snaps:** Re-author sparse beats from clean `<mob>.casc` using 2-pass `rig_mod.exact_elbow(..., out_bias=0.12)`, re-tile, wait for `Autophysics core finished`, snap, re-audit.
-- **Manual wrist/head twist fix in Cascadeur UI:** Jump to keyframe (`Shift+A` / `Shift+D`), switch to **Box Controller** mode, rotate `*_hand_Box` / `head_Box` with `E` (keeps companion points rigidly locked), then refine reach in **Point Controller** mode (`W`).
+- **Manual wrist/head twist fix in Cascadeur UI:** Jump to keyframe (`Shift+A` / `Shift+D`), switch to **Box Controller** mode, rotate `*_hand_Box` / `head_Box` with `E` (keeps companion points rigidly locked), then refine reach in **Point Controller** mode (`W`). An elbow turns the same way with `*_forearm_Box`.
+- **Editing frame 0 of a loop:** copy the pose to the last frame too, or the cycle no longer closes.
 
 | Action | Shortcut / Mouse |
 |---|---|

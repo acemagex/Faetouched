@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.instinct.core.group.Group;
+import dev.acemagex.instinct.core.group.Looks;
 import dev.acemagex.instinct.core.group.Pack;
 import dev.acemagex.instinct.core.group.Turns;
 import dev.acemagex.instinct.core.json.Json;
@@ -17,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,6 +46,11 @@ class GroupTest {
         return new Pack.Land() {
             @Override
             public boolean stands(final Pack.Spot at) {
+                return open.test(at);
+            }
+
+            @Override
+            public boolean stands(final UUID who, final Pack.Spot at) {
                 return open.test(at);
             }
 
@@ -116,6 +123,8 @@ class GroupTest {
         spoil.put("pause: must be [least, most], two whole numbers of ticks, 12000 at most", g -> g.put("pause", List.of(40.0, 20000.0)));
         spoil.put("room.calm: must be a number", g -> in(g, "room").put("calm", "large"));
         spoil.put("room.angry: must be a number", g -> in(g, "room").put("angry", "larger"));
+        spoil.put("together: is missing", g -> g.remove("together"));
+        spoil.put("calls.heard: must be a number", g -> in(g, "calls").put("heard", 0.0));
         spoil.put("places: is missing", g -> g.remove("places"));
         spoil.put("members." + HOUND + ": must be an object", g -> in(g, "members").put(HOUND, 4.0));
         spoil.put("members." + HOUND + ".body: is missing", g -> in(g, "members", HOUND).remove("body"));
@@ -258,15 +267,59 @@ class GroupTest {
             wish(t, 2, BITE, 9, 1);
             t.tick(now);
             assertFalse(t.mine(id(2)), "at " + now); // the gore hits at 18; the pause ends at 58, and a bite takes 12
+            if (now == 36) t.end(id(1));
         }
         wish(t, 2, BITE, 9, 1);
         t.tick(46);
         assertTrue(t.begin(id(2)));
-        t.end(id(1));
         for (int now = 47; now < 55; now++) t.tick(now);
         wish(t, 1, GORE, 9, 9); // its blow would come 15 ticks after the bite's
         t.tick(55);
         assertFalse(t.mine(id(1)), "it needs the room empty");
+    }
+
+    /** One that holds someone goes on long after its blow: nobody strikes them meanwhile, nor in the pause after it. */
+    @Test
+    void anAttackThatGoesOnKeepsItsRound() {
+        final Turns t = new Turns(() -> 0);
+        wish(t, 1, GORE, 5, 9);
+        t.tick(0);
+        assertTrue(t.begin(id(1)));
+        final List<Integer> given = new ArrayList<>();
+        for (int now = 1; now < 400 && given.isEmpty(); now++) {
+            wish(t, 2, BITE, 9, 1);
+            t.tick(now);
+            if (t.mine(id(2))) given.add(now);
+            if (now < 200) assertEquals(id(1), t.alone(), "at " + now);
+            if (now == 200) t.end(id(1));
+        }
+        assertEquals(List.of(229), given, "it is over at 200, the round at 201, the pause at 241, and a bite takes 12");
+    }
+
+    /** However long it holds someone, and whatever the pause is: whoever is free again has a moment before the next blow. */
+    @Test
+    void whoeverIsLetGoHasAMoment() {
+        for (int held = 1; held < 100; held++) {
+            for (final double chance : new double[] {0, 0.5, 0.999}) {
+                final Turns t = new Turns(() -> chance);
+                wish(t, 1, GORE, 5, 9);
+                t.tick(0);
+                assertTrue(t.begin(id(1)));
+                int given = -1;
+                for (int now = 1; now < 400 && given < 0; now++) {
+                    wish(t, 2, BITE, 9, 1);
+                    t.tick(now);
+                    if (t.mine(id(2))) given = now;
+                    if (now == 18 + held) t.end(id(1));
+                }
+                final String at = "held for " + held + " with " + chance + ": ";
+                final int falls = given + 12;
+                assertTrue(falls - 18 >= 40, at + "it falls " + (falls - 18) + " ticks after the blow");
+                assertTrue(falls - (18 + held) >= 10, at + "it falls " + (falls - 18 - held) + " ticks after they are free");
+                if (held > 30) assertTrue(falls - (18 + held) >= 40, at + "it falls " + (falls - 18 - held) + " ticks after they are free");
+                if (held < 28 && chance == 0) assertEquals(40, falls - 18, at + "a short one lengthens no pause");
+            }
+        }
     }
 
     @Test
@@ -385,11 +438,73 @@ class GroupTest {
         assertEquals(2, begun);
     }
 
+    @Test
+    void aPackThatTurnsToAnotherPreyWaitsForThatOnesTurns() {
+        final Turns first = new Turns(() -> 0);
+        final Turns second = new Turns(() -> 0);
+        final Pack p = pack(2, first);
+        p.hunt(id(100));
+        p.wish(id(1), "bite", List.of(), 3);
+        first.tick(0);
+        assertTrue(p.may(id(1), "bite"));
+        assertFalse(p.may(id(2), "bite"));
+        assertFalse(p.may(id(1), "gore"), "no attack of its own");
+        p.look(prey(0, 0), OPEN);
+        assertNotNull(p.part(id(2)));
+        p.against(second);
+        assertFalse(first.mine(id(1)), "the turn that waited goes back");
+        assertNull(p.part(id(2)));
+        assertEquals(List.of(), p.calls(), "the answers still to come are not heard any more");
+        p.hunt(id(100));
+        assertEquals("hunt", p.calls().get(0).name(), "the next hunt is called anew");
+        p.wish(id(1), "bite", List.of(), 3);
+        second.tick(1);
+        assertTrue(p.begin(id(1), "bite"));
+        assertTrue(second.striking(id(1)));
+        p.against(second);
+        assertTrue(second.striking(id(1)), "the same prey is no other");
+    }
+
+    @Test
+    void oneThatHuntsAnotherPreyWaitsForThatOnesTurns() {
+        final Turns ours = new Turns(() -> 0);
+        final Turns its = new Turns(() -> 0);
+        final Pack p = pack(2, ours);
+        p.wish(id(1), "bite", List.of(), 1);
+        ours.tick(0);
+        p.on(id(1), its);
+        assertFalse(ours.mine(id(1)), "the turn that waited goes back");
+        p.wish(id(1), "bite", List.of(), 1);
+        p.wish(id(2), "bite", List.of(), 1);
+        ours.tick(1);
+        its.tick(1);
+        assertTrue(p.begin(id(1), "bite") && p.begin(id(2), "bite"), "two preys, two turns");
+        assertTrue(its.striking(id(1)) && ours.striking(id(2)));
+        p.look(prey(0, 0), OPEN);
+        assertNull(p.part(id(1)), "one that strikes has no part, whomever it strikes");
+        p.leave(id(1), false);
+        assertFalse(its.striking(id(1)));
+        p.on(id(2), its);
+        p.on(id(2), null);
+        assertTrue(ours.striking(id(2)), "an attack under way is left to its end");
+    }
+
+    @Test
+    void theFileSaysHowFarOneBelongsAndIsHeard() {
+        assertEquals(24, group().together());
+        assertEquals(48, group().heard());
+        assertEquals(16, Group.check(text().replace(", \"heard\": 48", ""), GroupTest::body).group().heard());
+    }
+
     // ---- the parts ----
 
     /** A prey at 0, 0 that looks along +x, a warden 10 blocks off at +z, and hounds all round it. */
     private static Pack pack(final int hounds, final Turns t) {
-        final Pack p = new Pack(group(), t, () -> 0, 0);
+        return pack(group(), hounds, t);
+    }
+
+    private static Pack pack(final Group group, final int hounds, final Turns t) {
+        final Pack p = new Pack(group, t, () -> 0, 0);
         assertTrue(p.join(id(1), HOUND, new Pack.Spot(3, 3)));
         assertTrue(p.join(id(100), WARDEN, new Pack.Spot(0, 10)));
         for (int i = 2; i <= hounds; i++) assertTrue(p.join(id(i), HOUND, new Pack.Spot(6 * Math.cos(i), 6 * Math.sin(i))));
@@ -444,7 +559,11 @@ class GroupTest {
         p.look(prey(-0.28, 0), OPEN);
         assertEquals(1, count(p, 6).get("cut_off"));
         assertEquals(-6, one(p, 6, "cut_off").at().x(), 0.01);
-        assertEquals(List.of("feint", "cut_off", "feint"), p.calls().stream().map(Pack.Call::name).toList(), "each is heard as it begins");
+        assertEquals(List.of("cut_off"), p.calls().stream().map(Pack.Call::name).toList(), "the way out is closed");
+        p.call(id(1), "feint");
+        p.call(id(99), "feint");
+        assertEquals(List.of(id(1)), p.calls().stream().map(Pack.Call::who).toList(), "whoever says so is heard, if it is one of them");
+        assertEquals(List.of(), p.calls());
     }
 
     @Test
@@ -536,14 +655,23 @@ class GroupTest {
 
     @Test
     void thoseFurtherOffComeInWhenThereIsRoom() {
-        final Pack p = pack(7, new Turns(() -> 0));
+        final Json.Obj g = (Json.Obj) Json.parse(text());
+        in(g, "parts").remove("feint"); // whoever feints and whoever goes round change places, which hides who came in
+        final Pack p = pack(Group.check(Json.write(g), GroupTest::body).group(), 7, new Turns(() -> 0));
         p.tick(0);
         p.look(prey(0, 0), OPEN);
         final List<Integer> outer = new ArrayList<>();
         for (int i = 1; i <= 7; i++) if (p.part(id(i)).at().to(new Pack.Spot(0, 0)) > 7) outer.add(i);
         assertEquals(2, outer.size());
-        for (int i = 1; i <= 7; i++) if (!outer.contains(i)) p.leave(id(i), true);
-        p.tick(40);
+        int gone = 0;
+        for (int i = 1; i <= 7; i++) if (!outer.contains(i) && p.part(id(i)).name().equals("circle")) gone = i;
+        p.leave(id(gone), true);
+        for (int i = 1; i <= 7; i++) if (i != gone) p.at(id(i), p.part(id(i)).at());
+        p.tick(30);
+        p.look(prey(0, 0), OPEN);
+        assertEquals(1, outer.stream().filter(i -> p.part(id(i)).at().to(new Pack.Spot(0, 0)) > 7).count(), "one comes in to the place that is free");
+        for (int i = 1; i <= 7; i++) if (i != gone && !outer.contains(i)) p.leave(id(i), true);
+        p.tick(60);
         p.look(prey(0, 0), OPEN);
         for (final int i : outer) assertTrue(p.part(id(i)).at().to(new Pack.Spot(0, 0)) < 7);
     }
@@ -572,6 +700,11 @@ class GroupTest {
             }
 
             @Override
+            public boolean stands(final UUID who, final Pack.Spot at) {
+                return stands(at);
+            }
+
+            @Override
             public boolean reaches(final UUID who, final Pack.Spot at) {
                 asked[1]++;
                 return true;
@@ -585,6 +718,112 @@ class GroupTest {
             p.look(prey(now % 200 < 100 ? 0 : -0.28, 0), counted);
             assertTrue(asked[0] <= 16 && asked[1] <= 14, asked[0] + " and " + asked[1]);
         }
+    }
+
+    /** One of the pack that is calm, too far off, or after somebody else keeps no place from those who hunt. */
+    @Test
+    void onlyThoseWhoHuntItsPreyHaveAPart() {
+        final Pack p = pack(6, new Turns(() -> 0));
+        for (final int i : new int[] {1, 2, 3, 4}) p.hunts(id(i), false);
+        p.look(prey(0, 0), OPEN);
+        assertEquals(Map.of("drive", 1, "behind", 1), count(p, 6));
+        assertNotNull(p.part(id(5)));
+        assertNotNull(p.part(id(6)));
+        p.hunts(id(5), false);
+        p.hunts(id(1), true);
+        p.tick(10);
+        p.look(prey(0, 0), OPEN);
+        assertNull(p.part(id(5)), "it hunts no more");
+        assertNotNull(p.part(id(1)));
+        for (int i = 1; i <= 6; i++) p.hunts(id(i), false);
+        p.leave(id(100), true);
+        p.look(prey(0, 0), OPEN);
+        assertEquals(Map.of("scatter", 6), count(p, 6), "whoever hunts, its leader's death is for all of them");
+    }
+
+    @Test
+    void oneAloneHasNoPart() {
+        final Pack p = pack(1, new Turns(() -> 0));
+        final int[] asked = new int[1];
+        final Pack.Land counted = land(at -> ++asked[0] > 0);
+        p.look(prey(0, 0), counted);
+        assertNotNull(p.part(id(1)));
+        assertFalse(p.idle());
+        p.leave(id(100), false);
+        assertEquals(id(1), p.leader());
+        assertNull(p.part(id(1)), "what it did beside its leader is over");
+        assertTrue(p.idle());
+        asked[0] = 0;
+        p.tick(10);
+        p.look(prey(0, 0), counted);
+        assertNull(p.part(id(1)));
+        assertEquals(0, asked[0], "nothing is asked of the land for it");
+        assertTrue(p.join(id(2), HOUND, new Pack.Spot(4, 0)));
+        p.look(prey(0, 0), counted);
+        assertEquals(Map.of("behind", 2), count(p, 2));
+        p.leave(id(2), false);
+        assertNull(p.part(id(1)), "and beside another that only left");
+    }
+
+    /** Whoever runs off or steps aside does so from where it stands, however high the prey is. */
+    @Test
+    void offAndAsideAreAboutAsHighAsItselfIs() {
+        final Pack.Land hill = new Pack.Land() {
+            @Override
+            public boolean stands(final Pack.Spot at) {
+                return false; // nothing about as high as the prey
+            }
+
+            @Override
+            public boolean stands(final UUID who, final Pack.Spot at) {
+                return true;
+            }
+
+            @Override
+            public boolean reaches(final UUID who, final Pack.Spot at) {
+                return true;
+            }
+        };
+        final Turns t = new Turns(() -> 0);
+        final Pack p = goring(t, new Pack.Spot(0, 5));
+        p.look(prey(0, 0), hill);
+        assertEquals("aside", p.part(id(1)).name());
+        p.leave(id(100), true);
+        p.look(prey(0, 0), hill);
+        assertEquals("scatter", p.part(id(1)).name());
+    }
+
+    @Test
+    void oncePastItsScatteringADeadLeadersPackAsksForNoLook() {
+        final Pack p = pack(2, new Turns(() -> 0));
+        p.leave(id(100), true);
+        p.look(prey(0, 0), OPEN);
+        p.tick(99);
+        assertFalse(p.idle());
+        p.tick(100);
+        assertFalse(p.idle(), "their parts are still to be taken");
+        p.look(prey(0, 0), OPEN);
+        assertTrue(p.idle());
+    }
+
+    /** Forty groups that begin to hunt in one tick, and look again every ten: one looks in a tick, none is passed over, and a hurried one waits for no other. */
+    @Test
+    void howeverManyHuntOnlySoManyLook() {
+        final int[] last = new int[40];
+        Arrays.fill(last, -10);
+        int worst = 0;
+        for (int now = 0; now < 400; now++) {
+            final List<Looks.Due<Integer>> due = new ArrayList<>();
+            final int rushed = now % 50 == 49 ? (now + 20) % 40 : -1; // one that is not next
+            for (int i = 0; i < 40; i++) if (i == rushed || now - last[i] >= 10) due.add(new Looks.Due<>(i, i == rushed, last[i]));
+            final List<Integer> next = Looks.next(due, 1);
+            assertEquals(1, next.size());
+            if (rushed >= 0) assertEquals(List.of(rushed), next);
+            worst = Math.max(worst, now - last[next.get(0)]);
+            last[next.get(0)] = now;
+        }
+        assertTrue(worst <= 51, "one waited " + worst + " ticks");
+        assertEquals(List.of(), Looks.next(List.<Looks.Due<Integer>>of(), 1));
     }
 
     @Test
@@ -715,6 +954,59 @@ class GroupTest {
         assertEquals(0, p.lost());
         p.look(prey(0, 0), OPEN);
         assertEquals("scatter", p.part(id(2)).name());
+    }
+
+    /** A leader that howls before its hunt begins is heard then, and not once more as the group sees whom it hunts; the others answer. */
+    @Test
+    void aLeaderThatCallsTheHuntItselfIsHeardOnce() {
+        final Turns t = new Turns(() -> 0);
+        final Pack p = new Pack(group(), t, () -> 0, 100);
+        p.join(id(1), WARDEN, new Pack.Spot(0, 0));
+        p.join(id(2), HOUND, new Pack.Spot(1, 0));
+        p.call(id(1), "hunt");
+        p.against(new Turns(() -> 0)); // as whom it hunts is first seen, before the call was heard
+        p.hunt(id(1));
+        assertEquals(List.of("hunt"), p.calls().stream().map(Pack.Call::name).toList());
+        p.tick(140);
+        assertEquals(List.of(id(2)), p.calls().stream().map(Pack.Call::who).toList(), "the other answers");
+        p.over();
+        p.hunt(id(1));
+        assertEquals(List.of("hunt"), p.calls().stream().map(Pack.Call::name).toList(), "a hunt after that is called as ever");
+        p.over();
+        p.tick(200);
+        p.call(id(2), "hunt");
+        p.hunt(id(1));
+        assertEquals(List.of(id(2), id(1)), p.calls().stream().map(Pack.Call::who).toList(), "another's call is not the leader's");
+        p.over();
+        p.tick(300);
+        p.call(id(1), "answer");
+        p.hunt(id(1));
+        assertEquals(List.of("answer", "hunt"), p.calls().stream().map(Pack.Call::name).toList(), "no other call of its stands for that one");
+    }
+
+    /** One they hunted beside dies, and none of their own: they fall apart all the same, once. */
+    @Test
+    void aPackFallsApartWithAnothersLeader() {
+        final Turns t = new Turns(() -> 0);
+        final Pack p = new Pack(group(), t, () -> 0, 7);
+        for (int i = 1; i <= 3; i++) p.join(id(i), HOUND, new Pack.Spot(i, 0));
+        p.look(prey(0, 0), OPEN);
+        p.wish(id(2), "bite", List.of(), 3);
+        t.tick(7);
+        assertTrue(t.mine(id(2)));
+        p.fall();
+        assertEquals(0, p.lost());
+        assertNull(p.leader());
+        assertFalse(t.mine(id(2)));
+        assertEquals(List.of("lost", "lost", "lost"), p.calls().stream().map(Pack.Call::name).toList());
+        p.look(prey(0, 0), OPEN);
+        for (int i = 1; i <= 3; i++) assertEquals("scatter", p.part(id(i)).name());
+        p.tick(57);
+        p.fall();
+        assertEquals(50, p.lost(), "it does not scatter anew");
+        assertEquals(List.of(), p.calls());
+        p.join(id(4), HOUND, new Pack.Spot(4, 0));
+        assertNull(p.leader(), "nobody leads it any more");
     }
 
     @Test
@@ -897,7 +1189,8 @@ class GroupTest {
                 final UUID gone = id(1 + r.nextInt(6));
                 p.leave(gone, true);
                 at.remove(gone);
-                begun.remove(gone);
+                final Integer since = begun.remove(gone);
+                if (since != null && now - since <= 12) blows.add(new int[] {now - 1, 2, 0}); // who leaves breaks off too, before this tick
             }
             if (now == 2100) {
                 p.leave(id(100), true);

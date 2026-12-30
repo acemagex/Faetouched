@@ -85,6 +85,7 @@
 const fs = require('fs');
 const path = require('path');
 const editor = require('../visualizer/src/components/editor/schema.ts');
+const loneHound = require('./lone-hound.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIXTURES_DIR = path.join(ROOT, 'tools', 'suite-schema-fixtures');
@@ -1116,6 +1117,9 @@ function main() {
   const modSummary = DOC_DIRS.map(({ mod }) => `${mod}: ${docValidatedByMod[mod] || 0}`).join(', ');
   console.log(`Docs scan: ${docBlocksTotal} fenced json block(s), ${docExamplesValidated} example(s) validated (${modSummary}), ${docMarkedNone} marked none.`);
   console.log(`Schemas audited: ${auditedFiles.size} file(s), ${IMPLEMENTED_KEYWORDS.size} Draft 2020-12 keywords supported ("$id" refused).`);
+
+  // the fox of Instinct's rows hunts by the pack's hound's rules: a copy, and never an older one
+  for (const w of loneHound.problems()) failures.push(`FAIL lone-hound: ${w}`);
 
   if (failures.length > 0) {
     console.error('');

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Fix {@code litho_density_memo}: the map {@code getNoiseBiome} makes for one biome lookup (its
+ * Fix {@code litho_lean_lookup}: the map {@code getNoiseBiome} makes for one biome lookup (its
  * {@code densities}, read by every injector's conditions through {@code computeIfAbsent}) becomes
  * an {@link IdentityMemo}, which finds a density function by identity instead of hashing its whole
  * definition each time.

@@ -3,7 +3,7 @@ title: Effluvia (Planned Phase 3a Gas Mod)
 summary: Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.
 kind: proposal
 status: draft
-updated: 2026-12-22
+updated: 2026-12-26
 covers:
   - reference/research/2026-11-27-gas-mod-plans/compared.md
 depends_on:
@@ -17,14 +17,14 @@ relates_to:
 
 # Effluvia (Planned Phase 3a Gas Mod)
 
-**Mod ID:** `effluvia` (in `suite/effluvia/`, not installed in the game; what it does now is in [its docs](../../../suite/effluvia/docs/index.md)).
+**Mod ID:** `effluvia` (in `suite/effluvia/`). It is in the game and runs the pack's [gases](../gases/index.md); what it does now is in [its docs](../../../suite/effluvia/docs/index.md).
 
 ## Mandate & Sequencing (Phase 3a)
 
-Although an earlier gas-mod proposal ([archived gas-mod.md](../../archive/proposals/gas-mod.md)) was parked on 2026-11-27 for AgriCraft crops alone, the author reopened and scheduled **Effluvia** on 2026-11-30 specifically to integrate gases cleanly across the Systems Suite:
+Although an earlier gas-mod proposal ([archived gas-mod.md](../../archive/proposals/gas-mod.md)) was parked on 2026-11-27 for AgriCraft crops alone, the author reopened and scheduled **Effluvia** on 2026-11-30 "to get around the limitations that come with KubeJS. This lets us more reasonably link it to all of our proposed systems":
 
 - **Scheduled before the gas parts of `Hand and Hearth` (Phase 3a):** Author call (2026-11-30): *"Effluvia port prior to Hand and Hearth. Rip the bandaid off."* Building Effluvia first ensures `Hand and Hearth` and the Tailor chain target the real Java gas engine rather than porting twice. Narrowed by the author on 2026-12-22: the parts of `Hand and Hearth` that use no gas may be built beside it.
-- **Seamless handoff:** Until Phase 3a ships, the live KubeJS engine ([Gases](../gases/index.md): 17 gases, 40 rules) answers Heddle's `Medium` contract (`faetouched:gases`), then swaps cleanly to Effluvia in one switch commit.
+- **Seamless handoff:** Effluvia runs the 17 gases and 40 rules ([Gases](../gases/index.md)) in place of the KubeJS engine, and answers Heddle's `Medium` contract as `effluvia:gas`.
 
 ## Core Scope & New Capabilities Beyond KubeJS
 
@@ -45,8 +45,8 @@ Three independent architectural drafts (`plan-fable.md`, `plan-opus.md`, `plan-g
 
 ## AgriCraft Crops & Gaslogging Disposition
 
-- **Settled AgriCraft route (live today):** Liquid crops use AgriCraft `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`quicksilver`, `moonwater`, `vitriol`, `vermilion`; `816` blockstates per listed fluid — never list raw gases, which lack fluid blocks and risk flowing as air). Gas-fed crops sense gases from **beneath the soil** (`block_conditions` 2 blocks below crop sticks), with optional future `AgriGrowthConditionRegistry` integration if an [AgriCraft Compatibility Mod](deferred-and-compat.md) is built.
-- **General block-in-block logging mod (Option B):** Permanently **parked** (author call, 2026-11-27 — too high maintenance against Lithium/Sodium/C2ME).
+- **AgriCraft route (chosen, nothing of it built):** Liquid crops use AgriCraft `4.0.31`'s native `fluidloggable_fluids` with settled condensate fluids (`quicksilver`, `moonwater`, `vitriol`, `vermilion`; `816` blockstates per listed fluid — never list raw gases, which lack fluid blocks and risk flowing as air). Gas-fed crops sense gases from **beneath the soil** as an unseen effect, with optional future `AgriGrowthConditionRegistry` integration if an [AgriCraft Compatibility Mod](deferred-and-compat.md) is built.
+- **General block-in-block logging mod (Option B):** **Parked** (the author, 2026-11-27: not worth a new mod of that scope). It is kept in case that changes; upkeep against Lithium, Sodium and C2ME is the planners' reason against it.
 - **Host-block gaslogging inside Effluvia:** left out of the port. The cell interface keeps the door open (default taken 2026-12-22; the author can reopen it).
 
 ## Open Phase 3a Questions

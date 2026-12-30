@@ -1,0 +1,1 @@
+{ "format": 1, "on": "struck", "tools": "haftandhelm_test:coat", "by": "#minecraft:is_projectile", "wear": { "plate": 0.25 } }

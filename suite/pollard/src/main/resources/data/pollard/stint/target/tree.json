@@ -1,0 +1,2 @@
+{ "format": 1, "kind": "pollard:tree", "with": "#minecraft:axes", "sneaking": true, "floor": "none", "sequence": "pollard:fell",
+  "session": { "idle_ticks": 3600, "max_distance": 12 } }

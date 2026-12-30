@@ -90,8 +90,6 @@ kiwi:shapeless
 kubejs:shaped
 kubejs:shapeless
 lightingwand:repair
-longwings:empty_bottle_custom
-longwings:handbook_duplicate
 mbd2:mbd_recipe_serializer
 minecraft:blasting
 minecraft:brewing

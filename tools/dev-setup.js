@@ -33,6 +33,7 @@ const { spawnSync } = require('child_process');
 
 const testpack = require('./testpack.js');
 const fixes = require('./fixes.js');
+const { VARIABLE: PRISM_VARIABLE, prismData } = require('./prism-data.js');
 const suite = require('./suite.js');
 const { refuseIfGameRunning } = require('./game-guard.js');
 
@@ -185,9 +186,17 @@ function discoverJavaCandidates({
     add(d);
   }
 
+  // Wherever Prism's own variable says its data is, on any system.
+  if (env[PRISM_VARIABLE]) {
+    for (const d of listSubdirs(path.join(prismData({ env, platform, home: homedir }).dir, 'java'))) {
+      add(path.join(d, 'Contents', 'Home'));
+      add(d);
+    }
+  }
+
   if (platform === 'win32') {
     for (const base of [
-      env.APPDATA && path.join(env.APPDATA, 'PrismLauncher', 'java'),
+      env.APPDATA && path.join(env.APPDATA, 'PrismLauncher', 'java'), // prism-data: ok, after the variable above
       env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'PrismLauncher', 'java'),
     ]) {
       if (base) for (const d of listSubdirs(base)) add(d);
@@ -538,13 +547,15 @@ function verifyInstalledMods(root = ROOT) {
   return { expected: enabled.size, present, missing };
 }
 
-function prismInstancesHint(platform = process.platform) {
-  if (platform === 'win32') return '%APPDATA%\\PrismLauncher\\instances\\';
+function prismInstancesHint(platform = process.platform, env = process.env) {
+  if (env[PRISM_VARIABLE]) return path.join(prismData({ env, platform }).dir, 'instances') + path.sep;
+  if (platform === 'win32') return '%APPDATA%\\PrismLauncher\\instances\\'; // prism-data: ok, text to read
   if (platform === 'darwin') return '~/Library/Application Support/PrismLauncher/instances/';
   return '~/.local/share/PrismLauncher/instances/';
 }
 
-function looksInsidePrismInstances(root = ROOT) {
+function looksInsidePrismInstances(root = ROOT, env = process.env) {
+  if (env[PRISM_VARIABLE] && path.dirname(path.resolve(root)).toLowerCase() === path.join(prismData({ env }).dir, 'instances').toLowerCase()) return true;
   const norm = path.resolve(root).replace(/\\/g, '/').toLowerCase();
   return norm.includes('/prismlauncher/instances/');
 }

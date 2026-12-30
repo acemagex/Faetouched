@@ -1,5 +1,6 @@
 { "format": 1, "harvest": false,
   "steps": [
+    { "id": "mark", "type": "stint:mark" },
     { "id": "session", "type": "stint:live_session", "length": 6000, "on_fail": "count_as_missed",
       "input": { "item": "minecraft:stick", "count": 1 },
       "settings": { "mechanic": "stint:test_live" } } ] }

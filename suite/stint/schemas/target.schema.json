@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Stint target file",
-  "description": "A target file: data/<namespace>/stint/target/<path>.json. Stint's keys (format, sequence, floor, numbers, shown, watch, reveal, session) beside a Heddle kind of target and its settings (suite/stint/docs/data-formats.md). A pack writes it in its own namespace: stint is refused at load. For Heddle's own kinds every key is known; another mod's kind may take keys of its own.",
+  "description": "A target file: data/<namespace>/stint/target/<path>.json. Stint's keys (format, sequence, floor, numbers, shown, watch, reveal, session, placed_from, pattern) beside a Heddle kind of target and its settings (suite/stint/docs/data-formats.md). A pack writes it in its own namespace: stint is refused at load. For Heddle's own kinds every key is known; another mod's kind may take keys of its own.",
   "type": "object",
   "required": ["format", "kind", "sequence", "floor"],
   "properties": {
@@ -48,6 +48,14 @@
         "max_distance": { "type": "number", "minimum": 0, "maximum": 64, "description": "Blocks from the target." }
       }
     },
+    "placed_from": {
+      "description": "0.21.0, targets made of blocks only: the file is for workpieces placed from one of these items: an ID, a #tag, or a list of 1 to 64. A file that asks more of its workpiece is asked before one that asks less.",
+      "anyOf": [ { "$ref": "#/$defs/itemOrTag" }, { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/itemOrTag" } } ]
+    },
+    "pattern": {
+      "description": "0.21.0, targets made of blocks only: the file is for workpieces to be carved into one of these patterns: an ID, or a list of 1 to 64.",
+      "anyOf": [ { "$ref": "#/$defs/id" }, { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/id" } } ]
+    },
     "watch": {
       "type": "object",
       "description": "Zones only: the layers above the zone's box that are watched too.",
@@ -68,7 +76,7 @@
           "unbreakable": { "type": "boolean" },
           "watch": false
         },
-        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "max_size", "reach", "unbreakable", "reveal", "session"] }
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "max_size", "reach", "unbreakable", "reveal", "session", "placed_from", "pattern"] }
       }
     },
     {
@@ -80,7 +88,7 @@
           "unbreakable": { "type": "boolean" },
           "watch": false
         },
-        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "unbreakable", "reveal", "session"] }
+        "propertyNames": { "enum": ["format", "kind", "sequence", "floor", "numbers", "shown", "blocks", "unbreakable", "reveal", "session", "placed_from", "pattern"] }
       }
     },
     {
@@ -107,6 +115,7 @@
     }
   ],
   "$defs": {
+    "itemOrTag": { "type": "string", "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$", "maxLength": 256 },
     "id": { "type": "string", "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$", "maxLength": 64 }
   }
 }

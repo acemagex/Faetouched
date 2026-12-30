@@ -8,13 +8,18 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
-/** Draws every cloud block translucent and in its gas's colour, whoever registered it. */
+/** Draws every cloud block translucent and in its gas's colour, whoever registered it, and tints the view from inside one. */
 @Mod(value = Effluvia.MOD_ID, dist = Dist.CLIENT)
 public final class EffluviaClient {
 
@@ -22,6 +27,11 @@ public final class EffluviaClient {
         modBus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(EffluviaClient::translucent));
         modBus.addListener(RegisterColorHandlersEvent.Block.class, EffluviaClient::colours);
         modBus.addListener(RegisterMenuScreensEvent.class, e -> e.register(GearTypes.COLLECTOR_MENU.get(), CollectorScreen::new));
+        final GasViewDraw view = new GasViewDraw();
+        modBus.addListener(TextureAtlasStitchedEvent.class, e -> view.forget());
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> view.frame());
+        // Early, so that what others draw in front of the finished level stays clear, such as Heddle's scenes.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, RenderLevelStageEvent.class, view::render);
     }
 
     private static List<CloudBlock> clouds() {

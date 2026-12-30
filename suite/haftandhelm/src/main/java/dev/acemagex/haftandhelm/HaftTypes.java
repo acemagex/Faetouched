@@ -1,14 +1,19 @@
 package dev.acemagex.haftandhelm;
 
 import dev.acemagex.haftandhelm.api.block.MendingBenchBlock;
+import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.mend.LaidTools;
 import dev.acemagex.haftandhelm.mend.MendingBenchEntity;
 import dev.acemagex.haftandhelm.wear.FlyingHead;
 import dev.acemagex.haftandhelm.wear.Wear;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +37,21 @@ final class HaftTypes {
 
     static final DeferredHolder<DataComponentType<?>, DataComponentType<Wear>> WEAR = COMPONENTS.registerComponentType("wear",
             b -> b.persistent(Wear.CODEC).networkSynchronized(Wear.STREAM_CODEC));
+
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<MadeOf>> MADE_OF = COMPONENTS.registerComponentType("made_of",
+            b -> b.persistent(MadeOf.CODEC).networkSynchronized(MadeOf.STREAM_CODEC));
+
+    /** What a piece keeps of its last tool beside its own wear: what it can no longer read of that is left out, and the piece stays. */
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<DataComponentPatch>> BORE = COMPONENTS.registerComponentType("bore",
+            b -> b.persistent(DataComponentPatch.CODEC.promotePartial(why -> { })).networkSynchronized(DataComponentPatch.STREAM_CODEC));
+
+    /** What a tool has of its build's components, as they were when it was put together: the file may say otherwise by now. A tool that has none says that too. */
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<DataComponentPatch>> GIVEN = COMPONENTS.registerComponentType("given",
+            b -> b.persistent(DataComponentPatch.CODEC.promotePartial(why -> { })).networkSynchronized(DataComponentPatch.STREAM_CODEC));
+
+    /** Which components of a build were taken off a tool. By their IDs alone: whether the mod of one is there does not matter. */
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ResourceLocation>>> OFF = COMPONENTS.registerComponentType("off",
+            b -> b.persistent(ResourceLocation.CODEC.listOf()).networkSynchronized(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list())));
 
     /** Never saved: it holds nothing, and the tool knows by itself what is off it. One made by the game's own hand (a client) puts nothing back. */
     static final DeferredHolder<EntityType<?>, EntityType<FlyingHead>> HEAD = ENTITIES.register("flying_head", () -> EntityType.Builder

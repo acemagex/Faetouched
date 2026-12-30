@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "gem": "cantrip_test:j1",
+  "tags": [
+    "cantrip:line",
+    "cantrip:fire"
+  ],
+  "damage_types": [
+    "cantrip:fire"
+  ],
+  "level": 1,
+  "stats": {
+    "damage": 1,
+    "range": 24,
+    "max_charges": 9,
+    "recovery": 0
+  },
+  "recharge": "cantrip_test:heavy",
+  "cast": {
+    "piece": "cantrip:line",
+    "on_hit": [
+      {
+        "piece": "cantrip:damage",
+        "knockback": 1
+      },
+      {
+        "piece": "cantrip:pool",
+        "radius": 1,
+        "duration": 10,
+        "pulse": 5,
+        "each_pulse": [
+          {
+            "piece": "cantrip:damage"
+          }
+        ]
+      },
+      {
+        "piece": "cantrip:cast",
+        "spell": "cantrip_rows:hangs",
+        "aim": "at_target"
+      }
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import dev.acemagex.stint.api.StintStart;
 import dev.acemagex.trellis.core.rules.GardenAct;
 import dev.acemagex.trellis.core.rules.GardenSession;
 import dev.acemagex.trellis.core.rules.PestState;
+import dev.acemagex.trellis.core.rules.Tile;
 import dev.acemagex.trellis.core.world.Board;
 import dev.acemagex.trellis.core.world.BoardWorld;
 import java.util.Optional;
@@ -93,6 +94,16 @@ record StintBoard(TargetIdentity identity, BoardWorld world) implements Board {
     @Override
     public void act(final ServerPlayer player, final GardenAct act) {
         if (StintApi.stints().act(player, identity, TrellisWiring.STEP, act) instanceof ActResult.Refused r) player.displayClientMessage(r.reason(), true);
+    }
+
+    @Override
+    public boolean offerSeeds(final ServerPlayer player, final Tile tile) {
+        return GardenRings.seeds(player, this, tile);
+    }
+
+    @Override
+    public void offerPurchases(final ServerPlayer player, final Tile tile) {
+        GardenRings.purchases(player, this, tile);
     }
 
     @Override

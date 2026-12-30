@@ -191,11 +191,13 @@ class HeldSpellTest {
         refused("no cast_time", spell("", "\"channel\":\"stream\",", BURST), "it has no stat cast_time");
         refused("a stream without pulse", spell(",\"cast_time\":40", "\"channel\":\"stream\",", BURST), "it needs the stat pulse");
         refused("another word", spell(",\"cast_time\":40", "\"channel\":\"hum\",", BURST), "\"windup\" or \"stream\"");
-        final String zone = "{\"piece\":\"cantrip:zone\",\"radius\":1,\"duration\":40,\"each_pulse\":[" + HIT + "]}";
-        refused("a stream of zones", spell(",\"cast_time\":40,\"pulse\":10", "\"channel\":\"stream\",", zone), "may not run inside a pulse");
-        final String leaves = "{\"piece\":\"cantrip:burst\",\"radius\":1,\"on_hit\":[" + zone + "]}";
-        refused("a stream whose hits leave zones", spell(",\"cast_time\":40,\"pulse\":10", "\"channel\":\"stream\",", leaves), "may not run inside a pulse");
-        EngineRulesTest.with("spell", "cantrip_test:fine", spell(",\"cast_time\":40,\"pulse\":10", "\"channel\":\"windup\",", zone));      // wound up, it is one zone
+        for (final String lies : List.of("zone", "pool")) {
+            final String zone = "{\"piece\":\"cantrip:" + lies + "\",\"radius\":1,\"duration\":40,\"each_pulse\":[" + HIT + "]}";
+            refused("a stream of zones", spell(",\"cast_time\":40,\"pulse\":10", "\"channel\":\"stream\",", zone), "may not run inside a pulse");
+            final String leaves = "{\"piece\":\"cantrip:burst\",\"radius\":1,\"on_hit\":[" + zone + "]}";
+            refused("a stream whose hits leave zones", spell(",\"cast_time\":40,\"pulse\":10", "\"channel\":\"stream\",", leaves), "may not run inside a pulse");
+            EngineRulesTest.with("spell", "cantrip_test:fine", spell(",\"cast_time\":40,\"pulse\":10", "\"channel\":\"windup\",", zone));      // wound up, it is one zone
+        }
     }
 
     private static void refused(final String what, final String json, final String why) {

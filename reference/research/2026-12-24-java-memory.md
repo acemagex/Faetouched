@@ -2,6 +2,8 @@
 
 The author's point: "Java memory settings and garbage collectors for big packs on java 25". Nothing was changed. No game or server ran for this page, only `java -version` to see which flags start. Written by claude-code/claude-sonnet-5-6.
 
+**Measured since (2026-12-25):** proposals 1 and 2, in [Java's memory clearing, measured](2026-12-25-java-memory-measured.md). ZGC is not the answer here, and `MaxTenuringThreshold=1` is. Where the two pages differ, the newer one holds.
+
 ## In short
 
 1. **Garbage collection did not cause the late frames** (over 50 ms) of the scripted flights. It does cost time: over new land the game pauses for 16 to 25 ms more than once a second.

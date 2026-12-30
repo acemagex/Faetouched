@@ -6,6 +6,11 @@
 //   - enabled mod IDs in reference/modlist.csv (plus built-in & suite namespaces)
 //   - confirmed registry dumps in reference/dumps/*.txt and reference/dumps/extra-ids.txt
 //
+// Our resource files for other mods (minecraft/kubejs/assets/<mod>/) are read whole on every
+// run without explicit files: a name must belong to a block, item or entity of the dumps, a
+// blockstate to a block, and every model or texture they point at must be a file of ours or
+// be listed in reference/dumps/extra-assets.txt, where only what was seen in a jar goes.
+//
 // Usage:
 //   node tools/id-check.js                  scan all guarded pack files
 //   node tools/id-check.js --changed        scan only git-changed guarded files
@@ -19,6 +24,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+
+// File paths, not registry IDs.
+const LENT_LIST = 'extra-assets.txt';
 
 const stripBom = (s) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s);
 
@@ -71,7 +79,7 @@ function loadConfirmedIds(root) {
   const dumpsDir = path.join(root, 'reference', 'dumps');
   if (!fs.existsSync(dumpsDir)) return ids;
   for (const e of fs.readdirSync(dumpsDir, { withFileTypes: true })) {
-    if (!e.isFile() || !e.name.endsWith('.txt')) continue;
+    if (!e.isFile() || !e.name.endsWith('.txt') || e.name === LENT_LIST) continue;
     for (const raw of readLines(path.join(dumpsDir, e.name))) {
       const line = raw.replace(/#.*$/, '').trim();
       if (!line) continue;
@@ -174,6 +182,61 @@ function scanText(text, rel, allowedNs, confirmedIds, declaredIds, checkFullId, 
   return hits;
 }
 
+// Folders under assets/ that are the pack's own, not another mod's.
+const OWN_ASSETS = new Set(['faetouched', 'kubejs', 'ponderjs_generated']);
+const NAMED = { block: 'block', item: 'item', entity: 'entity_type' };
+
+// What our resource files for other mods name and nothing has: a mod, a block, a model, a texture.
+function checkLentAssets(root, allowedNs) {
+  const base = path.join(root, 'minecraft', 'kubejs', 'assets');
+  if (!fs.existsSync(base)) return { files: 0, hits: [] };
+  const dump = (file) => new Set(readLines(path.join(root, 'reference', 'dumps', file)).map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean));
+  const dumps = Object.fromEntries(Object.values(NAMED).map((name) => [name, dump(`${name}.txt`)]));
+  // The key of a name as the game builds it: block.<mod>.<path>, with a dot for each slash.
+  const keys = Object.fromEntries(Object.entries(NAMED).map(([kind, name]) => [kind, new Set([...dumps[name]].map((id) => `${kind}.${id.replace(/[:/]/g, '.')}`))]));
+  // A longer key (item.<mod>.<path>.tooltip) belongs to the same thing.
+  const names = (kind, key) => { for (let k = key; k.split('.').length > 2; k = k.slice(0, k.lastIndexOf('.'))) if (keys[kind].has(k)) return true; return false; };
+  const seen = dump(LENT_LIST);
+  const hits = [];
+  let files = 0;
+  for (const space of fs.readdirSync(base, { withFileTypes: true })) {
+    if (!space.isDirectory() || OWN_ASSETS.has(space.name)) continue;
+    for (const abs of walkFiles(path.join(base, space.name), new Set(['.json']))) {
+      files++;
+      const file = path.relative(root, abs).replace(/\\/g, '/');
+      const text = stripBom(fs.readFileSync(abs, 'utf8'));
+      const hit = (word, id, reason) => hits.push({ file, line: text.slice(0, Math.max(0, text.indexOf(`"${word}"`))).split('\n').length, id, reason });
+      if (!allowedNs.has(space.name)) { hit('', space.name, 'resource files for a mod that is unknown or disabled'); continue; }
+      let json;
+      try { json = JSON.parse(text); } catch (e) { hit('', file, `not readable as JSON: ${e.message}`); continue; }
+      const [folder, ...rest] = path.relative(path.join(base, space.name), abs).replace(/\\/g, '/').replace(/\.json$/, '').split('/');
+      if (folder === 'lang') {
+        for (const key of Object.keys(json)) {
+          const kind = key.split('.')[0];
+          if (kind in keys && !names(kind, key)) hit(key, key, `a name for nothing: no such ${kind} in reference/dumps/${NAMED[kind]}.txt`);
+        }
+      }
+      if (folder === 'blockstates' && !dumps.block.has(`${space.name}:${rest.join('/')}`)) hit('', `${space.name}:${rest.join('/')}`, 'a blockstate for nothing: no such block in reference/dumps/block.txt');
+      if (folder !== 'blockstates' && folder !== 'models') continue;
+      const points = (id, kind, end) => {
+        const [ns, name] = id.includes(':') ? id.split(':') : ['minecraft', id];
+        if (name.startsWith('builtin/')) return;
+        const at = `${kind}/${name}${end}`;
+        if (!fs.existsSync(path.join(base, ns, at)) && !seen.has(`${ns}:${at}`)) hit(id, `${ns}:${at}`, "no such file of ours, and not in reference/dumps/extra-assets.txt: look in the mod's jar (node tools/jar.js list <mod> <name>) and add it there if it exists");
+      };
+      const walk = (o) => {
+        for (const [key, v] of Object.entries(o)) {
+          if ((key === 'model' || key === 'parent') && typeof v === 'string') points(v, 'models', '.json');
+          else if (key === 'textures' && v && typeof v === 'object') for (const x of Object.values(v)) { if (typeof x === 'string' && !x.startsWith('#')) points(x, 'textures', '.png'); }
+          else if (v && typeof v === 'object') walk(v);
+        }
+      };
+      walk(json);
+    }
+  }
+  return { files, hits };
+}
+
 function checkIds(root, opts = {}) {
   const allowedNs = loadNamespaces(root);
   const confirmedIds = loadConfirmedIds(root);
@@ -217,7 +280,14 @@ function checkIds(root, opts = {}) {
     }
   }
 
-  return { ok: errors.length === 0, scanned: files.length, namespaces: allowedNs.size, confirmedIds: confirmedIds.size, errors, warnings };
+  let lent = 0;
+  if (!(opts.targets && opts.targets.length)) {
+    const found = checkLentAssets(root, allowedNs);
+    lent = found.files;
+    errors.push(...found.hits);
+  }
+
+  return { ok: errors.length === 0, scanned: files.length, lent, namespaces: allowedNs.size, confirmedIds: confirmedIds.size, errors, warnings };
 }
 
 function main() {
@@ -235,10 +305,10 @@ function main() {
   } else {
     for (const w of res.warnings) console.log(`warning: ${w.file}:${w.line} ${w.id} (${w.reason})`);
     for (const e of res.errors) console.error(`ERROR: ${e.file}:${e.line} ${e.id} (${e.reason})`);
-    console.log(`id-check: ${res.scanned} pack file(s) scanned against ${res.namespaces} enabled namespaces (${res.confirmedIds} dump IDs), ${res.errors.length} error(s), ${res.warnings.length} warning(s)${res.ok ? ' — OK' : ' — FAILED'}`);
+    console.log(`id-check: ${res.scanned} pack file(s) and ${res.lent} resource file(s) for other mods scanned against ${res.namespaces} enabled namespaces (${res.confirmedIds} dump IDs), ${res.errors.length} error(s), ${res.warnings.length} warning(s)${res.ok ? ' — OK' : ' — FAILED'}`);
   }
   process.exit(res.ok ? 0 : 1);
 }
 
-module.exports = { checkIds, scanText, loadNamespaces, loadConfirmedIds };
+module.exports = { checkIds, checkLentAssets, scanText, loadNamespaces, loadConfirmedIds };
 if (require.main === module) main();

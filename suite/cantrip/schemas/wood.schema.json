@@ -40,6 +40,21 @@
     },
     "resistances": {
       "$ref": "common.schema.json#/$defs/resistances"
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "The colour an effect's layers take where they ask for the wood's; the gem's when left out (since 0.14.0)."
+    },
+    "color": {
+      "$ref": "#/properties/colour",
+      "description": "The American spelling."
     }
+  },
+  "not": {
+    "required": [
+      "colour",
+      "color"
+    ]
   }
 }

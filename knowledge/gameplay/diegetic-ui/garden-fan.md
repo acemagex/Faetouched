@@ -12,7 +12,7 @@ depends_on:
 
 # The Garden's Fans and Seed Sockets
 
-The garden's side of [Helve's fan](fan.md): two fans and one surface with sockets. Nothing here is built. Prices and times are placeholders.
+The garden's side of [Helve's fan](fan.md): two fans and one surface with sockets. Built in Trellis 0.6.0. Prices and times are placeholders.
 
 **One rule for all three:** a choice sends the garden's own act, and the garden decides again on the server. Grey only saves the player a refusal.
 
@@ -28,7 +28,10 @@ With the gardening tool in hand, in a garden the player works:
 
 - **The trowel is left out** because an empty tilled tile is where it puts a plant.
 - **The act waits for the release.** The game sends a click as the button goes down and repeats it while it stays down. Trellis takes that press away and sends its own message when it knows which of the two it was.
-- **While a fan is open the right button belongs to it.** The garden opens nothing and works nothing until it is closed.
+- **While a fan is open the right button belongs to it.** The garden opens nothing and works nothing until it is closed. A press that began before the fan was seen is the fan's too: once it has picked or closed there, the garden forgets it, and held on it opens no purchase fan.
+- **Only a gardener's presses are sent.** Anybody else's click is the game's own, so a claim can refuse it. One who has just lost their place is told so.
+- **One press is one click,** also where it is the game's own: joining, staking, changing the mode, and the tool in the other hand. The game's repeats of a held button do nothing there. The seed fan of a joining click comes while the button may still be down, so letting go late picks from it, as in any fan.
+- **The fans are for the main hand.** A tool in the other hand plants the first seed there is.
 
 ## The Seed Fan
 
@@ -37,11 +40,11 @@ With the gardening tool in hand, in a garden the player works:
 | Part | Rule |
 |---|---|
 | Choices | each kind in the shared hand: a species, brought or bred here. At most 9 with the pack's data |
-| Name | `seed_1` to `seed_9`, which the garden maps to a species, brought or bred. Helve takes 1 to 32 lower-case letters, digits or underscores, so a species ID can't be a name |
+| Name | `seed_` or `bred_`, the species' path and a hash of its ID: Helve takes letters, digits and underscores, 32 at most |
 | Act | `Plant(tile, species, bred)` |
 | Order | brought kinds by name, then bred ones, so a kind has the same neighbours each time |
 | Middle | the kind this player planted last, if one is left and it isn't bred. Otherwise empty |
-| Looks | the seed and how many are left. A bred one has a frame and a mark in its label |
+| Looks | the seed, and how many are left under it. A bred one glints and says "Bred here" |
 | Hold | bred kinds, about half a second |
 
 | News | What happens |
@@ -74,6 +77,7 @@ So: **a click on a tile, from a player whose seed fan for that same tile is open
 - **What a tier doesn't offer isn't shown.** A garden's tier never changes, so the ring has 4, 5 or 8 choices for the whole garden.
 - **Each kind has its own side of the ring,** and the three tools come in the same order in both groups.
 - **The middle is empty.** Letting go there buys nothing.
+- **Nobody pays more than they were shown.** If another gardener raised the price in the moment of the pick, the garden says what it costs now and buys nothing.
 - **A price stands on each,** and the shared mana by the crosshair, where it is already.
 
 | Why grey | Words |
@@ -99,11 +103,11 @@ If two are true, the one that waiting won't mend comes first: the cap, then the 
 
 ## The Seed Sockets
 
-A surface for the player who staked, in the air above the middle of the edge nearest to them, about a block up and outside the board. It has four sockets and one control.
+A surface for the player who staked, in the air two blocks from them towards the plot, chest high. The middle of an edge can be 13 blocks from the corner they just clicked, so it hangs by the player and not by the plot. It has four sockets and one control.
 
 | Part | A click | Refused |
 |---|---|---|
-| Empty socket | marks the seed in hand. It stays in the inventory | no seed in hand; "The four seeds must be of four different species"; "One of these is a crossbreed you have not bred and defended yet" |
+| Empty socket | marks the seed in the main hand. It stays in the inventory | no seed in hand; "The four seeds must be of four different species"; "One of these is a crossbreed you have not bred and defended yet" |
 | Filled socket | clears it | |
 | Control | a hold of about a second begins the garden | the garden's own reason, with the marks kept |
 
@@ -130,4 +134,4 @@ A set that can't reach its rounds is refused in the garden's own words. They don
 | 3. The purchase fan | JUnit on choices, greys and prices; a server row for each act |
 | 4. The sockets | JUnit on marks; a server row that begins, and one refused with nothing taken |
 
-Helve has the fan and surfaces for one player, so pieces 2 to 4 wait only for piece 1. Drawing in front and prices in the world are still to come ([pieces 3 and 4 of the fan](fan.md#build-pieces)).
+All four are built. The rings are drawn in front of the world, each choice with its number or price under it ([pieces 3 and 4 of the fan](fan.md#build-pieces)).

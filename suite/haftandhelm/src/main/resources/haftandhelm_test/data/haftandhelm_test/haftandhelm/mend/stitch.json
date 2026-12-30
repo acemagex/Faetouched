@@ -1,0 +1,1 @@
+{ "format": 1, "name": "Stitching", "where": "hand", "parts": "haftandhelm_test:lining", "with": "minecraft:string", "to": "lofty", "takes": 4, "uses": 2 }

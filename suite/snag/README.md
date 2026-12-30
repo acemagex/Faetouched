@@ -1,10 +1,10 @@
 # Snag
 
-Notices every hitch while you play, the long ones and the small steady stutter, and says afterwards, in plain words, what the game was doing and which mod it was, when the evidence shows it. Standalone, client only, NeoForge 1.21.1 (`snag`, package `dev.acemagex.snag`, version `0.1.0`, MIT).
+Notices every hitch while you play, the long ones and the small steady stutter, and says afterwards, in plain words, what the game was doing and which mod it was, when the evidence shows it. Standalone, client only, NeoForge 1.21.1 (`snag`, package `dev.acemagex.snag`, version `0.1.1`, MIT).
 
 > At 21:43:10 the game stood still for 0.3 seconds: Flywheel (part of Create) was waking its helper threads, which prepare models, and one of them held the door shut, while new land was being made.
 
-**Status:** built, not in the game yet: the author decides (`notInstalled` in `tools/suite.js`).
+**Status:** built, and `tools/suite.js install` puts it into the game.
 
 ## In the game
 

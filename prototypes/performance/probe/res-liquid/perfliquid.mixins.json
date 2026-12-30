@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "perfliquid.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": ["TickFluidMixin", "InteractMixin", "ChunkAskMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

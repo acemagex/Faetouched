@@ -3,7 +3,7 @@ title: Hand and Hearth (Planned Phase 3b/4 Mod)
 summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-25
+updated: 2026-12-26
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -22,7 +22,7 @@ relates_to:
 
 # Hand and Hearth (Planned Phase 3b/4 Mod)
 
-**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page. The mod is not in `reference/modlist.csv` yet, and until it is, `tools/id-check.js` refuses types such as `handandhearth:surface` in the pack's scripts.
+**Mod ID:** `handandhearth`, in `suite/handandhearth/`. **Built:** the core, its data files, the four kinds of block, scripts and viewers ([docs](../../../suite/handandhearth/docs/index.md)). **Planned:** everything else on this page. The mod is in the game.
 
 ## Capability Boundaries
 
@@ -45,7 +45,7 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
   2. **Slotted surface ([built](../../../suite/handandhearth/docs/surface.md)):** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
   3. **Vessel ([built](../../../suite/handandhearth/docs/vessel.md)):** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
   4. **Process site ([built](../../../suite/handandhearth/docs/site.md)):** Interactive stations and world-placed anchors (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).
-- **EntityJS site query:** Exposes a *"nearest site of this kind"* query so EntityJS creatures (wild moon moths seeking leaf-lined frames, brownies seeking worn tools) can find `Hand and Hearth` blocks cleanly without hardcoding mod IDs.
+- **EntityJS site query (not built):** is to expose a *"nearest site of this kind"* query so EntityJS creatures (wild moon moths seeking leaf-lined frames, brownies seeking worn tools) can find `Hand and Hearth` blocks cleanly without hardcoding mod IDs.
 
 ## Phased Delivery & Pack Clients
 

@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "creature": "minecraft:panda",
+  "says": "The test creature that has a hand: takes whoever calls it, holds them until told otherwise, and throws them when told.",
+  "body": "hand.body.json",
+  "start": "calm",
+  "facts": {
+    "who": {
+      "type": "caller"
+    },
+    "grab": {
+      "type": "told",
+      "word": "grab"
+    },
+    "throws": {
+      "type": "told",
+      "word": "throw"
+    },
+    "held": {
+      "type": "in_hand"
+    },
+    "held_hurt": {
+      "type": "hurt_by",
+      "who": "held"
+    },
+    "wall": {
+      "type": "wall_near",
+      "height": 3,
+      "within": 12
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "reach",
+          "when": "grab and has(who)"
+        }
+      ]
+    },
+    "reach": {
+      "says": "Reaches out and takes them, if they are still there.",
+      "commits": true,
+      "while": {
+        "pace": "still",
+        "grip": {
+          "is": "who",
+          "from": "shut"
+        }
+      },
+      "do": [
+        {
+          "type": "play",
+          "clip": "grab"
+        },
+        {
+          "type": "reach_for",
+          "who": "who",
+          "within": 3,
+          "at": "shut"
+        }
+      ],
+      "then": "hold",
+      "otherwise": "missed"
+    },
+    "hold": {
+      "says": "Holds them.",
+      "stays": true,
+      "while": {
+        "pace": "still",
+        "grip": "who"
+      },
+      "go": [
+        {
+          "to": "dropped",
+          "when": "held_hurt >= 4"
+        },
+        {
+          "to": "fling",
+          "when": "throws"
+        },
+        {
+          "to": "calm",
+          "when": "not grab"
+        }
+      ],
+      "otherwise": "lost"
+    },
+    "fling": {
+      "says": "Throws them.",
+      "commits": true,
+      "while": {
+        "pace": "still",
+        "grip": {
+          "is": "who",
+          "until": "let_go"
+        }
+      },
+      "do": [
+        {
+          "type": "play",
+          "clip": "fling"
+        },
+        {
+          "type": "throw",
+          "toward": "wall",
+          "at": "let_go",
+          "speed": 1.5,
+          "wall_damage": 4
+        }
+      ],
+      "then": "thrown",
+      "otherwise": "lost"
+    },
+    "thrown": {
+      "says": "Has thrown them.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not grab"
+        }
+      ]
+    },
+    "missed": {
+      "says": "Closed its hand on nothing.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not grab"
+        }
+      ]
+    },
+    "dropped": {
+      "says": "Was hurt enough to let them go.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not grab"
+        }
+      ]
+    },
+    "lost": {
+      "says": "They are gone from its hand.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not grab"
+        }
+      ]
+    }
+  }
+}

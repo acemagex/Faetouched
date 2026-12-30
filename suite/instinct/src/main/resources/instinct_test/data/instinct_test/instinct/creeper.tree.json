@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "creature": "minecraft:creeper",
+  "says": "The test creature that goes by Instinct's own way-finding, to whoever calls it.",
+  "body": "walker.body.json",
+  "start": "calm",
+  "facts": {
+    "caller": {
+      "type": "caller"
+    },
+    "going": {
+      "type": "going"
+    },
+    "crossing": {
+      "type": "crossing"
+    }
+  },
+  "states": {
+    "calm": {
+      "says": "Stands.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "come",
+          "when": "has(caller)"
+        }
+      ]
+    },
+    "come": {
+      "says": "Goes to whoever calls it.",
+      "start": "come.on",
+      "while": {
+        "pace": "run",
+        "ways": [
+          "walk",
+          "leap",
+          "climb"
+        ]
+      },
+      "do": [
+        {
+          "type": "go_to",
+          "to": "caller",
+          "within": 2
+        }
+      ],
+      "go": [
+        {
+          "to": "come.over",
+          "when": "crossing == 'leap' or crossing == 'climb'"
+        },
+        {
+          "to": "there",
+          "when": "going == 'arrived'"
+        },
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    },
+    "come.on": {
+      "says": "Is on its way.",
+      "stays": true,
+      "go": [
+        {
+          "to": "come.stuck",
+          "when": "going == 'no_way'"
+        }
+      ]
+    },
+    "come.stuck": {
+      "says": "Stands as near as it can come, and still looks for a way now and then.",
+      "stays": true,
+      "go": [
+        {
+          "to": "come.on",
+          "when": "going != 'no_way'"
+        }
+      ]
+    },
+    "come.over": {
+      "says": "Leaps, or climbs.",
+      "commits": true,
+      "do": [
+        {
+          "type": "cross"
+        }
+      ],
+      "then": "come.on",
+      "otherwise": "come.on"
+    },
+    "there": {
+      "says": "Is there.",
+      "stays": true,
+      "while": {
+        "pace": "still"
+      },
+      "go": [
+        {
+          "to": "calm",
+          "when": "not has(caller)"
+        }
+      ]
+    }
+  }
+}

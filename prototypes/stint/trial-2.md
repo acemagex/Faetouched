@@ -2,7 +2,7 @@
 
 > **Retired (B-201, 2026-12-16).** `/spiketrial` and `/spiketrial2` no longer exist; their code (`suite/spike/src/main/java/net/faetouched/spike/client/Trial.java`, `Trial2.java` and their helpers) is in git at commit `562fbe84`, and so are the cell classes that `trial-2-bench/run.js` compiles (also at `6c179f93`; the bench stops with a note, since they are gone).
 
-A short, throwaway test of the drawing pieces carving and tracing need that the first trial ([trial 0](trial-0.md)) did not try, with and without your shader pack, before Heddle builds them (segment 14, the carving release, now Heddle 0.13.0: 0.11.0 went to Cantrip's asks, B-152, and 0.12.0 to the vein's see-through outline, B-171). The plan is [Stint's contract](../../knowledge/apis/suite-stint.md), "Carving and tracing, on paper" and "13 to 16. Carving and tracing". Nothing here stays: the code sits in the spike's test mod (`suite/spike/`, `faetouched_spike`, the jar still `faetouched_spike-0.1.0.jar`) beside the first trial, which still works as before.
+A short, throwaway test of the drawing pieces carving and tracing need that the first trial ([trial 0](trial-0.md)) did not try, with and without your shader pack, before Heddle builds them (segment 14, the carving release, now Heddle 0.13.0: 0.11.0 went to Cantrip's asks, B-152, and 0.12.0 to the vein's see-through outline, B-171). The plan is [Stint's contract](../../knowledge/archive/apis/suite-stint-legacy.md), "Carving and tracing, on paper" and "13 to 16. Carving and tracing". Nothing here stays: the code sits in the spike's test mod (`suite/spike/`, `faetouched_spike`, the jar still `faetouched_spike-0.1.0.jar`) beside the first trial, which still works as before.
 
 What you are judging: does a body made of tiny cubes look and light like wood, chip cleanly where you aim, show the staff inside it in a way you can see with shaders on, and does a traced stroke follow your crosshair; at a block and riding a moving mob? And two Photon questions: does a colour set from code take, and does a beam end where it is aimed? Each row of the checklist at the end gets a pass, or the change it asks of Heddle's carving release.
 
@@ -111,7 +111,7 @@ His words, whole, as he gave them after `/spiketrial2`:
 >
 > "Everything regarding photon seems to work, except I'm not sure what aim transform and end are supposed to do."
 
-What it changes, and the questions it leaves for him, are in [Stint's contract](../../knowledge/apis/suite-stint.md), "Carving and tracing, on paper" ("After the second trial") and "Before segment 14" (B-175), where his answers of the same night (90 to 100) are recorded (B-176). Still to run, when he chooses: step 4 (shaders on: daylight, a cave, under water) and step 5 (the frame rate); the shaders-off cave and water columns too.
+What it changes, and the questions it leaves for him, are in [Stint's contract](../../knowledge/archive/apis/suite-stint-legacy.md), "Carving and tracing, on paper" ("After the second trial") and "Before segment 14" (B-175), where his answers of the same night (90 to 100) are recorded (B-176). Still to run, when he chooses: step 4 (shaders on: daylight, a cave, under water) and step 5 (the frame rate); the shaders-off cave and water columns too.
 
 ## How it is built, for the record
 

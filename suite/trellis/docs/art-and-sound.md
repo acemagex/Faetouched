@@ -48,7 +48,8 @@ These exist, as placeholders to be drawn over: `assets/trellis/models/…`
 | Grass: short, tall | `block/grass_short.json`, `block/grass_tall.json` |
 | Obstacles | `block/obstacle_0.json`, `block/obstacle_1.json`, `block/obstacle_2.json` |
 | Marks on a plant | `trellis/mark/enchanted.json`, `trellis/mark/defended.json`, `trellis/mark/pollinating.json`, `trellis/mark/magical.json` |
-| Items | `item/gardening_tool.json`, `item/seed.json`, `item/rock.json`, `item/obstacle.json` |
+| Items | `item/gardening_tool.json`, `item/rock.json`, `item/obstacle.json` |
+| Seeds, one for each shape of placeholder plant | `item/seed.json` (it also names the other three), `item/seed_spike.json`, `item/seed_cap.json`, `item/seed_buds.json`. `layer0` takes the colour of the species, so draw it pale; `layer1` and above keep their own |
 
 ## Pests, by Type
 
@@ -70,4 +71,4 @@ The bursts themselves are vanilla particles, chosen in `TileEffect`.
 
 ## Not Asked for Yet
 
-Nothing in the mod reads a file for these, so none can be put in: pest models of their own shape and their emerge and eat animations, particles, a look of the tool for each mode, a seed's look by species, and the radial menu's icons.
+Nothing in the mod reads a file for these, so none can be put in: pest models of their own shape and their emerge and eat animations, particles, a look of the tool for each mode, a seed's own picture by species, and the radial menu's icons.

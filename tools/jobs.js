@@ -4,7 +4,8 @@
 //
 //   node tools/jobs.js run <job> [--only <name prefix>] [--where pc]   runs it; the exit code is that of the result that counts
 //   node tools/jobs.js github <mod>|<job> [--only <name prefix>]       GitHub's machines alone, from a cloud session too: a mod's
-//                                                                      rows, then its planted faults. Waits, says what failed
+//                                                                      rows. Waits, says what failed. --only: those of its
+//                                                                      planted faults; faults-<mod>: all, before a release
 //   node tools/jobs.js where <job>                                     where it could run now, where not, and why
 //   node tools/jobs.js status                                          the line here, GitHub's runs, the evidence, the switch
 //   node tools/jobs.js here <job> [--only <name prefix>] [--part 2/4]  just the job, or one part of it, on whatever machine this is, with its
@@ -322,7 +323,7 @@ function statusText(given, pairs, line, active) {
 }
 
 const USAGE = `usage: node tools/jobs.js run|github|where|here|brief <job> [--only <name prefix>] [--where pc], or status
-github also takes a suite mod's name: its rows, then its planted faults
+github also takes a suite mod's name: its rows, or with --only those of its planted faults
 jobs: ${Object.keys(JOBS).join(', ')}`;
 
 function parseArgs(argv) {
@@ -330,10 +331,11 @@ function parseArgs(argv) {
   if (verb === 'status' && !rest.length) return { command: verb };
   if (!['run', 'github', 'where', 'here', 'brief'].includes(verb)) throw new Error(USAGE);
   if (verb === 'github') {
-    const mod = Object.hasOwn(JOBS, `faults-${rest[0]}`);
-    const { job, only } = twin.parseArgs(['local', ...(mod ? [`faults-${rest[0]}`, ...rest.slice(1)] : rest)]);
-    // Some faults alone: their run checks the rows first anyway.
-    return { command: verb, jobs: mod && !only ? [`rows-${rest[0]}`, job] : [job], ...(only ? { only } : {}) };
+    // A mod's name: its rows, once. Its planted faults only when some are named (--only) or as faults-<mod>, since the full
+    // sets wait for a release (the author, 2026-12-25). Their run checks the rows first anyway.
+    const mod = Object.hasOwn(JOBS, `rows-${rest[0]}`);
+    const { job, only } = twin.parseArgs(['local', ...(mod ? [`${rest.includes('--only') ? 'faults' : 'rows'}-${rest[0]}`, ...rest.slice(1)] : rest)]);
+    return { command: verb, jobs: [job], ...(only ? { only } : {}) };
   }
   const opts = { command: verb };
   const kept = [];

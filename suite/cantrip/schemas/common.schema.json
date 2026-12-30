@@ -802,9 +802,11 @@
     },
     "look": {
       "type": "object",
-      "description": "A sound and an effect for each moment, each left out where there is none of its own (since 0.9.0).",
+      "description": "A sound and an effect for each moment, each left out where there is none of its own (since 0.9.0), or one effect for them all (since 0.14.0).",
       "additionalProperties": false,
       "properties": {
+        "effect": { "$ref": "#/$defs/id", "description": "A Heddle effect file that holds a spell's moments (its format 2): every moment here but break plays its part of it, unless it names an effect of its own. What the file lacks shows nothing. cantrip:none for none at any." },
+        "charge": { "$ref": "#/$defs/cue", "description": "While a spell that is wound up is held, at its caster's hand, until it is cast, let go or broken off. Not for a stream (since 0.14.0)." },
         "cast": { "$ref": "#/$defs/cue", "description": "As the spell leaves a player's hand." },
         "travel": {
           "type": "object",
@@ -818,7 +820,8 @@
           "description": "On its way: a bolt in flight, or a line."
         },
         "hit": { "$ref": "#/$defs/cue", "description": "Where a bolt lands, on each creature a line acts on, at a burst's middle (its effect scaled by the radius), where a summon or a blink's caster arrives." },
-        "zone": { "$ref": "#/$defs/cue", "description": "While a zone lies, its effect scaled by the radius; in place of the ring of dust." },
+        "zone": { "$ref": "#/$defs/cue", "description": "While a zone lies, at its middle, its effect scaled by the radius; in place of the ball of dust." },
+        "pool": { "$ref": "#/$defs/cue", "description": "While a pool lies, its effect scaled by the radius; in place of the ring of dust (since 0.15.0)." },
         "break": { "$ref": "#/$defs/cue", "description": "On a creature whose meter a hit has just filled. An element's plays for any hit of that element, a weapon's too." }
       }
     },

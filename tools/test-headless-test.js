@@ -227,6 +227,22 @@ test('selectMods: a kept mod pulls back what it needs on the server', () => {
   assert.deepStrictEqual(s.restored.map((d) => d.meta.file).sort(), ['deep.jar', 'lib.jar']);
 });
 
+test('selectMods: a jar given with --extra-mod pulls back what it needs, and stands in for the jar it replaces', () => {
+  // the pack's old magic mod needs nothing; the new one, given by hand, needs effects (client-only by its own word) and lib
+  const metas = [meta('magic-1.jar', ['magic']), meta('effects.jar', ['effects'], [dep('effects', 'deep')], 'says client'), meta('deep.jar', ['deep'], [], 'says client'), meta('lib-1.jar', ['lib']), meta('other.jar', ['other'], [dep('other', 'lib')])];
+  const given = [meta('magic-2.jar', ['magic'], [dep('magic', 'effects'), dep('magic', 'lib')]), meta('lib-2.jar', ['lib'])];
+  const run = (jars) => h.selectMods(metas, {}, { test: [], light: [] }, 'full', { drop: { 'magic-1.jar': 'left out by --drop-mod', 'lib-1.jar': 'left out by --drop-mod' }, keep: {} }, jars);
+  const s = run(given);
+  assert.deepStrictEqual(s.decisions.filter((d) => d.kept).map((d) => d.meta.file).sort(), ['deep.jar', 'effects.jar', 'other.jar']);
+  assert.deepStrictEqual(s.restored.map((d) => `${d.meta.file} for ${d.restoredFor}`), ['effects.jar for magic', 'deep.jar for effects']);
+  // lib is given, so nothing is missing: neither for the new jar nor for the pack's own
+  assert.deepStrictEqual(s.broken, []);
+  // the control: nothing given, so effects stays out, and what needs lib is named
+  const c = run([]);
+  assert.deepStrictEqual(c.decisions.filter((d) => d.kept).map((d) => d.meta.file), ['other.jar']);
+  assert.deepStrictEqual(c.broken, [{ mod: 'other.jar', needs: 'lib' }]);
+});
+
 test('selectMods: the overrides file wins, and a fixed drop is reported, not undone', () => {
   const metas = [meta('crashy-1.jar', ['crashy']), meta('user.jar', ['user'], [dep('user', 'crashy')]), meta('pinned.jar', ['pinned'], [], 'says client')];
   const s = h.selectMods(metas, {}, { test: [], light: [] }, 'full', { drop: { crashy: 'crashes a server' }, keep: { 'pinned.jar': 'works on a server' } });
@@ -439,9 +455,14 @@ test('modNames: Cantrip\'s lists are the ones its source has (B-212)', () => {
     const dir = path.join(main, 'resources', 'data', 'cantrip', 'cantrip', k);
     return fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => path.basename(f, '.json')) : [];
   });
-  const rules = ['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity'));
+  const rules = [
+    ...['world/Worlds.java', 'staff/Making.java'].flatMap((f) => all(/e\.(?:outcome|quantity|condition)\(Cantrip\.id\("([a-z_]+)"\)/g, src(f), 'outcome or quantity')),
+    ...all(/static final String [A-Z]+ = "([a-z_]+)";/g, src('staff/AskSettings.java'), 'condition that asks'),
+  ];
   const names = new Set([
     ...all(/into\.accept\(id\("([a-z_]+)"\)/g, src('piece/Builtins.java'), 'piece'),
+    ...all(/into\.accept\(Builtins\.id\("([a-z_]+)"\)/g, src('piece/Behaviours.java'), 'behaviour'),
+    ...all(/ResourceLocation NOTHING = ResourceLocation\.fromNamespaceAndPath\("cantrip", "([a-z_]+)"\)/g, src('data/Look.java'), 'word for no sound and no effect'),
     ...all(/= add\("([a-z_]+)"/g, src('engine/StatDef.java'), 'stat'),
     ...all(/([A-Z_]+)/g, /enum EventKind \{([^}]*)\}/.exec(src('engine/Model.java'))[1], 'event').map((s) => s.toLowerCase()),
     ...rules,

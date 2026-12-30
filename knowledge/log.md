@@ -2,8 +2,58 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2026-12-30
+
+- **Next to be built (the author's calls):** the staff workshop [as designed](gameplay/diegetic-ui/staff-station.md); Dwindle's step 3 with flight, wall and double jump, climbing and smaller dust, then tiny blocks straight after; [guardians](world/creatures/guardians.md) with the page's defaults, their edge shown by "a sparse field of ephemeral particles", never a film or barrier, near the edge only.
+- **Tiny players (the author's calls):** spells always shrink with their caster; door, lamp, ladder, chest and lever are the first tiny blocks that work; the bag stays the same; big hands can't break into tiny places found in the world ([study](../reference/research/2026-12-27-truly-tiny/README.md)).
+- **What the knowledge refactor lost comes back (the author's call):** what is still true is restored in the new short form, changed meanings are checked against the code and later decisions, and only real questions go to the author.
+- **Test clients may run on a hidden desktop** once a trial has shown no window and a free mouse (the author's call).
+- **17 leftover test branches are deleted on GitHub** (the author's call): planted faults and trials that never were for `main`.
+
+## 2026-12-29
+
+- **Tiny is 1/32 (the author's call),** and `/dwindle size` sets it. A tiny player's hit on anybody full size is a snowball, spells do nothing to them, and summons leave as their caller shrinks. Dwindle 0.2.0 is in the game (pull requests 476 to 478, 483).
+- **Four creature mods are off (the author's call):** Zombie Awareness, Creeper Overhaul, Longwings, Keeper Wisps. The pack makes its own creatures and behaviour, and nearly everything vanilla goes (pull request 480).
+- **Water and lava at the edge of new land no longer make the server wait:** Faetouched Fixes 1.33.0, in the game ([page](../fixes/docs/liquid-reactions.md)).
+- **Prism's data and this repository lie on another drive** ([how](maintainer/moving-prism.md)).
+
+## 2026-12-28
+
+- **Truly tiny it is (the author's call):** players really shrink, anywhere in the normal world, by something they carry, and grow back by themselves, always and free. Ordinary monsters never notice them. The dimension behind small doors is shelved. The mod's name is Dwindle.
+- **The hounds use the new way-finding,** and bite without a run-up where they have no room (the author's calls; Instinct 0.28.0).
+
+## 2026-12-27
+
+- **The Leshy finds its way by Instinct's own way-finding (the author's call).** It knows an area's edge and floor, jumps, deep water and ledges ([way-finding](../suite/instinct/docs/way-finding.md)), and `/instinct show` opens a [debug view](../suite/instinct/docs/debug-view.md).
+
+## 2026-12-26
+
+- **Distant Horizons is off (the author's call):** no setting flew over new land as smoothly as without it.
+- **A guardian never leaves its territory, not even to pursue (the author's call),** since players could build and break outside. Ground level is read from the real blocks.
+- **Creatures walk the best way found so far** while they search on, and may walk on fences and walls (the author's calls).
+- **In the game:** the Leshy's hounds, tools and armour from pieces, hitboxes that follow leaning trees, and Gobo, the editor for spell effects.
+
 ## 2026-12-25
 
+- **New Twilight Forest land no longer freezes a world:** Better Caves dug below that dimension's floor, since twelve Twilight biomes count as overworld ones in the pack. Faetouched Fixes 1.29.0 stops it at every dimension's floor ([worldgen fixes](../fixes/docs/worldgen-and-c2me.md)). Not from the pack update; found by a Distant Horizons test.
+- **The author updated the whole pack at about 18:30:** 31 jars, NeoForge 21.1.265 to 21.1.268, and Distant Horizons 3.5.0 new, on trial. It starts and plays on a copy of the author's world, old streams and all recipes kept. One thing broke: Chunks Fade In, switched off, made Iris turn all shaders off beside Distant Horizons; Faetouched Fixes 1.28.0 mends it ([page](../fixes/docs/far-land-shaders.md)). What the new stream mod changes: [Streams Reflowing](technical/mods/worldgen/streamsreflowing.md#config).
+- **Distant Horizons is to be tuned for flying (the author's call):** once everything works, its settings are optimized for smooth travel at flight speeds, and trees are checked far against near.
+- **Installed at about 13:50, 19 jars:** Heddle 0.27.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.23.0, Cantrip 0.15.0, Trellis 0.6.0, Snag 0.1.1 and Faetouched Fixes 1.27.0; new in the game are Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.5.0, Nock 0.6.0, Effluvia 0.0.1 and Cotter 0.2.1. A rehearsal on a copy of a filled test world kept everything but gas and filters in standing collectors. An imprinted gas filter from before must be crafted blank and imprinted again; the author's 92 worlds held one, and they let it go.
+- **The sky no longer snaps at narrow biome strips (the author's call):** BadOptimizations' sky colour cache is off ([why](technical/mods/performance/index.md#setting-kept-so-the-sky-blends)).
+- **Leshy's hounds arrive in three tiers (the author's call):** near and unseen; else from farther off; else out of the ground, covered by an effect. Issued to the cloud as Instinct 0.9.0.
+- **Leaning trees keep their look, and their hitboxes are to follow (the author's call):** issued as Pollard 0.7.0. Distant Horizons 3.5.0 is on trial: the author added it to their game this evening, and a session measures it in a copy.
+- **One more Java argument (the author's call):** `-XX:MaxTenuringThreshold=1`. Missed pictures over new land fell from between 52 and 67 a minute to 32 in the test flights (`reference/research/2026-12-25-java-memory-measured.md`). Later that day two more, `-XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=65`: long stops fell from 11 to 2 a minute in one flight, for about 2 GB more memory.
+- **A pool reaches as high as a jump (the author's call; pull request 403):** hopping does not dodge it.
+- **Photon becomes the effects backbone (the author's call):** its editor is what our own effects editor builds on, with what our spells need added. This replaces the choice of 2026-12-24 (layers of our own, Photon as one kind). A design with proofs comes before any effect moves.
+- **The gases switch to Effluvia (the author's call; pull request 370):** the pack's steam costs 0.2 ms a tick there against 15.8 ms with the script, and from inside a cloud the view takes the gas's colour. Gas in standing collectors is lost.
+- **Leshy (the author's calls):** the player it holds keeps the unseen seat and their view is always turned to its face; the hounds it called run off after the hunt.
+- **Handwork (the author's calls):** carving needs the right tool in hand at every chip; felling by hand keeps its defaults, ordinary chopping stays for big trees, a log lies until somebody works on it, and a cut length goes on the shoulder or is dragged; the kind of wood does not matter to a bow for now.
+- **Magic (the author's calls):** a pool stays when its ground is dug away and reaches only creatures on the ground; the broken staff comes with the staff workshop.
+- **Golems (the author's call):** the five defaults of [their design](gameplay/professions/golem-assessment.md) are settled.
+- **Two mods ask Java for less memory (pull request 397):** flying back over known land, late pictures halved and chunks came in almost twice as fast; over new land late pictures rose by about a fifth. The author takes it now, and the new land is looked at next.
+- **Snag 0.1.0, the hitch recorder, is in the author's game** since 08:46.
+- **GitHub skips the build of the mods for documents alone (the author's call):** about 5 minutes a pull request in the merge queue.
+- **Testing is lean from now on (the author's call):** a test shows that a thing works, and runs once; planted faults are for tests that guard items and saves, full sets wait for a release, and `suite.js check` no longer asks for a fault per mark ([How Much Is Tested](guides/testing/how-much-is-tested.md)). ShipCoop made the same choice the same morning.
 - **Installed about 07:43:** Faetouched Fixes 1.26.0, after a first full start with the author's mods: no item of Create's missing, no fix failed, the world opened and closed twice. New since 1.22.0: Create loses no items while the game starts (1.23.0), Structurify's cache lets finished chunks go and cancelled hits leave a creature's memory (1.24), Biomes O' Plenty's chest boats keep their contents and boats their leash, a Bulk Fermenter keeps every stack (1.25), and other mods hear of a crossing through a portal (1.26.0). Our display by the crosshair is on again (the author's call).
 - **What still stutters (measured):** Java stopping the game to clear its memory makes about 80% of the late pictures while land loads and 95% without. Another way to clear it (ZGC) is compared next.
 - **The author's calls:** a half-worked piece spoils while nobody is there only if its file says so; a Leshy howls for its hounds; a worn-out longbow loses its string; the author plays without a frame limit or VSync.

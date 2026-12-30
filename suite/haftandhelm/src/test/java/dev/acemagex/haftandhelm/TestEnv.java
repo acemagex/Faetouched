@@ -23,20 +23,29 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /** What the plain tests read files with: Heddle's real rule reader, holding its own types and ours, and a few made-up items. */
 public final class TestEnv {
 
-    private static final Set<String> ITEMS = Set.of("my:pick", "my:axe", "my:stick", "my:bow", "my:stone");
-    public static final ReadEnv ENV = new ReadEnv(rules(), id -> ITEMS.contains(id.toString()), id -> !id.getPath().equals("stick"), Set.of("axe_strip", "sword_sweep")::contains);
+    private static final Set<String> ITEMS = Set.of("my:pick", "my:axe", "my:stick", "my:bow", "my:stone", "my:head", "my:pole", "my:wedge", "my:coat");
+    public static final ReadEnv ENV = env(null, id -> ITEMS.contains(id.toString()));
 
     private TestEnv() {
     }
 
-    private static Reader rules() {
+    /** @param registries what a file with components is read by, for a test that has started the game's registries */
+    public static ReadEnv env(@Nullable final HolderLookup.Provider registries, final Predicate<ResourceLocation> itemExists) {
+        return new ReadEnv(rules(registries), itemExists, id -> !id.getPath().equals("stick"), id -> id.getPath().equals("coat"),
+                Set.of("axe_strip", "sword_sweep")::contains, id -> id.toString().equals("minecraft:generic.attack_damage"), id -> id.toString().equals("minecraft:arrow"));
+    }
+
+    private static Reader rules(@Nullable final HolderLookup.Provider registries) {
         final TypeLookup lookup = new TypeLookup();
         Builtins.register(lookup);
         final Object registrar = Proxy.newProxyInstance(TestEnv.class.getClassLoader(), new Class<?>[] {RegisterHeddleEvent.Registrar.class}, (self, method, args) -> {
@@ -59,14 +68,19 @@ public final class TestEnv {
             }
         });
         lookup.fixJava();
-        return new Reader(lookup, null);
+        return new Reader(lookup, registries);
     }
 
     /** The files of one load, each written {@code kind/name} and its JSON with single quotes; a name is in {@code my:}. */
     public static Catalog read(final Map<String, String> files, final Consumer<String> log) {
-        final Map<String, Map<ResourceLocation, JsonElement>> by = Map.of("part", new TreeMap<>(), "tool", new TreeMap<>(), "mend", new TreeMap<>(), "cause", new TreeMap<>());
+        return read(files, ENV, log);
+    }
+
+    public static Catalog read(final Map<String, String> files, final ReadEnv env, final Consumer<String> log) {
+        final Map<String, Map<ResourceLocation, JsonElement>> by = Map.of("part", new TreeMap<>(), "tool", new TreeMap<>(), "piece", new TreeMap<>(), "trait", new TreeMap<>(), "build", new TreeMap<>(),
+                "mend", new TreeMap<>(), "cause", new TreeMap<>());
         files.forEach((name, text) -> by.get(name.split("/")[0]).put(ResourceLocation.fromNamespaceAndPath("my", name.split("/")[1]), json(text)));
-        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("mend"), by.get("cause"), Map.of()), ENV, log);
+        return Catalog.read(new Catalog.Files(by.get("part"), by.get("tool"), by.get("piece"), by.get("trait"), by.get("build"), by.get("mend"), by.get("cause"), Map.of()), env, log);
     }
 
     public static JsonObject json(final String text) {
@@ -85,7 +99,7 @@ public final class TestEnv {
         return read(files, log);
     }
 
-    private static final Level LEVEL = allocate();
+    public static final Level LEVEL = allocate();
 
     /** An empty Level subclass made without running a constructor, as Heddle's own tests do: only for rules that never read it. */
     private static Level allocate() {

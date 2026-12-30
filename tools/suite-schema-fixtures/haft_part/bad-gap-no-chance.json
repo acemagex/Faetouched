@@ -1,0 +1,1 @@
+{ "format": 1, "name": "Mail", "states": [{ "id": "whole", "name": "whole", "from": 0 }, { "id": "torn", "name": "torn", "from": 9, "symptoms": { "gap": { "sound": "minecraft:block.chain.break" } } }], "most": 9 }

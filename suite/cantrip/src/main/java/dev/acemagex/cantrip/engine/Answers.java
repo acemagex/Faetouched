@@ -20,7 +20,7 @@ public final class Answers {
      * What hurt a creature in one tick.
      *
      * @param by    who struck first
-     * @param pulse whether all of it was a status's or a zone's
+     * @param pulse whether all of it was a status's, a zone's or a pool's
      */
     public record Blow(Set<ResourceLocation> elements, UUID by, double dealt, boolean pulse) {
 

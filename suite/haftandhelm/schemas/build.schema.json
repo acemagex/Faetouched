@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Haft and Helm build file",
+  "description": "Which pieces together are which tool: data/<namespace>/haftandhelm/build/<path>.json, read at each data load, on the server only (suite/haftandhelm/docs/making.md).",
+  "type": "object",
+  "required": ["format", "of", "makes"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The version of this kind of file." },
+    "of": { "$ref": "#/$defs/shapes", "minProperties": 1, "description": "The places it needs a piece at, and the shape, or any of a list of shapes, that fits there. What a tool bore beside its wear (its name, its enchantments) stays with the piece at the first place when it is taken apart." },
+    "may_have": { "$ref": "#/$defs/shapes", "description": "The same for places it can do without. A piece there goes on a finished tool too." },
+    "makes": { "$ref": "#/$defs/id", "description": "The item it is then: one of the mod's own class, with a tool file. Its item decides what it can do." },
+    "components": { "type": "object", "description": "Components the made tool has, as in a loot table. They go again when it is taken apart." }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+    "shapes": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": { "pattern": "^[a-z0-9_]{1,32}$" },
+      "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/name" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/name" } }] }
+    }
+  }
+}
