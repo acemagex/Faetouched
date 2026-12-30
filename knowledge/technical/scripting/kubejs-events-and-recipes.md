@@ -21,7 +21,7 @@ Verified from the installed KubeJS 7 (`2101.7.2-build.381`) and NeoForge `21.1.2
 | Hook | Payload | Notes |
 |---|---|---|
 | `BlockEvents.rightClicked` (targeted) | `player`, `block` (`LevelBlock`), `hand`, `item`, `face`, `hit` | Result. **Fires for Create's deployer:** KubeJS has no fake-player filter and `DeployerHandler` posts NeoForge's right-click event (not when facing air). Cancelling stops the deployer; `event.player.fake` is `true`. |
-| `BlockEvents.leftClicked`, `placed`, `broken` | `block`, `player` | Results. `broken` fires for player breaks only (`ServerPlayerGameMode` posts `BlockEvent.BreakEvent`); Create drills (`BlockHelper.destroyBlock`), contraptions, `/setblock`, and explosions do **not** fire it. A deployer's punch likely fires it (untraced). |
+| `BlockEvents.leftClicked`, `placed`, `broken` | `block`, `player` | Results. `broken` fires for player breaks only (`ServerPlayerGameMode` posts `BlockEvent.BreakEvent`); Create drills (`BlockHelper.destroyBlock`), contraptions, `/setblock`, and explosions (read in the jar only) do **not** fire it. A deployer's punch likely fires it (untraced). |
 | `BlockEvents.drops` | `level`, `block`, `tool`, `xp`, item list (`add`, `remove`) | Result. Mutates broken block drops. |
 | `BlockEvents.randomTick` | `level`, `block`, `random` | Fires only on blocks that already tick randomly. Use `BlockEvents.modification` (`setRandomTickCallback`, `setIsRandomlyTicking`) to enable random ticking on existing blocks. |
 | `BlockEvents.blockEntityTick` | `level`, `block`, `tick`, `cycle` | KubeJS-registered block entities only ([KubeJS GUIs & Block Entities](kubejs-gui-and-blocks.md)). |
@@ -105,6 +105,7 @@ RecipeViewerEvents.removeEntries('item', e => e.remove(['somemod:thing']))
 ## Level Values & Runtime Traps
 
 - **Time & weather:** `level.time` (KubeJS remaps `getGameTime` to `getTime`), `level.dayTime`, `level.moonPhase` (`0`–`7`, untested on dedicated server), `level.raining`, `level.thundering`, `level.isRainingAt(pos)`, and `level.spawnLightning(x, y, z, visualOnly)`.
+- **The day runs apart from game time here:** BetterDays halves the speed of the day and runs sleep up to 55 times faster (`minecraft/config/betterdays-common.toml`). Measure lengths of time in game time, and use the day time only for where the sun stands.
 - **`getHeight` on ungenerated chunks:** `findClosestBiome3d` queries biome noise only, so returned coordinates are usually ungenerated and `level.getHeight` returns the world floor. Call `level.getChunk(cx, cz)` first before sampling heights.
 - **`BlockPos.asLong()` precision loss:** JavaScript numbers are IEEE-754 doubles (53-bit integer precision), and `BlockPos.asLong()` exceeds `2^53` once `|x| >= 32,768`, causing distant positions to collide. Key queues on `BlockPos` objects inside Java collections (as `faetouched_gases.js` does).
 - **`JsonIO.readJson` silent null:** Returns `null` without throwing when a file is missing; always validate the returned object shape instead of relying on `try`/`catch`.

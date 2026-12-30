@@ -13,14 +13,14 @@ updated: 2026-12-30
 ## What it adds
 
 - A quest book of chapters and quests, made and edited in game; its description is "Lets you easily create and play with quests".
-- Task types include item, fluid, energy, kill, location, dimension, biome, structure, advancement, stat, observation, interaction, checkmark, stage and custom; reward types include item, loot, choice, random, command, XP and XP levels, advancement, stage, toast, currency and custom.
+- Task types include item, fluid, energy, kill, location, dimension, biome, structure, advancement, stat, observation, interaction, checkmark, stage and custom; reward types include item, loot, choice, random, command, XP and XP levels, advancement, stage, toast, currency and custom. The currency reward pays nothing here: it needs an economy mod, and the pack has none.
 - 2101.1.39 (2026-11-16): quests and images resize and rotate in place; WebP images, animated ones in quest descriptions; dependency lines shown or hidden per dependency; observation tasks accept fluid blocks; custom tasks get a Recipe Focus Item that opens in the recipe viewer; the server no longer trusts the client about observation progress.
 - Blocks and items of its own, among them a quest book, loot crates, a loot crate opener, task screens, barrier, stage barrier and detector blocks; the book, opener and screens have crafting recipes in `data/ftbquests/recipe/`.
 - Quest progress is held per FTB team, so a party shares it.
 
 ## Role in the pack
 
-Installed on 2026-11-04 (in the mod list since commit `c745df2`) for the contracts and the story's choices. [Contracts](../../../gameplay/progression/contracts-and-choices.md) and [exclusive choices](../../../gameplay/progression/contracts-and-choices.md) build on it; nothing is decided yet.
+Installed on 2026-11-04 (in the mod list since commit `c745df2`) for the contracts and the story's choices. [Contracts](../../../gameplay/progression/contracts-and-choices.md) and [exclusive choices](../../../gameplay/progression/contracts-and-choices.md) build on it. That contracts are quests is the author's choice (2026-10-24); how they are gated is open.
 
 ## Dependencies
 
@@ -35,7 +35,7 @@ Its client config lives in the main folder's `minecraft/config/`, not in git yet
 ## Integration points
 
 - None in its own jar beyond item filtering; links to KubeJS, JEI, Jade, Patchouli and stage mods come through [FTB XMod Compat](../../../archive/mods-legacy/ftbxmodcompat.md).
-- Its Stage reward writes KubeJS stages (player tags) or FTB team stages, never [Astages](astages.md) stages, so [AStages FTB Quests](../../../archive/mods-legacy/astages_ftbquests.md) bridges them.
+- Its Stage reward writes KubeJS stages (player tags) or FTB team stages, never [Astages](astages.md) stages, so a bridge is needed. The installed one, [AStages FTB Quests](../../../archive/mods-legacy/astages_ftbquests.md), will probably fail when a reward is claimed ([why, and the other way](../../../gameplay/progression/stage-mechanics-reference.md#bridges-into-astages)).
 
 ## Test pack
 

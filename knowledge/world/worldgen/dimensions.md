@@ -21,11 +21,11 @@ relates_to:
 
 ## Invariants
 
-- **Overworld = Faerie:** Curated 151-biome pool across Terralith, BOP, BWG, RU, vanilla, and 12 rebuilt Twilight Forest biomes (with Twilight progression locks dropped on swamp, dark forest, and fire swamp).
+- **Overworld = Faerie:** Curated 151-biome pool across Terralith, BOP, BWG, RU, vanilla, and 12 rebuilt Twilight Forest biomes (with Twilight progression locks dropped on swamp, dark forest, and fire swamp; untested in game: stand a minute in the swamp in survival and see that no debuff or message comes).
 - **Twilight Forest dimension = closed (author, 2026-12-23):** no new portal can be made (`disablePortalCreation = true`; portals made before still work), bosses are unused, items with no source left that no design names are hidden in EMI, and the Uncrafting Table is disabled. How it is done: [The Twilight Forest](../../technical/mods/mobs-and-combat/twilightforest.md).
 - **BetterNether & BetterEnd crafting stations = to be disabled and hidden:** End Stone Smelter, Infusion Pedestal, BCLib anvils, and Cincinnasite Forge (author call, 2026-11-18). Not applied yet: no pack script or config does it (pending cuts below).
 - **BetterNether & BetterEnd items/materials remain open for pack chains (author call, 2026-12-19):** Do not bulk-hide their materials, crops, or foods yet; final per-mod item curation happens later once pack chains settle.
-- **Twilight Drying Rack = early hand route only:** Optional Stage 1 standalone route, never a mandatory step in processing chains (2026-11-18).
+- **Twilight Drying Rack = early hand route only:** A second, optional way to a result in Stage 1, never a step in a processing chain (2026-11-18).
 - **No End strongholds or vanilla End portals:** Strongholds are disabled ([ADR 0016](../../decisions/0016-structure-keep-list.md)); End access will be player-earned.
 - **Builder sets stay:** Wood, stone, and plant sets across BetterNether, BetterEnd, and Twilight Forest remain available for builders.
 
@@ -37,6 +37,8 @@ relates_to:
 | **Nether** | Hostile Unseelie lands *(open framing)* | BetterNether + WorldWeaver (`wover:betterx`) + Amplified Nether | Worldgen active; biome/mob/cut cleanup pending |
 | **End** | Veil's edge — quiet and uncanny *(open framing)* | BetterEnd + WorldWeaver (`wover:betterx`) | Worldgen active; biome/mob/cut cleanup pending |
 | **Twilight Forest** | Closed — biomes & select mobs moved out | Twilight Forest 4.8.3345 | Portal creation and uncrafting off; 12 biomes in Overworld |
+
+**Where the author leans:** rework both the Nether and the End, probably with many of their biomes off (2026-10-24). The author's notes make the Unseelie the Nether's nobility: aggressive, not to be spoken with, in dungeons that can't be broken through ([notes](../../../reference/research/2026-12-14-author-cast-and-places.md)).
 
 ## Open Material, Crop & Economy Hooks (Unfinalized)
 
@@ -51,23 +53,25 @@ Candidate inputs from BetterNether, BetterEnd, and Twilight Forest kept open for
 
 - **Twilight biome restrictions work in any dimension:** `twilightforest:twilight/restrictions/` is keyed by biome ID and enforced globally whenever gamerule `tfEnforcedProgression` is true.
 - **InControl + AStages:** InControl `gamestage` reads player AStages via `AModRuleCompatibilityLayer` (server-wide stages unverified).
-- **Spawn overrides:** `neoforge:add_spawns` or InControl `spawner.json` / `spawn.json` / `loot.json` place mobs across dimensions. Note: BetterNether injects `betternether:naga` into vanilla Nether biomes via `data/wover/worldgen/biome_modifications/entities.json`.
+- **Spawn overrides:** `neoforge:add_spawns` or InControl `spawner.json` / `spawn.json` / `loot.json` place mobs across dimensions. Note: BetterNether injects `betternether:naga` into vanilla Nether biomes via `data/betternether/wover/worldgen/biome_modifications/entities.json`.
 
 ## Pending Economy-Leak Cuts (B-013 / B-022)
 
 - **Applied:** `twilightforest` Uncrafting Table disabled (`disableUncraftingTable = true`); structure keep-list applied ([ADR 0016](../../decisions/0016-structure-keep-list.md)); Twilight portal creation off, stranded Twilight items hidden, magic trees removed.
 - **Pending cuts (needs final item-curation sign-off):**
   - Disable/hide BetterEnd & BetterNether stations (End Stone Smelter + 4 `additional_*` ingot recipes, Infusion Pedestal, BCLib anvils, Cincinnasite Forge) and 36 BetterEnd gear-to-nugget recycling loops.
-  - Remove 6 Twilight oreberry smelting/blasting recipes; hide `essence_berry` (or keep it rare).
+  - Remove 6 Twilight oreberry smelting/blasting recipes: the bushes grow in four of the rebuilt Overworld biomes (clearing, dense forest, dense mushroom forest, enchanted forest), so they give iron, gold and copper that grows back; hide `essence_berry` (or keep it rare).
   - Replace or remove `wither_skeleton_skull` drops on `betternether:naga` and `betternether:skull`.
 
 ## Open Questions
 
 - **Nether/End biome trim:** Which BetterNether and BetterEnd biomes stay enabled in their config toggles (B-013)?
-- **Cross-dimension mob placement:** Confirm Unseelie Nether (`redcap`, `wraith`, `skeleton_druid`, `hostile_wolf`) and Veil's-Edge End (`mist_wolf`, `wraith`, `raven`) spawns, fate of BetterNether `naga`/`skull`, and whether BetterEnd/BetterNether wildlife (`silk_moth`, `dragonfly`, `firefly`) pass spawn checks in the Overworld.
+- **Cross-dimension mob placement:** Before any design rests on it, test with two or three InControl rules whether such creatures pass their own spawn checks in the Nether and the End. Then confirm Unseelie Nether (`redcap`, `wraith`, `skeleton_druid`, `hostile_wolf`) and Veil's-Edge End (`mist_wolf`, `wraith`, `raven`) spawns, fate of BetterNether `naga`/`skull`, and whether BetterEnd/BetterNether wildlife (`silk_moth`, `dragonfly`, `firefly`) pass spawn checks in the Overworld.
+- **Mood of the End:** quiet and uncanny only, or dangerous too?
 - **Gear families & transport:** Keep or trim the 12 Nether / 18 End armour pieces and 38 tools; verify whether Create 6.0.10 trains traverse Nether portals.
 
 ## Sources
 
 - Archived v1 snapshots: [nether-end-twilight-uses.md](../../archive/pilot-v1-world/nether-end-twilight-uses.md), [worldgen.md](../../archive/pilot-v1-world/worldgen.md).
 - Item/mob/recipe inventory: `reference/research/2026-11-11-nether-end-twilight-inventory.md`.
+- Which Nether and End terrain mods can't run together: [biome survey](../../../reference/research/2026-10-24-biome-survey.md). Read it before adding one: Amplified Nether, which is installed, rules out Incendium.

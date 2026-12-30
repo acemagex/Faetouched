@@ -54,6 +54,7 @@ Bytecode- and config-verified reference for the progression stack installed in `
 - **Native exclusivity:** `Quest` implements `Excludable` with `max_completable_dependents`; `TeamData.isExcludedByOtherQuestline` locks losing branches (`ftbquests.quest.locked.excluded`); `BaseQuestFile.isHideExcludedQuests` optionally hides them (off by default). Convergence uses `dependency_requirement` (`one_completed`) and `min_required_dependencies`.
 - **Team & offline delivery:** Quest completion lives in `TeamData` (per FTB team). Non-team auto-claim rewards trigger for online members via `TeamData.checkAutoCompletion` and rerun on login for offline members via `ServerQuestFile.checkQuestBookOnLogin` (verified in bytecode; untested in game).
 - **KubeJS hooks (`FTBQuestsKubeJSEvents`):** Group `FTBQuestsEvents` (`customTask`, `customReward`, `completed`, `started`) passes `getOnlineMembers`, `getPlayer`, `getObject`, `getData`. Completion and claims cannot be cancelled from KubeJS.
+- **An item task can't ask for "at least" a grade:** it matches an item's data not at all, loosely or strictly, and FTB XMod Compat's `customFilterItem` only adds stacks to look at. Such a quest needs a `customTask` ([read in the jars](../../../reference/research/2026-12-01-spike-tier-b-apis.md), 2026-12-01).
 
 ## Locks (AStages `2.5.3`)
 

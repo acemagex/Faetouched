@@ -29,7 +29,7 @@ Create has **no** script event fired when a Create machine processes a recipe.
 ### Create Data Options & Non-Hooks
 - `keep_held_item` on deploying and item application preserves the held item without consuming it.
 - Sequenced assembly supports `loops`, `heat_requirement` (`none`, `heated`, `superheated`, plus Create Heat JS named levels), and chance outputs (`ProcessingOutput` codec: `id`, `count`, `components`, `chance`).
-- **Fan processing types are Java-only:** Blasting, haunting, smoking, and splashing come from `AllFanProcessingTypes`; no new fan types can be added from data or KubeJS.
+- **Fan processing types have no data route:** Blasting, haunting, smoking, and splashing come from `AllFanProcessingTypes`, a registry. No KubeJS builder was found; KubeJS' general `createCustom` is untested.
 - **Not a hook — `create:conversion`:** The recipe viewer's "mystery conversion" page reads a hardcoded static list (`MysteriousItemConversionCategory.RECIPES`), never datapack or KubeJS recipes. Document scripted conversions with `RecipeViewerEvents.addInformation` or EMI `emi:world_interaction` instead.
 - **Reading Encased Fans & Nozzles from script:** `EncasedFanBlockEntity` exposes public `airCurrent` (`direction`, `pushing`, `maxDistance` truncated by first solid collision), `getSpeed()` (signed RPM), and `getMaxDistance()` (`3`–`20` blocks in pack config); a nozzle's range field is private. The gas engine reads these directly ([Gases](../../gameplay/gases/index.md)).
 
@@ -58,8 +58,8 @@ Factory multiblocks run on Multiblocked2 (`21.1.3`, [ADR 0013](../../decisions/0
 
 - **Machine events (`MBDMachineEvents.<event>(id, e => ...)`):** Lifecycle hooks covering recipe work/wait/consume/finish, before/after recipe modify, state/status change, structure form/break, tick, neighbor change, placement, removal, drops, and right-click use.
 - **Built-in modifiers & conditions:** Recipe modifiers scale duration, amounts, and parallelism (including `block` count conditions for filler tiers). Built-in conditions cover biome, dimension, time, rain, thunder, height, light, redstone, structure block counts, machine data, and Create rotation.
-- **Data components on item outputs:** Verified working through MBD2 item outputs (confirmed in spike B2 and `Qualia 0.9.1`); dynamic input-derived transforms still use `onAfterRecipeModify` or `onRecipeFinish`.
-- **Scripted behaviors (not built in):** Block-building/demolition actions, XP/loot-table/command outputs, and chunkload/potion-effect requirements are implemented via machine event scripts or node graphs.
+- **Data components on item outputs:** A script can write them on a run's outputs ([what is tested](../mbd2/mbd2-machine-design.md)); dynamic input-derived transforms use `onAfterRecipeModify` or `onRecipeFinish`.
+- **Scripted behaviors (not built in):** Block-building/demolition actions, XP/loot-table/command outputs, and chunkload/potion-effect requirements are implemented via machine event scripts (MBD2's node graphs live in its editor, which this pack doesn't use).
 
 ## Other Installed Hooks
 
