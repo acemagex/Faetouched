@@ -15,11 +15,15 @@
 //
 // The desktop goes when the command ends. If whoever asked is ended first, everything there ends too. Exit code 8: a window
 // of ours came up where somebody could see it, and the run was ended for that. One line on stderr says what was seen.
-// It takes no turn: a client still needs one (tools/headless-test.js whole), and none runs beside the author's game.
+// Exit code 75: a game of the author's is open, so nothing ran. It takes no turn: a client still needs one
+// (tools/headless-test.js whole).
 // Windows only; elsewhere again() says no, and the script runs as it is. knowledge/guides/testing/hidden-clients.md
 'use strict';
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const slots = require('./headless-slots.js');
+const pause = require('./game-pause.js');
 
 const HERE = 'FAETOUCHED_DESKTOP'; // set there, to the desktop's name
 const LINE = 'FAETOUCHED_DESKTOP_RUN'; // the command line, on its way to the starter
@@ -39,8 +43,16 @@ function starter(call, { env = process.env, stdio = 'inherit' } = {}) {
   return spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `$ErrorActionPreference = 'Stop'; Add-Type -Path '${code}'; ${call}`], { env, stdio, windowsHide: true, encoding: 'utf8' });
 }
 
-/** Runs a command there and returns its exit code. */
+/** The games that the author has open: their Minecraft, or another heavy one, whatever they chose for builds and servers. */
+const played = (processes, settings) => [...new Set([...slots.authorsGame(processes, []), ...pause.otherGames(processes, settings)].map((p) => `${p.name}, pid ${p.pid}`))];
+
+/** Runs a command there and returns its exit code; slots.GAVE_UP, and nothing runs, while the author plays. */
 function run(args) {
+  const open = process.env[pause.BESIDE_ENV] ? [] : played(slots.listProcesses(), slots.readSettings(path.join(os.homedir(), 'faetouched-headless')));
+  if (open.length) {
+    console.error(`GAVE UP: never ran, a game is open (${open.join('; ')}), and no client runs beside one`);
+    return slots.GAVE_UP;
+  }
   const r = starter(`$c = [HiddenDesktop]::Run($env:${LINE}, ${process.pid}); exit $c`, { env: { ...process.env, [LINE]: commandLine(args) } });
   if (r.error) throw r.error;
   return r.status === null ? 1 : r.status;
@@ -104,7 +116,7 @@ function main(argv) {
   return code;
 }
 
-module.exports = { again, run, list, isHidden, quoted, commandLine, HERE, SHOWN };
+module.exports = { again, run, list, played, isHidden, quoted, commandLine, HERE, SHOWN };
 
 if (require.main === module) {
   try {

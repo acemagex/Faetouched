@@ -15,6 +15,7 @@ How Faetouched changes are verified — from automated headless servers and test
 | [How Much Is Tested](how-much-is-tested.md) | Read first: which tests a change needs, which wait for a release, and when a result still counts |
 | [Dev Loop & Author Playtest Rules](dev-loop-and-author-checks.md) | Reload vs restart matrix, reading game/crash logs, the 4 automation rules, the 9 author check-writing rules, and dev instance settings |
 | [Headless Server & Slots](headless-server.md) | Running `tools/headless-test.js`, slots & memory budgets, `--bare`, `--test-world`, `hold`, ID/recipe checks, and runtime traps |
+| [The Whole Computer & Places](whole-computer.md) | `whole`: a turn with nothing beside it, for timed runs and scripted clients; `place`: one slot for another program |
 | [Hidden Test Clients](hidden-clients.md) | `tools/hidden-desktop.js`: a client on a desktop that nobody sees, ending it from outside, what the proof showed |
 | [Waiting in Line](waiting-in-line.md) | `tools/line.js`: a job that waits is a file, not a program; being woken, results |
 | [While the Author Plays](while-the-author-plays.md) | What stands still beside Minecraft, and the choice for other heavy games |

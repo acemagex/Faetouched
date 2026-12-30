@@ -9,6 +9,8 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const hidden = require('./hidden-desktop.js');
 
+process.env.FAETOUCHED_BESIDE_GAME = 'small programs of a test, and no game among them';
+
 const TOOL = path.join(__dirname, 'hidden-desktop.js');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
@@ -74,7 +76,29 @@ const tests = {
     assert.deepStrictEqual(argv, ['x', 'y']);
   },
 };
+tests['the games that count are the author\'s Minecraft and other heavy ones, and no client of ours'] = () => {
+  const p = (pid, name, memGb, exe, cmd) => ({ pid, name, memGb, exe, cmd });
+  const all = [
+    p(1, 'javaw.exe', 8, 'C:\\java\\javaw.exe', 'javaw.exe -cp x org.prismlauncher.EntryPoint net.minecraft.client.main.Main --gameDir D:\\x'),
+    p(2, 'java.exe', 8, 'C:\\java\\java.exe', 'java.exe net.minecraft.client.main.Main --gameDir D:\\y'),
+    p(3, 'Big.exe', 4, 'E:\\SteamLibrary\\steamapps\\common\\A Game\\Big.exe', 'Big.exe'),
+    p(4, 'Hidden.exe', 4, null, 'Hidden.exe'),
+    p(5, 'node.exe', 2, 'C:\\node\\node.exe', 'node x.js'),
+  ];
+  assert.deepStrictEqual(hidden.played(all, { otherGames: 'off', games: ['hidden.exe'] }), ['javaw.exe, pid 1', 'Big.exe, pid 3', 'Hidden.exe, pid 4']);
+  assert.deepStrictEqual(hidden.played([all[1], all[4]], {}), []);
+};
 const onWindows = {
+  'beside a game nothing runs, and it says so with 75'() {
+    const slots = JSON.stringify(path.join(__dirname, 'headless-slots.js'));
+    const beside = script('beside.js', `require(${slots}).listProcesses = () => [{ pid: 7, name: 'Big.exe', memGb: 4, exe: 'E:/SteamLibrary/steamapps/common/A Game/Big.exe' }];
+if (require(${JSON.stringify(TOOL)}).again([])) return;
+console.log('it ran');
+`);
+    const r = spawnSync(process.execPath, [beside], { encoding: 'utf8', env: { ...process.env, FAETOUCHED_BESIDE_GAME: '' } });
+    assert.deepStrictEqual([r.status, r.stdout], [75, ''], r.stderr);
+    assert.match(r.stderr, /^GAVE UP: never ran, a game is open \(Big\.exe, pid 7\)/);
+  },
   'arguments, both outputs and the exit code come through'() {
     const args = ['a b', 'c"d', 'e\\', 'f g\\', '', 'ü$env:PATH%PATH%'];
     const r = there('node', '-e', "console.log(JSON.stringify(process.argv.slice(1))); console.error('to the other'); process.exit(37)", ...args);

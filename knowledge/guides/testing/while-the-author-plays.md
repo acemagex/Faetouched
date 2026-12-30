@@ -32,7 +32,7 @@ On 2026-12-23 a test used the whole processor beside Path of Exile 2, because th
 
 | Choice | What starts | What runs already |
 |---|---|---|
-| `off` | Everything. Only `slots` says that a game is there. | Goes on. |
+| `off` | Everything but a [hidden test client](hidden-clients.md). `slots` says that a game is there. | Goes on. |
 | `gentle` | Builds and bare servers (up to 2.75 GB), at the lowest processor priority. No client, no whole turn, no pack server. | Small work is lowered within about 30 seconds and raised again afterwards. The rest has 2 minutes, as beside Minecraft. A turn with `--pauses` (the gas control) goes on, lowered. |
 | `still` | Nothing, nor for 5 minutes after, as beside Minecraft. | As beside Minecraft. |
 

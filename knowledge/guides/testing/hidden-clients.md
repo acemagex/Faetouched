@@ -11,7 +11,7 @@ covers:
 relates_to:
   - knowledge/guides/testing/how-much-is-tested.md
   - knowledge/guides/testing/while-the-author-plays.md
-  - knowledge/guides/testing/headless-server.md
+  - knowledge/guides/testing/whole-computer.md
 ---
 
 # Hidden Test Clients
@@ -31,7 +31,9 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 
 The first three hide by themselves. `--visible` keeps a runner's window on the desktop in use: only while nobody is at the PC. A new runner needs two lines, shown at the top of `tools/hidden-desktop.js`.
 
-**The other rules stay:** a client takes a `whole` turn, starts with `java.exe`, is muted, and ends when [the author's game opens](while-the-author-plays.md).
+**Never beside a game:** while the author's Minecraft or [another heavy game](while-the-author-plays.md#another-heavy-game) is open, the starter runs nothing, says `GAVE UP: never ran, a game is open`, and ends with exit code 75. If Minecraft opens later, the turn ends the client after 2 minutes. Another game does that only once the author has chosen `gentle` or `still` there.
+
+**The other rules stay:** a client takes a [`whole` turn](whole-computer.md), starts with `java.exe` and is muted.
 
 **No sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 
@@ -67,7 +69,9 @@ The full pack (288 mods), the same scene both ways, with a separate program that
 
 No Java program of ours was left after any of them.
 
-**Pictures** are the same: between visible and hidden 0.11% of the pixels differ in a landscape and 0.03% in the inventory, nearly all by a shade or two. With shaders two pictures of one run already differ in up to 31% of the pixels by a trace, and so do visible and hidden. One difference has no known cause: in one of three hidden runs JourneyMap left three quarters of its minimap empty, and in neither of the two visible ones.
+**Pictures** are the same: between visible and hidden 0.11% of the pixels differ in a landscape and 0.03% in the inventory, nearly all by a shade or two. With shaders two pictures of one run already differ in up to 31% of the pixels by a trace, and so do visible and hidden.
+
+**Leave the minimap out of a comparison.** In a world that is new to JourneyMap up to three of the four map tiles around the player can stay dark grey for minutes: in 6 of 11 hidden openings and 3 of 10 visible ones, so it isn't the hidden desktop. The cause is unknown.
 
 **The frame rate is not the same,** so timed measurements keep `--visible`, with nobody at the PC. Without a frame limit the hidden client is faster, because handing over a finished picture (`swap`) takes less time there:
 
