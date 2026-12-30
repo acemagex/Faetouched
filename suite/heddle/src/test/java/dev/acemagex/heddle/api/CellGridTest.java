@@ -16,7 +16,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.VarInt;
 import org.junit.jupiter.api.Test;
 
-/** Heddle 0.13.0's cell grid, mask and changes (api-sketch-0.13.md, section 2): removals, versions, faces, forms and caps. */
+/** Heddle 0.13.0's cell grid, mask and changes (suite/heddle/docs/scenes-cell-bodies.md): removals, versions, faces, forms and caps. */
 class CellGridTest {
 
     /** A 1 by 2 by 1 block log at 16 a block: 16 x 32 x 16 cells. */

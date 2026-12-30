@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 /**
- * The server's ledger of a timed input's run (api-sketch-0.7.md, section 7), with no game: the beat due on the clock
+ * The server's ledger of a timed input's run (suite/heddle/docs/timed-input.md), with no game: the beat due on the clock
  * (the first one period after the start), the bucket over real time (bunched hits after a stall, then refusal; slack
  * 0, 0.5 and 1), rising beat numbers never far ahead, offsets inside the window, results kept by the server (HIT,
  * MISTIMED, NOT_PLAYED after the grace, a late report changing nothing), a counted run's end and a restart's numbers.

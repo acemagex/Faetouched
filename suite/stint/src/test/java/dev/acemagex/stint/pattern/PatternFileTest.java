@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** B-197 (docs/api-sketch-patterns.md, 7.1 and 7.2): a pattern's file there and back, what is refused, and where it may be written. */
+/** B-197 (docs/data-formats-carving-and-patterns.md): a pattern's file there and back, what is refused, and where it may be written. */
 class PatternFileTest {
 
     private static final Size LOG = Size.LOG;

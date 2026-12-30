@@ -23,8 +23,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  *
  * <p>What the server cannot check is that the client's click really found nothing: a modified client can claim one.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 6); notes are one {@code long} per mod since 0.9.0 (api-sketch-0.9.md, section 9).
- * Documentation: suite/heddle/docs/actions.md.
+ * <p>Since 0.7.0; notes are one {@code long} per mod since 0.9.0.
+ * Documentation: suite/heddle/docs/zone-watches-and-input.md.
  */
 public final class UnusedUseEvent extends PlayerEvent {
 

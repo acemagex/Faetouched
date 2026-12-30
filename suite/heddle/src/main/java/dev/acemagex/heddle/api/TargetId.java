@@ -14,7 +14,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * What tells one target from another of its kind (api-sketch-0.9.md, section 3): a blob by its lowest member, a zone
+ * What tells one target from another of its kind (suite/heddle/docs/targets.md): a blob by its lowest member, a zone
  * by its minimum corner and size as staked, an entity by its UUID. Stored with a type tag, so a reader never needs the
  * kind to read it: {@code { "type": "block", "pos": <packed long> }}, {@code { "type": "zone", "corner": [x, y, z],
  * "size": [x, y, z] }}, {@code { "type": "entity", "uuid": <int array> }}.

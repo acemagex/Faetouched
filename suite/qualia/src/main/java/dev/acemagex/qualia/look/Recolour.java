@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The texture route's arithmetic (api-sketch-0.6.md section 18 a, api-sketch-0.7.md section 3): {@code colourise},
+ * The texture route's arithmetic (suite/qualia/docs/look-tints.md): {@code colourise},
  * {@code hue_shift} and, since 0.7.0, the multiply on ARGB pixels, pure, so plain JUnit checks it on arrays ({@code prototypes/qualia-tint-modes/recolour.js} measured the same
  * rules over every 8-bit colour). Both keep each pixel's alpha and leave a pixel with alpha 0 exactly as it is; channels
  * are worked in doubles and rounded once at the end, {@code floor(v * 255 + 0.5)} clamped to 0..255. Internal.
@@ -24,7 +24,7 @@ public final class Recolour {
 
         /**
          * Whether the mode is one of the two texture modes. Since 0.7.0 a multiply is made into the texture too, but as
-         * a cache key's multiply part, not as its mode (api-sketch-0.7.md section 4).
+         * a cache key's multiply part, not as its mode (suite/qualia/docs/look-tints.md).
          */
         public boolean texture() {
             return this != MULTIPLY;
@@ -60,7 +60,7 @@ public final class Recolour {
     }
 
     /**
-     * A copy of {@code argb} recoloured for a cache key's parts (api-sketch-0.7.md section 4): the texture mode first
+     * A copy of {@code argb} recoloured for a cache key's parts (suite/qualia/docs/look-tints.md): the texture mode first
      * (none when {@code mode} is {@link Mode#MULTIPLY}), then the multiply by {@code multiply} (none when it is
      * {@link LookPlan#NO_TINT}), in one pass over a copy.
      */

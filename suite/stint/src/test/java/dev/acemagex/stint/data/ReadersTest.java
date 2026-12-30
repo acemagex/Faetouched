@@ -11,7 +11,7 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** The load checks (docs/api-sketch-0.1.md, 6.3), with no game. */
+/** The load checks (docs/data-formats-targets-and-sequences.md), with no game. */
 class ReadersTest {
 
     private static final ResourceLocation T = ResourceLocation.parse("mypack:vein");

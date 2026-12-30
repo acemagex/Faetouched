@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import org.slf4j.Logger;
 
 /**
- * What a living entity wears (H-C5; api-sketch-0.11.md, section 5): its armour slots, then the Curios hook's slots when
+ * What a living entity wears (H-C5; suite/heddle/docs/zone-watches-and-input.md): its armour slots, then the Curios hook's slots when
  * Curios is present. The hook is named only in {@code META-INF/heddle/common-hooks.properties} and loaded by that name on
  * either side when {@code ModList} lists its mod ({@code tools/suite.js}, rule 4, checks the file). Armour changes come
  * from the game's {@code LivingEquipmentChangeEvent} and are posted again as {@code WornChangeEvent}. Internal.

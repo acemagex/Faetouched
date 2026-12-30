@@ -7,7 +7,7 @@ import java.util.function.Consumer;
  * Listeners on the client for a {@link PlayerData}'s value, so a HUD piece redraws when the server sends a new value
  * rather than polling. Implemented by Heddle only; reached through {@link HeddleClientApi#playerData()}. Client thread.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 9).
+ * <p>Since 0.7.0 (suite/heddle/docs/player-data.md).
  */
 public interface PlayerDataClient {
 

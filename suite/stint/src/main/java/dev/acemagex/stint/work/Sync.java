@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * How a client brings its copy of a workpiece's grid up to the server's (docs/api-sketch-0.7.md, 2.4), pure: from the
- * changes an update packet carries, the ones that follow on from the client's version, in order, when they reach the
+ * How a client brings its copy of a workpiece's grid up to the server's (knowledge/archive/suite-api-sketches/stint/api-sketch-0.7.md, section 2.4),
+ * pure: from the changes an update packet carries, the ones that follow on from the client's version, in order, when they reach the
  * server's version exactly; otherwise nothing (the caller takes the grid whole). Never half-applied.
  */
 public final class Sync {

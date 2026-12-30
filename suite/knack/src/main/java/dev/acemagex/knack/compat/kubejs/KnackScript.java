@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.LogicalSide;
 
 /**
- * The read-only {@code Knack} object in server scripts (api-sketch-0.1.md, section 7). Plain values only: IDs as text,
+ * The read-only {@code Knack} object in server scripts (suite/knack/docs/scripts.md). Plain values only: IDs as text,
  * slots as plain objects. Scripts change knacks through Heddle's binding running knack:grant, knack:remove, knack:swap.
  */
 public final class KnackScript {

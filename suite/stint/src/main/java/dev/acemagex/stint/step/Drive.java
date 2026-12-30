@@ -28,7 +28,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code stint:drive} (docs/api-sketch-0.2.md, section 4.3): drives a {@code set_props} step's props in, staggered,
+ * {@code stint:drive} (docs/data-formats-veins-core.md): drives a {@code set_props} step's props in, staggered,
  * from one start message (their moves are in the record, so every watcher draws them from their stored start times),
  * then, when the choreography ends, plays the split effect through Heddle's effect slot and passes; the sequence then
  * completes and the target kind's harvest takes the vein. Takes no acts.

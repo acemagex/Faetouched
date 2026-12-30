@@ -23,7 +23,7 @@ import net.minecraft.resources.ResourceLocation;
  * ticks the player spends mining a block with a tool that carries it (and by a bonus at each block finished, B-181),
  * holds while they are not mining, and falls back to 1 after a grace window without mining. Never
  * activated. The speed reaches the client as Knack's attribute modifier ({@link SpeedModifiers}); a step down is a fall
- * ({@code fallData}), so the client falls first and the server a margin later (behaviours-plan-0.2.md, section 2).
+ * ({@code fallData}), so the client falls first and the server a margin later.
  * Page: suite/knack/docs/ramp.md.
  */
 public final class Ramp implements KnackBehaviour<Ramp.Settings>, SpeedSource<Ramp.Settings> {

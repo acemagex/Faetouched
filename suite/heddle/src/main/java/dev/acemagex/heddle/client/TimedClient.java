@@ -33,7 +33,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 /**
- * Timed input's client half (api-sketch-0.7.md, section 7): the runs the server sent, each with its own clock; the
+ * Timed input's client half (suite/heddle/docs/timed-input.md): the runs the server sent, each with its own clock; the
  * press time from the attack key's input event; judging the first attack after a fresh press, at a block the handler
  * says it applies to while engaged; hits sent at once and mistimed presses in batches; ordinary mining suppressed
  * where it applies. Client thread. Internal.
@@ -120,7 +120,7 @@ public final class TimedClient {
 
     /**
      * Whether a running timed input is engaged and applies to this block hit, so the attack is the beat's: a pick volume
-     * in front of that block yields to it (api-sketch-0.10.md, section 8). Since 0.10.0.
+     * in front of that block yields to it (suite/heddle/docs/scenes-picking-and-effects.md). Since 0.10.0.
      */
     boolean claims(final BlockHitResult hit) {
         final LocalPlayer player = Minecraft.getInstance().player;

@@ -2,7 +2,7 @@ package dev.acemagex.qualia.look;
 
 /**
  * The holder through which common code (the read-only script object's {@code Qualia.recoloured}) reaches the client's
- * recolour cache (api-sketch-0.6.md section 18 d), as the tooltip reaches the client's level: common code names no
+ * recolour cache (suite/qualia/docs/look-tints.md), as the tooltip reaches the client's level: common code names no
  * client class (the build's rule 4). The client entry point sets it; until then, and on a server, it answers the
  * texture unchanged. Internal.
  */

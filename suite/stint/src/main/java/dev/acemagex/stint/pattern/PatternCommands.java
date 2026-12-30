@@ -34,7 +34,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * {@code /stint pattern} (docs/api-sketch-patterns.md, 7.3), at permission level {@link PatternServer#LEVEL}:
+ * {@code /stint pattern} (docs/pattern-editor.md), at permission level {@link PatternServer#LEVEL}:
  * {@code place [log]}, {@code save [<id>] [overwrite]}, {@code load <id>}, {@code list}, {@code remove [discard]}. Save,
  * load and remove work on the editor nearest the sender. Each returns 1 done, 0 not (list: how many).
  */

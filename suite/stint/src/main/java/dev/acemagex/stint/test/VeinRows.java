@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
- * Stint 0.8.0's server rows (docs/api-sketch-0.8.md, section 10): the veins' new order on a vein 4 wide, 3 high and 3
+ * Stint 0.8.0's server rows (docs/testing.md): the veins' new order on a vein 4 wide, 3 high and 3
  * deep, rock on every side but its north one, worked by {@link CarveRows}' stand-in. The test files are
  * {@code stint:test/vein}, {@code test/web_gone}, {@code test/clock}, {@code test/clock_kept} and (0.11.0) {@code test/chisel},
  * each on a block of its own. Their yield records the score it is handed ({@link TestScore}). Internal: test only.

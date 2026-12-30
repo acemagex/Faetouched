@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * The path source {@code stint:web} (0.8.0, docs/api-sketch-0.8.md, section 3): the web a trace follows over a vein, laid
+ * The path source {@code stint:web} (0.8.0, docs/veins.md): the web a trace follows over a vein, laid
  * over its outer shell through the wrap points and the props an earlier {@code stint:set_props} step set
  * ({@link Web#wrapped}), a path for each leg between two props. A joint with no path falls back to the web through the
  * props alone, logged; with neither, the trace passes unscored ({@link #passesWithoutPaths}), so a vein is never stuck.

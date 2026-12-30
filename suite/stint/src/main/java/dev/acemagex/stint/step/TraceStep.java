@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * {@code stint:trace} (0.7.0, docs/api-sketch-0.7.md, section 5): follows paths with the use button held. A path source
+ * {@code stint:trace} (0.7.0, docs/carving-and-tracing.md): follows paths with the use button held. A path source
  * named in data gives the paths when the step begins (in world coordinates, kept in the state); the holder's client half
  * draws them and the growing stroke and carries the samples in Heddle's held picks; {@link TracePicks} hands each
  * sample's point here as a server-only act; the server judges it on or off within the tolerance and covers the paths'

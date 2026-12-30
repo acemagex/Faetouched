@@ -54,7 +54,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 /**
- * Heddle's own picker (H5; api-sketch-0.10.md, section 8): the crosshair's ray against every shown pick volume, the
+ * Heddle's own picker (H5; suite/heddle/docs/scenes-picking-and-effects.md): the crosshair's ray against every shown pick volume, the
  * world's blocks along it and the game's entity hit; the hover, its outline and its listener; the game's attack and
  * use consumed on a fresh press; strokes of press, samples, release or cancel, sent as {@code heddle:pick} and heard by
  * the scene's listener. Client thread only. Internal.

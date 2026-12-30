@@ -32,7 +32,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
 /**
- * The walkable carved test block, {@code heddle:test_workpiece} (0.13.0, api-sketch-0.13.md, section 10.3; allowed by the
+ * The walkable carved test block, {@code heddle:test_workpiece} (0.13.0, suite/heddle/docs/testing.md; allowed by the
  * plan session as a test piece like {@code heddle:test_guard}): registered only when the test switch is on ({@code -Dheddle.test=true} or {@code /heddle test on}), on
  * both sides; nothing in the jar's normal path, the pack or any data file names it. A block entity holds a 16-a-block grid
  * of one block; its collision and outline shapes are the cells exactly ({@link CellShapes}, the author's answer 96), built

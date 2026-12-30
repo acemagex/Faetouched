@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The player's own clock (api-sketch-0.7.md, section 5): ticks spent in the world, kept as an offset over the game's
+ * The player's own clock (suite/heddle/docs/activities.md): ticks spent in the world, kept as an offset over the game's
  * time ({@code clock = offset + overworld game time}; every dimension's game time is the overworld's,
  * {@code DerivedLevelData.getGameTime}). The attachment {@code heddle:player_clock} saves, at every save of the
  * player's data, the clock's value at that moment ({@code {format: 1, saved: <ticks>}}); reading it back sets the offset

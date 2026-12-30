@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.slf4j.Logger;
 
 /**
- * Heddle's drawings seen through other things, in one pass with a fixed order (0.13.0, api-sketch-0.13.md, section 6):
+ * Heddle's drawings seen through other things, in one pass with a fixed order (0.13.0, suite/heddle/docs/client-outlines.md):
  * at {@code AFTER_TRANSLUCENT_BLOCKS} (after the translucent terrain and, under Iris, after its flush of held-back
  * entities and block entities), first 0.15.0's face-set outlines, then 0.12.0's block outlines over them (0.18.2, B-207: a
  * flash's outline lies on top of a vein's; the other way round before), then

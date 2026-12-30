@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  * knack's mode (Knack's strike mode is 10); 20 to 29 for a stint's session (20). A mod outside these bands says why on
  * its page.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5).
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md).
  */
 public final class ActivityRules {
 

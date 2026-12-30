@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.LogicalSide;
 import org.junit.jupiter.api.Test;
 
-/** The knack file reader: what it accepts, each refusal's message, and the client's copy (api-sketch-0.1.md, 4.1). */
+/** The knack file reader: what it accepts, each refusal's message, and the client's copy (suite/knack/docs/knack-files.md). */
 class KnackReaderTest {
 
     private static final ResourceLocation ID = ResourceLocation.parse("mypack:surge");

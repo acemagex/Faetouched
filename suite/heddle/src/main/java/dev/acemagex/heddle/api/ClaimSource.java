@@ -3,7 +3,7 @@ package dev.acemagex.heddle.api;
 /**
  * Where an answer of {@link InputClaims} came from. <b>Not frozen:</b> a switch over it needs a default branch.
  *
- * <p>Since 0.11.0 (api-sketch-0.11.md, section 2.1).
+ * <p>Since 0.11.0 (suite/heddle/docs/claims.md).
  */
 public enum ClaimSource {
     /** A place a mod claimed ({@link InputClaims#claim}). */

@@ -7,8 +7,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * {@code stint:test_remains}, the test switch's stand-in for what a failed stint leaves (0.7.0, docs/api-sketch-0.7.md,
- * 4.3): an item registered only with {@code -Dstint.test=true}, named only by Stint's own test files. Its model is the
+ * {@code stint:test_remains}, the test switch's stand-in for what a failed stint leaves (0.7.0, docs/data-formats-carving-and-patterns.md):
+ * an item registered only with {@code -Dstint.test=true}, named only by Stint's own test files. Its model is the
  * vanilla stick's; nothing outside the test data names it. Cantrip's broken staff takes its place in segment 16.
  */
 public final class TestRemains {

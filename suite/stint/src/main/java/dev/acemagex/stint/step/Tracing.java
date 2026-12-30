@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Tracing's rules, pure (docs/api-sketch-0.7.md, 5.3): paths cut into stations, a sample judged on or off the paths
+ * Tracing's rules, pure (docs/carving-and-tracing.md): paths cut into stations, a sample judged on or off the paths
  * within a tolerance, coverage from consecutive on-samples of one stroke, and the score. Shared by the server's step
  * and the plain tests; the client draws from what the server sends.
  */

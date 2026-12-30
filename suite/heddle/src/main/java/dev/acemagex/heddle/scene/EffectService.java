@@ -83,7 +83,7 @@ public final class EffectService implements Effects {
         return true;
     }
 
-    // ---------- 0.11.0: effect runs (api-sketch-0.11.md, section 4.2) ----------
+    // ---------- 0.11.0: effect runs (suite/heddle/docs/scenes-picking-and-effects.md) ----------
 
     private final java.util.Map<ServerLevel, RunBook> books = new java.util.HashMap<>();
     private final java.util.concurrent.atomic.AtomicLong ids = new java.util.concurrent.atomic.AtomicLong();

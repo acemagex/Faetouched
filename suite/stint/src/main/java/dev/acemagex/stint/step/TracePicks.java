@@ -28,13 +28,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The server half of {@code stint:trace}'s scene (docs/api-sketch-0.7.md, 5.3): a held stroke on the use button over
+ * The server half of {@code stint:trace}'s scene (docs/carving-and-tracing.md): a held stroke on the use button over
  * the client's trace volumes. Each sample of a {@code PRESS} or {@code SAMPLES} report becomes a {@link TraceStep.Sample}
  * act on the record's open trace step, with its point worked out here, never taken from the client beyond the face it
  * names: on a face volume ({@code f.<n>}) the face anchor's point; on the workpiece's cells volume ({@code cells}) the
  * centre of the hit cell's face, placed by Heddle's {@link CellWorld} at the workpiece (exact to a cell: Heddle's sample
- * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1). On a source's own surface (0.23.0, {@link SurfaceGrid})
- * the act names the cell, and the step places it.
+ * carries no finer point, knowledge/archive/suite-api-sketches/stint/api-sketch-0.7.md, section 10, ask 1). On a source's own surface (0.23.0,
+ * {@link SurfaceGrid}) the act names the cell, and the step places it.
  *
  * <p>0.16.0: a trace of one stroke also hears the press, a sample that misses and the end; any other is sent samples alone. The
  * click that lifts a piece ({@link HalfWorked#lifting}) begins no stroke: it would be the only one.

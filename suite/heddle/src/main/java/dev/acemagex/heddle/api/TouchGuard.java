@@ -11,7 +11,7 @@ package dev.acemagex.heddle.api;
  * explosion asks once per block it would take) and must not act. A refusal's
  * reason is shown to the player. A guard that throws refuses, and the failure is logged once.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 3).
+ * <p>Since 0.7.0 (suite/heddle/docs/actions-and-guards.md).
  */
 @FunctionalInterface
 public interface TouchGuard {

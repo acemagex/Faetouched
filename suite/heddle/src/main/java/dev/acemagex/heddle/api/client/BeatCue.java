@@ -11,7 +11,7 @@ import java.util.function.DoubleUnaryOperator;
  * {@link BeatCueColours#missTicks()} ticks. Shared by Knack's timed strike and Stint's vein beat, each with its own
  * colours. It names no client class, so it can be tested without a game.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 8), with a constructor over a running timed input (section 7).
+ * <p>Since 0.7.0 (suite/heddle/docs/client-cues-and-hud.md), with a constructor over a running timed input (suite/heddle/docs/timed-input.md).
  */
 public final class BeatCue implements CueColour {
 

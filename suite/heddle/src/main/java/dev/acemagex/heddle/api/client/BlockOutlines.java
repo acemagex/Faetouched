@@ -9,7 +9,7 @@ package dev.acemagex.heddle.api.client;
  * depth tested instead. Implemented by Heddle only; reached through {@link HeddleClientApi#outlines()}. Client thread
  * only.
  *
- * <p>Since 0.12.0 (B-171; suite/stint/docs/api-sketch-0.5.md, section 3).
+ * <p>Since 0.12.0 (B-171; suite/heddle/docs/client-outlines.md).
  */
 public interface BlockOutlines {
 

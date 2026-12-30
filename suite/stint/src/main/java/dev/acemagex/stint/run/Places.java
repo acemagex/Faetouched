@@ -24,8 +24,9 @@ import net.minecraft.world.level.block.Block;
 import org.slf4j.Logger;
 
 /**
- * Stint's input claims on Heddle 0.11.0 (0.3.1, B-168; Heddle's docs/claims.md, and api-sketch-0.11.md section 2.4 as
- * written): the blocks every target file starts from, claimed by kind in the stint band for use; and the place of each
+ * Stint's input claims on Heddle 0.11.0 (0.3.1, B-168; suite/heddle/docs/claims.md, and
+ * knowledge/archive/suite-api-sketches/heddle/api-sketch-0.11.md, section 2.4, as written): the blocks
+ * every target file starts from, claimed by kind in the stint band for use; and the place of each
  * record in play (in the record file and not released), claimed in the stint band for attack and use. At every write of
  * the record file the engine calls one of two: {@code sync} after a record is put (begun, started again, reset or released:
  * it claims, keeps, or, for a released record, stops), and {@code stop} after a record is removed (ended for any reason

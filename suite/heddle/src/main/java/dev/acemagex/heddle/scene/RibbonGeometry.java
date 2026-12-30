@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A ribbon's quads (H6; api-sketch-0.10.md, section 3), worked out from its points' places and normals: pure, so the
+ * A ribbon's quads (H6; suite/heddle/docs/scenes-props-and-drawings.md), worked out from its points' places and normals: pure, so the
  * client draws from it and a plain test checks it. Internal.
  *
  * <ul>

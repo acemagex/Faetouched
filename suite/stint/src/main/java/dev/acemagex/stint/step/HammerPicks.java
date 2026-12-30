@@ -14,7 +14,7 @@ import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The server half of {@code stint:hammer}'s scene (0.8.0, docs/api-sketch-0.8.md, section 4): a click on one of the
+ * The server half of {@code stint:hammer}'s scene (0.8.0, docs/data-formats-veins-order.md): a click on one of the
  * client's volumes, keyed by the prop it stands on, becomes a {@link HammerStep.Blow} on the record's hammer step, also
  * while a step it ends is still open (the engine's {@code ended_by} decides). Heddle has already checked the report's
  * rate, timing and reach; the step checks the prop and the tool.

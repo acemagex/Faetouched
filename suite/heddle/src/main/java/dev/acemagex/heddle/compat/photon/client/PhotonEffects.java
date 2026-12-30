@@ -26,12 +26,12 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Heddle's Photon hook (api-sketch-0.10.md, section 9): plays a Photon effect file ({@code assets/<ns>/fx/<path>.fx})
+ * Heddle's Photon hook (suite/heddle/docs/scenes-picking-and-effects.md): plays a Photon effect file ({@code assets/<ns>/fx/<path>.fx})
  * at a block or on an entity, as the drawing trial played one (its {@code PhotonPiece}, seen in the game): an executor,
  * an offset from the block's centre (or the entity's eye), a rotation, a scale, then {@code start()}. Loaded only when
  * Photon is installed, by name from {@code META-INF/heddle/hooks.properties}; nothing else in Heddle names this class.
  *
- * <p>0.11.0 (api-sketch-0.11.md, section 4.4): a started effect kept as a handle, coloured by each particle emitter's
+ * <p>0.11.0: a started effect kept as a handle, coloured by each particle emitter's
  * start colour set right after {@code start()}, and a beam built in code and aimed by its transform. These are
  * <b>unseen</b>: written from the calls the second drawing trial makes ({@code PhotonPiece2}, compiled against Photon
  * 2.2.12, never yet seen drawing), and reached only when the client switches {@code photon_colour} and {@code photon_beams} (named {@code photon_tint} and {@code photon_beam} until 0.13.0, which turned them on)

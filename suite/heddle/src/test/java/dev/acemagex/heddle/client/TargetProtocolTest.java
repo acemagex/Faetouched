@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * 0.13.0: the x-ray guide's target protocol against a recording stand-in (api-sketch-0.13.md, section 4.2; the analyst's
+ * 0.13.0: the x-ray guide's target protocol against a recording stand-in (suite/heddle/docs/client-outlines.md; the analyst's
  * check, finding 1; a review of 715ea608, finding 5): the order of the steps, the restore through bindWrite whatever
  * fails, and the alpha floor's byte.
  */

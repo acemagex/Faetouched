@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * What {@code stint:trace} and {@code stint:chisel} share (0.11.0, docs/api-sketch-0.11.md, section 1; the trace's own
+ * What {@code stint:trace} and {@code stint:chisel} share (0.11.0, docs/data-formats-veins-order.md; the trace's own
  * until then): the paths a source gives when the step begins, checked against the bounds, kept flat in the step's state
  * and shown to clients. Internal.
  */

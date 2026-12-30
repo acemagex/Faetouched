@@ -261,8 +261,8 @@ const ALLOWED_PREFIXES = [
 const LWJGL_PREFIX = 'org/lwjgl/system/';
 const CLIENT_PREFIXES = ['net/minecraft/client/', 'com/mojang/blaze3d/', 'com/mojang/realmsclient/', 'net/neoforged/neoforge/client/'];
 // A mod's entry class (it carries @Mod on the class itself, read from its RuntimeVisibleAnnotations) may name its own client classes, which it reaches only behind its dist check:
-// rule 4's one exception to "common code names no class under the mod's own client packages" (B-124, api-sketch-0.1.md
-// P16), since Heddle's entry names dev/acemagex/heddle/client/HeddleClient that way. Qualia and Knack instead give their
+// rule 4's one exception to "common code names no class under the mod's own client packages" (B-124,
+// knowledge/archive/suite-api-sketches/knack/api-sketch-0.1.md, P16), since Heddle's entry names dev/acemagex/heddle/client/HeddleClient that way. Qualia and Knack instead give their
 // client half a @Mod of its own (dist = Dist.CLIENT), which sits in a client package.
 const MOD_ANNOTATION = 'Lnet/neoforged/fml/common/Mod;';
 

@@ -17,7 +17,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * What a target is, as a kind found it (api-sketch-0.9.md, section 3): its identity; for a blob, its members, lowest
+ * What a target is, as a kind found it (suite/heddle/docs/targets.md): its identity; for a blob, its members, lowest
  * first (by y, then x, then z), the first the identity's position; and the kind's own data (a tree's root and species, a
  * fall's direction), empty by default and at most {@link #MAX_DATA_BYTES} as NBT. Immutable: the members are copied and
  * the data is copied in and out.

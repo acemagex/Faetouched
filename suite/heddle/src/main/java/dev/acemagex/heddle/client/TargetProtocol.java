@@ -1,7 +1,7 @@
 package dev.acemagex.heddle.client;
 
 /**
- * The order of the x-ray guide's target protocol (0.13.0, api-sketch-0.13.md, section 4.2; the analyst's check, finding
+ * The order of the x-ray guide's target protocol (0.13.0, suite/heddle/docs/client-outlines.md; the analyst's check, finding
  * 1), with no game class, so a plain test records its calls and their order, failures included (a review of 715ea608,
  * finding 5). {@link GuideDraw} gives the game's calls. Client thread only. Internal.
  */

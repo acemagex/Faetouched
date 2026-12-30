@@ -33,7 +33,7 @@ import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.Test;
 
 /**
- * The arbiter's rules with no game (api-sketch-0.7.md, section 5): conflicts by claim and priority, pause and resume
+ * The arbiter's rules with no game (suite/heddle/docs/activities.md): conflicts by claim and priority, pause and resume
  * in order, one at a time, end times (paused ones too), idle and distance time-outs (paused ones skipped), ends by a
  * rule, restoring from saved entries; the saved form; the player's clock over a fake game time.
  */

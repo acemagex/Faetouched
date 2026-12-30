@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * One activity as saved and sent, in {@code heddle:activities} format 1 (api-sketch-0.7.md, section 5): its kind, key,
+ * One activity as saved and sent, in {@code heddle:activities} format 1 (suite/heddle/docs/activities.md): its kind, key,
  * whether paused, when begun and when it ends on the player's clock, its anchor, and the timed input it holds (a
  * compound the timed input service writes; empty until it does). Since 0.21.0 also its own idle time and distance, when it
  * was begun with them. Internal.

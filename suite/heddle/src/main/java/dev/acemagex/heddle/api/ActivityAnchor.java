@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * worked). The arbiter's distance for {@link ActivityRules#maxDistance} is measured accordingly; an entity not in the
  * player's level is as far as another dimension.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5); the entity and the area since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md); the entity and the area since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public record ActivityAnchor(ResourceKey<Level> dimension, BlockPos pos, Optional<UUID> entity, Optional<BoundingBox> area) {
 

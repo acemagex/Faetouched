@@ -100,7 +100,7 @@ class ClientConfigTest {
     @Test
     void aWrongOrMissingTintIsCorrectedToTheDefault(@TempDir final Path dir) throws Exception {
         final Path file = dir.resolve("qualia-client.toml");
-        // a 0.6 file's string values, "wash" among them, are corrected to the boolean default (api-sketch-0.7.md section 1)
+        // a 0.6 file's string values, "wash" among them, are corrected to the boolean default (suite/qualia/docs/look-tints.md)
         for (final String old : new String[] {"wash", "model", "off", "rainbow"}) {
             Files.writeString(file, "look = true\ntint = \"" + old + "\"\n");
             assertEquals(Boolean.TRUE, load(file).get("tint"), old);

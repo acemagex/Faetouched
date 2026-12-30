@@ -7,8 +7,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * How the log is turned in front of the author: quarter turns, eased from one to the next (docs/api-sketch-patterns.md,
- * 4.6). Pure; the caller gives the time.
+ * How the log is turned in front of the author: quarter turns, eased from one to the next
+ * (knowledge/archive/suite-api-sketches/stint/api-sketch-patterns.md, section 4.6). Pure; the caller gives the time.
  */
 public final class ViewTurn {
 

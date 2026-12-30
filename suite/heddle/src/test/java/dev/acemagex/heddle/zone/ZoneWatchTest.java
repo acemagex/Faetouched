@@ -101,7 +101,7 @@ class ZoneWatchTest {
     }
 
     @Test
-    void aMobsGuessNeverReplacesAnotherNote() {   // 0.11.0, api-sketch-0.11.md, 6.2 and 6.3
+    void aMobsGuessNeverReplacesAnotherNote() {   // 0.11.0, suite/heddle/docs/zone-watches-and-input.md
         final CauseBook b = new CauseBook();
         b.noteKey(42L, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heddle", "test_h22"), null, 105);
         assertFalse(b.guessMob(42L, "villager", 102, 100), "a mod's live key is kept");
@@ -118,7 +118,7 @@ class ZoneWatchTest {
     }
 
     @Test
-    void aPlantGrowingDropsTheGuessForTheTick() {   // 0.11.0, api-sketch-0.11.md, 6.2
+    void aPlantGrowingDropsTheGuessForTheTick() {   // 0.11.0, suite/heddle/docs/zone-watches-and-input.md
         final CauseBook b = new CauseBook();
         assertTrue(b.guessMob(42L, "villager", 102, 100));
         b.growing(42L, 101);
@@ -132,7 +132,7 @@ class ZoneWatchTest {
     }
 
     @Test
-    void theGrowthBoxReachesWhereEachPlantChanges() {   // 0.11.0, api-sketch-0.11.md, 6.2 (the analyst's finding 6)
+    void theGrowthBoxReachesWhereEachPlantChanges() {   // 0.11.0, suite/heddle/docs/zone-watches-and-input.md (the analyst's finding 6)
         final net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(5, 70, -3);
         final java.util.Set<Long> box = new java.util.HashSet<>();
         for (final long l : ZoneWatchesImpl.growthBox(p.asLong())) box.add(l);
@@ -147,7 +147,7 @@ class ZoneWatchTest {
     }
 
     @Test
-    void stillAndFlowingOfOneFluidAreNoFluidComingIn() {   // 0.11.0, api-sketch-0.11.md, 6.1
+    void stillAndFlowingOfOneFluidAreNoFluidComingIn() {   // 0.11.0, suite/heddle/docs/zone-watches-and-input.md
         assertTrue(ZoneWatchesImpl.fluidCameIn(true, false), "another fluid came in");
         assertFalse(ZoneWatchesImpl.fluidCameIn(true, true), "the same fluid (a source forming, water flowing): no");
         assertFalse(ZoneWatchesImpl.fluidCameIn(false, false), "no fluid now: no");

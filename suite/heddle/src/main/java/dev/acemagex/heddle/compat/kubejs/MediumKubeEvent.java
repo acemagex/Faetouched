@@ -5,7 +5,7 @@ import dev.latvian.mods.kubejs.event.KubeEvent;
 
 /**
  * {@code HeddleEvents.medium}: a script engine answers the medium interface (documented in
- * suite/heddle/docs/scripts.md). A thin wrapper over the core's {@link ScriptMedium}.
+ * suite/heddle/docs/scripts-services.md). A thin wrapper over the core's {@link ScriptMedium}.
  */
 public final class MediumKubeEvent implements KubeEvent {
 

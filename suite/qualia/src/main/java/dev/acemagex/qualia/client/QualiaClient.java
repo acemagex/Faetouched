@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import org.slf4j.Logger;
 
 /**
- * Qualia's client entry point (0.6.0, api-sketch-0.6.md section 1): constructed only on a physical client, so no class
+ * Qualia's client entry point (0.6.0, suite/qualia/docs/look-overlays-and-items.md): constructed only on a physical client, so no class
  * in {@code dev.acemagex.qualia.client} is ever loaded on a dedicated server. Registers the client config, the look
  * files' reload listener, the layer, the hooks and {@code /qualia look}, and hands common code the client's level.
  */
@@ -53,9 +53,9 @@ public final class QualiaClient {
         }));
         modBus.addListener(RegisterClientReloadListenersEvent.class, e -> guard("the look files' reload listener", () -> e.registerReloadListener(new LookLoader())));
         modBus.addListener(EntityRenderersEvent.AddLayers.class, e -> guard("the look layer", () -> addLayers(e)));
-        // Common code reads the client's level through a holder it defines (the tooltip's formula, section 9).
+        // Common code reads the client's level through a holder it defines (the tooltip's formula).
         modBus.addListener(FMLClientSetupEvent.class, e -> guard("the client level holder", () -> Qualia.core().effects().setClientLevel(QualiaClient::level)));
-        // Qualia.recoloured (the read-only script object, common code) reaches the recolour cache the same way (section 18 d).
+        // Qualia.recoloured (the read-only script object, common code) reaches the recolour cache the same way.
         Recolouring.set(RecolourTextures::forScript);
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("the client tick", () -> ClientLook.tick(Minecraft.getInstance())));
@@ -90,7 +90,7 @@ public final class QualiaClient {
         return mc == null ? Optional.empty() : Optional.ofNullable(mc.level);
     }
 
-    /** Qualia's layer on every entity type's living renderer and every player skin's (section 5). */
+    /** Qualia's layer on every entity type's living renderer and every player skin's. */
     private static void addLayers(final EntityRenderersEvent.AddLayers e) {
         // one renderer that refuses the layer does not stop the others
         // one key for every renderer: a failure common to all of them (Qualia's layer class failing to load) logs once, not

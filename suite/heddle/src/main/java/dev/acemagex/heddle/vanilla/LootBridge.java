@@ -31,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The mapping between a Heddle {@link RuleContext} and a vanilla {@link LootContext}, both ways (api-sketch-0.5.md,
- * sections 1.5 and 3.1). Internal.
+ * The mapping between a Heddle {@link RuleContext} and a vanilla {@link LootContext}, both ways (suite/heddle/docs/rules-vanilla-bridge.md).
+ * Internal.
  *
  * <p>Into vanilla: built as {@code /execute if predicate} builds its context ({@code ExecuteCommand.checkCustomPredicate}),
  * against Heddle's own parameter set in which every parameter is optional, with the rule context's random source.

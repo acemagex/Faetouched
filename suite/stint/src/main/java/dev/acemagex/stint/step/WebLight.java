@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a line shows while a {@code finish} runs, pure (0.11.0, docs/api-sketch-0.11.md, section 4): the stretches on
+ * What a line shows while a {@code finish} runs, pure (0.11.0, docs/data-formats-veins-order.md): the stretches on
  * blocks still standing, how far the light has come along all the paths end to end, and each path's stretches in their
  * colours. The client half draws what this gives.
  */
