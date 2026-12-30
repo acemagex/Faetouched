@@ -25,6 +25,13 @@ A Gradle run alone doesn't apply the rules below: Gobo built and passed its test
 6. **Bundled schemas & typings:** `schemas/**/*.schema.json` and `typings/<mod>.d.ts` are copied verbatim into `META-INF/<mod>/` at build time.
 7. **Marked world behaviours (Rule 8):** Data keys and behaviours acted on in the world must be marked in `schemas/kinds.json` or `testing/behaviours.json`, and watched by a server test row. A planted fault is asked for only where the row guards items or saves ([How Much Is Tested](../knowledge/guides/testing/how-much-is-tested.md)).
 
+## Rules No Check Enforces
+
+The author's, 2026-12-30.
+
+- **Every settings file gets a small test of its first start:** with no file there, the defaults are written, read back, and pass their own checks. A wrong default can stop the game at its very first start, with a crash report that blames another mod, and no server loads a client's settings. `WordsConfigTest` in Stint is the shortest example. Prove a new one once with a broken default.
+- **No code from mods under a stricter licence than ours (MIT).** Their ideas may be learned from, where the licence allows reading. Code under MIT or Apache may be used with its notice. An exception, as [Gobo](gobo/README.md#licence) is, needs the author's yes.
+
 ## Documentation Home
 
 Each suite mod's **canonical technical documentation** lives inside `suite/<mod>/README.md` and `suite/<mod>/docs/` alongside its code and schemas. Do not duplicate API docs under `knowledge/technical/`; keep only thin pack-integration bridges in `knowledge/technical/suite-bridges/` and link to `suite/<mod>/docs/`.

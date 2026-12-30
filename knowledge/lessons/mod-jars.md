@@ -1,0 +1,34 @@
+---
+title: "Lessons: Mod Jars & Sources"
+summary: "Path-scoped traps when reading mod jars, class files and source clones: nested jars, false empties, commented JSON, hanging clones."
+kind: reference
+status: active
+updated: 2026-12-30
+covers:
+  - "tools/jar.js"
+  - "tools/hot-paths.js"
+  - "knowledge/guides/reading-mod-jars.md"
+  - "reference/sources.json"
+  - "knowledge/technical/mods/**"
+relates_to:
+  - knowledge/lessons/index.md
+  - knowledge/guides/reading-mod-jars.md
+---
+
+# Lessons: Mod Jars & Sources
+
+Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). A shell command doesn't load it, so read it yourself first. Remove a lesson only with the author's approval.
+
+- Read mod jars with `node tools/jar.js` (list, read, class, grep): it reads every entry, `grep` also opens nested archives and gzipped `.nbt` files, it finds the JDK itself, and a search always says how much it covered. Filter its hits before any `head`: lang files filled the first 30 and hid six structure tags, so B-035 nearly let Twilight landmarks into the overworld. (2026-11-06, 2026-11-18)
+- `node tools/jar.js` patterns are JavaScript regexes, so `(?i)` fails ("Invalid group"): use `[Gg]oal`. `grep` prints only the first match in each entry: read the entry for the rest. Unpatched Minecraft classes are in `libraries/net/minecraft/client/1.21.1-*/client-*-srg.jar` (Mojang names despite the name); NeoForge's client jar holds only the patched ones (an analyst, B-046). (2026-11-23, -24)
+- `node tools/jar.js list` doesn't open nested jars: Sodium's showed only its 114-entry outer jar, the real mod sitting in `META-INF/jarjar/` (an analyst, B-042). For a jar-in-jar mod use `grep`, which opens them, or extract the inner jar. `class` doesn't find a class in there either: extract, then `javap`. (2026-11-22, 2026-12-25)
+- `tools/jar.js` looks names up in the mods folder only; for NeoForge and vanilla classes give it the full path of the jar under Prism's `libraries`, or run `javap` from Prism's bundled JDK on the jars under Prism's `libraries`, with each classpath entry converted by `cygpath -w`: Git Bash passed POSIX paths joined with `;`, and Windows `javap.exe` answered "class not found" and empty results that looked like missing methods (a Fable researcher, 2026-11-30). (2026-11-30)
+- `node tools/jar.js read` of the LDLib2 jar's manifest ran past the 2-minute tool limit (a researcher, 2026-11-21; cause unknown, other reads of the same jar were quick): run a jar read that may be slow in the background, and read the source clone in `reference/source/` where there is one. (2026-11-21)
+- `unzip -l <jar> '<dir>/*'` and `unzip -Z1` with a pattern listed 30 entries where the jar held 524 (B-102, twice; `*` does not cross `/`, confirmed 2026-12-23: unpacking `net/minecraft/client/*` left out every subfolder): count a jar's entries with `node tools/jar.js list`. A `grep -r` over all of `reference/source/` ran past the 2-minute limit (cause unknown, probably its size): search a named subfolder, in the background. (2026-12-03; again 2026-12-25, over the two clones of Photon and LDLib2 alone)
+- Check a scratch copy of a jar against the jar before correcting a claim from it: an extract in the scratchpad had 633 of 2,075 files by 2026-11-05 (cause unknown; subagents share that folder) and looked like proof that a true claim was wrong. (2026-11-05)
+- Some pack JSON holds `//` comments (RU's `common.json`, some biome files in jars), so plain `JSON.parse` fails: drop comment lines first, in a script file (a regex through `sed` in double quotes lost its backslashes). BetterEnd's worldgen JSON, and text PowerShell pipes into Node, start with a byte-order mark (U+FEFF): strip it first. (2026-11-05, -22, -25)
+- Plain `javac` on the merged jar: pass an empty `-sourcepath`, or its sources compile too. (2026-12-23)
+- `reference/source/c2me/C2ME-fabric` is an empty folder (its submodule was never fetched): read the installed C2ME jar, whose parts are jars inside it. `javap` on Windows ends its lines with CR LF, so splitting its output on two line feeds finds nothing. (2026-12-29)
+- Check a fetched source file is the file, not an error page, before citing it: a researcher saved Prism's `PreLaunchCommand.cpp` from the develop branch as a "404: Not Found" body (the file had moved), and a reviewer found it (B-050). Look at its first lines or size. (2026-11-23)
+- A shallow sparse clone of a big GitHub repo (`git clone --depth 1 --filter=blob:none --sparse`, GTNH's modpack repo) hung after about 2 MB, cause unknown (a researcher, 2026-11-23): run a clone in the background, and fetch only the files needed with `gh api repos/<owner>/<repo>/contents/<path>` or `git/blobs` instead. (2026-11-23)
+- A patch to send a mod developer should match their code style (explicit types, final locals, braced loops, `@SuppressWarnings` casts), not be written short: the Azimuth patch is the example ([Azimuth](../technical/mods/performance/azimuth.md)). (2026-11-25, B-063 audit)

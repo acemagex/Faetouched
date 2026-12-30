@@ -1,0 +1,6 @@
+# Names the dumps do not hold, each seen where its heading says (2026-12-30). tools/id-check.js reads them.
+# The channel that brings a client the carry files: suite/qualia, Qualia.java
+qualia:carry_files
+# Recoloured textures, made while the game runs: suite/qualia, look/RecolourKey.java
+qualia:recoloured
+qualia:recoloured/multiply/e040c0

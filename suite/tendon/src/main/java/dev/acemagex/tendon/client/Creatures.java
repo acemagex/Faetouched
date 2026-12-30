@@ -152,6 +152,8 @@ public final class Creatures extends SimpleJsonResourceReloadListener {
         final Minecraft game = Minecraft.getInstance();
         // a creature drawn in a screen stands nowhere
         if (game.level == null || entity.level() != game.level || game.level.getEntity(entity.getId()) != entity) return;
+        // a world that was left is drawn once more: nobody can say any longer whether the creature climbs
+        if (!ServerSettings.there()) return;
         final Shown s = of(entity, bones);
         if (s == null) return;
         final long start = System.nanoTime();
