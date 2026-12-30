@@ -3,7 +3,7 @@ title: Dev Loop & Author Playtest Rules
 summary: Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 kind: guide
 status: active
-updated: 2026-12-26
+updated: 2026-12-30
 covers:
   - prototypes/test-world/README.md
   - prototypes/suite-plan/author-test-list.md
@@ -16,7 +16,9 @@ relates_to:
 
 ## Reload vs Restart Matrix
 
-After committing or applying a change to a branch or test instance:
+**The game runs from the main folder.** A change on a branch is not in the game until its pull request is merged and the main folder has pulled it. For a quick look before that, copy the files over by hand and delete the copies afterwards; never `git checkout <branch> -- <path>`, which also stages them.
+
+Once the change lies in the game's folder:
 
 | What Changed | How to Load in Game |
 |---|---|
@@ -29,6 +31,7 @@ After committing or applying a change to a branch or test instance:
 
 - `minecraft/logs/kubejs/server.log` resets on every `/reload`; only `minecraft/logs/latest.log` preserves every reload in a session (and rotated `minecraft/logs/*.log.gz`, readable with `zcat` or Node `zlib.gunzipSync`).
 - `minecraft/logs/` and `minecraft/crash-reports/` are git-ignored (so git-aware search tools skip them). Search them directly by path; use `grep -a` if plain `grep` flags a crash report containing stray non-ASCII bytes as binary.
+- **Neruina hides crashes.** It catches a crash inside a ticking block or creature, writes one warning and freezes that block or creature; neither game-watch nor `headless-test.js` stops at the line. Search `latest.log` for `Neruina caught an exception` before calling a run with the full pack clean.
 - **Author's instance:** Java 25 (Temurin 25.0.5.1) with `12,000 MB` and `-XX:+UseCompactObjectHeaders -XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges -XX:MaxTenuringThreshold=1 -XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=65` (`instance.cfg`, untracked). The second and third, in that order, avoid a Java compiler bug ([create_item_rescue](../../../fixes/docs/runtime-and-ui.md)). A `dev-setup.js` instance leaves the choice to Prism: Java 21, which lacks the bug. Collectors, heap size and a bug in compact object headers: [Java memory research](../../../reference/research/2026-12-24-java-memory.md), and [what was measured](../../../reference/research/2026-12-25-java-memory-measured.md).
 
 ## Proving a Mod's Unit Tests

@@ -28,7 +28,7 @@ Faetouched is a Minecraft 1.21.1 NeoForge modpack. Its author is building a "sys
 
 Files to read, in this order of use to you:
 
-- `knowledge/apis/suite-stint.md`: Stint's contract as merged today. Its head now carries the author's refinement; the rest was written before it and treats a stint as an ordered list of steps, props as "later", and the first vein stint as one beat step. Read "The contract", "What Heddle gains first", "Phase 2b in segments" and "The author's choices".
+- `knowledge/archive/apis/suite-stint-legacy.md`: Stint's contract as merged today. Its head now carries the author's refinement; the rest was written before it and treats a stint as an ordered list of steps, props as "later", and the first vein stint as one beat step. Read "The contract", "What Heddle gains first", "Phase 2b in segments" and "The author's choices".
 - `knowledge/apis/suite-first-vein-stint.md`: the first stint written as data.
 - `knowledge/proposals/systems-suite-gameplan.md`: the whole plan; "Stints", "Stints are resumable", "The lines between the mods".
 - `knowledge/apis/suite-heddle.md` and `suite/heddle/docs/` (client.md, timed-input.md, activities.md, actions.md): what Heddle can already do.
