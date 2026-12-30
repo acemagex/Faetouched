@@ -11,9 +11,9 @@ if (Platform.isLoaded('handandhearth')) {
   })
 
   StartupEvents.registry('block', function (event) {
-    // each by itself: one that an older Hand and Hearth does not know leaves the others as they are
+    // each by itself: one that an older Hand and Hearth does not know leaves the others as they are. A warning: an error here stops the game from starting
     function make(name, what) {
-      try { what() } catch (err) { console.error('Textiles: no ' + name + ': ' + err) }
+      try { what() } catch (err) { console.warn('Textiles: no ' + name + ': ' + err) }
     }
     make('retting vat', function () {
       event.create('faetouched:retting_vat', 'handandhearth:vessel').height(0.875).inset(0.0625).holds(1000)
