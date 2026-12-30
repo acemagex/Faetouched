@@ -151,6 +151,13 @@ test('only known jobs and plain words get through', () => {
   for (const bad of [[], ['start'], ['start', 'constructor'], ['start', 'x'], ['local', 'anneal-mutants', '--again'], ['pairs', 'x'], ['start', 'anneal-mutants', '--only'], ['start', 'anneal-mutants', '--only', 'a$(x)'], ['start', 'anneal-mutants', '--only', '-x']]) assert.throws(() => t.parseArgs(bad), Error, bad.join(' '));
 });
 
+test('names too long for --only are refused for their length, and other signs for what they are', () => {
+  const only = (text) => t.parseArgs(['start', 'anneal-mutants', '--only', text]).only;
+  assert.strictEqual(only('a'.repeat(81)).length, 81);
+  assert.throws(() => only('a'.repeat(82)), /81 characters at most, and this has 82/);
+  assert.throws(() => only('looks for ways: a wall'), /letters, digits, spaces/);
+});
+
 test('pairs are counted per GitHub run, the last comparison of each', () => {
   const p = (run, commit, differ, failing) => ({ job: 'j', run, commit, differ, failing });
   assert.deepStrictEqual(t.pairSummary([p(1, 'a', ['x'], 0), p(1, 'a', [], 0), p(2, 'a', [], 2), p(3, 'b', ['y'], 0)]), ['j: 3 pair(s) on 2 commit(s), 2 matching, 1 on code that must fail']);

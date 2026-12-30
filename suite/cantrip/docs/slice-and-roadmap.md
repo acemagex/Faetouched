@@ -75,6 +75,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 
 **Open technical items:**
 - Final Kind immunity profiles (pack data, Segment 5).
+- What a better gem grade gives: decided, in the one way each spell file names; no key for it yet.
 - Non-staff weapon typed-damage & effect-source schema (awaits smithing/engraving design; whether multi-element weapon hits make separate judged hits).
 - Whether protection enchantments (`bypasses_enchantments`) should apply to player spell damage.
 - Client feel checks: real-network held-spell responsiveness, high-ping aim-assist accuracy, and break audio/flash feedback when not looking at the target.

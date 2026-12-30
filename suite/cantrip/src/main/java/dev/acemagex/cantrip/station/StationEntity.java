@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** What lies in a workstation: the staff on the bench, one to compare it with, and raw gems. It offers them to nobody but the
  *  screen: no hopper or pipe reaches them. */
-public final class StationEntity extends BlockEntity {
+public final class StationEntity extends BlockEntity implements Clearable {
 
     public static final int BENCH = 0;
     public static final int COMPARE = 1;
@@ -38,6 +39,12 @@ public final class StationEntity extends BlockEntity {
         final NonNullList<ItemStack> out = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, out, registries);
         return out;
+    }
+
+    /** A command that puts another block here, or moves this one, empties it first: without this, what lay in a moved one would be there twice. */
+    @Override
+    public void clearContent() {
+        stacks.clearContent();
     }
 
     void drop(final Level level) {

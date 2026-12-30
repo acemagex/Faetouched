@@ -103,6 +103,7 @@ final class StationRows {
         rows.put("station-gem-strange", StationRows::strange);
         rows.put("station-shift-in", StationRows::shiftIn);
         rows.put("station-keep", StationRows::keep);
+        rows.put("station-moved", StationRows::moved);
         rows.put("station-numbers", StationRows::numbers);
         rows.put("station-considered", StationRows::considered);
         rows.put("station-attune", StationRows::attune);
@@ -454,6 +455,24 @@ final class StationRows {
             final var fallen = r.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(3));
             r.equal(4, fallen.stream().mapToInt(e -> e.getItem().getCount()).sum(), "things on the ground when it is broken");
             fallen.forEach(net.minecraft.world.entity.Entity::discard);
+        });
+    }
+
+    /** {@code /clone … move} sets down what it saved, and takes the old block away. */
+    private static void moved(final Row r) {
+        r.then(5, () -> {
+            final BlockPos at = place(r);
+            final BlockPos to = at.east(4);
+            entity(r, at).stacks().setItem(StationEntity.BENCH, staff(data("s1")));
+            entity(r, at).stacks().setItem(StationEntity.RAW, raw(3));
+            final var server = r.level.getServer();
+            final String from = at.getX() + " " + at.getY() + " " + at.getZ();
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "clone " + from + " " + from + " " + to.getX() + " " + to.getY() + " " + to.getZ() + " replace move");
+            r.check(r.level.getBlockState(at).isAir(), "it was not moved");
+            r.equal(Optional.of(slice("s1")), spell(entity(r, to).stacks().getItem(StationEntity.BENCH), 0), "the staff in the moved one");
+            r.equal(3, entity(r, to).stacks().getItem(StationEntity.RAW).getCount(), "its raw gems");
+            final var fallen = r.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(3));
+            r.equal(0, fallen.stream().mapToInt(e -> e.getItem().getCount()).sum(), "things on the ground where it stood");
         });
     }
 

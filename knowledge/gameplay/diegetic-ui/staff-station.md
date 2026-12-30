@@ -14,7 +14,7 @@ relates_to:
 
 # The Staff Workshop, Worked by Hand
 
-The station today is one LDLib2 screen in Cantrip. This design replaces it with **four blocks**. Every figure and name here is a placeholder. In plain words: [the author's page](plain-words.md).
+Cantrip's first staff station is one LDLib2 screen. This design replaces it with **four blocks**, and all four are built ([as built](../../../suite/cantrip/docs/workshop.md)). The old station [stands beside them](#changing-over) until the author has played them; "today" and "the screen" below mean that one. Every figure and name here is a placeholder. In plain words: [the author's page](plain-words.md).
 
 ## Rulings
 
@@ -192,7 +192,7 @@ The spellbook lies open on it, and its pages are turned by hand: cuts by gem typ
 
 The four are **new blocks beside the old station**, which stays until the author has played the workshop and says that it may go.
 
-**The change is built and switched off:** `OLD_STATION_GOES` in `minecraft/kubejs/startup_scripts/faetouched_cantrip.js`. Switched on, every old station in a world or a chest is a [staff stand](../../../suite/cantrip/docs/workshop.md#a-workstation-that-is-given-up). Its staff stands there. A second staff and raw gems lie at its foot, go to the first player who clicks them, and drop when it is broken: dropped on their own, a staff could be lost while nobody is near. It can't be taken back, so the world is backed up first. The recipe, the recipe viewer's page and `/cantrip test station` go by themselves. **Still to do that day:** rewrite C3's step at the old screen, give the workshop's blocks in `/function faetouched:try/staff`, correct [From a Log to a Cast](../../technical/suite-bridges/cantrip-log-to-cast.md), and look at one changed station in daylight: the light in its place is worked out anew.
+**The change is built and switched off:** `OLD_STATION_GOES` in `minecraft/kubejs/startup_scripts/faetouched_cantrip.js`. Switched on, every old station in a world or a chest is a [staff stand](../../../suite/cantrip/docs/workshop.md#a-workstation-that-is-given-up). Its staff stands there. A second staff and raw gems lie at its foot, go to the first player who clicks them, and drop when it is broken: dropped on their own, a staff could be lost while nobody is near. It can't be taken back, so the world is backed up first. The recipe, the recipe viewer's page and `/cantrip test station` go by themselves. **Still to do that day:** rewrite the test C2 and C3's step, which work the old screen, give the workshop's blocks in `/function faetouched:try/staff`, correct [From a Log to a Cast](../../technical/suite-bridges/cantrip-log-to-cast.md), and look at one changed station in daylight: the light in its place is worked out anew.
 
 The blocks' slots and their single "may I touch this" check follow the [station contract](../suite-roadmap/station-contract.md) proposed for all our stations.
 

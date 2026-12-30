@@ -43,7 +43,7 @@
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 6 KB): Faetouched pack integration notes for Cantrip (0.25.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 6 KB): Faetouched pack integration notes for Cantrip (0.25.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
 
 - `knowledge/technical/suite-bridges/suite-dwindle.md` (reference, 3 KB): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size. [covers: minecraft/kubejs/data/dwindle/**, minecraft/kubejs/server_scripts/faetouched_dwindle.js]
 

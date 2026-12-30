@@ -58,7 +58,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 | System | Caption | Socket | Control | Look closer | Page | Fan | Send |
 |---|---|---|---|---|---|---|---|
 | Staff stand | yes | yes | yes | yes | yes | | accepts |
-| Cutting block | yes | yes | yes | | | yes | gives |
+| Cutting block | yes | yes | yes | | | | gives |
 | Attuning stone | yes | | yes | | | | |
 | Reading stand | yes | | yes | yes | yes | | |
 | Garden: begin | yes | yes | yes | | | | |
@@ -67,6 +67,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 | Smithing stations | yes | yes | yes | | | | later |
 | Lobby world | yes | | yes | | yes | yes | |
 
+- **Cutting block:** its arc of cuts is made of ordinary controls that one player sees, not of a fan.
 - **Garden:** sockets that one player sees to begin, and a fan for seeds and purchases ([the fan](fan.md)). Both hang in the air, so no part may assume a station.
 - **Smithing** also needs a glowing piece, which its own design draws itself.
 - **Lobby:** a server address must be typed. Clicks are answered by the lobby's own server ([lobby world](../lobby-world.md)). It does set one rule now: what a part *is* must stay apart from *where it is drawn and who answers*.
@@ -136,12 +137,12 @@ S is up to about 300 lines, M up to about 800, L more, tests included. These are
 | 5. **Staff stand:** set, take, turn, swap, gems | Cantrip | L | 1, 2, 3 |
 | 6. Stands read the nearest staff: comparing | Cantrip | S | 5 |
 | 7. [Fan](fan.md) | Helve | M | 1 |
-| 8. **Cutting block** | Cantrip | M | 2, 3, 6, 7 |
+| 8. **Cutting block** | Cantrip | M | 2, 3, 6 |
 | 9. Text in a scene | Heddle | M | 0 |
 | 10. Look closer and page | Helve | M | 1, 9 |
 | 11. The stand's page, with comparison columns | Cantrip | M | 5, 6, 10 |
 | 12. "What you wear" in the spellbook; the old station becomes a stand; the old screen removed | Cantrip | M | 4, 8, 11 |
-| 13. **Reading stand** | Cantrip | L | 7, 10, 12 |
+| 13. **Reading stand** | Cantrip | L | 10, 12 |
 | 14. **Send,** then the tray and the stand using it | Helve, then Cantrip | M | 2, 8 |
 
 The workshop's blocks come in this order, each usable on its own: the staff stand with its comparing (5, 6), the cutting block (8), the attuning stone (4), sending (14), looking closer with the page (10, 11), and the reading stand (13).
