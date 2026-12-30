@@ -633,6 +633,7 @@ test('the temporary worktree of a killed train is removed by the next one, and n
     assert.ok(fs.existsSync(path.join(other, 'code.txt')), place);
     assert.match(w.text, /merge-train-Ab12Cd.*left alone, look at it by hand/);
     assert.ok(!fs.existsSync(lock));
+    git(w.folder, 'worktree', 'remove', '--force', other);
   }
   fs.writeFileSync(lock, JSON.stringify({ pid: 4242, started: 'then', temp: w.wt('feat/two') }));
   assert.strictEqual(await w.go(2), 0, w.text);

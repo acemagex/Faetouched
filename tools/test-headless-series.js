@@ -5,7 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const { tempDir } = require('./temp.js');
+const { tempDir, tempOutside } = require('./temp.js');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -37,8 +37,8 @@ async function until(what, fn, ms = 30000) {
 const TOOL = 'node C:/x/tools/headless-test.js run';
 const node = (pid, cmd = TOOL, ppid = 1) => ({ pid, ppid, name: 'node.exe', cmd, cpu: 1 });
 // One test process stands in for every run; e.list is the machine's programs.
-function setUp(procs = []) {
-  const scratch = tempDir('series-test-');
+function setUp(procs = [], make = tempDir) {
+  const scratch = make('series-test-');
   roots.push(scratch);
   fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(scratch, '.faetouched-headless'), 'test\n');
@@ -393,7 +393,7 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
   const free = os.freemem() / 2 ** 30 > 6.5;
   if (!free) console.log('SKIPPED: two tests of the command itself need 6.5 GB of free memory');
   if (free) await test('the command: three runs in one slot, its exit code, and nothing left behind', async () => {
-    const e = setUp();
+    const e = setUp([], tempOutside);
     const c = command(e, 5, 3, 50);
     assert.strictEqual(await c.end, 7, c.text());
     assert.deepStrictEqual(c.text().match(/RUN.*/g), ['RUN 0 bare in the series', 'RUN 1 bare in the series', 'RUN 2 bare in the series']);
@@ -402,7 +402,7 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
     assert.deepStrictEqual(tickets(e), []);
   });
   if (free) await test('the command: when the time is up the run in progress finishes and the next one queues alone; the stop file ends it', async () => {
-    const e = setUp();
+    const e = setUp([], tempOutside);
     const c = command(e, 0.05, 2, 6000);
     assert.strictEqual(await c.end, 7, c.text());
     assert.match(c.text(), /RUN 0 bare in the series[\s\S]*SERIES LET GO after .*min are over[\s\S]*RUN 1 bare alone/);
@@ -417,7 +417,7 @@ const run = (e, id, opts = NOW, want = {}) => s.acquireSlot({ scratch: e.scratch
   const quiet = free && !s.clientsOutside(s.listProcesses(), []).length;
   if (!quiet) console.log('SKIPPED: the test of both commands together needs 6.5 GB of free memory and no running Minecraft client');
   if (quiet) await test('both commands: a whole turn starts between two runs of a series, which then goes on in it', async () => {
-    const e = setUp();
+    const e = setUp([], tempOutside);
     const c = command(e, 5, 3, 9000);
     await until('it runs', () => /RUN 0/.test(c.text()));
     const w = spawn(process.execPath, [path.join(__dirname, 'headless-test.js'), 'whole', '--scratch', e.scratch, '--what', 'a test', '--minutes', '1', '--wait', '2', '--', process.execPath, '-e', 'setTimeout(() => {}, 2000)']);

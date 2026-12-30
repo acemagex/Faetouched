@@ -45,7 +45,10 @@ const COVERS = [
   'tools/headless-test.d/trellis.json',
   'tools/test-editors.js',
   'tools/editor-tests-trace.mjs',
+  'tools/temp.js',
 ];
+// What the tests make for themselves (tools/temp.js).
+const OWN = 'local/temp/';
 // Folders whose names alone are read, to look for a covered path in each; without the slash: a look whether it is there.
 const LISTED = ['suite', 'suite/'];
 
@@ -135,7 +138,7 @@ function main(argv = process.argv.slice(2)) {
     console.error(`What the tests look at was not written down (tools/editor-tests-trace.mjs), so COVERS can't be checked: ${unseen.join(', ')}`);
     process.exit(1);
   }
-  const missing = [...looked].filter((p) => !covered(p) && !LISTED.includes(p)).sort();
+  const missing = [...looked].filter((p) => !covered(p) && !LISTED.includes(p) && !`${p}/`.startsWith(OWN)).sort();
   if (missing.length) {
     console.error(`The editor tests look at paths that COVERS in tools/test-editors.js leaves out, so --changed would not run them after a change there. Add:\n${missing.map((m) => `  ${m}`).join('\n')}`);
     process.exit(1);

@@ -61,6 +61,7 @@ test('git ignores the folder, and the walk over the whole repository passes it o
 // Every line that still asks for the system's folder, and why it must. A new one belongs in local/temp instead.
 const STAY = {
   'tools/histogram.js': [2, 'starts Claude and its own long run outside every project, so that no project\'s rules load and no worktree is held open'],
+  'tools/temp.js': [1, 'tempOutside, for a scratch folder that tools/headless-test.js would refuse inside the pack'],
   'tools/mods-guard.js': [1, 'a session that changes to another checkout must find its marker again'],
   'tools/merge-train.js': [1, 'recognises the folder of a train from before 2026-12-30'],
   'tools/test-merge-train.js': [1, 'plants such a folder'],

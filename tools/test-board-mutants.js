@@ -107,7 +107,9 @@ const mutants = [
 ];
 
 const only = process.argv[2];
-const work = tempDir('board-mutants-');
+const base = tempDir('board-mutants-');
+const work = path.join(base, 'tools'); // so the copied temp.js makes its folder in here too
+fs.mkdirSync(work);
 const files = [L, C, P, 'test-board.js', 'task.js', 'temp.js'];
 function copy() { for (const f of files) fs.copyFileSync(path.join(__dirname, f), path.join(work, f)); }
 const run = () => spawnSync(process.execPath, [path.join(work, 'test-board.js')], { encoding: 'utf8', timeout: 180000 });
@@ -129,5 +131,5 @@ try {
     console.log(survived ? `${survived} of ${n} mutants survived: the tests miss them` : `all ${n} mutants killed`);
     code = survived ? 1 : 0;
   }
-} finally { fs.rmSync(work, { recursive: true, force: true }); }
+} finally { fs.rmSync(base, { recursive: true, force: true }); }
 process.exit(code);

@@ -5,7 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const { tempDir } = require('./temp.js');
+const { tempDir, tempOutside } = require('./temp.js');
 const path = require('path');
 const { spawn } = require('child_process');
 const s = require('./headless-slots.js');
@@ -25,8 +25,8 @@ async function test(name, fn) {
     console.error(`FAIL ${name}\n  ${e.stack}`);
   }
 }
-const newScratch = () => {
-  const scratch = tempDir('gave-up-test-');
+const newScratch = (make = tempDir) => {
+  const scratch = make('gave-up-test-');
   roots.push(scratch);
   fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(scratch, '.faetouched-headless'), 'test\n');
@@ -152,7 +152,7 @@ const last = (e) => e.message.split('\n').pop();
   });
 
   await test('the commands themselves: the last line is GAVE UP and the exit code 75; with --no-wait it is 2', async () => {
-    const scratch = newScratch();
+    const scratch = newScratch(tempOutside);
     // Stands in for another run of the tool: judged by its command line.
     const holder = path.join(scratch, 'headless-test.js');
     fs.writeFileSync(holder, 'setInterval(() => {}, 1000);\n');

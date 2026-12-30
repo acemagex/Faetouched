@@ -5,7 +5,7 @@
 process.env.FAETOUCHED_GAME_TIMES = '100,600,1500'; // look, grace, quiet: the real ones take minutes
 const assert = require('assert');
 const fs = require('fs');
-const { tempDir } = require('./temp.js');
+const { tempDir, tempOutside } = require('./temp.js');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -20,8 +20,8 @@ const QUIET = 5 * 60000; // for the tests with a clock of their own
 let passed = 0;
 let failed = 0;
 const roots = [];
-const tmp = () => {
-  const d = tempDir('game-test-');
+const tmp = (make = tempDir) => {
+  const d = make('game-test-');
   roots.push(d);
   fs.mkdirSync(path.join(d, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(d, '.faetouched-headless'), 'test\n');
@@ -307,7 +307,7 @@ cp.spawnSync = (cmd, args, o) => {
 };
 `);
   const real = () => {
-    const scratch = tmp();
+    const scratch = tmp(tempOutside);
     fs.mkdirSync(path.join(scratch, 'server', 'libraries'), { recursive: true }); // the install a slot's folder is made from
     const r = { scratch, kids: [] };
     r.game = () => {

@@ -2,6 +2,7 @@
 //   node tools/test-headless-test.js
 const assert = require('assert');
 const path = require('path');
+const { tempDir, tempRoot } = require('./temp.js');
 const vm = require('vm');
 const h = require('./headless-test.js');
 
@@ -502,7 +503,6 @@ test('the probe script is valid JavaScript and registers its two events', () => 
 // ---- run options: seed, overlay, config edits, console commands, collecting, client check
 
 const fs = require('fs');
-const { tempDir, tempRoot } = require('./temp.js');
 const tmp = () => tempDir('headless-test-');
 const put = (root, rel, text) => {
   const f = path.join(root, ...rel.split('/'));

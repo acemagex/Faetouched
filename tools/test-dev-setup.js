@@ -174,7 +174,7 @@ test('looksInsidePrismInstances detects standard Prism Launcher folders', () => 
 });
 
 test('a data folder named by PRISMLAUNCHER_DATA_DIR counts as Prism\'s, whatever it is called', () => {
-  const data = path.join(tempRoot(), 'my-launcher');
+  const data = path.resolve('/nowhere', 'my-launcher'); // not in local/temp: a checkout in Prism's own folder would count as well
   const env = { PRISMLAUNCHER_DATA_DIR: data };
   assert.strictEqual(devSetup.looksInsidePrismInstances(path.join(data, 'instances', 'Faetouched'), env), true);
   assert.strictEqual(devSetup.looksInsidePrismInstances(path.join(data, 'instances', 'Faetouched'), {}), false);

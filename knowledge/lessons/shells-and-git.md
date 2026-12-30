@@ -4,7 +4,7 @@ summary: "Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shar
 kind: reference
 status: active
 load: always
-updated: 2026-12-24
+updated: 2026-12-30
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/guides/git-and-prs.md
@@ -16,6 +16,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 
 ## Shells
 
+- **Copies, builds and test runs go into this checkout's own `local/temp`** (git-ignored), under short names; the app's scratchpad is for small things of the moment. Remove what is yours when done: nobody else empties it. Git finds our repository from in there, so `git init` a test repository first. Tools and tests use `tempDir` of `tools/temp.js`, never `os.tmpdir()`: `node tools/test-temp.js` refuses it. (the author's rule, 2026-12-29)
 - PowerShell: in double quotes write `$($nl)` before a letter, never `$nlThe` (read as one undefined variable, so the text is dropped). Names are case-insensitive (`$r` overwrites `$R`). In an array literal the comma binds tighter than `+`: `@(("a" + $x), ("b" + $y))`. (2026-10-20, 2026-11-18)
 - Windows PowerShell 5.1: a property that no object in a list has still counts as true (`if ($page.message)` on two or more objects gives a list of nulls; on one object it is false). A loop over GitHub pages took its first page for an error message and ended with 0 issues. Test one object: `$page[0].PSObject.Properties['message']`. (2026-12-24)
 - Windows PowerShell 5.1 mangles escaped double quotes passed to a native program: a B-099 reviewer's `git grep -E "\"(factors|terms)\""` ran `factors` as a command and git exited 128. Run such searches in Bash, or quote with single quotes and no inner double quotes. (2026-12-02)

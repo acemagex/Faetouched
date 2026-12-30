@@ -4,6 +4,7 @@
 // Test, which also names every place that still uses the system's folder, with its reason: node tools/test-temp.js
 'use strict';
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const placeIn = (root) => path.join(path.resolve(root), 'local', 'temp');
@@ -31,4 +32,8 @@ function tempDirTillExit(prefix) {
   return dir;
 }
 
-module.exports = { placeIn, tempRoot, tempDir, tempDirTillExit };
+// For the few tests that hand tools/headless-test.js a scratch folder: it refuses one inside the pack, since it writes and
+// deletes there. So this one is in the system's folder, and whoever makes it removes it.
+const tempOutside = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+
+module.exports = { placeIn, tempRoot, tempDir, tempDirTillExit, tempOutside };
