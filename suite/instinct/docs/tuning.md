@@ -64,6 +64,8 @@ Save writes each number into the file it came from: the letters of the number, a
 
 While nobody has it open, the server's tick asks two things whether they are empty, and nothing is sent. Opening it sends one kind's numbers once. A dragged slider sends a value every second tick at the most; each is a check of the files it touches, about 1.2 ms for the Leshy's tree, the pack's largest (`TuneTest` prints it).
 
+On the screen, in one run in the pack (1920 by 1080, shaders on): the panel took 0.2 to 0.35 ms of a frame, and the full screen about 1 ms, before the lines of its texts were kept from frame to frame. The server's tick showed no difference.
+
 ## How it is held
 
 `TuneTest`: only the number changes in the text, a mind goes on, a log plays again and doesn't without its line, and every number of the pack's creatures can be turned. The rows `tune` and `tune-save` do it on a server, refused values and one who may not included.

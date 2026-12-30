@@ -122,7 +122,12 @@ class Ctx<S, T> implements StepContext<S, T> {
     }
 
     @Override public RuleContext.Builder rules() {
-        return engine.context(rec, level, player);
+        final RuleContext.Builder b = engine.context(rec, level, player);
+        return live && !readOnly ? b.random(random()) : b;
+    }
+
+    @Override public net.minecraft.util.RandomSource random() {
+        return live && !readOnly ? dev.acemagex.stint.record.Luck.of(rec, rec.steps.get(index)) : level.getRandom();
     }
 
     @Override public void pass(final double s) {

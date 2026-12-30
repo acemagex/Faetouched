@@ -195,4 +195,13 @@ public interface StepType<S, T, A> {
     default Optional<T> moved(final S settings, final T state, final net.minecraft.core.Vec3i by) {
         return Optional.empty();
     }
+
+    /**
+     * How this type's acts are kept in a recording and played again (Stint 0.25.0). None by default: then no stint with an act of
+     * it can be recorded. A type that gives one draws all its luck from {@link StepContext#random}, and what comes of the work
+     * hangs on the target as it was, the acts and that luck alone.
+     */
+    default Optional<ActForm<S, A>> recorded() {
+        return Optional.empty();
+    }
 }

@@ -1,0 +1,55 @@
+{
+  "kind": "multiblock",
+  "name": "bone_works",
+  "comment": "The pack's first factory (issue 2; knowledge/gameplay/factories.md), on placeholder goods: bones in at the intake on top, bone meal out at the outlet in front. Its core is a running Create millstone between two hoppers, powered by the cogwheel at the back. The controller only packs raw goods into charges and unpacks ground charges, so nothing gets past the millstone. Numbers, goods and the filler tiers: minecraft/kubejs/data/faetouched/factories.json; items, recipes and tags: the two faetouched_factories.js scripts. Off in normal play: the gate file minecraft/local/first-factory.json. Models are vanilla's, no art.",
+  "gate": "local/first-factory.json",
+  "schematic": true,
+  "definition": {
+    "id": "faetouched:bone_works",
+    "blockProperties": { "rotationState": "NON_Y_AXIS" },
+    "stateMachine": {
+      "root": {
+        "name": "base",
+        "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/blast_furnace" } } },
+        "children": [
+          {
+            "name": "formed",
+            "renderer": { "_enable": true, "value": { "type": "json_model", "data": { "modelLocation": "minecraft:block/blast_furnace_on" } } },
+            "children": []
+          }
+        ]
+      }
+    },
+    "machineSettings": { "hasUI": false, "dropMachineItem": true, "traitDefinitions": [] },
+    "recipeLogicSettings": {
+      "_enable": true,
+      "recipeType": "faetouched:bone_works_run",
+      "threads": 2,
+      "consumeInputsAfterWorking": false,
+      "alwaysModifyRecipe": true
+    },
+    "partSettings": { "_enable": false }
+  },
+  "predicates": {
+    "frame": { "type": "blocks", "blocks": ["create:andesite_casing"] },
+    "window": { "type": "blocks", "blocks": ["minecraft:glass"] },
+    "filler": { "type": "tags", "tags": ["faetouched:factory_filler"] },
+    "core": { "type": "blocks", "blocks": ["create:millstone"] },
+    "power": { "type": "partial_state", "block": "create:cogwheel", "requirements": [{ "property": "axis", "value": "y" }] },
+    "feed": { "type": "partial_state", "block": "minecraft:hopper", "requirements": [{ "property": "facing", "value": "down" }] },
+    "drain": { "type": "partial_state", "block": "minecraft:hopper", "requirements": [{ "property": "facing", "value": "north" }] },
+    "intake": { "type": "blocks", "blocks": ["faetouched:bone_works_intake"] },
+    "outlet": { "type": "blocks", "blocks": ["faetouched:bone_works_outlet"] }
+  },
+  "pattern": {
+    "layers": [
+      ["COC", "FDF", "CCC"],
+      ["@GC", "FMF", "CPC"],
+      ["CGC", "FHF", "CFC"],
+      ["CCC", "CIC", "CFC"]
+    ],
+    "key": {
+      "C": "frame", "G": "window", "F": "filler", "M": "core", "P": "power", "H": "feed", "D": "drain", "I": "intake", "O": "outlet"
+    }
+  }
+}

@@ -81,6 +81,61 @@ public final class Rec {
     public OptionalLong clock = OptionalLong.empty();
     public boolean clockOut;
 
+    /** 0.25.0: what all the luck of this stint is worked out from ({@link Luck}), and how often it was asked outside its steps. */
+    public long luck;
+    public int draws;
+    /** 0.25.0: the recording that is played on it; null when a player works it, and from the moment anybody but its worker acts. */
+    public Played played;
+
+    /** A recording being played: which, by whom, how the target is turned, the next act, the ticks of work done, and each step's recorded score. */
+    public static final class Played {
+        public final UUID recording;
+        public final UUID worker;
+        public final net.minecraft.world.level.block.Rotation turn;
+        public final Map<String, Double> scores;
+        public int next;
+        public int elapsed;
+
+        public Played(final UUID recording, final UUID worker, final net.minecraft.world.level.block.Rotation turn, final Map<String, Double> scores) {
+            this.recording = Objects.requireNonNull(recording, "recording");
+            this.worker = Objects.requireNonNull(worker, "worker");
+            this.turn = Objects.requireNonNull(turn, "turn");
+            this.scores = Map.copyOf(scores);
+        }
+
+        /** The score a step gets that the rules just gave {@code judged}: the recorded one where it passes, and never a better one where it does not. */
+        public double score(final String step, final boolean passes, final double judged) {
+            final double was = scores.getOrDefault(step, Double.NaN);
+            return passes ? was : Double.isNaN(was) ? judged : Math.min(was, judged);
+        }
+
+        CompoundTag save() {
+            final CompoundTag t = new CompoundTag();
+            t.putUUID("recording", recording);
+            t.putUUID("worker", worker);
+            t.putString("turn", turn.getSerializedName());
+            t.putInt("next", next);
+            t.putInt("elapsed", elapsed);
+            final CompoundTag s = new CompoundTag();
+            scores.forEach(s::putDouble);
+            t.put("scores", s);
+            return t;
+        }
+
+        static Played load(final CompoundTag t) {
+            final Map<String, Double> scores = new LinkedHashMap<>();
+            final CompoundTag s = t.getCompound("scores");
+            for (final String k : s.getAllKeys()) scores.put(k, s.getDouble(k));
+            net.minecraft.world.level.block.Rotation turn = null;
+            for (final net.minecraft.world.level.block.Rotation r : net.minecraft.world.level.block.Rotation.values()) if (r.getSerializedName().equals(t.getString("turn"))) turn = r;
+            if (turn == null || !t.hasUUID("recording") || !t.hasUUID("worker")) throw new IllegalArgumentException("a replay that cannot be read: " + t);
+            final Played p = new Played(t.getUUID("recording"), t.getUUID("worker"), turn, scores);
+            p.next = t.getInt("next");
+            p.elapsed = t.getInt("elapsed");
+            return p;
+        }
+    }
+
     public Rec(final Target target, final ResourceLocation file, final long begun) {
         this.target = Objects.requireNonNull(target, "target");
         this.file = Objects.requireNonNull(file, "file");
@@ -101,6 +156,8 @@ public final class Rec {
         public OptionalLong opened = OptionalLong.empty();
         public OptionalLong deadline = OptionalLong.empty();
         public Optional<StepReason> reason = Optional.empty();
+        /** 0.25.0: how often its type asked for luck. */
+        public int draws;
         /** The step type's state, stored form; null until the step has one. */
         public CompoundTag data;
         /** The read state, while its type has read it. */
@@ -225,6 +282,7 @@ public final class Rec {
             s.deadline.ifPresent(v -> st.putLong("deadline", v));
             s.reason.ifPresent(r -> st.putString("reason", r.name().toLowerCase(Locale.ROOT)));
             if (s.data != null) st.put("data", s.data.copy());
+            if (s.draws != 0) st.putInt("draws", s.draws);
             steps.add(st);
         }
         t.put("steps", steps);
@@ -259,6 +317,9 @@ public final class Rec {
         clock.ifPresent(v -> t.putLong("clock", v));
         if (clockOut) t.putBoolean("clock_out", true);
         if (finish != null) t.put("finish", finish.save());
+        t.putLong("luck", luck);
+        if (draws != 0) t.putInt("draws", draws);
+        if (played != null) t.put("played", played.save());
         return t;
     }
 
@@ -284,6 +345,7 @@ public final class Rec {
             if (st.contains("deadline", Tag.TAG_ANY_NUMERIC)) s.deadline = OptionalLong.of(st.getLong("deadline"));
             if (st.contains("reason", Tag.TAG_STRING)) s.reason = Optional.of(StepReason.valueOf(st.getString("reason").toUpperCase(Locale.ROOT)));
             if (st.contains("data", Tag.TAG_COMPOUND)) s.data = st.getCompound("data").copy();
+            s.draws = st.getInt("draws");
             r.steps.add(s);
         }
         for (final Tag e : t.getList("inputs", Tag.TAG_COMPOUND)) {
@@ -303,6 +365,10 @@ public final class Rec {
         if (t.contains("clock", Tag.TAG_ANY_NUMERIC)) r.clock = OptionalLong.of(t.getLong("clock"));
         r.clockOut = t.getBoolean("clock_out");
         if (t.contains("finish", Tag.TAG_COMPOUND)) r.finish = Finish.load(t.getCompound("finish"));
+        // one from before 0.25.0 has none yet
+        r.luck = t.contains("luck", Tag.TAG_LONG) ? t.getLong("luck") : Luck.fresh();
+        r.draws = t.getInt("draws");
+        if (t.contains("played", Tag.TAG_COMPOUND)) r.played = Played.load(t.getCompound("played"));
         return r;
     }
 

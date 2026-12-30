@@ -111,6 +111,18 @@
       "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
     },
     {
+      "id": "factories",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Factories",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/factories.md",
+      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
+    },
+    {
       "id": "catalog-and-simulation",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -483,18 +495,6 @@
       "summary": "Specification for Heddle 0.27: a scene that nothing in the world covers, how it looks at night and under a shader pack, and what a wall does."
     },
     {
-      "id": "factories",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Factories",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/factories.md",
-      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
-    },
-    {
       "id": "testing-and-open-items",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -795,16 +795,16 @@
       "summary": "Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot."
     },
     {
-      "id": "golem-assessment",
+      "id": "golems",
       "category": "gameplay",
       "date": "2026-12-22",
-      "title": "Golems That Repeat a Stint (Assessment)",
+      "title": "Golems That Repeat a Stint",
       "status": "draft",
       "verdict": null,
       "supersedes": null,
       "superseded_by": null,
-      "path": "knowledge/gameplay/professions/golem-assessment.md",
-      "summary": "Assessment, not a design: what it takes for a golem to repeat a player's recorded stint at stations, what \"exactly\" can mean, costs, and a proof plan."
+      "path": "knowledge/gameplay/professions/golems.md",
+      "summary": "Design of golems: a player's recorded stint repeated at one station; recording, luck, items, hearth, interruptions, and what is asked of the author."
     },
     {
       "id": "smithing-by-colour",

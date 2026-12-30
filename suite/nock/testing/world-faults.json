@@ -661,6 +661,14 @@
       "to": "if (bow != null) lines"
     },
     {
+      "name": "a sheaf made again has an arrow of its own luck",
+      "key": "nock/made-again-the-same",
+      "row": "nock-fletch-again",
+      "file": "nock/src/main/java/dev/acemagex/nock/arrow/TrueStep.java",
+      "from": "ctx.random().nextLong()",
+      "to": "ctx.level().getRandom().nextLong()"
+    },
+    {
       "name": "an arrow names its parts and not what they do",
       "key": "nock/parts-say-what-they-do",
       "row": "nock-arrow-words",

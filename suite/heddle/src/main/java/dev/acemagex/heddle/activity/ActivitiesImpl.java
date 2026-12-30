@@ -13,6 +13,7 @@ import dev.acemagex.heddle.api.Begun;
 import dev.acemagex.heddle.api.EndReason;
 import dev.acemagex.heddle.api.Keep;
 import dev.acemagex.heddle.api.PlayerData;
+import dev.acemagex.heddle.api.Worker;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -120,7 +121,7 @@ public final class ActivitiesImpl implements Activities {
         Objects.requireNonNull(request, "request");
         serverThread(player);
         // a machine's stand-in first, whatever the kind (so the refusal is the same with or without the test kinds)
-        if (player instanceof FakePlayer && !allowFakePlayers.getAsBoolean()) return refused("heddle.activity.fake_player");
+        if (ignored(player)) return refused("heddle.activity.fake_player");
         final ActivitySet.Kind kind = kind(request.kind());
         if (kind == null) return refused("heddle.activity.unknown_kind", request.kind().toString());
         if (kind.rules().survivalOnly() && player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL) return refused("heddle.activity.not_survival");
@@ -158,7 +159,7 @@ public final class ActivitiesImpl implements Activities {
         // hold the new player object; tracked() decides only whether a new set is made
         // A machine's stand-in player is refused first: it may carry a real player's UUID (Create's DeployerFakePlayer
         // answers its placer's), and must never see or rebind that player's activities.
-        if (player instanceof FakePlayer && !allowFakePlayers.getAsBoolean()) return Optional.empty();
+        if (ignored(player)) return Optional.empty();
         if (!sets.containsKey(player.getUUID()) && !tracked(player)) return Optional.empty();
         return set(player).find(kind, key).map(a -> handle(player, a));
     }
@@ -283,20 +284,26 @@ public final class ActivitiesImpl implements Activities {
 
     /**
      * Whether the arbiter keeps a set for this player: a player in the server's list (not one gone, or still arriving),
-     * and never a machine's stand-in player unless the test switch says so.
+     * a {@link Worker}, and never any other stand-in player unless the test switch says so.
      */
     private boolean tracked(final ServerPlayer player) {
-        if (player instanceof FakePlayer) return allowFakePlayers.getAsBoolean();     // never in the player list
+        if (player instanceof FakePlayer) return !ignored(player);     // never in the player list
         final MinecraftServer server = player.getServer();
         return server != null && server.getPlayerList().getPlayer(player.getUUID()) == player;
     }
 
     /**
-     * A machine's stand-in player, with the test switch off: it never acts on a set. It may carry a real player's UUID
+     * A stand-in player that is no {@link Worker}, with the test switch off: it never acts on a set. It may carry a real player's UUID
      * (Create's deployer carries its placer's), and its tick, death or travel must never touch that player's set.
      */
     private boolean ignored(final ServerPlayer player) {
-        return player instanceof FakePlayer && !allowFakePlayers.getAsBoolean();
+        return player instanceof FakePlayer && !(player instanceof Worker) && !allowFakePlayers.getAsBoolean();
+    }
+
+    @Override
+    public void dismiss(final Worker worker) {
+        serverThread(worker);
+        onLogout(worker);
     }
 
     private static boolean inSurvival(final ServerPlayer player) {

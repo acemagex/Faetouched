@@ -10,6 +10,7 @@ import dev.acemagex.instinct.core.tune.Desk;
 import dev.acemagex.instinct.core.tune.Dial;
 import dev.acemagex.instinct.world.TuneNet;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleConsumer;
@@ -51,6 +52,13 @@ final class Board {
     /** At the side: as wide as what is left beside the hotbar, and below what a minimap takes of the right side (ShowText's MAP_HIGH). */
     private static final int HOTBAR = 182;
     private static final double MAP_HIGH = 0.46;
+
+    /** A text, and how wide its lines may be. Over all of the screen there are many, so their lines are kept from frame to frame. */
+    private record Wrapped(String s, int wide) {
+    }
+
+    private static final int KEPT = 600;
+    private final Map<Wrapped, List<FormattedCharSequence>> split = new HashMap<>();
 
     /** Something under the mouse, in the board's own measure. */
     private record Zone(double x, double y, double wide, double high, @Nullable Dial dial, @Nullable DoubleConsumer press) {
@@ -254,7 +262,8 @@ final class Board {
     }
 
     private List<FormattedCharSequence> split(final String s, final int wide, final int lines) {
-        final List<FormattedCharSequence> all = font.split(Component.literal(s), wide);
+        if (split.size() > KEPT) split.clear();
+        final List<FormattedCharSequence> all = split.computeIfAbsent(new Wrapped(s, wide), w -> font.split(Component.literal(w.s()), w.wide()));
         return all.size() <= lines ? all : all.subList(0, lines);
     }
 

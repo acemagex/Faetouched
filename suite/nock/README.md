@@ -1,6 +1,6 @@
 # Nock
 
-Bows carved from a stave and made by the bend, and arrows put together from three parts. NeoForge 1.21.1 (`nock`, package `dev.acemagex.nock`, version `0.6.0`, MIT).
+Bows carved from a stave and made by the bend, and arrows put together from three parts. NeoForge 1.21.1 (`nock`, package `dev.acemagex.nock`, version `0.7.0`, MIT).
 
 **Status:** carving a stave, tillering, stringing, the longbow and the arrows work, with placeholder numbers, materials, models and sounds.
 
@@ -10,7 +10,7 @@ For arrows use `/nock setup arrows` in survival mode: click the table, and tap (
 
 ## Dependencies
 
-- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.26.1`, Stint `>= 0.22.0`
+- **Required:** Minecraft `1.21.1`, NeoForge `>= 21.1.265`, Heddle `>= 0.32.0`, Stint `>= 0.25.0`
 - **Optional:** EMI `>= 1.1` (pages for each step and for what each arrow part does)
 
 ## Documentation (`docs/`)

@@ -26,14 +26,14 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="heddle"
 type="required"
-versionRange="[0.26.1,)"
+versionRange="[0.32,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="stint"
 type="required"
-versionRange="[0.22,)"
+versionRange="[0.25,)"
 ordering="AFTER"
 side="BOTH"
 

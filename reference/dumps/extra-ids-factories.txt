@@ -1,0 +1,33 @@
+# The first factory (issue 2; knowledge/gameplay/factories.md), registered only behind minecraft/local/first-factory.json.
+# Machines: mbd2/machines/bone_works.json, bone_works_intake.json, bone_works_outlet.json
+faetouched:bone_works
+faetouched:bone_works_intake
+faetouched:bone_works_outlet
+# Recipe type and goods: minecraft/kubejs/startup_scripts/faetouched_factories.js
+faetouched:bone_works_run
+faetouched:bone_charge
+faetouched:ground_bone_charge
+# Recipes and tags: minecraft/kubejs/server_scripts/faetouched_factories.js
+faetouched:bone_works_grind
+faetouched:bone_works_pack
+faetouched:bone_works_unpack
+faetouched:factory_filler
+faetouched:bone_works/raw
+faetouched:bone_works/charge
+faetouched:bone_works/ground
+faetouched:bone_works/product
+# Vanilla 1.21.1 client jar, assets/minecraft/textures/item/: placeholder looks of the two goods
+minecraft:item/bone
+minecraft:item/bone_meal
+# Loot table: minecraft/kubejs/data/faetouched/loot_table/factories/
+faetouched:factories/bone_works_schematic
+# Data components of create:schematic, Create 6.0.10, AllDataComponents.java
+create:schematic_deployed
+create:schematic_owner
+create:schematic_file
+create:schematic_bounds
+create:schematic_anchor
+create:schematic_rotation
+create:schematic_mirror
+# Scene ID of the ghosts, registered in minecraft/kubejs/startup_scripts/faetouched_factories.js
+kubejs:factory_ghosts
