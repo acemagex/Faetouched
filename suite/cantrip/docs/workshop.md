@@ -25,7 +25,7 @@ A pack registers each class of `api.block` under its own ID, with item, model, d
 | `CuttingBlock` | 12/16 | The side its tray and the arc of cuts face |
 | `AttuningBlock` | 14/16 | Nothing more |
 
- Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
+Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
 
 With `-Dcantrip.test=true` there are a `cantrip:test_staff_stand`, a `cantrip:test_cutting_block` and a `cantrip:test_attuning_stone`.
 
@@ -73,8 +73,8 @@ It holds raw gems of one kind and a tray of cut ones, both kept over a save and 
 A click on the block itself lays raw gems or adds to the same kind, and does nothing else.
 
 - **The arc is each player's own** (`CuttingMarks`): the cuts they know for this gem, the lightest first, then one mark that says how many more there are, without a name. More than seven marks are on pages, and then both ends turn them. It comes to a player within 5 blocks and goes beyond 6.5.
-- **A cut's caption** says on which faces of a staff it would work: the one in the main hand, else the player's own on a [stand](#the-staff-stand) near by, else the nearest there, which is marked. That is asked before the hold, since a cut is final.
-- **A cut** spends one raw gem and lays one cut gem on the tray, with all the raw one had on it. It is refused before the hold while another cut lies on the tray or the tray is full. It is asked again when the hold is over, so of two players who are done with the last raw gem at once the second gets nothing. Another kind of raw gem laid there ends a hold.
+- **A cut's caption** says on which faces of a staff it would work: the one in the main hand, else the player's own on a [stand](#the-staff-stand) near by, else the nearest there, which is marked. A face whose gem the game can't read is not named, since nothing takes its place. That is asked before the hold, since a cut is final.
+- **A cut** spends one raw gem and lays one cut gem on the tray, with all the raw one had on it. Whoever may not both take from the block and lay on it may not cut. It is refused before the hold while another cut lies on the tray or the tray is full. It is asked again when the hold is over, so of two players who are done with the last raw gem at once the second gets nothing. Another kind of raw gem laid there ends a hold.
 
 ### Sending A Cut Gem
 
@@ -90,9 +90,9 @@ A click on the arrow sends one gem from the tray to a face of a staff on a stand
 It holds nothing: the staff stays in the hand. Its one part is `stone`, over the block, and a click on the block itself does nothing. It is a block of its own and stands in no tag, so a pack that puts it in `#cantrip:recharge_sites` gives it that way of filling too.
 
 - **A click with your own staff** fills it, as at a [recharge site](playable-core.md).
-- **Another staff is held to it** for 20 ticks and is then yours; let go earlier, nothing happens. It is not filled by that, and holding the staff before it there again undoes it, with what was spent of it still spent.
+- **Another staff is held to it** for 20 ticks and is then yours; let go earlier, or with another staff in the hand by then, nothing happens. It is not filled by that, and holding the staff before it there again undoes it, with what was spent of it still spent.
 - **The main hand decides.** With that empty, your own staff in the off hand is filled. A staff that a later version of Cantrip wrote is refused.
-- **Its caption** says which of the two would happen, names the staff that is yours now only if you carry it, and warns of the first worn curio whose other half isn't worn.
+- **Its caption** says which of the two would happen, names the staff that is yours now only if you carry it, and, while it has a line left, warns of the first worn curio whose other half isn't worn. With another staff in the hand and one that is yours already, it has none left.
 
 ## Who May Touch It
 

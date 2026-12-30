@@ -244,7 +244,7 @@ function cpStation(ctx) {
   return 1
 }
 
-// The workshop: two stands near enough to be compared, and a cutting block near enough to read the staves on them. Staff 1 is made last, so it is the one that is yours. A stand that is there
+// The workshop: two stands near enough to be compared, and between them a cutting block, near enough to read the staves on both. Staff 1 is made last, so it is the one that is yours. A stand that is there
 // already keeps its place and gets the new staff for its old one.
 function cpWorkshop(ctx) {
   var player = cpPlayer(ctx)
@@ -261,11 +261,11 @@ function cpWorkshop(ctx) {
     wait = CP_ARRIVE
   }
   var y = CP_Y + 3, z = CP_Z - 4
-  var xs = [CP_X + 11, CP_X + 8]
+  var xs = [CP_X + 12, CP_X + 8]
   xs.forEach(function (x) { twCmd(server, CP_LAB, 'setblock ' + x + ' ' + y + ' ' + z + ' faetouched:cantrip_staff_stand[facing=south]') })
   var cuts = Item.exists('faetouched:cantrip_cutting_block')
-  if (cuts) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 14) + ' ' + y + ' ' + z + ' faetouched:cantrip_cutting_block[facing=south]')
   if (Item.exists('faetouched:cantrip_attuning_stone')) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 5) + ' ' + y + ' ' + z + ' faetouched:cantrip_attuning_stone[facing=south]')
+  if (cuts) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 10) + ' ' + y + ' ' + z + ' faetouched:cantrip_cutting_block[facing=south]')
   var made = 0
   xs.forEach(function (x, i) {
     server.scheduleInTicks(wait + 2 + 2 * i, function () { if (made == i && cpStaff(ctx, String(2 - i)) != 0) made++ })
@@ -284,11 +284,11 @@ function cpWorkshop(ctx) {
     server.runCommandSilent('execute as ' + name + ' at @s run cantrip forget faetouched:s6')
     if (cuts) {
       ;['faetouched:cantrip_raw_j2', 'faetouched:cantrip_raw_j3', 'faetouched:cantrip_raw_j4', 'faetouched:cantrip_raw_j5'].forEach(function (i) { player.give(Item.of(i, 8)) })
-      var block = twLevel(server, CP_LAB).getBlockEntity(new (Java.loadClass('net.minecraft.core.BlockPos'))(CP_X + 14, y, z))
+      var block = twLevel(server, CP_LAB).getBlockEntity(new (Java.loadClass('net.minecraft.core.BlockPos'))(CP_X + 10, y, z))
       if (block != null && block.raw().isEmpty()) block.lay(Item.of('faetouched:cantrip_raw_j1', 8))
     }
     twTeleport(server, name, { dim: CP_LAB, x: CP_X + 10, y: y, z: z + 3, look: ' 180 20' })
-    cpTell(player, 'Two staff stands are in front of you. The staff on the left is yours; the gems on both can be taken off and set by hand.' + (cuts ? ' The cutting block on the right has raw gems on it, and more are in your bag.' : ''))
+    cpTell(player, 'Two staff stands are in front of you. The staff on the left is yours; the gems on both can be taken off and set by hand.' + (cuts ? ' The cutting block between them has raw gems on it, and more are in your bag.' : ''))
   })
   return 1
 }
