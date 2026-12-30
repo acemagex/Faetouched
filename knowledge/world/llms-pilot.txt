@@ -53,7 +53,7 @@
 
 - `knowledge/technical/suite-bridges/suite-lode.md` (reference, 4 KB): Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art. [covers: suite/lode/gradle.properties, minecraft/kubejs/data/faetouched/lode/**, ...]
 
-- `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 4 KB): Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
+- `knowledge/technical/suite-bridges/suite-qualia.md` (reference, 5 KB): Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/. [covers: suite/qualia/gradle.properties, suite/qualia/docs/index.md]
 
 - `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.24.0): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
 
@@ -77,7 +77,7 @@
 
 - `knowledge/gameplay/index.md` (router, 4 KB): Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.
 
-- `knowledge/gameplay/gases/index.md` (router, 5 KB): The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
+- `knowledge/gameplay/gases/index.md` (router, 6 KB): The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans. [covers: minecraft/kubejs/startup_scripts/faetouched_gases.js, minecraft/kubejs/server_scripts/faetouched_gases.js, ...]
 
 - `knowledge/gameplay/diegetic-ui/index.md` (router, 3 KB): Router and author's rule for in-world interfaces across our own systems, with the staff workshop and the shared library as drafts.
 

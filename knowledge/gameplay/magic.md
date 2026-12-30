@@ -1,6 +1,6 @@
 ---
 title: Magic (Faetouched Pack Design)
-summary: Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers, Segs 5-7.
+summary: Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.
 kind: proposal
 status: draft
 updated: 2026-12-25
@@ -23,10 +23,10 @@ Faetouched's pack-level magic gameplay design built over **Cantrip** (see [suite
 The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/suite-magic.md)) envisioned separate inscription, capstone enchantments, variable 2–4 sockets, and Qualia-backed statuses. The 2026-12-15/16 redesign (`B-203`, shipped in `Cantrip 0.5.0`) replaced that model cleanly:
 
 - **Fixed four-face staff:** Every staff has **4 faces** combining a **Frame** (playstyle stat profile), **Wood** (element bonuses), a re-socketable **Cut Gem** (which **is** the spell itself), a permanent carved **Glyph** modifying that face via explicit `(spell, glyph)` pair effects, an **Enchantment** (solely the **break effect**), and **Curios** linking `curio_source` + `curio_result` through shared `named_effect` triggers.
-- **Native elements & statuses:** Cantrip ships all **8 elements** (`Fire`, `Ice`, `Lightning`, `Arcane`, `Physical`, `Dark`, `Holy`, `Poison`) with 1:1 damage types, `cantrip:statuses` (with CC Clarity), Kind/Type/Species, 5-step resistances (`99%` Physical ceiling), and Break Meters natively in Java — using optional pack Heddle outcomes (`show`, `resistance_display`, `break_display`) only where the pack wants Qualia display.
+- **Native elements & statuses:** Cantrip ships all **8 elements** (`Fire`, `Ice`, `Lightning`, `Arcane`, `Physical`, `Dark`, `Holy`, `Poison`) with 1:1 damage types, `cantrip:statuses` (with CC Clarity), Kind/Type/Species, 5-step resistances (`99%` Physical ceiling), and Break Meters natively in Java — using optional pack Heddle outcomes (`show`, `resistance_display`, `break_display`) for Qualia. **In this pack every status and every resistance shows as a quale while it is active** (the author, 2026-12-10); the placeholders do it for three statuses so far.
 - **Casting priority & storage:** Spells live in Heddle arbiter band **`10–19` (below Stint's `20–29`)** with Stint holding `InputClaims` priority (`20 > 10`) so aiming at a stint never miscasts. Gem stacks live inside `cantrip:staff` (in its own components, not named to Heddle's stack parts). Active staff swaps and spell changes happen **strictly at the workstation**, today an LDLib2 screen, with the spellbook for reading (known spells stored on player `PlayerData`). The author chose a workshop worked by hand to replace that screen; its split into four blocks is a [draft design](diegetic-ui/staff-station.md).
 
-## Pack Schools, Combat Ethos & Clean-Room IP Policy
+## Pack Schools, Combat Ethos & What Comes From Rift Wizard 3
 
 - **Four playstyle schools (author call, 2026-12-11):**
   - **Summoning:** summon damage, health, duration, range, quantity, charges.
@@ -36,16 +36,16 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 - **Hybrid charge model (author call, 2026-12-12):** Per-spell charges plus optional cooldowns — workhorse spells recharge out of combat while heavy spells refill on rest, at a workstation or a block of `#cantrip:recharge_sites` (the pack names none yet; shrines are meant), or via items/triggers.
 - **Unforgiving sandbox combat ethos (author call, 2026-12-10/11):**
   - **Zero-charge hard lockout:** An empty spell simply cannot cast until recharged (no weak fallback attack).
-  - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets — casting an earthquake next to machines destroys them. Only `#cantrip:spared` protects Easy NPCs ([Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md)).
+  - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets: one that is cast beside your machines or pets can harm them, and that is on the player. No built-in effect breaks blocks so far. Only `#cantrip:spared` protects Easy NPCs ([Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md)).
   - **Full scope (`A + B + C`):** Combat spells, exploration/builder utility spells, and block-moving/breaking world spells are all in scope.
   - **Hurt invulnerability:** Spell damage can bypass vanilla i-frames where needed for multi-hit builds.
 - **What a pool reaches (the author, 2026-12-25):** "Only on the ground", but "a pool reaches as high as a jump, so hopping doesn't help". Flyers above that stay unhurt. A [zone](../../suite/cantrip/docs/playable-core.md#zones-and-pools) reaches those in the air too. A pool stays where it lies when the ground under it is dug away.
 - **The broken staff (the author, 2026-12-25):** it comes with the [staff workshop](diegetic-ui/staff-station.md), not now. Until then the plain placeholder item stays as built.
 - **Photon is the effects backbone (the author, 2026-12-25):** "More on photon. Photon should be our effects backbone. The effects editor it has should be what we are making modifications to for our own effects editor, adding functionality for our use-cases." So Heddle's own effects get no new kinds of layers. What is built with them stays and works until a plan for the move is agreed.
-- **Rift Wizard 3 clean-room IP policy (mandatory):** Magic is mechanically inspired by *Rift Wizard 3* (build-defining upgrades, synergistic triggers, counter-play enemy archetypes), **never copied**.
+- **Rift Wizard 3: its mechanics may be read and mirrored, its content never copied.** "We're basically mirroring the functions defined inside Rift Wizard here" (the author, 2026-12-11): reading the installed game's own scripts to learn how a mechanic works is allowed. No code, names, text, art or lists of its content go into the mod, the pack's data or this repository.
   1. All pack schools, spells, gems, glyphs, curios, and enemies draw exclusively from Faetouched's own themes (Seelie/Unseelie fae, cold iron, gases, seasons, folklore).
-  2. Zero Rift Wizard names, flavor text, icons, art, or spell/item lists may enter `suite/cantrip/`, pack data, or public docs.
-  3. Final Segment 7 content passes a clean-room audit against the author's design only.
+  2. The game is named only in the pack's planning pages, never in `suite/cantrip/` or pack data.
+  3. Final Segment 7 content is checked against the author's design for anything copied.
 
 ## Survival Progression, Dungeons & Solo Versatility Towers
 
@@ -62,7 +62,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 
 Built Cantrip covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
 
-- **Segment 5 (Enemies & feel):** Real pack Kinds (`construct`, `living`, `undead`, `elemental`) with author-settled immunity profiles; per-spell Photon/vanilla VFX & audio (named in a spell's or an element's [`look`](../../suite/cantrip/docs/looks-and-sounds.md)).
+- **Segment 5 (Enemies & feel):** Real pack Kinds (`construct`, `living`, `undead`, `elemental`), whose immunities the author still has to set; per-spell Photon/vanilla VFX & audio (named in a spell's or an element's [`look`](../../suite/cantrip/docs/looks-and-sounds.md)).
 - **Segment 6 (Survival loops):** Lode/Stint gem veins; dungeon spell-reveal stints; Stint stave carving + tracing station handoffs (wood-type & glyph-describer integration); glyph & break-enchantment acquisition; EMI pages.
 - **Segment 7 (Final pack roster & balance):** Replace `prototypes/magic/pack-slice.js` placeholders with the real pack roster (initial target ~16 spells, 10 gems, 12 curios, 4 enemy Kinds, scaling up as tested), audited with `node tools/suite.js staves`.
 
