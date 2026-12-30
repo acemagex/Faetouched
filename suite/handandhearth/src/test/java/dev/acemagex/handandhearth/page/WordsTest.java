@@ -95,6 +95,12 @@ class WordsTest {
     }
 
     @Test
+    void whatAStageGivesOffIsSaid() {
+        assertEquals("Gives off Smoke", Words.air(Component.literal("Smoke"), false).getString());
+        assertEquals("Gives off Smoke, which spoils it if it can't get out", Words.air(Component.literal("Smoke"), true).getString());
+    }
+
+    @Test
     void eachConditionHasItsWords() {
         assertEquals("5 min", with());
         assertEquals("5 min with no Rain", with(new When("rain", Span.NONE)));

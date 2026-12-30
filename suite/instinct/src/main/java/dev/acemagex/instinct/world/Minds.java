@@ -246,6 +246,11 @@ public final class Minds {
             }
 
             @Override
+            public void keepsAway(@Nullable final InstinctApi.KeepsAway by) {
+                Judging.keeps = by;
+            }
+
+            @Override
             public String leader(final Entity creature) {
                 final Life life = of(creature);
                 return life == null || life.member == null ? null : life.member.leader();

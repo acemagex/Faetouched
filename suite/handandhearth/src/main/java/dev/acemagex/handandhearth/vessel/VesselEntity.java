@@ -138,6 +138,17 @@ public final class VesselEntity extends HostEntity {
         return worldPosition;
     }
 
+    /** Under its lid nothing gets out. */
+    @Override
+    protected Optional<BlockPos> outlet() {
+        return open() ? super.outlet() : Optional.empty();
+    }
+
+    @Override
+    protected int over(final int slot) {
+        return times;
+    }
+
     @Override
     public String name(final int slot) {
         return "batch";
@@ -402,12 +413,7 @@ public final class VesselEntity extends HostEntity {
 
     /** What the file gives for the whole batch, in stacks. */
     private static List<ItemStack> plain(final Lifted.Thing<Yield<Item>> t, final int times) {
-        final List<ItemStack> out = new ArrayList<>();
-        for (final ProcessFile.Thing<Item> one : t.thing().things()) {
-            final int stack = one.item().getDefaultMaxStackSize();
-            for (int left = one.count() * times; left > 0; left -= stack) out.add(new ItemStack(one.item(), Math.min(left, stack)));
-        }
-        return out;
+        return stacks(t.thing(), times);
     }
 
     private static FluidStack water(final Lifted.Thing<Yield<Item>> t, final int times) {
@@ -523,10 +529,16 @@ public final class VesselEntity extends HostEntity {
         acted();
     }
 
-    /** What could not be finished falls with its work on it. A fluid is lost. */
+    /** What could not be finished falls with its work on it, or as what its file says is left of it. A fluid is lost. */
     @Override
     public List<ItemStack> fall() {
         settle();
+        final Optional<List<ItemStack>> left = work(0).filter(w -> !(lifted() instanceof Lifted.Thing)).flatMap(w -> left(w, times));
+        if (left.isPresent()) {
+            empty();
+            state = null;
+            return left.get();
+        }
         final Lifted.Thing<Yield<Item>> t = state != null && work(0).isPresent() && lifted() instanceof final Lifted.Thing<Yield<Item>> thing ? thing : null;
         if (t == null) apart();
         final List<ItemStack> lay = new ArrayList<>();

@@ -41,6 +41,10 @@
       "type": "boolean",
       "description": "Whether it appears by itself. If not, only a command puts it down."
     },
+    "wards": {
+      "type": "boolean",
+      "description": "Whether a ward keeps it from appearing within its reach. Left out, none does. What a ward is, a script says (InstinctApi.keepsAway)."
+    },
     "dimension": {
       "type": "string",
       "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
