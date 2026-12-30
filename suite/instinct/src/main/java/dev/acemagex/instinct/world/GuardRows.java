@@ -1,5 +1,8 @@
 package dev.acemagex.instinct.world;
 
+import dev.acemagex.instinct.way.Area;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -43,6 +46,7 @@ final class GuardRows {
         all.put("guard-hit", this::hit);
         all.put("guard-free", this::free);
         all.put("guard-saved", this::saved);
+        all.put("guard-edge", this::edge);
     }
 
     private Mob guardian(final Rows.Plot plot, final double x) {
@@ -212,6 +216,48 @@ final class GuardRows {
             Rows.check(minds.lock.guards(rows.life(pig[1])) == null, () -> "no other can guard the land beside it");
             pig[1].discard();
             Rows.check(land(plot, pig[1]) == null, () -> "a lock outlives its guardian");
+        });
+    }
+
+    /** The game of a player near it is told its shape, and has the same one as the server; it forgets it far off, and when the land is free. */
+    private void edge(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final Mob[] pig = new Mob[1];
+        final ServerPlayer[] p = new ServerPlayer[1];
+        s.run(() -> {
+            plot.yard(38);
+            pig[0] = guardian(plot, 14);
+            p[0] = plot.join("looker", OUT).player;
+        }).when("its land to be read", 60, () -> land(plot, pig[0]).land.unread() == 0, () -> { }).after(6, () -> {
+            final Guarded is = land(plot, pig[0]);
+            Rows.check(Integer.valueOf(0).equals(minds.lock.news.told(p[0].getUUID()).get(is)), () -> "their game isn't told all of the land they stand beside");
+            final ByteBuf sent = Unpooled.buffer();
+            GuardNet.Near.CODEC.encode(sent, is.near());
+            final int size = sent.readableBytes();
+            final Area has = GuardNet.Near.CODEC.decode(sent).area();
+            Rows.check(!sent.isReadable() && size < 4096, () -> "it is sent in " + size + " bytes, and not all of them are read");
+            int in = 0;
+            for (int x = -10; x <= 10; x++) {
+                for (int y = -10; y <= 10; y++) {
+                    for (int z = -10; z <= 10; z++) {
+                        final Vec3 at = is.home.add(x, y, z);
+                        Rows.check(is.holds(at) == has.holds(at.x, at.y, at.z), () -> "the server and their game don't agree about " + at);
+                        if (is.holds(at)) in++;
+                    }
+                }
+            }
+            final int inside = in;
+            Rows.check(inside > 100 && inside < 21 * 21 * 21 / 2, () -> inside + " places inside: this shows nothing");
+            final Vec3 far = plot.at(OUT).add(0, 150, 0);
+            p[0].teleportTo(far.x, far.y, far.z);
+            minds.lock.news.look(p[0], Guardians.of(plot.level));
+            Rows.check(minds.lock.news.told(p[0].getUUID()).isEmpty(), () -> "150 blocks off their game still has it");
+            stand(plot, p[0], OUT);
+            minds.lock.news.look(p[0], Guardians.of(plot.level));
+            Rows.check(minds.lock.news.told(p[0].getUUID()).containsKey(is), () -> "they came back, and their game isn't told again");
+            pig[0].discard();
+            minds.lock.news.look(p[0], Guardians.of(plot.level));
+            Rows.check(minds.lock.news.told(p[0].getUUID()).isEmpty(), () -> "the land is free, and their game still shows its edge");
         });
     }
 

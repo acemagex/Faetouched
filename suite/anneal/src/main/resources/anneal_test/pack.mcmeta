@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Anneal's test data (loaded only with -Dheddle.test=true)"
+  }
+}

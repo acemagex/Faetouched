@@ -1,9 +1,9 @@
 ---
 title: "Haft and Helm (Faetouched Pack Integration)"
-summary: "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come."
+summary: "How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_haft.js
   - minecraft/kubejs/server_scripts/faetouched_haft.js
