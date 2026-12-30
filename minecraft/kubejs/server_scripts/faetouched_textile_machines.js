@@ -201,7 +201,7 @@ function textileSays(machine) {
   if (!machine.isFormed()) {
     var missing = typeof factoryMissing === 'function' ? factoryMissing(machine) : null
     // the right block and still not right: only a shaft can lie the wrong way
-    if (/ stands (.+)\. Needed: \1\.$/.test(missing || '')) missing += ' It has to run from side to side.'
+    if (/ stands (.+)\. Needed: \1\./.test(missing || '')) missing += ' It has to run from side to side.'
     return says(' is not whole. ' + (missing || '')).yellow()
   }
   var rpm = textileRpm(machine), stalks = machine.getTraitByName('stalks').storage.getStackInSlot(0)
