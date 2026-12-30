@@ -6,6 +6,7 @@ import dev.acemagex.stint.api.Recordings;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StintRecording;
 import dev.acemagex.stint.api.StintReplay;
+import dev.acemagex.stint.golem.Stock.Lot;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;

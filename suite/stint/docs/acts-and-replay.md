@@ -29,7 +29,7 @@ Stint records what a player does on a stint, act by act, and a worker plays it a
 | `begin(worker, id, recording, at)` | Begins the recorded stint on the target at a block, or says why not; then nothing is begun or drawn |
 | `resume(worker, id, recording, at)` | Goes on with one begun before a restart, or let go of |
 
-The `StintReplay` they give plays the acts due each time `tick()` is called. **Not calling it is a pause:** the replay's clock is its own and stands still. It is never faster than the recorded hand.
+The `StintReplay` they give plays the acts due each time `tick()` is called. **Not calling it is a pause:** the replay's clock is its own and stands still. It is never faster than the recorded hand. Call it first in the very tick `begin` or `resume` gave it: called from the next tick on, every piece takes one tick longer than it was taught.
 
 The worker carries what the recording lists as used, and stands near enough to hold the stint. A mod's worker that is no player is Heddle's `Worker` ([activities](../../heddle/docs/activities.md#workers)).
 
