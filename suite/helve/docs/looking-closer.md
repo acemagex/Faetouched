@@ -34,6 +34,7 @@ public Page page(ServerPlayer player, String part) {   // default: Page.NOTHING
 | They | What happens |
 |---|---|
 | Press the key (M, "Look closer") at a part | The view comes nearer and the mouse turns as much slower, so the crosshair crosses what is seen as fast as before |
+| Hold the key down | It counts once, as a tap does |
 | Look at another part | Its page takes the place of the first. While the crosshair lies on the sheet the page stays, whatever part is behind it: pressing the key twice reads that one |
 | Turn the wheel at a page with more rows than fit | It moves by two rows, and the hotbar stays. The last line says which rows these are. A page with another title begins at its top |
 | Press the key again, look at neither a part nor the page for a second, open a screen or die | The view goes back |
