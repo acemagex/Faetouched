@@ -17,12 +17,16 @@ TEST_WORLD_TESTS['TX1'] = {
   id: 'TX1', title: 'Flax: from the stalk to the cloth', from: 'textiles', where: 'lab', timeout: 120 * 20, expect: 30,
   run: function (t) {
     if (!Platform.isLoaded('handandhearth')) { t.done('skipped', 'Hand and Hearth is not installed'); return }
+    // without it Create's machines forget what went in
+    if (!Platform.isLoaded('cotter')) { t.done('error', 'Cotter is not in this run, and no cloth can keep its grade'); return }
     var Data = Java.loadClass('dev.acemagex.handandhearth.data.HearthData')
     var FluidStack = Java.loadClass('net.neoforged.neoforge.fluids.FluidStack')
     var Fluids = Java.loadClass('net.minecraft.world.level.material.Fluids')
     var InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
     var Parts = Java.loadClass('com.simibubi.create.AllDataComponents')
     var RL = Java.loadClass('net.minecraft.resources.ResourceLocation')
+    var BlockPos = Java.loadClass('net.minecraft.core.BlockPos')
+    var HeddleApi = Java.loadClass('dev.acemagex.heddle.api.HeddleApi')
     var X = t.x, Y = t.y, Z = t.z
     var LEVELS = ['none', 'poor', 'plain', 'fine']
     var GRADE = 'faetouched:textile_grade', QUALITY = 'faetouched:textile_quality', GRAIN = 'faetouched:textile_grain'
@@ -87,56 +91,6 @@ TEST_WORLD_TESTS['TX1'] = {
       })
     })
 
-    function vat(times) {
-      var be = station(2, 2, 'retting_vat'), flax = Item.of('supplementaries:flax', 4 * times), water = new FluidStack(Fluids.WATER, 1000)
-      if (Number(be.fits(flax, true)) != 4 * times || Number(be.pours(water, true)) != 1000) throw new Error('flax and water do not go in')
-      be.add(flax, 4 * times)
-      be.pour(water, 1000)
-      return be
-    }
-    check('vat', 'plain, then fine, then poor, and never while it rets', function (ok) {
-      ;[[12300, '8 retted_flax plain/plain'], [18300, '8 retted_flax fine/plain'], [24300, '8 retted_flax poor/plain']].forEach(function (c) {
-        var be = vat(2)
-        pass(be, 6000)
-        ok(stage(be, 0) == 'retting' && !be.take(null).isPresent(), 'after 6000 ticks it stands at ' + stage(be, 0) + ' and can be emptied')
-        pass(be, c[0] - 6000)
-        var at = stage(be, 0), got = said(be.take(null).orElse(null))
-        ok(got == c[1], 'after ' + c[0] + ' ticks (' + at + ') it gives ' + got + ', not ' + c[1])
-      })
-    })
-    check('vat shut', 'under its lid it fouls', function (ok) {
-      var be = vat(1)
-      be.turn()
-      pass(be, 12300)
-      ok(stage(be, 0) == 'fouled', 'it stands at ' + stage(be, 0))
-      be.turn()
-      var got = said(be.take(null).orElse(null))
-      ok(got.indexOf('4 rotten_stalks') == 0, 'it gives ' + got)
-    })
-    check('vat broken', 'broken early it leaves rotten stalks', function (ok) {
-      var be = vat(2)
-      pass(be, 6000)
-      var fell = []
-      be.fall().forEach(function (s) { fell.push(said(s)) })
-      ok(fell.length == 1 && fell[0].indexOf('8 rotten_stalks') == 0, 'it leaves ' + fell.join(', '))
-    })
-
-    check('pond', 'each layer by itself under water, and nothing on dry land', function (ok) {
-      var be = station(5, 2, 'retting_frame[waterlogged=true]')
-      lay(be, 0, Item.of('supplementaries:flax'))
-      pass(be, 6000)
-      lay(be, 7, Item.of('supplementaries:flax'))
-      pass(be, 18300)
-      ok(stage(be, 0) == 'loosened' && stage(be, 7) == 'retting', 'the first stands at ' + stage(be, 0) + ', the later one at ' + stage(be, 7))
-      ok(lifted(be, 7) == 'nothing', 'the later one can be lifted while it rets')
-      var got = lifted(be, 0)
-      ok(got == '1 retted_flax plain/plain', 'the first gives ' + got)
-      var dry = station(5, 4, 'retting_frame')
-      lay(dry, 0, Item.of('supplementaries:flax'))
-      pass(dry, 30000)
-      ok(stage(dry, 0) == 'wetting', 'on dry land it stands at ' + stage(dry, 0))
-    })
-
     check('scutching', 'rough, clean, bright, then broken', function (ok) {
       ;[[7, 'half'], [8, '1 scutched_flax fine/poor'], [12, '1 scutched_flax fine/plain'], [16, '1 scutched_flax fine/fine'], [19, '1 flax_tow fine/poor']].forEach(function (c) {
         var be = station(8, 2, 'scutching_board')
@@ -187,6 +141,63 @@ TEST_WORLD_TESTS['TX1'] = {
       ok(top == '1 flax_fibre fine/fine' && next == '1 flax_fibre poor/fine', 'the top gives ' + top + ' and the next ' + next)
     })
 
+    // What gives off miasma comes last. Effluvia takes no gas in a chunk whose blocks do not tick yet, and this one is only just
+    // loaded; once the machines have run, it ticks.
+    function givesOff() {
+      check('open air', 'the air over the vat takes gas', function (ok) {
+        ok(HeddleApi.medium().simulating(t.level, new BlockPos(X + 2, Y + 1, Z + 2)), 'no gas engine runs there')
+      })
+      function vat(times) {
+        var be = station(2, 2, 'retting_vat'), flax = Item.of('supplementaries:flax', 4 * times), water = new FluidStack(Fluids.WATER, 1000)
+        if (Number(be.fits(flax, true)) != 4 * times || Number(be.pours(water, true)) != 1000) throw new Error('flax and water do not go in')
+        be.add(flax, 4 * times)
+        be.pour(water, 1000)
+        return be
+      }
+      check('vat', 'plain, then fine, then poor, and never while it rets', function (ok) {
+        ;[[12300, '8 retted_flax plain/plain'], [18300, '8 retted_flax fine/plain'], [24300, '8 retted_flax poor/plain']].forEach(function (c) {
+          var be = vat(2)
+          pass(be, 6000)
+          ok(stage(be, 0) == 'retting' && !be.take(null).isPresent(), 'after 6000 ticks it stands at ' + stage(be, 0) + ' and can be emptied')
+          pass(be, c[0] - 6000)
+          var at = stage(be, 0), got = said(be.take(null).orElse(null))
+          ok(got == c[1], 'after ' + c[0] + ' ticks (' + at + ') it gives ' + got + ', not ' + c[1])
+        })
+      })
+      check('vat shut', 'under its lid it fouls', function (ok) {
+        var be = vat(1)
+        be.turn()
+        pass(be, 12300)
+        ok(stage(be, 0) == 'fouled', 'it stands at ' + stage(be, 0))
+        be.turn()
+        var got = said(be.take(null).orElse(null))
+        ok(got.indexOf('4 rotten_stalks') == 0, 'it gives ' + got)
+      })
+      check('vat broken', 'broken early it leaves rotten stalks', function (ok) {
+        var be = vat(2)
+        pass(be, 6000)
+        var fell = []
+        be.fall().forEach(function (s) { fell.push(said(s)) })
+        ok(fell.length == 1 && fell[0].indexOf('8 rotten_stalks') == 0, 'it leaves ' + fell.join(', '))
+      })
+
+      check('pond', 'each layer by itself under water, and nothing on dry land', function (ok) {
+        var be = station(5, 2, 'retting_frame[waterlogged=true]')
+        lay(be, 0, Item.of('supplementaries:flax'))
+        pass(be, 6000)
+        lay(be, 7, Item.of('supplementaries:flax'))
+        pass(be, 18300)
+        ok(stage(be, 0) == 'loosened' && stage(be, 7) == 'retting', 'the first stands at ' + stage(be, 0) + ', the later one at ' + stage(be, 7))
+        ok(lifted(be, 7) == 'nothing', 'the later one can be lifted while it rets')
+        var got = lifted(be, 0)
+        ok(got == '1 retted_flax plain/plain', 'the first gives ' + got)
+        var dry = station(5, 4, 'retting_frame')
+        lay(dry, 0, Item.of('supplementaries:flax'))
+        pass(dry, 30000)
+        ok(stage(dry, 0) == 'wetting', 'on dry land it stands at ' + stage(dry, 0))
+      })
+    }
+
     // The two machines stand over two depots; what is between them is carried by hand, as a belt or a funnel would.
     function machine(z, state) {
       t.setblock(X + 8, Y, Z + z, 'create:depot')
@@ -233,6 +244,7 @@ TEST_WORLD_TESTS['TX1'] = {
             ok(said(bad) == '1 linen fine/poor', 'with a poor one among them they make ' + said(bad))
             ok(Number(Qualia.read(good, GRAIN)) == 3, 'the cloth has forgotten how fine its thread was')
           })
+          givesOff()
           t.fromRows('')
         })
       })
