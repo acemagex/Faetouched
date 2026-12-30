@@ -60,7 +60,7 @@ The author's ruling (2026-12-22): "Workshop blocks near each other should have a
 | Staff stand | yes | yes | yes | yes | yes | | accepts |
 | Cutting block | yes | yes | yes | | | yes | gives |
 | Attuning stone | yes | | yes | | | | |
-| Reading stand | yes | | yes | yes | yes | yes | |
+| Reading stand | yes | | yes | yes | yes | | |
 | Garden: begin | yes | yes | yes | | | | |
 | Garden: seeds, tool purchases | yes | | | | | yes | |
 | Hearth hosts, such as the 16-place frame | yes | yes | yes | | | | later |

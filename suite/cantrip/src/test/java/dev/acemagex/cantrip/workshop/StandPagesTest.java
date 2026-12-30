@@ -39,7 +39,7 @@ class StandPagesTest {
     private static final Object FIRST = StationView.TYPE;
     private static final StandPages.Known NOTHING = new StandPages.Known(PartsValue.EMPTY, PairWords.EMPTY, Set.of());
 
-    private static List<String> rows(final Page page) {
+    static List<String> rows(final Page page) {
         return page.rows().stream().map(StandPagesTest::cells).toList();
     }
 
@@ -48,7 +48,7 @@ class StandPagesTest {
     }
 
     /** One gem type with so many cuts, c0 and on, and the glyph l1 that works with each. */
-    private static StandPages.Known known(final int cuts, final String... found) {
+    static StandPages.Known known(final int cuts, final String... found) {
         final SortedMap<ResourceLocation, PartsValue.Spell> spells = new TreeMap<>();
         final Map<String, PairWords.Pair> pairs = new HashMap<>();
         for (int i = 0; i < cuts; i++) {

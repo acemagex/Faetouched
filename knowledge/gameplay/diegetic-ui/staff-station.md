@@ -151,7 +151,7 @@ Each player sees their own arc, since each knows different cuts. If two players 
 
 ## The Reading Stand
 
-The spellbook lies open on it, and its pages are turned by hand: cuts by gem type, glyphs with their pairs, and what you wear. Each player sees their own pages. It is built last, because it needs text drawn in the world. **Until then the spellbook keeps its present screen,** with a page added for what you wear. That screen lists cuts and their glyphs, but has no list by glyph; a carved glyph's list is on the stand's page.
+The spellbook lies open on it, and its pages are turned by hand: cuts by gem type, glyphs with their pairs, and what you wear. Each player sees their own pages, and reads them by looking closer. Three bookmarks open the chapters, and a gem in the hand opens its own page, so the book needs no fan. **The spellbook keeps its screen,** with a page for what you wear, so it can be read anywhere. That screen lists cuts and their glyphs; the list by glyph is on this stand, and a carved glyph's also on the staff stand's page. [As built](../../../suite/cantrip/docs/workshop.md#the-reading-stand).
 
 ## Later Work and Where It Belongs
 

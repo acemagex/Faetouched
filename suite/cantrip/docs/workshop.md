@@ -1,6 +1,6 @@
 ---
 title: "Cantrip Staff Workshop"
-summary: "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, sending a cut gem, and who may touch them."
+summary: "The workshop's blocks, worked by hand in the world with no screen: staff stand, cutting block, attuning stone, reading stand, sending a gem, and who may touch them."
 kind: spec
 status: active
 updated: 2026-12-30
@@ -24,10 +24,11 @@ A pack registers each class of `api.block` under its own ID, with item, model, d
 | `StaffStandBlock` | 4/16 | Where the staff's first face points |
 | `CuttingBlock` | 12/16 | The side its tray and the arc of cuts face |
 | `AttuningBlock` | 14/16 | Nothing more |
+| `ReadingBlock` | 14/16 | The side its reader stands on |
 
 Every such block gets Cantrip's block entity by itself (`BlockEntityTypeAddBlocksEvent`).
 
-With `-Dcantrip.test=true` there are a `cantrip:test_staff_stand`, a `cantrip:test_cutting_block` and a `cantrip:test_attuning_stone`.
+With `-Dcantrip.test=true` there are a `cantrip:test_staff_stand`, a `cantrip:test_cutting_block`, a `cantrip:test_attuning_stone` and a `cantrip:test_reading_stand`.
 
 ## The Staff Stand
 
@@ -101,6 +102,20 @@ It holds nothing: the staff stays in the hand. Its one part is `stone`, over the
 - **The main hand decides.** With that empty, your own staff in the off hand is filled. A staff that a later version of Cantrip wrote is refused.
 - **Its caption** says which of the two would happen, names the staff that is yours now only if you carry it, and, while it has a line left, warns of the first worn curio whose other half isn't worn. With another staff in the hand and one that is yours already, it has none left.
 
+## The Reading Stand
+
+The spellbook lies open on it. It holds nothing, and the book looks the same to everybody. **Each reader has it open at a page of their own,** kept on the server while the block is loaded and never saved.
+
+| Part | Click | With a gem in the hand, cut or uncut |
+|---|---|---|
+| `right`, and the block itself | Turn to the next page | Open the page of that gem's type; at that page, turn on |
+| `left` | Turn back | The same; at that page, turn back |
+| `mark_0`, `mark_1`, `mark_2`, the bookmarks | Open the first page of the cuts, the glyphs, or what you wear | The same |
+
+- **Its pages** (`ReadingBook`): one for each gem type that has cuts, with each known cut and what every glyph does with it; one for each glyph, with the list a [stand's page](#its-page) has; and one for what the reader wears, with the half that is missing. A cut not found yet is only counted.
+- **It is read by [looking closer](../../helve/docs/looking-closer.md)** (M). Without that, a half of the book names its page, which one it is of how many, and what a click does. A bookmark's page lists its chapter.
+- The spellbook item shows the cuts and what is worn anywhere, on its own screen ([Playable Core](playable-core.md)).
+
 ## Who May Touch It
 
 Each act asks `WorkshopEntity.mayTouch`: the game's spawn protection and world border (a click on a part never meets the game's own check), then whether a stint has claimed the place for the use button, then every touch guard of Heddle's, with the asker `cantrip:workshop`. The block itself is asked again at each click, whatever its words said before; and Helve refuses a click on a part that has changed since the player saw it. On a stand a gem that changes marks its own face alone: by its shaft, head or grip the staff can still be taken.
@@ -109,4 +124,4 @@ A click on a part fires none of NeoForge's block clicks, so a mod that guards la
 
 ## Placeholders
 
-The turning ring (`assets/cantrip/models/heddle_prop/turning_ring.json`), the empty socket (light grey stained glass), the mark (a spyglass), the arc's pane and arrows, the block of amethyst over the stone, every sound (item frame, amethyst and beacon) and every size in `StandShape` and `CuttingShape` are placeholders.
+The turning ring (`assets/cantrip/models/heddle_prop/turning_ring.json`), the empty socket (light grey stained glass), the mark (a spyglass), the arc's pane and arrows, the block of amethyst over the stone, the book (`heddle_prop/book_half.json`) and its bookmarks of wool, every sound (item frame, amethyst, beacon and a page of a book) and every size in `StandShape`, `CuttingShape` and `ReadingEntity` are placeholders.

@@ -18,7 +18,7 @@ if (CantripStaff != null) {
 // Before 0.19.0 no workshop: each of its blocks by its name here and the name of its class.
 var CantripWorkshop = {}
 if (CantripStation != null) {
-  ;[['faetouched:cantrip_staff_stand', 'StaffStandBlock'], ['faetouched:cantrip_cutting_block', 'CuttingBlock'], ['faetouched:cantrip_attuning_stone', 'AttuningBlock']].forEach(function (b) {
+  ;[['faetouched:cantrip_staff_stand', 'StaffStandBlock'], ['faetouched:cantrip_cutting_block', 'CuttingBlock'], ['faetouched:cantrip_attuning_stone', 'AttuningBlock'], ['faetouched:cantrip_reading_stand', 'ReadingBlock']].forEach(function (b) {
     try { CantripWorkshop[b[0]] = Java.loadClass('dev.acemagex.cantrip.api.block.' + b[1]) } catch (err) { /* an older Cantrip */ }
   })
 }

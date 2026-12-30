@@ -42,16 +42,16 @@ final class StandPages {
     private StandPages() {
     }
 
-    private static List<Component> line(final Component text) {
+    static List<Component> line(final Component text) {
         return List.of(text);
     }
 
-    private static MutableComponent grey(final Component text) {
+    static MutableComponent grey(final Component text) {
         return Component.empty().append(text).withStyle(ChatFormatting.GRAY);
     }
 
     /** With more rows than a page may have, the last one says how many are missing. */
-    private static Page page(final Component title, final List<Component> heads, final List<List<Component>> rows) {
+    static Page page(final Component title, final List<Component> heads, final List<List<Component>> rows) {
         if (rows.size() <= Page.MAX_ROWS) return new Page(title, heads, rows);
         final List<List<Component>> some = new ArrayList<>(rows.subList(0, Page.MAX_ROWS - 1));
         some.add(line(grey(Component.translatable("cantrip.station.more", rows.size() - some.size()))));
@@ -161,9 +161,16 @@ final class StandPages {
             own.add(StandWords.marked(works ? "✔" : "○", works ? ChatFormatting.GREEN : ChatFormatting.YELLOW, Component.literal(String.valueOf(i + 1))));
         }
         if (!own.isEmpty()) rows.add(line(Component.translatable("cantrip.workshop.own_gems", name, Words.joined(own, "  "))));
-        final List<Codex.GlyphLine> works = Codex.glyph(known.parts(), known.cuts(), glyph);
+        final List<List<Component>> works = works(glyph, known);
         if (!works.isEmpty()) rows.add(line(Component.translatable("cantrip.station.glyph", name)));
-        for (final Codex.GlyphLine l : works) {
+        rows.addAll(works);
+        return rows;
+    }
+
+    /** Gem type by gem type, what a glyph works with. */
+    static List<List<Component>> works(final ResourceLocation glyph, final Known known) {
+        final List<List<Component>> rows = new ArrayList<>();
+        for (final Codex.GlyphLine l : Codex.glyph(known.parts(), known.cuts(), glyph)) {
             rows.add(line(Component.translatable("cantrip.station.of", Words.name("gem", l.gem()), l.works(), l.of())));
             for (final Optional<ResourceLocation> cut : l.cuts()) cut.ifPresent(s -> known.pairs().of(s, glyph).ifPresent(p ->
                     rows.add(line(Component.literal("  ").append(Component.translatable("cantrip.station.does", Words.name("spell", s), Words.pairLine(p)))))));

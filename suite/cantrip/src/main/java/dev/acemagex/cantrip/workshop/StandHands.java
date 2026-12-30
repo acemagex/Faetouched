@@ -257,7 +257,7 @@ public final class StandHands implements SurfaceOwner {
         return read.enchantment().map(Cantrip.definitions().enchantments()::get).map(MadeParts.Enchantment::of);
     }
 
-    private static StandPages.Known known(final ServerPlayer player) {
+    static StandPages.Known known(final ServerPlayer player) {
         return new StandPages.Known(Sight.parts(), Sight.pairs(), CantripItems.CASTER.get(player).known());
     }
 

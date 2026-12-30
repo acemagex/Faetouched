@@ -441,6 +441,16 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
     },
     {
+      "name": "a-book-is-open-for-each-reader",
+      "says": "the book on a reading stand is open for each reader at a page of their own, and a gem in the hand opens that gem's",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/ReadingHands.java"
+    },
+    {
+      "name": "a-book-names-only-what-was-found",
+      "says": "the book on a reading stand counts the cuts its reader has not found and names none of them",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/ReadingBook.java"
+    },
+    {
       "name": "a-sent-gem-is-in-one-place",
       "says": "a cut gem that is sent leaves the cutting block's tray, one at a time, and lies on the staff",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"

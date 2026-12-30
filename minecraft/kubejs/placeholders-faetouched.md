@@ -6,7 +6,7 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 
 | Texture | Template | Palette |
 |---|---|---|
-| `textures/block/cantrip_attuning_stone.png` | block | cantrip_staff |
+| `textures/block/cantrip_reading_stand.png` | block | cantrip_staff |
 | `textures/item/tin_ingot.png` | ingot | tin |
 | `textures/item/tin_nugget.png` | nugget | tin |
 | `textures/item/lead_ingot.png` | ingot | lead |
@@ -102,6 +102,7 @@ Replacing a file is safe: the script leaves any file it did not write untouched,
 | `textures/block/cantrip_workstation.png` | block | cantrip_staff |
 | `textures/block/cantrip_staff_stand.png` | block | cantrip_staff |
 | `textures/block/cantrip_cutting_block.png` | block | cantrip_staff |
+| `textures/block/cantrip_attuning_stone.png` | block | cantrip_staff |
 | `textures/item/cantrip_raw_j1.png` | raw | cantrip_j1 |
 | `textures/item/cantrip_raw_j2.png` | raw | cantrip_j2 |
 | `textures/item/cantrip_raw_j3.png` | raw | cantrip_j3 |
