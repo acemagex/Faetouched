@@ -4,6 +4,7 @@
   "dwindle.change.done": "%1$s is now %2$s",
   "dwindle.change.moved": "%1$s is now %2$s, a step or two away: there was no room where they stood",
   "dwindle.change.back": "%1$s is now %2$s, back where there was room for them",
+  "dwindle.change.home": "%1$s is now %2$s, where they would wake after a death: there was no room anywhere else",
   "dwindle.change.already": "%1$s is %2$s already",
   "dwindle.change.still_small": "Dwindle doesn't make %1$s small, but something else does: they are %2$s. /dwindle look says what",
   "dwindle.change.riding": "%s is riding, and can't become small there",
@@ -21,6 +22,7 @@
   "dwindle.command.operators": "Only an operator can do that. /dwindle grow makes you big again",
   "dwindle.way_back": "You are tiny. Press %s to grow back at any time, or type /dwindle grow",
   "dwindle.grown.back": "There was no room here, so you grew where there last was some",
+  "dwindle.grown.home": "There was no room here, nor where you have been, so you grew where you would wake after a death",
   "dwindle.grown.still_small": "You have grown back, but something else keeps you small",
   "dwindle.drink.already": "You are tiny already. Press %s to grow back",
   "dwindle.drink.riding": "Not while you are riding",
@@ -29,7 +31,6 @@
   "dwindle.refused.shoot": "You are too small to shoot or throw that. Press %s to grow back",
   "dwindle.refused.use": "You are too small to use that. Press %s to grow back",
   "dwindle.refused.sleep": "You are too small to sleep here. Press %s to grow back",
-  "dwindle.refused.fly": "You are too small for these wings. Press %s to grow back",
   "item.dwindle.draught": "Dwindling Draught",
   "key.categories.dwindle": "Dwindle",
   "key.dwindle.grow": "Grow Back"

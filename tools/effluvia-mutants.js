@@ -462,6 +462,7 @@ function main() {
   return bad ? 1 : 0;
 }
 
+module.exports = { planted: { in: 'suite', faults: MUTANTS } }; // for tools/check-faults.js
 if (require.main === module) {
   try { process.exitCode = main(); } catch (e) { console.error(`effluvia-mutants: ${e.message}`); process.exitCode = e.exit || 2; }
 }

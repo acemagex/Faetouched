@@ -82,7 +82,7 @@ Refused with a sign you can see and hear, from the first version on, until a sys
 | 4 | **Tiny blocks that stand still,** and the shrink tool | A cottage shrunk to one block, walked through | **1 large,** 1 medium |
 | 5 | **Creatures, fights and spells at 1/16** ([page 10](10-tiny-dungeons.md)) | One tiny enemy that hunts you through a tiny room, fairly | **1 medium to large,** 2 medium, 9 small |
 | 6 | **The first dungeon:** door, lever, lamp, ladder, chest, a trap, safe from big hands, found in the world | One passage, one hall, one enemy, one person, one chest | 2 medium, 6 small |
-| 7 | Building by hand while tiny; towns; hunters made for it; climbing; tiny workshops | Each its own piece | open |
+| 7 | Building by hand while tiny; towns; hunters made for it; tiny workshops | Each its own piece | open |
 
 Steps 4 and 5 can be worked on side by side: the creatures' map can be tried on real floors before tiny blocks exist. Step 3 may be mixed in anywhere.
 
@@ -122,7 +122,7 @@ Steps 4 and 5 can be worked on side by side: the creatures' map can be tried on 
 | | Rivers carry you off: look once, probably keep it | none |
 | The first work | Spells, the forge and tools show inside the floor: Cantrip, Anneal, Haft and Helm | 3 small |
 
-Then come steps 4 to 6: what you meet once you look behind the skirting board.
+**Added by the author on 2026-12-30,** and built first: movement (wings, creative flight, the hang glider, wall and double jump, climbing also on rough walls, bark and curtains), and dust at your size. Then come steps 4 to 6: what you meet once you look behind the skirting board.
 
 ## What "Anywhere" Costs Against the First Plan
 

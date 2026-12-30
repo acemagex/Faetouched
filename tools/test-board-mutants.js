@@ -106,6 +106,8 @@ const mutants = [
   [C, "j.state === 'running' || j.state === 'stuck' || (j.state === 'closed' && lately(j))", 'false', 'a folder moved under a chat'],
 ];
 
+module.exports = { planted: { in: 'tools', faults: mutants.map(([file, from, , name]) => ({ file, from, name })) } }; // for tools/check-faults.js
+if (require.main !== module) return;
 const only = process.argv[2];
 const base = tempDir('board-mutants-');
 const work = path.join(base, 'tools'); // so the copied temp.js makes its folder in here too

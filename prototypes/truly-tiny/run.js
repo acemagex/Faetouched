@@ -6,6 +6,7 @@
 //   --mods <folder>         the folder that holds suite/, where Dwindle and Heddle are built (default: this checkout)
 //   --lift                  only the lift, tick by tick (about a minute)
 //   --among                 only step 2: what is refused, with the real keys, and the key that grows one back (about a minute)
+//   --moves                 only step 3's ways of moving: flying, jumping, climbing, and growing in the middle of a flight (about four minutes)
 //   --outside               only the far hills (about two minutes)
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //   --visible               on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
@@ -22,6 +23,7 @@ const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
+const { missing } = require('./needs.js');
 
 const argv = process.argv.slice(2);
 if (argv[0] !== 'build' && hidden.again(argv)) return;
@@ -45,13 +47,17 @@ function built(mod) {
   if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
   return jar;
 }
-const among = argv.includes('--among');
+const among = argv.includes('--among'), moves = argv.includes('--moves');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
   // step 2 has a line in Instinct, and Faetouched Fixes in the others; Pollard's line has a row of its own, and it needs Dynamic Trees
-  ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : [])];
+  ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : []),
+  // step 3: whatever pushes a player through the air
+  ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
+const lacking = missing(jars);
+if (lacking.length) env.fail('the game would not start without ' + lacking.join(', '));
 // the version that the author's instance is set to
 const neoforge = JSON.parse(fs.readFileSync(path.join(env.main, 'mmc-pack.json'), 'utf8')).components.find((c) => c.uid === 'net.neoforged').version;
 
@@ -84,13 +90,19 @@ function prepare(test) {
   const game = path.join(work, 'runs', new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '-'));
   for (const d of ['mods', 'config', 'shaderpacks']) fs.mkdirSync(path.join(game, d), { recursive: true });
   for (const j of [...jars, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
-  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5', 'gravestone-server.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
+  for (const c of ['sodium-options.json', 'iris.properties', 'amendments-common.toml', 'steppy.toml', 'walljump.json5', 'gravestone-server.toml', 'icarus.jsonc', 'aileron.json', 'hangglider-client.toml', 'hangglider-server.toml']) if (fs.existsSync(path.join(pack, 'config', c))) fs.copyFileSync(path.join(pack, 'config', c), path.join(game, 'config', c));
   for (const n of fs.readdirSync(path.join(pack, 'shaderpacks')).filter((x) => /^ComplementaryReimagined.*(zip|txt)$/.test(x))) fs.copyFileSync(path.join(pack, 'shaderpacks', n), path.join(game, 'shaderpacks', n));
   // the scene begins without shaders and turns them on itself
   const chosen = path.join(game, 'config/iris.properties');
   if (!fs.existsSync(chosen)) env.fail('the pack has no iris.properties, so no shader pack is chosen');
   fs.writeFileSync(chosen, fs.readFileSync(chosen, 'utf8').replace(/^enableShaders=.*$/m, 'enableShaders=false'));
   fs.writeFileSync(path.join(game, 'config/immersive_portals.json'), JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2));
+  // a gust turns the glider by chance, and no two flights could be compared
+  const wind = path.join(game, 'config/hangglider-server.toml');
+  if (moves) fs.writeFileSync(wind, fs.readFileSync(wind, 'utf8').replace(/allow_wind = true/, 'allow_wind = false'));
+  // the pack's rockets push nobody; the mod's own setting that lets them is what is tried
+  const wings = path.join(game, 'config/aileron.json');
+  if (moves) fs.writeFileSync(wings, JSON.stringify({ ...JSON.parse(fs.readFileSync(wings, 'utf8')), fireworkUseBehaviour: 'NORMAL' }, null, 2));
   // a room is all there is to see
   fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 
     'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:6', 'maxFps:260', 'enableVsync:false', 'guiScale:1', 'fovEffectScale:0.0', 'renderClouds:"false"', 'bobView:false', 'joinedFirstServer:true', ''].join('\n'));
@@ -116,7 +128,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
