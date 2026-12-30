@@ -74,6 +74,11 @@ public final class Words {
         return step.measured() ? Telling.stands(process.toString(), step.name(), fit) : Telling.stage(process.toString(), step.name());
     }
 
+    /** What a stage gives off, and that it has to get out where it spoils the work. */
+    public static MutableComponent air(final Component gas, final boolean spoils) {
+        return Component.translatable(spoils ? "handandhearth.page.gives_off.out" : "handandhearth.page.gives_off", gas);
+    }
+
     /** All there is to say of a stage: its name, what it wants, and what it becomes by itself. */
     public static List<Component> step(final ResourceLocation process, final Step<?> step) {
         final List<Component> out = new ArrayList<>();

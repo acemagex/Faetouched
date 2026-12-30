@@ -14,6 +14,7 @@
 //   --rooms                 of --houses all but the villages (about three minutes)
 //   --held                  only what a burning piece of Anneal gives off in the hand (about a minute); needs Anneal and Stint built
 //   --spells                only what leaves the hand as one casts (about a minute); needs Cantrip and Helve built, and takes their libraries from the pack
+//   --golem                 only Stint's golem at a fletching table (about a minute); needs Nock and Stint built
 //   --work <folder>         results and the small game folder (default ~/faetouched-truly-tiny)
 //   --visible               on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -53,7 +54,7 @@ function built(mod) {
   if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
   return jar;
 }
-const among = argv.includes('--among'), moves = argv.includes('--moves'), flight = argv.includes('--flight'), held = argv.includes('--held'), spells = argv.includes('--spells');
+const among = argv.includes('--among'), moves = argv.includes('--moves'), flight = argv.includes('--flight'), held = argv.includes('--held'), spells = argv.includes('--spells'), golem = argv.includes('--golem');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
@@ -62,6 +63,7 @@ const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-'
   // step 3: whatever pushes a player through the air
   ...(moves || flight ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : []),
   ...(held ? [built('anneal'), built('stint')] : []),
+  ...(golem ? ['stint', 'nock'].map(built) : []),
   ...(spells ? [built('cantrip'), built('helve'), ...['ldlib2-neoforge-', 'photon-neoforge-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
 const lacking = missing(jars);
@@ -74,16 +76,13 @@ const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (
 function build() {
   const artifacts = [env.repo, env.main].map((d) => path.join(d, 'suite/heddle/build/moddev/artifacts')).find((d) => fs.existsSync(d) && fs.readdirSync(d).some((f) => f.endsWith('-merged.jar')));
   if (!artifacts) env.fail('no *-merged.jar of the game: run "node tools/suite.js gradle :heddle:compileJava" once');
-  const cp = [path.join(artifacts, fs.readdirSync(artifacts).filter((f) => f.endsWith('-merged.jar')).sort().at(-1)), dwindle, heddle, fixes];
-  for (const d of ['org/lwjgl', 'org/slf4j', 'org/joml', 'it/unimi/dsi/fastutil', 'net/neoforged/bus', 'net/neoforged/fancymodloader', 'net/neoforged/mergetool', 'net/fabricmc/sponge-mixin',
-    'com/mojang/authlib', 'com/mojang/brigadier', 'com/mojang/datafixerupper', 'com/mojang/logging', 'io/netty', 'com/google/guava', 'com/google/code/gson', 'org/jetbrains']) {
-    const at = path.join(env.libraries, d);
-    if (fs.existsSync(at)) cp.push(...files(at).filter((p) => p.endsWith('.jar') && !/natives|srg|sources|slim|extra/.test(p)));
-  }
+  const cp = [path.join(artifacts, fs.readdirSync(artifacts).filter((f) => f.endsWith('-merged.jar')).sort().at(-1)), dwindle, heddle, fixes, ...(golem ? ['stint', 'nock'].map(built) : [])];
+  // never whatever lies in Prism's folder: it keeps other versions too, and against an older DataFixerUpper all compiles and then breaks in the game (2026-12-30)
+  cp.push(...[...libraries().cp].filter((p) => fs.existsSync(p)));
   const out = path.join(work, 'classes'), src = path.join(__dirname, 'mod/src'), args = path.join(work, 'javac.args'), jar = path.join(work, 'trulytiny.jar');
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(args, ['-proc:none', '-nowarn', '--release', '21', '-d', `"${slash(out)}"`, '-sourcepath', `"${slash(src)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...files(src).map((f) => `"${slash(f)}"`)].join('\n'));
+  fs.writeFileSync(args, ['-proc:none', '-nowarn', '--release', '21', '-d', `"${slash(out)}"`, '-sourcepath', `"${slash(src)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...files(src).filter((f) => golem || path.basename(f) !== 'Golems.java').map((f) => `"${slash(f)}"`)].join('\n'));
   let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 9000));
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
@@ -120,8 +119,8 @@ function prepare(test) {
   return game;
 }
 
-/** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
-function commandLine(game) {
+/** NeoForge's own list, and the jars the game runs with. */
+function libraries() {
   const base = slash(env.libraries), forge = path.join(env.libraries, 'net/neoforged/neoforge', neoforge);
   if (!fs.existsSync(forge)) env.fail(`NeoForge ${neoforge} is not in Prism's libraries: start the instance once`);
   const r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', path.join(forge, `neoforge-${neoforge}-installer.jar`), 'version.json'], { cwd: work });
@@ -137,9 +136,15 @@ function commandLine(game) {
       if (fs.existsSync(p) && (cl || ![...cp].some((x) => x.startsWith(dir)))) cp.add(p);
     }
   }
+  return { v, cp };
+}
+
+/** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
+function commandLine(game) {
+  const base = slash(env.libraries), { v, cp } = libraries();
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : golem ? ['-Dtrulytiny.only=golem'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -184,7 +189,7 @@ async function play(test) {
   if (/author/.test(why)) process.exit(6);
   if (/crash report/.test(why)) for (const f of files(path.join(game, 'crash-reports'))) console.log(fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^Description|Failure message|Currently,/.test(l.trim())).slice(0, 20).join('\n'));
   if (!fs.existsSync(path.join(game, 'results.jsonl'))) return 1;
-  const judged = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), game], { stdio: 'inherit' }).status;
+  const judged = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), game, ...(golem ? ['--golem'] : [])], { stdio: 'inherit' }).status;
   return code === 0 ? judged : 1;
 }
 

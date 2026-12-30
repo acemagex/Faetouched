@@ -63,7 +63,10 @@ public abstract class SlotsBlock extends HostBlock implements Stationed {
         return false;
     }
 
-    /** One turn of a handle by somebody who {@link HostEntity#mayTurn may}; whether it filled anything. Only then what they hold wears. */
+    /**
+     * One turn of a handle by somebody who {@link HostEntity#mayTurn may}; whether it filled anything. Only then what they hold wears.
+     * Every turn of every handle comes through here, a hand's and a machine's: who wants to hear of them listens in this one place.
+     */
     public static boolean turn(final ServerPlayer player, final SlotsEntity here, final String name) {
         final Handle<Item> handle = here.handle(name).orElse(null);
         if (handle == null || !here.turned(handle)) return false;

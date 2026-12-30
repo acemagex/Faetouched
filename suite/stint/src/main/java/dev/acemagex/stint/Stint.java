@@ -106,6 +106,8 @@ public final class Stint {
         dev.acemagex.stint.step.VeinSounds.register(modBus);
         dev.acemagex.stint.work.HalfWorked.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
+        // 0.26.0: golems, behind a switch of their own
+        dev.acemagex.stint.golem.Golems.register(modBus);
         if (TEST) {
             dev.acemagex.stint.test.TestRemains.register(modBus);
             Readers.stintTestFiles = true;

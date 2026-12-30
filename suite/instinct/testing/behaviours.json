@@ -799,6 +799,11 @@
       "name": "guard-places",
       "says": "a guardian appears by itself only where its file switches that on, only in new land, and once in a square",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Places.java"
+    },
+    {
+      "name": "guard-ward",
+      "says": "a ward keeps a creature from being put down only where its file says that it heeds wards, and is asked about the very place of its home",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Judging.java"
     }
   ]
 }

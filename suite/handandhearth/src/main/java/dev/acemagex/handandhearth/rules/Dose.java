@@ -10,11 +10,21 @@ import java.util.Optional;
  * @param right   its window: under it is too little, over it too much
  * @param most    where it stops
  * @param carries whether it goes on from what the dose of its name had in the stage before
+ * @param airs    what it is, if it is given off, by a name that means nothing here: what gathers leaves the station whenever there is a way out
  */
-public record Dose(String name, List<Gain> gains, Optional<String> eats, Span right, long most, boolean carries) {
+public record Dose(String name, List<Gain> gains, Optional<String> eats, Span right, long most, boolean carries, Optional<String> airs) {
+
+    public Dose(final String name, final List<Gain> gains, final Optional<String> eats, final Span right, final long most, final boolean carries) {
+        this(name, gains, eats, right, most, carries, Optional.empty());
+    }
 
     public Dose {
         gains = List.copyOf(gains);
+    }
+
+    /** Whether so much of it says that it is given off and finds no way out: over halfway through what may gather. */
+    public boolean stuck(final long amount) {
+        return airs.isPresent() && amount > right.middle();
     }
 
     /** Where it stops now: at its most, or halfway through its window where nothing may spoil, unless it was past that already. */
