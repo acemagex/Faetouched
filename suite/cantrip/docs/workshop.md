@@ -72,7 +72,7 @@ A face's numbers show how they differ from the same face of one other staff: the
 A pack that no longer wants a workstation calls `StaffStandBlock.takesOver(workstation, stand)` while blocks are registered, and does not register the workstation. Its name is then one more name of the stand (NeoForge's registry aliases), for placed blocks, for items in chests and for commands.
 
 - **What lay in it stays.** The staff on its bench stands on the stand, or else the other staff. A second staff and raw gems lie at the foot as the part `remains`: a click there, or on the block beside its parts, gives all of it to that player, once. They come through a save and fall when the stand is broken.
-- Each block changes when its chunk is loaded. Once saved it is a stand for good, whatever the pack registers later.
+- Each block changes when its chunk is loaded, and its place is lit anew then: a workstation that is a whole cube was saved as dark. Once saved it is a stand for good, whatever the pack registers later.
 - The block entity type `cantrip:workstation` has to stay registered for this, as long as a world may hold an old one.
 
 ## The Cutting Block

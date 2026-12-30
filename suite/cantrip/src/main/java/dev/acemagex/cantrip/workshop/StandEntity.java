@@ -53,6 +53,8 @@ public final class StandEntity extends WorkshopEntity {
     private ItemStack staff = ItemStack.EMPTY;
     /** What lay beside the staff in a workstation that this stand took the place of, until somebody takes it. */
     private List<ItemStack> remains = List.of();
+    /** It has just taken a workstation's place. */
+    private boolean tookOver;
 
     public StandEntity(final BlockPos pos, final BlockState state) {
         super(Workshop.STAND.get(), pos, state);
@@ -96,6 +98,7 @@ public final class StandEntity extends WorkshopEntity {
         final ItemStack first = lay.stream().filter(StandEntity::isStaff).findFirst().orElse(ItemStack.EMPTY);
         staff = first;
         remains = lay.stream().filter(s -> !s.isEmpty() && s != first).toList();
+        tookOver = true;
     }
 
     /** The same staff with something else on one of its faces. */
@@ -174,7 +177,11 @@ public final class StandEntity extends WorkshopEntity {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level != null && !level.isClientSide() && !isRemoved()) LOADED.computeIfAbsent(level.dimension(), d -> new HashMap<>()).put(worldPosition, this);
+        if (level == null || level.isClientSide() || isRemoved()) return;
+        LOADED.computeIfAbsent(level.dimension(), d -> new HashMap<>()).put(worldPosition, this);
+        // A workstation is a whole cube, so its place was saved as dark, and a saved chunk is not lit again by itself.
+        if (tookOver) level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+        tookOver = false;
     }
 
     @Override

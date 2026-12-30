@@ -99,7 +99,7 @@
   "message.faetouched.staff_making.follow": "Hold right and follow the line",
   "message.faetouched.staff_making.traced": "%s, on your staff for good",
   "info.faetouched.staff_making.carving_tool": "Use it on a stripped log with room above. The log becomes a stave: hold left to chip the wood away round the pale shape inside. Sneak and turn the wheel for larger chips or a whole layer. A chip out of the shape breaks the staff.",
-  "info.faetouched.staff_making.staff": "Carved from a stripped log with the carving tool. A tracing table puts a glyph on it, the workstation sets a cut gem.",
+  "info.faetouched.staff_making.staff": "Carved from a stripped log with the carving tool. A tracing table puts a glyph on it, a staff stand sets a cut gem.",
   "info.faetouched.staff_making.tracing_table": "Use a staff on it: the table takes the staff. Then hold right and follow the line, and the staff comes back with a glyph, for good.",
   "info.faetouched.staff_making.study": "Use it, then hold right and follow the line. You learn a cut: a spell you can cut a raw gem into.",
   "info.faetouched.staff_making.staff_stand": "Set a staff on it to read and work it by hand, with no screen: look at the shaft, the head, the grip or a face for its words, click a face with a cut gem to set it or with an empty hand to take it, and click the ring to turn the staff. A staff in your hand, or one on another stand within four blocks, is compared with it.",

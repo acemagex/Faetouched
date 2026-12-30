@@ -356,6 +356,8 @@ public final class StandRows {
             final StandEntity stand = at(r, at);
             r.equal(Optional.of(slice("s1")), spell(stand.staff(), 0), "the staff from the bench");
             r.equal(List.of(1, 3), stand.remains().stream().map(ItemStack::getCount).toList(), "what lies at its foot");
+            r.equal(Optional.of(slice("s2")), spell(stand.remains().getFirst(), 0), "the other staff");
+            r.check(ItemStack.matches(StationRows.raw(3), stand.remains().getLast()), "the raw gems are not as they were");
             final StandEntity other = new StandEntity(at, r.level.getBlockState(at));
             other.loadWithComponents(stand.saveWithoutMetadata(r.level.registryAccess()), r.level.registryAccess());
             r.check(ItemStack.matches(stand.staff(), other.staff()) && ItemStack.listMatches(stand.remains(), other.remains()), "it is not the same, saved and read as a stand");

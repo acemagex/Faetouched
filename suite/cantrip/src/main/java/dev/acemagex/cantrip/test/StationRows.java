@@ -61,6 +61,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** The workstation through the real menu: each click is the one the game makes of a player's (the sketch of 0.5.0, sections 2 and
@@ -117,7 +118,9 @@ final class StationRows {
             final List<Pages.Page> all = Pages.all(sent);
             r.equal(defs.spells().values().stream().filter(s -> s.gem().isPresent()).count() + defs.frames().size() + defs.woods().size() + defs.enchantments().size() + defs.glyphs().size(),
                     (long) all.size(), "pages");
-            r.check(PageItems.workstations().stream().anyMatch(w -> BuiltInRegistries.ITEM.getKey(w.getItem()).equals(Cantrip.id("test_workstation"))), "no page says where a gem is cut");
+            for (final String block : List.of("test_workstation", "test_cutting_block")) {
+                r.check(PageItems.workstations().stream().anyMatch(w -> BuiltInRegistries.ITEM.getKey(w.getItem()).equals(Cantrip.id(block))), "no page says that a gem is cut at " + block);
+            }
             for (final Pages.Page p : all) {
                 r.check(!Pages.named(p, defs.spells().keySet()) || Pages.lines(p, sent, defs.spells().keySet()).size() > 1, p + " says nothing but its name");
                 if (p.kind() == Pages.Kind.CUT) {
@@ -444,6 +447,9 @@ final class StationRows {
             r.equal(Optional.of(slice("s1")), spell(other.stacks().getItem(StationEntity.BENCH), 0), "the staff, saved and read");
             r.equal(3, other.stacks().getItem(StationEntity.RAW).getCount(), "the raw gems");
             r.check(other.stacks().getItem(StationEntity.COMPARE).isEmpty(), "an empty place is not read as one");
+            final BlockEntity read = BlockEntity.loadStatic(at, r.level.getBlockState(at), entity(r, at).saveWithFullMetadata(r.level.registryAccess()), r.level.registryAccess());
+            r.check(read instanceof final StationEntity s1 && Optional.of(slice("s1")).equals(spell(s1.stacks().getItem(StationEntity.BENCH), 0))
+                    && ItemStack.matches(raw(3), s1.stacks().getItem(StationEntity.RAW)), "read as a chunk reads it, it is not the same workstation");
             r.level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
             final var fallen = r.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(3));
             r.equal(4, fallen.stream().mapToInt(e -> e.getItem().getCount()).sum(), "things on the ground when it is broken");
