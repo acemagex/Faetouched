@@ -54,7 +54,7 @@ It runs the built jar (`node tools/suite.js build` first), with Heddle's beside 
 
 What each package holds and what it may name: [How the mind works](docs/engine.md).
 
-`ArchitectureTest` holds `core`, `tool` and `way` to the JDK (so the command line runs on the bare jar), `way` to itself besides, and every class to no other suite mod, but for Heddle's `api` in `world`.
+`ArchitectureTest` holds `core`, `tool` and `way` to the JDK (so the command line runs on the bare jar), `way` to itself besides, and every class to no other suite mod, but for Heddle's `api` in `world` and `client`.
 
 ## Tests and mutants
 
