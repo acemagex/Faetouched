@@ -148,6 +148,16 @@ ServerEvents.tick(function (e) {
   WARD_REFUSED = []
 })
 
+// Instinct asks here before it puts a creature of its choosing down, but only for one whose guardian file says "wards": true
+// (suite/instinct/docs/places.md). An older Instinct has no such question: then only this part is missing.
+try {
+  Java.loadClass('dev.acemagex.instinct.api.InstinctApi').keepsAway(function (level, type, at) {
+    return wardAgainst(level, String(type), at.getX() + 0.5, at.getZ() + 0.5) != null
+  })
+} catch (err) {
+  console.warn('Wards: Instinct is not asking about them: ' + err)
+}
+
 // --- The ward's own data ---
 
 function wardImprints(block) {

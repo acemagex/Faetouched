@@ -294,6 +294,60 @@ class DefinitionsTest {
         return Optional.of(new There<>(ResourceLocation.parse(fluid), tag -> false, amount));
     }
 
+    /** Stalks in one bucket, up to four of them, that give off a gas and are mud if somebody breaks them out. */
+    private static final String BATH = """
+            {
+              "format": 1, "at": ["test:station"],
+              "takes": { "items": [{ "item": "stalk" }], "fluid": { "fluid": "test:water", "amount": 1000, "once": true }, "most": 4 },
+              "stages": [{ "name": "one", "doses": [{ "name": "gas", "gains": 0.5, "right": { "max": 400 }, "gives_off": "test:bog" }], "goes": { "too_much": "two" }, "falls": [{ "item": "mud", "count": 2 }] }, { "name": "two" }]
+            }""";
+
+    /** Four times over it is still one bucket, which is all the vessel holds. */
+    @Test
+    void aBathAGasAndWhatFallsAreRead() {
+        final Read read = mixes(BATH);
+        assertEquals(List.of(), read.errors);
+        assertEquals(List.of(), read.warnings);
+        final Definitions<String> data = read.data();
+        final var one = data.processes().get(P0).process().stages().getFirst();
+        assertEquals(Optional.of("test:bog"), one.doses().getFirst().airs());
+        assertEquals(List.of(new ProcessFile.Thing<>("mud", 2)), one.falls().orElseThrow().things());
+        assertEquals(List.of(new Mixed(P0, 3)), data.mixed(STATION, List.of(there("stalk", 3)), poured("test:water", 1000)));
+        assertEquals(List.of(), data.mixed(STATION, List.of(there("stalk", 3)), poured("test:water", 3000)));
+        assertEquals(List.of(), data.mixed(STATION, List.of(there("stalk", 3)), Optional.empty()));
+        assertEquals(List.of(), data.mixed(STATION, List.of(there("stalk", 3)), poured("test:lava", 1000)));
+        assertTrue(data.room(STATION, List.of(there("stalk", 1)), poured("test:water", 1000)));
+        assertFalse(data.room(STATION, List.of(there("stalk", 1)), poured("test:water", 1001)));
+        assertFalse(data.room(STATION, List.of(there("stalk", 1)), poured("test:lava", 1)));
+        final var codec = Definitions.codec(Codec.STRING);
+        assertEquals(data.processes(), codec.parse(JsonOps.INSTANCE, codec.encodeStart(JsonOps.INSTANCE, data).getOrThrow()).getOrThrow().processes(), "a client is sent another");
+    }
+
+    @Test
+    void aWrongBathGasOrFallIsRefused() {
+        bath("\"items\": [{ \"item\": \"stalk\" }], ", "", "fluid: once: with no \"items\"");
+        bath("\"test:bog\"", "\"test:dry\"", "gives_off: there is no fluid test:dry");
+        bath("\"gains\": 0.5", "\"gains\": [{ \"add\": -1 }]", "what is given off is not taken back");
+        refused(Read.of(FULL, stage("\"doses\": [{ \"name\": \"d\", \"gains\": 1, \"eats\": \"leaves\", \"gives_off\": \"test:bog\" }]")), "process file test:p0", "a dose that eats from a pool gives nothing off");
+        refused(Read.at(Kind.places(true, Set.of()), "{ \"format\": 1 }", "{ \"format\": 1, \"at\": [\"test:station\"], \"stages\": [{ \"name\": \"one\", \"falls\": [{ \"item\": \"mud\" }] }] }"), "process file test:p0", "falls: what starts by itself was never laid down");
+    }
+
+    /** What gathers between two looks must have room under the window, and a night asleep is no time for a gas. */
+    @Test
+    void aGasThatCannotBeLetOutInTimeIsRemarkedOn() {
+        final List<String> soon = mixes(BATH.replace("0.5", "2.1")).warnings;
+        assertEquals(1, soon.size(), soon.toString());
+        assertTrue(soon.getFirst().contains("process test:p0: stage one: dose gas: in 200 ticks more of what it gives off can gather"), soon.getFirst());
+        assertEquals(List.of(), mixes(BATH.replace("0.5", "2")).warnings);
+        final List<String> day = Read.at(VESSEL, "{ \"format\": 1, \"clock\": \"day\" }", BATH).warnings;
+        assertTrue(day.size() == 1 && day.getFirst().contains("a night asleep is too much of it"), day.toString());
+    }
+
+    private static void bath(final String from, final String to, final String why) {
+        assertEquals(1, BATH.split(java.util.regex.Pattern.quote(from), -1).length - 1, from);
+        refused(mixes(BATH.replace(from, to)), "process file test:p0", why);
+    }
+
     @Test
     void aBatchIsRead() {
         final Read read = mixes(MIXES);
