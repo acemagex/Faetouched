@@ -89,6 +89,8 @@ final class Senses implements Mind.Source {
             final Vec3 at = Grip.wall(l.mob, Mth.ceil(l.number(f.get("height"), 1)), l.number(f.get("within"), 0));
             return at == null ? null : Life.place(at);
         }));
+        KNOWN.put("spot", new Sense(20, (l, f, was) -> l.senses.spots.computeIfAbsent(f, k -> Spots.of(l, k)).read()));
+        KNOWN.put("find", KNOWN.get("spot"));
         KNOWN.put("my_turn", new Sense(1, (l, f, was) -> l.member == null || l.member.turn(String.valueOf(f.get("attack")))));
         KNOWN.put("my_part", new Sense(1, (l, f, was) -> l.member == null ? "none" : l.member.part()));
         KNOWN.put("my_place", new Sense(1, (l, f, was) -> l.member == null ? null : l.member.place()));
@@ -117,6 +119,7 @@ final class Senses implements Mind.Source {
     private final Map<String, Was> was = new HashMap<>();
     private final Map<Json.Obj, Object> rules = new HashMap<>();
     private final Map<Json.Obj, Deque<Spot>> gaps = new HashMap<>();
+    private final Map<Json.Obj, Spots> spots = new HashMap<>();
     /** Every reading of the world it made, for the count a test asks for. */
     int readings;
 
@@ -129,6 +132,19 @@ final class Senses implements Mind.Source {
         was.clear();
         rules.clear();
         gaps.clear();
+        stops();
+        spots.clear();
+    }
+
+    /** What its looks for the place of a fact took so far, for a row: places, and nanoseconds. */
+    long[] spotted(final String name) {
+        final Spots s = spots.get(life.grown.tree().facts.get(name));
+        return s == null ? new long[2] : new long[] {s.saw, s.took};
+    }
+
+    /** It looks for no place any more until it is asked again. */
+    void stops() {
+        spots.values().forEach(Spots::stop);
     }
 
     @Override

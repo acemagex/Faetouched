@@ -451,12 +451,16 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         if (creature == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(creature)) faults.add("creature: there is no creature " + r.tree().creature + " in this game");
         faults.addAll(cannot(r.tree()));
         for (final Map.Entry<String, Json.Obj> f : r.tree().facts.entrySet()) {
-            for (final String kind : List.of("condition", "quantity")) {
+            for (final String kind : List.of("condition", "quantity", "where")) {
                 if (f.getValue().get(kind) == null) continue;
                 final var json = JsonParser.parseString(Json.write(f.getValue().get(kind)));
                 final RuleReader rules0 = HeddleApi.rules(registries);
-                (kind.equals("condition") ? rules0.condition(json).error() : rules0.quantity(json).error()).ifPresent(e -> faults.add("facts." + f.getKey() + "." + kind + ": " + e.message()));
+                (kind.equals("quantity") ? rules0.quantity(json).error() : rules0.condition(json).error()).ifPresent(e -> faults.add("facts." + f.getKey() + "." + kind + ": " + e.message()));
             }
+        }
+        for (final Map.Entry<String, Json.Obj> f : r.tree().facts.entrySet()) {
+            final Object tag = f.getValue().get("structures");
+            if (tag != null && ResourceLocation.tryParse(String.valueOf(tag)) == null) faults.add("facts." + f.getKey() + ".structures: \"" + tag + "\" is no name of a tag: write it as mypack:ruins, without a #");
         }
         for (final Tree.State s : r.tree().states.values()) {
             for (final Tree.TaskSpec k : s.tasks) {
@@ -478,7 +482,10 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
             if (!Senses.known(type)) out.add("facts." + f.getKey() + ": \"" + type + "\" cannot be read in the game yet");
         }
         for (final Tree.State s : tree.states.values()) {
-            for (final Tree.TaskSpec k : s.tasks) if (!Tasks.known(k.type)) out.add("states." + s.name + ".do: \"" + k.type + "\" cannot be done in the game yet");
+            for (final Tree.TaskSpec k : s.tasks) {
+                final String no = Tasks.cannot(k.type, tree.body);
+                if (no != null) out.add("states." + s.name + ".do: " + no);
+            }
             for (final Map.Entry<String, Object> h : s.holds.entrySet()) {
                 final String no = Aspects.cannot(h.getKey(), h.getValue(), tree.body);
                 if (no != null) out.add("states." + s.name + ".while." + h.getKey() + ": " + no);

@@ -146,6 +146,7 @@ public final class Life {
     /** Whose clip it plays: a task's, or its rise's. */
     @Nullable private Object plays;
     private float[] box = {0, 0};
+    private int glow;
     private boolean shown;
 
     Life(final Mob mob, final Kept kept, final Trees.Grown grown, final Supplier<AttachmentType<Look>> shows, final Share ways, final Finder finder) {
@@ -530,6 +531,7 @@ public final class Life {
     private void letGo() {
         for (final Tasks.Running r : List.copyOf(running.values())) quietly(r::stop);
         running.clear();
+        senses.stops();
         for (final String k : held.keySet()) quietly(() -> Aspects.of(k).drop(this));
         held = Map.of();
         aloft.drops();
@@ -677,6 +679,12 @@ public final class Life {
         shown = false;
     }
 
+    /** So bright it glows from now on, 0 to 15. */
+    void glows(final int bright) {
+        if (bright != glow) shown = false;
+        glow = bright;
+    }
+
     /** Tells those who see it how it looks now, if that is new. */
     void show() {
         if (shown) return;
@@ -686,8 +694,8 @@ public final class Life {
         final float wide = crossing == null ? box[0] : 0;
         final float high = crossing == null ? box[1] : 0;
         final boolean grips = grip.who() != null;
-        final Look now = clip.isEmpty() ? new Look("", 0, 0, wide, high, grips) : new Look(clip, clipTime, clips, wide, high, grips);
-        if (before == null ? clip.isEmpty() && high == 0 && !grips : now.same(before)) return;
+        final Look now = clip.isEmpty() ? new Look("", 0, 0, wide, high, grips, glow) : new Look(clip, clipTime, clips, wide, high, grips, glow);
+        if (before == null ? clip.isEmpty() && high == 0 && !grips && glow == 0 : now.same(before)) return;
         mob.setData(shows, now.after(before));
     }
 

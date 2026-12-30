@@ -236,6 +236,11 @@ public final class Minds {
             }
 
             @Override
+            public int glow(final Entity e) {
+                return e.hasData(looks) ? e.getData(looks).glow : 0;
+            }
+
+            @Override
             public void crosses(final String type, @Nullable final InstinctApi.Look look, @Nullable final InstinctApi.Move move) {
                 Crossings.set(type, look, move);
             }
