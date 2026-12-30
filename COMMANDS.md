@@ -373,6 +373,7 @@ Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.
 
 | Command | What it does | Needs |
 |---|---|---|
+| `/faetouched_factory kit` | Everything for one Bone Works, the first factory: its schematic, its blocks, fillers of each tier, bones, and a motor. Only while `minecraft/local/first-factory.json` exists. | op 2 |
 | `/faetouched_flight` | Lists how fast one flies on open wings: the speed, and the most ahead, down and up, each as it is, as shipped, and what is allowed. | op 2 |
 | `/faetouched_flight speed\|level\|dive\|climb <blocks a second>` | Changes one of them for everybody at once and for good (it is written into the settings file). `speed` is that of wings holding their height; 25.2 is the game's own. Example: `/faetouched_flight speed 10` | op 2 |
 | `/faetouched_flight back` | All four as shipped. | op 2 |

@@ -806,12 +806,14 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "mbd2/README.md",
         "mbd2/machines/*.json",
-        "tools/mbd2-gen.js"
+        "tools/mbd2-gen.js",
+        "minecraft/kubejs/data/faetouched/factories.json",
+        "minecraft/kubejs/*/faetouched_factor*.js"
       ],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md"

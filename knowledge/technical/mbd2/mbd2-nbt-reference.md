@@ -67,7 +67,7 @@ Each entry is `{ type: "<name>", ...flatFields }`. **An unknown `type` silently 
 | `type` | Specific Keys & Defaults |
 |---|---|
 | `fluid_tank` | `tankSize` (`1`), `capacity` (`1000` mB), `allowSameFluids` (`1b`), `fluidFilterSettings` (`{ _enable, isWhitelist: 1b, matchComponent: 0b, filterFluids: [FluidStack], filterTags: ["ns:tag"] }` — tag IDs **without `#`**, resolved live), `autoIO` (`{ _enable, frontIO..bottomIO: "NONE", interval: 20 }`), `autoInput`/`autoOutput` (`{ _enable, range: AABB, interval: 20, speed: 1 }`), `fancyRendererSettings` |
-| `item_slot` | `slotSize` (`1`), `allowSameItems` (`1b`), `slotLimit` (`64`), `ignoreItemStackLimit` (`0b`), `dropItems` (`1b`), `itemFilterSettings` (empty enabled whitelist refuses all items), `autoIO`, `autoWorldInput`, `autoWorldOutput`, `itemRendererSettings` |
+| `item_slot` | `slotSize` (`1`), `allowSameItems` (`1b`), `slotLimit` (`64`), `ignoreItemStackLimit` (`0b`), `dropItems` (`1b`), `itemFilterSettings` (`{ _enable, isWhitelist, filterTags: ["ns:tag"] }`, tag IDs **without `#`**, works on a server: test FAC1; an empty enabled whitelist refuses all items), `autoIO`, `autoWorldInput`, `autoWorldOutput`, `itemRendererSettings` |
 | `forge_energy_storage` | `capacity` (`5000`), `maxReceive` (`5000`), `maxExtract` (`5000`), `autoIO`, `fancyRendererSettings` |
 | `entity_handler` | `area` AABB (`-1,-1,-1` to `2,2,2`) |
 | `!create_rotation` | None. **Must be written first in every `.cm` `traitDefinitions` list** (post-task list replacement wipes MBD2's auto-added copy otherwise). |
@@ -112,7 +112,7 @@ Unknown renderer `type` silently decodes to `empty` (invisible, zero error); ded
 
 ## Untraced Fields (Open)
 
-Exact NBT layouts remain untraced for `renderer_group.renderers`, `renderingBox.value`, `machineFXs`, `itemFilterSettings`, `machineSound.soundSource`, non-empty `itemTooltips`, and `.rt` `icon`.
+Exact NBT layouts remain untraced for `renderer_group.renderers`, `renderingBox.value`, `machineFXs`, `itemFilterSettings.filterItems`, `machineSound.soundSource`, non-empty `itemTooltips`, and `.rt` `icon`.
 
 ## Sources
 
