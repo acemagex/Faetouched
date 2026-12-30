@@ -123,6 +123,18 @@
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
     },
     {
+      "id": "stage-gating",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Stage Gating & Progression Scope",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/stage-gating.md",
+      "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
+    },
+    {
       "id": "deferred-and-compat",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -469,18 +481,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/reusable-patterns.md",
       "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,..."
-    },
-    {
-      "id": "stage-gating",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Stage Gating & Progression Scope",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/stage-gating.md",
-      "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
     },
     {
       "id": "cast-and-plotline",
