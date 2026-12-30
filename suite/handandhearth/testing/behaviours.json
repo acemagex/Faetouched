@@ -289,6 +289,21 @@
       "name": "vessel-by-hand",
       "says": "where a vessel's file keeps machines out, no hopper, pipe or deployer puts anything in, takes anything out, feeds the fire or turns the lid; hands work as ever",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselHandler.java"
+    },
+    {
+      "name": "vessel-bath",
+      "says": "a fluid that is a bath is wanted in one amount, however many times over the things in it are there",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/data/Mix.java"
+    },
+    {
+      "name": "vessel-gas",
+      "says": "what work gives off leaves the station with its block's next tick, unless a lid or a whole block lies on it; then it gathers, is told, and spoils the work",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java"
+    },
+    {
+      "name": "vessel-ruined",
+      "says": "work that cannot be taken yet leaves what its file says when its block is broken, for each time over, and what has not begun falls as it was",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
     }
   ]
 }

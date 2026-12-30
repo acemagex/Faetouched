@@ -8,6 +8,7 @@ import dev.acemagex.handandhearth.data.StationFile.Handle;
 import dev.acemagex.handandhearth.data.What;
 import dev.acemagex.handandhearth.host.Telling;
 import dev.acemagex.handandhearth.page.Page;
+import dev.acemagex.handandhearth.page.Page.Air;
 import dev.acemagex.handandhearth.page.Page.Step;
 import dev.acemagex.handandhearth.page.Page.Stock;
 import dev.acemagex.handandhearth.page.Words;
@@ -78,6 +79,10 @@ final class PageRecipe implements EmiRecipe {
         return what.is().map(item -> EmiStack.of(item, count), tag -> EmiIngredient.of(TagKey.create(Registries.ITEM, tag), count));
     }
 
+    private static EmiStack gas(final Air air) {
+        return EmiStack.of(BuiltInRegistries.FLUID.get(air.gas()));
+    }
+
     private static List<EmiStack> made(final Yield<Item> made) {
         return Stream.concat(made.things().stream().map(t -> EmiStack.of(t.item(), t.count())), made.pour().stream().map(p -> EmiStack.of(BuiltInRegistries.FLUID.get(p.fluid()), p.amount()))).toList();
     }
@@ -110,7 +115,7 @@ final class PageRecipe implements EmiRecipe {
 
     @Override
     public List<EmiStack> getOutputs() {
-        return page.steps().stream().flatMap(s -> s.gives().values().stream()).flatMap(g -> made(g.thing()).stream()).toList();
+        return page.steps().stream().flatMap(s -> Stream.of(s.gives().values().stream().flatMap(g -> made(g.thing()).stream()), s.airs().stream().map(PageRecipe::gas), s.falls().stream().flatMap(f -> made(f).stream()))).flatMap(s -> s).toList();
     }
 
     /** What comes out goes by when it is taken, which the tree cannot know. */
@@ -136,7 +141,13 @@ final class PageRecipe implements EmiRecipe {
 
     @Override
     public void addWidgets(final WidgetHolder widgets) {
-        for (int k = 0; k < takes.size(); k++) widgets.addSlot(takes.get(k), k % IN * SLOT, k / IN * SLOT);
+        for (int k = 0; k < takes.size(); k++) {
+            final SlotWidget slot = widgets.addSlot(takes.get(k), k % IN * SLOT, k / IN * SLOT);
+            final int most = page.mix().map(Mix::most).orElse(1);
+            // the bath is the last of them
+            if (k == takes.size() - 1 && page.mix().filter(Mix::bath).isPresent()) slot.appendTooltip(Component.translatable("handandhearth.page.bath", most));
+            else if (most > 1) slot.appendTooltip(Component.translatable("handandhearth.page.times", most));
+        }
         if (takes.isEmpty()) text(widgets, Component.translatable("handandhearth.page.begins"), 0, 5, WIDE, PLAIN);
         if (page.parts() > 1) {
             final Component part = Component.literal(page.part() + "/" + page.parts());
@@ -193,7 +204,9 @@ final class PageRecipe implements EmiRecipe {
                 k++;
             }
         }
-        final List<Component> all = Words.step(page.process(), step);
+        final List<Component> all = new ArrayList<>(Words.step(page.process(), step));
+        step.airs().forEach(a -> all.add(Words.air(gas(a).getName(), a.spoils())));
+        step.falls().ifPresent(f -> made(f).forEach(one -> all.add(Component.translatable("handandhearth.page.falls", one.getName()))));
         final int wide = WIDE - across * SLOT - GAP;
         text(widgets, all.getFirst(), 0, y, wide, PLAIN);
         if (!step.wants().isEmpty()) text(widgets, all.get(1), 0, y + LINE, wide, FAINT);

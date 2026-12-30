@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * What a process wants of a vessel's contents, once over, and how many times over it may be there. A lot of one kind may do for
@@ -12,8 +13,9 @@ import java.util.Optional;
  *
  * @param wants how much of each, once over
  * @param most  how many times over at most
+ * @param bath  how much of a fluid all of it lies in, the same however many times over it is there
  */
-public record Batch(List<Long> wants, int most) {
+public record Batch(List<Long> wants, int most, OptionalLong bath) {
 
     /** Eight things and a fluid. */
     public static final int WANTS = 9;
@@ -25,10 +27,24 @@ public record Batch(List<Long> wants, int most) {
      */
     public record Lot(long amount, int does) { }
 
+    public Batch(final List<Long> wants, final int most) {
+        this(wants, most, OptionalLong.empty());
+    }
+
     public Batch {
         wants = List.copyOf(wants);
         if (wants.isEmpty() || wants.size() > WANTS || wants.stream().anyMatch(w -> w < 1)) throw new IllegalArgumentException("a batch wants 1 to " + WANTS + " things, and some of each, not " + wants);
         if (most < 1) throw new IllegalArgumentException("a batch is there once at least, not " + most + " times");
+    }
+
+    /** The same in so much of its bath: all of that has to be there. */
+    public int times(final List<Lot> lots, final long in) {
+        return in == bath.orElse(0) ? times(lots) : 0;
+    }
+
+    /** Whether this may still become the batch in its bath, with so much of that there. */
+    public boolean room(final List<Lot> lots, final long in) {
+        return in <= bath.orElse(0) && room(lots);
     }
 
     /** How many times over exactly this is the batch; 0 if it is not. */
