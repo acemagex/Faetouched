@@ -18,7 +18,7 @@ The playable core (`0.4.0`–`0.5.0`) bridges the pure rules engine to Minecraft
 
 Packs register their own item IDs using Cantrip's public item classes (`api.item.StaffItem`, `CutGemItem`, `SpellbookItem`):
 
-- **One active staff:** A player may be attuned to only one staff UUID at a time (stored in `cantrip:caster` `PlayerData`). Unattuned staves are inert (`"Not attuned"` tooltip). Attunement switches **only at a workstation** (or via operator command in testing).
+- **One active staff:** A player may be attuned to only one staff UUID at a time (stored in `cantrip:caster` `PlayerData`). Unattuned staves are inert (`"Not attuned"` tooltip). Attunement switches **only at a workstation or an attuning stone** (or via operator command in testing).
 - **Unique spells per staff:** A spell can occupy at most one of a staff's four faces (a workstation and a staff stand refuse duplicates; command-built duplicates cast only the first). The same glyph may occupy multiple faces.
 - **Losing a staff:** Known cuts remain on the player; the lost staff's gems, glyphs, enchantment, and spent charge book are lost with it.
 - **Melee stab:** `StaffItem` carries attack damage (compatible with melee-combat mods' one-handed wand presets; avoid `battlestaff` in pack item IDs so two-handed presets do not block the off hand).

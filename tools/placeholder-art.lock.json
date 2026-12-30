@@ -141,5 +141,6 @@
   "minecraft/kubejs/assets/faetouched/textures/item/haft_sea_silk.png": "9d4edd8797980e273283ef4e385ef29c103f01a1",
   "minecraft/kubejs/assets/faetouched/textures/item/haft_moon_silk.png": "9707204c971db049537e8080cbaab8131c5c3195",
   "minecraft/kubejs/assets/faetouched/textures/block/cantrip_staff_stand.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
-  "minecraft/kubejs/assets/faetouched/textures/block/cantrip_cutting_block.png": "b5f41360f220ec6ac2407baab1246d629bb24a82"
+  "minecraft/kubejs/assets/faetouched/textures/block/cantrip_cutting_block.png": "b5f41360f220ec6ac2407baab1246d629bb24a82",
+  "minecraft/kubejs/assets/faetouched/textures/block/cantrip_attuning_stone.png": "b5f41360f220ec6ac2407baab1246d629bb24a82"
 }

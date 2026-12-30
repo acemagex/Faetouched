@@ -13,6 +13,10 @@
       "required": false
     },
     {
+      "id": "faetouched:cantrip_attuning_stone",
+      "required": false
+    },
+    {
       "id": "faetouched:haft_mending_bench",
       "required": false
     },

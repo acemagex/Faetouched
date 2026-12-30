@@ -6,7 +6,7 @@
 //   /cantrip test station       a workstation on the lane with both ready staves in it, raw gems, the curios and the spellbook for you,
 //                               and every cut known but S6 (B-220)
 //   /cantrip test workshop      two staff stands on the lane with a ready staff on each, the first one yours (0.19.0), and a cutting block
-//                               with raw gems beside them (0.20.0)
+//                               with raw gems (0.20.0) and an attuning stone (0.21.0) beside them
 // Only in a world made as "Faetouched Test"; elsewhere each says so and does nothing.
 //
 // The pens stand in a row along x, 9 by 9 inside, walls of solid stone 3 high, a block of space between two. The lane runs
@@ -265,6 +265,7 @@ function cpWorkshop(ctx) {
   xs.forEach(function (x) { twCmd(server, CP_LAB, 'setblock ' + x + ' ' + y + ' ' + z + ' faetouched:cantrip_staff_stand[facing=south]') })
   var cuts = Item.exists('faetouched:cantrip_cutting_block')
   if (cuts) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 14) + ' ' + y + ' ' + z + ' faetouched:cantrip_cutting_block[facing=south]')
+  if (Item.exists('faetouched:cantrip_attuning_stone')) twCmd(server, CP_LAB, 'setblock ' + (CP_X + 5) + ' ' + y + ' ' + z + ' faetouched:cantrip_attuning_stone[facing=south]')
   var made = 0
   xs.forEach(function (x, i) {
     server.scheduleInTicks(wait + 2 + 2 * i, function () { if (made == i && cpStaff(ctx, String(2 - i)) != 0) made++ })
