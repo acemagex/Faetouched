@@ -4,11 +4,14 @@ import com.mojang.logging.LogUtils;
 import dev.acemagex.handandhearth.data.Definitions.End;
 import dev.acemagex.handandhearth.data.Definitions.Filling;
 import dev.acemagex.handandhearth.data.HearthData;
+import dev.acemagex.handandhearth.data.ProcessFile.Thing;
 import dev.acemagex.handandhearth.data.ProcessFile.Yield;
 import dev.acemagex.handandhearth.data.Saved;
 import dev.acemagex.handandhearth.data.StationFile;
 import dev.acemagex.handandhearth.data.StationFile.Handle;
 import dev.acemagex.handandhearth.rules.About;
+import dev.acemagex.handandhearth.rules.Amount;
+import dev.acemagex.handandhearth.rules.Dose;
 import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.handandhearth.rules.Engine.Next;
 import dev.acemagex.handandhearth.rules.Hands;
@@ -16,6 +19,7 @@ import dev.acemagex.handandhearth.rules.Hands.Filled;
 import dev.acemagex.handandhearth.rules.Hands.Lifted;
 import dev.acemagex.handandhearth.rules.Pool;
 import dev.acemagex.handandhearth.rules.Ran;
+import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Station;
 import dev.acemagex.handandhearth.rules.Work;
@@ -30,6 +34,7 @@ import dev.acemagex.heddle.api.TouchActor;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.heddle.api.Verdict;
 import dev.acemagex.helve.api.Answer;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -40,6 +45,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -49,6 +55,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.item.Item;
@@ -58,9 +65,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.slf4j.Logger;
 
 /**
@@ -81,6 +91,8 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** How far ahead a slot's next change is worked out for the words about it, in the engine's looks: some, and more for a station full of other work. */
     private static final int AHEAD = 64;
     private static final int AHEAD_SLOT = 4;
+    /** How far a gas rises through water. */
+    private static final int DEEPEST = 16;
     private static final Component WANTS = Component.translatable("handandhearth.turning.wants");
     private static final Verdict BY_HAND = Verdict.no(Component.translatable("handandhearth.station.by_hand"));
     /** Works for a station whose file is gone: it knows no process, so everything lifts as it is. */
@@ -119,6 +131,22 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
 
     /** Where its readings are taken. */
     protected abstract BlockPos from();
+
+    /** Where a gas leaves it: above it, or above the water it stands in, unless a whole block lies on the way. Empty where it cannot. */
+    protected Optional<BlockPos> outlet() {
+        BlockPos up = worldPosition;
+        for (int k = 0; k < DEEPEST; k++) {
+            up = up.above();
+            if (level.getBlockState(up).isFaceSturdy(level, up, Direction.DOWN)) return Optional.empty();
+            if (!level.getFluidState(up).is(FluidTags.WATER)) return Optional.of(up);
+        }
+        return Optional.empty();
+    }
+
+    /** How many times over the work of a slot is there. */
+    protected int over(final int slot) {
+        return 1;
+    }
 
     /** Shows how it stands: in the block state, or on its surface. */
     protected abstract void show();
@@ -225,6 +253,21 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         } catch (final RuntimeException ex) {
             LOG.error("Hand and Hearth: a listener failed as {} was made at the end of {}", end.process(), end.stage(), ex);
         }
+    }
+
+    /** What is left of work that is not done when the station is broken, so many times over, if its file says. Nobody made it: it is as the file has it. */
+    protected final Optional<List<ItemStack>> left(final Work work, final int times) {
+        return engine().stage(work).flatMap(Stage::falls).map(y -> stacks(y, times));
+    }
+
+    /** What a file gives so many times over, in stacks. */
+    protected static List<ItemStack> stacks(final Yield<Item> what, final int times) {
+        final List<ItemStack> out = new ArrayList<>();
+        for (final Thing<Item> one : what.things()) {
+            final int stack = one.item().getDefaultMaxStackSize();
+            for (int left = one.count() * times; left > 0; left -= stack) out.add(new ItemStack(one.item(), Math.min(left, stack)));
+        }
+        return out;
     }
 
     // ---- what is said --------------------------------------------------------------------------------------------------
@@ -369,6 +412,35 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
     /** Works out all that went on since the last look, and shows it. */
     public final void look() {
         settle();
+        show();
+    }
+
+    /**
+     * Lets out what gas has gathered, as much as the air there takes; the rest stays, until it is too much. The block's own tick
+     * does this and nothing else: a gas that comes may change the blocks beside this one, and each change is a look.
+     */
+    public final void air() {
+        if (state == null) return;
+        final BlockPos to = outlet().orElse(null);
+        if (to == null) return;
+        boolean left = false;
+        for (int k = 0; k < count(); k++) {
+            final Work work = work(k).orElse(null);
+            for (final Dose d : work == null ? List.<Dose>of() : engine().stage(work).map(Stage::doses).orElse(List.of())) {
+                if (d.airs().isEmpty()) continue;
+                final int over = Math.max(1, over(k));
+                final int whole = (int) Math.min(Integer.MAX_VALUE, work.dose(d.name()) * over / Amount.ONE);
+                final Fluid gas = BuiltInRegistries.FLUID.get(ResourceLocation.parse(d.airs().get()));
+                if (whole <= 0 || gas == Fluids.EMPTY) continue;
+                final int took = HeddleApi.medium().emit(server(), to, new FluidStack(gas, whole), IFluidHandler.FluidAction.EXECUTE).accepted();
+                // what is there now is another station, or other work
+                if (took <= 0 || state == null || work(k).filter(w -> w.stage().equals(work.stage()) && w.process().equals(work.process())).isEmpty()) continue;
+                state = Hands.add(engine(), state, k, d.name(), -Math.ceilDiv(took * Amount.ONE, over));
+                left = true;
+            }
+        }
+        if (!left) return;
+        write();
         show();
     }
 

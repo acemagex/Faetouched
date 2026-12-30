@@ -3,7 +3,7 @@ title: Hand and Hearth (Planned Phase 3b/4 Mod)
 summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-26
+updated: 2026-12-30
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -36,10 +36,8 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
 - **Event-stepping unloaded simulation (built):** the core steps from event to event across elapsed time, with **doses accumulated inside windows** (`too little`, `right`, `too much`) and many timers on one shared pool ([the core](../../../suite/handandhearth/docs/core.md)).
 - **Work is safe while nobody is there (built):** the author's "Only if set" (2026-12-25). Time away spoils nothing unless the process file says `"spoils_away": true`: a dose that could go over its window [stops halfway through it](../../../suite/handandhearth/docs/core.md) and waits for whoever comes back.
 - **Hands alone, where a file says so (built):** `"machines": false` in a [station file](../../../suite/handandhearth/docs/data-formats.md) shuts out hoppers, pipes and deployers. The author's "Only stock" for the first machines (2026-12-24) is then a pack's data: a station whose work is a finished thing gets that line.
-- **Gas-coupled site modes (not built, for [Effluvia](effluvia.md)):**
-  - `settled`: pure elapsed-time catch-up for sky/time/dry processes (seasoning stacks, sealed cementation).
-  - `live`: asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) while running so live gas flow/venting simulates continuously (flax retting emitting `bog_miasma`, fae clams feeding on gas).
-  - `frozen`: past the server's cap (`[chunk_holds]` in `heddle-server.toml`), it pauses while its chunk is unloaded, goes on while somebody is near, and tells the player why.
+- **Work that gives off a gas (built):** a dose may be a gas (`gives_off` in a [process file](../../../suite/handandhearth/docs/data-formats.md)). It leaves above the station, or above the water it stands in, through Heddle's medium, so [Effluvia](effluvia.md) runs it from there; what cannot get out gathers and spoils the work.
+- **No chunk is held for gas, and flax needs none:** gas flows only where the game ticks, so a process that gives some off says `"away": "waits"`. It stands still while nobody is near and goes on when somebody comes back: nothing spoils, which is the author's rule for time away, and no farm keeps chunks loaded. A mode that asks for a Heddle [chunk hold](../../../suite/heddle/docs/chunk-holds.md) is not built; it is for work that has to go on in live gas with nobody there, if any ever does.
 - **Four generic host block kinds:**
   1. **Layered stack ([built](../../../suite/handandhearth/docs/stack.md)):** Real per-layer collision/visual height (1–8 layers), shear/tool harvesting, direct machine handoff (Tailor fibre layers, Carpenter seasoning stacks, Alchemy salt pans).
   2. **Slotted surface ([built](../../../suite/handandhearth/docs/surface.md)):** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
@@ -49,7 +47,7 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
 
 ## Phased Delivery & Pack Clients
 
-- **Phase 3b (Core + Tailor first client):** Builds the event-stepping engine, all 4 host block kinds, interaction tables, Qualia carry rules in processes, `live`/`frozen` gas modes, and ships [Textiles](../textiles.md)' interactive stages (alongside MBD2 kinetic textile machines and the [Create Compatibility Mod](deferred-and-compat.md)). Includes two author play stops (first hand-worked block, and stack/recipe clarity at chain end).
+- **Phase 3b (Core + Tailor first client):** Builds the event-stepping engine, all 4 host block kinds, interaction tables, Qualia carry rules in processes, work that gives off gas, and ships [Textiles](../textiles.md)' interactive stages (alongside MBD2 kinetic textile machines and the [Create Compatibility Mod](deferred-and-compat.md)). Includes two author play stops (first hand-worked block, and stack/recipe clarity at chain end).
 - **Phase 4 (Hand stations + Metallurgy, Smithing, Alchemy, Carpentry):** Adds the **station-as-Stint-target contract** (reserve station → read Heddle quantity → write outcome back into station) plus deferred Heddle rooms & fields, powering [Pack Craft Designs](../professions/craft-designs.md): tempering beds, quench troughs, annealing beds, cementation chests, seasoning sheds (*"roofed and airy"*), Iron Shadow cold-iron fields, and Alchemy vessels/salt pans.
 
 ## Deferred Heddle Prerequisites

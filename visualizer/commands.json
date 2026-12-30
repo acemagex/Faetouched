@@ -66,6 +66,7 @@
     "flywheel_helpers": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flywheel/HelperThreads.java"] },
     "trough": { "src": ["fixes/src/faultmod/java/net/faetouched/faults/Trough.java"] },
     "guest": { "src": ["fixes/src/faultmod/java/net/faetouched/faults/Guest.java"] },
+    "faetouched_factory": { "src": ["minecraft/kubejs/server_scripts/faetouched_factories.js"] },
     "faetouched_flight": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/flight/FlightCommand.java", "fixes/src/main/java/net/faetouched/fixes/fix/flight/FlightNumber.java"] },
     "fttrees": { "src": ["fixes/src/main/java/net/faetouched/fixes/fix/unium/ParityProbe.java"] },
     "biome": { "src": ["minecraft/kubejs/server_scripts/zz_biome_patches.js", "minecraft/kubejs/server_scripts/zz_biome_share.js", "minecraft/kubejs/server_scripts/zz_biome_shots.js", "minecraft/kubejs/server_scripts/zz_unibench.js"] }
@@ -436,6 +437,7 @@
       "title": "Pack tools",
       "blurb": "Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.",
       "commands": [
+        { "cmd": "/faetouched_factory kit", "does": "Everything for one Bone Works, the first factory: its schematic, its blocks, fillers of each tier, bones, and a motor. Only while `minecraft/local/first-factory.json` exists.", "side": "server", "op": 2, "use": "check" },
         { "cmd": "/faetouched_flight", "does": "Lists how fast one flies on open wings: the speed, and the most ahead, down and up, each as it is, as shipped, and what is allowed.", "side": "server", "op": 2, "use": "play" },
         { "cmd": "/faetouched_flight speed|level|dive|climb <blocks a second>", "does": "Changes one of them for everybody at once and for good (it is written into the settings file). `speed` is that of wings holding their height; 25.2 is the game's own.", "side": "server", "op": 2, "use": "play", "example": "/faetouched_flight speed 10" },
         { "cmd": "/faetouched_flight back", "does": "All four as shipped.", "side": "server", "op": 2, "use": "play" },

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:vat"
+  ],
+  "takes": "minecraft:kelp",
+  "stages": [
+    {
+      "name": "wet",
+      "doses": [
+        {
+          "name": "bog",
+          "gains": 1,
+          "gives_off": "#c:gases"
+        }
+      ]
+    }
+  ]
+}

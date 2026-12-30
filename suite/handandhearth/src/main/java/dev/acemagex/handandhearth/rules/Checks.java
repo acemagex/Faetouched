@@ -71,6 +71,8 @@ public final class Checks {
             for (final Gain g : d.gains()) {
                 if (d.eats().isPresent() && g.add() < 0) return Optional.of(at + "gains: a dose that eats cannot give back");
                 if (d.eats().isPresent() && g.shortOf().isPresent()) return Optional.of(at + "gains: a dose that eats cannot gain by going short");
+                if (d.airs().isPresent() && d.eats().isPresent()) return Optional.of(at + "gives_off: a dose that eats from a pool gives nothing off");
+                if (d.airs().isPresent() && g.add() < 0) return Optional.of(at + "gains: what is given off is not taken back");
                 if (g.shortOf().isPresent() && !eaten.contains(g.shortOf().get())) return Optional.of(at + "gains: no dose of this stage eats \"" + g.shortOf().get() + "\", so it is never short of it");
             }
         }
@@ -78,6 +80,7 @@ public final class Checks {
     }
 
     private static <R> Optional<String> ways(final Process<R> p, final Stage<R> stage, final List<String> names, final int place) {
+        if (p.byItself() && stage.falls().isPresent()) return Optional.of("falls: what starts by itself was never laid down, so nothing is left of it");
         final boolean little = stage.doses().stream().anyMatch(d -> d.right().min() > 0);
         final boolean much = stage.doses().stream().anyMatch(d -> d.right().max() < d.most());
         // what it brings along may be too much at first, and lose it
@@ -136,6 +139,25 @@ public final class Checks {
         for (final String id : sorted(processes.keySet())) {
             if (processes.get(id).stages().stream().flatMap(stage -> stage.doses().stream()).flatMap(d -> d.gains().stream()).anyMatch(g -> g.shortOf().isPresent())) {
                 out.add("its process " + id + " goes short by the day clock: a night asleep can starve it in seconds");
+            }
+        }
+        return out;
+    }
+
+    /**
+     * What is given off and spoils its own work before anybody could let it out: a station lets it out once a look, and only what has gathered.
+     *
+     * @param byDay whether the station's clock is the day
+     */
+    public static List<String> stifles(final Process<?> p, final boolean byDay) {
+        final List<String> out = new ArrayList<>();
+        for (final Stage<?> stage : p.stages()) {
+            for (final Dose d : stage.doses()) {
+                if (d.airs().isEmpty() || d.right().max() >= d.most()) continue;
+                final long most = d.gains().stream().mapToLong(g -> Math.max(0, g.add())).sum() * 2 * Engine.LOOK;
+                final String at = "stage " + stage.name() + ": dose " + d.name() + ": ";
+                if (byDay) out.add(at + "what it gives off gathers by the day clock: a night asleep is too much of it at once");
+                else if (most > d.right().max()) out.add(at + "in " + 2 * Engine.LOOK + " ticks more of what it gives off can gather than its window holds, so it may be too much though it can get out");
             }
         }
         return out;

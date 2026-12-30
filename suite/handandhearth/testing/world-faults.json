@@ -169,8 +169,8 @@
       "key": "handandhearth/stack-looks",
       "row": "handandhearth-looks",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
-      "from": "            here.look();\n            next = here.pace();\n",
-      "to": "            next = here.pace();\n"
+      "from": "            here.look();\n            here.air();\n",
+      "to": "            here.air();\n"
     },
     {
       "name": "it does not feel what changes beside it",
@@ -193,7 +193,7 @@
       "key": "handandhearth/stack-falls",
       "row": "handandhearth-falls",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
-      "from": "out.add(Pieces.half(HearthData.of(level), slot.thing(), work));",
+      "from": "out.addAll(left(work, 1).orElseGet(() -> List.of(Pieces.half(HearthData.of(level), slot.thing(), work))));",
       "to": "continue;"
     },
     {
@@ -1515,6 +1515,22 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselFluids.java",
       "from": "(by != null || here.machines()) && here.wants(stack)",
       "to": "here.wants(stack)"
+    },
+    {
+      "name": "early: a gas gets out through the lid",
+      "key": "handandhearth/vessel-gas",
+      "row": "handandhearth-airs",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "return open() ? super.outlet() : Optional.empty();",
+      "to": "return super.outlet();"
+    },
+    {
+      "name": "early: a batch that is broken is got back whole",
+      "key": "handandhearth/vessel-ruined",
+      "row": "handandhearth-ruins",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
+      "from": "if (left.isPresent()) {",
+      "to": "if (false) {"
     }
   ]
 }
