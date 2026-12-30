@@ -1,0 +1,16 @@
+---
+paths:
+  - "tools/merge-train.js"
+  - "knowledge/guides/git-and-prs.md"
+---
+
+<!-- Generated from knowledge/lessons/merging.md by tools/agents-rules.js; edit knowledge/lessons/merging.md instead. -->
+
+# Lessons: Merging
+
+Loaded on demand when working on matching paths (mirrored to `.claude/rules/` and `.agents/rules/` by `tools/agents-rules.js`). A shell command doesn't load it, so read it yourself first. Remove a lesson only with the author's approval.
+
+- `merge-train.js` sets aside a pull request whose files also lie uncommitted in the main folder, as after the author updates mods. Compare each copy with the branch, back it up, set it back right before the merge, and put all of them back if the merge fails. (2026-12-25)
+- A killed merge run leaves `.git/merge-train.lock.json`, and every later one waits for it: check that its process is gone, then remove the file. (2026-12-24)
+- A pull request that holds every commit of another open one can't be merged by the merge queue: close the older one with a note. Two that both change neighbouring rows of `suite/README.md`'s version table conflict: don't merge the second right before the first is ready. Before taking a version number, look at the open pull requests, not only at `main`: two took Stint 0.16.1. (2026-12-24, -25)
+- After joining a merge conflict in Java imports by keeping both sides, check that every import still exists: where one side moved a class, both spellings stay and only a compile finds it (Hand and Hearth's stacked branches, two imports carried up through three branches). A merge without a conflict can break a file too: `tools/test-suite.js` came out with one constant declared twice, and `verify.js --changed` passed. Run `node --check` on every script that both sides changed. (2026-12-24, -25)

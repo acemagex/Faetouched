@@ -35,7 +35,7 @@
 
 ## Decisions Router
 
-- `knowledge/decisions/index.md` (router, 4 KB): Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
+- `knowledge/decisions/index.md` (router, 4 KB): Active records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
 
 ## Faetouched Fixes Router
 
@@ -59,7 +59,7 @@
 
 - `knowledge/technical/suite-bridges/suite-stint.md` (reference, 5 KB): Faetouched pack integration notes for Stint (0.24.1): tin vein sequences, block protection checks, and Cantrip broken staff hook. [covers: suite/stint/gradle.properties, minecraft/kubejs/data/faetouched/stint/**]
 
-- `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 3 KB): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
+- `knowledge/technical/suite-bridges/suite-tendon.md` (reference, 3 KB): Faetouched pack integration notes for Tendon (0.3.2): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes. [covers: suite/tendon/gradle.properties, minecraft/kubejs/assets/faetouched/tendon/**]
 
 - `knowledge/technical/suite-bridges/suite-trellis.md` (reference, 6 KB): Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/. [covers: suite/trellis/gradle.properties, suite/trellis/docs/index.md]
 
@@ -129,7 +129,7 @@
 
 ## World: creatures
 
-- `knowledge/world/creatures/index.md` (router, 3 KB): Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
+- `knowledge/world/creatures/index.md` (router, 4 KB): Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.
 
 - `knowledge/world/creatures/candidates.md` (proposal, 6 KB): Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature questions.
 
@@ -144,6 +144,8 @@
 - `knowledge/world/creatures/leshy-rig-and-ik.md` (reference, 7 KB): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy. [covers: minecraft/kubejs/assets/faetouched/tendon/leshy.json, minecraft/kubejs/assets/faetouched/gait/leshy.json, ...]
 
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 6 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
+
+- `knowledge/world/creatures/sheerie.md` (proposal, 12 KB): Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art.
 
 ## World: folklore
 

@@ -3,7 +3,7 @@ title: Tester Pack Releases
 summary: Building and publishing self-updating packwiz releases (with bundled suite and Fixes jars) for playtesters, local testing, and sync troubleshooting.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - tools/testpack.js
   - tools/testpack.json
@@ -77,6 +77,10 @@ Sync a scratch Prism-shaped folder (`mmc-pack.json` beside `minecraft/packwiz-in
 | Manual download prompt | A CurseForge author disabled third-party API distribution. Playtesters can click the link and Continue; permanently fix by switching the mod to Modrinth or a URL-mode metafile. |
 | *"Invalid side name"* or URL error in `.pw.toml` | `metafile()` in `tools/testpack.js` hit an unhandled Prism metafile format — fix and add a regression case in `tools/test-testpack.js`. |
 | Playtester stays on older version | Choosing "Continue without updating" on a sync error launches the previously synced copy. |
+
+## Where Testers Report
+
+Tell testers to report crashes to us and to leave Neruina's **Report Issue** button alone (the author's call, 2026-12-30): it files a public issue with that mod's developer, and nothing is reported elsewhere before the pack is published. We need `minecraft/logs/latest.log` from them.
 
 ## Open Questions
 

@@ -87,6 +87,18 @@
       "summary": "House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles."
     },
     {
+      "id": "0018-knowledge-v2-fractal-architecture",
+      "category": "decision",
+      "date": "2026-12-30",
+      "title": "0018 Knowledge v2 Bounded-Fractal Architecture",
+      "status": "active",
+      "verdict": null,
+      "supersedes": "knowledge/archive/decisions/0002-okf-knowledge-base.md",
+      "superseded_by": null,
+      "path": "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
+      "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized..."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -109,6 +121,18 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/progression/contracts-and-choices.md",
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
+    },
+    {
+      "id": "stage-gating",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Stage Gating & Progression Scope",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/stage-gating.md",
+      "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
     },
     {
       "id": "deferred-and-compat",
@@ -193,6 +217,18 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/roster-and-spawns.md",
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
+      "id": "sheerie",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Sheerie: a Light in the Bog",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/sheerie.md",
+      "summary": "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art."
     },
     {
       "id": "tools-and-rules",
@@ -457,18 +493,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/reusable-patterns.md",
       "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,..."
-    },
-    {
-      "id": "stage-gating",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Stage Gating & Progression Scope",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/stage-gating.md",
-      "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
     },
     {
       "id": "cast-and-plotline",
@@ -901,18 +925,6 @@
       "superseded_by": null,
       "path": "knowledge/decisions/0010-pack-visualizer.md",
       "summary": "Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data."
-    },
-    {
-      "id": "0018-knowledge-v2-fractal-architecture",
-      "category": "decision",
-      "date": "2026-12-20",
-      "title": "0018 Knowledge v2 Bounded-Fractal Architecture",
-      "status": "active",
-      "verdict": null,
-      "supersedes": "knowledge/archive/decisions/0002-okf-knowledge-base.md",
-      "superseded_by": null,
-      "path": "knowledge/decisions/0018-knowledge-v2-fractal-architecture.md",
-      "summary": "Evolve knowledge/ from flat OKF 0.2 files into bounded-fractal domain bundles, uniform 6-field frontmatter, covers: drift checks, and categorized..."
     },
     {
       "id": "economy",
