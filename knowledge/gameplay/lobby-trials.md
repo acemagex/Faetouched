@@ -1,22 +1,55 @@
 ---
 title: "The Lobby World: What the Trials Showed"
-summary: "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps."
+summary: "Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive. All work; what the mod must do, memory, gaps."
 kind: reference
 status: active
 date: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/lobby-world.md
 ---
 
 # The Lobby World: What the Trials Showed
 
-The design is on [its own page](lobby-world.md). Both trials ran in a copy of the pack, with one hidden, muted client and copies of worlds. Their code is thrown away; this page keeps what they taught.
+The design is on [its own page](lobby-world.md). Every trial ran with one hidden, muted client and copies of worlds. The first two used a copy of the pack, and their code is thrown away. The third used only the mods it needs; its code is in [`prototypes/lobby-door`](../../prototypes/lobby-door/README.md).
 
 | Trial | Question | Answer |
 |---|---|---|
 | The doorway (2026-12-23) | Can a door show a live save, and can the player step through? | Yes |
 | The second join (2026-12-26) | Can one game hold a lobby and a save open at the same time without harm to the save? | Yes, once five things are kept apart |
+| The door between two living sessions (2026-12-30) | Can the lobby show the save live and hand the player over while both run? | Yes, with few mods; not yet tried in the full pack |
+
+## The Door Between Two Living Sessions
+
+![Two looks through the door from the lobby; below, the last picture in the lobby and the first in the save](lobby-door-two-sessions.jpg)
+
+The player stands in a plain stone room on a server of its own, chooses a save, sees it live in the doorway and walks through. The run of 2026-12-30, 22:23 UTC, had the computer to itself and passed all 28 checks. The judge is tried with 28 planted faults.
+
+| Mark | Result |
+|---|---|
+| Both sessions run | 20 ticks a second each, for ten seconds of jumping and striking in the lobby |
+| Nothing done in the lobby reaches the save | None. A planted act was stopped by the guard, and seen at the save with the guard off |
+| The one who waits in the save is safe | Not hunted by a zombie two blocks away, not hurt, no effect ran on. Without the pause it did |
+| The door shows only what lies behind it | From four places. With the near plane switched off, a wall before the door filled it |
+| The crossing can't be seen | Last picture in the lobby and first in the save: 0.00% of the pixels differ (by more than 16 of 255) |
+| The save is as after a normal opening | Numbers, tags, recipes, settings, `level.dat` and the player's file, after standing still and after walking through. A planted setting was found |
+
+| Time | Beside the lobby | Alone |
+|---|---|---|
+| The save has joined, after the choice | 0.9 s | 1.1 to 1.2 s |
+| All its land is there and drawn | 1.8 to 2.0 s | not measured |
+| The change of places | 0.7 and 0.9 ms; no picture over 8 ms while walking through | |
+| The lobby lets go, unseen | 0.1 s | |
+
+Memory: 2.3 GB for the game with a heap of 3 GB, 0.7 GB for the lobby. **Times and memory are those of a game with five mods, never the pack's.** Choosing a save makes the lobby stand still twice, for 0.1 and 0.2 s; with the pack's data that grows to the 1 to 2 s below, unless it is moved off the picture's thread.
+
+**What the real door must do**, each found by a run that failed or by reading:
+
+- The save is drawn as the game draws any world, into a picture of its own, with the near plane laid into the door. The game's hiding of covered land is off for it, since the eye may lie in solid ground on the save's side.
+- The guard lets the answer that ends a join through (`ServerboundFinishConfigurationPacket`), or the save waits for ever.
+- The door opens when most of the land has come, nothing new comes for half a second and all is drawn. Counting the chunks the game would send fails: Immersive Portals sends another shape.
+- The save's light goes on being worked out while nobody looks at the door.
+- Beside this Sodium, Immersive Portals needs Faetouched Fixes, or opening a world crashes.
 
 ## The Second Join
 
@@ -70,7 +103,8 @@ So the real lobby should look at the free memory before it starts its process, a
 
 ## Not Covered
 
-- The door's picture of the save and the crossing itself, with both sessions alive. The doorway trial had only one session.
+- The door and the crossing in the full pack: Distant Horizons, SpectreLib and the messages that mods hold back until then.
+- A save lost while the player waits, and a crossing while riding.
 - The first world of a session beside the lobby, and a save with real quests, stages and trains in it.
 - Shaders, sound, a view beyond 6 chunks, a heap of 12 GB, more than a minute side by side.
 - A chosen world that is a multiplayer server; a crash of either side.
@@ -83,5 +117,5 @@ A plain room, drawn by a screen, opened a real save in the full pack (one hidden
 
 ## Sources
 
-- The trials' own logs and digests, 2026-12-23 and 2026-12-26. NeoForge 21.1.268, Immersive Portals 6.0.7, Distant Horizons 3.5.0, Comforts 9.0.5 with SpectreLib 0.17.2, and our mods as on `main` on 2026-12-26
+- The trials' own logs and digests, 2026-12-23, 2026-12-26 and 2026-12-30. NeoForge 21.1.268, Immersive Portals 6.0.7, Distant Horizons 3.5.0, Comforts 9.0.5 with SpectreLib 0.17.2, and our mods as on `main` on 2026-12-26; for the third trial Sodium 0.8.15
 - Read in source or bytecode: `RegistryManager`, `RegistrySnapshot` and `ConfigurationInitialization` (NeoForge); `SpectreConfigTracker` and `SpectreConfig.getFullPath` (SpectreLib); `JustEnoughItemsClient` (JEI)

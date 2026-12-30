@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-30
 
+- **The lobby's door works in a trial with few mods:** a save runs beside a living lobby, shows live in the doorway, and the player walks through without a visible change ([what it showed](gameplay/lobby-trials.md)). The mod's name is Wicket. After a world comes the ordinary title at once, and Minecraft's terms get one plain page before the castle's first start (the author's calls).
 - **Ten new versions are in the game (the author's yes):** Heddle 0.31.1, Cantrip 0.26.0, Helve 0.7.1, Dwindle 0.6.1, Instinct 0.32.0, Stint 0.24.1, Haft and Helm 0.5.2, Anneal 0.1.2, Qualia 0.11.3 and Faetouched Fixes 1.36.0. The whole pack started with them on the hidden desktop first.
 - **The staff workshop is built:** staff stand, cutting block, attuning stone, sending a gem, looking closer and the reading stand (Cantrip 0.19.0 to 0.25.0, Helve 0.7.0). The old station stays until the author has played it.
 - **A guardian is its record, and the game finds places for one:** it comes back once and whole (Instinct 0.31.0), and a Leshy's place is judged on the ground (0.32.0). None appears by itself until the author says so.
