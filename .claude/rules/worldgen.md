@@ -10,6 +10,8 @@ paths:
   - "minecraft/config/regions_unexplored/**"
   - "minecraft/config/lithostitched.json"
   - "minecraft/config/terrablender.toml"
+  - "minecraft/config/terralith.json"
+  - "visualizer/biome-picks.json"
   - "tools/apply-biome-picks.js"
   - "tools/biome-replacements.json"
   - "knowledge/world/worldgen/**"

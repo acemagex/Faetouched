@@ -3,7 +3,7 @@ title: "0014 Self-Updating Tester Pack on Packwiz"
 summary: Distribute tester builds via a Prism instance syncing a packwiz release built from a commit by tools/testpack.js and hosted in acemagex/faetouched-testpack.
 kind: decision
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - tools/testpack.js
   - tools/testpack.json
@@ -32,11 +32,11 @@ Playtest friends need a Prism Launcher copy of Faetouched that syncs incremental
 
 - Initial sync pulls ~500 MB (~266 mods, ~1,250 pack files); no-op launch checks finish in ~1.5 s.
 - Preserved client configs never receive later pack edits — keep gameplay-critical settings off the preserve list.
-- After Minecraft/NeoForge loader updates in Prism 11, friends accept the update prompt, close, and relaunch once so the new loader activates.
+- After Minecraft/NeoForge loader updates in Prism 11, friends accept the update prompt, close, and relaunch once so the new loader activates (read in Prism 11.1.1's launch steps, untested).
 
 ## Revisit If
 
-- Testers move to a shared dedicated server (requiring true client/server side splitting), a CurseForge author disables third-party downloads, or Prism 12's Pre-Load hook ships.
+- Testers move to a shared dedicated server (requiring true client/server side splitting), a CurseForge author disables third-party downloads, or Prism 12's Pre-Load hook ships. That hook makes a loader change take effect on the same launch, but it also runs before Prism installs Java, so `$INST_JAVA` may be empty on a first launch.
 
 ## Sources
 
