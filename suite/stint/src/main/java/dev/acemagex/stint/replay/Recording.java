@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.heddle.api.CellMask;
+import dev.acemagex.stint.api.StintRecording;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.step.CarveStep;
@@ -17,13 +18,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Rotation;
 
 /**
- * One stint as a player worked it (0.20.0): what it was begun on, how the piece stood then, and every act in order with its tick.
+ * One stint as a player worked it (0.20.0): what it was begun on, how the piece stood then, and every act in order with its tick;
+ * since 0.25.0 its luck, what it used and each step's score.
  * {@code left}: the cells its last act left, unturned as those it began with. {@code lacks}: why it cannot be played, when it
  * holds less than the player did. Internal.
  */
-public record Recording(ResourceLocation file, ResourceLocation sequence, List<Step> steps, Start start, List<Act> acts, Optional<CellMask> left, Optional<String> lacks) {
+public record Recording(ResourceLocation file, ResourceLocation sequence, List<Step> steps, Start start, long luck, List<Used> used, Map<String, Double> scores,
+                        List<Act> acts, Optional<CellMask> left, Optional<String> lacks) implements StintRecording {
 
-    private static final int FORMAT = 1;
+    private static final int FORMAT = 2;
+    private static final Codec<Used> USED = RecordCodecBuilder.create(i -> i.group(
+            ResourceLocation.CODEC.fieldOf("item").forGetter(Used::item),
+            Codec.intRange(1, Integer.MAX_VALUE).fieldOf("count").forGetter(Used::count)).apply(i, Used::new));
 
     /** A step of the sequence as it was. */
     public record Step(String id, ResourceLocation type) {
@@ -73,13 +79,28 @@ public record Recording(ResourceLocation file, ResourceLocation sequence, List<S
             ResourceLocation.CODEC.fieldOf("sequence").forGetter(Recording::sequence),
             Step.CODEC.listOf().fieldOf("steps").forGetter(Recording::steps),
             Start.CODEC.fieldOf("start").forGetter(Recording::start),
+            Codec.LONG.fieldOf("luck").forGetter(Recording::luck),
+            USED.listOf().optionalFieldOf("used", List.of()).forGetter(Recording::used),
+            Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("scores", Map.of()).forGetter(Recording::scores),
             Act.CODEC.listOf().fieldOf("acts").forGetter(Recording::acts),
             CellMask.CODEC.optionalFieldOf("left").forGetter(Recording::left),
-            Codec.STRING.optionalFieldOf("lacks").forGetter(Recording::lacks)).apply(i, (f, file, seq, steps, start, acts, left, lacks) -> new Recording(file, seq, steps, start, acts, left, lacks)));
+            Codec.STRING.optionalFieldOf("lacks").forGetter(Recording::lacks)).apply(i, (f, file, seq, steps, start, luck, used, scores, acts, left, lacks) -> new Recording(file, seq, steps, start, luck, used, scores, acts, left, lacks)));
 
     public Recording {
         steps = List.copyOf(steps);
+        used = List.copyOf(used);
+        scores = Map.copyOf(scores);
         acts = List.copyOf(acts);
+    }
+
+    @Override
+    public int ticks() {
+        return acts.isEmpty() ? 0 : acts.get(acts.size() - 1).at();
+    }
+
+    @Override
+    public int size() {
+        return acts.size();
     }
 
     /** Why it cannot be played on a stint of these steps, begun on a piece that stands like this; empty when it can. */
