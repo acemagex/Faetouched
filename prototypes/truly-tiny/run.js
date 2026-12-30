@@ -7,6 +7,8 @@
 //   --lift                  only the lift, tick by tick (about a minute)
 //   --among                 only step 2: what is refused, with the real keys, and the key that grows one back (about a minute)
 //   --moves                 only step 3's ways of moving: flying, jumping, climbing, and growing in the middle of a flight (about four minutes)
+//   --flight                only how fast one flies on open wings, against what the limit in Faetouched Fixes should give (about four minutes)
+//   --numbers               only whether the player's own game goes by /faetouched_flight; nobody flies (under two minutes)
 //   --outside               only the far hills (about two minutes)
 //   --houses                only step 4's trial: the same house of 1/16 and of 1/32 blocks, lived in, and what a village of each costs (about twelve minutes)
 //   --rooms                 of --houses all but the villages (about three minutes)
@@ -51,14 +53,14 @@ function built(mod) {
   if (!fs.existsSync(jar)) env.fail(`no ${jar}: run "node tools/suite.js gradle :${mod}:build"`);
   return jar;
 }
-const among = argv.includes('--among'), moves = argv.includes('--moves'), held = argv.includes('--held'), spells = argv.includes('--spells');
+const among = argv.includes('--among'), moves = argv.includes('--moves'), flight = argv.includes('--flight'), held = argv.includes('--held'), spells = argv.includes('--spells');
 const dwindle = built('dwindle'), heddle = built('heddle'), fixes = option('fixes') || packJar('faetouched_fixes-');
 // what draws, what else patches the same methods, and what a small body may not get along with
 const jars = [dwindle, heddle, fixes, ...['immersive_portals-', 'iris-neoforge-', 'cloth-config-', 'sodium-neoforge-', 'steppy-neoforge-', 'create-1.21.1-', 'amendments-', 'moonlight-'].map(packJar),
   // step 2 has a line in Instinct, and Faetouched Fixes in the others; Pollard's line has a row of its own, and it needs Dynamic Trees
   ...(among ? [built('instinct'), ...['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'effortlessbuilding-', 'effortlessbuildingexpanded-', 'oilcanister-', 'gravestone-'].map(packJar)] : []),
   // step 3: whatever pushes a player through the air
-  ...(moves ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : []),
+  ...(moves || flight ? ['walljump-', 'better_climbing-', 'HangGlider-', 'puzzleslib-', 'oilcanister-', 'Icarus-NeoForge-', 'Sparkweave-NeoForge-', 'icarusrewinged-', 'curios-neoforge-', 'caelus-neoforge-', 'aileron-', 'common-networking-neoforge-', 'resourcefulconfig-neoforge-'].map(packJar) : []),
   ...(held ? [built('anneal'), built('stint')] : []),
   ...(spells ? [built('cantrip'), built('helve'), ...['ldlib2-neoforge-', 'photon-neoforge-'].map(packJar)] : [])];
 for (const j of jars) if (!fs.existsSync(j)) env.fail('no such jar: ' + j);
@@ -106,9 +108,12 @@ function prepare(test) {
   // a gust turns the glider by chance, and no two flights could be compared
   const wind = path.join(game, 'config/hangglider-server.toml');
   if (moves) fs.writeFileSync(wind, fs.readFileSync(wind, 'utf8').replace(/allow_wind = true/, 'allow_wind = false'));
+  // the press that opens the wings is also Wall-Jump's second jump, and that ends a fall before the wings are open
+  const leaps = path.join(game, 'config/walljump.json5');
+  if (flight) fs.writeFileSync(leaps, fs.readFileSync(leaps, 'utf8').replace(/"useDoubleJump": true/, '"useDoubleJump": false'));
   // the pack's rockets push nobody; the mod's own setting that lets them is what is tried
   const wings = path.join(game, 'config/aileron.json');
-  if (moves) fs.writeFileSync(wings, JSON.stringify({ ...JSON.parse(fs.readFileSync(wings, 'utf8')), fireworkUseBehaviour: 'NORMAL' }, null, 2));
+  if (moves || flight) fs.writeFileSync(wings, JSON.stringify({ ...JSON.parse(fs.readFileSync(wings, 'utf8')), fireworkUseBehaviour: 'NORMAL' }, null, 2));
   // a room is all there is to see
   fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 
     'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:6', 'maxFps:260', 'enableVsync:false', 'guiScale:1', 'fovEffectScale:0.0', 'renderClouds:"false"', 'bobView:false', 'joinedFirstServer:true', ''].join('\n'));
@@ -134,7 +139,7 @@ function commandLine(game) {
   }
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'TrulyTiny', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000016',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }

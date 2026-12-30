@@ -50,7 +50,7 @@ const JOBS = {
   'stint-mutants': MUTANTS('stint', "Stint's planted faults", 4),
   'trellis-mutants': MUTANTS('trellis', "Trellis's planted faults", 2),
   'suite-server': { what: 'the suite on bare servers: all its mods, then each with only what it requires', kind: 'servers', command: ['tools/suite-server.js'], read: serverVerdicts },
-  'rows-fixes': { what: "the Fixes' server row on a bare server, its fix on and off", kind: 'servers', command: ['tools/fixes-server.js'], read: fixesVerdicts },
+  'rows-fixes': { what: "the Fixes' server rows on bare servers: one fix on and off, and the flight command", kind: 'servers', command: ['tools/fixes-server.js'], read: fixesVerdicts },
   ...faultJobs(),
 };
 
@@ -151,18 +151,18 @@ function junit(xml) {
     .map((m) => [`${read(m[2]).replace(/^.*\./, '')} > ${read(m[1])}`, /<(failure|error)\b/.test(m[4] || '') ? 'fails' : /<skipped\b/.test(m[4] || '') ? 'skipped' : 'passes']);
 }
 
-// tools/fixes-server.js's log: one verdict for the run with the fix and one for the run without it.
+// tools/fixes-server.js's log: one verdict for each of its three runs.
 function fixesVerdicts(text, { exit }) {
   const verdicts = new Map();
   for (const line of plain(text)) {
-    const m = /^fixes-server: (mend on|mend off): (passes|fails)$/.exec(line);
+    const m = /^fixes-server: (mend on|mend off|flight): (passes|fails)$/.exec(line);
     if (m) verdicts.set(m[1], m[2]);
   }
   const cause = exit !== 0 && NOT_THE_CODE.exec(text);
   if (cause) return { verdicts, done: false, why: cause[0] };
   const failed = [...verdicts.values()].includes('fails');
-  if (verdicts.size === 2 && exit === (failed ? 1 : 0)) return { verdicts, done: true };
-  return { verdicts, done: false, why: `exit code ${exit} after ${verdicts.size} of 2 runs` };
+  if (verdicts.size === 3 && exit === (failed ? 1 : 0)) return { verdicts, done: true };
+  return { verdicts, done: false, why: `exit code ${exit} after ${verdicts.size} of 3 runs` };
 }
 
 // tools/suite-server.js's log: the rules, each outside mod's file, and one verdict per server, named after its suite mods.

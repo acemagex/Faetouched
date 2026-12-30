@@ -221,6 +221,19 @@ Known: tiny hands can't break or place these blocks yet, a big hand breaks the w
 
 **Choose:** A. thirty-seconds. B. Sixteenths. C. Sixteenths, with half blocks and slabs for what a hand touches.
 
+### DDD. Slower wings (Faetouched Fixes 1.37.0)
+
+In your own world, in survival, with Icarus' wings on, high above open land. Everything is at half the speed you know. `/faetouched_flight` shows the numbers, and `/faetouched_flight speed 10` or any other changes them at once, while you fly, and for good; `/faetouched_flight back` undoes it.
+
+1. Hold forward and keep your height for a while: as fast as a good horse, and gliding straight ahead 20. Is that the pace you want between places?
+2. Look straight down for some seconds, then pull up: you should feel the speed carry you on and fade, never stop short.
+3. Climb as steeply as you can.
+4. The same with a plain elytra.
+
+**Choose:** the speed, by trying: 7.5 is a boat, 10 an average horse, 12.6 is set now, 25.2 is flight as it was, held by the limits alone. Above 12.6 a glide gets no faster unless you raise `level` too, and beyond 20 new land may fall behind.
+
+Known: the hang glider, the jetpack and creative flight are as they were. Wings never tire, and heavy armour doesn't slow them.
+
 ### YY. The land of a guardian (Instinct 0.31.0)
 
 In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.

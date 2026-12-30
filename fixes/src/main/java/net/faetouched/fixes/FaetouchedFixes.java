@@ -7,9 +7,12 @@ import net.faetouched.fixes.core.FixSwitches;
 import net.faetouched.fixes.core.FixesMixinPlugin;
 import net.faetouched.fixes.core.VerifyCounter;
 import net.faetouched.fixes.core.Fixes;
+import net.faetouched.fixes.fix.flight.FlightSettings;
 import net.faetouched.fixes.fix.flywheel.HelperCommand;
 import net.faetouched.fixes.fix.lithostitched.CellularCells;
 import net.faetouched.fixes.fix.unium.ParityProbe;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -20,7 +23,7 @@ public final class FaetouchedFixes {
 
     public static final String MOD_ID = "faetouched_fixes";
 
-    public FaetouchedFixes() {
+    public FaetouchedFixes(IEventBus mods, ModContainer mod) {
         int armed = 0;
         for (FixGate.Decision d : FixesMixinPlugin.decisions()) {
             if (d.active()) {
@@ -37,6 +40,9 @@ public final class FaetouchedFixes {
         // Its classes name Dynamic Trees' types: touched only when the fix is armed (both mods present).
         if (armed(Fixes.UNIUM_DT_PREVIEW.id())) {
             ParityProbe.setup();
+        }
+        if (armed(Fixes.FLIGHT_SPEED_LIMIT.id())) {
+            FlightSettings.setup(mods, mod);
         }
         // Client classes: the fix is never armed on a dedicated server.
         if (armed(Fixes.FLYWHEEL_HELPERS.id())) {
