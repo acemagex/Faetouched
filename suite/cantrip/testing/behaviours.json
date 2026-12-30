@@ -371,6 +371,11 @@
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandEntity.java"
     },
     {
+      "name": "a-stand-takes-a-workstation-over-whole",
+      "says": "where a pack gives its workstation's name to the stand, all that lay in one is there still, and one player gets it once",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandEntity.java"
+    },
+    {
       "name": "a-stand-is-closed-where-its-place-is",
       "says": "nobody touches a stand that a stint has claimed or that lies where the game protects the land",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/WorkshopEntity.java"
@@ -384,6 +389,11 @@
       "name": "a-stand-reads-the-staff-it-marks",
       "says": "a stand compares with the staff in the hand, else your own on a stand near by, else the nearest, and marks the one it reads",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/Sight.java"
+    },
+    {
+      "name": "a-page-names-only-what-was-found",
+      "says": "a stand's page of a face counts the cuts its reader has not found and names none of them",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandPages.java"
     },
     {
       "name": "raw-gems-come-back-whole",
@@ -434,6 +444,31 @@
       "name": "a-stone-names-only-what-you-carry",
       "says": "an attuning stone names the staff that is yours only while you carry it",
       "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/AttuningHands.java"
+    },
+    {
+      "name": "a-book-is-open-for-each-reader",
+      "says": "the book on a reading stand is open for each reader at a page of their own, and a gem in the hand opens that gem's",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/ReadingHands.java"
+    },
+    {
+      "name": "a-book-names-only-what-was-found",
+      "says": "the book on a reading stand counts the cuts its reader has not found and names none of them",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/ReadingBook.java"
+    },
+    {
+      "name": "a-sent-gem-is-in-one-place",
+      "says": "a cut gem that is sent leaves the cutting block's tray, one at a time, and lies on the staff",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/CuttingEntity.java"
+    },
+    {
+      "name": "a-gem-is-sent-where-it-works-first",
+      "says": "a gem is sent to an empty face whose glyph works with it before any other, and a face with a gem comes last and gives that back",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
+    },
+    {
+      "name": "nothing-is-sent-where-a-hand-may-not-go",
+      "says": "a gem is sent neither from a block nor to a stand that the player may not touch",
+      "file": "cantrip/src/main/java/dev/acemagex/cantrip/workshop/StandHands.java"
     },
     {
       "name": "a-page-shows-real-items",

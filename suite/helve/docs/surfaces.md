@@ -3,7 +3,7 @@ title: "Helve Surfaces: Parts and Presses"
 summary: "How a mod puts parts in the world, when a click is out of date, how presses and holds run on the server, and what is checked first."
 kind: spec
 status: active
-updated: 2026-12-23
+updated: 2026-12-30
 covers:
   - suite/helve/src/main/java/dev/acemagex/helve/api/**
   - suite/helve/src/main/java/dev/acemagex/helve/surface/**
@@ -86,7 +86,7 @@ An owner whose record is elsewhere (in a player's save, say) can put its surface
 
 ## What the Player Is Shown
 
-`look` answers with at most three lines, and a ghost if something in the player's hand would fit. It is asked again about four times a second while the player looks, so it may depend on their hands or on the time.
+`look` answers with at most three lines ([a page](looking-closer.md) holds more), and a ghost if something in the player's hand would fit. It is asked again about four times a second while the player looks, so it may depend on their hands or on the time.
 
 - **Outline:** the part under the crosshair gets Heddle's outline. Only the right button is taken: the left one still reaches the world, except on an [arrow](sending.md).
 - **Ghost:** a pale copy of the held thing, at the part's own pose.

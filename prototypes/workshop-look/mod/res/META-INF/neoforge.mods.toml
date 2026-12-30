@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "workshoplook"
+version = "1"
+displayName = "A look at the staff workshop (a test, not for play)"
+
+[[dependencies.workshoplook]]
+modId = "cantrip"
+type = "required"
+versionRange = "[0.24,)"
+ordering = "AFTER"
+side = "BOTH"

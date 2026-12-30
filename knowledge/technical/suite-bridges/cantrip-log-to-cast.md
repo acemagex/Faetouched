@@ -38,7 +38,7 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 - **Beside the block it is about, short, and never behind anything**, as the author wants [words in the world](../../gameplay/diegetic-ui/index.md): why a log can't be carved, that a log wants stripping first, that the line is to be followed with the right button held, that a staff is carved free or a glyph is on it. The words stand at the reader's right for four seconds. They are a text only that player's client is told of, so nothing of them is in the world. If that fails they are over the hotbar, and the log says so once.
 - **A sound** for the finished staff, the finished glyph and the learned cut: the game's own, as placeholders (`SM_DONE` in the server script).
 - **The staff in the tracing table** floats above it, for everyone near, until it comes back. It is one `item_display` with the tag `faetouched_staff_making`, asked of Stint's record, so a staff left there stays in sight, also after a restart. Its word and it go when the stint ends.
-- **The recipe viewer** has a page for the tool, the table, the study, the workstation, the staff stand, the cutting block, the attuning stone, the staff and the broken staff (`client_scripts/faetouched_staff_making.js`).
+- **The recipe viewer** has a page for the tool, the table, the study, the workstation, the staff stand, the cutting block, the attuning stone, the reading stand, the staff and the broken staff (`client_scripts/faetouched_staff_making.js`).
 - **Over the hotbar** stands what Stint and Cantrip say themselves: a step's `reason`, the learned cut, the size of a chip.
 
 ## What refuses, and when

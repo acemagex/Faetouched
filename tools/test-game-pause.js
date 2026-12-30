@@ -462,7 +462,9 @@ h.inSlotAgain(opts, 'bare', async () => {
     for (const [kind, reserveGb] of [['build', 2.5], ['bare', 1.75]]) (await now(m, kind, { reserveGb })).release();
     assert.deepStrictEqual(m.low, [[true, process.pid], [true, process.pid]]);
     await assert.rejects(now(m, 'pack', { reserveGb: 7.5 }), /PathOfExileSteam/);
-    await assert.rejects(now(m, 'bare', { what: 'anneal, a hidden client' }), /PathOfExileSteam/);
+    await assert.rejects(now(m, 'bare', { what: 'anneal, its looks', client: true }), /PathOfExileSteam/);
+    (await now(m, 'build', { what: 'compile the client driver' })).release(); // the label says nothing
+    m.low.pop();
     await assert.rejects(wholeNow(m), /PathOfExileSteam/);
     (await wholeNow(m, { pauses: true })).release();
     assert.match(s.status(m.scratch, m.deps), /^WORKING GENTLY: the author's game is open \(PathOfExileSteam\.exe, pid 6001, since \d\d:\d\d\): builds/);
@@ -470,6 +472,17 @@ h.inSlotAgain(opts, 'bare', async () => {
     m.steps[30] = () => m.end(6001);
     (await s.acquireSlot({ scratch: m.scratch, wait: 60 }, want('pack', { reserveGb: 7.5 }), m.deps)).release();
     assert.strictEqual(m.sleeps, 30);
+  });
+
+  await test('gentle: a build waits behind no older server run that says it starts a client, or whose older copy says so in its label', async () => {
+    for (const [fields, waits] of [[{ what: 'x', client: true }, false], [{ what: 'a hidden client', client: false }, true], [{ what: 'a hidden client' }, false], [{ what: 'x' }, true]]) {
+      const m = chosen('gentle', [poe(), tool(4001)]);
+      m.deps.freemem = () => 5; // too little for the server beside it, enough for a build
+      fs.writeFileSync(path.join(m.scratch, 'slots', 'queue', `bare-${'1'.padStart(15, '0')}-4001-aaaaaa.json`), JSON.stringify({ toolPid: 4001, needGb: 4, slots: 3, ...fields }));
+      const build = now(m, 'build');
+      if (waits) await assert.rejects(build, /an older server run goes first/, JSON.stringify(fields));
+      else (await build).release();
+    }
   });
 
   await test('gentle: what waits for the game to close holds up no small work, and goes first again afterwards', async () => {

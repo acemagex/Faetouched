@@ -1,10 +1,7 @@
 package dev.acemagex.cantrip.workshop;
 
 import dev.acemagex.cantrip.Cantrip;
-import dev.acemagex.cantrip.engine.Curios;
-import dev.acemagex.cantrip.engine.Loadout;
 import dev.acemagex.cantrip.staff.CantripItems;
-import dev.acemagex.cantrip.staff.WornCurios;
 import dev.acemagex.cantrip.station.Stations;
 import dev.acemagex.cantrip.station.Words;
 import dev.acemagex.heddle.api.TouchKind;
@@ -129,9 +126,6 @@ public final class AttuningHands implements SurfaceOwner {
 
     /** The first worn thing that does nothing, since the other half of its effect isn't worn. */
     private static Optional<Component> alone(final ServerPlayer player) {
-        Cantrip.staves().look(player);
-        final WornCurios worn = Cantrip.staves().wornBy(player.getUUID());
-        return Curios.worn(Cantrip.definitions(), new Loadout(0, Optional.empty(), Optional.empty(), Optional.empty(), List.of(), worn.sources(), worn.results())).stream()
-                .filter(w -> !w.whole()).findFirst().map(w -> Component.literal("! ").append(Words.worn(w)).withStyle(ChatFormatting.YELLOW));
+        return Sight.worn(player).stream().filter(w -> !w.whole()).findFirst().map(w -> Component.literal("! ").append(Words.worn(w)).withStyle(ChatFormatting.YELLOW));
     }
 }

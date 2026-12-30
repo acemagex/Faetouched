@@ -40,7 +40,7 @@ public final class StationScreen {
     private static StationView told;
 
     private Board board;
-    private final CodexView codex = new CodexView();
+    private final CodexView codex = new CodexView(false);
     private boolean reading;
     private int face;
     private int cutsScroll;

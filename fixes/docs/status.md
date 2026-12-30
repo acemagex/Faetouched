@@ -26,7 +26,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `attributesetter_apothic_id` | both | Active | `attributesetter 2.3-neoforge` | [page](runtime-and-ui.md) |
 | `citadel_tick_rate` | both | Active | `citadel 2.7.1` | [page](runtime-and-ui.md) |
 | `zombieawareness_data_lock` | both | Active | `zombieawareness 1.21.0-1.13.2` | [page](runtime-and-ui.md) |
-| `commonnetworking_packet_queue` | both | Active | `commonnetworking 1.0.21-1.21.1` | [page](runtime-and-ui.md) |
+| `commonnetworking_packet_queue` | both | Active | `commonnetworking 1.0.21-1.21.1` | [page](start-races.md) |
 | `mixin_signature_repair` | both | Active | `neoforge 21.1.265`-`268` | [page](runtime-and-ui.md) |
 | `litho_parameter_order` | both | Active | `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `litho_lean_lookup` | both | Active | `lithostitched 1.8.1` | [page](less-memory.md) |
