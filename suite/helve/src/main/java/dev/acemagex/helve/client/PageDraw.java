@@ -100,14 +100,13 @@ final class PageDraw {
         final int high = mc.getWindow().getGuiScaledHeight();
         final boolean resized = wide != screenWide || high != screenHigh;
         final boolean other = of == null || !of.id().equals(now.get().id()) || !of.part().equals(now.get().part());
-        final boolean anew = other || resized || !of.page().equals(now.get().page());
+        final boolean changed = of == null || !of.page().equals(now.get().page());
+        final boolean anew = other || resized || changed;
+        if (changed && (other || !of.page().title().equals(now.get().page().title()))) top = 0;   // another page, not newer numbers on the same
         screenWide = wide;
         screenHigh = high;
         of = now.get();
-        if (other) {
-            top = 0;
-            another = true;
-        }
+        if (other) another = true;
         if (anew) {
             text = PageText.of(of.page(), PageBox.room(wide), LETTERS);
             read();

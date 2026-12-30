@@ -25,6 +25,7 @@ final class Looking {
 
     private static final int PAUSE = 3;       // ticks of looking before words are asked for
     private static final int ASK_EVERY = 5;   // ticks between questions while the player goes on looking
+    private static final int PAGE_SOONEST = 2;   // ticks between two for a page, whatever happens: the server answers no more
 
     private final ClientSurfaces surfaces;
     private final BooleanSupplier elsewhere;
@@ -53,7 +54,7 @@ final class Looking {
     private boolean closer;
     private SurfaceId pageOf;                 // the part a page is asked for: the last one looked at that is no arrow
     private String pagePart = "";
-    private boolean pageAsked;                // for that part
+    private boolean pageNow;                  // something has changed since the last question
     private int pageTicks;
     private Optional<SurfaceMessages.Pages> page = Optional.empty();   // stays while the player goes from one part to the next, until that one's comes
     private boolean again;                    // something was clicked, so all that was told may be out of date
@@ -165,22 +166,26 @@ final class Looking {
     /**
      * Asks for the page of the part that is looked at, or of the last one while the player reads on beside it. It ends with its part, and
      * where the server would answer no more.
+     *
+     * @param reading whether the crosshair lies on the page: then what is behind it doesn't take its place
      */
-    private void askPage(final LocalPlayer p, final boolean now) {
+    private void askPage(final LocalPlayer p, final boolean now, final boolean reading) {
+        pageTicks++;
         if (!closer) return;
-        if (surface != null && !onArrow() && !(surface.equals(pageOf) && part.equals(pagePart))) {
+        if (surface != null && !onArrow() && !(surface.equals(pageOf) && part.equals(pagePart)) && !(reading && pageOf != null)) {
             pageOf = surface;
             pagePart = part;
-            pageAsked = false;
+            pageNow = true;
         }
         if (pageOf == null) return;
         final double far = p.blockInteractionRange() + 1;
-        if (surfaces.box(pageOf, pagePart).filter(b -> b.distanceToSqr(p.getEyePosition()) <= far * far).isEmpty()) {
+        if (p.isSpectator() || surfaces.box(pageOf, pagePart).filter(b -> b.distanceToSqr(p.getEyePosition()) <= far * far).isEmpty()) {
             noPage();
             return;
         }
-        if (pageAsked && !now && ++pageTicks < ASK_EVERY) return;
-        pageAsked = true;
+        pageNow |= now;
+        if (pageTicks < (pageNow ? PAGE_SOONEST : ASK_EVERY)) return;
+        pageNow = false;
         pageTicks = 0;
         PacketDistributor.sendToServer(new SurfaceMessages.AskPage(pageOf, pagePart));
     }
@@ -198,7 +203,8 @@ final class Looking {
         return holdTicks <= 0 ? -1 : Math.min(1, (held + partial) / holdTicks);
     }
 
-    void tick() {
+    /** @param reading whether the crosshair lies on the page */
+    void tick(final boolean reading) {
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer p = mc.player;
         if (mc.level == null || p == null) {
@@ -226,7 +232,7 @@ final class Looking {
             off = p.getOffhandItem().copy();
         }
         again = false;
-        askPage(p, now);
+        askPage(p, now, reading);
         if (surface == null) return;
         ticks++;
         if (waiting > 0 && --waiting > 0) return;

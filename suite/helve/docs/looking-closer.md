@@ -25,17 +25,17 @@ public Page page(ServerPlayer player, String part) {   // default: Page.NOTHING
 ```
 
 - **A page is rows of 1 to 4 cells,** at most 128 of them, under a title and an optional row of heads. A row of one cell runs over the whole width. More is refused as you build it.
-- **It is asked like the words:** on the server, for one player, about four times a second while they look closer. So it may depend on what they hold, and nobody else sees it. A click asks again at once. The same checks come first ([what Helve checks](surfaces.md)), and at most ten questions a second are answered. An owner that throws shows no page.
+- **It is asked like the words:** on the server, for one player, about four times a second while they look closer. So it may depend on what they hold, and nobody else sees it. A click asks again at once. The same checks come first ([what Helve checks](surfaces.md)), and at most ten questions a second are asked and answered. An owner that throws shows no page.
 - **An [arrow](sending.md) has none,** and its owner is never asked for one. The page of the part before stays while the player looks at it.
-- **It ends with its part:** when that is gone, or out of the player's reach, so are the page and, a second later, the nearer view.
+- **It ends with its part:** when that is gone, or out of the player's reach, so are the page and, a second later, the nearer view. A spectator gets none.
 
 ## What the Player Does
 
 | They | What happens |
 |---|---|
 | Press the key (M, "Look closer") at a part | The view comes nearer and the mouse turns as much slower, so the crosshair crosses what is seen as fast as before |
-| Look at another part | Its page takes the place of the first |
-| Turn the wheel at a page with more rows than fit | It moves by two rows, and the hotbar stays. The last line says which rows these are |
+| Look at another part | Its page takes the place of the first. While the crosshair lies on the sheet the page stays, whatever part is behind it: pressing the key twice reads that one |
+| Turn the wheel at a page with more rows than fit | It moves by two rows, and the hotbar stays. The last line says which rows these are. A page with another title begins at its top |
 | Press the key again, look at neither a part nor the page for a second, open a screen or die | The view goes back |
 
 **The key works only at a part or while looking closer.** Anywhere else the same key is free for others: Stint's pattern editor uses it for its own zoom.
@@ -46,7 +46,7 @@ public Page page(ServerPlayer player, String part) {   // default: Page.NOTHING
 
 **On a sheet in the world,** left of the part, since the words stand to its right. Where the screen has no room left of a wide part, it covers that part's end, and never the crosshair. It faces the eye, as far away as the part (0.6 to 4 blocks), and its letters are as large as words on the screen. Heddle draws it in front of the world and in full light, so no ghost, glass, wall or night hides it. Only the reader has it.
 
-**It keeps its place** while the player looks about on it and on the part. It is set up anew when they look at another part that lies behind it, look far to the side, or look at the part again after walking half a block.
+**It keeps its place** while the player looks about on it and on the part. It is set up anew when they look at another part that would lie partly behind it, look far to the side, or look at the part again after walking half a block.
 
 **With `page = "SCREEN"`** the same lines stand on the screen, left of the crosshair.
 

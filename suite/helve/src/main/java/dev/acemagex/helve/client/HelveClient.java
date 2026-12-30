@@ -73,7 +73,7 @@ public final class HelveClient {
         }));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             fan.tick();
-            looking.tick();
+            looking.tick(page.aimed());
             closer.tick();
             page.tick();
             surfaces.place(looking);
