@@ -10,7 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.data.Look;
+import dev.acemagex.cantrip.engine.Bonus;
 import dev.acemagex.cantrip.engine.ResolvedSpell.Design;
+import dev.acemagex.cantrip.staff.MadeParts;
 import dev.acemagex.cantrip.staff.PairWords;
 import dev.acemagex.cantrip.staff.PartsValue;
 import dev.acemagex.cantrip.station.StationView;
@@ -101,7 +103,33 @@ class StandPagesTest {
         for (int i = 0; i < all.length; i++) all[i] = "c" + i;
         final Page p = StandPages.face(0, staff(face("", "l1", Design.NO_GLYPH, Map.of())), false, Optional.empty(), Optional.empty(), known(200, all));
         assertEquals(Page.MAX_ROWS, p.rows().size());
-        assertEquals("more(75)", say(p.rows().getLast().getFirst()), "2 lines of head and 200 cuts, 127 of them shown");
+        assertEquals("more(76)", say(p.rows().getLast().getFirst()), "3 lines before 200 cuts, 127 of them all shown");
+    }
+
+    @Test
+    void aGlyphThatNothingIsDesignedForWaitsAllTheSame() {
+        assertEquals(List.of("○ waits(glyph.t.l9)"), rows(StandPages.face(0, staff(face("", "l9", Design.NO_GLYPH, Map.of())), false, Optional.empty(), Optional.empty(), NOTHING)));
+    }
+
+    /** With no numbers of its own a face has no "now", so nothing may look like a difference to it. */
+    @Test
+    void numbersOfOthersAreNotComparedWithEachOther() {
+        final StationView.If then = new StationView.If(StationView.Would.PLAIN, stats("9", "12"));
+        final StationView.Considered gem = new StationView.Considered(id("s2"), List.of(then, then, then, then));
+        final Page p = StandPages.face(0, staff(), false, Optional.of(gem), Optional.of(new Against(staff(face("s1", "", Design.NO_GLYPH, stats("8", "10"))), false)), NOTHING);
+        assertTrue(rows(p).contains("stat.cantrip.damage = 9 = 8"), rows(p).toString());
+    }
+
+    @Test
+    void aBonusForACutThatIsNotFoundDoesNotNameIt() {
+        final StationView.Reached one = new StationView.Reached(true, Bonus.Scope.SPELL, Optional.of(id("c0")), id("damage"), 0, 3, false, 1);
+        final StationView.Staff s = new StationView.Staff(false, Optional.empty(), Optional.of(id("w1")), Optional.empty(), staff().faces(), List.of(one));
+        final Optional<MadeParts.Part> made = Optional.of(new MadeParts.Part(Optional.empty(), List.of(), new TreeMap<>(Map.of(id("fire"), 20))));
+        final List<String> found = rows(StandPages.shaft(Component.literal("Staff"), s, made, known(1, "c0")));
+        final List<String> not = rows(StandPages.shaft(Component.literal("Staff"), s, made, known(1)));
+        assertTrue(found.get(1).contains("spell.t.c0"), found.toString());
+        assertTrue(not.get(1).contains("not_found") && !not.toString().contains("c0"), not.toString());
+        assertEquals("page.resists(tag.t.fire 20%)", not.getLast(), "what a wood resists is something it gives");
     }
 
     @Test

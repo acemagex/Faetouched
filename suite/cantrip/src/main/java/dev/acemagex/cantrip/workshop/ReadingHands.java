@@ -39,10 +39,6 @@ public final class ReadingHands implements SurfaceOwner {
         this.here = here;
     }
 
-    private static StandPages.Known known(final ServerPlayer player) {
-        return new StandPages.Known(Sight.parts(), Sight.pairs(), CantripItems.CASTER.get(player).known());
-    }
-
     /** The first leaf for who has turned none yet, or whose leaf is gone with its gem or glyph. */
     private Leaf now(final ServerPlayer player, final List<Leaf> all) {
         final Leaf last = open.get(player.getUUID());
@@ -100,7 +96,7 @@ public final class ReadingHands implements SurfaceOwner {
             out.add(chapter.get().title());
             if (to.isPresent()) out.add(hint(Component.translatable("cantrip.workshop.open_chapter")));
         } else {
-            out.add(ReadingBook.title(now, known(player)));
+            out.add(ReadingBook.title(now, StandHands.known(player)));
             out.add(hint(Component.translatable("cantrip.workshop.leaf", all.indexOf(now) + 1, all.size(), Component.keybind("key.helve.closer"))));
             to.ifPresent(l -> out.add(hint(does(part, l, held(player, all)))));
         }
@@ -119,7 +115,7 @@ public final class ReadingHands implements SurfaceOwner {
     @Override
     public Page page(final ServerPlayer player, final String part) {
         final Optional<Chapter> chapter = chapter(part);
-        if (chapter.isPresent()) return ReadingBook.contents(chapter.get(), known(player), Sight.worn(player));
-        return ReadingBook.page(now(player, ReadingBook.leaves(Sight.parts())), known(player), Sight.worn(player));
+        if (chapter.isPresent()) return ReadingBook.contents(chapter.get(), StandHands.known(player), Sight.worn(player));
+        return ReadingBook.page(now(player, ReadingBook.leaves(Sight.parts())), StandHands.known(player), Sight.worn(player));
     }
 }

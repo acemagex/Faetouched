@@ -1,5 +1,6 @@
 package dev.acemagex.helve.client;
 
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -34,16 +35,32 @@ record PageStand(Vec3 eye, Vec3 ahead, Vec3 right, double far, double pixel) {
         return eye.add(ahead.scale(far)).add(right.scale(r * pixel)).add(up().scale(u * pixel));
     }
 
-    /** Whether the eye has stayed about where it was, and looks neither behind the sheet nor far beside where it looked. */
+    /** Whether the eye has stayed about where it was, and looks not far to the right of where it looked, over it or under it. */
     boolean keeps(final Vec3 from, final Vec3 view, final int screenWide, final int screenHigh) {
         final Spot at = seen(from, view);
-        return at != null && from.distanceTo(eye) <= MOVED && at.right() >= -PageBox.BESIDE / 2.0 && at.right() <= screenWide / 6.0 && Math.abs(at.up()) <= screenHigh / 4.0;
+        return at != null && from.distanceTo(eye) <= MOVED && at.right() <= screenWide / 6.0 && Math.abs(at.up()) <= screenHigh / 4.0;
     }
 
-    /** Whether a view lies on the sheet or at its rim. */
-    boolean on(final Vec3 from, final Vec3 view, final int wide, final int high) {
+    /** How far left of where the crosshair lay a box begins; 0 if it lies right of there. */
+    double left(final Vec3 from, final AABB box) {
+        double out = 0;
+        for (int i = 0; i < 8; i++) {
+            final Vec3 corner = new Vec3((i & 1) == 0 ? box.minX : box.maxX, (i & 2) == 0 ? box.minY : box.maxY, (i & 4) == 0 ? box.minZ : box.maxZ);
+            final Spot at = seen(from, corner.subtract(from).normalize());
+            if (at != null) out = Math.max(out, -at.right());
+        }
+        return out;
+    }
+
+    /**
+     * Whether a view lies on the sheet or at its rim.
+     *
+     * @param beside how far left of where the crosshair lay the sheet ends
+     */
+    boolean on(final Vec3 from, final Vec3 view, final double beside, final int wide, final int high) {
         final Spot at = seen(from, view);
-        return at != null && at.right() < 0 && at.right() > -wide - 2 * PageBox.BESIDE && Math.abs(at.up()) < high / 2.0 + PageBox.BESIDE;
+        final double left = at == null ? 0 : -at.right() - beside;
+        return at != null && left > -PageBox.BESIDE && left < wide + PageBox.BESIDE && Math.abs(at.up()) < high / 2.0 + PageBox.BESIDE;
     }
 
     /** Where a view meets the plane; null if it doesn't. */

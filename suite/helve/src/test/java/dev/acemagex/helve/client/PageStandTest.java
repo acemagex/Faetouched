@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -61,7 +62,7 @@ class PageStandTest {
         assertTrue(s.keeps(EYE, VIEWS[2], WIDE, HIGH));
         assertTrue(s.keeps(EYE.add(0.2, 0, 0.1), towards(s, EYE.add(0.2, 0, 0.1)), WIDE, HIGH), "a small step");
         assertTrue(s.keeps(EYE, to(s, 40, -30), WIDE, HIGH), "the part beside it");
-        assertFalse(s.keeps(EYE, to(s, -60, 0), WIDE, HIGH), "a part behind the sheet");
+        assertTrue(s.keeps(EYE, to(s, -60, 0), WIDE, HIGH), "the left end of a wide part");
         assertFalse(s.keeps(EYE, to(s, 200, 0), WIDE, HIGH), "a part far off");
         assertFalse(s.keeps(EYE.add(0, 0, 0.8), towards(s, EYE.add(0, 0, 0.8)), WIDE, HIGH), "who has walked on");
     }
@@ -69,9 +70,24 @@ class PageStandTest {
     @Test
     void whoReadsItLooksAtIt() {
         final PageStand s = before(VIEWS[0], 31);
-        assertTrue(s.on(EYE, to(s, -100, 40), 150, 100));
-        assertFalse(s.on(EYE, to(s, 5, 0), 150, 100), "the part itself");
-        assertFalse(s.on(EYE, to(s, -190, 0), 150, 100), "past its left edge");
-        assertFalse(s.on(EYE, to(s, -100, 80), 150, 100), "over it");
+        assertTrue(s.on(EYE, to(s, -100, 40), 30, 150, 100));
+        assertFalse(s.on(EYE, to(s, 5, 0), 30, 150, 100), "the part itself");
+        assertFalse(s.on(EYE, to(s, -210, 0), 30, 150, 100), "past its left edge");
+        assertFalse(s.on(EYE, to(s, -100, 80), 30, 150, 100), "over it");
+    }
+
+    @Test
+    void itBeginsWhereThePartEnds() {
+        for (final Vec3 view : VIEWS) {
+            final PageStand s = before(view, 31);
+            final Vec3 at = s.at(0, 0);
+            final double left = s.left(EYE, AABB.ofSize(at, 0.26, 0.26, 0.26));
+            assertTrue(left > 0.13 / s.pixel() - 1e-6, "no part of it lies further left: " + left);
+            assertTrue(left < 0.26 / s.pixel(), "and not by much: " + left);
+            assertEquals(0, s.left(EYE, AABB.ofSize(s.at(300, 0), 0.05, 0.05, 0.05)), "one far to the right");
+        }
+        assertEquals(46, PageBox.beside(40, 150, WIDE), "just past the part");
+        assertEquals(PageBox.BESIDE, PageBox.beside(0, 150, WIDE), "never on the crosshair");
+        assertEquals(WIDE / 2.0 - PageBox.EDGE - 190, PageBox.beside(100, 190, WIDE), "over a wide part's end rather than off the screen");
     }
 }

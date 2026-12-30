@@ -20,6 +20,16 @@ final class PageBox {
         return Math.max(80, Math.min(WIDEST, screenWide / 2 - BESIDE - EDGE));
     }
 
+    /**
+     * How far left of the crosshair a page ends that stands beside a part: just past the part if the screen has the room for both, and
+     * never on the crosshair.
+     *
+     * @param part how far left of the crosshair the part begins
+     */
+    static double beside(final double part, final double wide, final int screenWide) {
+        return Math.max(BESIDE, Math.min(part + EDGE, screenWide / 2.0 - EDGE - wide));
+    }
+
     /** How many lines fit under one another. */
     static int lines(final int screenHigh) {
         return Math.max(1, (screenHigh - 2 * EDGE) / WordBox.ROW);
