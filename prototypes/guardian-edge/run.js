@@ -3,7 +3,7 @@
 //   node run.js build        compile the test mod only
 //   node run.js              compile, play the scene, say what held
 //   --heddle <jar>, --instinct <jar>      default: this checkout's own builds
-//   --work <folder>          results and the small game folder (default ~/faetouched-guardian-edge)
+//   --work <folder>          results and the small game folder (default local/temp/guardian-edge of this checkout; remove it when done)
 //   --idle <minutes>         how long nobody may have touched mouse or keyboard before it starts (default 10)
 //
 // The client needs a turn of the whole computer:
@@ -17,10 +17,11 @@ const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { inSlot } = require(path.join(env.repo, 'tools/build-in-slot.js'));
+const { tempRoot } = require(path.join(env.repo, 'tools/temp.js'));
 
 const argv = process.argv.slice(2);
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : argv[i + 1] || env.fail(`--${k} wants a value`); };
-const work = path.resolve(option('work') || path.join(os.homedir(), 'faetouched-guardian-edge'));
+const work = path.resolve(option('work') || path.join(tempRoot(), 'guardian-edge'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const NEEDS_GB = 7;
 const MINUTES = 5;
