@@ -18,6 +18,7 @@ faetouched:staff_making/workstation
 faetouched:staff_making/staff_stand
 faetouched:staff_making/cutting_block
 faetouched:staff_making/attuning_stone
+faetouched:staff_making/reading_stand
 faetouched:staff_making/raw_gem
 faetouched:staff_making/sticks_from_broken_staff
 # Its three Stint sequences: minecraft/kubejs/data/faetouched/stint/sequence/staff/
@@ -28,7 +29,9 @@ faetouched:staff/study
 faetouched:cantrip_staff_stand
 faetouched:cantrip_cutting_block
 faetouched:cantrip_attuning_stone
+faetouched:cantrip_reading_stand
 # and what stands behind them: suite/cantrip/src/main/java/dev/acemagex/cantrip/workshop/Workshop.java
 cantrip:staff_stand
 cantrip:cutting_block
 cantrip:attuning_stone
+cantrip:reading_stand

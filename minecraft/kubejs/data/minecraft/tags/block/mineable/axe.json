@@ -17,6 +17,10 @@
       "required": false
     },
     {
+      "id": "faetouched:cantrip_reading_stand",
+      "required": false
+    },
+    {
       "id": "faetouched:haft_mending_bench",
       "required": false
     },

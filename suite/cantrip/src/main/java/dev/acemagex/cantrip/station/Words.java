@@ -124,8 +124,17 @@ public final class Words {
 
     /** The pack's own line for a curio, if it has one. For a client: whose language it is. */
     public static Optional<Component> curio(final boolean source, final ResourceLocation id) {
-        final String own = "cantrip." + (source ? "curio_source" : "curio_result") + "_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+        final String own = own(source, id);
         return Language.getInstance().has(own) ? Optional.of(Component.translatable(own)) : Optional.empty();
+    }
+
+    /** The same for a server to send: a dash where the pack has none. */
+    public static Component curioLine(final boolean source, final ResourceLocation id) {
+        return Component.translatableWithFallback(own(source, id), "–");
+    }
+
+    private static String own(final boolean source, final ResourceLocation id) {
+        return "cantrip." + (source ? "curio_source" : "curio_result") + "_words." + id.getNamespace() + "." + id.getPath().replace('/', '.');
     }
 
     /** What is worn of one effect, and which half is missing [contract 3.8, the third warning]. */
