@@ -96,7 +96,8 @@ Numbers stay as they were first given; those answered are gone from here.
 
 | # | Question | Options | My pick |
 |---|---|---|---|
-| 26 | How large is a tiny block, now that the player is 1/32? (step 4) At 1/16 one block is as tall as a whole tiny player, twice what was planned | A. 1/16 all the same: one pixel, 4,096 to a block. B. 1/32: right beside the player, but 32,768 to a block, and pictures at half a pixel. C. 1/16, with half blocks and slabs for what the hand touches | None yet: a trial at the start of step 4 shows it |
+| 26 | How large is a tiny block, now that the player is 1/32? (step 4) At 1/16 one block is as tall as a whole tiny player, twice what was planned | A. 1/16 all the same: one pixel, 4,096 to a block. B. 1/32: right beside the player, but 32,768 to a block, and pictures at half a pixel. C. 1/16, with half blocks and slabs for what the hand touches | **B**, now that [both have been tried](11-two-block-sizes.md): 1/16 needs a smaller twin of everything a hand touches. `/dwindle trial` shows both |
+| 27 | How do you move inside a tiny place? At the shipped pace a jump there is five blocks high, over any fence | A. In true proportion by itself, as soon as you stand on tiny blocks, and brisk again outside. B. Always brisk. C. Always in true proportion, outside too | A |
 
 Question 11, a trial of Gulliver Unbound, falls away: step 1 shows the same with our own numbers.
 
@@ -112,6 +113,7 @@ Question 11, a trial of Gulliver Unbound, falls away: step 1 shows the same with
 8. [Anywhere from the start](8-anywhere.md): the real dangers, what is refused, **the build order**, the cost
 9. [Spec for step 1, a body that works](9-spec-a-body-that-works.md)
 10. [Dungeons, creatures and spells at 1/16](10-tiny-dungeons.md)
+11. [Two block sizes, tried](11-two-block-sizes.md): 1/16 and 1/32 side by side, what each costs, the pick
 
 Two small scripts give the figures: [movement.js](movement.js) (the game's movement arithmetic) and [grid.js](grid.js) (sizes of a tiny-block grid). Run them with `node`.
 

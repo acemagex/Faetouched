@@ -11,6 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.acemagex.dwindle.api.DwindleApi;
 import dev.acemagex.dwindle.api.SizeChange;
 import dev.acemagex.dwindle.body.Settings;
+import dev.acemagex.dwindle.cells.Trial;
 import dev.acemagex.dwindle.rules.Num;
 import dev.acemagex.dwindle.rules.Numbers;
 import dev.acemagex.dwindle.rules.Pace;
@@ -70,6 +71,7 @@ public final class DwindleCommands {
                 .then(Commands.literal("pace").requires(DwindleCommands::operator).then(Commands.argument("pace", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Pace.values()).map(Pace::key), b))
                         .executes(DwindleCommands::pace)))
+                .then(trial())
                 .then(tries()));
     }
 
@@ -123,6 +125,38 @@ public final class DwindleCommands {
         final Component says = Component.literal(Describe.body(player));
         c.getSource().sendSuccess(() -> says, false);
         return 1;
+    }
+
+    // ---- two sizes of tiny blocks -------------------------------------------------------------------------------------
+
+    private static LiteralArgumentBuilder<CommandSourceStack> trial() {
+        return Commands.literal("trial").requires(DwindleCommands::operator)
+                .executes(c -> {
+                    final ServerPlayer player = c.getSource().getPlayerOrException();
+                    final SizeChange came = DwindleApi.shrink(player);
+                    if (came != SizeChange.DONE && came != SizeChange.ALREADY) {
+                        c.getSource().sendFailure(says(player, came));
+                        return 0;
+                    }
+                    if (Trial.down(player).isEmpty()) {
+                        if (came == SizeChange.DONE) DwindleApi.grow(player);
+                        c.getSource().sendFailure(Component.translatable("dwindle.trial.no_room"));
+                        return 0;
+                    }
+                    c.getSource().sendSuccess(() -> Component.translatable("dwindle.trial.down"), false);
+                    return 1;
+                })
+                .then(Commands.literal("away").executes(c -> {
+                    final ServerPlayer player = c.getSource().getPlayerOrException();
+                    final int gone = Trial.away(player);
+                    if (gone == 0) {
+                        c.getSource().sendFailure(Component.translatable("dwindle.trial.none"));
+                        return 0;
+                    }
+                    if (DwindleApi.sizeOf(player) < 1) DwindleApi.grow(player);
+                    c.getSource().sendSuccess(() -> Component.translatable("dwindle.trial.away"), false);
+                    return gone;
+                }));
     }
 
     // ---- the numbers --------------------------------------------------------------------------------------------------

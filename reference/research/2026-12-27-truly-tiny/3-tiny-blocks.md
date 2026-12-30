@@ -116,6 +116,8 @@ One small handler per kind: what happens on use, on touch, which light. No tick,
 
 **Pick: 1/16 blocks for a 1/16 player.** The cost is real only in full, noisy blocks, and those are rare. If the author prefers a 1/8 body, the blocks should follow it: body and block must match, or no door fits. Finer than 1/16 has no use: the game's own shapes and textures end there.
 
+**The player has been 1/32 since,** so this was asked anew and tried in the game: [two block sizes](11-two-block-sizes.md) picks 1/32.
+
 ## Hitches, Not Averages
 
 What could stutter, and the rule against it: merging fine shapes (never), rebuilding a full section for one cell (faces kept per container), a whole village arriving at once (build shapes on first touch, faces on worker threads), one draw call per house (chunk mesh only), and ticking containers (none tick). A frame at 60 a second has 16.7 ms; nothing in the plan above should cost 1 ms on the main thread at once [W, not measured in a game].

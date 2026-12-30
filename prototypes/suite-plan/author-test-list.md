@@ -188,6 +188,22 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 
+### CCC. Two sizes of tiny blocks (Dwindle 0.6.0)
+
+I would take the **thirty-seconds**: a room of them is a normal room to you, so door, table, chest and ladder fit as the game has them, while with sixteenths each would need a smaller twin.
+
+Any world, on open level ground: run `/dwindle trial`. You are tiny, and the same small house stands before you twice, on the left of blocks a sixteenth as large as normal ones, on the right of thirty-seconds.
+
+1. Walk into the left one: open the door, throw the lever beside it, look at the table and into the chest, climb the ladder to the loft.
+2. The same in the right one. Run `/dwindle pace snug` there: you walk and jump as in a normal house. `/dwindle pace stately` does that for the left one, and `/dwindle pace brisk` is as shipped.
+3. Look at both by night too (`/time set night`), from within and from the garden.
+4. Press **Home** and look at both as a big player. Right-click a chest: nothing opens for large hands.
+5. `/dwindle trial away` clears it all.
+
+Known: tiny hands can't break or place these blocks yet, a big hand breaks the whole real block at once, and a lever lights every lamp in its real block, without wires. What each size costs stands in the pull request.
+
+**Choose:** A. thirty-seconds. B. Sixteenths. C. Sixteenths, with half blocks and slabs for what a hand touches.
+
 ### YY. The land of a guardian (Instinct 0.31.0)
 
 In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.
