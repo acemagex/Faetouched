@@ -3,7 +3,7 @@ title: "The Leshy: Design, Locomotion & Fight"
 summary: Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design.
 kind: spec
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_leshy.js
   - minecraft/kubejs/server_scripts/faetouched_leshy.js
@@ -109,7 +109,8 @@ The times a tick are rough: the same thing measured twice that day differed by 1
 
 - **Slopes (author call, 2026-12-17):** Future pathing should switch movement states by terrain: it climbs ledges with its hands (above), and is still to go up 1-block slopes straight via IK without block-by-block right-angle turns (acceptable CPU budget since players rarely meet more than one Leshy at once).
 - **How its clips should feel (the author):** good weight, and a quick but noticeable wind-up before a jump. After landing it judges again whether to jump once more or run on. The clips are drafts that the author may redo.
-- **Trees in its way:** at a sprint it is to break them down with its hands without slowing (the author, 2026-12-12), through Dynamic Trees' own felling. Not built.
+- **Trees in its way:** at a sprint it is to break them down with its hands without slowing (the author, 2026-12-12), through [Dynamic Trees' own felling](../../technical/mods/worldgen/dynamictrees.md#felling). Not built.
+- **A swarm of bats** it can summon, after the hounds (the author, 2026-12-17). Not built.
 - **A head or a hand that follows a target of its own,** apart from the way the body goes (the author, 2026-12-12). Not built as a general ability; the hold's view and the hunt's looks are single cases.
 
 ## Open Questions

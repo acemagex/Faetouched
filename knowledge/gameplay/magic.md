@@ -3,7 +3,7 @@ title: Magic (Faetouched Pack Design)
 summary: Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.
 kind: proposal
 status: draft
-updated: 2026-12-25
+updated: 2026-12-30
 covers:
   - prototypes/magic/pack-slice.js
 depends_on:
@@ -38,7 +38,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
   - **Zero-charge hard lockout:** An empty spell simply cannot cast until recharged (no weak fallback attack).
   - **Tangible, problematic spells:** Spells are not softened to spare the caster's base or pets: one that is cast beside your machines or pets can harm them, and that is on the player. No built-in effect breaks blocks so far. Only `#cantrip:spared` protects Easy NPCs ([Cantrip Pack Integration](../technical/suite-bridges/suite-cantrip.md)).
   - **Full scope (`A + B + C`):** Combat spells, exploration/builder utility spells, and block-moving/breaking world spells are all in scope.
-  - **Hurt invulnerability:** Spell damage can bypass vanilla i-frames where needed for multi-hit builds.
+  - **Hurt invulnerability:** Every spell hit ignores the short pause that the game gives a creature after a hit, so many small hits all count.
 - **What a pool reaches (the author, 2026-12-25):** "Only on the ground", but "a pool reaches as high as a jump, so hopping doesn't help". Flyers above that stay unhurt. A [zone](../../suite/cantrip/docs/playable-core.md#zones-and-pools) reaches those in the air too. A pool stays where it lies when the ground under it is dug away.
 - **The broken staff (the author, 2026-12-25):** it comes with the [staff workshop](diegetic-ui/staff-station.md), not now. Until then the plain placeholder item stays as built.
 - **Photon is the effects backbone (the author, 2026-12-25):** "More on photon. Photon should be our effects backbone. The effects editor it has should be what we are making modifications to for our own effects editor, adding functionality for our use-cases." So Heddle's own effects get no new kinds of layers. What is built with them stays and works until a plan for the move is agreed.
@@ -52,7 +52,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 - **NPC unlock questlines (author call, 2026-12-11):** Appropriate pack NPCs grant the questlines that introduce each school/system of magic.
 - **Gem & stave crafting loops:**
   - Find and mine raw gems from Lode/Stint **gem veins** (with Qualia clarity/cut grades).
-  - Cut gems via recipe first, upgrading to a Stint refining loop later.
+  - Cut gems at the workstation, never by a crafting recipe: a recipe cannot know which cuts a player has learned (the author, 2026-12-16). A cutting stint may come later.
   - Carve staff frames from felled/stripped logs (`stint:carve` chipping around a highlighted staff silhouette; broken staves drop as kindling) and trace permanent face glyphs (`stint:trace` at a future tracing station).
 - **Once-per-player counter-build dungeons (author call, 2026-12-11):** Spells are revealed **once per player** inside authored dungeons of scaling difficulty whose layouts and enemy Kind/Type/Species rosters counter specific playstyles — rewarding players for rebuilding a staff at the workstation to solve each dungeon.
 - **Late-game solo versatility towers (author call, 2026-12-14, `ideas.md`):** Alongside counter-build dungeons, late-game **solo-only towers** test how versatile a single build is against varied counters across floors (open: server solo enforcement, floor structure, and rewards).

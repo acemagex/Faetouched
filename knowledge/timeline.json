@@ -87,6 +87,18 @@
       "summary": "House pack-specific NeoForge compatibility mixins in fixes/ (faetouched_fixes), gated to exact tested target mod versions with per-fix toggles."
     },
     {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
+    },
+    {
       "id": "contracts-and-choices",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -99,6 +111,18 @@
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
     },
     {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+    },
+    {
       "id": "builder-guidelines",
       "category": "vision",
       "date": "2026-12-30",
@@ -109,6 +133,42 @@
       "superseded_by": null,
       "path": "knowledge/vision/builder-guidelines.md",
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
+    },
+    {
+      "id": "custom-mob-engineering",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "Custom Mob Engineering",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/custom-mob-engineering.md",
+      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
+    },
+    {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design."
+    },
+    {
+      "id": "leshy-rig-and-ik",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Leshy: Skeleton, Tendon IK & Tests",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
+      "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
     },
     {
       "id": "roster-and-spawns",
@@ -171,18 +231,6 @@
       "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise."
     },
     {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-28",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
-    },
-    {
       "id": "stage-mechanics-reference",
       "category": "gameplay",
       "date": "2026-12-27",
@@ -193,18 +241,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
       "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
-    },
-    {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-27",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design."
     },
     {
       "id": "lobby-trials",
@@ -253,18 +289,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/guardians.md",
       "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-25",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
     },
     {
       "id": "leaning-trees-drawn",
@@ -531,18 +555,6 @@
       "summary": "Priority shortlist of folklore creatures by pack role, folklore models for the 7 plotline cast members, implementation cost tiers, and open creature..."
     },
     {
-      "id": "custom-mob-engineering",
-      "category": "world",
-      "date": "2026-12-24",
-      "title": "Custom Mob Engineering",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/custom-mob-engineering.md",
-      "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement..."
-    },
-    {
       "id": "hunting-together",
       "category": "world",
       "date": "2026-12-24",
@@ -553,18 +565,6 @@
       "superseded_by": null,
       "path": "knowledge/world/creatures/hunting-together.md",
       "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it."
-    },
-    {
-      "id": "leshy-rig-and-ik",
-      "category": "world",
-      "date": "2026-12-24",
-      "title": "The Leshy: Skeleton, Tendon IK & Tests",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-rig-and-ik.md",
-      "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for..."
     },
     {
       "id": "fae-glades",

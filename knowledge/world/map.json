@@ -937,7 +937,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1446,7 +1446,7 @@
       "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -2314,7 +2314,7 @@
       "summary": "Path-scoped lessons for timing the game and reading its threads: what Java's own figures mean, how runs compare, and how a tester fools itself.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "prototypes/performance/**"
@@ -2812,7 +2812,7 @@
       "summary": "Multiblocked2 patterns, filler-tier recipe modifiers, ports, recipes, scripted block effects, proxy-while-formed visuals, rendering, and lag rules.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -3408,7 +3408,7 @@
       "summary": "Chunk generation & world loading optimizer (2.1): runs as C2ME's companion in singleplayer; dedicated servers require -Dunium.leadOnServer=false.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/unium-common.toml"
@@ -3538,7 +3538,7 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
@@ -3847,7 +3847,7 @@
       "summary": "Faetouched pack integration notes for Heddle (0.30.0), linking its canonical standalone docs under suite/heddle/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/heddle/gradle.properties",
@@ -3864,7 +3864,7 @@
       "summary": "Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/knack/gradle.properties",
@@ -3881,7 +3881,7 @@
       "summary": "Faetouched pack integration notes for Lode (0.2.3): tin/deepslate tin veins, dowsing rod recipe, rarity benchmarks, and placeholder art.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/lode/gradle.properties",
@@ -3899,7 +3899,7 @@
       "summary": "Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -3933,7 +3933,7 @@
       "summary": "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/tendon/gradle.properties",
@@ -4034,7 +4034,7 @@
       "summary": "EntityJS 1.5.x capabilities, flagged script goals, borrowable mod goals/navigators/projectiles, createCustom bases, 21-archetype menu, and engagement checklist.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "prototypes/custom-mobs/smoke-test/server_scripts/smoke_goals.js"
@@ -4087,7 +4087,7 @@
       "summary": "Pack mob roster, territorial boss Guardians, EntityJS custom mob engineering, The Leshy spec & Tendon IK rig, and folklore creature candidates.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -4107,7 +4107,7 @@
       "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_leshy.js",
@@ -4136,7 +4136,7 @@
       "summary": "Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for faetouched:leshy.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/faetouched/tendon/leshy.json",

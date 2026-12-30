@@ -3,7 +3,7 @@ title: Dynamic Trees
 summary: Trees that grow over time and forests that spread.
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-30
 covers:
   - minecraft/config/dynamictrees-common.toml
   - minecraft/config/dynamictrees-server.toml
@@ -29,6 +29,8 @@ It grows most of the pack's trees; which species grow in which biome is set by `
 ### Felling
 
 Chopping a tree is Dynamic Trees' own. [Pollard](../../../../suite/pollard/docs/index.md), the suite's mod, adds felling them by hand: sneak and right-click the trunk with an axe. Its plumb line and wedges have no recipe yet.
+
+**By a creature:** call `BranchBlock.futureBreak`; a plain `destroyBlock` gives no wood with this pack's settings. Leaves are full solid blocks for creatures here (`vanillaLeavesCollision`), but for those in the tag `dynamictrees:can_pass_through_leaves`.
 
 ### Around structures
 
