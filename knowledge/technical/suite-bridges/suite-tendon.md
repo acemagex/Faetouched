@@ -1,6 +1,6 @@
 ---
 title: "Tendon (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes."
+summary: "Faetouched pack integration notes for Tendon (0.3.2): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes."
 kind: reference
 status: active
 updated: 2026-12-30
@@ -16,7 +16,7 @@ relates_to:
 
 # Tendon (Pack Integration)
 
-Tendon (`tendon`, package `dev.acemagex.tendon`, version `0.3.1`, standalone client-only mod with zero suite dependencies) applies post-animation procedural inverse kinematics to GeckoLib creatures in Faetouched so feet hold uneven ground, quadrupedal palms bear weight on slopes, and arms fold clear of terrain.
+Tendon (`tendon`, package `dev.acemagex.tendon`, version `0.3.2`, standalone client-only mod with zero suite dependencies) applies post-animation procedural inverse kinematics to GeckoLib creatures in Faetouched so feet hold uneven ground, quadrupedal palms bear weight on slopes, and arms fold clear of terrain.
 
 > **Canonical standalone technical docs:** [suite/tendon/docs/index.md](../../../suite/tendon/docs/index.md) ([README](../../../suite/tendon/README.md)).
 > **Archived v1 mod diary & IK proposal:** [archive/pilot-v1-world/tendon.md](../../archive/pilot-v1-world/tendon.md) and [archive/proposals/ik-mod.md](../../archive/proposals/ik-mod.md).
