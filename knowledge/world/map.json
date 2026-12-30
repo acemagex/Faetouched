@@ -5310,10 +5310,10 @@
     "suite/knack/docs/behaviours.md": {
       "id": "suite/knack/docs/behaviours.md",
       "title": "Knack Behaviours & Registration API",
-      "summary": "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackBehavioursEvent.",
+      "summary": "Architecture of Knack Java behaviours, context objects, client-side break-speed drop guarding, and RegisterKnackEvent.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/src/main/java/dev/acemagex/knack/api/**"
@@ -5360,7 +5360,7 @@
       "summary": "Canonical standalone technical documentation for Knack (0.4.4), data-driven tool abilities with unused-right-click activation.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/gradle.properties",
@@ -5375,7 +5375,7 @@
       "summary": "Schema-validated JSON formats for data/<ns>/knack/knack/ and data/<ns>/knack/tool_type/ files, slots, and activation costs.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/schemas/knack.schema.json",
@@ -5406,10 +5406,10 @@
     "suite/knack/docs/rules.md": {
       "id": "suite/knack/docs/rules.md",
       "title": "Knack Heddle Rule Types",
-      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has_knack, charge, grant, remove, swap).",
+      "summary": "Schema-validated Heddle conditions, quantities, and outcomes registered by Knack (has, running, charge, grant, remove, swap).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/schemas/rules.schema.json"
@@ -5441,7 +5441,7 @@
       "summary": "Plain JUnit tests, behaviour mutants, schema and KubeJS typing validation, bare-server runs, and -Dknack.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/knack/src/test/java/**",
@@ -5475,7 +5475,7 @@
       "summary": "Chunk-complete sealed ore vein generator, chunk attachment record, LodeApi, dowsing rod aiming/closing/blending maths, and /lode commands.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/src/main/java/dev/acemagex/lode/**"
@@ -5489,7 +5489,7 @@
       "summary": "Schema-validated JSON formats for lode:vein datapack registries, cover/spacing placement rules, and lode:rod attunement files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/schemas/vein.schema.json",
@@ -5504,7 +5504,7 @@
       "summary": "Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/gradle.properties",
@@ -5519,7 +5519,7 @@
       "summary": "Plain JUnit tests, JSON Schema checks, bare-server runs, Rule 8 world-fault checks, and -Dlode.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/lode/src/test/java/**",
@@ -5536,7 +5536,7 @@
       "summary": "Core terminology, shape/combine/remainder contracts, storage defaults, unified formatter, EMI/Jade hooks, entities, effects, and client looks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-23",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/src/main/java/dev/acemagex/qualia/api/**"
@@ -5550,7 +5550,7 @@
       "summary": "Schema-validated JSON format for Qualia breeding rules: inheritance, mutations, parent/offspring subjects, and hooks.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/breeding.schema.json"
@@ -5647,7 +5647,7 @@
       "summary": "Qualia-driven mob effects, server particles, entity reconciliation lifecycle, commands/scripts, and worked JSON examples.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/effect.schema.json",
@@ -5730,7 +5730,7 @@
       "summary": "Schema-validated resource-pack format for Qualia look files and cached texture tint modes (multiply, colourise, hue_shift).",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/schemas/look.schema.json",
@@ -5860,7 +5860,7 @@
       "summary": "Plain JUnit test suite, build rule and mixin checks, JSON Schema and KubeJS typing checks, and bare-server verification for Qualia.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/qualia/src/test/java/**",
@@ -6162,7 +6162,7 @@
       "summary": "Client render-layer pipeline, debug/benchmark commands, four GeckoLib/JOML/VoxelShape invariants, v0.3.1 frame timings, and JUnit test coverage.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/tendon/src/main/java/dev/acemagex/tendon/**"
