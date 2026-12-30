@@ -546,6 +546,54 @@ function writeLock(scratch, slot, lock) {
     assert.match(look(52), yours, 'one that has taken nothing yet waits as well');
   });
 
+  await test('slots says of a whole turn who holds the computer and until when, and never that something may start in it', () => {
+    const now = Date.now();
+    const iso = (min) => new Date(now + min * 60000).toISOString();
+    const utc = (min) => iso(min).replace(/^.*T(\d\d:\d\d).*$/, '$1 UTC');
+    const node = (pid) => ({ pid, ppid: 1, name: 'node.exe', cmd: TOOL, cpu: pid, born: now - 1e7 });
+    const all = ['pack-1', 'pack-2', 'pack-3', ...s.BARE_SLOTS, ...s.BUILD_SLOTS];
+    const ticket = (scratch, kind, at, fields) => {
+      fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
+      fs.writeFileSync(path.join(scratch, 'slots', 'queue', `${kind}-${String(at).padStart(15, '0')}-40-abc.json`), JSON.stringify({ toolPid: 40, needGb: 1, slots: 3, ...fields }));
+    };
+    const last = (scratch) => s.status(scratch, { processes: () => [node(40), node(50)], log: quiet, pid: 1, ...roomy }).split('\n').slice(-2);
+    const turn = (fields) => {
+      const scratch = tmp();
+      for (const n of all) writeLock(scratch, n, { command: 'whole', whole: 'w', collecting: false, what: 'a flight (up to 20 min)', toolPid: 40, reserveGb: 0, started: iso(-5), ...fields });
+      return scratch;
+    };
+    const held = (when) => [`memory: 20.0 GB free of 31.0 GB; a new 6 GB pack run would wait: the whole computer is held by pid 40 ${when} (a flight (up to 20 min))`,
+      `a new build would wait: the whole computer is held ${when}. Start nothing beside it, not even a light test`];
+    assert.deepStrictEqual(last(turn({ ends: iso(15) })), held(`until ${utc(15)} at the latest`));
+    assert.deepStrictEqual(last(turn({ ends: iso(-3) })), held(`past its time, ${utc(-3)}`));
+    assert.deepStrictEqual(last(turn({})), held(`since ${utc(-5)}`), 'an older copy names no end');
+    // The control: with nobody there both may start. Then a turn that waits, full slots, and one that stands in line.
+    const free = tmp();
+    assert.ok(last(free).every((l) => /may start now$/.test(l)), last(free).join('\n'));
+    ticket(free, 'whole', now, { id: 'w', what: 'a flight' });
+    for (const l of last(free)) assert.match(l, /would wait: a whole-computer turn goes first \(pid 40, a flight\)$/);
+    const full = tmp();
+    for (const n of s.BUILD_SLOTS) writeLock(full, n, { command: 'build', build: true, toolPid: 50, reserveGb: 1 });
+    assert.match(last(full)[1], /^a new build would wait: every build slot is taken$/);
+    fs.rmSync(s.lockFile(full, 'build-2'));
+    ticket(full, 'build', now, {});
+    assert.match(last(full)[1], /^a new build would wait: 1 run\(s\) ahead in the queue for a build slot$/);
+  });
+
+  await test('a whole turn writes when it ends into its locks, and moves it', async () => {
+    const scratch = tmp();
+    const c = fakeClock();
+    const h = await s.acquireAll({ scratch, noWait: true }, { what: 'x', minutes: 20 }, { ...roomy, processes: () => [me], now: c.now, sleep: c.sleep, log: quiet, commandLine: TOOL, env: {}, manyRuns: true });
+    const ends = () => [...new Set(s.locksNow(scratch).map((l) => l.ends))];
+    assert.deepStrictEqual(ends(), [new Date(c.t + 20 * 60000).toISOString()]);
+    h.update({ ends: undefined });
+    assert.deepStrictEqual(ends(), [undefined]);
+    h.release();
+    assert.deepStrictEqual(s.locksNow(scratch), []);
+    h.update({ ends: 'x' });
+    assert.deepStrictEqual(s.locksNow(scratch), [], 'nothing comes back after the end');
+  });
+
   await test('a slot folder: libraries hard-linked (or copied) from the install, the EULA line carried, nothing redone', () => {
     const scratch = tmp();
     const lib = path.join(scratch, 'server', 'libraries', 'net', 'neoforged', 'neoforge', '21.1.265');

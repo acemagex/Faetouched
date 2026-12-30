@@ -529,6 +529,37 @@ cp.spawnSync = (cmd, args, o) => {
     for (const args of [['--minutes', '1'], ['--what', 'x'], ['--what', 'x', '--minutes', '999'], ['--what', 'x', '--minutes', '1', '--']]) assert.strictEqual(await start(scratch, args).done, 2, args.join(' '));
   });
 
+  // Whoever changes one of these breaks a script that nobody here sees. The text stands whole, so a word added at the end of
+  // a row counts as a change too.
+  await test('the words that scripts outside this repository read stay as they are', async () => {
+    const scratch = tmp(tempOutside);
+    const holder = start(scratch, ['--what', 'a flight', '--minutes', '5', '--', process.execPath, '-e', "console.log('TURN '+process.env.FAETOUCHED_WHOLE_TURN);setInterval(()=>{},1000)"]);
+    let next = null;
+    try {
+      await until('its command runs', () => /TURN /.test(holder.text));
+      assert.strictEqual(/TURN (.*)/.exec(holder.text)[1], locksIn(scratch)[0].whole, 'FAETOUCHED_WHOLE_TURN holds the turn that a command runs in');
+      next = start(scratch, ['--what', 'the next', '--minutes', '7']);
+      await until('the next one waits', () => queued(scratch, 'whole') === 1);
+      const slots = start(scratch, [], 'slots');
+      assert.strictEqual(await slots.done, 0, slots.text);
+      const lines = slots.text.split(/\r?\n/);
+      for (const n of ALL) assert.ok(lines.some((l) => new RegExp(`^  ${n} +whole by pid ${holder.pid} since \\d\\d:\\d\\d UTC \\(a flight \\(up to 5 min\\)\\)$`).test(l)), `${n}:\n${slots.text}`);
+      assert.ok(lines.some((l) => l.startsWith(`  waiting for the whole computer: pid ${next.pid} (the next (up to 7 min)), `)), slots.text);
+    } finally {
+      for (const c of [next, holder]) if (c) c.kill('SIGKILL');
+    }
+    const e = setUp([java(6001, 'java -Xmx1G @libraries/net/neoforged/neoforge/21.1.268/win_args.txt nogui'), { ...java(6002, 'java net.minecraft.client.main.Main --assetIndex 17'), name: 'java.exe' }]);
+    fs.writeFileSync(s.lockFile(e.scratch, 'bare'), '{');
+    const shown = () => s.status(e.scratch, e.deps).split('\n');
+    const calm = shown();
+    assert.ok(calm.includes('  pack-1  free'), calm.join('\n'));
+    assert.ok(calm.includes('  bare    being written'), calm.join('\n'));
+    assert.ok(calm.some((l) => l.startsWith('  other NeoForge server pid 6001, ')), calm.join('\n'));
+    assert.ok(calm.some((l) => l.startsWith('  a test client runs outside the slots: pid 6002 ')), calm.join('\n'));
+    e.list.push(java(5001, CLIENT));
+    assert.ok(shown()[0].startsWith('EVERYTHING STANDS STILL: '), shown().join('\n'));
+  });
+
   await test('whole: at its time limit and at its stop file it ends the command, with what that started, and lets go', async () => {
     for (const by of ['time', 'file']) {
       const scratch = tmp(tempOutside);

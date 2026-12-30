@@ -21,6 +21,7 @@ class TestFilesTest {
         final List<String> faults = new ArrayList<>();
         int trees = 0;
         int groups = 0;
+        int guardians = 0;
         try (DirectoryStream<Path> files = Files.newDirectoryStream(dir, "*.json")) {
             for (final Path f : files) {
                 final String name = f.getFileName().toString();
@@ -32,10 +33,13 @@ class TestFilesTest {
                     groups++;
                     final Group.Result r = Load.group(f);
                     r.errors().forEach(e -> faults.add(name + ": " + e));
+                } else if (name.endsWith(".guardian.json")) {
+                    guardians++;
+                    Load.guardian(f).errors().forEach(e -> faults.add(name + ": " + e));
                 }
             }
         }
         assertEquals(List.of(), faults);
-        assertTrue(trees > 5 && groups > 0, trees + " trees and " + groups + " groups");
+        assertTrue(trees > 5 && groups > 0 && guardians > 0, trees + " trees, " + groups + " groups and " + guardians + " guardians");
     }
 }

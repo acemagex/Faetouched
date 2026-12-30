@@ -38,5 +38,5 @@ On 2026-12-23 a test used the whole processor beside Path of Exile 2, because th
 
 - **What counts:** a program that holds 1 GB or more and lies in a game library's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Grinding Gear Games). Left out: SteamVR, Wallpaper Engine, launchers, Unreal Engine, and Hardspace: Shipbreaker, which the ShipCoop test runs start; so it does not count when the author plays it either. Work that must keep clear of it looks for `Shipbreaker.exe` itself, once it holds its slot: a script that looked before it queued waited 11 minutes, and its server ran beside the game (2026-12-25).
 - **Corrections:** `"games": ["name.exe"]` and `"notGames": ["name.exe"]` in `~/faetouched-headless/settings.json`. A game that hides its folder from other programs, as some with cheat protection may, needs its name there.
-- **A client is told by the word** "client" in what the run says about itself, so name one in `--what`. A full screen alone does not count: a film or a browser fills it too.
+- **A job says that it starts a client:** `series --client`, or `client: true` for `acquireSlot`. Its label counts for nothing. A full screen alone does not count: a film or a browser fills it too.
 - **Memory is still shared:** `gentle` lowers the claim on the processor, not on memory. The memory rule keeps 2 GB free beside a build and 4 GB beside a server.
