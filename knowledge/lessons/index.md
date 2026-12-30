@@ -27,11 +27,13 @@ Remove a lesson only with the author's approval; retiring a lesson that is now e
 
 ## Always-Loaded Core Lessons
 
+**Together at most 28 KB** (28,672 bytes; the author's call, 2026-12-30). When they near it, move the lessons that only concern some tasks to a page that loads when needed, word for word, and leave a signpost. None is deleted for room.
+
 | File | Scope |
 |---|---|
-| [Shells, Jars & Git](shells-and-git.md) | PowerShell 5.1, Git Bash/MSYS, `tools/jar.js`, worktree & private-index git safety |
+| [Shells & Git](shells-and-git.md) | PowerShell 5.1, Git Bash/MSYS, worktree & private-index git safety |
 | [Agent Tools & Workflows](agent-tools.md) | Web fetching, Grep/Glob traps, browser preview, subagent forecasting, approval rules |
-| [Modpack & Registry Traps](pack.md) | `modlist.csv` quoting, CRLF dumps, visualizer data paths, biome tags, EMI cache reloads |
+| [Modpack & Registry Traps](pack.md) | `modlist.csv` quoting, CRLF dumps, visualizer data paths, disabled jars, spark uploads |
 
 ## Path-Scoped Domain Lessons (Loaded via `covers:`)
 
@@ -43,6 +45,8 @@ They load when the Read tool opens a matching file, never through Grep, Glob or 
 | [Gas Prototype Stubs](gases-prototype.md) | `prototypes/gases/**` |
 | [Worldgen & Biomes](worldgen.md) | Lithostitched injectors, biome configs, `knowledge/world/worldgen/**` |
 | [Node Tools & Scripts](node-tools.md) | `tools/**/*.js`, `tools/**/*.mjs`, `prototypes/**/*.js` |
+| [Mod Jars & Sources](mod-jars.md) | `tools/jar.js`, `reference/sources.json`, `knowledge/technical/mods/**`, the guide to reading jars |
+| [Merging](merging.md) | `tools/merge-train.js`, the guide to git and pull requests |
 | [PowerShell 5.1 & Git Hooks](powershell.md) | `**/*.ps1`, `.githooks/**` |
 | [Knowledge Base & Verification](knowledge.md) | `knowledge/**`, doc checkers |
 | [Pack Visualizer](visualizer.md) | `visualizer/**` |

@@ -35,7 +35,7 @@
 
 ## Decisions Router
 
-- `knowledge/decisions/index.md` (router, 4 KB): Active immutable records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
+- `knowledge/decisions/index.md` (router, 4 KB): Active records of structural choices across setup, tooling, worldgen, structures, creatures, factories, knowledge, and agent parity.
 
 ## Faetouched Fixes Router
 
