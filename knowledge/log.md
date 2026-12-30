@@ -2,6 +2,37 @@
 
 New entries go at the top. Full October–December 2026 history is preserved in [archive/log-2026-q4.md](archive/log-2026-q4.md).
 
+## 2026-12-30
+
+- **Next to be built (the author's calls):** the staff workshop [as designed](gameplay/diegetic-ui/staff-station.md); Dwindle's step 3 with flight, wall and double jump, climbing and smaller dust, then tiny blocks straight after; [guardians](world/creatures/guardians.md) with the page's defaults, their edge shown by "a sparse field of ephemeral particles", never a film or barrier, near the edge only.
+- **Tiny players (the author's calls):** spells always shrink with their caster; door, lamp, ladder, chest and lever are the first tiny blocks that work; the bag stays the same; big hands can't break into tiny places found in the world ([study](../reference/research/2026-12-27-truly-tiny/README.md)).
+- **What the knowledge refactor lost comes back (the author's call):** what is still true is restored in the new short form, changed meanings are checked against the code and later decisions, and only real questions go to the author.
+- **Test clients may run on a hidden desktop** once a trial has shown no window and a free mouse (the author's call).
+- **17 leftover test branches are deleted on GitHub** (the author's call): planted faults and trials that never were for `main`.
+
+## 2026-12-29
+
+- **Tiny is 1/32 (the author's call),** and `/dwindle size` sets it. A tiny player's hit on anybody full size is a snowball, spells do nothing to them, and summons leave as their caller shrinks. Dwindle 0.2.0 is in the game (pull requests 476 to 478, 483).
+- **Four creature mods are off (the author's call):** Zombie Awareness, Creeper Overhaul, Longwings, Keeper Wisps. The pack makes its own creatures and behaviour, and nearly everything vanilla goes (pull request 480).
+- **Water and lava at the edge of new land no longer make the server wait:** Faetouched Fixes 1.33.0, in the game ([page](../fixes/docs/liquid-reactions.md)).
+- **Prism's data and this repository lie on another drive** ([how](maintainer/moving-prism.md)).
+
+## 2026-12-28
+
+- **Truly tiny it is (the author's call):** players really shrink, anywhere in the normal world, by something they carry, and grow back by themselves, always and free. Ordinary monsters never notice them. The dimension behind small doors is shelved. The mod's name is Dwindle.
+- **The hounds use the new way-finding,** and bite without a run-up where they have no room (the author's calls; Instinct 0.28.0).
+
+## 2026-12-27
+
+- **The Leshy finds its way by Instinct's own way-finding (the author's call).** It knows an area's edge and floor, jumps, deep water and ledges ([way-finding](../suite/instinct/docs/way-finding.md)), and `/instinct show` opens a [debug view](../suite/instinct/docs/debug-view.md).
+
+## 2026-12-26
+
+- **Distant Horizons is off (the author's call):** no setting flew over new land as smoothly as without it.
+- **A guardian never leaves its territory, not even to pursue (the author's call),** since players could build and break outside. Ground level is read from the real blocks.
+- **Creatures walk the best way found so far** while they search on, and may walk on fences and walls (the author's calls).
+- **In the game:** the Leshy's hounds, tools and armour from pieces, hitboxes that follow leaning trees, and Gobo, the editor for spell effects.
+
 ## 2026-12-25
 
 - **New Twilight Forest land no longer freezes a world:** Better Caves dug below that dimension's floor, since twelve Twilight biomes count as overworld ones in the pack. Faetouched Fixes 1.29.0 stops it at every dimension's floor ([worldgen fixes](../fixes/docs/worldgen-and-c2me.md)). Not from the pack update; found by a Distant Horizons test.
