@@ -14,7 +14,7 @@
 //   node tools/open-items.js mark
 //       Records the newest message date the last `match` read, so the next one starts there.
 //   Options: --root DIR (the checkout; default the one holding this script), --mods DIR (claude-mods,
-//   default D:/Modding/claude-mods), --digests DIR (default reference/sessions/digests of the main checkout).
+//   default D:/Programming/claude-mods), --digests DIR (default reference/sessions/digests of the main checkout).
 //
 // Items: open backlog items (from GitHub Issues when `.claude/knowledge.json` configures `githubBacklog.repo`,
 // plus legacy `knowledge/backlog.md` lines when present), open reserve lines, every now.md list line, bullets
@@ -28,7 +28,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 
-const DEFAULT_MODS = 'D:/Modding/claude-mods'
+const DEFAULT_MODS = 'D:/Programming/claude-mods'
 const MARK = /\b(untested|not yet (seen|tested|checked|run|confirmed|verified)|not (seen|tested|checked|run) (in game|live)|unconfirmed|unverified|waits? (on|for) the author|open question|to check in game|still to (run|check|test)|not confirmed|needs? (a|an) (test|check)|awaiting)\b/i
 const SKIP = /(?:^|\/)knowledge\/(?:archive\/|lessons\/|(?:log|lessons-archive|reserve-archive|ideas|lessons)\.md$)/
 const RARE_SHARE = 0.02
