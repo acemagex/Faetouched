@@ -197,7 +197,7 @@ if (Platform.isLoaded('mbd2')) {
 // How a machine stands, in one line: what is wrong first. Its name goes along as a part of its own, which the player's game puts
 // into words: a server has no language to do it in.
 function textileSays(machine) {
-  function says(what) { return Text.of('The ').append(machine.getBlockState().getBlock().getName()).append(Text.of(what)) }
+  function says(what) { return Text.joinSep(Text.empty(), [Text.of('The '), machine.getBlockState().getBlock().getName(), Text.of(what)]) }
   if (!machine.isFormed()) {
     var missing = typeof factoryMissing === 'function' ? factoryMissing(machine) : null
     return says(' is not whole. ' + (missing || '')).yellow()
