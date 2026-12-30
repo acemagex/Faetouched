@@ -71,6 +71,8 @@ public final class Minds {
     final Supplier<AttachmentType<Look>> looks;
     /** For those who look on. */
     public final Shows shows = new Shows(this);
+    /** For those who turn numbers. */
+    public final Tuner tuner = new Tuner(this);
     /** What guardians keep players from. */
     public final Lock lock = new Lock(this);
 
@@ -387,6 +389,7 @@ public final class Minds {
 
     private void loaded() {
         again = ServerLifecycleHooks.getCurrentServer() != null;
+        tuner.loaded();
         told.clear();
     }
 

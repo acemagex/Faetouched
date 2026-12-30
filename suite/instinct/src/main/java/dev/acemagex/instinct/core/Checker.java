@@ -584,6 +584,7 @@ public final class Checker {
                 c.stays = Boolean.TRUE.equals(s.get("stays"));
                 c.commits = Boolean.TRUE.equals(s.get("commits"));
                 c.most = (int) fixed(n + ".most", s.get("most"), "ticks");
+                if (c.most < 1 && (s.get("most") instanceof Double || tree.numbers.containsKey(String.valueOf(s.get("most"))))) err(n + ".most", "must be at least 1 tick");
                 c.rest = (int) fixed(n + ".rest", s.get("rest"), "ticks");
                 if (s.get("ignores") instanceof List<?> ig) ig.forEach(x -> c.ignores.add(String.valueOf(x)));
                 c.holds = obj(s.get("while"));

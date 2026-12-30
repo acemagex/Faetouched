@@ -1,0 +1,102 @@
+# A look at Instinct's tuning: the panel at the side, the full screen, a value dragged, one typed, one refused, one saved; and what the open panel takes.
+#   node run.js <label> scenes/instinct-tune.txt --add <instinct jar> --minutes 10 --quiet 0
+# The places of the mouse hold for an interface of 640 by 360 (1920 by 1080 at scale 3).
+# Save writes into the copy of the pack: compare its kubejs/data/faetouched/instinct with the checkout's afterwards.
+# Keys: 295 F6, 293 F4, 257 Enter, 256 Escape, 262 right. Phases off and panel in frames.bin.
+flat tune_look
+waitworld
+window active
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 5000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd tp @s 0.5 -60 0.5 0 5
+shaders on
+settle 60
+sleep 10
+client summon faetouched:leshy 0.5 -60 12.5
+sleep 4
+# --- at the side, beside the debug view
+look 0 2
+wait 5
+key 296
+sleep 2
+key 295
+sleep 2
+shot 01-panel-beside-choices
+client instinct show senses
+sleep 1
+# --- the mouse for it: the first slider dragged, the game going on
+key 293
+wait 5
+mouse 440 204
+wait 3
+shot 02-panel-mouse
+mouse 440 201 press
+wait 4
+mouse 500 201
+wait 4
+mouse 540 201
+wait 6
+shot 03-dragging
+mouse 540 201 release
+wait 6
+# --- the next one typed, then one that is refused
+mouse 625 207 press
+mouse 625 207 release
+wait 2
+type 7
+key 257
+wait 8
+shot 04-typed
+mouse 625 207 press
+mouse 625 207 release
+wait 2
+type -3
+key 257
+wait 8
+shot 05-refused
+key 293
+sleep 1
+shot 06-back-in-the-game
+# --- over all of the screen
+key 295
+sleep 2
+shot 07-full
+mouse 60 60
+wait 4
+mouse 60 60 press
+mouse 60 60 release
+wait 6
+shot 08-full-topic
+mouse 178 8 press
+mouse 178 8 release
+wait 2
+type pace
+wait 6
+shot 09-full-search
+key 257
+# --- saved
+mouse 461 8 press
+mouse 461 8 release
+sleep 1
+shot 10-saved
+key 256
+sleep 1
+shot 11-off
+# --- what the open panel takes of a frame, in turns
+client instinct show off
+sleep 5
+measure off1 15
+key 295
+sleep 2
+measure panel1 15
+measure panel2 15
+key 295
+sleep 1
+key 295
+sleep 2
+measure off2 15
+quit

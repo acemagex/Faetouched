@@ -1,0 +1,129 @@
+package dev.acemagex.instinct.world;
+
+import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.core.tune.Changes;
+import dev.acemagex.instinct.core.tune.Dial;
+import dev.acemagex.instinct.tool.Stories;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.storage.LevelResource;
+
+/** The rows of the tuning (test switch only): who may, that a living creature goes on by the new number, and that a file gets that number and nothing else. */
+final class TuneRows {
+    private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/husk.tree.json");
+    private static final List<String> SEES = List.of("numbers", "sees", "value");
+    private static final List<String> MOST = List.of("states", "hunt.stuck", "most");
+
+    private final Rows rows;
+    private final Minds minds;
+
+    TuneRows(final Rows rows, final Minds minds) {
+        this.rows = rows;
+        this.minds = minds;
+    }
+
+    void into(final Map<String, Consumer<Rows.Script>> all) {
+        all.put("tune", this::tune);
+        all.put("tune-save", this::save);
+    }
+
+    private void turn(final ServerPlayer who, final List<String> place, final double to) {
+        minds.tuner.act(who, new TuneNet.Act(TuneNet.Act.TURN, FILE.toString(), place, to));
+    }
+
+    /** One stands farther off than it sees. Only an operator can have it see farther, and then it runs, with its mind as it was. */
+    private void tune(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final Mob[] husk = new Mob[1];
+        final Path[] log = new Path[1];
+        final int[] t = new int[1];
+        s.run(() -> {
+            Rows.check(minds.trees.changes().all().isEmpty(), () -> "something is turned already");
+            husk[0] = plot.put(EntityType.HUSK, 3);
+            plot.join("tunes", 25.5);
+        }).after(20, () -> {
+            Rows.check(rows.state(husk[0]).equals("rest"), () -> "it hunts one it can't sense");
+            try {
+                log[0] = rows.life(husk[0]).log();
+            } catch (final IOException ex) {
+                throw new UncheckedIOException(ex);
+            }
+            t[0] = rows.life(husk[0]).mind().t();
+            final ServerPlayer p = plot.players.get(0).player;
+            ShowRows.may(p, false);
+            turn(p, SEES, 23.5);
+            Rows.check(minds.trees.changes().all().isEmpty(), () -> "one who may not has turned a number");
+            ShowRows.may(p, true);
+            turn(p, SEES, -5);
+            turn(p, MOST, 0);
+            Rows.check(minds.trees.changes().all().isEmpty(), () -> "a value was taken that no file may hold: " + minds.trees.changes().all());
+        }).after(20, () -> {
+            Rows.check(rows.state(husk[0]).equals("rest"), () -> "it hunts, and nothing was turned");
+            turn(plot.players.get(0).player, SEES, 23.5);
+            Rows.check(minds.trees.changes().all().size() == 1, () -> "the number was not taken");
+        }).when("it to sense them by the new number", 200, () -> rows.state(husk[0]).startsWith("hunt"), () -> {
+            Rows.check(rows.life(husk[0]).mind().t() > t[0] + 20, () -> "its mind began anew: its clock is at " + rows.life(husk[0]).mind().t());
+            minds.tuner.act(plot.players.get(0).player, new TuneNet.Act(TuneNet.Act.ALL_BACK, "", List.of(), 0));
+            Rows.check(minds.trees.changes().all().isEmpty(), () -> "it is not all back");
+        }).after(10, () -> {
+            Rows.check(rows.life(husk[0]).unlog("the row is over"), () -> "its log had ended by itself");
+            final Stories.Again a = Stories.again(log[0].resolve("log.txt"), Integer.MAX_VALUE, List.of());
+            Rows.check(a.told().size() >= 2, () -> "the log holds only " + a.told());
+            Rows.check(a.same(), () -> "the log says " + a.told() + ", and plays again as " + a.got());
+        });
+    }
+
+    /** Saved into a data pack of the world: the number, and no other letter; and not into a file that somebody changed meanwhile. */
+    private void save(final Rows.Script s) {
+        final Rows.Plot plot = s.plot;
+        final Map<ResourceLocation, String> were = new LinkedHashMap<>();
+        final Path[] at = new Path[1];
+        s.run(() -> {
+            were.putAll(minds.trees.files);
+            plot.join("saves", 25);
+        }).after(5, () -> {
+            final ServerPlayer p = plot.players.get(0).player;
+            ShowRows.may(p, true);
+            at[0] = plot.level.getServer().getWorldPath(LevelResource.DATAPACK_DIR).resolve("instinct_tune_row/data/" + FILE.getNamespace()).resolve(FILE.getPath());
+            final Runnable all = () -> minds.tuner.act(p, new TuneNet.Act(TuneNet.Act.SAVE, "", List.of(), 0));
+            try {
+                Files.createDirectories(at[0].getParent());
+                final String text = were.get(FILE).replace("\n", "\r\n"); // as an editor on Windows leaves it
+                Files.writeString(at[0], text + " ");
+                turn(p, SEES, 23.5);
+                all.run();
+                Rows.check(Files.readString(at[0]).equals(text + " "), () -> "it wrote over a file that is not the one it read");
+                Rows.check(minds.trees.changes().all().size() == 1, () -> "it is taken for saved, and is not");
+                Files.writeString(at[0], text);
+                all.run();
+                final String now = Files.readString(at[0]);
+                Rows.check(now.equals(Json.put(text, SEES, 23.5)) && !now.equals(text), () -> "the file is not as it was but for the number");
+                Rows.check(now.length() == text.length() + 2, () -> "more than the number is another");
+                Rows.check(minds.trees.changes().all().isEmpty(), () -> "it is saved, and still counts as turned");
+            } catch (final IOException ex) {
+                throw new UncheckedIOException(ex);
+            }
+            final Dial sees = minds.tuner.desk(minds.trees.of(EntityType.HUSK)).dials().stream().filter(d -> d.place().equals(SEES)).findFirst().orElseThrow();
+            Rows.check(sees.value() == 23.5, () -> "saved, its own value is " + sees.value());
+        });
+        s.when("", 1, () -> true, () -> {
+            minds.trees.tune(Changes.NONE);
+            minds.trees.take(were);
+            try {
+                if (at[0] != null) Files.deleteIfExists(at[0]);
+            } catch (final IOException ex) {
+                throw new UncheckedIOException(ex);
+            }
+        });
+    }
+}

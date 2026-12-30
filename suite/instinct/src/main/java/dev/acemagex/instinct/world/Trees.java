@@ -11,11 +11,14 @@ import dev.acemagex.instinct.core.Tree;
 import dev.acemagex.instinct.core.Vocabulary;
 import dev.acemagex.instinct.core.group.Group;
 import dev.acemagex.instinct.core.json.Json;
+import dev.acemagex.instinct.core.tune.Changes;
+import dev.acemagex.instinct.core.tune.Dial;
 import dev.acemagex.instinct.way.Judge;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -91,6 +94,9 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
     HolderLookup.Provider registries;
     /** Every file of the last load, as read. */
     Map<ResourceLocation, String> files = Map.of();
+    /** Those that the trees in place were read from, and the numbers of them that somebody turned since ({@link Tuner}). */
+    private Map<ResourceLocation, String> base = Map.of();
+    private Changes changes = Changes.NONE;
 
     /** @param after run once a load has put its trees in place */
     public Trees(final Runnable after) {
@@ -105,6 +111,8 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         haunts = Map.of();
         groups = Map.of();
         files = Map.of();
+        base = Map.of();
+        changes = Changes.NONE;
     }
 
     /** The tree that drives creatures of this type, or null. */
@@ -185,8 +193,125 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         groups(files, told);
         haunts(files, told);
         LOG.info("Instinct: {} tree(s), {} group(s) and {} guardian file(s) loaded, {} refused", grown.size(), groupFiles.size(), haunts.size(), told.size());
+        again(files);
         after.run();
         return told;
+    }
+
+    // ---- numbers turned while the game runs ----
+
+    Changes changes() {
+        return changes;
+    }
+
+    /** A file as it was read, or null. */
+    @Nullable
+    String base(final ResourceLocation file) {
+        return base.get(file);
+    }
+
+    /** A file on the disk says now what was only turned: it is what was read, and no change any more. Nothing else becomes another by it. */
+    void saved(final ResourceLocation file, final String text, final Collection<Dial.Key> keys) {
+        final Map<ResourceLocation, String> next = new TreeMap<>(base);
+        next.put(file, text);
+        base = next;
+        changes = changes.without(keys);
+    }
+
+    /** Other files, and what was turned holds over them too, where it still can. */
+    private void again(final Map<ResourceLocation, String> files) {
+        final Changes before = changes;
+        base = files;
+        changes = Changes.NONE;
+        for (final Map.Entry<Dial.Key, Changes.Change> e : before.all().entrySet()) {
+            final Dial.Key k = e.getKey();
+            final String text = files.get(ResourceLocation.parse(k.file()));
+            final Double says = text == null ? null : Json.number(text, k.place());
+            final List<String> faults = says == null ? List.of("there is no such number any more") : tune(changes.with(k, says, e.getValue().to(), e.getValue().by()));
+            if (!faults.isEmpty()) LOG.warn("Instinct: {} is no longer turned to {}: {}", k, Json.number(e.getValue().to()), String.join("; ", faults));
+        }
+    }
+
+    /**
+     * Puts trees, groups and guardian files with these numbers in place of those that run: all of them, or none, with what is
+     * wrong in words. What they do not touch stays the same object.
+     */
+    List<String> tune(final Changes next) {
+        final Map<ResourceLocation, String> now = new TreeMap<>(base);
+        final Set<ResourceLocation> others = new HashSet<>();
+        for (final Changes c : List.of(changes, next)) for (final Dial.Key k : c.all().keySet()) others.add(ResourceLocation.parse(k.file()));
+        for (final ResourceLocation f : List.copyOf(others)) {
+            final String text = base.get(f);
+            if (text == null) return List.of(f + " is no file of the loaded data");
+            now.put(f, next.over(f.toString(), text));
+            if (now.get(f).equals(changes.over(f.toString(), text))) others.remove(f);
+        }
+        final List<String> faults = new ArrayList<>();
+        final Map<ResourceLocation, Grown> grown = new LinkedHashMap<>(byFile);
+        grown.replaceAll((f, g) -> touches(f, g.beside(), others) ? tuned(g, now, faults) : g);
+        final Map<ResourceLocation, Grown> creatures = new LinkedHashMap<>();
+        for (final Grown g : grown.values()) creatures.put(g.creature(), g);
+        final Map<ResourceLocation, Grouped> grouped = new LinkedHashMap<>(groupFiles);
+        grouped.replaceAll((f, g) -> {
+            if (!touches(f, g.beside(), others)) return g;
+            final Map<String, String> beside = beside(f, g.beside(), now);
+            final Group.Result r = Group.check(now.get(f), beside::get);
+            faults.addAll(r.errors());
+            return new Grouped(f, r.group(), now.get(f), beside);
+        });
+        final Map<ResourceLocation, Haunted> haunted = new LinkedHashMap<>(haunts);
+        haunted.replaceAll((f, h) -> {
+            final ResourceLocation of = ResourceLocation.parse(h.haunt().creature);
+            if (!others.contains(f) && creatures.get(of) == byCreature.get(of)) return h;
+            final Haunt.Result r = Haunt.check(now.get(f));
+            faults.addAll(r.errors());
+            if (r.haunt() != null) faults.addAll(cannot(r.haunt(), creatures));
+            return others.contains(f) ? new Haunted(f, r.haunt()) : h;
+        });
+        if (!faults.isEmpty()) return faults;
+        byFile = grown;
+        byCreature = Map.copyOf(creatures);
+        groupFiles = grouped;
+        final Map<String, Grouped> kinds = new LinkedHashMap<>();
+        for (final Grouped g : grouped.values()) for (final String k : g.group().kinds()) kinds.put(k, g);
+        groups = Map.copyOf(kinds);
+        haunts = haunted;
+        changes = next;
+        return List.of();
+    }
+
+    /** The tree as its files say it, without what was turned. */
+    Grown plain(final Grown g) {
+        return touches(g.file(), g.beside(), changes.all().keySet().stream().map(k -> ResourceLocation.parse(k.file())).collect(Collectors.toSet())) ? tuned(g, base, new ArrayList<>()) : g;
+    }
+
+    private static String folder(final ResourceLocation file) {
+        return file.getPath().substring(0, file.getPath().lastIndexOf('/') + 1);
+    }
+
+    /** The file that one names beside itself. */
+    static ResourceLocation beside(final ResourceLocation file, final String name) {
+        return file.withPath(folder(file) + name);
+    }
+
+    private static Map<String, String> beside(final ResourceLocation file, final Map<String, String> of, final Map<ResourceLocation, String> now) {
+        final Map<String, String> out = new TreeMap<>(of);
+        out.replaceAll((name, text) -> now.getOrDefault(beside(file, name), text));
+        return out;
+    }
+
+    private static boolean touches(final ResourceLocation file, final Map<String, String> beside, final Set<ResourceLocation> others) {
+        return others.contains(file) || beside.keySet().stream().anyMatch(n -> others.contains(beside(file, n)));
+    }
+
+    /** One of the same files but for their numbers: what it names is known already, and its body stays the same object where its file does. */
+    private static Grown tuned(final Grown g, final Map<ResourceLocation, String> now, final List<String> faults) {
+        final Map<String, String> beside = beside(g.file(), g.beside(), now);
+        final Checker.Result r = Checker.check(g.name(), now.get(g.file()), g.tree().vocabulary, beside::get);
+        faults.addAll(r.errors());
+        if (!r.errors().isEmpty()) return g;
+        if (beside.equals(g.beside())) r.tree().body = g.tree().body;
+        return new Grown(g.file(), g.creature(), r.tree(), now.get(g.file()), beside);
     }
 
     /** The groups of these files, as with trees: one with a fault is refused whole, and what it said before goes on. */
@@ -248,14 +373,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
             if (!e.getKey().getPath().endsWith(GUARDIAN)) continue;
             final Haunt.Result r = Haunt.check(e.getValue());
             final List<String> faults = new ArrayList<>(r.errors());
-            if (r.haunt() != null) {
-                final Grown of = byCreature.get(ResourceLocation.parse(r.haunt().creature));
-                final Map<String, Double> area = of == null ? null : of.tree().area;
-                if (area == null) faults.add("creature: " + r.haunt().creature + (of == null ? " has no tree" : " has no area to guard: its tree names none"));
-                else if (area.containsKey("free")) faults.add("creature: " + r.haunt().creature + " lives beneath the surface, and no place is chosen there yet");
-                else if (area.get("radius") > Judge.WIDEST) faults.add("creature: " + r.haunt().creature + " has an area of " + Json.number(area.get("radius")) + " blocks to every side, and land for more than " + Json.number(Judge.WIDEST) + " can't be judged");
-                else if (!r.haunt().fits(area.get("radius"))) faults.add("square: is too small for areas of " + Json.number(area.get("radius")) + " blocks to every side");
-            }
+            if (r.haunt() != null) faults.addAll(cannot(r.haunt(), byCreature));
             if (faults.isEmpty()) {
                 read.put(e.getKey(), new Haunted(e.getKey(), r.haunt()));
                 continue;
@@ -265,6 +383,16 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
             told.add(text);
         }
         haunts = read;
+    }
+
+    /** What keeps a creature from guarding land by itself, as its tree is. */
+    private static List<String> cannot(final Haunt by, final Map<ResourceLocation, Grown> trees) {
+        final Grown of = trees.get(ResourceLocation.parse(by.creature));
+        final Map<String, Double> area = of == null ? null : of.tree().area;
+        if (area == null) return List.of("creature: " + by.creature + (of == null ? " has no tree" : " has no area to guard: its tree names none"));
+        if (area.containsKey("free")) return List.of("creature: " + by.creature + " lives beneath the surface, and no place is chosen there yet");
+        if (area.get("radius") > Judge.WIDEST) return List.of("creature: " + by.creature + " has an area of " + Json.number(area.get("radius")) + " blocks to every side, and land for more than " + Json.number(Judge.WIDEST) + " can't be judged");
+        return by.fits(area.get("radius")) ? List.of() : List.of("square: is too small for areas of " + Json.number(area.get("radius")) + " blocks to every side");
     }
 
     /** The kind of creature that a `summon` calls in, or null where the game has none of that name. */

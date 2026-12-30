@@ -103,6 +103,12 @@ final class Packs {
         off = false;
     }
 
+    /** The same groups with other numbers: each goes on as it is. */
+    void tune(final Map<String, Trees.Grouped> next) {
+        groups = next;
+        for (final Band b : bands) b.tune(next.get(b.of.group().leads()));
+    }
+
     /** Whether anyone hunts together. Once they may again, whoever has a mind has to be added again. */
     void let(final boolean on) {
         stopped = !on;
@@ -440,7 +446,7 @@ final class Packs {
     // ---- one group ----
 
     private final class Band {
-        final Trees.Grouped of;
+        Trees.Grouped of;
         final Pack pack;
         final Map<UUID, Member> in = new LinkedHashMap<>();
         @Nullable UUID hunted;
@@ -455,6 +461,11 @@ final class Packs {
         Band(final Trees.Grouped of) {
             this.of = of;
             pack = new Pack(of.group(), new Turns(random::nextDouble), random::nextDouble, now);
+        }
+
+        void tune(final Trees.Grouped next) {
+            of = next;
+            pack.tune(next.group());
         }
 
         void join(final Member m) {

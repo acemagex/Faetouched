@@ -696,6 +696,16 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Notes.java"
     },
     {
+      "name": "tune",
+      "says": "an operator, and nobody else, gives a living creature another number: it goes on by it with its mind as it was, a value the checker refuses is not taken, and its log still plays again",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tuner.java"
+    },
+    {
+      "name": "tune-save",
+      "says": "a saved number is written into the file it was read from, with no other letter changed, and never over a file that is another by now",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tuner.java"
+    },
+    {
       "name": "guard-hands",
       "says": "in the land of a guardian no player breaks, places, uses a machine or a tool, or pours, and none of it costs them anything",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
