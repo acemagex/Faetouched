@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 /**
- * A target's identity, fixed when it is first found (api-sketch-0.9.md, section 3): its kind, its dimension, and the
+ * A target's identity, fixed when it is first found (suite/heddle/docs/targets.md): its kind, its dimension, and the
  * id that tells it from others of its kind. Stored as {@code { "kind", "dimension"?, "id" }}. An entity's identity has
  * no dimension (a UUID is unique across dimensions, and an entity target that changes dimension keeps one identity); a
  * block's or a zone's always has one.

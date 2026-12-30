@@ -15,7 +15,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** 0.7.0 (docs/api-sketch-0.7.md, 3.1 and 3.2): {@code stint:carve}'s settings read and refused at load, its state's saved form. */
+/** 0.7.0 (docs/data-formats-carving-and-patterns.md): {@code stint:carve}'s settings read and refused at load, its state's saved form. */
 class CarveDataTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");

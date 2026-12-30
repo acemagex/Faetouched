@@ -63,8 +63,8 @@ import net.neoforged.neoforge.common.util.TriState;
 import org.slf4j.Logger;
 
 /**
- * The look on a client (api-sketch-0.6.md sections 1 and 3 to 9): the look files as the resource reload read them, bound
- * late to the client's definitions into one immutable {@link LookIndex} published whole; the glow snapshot; the hooks'
+ * The look on a client (suite/qualia/docs/look-tints.md and suite/qualia/docs/look-overlays-and-items.md): the look files as the resource reload read
+ * them, bound late to the client's definitions into one immutable {@link LookIndex} published whole; the glow snapshot; the hooks'
  * decisions, each failing to vanilla's drawing; the status {@code /qualia look} reads. Every lookup a hook makes reads an
  * immutable snapshot through a volatile field, so it is safe from any thread (the glow's hook runs on EntityCulling's
  * thread too). The mark stack and the frame counter are touched only on the render thread. Internal.
@@ -90,7 +90,7 @@ public final class ClientLook {
     private static volatile Map<Integer, Integer> glowSnapshot = Map.of();
     private static volatile int tagsGeneration;
     private static volatile Route route;
-    /** How the crosshair entity's texture was chosen in the last frame, for {@code /qualia look at} (section 18 c). */
+    /** How the crosshair entity's texture was chosen in the last frame, for {@code /qualia look at}. */
     private static volatile Route textureRoute;
     /**
      * The last frame the swap ran for the crosshair entity, whatever it decided: with {@code recolour = false},
@@ -107,7 +107,7 @@ public final class ClientLook {
     private static Object glowLevel;
     private static Object propertyDefinitions;
     private static final Set<ResourceLocation> PROPERTIES = new HashSet<>();
-    /** The recolour swap's marks (api-sketch-0.7.md section 2): pushed by the swap, taken by the tint's wrap in the same render call. */
+    /** The recolour swap's marks (suite/qualia/docs/look-tints.md): pushed by the swap, taken by the tint's wrap in the same render call. */
     private static final TintMarks<Entity> RECOLOURED = new TintMarks<>();
     private static long frame;
     private static final RandomSource RANDOM = RandomSource.create();
@@ -155,7 +155,7 @@ public final class ClientLook {
     /** The resource reload read the look files for their form: the next client tick binds them again. */
     static void setResources(final Map<ResourceLocation, JsonElement> json, final Map<ResourceLocation, String> refused) {
         resources = new Resources(Map.copyOf(json), Map.copyOf(refused));
-        // the game's own reload re-registers a dynamic texture without re-reading its pixels: drop every copy (section 18 e)
+        // the game's own reload re-registers a dynamic texture without re-reading its pixels: drop every copy
         RecolourTextures.releaseAll();
         drewRecolour = false;
         drewTint = false;
@@ -230,7 +230,7 @@ public final class ClientLook {
         boundTags = tags;
         final Map<ResourceLocation, String> refused = new TreeMap<>(r.refused());
         final List<LookFile> files = new ArrayList<>();
-        // Before any definitions arrive no look file applies (section 3).
+        // Before any definitions arrive no look file applies.
         if (defs.size() > 0) {
             final RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, level.registryAccess());
             final LookReader.Bind bind = new LookReader.Bind(defs.lookup(), BuiltInRegistries.ENTITY_TYPE::containsKey, j -> EffectLoader.particle(ops, j),
@@ -344,7 +344,7 @@ public final class ClientLook {
         spawnedParticles = true;
     }
 
-    // ---- the texture route's swap (LivingEntityRendererMixin; 0.6 sketch section 18, api-sketch-0.7.md section 2)
+    // ---- the texture route's swap (LivingEntityRendererMixin; suite/qualia/docs/look-tints.md)
 
     /** Whether the texture route may recolour now (every mode): look on, the tint on, the recolour switch on, not off after a throw. */
     static boolean recolourAllowed() {
@@ -363,7 +363,7 @@ public final class ClientLook {
         }
     }
 
-    /** A throw on the way: the texture route off for the session, the colour route standing in (api-sketch-0.7.md section 6). */
+    /** A throw on the way: the texture route off for the session, the colour route standing in (suite/qualia/docs/look-overlays-and-items.md). */
     static void recolourFailed(final Object on, final Throwable e) {
         recolourOff = true;
         LOG.error("Qualia: recolouring failed on {} and is off for this session (the colour route stands in)", on, e);
@@ -386,7 +386,7 @@ public final class ClientLook {
             if (recolourOff) return original;
             final LookPlan.Plan plan = LookPlan.plan(files, qualia, core().entities().get(entity));
             if (!LookPlan.recolours(plan, ClientConfig.tint(), ClientConfig.recolour())) return original;
-            // the one texture the plan asks for: the winning texture mode and the combined multiply (api-sketch-0.7.md)
+            // the one texture the plan asks for: the winning texture mode and the combined multiply (suite/qualia/docs/look-tints.md)
             final RecolourKey key = plan.key(original);
             if (key == null) return original;
             final RecolourCache.Answer<ResourceLocation> a = RecolourTextures.get(key, false);
@@ -408,7 +408,7 @@ public final class ClientLook {
     // ---- L8, the tint wrap: the colour route (LivingEntityRendererMixin)
 
     /**
-     * The tint wrap's decision for one call of the base model (api-sketch-0.7.md section 2): nothing when the swap
+     * The tint wrap's decision for one call of the base model (suite/qualia/docs/look-tints.md): nothing when the swap
      * recoloured this entity's texture in this render call (the colour is in the texture: never tinted twice); else the
      * colour the model is passed multiplied by the multiply entries and a texture mode's stand-in. Records how it drew the
      * crosshair's entity for {@code /qualia look at}. Never throws: the first throw switches the tint off for the session.
@@ -444,7 +444,7 @@ public final class ClientLook {
 
     // ---- L2, Qualia's layer
 
-    /** Qualia's layer for one entity: its overlays (api-sketch-0.6.md section 5); since 0.7.0 nothing else. */
+    /** Qualia's layer for one entity: its overlays (suite/qualia/docs/look-overlays-and-items.md); since 0.7.0 nothing else. */
     static <T extends LivingEntity, M extends EntityModel<T>> void layer(final RenderLayerParent<T, M> parent, final M model, final PoseStack pose,
             final MultiBufferSource buffers, final int light, final T entity) {
         final List<LookFile> files = index.forType(entity.getType());
@@ -514,7 +514,7 @@ public final class ClientLook {
         }
     }
 
-    /** {@code LivingEntityRenderer.shouldShowName}'s checks, apart from "has a custom name" (section 7, choice 25). */
+    /** {@code LivingEntityRenderer.shouldShowName}'s checks, apart from "has a custom name" (knowledge/archive/suite-api-sketches/qualia/api-sketch-0.6.md, choice 25). */
     static boolean vanillaChecks(final LivingEntity entity, final Minecraft mc) {
         final double d = mc.getEntityRenderDispatcher().distanceToSqr(entity);
         final float f = entity.isDiscrete() ? 32.0F : 64.0F;
@@ -562,7 +562,7 @@ public final class ClientLook {
         }
     }
 
-    // ---- section 9, the tooltip
+    // ---- the tooltip
 
     /** Skips each of Qualia's item modifiers at exactly 0 from the tooltip, so the merged base line stays green. Not look. */
     static void onSkips(final GatherSkippedAttributeTooltipsEvent e) {

@@ -5,7 +5,7 @@ import dev.acemagex.heddle.api.GeoRef;
 import net.minecraft.client.renderer.MultiBufferSource;
 
 /**
- * What Heddle's GeckoLib hook does (api-sketch-0.10.md, section 9): draw one prop's GeckoLib model in a pose stack
+ * What Heddle's GeckoLib hook does (suite/heddle/docs/scenes-props-and-drawings.md): draw one prop's GeckoLib model in a pose stack
  * already set to the prop's posed frame (floor centre on the pivot), looping the animation its state names. Implemented
  * only by {@code dev.acemagex.heddle.compat.geckolib.client.GeoProps}, loaded when GeckoLib is present. Internal.
  */

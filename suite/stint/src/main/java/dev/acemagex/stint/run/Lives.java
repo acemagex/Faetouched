@@ -29,7 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 
 /**
- * The live sessions in memory (Stint 0.9.0, docs/api-sketch-live-sessions.md): each record whose live step has begun and
+ * The live sessions in memory (Stint 0.9.0, docs/architecture.md): each record whose live step has begun and
  * whose zone is loaded and watched has one {@link Run}, holding the mechanic's state by reference, from the moment
  * {@link Zones} watches the zone to the first unload told of one of its chunks. {@link Zones#watched} is the one test of
  * whether its mechanic may tick, act or meet its deadline.

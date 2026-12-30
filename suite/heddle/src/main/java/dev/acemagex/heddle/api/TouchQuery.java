@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * block a player places, the block a fluid makes); empty otherwise, and empty for a placement by anything but a player, whose game event names the
  * block before it.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 3).
+ * <p>Since 0.7.0 (suite/heddle/docs/actions-and-guards.md).
  */
 public record TouchQuery(TouchActor actor, ServerLevel level, BlockPos pos, TouchKind kind, ResourceLocation asker, TouchOrigin origin,
         Optional<BlockState> placing) {

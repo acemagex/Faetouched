@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The order a finish takes a target's blocks in, pure (0.11.0, docs/api-sketch-0.11.md, section 4): the order the light
+ * The order a finish takes a target's blocks in, pure (0.11.0, docs/data-formats-veins-order.md): the order the light
  * reaches them. Each block's place is the first distance along the paths, all of them end to end, at which the line is
  * nearest to that block, so a block off the web goes with its nearest point.
  */

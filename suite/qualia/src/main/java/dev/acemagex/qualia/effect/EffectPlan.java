@@ -164,7 +164,7 @@ public final class EffectPlan {
     }
 
     /**
-     * The modifiers a client leaves out of a stack's tooltip (0.6.0, api-sketch-0.6.md section 9): each of Qualia's own
+     * The modifiers a client leaves out of a stack's tooltip (0.6.0, suite/qualia/docs/effects-attributes.md): each of Qualia's own
      * whose amount is exactly 0, so NeoForge's merged base line does not turn gold for a bonus of nothing. Today only a
      * {@code number} entry names one (see {@link #itemNames}); the rule covers every Qualia modifier so a later change to
      * that cannot bring the gold line back. Another mod's modifier at 0 is kept.

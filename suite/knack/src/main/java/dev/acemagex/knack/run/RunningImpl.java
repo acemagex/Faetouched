@@ -26,7 +26,7 @@ import net.neoforged.fml.LogicalSide;
 /**
  * Knack's {@link KnackRunning}: runs are Heddle activities; cooldowns and each knack's data live in {@code knack:state}.
  * Also keeps, server-side and unsaved, the reason Knack recorded before ending a run itself, and when each run paused
- * or ended for a reason that holds the server's speed for the margin (api-sketch-0.1.md, section 3.4 and 8).
+ * or ended for a reason that holds the server's speed for the margin (suite/knack/docs/behaviours.md).
  */
 public final class RunningImpl implements KnackRunning {
 
@@ -97,7 +97,7 @@ public final class RunningImpl implements KnackRunning {
     }
 
     /**
-     * Until when a run's speed applies (section 8). Server: an unpaused run's own end, or a noted hold (an end or pause
+     * Until when a run's speed applies. Server: an unpaused run's own end, or a noted hold (an end or pause
      * plus the margin) still open; client: an unpaused run's stated end. Long.MAX_VALUE for a run with no end; 0 for none.
      */
     static long speedsUntil(final LogicalSide side, final Optional<ActivityView> run, final long clock, final Long hold) {

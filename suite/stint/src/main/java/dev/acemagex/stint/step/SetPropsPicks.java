@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The server half of {@code set_props}' scene (docs/api-sketch-0.2.md, section 5.1): a click on one of the client's
+ * The server half of {@code set_props}' scene (docs/data-formats-veins-core.md): a click on one of the client's
  * face volumes, keyed {@code f.<member index>.<face index>}, becomes a {@link SetProps.Place} act on the record's open
  * {@code set_props} step, through {@code Stints.act}; the step checks it against the record and the world. Heddle has
  * already checked the report's rate, order, timing and reach. What the client sent is never trusted further than the

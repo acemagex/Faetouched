@@ -51,7 +51,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * Heddle's kinds of target (api-sketch-0.9.md, section 3): {@code heddle:block_blob}, {@code heddle:zone} and
+ * Heddle's kinds of target (suite/heddle/docs/targets.md): {@code heddle:block_blob}, {@code heddle:zone} and
  * {@code heddle:entity}; and {@code heddle:block}, one block whatever stands beside it (0.21.0). Internal.
  */
 public final class Kinds {

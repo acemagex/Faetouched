@@ -14,7 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Anchors placed in the client's world at a frame's partial tick (api-sketch-0.10.md, section 5): a face point at once, a
+ * Anchors placed in the client's world at a frame's partial tick (suite/heddle/docs/scenes-props-and-drawings.md): a face point at once, a
  * zone point from the scene's zone, an entity point from the entity the client has loaded, its place and turn
  * interpolated as the server's {@code TargetsImpl} reads them (a living entity's body yaw, a part's place), so a drawing
  * rides a moving entity. Client thread only. Internal.

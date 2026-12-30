@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * Kinds of target (H1): what is registered, reading a target file, and two lookups every kind needs. Implemented by
  * Heddle only; reached through {@link HeddleApi#targets()}. Documentation: suite/heddle/docs/targets.md.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0.
  */
 public interface Targets {
     /** The registered kinds. */
@@ -42,7 +42,7 @@ public interface Targets {
     Optional<Vec3> position(MinecraftServer server, TargetIdentity target, Anchor anchor);
 
     /**
-     * Where a grid of cells at an anchor and pose sits in the world now (since 0.13.0, api-sketch-0.13.md, section 7.3),
+     * Where a grid of cells at an anchor and pose sits in the world now (since 0.13.0, suite/heddle/docs/scenes-picking-and-effects.md),
      * as a body of cells is placed on a client: the anchor's frame (as {@link #position} reads it), posed, one cell
      * {@code 1 / resolution} of a model unit. Empty when the anchor has no place now (an entity not loaded, a zone point on
      * a target that is not a zone, a free point in another dimension). Server thread.

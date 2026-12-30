@@ -12,7 +12,7 @@ import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * A pattern being edited, with undo and redo (docs/api-sketch-patterns.md, section 3): the cells, and the whole mask as it
+ * A pattern being edited, with undo and redo (docs/pattern-editor.md): the cells, and the whole mask as it
  * was before each stroke. The edits of one stroke (a held drag) undo together. Pure; one thread.
  */
 public final class EditHistory {

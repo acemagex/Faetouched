@@ -20,7 +20,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * What a client is sent of a record (docs/api-sketch-0.1.md, 8.1): enough to show it, never the whole record. Its
+ * What a client is sent of a record (docs/architecture.md): enough to show it, never the whole record. Its
  * encoding is held under {@link #MAX_BYTES}, measured in encoded bytes: {@link #fit} drops, in order, the shown data
  * of resolved steps, then of every step, the preview past its first {@link #KEPT_PREVIEW} lines, and the choreography
  * playing. Every field is bounded (IDs at most {@code Readers.MAX_ID}, an identity's key at most 256 characters, steps

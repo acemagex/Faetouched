@@ -54,7 +54,7 @@ import org.slf4j.Logger;
  * and a change of dimension. So never write a value every tick: write times to count from (the player's clock,
  * {@code HeddleApi.activities()}), and keep values small.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 9). A final class: Heddle's own.
+ * <p>Since 0.7.0 (suite/heddle/docs/player-data.md). A final class: Heddle's own.
  */
 public final class PlayerData<T> {
 

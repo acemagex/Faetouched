@@ -11,7 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** The timed input's four payloads (api-sketch-0.7.md, section 7). Internal. */
+/** The timed input's four payloads (suite/heddle/docs/timed-input.md). Internal. */
 public final class TimedPayloads {
 
     private TimedPayloads() {

@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * What a client's input claim needs from client code (api-sketch-0.11.md, section 2.1, "Which side answers"): the local
+ * What a client's input claim needs from client code (suite/heddle/docs/claims.md): the local
  * player's crosshair, and whether a scene's pick volume under it takes a button now. Set by Heddle's client half at
  * start-up, so common code never names a client class (suite/README.md, rule 4); on a dedicated server it stays empty,
  * and a client level is never asked there. Internal.

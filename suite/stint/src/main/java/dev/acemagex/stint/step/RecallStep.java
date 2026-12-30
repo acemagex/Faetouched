@@ -29,7 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
 /**
- * {@code stint:recall}, the memory step (docs/api-sketch-0.3.md, section 4): a sequence of flashes on anchors of the
+ * {@code stint:recall}, the memory step (docs/data-formats-veins-core.md): a sequence of flashes on anchors of the
  * target (its exposed faces, the notches of a web joining an earlier set_props step's props, or those props), shown on
  * the world's game time so every client sees the same; then the player repeats it, one left-click a flash through
  * Stint's pick handler ({@link RecallPicks}), a notch or prop counting only within a radius of it. It passes with the
@@ -47,7 +47,7 @@ public final class RecallStep implements StepType<RecallStep.Settings, CompoundT
     /** The least pause: as gap_ticks, so the last flash of a pass and the first of the next (which may be the same block) never read as one. */
     public static final int MIN_LOOP_GAP = 2;
     public static final int MAX_LOOP_GAP = 200;
-    /** The longest showing at the settings' bounds, in ticks: half the session's idle limit (docs/api-sketch-0.3.md, section 4). */
+    /** The longest showing at the settings' bounds, in ticks: half the session's idle limit (docs/data-formats-veins-core.md). */
     public static final int MAX_SHOWING = 600;
     /** The longest texture or sound ID, so the shown data stays within its 4 KiB at the bounds. */
     public static final int MAX_ID = 64;

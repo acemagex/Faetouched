@@ -53,7 +53,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 
 /**
- * The carving test round's server half (0.13.0, api-sketch-0.13.md, section 10; suite/heddle/docs/testing.md, the
+ * The carving test round's server half (0.13.0, suite/heddle/docs/testing.md, the
  * carving section), only under the test switch ({@code -Dheddle.test=true} or {@code /heddle test on}): {@code /heddle test carve} places a workpiece (a body of cells
  * with the trial's placeholder staff as its guide) at a block, riding an entity, or as the walkable test block; each
  * workpiece's grid is held here and sent to every player watching it, whole once and then by changes
@@ -69,7 +69,7 @@ public final class TestCarve implements PickHandler {
     public static final ResourceLocation SCENE = ResourceLocation.fromNamespaceAndPath("heddle", "test_carve");
     /** The body's key in every carve test scene. */
     public static final String KEY = "workpiece";
-    /** The test handler's bounds (api-sketch-0.13.md, 7.3): a chip within 4 cells of its sample's hit, at most 200 chips a second. */
+    /** The test handler's bounds (suite/heddle/docs/scenes-picking-and-effects.md): a chip within 4 cells of its sample's hit, at most 200 chips a second. */
     public static final CellReplay.ReplayLimits LIMITS = new CellReplay.ReplayLimits(4, 200);
     private static final PickInput HOLD_ATTACK = new PickInput(Set.of(PickButton.ATTACK), PickMode.HOLD);
 

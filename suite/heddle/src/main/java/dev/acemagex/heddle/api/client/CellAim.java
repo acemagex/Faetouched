@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where the crosshair is on a body of cells (api-sketch-0.13.md, section 3.3): the cell's index in the body's grid, the
+ * Where the crosshair is on a body of cells (suite/heddle/docs/scenes-cell-bodies.md): the cell's index in the body's grid, the
  * face of that cell the ray entered by, in the grid's own frame (not turned into the world: a body riding a turned entity
  * has its own faces), and the point hit, in cell units of the grid's frame. What a chip is decided from.
  *

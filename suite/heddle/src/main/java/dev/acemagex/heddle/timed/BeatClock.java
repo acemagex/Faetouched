@@ -5,7 +5,7 @@ import java.util.OptionalLong;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One run of a timed input as the client keeps it (api-sketch-0.7.md, section 7), with no game in it: its own clock in
+ * One run of a timed input as the client keeps it (suite/heddle/docs/timed-input.md), with no game in it: its own clock in
  * real time, standing still while the game is paused; the phase; the beats passing; and the judging of a press from the
  * press's own time. Every judged press spends the beat it was aimed at. Client thread. Internal.
  */

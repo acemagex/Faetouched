@@ -8,7 +8,7 @@ import java.util.OptionalDouble;
  * client judged outside the window, or no press at all. {@code offsetTicks}: how far from the beat the press fell
  * (negative: early); empty when not played. The cases of {@link Kind} are frozen.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 7).
+ * <p>Since 0.7.0 (suite/heddle/docs/timed-input.md).
  */
 public record BeatResult(long beat, Kind kind, OptionalDouble offsetTicks) {
 

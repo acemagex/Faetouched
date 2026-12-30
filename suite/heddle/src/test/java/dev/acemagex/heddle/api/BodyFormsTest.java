@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** 0.13.0: a body in a scene (api-sketch-0.13.md, section 3.1): its forms, the guide's shape, the scene's caps and pick keys. */
+/** 0.13.0: a body in a scene (suite/heddle/docs/scenes-cell-bodies.md): its forms, the guide's shape, the scene's caps and pick keys. */
 class BodyFormsTest {
 
     private static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));

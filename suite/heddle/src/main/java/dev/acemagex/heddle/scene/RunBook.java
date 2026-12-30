@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One level's timed effect runs on the server (api-sketch-0.11.md, section 4.2): each with its id, its end tick and the
+ * One level's timed effect runs on the server (suite/heddle/docs/scenes-picking-and-effects.md): each with its id, its end tick and the
  * player left out (never sent to them, late or not). Answers which runs a player newly tracking a chunk or an entity
  * should be sent, with the ticks left. Pure: time is a tick count, so it is tested without the game. Internal.
  */

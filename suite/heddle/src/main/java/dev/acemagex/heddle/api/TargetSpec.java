@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
  * A kind with its settings: what a target file becomes ({@link Targets#read}). Implemented by mods (the kind's author):
  * may only gain default methods. Every method is called on the server thread and must never load a chunk.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public interface TargetSpec {
     ResourceLocation kind();

@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 
 /**
  * Which faces of a block a cue covers: any the caller names, or the one the player looks at. The cases are frozen: a
- * new one comes only with a new major version (api-sketch-0.7.md, the head of the page).
+ * new one comes only with a new major version (knowledge/archive/suite-api-sketches/heddle/api-sketch-0.7.md, the head of the page).
  *
  * <p>Since 0.7.0.
  */

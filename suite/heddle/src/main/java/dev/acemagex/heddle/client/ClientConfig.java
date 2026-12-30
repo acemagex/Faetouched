@@ -3,7 +3,7 @@ package dev.acemagex.heddle.client;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * {@code config/heddle-client.toml} (api-sketch-0.7.md, section 8): the player's own settings for Heddle's client
+ * {@code config/heddle-client.toml} (suite/heddle/docs/client-cues-and-hud.md): the player's own settings for Heddle's client
  * pieces, read into volatile fields when NeoForge loads or reloads the file, so the render thread reads a plain field.
  * Since 0.7.0.
  */
@@ -57,7 +57,7 @@ public final class ClientConfig {
                 "own: drawn at once, before them. Use it only if cues vanish under water or behind stained glass with a shader pack on;",
                 "chests, other block entities and mobs then draw over a cue, even from behind the cued block.")
                 // a null-safe check, never defineInList with List.of: NeoForge asks a missing key's validator about null,
-                // and List.of(...).contains(null) throws (Qualia 0.6.0's first-launch crash; suite-qualia.md's rule)
+                // and List.of(...).contains(null) throws (Qualia 0.6.0's first-launch crash; suite/qualia/docs/architecture.md)
                 .define("cue_draw", CUE_DRAW_DEFAULT, ClientConfig::isCueDrawWord);
         // 0.12.0 (B-171): the fallback for a shader pack that hides or garbles lines drawn through blocks
         OUTLINE_THROUGH = b.comment("Whether outlines a mod asks to be seen through everything (a stint's flashed block) are drawn through blocks.",
@@ -93,9 +93,9 @@ public final class ClientConfig {
                 "much late counts as on time. Only the judging moves; the cue and the sound do not.")
                 .defineInRange("judge_centre_ms", 0, -250, 250);
         b.pop();
-        // 0.11.0: Photon's colour and beam (api-sketch-0.11.md, 4.4). 0.13.0: on by default (the author's answer 100), under new
-        // names, since a changed default never changes a value already in a file: NeoForge drops the old photon_tint and
-        // photon_beam lines and writes these at their defaults (api-sketch-0.13.md, section 9)
+        // 0.11.0: Photon's colour and beam (suite/heddle/docs/scenes-picking-and-effects.md). 0.13.0: on by default (the author's answer 100), under
+        // new names, since a changed default never changes a value already in a file: NeoForge drops the old photon_tint and
+        // photon_beam lines and writes these at their defaults (suite/heddle/docs/client-cues-and-hud.md)
         b.push("effects");
         PHOTON_TINT = b.comment("With Photon installed, colour a Photon effect a mod asks for in a colour (each emitter's start colour, set as it",
                 "starts), and play a Photon effect for a run kept for a while (started once, stopped at its end). The Photon layers of a layered",
@@ -115,7 +115,7 @@ public final class ClientConfig {
         LIVE_EFFECT_FOLDERS = b.comment("The assets folders looked at for it, from the game folder.")
                 .defineListAllowEmpty("live_effect_folders", java.util.List.of("kubejs/assets"), () -> "kubejs/assets", v -> v instanceof String);
         b.pop();
-        // 0.13.0 (B-178): bodies of cells and the inner guide (api-sketch-0.13.md, sections 3 to 5); each read at every frame
+        // 0.13.0 (B-178): bodies of cells and the inner guide (suite/heddle/docs/client-outlines.md); each read at every frame
         b.push("carving");
         BODY_DRAW = b.comment("How a body of cells (a workpiece being carved) is drawn: buffer (the default) or immediate.",
                 "buffer: kept on the graphics card and redrawn only when it changes. immediate: every face sent each frame, as the",

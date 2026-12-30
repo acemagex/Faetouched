@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** The free point (H-C1, 0.11.0, api-sketch-0.11.md, section 3): its forms, its frame, and 0.10.0's forms unchanged. */
+/** The free point (H-C1, 0.11.0, suite/heddle/docs/targets.md): its forms, its frame, and 0.10.0's forms unchanged. */
 class PointAnchorTest {
 
     private static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_nether"));

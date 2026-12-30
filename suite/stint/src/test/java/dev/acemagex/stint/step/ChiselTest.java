@@ -28,7 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-/** Stint 0.11.0 (B-206; docs/api-sketch-0.11.md, sections 1 and 2): a line cut by clicks, and a trace that keeps what is drawn. */
+/** Stint 0.11.0 (B-206; docs/data-formats-veins-order.md): a line cut by clicks, and a trace that keeps what is drawn. */
 class ChiselTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");

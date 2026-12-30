@@ -47,7 +47,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 
 /**
- * Drawing the shown scenes (H5's props, H6's drawings; api-sketch-0.10.md, section 7): once a frame at
+ * Drawing the shown scenes (H5's props, H6's drawings; suite/heddle/docs/scenes-props-and-drawings.md): once a frame at
  * {@code AFTER_BLOCK_ENTITIES}, props and bodies through the cue's buffer path ({@code cue_draw}), then
  * every scene's drawings from the lowest layer up (since 0.19.0, see {@link Ordered}), the texts from the farthest to the nearest (0.25.0), then the hover outline. A prop that throws is left out by itself; a scene that
  * throws otherwise stops at its target until it is removed (0.24.1). The props and texts of a scene in front of the world are

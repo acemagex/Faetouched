@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Heddle's own observer of the arbiter (the timed input service, api-sketch-0.7.md section 7): told of every pause,
+ * Heddle's own observer of the arbiter (the timed input service, suite/heddle/docs/timed-input.md): told of every pause,
  * resume and end before the owning mod's listener, and of every restored activity with the timed input it saved.
  * Internal.
  */

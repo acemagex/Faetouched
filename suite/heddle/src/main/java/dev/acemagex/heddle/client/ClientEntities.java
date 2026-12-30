@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
- * The client's entities by UUID (api-sketch-0.10.md, section 5): {@code ClientLevel} has no public lookup by UUID, so
+ * The client's entities by UUID (suite/heddle/docs/scenes-props-and-drawings.md): {@code ClientLevel} has no public lookup by UUID, so
  * Heddle keeps a map from the join and leave events of the client's level. A level replaced at travel posts no leave
  * event for its entities, only {@code LevelEvent.Unload}, so that drops the level's entries, and a lookup answers only
  * with an entity of the level the player is in now. Client thread. Internal.

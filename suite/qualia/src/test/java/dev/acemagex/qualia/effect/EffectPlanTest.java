@@ -44,7 +44,7 @@ class EffectPlanTest {
 
     @Test
     void theTooltipSkipsQualiasModifiersAtZero() {
-        // 0.6.0, section 9: a number entry at 0 skipped; one at 2 kept; another mod's at 0 kept; one id once
+        // 0.6.0: a number entry at 0 skipped; one at 2 kept; another mod's at 0 kept; one id once
         final ResourceLocation zero = EffectPlan.modifierId(FILE, 0, EquipmentSlot.MAINHAND.getName());
         final ResourceLocation two = EffectPlan.modifierId(FILE, 1, EquipmentSlot.MAINHAND.getName());
         final ResourceLocation other = TestQualia.id("othermod:bonus");

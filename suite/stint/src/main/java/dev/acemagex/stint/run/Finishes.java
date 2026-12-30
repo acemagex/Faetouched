@@ -46,7 +46,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A sequence's {@code finish} played (0.11.0, docs/api-sketch-0.11.md, section 4): once every step has resolved a light
+ * A sequence's {@code finish} played (0.11.0, docs/data-formats-veins-order.md): once every step has resolved a light
  * runs along the line, then the target's blocks go one by one in the order it reached them. Each block breaks, pays and
  * leaves the record within one tick, so at every moment it is either standing and in the record, or gone and paid for:
  * whatever stops a finish halfway loses nothing and pays nothing twice. Server thread only. Internal.

@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * One data load's target and sequence files, after every check (docs/api-sketch-0.1.md, 6.3): each file alone
+ * One data load's target and sequence files, after every check (docs/data-formats-targets-and-sequences.md): each file alone
  * ({@link Readers}), then across files: a target's sequence loaded; the builder's floor on every sequence an ore target
  * file names; a hand-off's target file loaded. A file refused is left out with one message naming it; the rest load.
  */

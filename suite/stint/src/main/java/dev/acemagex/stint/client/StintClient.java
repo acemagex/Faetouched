@@ -31,7 +31,7 @@ import org.slf4j.Logger;
  * Stint's client entry point: constructed only on a physical client, as Knack's {@code KnackClient} is, so no class in
  * {@code dev.acemagex.stint.client} is loaded on a dedicated server and common code never names one (rule 4). Keeps the
  * client's map of records, attaches the mark's note to Heddle's unused right-click, sends acts, and posts
- * {@link RegisterStintClientEvent}. Since 0.2.0 it draws the vein's mechanics on Heddle's scenes (docs/api-sketch-0.2.md, section 5).
+ * {@link RegisterStintClientEvent}. Since 0.2.0 it draws the vein's mechanics on Heddle's scenes (docs/veins.md).
  */
 @Mod(value = Stint.MOD_ID, dist = Dist.CLIENT)
 public final class StintClient {
@@ -62,7 +62,7 @@ public final class StintClient {
             return OptionalLong.of(MarkNote.of(seen.map(ClientRecord::identity)));
         }));
         dev.acemagex.stint.client.pattern.EditorInput.register(modBus);
-        // 0.2.0: the vein's client halves (docs/api-sketch-0.2.md, section 5)
+        // 0.2.0: the vein's client halves (docs/veins.md)
         final BeatClient beat = new BeatClient(map::byKey);
         modBus.addListener(RegisterHeddleClientEvent.class, e -> {
             e.scene(PropScene.ID, new PropScene());

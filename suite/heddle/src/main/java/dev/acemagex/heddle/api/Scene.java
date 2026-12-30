@@ -11,7 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * What a mod draws at one target (H5, H6; api-sketch-0.10.md, section 3): its props, its drawings, its bare pick volumes
+ * What a mod draws at one target (H5, H6; suite/heddle/docs/scenes-props-and-drawings.md): its props, its drawings, its bare pick volumes
  * and an optional reach. Heddle never sends a scene: a mod keeps the lines in its own record, sends them in its own
  * message (embedding these forms through their stream codecs), and its client half hands the scene to
  * {@code HeddleClientApi.scenes()}. The target's identity places zone points (from the zone's corner) and names the

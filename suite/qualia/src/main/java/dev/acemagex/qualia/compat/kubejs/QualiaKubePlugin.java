@@ -34,7 +34,7 @@ public final class QualiaKubePlugin implements KubeJSPlugin {
         if (bindings.type() == ScriptType.SERVER) {
             bindings.add("Qualia", new QualiaScript(Qualia.core()));
         } else if (bindings.type() == ScriptType.STARTUP || bindings.type() == ScriptType.CLIENT) {
-            // 0.6.0: the read-only object (api-sketch-0.6.md section 2). KubeJS runs startup scripts inside its own
+            // 0.6.0: the read-only object (suite/qualia/docs/scripts.md). KubeJS runs startup scripts inside its own
             // constructor, possibly before Qualia's, so the core is looked up at each call, not here.
             bindings.add("Qualia", new QualiaReadScript(QualiaKubePlugin::source));
         }

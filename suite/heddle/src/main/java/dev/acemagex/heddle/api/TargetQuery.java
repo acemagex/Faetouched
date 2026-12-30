@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 /**
  * What {@link TargetSpec#stillThere}, {@link TargetSpec#numbers} and {@link TargetSpec#anchors} are asked about.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public record TargetQuery(MinecraftServer server, Target target) {
     public TargetQuery {

@@ -48,7 +48,7 @@ import org.joml.Vector3f;
 
 /**
  * The test scenes of {@code /heddle test draw} (client) and {@code /heddle test scene} (server, the watched round), built the same
- * way on both sides from the place looked at (suite/heddle/docs/testing.md, 0.10.0; api-sketch-0.10.md, section 12).
+ * way on both sides from the place looked at (suite/heddle/docs/testing.md, 0.10.0).
  * Only under the test switch ({@code -Dheddle.test=true} or {@code /heddle test on}); every model, texture and particle named is vanilla's or Heddle's own test
  * placeholder. Internal.
  */

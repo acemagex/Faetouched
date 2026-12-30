@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * L9's item properties as pure values (api-sketch-0.6.md, section 8): one per item quale, named by its ID, reading the
+ * L9's item properties as pure values (suite/qualia/docs/look-overlays-and-items.md): one per item quale, named by its ID, reading the
  * stack's value as the shape reads it; one per declared label, {@code <quale id>/<label>}, 1 or 0. Negative infinity,
  * what the game reads for a property nobody registered, when there is no answer, so no override matches. Internal.
  */

@@ -6,7 +6,7 @@ import dev.latvian.mods.kubejs.event.KubeEvent;
 
 /**
  * {@code HeddleEvents.registerTypes}: a script registers condition, quantity and outcome types in its own namespace
- * (documented in suite/heddle/docs/scripts.md). A thin wrapper over the core's {@link ScriptTypes}.
+ * (documented in suite/heddle/docs/scripts-rules.md). A thin wrapper over the core's {@link ScriptTypes}.
  */
 public final class RegisterTypesKubeEvent implements KubeEvent {
 

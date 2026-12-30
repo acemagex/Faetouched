@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
- * Stint 0.13.0 (B-223; docs/api-sketch-0.13.md, section 1): "the affected area should spread out from where you click in
+ * Stint 0.13.0 (B-223; docs/data-formats-veins-order.md): "the affected area should spread out from where you click in
  * chunks, with a small particle effect and tink sound on each chunk as it propogates".
  */
 class SpreadTest {

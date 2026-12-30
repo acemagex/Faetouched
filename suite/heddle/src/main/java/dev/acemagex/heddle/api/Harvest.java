@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
  * feet), experience, new targets handed off (a felled log, bucked logs), and how many parts refused (a member that would
  * not break; all of them when the harvest was refused). Immutable: the stacks are copied in and out.
  *
- * <p>Since 0.9.0 (api-sketch-0.9.md, section 3).
+ * <p>Since 0.9.0 (suite/heddle/docs/targets.md).
  */
 public record Harvest(List<ItemStack> drops, int experience, List<Target> handedOff, int refused) {
 

@@ -6,6 +6,6 @@
  * <p>Cues on block faces ({@link BlockCues}, {@link BeatCue}), reached through {@link HeddleClientApi}.
  *
  * <p><b>Who implements what.</b> Implemented by mods: {@link CueColour}. Implemented by Heddle only: {@link BlockCues}
- * and {@link CueHandle}. Documentation for mod authors: suite/heddle/docs/client.md.
+ * and {@link CueHandle}. Documentation for mod authors: suite/heddle/docs/client-cues-and-hud.md.
  */
 package dev.acemagex.heddle.api.client;

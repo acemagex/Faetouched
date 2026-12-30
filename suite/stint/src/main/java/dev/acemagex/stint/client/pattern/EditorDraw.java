@@ -35,8 +35,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.slf4j.Logger;
 
 /**
- * The pattern editor's own drawing (docs/api-sketch-patterns.md, 4.6): the log's frame, the layer, the first point and
- * what a press would do, as lines in the log's pose; and the status on the screen. The log and the floating piece are
+ * The pattern editor's own drawing (knowledge/archive/suite-api-sketches/stint/api-sketch-patterns.md, section 4.6): the log's frame, the layer, the
+ * first point and what a press would do, as lines in the log's pose; and the status on the screen. The log and the floating piece are
  * Heddle's. A failure stops the lines for the session, said once in the log. Client thread only.
  */
 final class EditorDraw {

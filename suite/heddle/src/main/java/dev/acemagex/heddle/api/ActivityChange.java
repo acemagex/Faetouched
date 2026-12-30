@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
  * (for a pause or an end by {@link EndReason#OUTRANKED}) and why it ended (for an end). A record, so a later field
  * reaches every listener.
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 5); {@code note}, the owner's own word given to {@link Activity#end(String)},
+ * <p>Since 0.7.0 (suite/heddle/docs/activities.md); {@code note}, the owner's own word given to {@link Activity#end(String)},
  * since 0.21.0 (empty for every other change).
  */
 public record ActivityChange(ServerPlayer player, Activity activity, Optional<Activity> by, Optional<EndReason> reason, Optional<String> note) {

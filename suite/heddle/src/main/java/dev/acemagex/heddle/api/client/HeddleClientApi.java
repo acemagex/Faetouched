@@ -8,7 +8,7 @@ import org.jetbrains.annotations.ApiStatus;
  * The entry point to Heddle's client services. Reach it only from client code (a class under a {@code client}
  * package, loaded only on a physical client).
  *
- * <p>Since 0.7.0 (api-sketch-0.7.md, section 8).
+ * <p>Since 0.7.0 (suite/heddle/docs/client-cues-and-hud.md).
  */
 public final class HeddleClientApi {
 
