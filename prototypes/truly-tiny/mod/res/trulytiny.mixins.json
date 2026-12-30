@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "trulytiny.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["UnmendedMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

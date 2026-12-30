@@ -23,7 +23,7 @@ public final class Picture {
         out.add("");
         if (tree.area != null) {
             final Map<String, Double> a = tree.area;
-            out.add("Never leaves its area: " + Json.number(a.getOrDefault("radius", 0.0)) + " blocks round its home, "
+            out.add("Never leaves its area: " + Json.number(a.getOrDefault("radius", 0.0)) + " blocks to every side of its home, "
                     + (a.containsKey("under") ? "down to " + Json.number(a.get("under")) + " under the surface" : "but for the top " + Json.number(a.getOrDefault("free", 0.0)) + " of the surface")
                     + ". Who is outside it is nobody to it." + (tree.fresh ? " Comes back at full health and begins anew." : ""));
             out.add("");

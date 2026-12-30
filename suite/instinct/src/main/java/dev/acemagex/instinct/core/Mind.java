@@ -58,6 +58,8 @@ public final class Mind {
     private Source source;
     /** The facts read of the source this tick: each is read once a tick, however many doors name it. */
     private final Set<String> readNow = new HashSet<>();
+    /** The tick at which each fact was last read, for one who looks on; null while nobody does, and nothing is kept then. */
+    private Map<String, Integer> readAt;
     /** In the middle of a change: what the host asks for from inside it waits in {@code later}. */
     private boolean busy;
     private boolean ending;
@@ -229,7 +231,10 @@ public final class Mind {
             return left.containsKey(s) ? (double) Math.min(999, t - left.get(s)) : 999.0;
         }
         if (memory.containsKey(name)) return memory.get(name);
-        if (source != null && own != null && readNow.add(name)) facts.put(name, round(source.read(name)));
+        if (source != null && own != null && readNow.add(name)) {
+            facts.put(name, round(source.read(name)));
+            if (readAt != null) readAt.put(name, t);
+        }
         return facts.get(name);
     }
 
@@ -458,7 +463,10 @@ public final class Mind {
         no = new ArrayList<>();
         lost.clear();
         roll = told.roll();
-        for (final Map.Entry<String, ?> e : given.entrySet()) facts.put(e.getKey(), round(e.getValue()));
+        for (final Map.Entry<String, ?> e : given.entrySet()) {
+            facts.put(e.getKey(), round(e.getValue()));
+            if (readAt != null) readAt.put(e.getKey(), t);
+        }
         if (at == null) {
             final Took first = new Took(wanted != null ? wanted : tree.start, wanted != null ? "it was loaded" : "it begins", null, null);
             wanted = null;
@@ -786,6 +794,45 @@ public final class Mind {
         }
         if (out.size() == 1) out.add("  no door there leads to " + want);
         return String.join("\n", out);
+    }
+
+    // ---- for one who only looks on ----
+
+    /** Somebody looks on, or nobody does any more: only meanwhile is it kept when each fact was read. It changes nothing else. */
+    public void watched(final boolean on) {
+        if (on != (readAt != null)) readAt = on ? new LinkedHashMap<>() : null;
+    }
+
+    /** The tick at which a fact was last read since somebody looks on; -1 for not yet. */
+    public int readAt(final String fact) {
+        final Integer when = readAt == null ? null : readAt.get(fact);
+        return when == null ? -1 : when;
+    }
+
+    /**
+     * A fact, memory or number as the mind last knew it. Unlike {@link #get(String)} it reads nothing of the source, since a source
+     * may remember that it was asked, and it draws nothing. What the mind counts itself ({@code time_here}, {@code since_state}) is
+     * null here: {@link #entered(String)} and {@link #left()} tell it.
+     */
+    public Object known(final String name) {
+        if (tree.numbers.containsKey(name)) return tree.numbers.get(name);
+        return memory.containsKey(name) ? memory.get(name) : facts.get(name);
+    }
+
+    /** A number setting worked out of what is {@link #known}; {@code otherwise} when it was left out. */
+    public double knownNumber(final Object setting, final double otherwise) {
+        if (setting == null) return otherwise;
+        return setting instanceof Number n ? n.doubleValue() : Expr.num(Expr.run(Expr.parse(String.valueOf(setting)), this::known));
+    }
+
+    /** The tick at which each state was last left. */
+    public Map<String, Integer> left() {
+        return Collections.unmodifiableMap(left);
+    }
+
+    /** The tick until which each state rests; one that is past rests no more. */
+    public Map<String, Integer> rests() {
+        return Collections.unmodifiableMap(rests);
     }
 
     public String at() {

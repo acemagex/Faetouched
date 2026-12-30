@@ -119,6 +119,11 @@ public final class Sessions {
         return out;
     }
 
+    /** 0.24.0: each player at work on something. */
+    void each(final java.util.function.Consumer<ServerPlayer> with) {
+        holders.values().forEach(h -> h.players().forEach(with));
+    }
+
     public boolean holds(final ServerPlayer p, final Rec r) {
         return of(r.identity().asKey()).map(h -> h.has(p.getUUID())).orElse(false);
     }
@@ -253,6 +258,8 @@ public final class Sessions {
                     && holds(player.get(), r.get())) {
                 return Verdict.yes();
             }
+            // 0.23.0: what a stint without a harvest pays with may be its target, whoever's outcome takes it, for the player paid; a blast takes none
+            if (player.isPresent() && !q.asker().equals(GameCauses.EXPLOSION) && engine.mayTakeAsPay(r.get(), player.get())) return Verdict.yes();
             if (player.isPresent() && player.get().isCreative() && q.origin() == TouchOrigin.GAME && q.asker().equals(GameCauses.BREAK)) {
                 engine.recheckAt(q.level(), q.pos());
                 return Verdict.yes();

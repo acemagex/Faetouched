@@ -17,7 +17,7 @@ public interface TracePathSource {
     DataResult<Object> settings(JsonObject json);
 
     /**
-     * The paths for this record now, in world coordinates, worked out once when the step begins (server thread): 1 to 16
+     * The paths for this record now, in world coordinates, worked out when the step begins and kept (server thread; but see {@link #againUntilTraced}): 1 to 16
      * paths of 2 to 64 points, at most 256 points in all, every point within 63 blocks of the target's origin on each
      * axis (a shown point is a short in 1/512 of a block); anything
      * else refuses the step's beginning with a reason. Empty refuses it too (but see {@link #passesWithoutPaths}).
@@ -31,5 +31,21 @@ public interface TracePathSource {
      */
     default boolean passesWithoutPaths(final Object settings) {
         return false;
+    }
+
+    /**
+     * Whether a trace's paths are worked out afresh each time a player takes the stint up before anything of them is traced
+     * (since 0.23.0): for a source that goes by where the player stands. False by default: the paths a step began with stay.
+     */
+    default boolean againUntilTraced(final Object settings) {
+        return false;
+    }
+
+    /**
+     * What a trace's paths are drawn on when it is no whole block face, worked out right after {@link #paths} and kept with
+     * them (since 0.23.0). Empty by default: the block faces the paths lie on. A {@code stint:chisel} step never asks.
+     */
+    default java.util.Optional<TraceSurface> surface(final StepContext<?, ?> ctx, final Object settings) {
+        return java.util.Optional.empty();
     }
 }

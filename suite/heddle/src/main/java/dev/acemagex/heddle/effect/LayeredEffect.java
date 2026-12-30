@@ -37,9 +37,9 @@ public record LayeredEffect(Map<EffectMoment, List<EffectLayer>> moments, List<E
         return is(json) || json instanceof JsonObject o && (o.has("moments") || o.has("layers"));
     }
 
-    /** Whether the fade follows a moment by itself: once for a spell, so after its linger where it has one, and else after its impact. */
+    /** Whether the fade follows a moment by itself ({@link EffectMoment#fadesAfter}). */
     public boolean fadesAfter(final EffectMoment m) {
-        return moments.containsKey(EffectMoment.FADE) && m == (moments.containsKey(EffectMoment.LINGER) ? EffectMoment.LINGER : EffectMoment.IMPACT);
+        return EffectMoment.fadesAfter(moments.keySet(), m);
     }
 
     /** Whether a file is of this format, and not the first. */

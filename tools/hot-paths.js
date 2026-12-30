@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const jar = require('./jar.js');
+const { prismPath } = require('./prism-data.js');
 const { parse, parseHead } = require('./class-code.js');
 
 // ---- how often an entry point runs. The weight only orders the list.
@@ -382,7 +383,7 @@ function analyse(units, heads, cache, skip = new Set()) {
 // ---- all mods
 
 function gameJar() {
-  const dir = path.join(process.env.APPDATA || '', 'PrismLauncher', 'libraries', 'net', 'minecraft', 'client');
+  const dir = prismPath('libraries', 'net', 'minecraft', 'client');
   try { for (const v of fs.readdirSync(dir)) for (const f of fs.readdirSync(path.join(dir, v))) if (/^client-1\.21\.1-.*-srg\.jar$/.test(f)) return path.join(dir, v, f); } catch { /* not a Prism computer */ }
   return null;
 }

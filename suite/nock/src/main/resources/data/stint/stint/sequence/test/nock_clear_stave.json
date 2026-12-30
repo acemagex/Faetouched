@@ -1,0 +1,4 @@
+{ "format": 1,
+  "steps": [ { "id": "mark", "type": "stint:mark" } ],
+  "yield": [ { "run": { "type": "nock:rough_out",
+    "evenness": { "type": "if", "condition": { "type": "heddle:item_is", "item": "nock:bow_stave" }, "then": 1 } } } ] }

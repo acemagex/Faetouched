@@ -4,6 +4,7 @@ import dev.acemagex.heddle.api.Touched;
 import dev.acemagex.heddle.api.UnusedUseEvent;
 import dev.acemagex.nock.Nock;
 import dev.acemagex.nock.item.NockItems;
+import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StintApi;
@@ -36,6 +37,9 @@ final class StaveRows {
     /** Its yield is the shipped sequence's own, after one click in place of the carving (data/stint/stint/, read under Heddle's test switch only). */
     private static final ResourceLocation ONE_CLICK = ResourceLocation.fromNamespaceAndPath("stint", "test/nock_stave");
 
+    /** The same, and its yield evens the limbs of whatever it is asked about, if that is a stave. */
+    private static final ResourceLocation ONE_CLICK_EVENED = ResourceLocation.fromNamespaceAndPath("stint", "test/nock_clear_stave");
+
     private StaveRows() {
     }
 
@@ -43,6 +47,7 @@ final class StaveRows {
         rows.put("stave-stands", StaveRows::stands);
         rows.put("staves-apart", StaveRows::apart);
         rows.put("roughs-out", StaveRows::roughsOut);
+        rows.put("clear-stave", StaveRows::evened);
     }
 
     private static ItemStack stave() {
@@ -169,6 +174,21 @@ final class StaveRows {
             s.check(made.getComponentsPatch().equals(stave().getComponentsPatch()), "with the stave's name and all else that was put on it: " + made.getComponentsPatch());
             s.check(p.getInventory().items.stream().noneMatch(i -> i.is(NockItems.BOW_STAVE)) && s.dropped(NockItems.BOW_STAVE.get()) == 0 && s.dropped(NockItems.ROUGH_BOW.get()) == 0, "and the stave is used up");
             s.check(!piece(s, s.at) && !piece(s, s.at.above()) && record(s, s.at).isEmpty(), "nothing of it stands: " + s.level.getBlockState(s.at));
+            s.ok("");
+        });
+    }
+
+    /** A yield that asks about the stave: the limbs are made at once, as even as it says. */
+    private static void evened(final Scene s) {
+        clear(s, s.at);
+        final FakePlayer p = s.bowyer("nock-clear-stave");
+        place(s, p, s.at, stave());
+        final StintStart start = StintApi.stints().begin(p, ONE_CLICK_EVENED, new Touched.Block(s.at, Direction.SOUTH, Vec3.atCenterOf(s.at).add(0, 0, 0.5)));
+        s.later(2, () -> {
+            final ItemStack made = p.getInventory().items.stream().filter(i -> i.is(NockItems.ROUGH_BOW)).findFirst().orElse(ItemStack.EMPTY);
+            final Bow bow = made.get(NockItems.BOW.get());
+            s.check(bow != null && bow.limbs().unevenness() < 1e-9 && bow.strokes() == 0, "the limbs are as even as the yield says: " + start + ", " + made + " " + made.getComponentsPatch());
+            s.check(made.getHoverName().equals(stave().getHoverName()), "and it has the stave's name: " + made.getHoverName());
             s.ok("");
         });
     }

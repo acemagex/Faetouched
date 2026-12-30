@@ -1,0 +1,56 @@
+{
+  "chop": {
+    "subtitle": "subtitles.pollard.chop",
+    "sounds": [
+      {
+        "name": "minecraft:item.axe.strip",
+        "type": "event"
+      }
+    ]
+  },
+  "saw": {
+    "subtitle": "subtitles.pollard.saw",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "creak": {
+    "subtitle": "subtitles.pollard.creak",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event"
+      }
+    ]
+  },
+  "wedge": {
+    "subtitle": "subtitles.pollard.wedge",
+    "sounds": [
+      {
+        "name": "minecraft:block.lantern.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "heave": {
+    "subtitle": "subtitles.pollard.heave",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.place",
+        "type": "event"
+      }
+    ]
+  },
+  "drag": {
+    "subtitle": "subtitles.pollard.drag",
+    "sounds": [
+      {
+        "name": "minecraft:block.rooted_dirt.step",
+        "type": "event"
+      }
+    ]
+  }
+}

@@ -10,6 +10,8 @@
 //   node tools/instinct.js replay <log>                          a log's facts again
 //   node tools/instinct.js ask <log> <state> <tick>              why it did or did not go there then
 //   node tools/instinct.js shelf                                 every kind of fact, task and aspect
+//   node tools/instinct.js way [lands] [folder] [--precision <p>] the long trial of way-finding (100 lands of each kind: a minute)
+//   node tools/instinct.js chase [lands]                         one and forty who hunt somebody that runs (10 lands: half a minute)
 //
 // It builds nothing: with no jar it says to run `node tools/suite.js build`, and it warns when Instinct's source is
 // newer than its jar (a check against an old checker). Exit codes are the tool's: 0 good, 1 refused or wrong, 2 used wrongly.
@@ -24,7 +26,9 @@ const ROOT = path.resolve(__dirname, '..')
 function jarOf(mod) {
   const dir = path.join(ROOT, 'suite', mod, 'build', 'libs')
   const jars = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => new RegExp(`^${mod}-[0-9][^-]*\\.jar$`).test(f)) : []
-  return jars.length ? path.join(dir, jars.sort().pop()) : null
+  // the one built last: by name, 0.9.0 would come after 0.13.1
+  const at = (f) => fs.statSync(path.join(dir, f)).mtimeMs
+  return jars.length ? path.join(dir, jars.sort((a, b) => at(a) - at(b)).pop()) : null
 }
 
 function newest(dir) {
@@ -47,9 +51,15 @@ function main() {
   const heddle = jarOf('heddle')
   if (!heddle) console.error("instinct: warning: Heddle is not built, so Heddle's rule names cannot be checked")
   const cp = [instinct, heddle].filter(Boolean).join(path.delimiter)
+  const args = process.argv.slice(2)
+  if (args[0] === 'way') { // the pack's own land is among them, if no other folder is given
+    const given = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !(all[i - 1] || '').startsWith('--'))
+    const rest = args.slice(1).filter((a) => !given.includes(a))
+    args.splice(1, args.length, given[0] || '100', given[1] || path.join(ROOT, 'prototypes', 'way-finding', 'real-land'), ...rest)
+  }
   const jdk = findJdk()
   const java = path.join(jdk.home, 'bin', process.platform === 'win32' ? 'java.exe' : 'java')
-  const r = spawnSync(java, ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', cp, 'dev.acemagex.instinct.tool.Main', ...process.argv.slice(2)], { stdio: 'inherit' })
+  const r = spawnSync(java, ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', cp, 'dev.acemagex.instinct.tool.Main', ...args], { stdio: 'inherit' })
   if (r.error) {
     console.log(`instinct: cannot run ${java}: ${r.error.message}`)
     return 2

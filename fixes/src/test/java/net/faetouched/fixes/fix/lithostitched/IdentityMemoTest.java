@@ -2,7 +2,6 @@ package net.faetouched.fixes.fix.lithostitched;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,9 +35,32 @@ class IdentityMemoTest {
         Double first = memo.computeIfAbsent(key, k -> (double) computed.incrementAndGet());
         Double second = memo.computeIfAbsent(key, k -> (double) computed.incrementAndGet());
         assertEquals(1.0, first);
-        assertSame(first, second);
+        assertEquals(first, second);
         assertEquals(1, computed.get());
         assertEquals(0, hashed.get(), "the point of the fix: no hashCode call");
+    }
+
+    @Test
+    void theWayWithoutBoxesSharesTheSameNotes() {
+        AtomicInteger hashed = new AtomicInteger();
+        AtomicInteger computed = new AtomicInteger();
+        IdentityMemo<Key> memo = new IdentityMemo<>(false);
+        List<Key> keys = new ArrayList<>();
+        for (int i = 0; i < 11; i++) { // more than the first arrays hold, so they grow twice
+            keys.add(new Key("f" + i, hashed));
+        }
+        for (int again = 0; again < 2; again++) {
+            for (int i = 0; i < keys.size(); i++) {
+                final int wanted = i;
+                assertEquals(i * 100.0 + 7, memo.value(keys.get(i), 7, (key, place) -> {
+                    computed.incrementAndGet();
+                    return wanted * 100.0 + place;
+                }));
+            }
+        }
+        assertEquals(11, computed.get());
+        assertEquals(307.0, memo.computeIfAbsent(keys.get(3), k -> -1.0), "Lithostitched's own question finds the note too");
+        assertEquals(0, hashed.get());
     }
 
     @Test

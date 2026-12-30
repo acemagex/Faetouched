@@ -44,3 +44,6 @@ nock:arrow_breaks
 nock:bow_stave
 nock:stave
 nock:rough_out
+# 0.6.0: the string that gives. nock:unstrung is a data component type (item/NockItems.java), nock:string_gives a sound (stick/NockSounds.java)
+nock:unstrung
+nock:string_gives

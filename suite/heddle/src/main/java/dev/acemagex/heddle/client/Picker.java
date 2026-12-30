@@ -22,6 +22,7 @@ import dev.acemagex.heddle.api.TargetIdentity;
 import dev.acemagex.heddle.api.client.ClientHover;
 import dev.acemagex.heddle.api.client.ClientPick;
 import dev.acemagex.heddle.api.client.HoverPhase;
+import dev.acemagex.heddle.api.SmallBodies;
 import dev.acemagex.heddle.api.client.Picks;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.heddle.scene.ScenePayloads;
@@ -221,7 +222,7 @@ final class Picker implements Picks {
             for (final SceneService.Shown s : live) longest = Math.max(longest, reachOf(s, eye, base));
             final Vec3 end = eye.add(look.scale(longest));
             // the blocks along the ray, as the game's own pick tests them, and the game's entity hit within its range
-            final BlockHitResult block = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+            final BlockHitResult block = mc.level.clip(SmallBodies.look(eye, end, ClipContext.Fluid.NONE, player));
             final double blockDist = block.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : block.getLocation().distanceTo(eye);
             final Entity entityHit = mc.hitResult instanceof EntityHitResult eh ? eh.getEntity() : null;
             final double entityDist = entityHit == null ? Double.MAX_VALUE : mc.hitResult.getLocation().distanceTo(eye);
@@ -552,7 +553,7 @@ final class Picker implements Picks {
             // the stroke through anything, as they always have
             double heldBlockDist = Double.MAX_VALUE;
             if (facesIn(scene.get())) {
-                final BlockHitResult block = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+                final BlockHitResult block = mc.level.clip(SmallBodies.look(eye, end, ClipContext.Fluid.NONE, mc.player));
                 if (block.getType() != HitResult.Type.MISS) heldBlockDist = block.getLocation().distanceTo(eye);
             }
             Target t = test(frames, scene.get(), s.volume, v.at, v.pose, v.shape, v.input, eye, end, reach, heldBlockFor(v.shape, heldBlockDist), Double.MAX_VALUE);

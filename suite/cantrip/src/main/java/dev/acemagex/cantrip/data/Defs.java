@@ -118,8 +118,9 @@ public final class Defs {
         }
     }
 
-    /** A wood [contract 2.5]: the logs a staff of it is carved from, its bonuses, and the resistances its bearer gets. */
-    public record Wood(ResourceLocation id, Things logs, List<Bonus> bonuses, Map<ResourceLocation, Integer> resistances) {
+    /** A wood [contract 2.5]: the logs a staff of it is carved from, its bonuses, and the resistances its bearer gets.
+     *  @param colour what an effect's layers take where they ask for the wood's (0.14.0); without it, the gem's */
+    public record Wood(ResourceLocation id, Things logs, List<Bonus> bonuses, Map<ResourceLocation, Integer> resistances, Optional<Integer> colour) {
         public Wood {
             bonuses = List.copyOf(bonuses);
             resistances = Map.copyOf(resistances);
@@ -191,7 +192,7 @@ public final class Defs {
      * @param chance   in percent, each time it might answer
      * @param cooldown ticks after an answer before it answers again
      * @param elements what it answers; empty for all
-     * @param periodic whether a status's and a zone's pulses count as blows
+     * @param periodic whether a status's, a zone's and a pool's pulses count as blows
      * @param show     run on the creature as it answers
      */
     public record Behaviour(ResourceLocation id, SpeciesBehaviour<?> does, Object read, int chance, int cooldown, List<ResourceLocation> elements, Optional<Condition> when,

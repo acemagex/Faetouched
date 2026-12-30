@@ -28,7 +28,7 @@ public final class Messages {
     /** What became of a press. {@code KEPT}: it waits its turn, and a second answer to the same press follows. {@code DROPPED}:
      *  a kept one was let go (its face pressed again, the staff put away). {@code CHANNEL}: a held spell has begun, and another
      *  answer follows: {@code CAST} for a wind-up that goes off, {@code ENDED} for whatever is over without a cast. */
-    public enum Answer { CAST, KEPT, DROPPED, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, NOT_ALLOWED, CLAIMED, NO_PLACE, TOO_MANY, CHANNEL, ENDED }
+    public enum Answer { CAST, KEPT, DROPPED, NO_SPELL, NO_CHARGE, COOLDOWN, RECOVERY, SILENCED, NOT_ALLOWED, CLAIMED, NO_PLACE, TOO_MANY, CHANNEL, ENDED, TOO_SMALL }
 
     static <E> E one(final E[] of, final int i) {
         if (i < 0 || i >= of.length) throw new DecoderException("Cantrip: no " + i + " of " + of.length);
@@ -156,10 +156,13 @@ public final class Messages {
                 one(ResolvedSpell.Design.values(), b.readByte()), b.readInt(), SpellShape.STREAM_CODEC.decode(b), VarInt.read(b), VarInt.read(b), ByteBufCodecs.optional(Hold.CODEC).decode(b)));
     }
 
-    /** The staff a player bears, worked out with all that is on them; no faces: they bear none. */
-    public record LoadoutView(List<FaceView> faces) implements CustomPacketPayload {
+    /** The staff a player bears, worked out with all that is on them; no faces: they bear none.
+     *  @param wood its wood's colour, for the effects this client plays itself, as {@code Shows.Hues} holds it */
+    public record LoadoutView(List<FaceView> faces, int wood) implements CustomPacketPayload {
+        public static final LoadoutView NONE = new LoadoutView(List.of(), 0);
         public static final Type<LoadoutView> TYPE = new Type<>(Cantrip.id("loadout"));
-        public static final StreamCodec<ByteBuf, LoadoutView> CODEC = FaceView.CODEC.apply(ByteBufCodecs.list(16)).map(LoadoutView::new, LoadoutView::faces);
+        public static final StreamCodec<ByteBuf, LoadoutView> CODEC = StreamCodec.composite(FaceView.CODEC.apply(ByteBufCodecs.list(16)), LoadoutView::faces,
+                ByteBufCodecs.INT, LoadoutView::wood, LoadoutView::new);
 
         public LoadoutView {
             faces = List.copyOf(faces);
@@ -216,7 +219,7 @@ public final class Messages {
     }
 
     public static void register(final RegisterPayloadHandlersEvent e, final Casting casting) {
-        final PayloadRegistrar r = e.registrar("4");
+        final PayloadRegistrar r = e.registrar("6");
         r.playToServer(CastRequest.TYPE, CastRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.request(p, m); });
         r.playToServer(SelectRequest.TYPE, SelectRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.select(p, m.slot()); });
         r.playToServer(ReleaseRequest.TYPE, ReleaseRequest.CODEC, (m, c) -> { if (c.player() instanceof ServerPlayer p) casting.release(p, m.press()); });

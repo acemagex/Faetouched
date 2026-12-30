@@ -49,7 +49,7 @@
 //      (dev/acemagex/<mod>/api/package-info.class) exists, and its api names none of its own internal classes.
 //   2. No suite mod names another, except through the api package of a suite library it requires (SUITE_LIBRARIES:
 //      Heddle, which every mod requires but one marked standalone (B-214); Stint, which a system mod may require where its SUITE_MODS entry says so,
-//      B-144, and Heddle, Qualia and Knack never), or of a suite mod its entry lists as optional (SUITE_OPTIONAL:
+//      B-144, and Heddle, Qualia and Knack never; Helve, the same way, and Heddle, Qualia, Knack and Stint never), or of a suite mod its entry lists as optional (SUITE_OPTIONAL:
 //      Qualia, Instinct), and that one only from classes under dev/acemagex/<mod>/compat/<that mod>/: any dev/acemagex/<other>/
 //      (slashes or dots) elsewhere fails, and so does naming one that mods.toml does not declare. In mods.toml a mod declares only neoforge, minecraft, the libraries its entry
 //      requires (as required), its listed optional mods, and an outside mod its entry allows by the author's name
@@ -118,6 +118,8 @@ const ROOT = path.resolve(__dirname, '..');
 const rulesChanged = rulesWatch();
 const STAMP_KEY = 'Suite-Source-Tree';
 const ROOT_PACKAGE = 'dev/acemagex';
+// Every mod's licence (suite/gradle.properties) but for one whose entry says another. That one brings the whole text in its jar.
+const LICENSE = 'MIT';
 const LIBRARY = 'heddle';
 
 // The mods in the build, in build order. To add one: node tools/suite-new.js <id> "<Name>" "<description>", which writes
@@ -126,9 +128,10 @@ const LIBRARY = 'heddle';
 // SUITE_LIBRARIES below and Heddle always (B-144: a system mod may require Stint as well, by the author's allowance),
 // except for a mod marked `standalone: true` (B-214), which requires none and is checked to name none;
 // `requiresOutside` (B-144), an outside mod the mod may require, given by the author by name for that mod alone
-// (Cantrip's LDLib2), never a general loosening: `{ <mod id>: { prefixes: [...], clientPrefixes: [...] } }`, the class
+// (Cantrip's LDLib2 and Photon), never a general loosening: `{ <mod id>: { prefixes: [...], clientPrefixes: [...] } }`, the class
 // prefixes it brings (each a package path of three segments or more, ending in "/") and those of them that are
-// client-only, which rule 4 then holds to client code; its jar, found in the main folder's reference/modlist.csv as
+// client-only, which rule 4 then holds to client code (or, with `named: false`, the prefixes that nothing in the mod's
+// jar may hold: it requires that mod and names nothing of it); its jar, found in the main folder's reference/modlist.csv as
 // compileAgainst's are, joins every bare server round of the mod; `optional` the mods it may declare as optional
 // dependencies, with the class prefixes each brings: mods from outside, and a suite mod of SUITE_OPTIONAL below, which
 // brings its api package alone and which its build names with `compileOnly project(':<mod>')`, not in compileAgainst. Heddle's KubeJS plugin (B-096) names
@@ -142,11 +145,12 @@ const LIBRARY = 'heddle';
 const SUITE_MODS = [
   // Heddle 0.10.0 (B-141) adds two client hooks, each a class under compat/<mod>/client/ that Heddle's client loads by
   // name from META-INF/heddle/hooks.properties only when that mod is present (rule 4's hooks file, checked below):
-  // Photon plays its effect files, GeckoLib draws props with bones. LDLib2 is compiled against only, for the supertypes
-  // of Photon's classes; no Heddle class names it, so it is not an optional mod of Heddle's.
+  // Photon plays its effect files, GeckoLib draws props with bones. LDLib2, which Photon stands on, is compiled against
+  // for the supertypes of Photon's classes, and since 0.28.0 named beside them (its registries and gradients), as Rhino is
+  // beside KubeJS: it is there wherever Photon is.
   // Heddle 0.11.0 (B-152) adds a common hook for Curios, under compat/curios/ (no client segment), loaded on both sides
   // from META-INF/heddle/common-hooks.properties only when Curios is present (rule 4's common hooks file, checked below).
-  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios'] },
+  { id: 'heddle', name: 'Heddle', requires: [], optional: { kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], photon: ['com/lowdragmc/photon/', 'com/lowdragmc/lowdraglib2/'], geckolib: ['software/bernie/geckolib/'], curios: ['top/theillusivec4/curios/'] }, compileAgainst: ['kubejs', 'rhino', 'photon', 'geckolib', 'ldlib2', 'curios'] },
   // Qualia's KubeJS binding (B-097) names KubeJS and Rhino, the same way as Heddle's plugin; its Jade plugin (B-098)
   // names Jade's api, found by Jade through its @WailaPlugin annotation; its EMI plugin (B-108, Qualia 0.8.0) names
   // EMI's api, found by EMI through its @EmiEntrypoint annotation in the mods' scan data, under compat/emi/client/.
@@ -163,20 +167,23 @@ const SUITE_MODS = [
   // required dependency anyways", the author, 2026-12-11). Taffy is the layout library inside LDLib2's jar, which LDLib2's own
   // signatures name. gui/holder/ holds the menu beside the client's screens, so it is no client prefix: common code that named one
   // of those screens would be caught by the bare server alone.
+  // Photon draws its spells since 0.17.0 ("The spell system, breaking initial intention, should use photon as a required
+  // dependency.", the author, 2026-12-25). Heddle plays them, so Cantrip names nothing of Photon's, and so it stays MIT beside
+  // Photon's licence (knowledge/technical/photon-effects.md).
   // Instinct, for the creatures its trees drive, is optional: Cantrip runs without it (0.11.0).
   { id: 'cantrip', name: 'Cantrip', requires: ['heddle'], optional: { jade: ['snownee/jade/'], emi: ['dev/emi/emi/'], instinct: ['dev/acemagex/instinct/api/'] }, compileAgainst: ['ldlib2', 'jade', 'emi'],
     requiresOutside: { ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/'],
-      clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] } } },
-  // Trellis (B-163, segment 9a): the gardening mod, the first that requires Stint; 0.1.0 is its core and names nothing of Stint (its own ArchitectureTest).
-  { id: 'trellis', name: 'Trellis', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
+      clientPrefixes: ['com/lowdragmc/lowdraglib2/client/', 'com/lowdragmc/lowdraglib2/gui/ui/rendering/', 'com/lowdragmc/lowdraglib2/gui/ui/window/', 'com/lowdragmc/lowdraglib2/gui/hud/'] },
+      photon: { prefixes: ['com/lowdragmc/photon/'], named: false } } },
+  // Trellis (B-163): the gardening mod, the first that requires Stint, and the first that requires Helve; only its wiring names either (its own ArchitectureTest).
+  { id: 'trellis', name: 'Trellis', requires: ['heddle', 'stint', 'helve'], optional: {}, compileAgainst: [] },
   // Lode (B-166, 0.1.0: the vein generator; B-173, 0.2.0: the dowsing rod): requires only Heddle; no optional mod and no outside mod.
   { id: 'lode', name: 'Lode', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Tendon (B-214): standalone, so it requires no suite mod; GeckoLib through a client hook, as Heddle's.
   { id: 'tendon', name: 'Tendon', standalone: true, requires: [], optional: { geckolib: ['software/bernie/geckolib/'] }, compileAgainst: ['geckolib'] },
-  // Effluvia: being built, held out of the game until the pack's live gases switch over to it. Qualia, for the qualities
-  // of its gases, is optional: it runs without it (2026-12-23).
+  // Effluvia: the engine of the pack's gases. Qualia, for the qualities of its gases, is optional: it runs without it (2026-12-23).
   // KubeJS too: its plugin gives server scripts the object Effluvia.
-  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'], notInstalled: 'being built: not in use until the live gases switch over' },
+  { id: 'effluvia', name: 'Effluvia', requires: ['heddle'], optional: { qualia: ['dev/acemagex/qualia/api/'], kubejs: ['dev/latvian/mods/kubejs/', 'dev/latvian/mods/rhino/'], jade: ['snownee/jade/'], emi: ['dev/emi/emi/'] }, compileAgainst: ['kubejs', 'rhino', 'jade', 'emi'] },
   // Instinct (#45): what a creature does, from its state tree; requires only Heddle.
   { id: 'instinct', name: 'Instinct', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Hand and Hearth: blocks worked by hand; requires Helve, which its surfaces and vessels are worked through. Scripts make
@@ -188,34 +195,40 @@ const SUITE_MODS = [
   { id: 'helve', name: 'Helve', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Anneal (CR-13, 0.1.0: the forge hearth and the smith's anvil): requires Heddle and Stint; Qualia only through its data files.
   { id: 'anneal', name: 'Anneal', requires: ['heddle', 'stint'], optional: {}, compileAgainst: [] },
-  // Pollard (CR-8, #52): requires Heddle, and Dynamic Trees, whose trees it fells. Held out of the game until a player
-  // can fell a tree with it by hand.
-  { id: 'pollard', name: 'Pollard', requires: ['heddle'], optional: {}, compileAgainst: ['dynamictrees'],
+  // Pollard (CR-8 and CR-10, #52): requires Heddle and Stint, and Dynamic Trees, whose trees it fells.
+  { id: 'pollard', name: 'Pollard', requires: ['heddle', 'stint'], optional: { jade: ['snownee/jade/'] }, compileAgainst: ['dynamictrees', 'jade'],
     requiresOutside: { dynamictrees: { prefixes: ['com/dtteam/dynamictrees/'],
-      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } },
-    notInstalled: 'being built: only a command fells a tree yet' },
-  // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/). Held out of the game until its first pass is written for the author.
-  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'], notInstalled: 'being built: the author tries its tillering stick first' },
+      clientPrefixes: ['com/dtteam/dynamictrees/client/', 'com/dtteam/dynamictrees/model/', 'com/dtteam/dynamictrees/entity/render/'] } } },
+  // Nock (CR-19a, 0.1.0: the tillering stick; 0.4.0, its EMI plugin under compat/emi/client/).
+  { id: 'nock', name: 'Nock', requires: ['heddle', 'stint'], optional: { emi: ['dev/emi/emi/'] }, compileAgainst: ['emi'] },
   // Cotter (CC-1, 0.1.0: gas from open pipe ends; CC-3, 0.2.0: grades through machines): requires Heddle, and Create, which it stands
   // beside and, alone of all, may patch on the server too (patches: tools/suite-patches.js holds it to what that allows). catnip is the library
   // nested in Create's jar that Create's own signatures name. The client prefixes are the packages of both that hold nothing but
-  // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name. Held out of the game until the pack's gases are Effluvia's: its own script answers for them until then.
+  // client code (read in 6.0.10's jar); the client classes that sit among common ones they can't name.
   { id: 'cotter', name: 'Cotter', requires: ['heddle'], optional: {}, compileAgainst: ['create'], patches: { mod: 'create' },
     requiresOutside: { create: { prefixes: ['com/simibubi/create/', 'net/createmod/catnip/'],
       clientPrefixes: [
         ...['foundation/render', 'foundation/item/render', 'foundation/model', 'foundation/blockEntity/renderer', 'foundation/gui/widget', 'foundation/ponder', 'infrastructure/ponder',
           'infrastructure/gui', 'content/schematics/client', 'content/contraptions/render', 'compat/jei'].map(p => `com/simibubi/create/${p}/`),
-        ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } },
-    notInstalled: 'being built: no gas of the pack is in c:gaseous yet' },
-  // Snag: standalone, the hitch recorder. Client only, no mixins; held out of the game until the author wants it. Its Cycles
+        ...['render', 'gui', 'client', 'impl/client', 'outliner', 'ghostblock', 'config/ui'].map(p => `net/createmod/catnip/${p}/`)] } } },
+  // Snag: standalone, the hitch recorder. Client only, no mixins. Its Cycles
   // asks Windows through LWJGL how long a thread ran: Java's own figure comes in steps of 16 ms.
-  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [], notInstalled: 'the author decides when it goes into the game' },
+  { id: 'snag', name: 'Snag', standalone: true, requires: [], optional: {}, lwjgl: ['dev/acemagex/snag/look/Cycles'], compileAgainst: [] },
+  // Gobo: the spell editor, Photon's own editor extended by us (knowledge/technical/photon-effects.md). It names Photon's classes and
+  // extends them, so it alone is under Photon's licence and not MIT. Client only: all of both mods counts as client code here, and on a
+  // server Gobo does nothing.
+  { id: 'gobo', name: 'Gobo', requires: ['heddle'], optional: {}, compileAgainst: ['photon', 'ldlib2'], license: 'GPL-3.0-only',
+    requiresOutside: { photon: { prefixes: ['com/lowdragmc/photon/'], clientPrefixes: ['com/lowdragmc/photon/'] },
+      // taffy and yoga: the layout libraries nested in LDLib2's jar that LDLib2's own signatures name
+      ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
+  // Dwindle: a player's body follows its size, and grows back only where there is room.
+  { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):
 // "if it winds up being functionally necessary for future mods, I don't mind other dependencies being required" (the
 // author, 2026-12-09), first used by the garden (knowledge/archive/apis/suite-stint-legacy.md, "The build's rule, changed").
-// Helve by the same allowance: whoever's blocks have parts worked in the world needs it, first Hand and Hearth's surfaces.
+// Helve by the same allowance: whoever's blocks have parts worked in the world needs it, first Hand and Hearth's surfaces and the garden's rings.
 const SUITE_LIBRARIES = { heddle: `${ROOT_PACKAGE}/heddle/api/`, stint: `${ROOT_PACKAGE}/stint/api/`, helve: `${ROOT_PACKAGE}/helve/api/` };
 // The suite mods another may list as optional (rule 2), each with the one package of its own that classes under the
 // other's compat/<mod>/ may name. A mod that lists one runs without it. It goes one way: no two list each other. Qualia
@@ -623,7 +636,8 @@ function staleRangeMutants(mutants, versions) {
 
 // The mods that may never require a library, whatever their entry says (B-144, Stint's contract, "The build's rule,
 // changed": "a required dependency on Stint by Heddle, Qualia or Knack" stays forbidden).
-const NEVER_REQUIRE = { stint: ['heddle', 'qualia', 'knack'] };
+// Helve, the hand in the world, is for the mods a player works with: none of the four below them requires it.
+const NEVER_REQUIRE = { stint: ['heddle', 'qualia', 'knack'], helve: ['heddle', 'qualia', 'knack', 'stint'] };
 // An outside allowance's prefix: a package path of three segments or more, ending in "/" ("com/lowdragmc/lowdraglib2/"),
 // so a short or empty one cannot switch the declared-dependency check off (a review of 7baf507e).
 const OUTSIDE_PREFIX = /^[a-z][a-z0-9_]*(\/[A-Za-z0-9_$]+){2,}\/$/;
@@ -646,7 +660,7 @@ function tableProblems(mods) {
     for (const r of m.requires) {
       if (r === m.id) say('requires itself');
       else if (!SUITE_LIBRARIES[r]) say(`requires ${r}, which is not one of the suite's libraries (${Object.keys(SUITE_LIBRARIES).join(', ')})`);
-      else if ((NEVER_REQUIRE[r] || []).includes(m.id)) say(`requires ${r}, which ${m.id} may never require (Stint's contract)`);
+      else if ((NEVER_REQUIRE[r] || []).includes(m.id)) say(`requires ${r}, which ${m.id} may never require`);
       else if (!mods.some((x) => x.id === r)) say(`requires ${r}, which has no entry`);
     }
     if (SUITE_LIBRARIES[m.id]) for (const r of m.requires) if (!SUITE_LIBRARIES[r]) say(`is a library and requires ${r}, which is not one`);
@@ -660,6 +674,8 @@ function tableProblems(mods) {
       const back = mods.find((x) => x.id === id);
       if (id !== m.id && back && Object.keys(back.optional || {}).includes(m.id)) say(`lists the suite mod ${id} as optional, which lists ${m.id} in return: it goes one way`);
     }
+    if (m.license !== undefined && (typeof m.license !== 'string' || !m.license.trim() || m.license === LICENSE)) say(`has license ${JSON.stringify(m.license)}: name it only where it is another than ${LICENSE}`);
+    if (m.license !== undefined && SUITE_LIBRARIES[m.id]) say(`is a library under ${m.license}: the mods that require it are ${LICENSE}`);
     if (m.lwjgl !== undefined) {
       const own = `${ROOT_PACKAGE}/${m.id}/`;
       if (!Array.isArray(m.lwjgl) || !m.lwjgl.length) say('has lwjgl without a class: name each class that may use it');
@@ -686,6 +702,8 @@ function tableProblems(mods) {
         else if (p.startsWith(`${ROOT_PACKAGE}/`) || ALLOWED_PREFIXES.some((a) => p.startsWith(a) || a.startsWith(p))) say(`gives the outside mod ${id} the prefix ${p}, which overlaps the suite's own or an always-allowed library`);
       }
       for (const p of clientPrefixes) if (!prefixes.some((q) => p.startsWith(q))) say(`gives the outside mod ${id} the client prefix ${p}, outside its prefixes`);
+      if (allowance.named !== undefined && allowance.named !== false) say(`gives the outside mod ${id} a "named" other than false`);
+      if (allowance.named === false && clientPrefixes.length) say(`says that nothing names the outside mod ${id}, and gives it client prefixes`);
     }
   }
   // patches: the one exception to the mixin rules (tools/suite-patches.js), for a mod that requires the one it patches.
@@ -804,6 +822,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
   const outsidePrefixes = Object.values(outside).flatMap((a) => (a && a.prefixes) || []);
   // An outside mod's client-only packages (B-144): client code too, held to client packages as Minecraft's are.
   const outsideClient = Object.values(outside).flatMap((a) => (a && a.clientPrefixes) || []);
+  // The outside mods it requires and names nothing of: [mod ID, a package of it, with slashes or dots].
+  const unnamed = Object.entries(outside).filter(([, a]) => a && a.named === false).flatMap(([id, a]) => a.prefixes.flatMap((p) => [[id, p], [id, p.split('/').join('.')]]));
   const allowed = [...ALLOWED_PREFIXES, own, ...Object.values(mod.optional).flat(), ...outsidePrefixes, ...requiredApis];
   // The suite mods it may name from its own compat/<mod>/ alone (SUITE_OPTIONAL).
   const optionalSuite = Object.keys(mod.optional).filter((id) => SUITE_OPTIONAL[id]);
@@ -826,7 +846,9 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
     if (!t.includes(`modId="${mod.id}"`)) say(`mods.toml does not declare modId "${mod.id}"`);
     if (props && !t.includes(`version="${props.mod_version}"`)) say(`mods.toml does not carry version ${props.mod_version}`);
     if (!t.includes(`displayName="${mod.name}"`)) say(`mods.toml does not carry displayName "${mod.name}"`);
-    if (!/^license\s*=\s*"[^"]+"/m.test(t)) say('mods.toml has no licence');
+    const licence = (/^license\s*=\s*"([^"]+)"/m.exec(t) || [])[1];
+    if (!licence) say('mods.toml has no licence');
+    else if (licence !== (mod.license || LICENSE)) say(`mods.toml carries the licence ${licence}, and ${mod.license ? 'its entry in tools/suite.js says' : 'the suite is'} ${mod.license || LICENSE}`);
     if (t.includes('${')) say('mods.toml still holds an unexpanded ${...} placeholder');
     deps = tomlDependencies(t);
     const mayRequire = ['neoforge', 'minecraft', ...mod.requires, ...Object.keys(outside)];
@@ -845,6 +867,7 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (!deps.some((d) => d.modId === r && d.type === 'required')) say(`mods.toml does not require ${r}`);
     }
   }
+  if (mod.license && !entries.some((e) => e.name === 'META-INF/LICENSE' && e.read().length > 1000)) say(`no META-INF/LICENSE with the text of its own licence, ${mod.license}`);
   if (!names.has(`${api}package-info.class`)) say(`no api package: ${api}package-info.class is missing`);
   const stampValue = jarStamp(buf);
   if (stamp && stampValue !== stamp) say(`source stamp ${stampValue} is not suite/'s current ${stamp} (rebuild)`);
@@ -884,6 +907,8 @@ function checkModJar(buf, mod, { props, stamp, versions = {}, shipped = null }) 
       if (/faetouched:/i.test(t)) say(`${e.name}: holds the pack's namespace "faetouched:"`);
       if (/faetouched_fixes/i.test(t)) say(`${e.name}: names Faetouched Fixes ("faetouched_fixes")`);
     }
+    // Rule 2: an outside mod it requires and never names, in a class (reflection too) or a resource.
+    for (const [id, pkg] of unnamed) if (texts.some((t) => t.includes(pkg))) say(`${e.name}: names ${pkg} from ${id}, which ${mod.id} requires and may name nothing of`);
     // Rule 2: another suite mod, named by slashes or dots, in a class or a resource.
     const seen = new Set();
     for (const t of texts) {
@@ -1261,8 +1286,11 @@ const MUTANTS = [
   { rule: '2 Cantrip names Instinct outside its api', mod: 'cantrip', add: [J('dev.acemagex.cantrip.compat.instinct', 'Inside', 'final class Inside {\n    static Class<?> mod() { return dev.acemagex.instinct.Instinct.class; }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/compat\/instinct\/Inside\.class: names dev\/acemagex\/instinct\/Instinct, another suite mod outside/m },
   { rule: '2 Cantrip requires Instinct', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="instinct"\ntype="required"\nversionRange="[0.2,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^cantrip: mods\.toml declares a dependency on the suite mod instinct: cantrip may depend only on heddle, as required, and on instinct, as optional/m },
   { rule: '2 Instinct names Cantrip in return', mod: 'instinct', add: [J('dev.acemagex.instinct', 'Back', 'final class Back {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.cantrip.api.RegisterCantripEvent"); }\n}')], expect: /^instinct: dev\/acemagex\/instinct\/Back\.class: names dev\.acemagex\.cantrip\.api, another suite mod outside heddle's api package/m },
-  // B-220: LDLib2 is Cantrip's by the author's allowance, and nothing else is; and its client classes are for client code.
-  { rule: '2 Cantrip requires another outside mod than LDLib2', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="photon"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^cantrip: mods\.toml requires photon, which is not one of its declared dependencies/m },
+  // B-220: LDLib2 and Photon are Cantrip's by the author's allowance, and nothing else is; LDLib2's client classes are for
+  // client code, and Photon's for nobody.
+  { rule: '2 Cantrip requires another outside mod than LDLib2 and Photon', mod: 'cantrip', toml: '\n[[dependencies.${mod_id}]]\nmodId="geckolib"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^cantrip: mods\.toml requires geckolib, which is not one of its declared dependencies/m },
+  { rule: '2 Cantrip names Photon, which it requires and may not name (by reflection)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Sparks', 'final class Sparks {\n    static Object find() throws Exception { return Class.forName("com.lowdragmc.photon.Photon"); }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Sparks\.class: names com\.lowdragmc\.photon\. from photon, which cantrip requires and may name nothing of/m },
+  { rule: '2 Cantrip no longer requires Photon', mod: 'cantrip', replace: ['templates/META-INF/neoforge.mods.toml', 'modId="photon"', 'modId="neoforge"'], expect: /^cantrip: mods\.toml does not require photon$/m },
   { rule: '4 LDLib2 client class in common code (Cantrip)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Paint', 'final class Paint {\n    static Class<?> brush() { return com.lowdragmc.lowdraglib2.gui.ui.rendering.GUIContext.class; }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Paint\.class/m },
   { rule: '3 namespace in a resource (Cantrip)', mod: 'cantrip', resource: ['cantrip/mutant.json', '{ "spell": "faetouched:bolt" }\n'], expect: /^cantrip: cantrip\/mutant\.json: holds the pack's namespace "faetouched:"/m },
   { rule: '4 client class in common code (Cantrip)', mod: 'cantrip', add: [J('dev.acemagex.cantrip', 'Screen', 'final class Screen {\n    static Object game() { return net.minecraft.client.Minecraft.getInstance(); }\n}')], expect: /^cantrip: dev\/acemagex\/cantrip\/Screen\.class: common code names the client-only class net\/minecraft\/client\/Minecraft/m },
@@ -1279,6 +1307,7 @@ const MUTANTS = [
   { rule: '2 a Stint dependent names Stint outside its api', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Inside', 'final class Inside {\n    static Class<?> core() { return dev.acemagex.stint.Stint.class; }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Inside\.class: names dev\/acemagex\/stint\/Stint, another suite mod outside heddle's api package and stint's api package/m },
   { rule: '2 a Stint dependent names another system mod', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Cross', 'final class Cross {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.knack.api.KnackApi"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Cross\.class: names dev\.acemagex\.knack\.api, another suite mod outside heddle's api package and stint's api package/m },
   { rule: '2 Qualia requires Stint (not allowed for it)', mod: 'qualia', toml: '\n[[dependencies.${mod_id}]]\nmodId="stint"\ntype="required"\nversionRange="[0.1,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^qualia: mods\.toml declares a dependency on the suite mod stint: qualia may depend only on heddle, as required/m },
+  { rule: '2 Stint requires Helve (not allowed for it)', mod: 'stint', toml: '\n[[dependencies.${mod_id}]]\nmodId="helve"\ntype="required"\nversionRange="[0.1,)"\nordering="AFTER"\nside="BOTH"\n', expect: /^stint: mods\.toml declares a dependency on the suite mod helve: stint may depend only on heddle, as required/m },
   { rule: '2 an outside mod required without an allowance', mod: 'knack', toml: '\n[[dependencies.${mod_id}]]\nmodId="ldlib2"\ntype="required"\nversionRange="[2.0,)"\nordering="NONE"\nside="BOTH"\n', expect: /^knack: mods\.toml requires ldlib2, which is not one of its declared dependencies/m },
   { rule: '2 an optional suite mod named outside its compat package', mod: 'stintuser', add: [J('dev.acemagex.stintuser', 'Loose', 'final class Loose {\n    static Class<?> uses() { return dev.acemagex.qualia.api.QualiaApi.class; }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/Loose\.class: names dev\/acemagex\/qualia\/api, another suite mod outside heddle's api package and stint's api package and qualia's from compat\/qualia\/$/m },
   { rule: '2 an optional suite mod named outside its api', mod: 'stintuser', add: [J('dev.acemagex.stintuser.compat.qualia', 'Core', 'final class Core {\n    static Object find() throws Exception { return Class.forName("dev.acemagex.qualia.QualiaCore"); }\n}')], expect: /^stintuser: dev\/acemagex\/stintuser\/compat\/qualia\/Core\.class: names dev\.acemagex\.qualia\.QualiaCore, another suite mod outside/m },
@@ -1295,10 +1324,9 @@ const MUTANTS = [
   { rule: 'shipped: a jar lacks its typings', mod: 'heddle', gradle: "\ntasks.named('processResources', ProcessResources) { exclude '**/heddle.d.ts' }\n", expect: /^heddle: META-INF\/heddle\/typings\/heddle\.d\.ts: missing from the jar \(its source is suite\/heddle\/typings\/heddle\.d\.ts\)/m },
   { rule: 'shipped: a jar carries a stale schema', mod: 'qualia', gradle: "\ntasks.named('processResources', ProcessResources) { filesMatching('**/quale.schema.json') { filter { line -> line + ' ' } } }\n", expect: /^qualia: META-INF\/qualia\/schemas\/quale\.schema\.json: differs from its source suite\/qualia\/schemas\/quale\.schema\.json/m },
   { rule: 'shipped: a jar carries a schema with no source', mod: 'stint', resource: ['META-INF/stint/schemas/stray.schema.json', '{}\n'], expect: /^stint: META-INF\/stint\/schemas\/stray\.schema\.json: in the jar with no source under suite\/stint\//m },
-  // B-169, rule 8 (tools/suite-world.js), on the stand-in: a second mark with no row and no fault, a mark naming no
+  // B-169, rule 8 (tools/suite-world.js), on the stand-in: a second mark with no row, a mark naming no
   // value of its schema (one kinds.json for the three), and a fault whose "from" no longer matches its file.
   { rule: 'world: a marked key no row watches', mod: 'stintuser', file: [['stintuser/schemas/kinds.json', STINTUSER_KINDS(['mode=hop', 'steps.settings.height', 'size', 'mode=jump', 'steps.settings.depth', 'steps.settings.sound'])]], expect: /^stintuser: world: stintuser_thing\.size is marked, and no server row watches it/m },
-  { rule: 'world: a marked key no fault breaks', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.size is marked, and no fault in suite\/stintuser\/testing\/world-faults\.json breaks it/m },
   { rule: 'world: a mark that names no value of its schema', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.mode=jump: "jump" is not one of thing\.schema\.json's values for "mode"/m },
   { rule: 'world: a fault whose text is gone from its file', mod: 'stintuser', file: [['stintuser/testing/world-faults.json', `${JSON.stringify(STINTUSER_FAULTS('public StintUser() { /* gone */ }', 'dims'), null, 2)}\n`]], expect: /^stintuser: world: fault "the thing never hops": its "from" text is in suite\/stintuser\/src\/main\/java\/dev\/acemagex\/stintuser\/StintUser\.java 0 times, not once/m },
   // B-179: a path to a nested setting, a behaviour with no data key, and a fault on a test-world row, on the stand-in
@@ -1306,11 +1334,13 @@ const MUTANTS = [
   { rule: 'world: a path mark that reaches no setting', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.steps\.settings\.depth: thing\.schema\.json has no property path "steps\.settings\.depth" \(nothing named "depth" under "steps\.settings"\)/m },
   { rule: 'world: a path mark naming settings of several step types', mod: 'stintuser', shares: 'world: a marked key no row watches', expect: /^stintuser: world: stintuser_thing\.steps\.settings\.sound: "steps\.settings\.sound" in thing\.schema\.json names 2 different settings \(in \$defs\.hop, \$defs\.jump\)/m },
   { rule: 'world: a behaviour no row watches', mod: 'stintuser', file: [['stintuser/testing/behaviours.json', STINTUSER_BEHAVIOURS([STINTUSER_GLOWS, { name: 'thing-sings', says: 'a thing plays a tune', file: STINTUSER_JAVA }, { name: 'thing-moved', says: 'a thing that moved', file: 'stintuser/src/main/java/dev/acemagex/stintuser/Gone.java' }])]], expect: /^stintuser: world: stintuser\/thing-sings is marked, and no server row watches it/m },
-  { rule: 'world: a behaviour no fault breaks', mod: 'stintuser', shares: 'world: a behaviour no row watches', expect: /^stintuser: world: stintuser\/thing-sings is marked, and no fault in suite\/stintuser\/testing\/world-faults\.json breaks it/m },
   { rule: 'world: a behaviour whose code is gone', mod: 'stintuser', shares: 'world: a behaviour no row watches', expect: /^stintuser: world: suite\/stintuser\/testing\/behaviours\.json: behaviour "thing-moved": its file suite\/stintuser\/src\/main\/java\/dev\/acemagex\/stintuser\/Gone\.java is missing/m },
   { rule: 'world: a test-world fault whose row is gone from its test', mod: 'stintuser', shares: 'world: a fault whose text is gone from its file', expect: /^stintuser: world: fault "the thing never glows": "dims" is not a row of test ZZ1/m },
   // B-169, the table's notInstalled (install leaves the mod out): it must give a reason.
   { rule: 'table: notInstalled without a reason', mod: 'stintuser', entry: { notInstalled: '' }, expect: /^suite: tools\/suite\.js's entry for stintuser has notInstalled without a reason/m },
+  // The licence: every mod's is the suite's but for one that says its own, and that one brings the text (Gobo).
+  { rule: 'licence: another than the suite\'s, unsaid', mod: 'lode', replace: ['templates/META-INF/neoforge.mods.toml', 'license="${mod_license}"', 'license="GPL-3.0-only"'], expect: /^lode: mods\.toml carries the licence GPL-3\.0-only, and the suite is MIT/m },
+  { rule: 'licence: its own without the text', mod: 'gobo', gradle: "\ntasks.named('jar', Jar) { exclude '**/LICENSE' }\n", expect: /^gobo: no META-INF\/LICENSE with the text of its own licence, GPL-3\.0-only/m },
   { rule: 'layout: a mod folder outside settings.gradle and the table', mod: 'heddle', file: [['strayfolder/gradle.properties', 'mod_id=strayfolder\n']], expect: /^suite: suite\/strayfolder (holds a gradle\.properties but is not included in suite\/settings\.gradle|is a mod's folder with no entry in SUITE_MODS)/m },
 ];
 

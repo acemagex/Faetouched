@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes: Immersive Portals"
-summary: "Seven fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations and Unium, and for mods that listen for a crossing."
+summary: "Eight fixes for Immersive Portals 6.0.7: beside Sodium 0.8, Flywheel, Entity Culling, BadOptimizations, Unium and Photon, and for mods told of a crossing."
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-28
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/immersiveportals/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/immersiveportals/**
@@ -16,7 +16,7 @@ relates_to:
 
 # Immersive Portals Fixes
 
-Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodium `0.8.15`. Five of these seven fixes are client-only, the far land and crossing fixes run on both sides, and every one is gated on `immersive_portals_core 6.0.7`, so nothing changes in a game without the mod.
+Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodium `0.8.15`. Six of these eight fixes are client-only, the far land and crossing fixes run on both sides, and every one is gated on `immersive_portals_core 6.0.7`, so nothing changes in a game without the mod.
 
 **The common cause:** a portal draws the world several times in one frame, from different places and dimensions. Sodium, Flywheel, Entity Culling and BadOptimizations each keep one answer for the one view they expect.
 
@@ -50,6 +50,19 @@ Immersive Portals `6.0.7` is built for Sodium 0.6 and stops the game beside Sodi
 - **Problem:** One static record (`CommonColorFactors`) says whether light or sky colour changed, and the first dimension to ask uses it up. Other dimensions keep their first value: a full-bright room, a dim overworld or a black sky.
 - **Fix:** While several dimensions are loaded, and during and just after a portal view (`SharedColors`), the record always answers "changed", as the game does without BadOptimizations.
 - **Limit:** Rain in the sky colour comes from the player's own dimension.
+
+## `immersive_portals_photon`
+
+- **Targets:** `photon 2.2.14`, `ldlib2 2.2.52`.
+- **Problem:** No Photon effect ever moves or shows. Photon hands them to the game as particles that name no world, and Immersive Portals moves and draws a particle only in its own.
+- **Fix, world and place:** Immersive Portals is told the world Photon keeps for the effect. In a view through a portal it is also told where the effect is, since the box it asks stays at 0, 0, 0.
+- **Fix, depth:** Immersive Portals gives the screen a stencil, and OpenGL refuses Photon's copies of a depth in another format: effects would show through walls, and its lights lose the picture. The copy now has the screen's format, whatever the graphics card. It is taken again after the portals, so an effect behind a portal stays hidden.
+- **Fix, late layer:** Photon lays its effects over the finished view (`fx_composite_mode = "LATE"`) and wipes that layer once a frame. It is wiped after each portal's view too, or those effects would be laid down twice.
+- **Fix, time:** Only the tick of the player's own world counts for Photon. Immersive Portals ticks particles once more for each other world near a portal, and Photon takes an effect that seems to miss ticks for gone.
+- **A world that ends** while the game runs on takes its effects with it. Immersive Portals leaves its particles in the engine for good.
+- **Tried** on 2026-12-28 in hidden clients, with and without the pack's shaders ([the scene](../../prototypes/portal-crossing/README.md)): effects show before the player, beside a portal and through it, and a wall or a portal hides them. Without the fix all is dark.
+- **Limit under a shader pack:** a portal hides an effect in front of it; only its glow shows past the edge. Immersive Portals then lays portals over the finished picture and asks only the depth, which such an effect doesn't write.
+- **Limits, from the code:** While a portal is in view, a screen effect of Photon's shows only inside it, and lights lose their glow and no longer light Photon's own particles. An effect in a world with no portal within 10 blocks of the player stands still. An effect across a portal's plane is not cut.
 
 ## `immersive_portals_far_land` (both sides)
 

@@ -485,6 +485,7 @@ public final class VesselRows {
             water(s, here, 1000);
             s.check(Can.in(press(here, hand(s, Can.of(8000)))) == 5000 && here.poured().getAmount() == 4000, "a can that is half full made it " + here.poured());
             s.check(Can.in(press(here, hand(s, Can.of(0)))) == 4000 && here.isEmpty(), "an empty can left " + here.poured());
+            s.check(new ItemStack(Can.ITEM).getCapability(Capabilities.FluidHandler.ITEM) == null, "a plain nautilus shell holds water while the test switch is on");
 
             water(s, here, 3000);
             final FakePlayer draws = hand(s, new ItemStack(Items.BUCKET, 4));

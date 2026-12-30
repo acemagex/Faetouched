@@ -6,6 +6,7 @@ import dev.acemagex.cantrip.cast.SpellShape;
 import dev.acemagex.cantrip.data.Defs;
 import dev.acemagex.cantrip.data.Look;
 import dev.acemagex.cantrip.engine.Arena;
+import dev.acemagex.cantrip.engine.AreaKind;
 import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Combatant;
@@ -88,11 +89,11 @@ final class WorldArena implements Arena {
         final Entity shooter = world.level.getEntity(d.caster());
         switch (d.kind()) {
             case LINE -> way(d).ifPresent(w -> {
-                final Vec3 end = Aim.toBlock(world.level, w.from(), w.dir(), d.range()).at();
-                final List<UUID> met = ids(Aim.along(world.level, shooter, w.from(), end, d.radiusOrWidth())).stream()
-                        .filter(m -> !d.passes().contains(m)).toList();
-                Shows.line(world.level, w.from(), end, d);
-                landed.accept(new Landing(0, met, end));
+                final Aim.Ray end = Aim.toBlock(world.level, w.from(), w.dir(), d.range());
+                final List<Aim.Met> met = Aim.along(world.level, shooter, w.from(), end.at(), d.radiusOrWidth()).stream()
+                        .filter(m -> !d.passes().contains(m.creature().getUUID())).toList();
+                Shows.line(world.level, w.from(), end.at(), d);
+                landed.accept(new Landing(0, ids(met), end.centre(), met.stream().map(m -> w.from().add(w.dir().scale(m.distance()))).toList()));
             });
             case BURST -> centre(d, shooter).ifPresent(c -> {
                 Shows.burst(world.level, c, d);
@@ -127,7 +128,7 @@ final class WorldArena implements Arena {
             final int index = i;
             final SpellBolt b = new SpellBolt(CantripEntities.BOLT.get(), world.level);
             b.launch(shooter, new SpellBolt.Press(by, i), w.from(), SpellShape.fan(w.dir(), i, d.count(), d.spread()), SpellShape.pace(d.speed()), d.range(), d.gravity(), d.pierce(),
-                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.colour(d.record().spell()), d.record().spell(), d.elements(),
+                    spell.map(WorldArena::looks).orElse(ItemStack.EMPTY), Shows.hues(world.level, d.record()), d.record().spell(), d.elements(),
                     (met, at) -> landed.accept(new Landing(index, met.map(m -> ids(List.of(m))).orElse(List.of()), at)));
             b.passes(d.passes());
             if (world.level.addFreshEntity(b)) b.step();
@@ -138,10 +139,10 @@ final class WorldArena implements Arena {
         return Shows.bolt(s.id(), Look.of(Cantrip.definitions(), s), s.gem().map(Cantrip.definitions().gems()::get).map(Defs.Gem::cut));
     }
 
-    /** Shows a zone the engine has made. */
-    void show(final Battle.ZoneMade z) {
-        final SpellZone e = new SpellZone(CantripEntities.ZONE.get(), world.level);
-        e.show(z.point(), z.radius(), Shows.colour(z.record().spell()), z.record().spell(), z.duration());
+    /** Shows a zone or a pool the engine has made. */
+    void show(final Battle.AreaMade z) {
+        final SpellArea e = new SpellArea(z.kind() == AreaKind.ZONE ? CantripEntities.ZONE.get() : CantripEntities.POOL.get(), world.level);
+        e.show(z.point(), z.radius(), Shows.hues(world.level, z.record()), z.record().spell(), z.duration());
         world.level.addFreshEntity(e);
     }
 
@@ -150,7 +151,7 @@ final class WorldArena implements Arena {
 
     Optional<Placed> summonPlace(final UUID owner, final ResourceLocation entity, final Optional<Vec3> from) {
         final Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entity);
-        final Optional<Vec3> at = from.flatMap(p -> Aim.ground(world.level, p.add(0, 0.1, 0))).or(() -> aimPoint(owner, SpellShape.SUMMON_RANGE));
+        final Optional<Vec3> at = from.flatMap(this::ground).or(() -> aimGround(owner, SpellShape.SUMMON_RANGE));
         if (type.isEmpty()) Summons.notACreature(entity);
         if (type.isEmpty() || at.isEmpty()) return Optional.empty();
         if (!(type.get().create(world.level) instanceof Mob m)) {
@@ -181,7 +182,17 @@ final class WorldArena implements Arena {
 
     @Override
     public Optional<Vec3> aimPoint(final UUID caster, final double range) {
+        return world.living(caster).map(c -> Aim.point(world.level, c, c.getEyePosition(), c.getLookAngle(), range));
+    }
+
+    @Override
+    public Optional<Vec3> aimGround(final UUID caster, final double range) {
         return world.living(caster).flatMap(c -> Aim.place(world.level, c, c.getEyePosition(), c.getLookAngle(), range));
+    }
+
+    @Override
+    public Optional<Vec3> ground(final Vec3 at) {
+        return Aim.ground(world.level, at.add(0, 0.1, 0));
     }
 
     @Override

@@ -1,6 +1,6 @@
 // Trellis's own load checks in the browser, message for message, from
 // suite/trellis/src/main/java/dev/acemagex/trellis/core/data/TrellisReaders.java: what the mod refuses, what it warns
-// of, and the data its rules then run on (rules.ts). The numbers' limits are those of Trellis 0.5.1.
+// of, and the data its rules then run on (rules.ts). The numbers' limits are those of Trellis 0.5.2.
 //
 // Kept honest the same way as rules.ts: suite/trellis/src/test/resources/preview/readers.json holds what the mod said
 // of a list of files, good and bad, and `node tools/test-editors.js` compares.
@@ -247,11 +247,15 @@ function readTier(e: Json, weeds: ReadonlyMap<string, WeedType>, pests: Readonly
   format(o)
   if ('defence_multiplier' in o && 'defense_multiplier' in o) no('"defence_multiplier" and "defense_multiplier" are two spellings of one key: give one of them')
   const defence = 'defense_multiplier' in o ? 'defense_multiplier' : 'defence_multiplier'
-  const introduces = (array(o, 'introduces') ?? []).map((m) => oneOf(MECHANICS, String(m), 'mechanic'))
+  const introduces = (array(o, 'introduces') ?? []).map((m) => (primitive(m) ? oneOf(MECHANICS, String(m), 'mechanic') : no('introduces must list words')))
   const wmix = mix(o, 'weeds', weeds, 'weed')
   const pmix = mix(o, 'pests', pests, 'pest')
   if (wmix.size > 0 && !('weed_interval' in o)) no('weeds with no weed_interval')
   if (pmix.size > 0 && (!('pest_interval' in o) || !('pest_cap' in o))) no('pests with no pest_interval or pest_cap')
+  // looked at with a mix or without one: a number written for a mix that was forgotten is not passed over
+  const weedEvery = 'weed_interval' in o ? seconds(o, 'weed_interval') : 0
+  const pestEvery = 'pest_interval' in o ? seconds(o, 'pest_interval') : 0
+  const pestCap = 'pest_cap' in o ? intIn(o, 'pest_cap', 1, 64) : 0
   const mult = defence in o ? number(o, defence) : 3
   if (mult < 1) no(`${defence} below 1`)
   if (mult > MOST_DEFENCE) no(`${defence} above ${MOST_DEFENCE}`)
@@ -261,10 +265,10 @@ function readTier(e: Json, weeds: ReadonlyMap<string, WeedType>, pests: Readonly
     timer: seconds(o, 'timer'),
     rounds: intIn(o, 'rounds', 1, 11),
     weeds: wmix,
-    weedInterval: wmix.size === 0 ? 0 : seconds(o, 'weed_interval'),
+    weedInterval: wmix.size === 0 ? 0 : weedEvery,
     pests: pmix,
-    pestInterval: pmix.size === 0 ? 0 : seconds(o, 'pest_interval'),
-    pestCap: pmix.size === 0 ? 0 : intIn(o, 'pest_cap', 1, 64),
+    pestInterval: pmix.size === 0 ? 0 : pestEvery,
+    pestCap: pmix.size === 0 ? 0 : pestCap,
     defenceMultiplier: mult,
   }
   if ('board' in o) board(object(o.board))
@@ -368,8 +372,7 @@ function known(o: JsonObject, ...keys: string[]): void {
   for (const k of Object.keys(o)) if (!keys.includes(k)) no(`unknown key "${k}"`)
 }
 function format(o: JsonObject): void {
-  // Gson reads a number written as text too
-  if (typeof o.format === 'boolean' || !primitive(o.format) || Number(o.format) !== 1) no('format must be 1')
+  if (o.format !== 1) no('format must be 1')
 }
 function string(o: JsonObject, key: string): string {
   return primitive(o[key]) ? String(o[key]) : no(`missing ${key}`)

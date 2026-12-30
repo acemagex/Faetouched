@@ -37,11 +37,12 @@ public final class Sampler {
     private final SplittableRandom random = new SplittableRandom();
     private final Map<Long, Long> before;
     private final long[] counts;
-    private final long began = System.nanoTime();
-    private final long stopped = Beat.STOPS.time();
-    private final long stops = Beat.STOPS.count();
+    private final long began;
+    private final long stopped;
+    private final long stops;
     private final long until;
     private final Watcher watcher;
+    private final Senses senses;
     private final Sink sink;
 
     private Sampler(final Watcher watcher, final Beat picture, final Beat world, final long length, final Sink sink) {
@@ -49,6 +50,10 @@ public final class Sampler {
         this.picture = picture;
         this.world = world;
         this.sink = sink;
+        senses = watcher.senses();
+        began = senses.now();
+        stopped = senses.stopped();
+        stops = senses.stops();
         until = began + length;
         before = times();
         counts = new long[] {picture.count(), picture.worked(), world.count(), world.worked()};
@@ -78,7 +83,7 @@ public final class Sampler {
         final Thread thread = beat.thread();
         final long since = beat.since();
         if (since == 0 || thread == null) return;
-        final Look look = new Look(now, thread.getState(), thread.getStackTrace(), null);
+        final Look look = senses.glance(thread, now);
         if (beat.since() == since && look.stack().length > 0) sink.look(beat.kind(), look);
     }
 
@@ -89,7 +94,7 @@ public final class Sampler {
             final long spent = time - before.getOrDefault(id, 0L);
             if (spent > 0 && !isBeat(id) && names.containsKey(id)) helpers.merge(names.get(id), spent, Long::sum);
         });
-        return new Result((now - began) / 1e9, new Part(picture.count() - counts[0], picture.worked() - counts[1]), new Part(world.count() - counts[2], world.worked() - counts[3]), helpers, Beat.STOPS.known() ? Beat.STOPS.time() - stopped : -1, Beat.STOPS.count() - stops);
+        return new Result((now - began) / 1e9, new Part(picture.count() - counts[0], picture.worked() - counts[1]), new Part(world.count() - counts[2], world.worked() - counts[3]), helpers, senses.tellsStops() ? senses.stopped() - stopped : -1, senses.stops() - stops);
     }
 
     private boolean isBeat(final long id) {

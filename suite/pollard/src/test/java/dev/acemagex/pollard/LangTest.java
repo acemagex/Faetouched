@@ -15,10 +15,11 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** No player reads a raw key: every text the code asks for stands in the language file. */
+/** No player reads a raw key: every text the code and the sounds ask for stands in the language file, and so does the name of each item and of the log. */
 class LangTest {
 
-    private static final Pattern KEY = Pattern.compile("\"(pollard[.][a-z_.]+)\"");
+    private static final Path ASSETS = Path.of(System.getProperty("pollard.assets"));
+    private static final Pattern KEY = Pattern.compile("\"((?:subtitles[.])?pollard[.][a-z_.]+)\"");
 
     @Test
     void everyTextHasItsWords() throws IOException {
@@ -36,7 +37,21 @@ class LangTest {
         for (int point = 0; point < 8; point++) asked.add("pollard.point." + point);
         for (final String way : new String[] {"north", "east", "south", "west"}) asked.add("pollard.way." + way);
 
-        final JsonObject words = JsonParser.parseString(Files.readString(Path.of(System.getProperty("pollard.lang")))).getAsJsonObject();
+        final Matcher subtitles = KEY.matcher(Files.readString(ASSETS.resolve("sounds.json")));
+        while (subtitles.find()) asked.add(subtitles.group(1));
+        try (Stream<Path> items = Files.list(ASSETS.resolve("models/item"))) {
+            items.forEach(f -> asked.add("item.pollard." + f.getFileName().toString().replace(".json", "")));
+        }
+
+        asked.add("entity.pollard.felled_log");
+        // the game's own screen for a mod's settings asks for these
+        for (final String of : new String[] {"title", "section.pollard.client.toml", "section.pollard.client.toml.title"}) asked.add("pollard.configuration." + of);
+        // Qualia names a quale, and each of its levels, by its ID
+        final Path quale = Path.of(System.getProperty("pollard.data"), "qualia/quale/soundness.json");
+        asked.add("quale.pollard.soundness");
+        JsonParser.parseString(Files.readString(quale)).getAsJsonObject().getAsJsonObject("shape").getAsJsonArray("steps").forEach(step -> asked.add("quale.pollard.soundness." + step.getAsString()));
+
+        final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         assertEquals(asked, new TreeSet<>(words.keySet()));
     }
 }

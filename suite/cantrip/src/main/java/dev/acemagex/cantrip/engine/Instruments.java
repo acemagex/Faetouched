@@ -12,8 +12,9 @@ public final class Instruments {
     /** {@code CONTROL}: a status of a control group refused, its target held by the group or clear of it. {@code OWN_CHAIN}:
      *  a curio source that would have fired again in a chain it is part of. Neither is a budget.
      *  {@code BOLT_CAP}: a volley cut to the most bolts one may have.
-     *  {@code CREATURE}: a creature's own reaction refused, by its budget a tick or the depth; no player's work is lost by it. */
-    public enum Drop { SPARED, CADENCE, TARGET_TICK_CAP, DEPTH, ROOT_BUDGET, TICK_BUDGET, QUEUE_CAP, SUMMON_CAP, BOLT_CAP, REDIRECT_LOOP, CONTROL, OWN_CHAIN, CREATURE }
+     *  {@code CREATURE}: a creature's own reaction refused, by its budget a tick or the depth; no player's work is lost by it.
+     *  {@code TOO_LARGE}: a tiny player's spell met somebody who isn't. {@code TOO_SMALL}: a tiny player's summon was refused. */
+    public enum Drop { SPARED, CADENCE, TARGET_TICK_CAP, DEPTH, ROOT_BUDGET, TICK_BUDGET, QUEUE_CAP, SUMMON_CAP, BOLT_CAP, REDIRECT_LOOP, CONTROL, OWN_CHAIN, CREATURE, TOO_LARGE, TOO_SMALL }
 
     private final Map<Drop, Integer> drops = new TreeMap<>();
     private int nonFinite;

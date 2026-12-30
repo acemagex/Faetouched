@@ -13,9 +13,25 @@ dependencies {
 }
 
 test {
-    useJUnitPlatform()
+    // The tests on the real clock judge the computer as much as Snag: a full build server would stop a merge that has nothing to do with it.
+    useJUnitPlatform { excludeTags 'real-time' }
     testLogging {
         events 'failed'
         exceptionFormat 'full'
+    }
+}
+
+// The tests on the real clock, for a quiet PC and by hand alone (docs/how-it-judges.md, "Tests"). No build runs them.
+tasks.register('realTimeTest', Test) {
+    group = 'verification'
+    description = 'Plants hitches on real threads and looks whether Snag sees them in time. Needs a quiet computer.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'real-time' }
+    outputs.upToDateWhen { false }
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'full'
+        showStandardStreams = true
     }
 }

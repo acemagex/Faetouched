@@ -27,5 +27,5 @@ for (let k = 0; k < 8; k++) {
   console.log('gore.' + k, 'fastest', fast[0].toFixed(1), fast[1], '@' + fast[2], '| ends off the stride by', seam.slice(0, 3).map((s) => s[1] + ' ' + s[0].toFixed(1)).join(', '), '| opens off it by', open[0][1], open[0][0].toFixed(1), '| head lowest', (low[0] / 16).toFixed(2), low[1], '| bones', Object.keys(c.bones).length);
 }
 console.log('tick: antlers ahead (least of the eight, most), low, high, side');
-for (const [t, r] of Object.entries(reach)) if (t <= 12) console.log(t.padStart(3), Math.min(...r.map((v) => v[0])).toFixed(1), Math.max(...r.map((v) => v[0])).toFixed(1), '|', Math.min(...r.map((v) => v[1])).toFixed(1), Math.max(...r.map((v) => v[2])).toFixed(1), Math.max(...r.map((v) => v[3])).toFixed(1));
+for (const [t, r] of Object.entries(reach)) if (t <= 26) console.log(t.padStart(3), Math.min(...r.map((v) => v[0])).toFixed(1), Math.max(...r.map((v) => v[0])).toFixed(1), '|', Math.min(...r.map((v) => v[1])).toFixed(1), Math.max(...r.map((v) => v[2])).toFixed(1), Math.max(...r.map((v) => v[3])).toFixed(1));
 process.exitCode = bad ? 1 : 0;

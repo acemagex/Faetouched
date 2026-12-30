@@ -7,6 +7,7 @@ updated: 2026-12-20
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_gases.js
   - minecraft/kubejs/server_scripts/faetouched_gases.js
+  - minecraft/kubejs/data/faetouched/effluvia/**
 depends_on:
   - knowledge/gameplay/gases/index.md
 relates_to:
@@ -20,7 +21,7 @@ Part of the [Gases](index.md) pack system. Full historical build logs live in [a
 
 ## Reaction Engine & Schema
 
-Rules live in `global.faetouchedGasReactions` (startup script) and are indexed per gas on load (gas-gas rules index under both gases). Rules evaluate in table order; first firing ends the update and wakes neighbours via Rule E. Failed chance rolls with a matching partner retry after `max(interval, 10)` ticks.
+Each rule is a file, `minecraft/kubejs/data/faetouched/effluvia/reaction/<rule>.json`, whose keys are described in [Effluvia's data formats](../../../suite/effluvia/docs/data-formats.md#reaction); this page names them as the design does. A rule between two gases counts for both. Rules are tried in the order of their `order`; first firing ends the update and wakes neighbours via Rule E. Failed chance rolls with a matching partner retry after `max(interval, 10)` ticks.
 
 - **Fields:** `gas`, `with` (`{ gas }`, `{ block: id|#tag, state, growing }`, `{ fluid: id|#tag, source }`, or `{ condition }`), `minLayers` (default `1`), `chance` (default `1`), `consume` (`n` or `'all'`), `consumeOther`, `result`, `effect` (`explode` or `particles`), `skipUltraWarm`, `bleach`, `vibration`.
 - **Product placement:** When the reacting cell empties, gas products write in place (up to 8 layers; excess spills via `gasAdd`). Rules with `at: 'partner'` place via `gasAdd` at the partner cell only when all layers fit — unless `whenFull: 'flip'` (`R5`, `R7`), which flips the whole reacting cell layer-for-layer while conserving mass.
@@ -28,7 +29,7 @@ Rules live in `global.faetouchedGasReactions` (startup script) and are indexed p
   - `always`: constant decay timer (`R38`).
   - `ultrawarm`: `dimensionType().ultraWarm()` (Nether).
   - `day`: `level.isDay()` (clear `23460`–`12541`, rain `23992`–`12009`; false during thunderstorms, Nether, End).
-  - `sky`: `level.canSeeSky(pos)` (sky light 15 — leaves, water, solid blocks, and tinted glass count as roofs) AND no `#faetouched:sky_shade` or `*stained_glass*` block in the column above up to `GAS_SKY_SCAN_MAX = 64` blocks. Plain glass, glass panes, Create framed glass, and iron bars count as open.
+  - `sky`: `level.canSeeSky(pos)` (sky light 15 — leaves, water, solid blocks, and tinted glass count as roofs) AND no `#effluvia:sky_shade` or `*stained_glass*` block in the column above up to `GAS_SKY_SCAN_MAX = 64` blocks. Plain glass, glass panes, Create framed glass, and iron bars count as open.
   - `storm`: `level.isThundering()` AND `level.isRainingAt(pos)` (glass, panes, iron bars, and leaves shelter the cell; deserts and snow biomes never trigger).
   - `warm`: biome base temperature `≥ 1.0` (desert, savanna, badlands; not jungle `0.95` or plains `0.8`).
   - `snowy`: `Biome.coldEnoughToSnow(pos)` (height-adjusted `< 0.15`; used by rime intakes).

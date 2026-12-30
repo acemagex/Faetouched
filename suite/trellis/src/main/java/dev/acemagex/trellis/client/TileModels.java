@@ -97,9 +97,14 @@ final class TileModels {
         }
     }
 
-    /** A species' colour wherever its placeholder is not drawn whole: the HUD's chip. */
+    /** A species' colour wherever its placeholder is not drawn whole: its seed, and the HUD's chip. */
     static int colour(final String species) {
         return Looks.head(Kinds.now.species.getOrDefault(species, -1));
+    }
+
+    /** Which of {@link Looks#HEADS} a species' placeholder has. */
+    static int shape(final String species) {
+        return Looks.shape(Kinds.now.species.getOrDefault(species, -1));
     }
 
     static Optional<SeedBook.Pest> pest(final String type) {

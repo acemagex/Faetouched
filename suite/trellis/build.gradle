@@ -1,5 +1,5 @@
-// Trellis: requires Heddle and Stint, and may name only their api packages (tools/suite.js check enforces it on the
-// built classes). Only its wiring package names Stint: its own ArchitectureTest holds that, since the build's rule 2
+// Trellis: requires Heddle, Stint and Helve, and may name only their api packages (tools/suite.js check enforces it on the
+// built classes). Only its wiring package names Stint and Helve: its own ArchitectureTest holds that, since the build's rule 2
 // has no rule per package (suite/trellis/docs/architecture.md, "Layered Architecture"). Shared settings are in
 // suite/build.gradle; this file holds only what is Trellis's own.
 
@@ -13,8 +13,57 @@ configurations {
 dependencies {
     implementation project(':heddle')
     implementation project(':stint')
+    implementation project(':helve')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// The rings of choices played in a real client of this mod and the three it needs, its window hidden: RingRow does it all and
+// closes the game. node tools/suite.js gradle :trellis:runRing (docs/testing.md). Its pictures are in build/ring/screenshots.
+// src/ring is loaded in this run only and is in no jar: it hides the window, which no suite jar may do (HiddenWindow).
+def ringDir = layout.buildDirectory.dir('ring')
+sourceSets {
+    ring {
+        compileClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    ringCompileClasspath.extendsFrom compileClasspath
+}
+neoForge {
+    mods {
+        trellisInRing {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.ring)
+        }
+    }
+    runs {
+        ring {
+            client()
+            loadedMods = [mods.trellisInRing]
+            gameDirectory = ringDir
+            systemProperty 'trellis.test', 'true'
+            systemProperty 'trellis.client', 'ring'
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
+    }
+}
+// so that every build compiles it
+tasks.named('check') { dependsOn 'ringClasses' }
+tasks.named('runRing') {
+    // no tick of the game's own is left to end it after a loading error, or in a world that never gets ready
+    timeout = Duration.ofMinutes(25)
+    doFirst {
+        // a first start would ask about accessibility and wait for an answer
+        def options = ringDir.get().file('options.txt').asFile
+        options.parentFile.mkdirs()
+        options.text = 'onboardAccessibility:false\nsoundCategory_master:0.0\npauseOnLostFocus:false\ntutorialStep:none\nguiScale:2\n'
+    }
+    // the game ends well however its cases went
+    doLast {
+        def said = ringDir.get().file('logs/latest.log').asFile.readLines().findAll { it.contains('[trellis-test] client-ring') }
+        if (!said.any { it.contains('client-ring ok') }) throw new GradleException('client-ring: ' + (said ? said.last() : 'the row said nothing'))
+    }
 }
 
 test {

@@ -1,15 +1,15 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.27.0), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite."
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-29
 covers:
   - suite/heddle/gradle.properties
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.27.0`)
+# Heddle (`0.31.0`)
 
 Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"11"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
@@ -45,6 +45,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [stack-parts.md](stack-parts.md) | spec | `StackParts`: the named stacks an assembled stack is made of, read only |
 | [activities.md](activities.md) | spec | Player activity arbitration, priority bands, lifecycle rules, and player clock |
 | [claims.md](claims.md) | spec | Band-ordered `InputClaims` resolving button ownership across mods |
+| [body-size.md](body-size.md) | spec | `BodySize`: what a length, a pace or a push is for a small body; `SmallBodies`: between the tiny and the large |
 | [player-data.md](player-data.md) | spec | Persistent per-player data slots and private client sync |
 | [targets.md](targets.md) | spec | Pluggable target kinds (`block`, `block_blob`, `zone`, `entity`), anchors, and `target_number` |
 | [timed-input.md](timed-input.md) | spec | Beat-based timed input sessions, real-time judging, and server bounds |
@@ -53,6 +54,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [scenes-in-front.md](scenes-in-front.md) | spec | A scene drawn in front of the world and in full light: a menu that nothing covers |
 | [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`) and effect slot/runs (Photon hook) |
 | [effect-files.md](effect-files.md) | guide | Making a spell's visuals: layers, moments, gem and wood colours, live preview, cost |
+| [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, spell colours, and the plain mark where one can't be played |
 | [client-cues-and-hud.md](client-cues-and-hud.md) | spec | Block-face cues, shared HUD row, `heddle-client.toml`, `/heddle cue` |
 | [client-outlines.md](client-outlines.md) | spec | Block outlines, face-set outlines (`NEAR`/`FACING`/`ALL`), and see-through pass order |
 
@@ -65,4 +67,4 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [commands.md](commands.md) | reference | Server and client `/heddle` command reference |
 | [schemas.md](schemas.md) | reference | Embedded JSON Schemas (`META-INF/heddle/schemas/`) and doc markers |
 | [typings.md](typings.md) | reference | Embedded KubeJS TypeScript typings (`META-INF/heddle/typings/heddle.d.ts`) |
-| [testing.md](testing.md) | guide | 80 JUnit classes, suite mutants, bare server, Rule 8 world faults, `/heddle test` |
+| [testing.md](testing.md) | guide | 100 JUnit classes, suite mutants, bare server, Rule 8 world faults, `/heddle test` |

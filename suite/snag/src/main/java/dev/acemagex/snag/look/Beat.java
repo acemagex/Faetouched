@@ -84,7 +84,7 @@ public final class Beat {
     private final Consumer<Late> judge;
     /** Null for the world. */
     private final Pace pace;
-    private final Cycles cycles = new Cycles();
+    private final Senses senses;
     private final Middle usual = new Middle(GUESS);
     private final Middle idle = new Middle(0);
     private final Middle[] usualParts = {new Middle(0), new Middle(0), new Middle(0)};
@@ -101,8 +101,9 @@ public final class Beat {
     private int part;
     private long partSince;
 
-    private Beat(final Kind kind, final Supplier<Around> around, final Consumer<Late> judge, final Pace pace) {
+    private Beat(final Kind kind, final Senses senses, final Supplier<Around> around, final Consumer<Late> judge, final Pace pace) {
         this.kind = kind;
+        this.senses = senses;
         this.around = around;
         this.judge = judge;
         this.pace = pace;
@@ -113,12 +114,13 @@ public final class Beat {
         if (!Cycles.known()) Cycles.measurePace();
     }
 
-    public static Beat picture(final Supplier<Around> around, final Consumer<Late> judge, final Consumer<Pace.Second> seconds) {
-        return new Beat(Kind.PICTURE, around, judge, new Pace(seconds));
+    /** The senses belong to this beat alone. */
+    public static Beat picture(final Senses senses, final Supplier<Around> around, final Consumer<Late> judge, final Consumer<Pace.Second> seconds) {
+        return new Beat(Kind.PICTURE, senses, around, judge, new Pace(seconds));
     }
 
-    public static Beat world(final Supplier<Around> around, final Consumer<Late> judge) {
-        return new Beat(Kind.WORLD, around, judge, null);
+    public static Beat world(final Senses senses, final Supplier<Around> around, final Consumer<Late> judge) {
+        return new Beat(Kind.WORLD, senses, around, judge, null);
     }
 
     /** The end of one beat and the start of the next, called by the thread itself. */
@@ -128,27 +130,27 @@ public final class Beat {
             return;
         }
         final Thread now = Thread.currentThread();
-        final long time = System.nanoTime();
+        final long time = senses.now();
         final long began = since;
-        final long ran = Cycles.known() ? cycles.now() : THREADS.getCurrentThreadCpuTime();
-        final long stood = STOPS.time();
-        final long times = STOPS.count();
+        final long ran = senses.ran();
+        final long stood = senses.stopped();
+        final long times = senses.stops();
         parts[part] += time - partSince;
         if (thread != now) thread = now;
-        else if (began != 0) ended(began, time, Cycles.known() ? Cycles.nanos(ran - cpu) : ran - cpu, stood - stopped, times - stops);
+        else if (began != 0) ended(began, time, ran - cpu, stood - stopped, times - stops);
         cpu = ran;
         stopped = stood;
         stops = times;
         parts[0] = parts[1] = parts[2] = 0;
         part = 0;
         partSince = time;
-        since = System.nanoTime() | 1; // 0 means resting
+        since = senses.now() | 1; // 0 means resting
     }
 
     /** Another part of the picture begins. */
     public void turnTo(final Part next) {
         if (since == 0) return;
-        final long time = System.nanoTime();
+        final long time = senses.now();
         parts[part] += time - partSince;
         part = next.ordinal();
         partSince = time;
@@ -161,7 +163,7 @@ public final class Beat {
         // Java counts a stop only after it has let the threads go. On a full computer that can be in the next beat, which was not stopped for longer than it took.
         final long stood = Math.min(stoodInIt, length);
         final boolean late = length > lateAfter();
-        if (late) judge.accept(new Late(kind, began, length, usual(), ran, Cycles.known(), idle.get(), STOPS.known() ? stood : -1, times, extra(), around.get()));
+        if (late) judge.accept(new Late(kind, began, length, usual(), ran, senses.exact(), idle.get(), senses.tellsStops() ? stood : -1, times, extra(), around.get()));
         if (pace == null) return;
         if (pace.add(began, time, late, ran, stood, times, parts)) pace.close(time, usual(), around.get());
         usual.add(length);

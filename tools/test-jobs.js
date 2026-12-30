@@ -231,8 +231,9 @@ const ON = { gradle: true, servers: false };
     assert.match(lost.why, /can't be reached: no such host/);
   });
 
-  await test('a mod\'s name stands for its rows and its faults; with --only for those faults', () => {
-    assert.deepStrictEqual(j.parseArgs(['github', 'stint']), { command: 'github', jobs: ['rows-stint', 'faults-stint'] });
+  await test('a mod\'s name stands for its rows; with --only for those of its faults, and all of them only by the job\'s name', () => {
+    assert.deepStrictEqual(j.parseArgs(['github', 'stint']), { command: 'github', jobs: ['rows-stint'] });
+    assert.deepStrictEqual(j.parseArgs(['github', 'faults-stint']), { command: 'github', jobs: ['faults-stint'] });
     assert.deepStrictEqual(j.parseArgs(['github', 'stint', '--only', 'the ']), { command: 'github', jobs: ['faults-stint'], only: 'the ' });
     assert.deepStrictEqual(j.parseArgs(['github', 'suite-tests']), { command: 'github', jobs: ['suite-tests'] });
     for (const bad of [['github'], ['github', 'nomod'], ['github', 'stint', '--only', '$(x)'], ['github', 'stint', '--part', '1/2']]) assert.throws(() => j.parseArgs(bad), Error, bad.join(' '));

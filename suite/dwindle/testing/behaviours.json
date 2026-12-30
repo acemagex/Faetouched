@@ -1,0 +1,154 @@
+{
+  "behaviours": [
+    {
+      "name": "body-follows-its-size",
+      "says": "a small player's pace, jump, fall, step, reach, harm from falls and swimming follow their size, whoever set it",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
+    },
+    {
+      "name": "as-small-as-asked",
+      "says": "a player gets the size asked for from 0.03 up, though the game itself stops at a sixteenth, and none below it",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Floor.java"
+    },
+    {
+      "name": "thrown-less",
+      "says": "a blow and a blast throw a small player no farther than their walk allows",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
+    },
+    {
+      "name": "numbers-change-at-once",
+      "says": "a number changed by command or in the file counts for everybody at once, and their own computers are told",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Settings.java"
+    },
+    {
+      "name": "grows-where-it-stands",
+      "says": "with room about them a player grows where they stand, or moved aside by less than their own half width",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "grows-where-there-was-room",
+      "says": "with no room here a player comes out at the newest place with room, else where they shrank, else where they would wake",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "never-through-a-wall",
+      "says": "nobody grows into a free place that they could not see",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/rules/Room.java"
+    },
+    {
+      "name": "far-land-is-looked-at-first",
+      "says": "a place in land that is not loaded is loaded before it counts as free",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/LevelGround.java"
+    },
+    {
+      "name": "off-the-boat-first",
+      "says": "nobody shrinks while riding, and whoever grows on a ride is off it afterwards and in no block",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "freed-when-others-enlarge",
+      "says": "a player whom Dwindle made small and something else enlarges is taken out of the blocks; one it never touched is left alone",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "small-after-joining",
+      "says": "who leaves small joins small, at the same spot, with the same places kept; if rock fills that spot by then, at one with room",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Small.java"
+    },
+    {
+      "name": "nothing-of-ours-in-the-attributes",
+      "says": "no number of Dwindle's is saved in a player's attributes, so without the mod everybody is as big and quick as ever",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
+    },
+    {
+      "name": "big-after-death",
+      "says": "who dies small wakes big with room about them, or small if the file says so",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "small-in-every-world",
+      "says": "who is small stays so through the Nether and back from the End, and grows there too, even if they may not leave",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "creatures-overlook-the-tiny",
+      "says": "a creature that was not made to notice a tiny player never goes for one, and forgets one who shrinks",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Unnoticed.java"
+    },
+    {
+      "name": "bosses-overlook-the-tiny",
+      "says": "the dragon spits at no tiny player, and a wither's side heads let go of one",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Unnoticed.java"
+    },
+    {
+      "name": "the-tiny-do-no-harm",
+      "says": "nothing that comes from a tiny player harms, moves or angers a creature that is larger",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Harmless.java"
+    },
+    {
+      "name": "no-harm-round-about",
+      "says": "a tiny player's blow at another tiny one pushes nobody larger near by, with a mace or a sword",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Harmless.java"
+    },
+    {
+      "name": "too-small-to-break-things",
+      "says": "a tiny player's blow breaks no boat, item frame, armor stand or end crystal",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Harmless.java"
+    },
+    {
+      "name": "a-tiny-hit-is-a-snowball",
+      "says": "every hit of a tiny player's on a full-size one is no damage, the sound of a hit and a small push",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Harmless.java"
+    },
+    {
+      "name": "too-small-to-dig",
+      "says": "a tiny player breaks no block, by hand or through a mod, but for work the suite asks for",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
+    },
+    {
+      "name": "too-small-to-place",
+      "says": "a tiny player places nothing and empties no bucket, and can still pull levers and eat",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
+    },
+    {
+      "name": "too-small-to-shoot",
+      "says": "a tiny player shoots and throws nothing, and a drawn bow is let down as they shrink",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
+    },
+    {
+      "name": "too-small-for-a-bed",
+      "says": "a tiny player does not sleep in a bed",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
+    },
+    {
+      "name": "too-small-to-set-off",
+      "says": "a tiny player's click sets off no bed, anchor or TNT",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Refused.java"
+    },
+    {
+      "name": "shrinks-by-a-draught",
+      "says": "who drinks the draught is tiny, unless they ride, sit down while drinking or are tiny already: then it is not used up",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/WayIn.java"
+    },
+    {
+      "name": "grows-back-alone",
+      "says": "anybody grows back by the key or by /dwindle grow, wherever they are, with no permission",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/WayBack.java"
+    },
+    {
+      "name": "out-of-a-block",
+      "says": "a tiny player whom a block closes about is lifted out beside it or on top, or to where there was room",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "air-in-shallow-water",
+      "says": "a tiny player breathes in water that covers them by less than a fifth of a block",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Comforts.java"
+    },
+    {
+      "name": "thrown-from-above-the-ground",
+      "says": "what a tiny player throws or drops begins above the ground",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Comforts.java"
+    }
+  ]
+}

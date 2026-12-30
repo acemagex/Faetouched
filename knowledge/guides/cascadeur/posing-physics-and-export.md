@@ -3,7 +3,7 @@ title: Cascadeur Posing, AutoPhysics, Moves & GeckoLib Export
 summary: Sparse 2-pass AutoPosing, articulated foot beats, 4-stride AutoPhysics baking, one-shot moves and overlays, and GeckoLib 4.9.6 export via mob-export.js.
 kind: guide
 status: active
-updated: 2026-12-20
+updated: 2026-12-25
 covers:
   - tools/gltf-to-geckolib.js
   - tools/test-cascadeur-bridge.js
@@ -52,9 +52,9 @@ Always author locomotion loops **moving forward across 4 strides** (e.g., `0..28
 1. Extend timeline, key sparse frames across all 4 strides with `bezier_clamped`, and tile using `rig_mod.tile_strides(scene, view_scene, cycle_len, step, 4, STRIDE_CM)`.
 2. Save the pre-physics `.casc` checkpoint (`scene.save(overwrite=true)`).
 3. Enable AutoPhysics (`physics.enable(enabled=true)`).
-4. **Wait for the full solver before snapping:** AutoPhysics runs asynchronously (~10–20 s). Poll `status.log` until `cascadeur_log.log` prints the complete chain ending in `Secondary motion solved` → `Restore unbound solved` → `Fix collisions solved` → **`Autophysics core finished`**. Snapping early silently drops Secondary Motion and Physics Corrector changes.
+4. **Wait for the full solver before snapping:** AutoPhysics runs asynchronously (~10–20 s). Poll `status.log` until `cascadeur_log.log` prints the complete chain ending in `Secondary motion solved` → `Restore unbound solved` → `Fix collisions solved` → **`Autophysics core finished`**. Snapping early silently drops Secondary Motion and Physics Corrector changes. The solver's result differs by a degree or two from run to run, so leave a margin to every limit instead of tuning a pose until it just passes.
 5. Call `physics.snap()`, wait for `jobs.get(..., wait_s=30)` to complete, apply any post-snap secondary leaf bones (such as splayed claws or trailing moss using `csc.math.Quaternion(w, x, y, z)` — **never** `(x, y, z, w)`), and save.
-6. Bind live camera tracking to `body_MainPoint` (`three_quarter`, `distance=1050`), verify `camera.get().position[2]` shifts by `+STRIDE_CM` from frame 0 to 1 stride, and run both mandatory audit gates ([Audit Gates & Failure Modes](audits-and-failure-modes.md)).
+6. Bind live camera tracking to `body_MainPoint` (`three_quarter`, `distance=1050`), and verify `camera.get().position[2]` shifts by `+STRIDE_CM` from frame 0 to 1 stride: `camera.track` can report `changed: false` in a new tab without having bound anything. If the camera stands still, switch **Track selection with camera** off and on again. Return to frame 0, save, and run both mandatory audit gates ([Audit Gates & Failure Modes](audits-and-failure-modes.md)).
 
 ## Step 5: One-Shot Moves & Loop Overlays
 
@@ -63,8 +63,9 @@ Non-looping moves (jumps, landings, grabs, gores, climbs) follow stricter ground
 - **Continuous physical scenes:** Author each move moving through real gravity (`980 cm/s²`) and real travel so AutoPhysics sees true momentum; slice individual clips afterwards. Several sequential clips sharing a hold pose (e.g., `grab`, `hold`, `throw`, `miss`) come from one single solved scene so transitions match exactly.
 - **Seam beats:** Ends that meet a locomotion loop reuse that loop's exact beat targets. Variable-duration airborne phases cut at a nearly still flight pose; landings start in a **floor-level scene of their own** (AutoPhysics only recognizes `Y = 0` as ground, never elevated ledges).
 - **World-path export (`<scene>.path.json`):** Stores per-frame root translation and clip boundaries alongside the `.glb`. `mob-export.js` strips root travel from the clip and writes server-tick movement curves (`moves` in `gait/<mob>.json`), rejecting any move with sole/palm slide `> 1.5 px` or any box corner `> 2 px` underground while grounded.
-- **Loop overlays (e.g., sprint gore, walk carry):** Solve the move over repeated strides of the base loop (8 phase offsets in one scene so every eighth of a stride gets a clip). `tools/mob-overlay.js` extracts spine/neck/head rotational deltas against a **completely clean plain stride** (clear of all move tails), overlays them onto the approved loop while preserving legs unchanged, re-solves arms so planted hands stay within `0.5 px` (capping trunk yield at `"most": 0.8`), and previews finished clips on a bare skeleton via `node tools/cascadeur-show.js <mob> <clips> --speed <b/tick> --loop <clip>`.
-- **Climbs (no AutoPhysics):** Because AutoPhysics has no elevated ledges, `climb_2`/`climb_3` are keyed directly and verified offline against `prototypes/leshy-moves/climb-gate.js` (keep ankles clear of hips to avoid 60–120° leg flips; aim `*_shin_MainPoint` explicitly).
+- **Loop overlays (e.g., sprint gore, walk carry):** Take only the body from the new scene: limbs solved afresh come out worse than the approved loop's (faster snaps, a flicking foot). Solve the move over repeated strides of the base loop (8 phase offsets in one scene so every eighth of a stride gets a clip). `tools/mob-overlay.js` extracts spine/neck/head rotational deltas against a **completely clean plain stride** (clear of all move tails), overlays them onto the approved loop while preserving legs unchanged, re-solves arms so planted hands stay within `0.5 px` (a chest thrown high over a standing hand pulls the shoulder out of its socket, so the trunk gives way, capped at `"most": 0.8`, and the neck does the work), and previews finished clips on a bare skeleton via `node tools/cascadeur-show.js <mob> <clips> --speed <b/tick> --loop <clip>`.
+- **A pose held over a loop (the carry):** Lock every point the move does not use where the loop has it, or the solver lets the free arm and the feet wander.
+- **Climbs (no AutoPhysics):** Because AutoPhysics has no elevated ledges, `climb_2`/`climb_3` are keyed directly and verified offline against `prototypes/leshy-moves/climb-gate.js`. An ankle that passes close by its hip flips the leg in one frame, so move the hips back and up while a leg comes onto the ledge. Tell the knee where to point with `*_shin_MainPoint`: ahead for a leg that hangs, up for one that reaches forward.
 - **Stop on refused solves:** Any automation script must abort if Cascadeur refuses a solve (e.g., while Minecraft is open) rather than exporting the unsolved scene.
 
 ## Step 6: Export `.glb` & Convert to GeckoLib 4.9.6
@@ -78,6 +79,7 @@ Non-looping moves (jumps, landings, grabs, gores, climbs) follow stricter ground
      --name animation.<mob>.walk \
      --start-frame 72 --end-frame 144 --strip-root-z
    ```
+   - `--start-frame` and `--end-frame` count the scene's frames (`--scene-fps`); `--fps` is only the rate of the result.
    - `--bbmodel` is always required (Cascadeur drops glTF `extras` on export).
    - Slice **stride 2** (`72..144`) for walks/jogs, and **stride 3** (`48..72`) for fast ballistic sprints where AutoPhysics is still settling in stride 2.
    - `--strip-root-z` removes uniform forward travel while keeping vertical bob and hip-glued legs, strips `_csc_*` helpers, reads bind matrices from `skins[0].inverseBindMatrices`, refuses missing or rotated-at-rest bones, and outputs GeckoLib `4.9.6` `ZYX` linear keyframes. Verify bridge math with `node tools/test-cascadeur-bridge.js`.

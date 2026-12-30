@@ -318,6 +318,11 @@ public final class HeddleClient {
         }
 
         @Override
+        public dev.acemagex.heddle.api.client.SpellFiles spellFiles() {
+            return effectPlayer.spellFiles();
+        }
+
+        @Override
         public dev.acemagex.heddle.api.client.Picks picks() {
             return picker;
         }

@@ -1,6 +1,7 @@
 package dev.acemagex.nock.stick;
 
 import dev.acemagex.nock.Nock;
+import dev.acemagex.nock.item.LongbowItem;
 import dev.acemagex.nock.item.NockItems;
 import dev.acemagex.nock.rules.Bow;
 import dev.acemagex.nock.rules.Bow.Scraped;
@@ -108,8 +109,21 @@ public final class StickEntity extends BlockEntity implements Clearable {
         return held;
     }
 
+    /** The bow as it lies here. Of a finished one only its weight is known any more, so its limbs are taken to bend alike. */
     public Optional<Bow> bow() {
-        return Optional.ofNullable(held.get(NockItems.BOW.get()));
+        if (!finished()) return Optional.ofNullable(held.get(NockItems.BOW.get()));
+        final Shot shot = held.get(NockItems.SHOT.get());
+        return Optional.of(new Bow(Limbs.even(shot == null ? 1 : shot.weight()), 0, 0));
+    }
+
+    /** Whether what lies here is a finished bow that lost its string: it is not drawn or scraped any more, only strung. */
+    public boolean finished() {
+        return held.is(NockItems.LONGBOW);
+    }
+
+    /** What may be laid on a stick. */
+    static boolean takes(final ItemStack stack) {
+        return stack.is(NockItems.ROUGH_BOW) || stack.is(NockItems.LONGBOW) && LongbowItem.unstrung(stack);
     }
 
     public Optional<Pull> pull() {
@@ -141,15 +155,15 @@ public final class StickEntity extends BlockEntity implements Clearable {
 
     /** Lays a bow here, its string slack. A bow nobody has looked at yet gets its wood now. */
     public void lay(final ItemStack stack) {
-        final Bow bow = stack.get(NockItems.BOW.get());
-        held = NockItems.with(stack, bow == null ? Bow.rough(new Random(level.getRandom().nextLong()), figures()) : bow.slack());
+        held = stack.copyWithCount(1);
+        if (!finished()) held = NockItems.with(held, bow().map(Bow::slack).orElseGet(() -> Bow.rough(new Random(level.getRandom().nextLong()), figures())));
         NockSounds.play(level, worldPosition, NockSounds.LAID, 0.8f, 1);
         changed();
     }
 
     /** What would be lifted off now. Nothing changes: the caller empties the stick once it is safe elsewhere. */
     public ItemStack lifted() {
-        return bow().map(b -> NockItems.with(held, b.slack())).orElseGet(held::copy);
+        return finished() ? held.copy() : bow().map(b -> NockItems.with(held, b.slack())).orElseGet(held::copy);
     }
 
     public void clear() {
@@ -178,13 +192,19 @@ public final class StickEntity extends BlockEntity implements Clearable {
 
     /** This player takes the string in hand and draws, until they let go. */
     public void draw(final ServerPlayer player) {
-        if (bow().isEmpty() || taken(player)) return;
+        if (bow().isEmpty() || taken(player) || wantsString()) return;
         pull = Pull.begin(bow().get(), figures(), now());
         begun(player);
         passed = bow().get().notch();
         creaked = 0;
         full = false;
         changed();
+    }
+
+    /** Whether the bow is finished, and nothing is done to it but to string it; whoever tries is told so. */
+    private boolean wantsString() {
+        if (finished()) say(Word.WANTS_STRING, 0);
+        return finished();
     }
 
     /** Whether a hand is on the bow already; anyone else's is told so. */
@@ -285,7 +305,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
 
     /**
      * Lets go of the bow: the loop goes into the notch if the tip was there, and the finished bow into their hand. What they saw was as
-     * old as their messages take to come and go, so that much is taken off.
+     * old as their messages take to come and go, so that much is taken off. A bow that was finished before is what it was, however far it is bent now.
      */
     private void strung(final ServerPlayer player) {
         final long held = Stringing.seen(now() - stringing.start(), player.connection.latency(), figures());
@@ -295,13 +315,21 @@ public final class StickEntity extends BlockEntity implements Clearable {
             slippedOff();
             return;
         }
-        final Shot shot = Shot.of(bow().orElseThrow(), figures()).strained(Stringing.strain(held, figures()));
-        final ItemStack bow = NockItems.strung(this.held, shot);
+        final ItemStack bow;
+        final Word word;
+        if (finished()) {
+            bow = LongbowItem.restrung(this.held);
+            word = Word.RESTRUNG;
+        } else {
+            final Shot shot = Shot.of(bow().orElseThrow(), figures()).strained(Stringing.strain(held, figures()));
+            bow = NockItems.strung(this.held, shot);
+            word = end == Stringing.End.STRAINED ? Word.STRAINED : Word.strung(Grade.of(shot.trueness()));
+        }
         string.consume(1, player);
         clear();
         NockSounds.play(level, worldPosition, NockSounds.STRING_ON, 1, 1);
-        if (end == Stringing.End.STRAINED) NockSounds.play(level, worldPosition, NockSounds.CREAK, 0.7f, 1);
-        say(end == Stringing.End.STRAINED ? Word.STRAINED : Word.strung(Grade.of(shot.trueness())), 0);
+        if (word == Word.STRAINED) NockSounds.play(level, worldPosition, NockSounds.CREAK, 0.7f, 1);
+        say(word, 0);
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, bow);
         else ItemHandlerHelper.giveItemToPlayer(player, bow); // the inventory's own add loses it when a creative player's is full
     }
@@ -323,6 +351,7 @@ public final class StickEntity extends BlockEntity implements Clearable {
             say(Word.BUSY, 0);
             return;
         }
+        if (wantsString()) return;
         final ItemStack knife = player.getMainHandItem();
         if (!knife.is(NockItems.SCRAPERS)) {
             say(Word.KNIFE, part);

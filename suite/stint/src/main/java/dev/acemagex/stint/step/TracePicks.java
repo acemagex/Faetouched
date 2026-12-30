@@ -9,6 +9,7 @@ import dev.acemagex.heddle.api.PickHandler;
 import dev.acemagex.heddle.api.PickPhase;
 import dev.acemagex.heddle.api.PickReport;
 import dev.acemagex.heddle.api.PickSample;
+import dev.acemagex.heddle.api.ReachQuery;
 import dev.acemagex.stint.api.ActResult;
 import dev.acemagex.stint.api.RecordView;
 import dev.acemagex.stint.api.StepState;
@@ -18,6 +19,7 @@ import dev.acemagex.stint.api.StrokeEnd;
 import dev.acemagex.stint.work.HalfWorked;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * act on the record's open trace step, with its point worked out here, never taken from the client beyond the face it
  * names: on a face volume ({@code f.<n>}) the face anchor's point; on the workpiece's cells volume ({@code cells}) the
  * centre of the hit cell's face, placed by Heddle's {@link CellWorld} at the workpiece (exact to a cell: Heddle's sample
- * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1).
+ * carries no finer point, docs/api-sketch-0.7.md section 10, ask 1). On a source's own surface (0.23.0, {@link SurfaceGrid})
+ * the act names the cell, and the step places it.
  *
  * <p>0.16.0: a trace of one stroke also hears the press, a sample that misses and the end; any other is sent samples alone. The
  * click that lifts a piece ({@link HalfWorked#lifting}) begins no stroke: it would be the only one.
@@ -62,11 +65,17 @@ public final class TracePicks implements PickHandler {
         while (seen >= 0 && !r.samples().get(seen).on()) seen--;
         for (int i = 0; i < r.samples().size(); i++) {
             final PickSample s = r.samples().get(i);
-            final Optional<Vec3> at = point(player, rec.get(), r.volume(), s);
+            final Optional<TraceStep.Sample> at = sample(player, rec.get(), r, s);
             // a miss is told only when the line is not seen again in the same report: the server knows when a report came, not when each sample was taken
             if (at.isEmpty() && (!one || s.on() || i < seen)) continue;
-            if (!act(player, rec.get(), step.get(), at.isPresent() ? new TraceStep.Sample(r.stroke(), at.get()) : new TraceStep.Missed(r.stroke()))) return;
+            if (!act(player, rec.get(), step.get(), at.isPresent() ? at.get().again(i < seen) : new TraceStep.Missed(r.stroke()))) return;
         }
+    }
+
+    /** What the step is told of a sample: the cell it hit on a source's own surface, else its point; empty for a miss. */
+    private static Optional<TraceStep.Sample> sample(final ServerPlayer player, final RecordView rec, final PickReport r, final PickSample s) {
+        if (r.volume().equals(SurfaceGrid.KEY)) return s.on() ? Optional.of(TraceStep.Sample.on(r.stroke(), s.part())) : Optional.empty();
+        return point(player, rec, r.volume(), s).map(at -> new TraceStep.Sample(r.stroke(), at));
     }
 
     /** Whether the step took it. */
@@ -96,10 +105,18 @@ public final class TracePicks implements PickHandler {
         return Optional.empty();
     }
 
+    /** 0.23.0: a sample on a source's surface is measured to the block face its middle is on, wherever on it the sample is; {@link TraceStep} measures to the cell. */
+    @Override
+    public double reach(final ReachQuery query) {
+        return PickHandler.super.reach(query) + StintApi.records(query.player().server).get(query.target()).flatMap(TracePicks::openStep).map(s -> past(s.numbers())).orElse(0.0);
+    }
+
+    /** How far a surface goes past its middle; 0 for a trace on block faces. */
+    static double past(final Map<String, Double> numbers) {
+        return Math.hypot(numbers.getOrDefault(TraceStep.WIDE, 0.0), numbers.getOrDefault(TraceStep.HIGH, 0.0)) / 2;
+    }
+
     static Optional<StepView> openStep(final RecordView r) {
-        for (final StepView s : r.steps()) {
-            if (s.type().equals(TraceStep.ID) && s.state() == StepState.PENDING) return Optional.of(s);
-        }
-        return Optional.empty();
+        return r.steps().stream().filter(s -> s.type().equals(TraceStep.ID) && s.state() == StepState.PENDING).findFirst();
     }
 }

@@ -3,7 +3,7 @@ title: Headless Server & Slots
 summary: Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and runtime traps.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/headless-test.js
   - tools/build-in-slot.js
@@ -30,9 +30,10 @@ Worldgen, script load, ID/recipe integrity, and test-world suites run on a headl
 - **Builds share the rule:** Every Gradle call of `tools/suite.js`, `tools/fixes.js` and the `*-mutants.js` tools takes one of three build slots, waiting up to 4 hours. A build counts as 2.5 GB and leaves 2 GB free, so it wants 4.5 GB. A mutant tool keeps its slot for 4 minutes of short builds, then queues again. Use `node tools/suite.js gradle :stint:test` for a single Gradle task: `gradlew` by hand takes no slot. Clones without the scratch folder (CI, contributors) take none either. A build gives way to an older server run that waits for memory which builds hold.
 - **A build reads the folder once it has its slot:** `build` and `check` of both tools start afresh then (`tools/build-in-slot.js`), so source, stamp and rules are those of that moment, even after a merge during the wait. If one changes later, before they are done, they give no verdict (exit 2) and remove jars whose source moved: run it again. The mutant tools take one copy of `suite/` at the start.
 - **Measured (2026-12-22):** a full `suite.js check` holds 2.2 to 3.0 GB at its peak (137 to 159 s); a full-pack server holds 3.3 GB at its peak and is up in 71 s; a bare server with the whole suite holds about 1.4 GB, with one mod 0.7 to 1.0 GB (both with a 2 GB heap).
-- **Waiting is cheap:** a waiter that is behind another, finds every slot held, lacks free memory or sees a held `whole` turn lists the processes every 5 minutes only. Copies of the tool from before 2026-12-23 do so every 5 seconds, and 20 of them cost about 2 processors: merge `main` into such a branch.
-- **A holder that hangs:** when a run's or build's programs have used next to no processor time for 10 minutes, `slots` says `SEEMS TO HANG` in its first lines, and so do the waiters. If it is yours, look at it and end it; if not, tell its session. Never flagged: `hold`, a place, a whole turn (it has its `--minutes`). Only full looks measure, so nothing shows until 10 minutes after the first one.
-- **Time limits:** each Gradle call in a build slot is ended with all it started after 60 minutes, a piece of a mutant set after 15 (`withBuildSlot`, `minutes`). A mutant ended so counts as `MISSED` with "it ran past its time limit", never as caught. A script of your own gets the 60 minutes if it goes through `withBuildSlot` and passes the marks it is given to Gradle; for small pieces, pass `minutes`.
+- **Waiting is cheap:** a waiter that is behind another, finds every slot held, lacks free memory or sees a held `whole` turn lists the processes every 5 minutes only.
+- **A holder that hangs:** when a run's or build's programs have used next to no processor time for 10 minutes, `slots` says `SEEMS TO HANG` in its first lines, and so do the waiters. If it is yours, look at it and end it; if not, tell its session. Never flagged: `hold`, a place, a whole turn (it has its `--minutes`). It shows 10 minutes after the first full look at the earliest.
+- **Never wait in a slot for a `whole` turn to end:** it waits for that slot. `slots` then tells it `A WHOLE TURN WAITS FOR YOU`, and names whoever is `PAST ITS TIME`.
+- **Time limits:** each Gradle call in a build slot is ended with all it started after 60 minutes, a piece of a mutant set after 15 (`withBuildSlot`, `minutes`). A mutant ended so counts as `MISSED` with "it ran past its time limit", never as caught. A script of your own gets this through `withBuildSlot`: pass its marks on to Gradle. Without Gradle, all that the call started is ended.
 - **From a task worktree:** Pass `--pack <worktree> --mods <main-repo>/minecraft/mods` (or run the worktree's copy of `headless-test.js` with `--mods`).
 
 ## While the Author Plays

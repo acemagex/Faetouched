@@ -3,7 +3,7 @@ title: "Instinct Data Formats"
 summary: "The body file, declarations, groups, stories and the log: what each holds, its JSON Schema, and an example the tests run."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-27
 covers:
   - suite/instinct/schemas/**
 ---
@@ -22,15 +22,18 @@ Five kinds of file, each with a JSON Schema in `suite/instinct/schemas/` (also i
 
 ## The body
 
-`steep` (may be left out) says which ground is too steep for the creature to run: a rise or fall of `rise` blocks `within` so many of a straight way. It knows of it `ahead` blocks before, and until fewer than `level` blocks of the climb are left. Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
+`steep` (may be left out) says which ground is too steep for the creature to run: a rise or fall of `rise` blocks `within` so many of a straight way. It knows of it `ahead` blocks before, and until fewer than `level` blocks of the climb are left. `front` (may be left out) says where its picture is closed, seen from the front: `[0.25, 0.625]` is one on two legs, each from 0.25 to 0.625 blocks aside of its middle. Whoever it [calls in](groups.md#calling-others-in) comes up behind that; left out, it is as wide as its box. Paces in blocks a tick, boxes as `[width, height]` in blocks, and clips with their length in ticks and their marked moments, in ticks from the clip's start. A clip that moves the body says how many blocks a tick it `carries` it straight ahead. The exporter writes what it can measure; the rest is by hand. The checker refuses a clip with no whole length, a mark outside its clip, a pace that is not a number and a box that is not two sizes.
+
+`way` (may be left out) says that it goes by [Instinct's own way-finding](way-finding-walk.md), and not by the game's. `{}` is enough: its box, its paces and its step are known. What may stand in it: `turn`, the degrees it turns in a tick (left out: by its width and its fastest pace); `length`, its length in blocks where that is more than its width; `drop`, how many blocks it goes down off an edge (3; for one that dives, only as far as the water counts); `jump`, how high a ledge it jumps up, 0 for none (as high as the game lets it if its stride is under a block, else none); `wade`, how deep it goes into water (a little over half its height); `dives`, for one that [goes along the bottom of deeper water](way-finding-walk.md#along-the-bottom-of-deep-water), how many times as long as wading that counts (0: it keeps out); and `precision` (0.75), `search` (20000) and `eager` (0.5), [what makes it quicker](way-finding-walk.md#what-makes-it-quicker); and `leap` and `climb`, [the moves it has on its way](way-finding-moves.md#what-the-body-file-says). It needs a pace above 0.
 
 <!-- schema: instinct_body -->
 ```json
 {
   "paces": { "still": 0, "walk": 0.0453, "jog": 0.1576, "sprint": 0.3502 },
   "boxes": { "upright": [1.9, 4.95], "all_fours": [1.9, 3.3] },
+  "front": [0.25, 0.625],
   "clips": {
-    "gore": { "ticks": 24, "marks": { "hook": 9, "hook_end": 13 } },
+    "gore": { "ticks": 24, "marks": { "hook": 9, "hook_end": 13 }, "carries": 0.3502 },
     "recover": { "ticks": 24, "marks": {} }
   }
 }
@@ -58,7 +61,7 @@ A fact's `gives` is `number` (with a `range`, so a random run can vary it, and a
 
 ## A group
 
-Who hunts together, and how. The game does not read it yet; `node tools/instinct.js check <name>.group.json` does. What each number does is in [the engine's page](engine.md).
+Who hunts together, and how: `<name>.group.json`, beside the trees of its members. `node tools/instinct.js check` reads it too. A kind of creature belongs to one group file. What each number does is in [the engine's page](engine.md).
 
 <!-- schema: instinct_group -->
 ```json
@@ -66,6 +69,7 @@ Who hunts together, and how. The game does not read it yet; `node tools/instinct
   "format": 1,
   "says": "A warden and its hounds.",
   "leads": "examplemod:warden",
+  "together": 24,
   "members": {
     "examplemod:warden": { "body": "warden.body.json", "attacks": { "gore": { "weight": "all", "clip": "gore", "at": "hook", "points": 4 } } },
     "examplemod:hound": { "body": "hound.body.json", "attacks": { "bite": { "weight": 4, "clip": "bite", "at": "snap", "sound": "minecraft:entity.wolf.growl" } } }
@@ -79,15 +83,16 @@ Who hunts together, and how. The game does not read it yet; `node tools/instinct
   "parts": { "cut_off": { "most": 1, "ahead": 6, "faster": 0.15 }, "drive": { "most": 1 }, "behind": { "most": 2 }, "feint": { "most": 1, "off": 3 } },
   "keep_part": 30,
   "disorder": { "scatter": 100, "off": 12 },
-  "calls": { "hunt": "minecraft:entity.wolf.howl", "answer": "minecraft:entity.wolf.howl", "answer_after": [5, 20], "cut_off": "minecraft:entity.wolf.howl", "feint": "minecraft:entity.wolf.ambient", "lost": "minecraft:entity.wolf.whine" }
+  "calls": { "hunt": "minecraft:entity.wolf.howl", "answer": "minecraft:entity.wolf.howl", "answer_after": [5, 20], "cut_off": "minecraft:entity.wolf.howl", "feint": "minecraft:entity.wolf.ambient", "lost": "minecraft:entity.wolf.whine", "heard": 48 }
 }
 ```
 
 - **`members`:** each kind of creature, with its body file and its attacks. An attack's blow falls at the mark `at` of its `clip`, so the body alone says how long it warns. `weight` is what it takes of the room, or `"all"`. `points` are added to its openings.
+- **`together`:** blocks from the leader within which one joins it. It stays until it is twice as far off.
 - **`room`:** `calm`, or `angry` while the leader has less than `angry_below` of its health.
 - **`openings`:** what each is worth: the prey is `turned_away`, `healing`, `swinging` a weapon, or holds its `shield_elsewhere`.
 - **`parts`:** the most at once of `cut_off` (one at most), `drive`, `behind` and `feint`. Whoever is left goes round.
-- **`calls`:** a sound for each; one left out is silent.
+- **`calls`:** a sound for each; one left out is silent. `hunt`, `answer`, `cut_off` and `lost` are given by the group, `feint` by whichever clip has it as its `call`. All of them, and the attacks' sounds, are heard `heard` blocks off, 16 when left out. Below 16 they are only quieter.
 
 The checker refuses a blow whose clip or mark the body has not got, an attack heavier than the calm room, an angry room smaller than the calm one, a pause shorter than `between`, a cut-off as far off as the places, and a leader that is not a member.
 

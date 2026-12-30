@@ -4,14 +4,20 @@
 // the time of its ticket, by the rules of tools/headless-slots.js: order, memory, whole turns and the author's game are
 // decided there as for every other run, and older copies of the tool see an ordinary ticket.
 //
-//   node tools/line.js add [--what "<text>"] [--kind <kind>] [--wait <minutes>] -- <command>
+//   node tools/line.js add [--what "<text>"] [--kind <kind>] [--wait <minutes>] [--not-after <HH:MM>] -- <command>
+//       --wait limits only the wait in this line. The command, once started, waits for its slot by its own --wait, so a
+//       job for the night can still begin by day. --not-after holds for both waits: past that time it doesn't begin.
+//   node tools/line.js longer <job> --until <HH:MM> | --minutes <n> [--anyone]
+//       it gives up later (at that time, or n minutes later than now planned) and keeps its place. Only for a job that
+//       waits, and only for the session that added it (--anyone: another's too). Times are this computer's.
 //   node tools/line.js list                  every job of the last day, and where it stands
 //   node tools/line.js show <job>            how it ended and the end of its output; its exit code
 //   node tools/line.js cancel <job>          takes it out of the line, or ends it if it runs
 //   sh tools/line-wait.sh <job> [<job>...]   sleeps until the first of them has ended, then says so: for a session that
 //                                            wants to be woken (run it in the background)
 //
-// Files, in <scratch>/slots/line: <job>.json (the job), <job>.log (its output), <job>.end.json (its exit code),
+// Files, in <scratch>/slots/line: <job>.json (the job: once it is added, only the runner writes it), <job>.log (its
+// output), <job>.end.json (its exit code), <job>.cancel and <job>.longer (what the runner is asked to do with it),
 // runner.json (the runner, written every pass). A runner that dies is started again by the next call or by
 // line-wait.sh; a job it had started then ends without a known exit code, which counts as a failure, never as a pass.
 'use strict';
@@ -22,7 +28,7 @@ const { spawn, spawnSync } = require('child_process');
 const slots = require('./headless-slots.js');
 const game = require('./game-pause.js');
 
-const VERSION = 1; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
+const VERSION = 2; // raise it when the runner changes: a runner of an older version makes way once nothing of its runs
 const PASS_MS = 5000;
 const DEAD_MS = 60000; // a runner that has not written for so long is gone
 const REST_MS = 10 * 60000; // without a job for so long, the runner ends
@@ -31,6 +37,7 @@ const KEEP_DAYS = 7;
 const KINDS = ['pack', 'bare', 'build', 'whole'];
 const BUILDERS = /^(suite|fixes|build-in-slot|jobs|github-twin|[a-z]+-mutants)\.js$/;
 const KEPT_ENV = /^(path|java_home|gradle_user_home|msys_no_pathconv)$/i; // never all of it: it may hold a secret
+const ANSWER_MS = 30000; // so long `longer` waits for the runner's word
 const NOT_KNOWN = 70; // the exit code of a job whose own is not known
 
 const lineDir = (scratch) => path.join(scratch, 'slots', 'line');
@@ -61,8 +68,23 @@ function put(f, value) {
 
 // ---------------------------------------------------------------- a job
 
+// The session that calls, by the name that SendMessage takes; undefined for a person at a prompt.
+const caller = (env) => env.CLAUDE_CODE_HOST_SESSION_ID || env.CLAUDE_CODE_SESSION_ID;
+
+// The next moment, after now, at which this computer's clock shows HH:MM.
+function nextTime(option, text, now) {
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(text || '');
+  if (!m) throw new Error(`${option} is a time of day, as 08:30`);
+  const d = new Date(now);
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  if (d.getTime() <= now) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+const shown = (ms) => `${slots.clockOf(new Date(ms))}${new Date(ms).toDateString() === new Date().toDateString() ? '' : ` on ${new Date(ms).toDateString()}`}`;
+
 // What a command waits for: { kind, needGb, what, series }.
 function wants(command, given = {}) {
+  const late = given.notAfter !== undefined;
   const at = command.findIndex((a) => /\.js$/.test(a));
   const script = at < 0 ? '' : path.basename(command[at]);
   let found = null;
@@ -83,6 +105,7 @@ function wants(command, given = {}) {
   if (found) {
     const own = path.join(path.dirname(path.resolve(command[at])), 'headless-slots.js');
     if (!fs.existsSync(own) || !fs.readFileSync(own, 'utf8').includes(slots.LINE_ENV)) throw new Error(`${path.dirname(own)} is from before the lean line and would lose its place: bring main into that checkout first`);
+    if (late && !fs.readFileSync(own, 'utf8').includes(slots.NOT_AFTER_ENV)) throw new Error(`${path.dirname(own)} does not know --not-after yet and could start later: bring main into that checkout first`);
   }
   return { needGb: plain[kind], ...found, kind, what: given.what || (found && found.what) || command.slice(Math.max(at, 0)).join(' ').slice(0, 200) };
 }
@@ -97,9 +120,11 @@ function add(scratch, command, given = {}, deps = {}) {
   if (!(wait > 0)) throw new Error('--wait is a number of minutes above 0');
   fs.mkdirSync(lineDir(scratch), { recursive: true });
   const at = (deps.now || Date.now)();
+  const notAfter = given.notAfter === undefined ? undefined : nextTime('--not-after', given.notAfter, at);
   const id = `${w.kind}-${at.toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const kept = Object.fromEntries(Object.entries(env).filter(([k]) => KEPT_ENV.test(k)));
-  const job = { id, ...w, command, cwd: process.cwd(), env: kept, at, givesUp: at + wait * 60000, wait };
+  if (notAfter) kept[slots.NOT_AFTER_ENV] = String(notAfter); // here, a runner of an older version passes it on too
+  const job = { id, ...w, command, cwd: process.cwd(), env: kept, at, givesUp: Math.min(at + wait * 60000, notAfter || Infinity), wait, ...(notAfter ? { notAfter } : {}), ...(caller(env) ? { by: caller(env) } : {}) };
   fs.writeFileSync(file(scratch, id, 'json'), `${JSON.stringify(job, null, 2)}\n`, { flag: 'wx' });
   return job;
 }
@@ -114,6 +139,7 @@ function jobs(scratch) {
 
 const save = (scratch, { end, ...job }) => put(file(scratch, job.id, 'json'), job);
 function finish(scratch, job, exit, why) {
+  fs.rmSync(file(scratch, job.id, 'longer'), { force: true });
   if (why) fs.appendFileSync(file(scratch, job.id, 'log'), `${why}\n`);
   put(file(scratch, job.id, 'end.json'), { exit, at: new Date().toISOString(), ...(why ? { why } : {}) });
 }
@@ -157,10 +183,14 @@ function pass(scratch, state, deps = {}) {
       finish(scratch, job, 130, 'CANCELLED before it started');
       continue;
     }
-    if (stood) {
-      job.givesUp += stood;
-      save(scratch, job);
-    }
+    // Taken up here, before it may give up or start: `longer` itself never writes the job, so nothing can cross.
+    const asked = read(file(scratch, job.id, 'longer'));
+    const later = Boolean(asked) && asked.givesUp > job.givesUp;
+    if (later) job.givesUp = asked.givesUp;
+    if (stood) job.givesUp += stood;
+    if (job.notAfter) job.givesUp = Math.min(job.givesUp, job.notAfter);
+    if (later || stood) save(scratch, job);
+    if (asked) fs.rmSync(file(scratch, job.id, 'longer'), { force: true });
     if (at >= job.givesUp) {
       drop();
       finish(scratch, job, slots.GAVE_UP, `GAVE UP: never ran, waited ${Math.round((at - job.at) / 60000)} min`);
@@ -173,7 +203,7 @@ function pass(scratch, state, deps = {}) {
     }
     const body = { toolPid: process.pid, tool: path.basename(__filename), line: job.id, what: job.what, since: new Date(job.at).toISOString(), givesUp: new Date(job.givesUp).toISOString(),
       ...(job.kind === 'whole' ? { id: job.id, ...(job.pauses ? { pauses: true } : {}) } : { slots: slots.slotNames(job.kind, slots.readSettings(scratch)).length, needGb: job.needGb, ...(job.series ? { series: true } : {}) }) };
-    if (!fs.existsSync(ticket) || stood) put(ticket, body);
+    if (!fs.existsSync(ticket) || later || stood) put(ticket, body);
     if (slots.olderTicket(scratch, job.kind, path.basename(ticket), alive, (e) => slots.cannotUse(e, job.kind, slots.locksNow(scratch)))) continue;
     job.started = at;
     save(scratch, job); // before it starts: never twice
@@ -263,7 +293,7 @@ function wake(scratch) {
 function describe(job) {
   const minutes = (ms) => `${Math.max(0, Math.round(ms / 60000))} min`;
   const state = job.end ? `ended, exit ${job.end.exit}${job.end.why ? ` (${job.end.why})` : ''}` : job.started ? `started ${minutes(Date.now() - job.started)} ago, pid ${job.pid} (it may still wait for memory or a turn: see its log)` : `waits since ${minutes(Date.now() - job.at)}, gives up in ${minutes(job.givesUp - Date.now())}`;
-  return `${job.id}  ${state}: ${job.what}`;
+  return `${job.id}  ${state}${job.notAfter && !job.end ? `, not after ${shown(job.notAfter)}` : ''}: ${job.what}${job.by ? ` [${job.by}]` : ''}`;
 }
 
 function one(scratch, id) {
@@ -282,24 +312,68 @@ function cancel(scratch, id) {
   return `${id} was running, pid ${job.pid}: ended`;
 }
 
-function tidy(scratch) {
-  for (const j of jobs(scratch).filter((x) => x.end && Date.now() - Date.parse(x.end.at) > KEEP_DAYS * 86400000)) for (const e of ['json', 'log', 'end.json', 'cancel', 'claim']) fs.rmSync(file(scratch, j.id, e), { force: true });
+// Asks the runner to let a job wait longer, and says what it answered. deps (tests): now, env, wake, nap.
+async function longer(scratch, id, given, deps = {}) {
+  const now = deps.now || Date.now;
+  const nap = deps.nap || (() => new Promise((r) => setTimeout(r, 500)));
+  const waits = () => {
+    const job = one(scratch, id);
+    if (job.end) throw new Error(`${id} has ended already (exit ${job.end.exit}): nothing changed`);
+    if (job.started) throw new Error(`${id} has started, and waits by its own command's --wait now: nothing changed`);
+    if (fs.existsSync(file(scratch, id, 'cancel'))) throw new Error(`${id} was cancelled: nothing changed`);
+    return job;
+  };
+  if ((given.until === undefined) === (given.minutes === undefined)) throw new Error('longer takes one of --until <HH:MM> and --minutes <n>');
+  if (given.minutes !== undefined && !(given.minutes > 0 && given.minutes < Infinity)) throw new Error('--minutes is a number above 0');
+  const job = waits();
+  if (job.by && job.by !== caller(deps.env || process.env) && !given.anyone) throw new Error(`${id} was added by another session, ${job.by}: ask it, or say --anyone`);
+  const to = given.until === undefined ? job.givesUp + given.minutes * 60000 : nextTime('--until', given.until, now());
+  if (to <= job.givesUp) throw new Error(`${id} waits until ${shown(job.givesUp)} already: nothing changed`);
+  if (job.notAfter && to > job.notAfter) throw new Error(`${id} may not start after ${shown(job.notAfter)} (--not-after): nothing changed`);
+  const request = file(scratch, id, 'longer');
+  put(request, { givesUp: to });
+  const pid = (deps.wake || wake)(scratch);
+  const r = read(runnerFile(scratch));
+  if (r && r.pid === pid && r.version < VERSION) return { taken: false, said: `NOT YET: the runner (pid ${pid}) is of an older version, which can't do this. It makes way once nothing that it started runs; the next one takes this up first. Until then ${id} still gives up at ${shown(job.givesUp)}` };
+  const end = now() + ANSWER_MS;
+  do {
+    await nap();
+    let is;
+    try {
+      is = waits();
+    } catch (e) { // it started, ended or was cancelled in between
+      fs.rmSync(request, { force: true });
+      throw e;
+    }
+    if (is.givesUp >= to) return { taken: true, said: `${id} keeps its place and gives up at ${shown(is.givesUp)}` };
+    if (!fs.existsSync(request) && one(scratch, id).givesUp < to) throw new Error('someone else changed it at the same moment: look at it with list, and ask again');
+  } while (now() < end);
+  return { taken: false, said: `NOT YET: the runner has not answered. The request stands; see node tools/line.js list` };
 }
 
-function main(argv) {
+function tidy(scratch) {
+  for (const j of jobs(scratch).filter((x) => x.end && Date.now() - Date.parse(x.end.at) > KEEP_DAYS * 86400000)) for (const e of ['json', 'log', 'end.json', 'cancel', 'claim', 'longer']) fs.rmSync(file(scratch, j.id, e), { force: true });
+}
+
+async function main(argv) {
   const cut = argv.indexOf('--');
   const command = cut < 0 ? [] : argv.slice(cut + 1);
   const mine = cut < 0 ? argv : argv.slice(0, cut);
   const given = {};
   const words = [];
   for (let i = 0; i < mine.length; i++) {
-    if (['--what', '--kind', '--wait', '--scratch'].includes(mine[i])) given[mine[i].slice(2)] = mine[++i];
+    if (['--what', '--kind', '--wait', '--scratch', '--until', '--minutes', '--not-after'].includes(mine[i])) {
+      if (mine[i + 1] === undefined) throw new Error(`${mine[i]} needs a value`);
+      given[mine[i] === '--not-after' ? 'notAfter' : mine[i].slice(2)] = mine[++i];
+    } else if (mine[i] === '--anyone') given.anyone = true;
     else if (mine[i].startsWith('--')) throw new Error(`unknown option ${mine[i]}`);
     else words.push(mine[i]);
   }
-  if (given.wait !== undefined) given.wait = Number(given.wait);
+  for (const k of ['wait', 'minutes']) if (given[k] !== undefined) given[k] = Number(given[k]);
   const scratch = path.resolve(given.scratch || path.join(os.homedir(), 'faetouched-headless'));
   const [verb, id] = words;
+  for (const k of ['until', 'minutes', 'anyone']) if (given[k] !== undefined && verb !== 'longer') throw new Error(`--${k} belongs to longer`);
+  if (given.notAfter !== undefined && verb !== 'add') throw new Error('--not-after belongs to add');
   if (verb === 'runner') return runnerMain(scratch);
   if (verb === 'wake') return void wake(scratch);
   if (verb === 'add') {
@@ -320,15 +394,18 @@ function main(argv) {
     if (fs.existsSync(log)) console.log(fs.readFileSync(log, 'utf8').trimEnd().split('\n').slice(-20).join('\n'));
     process.exitCode = job.end ? job.end.exit : 0;
   } else if (verb === 'cancel') console.log(cancel(scratch, id));
-  else throw new Error('node tools/line.js add -- <command> | list | show <job> | cancel <job>');
+  else if (verb === 'longer') {
+    const { taken, said } = await longer(scratch, id, given);
+    console.log(said);
+    process.exitCode = taken ? 0 : 1;
+  }
+  else throw new Error('node tools/line.js add [--wait <min>] [--not-after <HH:MM>] -- <command> | list | show <job> | cancel <job> | longer <job> --until <HH:MM>|--minutes <n> [--anyone]\n--wait limits only the wait in the line, not the command\'s own wait after it; --not-after holds for both');
 }
 
-module.exports = { add, wants, jobs, pass, cancel, wake, runnerAt, file, NOT_KNOWN, UNCLAIMED_MS };
+module.exports = { add, longer, nextTime, VERSION, wants, jobs, pass, cancel, wake, runnerAt, file, NOT_KNOWN, UNCLAIMED_MS };
 if (require.main === module) {
-  try {
-    main(process.argv.slice(2));
-  } catch (e) {
+  main(process.argv.slice(2)).catch((e) => {
     console.error(`line: ${e.message}`);
     process.exitCode = 2;
-  }
+  });
 }

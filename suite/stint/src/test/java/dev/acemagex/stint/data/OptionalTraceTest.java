@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 class OptionalTraceTest {
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");
+    private static final Pattern OTHERS = Pattern.compile("\"type\":\"(?!heddle:|stint:)");
     private static final String MARK = "{ \"id\": \"mark\", \"type\": \"stint:mark\" }";
     private static final String SPIKES = "{ \"id\": \"spikes\", \"type\": \"stint:set_props\", \"settings\": { \"prop\": { \"model\": \"mypack:heddle_prop/spike\" }, \"count\": 3 } }";
 
@@ -142,8 +143,9 @@ class OptionalTraceTest {
     }
 
     /**
-     * Every sequence of the pack around this suite loads. Left out are its yields, which are Qualia's, and its tools, which name blocks
-     * of a running game. A copy of the suite alone has none.
+     * Every sequence of the pack around this suite loads. Left out are its yields, which are other mods', its tools, which name blocks
+     * of a running game, and what a step needs where a condition of another mod's or of the pack's own is in it. A copy of the suite
+     * alone has none.
      */
     @Test
     void thePacksOwnSequencesLoad() throws Exception {
@@ -156,6 +158,8 @@ class OptionalTraceTest {
                 json.remove("yield");
                 for (final JsonElement step : json.getAsJsonArray("steps")) {
                     if (step.getAsJsonObject().has("settings")) step.getAsJsonObject().getAsJsonObject("settings").remove("tool");
+                    final JsonElement needs = step.getAsJsonObject().get("needs");
+                    if (needs != null && OTHERS.matcher(needs.toString()).find()) step.getAsJsonObject().remove("needs");
                 }
                 final List<String> log = new ArrayList<>();
                 assertTrue(StintData.readAll(Map.of(), Map.of(S, json), TestEnv.ENV, log::add).sequence(S).isPresent(), f + ": " + log);

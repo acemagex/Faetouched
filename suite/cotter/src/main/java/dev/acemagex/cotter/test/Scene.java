@@ -34,6 +34,7 @@ public final class Scene {
     /** The middle of the row's place: empty air, high over the world's spawn, in chunks that are kept loaded. */
     public final BlockPos base;
     private final String row;
+    private final List<Runnable> after = new ArrayList<>();
     private boolean over;
 
     Scene(final ServerLevel level, final String row) {
@@ -89,6 +90,11 @@ public final class Scene {
         later(1, () -> until(most - 1, so, why, then));
     }
 
+    /** Puts something right again however the row ends. */
+    public void afterwards(final Runnable what) {
+        after.add(what);
+    }
+
     public void check(final boolean so, final String why) {
         if (!so) throw new Failed(why);
     }
@@ -99,6 +105,7 @@ public final class Scene {
 
     private void end(final String line) {
         over = true;
+        after.forEach(Runnable::run);
         LOG.info("[cotter-test] {} {}", row, line);
     }
 }

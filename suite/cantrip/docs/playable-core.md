@@ -3,7 +3,7 @@ title: "Cantrip Playable Core, Workstation & Client UX"
 summary: "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-29
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/client/**
@@ -49,19 +49,19 @@ Player inputs aimed at a stint target go to the stint and never miscast a spell:
 
 Any spell with `cast_time > 0` (base or via glyph) is a held spell driven independently of vanilla `useItem` so direct keys can hold casts while applying the same movement slowdown. Taking damage interrupts neither mode:
 
-- **`windup` (default):** Held for `cast_time` ticks, then fires and spends its charge on completion (releasing early cancels for free).
-- **`stream`:** Spends one charge immediately, fires an ordinary hit on the first pulse, then repeats every `pulse` ticks as **periodic** hits until `cast_time` ends or released. Streams reject `zone`, `summon`, `blink`, and `cast` at load.
+- **`windup` (default):** Held for `cast_time` ticks, then fires and spends its charge on completion (releasing early cancels for free). Its look may have a [`charge`](looks-and-sounds.md), seen by all nearby while it is held.
+- **`stream`:** Spends one charge immediately, fires an ordinary hit on the first pulse, then repeats every `pulse` ticks as **periodic** hits until `cast_time` ends or released. Streams reject `zone`, `pool`, `summon`, `blink`, and `cast` at load.
 
 ## Targeting & Built-In Effect Pieces
 
-All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by a fixed `0.3` blocks (`Aim.ASSIST`; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; zones, summons, and blinks ground-snap up to 4 blocks down. **Spells with no valid landing point refuse before spending a charge.**
+All targeting resolves server-side from eye/look rays against block collision shapes (passing through grass, flowers, and gas clouds) and entity bounding boxes grown by a fixed `0.3` blocks (`Aim.ASSIST`; `0` for projectile bolts). Range is spherical; bursts check center-to-target collision LoS; pools, summons, and blinks ground-snap up to 4 blocks down; a zone does not. **A spell whose own piece has no valid landing point refuses before spending a charge**; what that piece lets go in turn finds its place only as it lands.
 
 | Piece | Kind | Behaviour & Key Tuning |
 |---|---|---|
 | `cantrip:bolt` | Delivery | Non-saved projectile (`cantrip:spell_bolt`), `speed`, `range`, `num_projectiles`, `spread`, `pierce`, `gravity`, `on_hit`; one that leaves the simulation distance is over |
 | `cantrip:line` | Delivery | Instant raycast stopped by collision shapes; hits every entity along `width` in distance order (`range`, `num_targets`) |
 | `cantrip:burst` | Delivery | LoS-checked sphere (`radius`, `range`, `needs_surface`, `who`) |
-| `cantrip:zone` | Delivery | Non-saved ground entity (`cantrip:spell_zone`) pulsing `each_pulse` every `pulse` for `duration` (`radius`, `who`) |
+| `cantrip:zone`, `cantrip:pool` | Delivery | [An area that stays](#zones-and-pools), pulsing `each_pulse` every `pulse` for `duration` (`radius`, `who`), shown by a non-saved entity (`cantrip:spell_zone`, `spell_pool`) |
 | `cantrip:summon` | Delivery | Spawns data-named entity owned by caster within 8 blocks (`num_summons`, `minion_*`, `max_active`) |
 | `cantrip:chain` | Delivery | Trigger/named-effect hop from initial target to nearest enemies within `range` (`targets`, default jump `5`) |
 | `cantrip:blink` | Delivery | Ground-snapped teleport with space check (`range`), firing `cantrip:moved` |
@@ -73,9 +73,30 @@ All targeting resolves server-side from eye/look rays against block collision sh
 | `cantrip:restore_charges` | Effect | Restores spell charges honoring `triggers` recharge permission |
 | `cantrip:outcome`, `modify_hit` | Effect | Runs any Heddle outcome (using Heddle player-action guards for blocks); `modify_hit` adjusts/cancels `hit_pre` |
 
-- **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and PvP-enabled players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
+### Zones and pools
+
+Two pieces with the same settings, which lie in different places (the author, 2026-12-24: "A zone can be any area, touching the ground or not. A pool always lays on the ground.").
+
+- **A zone** lies where it is laid, in the air or not, and stays there. A cast one lies where its caster looks, as a burst does: in the middle of the creature aimed at, at a block, or at the end of its `range`. One laid by another piece, a trigger or a curio lies where that struck: where a bolt or a line met the creature, the middle of a burst, where the event happened. A free cast's lies about whom it is aimed at. So a zone always has a place.
+- **A pool** lies on the ground under that place. *Placeholder:* the ground is looked for at most 4 blocks down, as for a summon and a blink; with none so near a spell that is a pool is refused and costs nothing, and a pool that something else would lay is not laid. A pool stays where it lies if the ground under it is dug away.
+- A zone reaches every creature within `radius` of its middle, above and below too.
+- A pool reaches those of them who stand on the ground or are no higher above it than a plain jump goes (the author, 2026-12-25: "Only on the ground", and "a pool reaches as high as a jump, so hopping doesn't help"). There has to be a block at most 1.3 blocks under their feet (`AreaKind.JUMP`). Whoever flies or swims higher than that is not reached. A rider counts as what carries them.
+
+### Whom spells reach
+
+- **Friendly fire & `#cantrip:spared`:** Harmful areas (`who: "all"` default) hit every living entity in reach—including the caster's pets, summons, and other players—sparing only the caster (unless enabled), invulnerable/creative/spectator entities, and `#cantrip:spared`. The game refuses their damage to a player where PvP is off, or to a teammate without friendly fire; [a root or a silence holds them all the same](rules-engine.md#settled-by-the-author). Helpful pieces select `who: "allies"` (or `["self", "ally"]`). Spells changing blocks inside a held stint zone trigger Heddle's zone watch; hitting entities (e.g., garden pests) does not.
 - **Summons:** Unified attachment and follow/attack goals; attacks route through Cantrip's damage function; drop no loot, and neither turn nor split into another creature; cap of `8` per player (`max_active` replaces oldest with reason `dismissed`); vanish on owner death, logout, or chunk unload.
+- **From a tiny caster** see [below](#cast-while-tiny).
 - **Per-dimension battles:** Each dimension maintains its own battle instance so coordinates never collide across levels.
+
+### Cast While Tiny
+
+The author, 2026-12-29: "Tiny spells don't work on large enemies, period." The same day they chose that a tiny player's spells do nothing to anyone full size, friend or foe, and that summons leave as their caster shrinks, or one could hide unnoticed while they fight. Who is tiny says [Heddle](../../heddle/docs/body-size.md#between-the-tiny-and-the-large): a quarter of the normal size or less.
+
+- **On anybody who isn't tiny,** friend or foe, nothing of a tiny player's spell counts: no damage, push, status, ward, healing or outcome, no progress toward a break, and it triggers nothing. It still flies, lands and shows.
+- **On a full-size player** a hit is felt as a snowball: its sound and a small push.
+- **Among the tiny,** and on oneself, everything is as ever.
+- **Summons:** a spell that holds `cantrip:summon` is refused while its caster is tiny, before anything is paid (`CastResult.TOO_SMALL`), with words over the hotbar. Those called before leave in the tick after they shrank, lost as dismissed.
 
 ## Workstation, Codex, Curios & HUD (`0.5.0`)
 

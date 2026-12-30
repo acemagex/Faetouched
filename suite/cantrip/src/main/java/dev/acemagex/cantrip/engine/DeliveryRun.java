@@ -30,8 +30,8 @@ public interface DeliveryRun extends PieceRun {
      *  not reached yet, until {@code targets} are reached. */
     void chain(int targets, double range, String child);
 
-    /** A zone on the ground at the aimed point: {@code child} runs on what is inside every {@code pulse} ticks, as a periodic pulse. */
-    void zone(double range, double radius, int duration, int pulse, Who who, String child, String onEnd);
+    /** An area that stays, where its kind lies: {@code child} runs on what is inside every {@code pulse} ticks, as a periodic pulse. */
+    void area(AreaKind kind, double range, double radius, int duration, int pulse, Who who, String child, String onEnd);
 
     /** Summons {@code count} of an entity type, owned by the caster, with the minion stats and an element for its attacks.
      *  With {@code maxActive}, no more than that many of this type stand for one owner: a new one takes the oldest's place. */

@@ -1,0 +1,1 @@
+{ "format": 1, "items": "minecraft:clay_ball", "place": "joint", "shape": "wedge", "parts": { "joint": "haftandhelm_test:head" }, "out_with": "minecraft:brick", "sound": "minecraft:block.bamboo_wood.hit" }

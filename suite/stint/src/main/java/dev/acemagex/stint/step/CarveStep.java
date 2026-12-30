@@ -251,6 +251,11 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
         return EnumSet.of(OnFail.COUNT_AS_MISSED, OnFail.END_WITH_SCORE, OnFail.FAIL_STINT);
     }
 
+    @Override
+    public Component failText(final Settings settings) {
+        return Component.translatable("stint.failed.carve");
+    }
+
     // ---- the workpiece at each resolution --------------------------------------------------------------------------
 
     /** What the step carves: the grid (the block entity's own at 16, a fresh one from the members at 1), its guide, its place. */
@@ -262,6 +267,12 @@ public final class CarveStep implements StepType<CarveStep.Settings, CarveStep.S
     }
 
     public static final PropPose POSE = PropPose.DEFAULT;
+
+    /** 0.24.0, as the author decided on 2026-12-25: a cut is made with the right tool in hand, every one of them. */
+    @Override
+    public boolean handAtEveryAct() {
+        return true;
+    }
 
     /**
      * Where a workpiece's grid stands: a single one's as any grid; a tall one's on its lower block's own top, let down a

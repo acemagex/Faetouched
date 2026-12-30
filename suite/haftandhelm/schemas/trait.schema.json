@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Haft and Helm trait file",
+  "description": "What a piece gives by what is on its own stack: data/<namespace>/haftandhelm/trait/<path>.json, read at each data load (suite/haftandhelm/docs/traits.md).",
+  "type": "object",
+  "required": ["format", "name", "when"],
+  "anyOf": [{ "required": ["attributes"] }, { "required": ["against"] }, { "required": ["pricks"] }],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1, "description": "The version of this kind of file." },
+    "name": { "type": "string", "minLength": 1, "description": "What a tooltip says of a piece that has it: words, or a translation key." },
+    "places": {
+      "description": "The places on a tool at which a piece has it: one, or a list. Left out: every place.",
+      "anyOf": [{ "$ref": "#/$defs/name" }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/name" } }]
+    },
+    "when": { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/condition", "description": "A Heddle condition about the piece's own item stack, and about nothing else." },
+    "attributes": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "What it adds to the attributes of whoever holds the tool or wears the garment, by the attribute's ID: a number, or a Heddle quantity about the piece's own stack. Held within -1024 and 1024.",
+      "propertyNames": { "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+      "additionalProperties": { "anyOf": [{ "type": "number", "minimum": -1024, "maximum": 1024 }, { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantityObject" }] }
+    },
+    "against": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "The share of a kind of damage that a garment with it takes off, by the damage type's ID or a #tag of them: a number, or a Heddle quantity about the piece's own stack. Held within 0 and 1.",
+      "propertyNames": { "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$" },
+      "additionalProperties": { "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantityObject" }] }
+    },
+    "pricks": {
+      "description": "The damage that a garment with it does to whoever strikes its wearer from close by: a number, or a Heddle quantity about the piece's own stack. Held within 0 and 1024.",
+      "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1024 }, { "$ref": "../../heddle/schemas/rule.schema.json#/$defs/quantityObject" }]
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" }
+  }
+}

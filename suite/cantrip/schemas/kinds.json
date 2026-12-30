@@ -35,7 +35,8 @@
     },
     "cantrip_wood": {
       "schema": "wood.schema.json",
-      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/wood"
+      "pack": "suite/cantrip/src/main/resources/cantrip_slice/data/cantrip_test/cantrip/wood",
+      "world": ["colour"]
     },
     "cantrip_enchantment": {
       "schema": "enchantment.schema.json",

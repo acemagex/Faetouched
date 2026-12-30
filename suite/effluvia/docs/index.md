@@ -1,19 +1,19 @@
 ---
 title: "Effluvia Documentation"
-summary: "Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine, the service that runs it and the saved gas table."
+summary: "Standalone technical documentation for Effluvia (0.0.2): cloud blocks, data files, the engine, the service that runs it and the saved gas table."
 kind: router
 status: active
-updated: 2026-12-24
+updated: 2026-12-29
 covers:
   - suite/effluvia/gradle.properties
   - suite/effluvia/src/main/java/dev/acemagex/effluvia/**
 ---
 
-# Effluvia (`0.0.1`)
+# Effluvia (`0.0.2`)
 
 A gas engine: clouds that drift, settle and react, block by block, with every gas and reaction read from data files.
 
-It requires Heddle `>= 0.20.0` and loads on both sides. It has the cloud block a pack registers for each gas, the engine that moves gas and carries out reactions, the service that runs it in every level, the collector and other gear, and a saved table for each chunk. It reads every gas and reaction from data files.
+It requires Heddle `>= 0.30.0` and loads on both sides. It has the cloud block a pack registers for each gas, the engine that moves gas and carries out reactions, the service that runs it in every level, the collector and other gear, and a saved table for each chunk. It reads every gas and reaction from data files.
 
 **It runs only gases whose cloud block it made** (`EffluviaApi.cloud`). A pack whose script registers and moves its own clouds can hold Effluvia beside it, and nothing moves twice.
 

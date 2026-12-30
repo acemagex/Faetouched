@@ -102,9 +102,16 @@ public final class Tree {
         public final Map<String, Clip> clips = new LinkedHashMap<>();
         /** What is steep to it: a rise of [0] blocks within [1] of the way, over when fewer than [2] are left, known [3] ahead; null for nothing. */
         public double[] steep;
+        /** Where its picture is closed, seen from the front: from [0] to [1] blocks aside of its middle, on either side; null for its whole box. */
+        public double[] front;
+        /** It goes by Instinct's own way-finding, with these of its numbers given; null for by the game's. */
+        public Map<String, Double> way;
+        /** The moves it has on such a way, "leap" and "climb", each with those of its numbers that are given. */
+        public Map<String, Map<String, Double>> moves = Map.of();
     }
 
-    public record Clip(int ticks, Map<String, Integer> marks) {
+    /** @param carries blocks a tick it takes the body straight ahead */
+    public record Clip(int ticks, Map<String, Integer> marks, double carries) {
     }
 
     /** The state a name lies inside, or null. */

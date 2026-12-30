@@ -48,6 +48,14 @@ public interface Combatant {
 
     Vec3 position();
 
+    /** Whether a block is at most so far under its feet, or under what carries it. */
+    boolean groundWithin(double under);
+
+    /** The middle of its body, which what is aimed at it goes for. */
+    default Vec3 middle() {
+        return position();
+    }
+
     /** [contract 2.4] step 7: the game's own hurt with Cantrip's source. Returns what was taken and whether it died. */
     Taken receive(ResourceLocation element, int amount, CastRecord record, Vec3 impact);
 
@@ -59,6 +67,15 @@ public interface Combatant {
 
     /** The player who tamed it, if it is a tamed animal (the core: the game's own owner). */
     Optional<UUID> tamedBy();
+
+    /** Whether its body is tiny, as a player who has shrunk is. */
+    default boolean tiny() {
+        return false;
+    }
+
+    /** A tiny player's hit came to it, and it is not tiny: what it feels of that, in place of the hit. */
+    default void brushed(final UUID by, final Vec3 impact) {
+    }
 
     /** What it is hunting now, if anything (a mob's attack target): a creature hunting none of a player's side is at
      *  peace with it, and an aim that picks for itself passes it over [contract 2.13]. */

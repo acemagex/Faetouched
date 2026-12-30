@@ -1,0 +1,25 @@
+{
+  "format": 2,
+  "note": "What every moment of a spell shows whose own effect can't be played: plain on purpose, in the cast's colour. Not an example, and not art.",
+  "moments": {
+    "charge": [
+      { "sprite": "minecraft:glow", "burst": 1, "every": 1, "life": 2, "size": 0.3, "follow": true }
+    ],
+    "release": [
+      { "sprite": "minecraft:glow", "burst": 1, "life": 5, "size": [0.7, 0.2] }
+    ],
+    "flight": [
+      { "note": "along a line these are strewn from end to end", "sprite": "minecraft:glow", "burst": 1, "every": 1, "life": 6, "size": [0.35, 0.1] }
+    ],
+    "impact": [
+      { "sprite": "minecraft:glow", "burst": 1, "life": 8, "size": [1, 0.2] },
+      { "sprite": "minecraft:generic_0", "burst": 12, "life": 10, "shape": "ring", "radius": 0.2, "speed": 2, "size": 0.1 }
+    ],
+    "linger": [
+      { "sprite": "minecraft:generic_0", "rate": 40, "life": 12, "shape": "ring", "radius": 1, "size": 0.12 }
+    ],
+    "fade": [
+      { "sprite": "minecraft:generic_0", "burst": 8, "life": 12, "shape": "disc", "radius": 0.5, "lift": 0.5, "size": [0.1, 0.03] }
+    ]
+  }
+}

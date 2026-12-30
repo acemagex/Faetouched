@@ -34,4 +34,9 @@ public interface StepView {
     default Optional<StrokeView> stroke() {
         return Optional.empty();
     }
+
+    /** What its step type tells of its state ({@link StepType#numbers}, Stint 0.23.0), as it was when the record was handed out; before it has begun, its type's first state's. */
+    default java.util.Map<String, Double> numbers() {
+        return java.util.Map.of();
+    }
 }

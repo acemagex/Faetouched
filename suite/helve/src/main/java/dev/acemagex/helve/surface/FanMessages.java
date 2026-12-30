@@ -9,6 +9,7 @@ import dev.acemagex.helve.api.Part;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -34,8 +35,16 @@ public final class FanMessages {
 
     /** A choice and the revision of what it offers. */
     public record Offered(FanChoice choice, int revision) {
-        private static final StreamCodec<RegistryFriendlyByteBuf, FanChoice> CHOICE = StreamCodec.composite(KEY, FanChoice::key, ItemStack.STREAM_CODEC.map(PropModel.Item::new, PropModel.Item::stack), FanChoice::icon,
-                ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(Look.MAX_WORDS)), FanChoice::words, ByteBufCodecs.BOOL, FanChoice::grey, ByteBufCodecs.VAR_INT, FanChoice::hold, ByteBufCodecs.BOOL, FanChoice::middle, FanChoice::new);
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<Component>> WORDS = ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(Look.MAX_WORDS));
+        private static final StreamCodec<RegistryFriendlyByteBuf, FanChoice> CHOICE = StreamCodec.of((b, c) -> {
+            KEY.encode(b, c.key());
+            ItemStack.STREAM_CODEC.encode(b, c.icon().stack());
+            WORDS.encode(b, c.words());
+            b.writeBoolean(c.grey());
+            b.writeVarInt(c.hold());
+            b.writeBoolean(c.middle());
+            ComponentSerialization.STREAM_CODEC.encode(b, c.tag());
+        }, b -> new FanChoice(KEY.decode(b), new PropModel.Item(ItemStack.STREAM_CODEC.decode(b)), WORDS.decode(b), b.readBoolean(), b.readVarInt(), b.readBoolean(), ComponentSerialization.STREAM_CODEC.decode(b)));
         static final StreamCodec<RegistryFriendlyByteBuf, Offered> CODEC = StreamCodec.composite(CHOICE, Offered::choice, ByteBufCodecs.VAR_INT, Offered::revision, Offered::new);
     }
 
@@ -93,7 +102,7 @@ public final class FanMessages {
     public static volatile Consumer<GoneFan> onGone = m -> { };
 
     public static void register(final RegisterPayloadHandlersEvent e) {
-        final PayloadRegistrar r = e.registrar("1");
+        final PayloadRegistrar r = e.registrar("2");   // 2 since 0.6.0: a choice has a tag
         r.playToServer(PickFan.TYPE, PickFan.CODEC, (m, c) -> {
             if (c.player() instanceof ServerPlayer p) FanService.INSTANCE.picked(p, m);
         });

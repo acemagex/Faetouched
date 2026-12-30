@@ -325,6 +325,11 @@ final class ScriptedPlayer {
 
     /** Plays until the win, the timer or {@code limit} seconds; returns the second of the win, or -1. */
     static int play(final GardenSession s, final Style style, final long seed, final int limitSeconds) {
+        return play(s, style, seed, limitSeconds, () -> { });
+    }
+
+    /** The same, with something to do after each tick. */
+    static int play(final GardenSession s, final Style style, final long seed, final int limitSeconds, final Runnable each) {
         final ScriptedPlayer p = new ScriptedPlayer(s, style, seed);
         final int cx = s.width() / 2;
         final StringBuilder events = new StringBuilder();
@@ -336,6 +341,7 @@ final class ScriptedPlayer {
                 final GardenSession.Plant[] before = new GardenSession.Plant[s.cells.length];
                 for (int i = 0; i < s.cells.length; i++) before[i] = s.cells[i].plant;
                 s.tick();
+                each.run();
                 for (int i = 0; i < s.cells.length; i++) {
                     if (before[i] != null && s.cells[i].plant == null && events.length() < 900) {
                         events.append(' ').append(before[i].dry ? "wilted " : "eaten ").append(before[i].species.substring(before[i].species.indexOf(':') + 1))

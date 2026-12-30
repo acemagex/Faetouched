@@ -3,7 +3,7 @@ title: Blockbench Models, Exports & Modeling Discipline
 summary: File layout, Java block models, GeckoLib 4.9.6 machine & creature pipelines, glowmask compositing, UV/bone checks, and objective render review rules.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 covers:
   - tools/mob-export.js
   - tools/blockbench/geckolib_glowmask.js
@@ -68,12 +68,13 @@ Lessons carried forward from NPC and creature modeling passes:
 2. **Whole silhouette before detail:** Block out all parts, fill base colors, and verify proportions and silhouette at distance before painting surface detail.
 3. **Avoid coplanar flicker:** Overlay parts wrapping a limb or head (scarves, collars, armor plates) flicker when faces share a plane — offset by 1 px or inflate slightly.
 4. **Rotation order:** Blockbench rotates cubes X → Y → Z; build parts oriented along X when you need clean axial spin.
-5. **Objective render review (4 steps):**
+5. **Two drafts when the author will choose:** One model's runs on one brief differ enough in head, proportions and take to be a real choice.
+6. **Objective render review (4 steps).** Self-reviews run too kind (one called a sheet clean with stray pixels on it), so describe before judging and let the scripts below count defects:
    - Describe plainly what reads from 10 blocks and what does not.
    - List and fix every objective defect: gaps, coplanar z-fighting, paint on wrong faces, stray pixels, broken brief rules.
    - Check silhouette, role readability, and Minecraft cohesion against the brief; make at most one highest-leverage readability change per pass.
    - Stop once no objective defects remain — leave stylistic calls to the author. Never reuse one winning model as a rigid shape template for unrelated characters.
-6. **Automated texture & rig checks:**
+7. **Automated texture & rig checks:**
    - **Stray pixels & UV holes:** `node tools/bbmodel-uv-check.js <model.bbmodel> [texture.png] [--erase]` flags pixels painted outside mapped faces and transparent holes inside faces. Pass `[texture.png]` explicitly inside a task worktree (the `.bbmodel` link points into the main instance).
    - **Reboning verification:** `node tools/bbmodel-rebone-check.js` validates bone hierarchy and pivot consistency after refactoring a `.bbmodel` skeleton (such as adding real feet, clavicles, or toes for Cascadeur/Tendon).
 

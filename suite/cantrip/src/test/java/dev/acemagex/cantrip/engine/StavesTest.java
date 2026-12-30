@@ -41,7 +41,7 @@ class StavesTest {
         final Definitions d = slice();
         assertEquals(TestEnv.slice().definitions().counts(), d.counts(), "a folder reads as the mod's own loader reads it");
         final Staves.Limits limits = new Staves.Limits(500, 80, 12, 10, 10, 500);
-        final List<Staves.Measure> all = Staves.measure(d, 150, 1, limits);
+        final List<Staves.Measure> all = Staves.measure(d, 150, 2, limits);
         for (int i = 1; i < all.size(); i++) assertTrue(all.get(i - 1).over(limits) >= all.get(i).over(limits), "worst first");
         final String report = Staves.report(all, limits, 5);
         assertTrue(report.startsWith("150 staves, "), report);
@@ -101,7 +101,7 @@ class StavesTest {
         final Set<String> tried = new HashSet<>();
         final Random rnd = new Random(3);
         for (int i = 0; i < 60; i++) Staves.random(slice(), rnd, i + 1).faces().forEach(f -> f.spell().ifPresent(s -> tried.add(s.getPath())));
-        assertEquals(Set.of("s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"), tried);
+        assertEquals(Set.of("s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"), tried);
     }
 
     /** The command's run: {@code cantrip.staves} is the folder, {@code cantrip.staves.out} where the list goes. */

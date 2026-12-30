@@ -3,6 +3,11 @@
     { "file": "rule/bad-cantrip-give-status-none.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "required", "expect": "cantrip:give_status with no \"status\"" },
     { "file": "rule/bad-cantrip-give-status-name.json", "kind": "rule", "schema": "cantrip", "path": "$.status", "keyword": "pattern", "expect": "a status that is no ID" },
     { "file": "rule/bad-cantrip-broken-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.conditions[0].by", "keyword": "additionalProperties", "expect": "cantrip:broken with a setting, nested inside \"all\"" },
+    { "file": "cantrip_spell/bad-look-charge-of-a-stream.json", "kind": "cantrip_spell", "path": "$.look", "keyword": "not", "expect": "a stream shown as it is wound up" },
+    { "file": "cantrip_wood/bad-both-spellings.json", "kind": "cantrip_wood", "path": "$", "keyword": "not", "expect": "a wood with colour and color" },
+    { "file": "cantrip_wood/bad-colour-name.json", "kind": "cantrip_wood", "path": "$.colour", "keyword": "pattern", "expect": "a wood's colour by its name" },
+    { "file": "cantrip_spell/bad-pool-in-a-pulse.json", "kind": "cantrip_spell", "path": "$.cast.each_pulse[0].piece", "keyword": "not", "expect": "a pool laid by a zone's pulse" },
+    { "file": "cantrip_spell/bad-pool-gravity.json", "kind": "cantrip_spell", "path": "$.cast.gravity", "keyword": "additionalProperties", "expect": "a pool with a setting it has not" },
     { "file": "cantrip_spell/bad-look-moment.json", "kind": "cantrip_spell", "path": "$.look.land", "keyword": "additionalProperties", "expect": "a moment there is not" },
     { "file": "cantrip_spell/bad-look-hit-item.json", "kind": "cantrip_spell", "path": "$.look.hit.item", "keyword": "additionalProperties", "expect": "an item where nothing flies" },
     { "file": "cantrip_element/bad-look-empty.json", "kind": "cantrip_element", "path": "$.look.cast", "keyword": "minProperties", "expect": "a moment that says nothing" },
@@ -12,6 +17,9 @@
     { "file": "rule/bad-cantrip-carve-glyph-face.json", "kind": "rule", "schema": "cantrip", "path": "$.face", "keyword": "maximum", "expect": "a fifth face" },
     { "file": "rule/bad-cantrip-enchant-staff-from.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "pattern", "expect": "a subject's name written as an ID" },
     { "file": "rule/bad-cantrip-cut-gem-known.json", "kind": "rule", "schema": "cantrip", "path": "$.outcomes[0].known", "keyword": "type", "expect": "cantrip:cut_gem with a \"known\" that is no true or false, nested inside a sequence" },
-    { "file": "rule/bad-cantrip-learn-spell-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "additionalProperties", "expect": "cantrip:learn_spell with a setting it has not" }
+    { "file": "rule/bad-cantrip-learn-spell-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.from", "keyword": "additionalProperties", "expect": "cantrip:learn_spell with a setting it has not" },
+    { "file": "rule/bad-cantrip-staff-takes-two.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "oneOf", "expect": "cantrip:staff_takes naming two parts" },
+    { "file": "rule/bad-cantrip-staff-takes-face.json", "kind": "rule", "schema": "cantrip", "path": "$", "keyword": "dependentRequired", "expect": "cantrip:staff_takes with a face and no glyph" },
+    { "file": "rule/bad-cantrip-knows-spell-setting.json", "kind": "rule", "schema": "cantrip", "path": "$.known", "keyword": "additionalProperties", "expect": "cantrip:knows_spell with a setting it has not" }
   ]
 }

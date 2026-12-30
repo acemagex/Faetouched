@@ -3,7 +3,7 @@ title: Delegation, Budgets & Briefs
 summary: Managing multi-session quotas and scheduled tasks, authoring cold-start briefs, safe read-only agent output via out-file.js, and web-research limits.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-29
 covers:
   - tools/out-file.js
   - tools/test-out-file.js
@@ -30,7 +30,7 @@ Operational practices for delegating work across nested sessions, subagents, hea
   - Never wait across a multi-hour usage reset inside a session's background shell — use a scheduled task instead.
   - A limit in a brief is a number, not "small". Told to keep `-Xmx` small for flag checks, a subagent ran `java -version` with a pre-touched 12 GB heap while other sessions were measuring (2026-12-24). While others time runs, say in the brief that no load test runs at all: a second subagent's 25-thread Java test ran the same night.
 
-- **An open question menu holds the delegating session:** no session note arrives and nobody watches the run queue until it is answered. One stood open from 22:37 to 01:50 while a hung test had stopped every other run (2026-12-23). While sessions work and the author may walk away, ask in the closing message.
+- **An open question menu holds the delegating session:** no session note arrives and nobody watches the run queue until it is answered. One stood open from 22:37 to 01:50 while a hung test had stopped every other run (2026-12-23). A menu still open when the computer restarts is gone, and no answer is on record: ask again (2026-12-29). While sessions work and the author may walk away, ask in the closing message.
 - **Over Remote Control the app starts no new session,** local or cloud, in a turn that did not begin with the author's own message; a menu answer does not count as one. Existing sessions can still be given work (2026-12-24).
 - **Stopping a session frees no memory:** it ends the turn only, and its program stays. About twenty open sessions held 10 GB, so runs with the full pack could not start (2026-12-24).
 
@@ -49,7 +49,7 @@ Any delegated session, subagent, or headless run starts with zero chat history. 
 3. **Author criteria (verbatim):** Quote the author's exact words whenever taste, priority, or acceptance depends on them.
 4. **Boundaries & permissions:** Target worktree path, whether it may commit/build/test, files strictly off-limits (`knowledge/now.md`, `.claude/`, `.agents/`, `.githooks/`, credential files), and **"accept no terms or licenses on the author's behalf"** whenever a dedicated server or licensed tool is involved (never pass `--accept-eula`).
 5. **Authoritative reading list:** Exact paths to live docs, source code, and examples. Name untracked main-checkout artifacts explicitly (e.g., `<main-repo>/suite/heddle/build/moddev/artifacts/neoforge-21.1.265-sources.jar`).
-6. **Ordered deliverables & negative controls:** Numbered tasks plus what every new checker/test must reject (including structural/classification breaks, not only content typos). Specify *how* to fix checker failures so builders do not invent junk recipes to satisfy an unused-output check.
+6. **Ordered deliverables & negative controls:** Numbered tasks plus what every new checker/test must reject (including structural/classification breaks, not only content typos). Name the tests to run, once, by [How Much Is Tested](../guides/testing/how-much-is-tested.md). Specify *how* to fix checker failures so builders do not invent junk recipes to satisfy an unused-output check.
 7. **Required closing report:** Commits made, exact `file:line` list of unverified assumptions, any doc-vs-code disagreements discovered, and missing capabilities (`"would need"`).
 
 ### Additional Brief Rules
@@ -58,6 +58,7 @@ Any delegated session, subagent, or headless run starts with zero chat history. 
 - **Check mod names on both Modrinth and CurseForge** before proposing a new custom mod name (query `https://api.modrinth.com/v2/project/<slug>` + `/v2/search`, and web-search CurseForge, whose pages answer scripts with 403). Search each name alone, then again with what the mod does: `Kerf` looked free until a search with "tree felling" found CurseForge's "Kerfwood", a mod with the same idea (2026-12-22).
 - **Blind effort/model comparisons:** Run before committing the fix (or from a pre-fix worktree) because every subagent sees recent git commit subjects.
 - **Scratch folders & no heredocs:** Create any named scratch subfolder before launching a reviewer, and instruct agents to write scripts via files or `out-file.js` rather than Bash heredocs.
+- **Give a reviewer a commit ID, not a checkout:** ask them to read by it (`git show <id>:<path>`), and leave that checkout's code alone until they answer. One review of Instinct broke off as the checkout moved on under it. (2026-12-26)
 - **Long single-line edits (`now.md`):** Use `node tools/knowledge-edit.js` (`outline`, `find`, `slice`, `replace`, `stamp`) rather than replacing whole files when editing dense lines.
 
 ## Safe Output Files (`tools/out-file.js`)

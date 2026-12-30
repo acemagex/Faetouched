@@ -120,7 +120,7 @@ public final class Stint {
             final Engine en = engine;
             if (en != null && e.getPlayer() == null) {
                 en.places().claimKinds();
-                en.lives().afterReload();
+                en.afterReload();
             }
         });
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> stop());
@@ -305,7 +305,7 @@ public final class Stint {
         final MinecraftServer server = en.server();
         new StintLoader(() -> env(server.registryAccess()), d -> data = d).loadNow(server.getResourceManager());
         en.places().claimKinds();
-        en.lives().afterReload();
+        en.afterReload();
         return data.targets().size();
     }
 

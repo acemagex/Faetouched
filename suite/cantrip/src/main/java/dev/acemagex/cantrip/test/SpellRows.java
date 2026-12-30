@@ -11,6 +11,7 @@ import static dev.acemagex.cantrip.test.WorldRows.mob;
 import static dev.acemagex.cantrip.test.WorldRows.world;
 
 import dev.acemagex.cantrip.engine.Arena;
+import dev.acemagex.cantrip.engine.Battle;
 import dev.acemagex.cantrip.engine.CastRecord;
 import dev.acemagex.cantrip.engine.Event;
 import dev.acemagex.cantrip.engine.Model;
@@ -38,7 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** What flies, stays and fights (the sketch of 0.4.0, slice 5): the bolt, the zone, the summon and the blink. */
+/** What flies, stays and fights (the sketch of 0.4.0, slice 5): the bolt, the pool, the zone, the summon and the blink. */
 final class SpellRows {
 
     private SpellRows() {
@@ -47,11 +48,15 @@ final class SpellRows {
     static void add(final Map<String, Consumer<Row>> rows) {
         rows.put("bolt", SpellRows::bolt);
         rows.put("bolt-wall", SpellRows::boltWall);
+        rows.put("tiny-caster", SpellRows::tinyCaster);
         rows.put("bolt-three", SpellRows::boltThree);
         rows.put("bolt-pierce", SpellRows::boltPierce);
         rows.put("bolt-dodged", SpellRows::boltDodged);
         rows.put("bolt-passes", SpellRows::passes);
-        rows.put("zone-pulses", SpellRows::zone);
+        rows.put("pool-pulses", SpellRows::pool);
+        rows.put("pool-on-ground", SpellRows::poolOnGround);
+        rows.put("zone-in-air", SpellRows::zoneInAir);
+        rows.put("area-laid", SpellRows::laid);
         rows.put("blink-fits", SpellRows::blink);
         rows.put("summon-fights", SpellRows::summonFights);
         rows.put("summon-cap", SpellRows::summonCap);
@@ -92,6 +97,34 @@ final class SpellRows {
             r.equal(6F, lost(m[0]), "6 Fire on the ravager");
             r.equal(0, near(r, CantripEntities.BOLT.get()).size(), "bolts after the hit");
         });
+    }
+
+    /** The same bolt from a tiny caster comes to nothing; a summon called before they shrank leaves, and no other is called. */
+    private static void tinyCaster(final Row r) {
+        final ServerPlayer p = r.player("tinycaster").player;
+        final Mob[] m = new Mob[1];
+        r.then(5, () -> {
+            give(r, p, data("s5", "s1"));
+            m[0] = mob(r, EntityType.RAVAGER, 0, 7);
+        }).then(2, () -> {
+            look(p, Vec3.atBottomCenterOf(r.floor.offset(3, 1, 3)));
+            cast(r, p, 0);
+            r.equal(1, summons(r).size(), "summons of a big caster");
+            p.getAttribute(Attributes.SCALE).setBaseValue(0.0625);
+        }).then(12, () -> {
+            r.equal(0, summons(r).size(), "summons once they are tiny");
+            lookAt(p, m[0]);
+            cast(r, p, 1);
+        }).then(15, () -> {
+            r.equal(0F, lost(m[0]), "health lost to a tiny caster's bolt");
+            r.check(m[0].getLastHurtByMob() == null && m[0].getRemainingFireTicks() <= 0, "the bolt came to something");
+            r.staves.of(p.getUUID()).restore(slice("s5"), 3, true, 0);
+            r.equal(Battle.CastResult.TOO_SMALL, world(r).battle().cast(world(r).combatant(p), 0), "a summon asked for while tiny");
+            p.getAttribute(Attributes.SCALE).setBaseValue(1);
+        }).then(12, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 1);
+        }).then(15, () -> r.check(lost(m[0]) > 0, "at full size the same bolt does nothing either"));
     }
 
     private static void boltWall(final Row r) {
@@ -193,8 +226,8 @@ final class SpellRows {
     }
 
     /** 160 ticks of 20: eight pulses of 3 Poison, on who stands inside and nobody else; the ring goes with it. */
-    private static void zone(final Row r) {
-        final ServerPlayer p = r.player("zone").player;
+    private static void pool(final Row r) {
+        final ServerPlayer p = r.player("pool").player;
         final Mob[] m = new Mob[2];
         r.then(5, () -> {
             give(r, p, data("s4"));
@@ -207,7 +240,7 @@ final class SpellRows {
         }).then(2, () -> {
             lookAt(p, m[0]);
             cast(r, p, 0);
-            final List<? extends Entity> z = near(r, CantripEntities.ZONE.get());
+            final List<? extends Entity> z = near(r, CantripEntities.POOL.get());
             r.equal(1, z.size(), "rings");
             r.check(z.get(0).position().distanceTo(m[0].position()) < 0.2, "the ring lies " + z.get(0).position().distanceTo(m[0].position()) + " from who was aimed at");
             r.equal(0F, lost(m[0]), "before its first pulse");
@@ -215,8 +248,125 @@ final class SpellRows {
                 .then(140, () -> {
                     r.equal(24F, lost(m[0]), "eight pulses");
                     r.equal(0F, lost(m[1]), "one outside");
-                    r.equal(0, near(r, CantripEntities.ZONE.get()).size(), "rings after its end");
+                    r.equal(0, near(r, CantripEntities.POOL.get()).size(), "rings after its end");
                 });
+    }
+
+    /** A pig that hangs in the air, its feet so far above the floor. */
+    private static Mob hung(final Row r, final double z, final double up) {
+        final Mob m = mob(r, EntityType.PIG, 0, z);
+        m.setNoGravity(true);
+        m.moveTo(m.getX(), r.floor.getY() + 1 + up, m.getZ(), 180, 0);
+        m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        m.setHealth(100);
+        return m;
+    }
+
+    /** On the ground under who is aimed at, four blocks down at most; with none so near there is no pool, and nothing is spent.
+     *  It reaches who stands there and who is as high as a jump, and nobody above that. */
+    private static void poolOnGround(final Row r) {
+        final StandIn s = r.player("poolground");
+        final ServerPlayer p = s.player;
+        final Mob[] m = new Mob[4];
+        final Vec3 under = Vec3.atBottomCenterOf(r.floor.offset(0, 1, 6));
+        r.then(5, () -> {
+            give(r, p, data("s4"));
+            m[0] = hung(r, 6, 4);
+            m[1] = hung(r, 6, 1.5);
+            m[2] = hung(r, 5, 0);
+            m[3] = hung(r, 7, 1.25);
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 0);
+            final List<? extends Entity> z = near(r, CantripEntities.POOL.get());
+            r.equal(1, z.size(), "pools");
+            r.check(z.get(0).position().distanceTo(under) < 0.01, "the pool lies at " + z.get(0).position().subtract(under) + " from the ground under it");
+            r.equal(0, near(r, CantripEntities.ZONE.get()).size(), "zones");
+        }).then(30, () -> {
+            r.equal(0F, lost(m[0]), "who hangs further up than it reaches");
+            r.equal(0F, lost(m[1]), "who hangs in its radius, but higher than a jump");
+            r.equal(3F, lost(m[2]), "who stands in it");
+            r.equal(3F, lost(m[3]), "who is as high as a jump");
+        }).then(50, () -> {
+            m[0].moveTo(m[0].getX(), r.floor.getY() + 7, m[0].getZ(), 180, 0);
+            lookAt(p, m[0]);
+            r.staves.of(p.getUUID()).restore(slice("s4"), 4, true, 0);
+            r.equal("NO_PLACE", s.press(1), "at one six blocks up");
+            r.equal(0, r.staves.of(p.getUUID()).state(slice("s4")).spent(), "charges it cost");
+            r.equal(Optional.of(under), world(r).arena().ground(under.add(0, 4, 0)), "the ground four blocks down, which what a trigger lays goes by");
+            r.equal(Optional.empty(), world(r).arena().ground(under.add(0, 5, 0)), "and five");
+        });
+    }
+
+    /** Where its caster looks, in the air too, and there it stays: it reaches who is up there, and nobody on the ground below. */
+    private static void zoneInAir(final Row r) {
+        final ServerPlayer p = r.player("zoneair").player;
+        final Mob[] m = new Mob[2];
+        final Vec3[] at = new Vec3[1];
+        r.then(5, () -> {
+            give(r, p, data("s9"));
+            m[0] = hung(r, 6, 8);
+            m[1] = hung(r, 6, 0);
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 0);
+            final List<? extends Entity> z = near(r, CantripEntities.ZONE.get());
+            r.equal(1, z.size(), "zones");
+            at[0] = z.get(0).position();
+            r.check(at[0].distanceTo(m[0].getBoundingBox().getCenter()) < 0.2, "the zone lies " + at[0].distanceTo(m[0].getBoundingBox().getCenter()) + " from the middle of who was aimed at");
+            r.equal(0, near(r, CantripEntities.POOL.get()).size(), "pools");
+        }).then(30, () -> {
+            r.equal(2F, lost(m[0]), "one pulse");
+            r.equal(0F, lost(m[1]), "one on the ground below");
+            m[0].moveTo(m[0].getX() + 8, m[0].getY(), m[0].getZ(), 180, 0);
+        }).then(40, () -> {
+            r.equal(2F, lost(m[0]), "after they left it");
+            r.equal(List.of(at[0]), near(r, CantripEntities.ZONE.get()).stream().map(Entity::position).toList(), "where it lies then");
+        }).then(40, () -> {
+            r.equal(0, near(r, CantripEntities.ZONE.get()).size(), "zones after its end");
+            r.staves.of(p.getUUID()).restore(slice("s9"), 4, true, 0);
+            look(p, p.getEyePosition().add(0, 20, 0.1));
+            cast(r, p, 0);
+            final double off = near(r, CantripEntities.ZONE.get()).get(0).position().distanceTo(p.getEyePosition());
+            r.check(Math.abs(off - 16) < 0.01, "at the empty sky it lies " + off + " away, where its range is 16");
+        });
+    }
+
+    /** What another piece lays: a pool at the foot of the wall its bolt strikes, whichever way that faces, and under whom a line
+     *  strikes, however far that runs on; a zone about whom a free cast is aimed at. And a line pushes from where it struck. */
+    private static void laid(final Row r) {
+        final ServerPlayer p = r.player("arealaid").player;
+        final Mob[] m = new Mob[1];
+        final Vec3 here = Vec3.atBottomCenterOf(r.floor.above());
+        r.then(5, () -> {
+            give(r, p, data("cantrip_rows:bolt_lays", "cantrip_rows:line_lays"));
+            wall(r, 4, true);
+            wall(r, -4, true);
+        });
+        for (final int side : new int[] {1, -1}) r.then(20, () -> {
+            look(p, here.add(0, 2.5, 4 * side));
+            cast(r, p, 0);
+        }).then(8, () -> {
+            final List<? extends Entity> z = near(r, CantripEntities.POOL.get());
+            r.equal(1, z.size(), "pools of a bolt that struck a wall, " + side);
+            r.check(z.get(0).position().distanceTo(here.add(0, 0, 3.4 * side)) < 0.01, "the pool lies " + z.get(0).position().subtract(here) + " from the caster, where the wall's foot is at " + 3.5 * side);
+        });
+        r.then(20, () -> {
+            wall(r, 4, false);
+            wall(r, -4, false);
+            m[0] = hung(r, 5, 1.5);
+        }).then(2, () -> {
+            lookAt(p, m[0]);
+            cast(r, p, 1);
+            r.check(m[0].getDeltaMovement().z > 0.1, "a line of knockback 1 moves them by " + m[0].getDeltaMovement() + ", where away is z");
+            final List<? extends Entity> z = near(r, CantripEntities.POOL.get());
+            r.equal(1, z.size(), "pools of a line that runs on into the air");
+            final Vec3 off = z.get(0).position().subtract(here);
+            r.check(off.y == 0 && off.z > 4 && off.z < 5, "the pool lies " + off + " from the caster, where the one struck is at 5");
+            final List<? extends Entity> air = near(r, CantripEntities.ZONE.get());
+            r.equal(1, air.size(), "zones of a free cast");
+            r.check(air.get(0).position().distanceTo(m[0].getBoundingBox().getCenter()) < 0.01, "the zone lies at " + air.get(0).position().subtract(here) + " from the caster");
+        });
     }
 
     /** To the ground before a wall, never into it; and nowhere at all where there is no ground. */
@@ -378,7 +528,7 @@ final class SpellRows {
         });
     }
 
-    /** A caster who has left their zone behind in another level: it goes on, and the tick with it. */
+    /** A caster who has left their pool behind in another level: it goes on, and the tick with it. */
     private static void bearerAway(final Row r) {
         final ServerPlayer p = r.player("away").player;
         final Mob[] m = new Mob[1];
@@ -395,7 +545,7 @@ final class SpellRows {
             p.teleportTo(nether, there.getX() + 0.5, there.getY() + 1, there.getZ() + 0.5, 0, 0);
             r.check(p.serverLevel() == nether, "they did not go");
         }).then(60, () -> {
-            r.check(lost(m[0]) >= 6, "the zone left behind did " + lost(m[0]));
+            r.check(lost(m[0]) >= 6, "the pool left behind did " + lost(m[0]));
             r.check(world(r).battle().instruments().nonFiniteCount() == 0, "a number went wrong");
         });
     }

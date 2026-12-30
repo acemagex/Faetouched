@@ -1,0 +1,58 @@
+# Makes the world for the far-land scenes (far-look.txt, far-fly.txt): seed 4242, a lit portal on a platform in the air, both its sides, a forest. Not the Twilight Forest: new land there hung the world until Fixes 1.29.0.
+# node run.js far-prepare scenes/far-prepare.txt --minutes 16 --quiet 0 --keep perf_far=far
+world perf_far 4242
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 6000
+cmd weather clear
+opt maxFps 260
+opt hideGui on
+fly on
+shaders on
+phase portal
+cmd tp @s 1600.5 201 0.5
+settle 60
+cmd fill 1594 200 -6 1607 200 6 minecraft:stone
+cmd fill 1599 201 5 1602 205 5 minecraft:obsidian
+cmd fill 1600 202 5 1601 204 5 minecraft:air
+cmd tp @s 1601.0 202 0.5
+look 0 5
+fly off
+sleep 6
+cmd setblock 1600 202 5 minecraft:fire
+sleep 25
+state lit
+shot lit
+forward on
+sleep 1.3
+forward off
+sleep 20
+state through
+shot through
+look 180 5
+sleep 5
+shot back-through
+forward on
+sleep 2.5
+forward off
+sleep 10
+state home
+fly on
+cmd execute in minecraft:overworld run tp @s 1601.0 230 0.5
+sleep 5
+phase forest
+goto biomesoplenty:rainforest
+settle 60
+state forest
+cmd execute in minecraft:overworld run tp @s -300 230 3000
+settle 60
+look 90 20
+state flightstart
+shot flightstart
+cmd save-all flush
+sleep 5
+leave
+sleep 10
+quit

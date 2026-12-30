@@ -1,7 +1,5 @@
 /**
- * Instinct's public surface: the only package of Instinct another mod may name. Empty in 0.1.0: a creature is written
- * as a file, and a pack script or another mod adds its own fact, task and rule names in a declarations file
- * ({@code docs/declarations.md}). Step 2 brings the mind into the game; a Java face for other mods, if one is needed,
- * lands here then.
+ * Instinct's public surface: the only package of Instinct another mod may name. A creature is written
+ * as a file; this is for what a file cannot say: telling a creature a word, calling it, and ways of crossing.
  */
 package dev.acemagex.instinct.api;

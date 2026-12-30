@@ -43,7 +43,7 @@ public final class Timings {
      * A press shown as a cast.
      *
      * @param at    when the button went down, not when it was acted on
-     * @param hurts whether it strikes in the moment it is cast: a bolt's flight and a zone's first pulse are no delay
+     * @param hurts whether it strikes in the moment it is cast: a bolt's flight and a zone's or a pool's first pulse are no delay
      */
     public void press(final int number, final long at, final boolean hurts) {
         presses.addLast(new Press(number, at, hurts));

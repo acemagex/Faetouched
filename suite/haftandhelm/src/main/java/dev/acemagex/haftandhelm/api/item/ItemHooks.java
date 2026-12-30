@@ -31,8 +31,11 @@ public interface ItemHooks {
     /** Something took durability that is neither a block broken, a hit nor a use on a block. */
     void damaged(ItemStack stack, int amount, @Nullable LivingEntity who);
 
-    /** Whether it is of any use as it is: not without its head. */
-    boolean works(ItemStack stack);
+    /** How fast it digs what the item itself digs at that speed: as its pieces have it, and as an empty hand without its head. */
+    float digSpeed(ItemStack stack, float own);
+
+    /** Whether it gets that block's drops, where the item itself would: not without its head, nor from what is too hard for it. */
+    boolean takes(ItemStack stack, BlockState state);
 
     boolean can(ItemStack stack, ItemAbility ability);
 

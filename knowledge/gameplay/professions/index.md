@@ -3,7 +3,7 @@ title: Professions
 summary: Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.
 kind: router
 status: draft
-updated: 2026-12-24
+updated: 2026-12-26
 relates_to:
   - knowledge/gameplay/textiles.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -12,7 +12,7 @@ relates_to:
 
 # Professions
 
-Active direction for Faetouched's craft professions, reusable questline design patterns, and pack-level craft gameplay specs.
+Direction for Faetouched's craft professions, reusable questline patterns, and craft specs. **No profession, level or trained skill exists in the game yet:** hand crafts do, and their quality lands on the item, not on the player.
 
 | Doc | Kind | Status | Read when you need... |
 |---|---|---|---|
@@ -23,7 +23,6 @@ Active direction for Faetouched's craft professions, reusable questline design p
 | [The Bloomery](bloomery.md) | proposal | draft | The first act of smithing in full: charge, flame, Purity, lost iron, fuel, leaving, data files and tests |
 | [Bows by the Bend](bows-by-the-bend.md) | proposal | draft | Roughing out, tillering and stringing a bow whose making shows in the shot (issue 55) |
 | [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand: its lean, the notch, the back cut, the wedges, and what breaks (issue 52) |
-| [Leaning Trees, Drawn](leaning-trees-drawn.md) | proposal | draft | What the trial of drawing trees tilted found before it was built: cost, looks, and what the real thing must solve (issue 52) |
 | [Grades in Use](grades-in-use.md) | proposal | draft | What a grade does once an item has it: a vein's Cut first |
 | [Grades by Craft](grades-by-craft.md) | proposal | draft | What a grade does in use for the bow and arrow, blade, tool head and felled log; what the first machines may make |
 | [Golem Assessment](golem-assessment.md) | proposal | draft | Whether and how a golem can repeat a recorded stint at stations: findings, proof plan and questions, no design (issue 54) |
@@ -35,7 +34,7 @@ Research behind them, no decisions: [what makes hand crafting satisfying, and wh
 
 - **Incremental build (author call, 2026-11-21):** The 1,460-quest mega-plan of 2026-11-17..21 was set aside as too large to build wholesale. Professions are built incrementally quest by quest from curated reusable parts (the archived visualizer catalogue branch `#28` preserves 610 entry descriptions in `catalogue-descriptions.json` as reference for the upcoming visualizer rework).
 - **Ten professions (author call, 2026-11-30):** Adds the **Carpenter** as a 10th profession alongside the 9 original craft roles (`Metallurgist`, `Smith`, `Artificer`, `Cultivator`, `Alchemist`, `Enchanter`, `Prospector`, `Tailor`, `Mason`), splitting felled timber and charcoal away from the Cultivator (rejected roles from 2026-11-17: rancher, cook, power/logistics engineer, merchant, wayfinder, warden, envoy).
-- **Professions are data, not Java jars (author call, 2026-11-30):** Professions are authored as pack datapacks, KubeJS scripts, and MBD2 specs over the [Systems Suite](../suite-roadmap/index.md) (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`, `anneal`, `haftandhelm`, `instinct`, plus `effluvia` and `handandhearth`, not in the pack yet), spawning a Stint system mod only when custom Java mechanics are genuinely needed (e.g., Trellis and Woodcutting).
+- **Professions are data, not Java jars (author call, 2026-11-30):** Professions are authored as pack datapacks, KubeJS scripts, and MBD2 specs over the [Systems Suite](../suite-roadmap/index.md) (`heddle`, `qualia`, `knack`, `stint`, `cantrip`, `lode`, `trellis`, `tendon`, `anneal`, `haftandhelm`, `instinct`, `effluvia`, `handandhearth`), spawning a Stint system mod only when custom Java mechanics are genuinely needed (e.g., Trellis and Woodcutting).
 - **Complexity baseline (author call, 2026-11-30):** [Textiles](../textiles.md) sets the target mechanical depth for every craft branch, especially Alchemy, Metallurgy/Smithing, and Carpentry.
 
 ## Reunited 2026-11-21 Set-Aside Archive (`knowledge/archive/professions/`)

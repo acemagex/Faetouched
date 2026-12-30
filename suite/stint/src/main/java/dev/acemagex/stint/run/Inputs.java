@@ -1,5 +1,7 @@
 package dev.acemagex.stint.run;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.IntPredicate;
 
 /** Which of a player's stacks a step's inputs are drawn from (0.14.0). Plain numbers, so it is tested with no game. */
@@ -18,6 +20,17 @@ final class Inputs {
     record Allotted(int[][] taken, int lacking, int have) { }
 
     private Inputs() {
+    }
+
+    /**
+     * A player's stacks in the order inputs are drawn from: the held one, the other slots, the off hand (0.21.0; before it
+     * the slots alone set the order, so of two that fit the one held could be left). {@code selected} is the held one's slot.
+     */
+    static <T> List<T> heldFirst(final List<T> slots, final int selected, final List<T> offhand) {
+        final List<T> out = new ArrayList<>(slots);
+        if (selected > 0 && selected < out.size()) out.add(0, out.remove(selected));
+        out.addAll(offhand);
+        return out;
     }
 
     /**

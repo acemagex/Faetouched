@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * unchanged over it.
  */
 @Mixin(value = ParameterMap.class, remap = false)
-public abstract class ParameterMapMixin {
+public abstract class ParameterMapMixin implements ParameterOrder.Holder {
 
     @Shadow
     private Map<Either<BiomeInjector.ClimateParameter, DensityFunction>, InclusiveRange<Double>> parameters;
@@ -42,6 +42,11 @@ public abstract class ParameterMapMixin {
 
     @Unique
     private IdentityHashMap<Either<BiomeInjector.ClimateParameter, DensityFunction>, Either<BiomeInjector.ClimateParameter, DensityFunction>> faetouched_fixes$remap;
+
+    @Override
+    public ParameterOrder.Ordered<Either<BiomeInjector.ClimateParameter, DensityFunction>, InclusiveRange<Double>> faetouched_fixes$ordered() {
+        return this.faetouched_fixes$ordered;
+    }
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void faetouched_fixes$orderOnBuild(Map<Either<BiomeInjector.ClimateParameter, DensityFunction>, InclusiveRange<Double>> decoded,

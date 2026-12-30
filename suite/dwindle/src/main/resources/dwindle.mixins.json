@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.acemagex.dwindle.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CameraMixin",
+    "EntityMixin",
+    "GameRendererMixin",
+    "LivingEntityMixin",
+    "LocalPlayerMixin",
+    "PlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

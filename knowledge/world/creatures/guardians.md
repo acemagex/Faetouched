@@ -3,7 +3,7 @@ title: Territorial Boss Guardians
 summary: Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese rules.
 kind: spec
 status: draft
-updated: 2026-12-22
+updated: 2026-12-26
 relates_to:
   - knowledge/world/creatures/leshy-design.md
   - knowledge/world/creatures/index.md
@@ -22,9 +22,11 @@ relates_to:
 - **Vertical depth caps:**
   - **Surface guardians:** Protected volume extends only **10–20 blocks below the surface** (initial default: `15`, configurable) so underground mining is not arbitrarily blocked.
   - **Underground guardians:** Protected volume excludes the **top 5 layers of surface blocks**.
+  - **What the surface is (author call, 2026-12-26):** the land as it really is, read from its blocks once, as the guardian is placed: no trees, the lowest within 8 blocks. Chosen over asking the world generator because it matches the ground, streams and land raised by structures too. What was built there before counts as land, and nothing built later does. [How it is read](../../../suite/instinct/docs/area.md#the-surface).
 - **Guardian tree-felling:** A guardian may fell trees inside its own territory using standard breaking behaviour; felled trees do not auto-replant.
 - **Permanent liberation on defeat:** Once the guardian is killed, the territory is unlocked permanently for all players.
 - **Chunk persistence & leash:** Unloading chunks stores the guardian's **last standing position** (not merely its home origin). On chunk reload, it respawns at that last valid spot (falling back to home if obstructed) at **full health**. It never leaves its territory, and quickly de-aggros and regenerates whenever no player remains inside.
+- **Never out, not even to pursue (author call, 2026-12-26):** a chase past the edge would feel better, but out there players can build and break, and would cheat the fight with it. The chase is given up for that reason, in the author's words "unfortunately that's the reason for that sacrifice". It is no oversight to mend: the edge stops the guardian, whoever it hunts.
 
 ## Defaults to Approve or Change
 

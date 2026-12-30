@@ -32,7 +32,11 @@ public final class TrellisEvents {
             SeedBook.register(e);
             e.describer(TrellisRegistry.SPECIES.get(), SeedLines::describe);
         });
-        modBus.addListener(RegisterPayloadHandlersEvent.class, Picked::register);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, e -> {
+            Picked.register(e);
+            Pressed.register(e);
+            LastPlanted.register(e);
+        });
         TileEffect.Sounds.register(modBus);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, SeedLines::tooltip);
         Boards.finder((level, pos) -> WorldHost.at(level, pos).map(h -> h));
@@ -47,10 +51,14 @@ public final class TrellisEvents {
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> {
             WorldHost.forgetAll();
             GardeningTool.forgetAll();
+            LastPlanted.forgetAll();
             Watches.forgetAll();
             Probes.forgetAll();
         });
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> GardeningTool.forget(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> {
+            GardeningTool.forget(e.getEntity().getUUID());
+            LastPlanted.forget(e.getEntity().getUUID());
+        });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> GardeningTool.forget(e.getEntity().getUUID()));
         // a player's break of a held tile is cancelled: the garden's acts are its tool's clicks, so a punch changes
         // nothing and fails nothing (the contract's "The tile blocks and their states"). Only where a garden stands: tiles

@@ -45,11 +45,13 @@
 
 - [Gases — Catalog & Simulation](knowledge/gameplay/gases/catalog-and-simulation.md): Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
 
-- [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/gameplay/gases/machines-and-gear.md): Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art.
+- [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/gameplay/gases/machines-and-gear.md): Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art.
 
 - [Gases — Reactions, Bleaching & Vibrations](knowledge/gameplay/gases/reactions.md): Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.
 
-- [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions.
+- [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.
+
+- [The Lobby World: What the Trials Showed](knowledge/gameplay/lobby-trials.md): Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps.
 
 - [The Lobby World](knowledge/gameplay/lobby-world.md): A walkable fae castle in place of the title menu, running beside the world that loads.
 
@@ -77,8 +79,6 @@
 
 - [Grades in Use](knowledge/gameplay/professions/grades-in-use.md): Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed.
 
-- [Leaning Trees, Drawn (Trial)](knowledge/gameplay/professions/leaning-trees-drawn.md): Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve.
-
 - [Reusable Profession Structural Patterns](knowledge/gameplay/professions/reusable-patterns.md): How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,...
 
 - [Smithing by Colour (Bloomery, Anvil, Quench, Tempering)](knowledge/gameplay/professions/smithing-by-colour.md): Design for smithing read by the metal's glow, in four hands-on steps at small stations, with the hot piece keeping its own heat and history.
@@ -103,7 +103,7 @@
 
 - [Effluvia (Planned Phase 3a Gas Mod)](knowledge/gameplay/suite-roadmap/effluvia.md): Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching.
 
-- [Haft and Helm (Phase 5 Equipment Mod)](knowledge/gameplay/suite-roadmap/haft-and-helm.md): Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings.
+- [Haft and Helm (Phase 5 Equipment Mod)](knowledge/gameplay/suite-roadmap/haft-and-helm.md): Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes.
 
 - [Hand and Hearth (Planned Phase 3b/4 Mod)](knowledge/gameplay/suite-roadmap/hand-and-hearth.md): Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,...
 
@@ -121,7 +121,7 @@
 
 - [Hunting Together: Packs, Turns & the Hound](knowledge/world/creatures/hunting-together.md): How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it.
 
-- [The Leshy: Design, Locomotion & Fight](knowledge/world/creatures/leshy-design.md): Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and...
+- [The Leshy: Design, Locomotion & Fight](knowledge/world/creatures/leshy-design.md): Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design.
 
 - [The Leshy: Skeleton, Tendon IK & Tests](knowledge/world/creatures/leshy-rig-and-ik.md): Exact bone hierarchy, pixel pivots, palm/sole contact windows, glowmask blending, Tendon IK contract, and automated unit/headless tests for...
 
@@ -167,7 +167,7 @@
 
 - [0010 Pack Visualizer](knowledge/decisions/0010-pack-visualizer.md): Build a local React/Vite developer web app fed by KubeJS runtime dumps to inspect recipes, machines, biomes, mobs, commands, and pack design data.
 
-- [0011 Fae and Fantasy Mobs](knowledge/decisions/0011-fae-and-fantasy-mobs.md): Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in...
+- [0011 Fae and Fantasy Mobs](knowledge/decisions/0011-fae-and-fantasy-mobs.md): Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29.
 
 - [0012 Disabling Biomes](knowledge/decisions/0012-disabling-biomes.md): Disable 165 unwanted Overworld biomes using each mod's native toggle (82) plus Lithostitched replace_fully injectors (83) with zero new mods.
 
@@ -209,6 +209,8 @@
 
 - [Lessons: Server Rows, Planted Faults & Test Clients](knowledge/lessons/rows-faults-and-clients.md): Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults, shipped data files and scripted test clients.
 
+- [Lessons: Writing Server Rows & Planted Faults](knowledge/lessons/server-rows.md): Traps in writing a suite mod's own server rows, their stand-in players and the faults planted against them.
+
 - [Lessons: Shells, Jars & Git](knowledge/lessons/shells-and-git.md): Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shared-worktree git traps.
 
 - [Lessons: Suite Builds & Headless Testing](knowledge/lessons/suite-and-testing.md): Path-scoped engineering traps for suite/ and fixes/ Java builds, JOML math bugs, mutant checks, and headless server runs.
@@ -237,11 +239,13 @@
 
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
 
-- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.12.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
+- [Cantrip: From a Log to a Cast (Placeholders)](knowledge/technical/suite-bridges/cantrip-log-to-cast.md): The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.
 
-- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.2.0): three test tools of parts, the mending bench, what wears and mends them, and the art they wait for.
+- [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.17.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
 
-- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.27.0), linking its canonical standalone docs under suite/heddle/docs/.
+- [Haft and Helm (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-haftandhelm.md): How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the...
+
+- [Heddle (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-heddle.md): Faetouched pack integration notes for Heddle (0.30.0), linking its canonical standalone docs under suite/heddle/docs/.
 
 - [Knack (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-knack.md): Faetouched pack integration notes for Knack (0.4.4): Momentum, Surge, pickaxe tool type, Knack Swapper, and retired Tempo.
 
@@ -249,11 +253,15 @@
 
 - [Qualia (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-qualia.md): Faetouched pack integration notes for Qualia (0.11.2), linking its canonical standalone docs under suite/qualia/docs/.
 
-- [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.20.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
+- [Stint (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-stint.md): Faetouched pack integration notes for Stint (0.24.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.
 
 - [Tendon (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-tendon.md): Faetouched pack integration notes for Tendon (0.3.1): client-only procedural IK for EntityJS/GeckoLib creatures, live Leshy rig file, and Stage 2+ notes.
 
-- [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.5.1), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
+- [Trellis (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-trellis.md): Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.
+
+- [What Makes the Pack Hitch](knowledge/technical/hitches.md): The measured causes of frames and ticks that stand still, what is not to blame, and how to measure a change before believing it.
+
+- [Photon as the Effects Backbone](knowledge/technical/photon-effects.md): How spell visuals are built on Photon, which Cantrip requires: an editor of ours that extends Photon's, what Heddle plays, and the build order.
 
 - [Curated Third-Party Mods](knowledge/technical/mods/index.md): Deep-dive pack integration, config, compatibility, and override notes for 51 pillar and customized third-party mods across 5 groups.
 
@@ -261,7 +269,7 @@
 
 - [Worldgen Mods](knowledge/technical/mods/worldgen/index.md): Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
 
-- [Mobs & Combat Mods](knowledge/technical/mods/mobs-and-combat/index.md): Curated mob, AI, combat-attribute, death-recovery, and dimension-creature mods (7 curated docs).
+- [Mobs & Combat Mods](knowledge/technical/mods/mobs-and-combat/index.md): Curated creature, combat-attribute and melee mods (4 curated docs).
 
 - [Content & QoL Mods](knowledge/technical/mods/content-and-qol/index.md): Farming, decoration, structure-browsing, EMI extension, and machine VFX mods (5 curated docs).
 
@@ -273,17 +281,21 @@
 
 - [Anneal Documentation](suite/anneal/docs/index.md): Standalone technical documentation for Anneal (0.1.0), smithing by colour: a bloomery, a forge hearth, an anvil, a trough, and a hot piece that keeps...
 
-- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.12.0), the carved-staff real-time magic and enemy-break mod.
+- [Cantrip Documentation](suite/cantrip/docs/index.md): Canonical standalone technical documentation for Cantrip (0.18.0), the carved-staff real-time magic and enemy-break mod.
 
-- [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.2.0): grades through Create's machines, and gas from open ends of its pipes.
+- [Cotter Documentation](suite/cotter/docs/index.md): Standalone technical documentation for Cotter (0.2.1): grades through Create's machines, and gas from open ends of its pipes.
 
-- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.1): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
+- [Dwindle Documentation](suite/dwindle/docs/index.md): Standalone technical documentation for Dwindle (0.2.0): a tiny player's body, their way in and back, and what they can't do or harm.
 
-- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.2.0): tools of parts that wear through named states, show it, and are mended by hand.
+- [Effluvia Documentation](suite/effluvia/docs/index.md): Standalone technical documentation for Effluvia (0.0.2): cloud blocks, data files, the engine, the service that runs it and the saved gas table.
 
-- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.7.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
+- [Gobo Documentation](suite/gobo/docs/index.md): Standalone technical documentation for Gobo (0.1.0): the spell editor, which extends Photon's own and saves what Heddle plays.
 
-- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.27.0), the shared library beneath the systems suite.
+- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.5.0): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
+
+- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.7.1): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
+
+- [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.31.0), the shared library beneath the systems suite.
 
 - [Helve Documentation](suite/helve/docs/index.md): Router for Helve: parts in the world that a player looks at and works by hand, with every use checked by the server.
 
@@ -293,21 +305,21 @@
 
 - [Lode Documentation](suite/lode/docs/index.md): Canonical standalone technical documentation for Lode (0.2.3), chunk-complete sealed ore veins and attuned dowsing rods.
 
-- [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.4.0): bows carved from a stave and made by the bend, and arrows put together and tapped true.
+- [Nock Documentation](suite/nock/docs/index.md): Standalone technical documentation for Nock (0.6.0): bows carved from a stave and made by the bend, and arrows put together and tapped true.
 
-- [Pollard Documentation](suite/pollard/docs/index.md): Standalone technical documentation for Pollard (0.1.0): a Dynamic Trees tree as a target, its lean, and an outcome that fells it one of four ways.
+- [Pollard Documentation](suite/pollard/docs/index.md): Technical documentation for Pollard (0.8.0): Dynamic Trees that lean and are felled by hand, the way they fall, the log left, and how good its wood is.
 
 - [Qualia Documentation](suite/qualia/docs/index.md): Canonical standalone technical documentation for Qualia (0.11.2), data-driven properties on items, fluids, gases, and entities.
 
-- [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.0): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
+- [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.1): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
 
-- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.20.0), the library for in-world physical crafting and gathering stints.
+- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.24.0), the library for in-world physical crafting and gathering stints.
 
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 
-- [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.5.1), the Stint-based live-session gardening mod.
+- [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.
 
-- [Faetouched Fixes](fixes/docs/index.md): Router and status matrix for Faetouched Fixes (1.26.0): 18 active fixes, 7 for Immersive Portals, 1 dormant and 3 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router and status matrix for Faetouched Fixes (1.33.0): 32 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 
@@ -346,6 +358,8 @@
 - [Dev Loop & Author Playtest Rules](knowledge/guides/testing/dev-loop-and-author-checks.md): Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 
 - [Headless Server & Slots](knowledge/guides/testing/headless-server.md): Running dedicated headless server checks via tools/headless-test.js, slot queuing, memory budgets, --bare, --test-world, hold, ID/recipe gates, and...
+
+- [How Much Is Tested](knowledge/guides/testing/how-much-is-tested.md): Which tests a change needs to show that it works, which wait for a release, when a result still counts, and what a failing test gets.
 
 - [Test Pack Tiers](knowledge/guides/testing/test-packs.md): Tier rules for light, test, and full pack subsets, reference/testpack-tiers.json maintenance, testpack-list.ps1 flags, and open tier pins.
 

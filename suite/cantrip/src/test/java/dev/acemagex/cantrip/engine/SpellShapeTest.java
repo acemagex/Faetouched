@@ -99,13 +99,16 @@ class SpellShapeTest {
         final Harness.Stand near = zone.h.enemy("near", 100, 0, null, new Vec3(30, 0, 0));
         final Harness.Stand far = zone.h.enemy("far", 100, 0, null, new Vec3(80, 0, 0));
         final List<Double> made = new ArrayList<>();
-        zone.h.battle.onZone(z -> made.add(z.radius()));
+        zone.h.battle.onArea(z -> made.add(z.radius()));
         assertEquals(Battle.CastResult.CAST, zone.h.battle.cast(zone.caster, 0));
         zone.h.run(25);
         assertEquals(List.of(32.0), made);
         assertTrue(near.taken > 0, "a control: it does reach");
         assertEquals(0, far.taken);
         assertEquals(32, zone.shape().radius());
+        assertEquals(List.of(SpellShape.Kind.ZONE, false), List.of(zone.shape().kind(), zone.shape().surface()), "a zone needs no ground");
+        final SpellShape pool = new Bearer(high, "{\"piece\":\"cantrip:pool\",\"each_pulse\":" + hit + "}").shape();
+        assertEquals(List.of(SpellShape.Kind.POOL, true, 32F, 256F), List.of(pool.kind(), pool.surface(), pool.radius(), pool.range()));
         assertEquals(256, zone.shape().range(), "and the hand is told of no more");
         final Bearer line = new Bearer(high, "{\"piece\":\"cantrip:line\",\"on_hit\":" + hit + "}");
         final Harness.Stand first = line.h.enemy("first", 100, 0, null, new Vec3(10, 0, 0));

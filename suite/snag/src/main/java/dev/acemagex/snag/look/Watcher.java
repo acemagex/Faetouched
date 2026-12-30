@@ -54,6 +54,7 @@ public final class Watcher {
     }
 
     private final List<Beat> beats;
+    private final Senses senses;
     private final Consumer<Throwable> trouble;
     private final Map<Key, List<Look>> looks = new ConcurrentHashMap<>();
     /** Starts of late beats that nobody has judged yet. The late thread itself writes here, so it is a set without any lock. */
@@ -68,11 +69,16 @@ public final class Watcher {
     private long tidied;
     private long stood;
     private long purse = PURSE;
-    private long filled = System.nanoTime();
+    private long filled;
+    /** When it fell asleep, and for how long it wanted to. */
+    private long slept;
+    private long wanted;
 
-    public Watcher(final List<Beat> beats, final Consumer<Throwable> trouble) {
+    public Watcher(final List<Beat> beats, final Senses senses, final Consumer<Throwable> trouble) {
         this.beats = List.copyOf(beats);
+        this.senses = senses;
         this.trouble = trouble;
+        filled = senses.now();
     }
 
     public void start() {
@@ -100,39 +106,20 @@ public final class Watcher {
         return beside != null;
     }
 
+    Senses senses() {
+        return senses;
+    }
+
     /** How long the watcher waits after a look, by how many there were before it in the same hitch. */
     public static long step(final Beat.Kind kind, final int seen) {
         return seen < FIRST && kind == Beat.Kind.PICTURE ? SOON : seen < OFTEN ? EVERY : seen < SELDOM ? 4 * EVERY : seen < RARELY ? 20 * EVERY : 200 * EVERY;
     }
 
     private void run() {
-        long slept = System.nanoTime();
-        long wanted = 0;
-        stood = Beat.STOPS.time();
+        begin();
         while (!stopped) {
             try {
-                final long now = System.nanoTime();
-                if (Beat.STOPS.known()) {
-                    final long all = Beat.STOPS.time();
-                    final Span late = overslept(now, slept, wanted, all - stood);
-                    if (late != null) unwoken.add(late);
-                    if (all - stood > WORTH_NOTING) standstills.add(new Span(now - (all - stood), now, "stop"));
-                    stood = all;
-                } else if (now - slept - wanted > OVERSLEPT) {
-                    standstills.add(new Span(slept, now, "standstill"));
-                }
-                purse = Math.min(PURSE, purse + (now - filled) / PRICE);
-                filled = now;
-                long next = LONGEST_SLEEP;
-                if (!resting) {
-                    for (final Beat beat : beats) next = Math.min(next, watch(beat, now));
-                }
-                final LongUnaryOperator work = beside;
-                if (work != null) next = Math.min(next, work.applyAsLong(now));
-                tidy(now);
-                next = Math.max(SOON, next);
-                slept = System.nanoTime();
-                wanted = next;
+                final long next = turn();
                 Thread.sleep(next / 1_000_000L, (int) (next % 1_000_000L));
             } catch (final InterruptedException e) {
                 // stop() has set the mark
@@ -141,6 +128,40 @@ public final class Watcher {
                 trouble.accept(e);
             }
         }
+    }
+
+    /** Before the first {@link #turn}: what was before is nobody's sleep and no stop. */
+    public void begin() {
+        slept = senses.now();
+        wanted = 0;
+        stood = senses.stopped();
+    }
+
+    /** What the watcher's thread does each time it wakes. Answers how long it wants to sleep then, in nanoseconds. */
+    public long turn() {
+        final long now = senses.now();
+        if (senses.tellsStops()) {
+            final long all = senses.stopped();
+            final Span late = overslept(now, slept, wanted, all - stood);
+            if (late != null) unwoken.add(late);
+            if (all - stood > WORTH_NOTING) standstills.add(new Span(now - (all - stood), now, "stop"));
+            stood = all;
+        } else if (now - slept - wanted > OVERSLEPT) {
+            standstills.add(new Span(slept, now, "standstill"));
+        }
+        purse = Math.min(PURSE, purse + (now - filled) / PRICE);
+        filled = now;
+        long next = LONGEST_SLEEP;
+        if (!resting) {
+            for (final Beat beat : beats) next = Math.min(next, watch(beat, now));
+        }
+        final LongUnaryOperator work = beside;
+        if (work != null) next = Math.min(next, work.applyAsLong(now));
+        tidy(now);
+        next = Math.max(SOON, next);
+        slept = senses.now();
+        wanted = next;
+        return next;
     }
 
     /** Looks at the beat's thread if it is late, and answers how long the watcher may sleep. */
@@ -154,9 +175,9 @@ public final class Watcher {
         if (seen.size() >= MOST) return LONGEST_SLEEP;
         final boolean young = beat.kind() == Beat.Kind.PICTURE && age < ALWAYS;
         if (young && purse <= 0) return SOON;
-        final long before = System.nanoTime();
-        final Look look = look(watched, before);
-        if (young) purse = Math.max(-DEBT, purse - Math.min(DEAREST, System.nanoTime() - before));
+        final long before = senses.now();
+        final Look look = senses.look(watched, before);
+        if (young) purse = Math.max(-DEBT, purse - Math.min(DEAREST, senses.now() - before));
         if (beat.since() == since && look.stack().length > 0) {
             synchronized (seen) {
                 seen.add(look);

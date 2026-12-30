@@ -1,0 +1,1 @@
+{ "format": 1, "on": "struck", "tools": "haftandhelm_test:coat", "by": ["minecraft:in_fire", "minecraft:lava"], "wear": { "plate": 0.75 } }

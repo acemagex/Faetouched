@@ -49,10 +49,10 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 /** The rows of what wear does and how it is mended. Those that hold a use, or are saved, are done by a {@link StandIn}. */
 final class MendRows {
 
-    private static final BlockPos BENCH = Rows.SPOT.east(2);
+    static final BlockPos BENCH = Rows.SPOT.east(2);
 
     /** What was heard near the rows since the last {@link #heard}. */
-    private final List<String> sounds = new ArrayList<>();
+    final List<String> sounds = new ArrayList<>();
 
     MendRows() {
         NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, e -> {
@@ -103,7 +103,7 @@ final class MendRows {
                 Map.entry("ground-most", joined(MendRows::groundMost)));
     }
 
-    private static Consumer<Rows.Row> joined(final BiConsumer<Rows.Row, StandIn> row) {
+    static Consumer<Rows.Row> joined(final BiConsumer<Rows.Row, StandIn> row) {
         return r -> {
             final StandIn who = StandIn.join(r.level, "HaftTester", Rows.SPOT.getX() + 0.5, Rows.SPOT.getY() + 1, Rows.SPOT.getZ() + 0.5);
             r.level.getEntitiesOfClass(FlyingHead.class, new AABB(Rows.SPOT).inflate(16)).forEach(FlyingHead::discard);
@@ -137,7 +137,7 @@ final class MendRows {
         r.want("speed once keen, enchanted", 13F, digs(who, Blocks.STONE));
     }
 
-    private static float digs(final StandIn who, final Block block) {
+    static float digs(final StandIn who, final Block block) {
         who.player.setOnGround(true);
         return who.player.getDigSpeed(block.defaultBlockState(), Rows.SPOT);
     }
@@ -334,7 +334,7 @@ final class MendRows {
         uses(r, who);
         r.want("told once it is used anew", List.of("Flint mends nothing on this as it is"), who.told());
         who.player.tickCount += 4;
-        r.want("left for the other hand after a line", InteractionResult.PASS, r.stack.use(r.level, who.player, InteractionHand.MAIN_HAND).getResult());
+        r.want("left for the other hand after a line", false, r.stack.use(r.level, who.player, InteractionHand.MAIN_HAND).getResult().consumesAction());
     }
 
     /** A machine uses an item to its end at once, so a mend would take it no time at all. */
@@ -797,17 +797,17 @@ final class MendRows {
 
     // ---- hands ----
 
-    private static List<FlyingHead> heads(final Rows.Row r) {
+    static List<FlyingHead> heads(final Rows.Row r) {
         return r.level.getEntitiesOfClass(FlyingHead.class, new AABB(Rows.SPOT).inflate(16));
     }
 
     /** Nothing of theirs lies on any bench. */
-    private static void forget(final StandIn who) {
+    static void forget(final StandIn who) {
         who.player.removeData(NeoForgeRegistries.ATTACHMENT_TYPES.get(HaftAndHelm.id("laid_tools")));
     }
 
     /** Clicks the bench with what is held, on a new bench if asked. */
-    private static void clickBench(final Rows.Row r, final StandIn who, final boolean anew) {
+    static void clickBench(final Rows.Row r, final StandIn who, final boolean anew) {
         if (anew) {
             forget(who);
             r.level.setBlockAndUpdate(BENCH, Blocks.AIR.defaultBlockState());
@@ -818,7 +818,7 @@ final class MendRows {
     }
 
     /** A press of use on the bench, as the server takes it from a client. */
-    private static InteractionResult click(final Rows.Row r, final StandIn who) {
+    static InteractionResult click(final Rows.Row r, final StandIn who) {
         who.player.tickCount += 20;
         return click(r, who.player);
     }
@@ -834,22 +834,22 @@ final class MendRows {
         return who.gameMode.useItemOn(who, r.level, who.getMainHandItem(), InteractionHand.MAIN_HAND, at);
     }
 
-    private static CompoundTag benchData(final Rows.Row r) {
+    static CompoundTag benchData(final Rows.Row r) {
         final BlockEntity bench = r.level.getBlockEntity(BENCH);
         return bench == null ? new CompoundTag() : bench.saveCustomOnly(r.level.registryAccess());
     }
 
     /** What the bench shows. */
-    private static CompoundTag seen(final Rows.Row r) {
+    static CompoundTag seen(final Rows.Row r) {
         return benchData(r).getCompound("tool");
     }
 
     /** The tools on benches as they would be saved with the player now. */
-    private static ListTag laid(final StandIn who) {
+    static ListTag laid(final StandIn who) {
         return laid(who.player.saveWithoutId(new CompoundTag()));
     }
 
-    private static ListTag laid(final CompoundTag player) {
+    static ListTag laid(final CompoundTag player) {
         return player.getCompound("neoforge:attachments").getList("haftandhelm:laid_tools", Tag.TAG_COMPOUND);
     }
 

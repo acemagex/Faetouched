@@ -21,7 +21,8 @@ import org.junit.jupiter.api.Test;
 /**
  * The mind without a game names nothing but the JDK (docs/engine.md): every class of
  * {@code core}, {@code core.json} and {@code tool} may name only {@code java/} and those three packages, so the command
- * line runs on the bare jar; and no class anywhere in Instinct names another suite mod ({@code dev/acemagex/<id>}), but
+ * line runs on the bare jar; way-finding, {@code way}, knows nothing of the mind either, only the JDK and itself, so it
+ * can be handed a map and run anywhere; and no class anywhere in Instinct names another suite mod ({@code dev/acemagex/<id>}), but
  * that the game side, {@code world}, may name Heddle's {@code api}.
  * Read from the compiled classes' constant pools, so a name written as a string counts too.
  */
@@ -92,6 +93,7 @@ class ArchitectureTest {
                 }
                 if (PLAIN.stream().noneMatch(cls::startsWith)) continue;
                 for (final String name : mentioned(texts)) {
+                    if (knowsTheMind(cls, name)) out.add(cls + " names " + name + ": way-finding knows nothing of the mind");
                     if (name.startsWith("java/") || name.startsWith(OWN + "core/") || name.startsWith(OWN + "tool/") || name.startsWith(OWN + "way/")) continue;
                     if (!name.contains("/") || name.startsWith(OWN + "api/")) continue;
                     if (name.startsWith("dev/acemagex/instinct/") && !name.startsWith(OWN + "core") && !name.startsWith(OWN + "tool")) {
@@ -105,6 +107,11 @@ class ArchitectureTest {
         return out;
     }
 
+    /** Whether a class of way-finding names one of Instinct's other packages. */
+    static boolean knowsTheMind(final String cls, final String name) {
+        return cls.startsWith(OWN + "way/") && name.startsWith(OWN) && !name.startsWith(OWN + "way/");
+    }
+
     /** A dotted or slashed text that names a package of a library, not a resource path or words of a message. */
     static boolean looksLikeClass(final String name) {
         return Pattern.compile("^(net|com|org|io|it|dev|software|top|javax|jdk|sun)/").matcher(name).find() && !name.startsWith("META-INF");
@@ -113,6 +120,14 @@ class ArchitectureTest {
     @Test
     void theMindNamesNothingButTheJdkAndNoOtherSuiteMod() throws Exception {
         assertEquals(List.of(), breaches(classes()));
+    }
+
+    @Test
+    void controlWayFindingMayNameItselfAndNothingElseOfInstincts() {
+        assertTrue(knowsTheMind(OWN + "way/Search", OWN + "core/Mind"));
+        assertTrue(knowsTheMind(OWN + "way/Search", OWN + "tool/Lands"));
+        assertTrue(!knowsTheMind(OWN + "way/Search", OWN + "way/Floors"));
+        assertTrue(!knowsTheMind(OWN + "tool/WayTrial", OWN + "core/Mind"));
     }
 
     @Test

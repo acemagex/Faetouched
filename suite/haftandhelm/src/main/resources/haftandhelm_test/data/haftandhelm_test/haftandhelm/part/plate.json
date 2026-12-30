@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Plate",
+  "states": [
+    { "id": "sound", "name": "sound", "from": 0 },
+    { "id": "off", "name": "off", "from": 8, "fault": true, "symptoms": { "works": false } }
+  ],
+  "most": 10
+}

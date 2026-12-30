@@ -12,7 +12,6 @@ import dev.acemagex.cotter.pipe.GasOutlet;
 import dev.acemagex.cotter.pipe.PipeEnds;
 import dev.acemagex.cotter.pipe.PipeRules;
 import dev.acemagex.cotter.test.Rows;
-import dev.acemagex.heddle.api.TestSwitch;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
@@ -35,6 +34,11 @@ public final class Cotter {
 
     public static final String MOD_ID = "cotter";
     private static final Logger LOG = LogUtils.getLogger();
+    /**
+     * {@code -Dcotter.test=true}: the server rows and their data pack, in which milk is a gas. Not Heddle's test switch, which is
+     * also on in worlds that are played in.
+     */
+    private static final boolean TEST = Boolean.getBoolean("cotter.test");
     /** The classes of Create that Cotter patches. Named here they load at the start, and a patch that does not fit stops it there. */
     private static final List<Class<?>> PATCHED = List.of(BasinRecipe.class, BeltDeployerCallbacks.class, FillingBySpout.class, RecipeApplier.class, SequencedAssemblyRecipe.class);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
@@ -48,7 +52,10 @@ public final class Cotter {
             if (e.getLevel() instanceof ServerLevel level) PipeEnds.tick(level);
         });
         COMPONENTS.register(modBus);
-        if (TestSwitch.on()) Rows.register(modBus);
+        if (TEST) {
+            Rows.register(modBus);
+            LOG.warn("Cotter: -Dcotter.test=true: /cotter test and its data pack are added, and milk is a gas");
+        }
         LOG.info("Cotter {} loaded, {} classes of Create patched", container.getModInfo().getVersion(), PATCHED.size());
     }
 

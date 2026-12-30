@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { prismPath } = require('./prism-data.js');
 
 const ROOT = path.join(__dirname, '..');
 const TABLE = path.join(ROOT, 'reference', 'kubejs-remaps.json');
@@ -37,7 +38,7 @@ const SCRIPT = /\.(js|mjs|cjs|ts)$/i;
 
 function javapPath() {
   const exe = process.platform === 'win32' ? 'javap.exe' : 'javap';
-  return path.join(process.env.APPDATA || '', 'PrismLauncher', 'java', 'java-runtime-delta', 'bin', exe);
+  return prismPath('java', 'java-runtime-delta', 'bin', exe);
 }
 
 function findKubeJar() {

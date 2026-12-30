@@ -3,9 +3,93 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "0011-fae-and-fantasy-mobs",
+      "category": "decision",
+      "date": "2026-12-29",
+      "title": "0011 Fae and Fantasy Mobs",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
+      "summary": "Faerie's creatures become the pack's own; until then curated Twilight Forest and Alex's Caves mobs. Four more creature mods left on 2026-12-29."
+    },
+    {
+      "id": "roster-and-spawns",
+      "category": "world",
+      "date": "2026-12-29",
+      "title": "Mob Roster & Spawns",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/roster-and-spawns.md",
+      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
+    },
+    {
+      "id": "deferred-and-compat",
+      "category": "gameplay",
+      "date": "2026-12-28",
+      "title": "Deferred Suite Features, Compat Mods & Parked Work",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
+      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
+    },
+    {
+      "id": "stage-mechanics-reference",
+      "category": "gameplay",
+      "date": "2026-12-27",
+      "title": "Stage & Quest Mechanics Reference",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
+      "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
+    },
+    {
+      "id": "leshy-design",
+      "category": "world",
+      "date": "2026-12-27",
+      "title": "The Leshy: Design, Locomotion & Fight",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/leshy-design.md",
+      "summary": "Five-block forest guardian — export pipeline, stride-matched gaits, pace transitions, pose-adaptive hitbox, its own way-finding, leap plan and fight design."
+    },
+    {
+      "id": "lobby-trials",
+      "category": "gameplay",
+      "date": "2026-12-26",
+      "title": "The Lobby World: What the Trials Showed",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-trials.md",
+      "summary": "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps."
+    },
+    {
+      "id": "effluvia",
+      "category": "gameplay",
+      "date": "2026-12-26",
+      "title": "Effluvia (Planned Phase 3a Gas Mod)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
+      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
+    },
+    {
       "id": "hand-and-hearth",
       "category": "gameplay",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "title": "Hand and Hearth (Planned Phase 3b/4 Mod)",
       "status": "draft",
       "verdict": null,
@@ -13,6 +97,30 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client,..."
+    },
+    {
+      "id": "guardians",
+      "category": "world",
+      "date": "2026-12-26",
+      "title": "Territorial Boss Guardians",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/guardians.md",
+      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
+    },
+    {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-25",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
     },
     {
       "id": "biomes-and-injectors",
@@ -25,6 +133,18 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/biomes-and-injectors.md",
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
+    },
+    {
+      "id": "leaning-trees-drawn",
+      "category": "proposal-archived",
+      "date": "2026-12-24",
+      "title": "Leaning Trees, Drawn (Trial)",
+      "status": "superseded",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": "suite/pollard/docs/leaning.md",
+      "path": "knowledge/archive/proposals/leaning-trees-drawn.md",
+      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
     },
     {
       "id": "draw-in-front",
@@ -84,19 +204,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/testing-and-open-items.md",
-      "summary": "In-game /gas and /gas debug test rig reference, 542-mutant control workflow, remaining in-game verifications, and open design questions."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, Rift Wizard 3 clean-room policy, sandbox ethos, non-staff typed weapons, dungeons, solo towers,..."
+      "summary": "Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions."
     },
     {
       "id": "chains-and-catalogue",
@@ -183,18 +291,6 @@
       "summary": "Design for what a grade does once an item has it, starting with a vein's Cut: cleaner tin smelts sooner and gives more metal when crushed."
     },
     {
-      "id": "leaning-trees-drawn",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Leaning Trees, Drawn (Trial)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/professions/leaning-trees-drawn.md",
-      "summary": "Trial of drawing Dynamic Trees tilted by their lean: no frame cost found, a small cost when map sections are built, and what the real thing must solve."
-    },
-    {
       "id": "reusable-patterns",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -255,18 +351,6 @@
       "summary": "Design of Cotter: grades carried through Create's machines, gas from its pipes, fans and nozzles, and the rules for patching Create."
     },
     {
-      "id": "deferred-and-compat",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Deferred Suite Features, Compat Mods & Parked Work",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/deferred-and-compat.md",
-      "summary": "Ledger of deferred features on the built suite mods, planned Create/AgriCraft compat mods, Pollard (woodcutting), Instinct, and shelved ideas."
-    },
-    {
       "id": "haft-and-helm",
       "category": "gameplay",
       "date": "2026-12-24",
@@ -276,7 +360,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
-      "summary": "Equipment that wears by part (haftandhelm). Built: item class, wear, symptoms, mending bench. Planned: assembly from nested parts, armour, cloth linings."
+      "summary": "Equipment that wears by part (haftandhelm). Built: tools, armour, wear, symptoms, mending bench, assembly from nested pieces, cloth linings and dyes."
     },
     {
       "id": "textiles",
@@ -339,18 +423,6 @@
       "summary": "How creatures that hunt together decide who strikes, when, and what the others do; the Leshy and its placeholder hounds are the first to use it."
     },
     {
-      "id": "leshy-design",
-      "category": "world",
-      "date": "2026-12-24",
-      "title": "The Leshy: Design, Locomotion & Fight",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/leshy-design.md",
-      "summary": "Five-block EntityJS/GeckoLib forest guardian — export pipeline, stride-matched gaits, 8-phase pace transitions, pose-adaptive hitbox, leap plan, and..."
-    },
-    {
       "id": "leshy-rig-and-ik",
       "category": "world",
       "date": "2026-12-24",
@@ -373,18 +445,6 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/fae-glades.md",
       "summary": "Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs."
-    },
-    {
-      "id": "0011-fae-and-fantasy-mobs",
-      "category": "decision",
-      "date": "2026-12-23",
-      "title": "0011 Fae and Fantasy Mobs",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/decisions/0011-fae-and-fantasy-mobs.md",
-      "summary": "Source Faerie's mobs from curated Twilight Forest, Longwings, Alex's Caves, and Zombie Awareness; Mowzie's and Alex's Mobs left; Feywild and Born in..."
     },
     {
       "id": "fan",
@@ -433,18 +493,6 @@
       "superseded_by": null,
       "path": "knowledge/vision/builder-guidelines.md",
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
-    },
-    {
-      "id": "roster-and-spawns",
-      "category": "world",
-      "date": "2026-12-23",
-      "title": "Mob Roster & Spawns",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/roster-and-spawns.md",
-      "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
       "id": "dimensions",
@@ -639,18 +687,6 @@
       "summary": "Design for tin veins worked by ear: tapping rock to find its flaws, then driving wedges evenly by their ring, in place of the retired memory flashes."
     },
     {
-      "id": "effluvia",
-      "category": "gameplay",
-      "date": "2026-12-22",
-      "title": "Effluvia (Planned Phase 3a Gas Mod)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/suite-roadmap/effluvia.md",
-      "summary": "Planned Java port of Faetouched's gas engine behind Heddle Medium, adding gas Qualia, chunk-hold ticking and cloth bleaching."
-    },
-    {
       "id": "station-contract",
       "category": "gameplay",
       "date": "2026-12-22",
@@ -661,18 +697,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/suite-roadmap/station-contract.md",
       "summary": "Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes."
-    },
-    {
-      "id": "guardians",
-      "category": "world",
-      "date": "2026-12-22",
-      "title": "Territorial Boss Guardians",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/creatures/guardians.md",
-      "summary": "Author design spec (B-227) for boss and miniboss area guardians — spawn validation, 48-block block-edit lock, depth caps, persistence, and anti-cheese..."
     },
     {
       "id": "0002-okf-knowledge-base",
@@ -864,7 +888,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/machines-and-gear.md",
-      "summary": "Create pipes, kinetic Gas Vent, Gas Collector, Tank View UI, fans/nozzles/filters, rime intake, sensors, mask, lamp, AgriCraft crops, Heddle bridge, art."
+      "summary": "Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art."
     },
     {
       "id": "reactions",
@@ -901,18 +925,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/progression/contracts-and-choices.md",
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
-    },
-    {
-      "id": "stage-mechanics-reference",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Stage & Quest Mechanics Reference",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
-      "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
     },
     {
       "id": "merchant-and-delivery",

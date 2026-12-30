@@ -5,7 +5,6 @@ import dev.acemagex.cotter.Cotter;
 import dev.acemagex.cotter.grade.GradeRows;
 import dev.acemagex.cotter.pipe.PipeRows;
 import dev.acemagex.heddle.api.MadeEvent;
-import dev.acemagex.heddle.api.RegisterHeddleEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -15,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
@@ -24,7 +22,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The server's own rows ({@code /cotter test row <name>}, testing/world.json): what only a running world with Create in it
- * shows. Under Heddle's test switch only, and so is the data pack beside them, which makes milk a gas and has recipes.
+ * shows. Under {@code -Dcotter.test=true} only, and so is the data pack beside them, which makes milk a gas and has recipes.
  */
 public final class Rows {
 
@@ -36,7 +34,6 @@ public final class Rows {
     public static void register(final IEventBus modBus) {
         PipeRows.put(ROWS);
         GradeRows.put(ROWS);
-        modBus.addListener(EventPriority.LOWEST, RegisterHeddleEvent.class, PipeRows::registerHeddle);
         modBus.addListener(AddPackFindersEvent.class, e -> {
             if (e.getPackType() != PackType.SERVER_DATA) return;
             e.addPackFinders(Cotter.id("cotter_test"), PackType.SERVER_DATA, Component.literal("Cotter's test data"), PackSource.BUILT_IN, true, Pack.Position.TOP);

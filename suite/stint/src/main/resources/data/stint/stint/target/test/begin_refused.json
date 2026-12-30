@@ -1,0 +1,2 @@
+{ "format": 1, "kind": "heddle:block", "blocks": "minecraft:purpur_block", "floor": "none",
+  "numbers": { "luck": { "type": "random", "min": 0, "max": 1000000, "whole": true } }, "sequence": "stint:test/begin_refused" }

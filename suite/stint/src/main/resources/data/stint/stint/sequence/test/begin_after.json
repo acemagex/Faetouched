@@ -1,0 +1,4 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "oil", "type": "stint:test_open", "optional": true, "input": { "item": "minecraft:honey_bottle", "count": 1, "name": "oil" } },
+    { "id": "work", "type": "stint:test_open", "needs": { "type": "heddle:item_is", "subject": "oil", "item": "minecraft:honey_bottle" } } ] }
