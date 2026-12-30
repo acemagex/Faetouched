@@ -1,9 +1,8 @@
 // One save of the plant editor, on a copy of the garden's files: what is written, and what is refused.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import fs, { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { syncBuiltinESMExports } from 'node:module'
-import { tmpdir } from 'node:os'
+import fs, { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { JsonObject } from '../components/editor/pointer.ts'
@@ -11,8 +10,10 @@ import { keptSaves, saveFiles, takeBack } from '../components/editor/saves.ts'
 import { deskOf, load, readTexts, textureFile } from './disk.ts'
 import { addPair, addPlant, edited, openGarden, PACK, removePlant, speciesFile, written, type Garden, type Texts } from './garden.ts'
 
+const { tempDir } = createRequire(import.meta.url)('../../../tools/temp.js') as { tempDir(prefix: string): string }
+
 const REPO = fileURLToPath(new URL('../../../', import.meta.url))
-const root = mkdtempSync(join(tmpdir(), 'garden-disk-'))
+const root = tempDir('garden-disk-')
 test.after(() => rmSync(root, { recursive: true, force: true }))
 
 /** A fresh copy of what the editor reads. */

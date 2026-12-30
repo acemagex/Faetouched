@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
-const os = require('node:os');
+const { tempDirTillExit, tempRoot } = require('./temp.js');
 const path = require('node:path');
 const S = require('./sources.js');
 
@@ -111,7 +111,7 @@ test('normRepo strips issue paths and .git, rejects non-forge hosts', () => {
 });
 
 test('inside refuses paths outside the base', () => {
-  const base = path.join(os.tmpdir(), 'x-base');
+  const base = path.join(tempRoot(), 'x-base');
   assert.ok(S.inside(base, path.join(base, 'a')));
   assert.throws(() => S.inside(base, path.join(base, '..', 'evil')));
   assert.throws(() => S.inside(base, base));
@@ -127,7 +127,7 @@ const g = (cwd, ...args) => {
 };
 
 test('sync clones at the commit, check passes, moves to a new commit, refuses foreign and dirty folders', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sources-test-'));
+  const tmp = tempDirTillExit('sources-test-');
   const work = path.join(tmp, 'work');
   fs.mkdirSync(work);
   g(work, 'init', '-q', '-b', 'main');

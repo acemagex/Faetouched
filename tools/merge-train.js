@@ -24,6 +24,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
+const { placeIn, tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { isLimited, limitMs, limitText } = require('./gh-limit.js');
@@ -163,7 +164,7 @@ function assertNoOther(file, deps) {
 }
 // One train at a time. The lock is made with an exclusive create; one left by an ended process is moved away first,
 // and put back if it turns out to be another train's new one.
-function takeLock(file, deps) {
+function takeLock(file, deps, folder) {
   const dead = assertNoOther(file, deps);
   if (dead) {
     const moved = `${file}.${process.pid}.old`;
@@ -175,7 +176,8 @@ function takeLock(file, deps) {
       throw new Refused('another merge train is starting');
     }
     fs.unlinkSync(moved);
-    if (isOwnTemp(dead.temp)) removeTemp(tools(deps), deps, deps.cwd, dead.temp);
+    if (isOwnTemp(dead.temp, folder)) removeTemp(tools(deps), deps, deps.cwd, dead.temp);
+    else if (dead.temp && fs.existsSync(String(dead.temp))) deps.log(`note: that lock names ${say([String(dead.temp)])} as its temporary folder, which is not where this tool makes one: left alone, look at it by hand`);
     deps.log(`note: removed the lock of a train that ended without cleaning up (process ${dead.pid}, since ${dead.started})`);
   }
   const mine = { pid: process.pid, started: new Date(deps.now()).toISOString(), temp: null };
@@ -438,9 +440,10 @@ function bringUpToDate(t, deps, cwd, branch, headSha, mainSha, temp) {
   return t.git(temp, 'rev-parse', 'HEAD');
 }
 
-// Only a folder that this tool made: the path comes from a lock file.
-const isOwnTemp = (p) => typeof p === 'string' && path.basename(p) === 'wt' && /^merge-train-\w+$/.test(path.basename(path.dirname(p)))
-  && path.resolve(path.dirname(path.dirname(p))) === path.resolve(os.tmpdir());
+// Only a folder that this tool made: the path comes from a lock file. It makes them in the main folder's local/temp, from
+// whichever checkout it is run, since the lock is shared; until 2026-12-30 it made them in the system's folder.
+const isOwnTemp = (p, folder) => typeof p === 'string' && path.basename(p) === 'wt' && /^merge-train-\w+$/.test(path.basename(path.dirname(p)))
+  && [placeIn(folder), path.resolve(os.tmpdir())].includes(path.resolve(path.dirname(path.dirname(p))));
 function removeTemp(t, deps, cwd, temp) {
   if (!fs.existsSync(temp)) return;
   t.gitRaw(cwd, 'worktree', 'remove', '--force', temp); // this tool's own folder only
@@ -488,7 +491,7 @@ async function mergeOne(t, deps, ctx, n) {
     if (!t.contains(folder, headSha, mainSha)) {
       const now = await checkState(t, checksFor(t, folder, required, headSha), headSha);
       if (now.state === 'failed' && !now.cancelledOnly) throw new Aside(`a required check already failed on ${short(headSha)}: ${now.text}`);
-      const temp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'merge-train-')), 'wt');
+      const temp = path.join(tempDir('merge-train-', folder), 'wt');
       ctx.temp = temp;
       ctx.lock.noteTemp(temp);
       try {
@@ -613,7 +616,7 @@ async function train(argv, deps) {
   const lockFile = path.join(t.git(folder, 'rev-parse', '--path-format=absolute', '--git-common-dir'), LOCK_NAME);
   const ctx = { folder, list: opts.numbers, waitMs: opts.waitMs, results: [], temp: null, predicted: null, lock: { unlock: () => {}, noteTemp: () => {} } };
   if (opts.dryRun) assertNoOther(lockFile, deps);
-  else ctx.lock = takeLock(lockFile, deps);
+  else ctx.lock = takeLock(lockFile, deps, folder);
   if (ctx.lock.noteWhy) t.held.note = ctx.lock.noteWhy; // the lock stays: a branch may be half brought up to date
   const cleanUp = () => { if (ctx.temp) removeTemp(t, deps, folder, ctx.temp); ctx.lock.unlock(); };
   process.once('exit', cleanUp); // Ctrl+C included, through the handlers in the command below

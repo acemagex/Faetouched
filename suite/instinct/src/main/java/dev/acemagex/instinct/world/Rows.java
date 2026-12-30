@@ -166,6 +166,7 @@ final class Rows {
         rows.put("throw-aslant", this::flungAslant);
         rows.put("cost", this::cost);
         new ShowRows(this, minds).into(rows);
+        new GuardRows(this, minds).into(rows);
     }
 
     void register(final IEventBus game) {

@@ -3,7 +3,7 @@ title: "Cantrip Data Formats: Enemies & Displays"
 summary: "Schema-validated JSON formats for Cantrip enemy Kinds, Types, Species, break and resistance displays, and what Jade shows of a creature."
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/cantrip/schemas/kind.schema.json
   - suite/cantrip/schemas/type.schema.json
@@ -111,7 +111,7 @@ How a break meter shows on its creature. One for the pack; the slice has none.
 
 - `steps`: how many equal steps it shows in (default 4).
 - `on_fill`: a Heddle outcome run on the creature when its fill crosses a step, with the number `cantrip:break_step`, never at each hit.
-- `on_break`, `on_end`: outcomes run when it is broken and when that ends.
+- `on_break`, `on_end`: outcomes run when it is broken and when that ends. The meter empties at the end without crossing a step, so `on_fill` does not run: a display that shows `cantrip:break_step` must set its number back to 0 in `on_end`.
 
 ## Rules for the break and for statuses
 

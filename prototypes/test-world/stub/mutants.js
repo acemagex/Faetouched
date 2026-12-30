@@ -3,7 +3,7 @@
 // When a mutant's text no longer matches the runner (after an edit), it says SKIP: update the mutant with the change.
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('../../../tools/temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const src = process.argv[2] || path.join(__dirname, '../../../minecraft/kubejs/server_scripts/test_world');
@@ -41,7 +41,7 @@ for (const [name, from, to] of mutants) {
   const text = fs.readFileSync(path.join(src, 'runner.js'), 'utf8');
   const n = text.split(from).length - 1;
   if (n !== 1) { console.log('SKIP ' + name + ': matched ' + n + ' times'); bad++; continue; }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-mut-'));
+  const dir = tempDirTillExit('tw-mut-');
   fs.mkdirSync(path.join(dir, 'tests'));
   fs.writeFileSync(path.join(dir, 'runner.js'), text.split(from).join(to));
   for (const f of fs.readdirSync(path.join(src, 'tests'))) fs.copyFileSync(path.join(src, 'tests', f), path.join(dir, 'tests', f));
