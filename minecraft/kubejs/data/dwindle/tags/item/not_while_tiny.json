@@ -2,8 +2,6 @@
   "values": [
     "#minecraft:boats",
     "#minecraft:chest_boats",
-    { "id": "hangglider:hang_glider", "required": false },
-    { "id": "hangglider:reinforced_hang_glider", "required": false },
     { "id": "create:handheld_worldshaper", "required": false },
     { "id": "create:wand_of_symmetry", "required": false },
     { "id": "create:crafting_blueprint", "required": false },

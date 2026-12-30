@@ -14,7 +14,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +24,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Among the large (step 2): the real keys, in survival, first at full size and then tiny. What a server's rows can't see: that a
- * refusal reaches the eye, that one aims through grass, that the key grows one back, and that the jumping mods hold still.
+ * refusal reaches the eye, that one aims through grass, and that the key grows one back.
  */
 final class Among {
 
@@ -64,7 +63,6 @@ final class Among {
         place(size);
         bow(size);
         grass(size);
-        wall(size);
     }
 
     // ---- what one tries ---------------------------------------------------------------------------------------------
@@ -133,28 +131,6 @@ final class Among {
         });
         d.ticks(10);
         d.client(Among::grabbed);
-    }
-
-    /** Against the white wall: jumps, and in the air the key that clings; as they fall, a glider could open. */
-    private void wall(final double size) {
-        scene.place(-8.5, FLOOR, 4 - 0.3 * size - 0.001, 0, 0, false);
-        final KeyMapping clings = Among.<KeyMapping>of("com.jahirtrap.walljump.WallJumpClient", "KEY_WALL_JUMP", null);
-        final int[] n = {0};
-        final boolean[] clung = {false}, glid = {false};
-        d.client(() -> mc.options.keyJump.setDown(true));
-        d.until(() -> {
-            clings.setDown(n[0] % 6 > 3);
-            clung[0] |= Among.<Integer>of("com.jahirtrap.walljump.logic.WallJumpLogic", "ticksWallClinged", null) > 0;
-            glid[0] |= glides(mc.player);
-            return ++n[0] > 60;
-        });
-        d.client(() -> {
-            clings.setDown(false);
-            mc.options.keyJump.setDown(false);
-            say("cling to a wall", size, clung[0], null);
-            say("may glide", size, glid[0], null);
-        });
-        d.ticks(20);
     }
 
     /** The key, from inside a room of one block in the middle of stone, where nobody of full size has room. */
@@ -251,14 +227,6 @@ final class Among {
     private String sign() {
         final Component text = of(Gui.class.getName(), "overlayMessageString", mc.gui);
         return text == null ? "" : text.getString();
-    }
-
-    private static boolean glides(final Player player) {
-        try {
-            return (boolean) Class.forName("fuzs.hangglider.helper.PlayerGlidingHelper").getMethod("isAllowedToGlide", Player.class).invoke(null, player);
-        } catch (final ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     /** The hidden window never has the mouse, and without it the game doesn't dig. */

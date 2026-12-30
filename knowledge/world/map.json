@@ -7,7 +7,7 @@
       "summary": "Runtime gating, config and JVM toggle precedence, verify mode, Mixin extensions, package layout, and upstream reporting policy for faetouched_fixes.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/FaetouchedFixes.java",
@@ -42,7 +42,7 @@
       "summary": "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/build.gradle",
@@ -113,10 +113,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router and status matrix for Faetouched Fixes (1.33.0): 32 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.36.0): 37 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -216,10 +216,10 @@
     "fixes/docs/small-players.md": {
       "id": "fixes/docs/small-players.md",
       "title": "Faetouched Fixes: Small Players",
-      "summary": "Shaders and swimming for small players, and six fixes that keep jumps, ladders, flying and building tools from them. All ask for the size alone.",
+      "summary": "Shaders, swimming, wall jumps, wings, gliders and jetpacks for small players, and two building tools kept from them. All ask the game alone.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/iris/**",
@@ -228,7 +228,8 @@
         "fixes/src/main/java/net/faetouched/fixes/mixin/amendments/**",
         "fixes/src/main/java/net/faetouched/fixes/fix/small/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/walljump/**",
-        "fixes/src/main/java/net/faetouched/fixes/mixin/betterclimbing/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/icarus/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/aileron/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/hangglider/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/oilcanister/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuilding/**",
@@ -253,6 +254,22 @@
       ],
       "depends_on": [
         "fixes/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "fixes/docs/status.md": {
+      "id": "fixes/docs/status.md",
+      "title": "Faetouched Fixes: Status of Every Fix",
+      "summary": "Every fix of Faetouched Fixes with its side, its state, the mod versions it is made for and the page that explains it.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/core/Fixes.java"
+      ],
+      "depends_on": [
+        "fixes/docs/index.md"
       ],
       "relates_to": []
     },
@@ -3816,7 +3833,7 @@
       "summary": "Thin Faetouched-specific integration bridges linking to each custom suite mod's standalone docs under suite/<mod>/docs/.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -3840,13 +3857,32 @@
       ],
       "relates_to": []
     },
+    "knowledge/technical/suite-bridges/suite-dwindle.md": {
+      "id": "knowledge/technical/suite-bridges/suite-dwindle.md",
+      "title": "Dwindle (Faetouched Pack Integration)",
+      "summary": "What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [
+        "minecraft/kubejs/data/dwindle/**",
+        "minecraft/kubejs/server_scripts/faetouched_dwindle.js"
+      ],
+      "depends_on": [
+        "suite/dwindle/docs/index.md"
+      ],
+      "relates_to": [
+        "fixes/docs/small-players.md"
+      ]
+    },
     "knowledge/technical/suite-bridges/suite-haftandhelm.md": {
       "id": "knowledge/technical/suite-bridges/suite-haftandhelm.md",
       "title": "Haft and Helm (Faetouched Pack Integration)",
-      "summary": "How Faetouched uses Haft and Helm (0.5.0): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
+      "summary": "How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
@@ -3934,10 +3970,10 @@
     "knowledge/technical/suite-bridges/suite-stint.md": {
       "id": "knowledge/technical/suite-bridges/suite-stint.md",
       "title": "Stint (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Stint (0.24.0): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
+      "summary": "Faetouched pack integration notes for Stint (0.24.1): tin vein sequences, block protection checks, and Cantrip broken staff hook.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [
         "suite/stint/gradle.properties",
@@ -5072,7 +5108,7 @@
       "summary": "Using vanilla predicates and number providers inside Heddle rules, plus heddle:rule and heddle:outcome in loot tables.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-30",
       "depth": 3,
       "covers": [
         "suite/heddle/src/main/java/dev/acemagex/heddle/rule/**"
@@ -6103,7 +6139,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.24.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.24.1), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",

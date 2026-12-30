@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="guardianedge"
+version="1.0.0"
+displayName="The edge of a guarded land, looked at"
+[[dependencies.guardianedge]]
+modId="instinct"
+type="required"
+versionRange="[0.30,)"
+ordering="AFTER"
+side="CLIENT"
