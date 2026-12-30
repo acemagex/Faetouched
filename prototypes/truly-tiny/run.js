@@ -77,11 +77,8 @@ function build() {
   const artifacts = [env.repo, env.main].map((d) => path.join(d, 'suite/heddle/build/moddev/artifacts')).find((d) => fs.existsSync(d) && fs.readdirSync(d).some((f) => f.endsWith('-merged.jar')));
   if (!artifacts) env.fail('no *-merged.jar of the game: run "node tools/suite.js gradle :heddle:compileJava" once');
   const cp = [path.join(artifacts, fs.readdirSync(artifacts).filter((f) => f.endsWith('-merged.jar')).sort().at(-1)), dwindle, heddle, fixes, ...(golem ? ['stint', 'nock'].map(built) : [])];
-  for (const d of ['org/lwjgl', 'org/slf4j', 'org/joml', 'it/unimi/dsi/fastutil', 'net/neoforged/bus', 'net/neoforged/fancymodloader', 'net/neoforged/mergetool', 'net/fabricmc/sponge-mixin',
-    'com/mojang/authlib', 'com/mojang/brigadier', 'com/mojang/datafixerupper', 'com/mojang/logging', 'io/netty', 'com/google/guava', 'com/google/code/gson', 'org/jetbrains']) {
-    const at = path.join(env.libraries, d);
-    if (fs.existsSync(at)) cp.push(...files(at).filter((p) => p.endsWith('.jar') && !/natives|srg|sources|slim|extra/.test(p)));
-  }
+  // never whatever lies in Prism's folder: it keeps other versions too, and against an older DataFixerUpper all compiles and then breaks in the game (2026-12-30)
+  cp.push(...[...libraries().cp].filter((p) => fs.existsSync(p)));
   const out = path.join(work, 'classes'), src = path.join(__dirname, 'mod/src'), args = path.join(work, 'javac.args'), jar = path.join(work, 'trulytiny.jar');
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
@@ -122,8 +119,8 @@ function prepare(test) {
   return game;
 }
 
-/** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
-function commandLine(game) {
+/** NeoForge's own list, and the jars the game runs with. */
+function libraries() {
   const base = slash(env.libraries), forge = path.join(env.libraries, 'net/neoforged/neoforge', neoforge);
   if (!fs.existsSync(forge)) env.fail(`NeoForge ${neoforge} is not in Prism's libraries: start the instance once`);
   const r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['xf', path.join(forge, `neoforge-${neoforge}-installer.jar`), 'version.json'], { cwd: work });
@@ -139,6 +136,12 @@ function commandLine(game) {
       if (fs.existsSync(p) && (cl || ![...cp].some((x) => x.startsWith(dir)))) cp.add(p);
     }
   }
+  return { v, cp };
+}
+
+/** What Prism's launcher hands to Java, from the installer and the metadata Prism downloaded. No account is read: an offline test name. */
+function commandLine(game) {
+  const base = slash(env.libraries), { v, cp } = libraries();
   cp.add(`${base}/com/mojang/minecraft/1.21.1/minecraft-1.21.1-client.jar`);
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
   return ['-Xms512m', '-Xmx3g', ...(argv.includes('--lift') ? ['-Dtrulytiny.only=lift'] : among ? ['-Dtrulytiny.only=among'] : moves ? ['-Dtrulytiny.only=moves'] : flight ? ['-Dtrulytiny.only=flight'] : argv.includes('--numbers') ? ['-Dtrulytiny.only=numbers'] : golem ? ['-Dtrulytiny.only=golem'] : held ? ['-Dtrulytiny.only=held'] : spells ? ['-Dtrulytiny.only=spells', '-Dcantrip.test=true'] : argv.includes('--outside') ? ['-Dtrulytiny.only=outside'] : argv.includes('--houses') ? ['-Dtrulytiny.only=houses'] : argv.includes('--rooms') ? ['-Dtrulytiny.only=rooms'] : []), ...v.arguments.jvm.map(sub), '-cp', [...cp].join(';'), v.mainClass, ...v.arguments.game,

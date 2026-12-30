@@ -58,7 +58,7 @@ final class Golems implements Runnable {
     public void run() {
         Held.floor(d);
         d.section("a sheaf by hand");
-        stand(0.5, 0.5, 180, 40);
+        stand(0.5, 0.5, 180, 20);
         d.command("gamemode survival");
         d.command("clear @s");
         d.command("stint golem on");
@@ -100,9 +100,9 @@ final class Golems implements Runnable {
         });
         d.section("it works");
         // from aside and behind, so that chest, golem, table and hearth are all seen
-        stand(3.2, 1.6, 128, 22);
+        stand(3.2, 1.6, 128, 14);
         working(0.4, "golem-1-at-work");
-        stand(-2.2, -3.6, -48, 25);
+        stand(-2.2, -3.6, -48, 16);
         working(0.7, "golem-2-from-before");
         // looked at, it says what it makes
         d.client(() -> mc.options.hideGui = false);
