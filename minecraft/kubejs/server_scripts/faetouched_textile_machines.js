@@ -194,20 +194,21 @@ if (Platform.isLoaded('mbd2')) {
   })
 }
 
-// How a machine stands, in one line: what is wrong first.
+// How a machine stands, in one line: what is wrong first. Its name goes along as a part of its own, which the player's game puts
+// into words: a server has no language to do it in.
 function textileSays(machine) {
-  var name = machine.getBlockState().getBlock().getName().getString()
+  function says(what) { return Text.of('The ').append(machine.getBlockState().getBlock().getName()).append(Text.of(what)) }
   if (!machine.isFormed()) {
     var missing = typeof factoryMissing === 'function' ? factoryMissing(machine) : null
-    return Text.of('The ' + name + ' is not whole. ' + (missing || '')).yellow()
+    return says(' is not whole. ' + (missing || '')).yellow()
   }
   var rpm = textileRpm(machine), stalks = machine.getTraitByName('stalks').storage.getStackInSlot(0)
   var out = machine.getTraitByName('out').storage, full = false
   for (var i = 0; i < out.getSlots(); i++) if (!out.getStackInSlot(i).isEmpty()) full = true
-  if (rpm == 0) return Text.of('The ' + name + ' stands still: nothing turns its shaft, or too much hangs on it.').yellow()
-  if (rpm < TEXTILE_MACHINES.rpm) return Text.of('The ' + name + ' turns too slowly: ' + rpm + ' RPM, and it needs ' + TEXTILE_MACHINES.rpm + '.').yellow()
-  if (full) return Text.of('The ' + name + ' waits: there is no room behind it for what it made.').yellow()
+  if (rpm == 0) return says(' stands still: nothing turns its shaft, or too much hangs on it.').yellow()
+  if (rpm < TEXTILE_MACHINES.rpm) return says(' turns too slowly: ' + rpm + ' RPM, and it needs ' + TEXTILE_MACHINES.rpm + '.').yellow()
+  if (full) return says(' waits: there is no room behind it for what it made.').yellow()
   var best = TEXTILE_MACHINES.levels[Math.max(1, Number(machine.getCustomData().getInt(TEXTILE_BEST))) - 1]
   var at = machine.getRecipeLogics().some(function (logic) { return logic.isWorking() })
-  return Text.of('The ' + name + (at ? ' is at work' : stalks.isEmpty() ? ' waits for stalks' : ' is about to begin') + '. With these fillers its work is ' + best + ' at best.').green()
+  return says((at ? ' is at work' : stalks.isEmpty() ? ' waits for stalks' : ' is about to begin') + '. With these fillers its work is ' + best + ' at best.').green()
 }

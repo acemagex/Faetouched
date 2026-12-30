@@ -8,6 +8,8 @@ covers:
   - prototypes/textiles/plan.md
   - minecraft/kubejs/startup_scripts/faetouched_textiles.js
   - minecraft/kubejs/server_scripts/faetouched_textiles.js
+  - minecraft/kubejs/server_scripts/faetouched_textile_machines.js
+  - minecraft/kubejs/data/faetouched/textile_machines.json
   - minecraft/kubejs/data/faetouched/handandhearth/**
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
@@ -34,7 +36,7 @@ No Create addon on 1.21.1 NeoForge covers a full textile pipeline, so Faetouched
 ## The Six Fibre Chains
 
 - **Flax (water retting only):** Uses `supplementaries:flax` / `supplementaries:flax_seeds`. Submerged retting gradually emits `bog_miasma` — if the miasma has nowhere to vent, the batch fouls and is destroyed. Once started from a block or partial layers, retting cannot be interrupted or harvested early. It is done in **both a pond and a vat**: the pond comes first and is slower, the vat is the better way later. In a pond the gas comes up at the surface, so a covered pond fouls too. A vat or a pond frame that is broken while it rets ruins what is in it, which drops as rotten stalks. With nobody near, retting stands still.
-- **Scutching & hackling:** Small animated Create-powered multiblocks ([Multiblocked2](factories.md)) accepting stalks of any fibre to output fibre and tow. Without a receiving machine on the output, output piles into a shear-harvested layered block (up to 8 layers).
+- **Scutching & hackling:** Small animated Create-powered machines that take stalks of any fibre and give fibre and tow ([built for flax](#flax-by-machine-built)).
 - **Thistledown:** Growing thistle drops back to stage 1 and releases collectible **thistledown gas** (planned **18th gas**, rising, density `-600` in [Effluvia](suite-roadmap/effluvia.md)) when blown by a Create fan at full maturity. Blowing a fan during a growth tick **kills** the plant, so automation must time full maturity. A loom weaves thistledown gas into thistledown silk.
 - **Moon moths & moon silk:**
   - Wild moon moths periodically eat a specific plant to lay eggs, laying strictly on one leaf type.
@@ -67,6 +69,16 @@ Placeholder content on [Hand and Hearth](suite-roadmap/hand-and-hearth.md) stati
 - **Colour** is a third scale on the one linen item (`textile_colour`), where the vat's dyes can follow.
 - **As a lining,** linen makes a doublet dry fast, and wears by the weaker of its grade and quality ([Haft and Helm](../technical/suite-bridges/suite-haftandhelm.md#the-garments)).
 - **Rotten stalks** are what a fouled or broken batch leaves. Three make one bone meal.
+
+## Flax by Machine (Built)
+
+A **scutcher** and a **hackler** on [Multiblocked2](factories.md), on placeholder goods. Every number is in `minecraft/kubejs/data/faetouched/textile_machines.json`; test `TX3` runs them with nobody near.
+
+- **The frame** is the same for both, 3 wide, 2 deep and 2 high: the controller at the front between two fillers, two more fillers behind it, and over it a drum on a Create shaft that runs from side to side. The rest is andesite casing.
+- **Work:** stalks go in at the controller, by hand, hopper or chute. The drum needs 32 RPM and works faster the faster it turns.
+- **What comes out** goes to whatever stands right behind the machine: a chest, or the next machine's controller. With nothing there it lies down as a heap, eight layers at most, and then the machine waits.
+- **Grade** stays the fibre's. **Quality** is plain at best with plain fillers and fine with a full set of brass ones, and a hackler never betters the stalk it was given. Tow is poor, as by hand.
+- **When it stands still,** a click with an empty hand says why: what is missing from the frame, a shaft that is still or too slow, no room behind it. A sneaking click takes out what is in it.
 
 ## Thread, Weaving & Finishing
 
