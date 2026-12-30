@@ -46,6 +46,8 @@ Two overlapping building-tool / disguise pairs remain enabled in `reference/modl
 
 - Is *"free unless material sense requires a machine"* the right default across all decorative mods?
 - Should decorative blocks ever be gated behind Merchant imports, or stay completely independent of story progression?
+- Can builders sell their goods at a flat price? Handmade goods can't hold the market's ratchet, so it waits for the economy design (issue 6).
+- May the Merchant also buy what a builder makes (clocks, chimes, paintings, cloth)? The author set aside how building meets the story (2026-10-24).
 - Which building tool stays (`effortlessbuilding` vs `effortlessbuildingexpanded`), and does `Create: Copycats+` earn its place beside `FramedBlocks`?
 
 ## Sources

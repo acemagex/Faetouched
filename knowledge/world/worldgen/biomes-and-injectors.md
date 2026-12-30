@@ -27,6 +27,16 @@ relates_to:
 - **Keep `TerraBlenderFix` disabled:** Its `SurfaceRuleManager` mixin flattens namespaced surface rules into one sequence, letting Climate Rivers' unguarded grass rule turn deserts and badlands into grass.
 - **Always register new biome IDs** in `reference/dumps/extra-ids.txt` before referencing them in pack files.
 
+## What the Layout Aims At
+
+The author's goals, set in November 2026. The files below carry them out.
+
+- **About equal shares for every land biome, for now.** Each is to have half to twice an equal share; 102 of 109 did at the last measurement at the surface. Rarity can be tuned later. The `balance_*` and `retarget_*` files do this.
+- **Sizes from small to massive on a bell curve.** Five router wraps (`worldgen_modifier/size_*.json`) stretch the climate noise in some zones, so that massive patches, about three times the usual width, cover about a quarter of the land. A stretch beyond that needs a change of terrain. Design and tests: [biome size](../../../prototypes/biome-size/README.md).
+- **Small pools of a completely random biome inside larger ones,** whatever the climate, for interesting zones: the `pool_*` files ([biome pools](../../../prototypes/biome-pools/README.md)). They also cover rivers and rename the stretch they cover.
+- **Kept rare:** Terralith's three floating-island skylands, `terralith:mirage_isles` and `minecraft:mushroom_fields`. `biomeswevegone:eroded_borealis` is cut to about a tenth (`rare_borealis_*`, never measured); `tools/biome-replacements.json` still names it as a replacement.
+- **Every wood and tree kind of a disabled biome grows in a kept one** ([Dynamic Trees](../../technical/mods/worldgen/dynamictrees.md)).
+
 ## Live Overworld Selection Pipeline
 
 For every biome sample point in `minecraft:overworld`, Lithostitched's `InjectorBiomeSource` resolves the biome in strict order:
@@ -75,11 +85,13 @@ A Biomes O' Plenty, Oh The Biomes We've Gone or Regions Unexplored biome has a t
 - **Each biome is a target once** in all `replace_fully` files. Search the folder for its ID first, also as a `replacement` in other files. What `balance_*` and `retarget_*` place is overwritten by the new file; what a pool or cave-zone file places (`force_placement`) is not, since those return before this step.
 - **Which biomes stay is the author's choice,** kept in `visualizer/biome-picks.json`. A biome marked `disable` there that has no toggle also needs its row in `tools/biome-replacements.json`.
 - **`node tools/apply-biome-picks.js --check`** compares those two files. It needs the visualizer's data (`visualizer/public/data/`, not in git), and always reports injector files as changed or stale, for the reason given under Invariants.
+- **Its trees go with it.** Run `node tools/tree-inventory.js` after a new export, then `node tools/apply-tree-hosts.js --check`: it names a tree kind that has lost its last biome, and nothing runs it by itself. Give that kind a new home in `tools/tree-hosts.json`.
 - **The files are read as a world opens,** not by `/reload`. Land that is already generated keeps its biomes.
 
 ## Active Consequences & Tag Impacts
 
 - **Cinnabar (`#c:is_badlands`):** `faetouched:ore_cinnabar` targets `#c:is_badlands`, which now matches only 5 kept Terralith biomes (`white_mesa`, `snowy_badlands`, `savanna_badlands`, `red_oasis`, `painted_mountains` — ~2.75% of surface samples). Accepted until the B-026 ore rebalance.
+- **Below the surface the biome is a cave biome:** cave biomes hold about 86% of the space of the noise caves, so an ore bound to a surface tag (cinnabar, mountain nickel) mostly fails its biome check down there. Read from the files, not seen in the game.
 - **Thinned vanilla resources:** Bog iron (swamps) and nickel (mountains) thinned; cactus, sweet berries, and melons remain in fewer biomes; terracotta/red sand sources depend on kept Terralith mesa biomes.
 - **Advancements:** Vanilla `Adventuring Time` is uncompletable due to disabled vanilla biomes.
 - **Pools extend underground:** `cave_depth.json` rewrites depth as `-max(depth, 0) - 0.01`, so pool guards (`depth <= 0.15`) pass at every Y until a cave-zone injector takes over.
@@ -88,7 +100,7 @@ A Biomes O' Plenty, Oh The Biomes We've Gone or Regions Unexplored biome has a t
 
 - Generate a fresh test world with fixed seed; pregenerate with Chunky and profile with spark.
 - Confirm Lithostitched startup log reports zero codec/registry errors and 154 of the 165 disabled biomes show `dims: []` in visualizer exports. The 11 taken out slice by slice (step 5 above) still list the overworld there: judge those by their share in `/biome share`, which is 0.
-- Run `/biome share` (grid sample without chunk generation) to measure real land shares into `minecraft/local/visualizer/biome-share.json`. The run of 2026-11-20 (radius 50,000, Y 64, all samples, oceans included: `minecraft:ocean` alone 7.4%) gave vanilla 35.9%, Regions Unexplored 19.1%, Oh The Biomes We've Gone 18.6% and Biomes O' Plenty 12.7%. Every run rewrites the file, so rerun before citing.
+- Run `/biome share` (grid sample without chunk generation) to measure real land shares into `minecraft/local/visualizer/biome-share.json`. Every run rewrites the file, so rerun before citing. Shares by mod from the run of 2026-11-20 (Y 64) are older than the balancing: don't use them.
 
 ## Open Questions
 

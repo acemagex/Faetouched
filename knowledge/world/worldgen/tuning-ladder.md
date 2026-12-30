@@ -19,7 +19,9 @@ relates_to:
 - **Work top-down:** Every lower level (biome shares, ores, structure fit) must be measured *after* the terrain owner above it settles.
 - **Installed tools cover nearly everything:** Lithostitched 1.8.1 exposes 21 modifier types and 5 injector types in data files; plain datapack JSON loads directly from `minecraft/kubejs/data/`. KubeJS 2101.7 itself has no worldgen events.
 - **Terrain noise cannot read biomes:** Land shape and noise caves vary by position/density functions, not biome ID. To tie a custom biome to custom terrain, both must read one shared density function.
-- **Terralith 2.6.2 owns Overworld terrain & caves** (with Underground Rivers layered via `wrap_noise_router`, and Terralith: No Structures suppressing its 173 structures). **Tectonic was rejected (2026-11-19).**
+- **Terralith 2.6.2 owns Overworld terrain** (with Underground Rivers layered via `wrap_noise_router`, and Terralith: No Structures suppressing its 173 structures). **Tectonic was rejected (2026-11-19).** The caves are mostly YUNG's Better Caves ([Caves](caves.md)).
+- **Terrain changes wait** until biome generation is solved (the author, 2026-11-19).
+- **Settings reach every world of this copy of the game.** Injectors, configs and Structurify's rules are shared by all saves, so a change also reaches new land in a world that is being played. Settle worldgen before the first real world.
 - **Keep Feature Recycler 2.0.0 installed:** Guards against feature-order cycles across multi-mod biome stacks (Lithostitched #152).
 
 ## The 10-Level Control Ladder
@@ -37,7 +39,9 @@ relates_to:
 | 9. Structures | Whitelist, spacing, pools, palettes | Structurify (coarse pack-wide); Lithostitched structure set, pool & processor modifiers |
 | 10. Single features | Density, Y-band, placement rules, tree decorators | `placed_feature` JSON + Lithostitched placement conditions (`sample_density`, `in_biome`, `ore`, `stack_feature`) |
 
-**Level 8, the caves are larger on purpose:** `minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json` is Better Caves' own file with two values lowered by 0.03 (`noise_threshold` 0.92 and 0.79), which makes its caves about half again larger (the author's choice, 2026-11-21). Deleting this file shrinks them without a word.
+**Level 3, patch size is already in use:** five `size_*.json` wraps stretch the climate noise in some zones ([What the layout aims at](biomes-and-injectors.md#what-the-layout-aims-at)).
+
+**Level 8, the caves are larger on purpose:** the files and their traps are in [Caves](caves.md).
 
 **WorldWeaver's two "force" settings** (`client.json` and `main.json` in `minecraft/config/wover/`) change no world that exists. `force_betterx_world_type` only preselects BetterX on the Create World screen, and Default gives the same Nether and End (read in the saves of 21.0.32). `force_default_world_preset` works on a server alone: it replaces the world type that `server.properties` names ([server rows](../../lessons/server-rows.md)).
 
@@ -50,12 +54,12 @@ relates_to:
 - **Surface & structures:** Ships internal surface rules; structures are disabled via Terralith: No Structures.
 - **Permanent on saves:** Terralith cannot be removed from an existing world once chunks generate.
 
-## Shared-Noise Oversized Zones Pattern
+## Shared-Noise Oversized Zones Pattern (Not Built)
 
-To create rare oversized biomes with distinct flatness or mountain relief (the tail of a bell-curve biome distribution):
+A way to rare oversized biomes with a flatness or relief of their own, which the author asked about on 2026-11-05. Nothing of it is built or tried, and terrain work waits. Massive biomes without a change of terrain come from the size field instead.
 
 1. **Zone field:** Define a Lithostitched cellular noise density function (`fast_noise` / `cellular`) with per-cell value picking rare cells and radial falloff at edges.
-2. **Terrain blend:** Use `wrap_density_function` with `mix` on `minecraft:overworld/offset`, `factor`, and `jaggedness` (or `final_density` at higher 3D cost).
+2. **Terrain blend:** Use `wrap_density_function` on `minecraft:overworld/offset`, `factor`, and `jaggedness` (or `final_density` at higher 3D cost). Write the blend with vanilla's `add` and `mul`: `lithostitched:mix` crashed C2ME's compiler ([lessons](../../lessons/worldgen.md)).
 3. **Biome placement:** Match the same zone function inside a `force_placement` injector with a land check (`continentalness >= 0.03`), targeting an existing kept biome so features, tags, and Dynamic Trees carry over automatically.
 
 ## Existing-World Safety & Performance
@@ -75,6 +79,8 @@ To create rare oversized biomes with distinct flatness or mountain relief (the t
 **Compounding risks to watch:**
 - **Multiple river systems:** Vanilla, Climate Rivers, RU rivers, Streams Reflowing, and Underground Rivers are all active — trim before adding terrain changes.
 - **Missing biome tags:** Many modded biomes lack `#c:is_*` climate tags; target explicit biome lists or `biome/climate` predicates rather than broad tags.
+- **A changed terrain can lose biomes:** those placed on a narrow range of climate vanish when the terrain moves that range. After any change of shape, check that every active biome still appears.
+- **A new region takes land from Regions Unexplored:** its biomes are placed through regions about 500 blocks wide, so a region of our own over the same hosts pushes them out (read in the jar).
 - **Dynamic Trees override:** Dynamic Trees replaces vanilla tree placement features, so level-10 vanilla tree edits may not appear.
 
 ## Open Questions

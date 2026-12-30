@@ -7,7 +7,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **Next to be built (the author's calls):** the staff workshop [as designed](gameplay/diegetic-ui/staff-station.md); Dwindle's step 3 with flight, wall and double jump, climbing and smaller dust, then tiny blocks straight after; [guardians](world/creatures/guardians.md) with the page's defaults, their edge shown by "a sparse field of ephemeral particles", never a film or barrier, near the edge only.
 - **Tiny players (the author's calls):** spells always shrink with their caster; door, lamp, ladder, chest and lever are the first tiny blocks that work; the bag stays the same; big hands can't break into tiny places found in the world ([study](../reference/research/2026-12-27-truly-tiny/README.md)).
 - **What the knowledge refactor lost comes back (the author's call):** what is still true is restored in the new short form, changed meanings are checked against the code and later decisions, and only real questions go to the author.
-- **Test clients may run on a hidden desktop** once a trial has shown no window and a free mouse (the author's call).
+- **Test clients run on a hidden desktop** ([how](guides/testing/hidden-clients.md)): the author's call, once a trial had shown no window and a free mouse, which it did.
 - **17 leftover test branches are deleted on GitHub** (the author's call): planted faults and trials that never were for `main`.
 
 ## 2026-12-29
