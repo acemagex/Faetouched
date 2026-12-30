@@ -23,11 +23,14 @@ if (FACTORIES_AT_START) {
     e.create('faetouched:ground_bone_charge').displayName('Ground Bone Charge').texture('minecraft:item/bone_meal')
   })
 
-  // The building mode (client_scripts/faetouched_factory_ghosts.js). Its ghosts are a Heddle scene, whose ID must be
+  // The building mode (client_scripts/faetouched_factory_ghosts.js). Its ghosts and their tint are Heddle scenes, whose IDs must be
   // registered on the client while the game starts. They take the place of Multiblocked2's own preview, which it shows on a
   // sneaking click that nobody else answered, for a set time.
   if (Platform.isClientEnvironment()) {
-    NativeEvents.onEvent('dev.acemagex.heddle.api.client.RegisterHeddleClientEvent', function (e) { e.scene('kubejs:factory_ghosts', {}) })
+    NativeEvents.onEvent('dev.acemagex.heddle.api.client.RegisterHeddleClientEvent', function (e) {
+      e.scene('kubejs:factory_ghosts', {})
+      e.scene('kubejs:factory_ghost_tint', {})
+    })
   }
   NativeEvents.onEvent('com.lowdragmc.mbd2.common.machine.definition.config.event.MachineUseWithoutItemEvent', function (e) {
     if (String(e.machine.getDefinition().id()) != 'faetouched:bone_works') return
