@@ -65,7 +65,6 @@ final class CuttingWords {
 
     /** Which faces of a staff a cut would work on: a cut is final, so this is said before it. */
     private static Component on(final StationView.Considered staff, final boolean hand) {
-        final String where = hand ? "hand" : "stand";
         final List<Component> works = new ArrayList<>();
         int own = -1;
         for (int i = 0; i < staff.faces().size(); i++) {
@@ -73,8 +72,8 @@ final class CuttingWords {
             // The face that has the spell is the only one that is not refused for it.
             if (staff.faces().get(i).would() != Would.ELSEWHERE && staff.faces().stream().filter(f -> f.would() == Would.ELSEWHERE).count() == staff.faces().size() - 1) own = i;
         }
-        if (own >= 0) return Component.literal("– ").append(Component.translatable("cantrip.workshop.has_it_" + where, own + 1)).withStyle(ChatFormatting.GRAY);
-        if (works.isEmpty()) return Component.literal("○ ").append(Component.translatable("cantrip.workshop.works_nowhere_" + where)).withStyle(ChatFormatting.YELLOW);
-        return Component.literal("✔ ").append(Component.translatable("cantrip.workshop.works_on_" + where, Words.joined(works, ", "))).withStyle(ChatFormatting.GREEN);
+        if (own >= 0) return Component.literal("– ").append(Component.translatable(hand ? "cantrip.workshop.has_it_hand" : "cantrip.workshop.has_it_stand", own + 1)).withStyle(ChatFormatting.GRAY);
+        if (works.isEmpty()) return Component.literal("○ ").append(Component.translatable(hand ? "cantrip.workshop.works_nowhere_hand" : "cantrip.workshop.works_nowhere_stand")).withStyle(ChatFormatting.YELLOW);
+        return Component.literal("✔ ").append(Component.translatable(hand ? "cantrip.workshop.works_on_hand" : "cantrip.workshop.works_on_stand", Words.joined(works, ", "))).withStyle(ChatFormatting.GREEN);
     }
 }
