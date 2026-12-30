@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -117,6 +118,8 @@ public final class Life {
     private int leaves;
     /** The bare land about its home, for one with an area. */
     @Nullable Surface land;
+    /** The land it guards, for a guardian: its area is that then, and not what its file says now. */
+    @Nullable private Guarded guards;
     /** Whether it was led out of its area, or came up outside, and has not been inside since: it strolls home, and no floor puts it back while somebody is near enough to see it. */
     private boolean led;
     /** Where a task turned it in this tick, which nothing else may turn it from: its move control turns it along a way it does not go. */
@@ -153,6 +156,7 @@ public final class Life {
         if (kept.world != null && !kept.world.equals(here)) elsewhere();
         kept.world = here;
         if (kept.home == null) kept.home = mob.position();
+        guards(Guardians.of(level()).by(mob.getUUID()));
         this.last = mob.position();
         this.top = last.y;
         begin(kept.mind != null ? kept.mind : new Mind.Saved(null, Map.of(), Map.of(), Map.of(), mob.getRandom().nextInt(), 0));
@@ -241,8 +245,8 @@ public final class Life {
             if (airborne++ == 0) fell = 0;
             top = Math.max(top, now.y);
         }
-        if (grown.tree().area == null) return;
-        if (!roofed() && land().unread() > 0) land.more(new Bare(level()));
+        if (guards == null && grown.tree().area == null) return;
+        if (guards == null && !roofed() && land().unread() > 0) land.more(new Bare(level()));
         if (age % SELDOM == 0) {
             for (final ServerPlayer p : level().players()) {
                 if (!Senses.fair(mob, p) || !inArea(p.position())) continue;
@@ -282,6 +286,7 @@ public final class Life {
     /** The area it keeps to, or null for one that has none. */
     @Nullable
     private Area area() {
+        if (guards != null) return guards.whole;
         final Map<String, Double> numbers = grown.tree().area;
         return numbers == null ? null : Area.of(numbers, kept.home.x, kept.home.y, kept.home.z);
     }
@@ -292,6 +297,7 @@ public final class Life {
     }
 
     private Surface land() {
+        if (guards != null && guards.land != null) return guards.land;
         final double radius = grown.tree().area.get("radius");
         if (land == null || land.radius != radius) {
             land = new Surface(kept.home.x, kept.home.z, radius, kept.land);
@@ -300,8 +306,26 @@ public final class Life {
         return land;
     }
 
+    /** It is the guardian of that land from now on, or of none. */
+    void guards(@Nullable final Guarded what) {
+        guards = what;
+        if (what == null) return;
+        kept.home = what.home;
+        land = what.land;
+        kept.land = land == null ? null : land.heights();
+    }
+
+    /** The land it would guard: its area, by its file, round its home. Null for one that has none. */
+    @Nullable
+    Guarded landToGuard() {
+        final Map<String, Double> numbers = grown.tree().area;
+        if (numbers == null) return null;
+        return Guarded.of(mob.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()), kept.home, numbers, roofed(), roofed() ? null : land().heights());
+    }
+
     /** Whether a place is in the area it keeps to. Until the land there is read, the surface is where the game has it. */
     boolean inArea(final Vec3 at) {
+        if (guards != null) return guards.holds(at);
         final Area area = area();
         return area == null || area.holds(at.x, at.y, at.z, () -> {
             final double low = roofed() ? Double.NaN : land().lowest(at.x, at.z);
@@ -311,6 +335,7 @@ public final class Life {
 
     /** Whether it may be there, by the land that is read. One whose home lies beyond its own floor is held by its edge alone. */
     private boolean mayBe(final Area area, final Vec3 at) {
+        if (guards != null) return guards.holds(at);
         if (!area.near(at.x, at.y, at.z)) return false;
         return roofed() || cut(area, at) || !cut(area, kept.home);
     }
@@ -329,6 +354,7 @@ public final class Life {
     @Nullable
     Area keepsTo() {
         final Area area = holdsIt();
+        if (area != null && guards != null) return guards.shape();
         return area == null || roofed() || !cut(area, kept.home) ? area : area.on(land());
     }
 

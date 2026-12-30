@@ -11,7 +11,7 @@
 // About 30 s a mutant on this machine (Gradle without its daemon).
 
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
@@ -798,7 +798,7 @@ function main() {
   // every mutant's text first, the ones not chosen too: a stale one used to stop a full run only when its turn came (B-182)
   const stale = MUTANTS.filter((m) => fs.readFileSync(path.join(ROOT, 'suite', m.file), 'utf8').split(m.from).length !== 2);
   if (stale.length) throw new Error(`stint-mutants: the text to replace is not in its file exactly once:\n${stale.map((m) => `  ${m.name} (${m.file})`).join('\n')}`);
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'stint-mutants-'));
+  const base = tempDir('stint-mutants-');
   let failed = 0;
   try {
     // the clean copy first: a mutant's failure means nothing if the tests fail without it

@@ -5,19 +5,19 @@
 //
 //   node tools/test-mbd2-gen.js
 //
-// Temporary files go to $MBD2_GEN_TEST_DIR, or <system temp>/faetouched-mbd2-gen-test.
+// Temporary files go to $MBD2_GEN_TEST_DIR, or a new folder in local/temp.
 // Nothing is deleted: each case overwrites its own fixed folder.
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('./temp.js');
 const path = require('path');
 const zlib = require('zlib');
 const g = require('./mbd2-gen');
 
 const { TAG } = g;
 const REPO = path.join(__dirname, '..');
-const TMP = process.env.MBD2_GEN_TEST_DIR || path.join(os.tmpdir(), 'faetouched-mbd2-gen-test');
+const TMP = process.env.MBD2_GEN_TEST_DIR || tempDirTillExit('mbd2-gen-');
 const ASSETS = path.join(TMP, 'assets');
 
 let pass = 0;

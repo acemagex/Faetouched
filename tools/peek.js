@@ -80,7 +80,7 @@ function list(given, target) {
   return { lines, found: entries.length > 0 };
 }
 
-// Every file under `dir`, depth first, skipping .git, node_modules, secrets and every link or
+// Every file under `dir`, depth first, skipping .git, node_modules, a checkout's local/ (tools/temp.js), secrets and every link or
 // junction (so a walk never leaves the folder it was given).
 function walk(dir, each) {
   let entries;
@@ -89,6 +89,7 @@ function walk(dir, each) {
   for (const e of entries) {
     const abs = path.join(dir, e.name);
     if (e.isSymbolicLink() || hidden(abs)) continue;
+    if (e.name === 'local' && fs.existsSync(path.join(dir, '.git'))) continue;
     if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(abs, each); } else if (e.isFile()) each(abs);
   }
 }

@@ -4,6 +4,7 @@
 'use strict'
 const assert = require('assert')
 const path = require('path')
+const { tempDirTillExit } = require('./temp.js')
 const fs = require('fs')
 const S = require('./mod-scout.js')
 
@@ -188,7 +189,7 @@ step('installed mods are scored and flagged, so backfills can check the scout ag
 })
 
 step('daily runs never reuse a folder: a second run the same minute gets its own label', () => {
-  const st = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mod-scout-test-'))
+  const st = tempDirTillExit('mod-scout-test-')
   const t = Date.parse('2026-11-28T12:30:41Z')
   assert.strictEqual(S.dailyLabel(st, t), 'daily-2026-11-28T1230')
   fs.mkdirSync(path.join(st, 'runs', 'daily-2026-11-28T1230'), { recursive: true })

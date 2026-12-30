@@ -184,6 +184,17 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 
+### YY. The land of a guardian (Instinct 0.29.0)
+
+In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.
+
+1. Try to break a block, place one, throw the lever and pour out a bucket of water: each is refused with a short sound, a spark and a few words above the hotbar. The chest and the door open.
+2. Walk out, more than 48 blocks from where it stood, and in again: you read whose land it is as you come in, and that you leave it two blocks beyond the edge. Go to and fro along the edge: the words don't come again and again.
+3. Out there, take a bow and shoot at it: it takes no harm, and the words say why.
+4. Run `/kill @n[type=faetouched:leshy]` while you stand in its land: you read that the land is free, and you can dig there.
+
+Known: sound, spark and words are placeholders. The particle field on the edge comes with the next part. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in.
+
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.

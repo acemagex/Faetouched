@@ -29,7 +29,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.junit.jupiter.api.Test;
 
-/** The effect file's reader, with no game (suite/qualia/docs/effects.md): each part read, every refusal naming the file. */
+/** The effect file's reader, with no game (suite/qualia/docs/effects-attributes.md): each part read, every refusal naming the file. */
 class EffectReaderTest {
 
     static final QualeSet SET = new QualeSet(List.of(
