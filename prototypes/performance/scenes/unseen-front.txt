@@ -1,0 +1,26 @@
+# The worst case for the mouse, only on a hidden desktop: the window stays up and in front there, and the game takes hold of the
+# mouse as it does for a player. Then it waits, to be ended from outside: node tools/hidden-desktop.js close. --world unseen
+window keep
+open unseen
+waitworld
+fly on
+cmd tp @s 0 200 0
+shaders off
+opt maxFps 260
+opt vsync off
+settle 60
+look 45 20
+window show
+window focus
+window active
+screen inventory
+sleep 1
+screen close
+sleep 1
+window keep
+measure front 20
+shot front
+window keep
+marker on
+sleep 600
+quit

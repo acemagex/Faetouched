@@ -6,6 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.io.IOException;
+import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -15,7 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /instinct}, for operators: what a creature thinks, its log, what the minds cost, telling one a word, and having one come up out of the ground. */
+/** {@code /instinct}, for operators: what a creature thinks, its log, what the minds cost, telling one a word, having one come up out of the ground, and which one guards its land. */
 public final class InstinctCommands {
     private static final SimpleCommandExceptionType NONE = new SimpleCommandExceptionType(Component.literal("That creature has no mind of Instinct's"));
     private static final SimpleCommandExceptionType NONE_CALLS = new SimpleCommandExceptionType(Component.literal("Only a living creature or a player can call it"));
@@ -39,6 +41,10 @@ public final class InstinctCommands {
                     return say(c, BoolArgumentType.getBool(c, "on") ? "Creatures hunt together again" : "Each creature hunts for itself");
                 })))
                 .then(Commands.literal("rise").then(Commands.argument("creature", EntityArgument.entity()).executes(this::rise)))
+                .then(Commands.literal("guard")
+                        .then(Commands.literal("set").then(Commands.argument("creature", EntityArgument.entity()).executes(this::guard)))
+                        .then(Commands.literal("free").executes(this::free).then(Commands.literal("all").executes(this::freeAll)))
+                        .then(Commands.literal("list").executes(this::guardians)))
                 .then(Commands.literal("cost").executes(c -> say(c, Cost.report().say() + "\n" + minds.finder.say())))
                 .then(Commands.literal("tell").then(Commands.argument("creature", EntityArgument.entity()).then(Commands.argument("word", StringArgumentType.word())
                         .executes(c -> tell(c, true)).then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> tell(c, BoolArgumentType.getBool(c, "on"))))))));
@@ -81,6 +87,41 @@ public final class InstinctCommands {
         }
         life.rises(new Rising(life.mob, life.mob.position(), RISES));
         return say(c, "It comes up out of the ground");
+    }
+
+    /** Makes it a guardian: from then on nobody may change its area while it lives. */
+    private int guard(final CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        final Life life = life(c);
+        final String why = minds.lock.guards(life);
+        if (why != null) {
+            c.getSource().sendFailure(Component.literal("It can't be a guardian: " + why));
+            return 0;
+        }
+        return say(c, "It guards " + Guardians.of(life.level()).by(life.mob.getUUID()).say() + ", until it is beaten or `/instinct guard free` is given in there");
+    }
+
+    /** Frees the land in which the command is given, for good. */
+    private int free(final CommandContext<CommandSourceStack> c) {
+        final Guarded here = Guardians.of(c.getSource().getLevel()).at(c.getSource().getPosition());
+        if (here == null) {
+            c.getSource().sendFailure(Component.literal("No guardian's land here: `/instinct guard list` names them"));
+            return 0;
+        }
+        minds.lock.free(c.getSource().getLevel(), here, "by command");
+        return say(c, "Free for good: " + here.say());
+    }
+
+    private int freeAll(final CommandContext<CommandSourceStack> c) {
+        final List<Guarded> all = List.copyOf(Guardians.of(c.getSource().getLevel()).all());
+        for (final Guarded g : all) minds.lock.free(c.getSource().getLevel(), g, "by command");
+        say(c, "Free for good: the land of " + all.size() + " in this world");
+        return all.size();
+    }
+
+    private int guardians(final CommandContext<CommandSourceStack> c) {
+        final var all = Guardians.of(c.getSource().getLevel()).all();
+        say(c, all.isEmpty() ? "No guardian in this world" : all.stream().map(Guarded::say).collect(Collectors.joining(String.valueOf((char) 10))));
+        return all.size();
     }
 
     /** Whoever gives the command is its caller, or nobody is. */

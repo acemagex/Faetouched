@@ -1,4 +1,10 @@
 {
+  "instinct.guardian.enter": "%s guards this land",
+  "instinct.guardian.rule": "While it lives, nothing here can be built, broken or worked",
+  "instinct.guardian.leave": "You leave the land of: %s",
+  "instinct.guardian.free": "The guardian is gone. This land is free",
+  "instinct.guardian.no": "Not while this lives: %s",
+  "instinct.guardian.no_hit": "%s can't be hurt from outside its land",
   "key.categories.instinct": "Instinct",
   "key.instinct.show.pin": "Debug view: pin the creature you look at, or let go of it",
   "key.instinct.show.stop": "Debug view: stop and look back, or go on",
