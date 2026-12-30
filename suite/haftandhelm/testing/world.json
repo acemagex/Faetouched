@@ -125,5 +125,6 @@
   { "id": "haft-trait-no-piece", "watches": ["haftandhelm/trait-no-piece"], "cmd": "haftandhelm test trait-no-piece", "waitFor": "\\[haftandhelm-test\\] trait-no-piece ok", "failOn": "\\[haftandhelm-test\\] trait-no-piece FAIL", "timeoutMin": 2 },
   { "id": "haft-trait-against", "watches": ["haft_trait.against"], "cmd": "haftandhelm test trait-against", "waitFor": "\\[haftandhelm-test\\] trait-against ok", "failOn": "\\[haftandhelm-test\\] trait-against FAIL", "timeoutMin": 2 },
   { "id": "haft-trait-pricks", "watches": ["haft_trait.pricks"], "cmd": "haftandhelm test trait-pricks", "waitFor": "\\[haftandhelm-test\\] trait-pricks ok", "failOn": "\\[haftandhelm-test\\] trait-pricks FAIL", "timeoutMin": 2 },
-  { "id": "haft-trait-told", "watches": ["haft_trait.name"], "cmd": "haftandhelm test trait-told", "waitFor": "\\[haftandhelm-test\\] trait-told ok", "failOn": "\\[haftandhelm-test\\] trait-told FAIL", "timeoutMin": 2 }
+  { "id": "haft-trait-told", "watches": ["haft_trait.name"], "cmd": "haftandhelm test trait-told", "waitFor": "\\[haftandhelm-test\\] trait-told ok", "failOn": "\\[haftandhelm-test\\] trait-told FAIL", "timeoutMin": 2 },
+  { "id": "haft-inline-tag", "watches": ["haftandhelm/inline-tag"], "cmd": "haftandhelm test inline-tag", "waitFor": "\\[haftandhelm-test\\] inline-tag ok", "failOn": "\\[haftandhelm-test\\] inline-tag FAIL", "timeoutMin": 2 }
 ]

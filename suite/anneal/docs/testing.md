@@ -3,7 +3,7 @@ title: "Anneal Testing & Verification"
 summary: "Anneal's JUnit tests and their mutants, the schema checks, and the server rows with the faults that prove they bite."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/anneal/src/test/java/**
   - suite/anneal/testing/**
@@ -75,6 +75,7 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
 | `sneaks` | Sneaking with an empty main hand lifts the piece from a side of any station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
+| `inline-tag` | A work file whose `finish` names a tag in its own predicate loads as a server starts (`anneal_test/` in the jar, under the switch alone) |
 | `guarded` | Whom a guard of Heddle's keeps out strikes, pulls, plunges, lays, lifts, feeds and empties nothing. The guard is the rows' own (`Rows.guards`) |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
 | `not-loaded` | A piece whose work is not in the data is only carried; air is no item for a file |

@@ -8,12 +8,18 @@ import dev.acemagex.dwindle.rules.Numbers;
 import dev.acemagex.heddle.api.BodySize;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 
 /** What the camera's numbers are for the player whose eyes it uses. For one of normal size or larger they are the game's own. */
 public final class Eyes {
+
+    /** How far above its place on the head the game writes a name. */
+    public static final double NAME_ABOVE = 0.5;
+    /** From here on a name is as large as anybody's. */
+    private static final double NAME_WHOLE = 8;
 
     /** A full-size walk's sway, which the game never goes beyond. */
     private static final float MOST = 0.1F;
@@ -42,6 +48,16 @@ public final class Eyes {
         final Window window = game.getWindow();
         final double aspect = (double) window.getWidth() / window.getHeight();
         return game.options.getCameraType().isFirstPerson() ? Settings.client().near(size, view, aspect, own) : Settings.client().behind(size, view, aspect, own);
+    }
+
+    /**
+     * How large the name over somebody is written, and how far above the head: for a small player as large as it would look eight blocks
+     * away, however near one is, and never smaller than they are.
+     */
+    public static float name(final Entity who) {
+        if (!(who instanceof Player player) || player.getScale() >= 1) return 1;
+        final double away = Math.sqrt(Minecraft.getInstance().getEntityRenderDispatcher().distanceToSqr(who));
+        return (float) Mth.clamp(away / NAME_WHOLE, player.getScale(), 1);
     }
 
     /** The way walked, by which the view sways: one sway to as many of a small player's own steps. */
