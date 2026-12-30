@@ -47,7 +47,7 @@ test('parseArgs: the slots options (B-143)', () => {
   assert.strictEqual(h.parseArgs(['slots', '--pack-slots', '2']).packSlots, 2);
   assert.throws(() => h.parseArgs(['run', '--pack-slots', '2']), /for the slots command/);
   // A bare run is small unless --memory says otherwise; a pack run keeps 6.
-  const jarFile = path.join(require('os').tmpdir(), 'b143-parse-test.jar');
+  const jarFile = path.join(tempRoot(), 'b143-parse-test.jar');
   require('fs').writeFileSync(jarFile, '');
   try {
     assert.strictEqual(h.parseArgs(['run', '--bare', '--extra-mod', jarFile]).memory, 1);
@@ -74,7 +74,7 @@ test('--min-memory sets the starting heap, at most --memory, and nothing without
   assert.throws(() => h.parseArgs(['run', '--min-memory', '7']), /above the heap's 6 GB/);
   // A bare run's heap is 1 GB unless --memory says otherwise, and --min-memory is checked against that.
   const fs = require('fs');
-  const jar = path.join(require('os').tmpdir(), `min-memory-test-${process.pid}.jar`);
+  const jar = path.join(tempRoot(), `min-memory-test-${process.pid}.jar`);
   fs.writeFileSync(jar, '');
   try {
     assert.throws(() => h.parseArgs(['run', '--bare', '--extra-mod', jar, '--min-memory', '2']), /above the heap's 1 GB/);
@@ -350,7 +350,7 @@ const modNames = () => h.readOverrides().modNames;
 
 test('readOverrides: each file of headless-test.d joins the main one; a doubled entry or a strange key stops it (INF-3)', () => {
   const fsx = require('fs');
-  const dir = fsx.mkdtempSync(path.join(require('os').tmpdir(), 'headless-overrides-'));
+  const dir = tempDir('headless-overrides-');
   const write = (rel, o) => { fsx.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fsx.writeFileSync(path.join(dir, rel), JSON.stringify(o)); };
   try {
     assert.deepStrictEqual(h.readOverrides(dir), {});
@@ -502,8 +502,8 @@ test('the probe script is valid JavaScript and registers its two events', () => 
 // ---- run options: seed, overlay, config edits, console commands, collecting, client check
 
 const fs = require('fs');
-const os = require('os');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'headless-test-'));
+const { tempDir, tempRoot } = require('./temp.js');
+const tmp = () => tempDir('headless-test-');
 const put = (root, rel, text) => {
   const f = path.join(root, ...rel.split('/'));
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -1301,7 +1301,7 @@ const runHoldAsync = runAsync.then(async () => {
   const fs = require('fs');
   const os = require('os');
   const net = require('net');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hold-test-'));
+  const root = tempDir('hold-test-');
   try {
     // The game's log is read from where it stood, and from the start once the game starts a new one.
     const log = path.join(root, 'latest.log');

@@ -5,7 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawn } = require('child_process');
 const s = require('./headless-slots.js');
@@ -26,7 +26,7 @@ async function test(name, fn) {
   }
 }
 const newScratch = () => {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'gave-up-test-'));
+  const scratch = tempDir('gave-up-test-');
   roots.push(scratch);
   fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(scratch, '.faetouched-headless'), 'test\n');

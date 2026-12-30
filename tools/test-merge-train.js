@@ -6,6 +6,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
+const { placeIn, tempDir } = require('./temp.js');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { train, guardPush, realRun, GENERATED, LOCK_NAME } = require('./merge-train.js');
@@ -15,7 +16,7 @@ const SHARD = process.env.MERGE_TRAIN_SHARD; // "<index>/<count>" inside such a 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 const base = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|GIT_)/.test(k)));
-const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'mtt-')));
+const top = fs.realpathSync.native(tempDir('mtt-'));
 Object.assign(base, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(top, 'gitconfig') });
 fs.writeFileSync(path.join(top, 'gitconfig'), '[user]\n\tname = test\n\temail = test@example.invalid\n[core]\n\tautocrlf = false\n[gc]\n\tauto = 0\n');
 const exec = (cmd, args, cwd) => {
@@ -120,7 +121,7 @@ function world() {
   w.pushes = () => w.calls.filter((c) => c[0] === 'git' && c[1] === 'push');
   return w;
 }
-const temps = () => fs.readdirSync(os.tmpdir()).filter((f) => /^merge-train-/.test(f)).length;
+const left = (w) => { const at = placeIn(w.folder); return fs.existsSync(at) ? fs.readdirSync(at) : []; }; // of the trains' own folders
 
 // One pull request that must be set aside, while the next one still merges.
 async function setAside(w, why, { pushed = false } = {}) {
@@ -362,7 +363,6 @@ test('set aside: a red branch that is behind is not pushed to', async () => {
   assert.ok(!w.pushes().some((p) => p[3].endsWith('feat/one')));
 });
 test('set aside: a conflict outside the generated files; nothing is pushed, no temporary folder is left', async () => {
-  const n = temps();
   const w = world();
   w.addPr(3, 'feat/three', { 'code.txt': 'tres\n', 'docs/three.md': '3\n' });
   w.addPr(1, 'feat/one', { 'code.txt': 'uno\n' });
@@ -371,7 +371,7 @@ test('set aside: a conflict outside the generated files; nothing is pushed, no t
   assert.match(w.text, /Set aside: 1 .*conflicts with main in code\.txt/);
   assert.deepStrictEqual(w.merges(), [3, 2]);
   assert.ok(!w.pushes().some((p) => p[3].endsWith('feat/one')));
-  assert.strictEqual(temps(), n);
+  assert.deepStrictEqual([fs.existsSync(placeIn(w.folder)), left(w)], [true, []]);
   assert.strictEqual(git(w.folder, 'worktree', 'list').split('\n').length, 4);
 });
 test('set aside: a commit that a hook refuses; its whole message is shown, each line with the number', async () => {
@@ -614,14 +614,26 @@ test('a worktree that lost its .git file is passed over', async () => {
 });
 test('the temporary worktree of a killed train is removed by the next one, and no other folder is', async () => {
   const w = pair();
-  const temp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'merge-train-')), 'wt');
-  git(w.folder, 'worktree', 'add', '-q', '--detach', temp);
   const lock = path.join(w.folder, '.git', LOCK_NAME);
   w.deps.alive = () => false;
-  fs.writeFileSync(lock, JSON.stringify({ pid: 4242, started: 'then', temp }));
+  const killed = (temp) => { git(w.folder, 'worktree', 'add', '-q', '--detach', temp); fs.writeFileSync(lock, JSON.stringify({ pid: 4242, started: 'then', temp })); return temp; };
+  const now = killed(path.join(tempDir('merge-train-', w.folder), 'wt'));
   assert.strictEqual(await w.go(1), 0, w.text);
-  assert.ok(!fs.existsSync(path.dirname(temp)));
+  assert.ok(!fs.existsSync(path.dirname(now)));
+  // a lock from before the trains moved to local/temp
+  const older = killed(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'merge-train-')), 'wt'));
+  await w.go(1);
+  assert.ok(!fs.existsSync(path.dirname(older)));
   assert.ok(!git(w.folder, 'worktree', 'list').includes('merge-train-'));
+  assert.doesNotMatch(w.text, /left alone/);
+  // the right name in the wrong place: another checkout's local/temp, or anywhere else
+  for (const place of [placeIn(w.wt('feat/two')), w.dir]) {
+    const other = killed(path.join(place, 'merge-train-Ab12Cd', 'wt'));
+    await w.go(1);
+    assert.ok(fs.existsSync(path.join(other, 'code.txt')), place);
+    assert.match(w.text, /merge-train-Ab12Cd.*left alone, look at it by hand/);
+    assert.ok(!fs.existsSync(lock));
+  }
   fs.writeFileSync(lock, JSON.stringify({ pid: 4242, started: 'then', temp: w.wt('feat/two') }));
   assert.strictEqual(await w.go(2), 0, w.text);
   assert.ok(fs.existsSync(w.wt('feat/two')));

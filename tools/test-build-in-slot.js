@@ -5,7 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { SUITE_MODS, jarStamp } = require('./suite.js');
@@ -66,7 +66,7 @@ slots.withBuildSlot = (what, fn) => {
 const other = process.argv[2];
 // Runs tools/<tool>.js <command> in a new repository; jars: what each built jar says of itself.
 function run(tool, command, { wait, during, gradleExit, inSlot, rules } = {}) {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'build-in-slot-'));
+  const base = tempDir('build-in-slot-');
   try {
     const root = path.join(base, 'repo');
     const put = (rel, text) => {
@@ -174,7 +174,7 @@ for (const tool of ['suite', 'fixes']) {
 }
 
 test('rulesWatch names a changed and a missing file; movedReason is null when nothing moved', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-watch-'));
+  const dir = tempDir('rules-watch-');
   try {
     const files = ['a.js', 'b.js', 'c.js'].map((f) => path.join(dir, f));
     for (const f of files) fs.writeFileSync(f, 'x');

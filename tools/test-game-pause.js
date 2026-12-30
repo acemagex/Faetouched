@@ -5,6 +5,7 @@
 process.env.FAETOUCHED_GAME_TIMES = '100,600,1500'; // look, grace, quiet: the real ones take minutes
 const assert = require('assert');
 const fs = require('fs');
+const { tempDir } = require('./temp.js');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -20,7 +21,7 @@ let passed = 0;
 let failed = 0;
 const roots = [];
 const tmp = () => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'game-test-'));
+  const d = tempDir('game-test-');
   roots.push(d);
   fs.mkdirSync(path.join(d, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(d, '.faetouched-headless'), 'test\n');

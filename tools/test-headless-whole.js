@@ -5,7 +5,7 @@
 //   node tools/test-headless-whole.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawn } = require('child_process');
 const s = require('./headless-slots.js');
@@ -17,7 +17,7 @@ let passed = 0;
 let failed = 0;
 const roots = [];
 const tmp = () => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'whole-test-'));
+  const d = tempDir('whole-test-');
   roots.push(d);
   fs.mkdirSync(path.join(d, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(d, '.faetouched-headless'), 'test\n');

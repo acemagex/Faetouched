@@ -12,7 +12,7 @@
 'use strict';
 
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
@@ -112,7 +112,7 @@ function main(argv = process.argv.slice(2)) {
     console.error(`No check runs these tests, because only *.test.ts is run: rename them.\n${unrun.map((f) => `  ${path.relative(ROOT, f)}`).join('\n')}`);
     process.exit(1);
   }
-  const trace = fs.mkdtempSync(path.join(os.tmpdir(), 'editor-tests-'));
+  const trace = tempDir('editor-tests-');
   let r;
   let looked;
   try {

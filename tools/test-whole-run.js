@@ -5,7 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawn } = require('child_process');
 const slots = require('./headless-slots.js');
@@ -24,7 +24,7 @@ async function until(what, fn, ms = 40000) {
 }
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
 
-const base = fs.mkdtempSync(path.join(os.tmpdir(), 'whole-run-'));
+const base = tempDir('whole-run-');
 fs.symlinkSync(__dirname, path.join(base, 'tools'), 'junction');
 const tests = path.join(base, 'prototypes', 'gases', 'tests');
 fs.mkdirSync(tests, { recursive: true });

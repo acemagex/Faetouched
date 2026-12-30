@@ -4,7 +4,7 @@
 //   node tools/test-board-mutants.js [<part of a label>]
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -107,8 +107,8 @@ const mutants = [
 ];
 
 const only = process.argv[2];
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'board-mutants-'));
-const files = [L, C, P, 'test-board.js', 'task.js'];
+const work = tempDir('board-mutants-');
+const files = [L, C, P, 'test-board.js', 'task.js', 'temp.js'];
 function copy() { for (const f of files) fs.copyFileSync(path.join(__dirname, f), path.join(work, f)); }
 const run = () => spawnSync(process.execPath, [path.join(work, 'test-board.js')], { encoding: 'utf8', timeout: 180000 });
 let code = 0;

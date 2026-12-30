@@ -5,11 +5,11 @@
 const assert = require('node:assert/strict')
 const { spawnSync } = require('node:child_process')
 const fs = require('node:fs')
-const os = require('node:os')
+const { tempDir } = require('./temp.js')
 const path = require('node:path')
 const tool = require('./where-said.js')
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'where-said-'))
+const tmp = tempDir('where-said-')
 const put = (rel, text) => { const p = path.join(tmp, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text) }
 const root = path.join(tmp, 'pack')
 const mods = path.join(tmp, 'mods')

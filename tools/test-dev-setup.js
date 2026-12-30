@@ -4,7 +4,7 @@
 const assert = require('assert');
 const crypto = require('crypto');
 const fs = require('fs');
-const os = require('os');
+const { tempDir, tempRoot } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -109,7 +109,7 @@ test('expectedCustomJars covers Faetouched Fixes and all active suite mods', () 
 });
 
 test('verifyInstalledMods reports missing and present jars accurately', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-setup-test-'));
+  const tmp = tempDir('dev-setup-test-');
   try {
     fs.mkdirSync(path.join(tmp, 'reference'), { recursive: true });
     fs.mkdirSync(path.join(tmp, 'minecraft', 'mods'), { recursive: true });
@@ -137,14 +137,14 @@ test('verifyInstalledMods reports missing and present jars accurately', () => {
 
 test('discoverJavaCandidates honors explicit --java and normalizes bin/java paths', () => {
   const given = devSetup.discoverJavaCandidates({
-    given: path.join(os.tmpdir(), 'jdk21', 'bin', 'java.exe'),
+    given: path.join(tempRoot(), 'jdk21', 'bin', 'java.exe'),
     pathJavaHome: null,
   });
-  assert.deepStrictEqual(given, [path.resolve(os.tmpdir(), 'jdk21')]);
+  assert.deepStrictEqual(given, [path.resolve(tempRoot(), 'jdk21')]);
 });
 
 test('turnOnHooks sets .githooks on a fresh clone, once, and leaves other hooks alone', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-setup-hooks-'));
+  const tmp = tempDir('dev-setup-hooks-');
   // Without the settings of the person who runs the tests.
   const env = { ...process.env, GIT_CONFIG_GLOBAL: path.join(tmp, 'none'), GIT_CONFIG_NOSYSTEM: '1' };
   for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[k];
@@ -174,7 +174,7 @@ test('looksInsidePrismInstances detects standard Prism Launcher folders', () => 
 });
 
 test('a data folder named by PRISMLAUNCHER_DATA_DIR counts as Prism\'s, whatever it is called', () => {
-  const data = path.join(os.tmpdir(), 'my-launcher');
+  const data = path.join(tempRoot(), 'my-launcher');
   const env = { PRISMLAUNCHER_DATA_DIR: data };
   assert.strictEqual(devSetup.looksInsidePrismInstances(path.join(data, 'instances', 'Faetouched'), env), true);
   assert.strictEqual(devSetup.looksInsidePrismInstances(path.join(data, 'instances', 'Faetouched'), {}), false);

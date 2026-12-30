@@ -5,6 +5,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
+const { tempDir } = require('./temp.js');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -37,7 +38,7 @@ const TOOL = 'node C:/x/tools/headless-test.js run';
 const node = (pid, cmd = TOOL, ppid = 1) => ({ pid, ppid, name: 'node.exe', cmd, cpu: 1 });
 // One test process stands in for every run; e.list is the machine's programs.
 function setUp(procs = []) {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'series-test-'));
+  const scratch = tempDir('series-test-');
   roots.push(scratch);
   fs.mkdirSync(path.join(scratch, 'slots', 'queue'), { recursive: true });
   fs.writeFileSync(path.join(scratch, '.faetouched-headless'), 'test\n');

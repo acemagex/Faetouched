@@ -5,11 +5,12 @@
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const { tempDirTillExit } = require('../../tools/temp.js');
 const os = require('os');
 const path = require('path');
 const { decide } = require('./bench-guard.js');
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-guard-'));
+const root = tempDirTillExit('bench-guard-');
 fs.mkdirSync(path.join(root, '.agents'));
 fs.writeFileSync(path.join(root, '.agents', 'bench.json'), '{ "server": "blockbench_neon" }');
 const schema = path.join(os.homedir(), '.gemini', 'antigravity-cli', 'mcp');

@@ -9,8 +9,8 @@
 // Cantrip's EditorVerdictsTest, EditorStavesTest and EditorFilesTest ask the mod's own code the same, and record.test.ts
 // fails when what stands there is no longer what the editor says. So run this after any change to Cantrip's schemas or to
 // the editor's rules, then Cantrip's tests.
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { startHistory } from '../components/editor/history.ts'
@@ -25,6 +25,8 @@ import { keyOf, readWorld } from './rules.ts'
 import { componentOf } from './staff.ts'
 import { changesOf, filesOf, LANG_FILE, PACK_DATA, worldOf, type DiskState } from './state.ts'
 import { listsOf } from './tree.ts'
+
+const { tempDir } = createRequire(import.meta.url)('../../../tools/temp.js') as { tempDir(prefix: string): string }
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 export const RECORDED = 'suite/cantrip/src/test/resources/editor'
@@ -110,7 +112,7 @@ function staves(): string {
 
 /** A repository with Cantrip's schemas and own data and a pack that holds nothing yet, to save into. */
 export function sampleRoot(from = ROOT): string {
-  const root = mkdtempSync(join(tmpdir(), 'magic-editor-'))
+  const root = tempDir('magic-editor-')
   for (const f of ['suite/cantrip/schemas', 'suite/heddle/schemas', 'suite/cantrip/gradle.properties', 'suite/cantrip/src/main/resources/data', 'suite/cantrip/src/main/resources/assets/cantrip/lang']) cpSync(join(from, f), join(root, f), { recursive: true })
   const write = (file: string, text: string) => {
     mkdirSync(dirname(join(root, file)), { recursive: true })

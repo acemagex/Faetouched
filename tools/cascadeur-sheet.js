@@ -11,7 +11,7 @@
 //   The frame numbers are printed, in reading order.
 
 const fs = require('fs');
-const os = require('os');
+const { tempDirTillExit } = require('./temp.js');
 const path = require('path');
 const { call } = require('./cascadeur.js');
 const { readPng, writePng } = require('./png-rgba.js');
@@ -47,7 +47,7 @@ async function main(argv) {
   const cell = Number(opt('--cell', 360)), columns = Number(opt('--columns', 6)), far = Number(opt('--far', 900));
   const height = Number(opt('--height', 190)), ahead = Number(opt('--ahead', 60)), out = argv[0];
   if (!out || !file || !view || !frames.length || frames.some((f) => !(f >= 0))) throw new Error('usage: see the head of the file');
-  const at = JSON.parse(fs.readFileSync(file, 'utf8')).path, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leshy-sheet-'));
+  const at = JSON.parse(fs.readFileSync(file, 'utf8')).path, dir = tempDirTillExit('leshy-sheet-');
   const calls = frames.flatMap((f) => {
     const [x, y, z] = at[still ? frames[0] : f], target = [x, y + height, z + ahead];
     return [
