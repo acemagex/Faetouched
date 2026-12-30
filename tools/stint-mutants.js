@@ -11,7 +11,7 @@
 // About 30 s a mutant on this machine (Gradle without its daemon).
 
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
@@ -675,13 +675,13 @@ const MUTANTS = [
   { name: '0.22.0 next: one that no file takes may be started', file: JAVA + 'work/Workpiece.java',
     from: ' || !taken.getAsBoolean()) return NOTHING;', to: ') return NOTHING;', expect: 'NextTest' },
   { name: '0.22.0 words: a click that lifts the piece off starts it', file: JAVA + 'client/WorkWords.java',
-    from: 'return lifting && say != Say.SIZE ? Say.NOTHING : say;', to: 'return say;', expect: 'WorkWordsTest' },
+    from: 'if (lifting && say != Say.SIZE) return Say.NOTHING;', to: '', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: a carver who sneaks reads nothing of the chip', file: JAVA + 'client/WorkWords.java',
-    from: 'lifting && say != Say.SIZE ?', to: 'lifting ?', expect: 'WorkWordsTest' },
+    from: 'if (lifting && say != Say.SIZE)', to: 'if (lifting)', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: blocks of the world say they can be worked', file: JAVA + 'client/WorkWords.java',
     from: 'case NOTHING -> Say.NOTHING;', to: 'case NOTHING -> Say.START;', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: a reset stint is still under way', file: JAVA + 'client/WorkWords.java',
-    from: 'record.filter(x -> !x.released())', to: 'record', expect: 'WorkWordsTest' },
+    from: 'record.filter(x -> !x.released());\n            final boolean mine =', to: 'record;\n            final boolean mine =', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: the chip told of for ever', file: JAVA + 'client/WorkWords.java',
     from: 'w.carving() && !sizeKnown', to: 'w.carving()', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: the chip told of beside a line', file: JAVA + 'client/WorkWords.java',
@@ -693,8 +693,8 @@ const MUTANTS = [
   { name: '0.22.0 words: a carving yet to begin says nothing', file: JAVA + 'client/WorkWords.java',
     from: 'if (w.waiting()) return Say.GO_ON;', to: '', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: a carving further on is begun by a click', file: JAVA + 'client/WorkWords.java',
-    from: '.filter(s -> s.state() == StepState.PENDING).findFirst()\n                    .filter(s -> s.type().equals(CarveStep.ID) && s.shown().isEmpty()).isPresent()',
-    to: '.anyMatch(s -> s.state() == StepState.PENDING && s.type().equals(CarveStep.ID) && s.shown().isEmpty())', expect: 'WorkWordsTest' },
+    from: '.filter(s -> s.state() == StepState.PENDING).findFirst()\n                    .filter(s -> s.type().equals(CarveStep.ID) && !HandRule.begun(s.shown())).isPresent()',
+    to: '.anyMatch(s -> s.state() == StepState.PENDING && s.type().equals(CarveStep.ID) && !HandRule.begun(s.shown()))', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: every vein says how to go on', file: JAVA + 'client/WorkWords.java',
     from: 'return w.piece() || w.carving() ? Say.GO_ON : Say.NOTHING;', to: 'return Say.GO_ON;', expect: 'WorkWordsTest' },
   { name: '0.22.0 words: over the crosshair', file: JAVA + 'client/WordPlace.java',
@@ -798,7 +798,7 @@ function main() {
   // every mutant's text first, the ones not chosen too: a stale one used to stop a full run only when its turn came (B-182)
   const stale = MUTANTS.filter((m) => fs.readFileSync(path.join(ROOT, 'suite', m.file), 'utf8').split(m.from).length !== 2);
   if (stale.length) throw new Error(`stint-mutants: the text to replace is not in its file exactly once:\n${stale.map((m) => `  ${m.name} (${m.file})`).join('\n')}`);
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'stint-mutants-'));
+  const base = tempDir('stint-mutants-');
   let failed = 0;
   try {
     // the clean copy first: a mutant's failure means nothing if the tests fail without it
@@ -831,9 +831,12 @@ function main() {
   console.log(`stint-mutants: OK, each of the ${chosen.length} mutant(s) failed its test`);
 }
 
-try {
-  main();
-} catch (e) {
-  console.error(e.message);
-  process.exit(e.exit || 2);
+module.exports = { planted: { in: 'suite', faults: MUTANTS } }; // for tools/check-faults.js
+if (require.main === module) {
+  try {
+    main();
+  } catch (e) {
+    console.error(e.message);
+    process.exit(e.exit || 2);
+  }
 }

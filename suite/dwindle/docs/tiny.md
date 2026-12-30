@@ -3,7 +3,7 @@ title: "Dwindle: Among the Large"
 summary: "Life while tiny: the way in and back, what is refused and how one sees it, who doesn't notice, why nobody larger is harmed, and mended lengths."
 kind: spec
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/tiny/**
   - suite/dwindle/src/main/java/dev/acemagex/dwindle/net/GrowMessage.java
@@ -36,16 +36,15 @@ Each is refused with words over the hotbar that name the key to grow back, and a
 | Breaking boats, minecarts, paintings, item frames, armor stands, end crystals | The blow does nothing | `AttackEntityEvent` |
 | Stripping, tilling, making paths | The tool does nothing | `BlockToolModificationEvent` |
 | Placing blocks, lily pads, buckets, boats, armor stands, paintings, fire | Nothing is placed or used up | The item's own use on a block, after the block had its turn. What is laid from afar: `RightClickItem` |
-| Bows, crossbows, tridents, whatever is thrown, pearls, fishing rods | They can't be drawn or thrown. A bow drawn before is let down, a line in the water is gone | `RightClickItem`, by the item's kind |
+| Bows, crossbows, tridents, whatever is thrown, pearls, fishing rods | They can't be drawn or thrown, but for a rocket on open wings, which pulls a tiny glider along. A bow drawn before is let down, a line in the water is gone | `RightClickItem`, by the item's kind |
 | Beds | "Too small to sleep here" | `CanPlayerSleepEvent` |
 | Clicks that end in a blast: a bed or a charged respawn anchor in the wrong world, TNT and a flame | Nothing goes off | `UseItemOnBlockEvent`, before the block has its turn, since the game names nobody for that blast |
-| Wings | They fold at once | Gliding is ended each tick |
-| Items in the tag `dwindle:not_while_tiny` | "Too small to use that" | For a pack's own: gliders, building tools |
+| Items in the tag `dwindle:not_while_tiny` | "Too small to use that" | For a pack's own: boats, building tools |
 | Carrying logs (Pollard), calling summons (Cantrip) | Each says so in its own words | One line in each mod |
 
 **Summons called before shrinking leave** as they shrink (Cantrip), or one could hide unnoticed while they fight.
 
-**What stays open:** doors, levers, chests and everything else a block does by itself; eating, also what could be planted; and work that the suite offers, such as a forge, a tree being felled or a garden. A click on a block in survival is never cancelled, since a stroke on an anvil is one.
+**What stays open:** wings and flight in creative, at [a pace of their own](body.md#the-numbers); doors, levers, chests and everything else a block does by itself; eating, also what could be planted; and work that the suite offers, such as a forge, a tree being felled or a garden. A click on a block in survival is never cancelled, since a stroke on an anvil is one.
 
 **The last word** has a touch guard of Heddle's, `dwindle:not_while_tiny`: it hears of blocks that other mods break or place in a player's name, past every click. It lets through what a mod of the suite asks for by name, and blocks in the tag `dwindle:light_enough`, which hold work pieces that are lifted by hand. A mod that sets blocks without NeoForge's events is not heard, and needs a patch of its own.
 
@@ -75,8 +74,12 @@ Among the tiny every blow is as ever, but a sword doesn't sweep and a mace makes
 |---|---|
 | **Buried:** sand falls on them, a piston pushes a wall over them | After four ticks inside a block they are lifted out, still tiny: to the nearest free spot beside it or on top, else to [a place that is known](growing.md) |
 | **Pushed out of a block they touch,** a fixed 0.1 a tick | By their size |
+| **Things on the ground** fly to them from a block away, and so do experience orbs | Only what lies within 0.15 blocks |
+| **A berry bush pricks and a web holds** in all of its block | Only where its two crossed planes are drawn. The block tag `dwindle:crossed` names them |
 | **Drowning in a puddle:** the thinnest water covers their eyes | They breathe while the surface is less than 0.2 blocks above them |
 | **Bubble columns** | Pull by the pace of a small swimmer |
+| **Flying into a wall** hurts by the speed that is lost | By the share that a fall has: as shipped, not at all |
+| **A ladder** is a whole block of thin air | They climb [what they touch](climbing.md), and rough walls too |
 | **What they throw or drop** would begin inside the ground | It begins just above it |
 | **Aiming:** grass and flowers around the eyes stop every look | A plant without a body that the eyes are in is looked through |
 | **Gas:** a thin layer counts for its whole block | Effluvia asks where the body is, for everybody small |

@@ -4,7 +4,7 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const j = require('./jobs.js');
 const t = require('./github-twin.js');
@@ -87,7 +87,7 @@ const ON = { gradle: true, servers: false };
     assert.deepStrictEqual(j.readSwitch().githubDecides, { gradle: true, servers: true }, 'turned by the author\'s word only: then change this test with it');
     assert.strictEqual(j.readSwitch().pairsNeeded, 1);
     assert.deepStrictEqual(j.readSwitch().onePairForAll, ['servers']);
-    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-test-')), 'jobs.json');
+    const f = path.join(tempDir('jobs-test-'), 'jobs.json');
     for (const [bad, why] of [[{ githubDecides: true }, /true or false for each/], [{ githubDecides: { gradle: true } }, /true or false for each/], [{ githubDecides: { gradle: true, servers: 'yes' } }, /true or false for each/], [{ pairsNeeded: 0 }, /pairsNeeded/], [{ settled: ['9'] }, /settled/], [{ onePairForAll: ['server'] }, /onePairForAll/], [{ onePairForAll: undefined }, /onePairForAll/]]) {
       fs.writeFileSync(f, JSON.stringify({ githubDecides: ON, ...needed, ...bad }));
       assert.throws(() => j.readSwitch(f), why);
@@ -252,7 +252,7 @@ const ON = { gradle: true, servers: false };
   });
 
   await test('Gradle\'s tests: this run\'s reports only, a failed compile named, and a dead network is no result', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-test-'));
+    const root = tempDir('jobs-test-');
     const put = (mod, name, text, age = 0) => {
       const f = path.join(root, 'suite', mod, 'build', 'test-results', 'test', `TEST-${name}.xml`);
       fs.mkdirSync(path.dirname(f), { recursive: true });

@@ -684,6 +684,46 @@
       "name": "show-way",
       "says": "one that finds its own way goes the same way while somebody looks on at its search, and takes notes for nobody else",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Notes.java"
+    },
+    {
+      "name": "guard-hands",
+      "says": "in the land of a guardian no player breaks, places, uses a machine or a tool, or pours, and none of it costs them anything",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
+    },
+    {
+      "name": "guard-open",
+      "says": "doors, chests and barrels still open there, and a grave gives",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
+    },
+    {
+      "name": "guard-blast",
+      "says": "an explosion spares its blocks, and no piston moves any into it, out of it or about in it",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
+    },
+    {
+      "name": "guard-hit",
+      "says": "whoever stands outside its land cannot hurt a guardian",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
+    },
+    {
+      "name": "guard-told",
+      "says": "a player is known to be in the land until they are two blocks outside",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
+    },
+    {
+      "name": "guard-free",
+      "says": "the land is free once its guardian is dead or gone, and no two lands overlap",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Lock.java"
+    },
+    {
+      "name": "guard-saved",
+      "says": "the land of a guardian, floor and all, is kept with the world, and it guards that land when it comes back",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Guardians.java"
+    },
+    {
+      "name": "guard-edge",
+      "says": "the game of a player near the land of a guardian knows its shape as the server does, and forgets it once they are far off or it is free",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/GuardNet.java"
     }
   ]
 }

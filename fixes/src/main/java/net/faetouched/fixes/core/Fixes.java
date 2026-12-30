@@ -400,23 +400,48 @@ public final class Fixes {
             Fix.Side.CLIENT,
             Map.of("walljump", List.of("1.21.1-1.3.8-neoforge")),
             List.of("walljump.WallJumpLogicMixin", "walljump.DoubleJumpLogicMixin", "walljump.SpeedBoostLogicMixin"),
-            "No wall jump, double jump or boost for a player of a quarter or smaller, whom its fixed push throws many times their height");
+            "A small player clings, slides and jumps off a wall by their own measure (its fixed push throws them many times "
+                    + "their height), and the boosts of a sprint and a glide are as slow as they fall");
 
-    /** Better Climbing changes the climbing of the player at this computer alone. */
-    public static final Fix BETTER_CLIMBING_SMALL_PLAYERS = new Fix(
-            "better_climbing_small_players",
+    /** The mod pushes on the computer of whoever flies. */
+    public static final Fix ICARUS_SMALL_PLAYERS = new Fix(
+            "icarus_small_players",
             Fix.Side.CLIENT,
-            Map.of("better_climbing", List.of("4")),
-            List.of("betterclimbing.TravelMixin"),
-            "A player of a quarter or smaller climbs at the game's own speed instead of Better Climbing's");
+            Map.of("icarus", List.of("4.8.1")),
+            List.of("icarus.IcarusClientMixin"),
+            "The wings of Icarus pull a small player as much more slowly as they fall more slowly");
+
+    /** As with Icarus. Its first mixin changes a method that Aileron's own mixin adds to the game's player. */
+    public static final Fix AILERON_SMALL_PLAYERS = new Fix(
+            "aileron_small_players",
+            Fix.Side.CLIENT,
+            Map.of("aileron", List.of("1.21.1-neoforge-1.1.4")),
+            List.of("aileron.PlayerTickMixin", "aileron.AileronClientMixin"),
+            "Aileron's dash, boost and lift over a campfire are as much slower for a small player as they fall more slowly");
+
+    /** Both sides: the server says where the smoke is. */
+    public static final Fix AILERON_SMALL_SMOKE = new Fix(
+            "aileron_small_smoke",
+            Fix.Side.BOTH,
+            Map.of("aileron", List.of("1.21.1-neoforge-1.1.4")),
+            List.of("aileron.SmokeMixin"),
+            "The flames and smoke of Aileron's boost begin as near to a small player as they are small");
 
     /** Both sides: the glide is counted on the server and moved by the client. */
     public static final Fix HANGGLIDER_SMALL_PLAYERS = new Fix(
             "hangglider_small_players",
             Fix.Side.BOTH,
             Map.of("hangglider", List.of("21.1.0")),
-            List.of("hangglider.PlayerGlidingHelperMixin"),
-            "A hang glider does not carry a player of a quarter or smaller, for whom its speeds are not made");
+            List.of("hangglider.PlayerGlidingHandlerMixin"),
+            "A hang glider carries a small player forward as much more slowly as it lets them sink");
+
+    /** Only the picture: a server has no class for it. */
+    public static final Fix HANGGLIDER_SMALL_PICTURE = new Fix(
+            "hangglider_small_picture",
+            Fix.Side.CLIENT,
+            Map.of("hangglider", List.of("21.1.0")),
+            List.of("hangglider.GlidingCrouchHandlerMixin"),
+            "A small player under a hang glider is drawn where they are, not nine of their lengths lower");
 
     /** Both sides: the server lets them fly, and the player's own computer pushes. */
     public static final Fix JETPACK_SMALL_PLAYERS = new Fix(
@@ -424,7 +449,23 @@ public final class Fixes {
             Fix.Side.BOTH,
             Map.of("oilcanister", List.of("1.0.0")),
             List.of("oilcanister.JetpackFlightHandlerMixin"),
-            "A player of a quarter or smaller counts as wearing no jetpack, whose fixed pushes are not made for them");
+            "A jetpack lifts, hovers and drifts a small player as much more slowly as they fall more slowly");
+
+    /** Only the picture: a server has no class for it. */
+    public static final Fix JETPACK_SMALL_EXHAUST = new Fix(
+            "jetpack_small_exhaust",
+            Fix.Side.CLIENT,
+            Map.of("oilcanister", List.of("1.0.0")),
+            List.of("oilcanister.JetpackParticleHandlerMixin"),
+            "A jetpack's flames begin at a small player's back, not at a full-size one's");
+
+    /** Both sides, or the server would push whoever passes back. The fences are the plain game's, so no mod is needed. */
+    public static final Fix FENCE_GAPS_SMALL_PLAYERS = new Fix(
+            "fence_gaps_small_players",
+            Fix.Side.BOTH,
+            Map.of("neoforge", NEOFORGE),
+            List.of("minecraft.ThinFenceMixin", "minecraft.ThinGateMixin"),
+            "A player of a quarter or smaller walks under a fence's rails and between them, where one sees a gap");
 
     /** The server alone builds; in a game for one it runs beside the client. */
     public static final Fix EFFORTLESS_BUILDING_SMALL_PLAYERS = new Fix(
@@ -460,8 +501,8 @@ public final class Fixes {
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
-            WALLJUMP_SMALL_PLAYERS, BETTER_CLIMBING_SMALL_PLAYERS, HANGGLIDER_SMALL_PLAYERS,
-            JETPACK_SMALL_PLAYERS,
+            WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
+            JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS,
             EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,

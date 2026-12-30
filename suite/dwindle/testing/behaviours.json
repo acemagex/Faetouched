@@ -149,6 +149,36 @@
       "name": "thrown-from-above-the-ground",
       "says": "what a tiny player throws or drops begins above the ground",
       "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Comforts.java"
+    },
+    {
+      "name": "flies-on-wings",
+      "says": "a tiny player glides on wings at a gravity of its own, and no wall they fly into harms them",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Body.java"
+    },
+    {
+      "name": "grows-in-the-air",
+      "says": "who glides, or is held in the air for longer than two jumps, grows there; who falls grows where there was room",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/body/Sizes.java"
+    },
+    {
+      "name": "climbs-what-is-rough",
+      "says": "a tiny player climbs rough blocks that they press against and ladders and cloth that they touch, and falls no farther than from there",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Rough.java"
+    },
+    {
+      "name": "sounds-small",
+      "says": "the sounds of a small player are higher and softer, and nobody else's beside them",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Voice.java"
+    },
+    {
+      "name": "picks-up-what-is-near",
+      "says": "a tiny player picks up only what lies beside them",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Comforts.java"
+    },
+    {
+      "name": "pricked-by-twigs-alone",
+      "says": "a bush pricks a tiny player where its twigs are drawn, and not between them",
+      "file": "dwindle/src/main/java/dev/acemagex/dwindle/tiny/Crossed.java"
     }
   ]
 }

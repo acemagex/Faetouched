@@ -4,7 +4,7 @@ summary: "Always-loaded PowerShell 5.1, Git Bash/MSYS, mod-jar reading, and shar
 kind: reference
 status: active
 load: always
-updated: 2026-12-24
+updated: 2026-12-30
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/guides/git-and-prs.md
@@ -16,6 +16,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 
 ## Shells
 
+- **Copies, builds and test runs go into this checkout's own `local/temp`** (git-ignored), under short names; the app's scratchpad is for small things of the moment. Remove what is yours when done: nobody else empties it. Git finds our repository from in there, so `git init` a test repository first. Tools and tests use `tempDir` of `tools/temp.js`, never `os.tmpdir()`: `node tools/test-temp.js` refuses it. (the author's rule, 2026-12-29)
 - PowerShell: in double quotes write `$($nl)` before a letter, never `$nlThe` (read as one undefined variable, so the text is dropped). Names are case-insensitive (`$r` overwrites `$R`). In an array literal the comma binds tighter than `+`: `@(("a" + $x), ("b" + $y))`. (2026-10-20, 2026-11-18)
 - Windows PowerShell 5.1: a property that no object in a list has still counts as true (`if ($page.message)` on two or more objects gives a list of nulls; on one object it is false). A loop over GitHub pages took its first page for an error message and ended with 0 issues. Test one object: `$page[0].PSObject.Properties['message']`. (2026-12-24)
 - Windows PowerShell 5.1 mangles escaped double quotes passed to a native program: a B-099 reviewer's `git grep -E "\"(factors|terms)\""` ran `factors` as a command and git exited 128. Run such searches in Bash, or quote with single quotes and no inner double quotes. (2026-12-02)
@@ -54,7 +55,7 @@ Always loaded into every agent session. One line per lesson: rule, why, and date
 
 - `git add` on a file another session may edit (`log.md`, `now.md`, an index, a guide) also stages its uncommitted lines: prefer isolated task worktrees (`git-and-prs.md`), stage explicit paths, and inspect `git diff --cached` before committing ([Git, Branches & PRs](../guides/git-and-prs.md)). (2026-11-04, -20, -21, -28, 2026-12-12)
 - Give `git commit` a command of its own: one chained with `head -n 12` and `tail -n 4` on the same line was denied, most likely because the deny rule against skipping hooks (`git commit*-n *`) matches any ` -n ` after it. Alone, with the hooks on, the same commit went through. (2026-12-23)
-- A `git commit -F <file>` sent in the same message as the Write of that file commits with the file's old text when the Write is refused (the scratchpad file held an earlier message, and the push ran too). Write first, under a new name, and commit in the next message. The same with a script: the Write was refused, and an older script of that name ran in its place (it stopped at its first line, by luck). (2026-12-24, 2026-12-25)
+- A `git commit -F <file>` sent in the same message as the Write of that file commits with the file's old text when the Write is refused (the scratchpad file held an earlier message, and the push ran too). Write first, under a new name, and commit in the next message. The same with a script: the Write was refused, and an older script of that name ran in its place (it stopped at its first line, by luck). (2026-12-24, 2026-12-25, -30)
 - `git worktree add -b <branch> <folder>` that fails on the folder ("already exists") has already made the branch, so the same command then fails on the branch: check the folder first, and take the exit code from git itself, not from a pipe's `tail`. (2026-12-23)
 - Never chain a commit after `verify.js` with `;`: it commits what the check has just refused (a page 54 bytes over its cap). Read the exit code, then commit. (2026-12-25)
 - Send a `git push` alone, never chained with other commands: a plain push with `cut -d: -f1` after it was refused, probably because the rule against force pushes (`git push * -f*`) reads the whole line. The same push sent alone was then refused by auto mode's own check, so a careless first line can cost the whole push: ask the author. (2026-12-23)

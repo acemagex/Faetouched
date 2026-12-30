@@ -5,11 +5,11 @@
 const assert = require('node:assert/strict')
 const { spawn, spawnSync, execFileSync } = require('node:child_process')
 const fs = require('node:fs')
-const os = require('node:os')
+const { tempDir } = require('./temp.js')
 const path = require('node:path')
 const tool = require('./out-file.js')
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'out-file-'))
+const tmp = tempDir('out-file-')
 const script = path.join(__dirname, 'out-file.js')
 const run = (input, ...args) => spawnSync(process.execPath, [script, ...args], { input, encoding: 'utf8' })
 const read = (f) => fs.readFileSync(f, 'utf8')

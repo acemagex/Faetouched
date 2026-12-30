@@ -3,7 +3,7 @@ title: "Qualia Effects: Mob Effects, Particles & Reconciliation"
 summary: "Qualia-driven mob effects, server particles, entity reconciliation lifecycle, commands/scripts, and worked JSON examples."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - suite/qualia/schemas/effect.schema.json
   - suite/qualia/src/main/java/dev/acemagex/qualia/effect/**
@@ -18,7 +18,7 @@ depends_on:
 |---|---|
 | `effect` | A mob effect's ID (`minecraft:regeneration`, `minecraft:glowing`, any mod's) |
 | `amplifier` | Optional, default 0: a whole number, `{ "through": ... }` over the reading, or `{ "number": <quantity> }`; rounded down and held at 0 to 255 |
-| `when` | Optional, as above |
+| `when` | Optional, [the same test](effects-attributes.md#when-the-test) |
 | `particles`, `icon` | Optional, default `true`: the effect's own swirl, and its icon in a player's inventory |
 | `cures` | Optional, default none: which cures remove it, from NeoForge's `milk`, `honey` and `protected_by_totem` |
 
@@ -35,7 +35,7 @@ depends_on:
 | Key | Meaning |
 |---|---|
 | `particle` | A particle as the game writes one in data: an object with a `type` and the type's options (`{"type": "minecraft:dust", "color": [r, g, b], "scale": s}`), or a bare ID (`"minecraft:flame"`) for a particle type that takes no options |
-| `when` | Optional, as above |
+| `when` | Optional, [the same test](effects-attributes.md#when-the-test) |
 | `every` | Ticks between bursts while it applies, 1 or more (20 is once a second) |
 | `count` | Optional: particles per burst (1) |
 | `spread` | Optional: `[x, y, z]`, the box they scatter in around the mob's middle, as fractions of its width and height (`[0.3, 0.5, 0.3]`) |
@@ -52,7 +52,7 @@ Qualia **reconciles** a living entity (works out every modifier, effect and part
 |---|---|
 | A value on the entity is written | Every write: commands, scripts, rules, breeding and spawn rules, a conversion's copy, a respawn's kept values. The whole entity is reconciled when any of its files is driven by the quale that changed or has a `number` entry |
 | The entity joins a level | Spawned or loaded: the transient modifiers come back, then the kept health |
-| The rules reload | Every loaded living entity, once, after the reload (and every worn and held item, as above) |
+| The rules reload | Every loaded living entity, once, after the reload (and every worn and held [item](effects-attributes.md#attributes-on-an-item)) |
 | By hand | `Qualia.refreshEffects(entity)` in a script, `/qualia effects refresh <targets>`, `QualiaApi.refreshEffects(entity)` in Java |
 
 A conversion (a villager struck by lightning becoming a witch) needs nothing more: Qualia copies the values onto the new mob, and the copy is a write.
@@ -65,9 +65,9 @@ A conversion (a villager struck by lightning becoming a witch) needs nothing mor
 
 ## Worked examples
 
-**A zombie whose health and damage follow its toughness:** the file at the top of this page (without the glow and the particles), with a spawn rule that sets toughness ([breeding and spawning](spawning.md#spawn-files)). With toughness 100: maximum health 20 + 20 x 1.0 = 40, standing at 40 of 40; attack damage 3 + 4 = 7 (3 is the zombie's base, before the game's difficulty scaling). With toughness 50: 30 of 30 and 5. Hurt to 33 of 40 and unloaded with its chunk, it comes back at 33 of 40.
+**A zombie whose health and damage follow its toughness:** [the example effect file](effects-attributes.md#the-file) (without the glow and the particles), with a spawn rule that sets toughness ([breeding and spawning](spawning.md#spawn-files)). With toughness 100: maximum health 20 + 20 x 1.0 = 40, standing at 40 of 40; attack damage 3 + 4 = 7 (3 is the zombie's base, before the game's difficulty scaling). With toughness 50: 30 of 30 and 5. Hurt to 33 of 40 and unloaded with its chunk, it comes back at 33 of 40.
 
-**A blade whose damage follows its edge:** the item file above. A diamond sword with edge 100 shows "13 Attack Damage" in the main hand (7 + 6), held by a player or a zombie; with edge 0 it stores nothing and shows the plain 7. A carry rule puts the edge on the sword when it is made.
+**A blade whose damage follows its edge:** [the example item file](effects-attributes.md#attributes-on-an-item). A diamond sword with edge 100 shows "13 Attack Damage" in the main hand (7 + 6), held by a player or a zombie; with edge 0 it stores nothing and shows the plain 7. A carry rule puts the edge on the sword when it is made.
 
 **A strong cow:** regeneration that milk does not clear, a glow at the very top, and a shimmer.
 

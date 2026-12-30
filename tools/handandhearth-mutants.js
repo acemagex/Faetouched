@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Hand and Hearth's rule mutants: proves that the plain tests catch each rule of the core, the hands and the data readers
-// that could break silently. One copy of suite/ in the temporary folder takes each mutant in turn: one replacement, which
+// that could break silently. One copy of suite/ in local/temp takes each mutant in turn: one replacement, which
 // must occur exactly once, a run of the test class the mutant names, which must fail, and the file put back. The clean copy
 // runs first, with every test of the mod, and must pass.
 //
@@ -10,7 +10,7 @@
 // its build slot for a few minutes of them (headless-slots.js, KEEP_MS), then lets others have their turn.
 
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { findJdk } = require('./fixes.js');
@@ -383,7 +383,7 @@ function main() {
   const stale = MUTANTS.filter((m) => fs.readFileSync(path.join(ROOT, 'suite', m.file), 'utf8').split(m.from).length !== 2);
   if (stale.length) throw new Error(`handandhearth-mutants: the text to replace is not in its file exactly once:\n${stale.map((m) => `  ${m.name} (${m.file})`).join('\n')}`);
   const jdk = findJdk(opts.java);
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'handandhearth-mutants-'));
+  const base = tempDir('handandhearth-mutants-');
   const dir = path.join(base, 'suite');
   let missed = 0;
   try {
@@ -416,9 +416,12 @@ function main() {
   console.log(`handandhearth-mutants: OK, each of the ${chosen.length} mutant(s) failed its test`);
 }
 
-try {
-  main();
-} catch (e) {
-  console.error(e.message);
-  process.exit(e.exit || 2);
+module.exports = { planted: { in: 'suite', faults: MUTANTS } }; // for tools/check-faults.js
+if (require.main === module) {
+  try {
+    main();
+  } catch (e) {
+    console.error(e.message);
+    process.exit(e.exit || 2);
+  }
 }

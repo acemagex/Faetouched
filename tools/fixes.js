@@ -23,7 +23,7 @@
 // Exit 0: done. 1: a check failed. 2: could not run.
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const jar = require('./jar.js');
@@ -48,7 +48,7 @@ const rulesChanged = rulesWatch();
 // ---------- the source stamp ----------
 
 function sourceTree(root = ROOT) {
-  const index = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fixes-stamp-')), 'index');
+  const index = path.join(tempDir('fixes-stamp-'), 'index');
   const env = { ...process.env, GIT_INDEX_FILE: index };
   try {
     // Seeded from HEAD, so files already committed keep their recorded mode: with core.filemode=false

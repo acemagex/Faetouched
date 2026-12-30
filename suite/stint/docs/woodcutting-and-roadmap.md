@@ -1,9 +1,9 @@
 ---
 title: "Stint Woodcutting Design, Companion Systems & Open Items"
-summary: "Settled 4-way branch-break rule, Dynamic Trees compat/system mod split, companion system mods, 0.24.0 status, and open technical questions."
+summary: "Settled 4-way branch-break rule, Pollard as the one woodcutting mod, companion system mods, build status, and open technical questions."
 kind: spec
 status: active
-updated: 2026-12-22
+updated: 2026-12-30
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 depends_on:
@@ -44,17 +44,16 @@ One mod does it, [Pollard](../../pollard/docs/index.md), which requires Dynamic 
 | **Woodcutting** | [Pollard](../../pollard/docs/index.md), being built | Above |
 | **Future professions** (alchemy, textiles, blacksmithing) | Data-only unless custom Java simulation/mechanics are needed | Decided per system |
 
-## Current Build Status (`0.24.0`)
+## Current Build Status (`0.24.1`)
 
 - **Shipped & tested:** Core library, world record, multiplayer sync, world clock, sessions, zone watches, KubeJS plugin (`0.1.0`); vein mechanics `set_props`, `beat`, `drive`, `recall`, wireframe reveal outline, outer-shell sphere spikes, `stint:web`, `hammer`, `clock`, `ended_by`, `stint:chisel` with rock-darkening spread & grain, and block-by-block `finish` (`0.2.0`–`0.8.0`, `0.11.0`–`0.13.0`); `stint:carve`, `stint:trace`, `stint:workpiece` (1- and 2-block tall; placed from an item and taken back), `remains`, and `stint:pattern_editor` (`0.7.0`–`0.7.3`, `0.10.0`, `0.12.0`, `0.12.2`, `0.14.0`); a trace in one timed stroke, and an optional trace (`0.16.0`); crafts with several inputs and `results` (`0.14.0`); veins worked by ear, with `sounding` and wedges (`0.15.0`); full `stint:live_session` with party holders and world acts (`0.9.0`).
 - **Built, server rows run on GitHub:** `stint:sound` (`0.18.0`), the item a workpiece was placed from read by rules (`0.19.0`) and, internal, a carving's acts recorded and replayed, the [golem proofs](acts-and-replay.md) (`0.20.0`); how a stint begins (the held stack first, a refused first step, a target file for certain workpieces: `0.21.0`); what a failed step tells the player (`0.22.0`); a carving's tool asked for [at every chip](carving-and-tracing.md#the-tool-at-every-chip-0240) (`0.24.0`).
-- **Built, not seen in the game yet:** the [words beside the work](carving-and-tracing.md#words-beside-the-work-0220) (`0.22.0`).
+- **Built, not seen in the game yet:** the [words beside the work](words-beside-the-work.md) (`0.22.0`).
 - **Not yet built:** Entity-mounted carving (felled logs), dedicated tracing station block & `TraceView` zoomed camera/rotation layer, and woodcutting modules.
 
 ## Open Technical Questions
 
 - **Record file scaling:** `data/stint_records.dat` writes whole when dirty; if 5,000+ active/released records ever cause noticeable save latency, introduce a region-split storage format (format `2`).
-- **Carved workpiece shader & performance verification:** Workpiece meshing, `x-ray` inner guide, and `chip_outline` have been verified with shaders off; rendering under shader packs (Iris), in caves, underwater, and frame-rate profiling on heavily chipped meshes remain open client checks.
 - **Exact voxel collision benchmarking:** Measure collision-test cost for heavily fragmented 4,096-cell `VoxelShape` grids on placed workpieces in dense scenes.
 - **Woodcutting reads (Dynamic Trees `1.7.2`):** NeoForge `PartEntity` suitability for multi-block felled logs.
 - **Station hold & score aggregation:** Confirm station-hold contract details (for crafting stations) and whether future sequences need score combiners beyond weighted means.

@@ -8,6 +8,7 @@
 //   --scenes stint                               only the crossing beside a stint, with the fix on
 //   --scenes photon                              Photon's effects beside portals, with immersive_portals_photon on and off (check-photon.js)
 //   --work <folder>                              results and the small game folder (default ~/faetouched-portal-crossing)
+//   --visible                                    on the author's desktop. Without it nobody sees the clients (tools/hidden-desktop.js)
 //
 // The clients need a turn of the whole computer:
 //   node tools/line.js add --what "..." -- node tools/headless-test.js whole --minutes 20 -- node prototypes/portal-crossing/run.js
@@ -19,8 +20,10 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
+const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
+if (argv[0] !== 'build' && hidden.again(argv)) return;
 const option = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : path.resolve(argv[i + 1] || env.fail(`--${k} wants a value`)); };
 const work = option('work') || path.join(os.homedir(), 'faetouched-portal-crossing');
 if (path.resolve(work).startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');

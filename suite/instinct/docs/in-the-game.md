@@ -47,7 +47,7 @@ Read when a door asks, and at most every so many ticks; between readings the las
 
 ## Tasks and aspects
 
-- **`go_to` is another for a creature whose body file has a `way`:** [that page](way-finding-walk.md) says how it goes. For every other one, `go_to` goes in one straight line where the creature's whole body can: no step higher than it takes, no gap, no water, nothing its kind is harmed by. Else it uses the game's way-finding, which slows it at every corner. It looks again every 10 ticks, sooner where its straight way is about to end short of a goal that moves on, and every 20 where no way leads all the way. There it goes to the nearest place it can get to, and then says `no_way`. `going` is `arrived` within the distance asked and less than 2 blocks above or below, or at the nearest point below or above. Once there, it stays so until they are a block further off.
+- **`go_to` is another for a creature whose body file has a `way`:** [that page](way-finding-walk.md) says how it goes. For every other one, `go_to` goes in one straight line where the creature's whole body can: no step higher than it takes, no gap, no water, nothing its kind is harmed by. Else it uses the game's way-finding, which slows it at every corner, and looks at no more places than 16 times its follow range, so a wall of some 40 blocks stops it. It looks again every 10 ticks, sooner where its straight way is about to end short of a goal that moves on, and every 20 where no way leads all the way. There it goes to the nearest place it can get to, and then says `no_way`. `going` is `arrived` within the distance asked and less than 2 blocks above or below, or at the nearest point below or above. Once there, it stays so until they are a block further off.
 - `face` turns the whole body, slower the wider it is: 4 degrees a tick at two blocks wide. While it runs nothing else turns it.
 - `pace` is in blocks a tick over plain ground. Soul sand, potions and the like still slow or speed it; what quickens the game's children does not.
 - `play` tells everyone who sees the creature the clip's name and when it began (the synced attachment `instinct:look`); what draws the creature plays it. It moves nothing, unless its body file says how far it `carries`: then the creature goes that many blocks a tick straight ahead, the way it faced as the clip began. Before a wall, an edge or what harms it, it stands while the clip runs out. Its `call` is one of its group's calls, heard as the clip begins.
@@ -113,6 +113,7 @@ For operators (level 2):
 | `/instinct call <creature> [true\|false]` | whoever gives the command is its `caller`, or nobody is |
 | `/instinct groups <true\|false>` | whether creatures hunt together, until the server stops |
 | `/instinct rise <creature>` | it comes up out of the ground where it stands ([calling others in](groups.md#calling-others-in)) |
+| `/instinct guard …` | makes one a guardian, and frees its land ([the land of a guardian](guardians.md)) |
 | `/instinct cost` | what all minds took of the server's time in the last ten seconds, how many look for a way, and how much land is kept for it |
 
 ## Cost

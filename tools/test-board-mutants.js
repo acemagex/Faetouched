@@ -4,7 +4,7 @@
 //   node tools/test-board-mutants.js [<part of a label>]
 'use strict';
 const fs = require('fs');
-const os = require('os');
+const { tempDir } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -106,9 +106,13 @@ const mutants = [
   [C, "j.state === 'running' || j.state === 'stuck' || (j.state === 'closed' && lately(j))", 'false', 'a folder moved under a chat'],
 ];
 
+module.exports = { planted: { in: 'tools', faults: mutants.map(([file, from, , name]) => ({ file, from, name })) } }; // for tools/check-faults.js
+if (require.main !== module) return;
 const only = process.argv[2];
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'board-mutants-'));
-const files = [L, C, P, 'test-board.js', 'task.js'];
+const base = tempDir('board-mutants-');
+const work = path.join(base, 'tools'); // so the copied temp.js makes its folder in here too
+fs.mkdirSync(work);
+const files = [L, C, P, 'test-board.js', 'task.js', 'temp.js'];
 function copy() { for (const f of files) fs.copyFileSync(path.join(__dirname, f), path.join(work, f)); }
 const run = () => spawnSync(process.execPath, [path.join(work, 'test-board.js')], { encoding: 'utf8', timeout: 180000 });
 let code = 0;
@@ -129,5 +133,5 @@ try {
     console.log(survived ? `${survived} of ${n} mutants survived: the tests miss them` : `all ${n} mutants killed`);
     code = survived ? 1 : 0;
   }
-} finally { fs.rmSync(work, { recursive: true, force: true }); }
+} finally { fs.rmSync(base, { recursive: true, force: true }); }
 process.exit(code);

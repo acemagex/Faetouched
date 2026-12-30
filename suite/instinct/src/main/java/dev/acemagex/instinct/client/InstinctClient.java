@@ -2,6 +2,7 @@ package dev.acemagex.instinct.client;
 
 import dev.acemagex.instinct.Instinct;
 import dev.acemagex.instinct.way.View;
+import dev.acemagex.instinct.world.GuardNet;
 import dev.acemagex.instinct.world.Look;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -15,11 +16,12 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
-/** What a player's own game does while a creature holds them in its hand: it turns their look to it, and lets them strike it. */
+/** What a player's own game does while a creature holds them in its hand: it turns their look to it, and lets them strike it. It shows the {@link Edge} of guarded land too. */
 @Mod(value = Instinct.MOD_ID, dist = Dist.CLIENT)
 public final class InstinctClient {
     /** The share of a full swing below which a blow waits. */
@@ -36,8 +38,12 @@ public final class InstinctClient {
     private boolean held;
     /** Whether the button that struck the holder is still down. */
     private boolean strikes;
+    private final Edge edge = new Edge();
 
     public InstinctClient() {
+        GuardNet.client = edge;
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> edge.tick());
+        NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> e.getDispatcher().register(edge.command()));
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, this::onKey);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> strikeOn());
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, this::onFrame);

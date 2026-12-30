@@ -48,7 +48,7 @@ import org.slf4j.Logger;
 /**
  * Qualia on living things: breeding and spawn rules (run by NeoForge's events and by hand), the copy at a player's
  * respawn after death by each quale's {@code on_death} and its {@code then} outcomes, and the copy at a mob's
- * conversion followed by the spawn rules for {@code conversion} (suite/qualia/docs/breeding-spawning.md,
+ * conversion followed by the spawn rules for {@code conversion} (suite/qualia/docs/spawning.md,
  * suite/qualia/docs/entities.md).
  */
 public final class Life {

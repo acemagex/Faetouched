@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Development, Building & Testing"
 summary: "How to add, build, check, unit-test, headless-test, update, install, and release-stamp patches in fixes/."
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - fixes/build.gradle
   - fixes/gradle.properties
@@ -32,7 +32,7 @@ relates_to:
    - Prefix handler methods with `faetouched_fixes$`; keep lambdas out of mixin classes (delegate to static helpers in `fix/<target>/`).
    - For mixin-free Mixin extensions, pass `List.of()`, register in `Fixes.WITHOUT_MIXINS`, and install from `FixesMixinPlugin.onLoad`.
    - For exactness-critical speed fixes, add a verify mode (`FixSwitches.verify`, `VerifyCounter`, optional `*VerifyMixin` class) and bit-for-bit unit tests against a copy of the original logic.
-5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md), [immersive-portals.md](immersive-portals.md), [item-losses.md](item-losses.md), [small-players.md](small-players.md) or [flywheel-helpers.md](flywheel-helpers.md) and update the status matrix in [index.md](index.md).
+5. Document the fix in [runtime-and-ui.md](runtime-and-ui.md), [worldgen-and-c2me.md](worldgen-and-c2me.md), [immersive-portals.md](immersive-portals.md), [item-losses.md](item-losses.md), [small-players.md](small-players.md) or [flywheel-helpers.md](flywheel-helpers.md) and add its row to [status.md](status.md).
 6. Raise `mod_version` in `fixes/gradle.properties`, and with it the version and the counts of fixes in [index.md](index.md) (its summary too) and [the README](../README.md). Then run `node tools/gen-docs-index.js --write`, since `llms.txt` holds that summary.
 
 ## Building & Checking
@@ -51,6 +51,7 @@ node tools/test-fixes.js      # Unit tests for tools/fixes.js
 ## Testing Patterns
 
 - **Headless server:** Run from a worktree against the main mods folder with `--drop-mod faetouched_fixes --extra-mod fixes/build/libs/faetouched_fixes-<ver>.jar` and inspect `logs/latest.log` for `Fix <id> armed` and `Applied <mixin> to <class>`. Toggle A/B runs with `-Dfaetouched.fixes.<id>=false` or `-Dfaetouched.fixes.<id>.verify=true`.
+- **Every new mixin on a small server first:** `node tools/headless-test.js run --bare --extra-mod <jar>...` with Fixes, the target mods and what they need (`node prototypes/truly-tiny/needs.js <folder>` names what is missing). Mixins of both sides are applied there within a minute. No unit test and no `fixes.js check` sees one that finds nothing; a client does, after its wait for the whole computer.
 - **Mixin bytecode export:** Pass `--jvm-prop mixin.debug.export=true` to inspect Mixin's transformed classes in `.mixin.out/class/` with `javap`.
 - **Unit tests vs. Minecraft bootstrap:** Plain helpers using `WorldgenRandom`/`Mth` unit-test cleanly, while loading density functions or registry-backed classes crashes without FML bootstrap (`LoadingModList.get() == null`). Test against standalone copies or generic interfaces (`IdentityMemo<K>`, `CellularCellsTest`, `CellularOpenClTest`).
 - **Lost items:** the same mod shows mods deleting items with `-Dfaetouched.loss` ([item-losses.md](item-losses.md)).

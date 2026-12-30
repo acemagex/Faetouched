@@ -11,6 +11,7 @@
 // where a Gradle run for each took a quarter of an hour. Tests of the world layer (`world`, `wiring`) are Gradle's alone.
 
 const fs = require('fs');
+const { tempDir } = require('./temp.js');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -1060,7 +1061,7 @@ async function main() {
   const plain = (f) => /[\\/]instinct[\\/](core|tool|way)[\\/]/.test(f);
   const cp = (...p) => p.join(path.delimiter);
   const jars = junitJars();
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'instinct-mutants-'));
+  const base = tempDir('instinct-mutants-');
   const argFile = (name, list) => {
     const f = path.join(base, name);
     fs.writeFileSync(f, list.map((x) => `"${x.split(path.sep).join('/')}"`).join('\n'));
@@ -1134,7 +1135,10 @@ async function pool(list, n, job) {
   return out;
 }
 
-main().catch((e) => {
-  console.error(e.message);
-  process.exitCode = e.exit || 2;
-});
+module.exports = { planted: { in: 'suite/instinct/src/main/java', faults: MUTANTS } }; // for tools/check-faults.js
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e.message);
+    process.exitCode = e.exit || 2;
+  });
+}

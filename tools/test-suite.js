@@ -4,7 +4,7 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
+const { tempDir, tempRoot } = require('./temp.js');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const s = require('./suite.js');
@@ -420,7 +420,7 @@ test('the table (B-144): libraries only, Heddle always, none of its own, built i
 });
 
 test('the layout (B-144): folders, settings.gradle and the table agree; withRequirements follows requires', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-layout-'));
+  const root = tempDir('suite-layout-');
   try {
     const mods = [{ id: 'heddle', requires: [] }, { id: 'stint', requires: ['heddle'] }, { id: 'garden', requires: ['heddle', 'stint'] }];
     for (const id of ['heddle', 'stint', 'garden', 'spike']) {
@@ -516,7 +516,7 @@ test('notInstalled: install leaves the mod out, the table wants a reason, and a 
 // garden's agreed marks (pattern=swarm, pattern=flee, movement=burrowing, movement=flying, and speed as a bare field).
 const w = require('./suite-world.js');
 function worldFixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-test-'));
+  const root = tempDir('suite-world-test-');
   const suite = path.join(root, 'suite');
   const tests = path.join(root, 'tests');
   const put = (rel, text) => {
@@ -747,7 +747,7 @@ test('rule 8: world-faults runs every build in a copy and gives each fault its o
       ROOT: f.root,
       SUITE_MODS: [{ id: 'garden', requires: [] }, { id: 'plain', requires: [] }],
       copySuite: (src, dst) => {
-        if (path.resolve(dst, '..') === path.resolve(os.tmpdir())) wrong.push('a copy straight in the temp folder');
+        if (path.resolve(dst, '..') === path.resolve(tempRoot())) wrong.push('a copy straight in the temp folder');
         copies.push(dst);
         fs.cpSync(src, dst, { recursive: true });
       },
@@ -1168,7 +1168,7 @@ test('rule 8, B-179: oneOf and anyOf members count as branches (fail closed); ea
 });
 
 test('rule 8, B-179: a test\'s rows are its t.row calls and a row helper\'s check calls (Stint\'s e.check, others\' check(); reviews of a18cd938 and eb6f204e)', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-check-rows-'));
+  const dir = tempDir('suite-world-check-rows-');
   try {
     fs.writeFileSync(path.join(dir, 't3.js'), [
       "TEST_WORLD_TESTS['T3'] = {",
@@ -1319,7 +1319,7 @@ test('rule 8, B-179: a test-world fault bites only when its row fails and every 
   assert.strictEqual(w.testVerdict(rep('fail', [...caught, row('later', 'skipped')]), 'H99', 'collision').bites, true);
   for (const r of [rep('pass', ok), rep('skipped', []), null, { tests: [] }]) assert.strictEqual(w.testVerdict(r, 'H99', 'collision').bites, false);
   // the results file a --collect-dir run leaves: <dir>/test-world/<world>/latest.json
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-world-report-'));
+  const dir = tempDir('suite-world-report-');
   try {
     assert.strictEqual(w.readTestReport(dir), null);
     fs.mkdirSync(path.join(dir, 'test-world', 'world'), { recursive: true });
@@ -1384,7 +1384,7 @@ test('rule 8, B-179: tests sharing a file are read one by one (a review of 751f4
 });
 
 test('rule 8, B-179: serverArgs swaps each installed suite jar by its exact file name, in a test-world fault\'s run', () => {
-  const main = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-swap-test-'));
+  const main = tempDir('suite-swap-test-');
   try {
     const mods = path.join(main, 'minecraft', 'mods');
     fs.mkdirSync(mods, { recursive: true });
@@ -1499,7 +1499,7 @@ test('rule 8, B-179: world-faults runs a test-world fault on the pack\'s server,
 
 // B-161: each jar carries its mod's schemas and typings, byte for byte, under META-INF/<mod>/.
 test('shippedFiles lists the schemas (subfolders too) and the typings, not the tools\' own inputs', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-shipped-test-'));
+  const root = tempDir('suite-shipped-test-');
   try {
     const put = (rel, text) => {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -1584,7 +1584,7 @@ test('control: the check catches a fixed range the workspace has caught up with'
 });
 
 test('makeMutantCopy leaves the spike and build output out, and applies each breach', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-copy-test-'));
+  const root = tempDir('suite-copy-test-');
   try {
     const src = path.join(root, 'suite');
     fs.mkdirSync(src, { recursive: true });
@@ -1661,7 +1661,7 @@ test('copySuite brings along everything the build files read outside suite/', ()
   const files = [path.join(suite, 'build.gradle'), path.join(suite, 'settings.gradle'), ...s.SUITE_MODS.map((m) => path.join(suite, m.id, 'build.gradle'))];
   const outside = files.filter((f) => fs.existsSync(f)).flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/['"]\.\.\/([^'"]+)['"]/g)].map((m) => m[1]));
   assert.ok(outside.includes('prototypes/gases/traces/data'), 'the search finds the one path known to be there');
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-copy-test-'));
+  const base = tempDir('suite-copy-test-');
   try {
     s.copySuite(suite, path.join(base, 'suite'));
     for (const rel of outside) {
@@ -1674,12 +1674,12 @@ test('copySuite brings along everything the build files read outside suite/', ()
 });
 
 test('copySuite refuses a copy straight in the temp folder, and leaves a missing folder to the test that reads it', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-copy-test-'));
+  const root = tempDir('suite-copy-test-');
   try {
     const src = path.join(root, 'from', 'suite');
     fs.mkdirSync(src, { recursive: true });
     fs.writeFileSync(path.join(src, 'settings.gradle'), '');
-    const loose = path.join(os.tmpdir(), `${path.basename(root)}-loose`);
+    const loose = path.join(tempRoot(), `${path.basename(root)}-loose`);
     assert.throws(() => s.copySuite(src, loose), /folder of its own/);
     assert.ok(!fs.existsSync(loose), 'nothing is copied');
     s.copySuite(src, path.join(root, 'to', 'suite'));
@@ -1702,7 +1702,7 @@ test('parseArgs: the commands, --java, --bare only for server', () => {
 });
 
 test('sourceTree: suite/ without suite/spike/ and build output, equal once committed', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-stamp-test-'));
+  const root = tempDir('suite-stamp-test-');
   const g = (...args) => {
     const r = spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' });
     if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
@@ -1744,7 +1744,7 @@ test('check --no-build takes the jars as built, and refuses missing, stale and u
   assert.strictEqual(s.parseArgs(['check']).noBuild, undefined);
   assert.throws(() => s.parseArgs(['build', '--no-build']), /unknown option --no-build/);
   assert.throws(() => s.parseArgs(['check', '--no-build', '--java', 'x']), /--java/);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-built-'));
+  const dir = tempDir('suite-built-');
   try {
     fs.mkdirSync(path.join(dir, 'heddle', 'build', 'libs'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'heddle', 'gradle.properties'), 'mod_version=0.1.0\n');
@@ -1802,7 +1802,7 @@ test('the calls of a method are read from its code, past every kind of instructi
 
 test('the game jar for mixin targets: the merged one, else the one a CI build makes, never sources or resources', () => {
   const { findMergedJar } = require('./mixin-targets.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-merged-'));
+  const dir = tempDir('suite-merged-');
   try {
     assert.strictEqual(findMergedJar(dir), null);
     const at = path.join(dir, 'heddle', 'build', 'moddev', 'artifacts');
@@ -1819,7 +1819,7 @@ test('the game jar for mixin targets: the merged one, else the one a CI build ma
 });
 
 test('testpack suiteJarEntry refuses a missing jar, a ref without suite/ and a stale stamp', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'suite-pack-'));
+  const dir = tempDir('suite-pack-');
   try {
     assert.throws(() => suiteJarEntry('heddle-0.1.0.jar', 'HEAD', dir), /not in/);
     fs.writeFileSync(path.join(dir, 'heddle-0.1.0.jar'), modJar(HEDDLE, { stamp: 'abc' }));

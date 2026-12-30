@@ -28,7 +28,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Reads a look file (suite/qualia/docs/look.md). Twice: at a resource reload for its form alone ({@code bind} null:
+ * Reads a look file (suite/qualia/docs/look-tints.md). Twice: at a resource reload for its form alone ({@code bind} null:
  * keys, colours, render types, every number), and once the client's definitions are known, in full: the quale and each
  * {@code when} against its shape, the entity types against the registry, the particles with the connection's
  * registries. Needs no game. Internal.
@@ -97,7 +97,7 @@ public final class LookReader {
 
         // on: entities only
         final JsonElement onJson = json.get("on");
-        if (onJson == null || !onJson.isJsonObject()) return DataResult.error(() -> "\"on\" is {\"entities\": [...]} (an item's look is its model: suite/qualia/docs/look.md)");
+        if (onJson == null || !onJson.isJsonObject()) return DataResult.error(() -> "\"on\" is {\"entities\": [...]} (an item's look is its model: suite/qualia/docs/look-overlays-and-items.md)");
         final DataResult<Void> onKeys = keys(onJson.getAsJsonObject(), Set.of("entities"), "\"on\"");
         if (onKeys.error().isPresent()) return onKeys.map(v -> null);
         final Set<ResourceLocation> types = new LinkedHashSet<>();
