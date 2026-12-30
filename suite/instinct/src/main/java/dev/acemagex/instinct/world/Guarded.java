@@ -12,11 +12,13 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The land of one guardian, as {@link Guardians} keeps it. Its shape is asked here by the guardian itself, by the {@link Lock} on
+ * A guardian and its land, as {@link Guardians} keeps them: this is the truth, and the creature only stands for it ({@link Keeper}).
+ * The shape of its land is asked here by the guardian itself, by the {@link Lock} on
  * its blocks and by whoever tells a player where they are: so no two of them can disagree.
  */
 final class Guarded {
@@ -34,6 +36,21 @@ final class Guarded {
     private Area shape;
     private Area wide;
     private int unread = -1;
+
+    /** Where it last stood well, and what it was when it was last seen, as the game saves a creature: so it comes back. */
+    @Nullable Vec3 stood;
+    @Nullable CompoundTag body;
+    /** It can be nowhere in its land now. Until it can it is not there, and the land is open. */
+    boolean open;
+
+    // while the server runs
+    /** The creature, as long as it is in the world, out of sight too. */
+    @Nullable Mob mob;
+    /** A look for a place where it can stand that is not done yet, and the tick before which there is no other. */
+    @Nullable Stands seek;
+    int again;
+    /** Something in its land could not be looked at, and the log has it. */
+    boolean failed;
 
     Guarded(final UUID guardian, final ResourceLocation type, final Vec3 home, final double radius, final double under, final double free, final boolean roofed, final int @Nullable [] heights) {
         this.guardian = guardian;
@@ -96,6 +113,13 @@ final class Guarded {
         return "the land of " + type + " round " + BlockPos.containing(home).toShortString() + ", " + Math.round(whole.radius()) + " blocks to every side";
     }
 
+    /** Where it is, for a command. */
+    String is() {
+        if (open) return "it can stand nowhere now, so its land is open";
+        if (mob != null && !mob.isRemoved()) return "it is at " + mob.blockPosition().toShortString();
+        return stood == null ? "it is away with its land" : "it is away with its land, and last stood at " + BlockPos.containing(stood).toShortString();
+    }
+
     Component name() {
         return BuiltInRegistries.ENTITY_TYPE.getOptional(type).map(t -> t.getDescription().copy()).orElseGet(() -> Component.literal(type.toString()));
     }
@@ -104,24 +128,40 @@ final class Guarded {
         final CompoundTag out = new CompoundTag();
         out.putUUID("guardian", guardian);
         out.putString("type", type.toString());
-        final ListTag at = new ListTag();
-        for (final double d : new double[] {home.x, home.y, home.z}) at.add(DoubleTag.valueOf(d));
-        out.put("home", at);
+        out.put("home", place(home));
         out.putDouble("radius", whole.radius());
         if (!Double.isNaN(whole.under())) out.putDouble("under", whole.under());
         if (!Double.isNaN(whole.free())) out.putDouble("free", whole.free());
         if (land != null) out.putIntArray("land", land.heights().clone());
+        if (stood != null) out.put("stood", place(stood));
+        if (body != null) out.put("body", body.copy());
+        if (open) out.putBoolean("open", true);
         return out;
+    }
+
+    private static ListTag place(final Vec3 at) {
+        final ListTag out = new ListTag();
+        for (final double d : new double[] {at.x, at.y, at.z}) out.add(DoubleTag.valueOf(d));
+        return out;
+    }
+
+    @Nullable
+    private static Vec3 place(final ListTag at) {
+        return at.size() == 3 ? new Vec3(at.getDouble(0), at.getDouble(1), at.getDouble(2)) : null;
     }
 
     /** Null for one that nothing can be made of. */
     @Nullable
     static Guarded read(final CompoundTag tag) {
-        final ListTag at = tag.getList("home", Tag.TAG_DOUBLE);
+        final Vec3 home = place(tag.getList("home", Tag.TAG_DOUBLE));
         final ResourceLocation type = ResourceLocation.tryParse(tag.getString("type"));
-        if (!tag.hasUUID("guardian") || type == null || at.size() != 3 || !(tag.getDouble("radius") > 0)) return null;
-        final boolean open = tag.contains("land", Tag.TAG_INT_ARRAY);
-        return new Guarded(tag.getUUID("guardian"), type, new Vec3(at.getDouble(0), at.getDouble(1), at.getDouble(2)), tag.getDouble("radius"),
-                tag.contains("under") ? tag.getDouble("under") : Double.NaN, tag.contains("free") ? tag.getDouble("free") : Double.NaN, !open, open ? tag.getIntArray("land").clone() : null);
+        if (!tag.hasUUID("guardian") || type == null || home == null || !(tag.getDouble("radius") > 0)) return null;
+        final boolean sky = tag.contains("land", Tag.TAG_INT_ARRAY);
+        final Guarded out = new Guarded(tag.getUUID("guardian"), type, home, tag.getDouble("radius"),
+                tag.contains("under") ? tag.getDouble("under") : Double.NaN, tag.contains("free") ? tag.getDouble("free") : Double.NaN, !sky, sky ? tag.getIntArray("land").clone() : null);
+        out.stood = place(tag.getList("stood", Tag.TAG_DOUBLE));
+        if (tag.contains("body", Tag.TAG_COMPOUND)) out.body = tag.getCompound("body").copy();
+        out.open = tag.getBoolean("open");
+        return out;
     }
 }
