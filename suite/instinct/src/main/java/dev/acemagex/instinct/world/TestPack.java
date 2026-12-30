@@ -34,5 +34,6 @@ public final class TestPack {
         WayRows.register(game);
         new LandRows().register(game);
         new WayCost().register(game);
+        new PlaceTrial(minds).register(game);
     }
 }
