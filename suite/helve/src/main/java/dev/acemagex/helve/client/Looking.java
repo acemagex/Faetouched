@@ -18,7 +18,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What the player looks at, what they were told of it, and the press they hold. */
@@ -52,8 +51,12 @@ final class Looking {
     private int waiting;                      // ticks to wait for the answer to a click before asking again
 
     private boolean closer;
-    private boolean pageAsked;                // for the part that is looked at now
+    private SurfaceId pageOf;                 // the part a page is asked for: the last one looked at that is no arrow
+    private String pagePart = "";
+    private boolean pageAsked;                // for that part
+    private int pageTicks;
     private Optional<SurfaceMessages.Pages> page = Optional.empty();   // stays while the player goes from one part to the next, until that one's comes
+    private boolean again;                    // something was clicked, so all that was told may be out of date
 
     /** @param elsewhere whether the player is busy with something that hangs before all surfaces */
     Looking(final ClientSurfaces surfaces, final BooleanSupplier elsewhere) {
@@ -71,11 +74,6 @@ final class Looking {
 
     String part() {
         return part;
-    }
-
-    /** Where the part under the crosshair is, in the world. */
-    Optional<AABB> box() {
-        return surface == null ? Optional.empty() : surfaces.box(surface, part);
     }
 
     /** Where the arrow under the crosshair points. */
@@ -146,7 +144,12 @@ final class Looking {
     void closer(final boolean on) {
         if (on == closer) return;
         closer = on;
-        pageAsked = false;
+        noPage();
+    }
+
+    private void noPage() {
+        pageOf = null;
+        pagePart = "";
         page = Optional.empty();
     }
 
@@ -156,7 +159,30 @@ final class Looking {
     }
 
     void paged(final SurfaceMessages.Pages m) {
-        if (closer && at(m.id(), m.part())) page = Optional.of(m);
+        if (closer && m.id().equals(pageOf) && m.part().equals(pagePart)) page = Optional.of(m);
+    }
+
+    /**
+     * Asks for the page of the part that is looked at, or of the last one while the player reads on beside it. It ends with its part, and
+     * where the server would answer no more.
+     */
+    private void askPage(final LocalPlayer p, final boolean now) {
+        if (!closer) return;
+        if (surface != null && !onArrow() && !(surface.equals(pageOf) && part.equals(pagePart))) {
+            pageOf = surface;
+            pagePart = part;
+            pageAsked = false;
+        }
+        if (pageOf == null) return;
+        final double far = p.blockInteractionRange() + 1;
+        if (surfaces.box(pageOf, pagePart).filter(b -> b.distanceToSqr(p.getEyePosition()) <= far * far).isEmpty()) {
+            noPage();
+            return;
+        }
+        if (pageAsked && !now && ++pageTicks < ASK_EVERY) return;
+        pageAsked = true;
+        pageTicks = 0;
+        PacketDistributor.sendToServer(new SurfaceMessages.AskPage(pageOf, pagePart));
     }
 
     List<Component> words() {
@@ -184,6 +210,8 @@ final class Looking {
             forgetStep();
             pressing = false;
             holdTicks = 0;
+            again = false;
+            noPage();
             return;
         }
         final var hover = HeddleClientApi.picks().hovered().filter(h -> h.scene().equals(Helve.SCENE) && !elsewhere.getAsBoolean());
@@ -192,19 +220,17 @@ final class Looking {
         if (pressing && (!mc.options.keyUse.isDown() || mc.screen != null)) letGo();
         if (holdTicks > 0 && held < holdTicks) held++;
         keepStep();
-        if (surface == null) return;
-        ticks++;
-        final boolean hands = !ItemStack.matches(main, p.getMainHandItem()) || !ItemStack.matches(off, p.getOffhandItem());
-        if (hands) {
+        final boolean now = again || !ItemStack.matches(main, p.getMainHandItem()) || !ItemStack.matches(off, p.getOffhandItem());
+        if (now) {
             main = p.getMainHandItem().copy();
             off = p.getOffhandItem().copy();
         }
+        again = false;
+        askPage(p, now);
+        if (surface == null) return;
+        ticks++;
         if (waiting > 0 && --waiting > 0) return;
-        if (closer && !onArrow() && (!pageAsked || hands || ticks % ASK_EVERY == 0)) {
-            pageAsked = true;
-            PacketDistributor.sendToServer(new SurfaceMessages.AskPage(surface, part));
-        }
-        if (ticks >= PAUSE && (hands || (ticks - PAUSE) % ASK_EVERY == 0)) {
+        if (ticks >= PAUSE && (now || (ticks - PAUSE) % ASK_EVERY == 0)) {
             if (onArrow()) askSend(false);
             else PacketDistributor.sendToServer(new SurfaceMessages.AskLook(surface, part));
         }
@@ -221,7 +247,6 @@ final class Looking {
         surface = id;
         part = id == null ? "" : key;
         ticks = 0;
-        pageAsked = false;
         look = Look.NOTHING;
         aim = Optional.empty();
         aimed = false;
@@ -260,5 +285,6 @@ final class Looking {
         pressing = true;
         p.swing(InteractionHand.MAIN_HAND);
         PacketDistributor.sendToServer(new SurfaceMessages.PressPart(id, pick.volume(), seen.getAsInt()));
+        again = true;   // the server does the click before it hears the next question
     }
 }
