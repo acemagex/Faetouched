@@ -3,7 +3,7 @@ title: "Cantrip Test Slice, Stint Handoffs & Roadmap"
 summary: "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7."
 kind: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 covers:
   - suite/cantrip/src/main/resources/cantrip_slice/**
   - suite/cantrip/src/main/resources/cantrip_rows/**
@@ -66,6 +66,7 @@ Cantrip never depends on Stint in Java. Stint supplies general `stint:carve` and
 - `0.16.0`: A [pool](playable-core.md#zones-and-pools) reaches those on the ground and up to a jump above it, and nobody higher.
 - `0.17.0`: Photon is required, on servers too, and Heddle `0.28`: a spell's effects can be [made in Photon](looks-and-sounds.md#one-effect-for-the-whole-spell).
 - `0.18.0`: [Cast while tiny](playable-core.md#cast-while-tiny), a spell does nothing to who is larger, no summon comes, and those there leave; Heddle `0.31`.
+- `0.19.0` to `0.24.0`: The [staff workshop](workshop.md), worked by hand through Helve: the staff stand (`0.19.0`), the cutting block (`0.20.0`), the attuning stone (`0.21.0`), sending a cut gem to a stand (`0.22.0`), the stand's page (`0.23.0`, Helve `0.7`) and the reading stand (`0.24.0`).
 
 **Remaining segments:**
 - **Segment 5 (Real Enemies & Polish):** Real pack Kinds/Types/Species balanced against full staves.

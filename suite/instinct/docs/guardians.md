@@ -22,7 +22,7 @@ relates_to:
 
 # The Land of a Guardian
 
-While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and what the author decided about it, is on [the guardians' page](../../../knowledge/world/creatures/guardians.md). **A creature becomes a guardian by command,** or by itself as new land is made, where [a file switches that on](places.md).
+While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and what the author decided about it, is on [the guardians' page](../../../knowledge/world/creatures/guardians.md). **A creature becomes a guardian by command,** or by itself as new land is made, where [a file switches that on](places.md). The lock came with Instinct 0.29.0, the motes on the edge with 0.30.0, the record and the coming back with 0.31.0, and places and their files with 0.32.0.
 
 | Command, for operators | |
 |---|---|
@@ -31,6 +31,76 @@ While a guardian lives, nobody changes [the area it keeps to](area.md). Why, and
 | `/instinct guard free all` | the same for all of this world. One whose land is not loaded just then is there as that loads. Only one that could stand nowhere is gone, and the answer says so |
 | `/instinct guard list` | every guardian of this world, its land, and where it is or last stood |
 | `/instinct guard edge`, for everybody | what your own game knows of guarded land near you, how far its edge is, and how many motes it showed in the last five seconds |
+
+## A creature that can be one
+
+It needs a tree with an `area`, and a body file. This one walks about its land, strikes whoever comes near, and heals while nobody is there. `node tools/instinct.js check` accepts it. How a tree is written is in [the guide](writing-a-creature.md); [its guardian file](data-formats.md#a-guardian) is needed only for the commands `judge` and `place`, and for appearing by itself.
+
+<!-- schema: instinct_body -->
+```json
+{ "paces": { "still": 0, "walk": 0.08, "run": 0.25 }, "boxes": { "standing": [1.4, 2.9] }, "clips": { "slam": { "ticks": 24, "marks": { "hit": 12, "hit_end": 15 } } }, "way": {} }
+```
+
+<!-- schema: instinct_tree -->
+```json
+{
+  "format": 1,
+  "creature": "examplemod:warden",
+  "says": "Guards its land, strikes whoever comes near, and heals while nobody is in it.",
+  "body": "warden.body.json",
+  "area": { "radius": 48, "under": 15 },
+  "comes_back": "fresh",
+  "start": "rest",
+  "facts": {
+    "player": { "type": "player_near", "stands": 30, "crouches": 10 },
+    "gap": { "type": "distance", "to": "player" },
+    "home": { "type": "home" },
+    "going": { "type": "going" },
+    "health": { "type": "health_share" },
+    "empty_for": { "type": "area_empty" }
+  },
+  "states": {
+    "rest": {
+      "says": "Walks about its land.",
+      "while": { "pace": "walk", "box": "standing" },
+      "do": [{ "type": "wander", "within": 16, "round": "home" }],
+      "stays": true,
+      "go": [
+        { "to": "hunt", "when": "has(player) and time_here >= 20" },
+        { "to": "mend", "when": "empty_for >= 100 and health < 1" }
+      ]
+    },
+    "mend": {
+      "says": "Nobody is in its land: stands still and is whole in ten seconds.",
+      "while": { "pace": "still", "box": "standing", "heals": 0.005 },
+      "stays": true,
+      "go": [{ "to": "rest", "when": "empty_for < 100 or health >= 1" }]
+    },
+    "hunt": {
+      "says": "Goes for them.",
+      "while": { "pace": "run", "box": "standing", "ways": ["walk"] },
+      "do": [{ "type": "go_to", "to": "player", "within": 2 }],
+      "stays": true,
+      "otherwise": "rest",
+      "go": [
+        { "to": "slam", "when": "gap < 3 or going == 'arrived'" },
+        { "to": "rest", "when": "not has(player) or going == 'no_way'" }
+      ]
+    },
+    "slam": {
+      "says": "One blow with both arms.",
+      "commits": true,
+      "while": { "pace": "still", "box": "standing" },
+      "do": [
+        { "type": "play", "clip": "slam" },
+        { "type": "hit", "who": "player", "at": "hit", "until": "hit_end", "within": 3.5, "wide": 1.5, "damage": 8 }
+      ],
+      "then": "rest",
+      "otherwise": "rest"
+    }
+  }
+}
+```
 
 ## What is refused
 
@@ -89,7 +159,7 @@ A sparse field of motes that come and go on the sphere, in the part of it within
 
 - **As the land where it last stood loads,** it is made anew from the record and put there: whole, free of every effect, calm. If that place is blocked now it comes at home, else at the nearest place within 8 blocks of home.
 - **Any other copy of it is thrown away as it joins the world:** the one that was saved with the land, one out of a jar that carried it off, one that was sent elsewhere. So however a crash leaves the two files, there is one of it, never two or none. If it was beaten, no copy comes back: the file keeps the names of those.
-- **Healing while nobody is in its area** is for its own file to say, by [`area_empty` and `heals`](writing-a-creature.md).
+- **Healing while nobody is in its area** is for its own file to say, by the fact `area_empty` and the aspect `heals` ([an example](#a-creature-that-can-be-one)).
 
 ### When its land is spoiled
 
