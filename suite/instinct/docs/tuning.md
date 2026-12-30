@@ -41,14 +41,14 @@ They are sorted by what they do: a number of the tree by the state whose doors a
 
 ## What holds when
 
-- **From the next tick on, for every living creature of the kind.** Its mind goes on: state, memory and clocks stay. A task that runs already keeps the bare numbers it began with until its state begins again; named numbers hold at once. One on its way walks on by the new body.
-- **The checker judges first** (`Trees.tune`): all files that the number touches are checked as if they were loaded. If anything is wrong, nothing is changed, and the panel says what in the checker's own words. Nothing goes below 0 that is not below 0 in its file.
-- **Nothing is kept until it is saved.** What is turned is gone when the world is left. `/reload` keeps it, on top of the files as they are then; if it no longer fits them, it is dropped, and the game's log says so.
+- **From the next tick on, for every living creature of the kind.** Its mind goes on: state, memory and clocks stay. A task that runs already keeps the bare numbers it began with until its state begins again; named numbers hold at once. One on its way walks on by the new body. The edge of a guardian that is there already stays where it was settled, though the tree's doors and the ring go by a new radius at once: call it anew to see the whole of it.
+- **The checker judges first** (`Trees.tune`): all files that the number touches are checked again. If anything is wrong, nothing is changed, and the panel says what in the checker's own words. Nothing goes below 0 that is not below 0 in its file. While a file is refused by `/reload`, its creatures go on by what it said before, and none of its numbers can be turned until it is mended.
+- **Nothing is kept until it is saved.** What is turned is gone when the world is left. `/reload` keeps it, on top of the files as they are then; what no longer fits them is dropped, and the game's log says so.
 - **The game's log says who turned what,** once a number has rested for a second. A creature's own log holds a line for each value ([the log](data-formats.md#the-log)), so it plays again to the same end.
 
 ## Saving
 
-Save writes each number into the file it came from: the letters of the number, and no others. A file is looked for in `kubejs/data`, in the world's `datapacks` and in the game's, as a folder; one in a jar or a zip cannot be written. If the file on the disk is another than the one the game read, it is left alone and the panel says so: `/reload` first.
+Save writes each number into the file it came from: the letters of the number, and no others. A file is looked for where the game read it: in `kubejs/data`, or as a folder in the world's `datapacks` or in the game's; one in a jar or a zip cannot be written. If the file on the disk is another than the one the game read, it is left alone and the panel says so: `/reload` first.
 
 ## Cost
 
@@ -58,4 +58,4 @@ On the screen, in one run in the pack (1920 by 1080, shaders on): the panel took
 
 ## How it is held
 
-`TuneTest`: only the number changes in the text, a mind goes on, a log plays again and doesn't without its line, and every number of the pack's creatures can be turned. The rows `tune` and `tune-save` do it on a server, refused values and one who may not included.
+`TuneTest`: only the number changes in the text, a mind goes on, a log plays again and doesn't without its line, and every number of the pack's creatures can be turned. The rows `tune` and `tune-save` do it on a server, refused values and one who may not included; `tune-load` loads other files under it, some that can't be read.

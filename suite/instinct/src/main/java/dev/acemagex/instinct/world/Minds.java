@@ -392,6 +392,11 @@ public final class Minds {
         again |= on;
     }
 
+    /** Whether files were loaded that no creature goes by yet: each does from the next tick on. */
+    boolean loading() {
+        return again;
+    }
+
     private void loaded() {
         again = ServerLifecycleHooks.getCurrentServer() != null;
         tuner.loaded();

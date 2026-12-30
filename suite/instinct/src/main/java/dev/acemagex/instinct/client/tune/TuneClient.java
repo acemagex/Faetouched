@@ -56,8 +56,8 @@ public final class TuneClient implements TuneNet.Client {
     @Nullable private static TuneClient only;
 
     Mode mode = Mode.OFF;
-    private boolean shown;
-    private boolean moused;
+    /** One of its two keys is down since it last did something. */
+    private boolean held;
     List<String> creatures = List.of();
     Desk desk = new Desk("", List.of(), List.of());
     Map<Dial.Key, Changes.Change> changes = Map.of();
@@ -123,13 +123,28 @@ public final class TuneClient implements TuneNet.Client {
         boolean mouse = false;
         while (SHOW.consumeClick()) show = true; // a key held down clicks on and on
         while (MOUSE.consumeClick()) mouse = true;
-        if (show && !shown) next();
-        if (mouse && !moused && mode == Mode.PANEL && !InputConstants.isKeyDown(mc.getWindow().getWindow(), InputConstants.KEY_F3)) mc.setScreen(new TuneScreen(this));
-        shown = SHOW.isDown();
-        moused = MOUSE.isDown();
+        if (show && pressed()) next();
+        else if (mouse && mode == Mode.PANEL && !InputConstants.isKeyDown(mc.getWindow().getWindow(), InputConstants.KEY_F3) && pressed()) mc.setScreen(new TuneScreen(this));
+        if (held && !down(mc, SHOW) && !down(mc, MOUSE)) held = false;
         if (mode == Mode.OFF) return;
         if (unsent && ticks - sentAt >= EVERY) send();
         if (!says.isEmpty() && good && ticks - saidAt > SAID) says = "";
+    }
+
+    /** Whether one of the two keys was pressed anew. One that is held down goes on telling so, to the game and to the screen it opened. */
+    boolean pressed() {
+        if (held) return false;
+        held = true;
+        return true;
+    }
+
+    void released() {
+        held = false;
+    }
+
+    /** The game forgets a key that is down as a screen opens, so the keyboard itself is asked. */
+    private static boolean down(final Minecraft mc, final KeyMapping key) {
+        return key.getKey().getType() == InputConstants.Type.KEYSYM && key.getKey() != InputConstants.UNKNOWN ? InputConstants.isKeyDown(mc.getWindow().getWindow(), key.getKey().getValue()) : key.isDown();
     }
 
     /** Off, at the side, over all, and off again. */
@@ -152,12 +167,16 @@ public final class TuneClient implements TuneNet.Client {
         final boolean mouse = mc.screen instanceof TuneScreen;
         mode = to;
         if (to != Mode.OFF && !asked) open(desk.creature().isEmpty() ? "?" : desk.creature());
-        if (to == Mode.OFF && asked) {
-            asked = false;
-            tell(new TuneNet.Open(""));
-        }
+        if (to == Mode.OFF) off();
         if (to == Mode.FULL && !mouse) mc.setScreen(new TuneScreen(this));
         else if (to == Mode.OFF && mouse) mc.setScreen(null);
+    }
+
+    /** Nothing is shown any more, and the server need not say what is turned. */
+    void off() {
+        mode = Mode.OFF;
+        if (asked) tell(new TuneNet.Open(""));
+        asked = false;
     }
 
     /** Asks for a creature's numbers; for "?" the server gives those of the nearest there is. */
