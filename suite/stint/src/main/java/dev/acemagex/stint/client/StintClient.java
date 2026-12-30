@@ -44,6 +44,7 @@ public final class StintClient {
 
     public StintClient(final IEventBus modBus, final ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, WordsConfig.SPEC);
+        dev.acemagex.stint.client.golem.GolemClient.register(modBus);
         final ClientMap map = new ClientMap(id -> Stint.registry().type(id), id -> Optional.ofNullable(CLIENTS.get(id)),
                 id -> Stint.registry().mechanic(id), id -> Optional.ofNullable(LIVES.get(id)));
         ClientSink.Holder.sink = map;
