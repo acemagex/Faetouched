@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.31.0, Dwindle 0.2.0, Qualia 0.11.2, Knack 0.4.4, Stint 0.24.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.28.0, Haft and Helm 0.5.0, Anneal 0.1.0, Cantrip 0.18.0, Helve 0.6.0, Hand and Hearth 0.7.1, Pollard 0.8.0, Nock 0.6.0, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.33.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.31.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.24.1, Lode 0.2.3, Trellis 0.6.0, Instinct 0.32.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.7.1, Pollard 0.8.0, Nock 0.6.0, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.1, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.36.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -187,6 +187,23 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 9. Listen to your steps, bites and splashes. `/dwindle try loud 0.6`, `pitch 1.3` and `tempo 1` change them.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
+
+### BBB. The staff workshop (Cantrip 0.25.0, Helve 0.7.0)
+
+Any world, open ground, your main hand empty. Run `/function faetouched:try/workshop`. Place the two staff stands with the cutting block between them, and the attuning stone and the reading stand beside them.
+
+1. **Staff stand.** Set one staff on each stand with a click; the one with the empty face is yours. Look at the shaft, the head, the grip and each face: the words stand beside the part. Click a gem with an empty hand to take it off and click again to set it. Click the ring at the foot: the staff turns.
+2. **Looking closer.** Look at a gem and press M: the view comes nearer, and a sheet stands left of the gem with everything the words leave out. Look at another face, then walk round: the sheet comes along. M again ends it.
+3. **Cutting block.** Lay the first kind of raw gem on it. Its cuts hang over it in an arc, with a last mark for those you haven't found. Hold the button on a cut until it is done.
+4. **Sending.** Look at the arrow beside the tray: it marks the empty face of your staff. Click it: the gem flies there. A left click points it at another place first.
+5. **Attuning stone.** Take the other staff to the stone and hold the button: it is yours now. Cast with it, and click the stone: it is full again.
+6. **Reading stand.** Look at the book and press M, click its halves to turn the page, and click a bookmark. Then put the curio on, use the spellbook from your bag and press "What you wear".
+
+**Choose:** where the sheet of 2 stands. In the world beside the part is the default for now. For the other way open Mods, Helve, Config, "Looking closer: where the page stands", and choose the screen. Which one do you want to keep?
+
+**Choose,** once you have worked with the workshop: may the old staff station and its screen go? Every old station then becomes a staff stand with its staff on it, and what else lay in it lies at its foot for you to take.
+
+Known: all shapes, sizes, sounds, texts and recipes are placeholders. The old station still works.
 
 ### CCC. Two sizes of tiny blocks (Dwindle 0.6.0)
 
