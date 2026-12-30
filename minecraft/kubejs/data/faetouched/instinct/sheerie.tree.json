@@ -59,14 +59,14 @@
       "go": [{ "to": "drift", "when": "light <= wakes_at" }]
     },
     "drift": {
-      "says": "Drifts over the bog and shines.",
+      "says": "Drifts over the bog and shines. One that takes notice tonight looks for its two places at once: a traveller would be gone before it had found them.",
       "while": { "pace": "float", "glow": 7 },
       "do": [{ "type": "wander", "within": 12 }],
       "stays": true,
       "go": [
         { "to": "asleep", "when": "light >= sleeps_at" },
         { "to": "wink", "when": "gap < too_near and time_here >= 20" },
-        { "to": "beckon", "when": "(curious or told_kind or told_sly) and has(traveller) and gap < see_range and time_here >= 40" }
+        { "to": "beckon", "when": "(curious or told_kind or told_sly) and has(treasure) and has(bog) and has(traveller) and gap < see_range and time_here >= 40" }
       ]
     },
     "beckon": {

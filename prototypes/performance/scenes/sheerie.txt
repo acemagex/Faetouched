@@ -15,9 +15,9 @@ cmd tp @s 0.5 -60 0.5 0 12
 shaders off
 settle 60
 sleep 5
-# deep mud at one side, a chest that nobody has opened at the other, both about 25 blocks from where it is put
-cmd fill 23 -62 6 27 -61 10 minecraft:mud
-cmd setblock -26 -60 8 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon"}
+# deep mud at one side, a chest that nobody has opened at the other, both about 30 blocks from where it is put
+cmd fill 28 -62 6 32 -61 10 minecraft:mud
+cmd setblock -30 -60 8 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon"}
 
 # --- the four colours
 cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~-3 ~ ~
@@ -50,17 +50,17 @@ client sheerie remove
 sleep 1
 
 # --- one lead, kindly, seen by a traveller who follows it westward to the chest, a block every quarter of a second
-cmd gamemode survival @s
+# in creative nobody is noticed: meanwhile it looks for its chest and its mud, which is slow in a game that has just started
 client sheerie spawn
 client sheerie kind
-sleep 5.5
+sleep 15
+cmd execute at @e[type=faetouched:sheerie,limit=1] run tp @p ~6 -60 ~ facing entity @e[type=faetouched:sheerie,limit=1]
+cmd gamemode survival @s
+sleep 2.6
 client sheerie info
 sleep 0.1
 shot 06-beckons
-sleep 2
-# four blocks behind it, looking to where it will go
-cmd execute at @e[type=faetouched:sheerie,limit=1] run tp @p ~4 -60 ~ 90 -2
-sleep 1.5
+sleep 2.5
 client sheerie info
 sleep 0.1
 shot 07-leads

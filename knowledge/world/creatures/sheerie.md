@@ -98,6 +98,7 @@ By a menu, on 2026-12-30:
 - **It would never wake under the open sky.** It waits for light below 4, and the darkest night there reads exactly 4. It wakes at 5 or less and goes at 8 or more, so a lamp-lit path keeps it away.
 - **It would hardly wait.** It stopped for one who is 12 blocks behind, and forgot them at 16. Once it leads, it keeps them to 32 blocks.
 - **It would wait for ever for one who stands still,** since it is never more than 6 blocks ahead of them. Now it also flickers once it has come to a stop, and gives up after 300 ticks.
+- **It would look for its places too late.** That takes 6 to 18 seconds on a server with the pack, and whoever walks past is gone by then. One that takes notice tonight now looks as soon as it is awake.
 - **It gives nothing.** Its good end is the place itself.
 - **It ignores being hit.** A blow makes it go out, and its kindness starts again from nothing.
 
@@ -145,8 +146,8 @@ One pull request each, and each useful alone.
 |---|---|---|---|
 | **1** | Instinct: flying | 14 unit tests on drawn land; server rows `way-flies` and `way-flies-area`; its time in a tick | done, 0.33.0 |
 | **2** | Instinct: `spot`, `find`, `float_ahead`, `glow` | server rows `spot`, `find` and `leads` | done, 0.34.0 |
-| **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | now |
-| **4** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | after 3 |
+| **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | done; needs Instinct 0.34.0 |
+| **4** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | next |
 
 At the end this page becomes a `spec`, and the author's test list gets one short pass (letters GGG).
 
