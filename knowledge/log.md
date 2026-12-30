@@ -9,6 +9,11 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 - **What the knowledge refactor lost comes back (the author's call):** what is still true is restored in the new short form, changed meanings are checked against the code and later decisions, and only real questions go to the author.
 - **Test clients run on a hidden desktop** ([how](guides/testing/hidden-clients.md)): the author's call, once a trial had shown no window and a free mouse, which it did.
 - **17 leftover test branches are deleted on GitHub** (the author's call): planted faults and trials that never were for `main`.
+- **What the refactor lost is back,** from all three comparisons (guides and notes on mods; world, gameplay and technical pages; the suite's pages). Six findings on Cantrip's pages wait for the staff workshop, and 42 questions for the author.
+- **Dwindle's step 3 is in `main`:** gliders and wings fly at a small player's pace, wall and double jumps, climbing on rough walls and cloth, small dust and steps, and what a tiny player meets first (Dwindle 0.5.0 with Faetouched Fixes 1.36.0, which belong together; [limits](../fixes/docs/small-players.md)).
+- **A guardian locks its land and shows its edge:** Instinct 0.30.0 refuses building, breaking and working there while it lives, and a sparse field of motes marks the edge from near by ([page](../suite/instinct/docs/guardians.md)). None appears by itself yet.
+- **Files of ours that name a tag load at every start:** Stint, Haft and Helm and Anneal refused them until `/reload`, on each start of a server. A misspelled tag now counts as an empty one, with a warning in the log.
+- **Each checkout has its own temp folder,** `local/temp` (the author's rule), and `verify.js` finds planted faults whose text is gone.
 
 ## 2026-12-29
 
