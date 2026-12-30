@@ -97,6 +97,7 @@ const mutants = [
   ['peek.js', '    if (e.isSymbolicLink() || hidden(abs)) continue;', '    if (e.isSymbolicLink()) continue;', 'peek.js walks into secrets files'],
   ['peek.js', "    .filter((e) => e.name !== '.git' && !hidden(path.join(dir, e.name)))", '', 'peek.js lists secrets files and .git'],
   ['peek.js', '    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(abs, each); }', '    if (e.isDirectory()) { walk(abs, each); }', 'peek.js walks .git and node_modules'],
+  ['peek.js', "    if (e.name === 'local' && fs.existsSync(path.join(dir, '.git'))) continue;", '', 'peek.js walks the temporary files of the tools'],
   ['peek.js', '  const alias = aliasProblem(target);\n  if (alias) throw new Error(', '  const alias = null;\n  if (alias) throw new Error(', 'peek.js takes aliased and .git paths'],
   ['agy-guard.js', "  if (bad) return `tools/jar.js", "  if (false) return `tools/jar.js", 'jar.js options allowed'],
   ['agy-guard.js', "  return unchanged('tools/jar.js') ? null", '  return null', 'changed jar.js runnable'],

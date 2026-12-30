@@ -289,6 +289,7 @@ test('peek.js looks only inside the main folder and never shows a secrets file, 
     put('.git/config', 'steam');
     put('node_modules/x/steam.js', 'steam');
     put('.env', 'steam=1');
+    put('local/temp/copy/steam.js', 'steam');
     put('big.bin', 'steam' + String.fromCharCode(0) + 'steam');
     const all = (r) => r.lines.join('\n');
     const listed = peek.list(base, 'minecraft/kubejs/config');
@@ -296,7 +297,7 @@ test('peek.js looks only inside the main folder and never shows a secrets file, 
     assert.match(all(listed), /1 entries in minecraft\/kubejs\/config/);
     assert.ok(!/\.git|\.env/.test(all(peek.list(base, '.'))), all(peek.list(base, '.')));
     const t = all(peek.tree(base, '.'));
-    assert.ok(/reference\/source\/mod\/A\.java/.test(t) && !/web_server|\.git|node_modules|\.env/.test(t), t);
+    assert.ok(/reference\/source\/mod\/A\.java/.test(t) && !/web_server|\.git|node_modules|\.env|steam\.js/.test(t), t);
     const g = peek.grep(base, '.', 'steam');
     assert.ok(g.found && /A\.java:2: int steam;/.test(all(g)) && /common\.json:1:/.test(all(g)), all(g));
     assert.ok(!/HIDDEN|web_server|node_modules|\.git|\.env|big\.bin/.test(all(g)), all(g));
@@ -312,6 +313,10 @@ test('peek.js looks only inside the main folder and never shows a secrets file, 
     assert.throws(() => peek.run(['grep', '.'], base), /usage/);
     assert.throws(() => peek.run(['list', '.', 'extra'], base), /usage/);
     assert.ok(peek.run(['tree', 'reference'], base).found);
+    // only the checkout's own local/ is passed over, and not when it is asked for
+    put('minecraft/local/note.txt', 'x');
+    assert.match(all(peek.tree(base, 'minecraft')), /minecraft\/local\/note\.txt/);
+    assert.match(all(peek.tree(base, 'local/temp')), /copy\/steam\.js/);
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

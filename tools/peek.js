@@ -89,7 +89,8 @@ function walk(dir, each) {
   for (const e of entries) {
     const abs = path.join(dir, e.name);
     if (e.isSymbolicLink() || hidden(abs)) continue;
-    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name) && !(e.name === 'local' && fs.existsSync(path.join(dir, '.git')))) walk(abs, each); } else if (e.isFile()) each(abs);
+    if (e.name === 'local' && fs.existsSync(path.join(dir, '.git'))) continue;
+    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(abs, each); } else if (e.isFile()) each(abs);
   }
 }
 
