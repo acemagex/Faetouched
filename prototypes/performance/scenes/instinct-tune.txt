@@ -99,4 +99,9 @@ sleep 1
 key 295
 sleep 2
 measure off2 15
+key 295
+sleep 1
+key 295
+sleep 2
+measure full 15
 quit
