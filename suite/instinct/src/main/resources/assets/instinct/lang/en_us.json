@@ -106,7 +106,7 @@
   "instinct.tune.none_near": "None of them is near",
   "instinct.tune.anytime": "At any time:",
   "instinct.tune.always": "Whenever it is asked.",
-  "instinct.tune.still": "Switched off, but %s has nowhere else to go.",
+  "instinct.tune.still": "Switched off, but still entered when %s has nowhere else to go.",
   "instinct.tune.off": "Switched off, and never saved:",
   "instinct.tune.full": "Full",
   "instinct.tune.panel": "To the side",

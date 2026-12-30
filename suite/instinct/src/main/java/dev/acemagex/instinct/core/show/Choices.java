@@ -127,7 +127,8 @@ public final class Choices {
             final boolean off = !on && sheet.off().contains(w.at());
             if (off) spans.addAll(off("instinct.show.door_off"));
             mine.add(new Line(1, null, w.at(), w.when() != null && !holds(w.when(), owner) ? Is.SHUT : off ? Is.BARRED : Is.OTHER, spans));
-            for (final Sheet.Choice c : w.of()) if (!deaf.contains(c.to())) mine.add(door(2, c.at(), c.to(), c.when(), owner, c.by(), true, false));
+            final boolean must = on && w.of().stream().noneMatch(c -> (c.when() == null || holds(c.when(), owner)) && !sheet.off().contains(c.at()) && bars(c.to(), false) == null); // as the mind has it: none is left, so the switches don't count
+            for (final Sheet.Choice c : w.of()) if (!deaf.contains(c.to())) mine.add(door(2, c.at(), c.to(), c.when(), owner, c.by(), true, must));
         }
         if (mine.isEmpty()) return;
         out.add(new Line(0, null, "", Is.OTHER, List.of(new Span(of == null ? words.say(head) : words.say(head, of), Tone.HEAD))));

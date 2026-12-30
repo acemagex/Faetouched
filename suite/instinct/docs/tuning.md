@@ -46,7 +46,7 @@ Pin a creature of the kind with F7, and the [debug view](debug-view.md) and the 
 
 "What it does" lists the creature's states, and a click on one unfolds its doors. A state's own topic has them over its numbers.
 
-- **The green box switches a state or a door off.** No creature of the kind enters it any more, by any door; one that is in it finishes it. In Choices such a door says that it is switched off. A state that ends must lead somewhere, so what alone it can lead to is entered all the same, and the words name such states.
+- **The green box switches a state or a door off.** No creature of the kind enters it any more, by any door; one that is in it finishes it. In Choices such a door says that it is switched off. A state that ends must lead somewhere, so what is switched off is entered all the same once nothing else is left for it (the others rest, or need what isn't there). The words name such states, and Choices shows it open then.
 - **"Now" has one creature do it:** the one that the debug view looks at, else the nearest. It leaves what it does at once and goes there, whatever its doors, rests and needs say. If the state asks for what isn't there, such as someone to hit, it ends as it always does then. Its doors decide from there on: to keep it out of the next state, switch that off.
 - **Neither is ever saved.** "All back" switches everything on again too. `/reload` keeps what is off, and leaving the world does not.
 

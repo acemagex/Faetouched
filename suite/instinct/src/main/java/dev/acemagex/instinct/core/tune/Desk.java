@@ -68,7 +68,7 @@ public record Desk(String creature, List<Topic> topics, List<Dial> dials, List<D
             final Tree.Door d = doors.get(i);
             final List<String> still = must && i == doors.size() - 1 ? List.of(of) : List.of();
             out.add(new Does(d.at, of, String.join(", ", d.targets()), d.when == null ? "" : Expr.show(d.when), still));
-            for (final Tree.Choice c : d.of) out.add(new Does(c.at, of, c.to, c.when == null ? "" : Expr.show(c.when), List.of()));
+            for (final Tree.Choice c : d.of) out.add(new Does(c.at, of, c.to, c.when == null ? "" : Expr.show(c.when), still));
         }
     }
 
@@ -76,9 +76,9 @@ public record Desk(String creature, List<Topic> topics, List<Dial> dials, List<D
         return Tree.line(state).contains(in);
     }
 
-    /** Whether the last door of a list, which always opens, leads into it and nowhere else. */
+    /** Whether the last door of a list, which always opens, may lead into it: among several, once the others rest or need something. */
     private static boolean leads(final List<Tree.Door> doors, final String into) {
-        return doors != null && !doors.isEmpty() && doors.get(doors.size() - 1).targets().stream().allMatch(t -> within(t, into));
+        return doors != null && !doors.isEmpty() && doors.get(doors.size() - 1).targets().stream().anyMatch(t -> within(t, into));
     }
 
     /** Its topics by their dials: the senses and the area, then its states as its file has them, then the others. */

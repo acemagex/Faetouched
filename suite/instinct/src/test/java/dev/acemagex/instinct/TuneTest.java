@@ -125,6 +125,21 @@ class TuneTest {
         assertEquals(desk, Desk.read(desk.write()));
     }
 
+    /** Of several that a state may end in, one that is switched off is entered once the other rests, and the desk says that it may be. */
+    @Test
+    void aStateThatEndsInOneOfSeveralNeverStandsStill() {
+        final String to = "{ \"says\": \"x\", \"stays\": true, REST \"go\": [ { \"to\": \"a\", \"when\": \"time_here >= 2\" } ] }";
+        final Tree tree = tree("{ \"format\": 1, \"start\": \"a\", \"numbers\": {}, \"facts\": {}, \"memory\": {}, \"states\": { \"a\": { \"says\": \"x\", \"start\": [ { \"pick\": \"best\", \"of\": [ { \"to\": \"a.b\", \"by\": 2 }, { \"to\": \"a.c\", \"by\": 1 } ] } ] }, \"a.b\": "
+                + to.replace("REST", "") + ", \"a.c\": " + to.replace("REST", "\"rest\": 1000,") + " } }");
+        final Desk desk = Desk.of("x", tree, List.of());
+        for (final String n : List.of("a.b", "a.c")) assertEquals(List.of("a"), desk.does().stream().filter(d -> d.id().equals(n)).findFirst().orElseThrow().still());
+        final Mind m = new Mind(tree.without(java.util.Set.of("a.b")), 1, null, null);
+        m.tick(Map.of(), MindTest.NONE);
+        assertEquals("a.c", m.at());
+        for (int t = 0; t < 8 && m.at().equals("a.c"); t++) m.tick(Map.of(), MindTest.NONE);
+        assertEquals("a.b", m.at(), "the other rests, and it must be somewhere");
+    }
+
     private static Tree tree(final String text) {
         return Creatures.check("x.tree.json", text).tree();
     }
