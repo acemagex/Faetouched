@@ -47,7 +47,7 @@ It holds one staff upright, for everybody to see, and keeps it over a save. Brok
 
 At most three lines beside the part, each state with a mark as well as a colour (`✔` works, `○` sleeps, `–` plain, `✖` refused, `!` reaches no face). `StandWords` writes them and works out nothing.
 
-- **Shaft:** the staff's name and whether it is yours; its wood and how many faces each of its bonuses reaches; what a click does. **Head:** the frame and its bonuses. **Grip:** the enchantment, what it does on a break and how often.
+- **Shaft:** the staff's name and whether it is yours; its wood, how many faces each of its bonuses reaches and what it has its bearer resist; what a click does. **Head:** the same of the frame. A bonus for one cut that the reader has not found doesn't name it. **Grip:** the enchantment, what it does on a break and how often.
 - **A face:** its gem and glyph, how they stand together, and up to four numbers. An empty face with a glyph says which gem types that works with.
 - **A cut gem in the hand** is tried on the face looked at: a ghost of it, what would stand there, and the numbers it would have, with the differences to now, or to the other staff that is read.
 

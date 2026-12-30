@@ -3,7 +3,7 @@ title: "0016 Structure Keep List"
 summary: Disable all pack structures except 40 kept landmarks, remove Strongholds and wild Waystones, and track lost structure-only mobs and items for replacement.
 kind: decision
 status: active
-updated: 2026-12-20
+updated: 2026-12-30
 covers:
   - minecraft/config/structurify.json
   - minecraft/config/betterend/structures_toggle.json
@@ -41,7 +41,7 @@ Disable every structure and structure-like ruin feature in the pack **except** t
 - **Only new chunks change**; End portal frames have no natural or crafted source (the dragon exit portal still returns players from the End).
 - **Structure-exclusive mobs & items lost (replacement routes tracked under B-078):**
   - *Mobs:* Blaze & wither skeleton (Nether fortress), guardian/elder guardian (monument), shulker (End city), evoker (mansion; still possible via player-built village raids), breeze (trial chambers), piglin brute (bastion), and Mowzie's four structure bosses.
-  - *Items:* Elytra, heart of the sea, netherite upgrade template, trial chamber keys/heavy core/discs, enchanted golden apples (except Twilight lich tower), all vanilla armour trims except `rib`, pottery sherds, music discs, Artifacts chest/campsite loot (mob-worn stays), Alex's Caves cave book/tablets/diving suit, BetterNether city & BetterEnd chest loot, and Eye Spy / The End? advancements.
+  - *Items:* Elytra, heart of the sea, netherite upgrade template, trial chamber keys/heavy core/discs, enchanted golden apples (except Twilight lich tower), all vanilla armour trims except `rib`, pottery sherds, music discs, Artifacts chest/campsite loot (mob-worn stays), Alex's Caves cave book/tablets/diving suit, BetterNether city loot, BetterEnd chest loot (unchecked: the kept ruins may still hold some of it), and Eye Spy / The End? advancements.
 - Candidate custom fae replacements live in [Custom Structure Candidates](../world/structures/candidates.md).
 
 ## Revisit If

@@ -1,10 +1,10 @@
 ---
 title: "0013 Factories Use Multiblocked2"
-summary: Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to planned Hand and Hearth.
+summary: Replace MMR with Multiblocked2 (with LDLib2 and Photon) for recipe-shaped factory frames; interactive/unloaded blocks belong to Hand and Hearth.
 kind: decision
 status: active
 supersedes: knowledge/archive/decisions/0003-factories-use-mmr.md
-updated: 2026-12-20
+updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/factories.md
   - knowledge/technical/mbd2/mbd2-machine-design.md
@@ -21,7 +21,7 @@ Factory machines need state-driven custom models and animations ([factories](../
 
 - **Adopt Multiblocked2 + LDLib2 + Photon** for recipe-shaped factory frames (superseding [ADR 0003](../archive/decisions/0003-factories-use-mmr.md); MMR and MMR Create disabled). MBD2 provides per-state block/GeckoLib animated renderers, repeatable multiblock layers, Create stress/RPM, KubeJS hooks, and EMI integration.
 - **Text-generated machine definitions (amended 2026-11-21):** Define machines as JSON specs in git compiled to MBD2's plain-NBT machine files via Node generator (never hand-edited in the in-game GUI), enabling Create kinetic machines that KubeJS startup scripts cannot register directly.
-- **Capability boundary (amended 2026-11-30; confirmed 2026-12-19):** Any machine that is recipe-shaped and only needs to run while loaded (including smaller machines like textile scutchers/hacklers) uses **Multiblocked2**. Any block needing multiple clickable parts, player-read physical states, or progression while unloaded goes to **`Hand and Hearth`** (a planned custom pack mod not yet built, alongside planned future mods **`Haft and Helm`** and **`Effluvia`**).
+- **Capability boundary (amended 2026-11-30; confirmed 2026-12-19):** Any machine that is recipe-shaped and only needs to run while loaded (including smaller machines like textile scutchers/hacklers) uses **Multiblocked2**. Any block needing multiple clickable parts, player-read physical states, or progression while unloaded goes to **`Hand and Hearth`** (a mod of our own, being built, as are **`Haft and Helm`** and **`Effluvia`**: [the suite](../../suite/README.md)).
 
 ## Consequences
 

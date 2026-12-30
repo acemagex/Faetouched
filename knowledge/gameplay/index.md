@@ -22,7 +22,7 @@ Canonical domain for how Faetouched plays — both live implemented mechanics (`
 | [Gases](gases/index.md) | router | active | Live dual-form KubeJS gas engine (17 gases, 40 reactions, vent/collector/fans/mask/lamp, Heddle bridge, test rig) |
 | [Textiles](textiles.md) | proposal | draft | Author textile craft design (6 fibre chains, Jacquard loom, grass bleaching, woad vat) reconciled with Systems Suite |
 | [Professions](professions/index.md) | router | draft | 10-profession incremental direction (+ Carpenter), reusable structural patterns, and pack craft designs (Smithing, Equipment, Carpentry, Alchemy) |
-| [Magic (Pack Design)](magic.md) | proposal | draft | Faetouched's 4 magic schools, Rift Wizard 3 clean-room policy, four-face staff alignment with Cantrip, dungeons, solo towers, and Segments 5–7 |
+| [Magic (Pack Design)](magic.md) | proposal | draft | Faetouched's 4 magic schools, what may be taken from Rift Wizard 3, four-face staff alignment with Cantrip, dungeons, solo towers, and Segments 5–7 |
 | [Enchanting & Mining](enchanting-and-mining.md) | proposal | draft | Vanilla enchanting removal & Enchantment Ledger, Knack mining abilities, Builder's Floor, and upcoming vein stints (`B-236`) |
 | [Diegetic UI](diegetic-ui/index.md) | router | draft | The author's rule for in-world interfaces in our own systems, the staff workshop worked by hand, and the shared library behind it |
 | [Enchantment Ledger](enchantment-ledger.md) | spec | active | All 112 enchantments, where each comes from, its fate, and what can't be replaced yet |

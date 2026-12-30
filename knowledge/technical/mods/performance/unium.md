@@ -28,7 +28,7 @@ One mod must own chunk scheduling when [C2ME](c2me.md) (`0.4.0-alpha.0.124+1.21.
   - `unium.climateMemo` is active in Faetouched (measured 2026-12-16: cut surface biome lookup from `48.0 µs` to `13.5–14.3 µs` and answered `1.72M` lookups from memory).
   - Previews beside C2ME run the heights-only tier (`SharpTerrain`); accurate `RawTerrain` (`exactPreviews`) runs only when Unium leads. Distant previews require Unium on the client too.
 - **Lead mode (dedicated server default — DO NOT USE):** Dedicated servers default to Unium's own `Unium-Worker` pool when matching C2ME `0.4.0-alpha.0.124+1.21.1`. On Faetouched, BetterX's `ChunkGenerator.wover_configuredWorldPreset` mutable state forces `FEATURES` back to serial, and B-109 benchmarks showed lead mode delivers **18–25 chunks/s** (with tick spikes up to `40 ms` and low CPU utilization) versus **~30–57 chunks/s** (`~1 ms` tick) without leading.
-  - **Mandatory dedicated server flag:** Pass **`-Dunium.leadOnServer=false`** so dedicated servers stay in companion mode. (2.0.1+ removed `-Dunium.leadInClient`; clients always run companion mode.)
+  - **Mandatory dedicated server flag:** Pass **`-Dunium.leadOnServer=false`** so dedicated servers stay in companion mode. (2.0.1+ removed `-Dunium.leadInClient`; clients always run companion mode.) Unium's public 1.20.1 source has the opposite default, so check a claim from it against the jar.
 
 ## Config & Integrations
 

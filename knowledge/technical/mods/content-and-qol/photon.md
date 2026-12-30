@@ -3,7 +3,7 @@ title: Photon
 summary: "LowDragMC's visual effects library and editor, which Multiblocked2 machines can use for particles and effects."
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-30
 covers:
   - minecraft/config/photon-client.toml
 ---
@@ -49,5 +49,5 @@ Beside [Immersive Portals](../performance/immersive_portals.md) none of its effe
 
 ## Sources
 
-- Installed jar `photon-neoforge-1.21.1-2.2.14-all.jar` (`reference/modlist.csv`, `reference/mod-meta.json`).
+- Read in `2.2.11.a` and `2.2.12` (2026-12-10); what is newer names its version in the text. Installed version: `reference/modlist.csv`.
 - Tracked pack files: `minecraft/config/photon-client.toml`.
