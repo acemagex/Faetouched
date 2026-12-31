@@ -22,6 +22,7 @@ const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
 const { listJavaProcesses } = require(path.join(env.repo, 'tools/headless-test.js'));
 const { withBuildSlot } = require(path.join(env.repo, 'tools/headless-slots.js'));
+const { watcher } = require('./author.js');
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
@@ -182,8 +183,7 @@ function lendServer(test, out, log) {
     { env: { ...process.env, WICKETLOOK_DIR: shared, _JAVA_OPTIONS: options }, stdio: ['ignore', log('castle.log'), log('castle-errors.log')] });
 }
 
-// Prism runs the author's game as javaw.exe; ours is java.exe
-const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq javaw.exe', '/NH'], { encoding: 'utf8' }).stdout || '').toLowerCase().includes('javaw.exe');
+const authorPlays = watcher(game);
 const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }; // 0 ends nothing, it only asks

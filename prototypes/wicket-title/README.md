@@ -5,6 +5,7 @@ Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client:
 | File | What it does |
 |---|---|
 | `mod/` | The test mod. `Scene` plays the trial and takes the pictures, `Lent` hands Wicket a server that is already allowed to run, `WicketLook` tells the runner about that server. |
+| `author.js` | Tells the author's game, which stops a run, from the castle: both are `javaw.exe`. `node author.js` tries it. |
 | `run.js` | Compiles the mod, starts the client and the server, measures their memory, judges. |
 
 ## Steps
