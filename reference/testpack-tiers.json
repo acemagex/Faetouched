@@ -1876,16 +1876,6 @@
       ],
       "reason": "`light`: required by [MultiBeds](/mods/multibeds.md), which is in the light pack."
     },
-    "smoothloadingscreen": {
-      "title": "Smooth Loading Screen",
-      "tier": "full",
-      "integrates": [
-        "fancymenu",
-        "iris",
-        "sodium"
-      ],
-      "reason": "`full`: adds no blocks, items, fluids, entities or worldgen (client-side look only)."
-    },
     "smoothswapping": {
       "title": "Smooth Swapping",
       "tier": "full",

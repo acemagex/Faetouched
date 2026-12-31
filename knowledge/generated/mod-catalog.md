@@ -10,7 +10,7 @@ updated: 2026-12-31
 
 # Mod Catalog
 
-Enabled mods: **287** | Disabled mods: **11** | Curated third-party notes: **51**
+Enabled mods: **286** | Disabled mods: **12** | Curated third-party notes: **51**
 
 Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to `fixes/docs/index.md`, and curated third-party mods link to `knowledge/technical/mods/`.
 
@@ -258,7 +258,6 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Searchables | `searchables` | 1.0.2 | modrinth |
 | ShetiPhianCore | `shetiphiancore` | 1.21.1-1.1 | modrinth |
 | Sinytra Connector |  |  | modrinth |
-| Smooth Loading Screen | `smoothloadingscreen` | 1.1.5+1.21.1 | modrinth |
 | Smooth Swapping | `smoothswapping` | 0.9.3.2 | modrinth |
 | [Snag](../../suite/snag/docs/index.md) | `snag` | 0.1.1 | manual |
 | [Sodium](../technical/mods/performance/sodium.md) | `sodium` | 0.8.15+mc1.21.1 | modrinth |
@@ -322,4 +321,5 @@ The reasons stand in `reference/mods-off.json`; `tools/check-mods.js` asks for o
 | Keeper Wisps | `keeper_wisps` | 1.0.4+1.21.1+neoforge | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
 | Longwings | `longwings` | 0.9.5 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |
 | Modest Magic | `modestmagic` | 1.4.2 | modrinth | Our own systems do it: magic comes from Cantrip (since 2026-12-17) |
+| Smooth Loading Screen | `smoothloadingscreen` | 1.1.5+1.21.1 | modrinth | Janky in feel, slow on leaving a world, and without use beside the castle (Wicket) (since 2026-12-31) |
 | Zombie Awareness | `zombieawareness` | 1.21.0-1.13.2 | modrinth | The pack makes its own creatures and their behaviour, pull request 480 (since 2026-12-29) |

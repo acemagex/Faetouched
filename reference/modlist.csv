@@ -249,7 +249,7 @@
 "Searchables","searchables","1.0.2","True","neoforge","client","modrinth","fuuu3xnx","Searchables-neoforge-1.21.1-1.0.2.jar"
 "ShetiPhianCore","shetiphiancore","1.21.1-1.1","True","neoforge","both","modrinth","oX7uP2kS","shetiphiancore-neoforge-1.21.1-1.1.jar"
 "Sinytra Connector","","","True","jarjar","","modrinth","u58R1TMW","connector-2.0.0-beta.17+1.21.1-full.jar"
-"Smooth Loading Screen","smoothloadingscreen","1.1.5+1.21.1","True","neoforge","","modrinth","LkxC6kKT","smoothloadingscreen-1.1.5+1.21.1-neoforge.jar"
+"Smooth Loading Screen","smoothloadingscreen","1.1.5+1.21.1","False","neoforge","","modrinth","LkxC6kKT","smoothloadingscreen-1.1.5+1.21.1-neoforge.jar.disabled"
 "Smooth Swapping","smoothswapping","0.9.3.2","True","neoforge","client","modrinth","ydZic5r4","smoothswapping-0.9.3.2-1.21.1-neoforge.jar"
 "Snag","snag","0.1.1","True","neoforge","","manual","","snag-0.1.1.jar"
 "Sodium","sodium","0.8.15+mc1.21.1","True","neoforge","","modrinth","AANobbMI","sodium-neoforge-0.8.15+mc1.21.1.jar"
