@@ -3,7 +3,7 @@ title: Cast & Branching Plotline
 summary: Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.
 kind: proposal
 status: draft
-updated: 2026-12-30
+updated: 2026-12-31
 depends_on:
   - knowledge/gameplay/progression/contracts-and-choices.md
 relates_to:
@@ -15,7 +15,7 @@ relates_to:
 
 # Cast & Branching Plotline
 
-> **Status:** Draft narrative framework (`F6`) fitting [Faetouched Vision](../../vision/pack-vision.md)'s four stages. **The author's own notes of 2026-12-14 ([word for word](../../../reference/research/2026-12-14-author-cast-and-places.md)) come first where they differ:** Oberon and Titania rule, the Seelie are the Overworld's nobility and give contracts from act 3, and the Unseelie are the Nether's, aggressive and not to be spoken with. The draft below still has two Unseelie patrons. Whether any Unseelie can be spoken with is open: "I'm undecided on the Unseelie" (the author, 2026-12-30), to be settled once content needs an answer. Names are editable suggestions; `[OUTLINE]` marks boundaries waiting on the author's progression outline. Some choice pairs (`C5`, `C9`) are broken by mod stations that are disabled or are to be, and are left flagged in [Choice Matrix](choice-matrix.md) for future plotline readjustment (author call, 2026-12-20).
+> **Status:** Draft narrative framework (`F6`) fitting [Faetouched Vision](../../vision/pack-vision.md)'s four stages. **The author's own notes of 2026-12-14 ([word for word](../../../reference/research/2026-12-14-author-cast-and-places.md)) come first where they differ:** Oberon and Titania rule, the Seelie are the Overworld's nobility and give contracts from act 3, and the Unseelie are the Nether's, aggressive and not to be spoken with. The draft below still has two Unseelie patrons. Whether any Unseelie can be spoken with is open: "I'm undecided on the Unseelie" (the author, 2026-12-30), to be settled once content needs an answer. Names are editable suggestions; `[OUTLINE]` marks boundaries waiting on the author's progression outline. Some choice pairs (`C5`, `C9`) are broken by mod stations that are disabled, and are left flagged in [Choice Matrix](choice-matrix.md) for future plotline readjustment (author call, 2026-12-20).
 
 ## The Cast
 
@@ -26,7 +26,7 @@ Two rival courts follow the vision's candidate framing of the Nether as Unseelie
 | **The Merchant** | 2 | Neither (sells to both) | Engineered goods & local products to trade with other fae | Purchases player goods AND sells human-world trinkets & components **`[OUTLINE: which]`** |
 | **The Rootwarden** *(keeper of the old wood)* | 3 | Seelie | Tools and frames that do not offend the trees | `twilightforest:steeleaf_ingot` (living metal) |
 | **The Pale Huntsman** *(master of the winter hunt)* | 3 | Unseelie | Arms and traps for his riders | `twilightforest:knightmetal_ingot`, later `twilightforest:arctic_fur` |
-| **The Glasswright** *(reader of the Veil)* | 3 | Seelie | Lenses by the crate and optical work | `betterend:amber_gem`, `betterend:aurora_crystal` *(formerly also `infusion_pedestal`, which is to be disabled; plotline to readjust)* |
+| **The Glasswright** *(reader of the Veil)* | 3 | Seelie | Lenses by the crate and optical work | `betterend:amber_gem`, `betterend:aurora_crystal` *(formerly also `infusion_pedestal`, which is disabled; plotline to readjust)* |
 | **The Ember Countess** *(of the burning lands)* | 3 | Unseelie | Clockwork toys for a bored court | `betternether:nether_ruby`, later `twilightforest:fiery_ingot` |
 | **The Dowager Apothecary** *(older than both courts)* | 3–4 | Neither | Medicine in bulk (sells to whoever pays) | `betternether:agave_medicine` and `betternether:herbal_medicine` lore |
 | **The Queen** | 4 | Crown | Win the war by outlasting it: medicine, rations, fortifications | Freedom, contract dissolution, and largest factory modules |
@@ -60,7 +60,7 @@ Fascinated by human engineering, the Merchant establishes two-way trade — buyi
 Rival pairs (Seelie vs Unseelie) compete for the player's factory output; accepting one patron's contract locks out their rival, while the Dowager deals strictly for herself.
 - **C3 (Wood or Hunt):** Rootwarden vs Pale Huntsman for metal goods and noble metals.
 - **C4 (Glass or Ember):** Glasswright vs Ember Countess for lenses vs jewel bearings.
-- **C5 (What a Noble Teaches):** Two nobles offer competing arcane workings *(one original machine is disabled, the other is to be — pending readjustment)*.
+- **C5 (What a Noble Teaches):** Two nobles offer competing arcane workings *(both original machines are disabled — pending readjustment)*.
 - **C6 (What the Court Wears):** Court wedding (or its collapse) demands bulk cloth from one side.
 - **C7 (The Dowager's Licence):** She licenses one of two medicines to keep the player bargaining.
 - Ends when the player builds automated selling technology **`[OUTLINE: what technology]`** (historical unlock point for [Stock Demand](../economy.md)), drawing the Crown's attention.
@@ -68,7 +68,7 @@ Rival pairs (Seelie vs Unseelie) compete for the player's factory output; accept
 ### Stage 4: The War & The Ending
 The Queen and King offer passage home and dissolution of every contract once victory is assured, though they disagree on strategy.
 - **C8 (Season of the Campaign):** Winter vs Fire campaign — deliberately brings back whichever noble (Huntsman or Countess) the player spurned in **C3** or **C4** (narrative callback only; never locks out either choice in C8).
-- **C9 (Expedition to the Veil's Edge):** Competing rare-metal expeditions *(Terminite side's `end_stone_smelter` is to be disabled — pending readjustment)*.
+- **C9 (Expedition to the Veil's Edge):** Competing rare-metal expeditions *(Terminite side's `end_stone_smelter` is disabled — pending readjustment)*.
 - **C10 (The Crown's Quarrel):** The largest war module — the Queen's endurance line or the King's weapons line.
 
 **Contract-Dissolution Ending (`M7`):** Delivering the C10 war order wins the war and dissolves every fae contract. In-story, exclusivity was each patron's price — with every contract dissolved, no patron can forbid anything. The final quest grants every unheld seal and path stage (`M7`), then the player claims their freedom and chooses to stay. An optional non-gating flourish can vary closing text by whether Seelie or Unseelie patrons were favored more often.
