@@ -78,6 +78,12 @@ final class CastleMenu extends Screen {
         if (minecraft.level != null) g.drawCenteredString(font, back, width / 2, height - 16, WakingScreen.FOOT);
     }
 
+    /** The mouse chooses a row by moving onto it, as the keys do, so that never two are lit. */
+    @Override
+    public void mouseMoved(final double x, final double y) {
+        getChildAt(x, y).ifPresent(this::setFocused);
+    }
+
     @Override
     public boolean isPauseScreen() {
         return false;
@@ -104,7 +110,7 @@ final class CastleMenu extends Screen {
         protected void renderWidget(final GuiGraphics g, final int mouseX, final int mouseY, final float partialTick) {
             final double now = Backdrop.get().seconds(), step = seen < 0 ? 0 : (now - seen) / LIGHTS;
             seen = now;
-            lit = Math.clamp(lit + (active && isHoveredOrFocused() ? step : -step), 0, 1);
+            lit = Math.clamp(lit + (active && isFocused() ? step : -step), 0, 1);
             Backdrop.get().window(g, getX() + 16, getY() + HIGH / 2, lit);
             final int calm = active ? 0xFFC3C8EA : 0xFF6A6F92;
             g.drawString(font, getMessage(), getX() + 34 + (int) Math.round(3 * lit), getY() + (HIGH - 8) / 2, FastColor.ARGB32.lerp((float) lit, calm, 0xFFFFDFA8));

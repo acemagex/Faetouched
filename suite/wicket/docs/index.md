@@ -127,6 +127,7 @@ One run of version 0.1.0 with the whole pack, 2026-12-30, on one computer, the c
 | `start` | The command, the folder, the choice of mods, the memory, the terms, the process | No: plain tests cover it |
 | `room` | The server's side: numbers and the room | Yes |
 | `client` | The early start, the page, the waking screen, the menu, the way in and out, the bare screen | Yes |
+| `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
 | `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
 
 `CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.
