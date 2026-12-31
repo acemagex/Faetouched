@@ -3,6 +3,18 @@
   "generator": "tools/gen-docs-index.js",
   "entries": [
     {
+      "id": "factories",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Factories",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/factories.md",
+      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
+    },
+    {
       "id": "catalog-and-simulation",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -13,6 +25,54 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/gases/catalog-and-simulation.md",
       "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks."
+    },
+    {
+      "id": "reactions",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Gases — Reactions, Bleaching & Vibrations",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/gases/reactions.md",
+      "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
+    },
+    {
+      "id": "contracts-and-choices",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Contracts & Exclusive Choices",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/contracts-and-choices.md",
+      "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
+    },
+    {
+      "id": "stage-mechanics-reference",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Stage & Quest Mechanics Reference",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
+      "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
+    },
+    {
+      "id": "merchant-and-delivery",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Merchant & Story Delivery",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/merchant-and-delivery.md",
+      "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
     },
     {
       "id": "hand-and-hearth",
@@ -61,6 +121,30 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/textiles.md",
       "summary": "Textiles: the author's design for the whole craft: principles, the six fibre chains, loom, finishing, dyes; what is built has pages of its own."
+    },
+    {
+      "id": "pack-vision",
+      "category": "vision",
+      "date": "2026-12-31",
+      "title": "Faetouched Vision",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/vision/pack-vision.md",
+      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
+    },
+    {
+      "id": "caves",
+      "category": "world",
+      "date": "2026-12-31",
+      "title": "Caves",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/caves.md",
+      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
     },
     {
       "id": "0007-shared-mods-repository",
@@ -169,18 +253,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/enchanting-and-mining.md",
       "summary": "Vanilla enchanting retirement plan, Enchantment Ledger, Knack mining abilities (Sequenced/Astral deprecated), vein-only tin, Builder's Floor, and B-236..."
-    },
-    {
-      "id": "factories",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Factories",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/factories.md",
-      "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open..."
     },
     {
       "id": "lobby-wheel",
@@ -303,18 +375,6 @@
       "summary": "Pack gameplay designs at Textiles' complexity baseline: Metallurgy & Iron Shadow, Equipment Care & Cloth Lining, Carpenter, and Alchemy Great Work."
     },
     {
-      "id": "contracts-and-choices",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Contracts & Exclusive Choices",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/contracts-and-choices.md",
-      "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices."
-    },
-    {
       "id": "stage-gating",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -385,18 +445,6 @@
       "superseded_by": null,
       "path": "knowledge/vision/builder-guidelines.md",
       "summary": "Case-by-case decorative carving guidelines (post-deprecation of strict tracks), Create casing/copycat findings, and building-mod overlap notes."
-    },
-    {
-      "id": "pack-vision",
-      "category": "vision",
-      "date": "2026-12-30",
-      "title": "Faetouched Vision",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/vision/pack-vision.md",
-      "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions."
     },
     {
       "id": "custom-mob-engineering",
@@ -519,18 +567,6 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
-      "id": "caves",
-      "category": "world",
-      "date": "2026-12-30",
-      "title": "Caves",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/caves.md",
-      "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
-    },
-    {
       "id": "dimensions",
       "category": "world",
       "date": "2026-12-30",
@@ -553,18 +589,6 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/tuning-ladder.md",
       "summary": "10-level control ladder from world shape to single features, Terralith 2.6.2 ownership, existing-world safety, performance costs, and zone noise."
-    },
-    {
-      "id": "stage-mechanics-reference",
-      "category": "gameplay",
-      "date": "2026-12-27",
-      "title": "Stage & Quest Mechanics Reference",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/progression/stage-mechanics-reference.md",
-      "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
     },
     {
       "id": "lobby-trials",
@@ -1059,18 +1083,6 @@
       "summary": "Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art."
     },
     {
-      "id": "reactions",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Gases — Reactions, Bleaching & Vibrations",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/gases/reactions.md",
-      "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
-    },
-    {
       "id": "techniques-extraction-and-thermal",
       "category": "gameplay",
       "date": "2026-12-20",
@@ -1081,18 +1093,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/processing/techniques-extraction-and-thermal.md",
       "summary": "First 24 processing techniques: 8 machine-native exceptions, 6 Revealing & Separating, 5 Binding & Amalgams, and 5 Heat & Cold techniques."
-    },
-    {
-      "id": "merchant-and-delivery",
-      "category": "gameplay",
-      "date": "2026-12-20",
-      "title": "Merchant & Story Delivery",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/merchant-and-delivery.md",
-      "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes."
     },
     {
       "id": "creatures-celtic-british",

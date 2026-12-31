@@ -20,11 +20,22 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
+import net.neoforged.fml.loading.LoadingModList;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** 0.16.0: where a {@code stint:trace} may be optional: alone among Stint's steps between two required ones, told from the file. */
 class OptionalTraceTest {
+
+    @BeforeAll
+    static void theGamesItems() {
+        if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     private static final ResourceLocation S = ResourceLocation.parse("mypack:seq");
     private static final Pattern OTHERS = Pattern.compile("\"type\":\"(?!heddle:|stint:)");
@@ -120,7 +131,7 @@ class OptionalTraceTest {
         int read = 0;
         while (m.find()) {
             read++;
-            final ResourceLocation id = (ResourceLocation) Class.forName("dev.acemagex.stint." + (m.group(1).startsWith("Test") ? "test." : "step.") + m.group(1)).getField("ID").get(null);
+            final ResourceLocation id = (ResourceLocation) Class.forName("dev.acemagex.stint." + (m.group(1).startsWith("Test") ? "test." : m.group(1).equals("LinkStep") ? "link." : "step.") + m.group(1)).getField("ID").get(null);
             (Readers.CLICKED.contains(id) ? clicked : others).add(m.group(1));
         }
         assertEquals(source.split("stepType\\(", -1).length - 1, read, "a step registered in another way of writing, which this test does not see");
@@ -144,7 +155,7 @@ class OptionalTraceTest {
 
     /**
      * Every sequence of the pack around this suite loads. Left out are its yields, which are other mods', its tools, which name blocks
-     * of a running game, and what a step needs where a condition of another mod's or of the pack's own is in it. A copy of the suite
+     * of a running game, what a stint:link step makes of what (the pack's own items), and what a step needs where a condition of another mod's or of the pack's own is in it. A copy of the suite
      * alone has none.
      */
     @Test
@@ -158,6 +169,10 @@ class OptionalTraceTest {
                 json.remove("yield");
                 for (final JsonElement step : json.getAsJsonArray("steps")) {
                     if (step.getAsJsonObject().has("settings")) step.getAsJsonObject().getAsJsonObject("settings").remove("tool");
+                    if (step.getAsJsonObject().get("type").getAsString().equals("stint:link")) {
+                        step.getAsJsonObject().getAsJsonObject("settings").addProperty("rings", "minecraft:iron_nugget");
+                        step.getAsJsonObject().getAsJsonObject("settings").addProperty("sheet", "minecraft:iron_bars");
+                    }
                     final JsonElement needs = step.getAsJsonObject().get("needs");
                     if (needs != null && OTHERS.matcher(needs.toString()).find()) step.getAsJsonObject().remove("needs");
                 }

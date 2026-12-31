@@ -14,7 +14,7 @@ relates_to:
 
 # Armour Making: the Slices
 
-**A draft. Slice 1 is built and waits to be played;** nothing else is. The author said go for 1, 2 and 3 on 2026-12-30. [Their answers](armour-making.md#what-the-author-settled) are worked in. What each slice adds to is in [the build](armour-making-build.md).
+**A draft. Slices 1 and 2 are in the game since 2026-12-31 and wait to be played** (2 as a test board: [how it works](../../../suite/stint/docs/linking.md)); nothing else is. The author said go for 1, 2 and 3 on 2026-12-30. [Their answers](armour-making.md#what-the-author-settled) are worked in. What each slice adds to is in [the build](armour-making-build.md).
 
 **The plate comes first.** It is the riskiest step for the feel: aiming, counting, turning, bending and cooling metal meet in one act. Six of the nine types have plates in this proposal, and players of other games tire of exactly this. Dragging over rings is close to tracing, which exists.
 
@@ -48,7 +48,7 @@ Altogether about 9,500, one and a half times Anneal (6,300).
 
 ## Art and Sound the Author Supplies
 
-Agents make placeholders for all of it, so no slice waits. The files of slice 1 exist as placeholders; the other names are planned. Pictures and models lie under `minecraft/kubejs/assets/faetouched/`, and sounds in its `sounds/armour/`.
+Agents make placeholders for all of it, so no slice waits. The files of slices 1 and 2 exist as placeholders, but for the two sounds of slice 2; the other names are planned. Pictures and models lie under `minecraft/kubejs/assets/faetouched/`, and sounds in its `sounds/armour/`.
 
 ### 1. Plate
 

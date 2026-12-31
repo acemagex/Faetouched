@@ -61,10 +61,13 @@ A failure stops as little as it can, so mods whose scenes share an ID don't stop
 | A prop's GeckoLib model | That model: its props are drawn with their `model` instead. All GeckoLib models, if the installed GeckoLib doesn't fit Heddle | The game is restarted |
 | A drawing, the picking, or your `SceneListener` | The scene at that one target: neither drawn nor picked | It is removed. Putting it again isn't enough |
 | A body of cells | That body | The game is restarted |
+| A weave | That weave | Its scene is removed |
 
 A prop is drawn into nothing first, once for each model it shows. A model that throws halfway would otherwise leave half a corner in the buffer it shares with others, which crashes the game. One that draws well at first and throws like that later still can.
 
 ## Drawings
+
+Two kinds are solid things and have pages of their own: [bodies of cells](scenes-cell-bodies.md) and [weaves](scenes-weaves.md), small models in rows. The others are flat:
 
 | Drawing | What it is |
 |---|---|

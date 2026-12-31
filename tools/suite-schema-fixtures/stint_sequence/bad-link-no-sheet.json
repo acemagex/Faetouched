@@ -1,0 +1,1 @@
+{ "format": 1, "steps": [ { "id": "link", "type": "stint:link", "settings": { "rings": "minecraft:iron_nugget", "open_model": "stint:ring", "closed_model": "stint:ring" } } ], "yield": [] }

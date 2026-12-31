@@ -3,7 +3,7 @@ title: Caves
 summary: What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them.
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json
   - minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json
@@ -49,6 +49,20 @@ Paths are under `minecraft/kubejs/data/`. All but the last two are written by `n
 | `underground_rivers/worldgen/placed_feature/river_lichen.json` | Underground Rivers' own file with 8 attempts in each chunk instead of 64: less lichen, faster new land. Written by hand |
 
 The cave biomes cost about a quarter to a third more time when new land is made (measured in November 2026), very likely through their own plants and structures. Of all the time spent making land, Better Caves took about 12% and the lichen of Underground Rivers about 7%, before it was thinned to an eighth ([profile](../../../reference/research/2026-11-19-chunkgen-profile.md)). The proposal for Streams is in [its note](../../technical/mods/worldgen/streamsreflowing.md).
+
+## Changing and Testing Them
+
+These options give the first six files of the table. Each number but those of `--pillar-xz` and `--zones` is added to or taken from **the mod's own value**, not from what the pack has now:
+
+```bash
+node prototypes/caves/build.js --out <new folder> --bc 0.03 --cheese -0.08 --pillar-xz 12 --wrap "minecraft:overworld/caves/spaghetti_2d=-0.06" --zones 256,96,0,0.945
+```
+
+- **Direction:** a larger `--bc` carves more. For `--cheese` and `--wrap` a lower number carves more. The last number of `--zones` is the share of cells with a cave biome; the biomes and their weights are in `prototypes/caves/cave-biomes.json`.
+- **Run it in the checkout that has the mods:** `--bc` and `--pillar-xz` read the jars in `minecraft/mods/` by file name. `BC_JAR` in the script must name the installed Better Caves jar.
+- **Measure a variant** before it goes into the pack: `sh prototypes/caves/sweep.sh <name> "<options>"`. It starts a headless server on a fixed seed with the variant laid over the pack, so give it only what differs. `node prototypes/caves/report.js minecraft/local/cave-tests/<name>` then prints how much is open at each height, and which biomes are there. It is a heavy run ([waiting in line](../../guides/testing/waiting-in-line.md)).
+- **Into the pack:** the same options with `--pack` in place of `--out`. With `--zones` it refuses while the `cave_zone/` folder exists: recycle that first.
+- **In the game** a change shows only in land made after it, in a world opened anew.
 
 ## Traps
 

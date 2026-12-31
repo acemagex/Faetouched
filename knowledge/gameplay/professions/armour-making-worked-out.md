@@ -52,7 +52,7 @@ The author chose a set order: *"Yes, one after another."* Their first text also 
 
 1. **The path runs like a plough:** along the gap between the first two rows, then back along the next gap.
 2. **The next link is bright, the few after it are dim.** So you see where to go before you get there.
-3. **A straight drag takes a whole row.** The links of a row zigzag, but the band that counts is as wide as half a row. Nobody has to wiggle.
+3. **A straight drag takes a whole row.** The links of a row zigzag, but the band that counts is two rows wide (a setting), since a turn of the head alone draws a bow over a sheet lying near. A new row begins only once the look is half a row down. Nobody has to wiggle, and no drag spills into the next row.
 4. **Speed is free.** Every link the look has passed over since the last moment closes, in order. A fast drag doesn't skip any.
 5. **Leaving the path does nothing,** neither harm nor links. The next link stays bright, and you go on from there. Letting go costs nothing either.
 6. **At the end of a row** the first link of the next row lies right below, so one held drag can do the whole sheet.

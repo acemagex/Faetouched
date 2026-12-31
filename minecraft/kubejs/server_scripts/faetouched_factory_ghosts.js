@@ -33,7 +33,8 @@ function factoryProperty(state, property) {
   return found == null ? null : String(found[1])
 }
 
-// The cells of this factory that are empty or wrong: [{ x, y, z, state (a BlockState), taken }].
+// The cells of this factory that are empty or wrong: [{ x, y, z, state (a BlockState), taken, turned }]. In turned are the
+// properties that are wrong of a block that is the right one.
 function factoryGaps(machine, name) {
   var NbtUtils = Java.loadClass('net.minecraft.nbt.NbtUtils'), level = machine.getLevel(), home = machine.getPos()
   var facing = factoryProperty(level.getBlockState(home), 'facing')
@@ -43,14 +44,16 @@ function factoryGaps(machine, name) {
     var x = facing == 'north' ? cell.x : facing == 'east' ? -cell.z : facing == 'south' ? -cell.x : cell.z
     var z = facing == 'north' ? cell.z : facing == 'east' ? cell.x : facing == 'south' ? -cell.z : -cell.x
     var pos = home.offset(x, cell.y, z), here = level.getBlockState(pos), id = String(level.getBlock(pos).id)
-    var want = filler, fits = FACTORY_TIER_OF[id] != null
+    var want = filler, fits = FACTORY_TIER_OF[id] != null, turned = []
     if (cell.state != null) {
       want = NbtUtils.readBlockState(level.holderLookup('minecraft:block'), cell.state).rotate(turn)
-      fits = id == String(cell.state.getString('Name')) && cell.state.getCompound('Properties').getAllKeys().toArray().every(function (property) {
-        return factoryProperty(here, property) == factoryProperty(want, property)
+      fits = id == String(cell.state.getString('Name'))
+      if (fits) cell.state.getCompound('Properties').getAllKeys().toArray().forEach(function (property) {
+        if (factoryProperty(here, property) != factoryProperty(want, property)) turned.push(String(property))
       })
+      if (turned.length) fits = false
     }
-    if (!fits) gaps.push({ x: Number(pos.getX()), y: Number(pos.getY()), z: Number(pos.getZ()), state: want, taken: !here.isAir() })
+    if (!fits) gaps.push({ x: Number(pos.getX()), y: Number(pos.getY()), z: Number(pos.getZ()), state: want, taken: !here.isAir(), turned: turned })
   })
   return gaps
 }
