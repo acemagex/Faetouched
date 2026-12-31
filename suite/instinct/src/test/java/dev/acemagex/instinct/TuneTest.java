@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -84,6 +85,63 @@ class TuneTest {
         assertFalse(Stories.again(without, Integer.MAX_VALUE, List.of()).same());
     }
 
+    @Test
+    void whatIsSwitchedOffIsNotEntered(@TempDir final Path tmp) throws Exception {
+        Files.writeString(tmp.resolve("x.tree.json"), WAITS);
+        final Tree tree = Load.tree(tmp.resolve("x.tree.json"), List.of());
+        final Stories.Recorder rec = new Stories.Recorder(tree, "x.tree.json", 1);
+        final Mind m = new Mind(tree, 1, null, rec.lines::add);
+        for (int t = 1; t <= 60; t++) {
+            if (t == 5) {
+                rec.lines.add("t=5 " + Stories.switched(List.of("b"), "Somebody"));
+                m.tune(tree.without(Set.of("b")));
+            }
+            if (t == 40) {
+                rec.lines.add("t=40 " + Stories.sent("b", "Somebody"));
+                m.send("b");
+            }
+            m.tick(Map.of(), MindTest.NONE);
+            assertEquals(t < 40 ? "a" : "b", m.at(), "at " + t);
+            rec.tick(t, Map.of(), Map.of());
+        }
+        rec.lines.add("t=60 end");
+        final Stories.Again again = Stories.again(Files.writeString(tmp.resolve("log.txt"), String.join("\n", rec.lines)), Integer.MAX_VALUE, List.of());
+        assertEquals(3, again.told().size(), "it begins, is refused once, and is sent");
+        assertEquals(again.told(), again.got());
+    }
+
+    /** A state that ends must lead somewhere: what alone it can lead to is entered although it is switched off, and the desk says so. */
+    @Test
+    void whatHasNowhereElseToGoGoesThereAllTheSame() throws Exception {
+        final Path p = pack().resolve("leshy.tree.json");
+        final Tree tree = Load.tree(p, List.of());
+        final Desk desk = Desk.of("x", tree, List.of());
+        final Desk.Does start = desk.does().stream().filter(d -> d.id().equals(tree.start)).findFirst().orElseThrow();
+        assertTrue(start.still().contains("its start"));
+        final Mind m = new Mind(tree.without(tree.switches()), 1, null, null);
+        for (int t = 1; t <= 50; t++) m.tick(Map.of(), MindTest.NONE);
+        assertTrue(Tree.line(m.at()).contains(tree.start), "it is in " + m.at());
+        assertEquals(tree.switches().size(), desk.does().size(), "each state, door and choice can be switched");
+        assertEquals(desk, Desk.read(desk.write()));
+    }
+
+    /** Of several that a state may end in, one that is switched off is entered once the other rests, and the desk says that it may be. */
+    @Test
+    void aStateThatEndsInOneOfSeveralNeverStandsStill() {
+        final String back = "{ 'says': 'x', 'stays': true, REST 'go': [ { 'to': 'z', 'when': 'time_here >= 2' } ] }";
+        final Tree tree = Creatures.small("{ 'format': 1, 'start': 'z', 'numbers': {}, 'facts': {}, 'memory': {}, 'states': { 'z': { 'says': 'x', 'stays': true, 'go': [ { 'to': 'a', 'when': 'time_here >= 2' } ] },"
+                + " 'a': { 'says': 'x', 'start': [ { 'pick': 'best', 'of': [ { 'to': 'a.b', 'score': 2 }, { 'to': 'a.c', 'score': 1 } ] } ] }, 'a.b': " + back.replace("REST", "") + ", 'a.c': " + back.replace("REST", "'rest': 1000,") + " } }");
+        final Desk desk = Desk.of("x", tree, List.of());
+        for (final String n : List.of("a.b", "a.c")) assertEquals(List.of("a"), desk.does().stream().filter(d -> d.id().equals(n)).findFirst().orElseThrow().still());
+        final Mind m = new Mind(tree.without(java.util.Set.of("a.b")), 1, null, null);
+        final List<String> in = new ArrayList<>();
+        for (int t = 0; t < 20; t++) {
+            m.tick(Map.of(), MindTest.NONE);
+            if (in.isEmpty() || !in.get(in.size() - 1).equals(m.at())) in.add(m.at());
+        }
+        assertEquals(List.of("z", "a.c", "z", "a.b"), in.subList(0, 4), "the first time the other is free, then it rests, and it must be somewhere");
+    }
+
     private static Tree tree(final String text) {
         return Creatures.check("x.tree.json", text).tree();
     }
@@ -127,6 +185,20 @@ class TuneTest {
         }
         assertEquals(List.of(), without, "numbers that nobody could turn: give them an entry in dials.json");
         assertTrue(trees >= 2);
+    }
+
+    @Test
+    void aNumberKnowsItsRingAndWhatItIsHeldAgainst() throws Exception {
+        final Path p = pack().resolve("leshy.tree.json");
+        final Map<String, Dial> by = new java.util.HashMap<>();
+        for (final Dial d : Dials.tree("x", Load.tree(p, List.of()), Load.text(p))) by.put(d.name(), d);
+        assertEquals(Dial.ROUND, by.get("sense_range").ring());
+        assertEquals(Dial.BEHIND, by.get("sneak_behind").ring());
+        assertEquals(Dial.HOME, by.get("area_radius").ring());
+        assertEquals(Dial.ROUND, by.get("gore_range").ring());
+        assertEquals("", by.get("wall_height").ring());
+        assertEquals(List.of("gap"), by.get("gore_range").against(), "a speed in the same comparison is nothing to lay on its slider");
+        assertEquals(List.of("home_gap"), by.get("area_radius").against());
     }
 
     private interface At {

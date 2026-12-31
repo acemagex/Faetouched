@@ -1,5 +1,5 @@
 {
-  "note": "What each number of a body, a group and a guardian file does, for whoever turns it in the game (suite/instinct/docs/tuning.md). A * stands for any key, and is said in the name. A place that a file has and this has not is no dial: TuneTest holds the two together. A tree's own numbers say it themselves.",
+  "note": "What each number of a body, a group and a guardian file does, for whoever turns it in the game (suite/instinct/docs/tuning.md). A * stands for any key, and is said in the name. With a ring, a distance is drawn round the creature. A place that a file has and this has not is no dial: TuneTest holds the two together. A tree's own numbers say it themselves.",
   "body": {
     "paces.*": { "topic": "paces", "name": "*", "unit": "blocks a tick", "says": "how fast it goes at this pace; 0.1 is two blocks a second. Its clip for it was made for the speed in the file: at another its feet slide, until the clip is made anew" },
     "clips.*.carries": { "topic": "paces", "name": "* carries", "unit": "blocks a tick", "says": "how fast this clip takes it straight ahead. Where it goes into the clip out of a run, it should be that run's pace, or it jerks" },
@@ -38,7 +38,7 @@
     "way.fly.search": { "topic": "fly", "name": "fly search", "unit": "places", "says": "how many places it looks at for one way before it gives up", "ends": [500, 60000] }
   },
   "group": {
-    "together": { "topic": "group", "name": "together", "unit": "blocks", "says": "blocks from the leader within which one joins it. It stays until it is twice as far off" },
+    "together": { "topic": "group", "name": "together", "unit": "blocks", "ring": "round", "says": "blocks from the leader within which one joins it. It stays until it is twice as far off" },
     "room.calm": { "topic": "turns", "name": "room", "unit": "", "says": "how much may strike at once: the weights of the attacks in one round fit into this" },
     "room.angry": { "topic": "turns", "name": "room angry", "unit": "", "says": "the same while the leader is badly hurt" },
     "room.angry_below": { "topic": "turns", "name": "angry below", "unit": "share", "says": "share of the leader's health below which it is" },
@@ -49,18 +49,18 @@
     "members.*.attacks.*.weight": { "topic": "turns", "name": "* weight", "unit": "", "says": "how much of the room this attack takes" },
     "members.*.attacks.*.points": { "topic": "turns", "name": "* points", "unit": "", "says": "added to its openings: more, and it gets the turn before the others" },
     "openings.*": { "topic": "turns", "name": "opening: *", "unit": "", "says": "what this opening of the prey is worth to one that wants to strike: whoever has the most goes first" },
-    "places.off": { "topic": "places", "name": "places off", "unit": "blocks", "says": "blocks from the prey at which they go round it" },
-    "places.outer": { "topic": "places", "name": "places outer", "unit": "blocks", "says": "the same for those who find no place in the inner ring" },
+    "places.off": { "topic": "places", "name": "places off", "unit": "blocks", "ring": "round", "says": "blocks from the prey at which they go round it" },
+    "places.outer": { "topic": "places", "name": "places outer", "unit": "blocks", "ring": "round", "says": "the same for those who find no place in the inner ring" },
     "parts.*.most": { "topic": "places", "name": "* most", "unit": "", "says": "how many have this part at once" },
     "parts.cut_off.ahead": { "topic": "places", "name": "cut off ahead", "unit": "blocks", "says": "blocks ahead of a prey that runs at which one cuts it off" },
     "parts.cut_off.faster": { "topic": "places", "name": "cut off faster", "unit": "blocks a tick", "says": "how fast the prey must run for that" },
-    "parts.feint.off": { "topic": "places", "name": "feint off", "unit": "blocks", "says": "how near one comes to snap at the air" },
+    "parts.feint.off": { "topic": "places", "name": "feint off", "unit": "blocks", "ring": "round", "says": "how near one comes to snap at the air" },
     "keep_part": { "topic": "places", "name": "keep part", "unit": "ticks", "says": "ticks one keeps its part at the least" },
     "disorder.scatter": { "topic": "group", "name": "scatter", "unit": "ticks", "says": "ticks they run once their leader is dead" },
     "disorder.off": { "topic": "group", "name": "scatter off", "unit": "blocks", "says": "blocks they run off then" },
     "calls.answer_after.[1]": { "topic": "group", "name": "answer least", "unit": "ticks", "says": "ticks from the leader's call to an answer, at the least" },
     "calls.answer_after.[2]": { "topic": "group", "name": "answer most", "unit": "ticks", "says": "and at the most" },
-    "calls.heard": { "topic": "group", "name": "heard", "unit": "blocks", "says": "blocks off at which their calls are heard" }
+    "calls.heard": { "topic": "group", "name": "heard", "unit": "blocks", "ring": "round", "says": "blocks off at which their calls are heard" }
   },
   "guardian": {
     "biome_share": { "topic": "appears", "name": "biome share", "unit": "share", "says": "the least share of its land that lies in one of its biomes" },

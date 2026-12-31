@@ -726,6 +726,11 @@
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tuner.java"
     },
     {
+      "name": "tune-try",
+      "says": "a state that an operator switched off is entered by no creature of the kind, one that is sent to a state goes there all the same, and its log still plays again",
+      "file": "instinct/src/main/java/dev/acemagex/instinct/world/Tuner.java"
+    },
+    {
       "name": "tune-load",
       "says": "files loaded anew leave what is turned as it is where it still fits, and one that can no longer be read stops neither the server nor whoever has its numbers open",
       "file": "instinct/src/main/java/dev/acemagex/instinct/world/Trees.java"

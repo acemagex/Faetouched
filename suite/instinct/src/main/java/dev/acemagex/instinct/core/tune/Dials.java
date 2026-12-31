@@ -24,6 +24,9 @@ public final class Dials {
     public static final String SENSES = "#senses";
     public static final String AREA = "#area";
     private static final List<String> UNITS = List.of("blocks a tick", "blocks", "ticks", "half hearts", "share", "degrees");
+    private static final List<String> COMPARES = List.of("<", "<=", ">", ">=", "==", "!=");
+    /** Settings that say how far off from the creature. */
+    private static final List<String> DISTANCES = List.of("stands", "crouches", "keeps_within", "within");
     private static final Map<String, Map<List<String>, Json.Obj>> KNOWN = known();
 
     private Dials() {
@@ -41,13 +44,20 @@ public final class Dials {
             final String state = stateOf(tree, at);
             if (state != null) asks.computeIfAbsent(name, k -> new ArrayList<>()).add(state);
         });
+        final Map<String, Set<String>> against = against(tree);
         final List<Dial> out = new ArrayList<>();
         String unit = "";
         for (final Map.Entry<String, Json.Obj> e : tree.notes.entrySet()) {
             final String n = e.getKey();
             final String says = String.valueOf(e.getValue().get("says"));
             unit = unit(e.getValue().get("unit"), says, unit);
-            out.add(Dial.of(file, List.of("numbers", n, "value"), n, tree.numbers.get(n), unit, topic(tree, n, uses.getOrDefault(n, Set.of()), asks), says, List.copyOf(uses.getOrDefault(n, Set.of()))));
+            final String in = unit;
+            final List<String> held = against.getOrDefault(n, Set.of()).stream().filter(tree.facts::containsKey).filter(a -> {
+                final String its = tree.names.get(a).unit();
+                return its == null || in.isEmpty() || its.replace('_', ' ').equals(in);
+            }).toList();
+            out.add(Dial.of(file, List.of("numbers", n, "value"), n, tree.numbers.get(n), unit, topic(tree, n, uses.getOrDefault(n, Set.of()), asks), says, List.copyOf(uses.getOrDefault(n, Set.of())))
+                    .with(ring(tree, uses.getOrDefault(n, Set.of()), held), held));
         }
         for (final Tree.State s : tree.states.values()) literals(file, tree, s, state(raw, s.name), out);
         return out;
@@ -83,7 +93,53 @@ public final class Dials {
     }
 
     private static void literal(final String file, final List<String> place, final String name, final double value, final String unit, final String topic, final String says, final String use, final List<Dial> out) {
-        out.add(Dial.of(file, place, name, value, unit, topic, says, List.of(use)));
+        out.add(Dial.of(file, place, name, value, unit, topic, says, List.of(use)).with(use.endsWith(".within") ? Dial.ROUND : "", List.of()));
+    }
+
+    /** What each name is held against somewhere: whatever is on the other side of a comparison. */
+    private static Map<String, Set<String>> against(final Tree tree) {
+        final Map<String, Set<String>> out = new LinkedHashMap<>();
+        final List<Tree.Door> all = new ArrayList<>(tree.anytime);
+        for (final Tree.State s : tree.states.values()) {
+            all.addAll(s.go);
+            if (s.then != null) all.addAll(s.then);
+            if (s.start != null) all.addAll(s.start);
+            against(s.needs, out);
+        }
+        for (final Tree.Door d : all) {
+            against(d.when, out);
+            for (final Tree.Choice c : d.of) {
+                against(c.when, out);
+                against(c.by, out);
+            }
+        }
+        return out;
+    }
+
+    private static void against(final Expr.Node of, final Map<String, Set<String>> to) {
+        if (of instanceof Expr.Call c) for (final Expr.Node a : c.args()) against(a, to);
+        if (!(of instanceof Expr.Op o)) return;
+        if (COMPARES.contains(o.op())) {
+            for (final String a : Expr.names(o.a())) for (final String b : Expr.names(o.b())) {
+                to.computeIfAbsent(a, k -> new LinkedHashSet<>()).add(b);
+                to.computeIfAbsent(b, k -> new LinkedHashSet<>()).add(a);
+            }
+            return;
+        }
+        against(o.a(), to);
+        against(o.b(), to);
+    }
+
+    /** How a distance lies on the ground, by what asks for it; empty for a height, a speed and all else. */
+    private static String ring(final Tree tree, final Set<String> uses, final List<String> against) {
+        if (uses.contains("area.radius")) return Dial.HOME;
+        for (final String u : uses) {
+            final String setting = u.substring(u.lastIndexOf('.') + 1);
+            if (setting.equals("behind")) return Dial.BEHIND;
+            if (DISTANCES.contains(setting)) return Dial.ROUND;
+        }
+        for (final String a : against) if ("distance".equals(String.valueOf(tree.facts.get(a).get("type")))) return Dial.ROUND;
+        return "";
     }
 
     /** Every name that something of the tree asks for, with the place: a door, or a setting. */
@@ -188,8 +244,8 @@ public final class Dials {
                 final String name = fits(e.getKey(), place, String.valueOf(e.getValue().get("name")));
                 if (name == null) continue;
                 final Json.Obj k = e.getValue();
-                final Dial d = Dial.of(file, place, name, value, String.valueOf(k.get("unit")), "#" + k.get("topic"), String.valueOf(k.get("says")), List.of());
-                out.add(!(k.get("ends") instanceof List<?> l) ? d : new Dial(d.file(), d.place(), d.name(), d.value(), d.unit(), d.topic(), d.says(), (Double) l.get(0), (Double) l.get(1), 100, d.uses()));
+                final Dial d = Dial.of(file, place, name, value, String.valueOf(k.get("unit")), "#" + k.get("topic"), String.valueOf(k.get("says")), List.of()).with(k.get("ring") == null ? "" : String.valueOf(k.get("ring")), List.of());
+                out.add(!(k.get("ends") instanceof List<?> l) ? d : new Dial(d.file(), d.place(), d.name(), d.value(), d.unit(), d.topic(), d.says(), (Double) l.get(0), (Double) l.get(1), 100, d.uses(), d.ring(), d.against()));
                 break;
             }
         });

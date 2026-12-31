@@ -2,6 +2,8 @@ package dev.acemagex.instinct.client.tune;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.acemagex.instinct.client.show.ShowClient;
+import dev.acemagex.instinct.core.Expr;
 import dev.acemagex.instinct.core.json.Json;
 import dev.acemagex.instinct.core.tune.Changes;
 import dev.acemagex.instinct.core.tune.Desk;
@@ -45,7 +47,7 @@ final class Board {
     private static final int FAINT = 0xFF999999;
     private static final int GOOD = 0xFF66EE77;
     private static final int BAD = 0xFFFF7766;
-    private static final int CHANGED = 0xFFFFCC55;
+    private static final int CHANGED = TuneClient.TURNED;
 
     /** At the side: as wide as what is left beside the hotbar, and below what a minimap takes of the right side (ShowText's MAP_HIGH). */
     private static final int HOTBAR = 182;
@@ -77,6 +79,10 @@ final class Board {
     private double clipFrom;
     private double clipTo;
 
+    /** What the debug view knows of one of the kind, for this picture. */
+    private ShowClient.@Nullable Known known;
+    /** The state or door under the mouse, in this picture. */
+    private Desk.@Nullable Does under;
     /** The slider that is held, and where it lies. */
     @Nullable private Dial held;
     private double heldAt;
@@ -109,9 +115,9 @@ final class Board {
         choose(EDGE, at, in, title(), PLAIN, by -> of.topic((int) by));
         at += LINE + 4;
         final int foot = h - LINE - 5;
-        final int words = foot - 3 * LINE - 2;
-        list(of.shown(), at, words - 3, in, false);
-        words(EDGE, words, in, 3);
+        final int words = foot - 4 * LINE - 2;
+        list(of.does(), of.shown(), at, words - 3, in, false);
+        words(EDGE, words, in, 4);
         if (mx < 0) line(I18n.get("instinct.tune.keys", TuneClient.MOUSE.getTranslatedKeyMessage().getString(), TuneClient.SHOW.getTranslatedKeyMessage().getString()), EDGE, foot + 2, FAINT);
         else buttons(EDGE, foot, in, true);
         end();
@@ -119,6 +125,7 @@ final class Board {
 
     /** What the numbers at the side are of: a search made over all of the screen holds there too. */
     private String title() {
+        if (of.door != null) return I18n.get("instinct.tune.in_door");
         if (!of.search.isEmpty()) return I18n.get("instinct.tune.found", of.search);
         final Desk.Topic topic = topic();
         return topic == null ? I18n.get("instinct.tune.nothing") : name(topic.id());
@@ -142,7 +149,7 @@ final class Board {
         });
         left += x * SIZE;
         g.pose().translate(x, 0, 0);
-        list(of.shown(), EDGE + LINE + 8, h - EDGE, in, true);
+        list(of.does(), of.shown(), EDGE + LINE + 8, h - EDGE, in, true);
         left -= x * SIZE;
         g.pose().translate(-x, 0, 0);
         changes(w - right - EDGE, right, h);
@@ -152,7 +159,9 @@ final class Board {
     private void begin(final GuiGraphics g, final double x, final double y, final double mx, final double my) {
         to = g;
         font = Minecraft.getInstance().font;
+        known = ShowClient.known(of.desk.creature());
         zones = new ArrayList<>();
+        under = null;
         left = x;
         top = y;
         mouseX = mx < 0 ? -1e6 : mx;
@@ -216,11 +225,12 @@ final class Board {
 
     private void buttons(final int x, final int y, final int wide, final boolean panel) {
         final int n = of.changes.size();
-        final String back = I18n.get("instinct.tune.all_back");
+        final int all = n + of.switched();
+        final String back = I18n.get("instinct.tune.all_back", all);
         final String full = I18n.get("instinct.tune.full");
         int at = button(x, y, I18n.get("instinct.tune.save", n), n > 0 ? GOOD : FAINT, () -> act(n, TuneNet.Act.SAVE));
         final boolean slim = panel && at + font.width(back) + font.width(full) + 19 > x + wide; // a small window
-        at = button(at, y, slim ? "\u21A9" : back, n > 0 ? PLAIN : FAINT, () -> act(n, TuneNet.Act.ALL_BACK));
+        at = button(at, y, slim ? "\u21A9 " + all : back, all > 0 ? PLAIN : FAINT, () -> act(all, TuneNet.Act.ALL_BACK));
         if (panel && at + font.width(full) + 8 <= x + wide) button(x + wide - font.width(full) - 8, y, full, PLAIN, () -> of.go(TuneClient.Mode.FULL));
         else if (panel) return; // its key does it too
         else button(at, y, I18n.get("instinct.tune.panel"), PLAIN, () -> of.go(TuneClient.Mode.PANEL));
@@ -235,12 +245,35 @@ final class Board {
     private void words(final int x, final int y, final int wide, final int lines) {
         final Dial d = of.dial(of.at);
         final boolean said = !of.says.isEmpty();
-        final String s = said ? of.says : d == null ? topic() == null ? "" : topic().says() : d.says();
+        final boolean door = !said && ShowClient.door(mouseX, mouseY) != null;
+        final String s = said ? of.says : door ? I18n.get("instinct.tune.door") : under != null ? words(under) : d == null ? topic() == null ? "" : topic().says() : d.says();
         int at = y;
-        for (final FormattedCharSequence l : split(s, wide, lines)) {
+        final String is = d == null || said || door || under != null ? "" : moment(d);
+        if (!is.isEmpty()) {
+            line(cut(is, wide), x, at, GOOD);
+            at += LINE;
+        }
+        for (final FormattedCharSequence l : split(s, wide, is.isEmpty() ? lines : lines - 1)) {
             to.drawString(font, l, x, at, said ? of.good ? GOOD : BAD : PLAIN, false);
             at += LINE;
         }
+    }
+
+    /** What the facts are that a condition holds it against, and what it was itself in a moment they look back at. */
+    private String moment(final Dial d) {
+        if (d.ring().equals(Dial.HOME) && (known == null || known.shot().sight() == null || known.shot().sight().land() == null)) return I18n.get("instinct.tune.no_home");
+        if (known == null) return "";
+        final List<String> out = new ArrayList<>();
+        final Double then = known.stopped() && d.place().get(0).equals("numbers") ? known.sheet().numbers().get(d.place().get(1)) : null;
+        if (then != null && then != of.value(d)) out.add(I18n.get("instinct.tune.then", Json.number(then)));
+        for (final String a : d.against()) if (known.is(a) != null) out.add(I18n.get("instinct.tune.is", a, Expr.say(known.is(a))));
+        return String.join(", ", out);
+    }
+
+    /** What a state is or when a door opens, and what becomes of it switched off. */
+    private String words(final Desk.Does d) {
+        final String says = d.state() ? d.says() : d.says().isEmpty() ? I18n.get("instinct.tune.always") : d.says();
+        return of.on(d) || d.still().isEmpty() ? says : I18n.get("instinct.tune.still", String.join(", ", d.still())) + " " + says;
     }
 
     private List<FormattedCharSequence> split(final String s, final int wide, final int lines) {
@@ -251,12 +284,19 @@ final class Board {
 
     // ---- the numbers ----
 
-    /** A list of numbers from one height to another, with the words of each where there is room for them. */
-    private void list(final List<Dial> dials, final int from, final int until, final int wide, final boolean full) {
+    /** What it does and then its numbers from one height to another, with the words of each where there is room for them. */
+    private void list(final List<Desk.Does> does, final List<Dial> dials, final int from, final int until, final int wide, final boolean full) {
         clipFrom = from;
         clipTo = until;
         to.enableScissor((int) left, (int) (top + from * SIZE), (int) Math.ceil(left + (wide + 2 * EDGE) * SIZE), (int) (top + until * SIZE));
         double y = from - scrolled;
+        for (final Desk.Does d : does) {
+            final List<FormattedCharSequence> words = full ? split(words(d), wide - 30, d.state() ? 2 : 3) : List.of();
+            final int high = LINE + 3 + words.size() * LINE;
+            if (y + high > from && y < until) does(d, y, wide, high, words);
+            y += high;
+        }
+        if (!does.isEmpty()) y += 4;
         String topic = null;
         for (final Dial d : dials) {
             if (full && !d.topic().equals(topic)) {
@@ -281,7 +321,7 @@ final class Board {
         clipTo = 1e9;
         most = Math.max(0, y + scrolled - until);
         scrolled = Math.min(scrolled, most);
-        if (dials.isEmpty()) line(I18n.get("instinct.tune.nothing"), EDGE, from, FAINT);
+        if (dials.isEmpty() && does.isEmpty()) line(I18n.get("instinct.tune.nothing"), EDGE, from, FAINT);
         if (most <= 0) return;
         final double all = most + until - from;
         final int bar = (int) Math.max(8, (until - from) * (until - from) / all);
@@ -289,10 +329,43 @@ final class Board {
         to.fill(wide + EDGE + 2, at, wide + EDGE + 4, at + bar, TRACK);
     }
 
+    /** A state with its switch and what sends one there, or one of its doors with its switch. */
+    private void does(final Desk.Does d, final double y, final int wide, final int high, final List<FormattedCharSequence> words) {
+        final boolean fold = d.state() && of.topic.equals(Desk.DOES);
+        final boolean over = zone(0, y, wide + 2 * EDGE, high, null, fold ? at -> of.unfolded = d.id().equals(of.unfolded) ? "" : d.id() : null);
+        if (over) {
+            under = d;
+            to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high, FIELD);
+        }
+        final boolean on = of.on(d);
+        final int x = EDGE + (d.state() ? 0 : 10);
+        zone(x - 2, y, 13, LINE + 2, null, at -> of.turn(d, !on));
+        to.fill(x, (int) y + 1, x + 9, (int) y + 10, on ? GOOD : BAD);
+        if (!on) to.fill(x + 1, (int) y + 2, x + 8, (int) y + 9, BACK | 0xFF000000);
+        int room = wide - (x - EDGE) - 13;
+        if (d.state()) {
+            final String now = I18n.get("instinct.tune.now");
+            final int across = font.width(now) + 8;
+            final boolean by = zone(EDGE + wide - across, y, across, LINE + 2, null, at -> of.send(d));
+            to.fill(EDGE + wide - across, (int) y, EDGE + wide, (int) y + LINE + 2, by ? LIT : TRACK);
+            line(now, EDGE + wide - across + 4, y + 2, HEAD);
+            room -= across + 4;
+        }
+        line(cut(name(d, false), room), x + 13, y + 2, !on ? FAINT : over ? HEAD : PLAIN);
+        for (int i = 0; i < words.size(); i++) to.drawString(font, words.get(i), x + 13, (int) y + LINE + 2 + i * LINE, FAINT, false);
+    }
+
+    /** Whether the mouse is over a number, which is then the one pointed at: not while another is dragged or typed. */
+    private boolean over(final Dial d, final double y, final int wide, final int high) {
+        final boolean over = zone(0, y, wide + 2 * EDGE, high, d, null);
+        if (over && held == null && typed == null) of.point(d);
+        return over;
+    }
+
     /** At the side: its name and what it is, and the slider under both. */
     private void slim(final Dial d, final double y, final int wide, final int high) {
-        final boolean over = zone(0, y, wide + 2 * EDGE, high, d, null);
-        if (over) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high, FIELD);
+        final boolean over = over(d, y, wide, high);
+        if (over || d.key().equals(of.at)) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high, FIELD);
         final String is = value(d);
         final int across = font.width(is);
         zone(EDGE + wide - across - 4, y, across + 8, LINE, d, at -> begin(d));
@@ -303,8 +376,8 @@ final class Board {
 
     /** Over all: name, slider and value in one line, and what it does under them. */
     private void wide(final Dial d, final double y, final int wide, final int high, final List<FormattedCharSequence> words) {
-        final boolean over = zone(0, y, wide + 2 * EDGE, high, d, null);
-        if (over) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high - 1, FIELD);
+        final boolean over = over(d, y, wide, high);
+        if (over || d.key().equals(of.at)) to.fill(0, (int) y, wide + 2 * EDGE, (int) y + high - 1, FIELD);
         final int name = wide / 3;
         final int across = wide * 2 / 9;
         line(cut(d.name(), name - 6), EDGE, y + 2, over ? HEAD : PLAIN);
@@ -359,6 +432,12 @@ final class Board {
         if (changed) to.fill(Math.min(own, now), line, Math.max(own, now), line + 2, CHANGED);
         to.fill(own, line - 1, own + 1, line + 3, FAINT);
         to.fill(now - 1, line - 2, now + 2, line + 4, changed ? CHANGED : HEAD);
+        if (known == null) return;
+        for (final String a : d.against()) {
+            if (!(known.is(a) instanceof Double v) || v < d.least() || v > d.most()) continue;
+            final int is = x + (int) Math.round(d.share(v) * wide);
+            to.fill(is, line - 2, is + 1, line + 4, GOOD);
+        }
     }
 
     // ---- over all: what there is, and what is changed ----
@@ -403,6 +482,18 @@ final class Board {
             }
             y += 4;
         }
+        if (of.switched() > 0) {
+            line(I18n.get("instinct.tune.off"), x, y, FAINT);
+            y += LINE + 3;
+            for (final Desk.Does d : of.desk.does()) {
+                if (of.on(d) || y + LINE > h / 2) continue;
+                line(cut(name(d, true), wide - 14), x, y, BAD);
+                final boolean over = zone(x + wide - 12, y - 1, 11, LINE + 2, null, at -> of.turn(d, true));
+                line("\u21A9", x + wide - 10, y, over ? HEAD : CHANGED);
+                y += LINE + 2;
+            }
+            y += 4;
+        }
         line(I18n.get(of.changes.isEmpty() ? "instinct.tune.unchanged" : "instinct.tune.changed"), x, y, FAINT);
         y += LINE + 3;
         for (final Map.Entry<Dial.Key, Changes.Change> e : of.changes.entrySet()) {
@@ -423,6 +514,13 @@ final class Board {
     }
 
     // ---- names ----
+
+    /** A state by its name, and a door by where it leads: by itself, away from its state, by where it leads from too. */
+    private static String name(final Desk.Does d, final boolean alone) {
+        if (d.state()) return d.id();
+        final String from = d.of().equals("anytime") ? I18n.get("instinct.tune.anytime") + " " : alone ? d.of() + " " : "";
+        return from + "\u2192 " + d.to();
+    }
 
     @Nullable
     private Desk.Topic topic() {
@@ -516,8 +614,7 @@ final class Board {
         try {
             of.turn(d, Double.parseDouble(text.replace(',', '.')));
         } catch (final NumberFormatException ex) {
-            of.says = I18n.get("instinct.tune.no_number", text);
-            of.good = false;
+            of.say(I18n.get("instinct.tune.no_number", text), false);
         }
     }
 

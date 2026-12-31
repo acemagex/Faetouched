@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Stories, logs and their replay (docs/engine.md): a story is facts by tick with what is
@@ -30,6 +32,7 @@ public final class Stories {
     private static final String FROM = "from ";
     /** A number that somebody turned meanwhile. */
     private static final String TUNED = "tuned ";
+    private static final String TRIED = "tried ";
     private static final Pattern ROW = Pattern.compile("^t=(\\d+) (.*)$");
     private static final Pattern NUMBER = Pattern.compile("^-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?$");
 
@@ -222,10 +225,27 @@ public final class Stories {
         }
     }
 
-    private record Row(Map<String, Object> facts, Map<String, Object> tells, List<Json.Obj> tuned) {
+    private record Row(Map<String, Object> facts, Map<String, Object> tells, List<Json.Obj> tuned, List<Json.Obj> tried) {
         Row() {
-            this(new LinkedHashMap<>(), new LinkedHashMap<>(), new ArrayList<>());
+            this(new LinkedHashMap<>(), new LinkedHashMap<>(), new ArrayList<>(), new ArrayList<>());
         }
+    }
+
+    /** All that is switched off in its tree from then on, as its log says it. */
+    public static String switched(final Collection<String> off, final String by) {
+        return tried("off", off.stream().sorted().toList(), by);
+    }
+
+    /** That somebody sends it to a state, as its log says it. */
+    public static String sent(final String state, final String by) {
+        return tried("do", state, by);
+    }
+
+    private static String tried(final String what, final Object is, final String by) {
+        final Json.Obj o = new Json.Obj();
+        o.put(what, is);
+        o.put("by", by);
+        return TRIED + Json.write(o);
     }
 
     /** A number of a creature's files that somebody turned while it lived, as its log says it. The file by its name beside the tree. */
@@ -280,6 +300,8 @@ public final class Stories {
                 row.tells().putAll((Json.Obj) Json.parse(rest.substring(6)));
             } else if (rest.startsWith(TUNED)) {
                 row.tuned().add((Json.Obj) Json.parse(rest.substring(TUNED.length())));
+            } else if (rest.startsWith(TRIED)) {
+                row.tried().add((Json.Obj) Json.parse(rest.substring(TRIED.length())));
             } else if (rest.startsWith("end")) {
                 last = t;
             } else told.add(r);
@@ -291,7 +313,13 @@ public final class Stories {
         for (int t = 1; t <= Math.min(last, upto); t++) {
             final Row row = at.getOrDefault(t, new Row());
             if (!row.tuned().isEmpty()) {
-                tree = tuned(tree, file, row.tuned(), texts);
+                tree = tuned(tree, file, row.tuned(), texts).without(tree.off);
+                e.tune(tree);
+            }
+            for (final Json.Obj o : row.tried()) {
+                if (o.get("do") instanceof String state) e.send(state);
+                if (!(o.get("off") instanceof List<?> off)) continue;
+                tree = tree.without(off.stream().map(String::valueOf).collect(Collectors.toSet()));
                 e.tune(tree);
             }
             if (row.tells().get("settle") instanceof String why) e.settle(why);
