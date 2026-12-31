@@ -356,6 +356,8 @@ function loads(world, json) {
 }
 
 const SOUND_KEY = /^(sound|sound_event|sound_id|rattle|[a-z_]+_sound)$/;
+// Cantrip's word for "no sound", in its own files (suite/cantrip/docs/looks-and-sounds.md).
+const saysNone = (folder, id) => folder === 'cantrip' && id === 'cantrip:none';
 // The sounds a data file's entry names: "x:hum", { id: "x:hum" }, or under "sounds" { start: "x:hum", end: ... }
 function soundsIn(key, v) {
   if (key === 'sounds' && v && typeof v === 'object' && !Array.isArray(v)) return Object.values(v).filter((s) => typeof s === 'string' && s.includes(':') && fullId(s)).map(fullId);
@@ -397,7 +399,7 @@ function dataChecks(world, art, events, words, add) {
       }
     }
     walk(json, (key, v, o) => {
-      for (const s of soundsIn(key, v)) if (!events.has(s)) add({ ...finding, kind: 'sound event', missing: s });
+      for (const s of soundsIn(key, v)) if (!events.has(s) && !saysNone(folder, s)) add({ ...finding, kind: 'sound event', missing: s });
       if (key === 'translate' && typeof v === 'string' && o.fallback === undefined && /^[\w.-]+\.[\w./-]+$/.test(v) && !words.has(v)) add({ ...finding, kind: 'text in data', missing: v });
       else if (/^particles?(_type|_options)?$/.test(key) && particleIn(v)) inData.particle.push({ id: particleIn(v), by: path, layer: layer.id });
       else if (typeof v === 'string') pictureIn(world, v, m[1], (missing) => add({ ...finding, kind: 'texture in data', missing }));
@@ -574,7 +576,8 @@ function classFacts(c) {
   const refs = [...c.refs];
   if (refs.some((r) => DRAWS_SPRITES.test(r))) for (const s of new Set(c.strings)) if (SPRITE_TEXT.test(s)) facts.push({ type: 'sprite', value: s, cls: c.name });
   if (!refs.some((r) => INTERESTING.test(r))) return facts;
-  for (const m of c.methods()) {
+  const methods = c.methods();
+  for (const m of methods) {
     const steps = m.steps;
     const push = (type, value) => { if (value) facts.push({ type, value, cls: c.name }); };
     for (let i = 0; i < steps.length; i++) {
@@ -615,6 +618,8 @@ function classFacts(c) {
           if (steps[j].op === 'new' && steps[j].owner === s.owner && deep-- === 0) break;
         }
         const texts = steps.slice(Math.max(0, j), i).filter((x) => x.op === 'text').map((x) => x.value);
+        // A tab that says its own name never shows the key that EMI makes of its ID.
+        if (/EmiRecipeCategory$/.test(s.owner) && c.superName === s.owner && methods.some((x) => x.name === 'getName' && x.desc.startsWith('()'))) continue;
         const type = /KeyMapping$/.test(s.owner) ? 'key' : /Layer$/.test(s.owner) ? 'armour' : /EmiRecipeCategory$/.test(s.owner) ? 'emi' : /RangedAttribute$/.test(s.owner) ? 'attribute' : 'geo';
         if (texts.length) facts.push({ type, value: type === 'geo' || type === 'armour' || type === 'emi' ? texts.join('|') : texts[0], last: texts[texts.length - 1], owner: s.owner, ending: /Ljava\/lang\/String;Z\)/.test(s.desc), cls: c.name });
       }

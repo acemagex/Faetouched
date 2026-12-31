@@ -6,7 +6,7 @@ const { tempDir } = require('./temp.js');
 const path = require('path');
 const zlib = require('zlib');
 const { findJar, grepExit, modsFolder, readEntries, readEntry, searchRegex, searchZip } = require('./jar');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 // A minimal zip writer: stored and deflated entries, folders at any depth.
 function zip(files) {
@@ -88,6 +88,31 @@ test('a search with no hits still reports the entries it read', () => {
   const stats = searchZip(sample, 'x.jar', /absent/, hits);
   assert.strictEqual(hits.length, 0);
   assert.strictEqual(stats.entries, 4);
+});
+
+test('the classes of a closed mod are neither searched nor shown, and the jar is named', () => {
+  const shut = zip([['a/A.class', 'a needle'], ['a.txt', 'a needle'], ['META-INF/NOTICE-AI.txt', 'no'], ['META-INF/jarjar/in.jar', inner, 0]]);
+  const hits = [];
+  const stats = searchZip(shut, 'x.jar', /needle/, hits);
+  assert.deepStrictEqual([hits, stats.closed.length], [['x.jar!a.txt: needle'], 1]);
+  const around = [];
+  assert.strictEqual(searchZip(zip([['b/B.class', 'a needle'], ['in.jar', shut, 0]]), 'y.jar', /needle/, around).closed[0].split(':')[0], 'y.jar!in.jar');
+  assert.deepStrictEqual(around, ['y.jar!b/B.class: needle', 'y.jar!in.jar!a.txt: needle']);
+  const dir = tempDir('jar-');
+  try {
+    const file = path.join(dir, 'x.jar');
+    fs.writeFileSync(file, shut);
+    const run = (...args) => spawnSync(process.execPath, [path.join(__dirname, 'jar.js'), ...args], { encoding: 'utf8' });
+    for (const args of [['class', file, 'a.A'], ['read', file, 'a/A.class'], ['read', file, 'META-INF/jarjar/in.jar']]) {
+      const r = run(...args);
+      assert.deepStrictEqual([r.status, r.stdout], [2, ''], args.join(' '));
+      assert.match(r.stderr, /x\.jar stays closed: a notice/);
+    }
+    assert.strictEqual(run('read', file, 'a.txt').stdout, 'a needle');
+    assert.strictEqual(run('grep', file, 'not there').status, 2, 'a miss proves nothing');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('entry names are searched too', () => {

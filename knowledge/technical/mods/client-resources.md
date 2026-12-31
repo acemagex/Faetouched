@@ -47,7 +47,7 @@ Each mod's folder holds the names it lacks in `lang/en_us.json`, 414 lines for 1
 
 ## What the log doesn't say
 
-The log is silent about a face without a texture, a missing name, an effect's icon and an entity's skin. `node tools/missing-assets.js` finds those too: it reads every installed pack in the game's order and compares with the log (about 20 seconds, needs the installed mods). A gap that was looked at has its reason in `tools/missing-assets.json`, so only new ones are printed. Its first full run, with what a player really sees and what our own mods still owe in art and sound: [Missing textures, models, sounds and names](../../../reference/research/2026-12-24-missing-assets.md).
+The log is silent about a face without a texture, a missing name, an effect's icon and an entity's skin. `node tools/missing-assets.js` finds those too: it reads every installed pack in the game's order and compares with the log (about 20 seconds, needs the installed mods). Of the mods whose [code stays closed](../../guides/reading-mod-jars.md#core-commands) it checks the files, not what their code asks for. A gap that was looked at has its reason in `tools/missing-assets.json`, so only new ones are printed. Its first full run, with what a player really sees and what our own mods still owe in art and sound: [Missing textures, models, sounds and names](../../../reference/research/2026-12-24-missing-assets.md).
 
 A finding is a suspicion until the mod's code is read: two that looked like the worst were pictures and icons the code supplies or never draws.
 
