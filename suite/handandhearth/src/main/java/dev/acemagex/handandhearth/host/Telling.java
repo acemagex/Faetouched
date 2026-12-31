@@ -35,7 +35,10 @@ public final class Telling {
         if (thing != null) out.add(thing);
         if (stage.isEmpty()) return out;
         final Component name = stage(work.process(), work.stage());
-        final MutableComponent stands = stage.get().stuck(work) ? Component.translatable("handandhearth.telling.stuck", name) : stage.get().measured() ? stands(work.process(), work.stage(), stage.get().fit(work)) : name.copy();
+        final Fit fit = stage.get().fit(work);
+        // "not enough yet" would ask for more of what spoils it
+        final boolean plain = !stage.get().measured() || fit == Fit.TOO_LITTLE && stage.get().readyEarly();
+        final MutableComponent stands = stage.get().stuck(work) ? Component.translatable("handandhearth.telling.stuck", name) : plain ? name.copy() : stands(work.process(), work.stage(), fit);
         out.add(thing == null ? stands : stands.withStyle(ChatFormatting.GRAY));
         if (next.isPresent() && when.isPresent()) {
             final MutableComponent time = Component.translatable("handandhearth.telling.when." + when.get().word(), when.get().number());

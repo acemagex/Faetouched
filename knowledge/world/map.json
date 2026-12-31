@@ -2289,7 +2289,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -2480,7 +2480,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",

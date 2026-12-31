@@ -3,7 +3,7 @@ title: "Lessons: Server Rows & Shipped Data"
 summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files."
 kind: reference
 status: active
-updated: 2026-12-26
+updated: 2026-12-30
 covers:
   - suite/*/testing/**
   - suite/*/src/test/**
@@ -48,3 +48,4 @@ Which rows get a planted fault, and when full sets run: [How Much Is Tested](../
 - **A new command needs a row that types the command:** the showcase's eight tests each built their own rig, and nothing ran `/testworld showcase` itself. (2026-12-08)
 - **A row with a tiny stand-in aims level:** their eyes are 10 cm above the ground, so a target point a little too low, which a full-size caster never notices, lies in the floor half a block ahead. Cantrip's `look-small` then found no bolt. In Cantrip's rows `r.floor` is the ground block itself: its top is `getBottomCenter()` plus 1. (2026-12-30)
 - A check must not read the list that the fault damages (`create_item_rescue` did, and saw nothing), and a planted fault must log that it struck: `lost` never fired for two items, and three healthy starts looked like a failed check. (2026-12-24)
+- **What is set up for the second start stands last in `world.json`:** three new rows of Hand and Hearth came after `restart-before`, laid files of their own over the server's, and the rack it had set up lost 400 ticks. It read like a fault in saving. A new row also needs the second start run once (`--then`): 0.8.0's own check had left it out. (2026-12-30)
