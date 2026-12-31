@@ -50,6 +50,8 @@ The castle has no inventory and nothing on the screen but what a hand needs (`cl
 - **Not drawn:** hearts, hunger, hotbar, boss bars, chat, the player list, and whatever other mods draw, minimaps included. The game's whole drawing of the screen is refused, and a few named layers are drawn again: the crosshair, the castle's own line above the hotbar's place, subtitles, the debug screen, the camera's overlays and Helve's words beside a thing.
 - **Not shown or read aloud:** notices in the corner (advancements, "Chat messages can't be verified") and lines of chat.
 - **Doesn't open:** the inventory, also one that a mod puts in its place, the chat and the advancements. Chests and workbenches would. A mod's own page opens with its key as ever, such as JourneyMap's map.
+
+**Not reached:** JourneyMap draws its round map a second time behind an open screen, at the head of `ClientHooks.drawScreen` and so before any event. It shows faintly behind the castle's menu, and nowhere else.
 - **Empty hands:** the castle's server takes away whatever a mod gives a new player.
 - **Out of reach of this rule:** what a mod draws after the game's drawing. In this pack four were found, and none has anything to show in the castle: Immersive Portals (its wand), Watut (what other players do), Do a Barrel Roll (a joke) and Collective (used by nobody).
 
@@ -111,14 +113,16 @@ A change counts from the castle's next start.
 
 ## What It Takes
 
-One run of version 0.1.0 with the whole pack, 2026-12-30, on one computer, the castle started at the title:
+Four starts with the whole pack, 2026-12-30, on one computer:
 
 | | |
 |---|---|
-| The castle | 2.6 GB when it stands, 3.1 GB with a player inside, 3.2 GB at most |
-| The game beside it | 5.4 to 6.5 GB in use, up to 7.9 GB its own |
-| Until it stands | 45 s, and 41 s for a second one |
-| Its server's stop at the first way in | 2.5 s |
+| The first picture | 50 to 51 s after the launch with the castle beside it, 48 s with the switch off |
+| The player in the castle, at a later launch | 66 to 67 s after the launch, with no click |
+| The castle | up to 2.6 GB in use, 3.2 GB its own |
+| The game beside it | 7.2 to 8.6 GB in use, 9.6 to 11.3 GB its own; the most with a launcher's larger heap |
+| Until it stands | 44 s beside the loading game, 37 to 41 s once that is loaded |
+| Its server's stop at the way in | 2 s |
 
 ## The Code
 
@@ -137,7 +141,6 @@ One run of version 0.1.0 with the whole pack, 2026-12-30, on one computer, the c
 
 ## Not Tried Yet
 
-- What versions 0.1.1 and 0.2.0 brought, in any game: the bare screen, the early start, the waking screen, the way in without a click and the menu. Version 0.1.0 passed the trial.
-- A world opened with the whole pack, and the castle starting again after it. The small test game does it.
 - Launchers other than Prism.
 - What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.
+- The line to the castle being closed before a world opens. The game's own way in (`Minecraft.doWorldLoad`) closes none, since it expects nobody to be on a server; left open, it broke as the castle ended, and the game wrote a report of 93 KB into `debug` each time.

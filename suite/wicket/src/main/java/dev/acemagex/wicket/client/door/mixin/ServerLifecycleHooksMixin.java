@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(value = ServerLifecycleHooks.class, remap = false)
 public abstract class ServerLifecycleHooksMixin {
 
-    @Redirect(method = "handleServerStopped", at = @At(value = "INVOKE", target = "Lnet/neoforged/fml/config/ConfigTracker;unloadConfigs(Lnet/neoforged/fml/config/ModConfig$Type;)V"))
+    // without its class, which is the loader's and not the game's, so no build can look it up. Hooks sees at each start that it is in
+    @Redirect(method = "handleServerStopped", at = @At(value = "INVOKE", target = "unloadConfigs(Lnet/neoforged/fml/config/ModConfig$Type;)V"))
     private static void wicket$keeps(final ConfigTracker t, final ModConfig.Type type, final MinecraftServer s) {
         if (!Sessions.isBeside(s)) t.unloadConfigs(type);
     }

@@ -16,6 +16,8 @@ depends_on:
 
 The base of the door: the game holds the castle and a world at once. **Nothing uses it yet.** There is no way through, so `Beside.open` is off and a world opens as it always did, with the castle ended first.
 
+The door has two halves, and `client.door.Beyond` is all that they know of each other: this one opens the world, guards it and changes places with it, `client.doorway` shows it and says what is chosen and when somebody steps through. Neither half changes that file alone. This half doesn't answer it yet.
+
 ## How Two Sessions Fit Into One Game
 
 The game keeps every value of "the" session in one field each: the world, the player, the renderer, the chat and some forty more. The two take turns in those fields (`door.Slots`, `client.door.Sessions`). For every message, task, tick and picture the values of the session it belongs to are put in, and afterwards back.

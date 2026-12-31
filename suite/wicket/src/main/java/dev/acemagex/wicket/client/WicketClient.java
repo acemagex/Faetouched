@@ -137,6 +137,11 @@ public final class WicketClient {
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
             if (!Sessions.isBeside(e.getServer())) castle.end();
         });
+        // the game's own way into a world expects nobody to be on a server: the line would stay open until the castle is ended, and
+        // its end be noted as a fault, with a report in the game's folder each time
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+            if (visiting != null && e.getConnection() != null && !e.getConnection().isMemoryConnection()) e.getConnection().disconnect(Component.translatable("multiplayer.status.quitting"));
+        });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
             if (visiting != null && Minecraft.getInstance().getCurrentServer() == visiting) return;
             visiting = null;
