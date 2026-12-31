@@ -45,7 +45,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 | Danger | Guard |
 |---|---|
 | Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
-| Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait, in their order, until the player is there. So does what mods want to tell the world |
+| Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait until the player is there, in the order in which the game would have come to them (`Waiting.addInTurn`): the network thread reads mods' messages ahead of the recipes before them, and a mod may rely on the recipes being there. So does what mods want to tell the world |
 | The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored |
 | The game's list of worlds takes the open one for broken, and leaves it out | It counts as taken, as one that another game has open |
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
@@ -73,7 +73,15 @@ The ten or so places in the game are changed by mixins (`wicket.mixins.json`), a
 | A world is ready | 1.5 s after it was chosen |
 | The change of places | 1 to 4 ms |
 
+**In the whole pack with its shaders,** the same day, on a copy of a world that has been played: all 71 checks of two games held, and the saves were as after an ordinary opening. The second game had the launcher's own heap.
+
+**Memory that stays after a world is closed,** in the whole pack: about 115 MB for each ordinary opening, since some mod holds every closed server, and about 35 MB more for each through the door. For a while it can be 200 MB more, until two later worlds have been closed.
+
 **One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that.
+
+**A known line in the log** of the whole pack: "a mod failed on what had waited for the player", from Copycats+ (`CopycatsEMI.refreshItemList`). It adds its 45 blocks to EMI's list while EMI holds that closed. Ordinary openings hit the same moment by chance. Its settings are read before that, its creative tabs and JEI are done before that, and EMI holds as much afterwards as after an ordinary opening; the trial compares it.
+
+**EMI once had 224 recipes fewer** just after a crossing, of 108,973. They fit the rows "found in structures" of Just Enough Structures, which come once that mod has searched the structures; it then has EMI reload. After another crossing that was seen. Why they were late that one time is unknown, so the trial still counts it as a failure.
 
 ## Not Tried Yet
 

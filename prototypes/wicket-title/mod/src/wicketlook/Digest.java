@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,6 +17,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import javax.management.JMException;
+import javax.management.ObjectName;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -135,6 +138,20 @@ final class Digest {
             }
         } catch (IOException e) { throw new IllegalStateException(e); }
         write("saved-" + save, o);
+    }
+
+    /** After a world was closed: how many worlds, servers and players the game still holds, once all that nobody needs was thrown away. */
+    static void kept(String save) {
+        try {
+            String all = (String) ManagementFactory.getPlatformMBeanServer().invoke(new ObjectName("com.sun.management:type=DiagnosticCommand"), "gcClassHistogram", new Object[] {new String[0]}, new String[] {String[].class.getName()});
+            List<String> lines = all.lines().map(String::strip).toList();
+            Files.write(Path.of("wicketlook", "kept-" + save + ".txt"), lines.subList(0, Math.min(400, lines.size())), StandardCharsets.UTF_8);
+            StringBuilder o = new StringBuilder();
+            for (String c : List.of("client.multiplayer.ClientLevel", "server.level.ServerLevel", "client.server.IntegratedServer", "client.renderer.LevelRenderer", "client.player.LocalPlayer", "world.level.chunk.LevelChunk"))
+                o.append(c.substring(c.lastIndexOf('.') + 1)).append(' ').append(lines.stream().map(l -> l.split("\\s+")).filter(l -> l.length > 3 && l[3].equals("net.minecraft." + c)).map(l -> l[1]).findFirst().orElse("0")).append(", ");
+            String[] total = lines.get(lines.size() - 1).split("\\s+");
+            Scene.line("kept", "save", save, "what", o + "in all " + Long.parseLong(total[2]) / (1 << 20) + " MB");
+        } catch (JMException | IOException e) { throw new IllegalStateException(e); }
     }
 
     private static void packed(String at, Path p, List<String> o) {

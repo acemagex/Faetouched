@@ -3,7 +3,7 @@
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|menus|step>  only one of the two, or of the door only the ways through it
+//   --part <door|menus|shaders|step>  only one of the three, or of the door only the ways through it
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -124,13 +124,24 @@ function quietMap() {
   fs.writeFileSync(path.join(to, path.basename(from)), quiet);
 }
 
+/** The shader pack and its settings as the player has them. */
+function shaders() {
+  const from = path.join(env.main, 'minecraft'), text = fs.readFileSync(path.join(from, 'config/iris.properties'), 'utf8');
+  const name = (/^shaderPack=(.+?)\s*$/m.exec(text) || [])[1];
+  if (!name || !/^enableShaders=true\s*$/m.test(text)) env.fail('the pack plays without a shader pack at the moment');
+  fs.mkdirSync(path.join(game, 'shaderpacks'), { recursive: true });
+  for (const f of [name, name + '.txt']) if (fs.existsSync(path.join(from, 'shaderpacks', f))) fs.cpSync(path.join(from, 'shaderpacks', f), path.join(game, 'shaderpacks', f), { recursive: true });
+  fs.writeFileSync(path.join(game, 'config/iris.properties'), text.replace('disableUpdateMessage=false', 'disableUpdateMessage=true'));
+}
+
 async function play(test, part) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   const free = os.freemem() / 2 ** 30;
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
   testGame = undefined;
-  prepare([portals, cloth, sodium, fixes, wicket, test, ...(part === 'menus' ? [pack('journeymap-')] : [])]); // without our fixes Immersive Portals stops the game beside this Sodium
+  prepare([portals, cloth, sodium, fixes, wicket, test, ...(part === 'menus' ? [pack('journeymap-')] : part === 'shaders' ? [pack('iris-neoforge-')] : [])]); // without our fixes Immersive Portals stops the game beside this Sodium
   if (part === 'menus') quietMap();
+  if (part === 'shaders') shaders();
   const out = path.join(work, 'run', part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
@@ -181,8 +192,10 @@ function judge(out) {
   fs.mkdirSync(work, { recursive: true });
   const test = withBuildSlot('javac of prototypes/wicket-doorway', build);
   if (argv[0] === 'build') return;
-  fs.rmSync(path.join(work, 'run'), { recursive: true, force: true });
+  const parts = ONE ? [ONE] : ['door', 'menus', 'shaders'];
+  // the pictures of a part that isn't played now are kept
+  for (const part of parts) fs.rmSync(path.join(work, 'run', part), { recursive: true, force: true });
   let bad = 0;
-  for (const part of ONE ? [ONE] : ['door', 'menus']) bad += judge(await play(test, part));
+  for (const part of parts) bad += judge(await play(test, part));
   process.exit(bad ? 1 : 0);
 })();

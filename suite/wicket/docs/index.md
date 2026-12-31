@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.3.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.3.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2026-12-30
@@ -10,7 +10,7 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.3.0`)
+# Wicket (`0.3.1`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** So far the castle is one plain room.
 

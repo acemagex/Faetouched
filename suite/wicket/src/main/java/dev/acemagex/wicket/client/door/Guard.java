@@ -3,6 +3,7 @@ package dev.acemagex.wicket.client.door;
 import dev.acemagex.wicket.door.Passes;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
@@ -50,15 +51,27 @@ public final class Guard {
         else if (c == Sessions.front.connection) Sessions.reading(Sessions.front);
     }
 
-    /** True: the mod hears of it when the player is there. */
+    /**
+     * True: the mod hears of it when the player is there. These are read on a network thread, while the game takes its own
+     * messages, the recipes among them, from its list of tasks. A mod relies on that order.
+     */
     public static boolean waits(final ClientCommonPacketListener l, final ClientboundCustomPayloadPacket p) {
         if (!(l instanceof ClientPacketListener) || Passes.inToMod(p.payload().type().id().getNamespace(), p.payload().type().id().getPath())) return false;
-        return waits(() -> NetworkRegistry.handleModdedPayload(l, p));
+        final Session s = beside();
+        if (s == null) return false;
+        s.in.addInTurn(Minecraft.getInstance(), () -> NetworkRegistry.handleModdedPayload(l, p), Runnable::run);
+        return true;
     }
 
     /** The same for anything else that mods are told. Asked in the session it belongs to. */
     public static boolean waits(final Runnable r) {
+        final Session s = beside();
+        return s != null && s.in.add(r);
+    }
+
+    /** The session that waits, if the asking thread works for it. */
+    private static Session beside() {
         final Session a = Sessions.arriving, b = a != null ? a : Sessions.back;
-        return b != null && Sessions.of() == b && b.in.add(r);
+        return b != null && Sessions.of() == b ? b : null;
     }
 }

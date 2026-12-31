@@ -344,6 +344,7 @@ function judge({ part, out }) {
     if (l.kind === 'stands' && l.beganMs) console.log(`time: ${l.when}, the castle stood ${s(l.beganMs)} after its process was begun`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
+  for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
   // the castle's own word on its hitches; its console holds the last start of this part
   const console_ = path.join(out, 'console.txt');
   if (part !== 'off' && fs.existsSync(console_)) {
@@ -373,13 +374,11 @@ function judge({ part, out }) {
     }
   }
   let more = 0;
-  if (part === 'door') {
-    more = require('./saves.js').report(path.join(out, 'wicketlook'), PACK);
-    const log = path.join(out, 'latest.log'), text = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
-    const planted = /Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket/;
-    const words = text.split(/\r?\n/).filter((l) => /moved wrongly|moved too quickly|\/FATAL\]|Wicket: .*(could not|failed|is lost|spoke to the world|found no place)/.test(l) && !planted.test(l));
-    console.log(`${text && !words.length ? 'ok  ' : 'FAIL'} the log holds no complaint about the two worlds${words.length ? ': ' + words.slice(0, 6).map((l) => l.slice(0, 220)).join(' | ') : ''}`);
-    if (!text || words.length) more++;
+  const saves = require('./saves.js');
+  if (part === 'door') more = saves.report(path.join(out, 'wicketlook'), PACK);
+  if (part === 'door-own') {
+    const log = path.join(out, 'latest.log');
+    for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
   }
   return ended && !bad.length && facts.length && !more ? 0 : 1;
 }

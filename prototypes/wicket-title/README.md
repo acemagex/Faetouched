@@ -32,6 +32,18 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 
 `saves.js` lays them beside one another. What three ordinary openings of the pack differ in isn't held against the door; in the small client they may not differ. `node saves.js --self-test` plants each kind of fault and must find it.
 
+| What may differ | Why, and what is still compared |
+|---|---|
+| A recipe whose sum differs among the ordinary openings too | Its text isn't steady. That it is there, and its kind |
+| How far the loot dice are (`random_sequences.dat`) | They go on with every fruit that falls. Only those of blocks, creatures and trees. That none is lost, and the rest of the file |
+| The warden's clock | It goes with the time played, and is compared less that time |
+| "Games Quit" of the world that ran short of memory | It may have been left once more. No other world, and not another player's |
+| Up to a block flown by who went through | They walk on beside their last place, and the first bit counts before their feet are down |
+
+**The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things after the door as after an ordinary opening. Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap.
+
+The doorway's picture must be at least a third as bright as the world is after the step. And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
+
 ## The starts and their parts
 
 **Without `--press-accept` the game starts once**, with a lent server, and plays the first list.
