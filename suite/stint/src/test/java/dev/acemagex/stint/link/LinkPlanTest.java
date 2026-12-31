@@ -85,4 +85,15 @@ class LinkPlanTest {
             assertEquals(optional, log.toString().contains("a stint:link step is required, never optional"), log.toString());
         }
     }
+
+    @Test
+    void aVisitToASheetPaysNothing() {
+        for (final String more : List.of("", ", \"harvest\": true", ", \"harvest\": false, \"results\": [ { \"id\": \"minecraft:stick\" } ]", ", \"harvest\": false")) {
+            final List<String> log = new ArrayList<>();
+            final var json = TestEnv.json("{ \"format\": 1" + more + ", \"steps\": [ { \"id\": \"link\", \"type\": \"stint:link\", \"settings\": { " + LEAST + " } } ] }");
+            final boolean loads = more.equals(", \"harvest\": false");
+            assertEquals(loads, StintData.readAll(Map.of(), Map.of(S, json), TestEnv.ENV, log::add).sequence(S).isPresent(), more + log);
+            assertEquals(!loads, log.toString().contains("every visit to the sheet completes it"), more + log);
+        }
+    }
 }

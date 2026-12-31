@@ -513,6 +513,10 @@ public final class Readers {
             if (r.error().isPresent()) return DataResult.error(() -> r.error().get().message());
             results.addAll(r.result().orElseThrow());
         }
+        // 0.29.0: each visit to a sheet is a stint that completes, so whatever one pays would be paid at every visit
+        if ((harvest || !yields.isEmpty() || !results.isEmpty()) && steps.stream().anyMatch(d -> d.typeId().equals(dev.acemagex.stint.link.LinkStep.ID))) {
+            return err(id, "a sequence with a stint:link step has \"harvest\" false, and neither \"yield\" nor \"results\": every visit to the sheet completes it");
+        }
         // 0.14.0: rules read inputs and results by one set of names
         final Set<String> names = new HashSet<>();
         for (final StepDef d : steps) for (final InputDef in : d.inputs()) if (in.name().isPresent() && !names.add(in.name().get())) return err(id, "two inputs are named " + in.name().get());

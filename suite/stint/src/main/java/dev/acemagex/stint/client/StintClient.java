@@ -114,6 +114,9 @@ public final class StintClient {
             SoundClient.INSTANCE.tick();
             LinkClient.INSTANCE.tick();
         });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> {
+            if (e.getLevel().isClientSide()) LinkClient.INSTANCE.unloaded(e.getLevel());
+        });
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class, LinkClient::tooltip);
         // each frame, the notch of the beat to come, on the cue's own clock
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> {

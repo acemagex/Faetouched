@@ -91,7 +91,7 @@ public final class LinkBoardEntity extends BlockEntity implements Clearable {
 
     /** Tells whoever has this chunk how far the sheet has come (server). */
     void tell() {
-        if (level instanceof ServerLevel server) PacketDistributor.sendToPlayersTrackingChunk(server, new ChunkPos(worldPosition), new Payloads.Linked(worldPosition, done()));
+        if (level instanceof ServerLevel server) PacketDistributor.sendToPlayersTrackingChunk(server, new ChunkPos(worldPosition), new Payloads.Linked(server.dimension(), worldPosition, done()));
     }
 
     /** Writes the number on the rings; on a client, as the server told it. */

@@ -268,6 +268,9 @@
       "from": "        final ItemStack out = board.held();\n        board.lay(ItemStack.EMPTY);\n        engine.lifted(", "to": "        final ItemStack out = new ItemStack(board.held().getItem());\n        board.lay(ItemStack.EMPTY);\n        engine.lifted(" },
     { "name": "linking: a sheet is lifted from under somebody", "key": "stint/link-one-at-a-time", "row": "link-shared",
       "file": "stint/src/main/java/dev/acemagex/stint/link/LinkBoards.java",
-      "from": "if (engine.heldByOther(player.serverLevel(), pos, player)) {", "to": "if (engine.heldByOther(player.serverLevel(), pos, player) && pos == null) {" }
+      "from": "        if (!may(player, pos, TouchKind.EXTRACT)) return false;\n", "to": "" },
+    { "name": "linking: a visit left for creative costs the next one a press", "key": "stint/link-one-at-a-time", "row": "link-shared",
+      "file": "stint/src/main/java/dev/acemagex/stint/link/LinkPicks.java",
+      "from": "        if (Stint.engine().at(player.serverLevel().dimension(), at.pos()).isEmpty()) begun(player, board);\n", "to": "" }
   ]
 }

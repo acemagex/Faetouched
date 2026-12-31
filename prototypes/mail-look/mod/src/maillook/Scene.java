@@ -112,7 +112,8 @@ final class Scene {
         d.server(() -> kept[0] = board(TABLE).done());
         d.server(() -> Driver.player().getInventory().clearContent());
         d.client(() -> mc.options.keyShift.setDown(true));
-        d.ticks(6);
+        d.ticks(10);
+        aim(on(TABLE, false, 6, 8));   // a sneaking player's eye is lower
         click();
         d.client(() -> mc.options.keyShift.setDown(false));
         d.ticks(6);

@@ -44,10 +44,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -76,8 +79,11 @@ final class LinkClient implements SceneListener {
     /** The fewest milliseconds between two links heard. */
     private static final long SOUND_MILLIS = 40;
 
+    private record Place(ResourceKey<Level> dimension, BlockPos pos) { }
+
     /** One board that is loaded here and holds something. */
     private static final class Sheet {
+        final ClientLevel level;
         final BlockPos pos;
         final LinkPlan plan;
         final LinkPath path;
@@ -92,7 +98,8 @@ final class LinkClient implements SceneListener {
         /** Whether this player can work it now: near, in survival, not about to lift it. */
         boolean open;
 
-        Sheet(final LinkBoardEntity board, final LinkPlan plan) {
+        Sheet(final ClientLevel level, final LinkBoardEntity board, final LinkPlan plan) {
+            this.level = level;
             this.pos = board.getBlockPos();
             this.plan = plan;
             this.path = plan.path();
@@ -104,10 +111,14 @@ final class LinkClient implements SceneListener {
         boolean finished() {
             return shown >= path.total();
         }
+
+        Place place() {
+            return new Place(level.dimension(), pos);
+        }
     }
 
-    private final Map<BlockPos, Sheet> sheets = new HashMap<>();
-    private ClientLevel level;
+    /** Of every level this client holds: with a portals mod that is more than the player's own. */
+    private final Map<Place, Sheet> sheets = new HashMap<>();
     /** The sheet the button is held on, and where on it the look was last; null for nowhere. */
     private Sheet held;
     private double[] last;
@@ -118,18 +129,16 @@ final class LinkClient implements SceneListener {
     }
 
     private void life(final LinkBoardEntity board, final boolean here) {
-        if (board.getLevel() != level) {
-            clear();
-            level = (ClientLevel) board.getLevel();
-        }
-        final BlockPos pos = board.getBlockPos();
+        // a contraption or a schematic keeps its blocks in a level of its own that also says it is a client's
+        if (!(board.getLevel() instanceof ClientLevel level)) return;
+        final Place pos = new Place(level.dimension(), board.getBlockPos());
         final LinkPlan plan = here ? board.plan().orElse(null) : null;
         final Sheet old = sheets.get(pos);
         if (plan == null || board.held().isEmpty()) {
             if (old != null) remove(old);
             return;
         }
-        final Sheet now = new Sheet(board, plan);
+        final Sheet now = new Sheet(level, board, plan);
         if (old != null) {
             now.open = old.open && !now.finished();
             if (held == old) held = now.finished() ? null : now;
@@ -140,24 +149,28 @@ final class LinkClient implements SceneListener {
             }
         }
         sheets.put(pos, now);
-        put(now);
+        if (level == Minecraft.getInstance().level) put(now);   // any other once the player is there: tick()
     }
 
-    private TargetIdentity id(final Sheet s) {
-        return TargetIdentity.of(SCENE, level.dimension(), new TargetId.AtBlock(s.pos));
+    private static TargetIdentity id(final Sheet s) {
+        return TargetIdentity.of(SCENE, s.level.dimension(), new TargetId.AtBlock(s.pos));
     }
 
     private void remove(final Sheet s) {
-        sheets.remove(s.pos);
+        sheets.remove(s.place());
         if (held == s) held = null;
         HeddleClientApi.scenes().remove(SCENE, id(s));
     }
 
     void clear() {
         for (final Sheet s : List.copyOf(sheets.values())) remove(s);
-        level = null;
         held = null;
         last = null;
+    }
+
+    /** A level is gone, and says nothing of its blocks. */
+    void unloaded(final LevelAccessor gone) {
+        for (final Sheet s : List.copyOf(sheets.values())) if (s.level == gone) remove(s);
     }
 
     // ---- drawing ---------------------------------------------------------------------------------------------------
@@ -194,7 +207,7 @@ final class LinkClient implements SceneListener {
     }
 
     private RibbonPoint point(final Sheet s, final double x, final double y) {
-        return new RibbonPoint(new Anchor.Point(level.dimension(), s.lie.world(x, y, LinkLie.LIFT, s.path, s.plan.ring()), Optional.of(Vec3.atLowerCornerOf(s.lie.front().getNormal()))));
+        return new RibbonPoint(new Anchor.Point(s.level.dimension(), s.lie.world(x, y, LinkLie.LIFT, s.path, s.plan.ring()), Optional.of(Vec3.atLowerCornerOf(s.lie.front().getNormal()))));
     }
 
     // ---- linking ---------------------------------------------------------------------------------------------------
@@ -204,7 +217,7 @@ final class LinkClient implements SceneListener {
         // Heddle stops the scene for the session if this throws, and every sheet with it: never let it
         try {
             if (p.phase() == PickPhase.PRESS) {
-                held = p.target().id() instanceof TargetId.AtBlock at ? sheets.get(at.pos()) : null;
+                held = p.target().id() instanceof TargetId.AtBlock at && p.target().dimension().isPresent() ? sheets.get(new Place(p.target().dimension().get(), at.pos())) : null;
                 last = null;
             } else if (p.phase() == PickPhase.RELEASE || p.phase() == PickPhase.CANCEL) {
                 held = null;
@@ -218,7 +231,7 @@ final class LinkClient implements SceneListener {
     /** Each frame, after Heddle's picker: the links the look has passed since the last one. */
     void frame(final float partial) {
         final Minecraft mc = Minecraft.getInstance();
-        if (held == null || mc.player == null || mc.level != level || !OwnView.drawn()) return;
+        if (held == null || mc.player == null || mc.level != held.level || !OwnView.drawn()) return;
         final Vec3 eye = mc.player.getEyePosition(partial);
         final double[] at = held.lie.meets(eye, mc.player.getViewVector(partial), held.path, held.plan.ring());
         if (at == null) {
@@ -243,35 +256,34 @@ final class LinkClient implements SceneListener {
         heard = at;
         final int along = (s.shown - 1) % s.path.perGap();
         final Vec3 where = s.lie.middle();
-        level.playLocalSound(where.x, where.y, where.z, SoundEvent.createVariableRangeEvent(s.plan.linkSound().get()), SoundSource.BLOCKS, 0.5F,
+        s.level.playLocalSound(where.x, where.y, where.z, SoundEvent.createVariableRangeEvent(s.plan.linkSound().get()), SoundSource.BLOCKS, 0.5F,
                 0.9F + 0.3F * along / s.path.perGap(), false);
     }
 
     /** What the server says a sheet has come to. */
     void linked(final Payloads.Linked told) {
-        final Sheet s = sheets.get(told.pos());
-        if (level == null || Minecraft.getInstance().level != level || !(level.getBlockEntity(told.pos()) instanceof LinkBoardEntity board)) return;
+        final Sheet s = sheets.get(new Place(told.dimension(), told.pos()));
+        if (s == null || !(s.level.getBlockEntity(told.pos()) instanceof LinkBoardEntity board)) return;
         board.linked(told.done());
-        if (s == null) return;
         s.since = System.currentTimeMillis();
         s.confirmed = Math.min(told.done(), s.path.total());
         if (s.confirmed <= s.shown) return;
         s.shown = s.confirmed;
+        if (s.level != Minecraft.getInstance().level || s.scene == null) return;
         sound(s);
         draw(s);
     }
 
     void tick() {
         final Minecraft mc = Minecraft.getInstance();
-        if (level == null) return;
-        if (mc.level != level) {
-            if (mc.level != null) clear();
-            return;
-        }
         final LocalPlayer player = mc.player;
-        if (player == null) return;
+        if (player == null || mc.level == null || sheets.isEmpty()) return;
+        if (held != null && held.level != mc.level) held = null;
         final boolean works = mc.gameMode != null && mc.gameMode.getPlayerMode() == GameType.SURVIVAL && !HalfWorked.lifting(player);
         for (final Sheet s : sheets.values()) {
+            if (s.level != mc.level) continue;
+            // Heddle takes every scene away as a player respawns or comes to another level
+            if (s.scene == null || !s.scene.shown()) put(s);
             final boolean open = works && !s.finished() && s.lie.middle().distanceToSqr(player.getEyePosition()) < NEAR * NEAR;
             if (open != s.open) {
                 s.open = open;
@@ -291,13 +303,14 @@ final class LinkClient implements SceneListener {
             put(s);
             return;
         }
-        if (s.sent == s.shown) return;
+        final int to = Math.min(s.shown, s.confirmed + LinkStep.GAPS * s.path.perGap());
+        if (s.sent == to) return;
         final ClientRecord record = StintClientApi.records().at(s.pos).filter(r -> r.holders().contains(player.getUUID())).orElse(null);
         if (record == null) return;
         for (final ClientStep step : record.steps()) {
             if (!step.type().equals(LinkStep.ID) || step.state() != StepState.PENDING) continue;
-            StintClientApi.act(record.identity(), step.id(), new LinkStep.To(s.shown));
-            s.sent = s.shown;
+            StintClientApi.act(record.identity(), step.id(), new LinkStep.To(to));
+            s.sent = to;
             return;
         }
     }

@@ -54,9 +54,10 @@ public final class Payloads {
     }
 
     /** {@code stint:linked} (0.29.0): how many links the sheet on a board has now, to everybody who has its chunk. */
-    public record Linked(net.minecraft.core.BlockPos pos, int done) implements CustomPacketPayload {
+    public record Linked(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, net.minecraft.core.BlockPos pos, int done) implements CustomPacketPayload {
         public static final Type<Linked> TYPE = new Type<>(rl("linked"));
-        public static final StreamCodec<ByteBuf, Linked> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, Linked::pos,
+        public static final StreamCodec<ByteBuf, Linked> CODEC = StreamCodec.composite(net.minecraft.resources.ResourceKey.streamCodec(net.minecraft.core.registries.Registries.DIMENSION), Linked::dimension,
+                net.minecraft.core.BlockPos.STREAM_CODEC, Linked::pos,
                 net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Linked::done, Linked::new);
 
         @Override

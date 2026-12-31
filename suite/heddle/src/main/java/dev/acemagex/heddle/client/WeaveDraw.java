@@ -68,6 +68,7 @@ final class WeaveDraw {
     void draw(final Minecraft mc, final RenderLevelStageEvent event, final ClientFrames frames, final List<SceneService.Shown> scenes, final Vec3 cam) {
         now.clear();
         for (final SceneService.Shown s : scenes) {
+            s.settleWeaves();
             for (final WeaveState w : s.weaves.values()) w.seen = false;
             if (s.failed) continue;
             for (final Drawing d : s.scene.drawings()) if (d instanceof Drawing.Weave w) ready(event, frames, s, w, cam);

@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -132,6 +133,8 @@ public final class LinkBoards implements LinkBoardHooks {
         final ItemStack out = board.held();
         board.lay(ItemStack.EMPTY);
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), out);
+        // whatever took the board may have asked no guard, so the stint on it is looked at from here
+        if (level instanceof ServerLevel server && Stint.engine() != null) Stint.engine().recheckAt(server, pos);
     }
 
     /** The click that lifts, in the event for {@link HalfWorked#onRightClick}'s reason: the game skips the block's own use when a sneaking player's off hand is full. */
@@ -148,10 +151,6 @@ public final class LinkBoards implements LinkBoardHooks {
         final BlockPos pos = board.getBlockPos();
         final Engine engine = Stint.engine();
         if (engine == null || board.held().isEmpty()) return false;
-        if (engine.heldByOther(player.serverLevel(), pos, player)) {
-            say(player, Component.translatable("stint.guard.held"));
-            return false;
-        }
         if (!may(player, pos, TouchKind.EXTRACT)) return false;
         final ItemStack out = board.held();
         board.lay(ItemStack.EMPTY);

@@ -39,6 +39,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -75,6 +76,7 @@ public final class LinkRows {
             case "link-kept" -> kept(level, pos);
             default -> shared(level, pos);
         };
+        if (CarveRows.GOING_ON.equals(why)) return true;
         if (why == null) CarveRows.ok(row);
         else CarveRows.fail(row, why);
         return true;
@@ -179,7 +181,8 @@ public final class LinkRows {
         level.destroyBlock(pos, true);
         final List<ItemStack> fell = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2)).stream().map(ItemEntity::getItem).filter(s -> s.is(Items.IRON_NUGGET)).toList();
         if (fell.size() != 1 || fell.getFirst().getCount() != 1 || LinkBoards.links(fell.getFirst()).done() != 41) return "the broken board let fall " + fell;
-        return record(level, pos).isPresent() ? "the stint outlived its board" : null;
+        CarveRows.later("link-kept", 3, () -> record(level, pos).isPresent() ? "the stint outlived its board" : null);
+        return CarveRows.GOING_ON;
     }
 
     private static String shared(final ServerLevel level, final BlockPos pos) {
@@ -199,6 +202,15 @@ public final class LinkRows {
         press(two, pos);
         link(two, pos, 31);
         why = is(level, pos, Items.IRON_NUGGET, 31);
-        return why == null ? null : "the next one at it: " + why;
+        if (why != null) return "the next one at it: " + why;
+        // who leaves for creative can't be paid, so their visit waits, over: the next press ends it and begins its own
+        two.gameMode.changeGameModeForPlayer(GameType.CREATIVE);
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(two));
+        if (record(level, pos).filter(r -> r.holders().isEmpty()).isEmpty()) return "the visit left for creative is " + record(level, pos);
+        final FakePlayer three = linker(level, pos, ItemStack.EMPTY);
+        press(three, pos);
+        link(three, pos, 32);
+        why = is(level, pos, Items.IRON_NUGGET, 32);
+        return why == null ? null : "after one who left for creative: " + why;
     }
 }

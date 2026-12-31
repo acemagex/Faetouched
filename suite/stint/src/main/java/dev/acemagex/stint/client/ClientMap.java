@@ -289,12 +289,12 @@ public final class ClientMap implements ClientSink, ClientRecords, StintClientAp
     // ---- acting ----------------------------------------------------------------------------------------------------
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public void linked(final dev.acemagex.stint.net.Payloads.Linked linked) {
         LinkClient.INSTANCE.linked(linked);
     }
 
     @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public void act(final TargetIdentity target, final String step, final Object act) {
         final ClientRecord r = byKey.get(target.asKey());
         if (r == null) return;

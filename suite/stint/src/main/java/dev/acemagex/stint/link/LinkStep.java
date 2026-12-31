@@ -31,7 +31,7 @@ public final class LinkStep implements StepType<LinkPlan, LinkStep.State, LinkSt
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("stint", "link");
     /** The most gaps one act may close: a client says it each tick, and nobody looks along more rows in one. */
-    private static final int GAPS = 3;
+    public static final int GAPS = 3;
 
     /** The step keeps nothing: the sheet does. */
     public record State() {

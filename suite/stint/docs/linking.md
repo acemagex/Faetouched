@@ -90,11 +90,12 @@ A target file and a sequence, both format 1:
 | `path_colour`, `next_colour` | `0x60FFE0A0`, `0xF0FFE8B0` | The dim path and the bright link (ARGB, as a number) |
 | `link_sound`, `done_sound` | none | A sound for the links, heard by those near, and one for the finished sheet |
 
-The step is always required (`optional` is refused), and carries no score and no quality: rings are stock.
+The step is always required (`optional` is refused), and carries no score and no quality: rings are stock. Its sequence has `"harvest": false` and neither `yield` nor `results`, which are refused: every visit completes the stint, so each would pay.
 
 ## Between client and server
 
-- The client works out the links and shows them at once. It tells the server the new number once a tick; the server writes it on the rings and tells everybody in sight (`stint:linked`, a place and a number). What the server has not confirmed after 1.5 seconds opens again.
-- **The server trusts the number within limits:** never backwards, never more than three gaps in one act, and only from the player whose stint it is. A changed client could link a sheet faster than a hand can. It gains time, nothing else.
+- The client works out the links and shows them at once. It tells the server the new number once a tick; the server writes it on the rings and tells everybody in sight (`stint:linked`: dimension, place and number). What the server has not confirmed after 1.5 seconds opens again.
+- **The server trusts the number within limits:** never backwards, never more than three gaps in one act (a client that is further ahead says so in steps), and only from the player whose stint it is. A changed client could link a sheet faster than a hand can. It gains time, nothing else.
 - A client gets the settings with the board itself. After `/reload` with other settings, a board shows the old ones until its chunk is sent again.
+- A sheet in another dimension, seen through a portal of Immersive Portals, is not drawn; it is there once the player is. A board on a Create contraption shows no rings.
 - **What it costs:** a sheet is one [weave](../../heddle/docs/scenes-weaves.md). Boards never tick.

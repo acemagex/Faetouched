@@ -106,9 +106,12 @@ final class SceneService implements Scenes {
         }
         // 0.35.0: a weave keeps what is built of it, and only the rows that differ are built anew
         if (old != null) {
-            for (final Drawing d : scene.drawings()) {
-                final WeaveState w = d instanceof Drawing.Weave ? old.weaves.remove(d.key()) : null;
-                if (w != null) s.weaves.put(d.key(), w);
+            for (final String k : List.copyOf(old.weaves.keySet())) {
+                final Optional<Drawing> d = scene.drawing(k);
+                // a stamped one is most likely stamped again right after: what it was goes at the next frame if it is not
+                final boolean stamped = d.isEmpty() && old.local.get(k) instanceof Drawing.Weave;
+                if (stamped || d.orElse(null) instanceof Drawing.Weave) s.weaves.put(k, old.weaves.remove(k));
+                s.handedOn |= stamped;
             }
         }
         if (old != null) {
@@ -314,6 +317,8 @@ final class SceneService implements Scenes {
         final Map<String, BodyState> bodies = new LinkedHashMap<>();
         /** 0.35.0: what is built of each weave, by key, from its first frame on. */
         final Map<String, WeaveState> weaves = new HashMap<>();
+        /** 0.35.0: some of them were stamps of the scene this one replaced. */
+        private boolean handedOn;
         boolean live = true;
         /** Its drawing, picking or listener failed: neither drawn nor picked until it is removed. */
         boolean failed;
@@ -395,6 +400,17 @@ final class SceneService implements Scenes {
             for (final BodyState b : bodies.values()) b.close();
             bodies.clear();
             closeWeaves();
+        }
+
+        /** Before a frame: frees what a put handed on for a stamp that did not come again. */
+        void settleWeaves() {
+            if (!handedOn) return;
+            handedOn = false;
+            weaves.entrySet().removeIf(e -> {
+                if (drawingNow(e.getKey()).orElse(null) instanceof Drawing.Weave) return false;
+                e.getValue().close();
+                return true;
+            });
         }
 
         private void closeWeaves() {
