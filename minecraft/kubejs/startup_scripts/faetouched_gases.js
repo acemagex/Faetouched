@@ -10,6 +10,7 @@ var GAS_LOOKS = [
   { key: 'steam', name: 'Steam', density: -1000, tint: 0xE8EEF2, light: 0, temperature: 373 },
   { key: 'hydrogen', name: 'Hydrogen', density: -3000, tint: 0xF4F8FF, light: 0, temperature: 293 },
   { key: 'glimmermist', name: 'Glimmermist', density: -300, tint: 0xC9A7FF, light: 7, temperature: 293 },
+  { key: 'thistledown', name: 'Thistledown', density: -600, tint: 0xF3E9DC, light: 0, temperature: 293 },
   { key: 'bog_miasma', name: 'Bog Miasma', density: 400, tint: 0x6B8F3A, light: 0, temperature: 293 },
   { key: 'carbon_dioxide', name: 'Carbon Dioxide', density: 1500, tint: 0xB8BCC0, light: 0, temperature: 293 },
   { key: 'chlorine', name: 'Chlorine', density: 3000, tint: 0xD8E85A, light: 0, temperature: 293 },

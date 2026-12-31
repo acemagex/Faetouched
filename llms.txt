@@ -43,7 +43,7 @@
 
 - [Factories](knowledge/gameplay/factories.md): Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open...
 
-- [Gases — Catalog & Simulation](knowledge/gameplay/gases/catalog-and-simulation.md): Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
+- [Gases — Catalog & Simulation](knowledge/gameplay/gases/catalog-and-simulation.md): Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
 
 - [Gases — Machines, Airflow, Gear & Heddle Bridge](knowledge/gameplay/gases/machines-and-gear.md): Create pipes, the kinetic Gas Vent and its screen, the Collector, fans, nozzles and filters, rime intake, sensors, mask, lamp, crops, Heddle, art.
 
@@ -52,6 +52,8 @@
 - [Gases — Testing & Open Items](knowledge/gameplay/gases/testing-and-open-items.md): Placing gas and building the test rig in game, the recordings of the script engine, remaining in-game checks, and open design questions.
 
 - [The Lobby World: What the Trials Showed](knowledge/gameplay/lobby-trials.md): Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive.
+
+- [The Lobby World: Choosing a World by the Door](knowledge/gameplay/lobby-wheel.md): How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that is grabbed, flicked...
 
 - [The Lobby World](knowledge/gameplay/lobby-world.md): A walkable fae castle in place of the title menu, running beside the world that loads.
 
@@ -117,7 +119,7 @@
 
 - [Station Contract](knowledge/gameplay/suite-roadmap/station-contract.md): Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.
 
-- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.
+- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat.
 
 ## World Domain (v2)
 
@@ -343,7 +345,7 @@
 
 - [Trellis Documentation](suite/trellis/docs/index.md): Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.
 
-- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.1.0) starts a castle beside the title menu: the server's process, its folder and mods, the terms, memory, settings, and what is not tried.
+- [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.2.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
 
 - [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.37.0): 38 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 

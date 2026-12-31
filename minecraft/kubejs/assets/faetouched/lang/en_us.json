@@ -296,5 +296,15 @@
   "handandhearth.stage.faetouched.bleaching_wool_cloth.white": "White",
   "handandhearth.stage.faetouched.heaped.washed_wool.lying": "Heaped",
   "handandhearth.stage.faetouched.heaped.combed_wool.lying": "Heaped",
-  "handandhearth.stage.faetouched.heaped.wool_noils.lying": "Heaped"
+  "handandhearth.stage.faetouched.heaped.wool_noils.lying": "Heaped",
+  "block.faetouched.thistledown_cloud": "Thistledown",
+  "block.faetouched.thistle": "Thistle",
+  "item.faetouched.thistle_seeds": "Thistle Seeds",
+  "block.faetouched.silver_thistle": "Silvered Thistle",
+  "block.faetouched.withered_thistle": "Withered Thistle",
+  "item.faetouched.thistledown_silk_on_the_loom": "Thistledown Silk on the Loom",
+  "item.faetouched.thistledown_silk": "Thistledown Silk",
+  "info.faetouched.textiles.thistle_seeds": "Now and then found in short grass. Sow them on farmland, in the light. A ripe thistle left alone turns silver, and its down is fine.",
+  "info.faetouched.textiles.thistle_wind": "The wind of a Create fan blows the down off a ripe thistle, and the plant begins anew. It must find still air until then: a thistle that grows in the wind withers.",
+  "info.faetouched.textiles.thistledown": "It rises from a ripe thistle in the wind of a Create fan. Roof the plants over and let a gas collector take it. The down of a silvered thistle is fine, and plain down mixed in spoils it."
 }

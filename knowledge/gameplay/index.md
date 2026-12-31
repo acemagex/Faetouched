@@ -19,7 +19,7 @@ Canonical domain for how Faetouched plays — both live implemented mechanics (`
 | [Materials & Ores](materials/index.md) | router | active | Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins, and 8 backbone chains |
 | [Processing Techniques](processing/index.md) | router | draft | Author rules and complete catalogue of 43 active processing techniques across Create, MBD2, Hand & Hearth, Gases, and Qualia |
 | [Factories](factories.md) | spec | draft | Factorio-scale schematic frames, tiered fillers, real core machines, MBD2 architecture, and the ADR 0013 `Hand and Hearth` boundary |
-| [Gases](gases/index.md) | router | active | Live dual-form KubeJS gas engine (17 gases, 40 reactions, vent/collector/fans/mask/lamp, Heddle bridge, test rig) |
+| [Gases](gases/index.md) | router | active | Live dual-form KubeJS gas engine (18 gases, 40 reactions, vent/collector/fans/mask/lamp, Heddle bridge, test rig) |
 | [Textiles](textiles.md) | proposal | draft | Author textile craft design (6 fibre chains, Jacquard loom, grass bleaching, woad vat) reconciled with Systems Suite |
 | [Professions](professions/index.md) | router | draft | 10-profession incremental direction (+ Carpenter), reusable structural patterns, and pack craft designs (Smithing, Equipment, Carpentry, Alchemy) |
 | [Magic (Pack Design)](magic.md) | proposal | draft | Faetouched's 4 magic schools, what may be taken from Rift Wizard 3, four-face staff alignment with Cantrip, dungeons, solo towers, and Segments 5–7 |
@@ -28,5 +28,6 @@ Canonical domain for how Faetouched plays — both live implemented mechanics (`
 | [Enchantment Ledger](enchantment-ledger.md) | spec | active | All 112 enchantments, where each comes from, its fate, and what can't be replaced yet |
 | [Economy (Stock Demand)](economy.md) | proposal | draft | Parked Vision Pillar 4 rotating market, 2026-12-10 freeze, post-Numismatics currency gap, and `tools/market-sim.js` ratchet takeaways |
 | [Lobby World](lobby-world.md) | proposal | draft | A walkable castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, and decisions |
+| [Lobby Wheel](lobby-wheel.md) | proposal | draft | How a world or server is picked beside the castle's door: two orbs, each opening into a wheel of thumbnails |
 | [Lobby Trials](lobby-trials.md) | reference | active | What the three trials showed: two worlds open at once, the live door between them, what the real mod must do, memory |
 | [Systems Suite Roadmap](suite-roadmap/index.md) | router | active | The suite's mods, amended suite rules, and the plans of those still being built (`Effluvia`, `Hand and Hearth`, `Haft and Helm`, compat mods) |

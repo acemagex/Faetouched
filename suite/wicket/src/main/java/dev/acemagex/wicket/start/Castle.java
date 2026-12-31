@@ -10,7 +10,7 @@ public final class Castle {
     public enum State { NONE, STARTING, STANDS, FAILED }
 
     /** Why there is no castle. The words for each are in the language file. */
-    public enum Why { MEMORY, NOT_STARTED, ENDED, TOO_SLOW, NOT_ENTERED }
+    public enum Why { MEMORY, TERMS, NOT_STARTED, ENDED, TOO_SLOW, NOT_ENTERED }
 
     /** How a server is made; the first two are called off the game's own thread. */
     public interface Maker {

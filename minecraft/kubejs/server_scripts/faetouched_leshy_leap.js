@@ -9,7 +9,8 @@
 //              harm(x, y, z)              whether standing there would hurt it: lava, fire, cactus and the like, or a liquid
 //              open(x, y, z, dx, dz, most)  how many blocks it could walk from there in that direction
 //     from   { x, y, z, yaw, moving, past, clear }: where it is, its heading, whether it is in its sprint, the places it lately leapt
-//            from, and how many blocks it could simply run toward the goal: a landing short of that is no crossing
+//            from, and how many blocks it could simply run toward the goal: a landing short of that is no crossing;
+//            and gravity, where it is another than the one below
 //     goal   { x, y, z }
 //   gives { ok: true, kind: 'leap', start, takeoff, land, ticks, left, plan } where `plan` is the text both sides play
 //   (global.leshyPlan, startup_scripts/faetouched_leshy.js), ticks what it costs and left how far the goal still is after it;
@@ -18,7 +19,7 @@
 // Its other way up, climbing with its hands, is leshyClimb at the end of this file, asked first where it stands before a ledge.
 
 var LESHY_LEAP = {
-  gravity: 0.055,        // blocks a tick, each tick; the game's own is 0.08. Heavier looked hurried, lighter floats
+  gravity: 0.055,        // blocks a tick, each tick, unless its body file says another (way.leap.gravity). Heavier looked hurried, lighter floats
   air: [12, 34],         // ticks off the ground, least and most
   ahead: [0.30, 0.62],   // blocks a tick in the air
   up: 6, down: 12,       // the highest and the deepest landing
@@ -39,9 +40,9 @@ var LESHY_ROUND = [0, 45, -45, 90, -90, 135, -135, 180] // degrees off its way a
 var LESHY_WHY = ['nowhere in reach to stand', 'every landing is too near where it leapt before, no nearer the goal, or where it could as well run', 'every landing would hurt it, is too narrow, or has no room',
   'every landing is a dead end', 'no level run-up here', 'something is in the way of every arc']
 
-// The flattest arc of `dist` blocks ahead and `rise` up: { ticks, ahead, up } or null. clear(arc), a search too, says whether it fits the land.
-function* leshyArc(rise, dist, clear) {
-  var l = LESHY_LEAP, g = l.gravity
+// The flattest arc of `dist` blocks ahead and `rise` up under the gravity `g`: { ticks, ahead, up } or null. clear(arc), a search too, says whether it fits the land.
+function* leshyArc(rise, dist, g, clear) {
+  var l = LESHY_LEAP
   for (var t = l.air[0]; t <= l.air[1]; t++) {
     var ahead = dist / t, up = rise / t + g * t / 2
     if (ahead > l.ahead[1]) continue
@@ -71,7 +72,7 @@ function leshyStands(world, x, y, z, round) {
 
 function* leshyLeap(world, from, goal) {
   var l = LESHY_LEAP, plans = global.leshyPlan, kind = from.moving ? 'run' : 'stand', runUp = plans.runUp(kind)
-  var gx = goal.x - from.x, gz = goal.z - from.z, gap = Math.sqrt(gx * gx + gz * gz), got = 0
+  var gx = goal.x - from.x, gz = goal.z - from.z, gap = Math.sqrt(gx * gx + gz * gz), got = 0, gravity = from.gravity || l.gravity
   var fail = function (stage) { if (stage > got) got = stage }
   var left = function (x, y, z) { return Math.sqrt((goal.x - x) * (goal.x - x) + (goal.y - y) * (goal.y - y) + (goal.z - z) * (goal.z - z)) }
   var now = left(from.x, from.y, from.z), found = [], columns = [], idle = []
@@ -147,10 +148,10 @@ function* leshyLeap(world, from, goal) {
     if (!runs[key]) { fail(4); continue }
     var ox = from.x + c.dx * runUp, oz = from.z + c.dz * runUp
     tried++
-    var arc = yield* leshyArc(c.rise, c.d, function* (arc) {
+    var arc = yield* leshyArc(c.rise, c.d, gravity, function* (arc) {
       for (var t = 0.5; t < arc.ticks; t += 0.5) {
         if (t % 5 == 0) yield
-        var y = from.y + arc.up * t - l.gravity * t * t / 2
+        var y = from.y + arc.up * t - gravity * t * t / 2
         if (!world.free(ox + c.dx * arc.ahead * t, y, oz + c.dz * arc.ahead * t, l.height, l.margin)) return false
       }
       return true
@@ -158,7 +159,7 @@ function* leshyLeap(world, from, goal) {
     if (arc == null) { fail(5); continue }
     best = { ok: true, kind: 'leap', start: { x: from.x, y: from.y, z: from.z }, takeoff: { x: ox, y: from.y, z: oz }, land: { x: c.x, y: c.y, z: c.z }, left: c.left,
       feet: land == 'feet', yaw: c.yaw,
-      plan: plans.write({ x: from.x, y: from.y, z: from.z, dx: c.dx, dz: c.dz, kind: kind, ticks: arc.ticks, ahead: arc.ahead, up: arc.up, land: land }) }
+      plan: plans.write({ x: from.x, y: from.y, z: from.z, dx: c.dx, dz: c.dz, kind: kind, ticks: arc.ticks, ahead: arc.ahead, up: arc.up, gravity: gravity, land: land }) }
     best.ticks = plans.read(best.plan).end
   }
   // it says so if there was anywhere to stand at all

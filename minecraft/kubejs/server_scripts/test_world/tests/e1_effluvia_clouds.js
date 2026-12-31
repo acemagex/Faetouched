@@ -4,12 +4,12 @@
 //   runs         Effluvia runs every gas: a layer goes in at a cell, is read back by name and is taken out again
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 
-var E1_GASES = ['steam', 'hydrogen', 'glimmermist', 'bog_miasma', 'carbon_dioxide', 'chlorine', 'condensate', 'zephyr', 'firedamp',
+var E1_GASES = ['thistledown', 'steam', 'hydrogen', 'glimmermist', 'bog_miasma', 'carbon_dioxide', 'chlorine', 'condensate', 'zephyr', 'firedamp',
   'scalding_steam', 'reek', 'rime', 'argent', 'moonwater_condensate', 'vitriol_condensate', 'vermilion_condensate', 'quicksilver_condensate']
 
 TEST_WORLD_TESTS['E1'] = {
   id: 'E1',
-  title: 'Effluvia: the pack\'s seventeen gases',
+  title: 'Effluvia: the pack\'s eighteen gases',
   from: 'EFF-9',
   timeout: 20 * 20,
   expect: 1,
@@ -24,7 +24,7 @@ TEST_WORLD_TESTS['E1'] = {
 
     var other = E1_GASES.filter(g => !(blocks.get(Location.parse('faetouched:' + g + '_cloud')) instanceof CloudBlock))
     if (!(blocks.get(Location.parse('faetouched:gas_collector')) instanceof CollectorBlock)) other.push('gas_collector')
-    row('registered', other, '17 clouds and the collector')
+    row('registered', other, '18 clouds and the collector')
 
     var misread = []
     var idle = []
@@ -45,8 +45,8 @@ TEST_WORLD_TESTS['E1'] = {
       } catch (err) { idle.push(g + ': ' + err) }
       t.setblock(x, y, z, 'minecraft:air')
     })
-    row('layers', misread, '136 states placed and read back')
-    row('runs', idle, '17 gases put in, read and taken out')
+    row('layers', misread, '144 states placed and read back')
+    row('runs', idle, '18 gases put in, read and taken out')
     t.fromRows()
   }
 }

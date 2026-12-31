@@ -60,6 +60,14 @@ public final class InstinctApi {
         return hands().leader(creature);
     }
 
+    /**
+     * A number that its body's file gives one of its ways of crossing, as {@code way.leap.gravity} is "leap" and "gravity": as
+     * it holds now, turned in the game or not. {@code otherwise} where the file gives none, and for a creature that no tree drives.
+     */
+    public static double crossing(final Entity creature, final String way, final String number, final double otherwise) {
+        return hands().crossing(creature, way, number, otherwise);
+    }
+
     /** Whether its state gives it a box of its own now. */
     public static boolean boxed(final Entity creature) {
         return hands().boxed(creature);
@@ -200,6 +208,8 @@ public final class InstinctApi {
 
         @Nullable
         String leader(Entity creature);
+
+        double crossing(Entity creature, String way, String number, double otherwise);
 
         boolean boxed(Entity creature);
 

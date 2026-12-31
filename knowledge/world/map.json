@@ -828,7 +828,7 @@
     "knowledge/gameplay/gases/catalog-and-simulation.md": {
       "id": "knowledge/gameplay/gases/catalog-and-simulation.md",
       "title": "Gases — Catalog & Simulation",
-      "summary": "Dual-form fluid/cloud contract, 17-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.",
+      "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-30",
@@ -848,7 +848,7 @@
     "knowledge/gameplay/gases/index.md": {
       "id": "knowledge/gameplay/gases/index.md",
       "title": "Gases",
-      "summary": "The pack's 17 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.",
+      "summary": "The pack's 18 gases on the mod Effluvia: fluids and replaceable cloud blocks, 40 reactions as data, and thin scripts for vent, pipes and fans.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",
@@ -956,6 +956,23 @@
         "knowledge/gameplay/lobby-world.md"
       ]
     },
+    "knowledge/gameplay/lobby-wheel.md": {
+      "id": "knowledge/gameplay/lobby-wheel.md",
+      "title": "The Lobby World: Choosing a World by the Door",
+      "summary": "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that is grabbed, flicked and clicked.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 1,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/lobby-world.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/diegetic-ui/library.md",
+        "suite/wicket/docs/index.md"
+      ]
+    },
     "knowledge/gameplay/lobby-world.md": {
       "id": "knowledge/gameplay/lobby-world.md",
       "title": "The Lobby World",
@@ -968,6 +985,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/gameplay/lobby-trials.md",
+        "knowledge/gameplay/lobby-wheel.md",
         "suite/wicket/docs/index.md",
         "knowledge/ideas.md"
       ]
@@ -1679,7 +1697,7 @@
     "knowledge/gameplay/textiles.md": {
       "id": "knowledge/gameplay/textiles.md",
       "title": "Textiles (Fibre to Magical Cloth)",
-      "summary": "Author textile craft design (8-layer principle, 6 fibre chains, Jacquard loom, grass bleaching, magical woad vat) reconciled with Systems Suite.",
+      "summary": "Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-30",
@@ -1689,6 +1707,8 @@
         "minecraft/kubejs/startup_scripts/faetouched_textiles.js",
         "minecraft/kubejs/server_scripts/faetouched_textiles.js",
         "minecraft/kubejs/server_scripts/faetouched_textile_machines.js",
+        "minecraft/kubejs/server_scripts/faetouched_thistledown.js",
+        "minecraft/kubejs/data/faetouched/thistledown.json",
         "minecraft/kubejs/data/faetouched/textile_machines.json",
         "minecraft/kubejs/data/faetouched/handandhearth/**"
       ],
