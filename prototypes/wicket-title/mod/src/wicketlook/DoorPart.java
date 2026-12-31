@@ -307,6 +307,8 @@ final class DoorPart {
     private void leave(String save, boolean castleAgain) {
         s.act("leave " + save, () -> {
             s.clear();
+            // or the trial itself would keep the world in memory
+            beyond = null;
             if (castleAgain && !Scene.ACCEPT) s.castle.begin(s.lent = new Lent(s.castleDir));
             MC.level.disconnect();
             MC.disconnect();

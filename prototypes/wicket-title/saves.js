@@ -25,8 +25,8 @@ const played = (lines) => lines.reduce((sum, l) => sum + Number((/^stats\/.*\/mi
 /** Each own clock as it would stand if this one had been played as long as the other. One that stands as before belongs to a player who wasn't there. */
 const asLong = (lines, other, before) => { const by = played(lines) - played(other), stood = new Set(before); return lines.map((l) => { const m = OWN_CLOCK.exec(l); return m && !stood.has(l) ? `${m[1]} = ${m[2] - by}` : l; }); };
 const closeTo = (l, others) => { const m = OWN_CLOCK.exec(l); return !!m && others.some((o) => { const n = OWN_CLOCK.exec(o); return n && n[1] === m[1] && Math.abs(n[2] - m[2]) <= 20; }); };
-// How far the game's dice for loot are: they go on with every fruit that falls and every creature that dies, so with the time a world runs. None may be lost, and nothing else in that file changes.
-const DICE = /^(data\/random_sequences\.dat\/data\/sequences\/.+\/source) = /;
+// How far the game's dice for loot are: they go on with every fruit that falls and every creature that dies, so with the time a world runs. None may be lost, and nothing else in that file changes: a chest's dice, say, are thrown by a player.
+const DICE = /^(data\/random_sequences\.dat\/data\/sequences\/[^:/]+:(?:blocks|entities|trees)\/.+\/source) = /;
 function dice(lines, before) {
   const known = new Set(before.map((l) => (DICE.exec(l) || [])[1]).filter(Boolean));
   return lines.flatMap((l) => { const m = DICE.exec(l); return !m ? [l] : known.has(m[1]) ? [m[1] + ' = thrown'] : []; });
@@ -52,6 +52,9 @@ function leftTwice(lines, normal) {
   let once = false;
   return lines.map((l) => { const m = LEFT.exec(l); if (!m || once || Number(m[2]) !== usual.get(m[1]) + 1) return l; once = true; return `${m[1]} = ${usual.get(m[1])}`; });
 }
+// Who goes through walks on, as far beside their last place as they came through beside the middle of the door. The game counts the first bit, before the feet are down, as flown.
+const FLOWN = /^stats\/.*\/minecraft:custom\/minecraft:fly_one_cm = (\d+)$/;
+const stepped = (lines) => lines.filter((l) => { const m = FLOWN.exec(l); return !m || m[1] > 100; });
 /** What a line is about, without its value and without the moment an advancement was reached. */
 const about = (l) => l.slice(2).split(' = ')[0];
 const plain = (l) => (/^advancements\/.*\/criteria\//.test(l) ? l.split(' = ')[0] : l);
@@ -67,7 +70,7 @@ function judge(texts, pack) {
   const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => texts['chat-' + n];
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
     const l = dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source'));
-    return n === 'late' ? leftTwice(l, raw('normal1')) : l;
+    return n === 'late' ? leftTwice(l, raw('normal1')) : n === 'door' || n === 'again' ? stepped(l) : l;
   };
   const planted = differences(T('normal1'), T('planted-setting'));
   say(T('normal1').length > 1000 && planted.length === 2, 'control: one setting changed on purpose is found', planted.slice(0, 8));
@@ -92,6 +95,43 @@ function judge(texts, pack) {
   return { rows: out, own: [...own] };
 }
 
+// ---------------------------------------------------------------- the log
+
+const COMPLAINT = /moved wrongly|moved too quickly|\/FATAL\]|Wicket: .*(could not|failed|is lost|spoke to the world|found no place)/;
+// the trial makes the player swing in the castle, to see that it is stopped
+const PLANTED = /Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket/;
+// Copycats+ puts its 45 blocks into EMI's list whenever its settings arrive or are read, and fails while EMI holds the list closed. In ordinary openings too, by chance: FATAL is that same failure in a task of the game's.
+const KNOWN = /UnsupportedOperationException[\s\S]*CopycatsEMI\.refreshItemList/;
+
+/** What the log says against the two worlds. And EMI must hold as much after a crossing as it does after some ordinary opening. */
+function judgeLog(text) {
+  const entries = text.split(/\r?\n(?=\[\d\d\w{3}\d{4} )/), said = [];
+  const ordinary = new Set(), crossed = [];
+  let kind = '', recipes = '', items = '';
+  for (const e of entries) {
+    const head = e.split(/\r?\n/)[0], step = /STEP \d+ (.*)$/.exec(head);
+    if (COMPLAINT.test(head) && !PLANTED.test(head) && !KNOWN.test(e)) said.push(head);
+    if (step && /^leave /.test(step[1]) && kind) {
+      const holds = recipes && items ? `${recipes} recipes and ${items} things` : '';
+      if (kind === 'ordinary') { if (holds) ordinary.add(holds); } else crossed.push(holds);
+      kind = '';
+    } else if (step && (/^open /.test(step[1]) || step[1] === 'go through')) { kind = step[1] === 'go through' ? 'crossed' : 'ordinary'; recipes = items = ''; }
+    recipes = (/\[EMI\] Baked (\d+) recipes in/.exec(head) || [])[1] || recipes;
+    items = (/, (\d+) total stacks$/.exec(head) || [])[1] || items;
+  }
+  return [
+    { ok: !!text && !said.length, name: 'the log holds no complaint about the two worlds', more: said.slice(0, 6).map((l) => l.slice(0, 220)).join(' | ') },
+    ...(ordinary.size ? [{ ok: crossed.length > 0 && crossed.every((c) => ordinary.has(c)), name: 'EMI holds as much after the door as after an ordinary opening', more: `${crossed.map((c) => c || 'nothing').join('; ')}, and in ordinary openings ${[...ordinary].join('; ')}` }] : []),
+  ];
+}
+
+function goodLog() {
+  const l = (s) => `[31Dec2026 04:00:00.000] [Render thread/INFO] [x/]: ${s}`, emi = (n) => [l(`[EMI] Baked 100 recipes in 5ms`), l(`Baked 0 groups with 0 selectors, ${n} total stacks`)];
+  const copycats = (head) => [head, 'java.lang.UnsupportedOperationException: null', '\tat com.copycatsplus.copycats.compat.recipe_viewers.CopycatsEMI.refreshItemList(CopycatsEMI.java:40)'];
+  return [l('STEP 1 open normal1 as always'), ...emi(45), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
+    l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
+}
+
 function read(dir) {
   const texts = {};
   for (const n of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (n.endsWith('.txt')) texts[n.slice(0, -4)] = fs.readFileSync(path.join(dir, n), 'utf8').split(/\r?\n/).filter(Boolean);
@@ -107,11 +147,12 @@ function good(pack) {
     t['saved-' + n] = [...saved.map((l) => l.replace('Time = 5', 'Time = ' + i).replace('2026-01-01', '2026-01-0' + (i % 9 + 1)))];
     // the order of the two is turned round in every other world
     const [a, b] = i % 2 ? [1, 0] : [0, 1];
-    t['saved-' + n].push(...['a:oak', 'a:squid'].slice(n === 'source' ? 1 : 0).map((x) => `data/random_sequences.dat/data/sequences/${x}/source = [L;${i}L]`), 'data/random_sequences.dat/data/salt = 5',
+    t['saved-' + n].push(...['a:trees/oak', 'a:entities/squid'].slice(n === 'source' ? 1 : 0).map((x) => `data/random_sequences.dat/data/sequences/${x}/source = [L;${i}L]`), 'data/random_sequences.dat/data/salt = 5',
       'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + (n === 'late' ? 174 : i)}`,
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
       `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
     t['chat-' + n] = ['chat Welcome'];
+    if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
   });
   return t;
@@ -125,7 +166,7 @@ function selfTest() {
     'an item from the castle': (t) => { t['saved-door'].push('player/Inventory/200 = 1'); },
     'aged while waiting': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace(/(play_time|last_warning) = (5\d\d|4\d\d)$/, (_, k, v) => `${k} = ${Number(v) + 400}`)); },
     'a clock of its own that ran': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace(/last_warning = \d+/, 'last_warning = 900')); },
-    'a die that was lost': (t) => { t['saved-door'] = t['saved-door'].filter((l) => !l.includes('a:squid')); },
+    'a die that was lost': (t) => { t['saved-door'] = t['saved-door'].filter((l) => !l.includes('a:entities/squid')); },
     'dice with another salt': (t) => { t['saved-again'] = t['saved-again'].map((l) => l.replace('salt = 5', 'salt = 6')); },
     'an unsteady recipe that is gone': (t) => { t['tables-door'] = t['tables-door'].filter((l) => !l.includes('b:key')); },
     'a steady recipe that changed': (t) => { t['tables-door'] = t['tables-door'].map((l) => l.replace('11aa22bb', '11aa22bc')); },
@@ -142,6 +183,8 @@ function selfTest() {
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
     'a world given up that changed': (t) => { t['saved-givenup'].splice(7, 1); },
     'a record that was not written': (t) => { delete t['saved-switched']; },
+    'a chest that was opened': (t) => { t['saved-door'].push('data/random_sequences.dat/data/sequences/minecraft:chests/simple_dungeon/source = [L;7L]'); },
+    'a flight': (t) => { t['saved-door'].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 900'); },
     'the planted setting is not found': (t) => { t['tables-planted-setting'] = t['tables-normal1']; },
   };
   let failed = 0;
@@ -155,18 +198,34 @@ function selfTest() {
       if (found.length !== 1) { failed++; console.log(`FAILED: "${name}" was found ${found.length} times: ${found.map((x) => x.name).join('; ')}`); }
     }
   }
-  console.log(failed ? `${failed} failed` : `ok: good results pass, and each of ${Object.keys(faults).length} planted faults is found, alone`);
+  const inTheLog = {
+    'another mod that failed': (l) => { l.splice(-3, 0, '[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: a mod failed on what had waited for the player', 'java.lang.UnsupportedOperationException: null', '\tat a.quest.Book.open(Book.java:1)'); },
+    'the known one at another place': (l) => { l[l.findIndex((x) => x.includes('a mod failed')) + 2] = '\tat com.copycatsplus.copycats.Blocks.place(Blocks.java:4)'; },
+    'a world that was lost': (l) => { l.push('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: the world beside the castle is lost: no'); },
+    'things missing in EMI': (l) => { l[l.length - 2] = l[l.length - 2].replace('90 total', '88 total'); },
+    'EMI never ready after the door': (l) => { l.splice(-3, 2); },
+  };
+  const wrong = judgeLog(goodLog().join('\n')).filter((x) => !x.ok);
+  if (wrong.length) { failed++; console.log('FAILED: a good log is refused: ' + JSON.stringify(wrong)); }
+  for (const [name, plant] of Object.entries(inTheLog)) {
+    const l = goodLog();
+    plant(l);
+    const found = judgeLog(l.join('\n')).filter((x) => !x.ok);
+    if (found.length !== 1) { failed++; console.log(`FAILED: "${name}" was found ${found.length} times`); }
+  }
+  console.log(failed ? `${failed} failed` : `ok: good results pass, and each of ${Object.keys(faults).length + Object.keys(inTheLog).length} planted faults is found, alone`);
   return failed ? 1 : 0;
 }
 
 function report(dir, pack) {
-  const { rows, own } = judge(read(dir), pack);
+  const { rows, own } = judge(read(dir), pack), log = path.join(dir, '../latest.log');
+  rows.push(...judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''));
   for (const x of rows) console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`);
   if (own.length) console.log('Normal openings differ among themselves in: ' + own.join('; '));
   return rows.filter((x) => !x.ok).length;
 }
 
-module.exports = { report };
+module.exports = { report, judgeLog };
 if (require.main === module) {
   if (process.argv[2] === '--self-test') process.exitCode = selfTest();
   else if (!process.argv[2]) { console.error('node saves.js <folder> [pack] | --self-test'); process.exitCode = 2; } else process.exitCode = report(path.resolve(process.argv[2]), process.argv[3] === 'pack') ? 1 : 0;
