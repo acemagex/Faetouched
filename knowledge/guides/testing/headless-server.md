@@ -79,7 +79,7 @@ A timed run, a scripted client or a quiet gap needs a turn in which nothing else
 ## Built-In ID & Recipe Checks
 
 - **ID check:** Validates every quoted `namespace:path` in `kubejs/` and `datapacks/` against server registries, and checks template-pool `location` targets against `data/<ns>/structure/<path>.nbt`.
-  - Non-registry or gated strings go under `ignoreIds` in `tools/headless-test.d/<mod or system>.json` (with explanation). Each mod or pack system has its own file, read together with `tools/headless-test.json`.
+  - A name that no registry holds, or only behind a gate, gets `# held by nothing: <what it is>` behind it in its `extra-ids` file; `tools/id-check.js` asks for that [at every commit](../../maintainer/knowledge-tools.md). Older ones stand under `ignoreIds` in `tools/headless-test.d/<mod or system>.json`, which counts the same.
   - A suite mod's own names (e.g., Cantrip's effect pieces) go under `modNames` there (`tools/test-headless-test.js` checks its source); a part the pack writes for it counts by its file.
 - **Recipe check:** Verifies every explicit `.id('...')` in KubeJS scripts (excluding `server_scripts/test_world/tests/`). A script behind a gate (a file under `minecraft/local/` listed in `GATES` of `tools/headless-test.js`) is excluded while its gate is absent and checked when an `--overlay` brings it. A new gate goes into that list, or every plain run counts its recipes as missing.
 - **Fail-on rule:** Any `--commands` entry whose `waitFor` matches `FAIL` must also include `FAIL` in `failOn`. Lines matching `[<mod>-test] ... FAIL` fail runs automatically.

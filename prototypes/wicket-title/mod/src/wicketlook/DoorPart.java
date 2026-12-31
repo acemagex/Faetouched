@@ -22,12 +22,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.DirectoryLock;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -41,9 +45,13 @@ final class DoorPart {
     private static final List<String> COPIES = List.of("normal1", "normal2", "normal3", "door", "givenup", "switched", "again", "short", "late", "own");
     /** So long is every world played, in ticks. */
     private static final int PLAYED = 100;
+    /** So long the land in the door has to be built anew, in ticks. */
+    private static final int BUILT = 160;
+    private static final String IRIS = "net.irisshaders.iris.api.v0.IrisApi", ASTAGES = "com.alessandro.astages.AStages";
 
     private final Scene s;
     private final boolean own;
+    private final Halves halves;
     private final Beyond door = (Beyond) field("Choosing", null, "IT");
     /** The other half stands in the room: the player can walk through. */
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
@@ -59,6 +67,7 @@ final class DoorPart {
     DoorPart(Scene s, boolean own) {
         this.s = s;
         this.own = own;
+        halves = new Halves(s, this);
         if (!doorway) set("Beside", "open", true);
         // as the doorway does it: between two pictures
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
@@ -72,6 +81,7 @@ final class DoorPart {
         s.first();
         if (own) {
             s.in("with the player's own settings");
+            halves.castleAtFirst();
             through("own", true);
             return;
         }
@@ -81,6 +91,7 @@ final class DoorPart {
         ordinary("normal2", false);
         if (Scene.ACCEPT) { s.act("to the page again", () -> s.button().onPress()); s.until("the page", 60, Scene::onTerms); s.accept(); } else s.lend();
         s.in("before the door");
+        halves.castleAtFirst();
         s.section++;
         through("door", true);
         s.section++;
@@ -90,12 +101,14 @@ final class DoorPart {
         s.section++;
         tooLittle();
         s.section++;
+        if (there(ASTAGES)) stopwatchLeft();
         tooLittleLater();
         s.section++;
         s.act("without the castle", () -> { Scene.config("CASTLE", false); s.castle.end(); MC.level.disconnect(); MC.disconnect(); Scene.title(); });
         s.until("the title", 60, () -> MC.level == null && Scene.is("TitleScreen"));
         s.ticks(20);
         ordinary("normal3", false);
+        if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
     }
 
     // ---------------------------------------------------------------- the parts
@@ -134,6 +147,7 @@ final class DoorPart {
         s.ticks(5);
         leave(save, true);
         s.in("after " + save);
+        halves.castleStill("back from " + save);
     }
 
     /** Nothing the player does in the castle reaches the world, and nothing there reaches the one who waits. */
@@ -191,6 +205,7 @@ final class DoorPart {
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
         s.ticks(20);
         s.act("look", () -> { Scene.fact("given up: the castle goes on, and the save is free", door.inCastle() && !locked("givenup") && s.castle.state() == Castle.State.STANDS, s.castle.state()); Digest.saved("givenup"); });
+        halves.castleStill("given up");
     }
 
     private void changedForAnother() {
@@ -199,6 +214,16 @@ final class DoorPart {
         choose("again");
         ready("again");
         s.act("look", () -> { Scene.fact("changed for another: the first is closed and free", !locked("switched") && locked("again"), ""); Digest.saved("switched"); beyond = door.view().level(); });
+        // the first world's server has ended while the second one ran beside the castle
+        halves.castleStill("changed for another");
+        if (doorway) {
+            // the light in it has to thin first
+            s.ticks(60);
+            tried("look straight at the door", () -> { MC.player.setYRot(180); MC.player.setXRot(0); });
+            s.ticks(5);
+            creature();
+            if (there(IRIS)) shaderSwitch();
+        }
         cross("again", true);
         s.act("just after", () -> Scene.fact("again: through the door, in the second world", MC.level == beyond && !door.inCastle(), ""));
         s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
@@ -206,12 +231,103 @@ final class DoorPart {
         playedIn("again");
         leave("again", true);
         s.in("after a second time");
+        halves.castleStill("back from again");
+    }
+
+    /** Mods that leave out what the eye can't see ask from where the player stands, and that is the castle. The creature is the client's alone, so no save hears of it. */
+    private void creature() {
+        Sheep[] sheep = {null};
+        tried("a picture without the creature", () -> Scene.shot("creature-1-without"));
+        tried("put a creature behind the door", () -> door.lookInto(() -> {
+            var p = door.view().player();
+            Sheep it = EntityType.SHEEP.create(beyond);
+            it.setColor(DyeColor.MAGENTA);
+            it.setNoAi(true);
+            it.setNoGravity(true);
+            it.setSilent(true);
+            Vec3 at = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(2.5)).add(0, 0.6, 0);
+            it.moveTo(at.x, at.y, at.z, p.getYRot() + 90, 0);
+            beyond.addEntity(it);
+            sheep[0] = it;
+        }));
+        s.ticks(40);
+        tried("look at the creature", () -> {
+            Scene.shot("creature-2-with");
+            int without = Pictures.magenta("creature-1-without"), with = Pictures.magenta("creature-2-with");
+            Scene.fact("creature: one that stands behind the door is seen in it", with > without + 800, with + " points of its colour, " + without + " without it");
+        });
+        // the steps are kept to the end, and would keep the world with them
+        tried("take it away", () -> { if (sheep[0] != null) sheep[0].discard(); sheep[0] = null; });
+        s.ticks(5);
+        tried("look once more", () -> {
+            Scene.shot("creature-3-gone");
+            int gone = Pictures.magenta("creature-3-gone");
+            Scene.fact("control: with the creature gone its colour is gone too", gone < Pictures.magenta("creature-1-without") + 200, gone + " points");
+        });
+    }
+
+    /**
+     * The shader pack is switched off and on while a world stands in the door. The land there must be built anew for the other way of
+     * drawing: the picture is laid beside one for which the trial itself had that land built anew. Iris writes the switch into its
+     * config, so this belongs into a copy of the pack alone, and ends with the pack on.
+     */
+    private void shaderSwitch() {
+        tried("a picture before the switch", () -> { Scene.fact("switch: a shader pack is in use", packInUse(), ""); Scene.shot("switch-1-before"); });
+        tried("switch the shaders off", () -> shaders(false));
+        s.ticks(BUILT);
+        tried("a picture without shaders", () -> { Scene.fact("control: the shader pack is off now", !packInUse(), ""); Scene.shot("switch-2-off"); });
+        tried("build the land beyond anew", () -> door.lookInto(() -> MC.levelRenderer.allChanged()));
+        s.ticks(BUILT);
+        tried("a picture to measure by", () -> {
+            Scene.shot("switch-3-off-built-anew");
+            alike("switch: switched off, the door shows that world as if its land were built for it", "switch-2-off", "switch-3-off-built-anew", true);
+            alike("control: with shaders the door is another picture", "switch-1-before", "switch-3-off-built-anew", false);
+        });
+        tried("switch the shaders on", () -> shaders(true));
+        s.ticks(BUILT);
+        tried("a picture after the switch", () -> {
+            Scene.fact("switch: the shader pack is on again", packInUse(), "");
+            Scene.shot("switch-4-on-again");
+            alike("switch: switched on again, the door shows what it showed before", "switch-1-before", "switch-4-on-again", true);
+        });
+    }
+
+    /** A step that fails is a failed fact, and the opening it stands in goes on: its save is still to be compared. */
+    void tried(String name, Runnable r) {
+        s.act(name, () -> { try { r.run(); } catch (RuntimeException | LinkageError x) { WicketLook.LOG.error("STEP FAILED {}", name, x); Scene.fact("step \"" + name + "\"", false, x); } });
+    }
+
+    private static void alike(String what, String a, String b, boolean is) {
+        double n = Pictures.alike(a, b);
+        Scene.fact(what, n > 0.8 == is, Math.round(n * 100) + " % of its squares alike");
+    }
+
+    private static Object iris(String name) {
+        try { Class<?> c = Class.forName(IRIS); return c.getMethod(name).invoke(c.getMethod("getInstance").invoke(null)); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+    private static boolean packInUse() { return (boolean) iris("isShaderPackInUse"); }
+    /** What Iris' own key does. */
+    private static void shaders(boolean on) {
+        try { Class.forName(IRIS + "Config").getMethod("setShadersEnabledAndApply", boolean.class).invoke(iris("getConfig"), on); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     private void tooLittle() {
         s.act("little is free", () -> set("Choosing", "freeMb", (LongSupplier) () -> 1000));
         choose("short");
         openedAsAlways("short");
+    }
+
+    /** As an error in EMI's list leaves it. Without the fix astages_stopwatch nobody gets into a world from here on, through the door or not. */
+    private void stopwatchLeft() {
+        tried("planted: AStages' stopwatch is left running", () -> { if (!stopwatch().isRunning()) stopwatch().start(); });
+    }
+
+    private static com.google.common.base.Stopwatch stopwatch() {
+        try {
+            var f = Class.forName(ASTAGES).getDeclaredField("TIMER");
+            f.setAccessible(true);
+            return (com.google.common.base.Stopwatch) f.get(null);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     private void tooLittleLater() {
@@ -231,6 +347,7 @@ final class DoorPart {
         playedIn(save);
         leave(save, true);
         s.in("after " + save);
+        halves.castleStill("back from " + save);
     }
 
     // ---------------------------------------------------------------- steps of theirs
@@ -296,6 +413,7 @@ final class DoorPart {
             Digest.chat(save);
         });
         tables(save);
+        halves.world(save);
     }
 
     private void tables(String label) {
@@ -379,7 +497,7 @@ final class DoorPart {
 
     private static Object back() { return field("Sessions", null, "back"); }
     /** The player on the world's own server, whether it stands beside the castle or in front. */
-    private static void onServer(Consumer<ServerPlayer> r) {
+    static void onServer(Consumer<ServerPlayer> r) {
         Object b = back();
         IntegratedServer server = b == null ? MC.getSingleplayerServer() : (IntegratedServer) field("Session", b, "server");
         Throwable[] failed = {null};
@@ -391,7 +509,7 @@ final class DoorPart {
     private static Collection<String> caught() { return (Collection<String>) field("Guard", null, "CAUGHT"); }
     private static boolean locked(String save) { try { return DirectoryLock.isLocked(MC.getLevelSource().getLevelPath(save)); } catch (IOException x) { throw new IllegalStateException(x); } }
     private static boolean hooks() { try { return (Boolean) Class.forName("dev.acemagex.wicket.door.Hooks").getMethod("hold").invoke(null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
-    private static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
+    static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
 
     private static Object field(String c, Object o, String name) {
         try { return open(c, name).get(o); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }

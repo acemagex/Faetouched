@@ -3,7 +3,7 @@ title: "Faetouched Fixes: Status of Every Fix"
 summary: "Every fix of Faetouched Fixes with its side, its state, the mod versions it is made for and the page that explains it."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
 depends_on:
@@ -27,11 +27,19 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `citadel_tick_rate` | both | Active | `citadel 2.7.1` | [page](runtime-and-ui.md) |
 | `zombieawareness_data_lock` | both | Active | `zombieawareness 1.21.0-1.13.2` | [page](runtime-and-ui.md) |
 | `commonnetworking_packet_queue` | both | Active | `commonnetworking 1.0.21-1.21.1` | [page](start-races.md) |
+| `astages_stopwatch` | both | Active | `astages 2.5.3-1.21.1` | [page](start-races.md) |
 | `mixin_signature_repair` | both | Active | `neoforge 21.1.265`-`268` | [page](runtime-and-ui.md) |
 | `litho_parameter_order` | both | Active | `lithostitched 1.8.1` | [page](worldgen-and-c2me.md) |
 | `litho_lean_lookup` | both | Active | `lithostitched 1.8.1` | [page](less-memory.md) |
 | `juxtui_full_ui_check` | client | Active | `juxtui_core 1.4.3 / 1.4.6` | [page](less-memory.md) |
 | `chunksfadein_far_land_shaders` | client | Active | `chunksfadein 3.0.30-1.21`, `iris 1.8.14-beta.1`, `distanthorizons 3.5.0` | [page](far-land-shaders.md) |
+| `rhino_closed_worlds` | both | Active | `rhino 2101.2.8-build.91` | [page](closed-worlds.md) |
+| `fabric_local_receivers` | both | Active | `fabric_networking_api_v1 4.3.1+204211bf19` | [page](closed-worlds.md) |
+| `fabric_local_receivers_client` | client | Active | `fabric_networking_api_v1 4.3.1+204211bf19` | [page](closed-worlds.md) |
+| `connectivity_closed_worlds` | client | Active | `connectivity 7.7` | [page](closed-worlds.md) |
+| `watut_closed_worlds` | client | Active | `watut 1.21.0-1.2.7` | [page](closed-worlds.md) |
+| `alexscaves_closed_worlds` | client | Active | `alexscaves 2.0.4` | [page](closed-worlds.md) |
+| `closed_server_templates` | client | Active | `minecraft 1.21.1` | [page](closed-worlds.md) |
 | `renderer_registration_lock` | client | Active | `minecraft 1.21.1` | [page](start-races.md) |
 | `bettercaves_world_floor` | both | Active | `bettercaves 3.1.7` | [page](worldgen-and-c2me.md) |
 | `unium_dt_preview` | both | Active | `unium 2.1 / 2.0.1`, `dynamictrees 1.7.2` | [page](worldgen-and-c2me.md) |
@@ -53,6 +61,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `flight_speed_limit` | both | Active | `neoforge 21.1.265`-`268` | [page](flight-speed.md) |
 | `effortless_building_small_players` | both | Active | `effortlessbuilding 4.2` | [page](small-players.md) |
 | `building_expanded_small_players` | both | Active | `effortlessbuildingexpanded 7.1.1` | [page](small-players.md) |
+| `building_expanded_unloaded_settings` | client | Active | `effortlessbuildingexpanded 7.1.1` | [page](start-races.md) |
 | `immersive_portals_sodium` | client | With the mod | `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
 | `immersive_portals_nested` | client | With the mod | that mod alone | [page](immersive-portals.md) |
 | `immersive_portals_flywheel` | client | With the mod | `flywheel 1.0.6` | [page](immersive-portals.md) |

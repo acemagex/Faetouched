@@ -31,6 +31,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { modsFolder, readEntries, readEntry } = require('./jar');
 const { readClass } = require('./class-steps');
+const { closedWhy } = require('./closed-jars');
 const { KINDS, classFacts, constantsRead, looseJson, makeWorld, scan, scriptFacts } = require('./missing-assets-rules');
 
 const NL = String.fromCharCode(10);
@@ -74,19 +75,19 @@ function modsOf(read) {
   return { mods: [] };
 }
 
-// One jar as a layer, and the jars inside it as layers of their own.
-function readJar(buf, label, into, problems, depth = 0) {
+// One jar as a layer, and the jars inside it as layers of their own. `shut`: why the jar around it is left closed.
+function readJar(buf, label, into, problems, depth = 0, shut = undefined) {
   let entries;
-  try { entries = readEntries(buf); } catch (err) { problems.push(`${label}: ${err.message}`); return; }
+  try { entries = readEntries(buf); shut = shut || closedWhy(buf); } catch (err) { problems.push(`${label}: ${err.message}`); return; }
   const byName = new Map(entries.map((e) => [e.name, e]));
   const read = (name) => (byName.has(name) ? readEntry(buf, byName.get(name)).toString('utf8') : undefined);
   const { mods, logo } = modsOf(read);
-  const layer = { id: mods[0] || label, mods, jar: label, files: new Map(), extra: new Map(), badNames: [], code: [], reads: new Set(), spaces: new Set() };
+  const layer = { id: mods[0] || label, mods, jar: label, shut, files: new Map(), extra: new Map(), badNames: [], code: [], reads: new Set(), spaces: new Set() };
   if (logo && mods.length) layer.logo = { file: logo, there: byName.has(logo) };
   for (const e of entries) {
     if (e.name.endsWith('/')) continue;
     if (/^META-INF\/(jarjar|jars)\/.*\.jar$/.test(e.name)) {
-      if (depth < 3) readJar(readEntry(buf, e), `${label}!${e.name.split('/').pop()}`, into, problems, depth + 1);
+      if (depth < 3) readJar(readEntry(buf, e), `${label}!${e.name.split('/').pop()}`, into, problems, depth + 1, shut);
       continue;
     }
     const pack = /^(resourcepacks\/[^/]+|[^/]+\/resourcepacks\/[^/]+)\/((?:assets|data)\/.+)$/.exec(e.name);
@@ -102,7 +103,7 @@ function readJar(buf, label, into, problems, depth = 0) {
         if (!layer.extra.has(pack[1])) layer.extra.set(pack[1], new Map());
         layer.extra.get(pack[1]).set(name, entryOf(name, data));
       } else layer.files.set(name, entryOf(name, data));
-    } else if (name.endsWith('.class') && !name.startsWith('META-INF/')) {
+    } else if (name.endsWith('.class') && !name.startsWith('META-INF/') && !shut) {
       try {
         const c = readClass(readEntry(buf, e));
         for (const f of classFacts(c)) layer.code.push(f);
@@ -416,6 +417,7 @@ function main(argv) {
   if (log && !loaded) console.log('THAT LOG ENDS BEFORE THE GAME HAD LOADED ITS FILES: start the game once and run this again. Nothing is left out below, so files made at run time are listed too.');
   if (pack.newer.size) console.log(`put in after that log, so the log can't judge them (start the game once): ${[...pack.newer].join(', ')}`);
   if (changed.length) console.log(`asset files of ours that the game of that log hadn't read as they are here: ${changed.length} (${changed.slice(0, 3).join(', ')}${changed.length > 3 ? ', …' : ''})`);
+  for (const l of pack.layers) if (l.shut) console.log(`LEFT CLOSED ${l.jar}: its files are checked, not what its code asks for: ${l.shut}`);
   for (const p of pack.problems) console.log(`NOT READ ${p}`);
   show(fresh, 'Missing and not explained yet');
   const spread = Object.keys(SEEN).map((s) => `${rest.filter((f) => f.verdict && f.verdict.seen === s).length} ${SEEN[s]}`).join(', ');

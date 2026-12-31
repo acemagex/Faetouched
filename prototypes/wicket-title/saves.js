@@ -55,6 +55,14 @@ function leftTwice(lines, normal) {
 // Who goes through walks on, as far beside their last place as they came through beside the middle of the door. The game counts the first bit, before the feet are down, as flown.
 const FLOWN = /^stats\/.*\/minecraft:custom\/minecraft:fly_one_cm = (\d+)$/;
 const stepped = (lines) => lines.filter((l) => { const m = FLOWN.exec(l); return !m || m[1] > 100; });
+// The pack's day goes at half speed, so after an odd number of ticks half a tick of the day is left over, and NeoForge keeps it. Every other opening has it, by chance. It may differ if the day has gone on by just as much as the world's own clock says.
+const HALF = /^level\/Data\/neoDayTimeFraction = /;
+const level = (lines, key) => Number((lines.map((l) => /^level\/Data\/(\w+) = (-?[\d.]+)[Lf]?$/.exec(l)).find((m) => m && m[1] === key) || [])[2]);
+function dayGoesOn(lines, before) {
+  const by = (key) => level(lines, key) - level(before, key), told = level(lines, 'neoDayTimePerTick'), speed = told < 0 ? 1 : told; // -1: a tick of the day for each of the world's, as the game has it
+  const fits = Math.abs(by('DayTime') + by('neoDayTimeFraction') - by('Time') * speed) < 0.01;
+  return lines.map((l) => (HALF.test(l) && fits ? 'level/Data/neoDayTimeFraction = as long as the world ran' : l));
+}
 /** What a line is about, without its value and without the moment an advancement was reached. */
 const about = (l) => l.slice(2).split(' = ')[0];
 const plain = (l) => (/^advancements\/.*\/criteria\//.test(l) ? l.split(' = ')[0] : l);
@@ -64,19 +72,28 @@ function differences(a, b, ignore = () => false) {
   return [...x.filter((l) => !B.has(l) && !ignore(l) && !closeTo(l, y)).map((l) => '- ' + l), ...y.filter((l) => !A.has(l) && !ignore(l) && !closeTo(l, x)).map((l) => '+ ' + l)];
 }
 
+// Said by Immersive Portals when the heap runs full, in ordinary openings too. The trial's heap is small and holds many worlds in one sitting.
+const SMALL_HEAP = 'chat [Immersive Portals] Memory seems not enough.';
+// Said by Immersive Portals each time the shaders go on: at the first world of a start, and in "again", where the trial switches them off and on. Once there, and nowhere else.
+const SHADERS_ON = 'chat [Immersive Portals] The current shaderpack is incompatible';
+const withoutOne = (lines, start) => { const i = lines.findIndex((l) => l.startsWith(start)); return lines.filter((_, k) => k !== i); };
+
 /** texts: { name: [line] }. pack: mods have clocks of their own, and what normal openings differ in is not held against the door. */
 function judge(texts, pack) {
   const out = [], say = (ok, name, more) => out.push({ ok: !!ok, name, more: typeof more === 'string' ? more : JSON.stringify(more) });
-  const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => texts['chat-' + n];
+  const even = steady(NORMAL.map((n) => texts['tables-' + n] || [])), T = (n) => even(texts['tables-' + n] || []), C = (n) => {
+    const l = texts['chat-' + n] && texts['chat-' + n].filter((x) => !x.startsWith(SMALL_HEAP));
+    return l && n === 'again' ? withoutOne(l, SHADERS_ON) : l;
+  };
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
-    const l = dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source'));
+    const l = dayGoesOn(dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source')), raw('source'));
     return n === 'late' ? leftTwice(l, raw('normal1')) : n === 'door' || n === 'again' ? stepped(l) : l;
   };
   const planted = differences(T('normal1'), T('planted-setting'));
   say(T('normal1').length > 1000 && planted.length === 2, 'control: one setting changed on purpose is found', planted.slice(0, 8));
   const own = new Set();
   for (const n of NORMAL.slice(1)) for (const l of [...differences(T('normal1'), T(n)), ...differences(S('normal1'), S(n), clock)]) own.add(about(l));
-  say(T('normal2').length > 1000 && T('normal3').length > 1000 && S('normal2').length > 100 && S('normal3').length > 100 && own.size < (pack ? 80 : 1), 'the normal openings are nearly alike', `${own.size}: ${[...own].slice(0, 80).join('; ')}`);
+  say(T('normal2').length > 1000 && T('normal3').length > 1000 && S('normal2').length > 100 && S('normal3').length > 100 && own.size < (pack ? 80 : 1), 'the normal openings are nearly alike', NORMAL.filter((n) => !T(n).length || !S(n).length).map((n) => `${n} was not written; `).join('') + `${own.size}: ${[...own].slice(0, 80).join('; ')}`);
   const strange = (l) => !own.has(about(l));
   for (const n of PLAYED) {
     const a = differences(T('normal1'), T(n)).filter(strange), b = differences(S('normal1'), S(n), clock).filter(strange);
@@ -103,14 +120,44 @@ const PLANTED = /Wicket: something in the castle spoke to the world beside it an
 // Copycats+ puts its 45 blocks into EMI's list whenever its settings arrive or are read, and fails while EMI holds the list closed. In ordinary openings too, by chance: FATAL is that same failure in a task of the game's.
 const KNOWN = /UnsupportedOperationException[\s\S]*CopycatsEMI\.refreshItemList/;
 
+// AStages' one stopwatch, left running by an error: from then on nobody gets into a world. The trial leaves it so on purpose, and Faetouched Fixes 1.38.0 makes it harmless.
+const STOPWATCH = /This stopwatch is already running/;
+
+// Two servers and one game: a mod that cleans up when one of them stops may break the other, and it says so in its own words. The pack
+// writes some 2,000 errors in a good run too, so what counts is a kind of error that no ordinary opening of the same run shows.
+// These belong to the door and do no harm:
+const ONLY_HERE = [
+  /\[FTB Teams\/[^\]]*\]: Local player id .* was not found in the known players list/, // the castle knows its player by another ID, and has no teams
+  /\[iPortal\/[^\]]*\]: Reset the client stable timer/, // the world's clock isn't the castle's
+  /Exception caught in connection[\s\S]*ClosedChannelException/, // the world was given up while its player was still on the way in
+];
+const HEAD = /^\[[^\]]*\] \[[^\]]*\/(\w+)\] \[([^\]]*)\]: ?(.*)$/;
+const ids = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '#').replace(/-?\d+(\.\d+)?/g, '#');
+/** What an entry complains of, without its numbers: who said it, the words, the error and the first place in a mod's code. Null for one that is no error. */
+function errorKind(entry) {
+  const lines = entry.split(/\r?\n/), m = HEAD.exec(lines[0]), places = lines.filter((l) => /^\s+at /.test(l));
+  if (!m || (!/ERROR|FATAL/.test(m[1]) && !places.length)) return null;
+  const error = lines.slice(1).find((l) => /^(Caused by: )?[\w.$]+(Exception|Error)\b/.test(l)) || '';
+  const place = places.find((l) => !/^\s+at (java|jdk|sun|net\.minecraft|net\.neoforged|TRANSFORMER\/(minecraft|neoforge))/.test(l)) || '';
+  return [m[1], m[2], ids(m[3]).slice(0, 150), ids(error).slice(0, 110), ids(place.trim()).slice(0, 120)].filter(Boolean).join(' | ');
+}
+
 /** What the log says against the two worlds. And EMI must hold as much after a crossing as it does after some ordinary opening. */
 function judgeLog(text) {
   const entries = text.split(/\r?\n(?=\[\d\d\w{3}\d{4} )/), said = [];
   const ordinary = new Set(), crossed = [];
-  let kind = '', recipes = '', items = '';
+  let kind = '', recipes = '', items = '', beside = false, compared = false;
+  const usual = new Set(), here = new Map();
   for (const e of entries) {
     const head = e.split(/\r?\n/)[0], step = /STEP \d+ (.*)$/.exec(head);
-    if (COMPLAINT.test(head) && !PLANTED.test(head) && !KNOWN.test(e)) said.push(head);
+    if (step && /^(until in the room|choose |go through)/.test(step[1])) beside = true;
+    else if (step && /^(open .* as always|without the castle)$/.test(step[1])) { beside = false; compared = true; }
+    if ((COMPLAINT.test(head) && !PLANTED.test(head) && !KNOWN.test(e)) || STOPWATCH.test(e)) said.push(head);
+    else {
+      const error = errorKind(e);
+      if (error && !beside) usual.add(error);
+      else if (error && !PLANTED.test(head) && !KNOWN.test(e) && !ONLY_HERE.some((r) => r.test(e))) here.set(error, (here.get(error) || 0) + 1);
+    }
     if (step && /^leave /.test(step[1]) && kind) {
       const holds = recipes && items ? `${recipes} recipes and ${items} things` : '';
       if (kind === 'ordinary') { if (holds) ordinary.add(holds); } else crossed.push(holds);
@@ -119,8 +166,11 @@ function judgeLog(text) {
     recipes = (/\[EMI\] Baked (\d+) recipes in/.exec(head) || [])[1] || recipes;
     items = (/, (\d+) total stacks$/.exec(head) || [])[1] || items;
   }
+  const strange = [...here].filter(([k]) => !usual.has(k));
   return [
     { ok: !!text && !said.length, name: 'the log holds no complaint about the two worlds', more: said.slice(0, 6).map((l) => l.slice(0, 220)).join(' | ') },
+    // a start that opens no world as always has nothing to lay it against
+    ...(compared ? [{ ok: !strange.length, name: 'beside the castle and after it no kind of error that ordinary openings lack', more: strange.slice(0, 8).map(([k, n]) => `${n} times ${k}`).join(' || ') }] : []),
     ...(ordinary.size ? [{ ok: crossed.length > 0 && crossed.every((c) => ordinary.has(c)), name: 'EMI holds as much after the door as after an ordinary opening', more: `${crossed.map((c) => c || 'nothing').join('; ')}, and in ordinary openings ${[...ordinary].join('; ')}` }] : []),
   ];
 }
@@ -128,8 +178,11 @@ function judgeLog(text) {
 function goodLog() {
   const l = (s) => `[31Dec2026 04:00:00.000] [Render thread/INFO] [x/]: ${s}`, emi = (n) => [l(`[EMI] Baked 100 recipes in 5ms`), l(`Baked 0 groups with 0 selectors, ${n} total stacks`)];
   const copycats = (head) => [head, 'java.lang.UnsupportedOperationException: null', '\tat com.copycatsplus.copycats.compat.recipe_viewers.CopycatsEMI.refreshItemList(CopycatsEMI.java:40)'];
-  return [l('STEP 1 open normal1 as always'), ...emi(45), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
-    l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
+  const said = (who, text) => `[31Dec2026 04:00:00.000] [Render thread/ERROR] [${who}/]: ${text}`;
+  // one that ordinary openings show too, with another number, and those that belong to the door
+  const door = [said('a.loot', 'no table 77'), said('FTB Teams', 'Local player id 1 was not found in the known players list [2]!'), said('net.minecraft.network.Connection', 'Exception caught in connection'), 'java.nio.channels.ClosedChannelException: null', '\tat io.netty.channel.local.LocalChannel.doWrite(LocalChannel.java:1)'];
+  return [l('STEP 1 open normal1 as always'), said('a.loot', 'no table 5'), ...emi(45), l('STEP 2 leave normal1'), l('STEP 3 open normal2 as always'), ...copycats('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/FATAL]: Error executing task on Client'), ...emi(90), l('STEP 4 leave normal2'),
+    l('STEP 5 until in the room, before the door'), ...door, l('Wicket: something in the castle spoke to the world beside it and was stopped: ServerboundSwingPacket'), ...emi(7), l('STEP 5 go through'), ...copycats(l('Wicket: a mod failed on what had waited for the player')), ...emi(90), l('STEP 6 leave door')];
 }
 
 function read(dir) {
@@ -151,7 +204,8 @@ function good(pack) {
       'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + (n === 'late' ? 174 : i)}`,
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
       `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
-    t['chat-' + n] = ['chat Welcome'];
+    t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
+    t['saved-' + n].push(...(pack ? [`level/Data/DayTime = ${Math.floor(i / 2)}L`, `level/Data/neoDayTimeFraction = ${i % 2 / 2}f`, 'level/Data/neoDayTimePerTick = 0.5f'] : [`level/Data/DayTime = ${i}L`, 'level/Data/neoDayTimeFraction = 0.0f', 'level/Data/neoDayTimePerTick = -1.0f']));
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
   });
@@ -166,6 +220,8 @@ function selfTest() {
     'an item from the castle': (t) => { t['saved-door'].push('player/Inventory/200 = 1'); },
     'aged while waiting': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace(/(play_time|last_warning) = (5\d\d|4\d\d)$/, (_, k, v) => `${k} = ${Number(v) + 400}`)); },
     'a clock of its own that ran': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace(/last_warning = \d+/, 'last_warning = 900')); },
+    'a day that went on without the world': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace(/DayTime = .*/, 'DayTime = 900L')); },
+    'a day of another speed': (t) => { t['saved-again'] = t['saved-again'].map((l) => l.replace(/PerTick = .*/, 'PerTick = 1.5f')); },
     'a die that was lost': (t) => { t['saved-door'] = t['saved-door'].filter((l) => !l.includes('a:entities/squid')); },
     'dice with another salt': (t) => { t['saved-again'] = t['saved-again'].map((l) => l.replace('salt = 5', 'salt = 6')); },
     'an unsteady recipe that is gone': (t) => { t['tables-door'] = t['tables-door'].filter((l) => !l.includes('b:key')); },
@@ -179,6 +235,9 @@ function selfTest() {
     'left twice more': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace('leave_game = 4', 'leave_game = 5')); },
     'a raid from the castle': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace('NextAvailableID = 1', 'NextAvailableID = 2')); },
     'a line of chat from the castle': (t) => { t['chat-door'].push('chat hello'); },
+    'another word of Immersive Portals': (t) => { t['chat-door'].push('chat [Immersive Portals] Something else'); },
+    'the shaders went on in another opening': (t) => { t['chat-door'].push(SHADERS_ON + ' with it'); },
+    'the shaders went on twice': (t) => { t['chat-again'].push(SHADERS_ON + ' with it'); },
     'a welcome that never came': (t) => { t['chat-late'] = []; },
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
     'a world given up that changed': (t) => { t['saved-givenup'].splice(7, 1); },
@@ -201,9 +260,13 @@ function selfTest() {
   const inTheLog = {
     'another mod that failed': (l) => { l.splice(-3, 0, '[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: a mod failed on what had waited for the player', 'java.lang.UnsupportedOperationException: null', '\tat a.quest.Book.open(Book.java:1)'); },
     'the known one at another place': (l) => { l[l.findIndex((x) => x.includes('a mod failed')) + 2] = '\tat com.copycatsplus.copycats.Blocks.place(Blocks.java:4)'; },
+    'a stopwatch that still counts': (l) => { l.push('[31Dec2026 04:00:00.000] [Thread-1/ERROR] [EMI/]: Exception loading plugin provided by astages', 'java.lang.IllegalStateException: This stopwatch is already running.'); },
     'a world that was lost': (l) => { l.push('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: the world beside the castle is lost: no'); },
     'things missing in EMI': (l) => { l[l.length - 2] = l[l.length - 2].replace('90 total', '88 total'); },
     'EMI never ready after the door': (l) => { l.splice(-3, 2); },
+    'a script that broke when the other server stopped': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Server thread/ERROR] [KubeJS Server/]: wards.js#12: Error in \'ServerEvents.tick\': null'); },
+    'a connection that failed on something else': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Netty Client IO #1/ERROR] [net.minecraft.network.Connection/]: Exception caught in connection', 'java.util.ConcurrentModificationException: null', '\tat java.base/java.util.HashMap.forEach(HashMap.java:1)'); },
+    'a warning with a failure in it': (l) => { l.splice(-1, 0, '[31Dec2026 04:00:00.000] [Render thread/WARN] [a.mod/]: skipped', 'java.lang.NullPointerException: no world', '\tat a.mod.Sounds.tick(Sounds.java:5)'); },
   };
   const wrong = judgeLog(goodLog().join('\n')).filter((x) => !x.ok);
   if (wrong.length) { failed++; console.log('FAILED: a good log is refused: ' + JSON.stringify(wrong)); }

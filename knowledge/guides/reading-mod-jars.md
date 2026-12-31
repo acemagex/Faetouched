@@ -10,6 +10,7 @@ covers:
   - tools/jar.js
   - tools/test-jar.js
   - tools/hot-paths.js
+  - tools/closed-jars.js
   - tools/class-code.js
   - tools/test-hot-paths.js
 relates_to:
@@ -37,7 +38,9 @@ node tools/jar.js grep --all <regex>       # Search every jar in minecraft/mods/
 
 Prism's Java, `libraries/` and `meta/` are looked up in the data folder that Prism itself uses: `PRISMLAUNCHER_DATA_DIR` when it is set, else the usual place of the system. `node tools/prism-data.js` prints it. A tool that needs one of these folders asks `prismPath()` in that file and never builds the path itself (`node tools/test-prism-data.js` checks this).
 
-Every search prints a coverage footer (e.g., `0 hits in 303802 entries of 267 jars, 317 nested, 0 skipped, 1 not opened`). Exit codes: `0` = found, `1` = clean miss, `2` = error or skipped entries (never treat exit `2` as proof of absence).
+**Jars left closed:** `tools/closed-jars.js` is the one list of mods whose code no tool of ours reads, with the reason for each (Streams Reflowing, JourneyMap). It also closes any jar whose own notice to AI or licence refuses it. `jar.js`, `hot-paths.js`, `missing-assets.js` and `config-drift.js` ask it and name what they left closed; a new tool that goes through classes asks it too. Leave such a jar closed by hand as well. Its other files (models, textures, texts, settings) may be read.
+
+Every search prints a coverage footer (e.g., `0 hits in 303802 entries of 267 jars, 317 nested, 0 skipped, 1 not opened, 2 left closed`). Exit codes: `0` = found, `1` = clean miss, `2` = error or skipped entries (never treat exit `2` as proof of absence).
 
 ## Essential Gotchas
 
@@ -72,7 +75,7 @@ node tools/hot-paths.js --threads            # Threads, pools and timers
 
 - **A score is a place to read, not a measurement.** The tool cannot see settings, early returns or how often code really runs: read the code before calling a mod slow, and record before changing it.
 - **A mod that is not flagged is not proven cheap.** Calls into other mods and reflection are not followed.
-- **Jars left closed:** a jar whose licence or notice forbids reading its code is not opened. Leave it closed by hand as well (`jar.js` does not check); a recording can still show its cost.
+- **Of a jar left closed** ([above](#core-commands)) it says nothing; a recording can still show its cost.
 - The pack's audit: [2026-12-24](../../reference/research/2026-12-24-tick-and-frame-audit.md).
 
 ## Sources

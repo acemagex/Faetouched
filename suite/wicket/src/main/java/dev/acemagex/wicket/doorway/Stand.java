@@ -81,6 +81,37 @@ public record Stand(Vec3 middle, float yaw, int away) {
         return far * Math.toRadians(degrees) / (Feel.RADIUS * Math.toRadians(Feel.STEP)) * Feel.GRIP;
     }
 
+    // ---------------------------------------------------------------- its words, from close up
+
+    /** Where the lowest line of the words stands over the axis and out from it, and how large they are. */
+    public record Lines(double up, double out, double size) {
+    }
+
+    /**
+     * Whether somebody who looks straight at the wheel from there would not see the words over it.
+     *
+     * @param half how far they see up from the middle of their view, in degrees
+     * @param was  whether it was so until now: at the border the words stay where they are
+     */
+    public boolean tooClose(final Vec3 eye, final double half, final boolean was) {
+        final double far = point(0, 0, Feel.ARROW_OUT).subtract(eye).horizontalDistance() - (was ? Feel.LOW_BACK : 0);
+        return far * Math.tan(Math.toRadians(half)) < Feel.WORDS_UP + Feel.WORDS_HIGH;
+    }
+
+    /**
+     * @param high how high the words are at their full size
+     * @param low  how far they have come down, 0 to 1
+     */
+    public Lines lines(final Vec3 eye, final double half, final double high, final double low) {
+        final double view = point(0, 0, Feel.LOW_OUT).subtract(eye).horizontalDistance() * Math.tan(Math.toRadians(half));
+        final double size = Math.min(1, Feel.LOW_SIZE * view), up = Math.min(Feel.LOW_UP, Feel.LOW_TOP * view - high * size);
+        return new Lines(between(low, Feel.WORDS_UP, up), between(low, Feel.ARROW_OUT, Feel.LOW_OUT), between(low, 1, size));
+    }
+
+    private static double between(final double k, final double from, final double to) {
+        return from + (to - from) * k;
+    }
+
     // ---------------------------------------------------------------- what is looked at
 
     /** An eye and its look as the reader's place has them. */

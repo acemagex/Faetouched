@@ -1,16 +1,16 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.3.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.3.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/wicket/gradle.properties
   - suite/wicket/build.gradle
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.3.0`)
+# Wicket (`0.3.1`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** So far the castle is one plain room.
 
@@ -70,7 +70,7 @@ Escape closes the page without an answer. The title says so, and the page comes 
 
 - **No window:** on Windows it runs as `javaw.exe`, as the game itself mostly does, since `java.exe` would open a black one. What the list of programs shows as its command line is no sure sign of it, since a mod can write over that (Sodium does); its parent, the game, is.
 - **No server files are needed.** A player's game has the client's jar only. `boot.CastleServer`, a small jar inside Wicket's, starts NeoForge's server side from it. Minecraft's own start of a server is unchanged.
-- **Small Java:** a heap of `heap_mb`, the simple collector, the quick compiler alone, and small object headers from Java 25 on. The quick compiler alone would leave 48 MB for compiled code, which the pack fills again and again, each time with a full collection: it gets 192 MB.
+- **Small Java:** a heap of `heap_mb`, the simple collector, the quick compiler alone, and small object headers from Java 25 on. The quick compiler alone would leave 48 MB for compiled code, which the pack fills again and again, each time with a full collection: it gets 192 MB. One such collection is left, and it falls within the seconds of the player's arrival: 1.1 to 1.9 s in each of seven starts, in which the castle's server stands still.
 - **Its start has "server" in its name** (`wicketcastleserver`). Mixin tells the server's side from the client's by that name alone, and without it skips every mixin meant for one side, Connector's among them.
 - **The room's chunks are kept loaded.** Without that the room never reached the player with the whole pack: Immersive Portals logs "Chunk loading failure" for chunks it asked for too early. Cause unknown; it still logs that for chunks farther out.
 - **It listens on `127.0.0.1` alone,** at a free port, and doesn't announce itself to the network. It doesn't check who joins, so another program on the same computer could.

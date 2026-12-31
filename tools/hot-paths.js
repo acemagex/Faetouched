@@ -11,7 +11,7 @@
 // renderers, goals, items and blocks the game calls by itself. 2. From each, the calls inside the same jar (nested jars
 // included) are followed, counting the loops passed. 3. What is reached is compared with a list of known costs (SMELLS).
 // Not seen: calls into other mods, code behind a setting that is off, reflection, and how often something really runs.
-// A jar whose notice to AI (META-INF/NOTICE-AI.txt) or licence text forbids reading its code is left closed and named as such.
+// A jar whose developer refuses that its code is read (closed-jars.js) is left closed and named as such.
 // Exit 0: every jar was read or left closed. 2: a jar or class could not be read (named at the end), so a mod without findings proves nothing.
 'use strict';
 const fs = require('fs');
@@ -19,6 +19,7 @@ const path = require('path');
 const jar = require('./jar.js');
 const { prismPath } = require('./prism-data.js');
 const { parse, parseHead } = require('./class-code.js');
+const { closedWhy } = require('./closed-jars.js');
 
 // ---- how often an entry point runs. The weight only orders the list.
 const FREQ = {
@@ -187,13 +188,8 @@ const THREADS = [
 
 // ---- reading
 
-const FORBIDS = /(may not|shall not|must not|not permit|not allowed|prohibit|forbid)[^.]{0,200}(revers[a-z]*[ -]?engineer|decompil|disassembl)/i;
-/** Whether the jar's developer says in the jar that its code must not be read: a notice to AI, or a licence at the top that forbids it. */
-const closed = (buf) => jar.readEntries(buf).some((e) => /^META-INF[/]NOTICE-AI([.][a-z]+)?$/i.test(e.name)
-  || (/^(META-INF[/])?[^/]*(licen[sc]e|terms|eula|copying)[^/]*$/i.test(e.name) && !/[.](class|jar|png)$/i.test(e.name) && FORBIDS.test(jar.readEntry(buf, e).toString('utf8'))));
-
 /** The classes, mixin lists and nested jars of one jar, by nested jar ('' = the jar itself). */
-function openJar(buf, label = '', out = { units: [], problems: [] }) {
+function openJar(buf, label = '', out = { units: [], problems: [], shut: [] }) {
   const unit = { label, classes: [], mixins: new Set(), configs: 0, functions: new Map(), onTick: new Set() };
   out.units.push(unit);
   for (const e of jar.readEntries(buf)) {
@@ -204,7 +200,11 @@ function openJar(buf, label = '', out = { units: [], problems: [] }) {
     let data;
     try { data = jar.readEntry(buf, e); } catch (err) { out.problems.push(`${label}!${e.name}: ${err.message}`); continue; }
     if (isJar) {
-      try { openJar(data, `${label ? label + '!' : ''}${path.posix.basename(e.name)}`, out); } catch (err) { out.problems.push(`${label}!${e.name}: ${err.message}`); }
+      const inner = `${label ? label + '!' : ''}${path.posix.basename(e.name)}`;
+      try {
+        if (closedWhy(data)) out.shut.push(inner);
+        else openJar(data, inner, out);
+      } catch (err) { out.problems.push(`${label}!${e.name}: ${err.message}`); }
     } else if (isClass) unit.classes.push(data);
     else if (isData) addFunction(unit, e.name.split('/'), data.toString('utf8'));
     else {
@@ -395,7 +395,7 @@ function run({ mods, only, game = gameJar(), log = () => {} }) {
   const found = fs.readdirSync(mods).filter((f) => /\.jar$/i.test(f)).sort((a, b) => a.localeCompare(b, 'en'));
   if (!found.length) throw new Error(`no jar in ${mods}`);
   const problems = [], notRead = [];
-  const files = found.filter((f) => { try { if (!closed(fs.readFileSync(path.join(mods, f)))) return true; notRead.push(f); } catch (err) { problems.push(`${f}: ${err.message}`); } return false; });
+  const files = found.filter((f) => { try { if (!closedWhy(fs.readFileSync(path.join(mods, f)))) return true; notRead.push(f); } catch (err) { problems.push(`${f}: ${err.message}`); } return false; });
   const heads = new Map(), cache = new Map(), done = new Set(), out = [];
   if (game) addHeads(heads, openJar(fs.readFileSync(game)).units[0].classes, problems, 'the game');
   for (const f of files) {
@@ -409,6 +409,7 @@ function run({ mods, only, game = gameJar(), log = () => {} }) {
     const skip = new Set(o.units.map((u) => u.label).filter((l) => l && done.has(l.replace(/^.*!/, ''))));
     for (const u of o.units) if (u.label) done.add(u.label.replace(/^.*!/, ''));
     if (!wanted) continue;
+    notRead.push(...o.shut.map((l) => `${f}!${l}`));
     const a = analyse(o.units, heads, cache, skip);
     a.entries = [...a.entries, ...functionEntries(o.units.filter((u) => !skip.has(u.label)))].sort((x, y) => y.score - x.score);
     problems.push(...[...o.problems, ...a.problems].map((p) => `${f}: ${p}`));

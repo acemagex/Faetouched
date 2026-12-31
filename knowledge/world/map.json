@@ -36,6 +36,32 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/closed-worlds.md": {
+      "id": "fixes/docs/closed-worlds.md",
+      "title": "Faetouched Fixes: Closed Worlds Leave Memory",
+      "summary": "Seven fixes for what keeps a closed singleplayer world in memory, who else holds one, and how to find a holder.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/rhino/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/fabricapi/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/watut/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/rhino/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/fabricapi/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/connectivity/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/watut/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/alexscaves/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/ClosedServerMixin.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "fixes/docs/less-memory.md"
+      ]
+    },
     "fixes/docs/development.md": {
       "id": "fixes/docs/development.md",
       "title": "Faetouched Fixes: Development, Building & Testing",
@@ -134,10 +160,10 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.37.0): 38 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "fixes/gradle.properties",
@@ -262,14 +288,16 @@
     },
     "fixes/docs/start-races.md": {
       "id": "fixes/docs/start-races.md",
-      "title": "Faetouched Fixes: Mods That Collide at the Start",
-      "summary": "Two lists that several mods fill at once while the game starts: renderers (renderer_registration_lock) and packets (commonnetworking_packet_queue).",
+      "title": "Faetouched Fixes: Mods That Collide",
+      "summary": "Two threads at one thing: renderers and packets at the start, AStages' one stopwatch at a join, settings gone after a failed one.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/astages/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/ConfigValueMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java"
       ],
@@ -284,7 +312,7 @@
       "summary": "Every fix of Faetouched Fixes with its side, its state, the mod versions it is made for and the page that explains it.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/core/Fixes.java"
@@ -1740,7 +1768,7 @@
       "summary": "Auto-generated index of every mod in Faetouched from reference/modlist.csv, linking to curated mod notes and custom suite/fixes docs.",
       "kind": "generated",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2047,6 +2075,7 @@
         "tools/jar.js",
         "tools/test-jar.js",
         "tools/hot-paths.js",
+        "tools/closed-jars.js",
         "tools/class-code.js",
         "tools/test-hot-paths.js"
       ],
@@ -2289,7 +2318,7 @@
       "summary": "One command runs a build, test or mutant job on this PC, on GitHub or in a cloud session; what each can do, whose result counts, and the switch.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-29",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/jobs.js",
@@ -2550,7 +2579,7 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2835,6 +2864,7 @@
         "tools/stale-pages*",
         "tools/check-mods.js",
         "tools/id-check.js",
+        "tools/server-names.js",
         "tools/where-said.js",
         "tools/open-items.js",
         "tools/mods-guard.js",
@@ -3065,7 +3095,7 @@
       "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -3178,11 +3208,12 @@
       "summary": "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/supplementaries-client.toml",
-        "minecraft/config/supplementaries-common.toml"
+        "minecraft/config/supplementaries-common.toml",
+        "minecraft/kubejs/assets/supplementaries/sounds.json"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3193,7 +3224,7 @@
       "summary": "A staging mod that gates content behind stages. Its jar describes it only as a better take on staging.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/astages/astages-client.toml",
@@ -3528,7 +3559,7 @@
       "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events, 1.30.0 for Photon.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3730,10 +3761,11 @@
       "summary": "Dynamic Trees compat for Regions Unexplored.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
-        "minecraft/kubejs/assets/dtru/models/block/mushroom/**"
+        "minecraft/kubejs/assets/dtru/models/block/mushroom/**",
+        "minecraft/trees/dtru/families/**"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3758,11 +3790,12 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
-        "minecraft/config/dynamictrees-server.toml"
+        "minecraft/config/dynamictrees-server.toml",
+        "minecraft/kubejs/assets/dynamictrees/patchouli_books/**"
       ],
       "depends_on": [],
       "relates_to": []

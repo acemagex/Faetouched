@@ -1,18 +1,20 @@
 ---
-title: "Faetouched Fixes: Mods That Collide at the Start"
-summary: "Two lists that several mods fill at once while the game starts: renderers (renderer_registration_lock) and packets (commonnetworking_packet_queue)."
+title: "Faetouched Fixes: Mods That Collide"
+summary: "Two threads at one thing: renderers and packets at the start, AStages' one stopwatch at a join, settings gone after a failed one."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/astages/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/ConfigValueMixin.java
   - fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java
   - fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java
 depends_on:
   - fixes/docs/architecture.md
 ---
 
-# Mods That Collide at the Start
+# Mods That Collide
 
 ## `renderer_registration_lock` (client)
 
@@ -29,3 +31,23 @@ depends_on:
 - **Problem:** `DelayedPacketRegistrationHandler.QUEUED_PACKET_MAP` is a plain static `HashMap`. During NeoForge's parallel mod construction, Sparkweave (Icarus's 3 packets) and JourneyMap (27 packets) race `registerPacket()`, dropping entries and causing `"packet not registered on the server"` / `"Couldn't place player in world"`.
 - **Fix:** Tail inject on `<clinit>` swaps `QUEUED_PACKET_MAP` to a `ConcurrentHashMap` (`PacketQueue`). `PacketQueueTest` shows that eight threads lose nothing in the new map and lose packets in the old one, and a headless run of the full pack that the fix applies. The race between the two mods was never reproduced.
 - **Remove when:** Common Network makes the queue thread-safe.
+
+## `astages_stopwatch` (both sides)
+
+- **Target:** `astages 2.5.3-1.21.1` (string targets).
+- **Problem:** AStages has one stopwatch for the whole game (`AStages.TIMER`), which only feeds a line of the log. `EntryViewerManager.buildCache` starts it on EMI's reload thread, and for JEI on the game's; `RestrictionSyncService.clientSynchronization` starts it on the server each time a player joins. Starting one that runs throws. If `buildCache` stops on an error, the watch stays on, and from then on no player gets into any world ("Couldn't place player in world", "Invalid player data") until the game is restarted. Two of them at the same moment would do it too.
+- **Seen** in a trial of the whole pack on 2026-12-31. EMI's list was broken while AStages went through it (`Cannot read field "next" because "this.next" is null`), and EMI stopped on it as well. Copycats+ `3.0.11` adds to that list from the game's own thread whenever its settings load, so it may be what broke it; the log doesn't name who did.
+- **Fix:** each call of the two methods gets a watch of its own. Whatever becomes of one, no other call sees it.
+- **Tests:** `node tools/fixes-server.js --only join` leaves the shared watch running on a bare server and has a player join: in with the fix, put out without it. It needs AStages' jar, so it does not run on GitHub.
+- **Not covered:** EMI's list itself. If AStages' work on it fails, items of a locked stage show in EMI until EMI next reloads, when AStages tries again. The pack locks no item with AStages.
+- **Remove when:** AStages no longer shares its stopwatch.
+
+## `building_expanded_unloaded_settings` (client)
+
+- **Target:** `effortlessbuildingexpanded 7.1.1` (string target).
+- **Problem:** after a failed join the server stops by itself and NeoForge unloads the server settings, all on the server's thread. The game ticks once more in that world before it leaves for the page that says so. If it was busy for as long as the server took to stop, that tick finds no settings. Effortless Building Expanded draws its preview at the start of every tick and asks whether a player in survival may replace blocks, NeoForge throws ("Cannot get config value before config is loaded"), and the game crashes in place of the page. An ordinary leave has no such tick.
+- **Seen** in a trial of the whole pack on 2026-12-31, after a join that AStages' stopwatch had stopped. The server had saved the world by then.
+- **Fix:** `NeoForgeConfigHelper$Value`, through which the mod reads every setting, answers with the setting's default. It does so only on the game's own thread, while it is in a world, and only if NeoForge has thrown. On the server's thread the error stays, so a real fault there is still seen.
+- **Test:** [`prototypes/failed-join`](../../prototypes/failed-join/README.md) makes that last tick wait until the server has stopped. Without the fix the game crashes there.
+- **Not covered:** what the page says. The game closes the connection right after it has sent the reason, so it may say only "Disconnected"; the reason is in the log.
+- **Remove when:** the mod no longer reads its settings without a server.

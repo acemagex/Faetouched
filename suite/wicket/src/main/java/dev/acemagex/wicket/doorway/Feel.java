@@ -57,6 +57,14 @@ public final class Feel {
     public static final double WORDS_UP = 1.36, WORDS_WIDE = 2.1;
     /** How far a world's words go up or down while its place goes by one, and how close to the centre it must be for them. */
     public static final double WORDS_GO = 0.3, WORDS_NEAR = 0.5;
+    /** So high they are at most, but for the longest. Whoever looks at the wheel from so close that this is out of view has them lower. */
+    public static final double WORDS_HIGH = 0.4;
+    /** There their lowest line is so far over the axis, just over the one in the centre, and so far out from it, before every thumbnail. */
+    public static final double LOW_UP = 0.3, LOW_OUT = 1.03;
+    /** How large they are there, and how far up they reach at most, both by half of the height that is in view. So they look the same from any place. */
+    public static final double LOW_SIZE = 0.6, LOW_TOP = 0.94;
+    /** They go up again only so much farther away than they came down, and either way takes them this time. */
+    public static final double LOW_BACK = 0.25, LOW_COMES = 0.25;
 
     private Feel() {
     }

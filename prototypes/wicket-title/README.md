@@ -30,19 +30,37 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 
 `run.js door` tries [a world beside the castle](../../suite/wicket/docs/door.md) with Immersive Portals and Sodium, `run.js pack door` in the whole pack. It makes a world (in the whole pack it takes a copy of the one that was played last), copies it, and opens the copies: three as always, one through the door, one that is given up, one that is changed for another, and two with too little memory. After each it writes down the running world's ids, tags, recipes and settings, the save on the disk and the chat (`Digest`).
 
+In the whole pack it also leaves AStages' stopwatch running before the last two openings, as an error in EMI's list once did ([`astages_stopwatch`](../../fixes/docs/start-races.md)): with Faetouched Fixes older than `1.38.0` both fail. `--fixes <jar>` tries Fixes that aren't installed yet, `--add <jar>` puts any other jar in place of the installed one of the same mod, and `--overlay <folder>` lays pack files over the copy. Both may repeat, and the castle gets them too: a last fact looks into its folder. The log says which jars left and which came. `run.js check pack door ...` does all that and starts no game.
+
 `saves.js` lays them beside one another. What three ordinary openings of the pack differ in isn't held against the door; in the small client they may not differ. `node saves.js --self-test` plants each kind of fault and must find it.
 
 | What may differ | Why, and what is still compared |
 |---|---|
 | A recipe whose sum differs among the ordinary openings too | Its text isn't steady. That it is there, and its kind |
 | How far the loot dice are (`random_sequences.dat`) | They go on with every fruit that falls. Only those of blocks, creatures and trees. That none is lost, and the rest of the file |
+| The half tick of the day (`neoDayTimeFraction`) | The pack's day goes at half speed, so every odd tick leaves one over. That the day went on as long as the world did |
 | The warden's clock | It goes with the time played, and is compared less that time |
 | "Games Quit" of the world that ran short of memory | It may have been left once more. No other world, and not another player's |
 | Up to a block flown by who went through | They walk on beside their last place, and the first bit counts before their feet are down |
 
-**The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things after the door as after an ordinary opening. Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap.
+**The log** may hold no complaint about the two worlds but one that is known ([the door's page](../../suite/wicket/docs/door.md)), and EMI must hold as many recipes and things after the door as after an ordinary opening. Immersive Portals' "Memory seems not enough" in the chat comes from the trial's small heap and is let pass. So is its "The current shaderpack is incompatible", once, in "again": it says so whenever the shaders go on, and there the trial switches them.
 
-The doorway's picture must be at least a third as bright as the world is after the step. And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
+**Two servers, one game** (`Halves`). Mods clean up when a server stops or a connection ends, and most take it for the only one. So whenever one half has ended, the other is asked whether it still works:
+
+| Asked | When | What it would show |
+|---|---|---|
+| The castle's server answers a question | A world was given up, changed for another, or left | A connection that a cleanup has cut or muted, either way |
+| Mods still listen to the castle as they did before the first world | The same | A cleanup of Fabric's listeners that took the other half's too |
+| The world's server answers, and mods listen to it as after an ordinary opening | In every world, once the castle has ended | The same, the other way round |
+| The world's server can still build a village | The same | Templates thrown away for good |
+| No kind of error in the log that ordinary openings lack | At the end | A script, a sound or a picture that broke. The three kinds that belong to the door are named in `saves.js` |
+
+The doorway's picture must be at least a third as bright as the world is after the step. In the opening `again` two more things are looked at (`Pictures`):
+
+- **A creature behind the door is seen in it.** Mods that leave out what the eye can't see ask from the castle. The creature is the client's alone, so no save hears of it.
+- **The shader pack is switched off and on** (only where Iris is, so in the whole pack). The door must then show that world as if its land were built for the other way of drawing, and at the end what it showed before. Iris writes the switch into its config, in the copy.
+
+And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
 ## The starts and their parts
 
@@ -65,4 +83,4 @@ The doorway's picture must be at least a third as bright as the world is after t
 
 **Every later launch** (only with `--press-accept`): the castle begins while the game loads. No title is drawn from the first picture to the castle, though the first one is opened and set up. Then a world that is there already: from the castle's menu through the game's list, a few seconds in it, out by the pause menu, and in again. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.
 
-`run.js` prints when the first screen came, how far ahead the castle was, when the player was in, both processes' memory, how much of the processor the castle takes while the player only stands there, the least memory that was free, and the hitches the castle's server owned up to.
+`run.js` prints when the first screen came, how far ahead the castle was, when the player was in, both processes' memory, how much of the processor the castle takes while the player only stands there, the least memory that was free, and the hitches the castle's server owned up to at each of its starts (2 s or more).

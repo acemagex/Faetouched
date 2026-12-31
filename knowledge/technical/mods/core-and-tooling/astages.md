@@ -3,7 +3,7 @@ title: Astages
 summary: A staging mod that gates content behind stages. Its jar describes it only as a better take on staging.
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-31
 covers:
   - minecraft/config/astages/astages-client.toml
   - minecraft/config/astages/astages-common.toml
@@ -30,6 +30,10 @@ The progression gate: [contracts](../../../gameplay/progression/contracts-and-ch
 ## Dependencies
 
 - **Required by:** [AStages FTB Quests](../../../archive/mods-legacy/astages_ftbquests.md).
+
+## Known fault
+
+An error while it goes through EMI's list kept every player out of every world until the game was restarted. Faetouched Fixes mends that from `1.38.0` on ([`astages_stopwatch`](../../../../fixes/docs/start-races.md)).
 
 ## Integration points
 

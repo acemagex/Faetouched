@@ -1,6 +1,7 @@
 // Wicket in the title's place, played by a hidden, muted test client. See README.md.
 //
 //   node run.js build    compile the test mod only
+//   node run.js check pack door ...   everything up to the game's start, and no game: is the copy as it was asked for?
 //   node run.js          Wicket alone with the game: every section. With --press-accept the game starts three times: as on a first
 //                        launch, with the switch off (for the times alone), and as ever after, with the castle begun early
 //   node run.js server   the pack's server twice, with Java's usual settings and with the castle's: memory and time to start
@@ -12,6 +13,9 @@
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
+//   --fixes <jar>        this Faetouched Fixes in place of the pack's own
+//   --add <jar>          with "pack": this jar in place of the installed one of the same mod (may repeat). Wicket and the Fixes too
+//   --overlay <folder>   with "pack": this tree over the copy's game folder, e.g. <folder>/kubejs/... (may repeat)
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // First Wicket's jar: node tools/suite.js gradle :wicket:build
@@ -21,6 +25,8 @@
 'use strict';
 const fs = require('fs');
 const os = require('os');
+const crypto = require('crypto');
+const zlib = require('zlib');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
@@ -30,7 +36,7 @@ const { watcher } = require('./author.js');
 const hidden = require(path.join(env.repo, 'tools/hidden-desktop.js'));
 
 const argv = process.argv.slice(2);
-if (!['build', 'server'].includes(argv[0]) && hidden.again(argv)) return;
+if (!['build', 'server', 'check'].includes(argv[0]) && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
@@ -50,10 +56,62 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
 const CASTLE_JAVA = ['-Xmx1280M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:+UseCompactObjectHeaders'];
 
+const every = (name) => argv.flatMap((a, i) => (a === name ? [path.resolve(argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : env.fail(name + ' wants a value'))] : []));
+/** What isn't in the pack yet: jars, and pack files. Laid into the copy, from which Wicket takes its castle's too. */
+const added = every('--add'), overlays = every('--overlay');
+if ((added.length || overlays.length) && !PACK) env.fail('--add and --overlay belong to "pack"');
+/** A jar's name up to its version. */
+const stem = (f) => path.basename(f).replace(/-\d.*$/, '');
+for (const j of added) {
+  if (!j.endsWith('.jar') || !fs.existsSync(j)) env.fail(`--add wants a jar, not ${j}`);
+  const hit = fs.readdirSync(path.join(env.main, 'minecraft/mods')).filter((f) => f.endsWith('.jar') && stem(f) === stem(j));
+  if (hit.length !== 1) env.fail(`--add ${path.basename(j)}: ${hit.length} installed jars are named ${stem(j)}`);
+  if (added.filter((x) => stem(x) === stem(j)).length > 1) env.fail(`--add: ${stem(j)} came twice`);
+}
+for (const d of overlays) if (!fs.existsSync(d) || !fs.statSync(d).isDirectory() || fs.existsSync(path.join(d, 'mods'))) env.fail(`--overlay wants a folder built like the game's own, without mods/ (jars come with --add), not ${d}`);
+const addedJar = (start) => added.find((j) => path.basename(j).startsWith(start));
+const digest = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 16);
+const filesIn = (d) => fs.readdirSync(d, { recursive: true }).filter((f) => fs.statSync(path.join(d, f)).isFile()).map(slash);
+/** Puts a jar into the copy in place of the one of the same mod, and says so: the log is to show what was played. */
+function swap(jar) {
+  const to = path.join(game, 'mods'), old = fs.readdirSync(to).filter((f) => f.endsWith('.jar') && stem(f) === stem(jar));
+  for (const f of old) fs.rmSync(path.join(to, f));
+  fs.copyFileSync(jar, path.join(to, path.basename(jar)));
+  console.log(`mods: ${old.join(', ') || 'none'} left, ${path.basename(jar)} came (${digest(path.join(to, path.basename(jar)))})`);
+}
+function layOver(d) {
+  const files = filesIn(d), there = files.filter((f) => fs.existsSync(path.join(game, f))).length;
+  fs.cpSync(d, game, { recursive: true });
+  console.log(`overlay: ${files.length} files came from ${d}, ${there} of them in place of the pack's`);
+}
+/** Wicket builds its castle's folder from the game's. It must hold the same new jars and files. */
+function sameInTheCastle() {
+  const castle = path.join(game, 'wicket/castle'), jars = [wicket, fixes, ...added].map((j) => path.basename(j)), wrong = [];
+  for (const j of new Set(jars)) if (!fs.existsSync(path.join(castle, 'mods', j)) || digest(path.join(castle, 'mods', j)) !== digest(path.join(game, 'mods', j))) wrong.push(j);
+  let same = 0, without = 0;
+  for (const d of overlays) for (const f of filesIn(d)) {
+    if (!fs.existsSync(path.join(castle, f))) without++; else if (digest(path.join(castle, f)) === digest(path.join(d, f))) same++; else wrong.push(f);
+  }
+  fact('the castle had the same new jars and pack files as the game', !wrong.length && (!overlays.length || same > 0), `${new Set(jars).size} jars, ${same} files laid over, ${without} that the castle doesn't take${wrong.length ? ', WRONG: ' + wrong.join(', ') : ''}`);
+}
+
+/** The Fixes that are tried: the pack's own, or a jar that isn't installed yet. */
+function fixesJar() {
+  const i = argv.indexOf('--fixes'), other = addedJar('faetouched_fixes-');
+  if (i >= 0 && other) env.fail('the Fixes came twice, with --fixes and with --add');
+  if (i < 0) return other || packJar('faetouched_fixes-');
+  const jar = path.resolve(argv[i + 1] || '');
+  if (!/^faetouched_fixes-.*\.jar$/.test(path.basename(jar)) || !fs.existsSync(jar)) env.fail(`--fixes wants a jar of Faetouched Fixes, not ${jar}`);
+  return jar;
+}
+
 function wicketJar() {
-  const dir = path.join(env.repo, 'suite/wicket/build/libs'), jars = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^wicket-[\d.]+\.jar$/.test(f)) : [];
-  if (jars.length !== 1) env.fail(`${jars.length} Wicket jars in ${dir}: run node tools/suite.js gradle :wicket:build`);
-  return path.join(dir, jars[0]);
+  if (addedJar('wicket-')) return addedJar('wicket-');
+  // an older version's jar may still lie beside it
+  const version = /^mod_version=([\d.]+)\s*$/m.exec(fs.readFileSync(path.join(env.repo, 'suite/wicket/gradle.properties'), 'utf8'))[1];
+  const jar = path.join(env.repo, 'suite/wicket/build/libs', `wicket-${version}.jar`);
+  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run node tools/suite.js gradle :wicket:build`);
+  return jar;
 }
 const wicket = wicketJar();
 
@@ -63,7 +121,8 @@ function packJar(start) {
   return path.join(env.main, 'minecraft/mods', hit[0]);
 }
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
-const both = DOOR && !PACK ? ['immersive_portals-', 'cloth-config-', 'faetouched_fixes-'].map(packJar) : [], clientOnly = both.length ? [packJar('sodium-neoforge-')] : [];
+const fixes = DOOR || PACK ? fixesJar() : null;
+const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-')] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {
@@ -129,6 +188,7 @@ function prepare(test) {
       if (!last) env.fail('no world to copy');
       fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
     }
+    overlays.forEach(layOver);
     if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
   } else {
     fs.rmSync(game, { recursive: true, force: true });
@@ -140,9 +200,9 @@ function prepare(test) {
   }
   // whatever a player has answered in their own game is not taken along
   fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
-  // the one that is installed comes along with the pack
-  for (const f of fs.readdirSync(path.join(game, 'mods'))) if (/^wicket-.*\.jar$/.test(f)) fs.rmSync(path.join(game, 'mods', f));
-  for (const j of [wicket, test, ...both, ...clientOnly]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
+  // the ones that are installed come along with the pack
+  if (PACK) new Set([wicket, fixes, ...added]).forEach(swap);
+  for (const j of [test, ...(PACK ? [] : [wicket]), ...both, ...clientOnly]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
@@ -314,6 +374,7 @@ async function play(test, part, all) {
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(poll); clearInterval(guard); clearInterval(lowest); clearInterval(look); clearTimeout(limit);
   if (PACK) idle();
+  if (PACK && ACCEPT && part !== 'off') sameInTheCastle();
   if (killed) {
     let s = 0;
     while (alive(killed) && s < 30) { await sleep(1000); s++; }
@@ -331,6 +392,21 @@ async function play(test, part, all) {
   return { part, out, why };
 }
 
+/** The castle's own word on its hitches, at each of its starts in this part. A server owns up from 2 s on. */
+function hitches(out, lines) {
+  const logs = path.join(out, 'logs'), console_ = path.join(out, 'console.txt'), first = lines.find((l) => l.kind === 'first'), begun = first ? first.at - first.ms : 0;
+  const own = !fs.existsSync(logs) ? [] : fs.readdirSync(logs).filter((f) => f === 'latest.log' || /^\d.*\.log\.gz$/.test(f)).map((f) => {
+    const b = fs.readFileSync(path.join(logs, f)), text = (f.endsWith('.gz') ? zlib.gunzipSync(b) : b).toString('utf8');
+    const at = /^\[(\d+)([A-Za-z]+)(\d{4}) ([\d:]+)\.\d+\].*Wicket: the castle stands/m.exec(text);
+    return { text, at: at ? Date.parse(at.slice(1, 5).join(' ')) : NaN };
+  }).filter((l) => l.at >= begun).sort((a, b) => a.at - b.at).map((l) => l.text); // the folder keeps the starts of earlier parts too
+  const texts = own.length ? own : fs.existsSync(console_) ? [fs.readFileSync(console_, 'utf8')] : [];
+  return texts.map((text, i) => {
+    const late = (s) => [...s.matchAll(/Can't keep up![^\r\n]*?Running (\d+)ms/g)].map((m) => m[1] + ' ms').join(', ') || 'none', joined = text.indexOf(' logged in with entity id ');
+    return `hitches of the castle's server, start ${i + 1} of ${texts.length}: ${joined < 0 ? late(text) + ', nobody joined' : `before the player joined ${late(text.slice(0, joined))}; after it ${late(text.slice(joined))}`}`;
+  });
+}
+
 function judge({ part, out }) {
   const file = path.join(out, 'wicketlook/results.jsonl');
   const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
@@ -345,12 +421,7 @@ function judge({ part, out }) {
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
   for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
-  // the castle's own word on its hitches; its console holds the last start of this part
-  const console_ = path.join(out, 'console.txt');
-  if (part !== 'off' && fs.existsSync(console_)) {
-    const text = fs.readFileSync(console_, 'utf8'), late = (t) => [...t.matchAll(/Can't keep up![^\r\n]*?Running (\d+)ms/g)].map((m) => m[1] + ' ms'), joined = text.indexOf(' logged in with entity id ');
-    if (joined >= 0) console.log(`hitches of the castle's server: before the player joined ${late(text.slice(0, joined)).join(', ') || 'none'}; after it ${late(text.slice(joined)).join(', ') || 'none'}`);
-  }
+  if (part !== 'off') hitches(out, lines).forEach((h) => console.log(h));
   const memory = path.join(out, 'memory.txt');
   if (fs.existsSync(memory)) {
     const m = fs.readFileSync(memory, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split(' ')), gb = (b) => (b / 2 ** 30).toFixed(2);
@@ -395,6 +466,7 @@ function judge({ part, out }) {
   }
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   prepare(test);
+  if (argv[0] === 'check') { console.log(`checked: ${fs.readdirSync(path.join(game, 'mods')).filter((f) => f.endsWith('.jar')).length} jars stand in ${game}, and no game was started`); process.exit(0); }
   const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it

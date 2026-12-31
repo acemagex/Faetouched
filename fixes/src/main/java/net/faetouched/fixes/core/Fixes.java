@@ -133,6 +133,15 @@ public final class Fixes {
             "Common Network queues early packet registrations in a concurrent map, so two mods constructed at once "
                     + "can't lose one (the player then could not enter the world: packet not registered on the server)");
 
+    /** Both sides: a player is greeted by the server, and EMI's and JEI's lists are gone through on the client. */
+    public static final Fix ASTAGES_STOPWATCH = new Fix(
+            "astages_stopwatch",
+            Fix.Side.BOTH,
+            Map.of("astages", List.of("2.5.3-1.21.1")),
+            List.of("astages.RestrictionSyncServiceMixin", "astages.EntryViewerManagerMixin"),
+            "AStages times each piece of its work with a watch of its own; one left running by an error kept every player "
+                    + "out of every world until the game was restarted (Invalid player data)");
+
     public static final Fix LITHO_PARAMETER_ORDER = new Fix(
             "litho_parameter_order",
             Fix.Side.BOTH,
@@ -492,6 +501,15 @@ public final class Fixes {
             List.of("effortlessbuildingexpanded.ServerBlockPlacerMixin"),
             "Effortless Building Expanded builds and takes nothing for a player of a quarter or smaller");
 
+    /** The client alone: a server that asks for a setting it hasn't loaded has a fault that must be seen. */
+    public static final Fix BUILDING_EXPANDED_UNLOADED_SETTINGS = new Fix(
+            "building_expanded_unloaded_settings",
+            Fix.Side.CLIENT,
+            Map.of("effortlessbuildingexpanded", List.of("7.1.1")),
+            List.of("effortlessbuildingexpanded.ConfigValueMixin"),
+            "Effortless Building Expanded reads its server settings in every tick; if a join failed and the server had "
+                    + "already stopped, that ended the game before the player saw the page that says so");
+
     /** The reactions and their chains are the plain game's, run through NeoForge's registry, so no mod is needed. */
     public static final Fix NEOFORGE_EDGE_REACTIONS = new Fix(
             "neoforge_edge_reactions",
@@ -501,18 +519,78 @@ public final class Fixes {
             "Lava that would react beside land not made yet does so once it is made, so a chain of reactions no longer "
                     + "holds the server while land is made for it (seconds in one tick in new land)");
 
+    /** Both sides: a server that reloads its scripts keeps the old ones in the same way. */
+    public static final Fix RHINO_CLOSED_WORLDS = new Fix(
+            "rhino_closed_worlds",
+            Fix.Side.BOTH,
+            Map.of("rhino", List.of("2101.2.8-build.91")),
+            List.of("rhino.ContextFramesMixin", "rhino.GeneratorFrameMixin", "rhino.ContextFactoryMixin"),
+            "A script that pauses with yield no longer leaves its call noted as running, and the scripts of a closed world "
+                    + "go with it; the two kept every closed server in memory");
+
+    /** Both sides: on a server for many it is one player more with every visit. */
+    public static final Fix FABRIC_LOCAL_RECEIVERS = new Fix(
+            "fabric_local_receivers",
+            Fix.Side.BOTH,
+            Map.of("fabric_networking_api_v1", List.of("4.3.1+204211bf19")),
+            List.of("fabricapi.LocalReceiversMixin", "fabricapi.ConnectionEndMixin", "fabricapi.ServerStoppedMixin"),
+            "Forgified Fabric API forgets who listened on a connection once it is over, as Fabric's own does; it kept every "
+                    + "player that ever left, and with them the server");
+
+    /** The player's half; a server has no class for it. It empties the tables that the other one makes. */
+    public static final Fix FABRIC_LOCAL_RECEIVERS_CLIENT = new Fix(
+            "fabric_local_receivers_client",
+            Fix.Side.CLIENT,
+            Map.of("fabric_networking_api_v1", List.of("4.3.1+204211bf19")),
+            List.of("fabricapi.ClientLeftMixin"),
+            "Forgified Fabric API forgets the player's own connection when they leave a world; each kept that world's recipes");
+
+    /** Only the server inside the game: another has one world until it stops. */
+    public static final Fix CONNECTIVITY_CLOSED_WORLDS = new Fix(
+            "connectivity_closed_worlds",
+            Fix.Side.CLIENT,
+            Map.of("connectivity", List.of("7.7")),
+            List.of("connectivity.NetworkStatsAccess", "connectivity.ServerEndMixin"),
+            "Connectivity's packet statistics start afresh when a world is closed; a packet in them kept the closed server "
+                    + "for five more minutes of play");
+
+    public static final Fix WATUT_CLOSED_WORLDS = new Fix(
+            "watut_closed_worlds",
+            Fix.Side.CLIENT,
+            Map.of("watut", List.of("1.21.0-1.2.7")),
+            List.of("watut.ParticleEngineMixin", "watut.WorldChangeMixin"),
+            "What Are They Up To's particles move to the world the player is in; they kept the first one of the day in memory");
+
+    public static final Fix ALEXSCAVES_CLOSED_WORLDS = new Fix(
+            "alexscaves_closed_worlds",
+            Fix.Side.CLIENT,
+            Map.of("alexscaves", List.of("2.0.4")),
+            List.of("alexscaves.SoundTablesAccess", "alexscaves.WorldLeftMixin"),
+            "Alex's Caves drops the sounds of a world's creatures when the player leaves it; each kept its world in memory");
+
+    /** For whoever still keeps a closed server: the game's own, so no mod is needed. */
+    public static final Fix CLOSED_SERVER_TEMPLATES = new Fix(
+            "closed_server_templates",
+            Fix.Side.CLIENT,
+            Map.of("minecraft", List.of("1.21.1")),
+            List.of("minecraft.ClosedServerMixin"),
+            "A singleplayer server that has stopped lets go of its structure templates, the largest thing it holds, as the game "
+                    + "does at /reload; a mod that keeps the server keeps less with it");
+
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
-            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, BETTERCAVES_WORLD_FLOOR,
+            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, ASTAGES_STOPWATCH, BETTERCAVES_WORLD_FLOOR,
             RENDERER_REGISTRATION_LOCK,
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,
+            RHINO_CLOSED_WORLDS, FABRIC_LOCAL_RECEIVERS, FABRIC_LOCAL_RECEIVERS_CLIENT, CONNECTIVITY_CLOSED_WORLDS, WATUT_CLOSED_WORLDS, ALEXSCAVES_CLOSED_WORLDS,
+            CLOSED_SERVER_TEMPLATES,
             STRUCTURIFY_HEIGHT_CACHE, NEOFORGE_CANCELLED_HITS, FLYWHEEL_HELPERS,
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
             JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS, FLIGHT_SPEED_LIMIT,
-            EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
+            EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS, BUILDING_EXPANDED_UNLOADED_SETTINGS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
             IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS, IMMERSIVE_PORTALS_PHOTON);

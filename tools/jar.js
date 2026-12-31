@@ -9,7 +9,8 @@
 //   node tools/jar.js grep  --all <regex>   the same over every mod
 //
 // <mod> is a path to a jar, a whole file name, or the start of one in
-// minecraft/mods, disabled jars included. A name matching two jars is an error,
+// minecraft/mods, disabled jars included. The classes of a mod whose developer
+// refuses it (closed-jars.js) stay closed: class says why, grep names the jar. A name matching two jars is an error,
 // never a guess. Exit 0: found. 1: nothing found. 2: couldn't look, or nothing
 // found with entries skipped, which proves nothing.
 const fs = require('fs');
@@ -17,6 +18,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { spawnSync } = require('child_process');
 const { prismPath } = require('./prism-data.js');
+const { closedWhy } = require('./closed-jars.js');
 
 // The mods folder: this checkout's, or, in a task worktree (which has no jars,
 // since they aren't in git), the main folder's, found through git's common
@@ -118,10 +120,12 @@ const grepExit = (hits, skipped) => (hits ? 0 : skipped ? 2 : 1);
 // caller can tell "searched and found nothing" from "searched nothing". What an
 // entry is comes from its bytes, not its name: `.nbt` files are gzipped, and
 // nested archives needn't be called `.jar`.
-function searchZip(buf, label, regex, hits) {
-  const stats = { entries: 0, jars: 0, skipped: [], unopened: [] };
+function searchZip(buf, label, regex, hits, shut = undefined) {
+  const stats = { entries: 0, jars: 0, skipped: [], unopened: [], closed: [] };
+  const why = shut || closedWhy(buf);
+  if (why && !shut) stats.closed.push(`${label}: ${why}`);
   for (const entry of readEntries(buf)) {
-    if (entry.name.endsWith('/')) continue;
+    if (entry.name.endsWith('/') || (why && entry.name.endsWith('.class'))) continue;
     stats.entries++;
     const where = `${label}!${entry.name}`;
     if (regex.test(entry.name)) hits.push(`${where}: name`);
@@ -135,11 +139,12 @@ function searchZip(buf, label, regex, hits) {
     }
     if (data.length > 3 && data.readUInt32LE(0) === 0x04034b50) {
       try {
-        const inner = searchZip(data, where, regex, hits);
+        const inner = searchZip(data, where, regex, hits, why);
         stats.jars += inner.jars + 1;
         stats.entries += inner.entries;
         stats.skipped.push(...inner.skipped);
         stats.unopened.push(...inner.unopened);
+        stats.closed.push(...inner.closed);
         continue;
       } catch (err) {
         // A jar or zip that won't open is a gap in the search. Another format
@@ -167,6 +172,12 @@ function javapPath() {
   return prismPath('java', 'java-runtime-delta', 'bin', exe);
 }
 
+// Stops at a jar whose code stays closed.
+function mayRead(buf, file) {
+  const why = closedWhy(buf);
+  if (why) throw new Error(`${path.basename(file)} stays closed: ${why}. Its other files can be read, but no class and no jar inside it`);
+}
+
 function main(argv) {
   const [command, mod, arg] = argv;
   if (command === 'list' && mod) {
@@ -184,10 +195,12 @@ function main(argv) {
       console.error(`no entry "${arg}": try list`);
       return 1;
     }
+    if (/\.(class|jar)$/i.test(arg)) mayRead(buf, findJar(mod));
     process.stdout.write(readEntry(buf, entry));
     return 0;
   }
   if (command === 'class' && mod && arg) {
+    mayRead(fs.readFileSync(findJar(mod)), findJar(mod));
     const javap = javapPath();
     if (!fs.existsSync(javap)) throw new Error(`no javap at ${javap}`);
     const r = spawnSync(javap, ['-c', '-p', '-cp', findJar(mod), arg.replace(/\.class$/, '').replace(/\//g, '.')], { encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -199,7 +212,7 @@ function main(argv) {
     const regex = searchRegex(arg);
     const jars = mod === '--all' ? fs.readdirSync(MODS()).filter((f) => JAR.test(f)).map((f) => path.join(MODS(), f)) : [findJar(mod)];
     const hits = [];
-    const total = { entries: 0, jars: 0, skipped: [], unopened: [] };
+    const total = { entries: 0, jars: 0, skipped: [], unopened: [], closed: [] };
     for (const jar of jars) {
       try {
         const s = searchZip(fs.readFileSync(jar), path.basename(jar), regex, hits);
@@ -207,6 +220,7 @@ function main(argv) {
         total.jars += s.jars;
         total.skipped.push(...s.skipped);
         total.unopened.push(...s.unopened);
+        total.closed.push(...s.closed);
       } catch (err) {
         total.skipped.push(`${path.basename(jar)}: ${err.message}`);
       }
@@ -214,13 +228,18 @@ function main(argv) {
     hits.forEach((h) => console.log(h));
     total.skipped.forEach((s) => console.log(`SKIPPED ${s}`));
     total.unopened.forEach((s) => console.log(`NOT OPENED ${s}`));
-    console.log(`${hits.length} hits in ${total.entries} entries of ${jars.length} jars, ${total.jars} nested, ${total.skipped.length} skipped, ${total.unopened.length} not opened`);
+    total.closed.forEach((s) => console.log(`LEFT CLOSED, classes not searched ${s}`));
+    console.log(`${hits.length} hits in ${total.entries} entries of ${jars.length} jars, ${total.jars} nested, ${total.skipped.length} skipped, ${total.unopened.length} not opened, ${total.closed.length} left closed`);
     if (total.entries === 0) throw new Error('searched nothing');
-    return grepExit(hits.length, total.skipped.length);
+    // Of one mod asked for by name, a miss proves nothing when its classes stayed closed.
+    return grepExit(hits.length, total.skipped.length + (mod === '--all' ? 0 : total.closed.length));
   }
   console.error('usage: node tools/jar.js list|read|class|grep <mod> [regex|entry|class]');
   return 2;
 }
+
+// Before the start, since closed-jars.js asks for them while this file runs.
+module.exports = { modsFolder, findJar, grepExit, readEntries, readEntry, searchRegex, searchZip };
 
 if (require.main === module) {
   try {
@@ -230,5 +249,3 @@ if (require.main === module) {
     process.exitCode = 2;
   }
 }
-
-module.exports = { modsFolder, findJar, grepExit, readEntries, readEntry, searchRegex, searchZip };

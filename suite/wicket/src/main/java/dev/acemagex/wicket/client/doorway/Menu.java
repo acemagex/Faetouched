@@ -21,11 +21,13 @@ final class Menu {
 
     /** Stand-ins, until the castle has its own look. An orb's middle, rim and shine, and the same while it is looked at. */
     private static final int CORE = 0x4A8FB4E8, RIM = 0xD8D6E8FF, SHINE = 0xF0FFFFFF, CORE_GREEN = 0x6A46D860, RIM_GREEN = 0xF08CFF9A;
-    private static final int GLASS = 0x99E4EEFF, GREEN = 0xF07CF58A, WHITE = 0xFFFFFFFF, PALE = 0xFFC4C8D4, DULL = 0xFF666666, BACK = 0x70101018, CHOSEN = 0xE0FFC860;
+    private static final int GLASS = 0x99E4EEFF, GREEN = 0xF07CF58A, WHITE = 0xFFFFFFFF, PALE = 0xFFC4C8D4, DULL = 0xFF666666, BACK = 0x70101018, CHOSEN = 0xE0FFC860, VEIL = 0xB8101018;
     /** The size of one point of the letters, in metres. */
     private static final double NAME = 0.0125, WORDS = 0.0095, ORB_NAME = 0.0135, LABEL = 0.0095;
     /** How far the edge behind a thumbnail stands out, and that of the one that is chosen. */
     private static final double EDGE = 0.014, CHOSEN_EDGE = 0.026;
+    /** How far the plate behind the words goes beyond them, where they lie over the thumbnails. */
+    private static final double VEIL_EDGE = 0.03;
 
     /** What the menu needs to know of the things on its wheel beside themselves. */
     interface Say {
@@ -47,6 +49,10 @@ final class Menu {
     final Bloom bloom = new Bloom();
     private final Say say;
     private final Map<Stand.Kind, Bloom.Hover> hovers = new EnumMap<>(Stand.Kind.class);
+    /** Whether the reader is so close that the words stand lower, how far those have come down, and how far up the reader sees. */
+    private boolean low;
+    private final Bloom.Way down = new Bloom.Way();
+    private double half = 35;
     private List<Hung> things = List.of();
     Wheel wheel = new Wheel(0, 0);
 
@@ -105,6 +111,18 @@ final class Menu {
         bloom.step(seconds);
         hovers.forEach((k, h) -> h.step(k == looked, seconds));
         return wheel.step(seconds);
+    }
+
+    /** @param sees how far the reader sees up from the middle of their view, in degrees */
+    void readFrom(final Vec3 eye, final double sees, final double seconds) {
+        half = sees;
+        low = stand.tooClose(eye, sees, low);
+        down.step(low, seconds);
+    }
+
+    /** Whether the orb or anything of the wheel is what the eye looks at, also while the one becomes the other. */
+    boolean before(final Vec3 eye, final Vec3 look) {
+        return bloom.isOpen() || bloom.wheel() > 0 ? stand.wheel(eye, look, wheel) != null : stand.orb(eye, look) != null;
     }
 
     Stand.Spot spot(final Vec3 eye, final Vec3 look) {
@@ -181,8 +199,11 @@ final class Menu {
         final double seen = Stand.words(places);
         final List<FormattedCharSequence> name = ink.cut(words.getFirst(), (int) (Feel.WORDS_WIDE / NAME), 1), rest = new ArrayList<>();
         for (final Component c : words.subList(1, words.size())) rest.addAll(ink.cut(c, (int) (Feel.WORDS_WIDE / WORDS), 2));
-        final double under = ink.high(rest.size(), WORDS), over = under + ink.high(1, NAME);
-        ink.sheet(stand.point(0, (Feel.WORDS_UP - places * Feel.WORDS_GO) * there, Feel.ARROW_OUT * there), stand.yaw(), 0, (0.8 + 0.2 * seen) * there, () -> {
+        final double under = ink.high(rest.size(), WORDS), over = under + ink.high(1, NAME), lying = down.now();
+        final Stand.Lines at = stand.lines(ink.eye, half, over, lying);
+        ink.sheet(stand.point(0, (at.up() - places * Feel.WORDS_GO * at.size()) * there, at.out() * there), stand.yaw(), 0, (0.8 + 0.2 * seen) * at.size() * there, () -> {
+            final double wide = Math.max(ink.wide(name, NAME), ink.wide(rest, WORDS)) / 2 + VEIL_EDGE;
+            ink.plate(-wide, -over - VEIL_EDGE, wide, VEIL_EDGE / 2, -0.004, Ink.faint(VEIL, seen * there * lying));
             ink.words(name, 0, -over, 0, NAME, Ink.faint(WHITE, seen * there), 0);
             ink.words(rest, 0, -under, 0, WORDS, Ink.faint(PALE, seen * there), 0);
         });
