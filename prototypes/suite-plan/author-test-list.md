@@ -347,20 +347,6 @@ B. Not yet: only by command, until something is changed. Say what.
 
 Known: the numbers are placeholders, not yet yours. A place may have 50 blocks of land where the Leshy can't reach you (of about 7,000), 100 in crevices too narrow for it and 50 in pits; and how many Leshies there are is one number in its file. Forests are those the game's own tag names, so some of the mods' woods may be missing. `/instinct guard free` frees the land you stand in.
 
-### HHH. Tuning a creature (Instinct 0.38.0)
-
-In creative, on open ground of a test world. Run `/leshy spawn`, look at it and press F7, then run `/instinct show senses`. Leave the tuning's Save alone until step 6.
-
-1. Press F6: a panel lies at the lower right, and you can go on playing. F4 gives you the mouse for it, and F4 again the game.
-2. With the mouse, drag `sneak_range` under "Whom it notices": an amber ring on the ground moves along. Click the value, type -3 and press Enter: the panel says why not.
-3. Click a line in Choices on the left: the panel shows the numbers in it.
-4. Go into survival and let it hunt you, with the panel open. Turn one number that bothers you: does the Leshy behave otherwise at once, and does it go on with what it was doing?
-5. Press F6 again for the full screen and choose "grab". Switch its green box off: it grabs you no more. In "howl" press "Now": it howls. "All back" undoes everything.
-6. If a value is better than before, press Save. It holds from then on, and I see it as one changed line.
-7. Choose: with the panel open, Choices is hidden while you play and back with the mouse. Better so, or always there?
-
-Known: another pace than the file's makes its feet slide, since its clips belong to the pace. The names of the numbers are those of the files; plain ones come later. Rules can be switched off here, not rewritten.
-
 ### The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
