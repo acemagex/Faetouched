@@ -61,8 +61,9 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
      * @param measured whether there is a right measure to it, or it is as it is
      * @param airs  the gases it gives off
      * @param falls what is left of it if its station is broken, where that is no half-worked piece
+     * @param drops whether it falls out beneath by itself once it is done
      */
-    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes, boolean measured, List<Air> airs, Optional<Yield<I>> falls) { }
+    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes, boolean measured, List<Air> airs, Optional<Yield<I>> falls, boolean drops) { }
 
     /**
      * A gas that a stage gives off.
@@ -130,7 +131,7 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         });
         final List<Want> wants = stage.doses().stream().flatMap(d -> want(d, station, days).map(w -> carried(d, stage, all) ? new Want.Carried(w) : w).stream()).toList();
         final List<Air> airs = stage.doses().stream().flatMap(d -> d.airs().map(gas -> new Air(ResourceLocation.parse(gas), d.right().max() < d.most())).stream()).toList();
-        return new Step<>(stage.name(), wants, gives, stage.goes(), stage.measured(), airs, stage.falls());
+        return new Step<>(stage.name(), wants, gives, stage.goes(), stage.measured(), airs, stage.falls(), stage.drops());
     }
 
     /** Whether a stage that turns into this one has a dose of the name, which this one goes on from. What a hand starts over begins with none. */

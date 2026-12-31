@@ -1,0 +1,65 @@
+---
+title: Moon Silk (Moths, Worms, Cocoons)
+summary: "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth."
+kind: spec
+status: active
+updated: 2026-12-31
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_moon_moth.js
+  - minecraft/kubejs/server_scripts/faetouched_moon_moth.js
+  - minecraft/kubejs/data/faetouched/moon_moth.json
+  - minecraft/kubejs/data/faetouched/instinct/moon_moth.tree.json
+  - minecraft/kubejs/data/faetouched/handandhearth/process/raising_moon_silkworms.json
+  - mbd2/machines/reeler.json
+depends_on:
+  - knowledge/gameplay/textiles.md
+relates_to:
+  - knowledge/gameplay/textiles-built.md
+  - knowledge/gameplay/suite-roadmap/hand-and-hearth.md
+---
+
+# Moon Silk (Moths, Worms, Cocoons)
+
+The fourth fibre of the [textile craft](textiles.md), from the moth to the cloth. Goods, numbers and pictures are placeholders. It needs Hand and Hearth 0.9.0. Test `TX6` plays all but the weaving, which is flax's.
+
+| Step | Where | What decides |
+|---|---|---|
+| Lining | A bamboo frame, clicked with silver birch leaves | Each leaf is one of 16 the frame holds. More go on by hand or hopper |
+| Laying | A moon moth, on a lined frame under the open sky | The moon gives the **grade**: full fine, new poor, any other plain. 2 to 4 eggs, 16 to a frame |
+| Hatching, eating | The frame | 5 minutes, then 10 while it eats two leaves. Every egg has its own time |
+| Taking the cocoon | By hand, or steam under the frame | 5 seconds in steam, and it drops through as an item |
+| Boiling | A heated Create basin with a mixer, 250 mB of water | The grade stays |
+| Reeling | The reeler | One cocoon, one thread. **Quality** as its fillers allow: plain, or fine with brass |
+| Weaving | Create deployer and press, as flax | The weakest of four threads |
+
+## The Moth
+
+- **It comes by night** in the woods of the biome tag `faetouched:moon_moth_woods` (birch and flower forests and their like), at most three round a player, and goes when everybody has gone. One with a name stays.
+- **It is fed first:** it looks for a lily of the valley or a glowflower within 32 blocks and drinks; the flower stays. Then it looks for a lined frame with a leaf and a free place, and lays. A minute later it is hungry again.
+- **It lays on nothing else,** neither on a bare bamboo frame nor on a tree, and it sees no frame or flower under a roof.
+- **Its wits** are an [Instinct](../../suite/instinct/README.md) tree. The frame is found by Hand and Hearth's rule `handandhearth:station`.
+
+## The Frame
+
+- **Time away spoils nothing.** Worms with no leaves wait, and so does a cocoon that nobody takes. A worm can't be lifted.
+- **Eggs can be moved** to another lined frame by hand, and keep their grade.
+- **A broken frame** drops what lay on it. A half-grown worm goes on where it was on the next frame.
+- **Steam** is the gas steam or scalding steam, in the block right under the frame. A hopper takes no cocoon that steam has not loosened. No recipe makes steam: it comes from [reactions of gases](gases/reactions.md). By hand no steam is needed.
+
+## The Reeler
+
+Built and driven like the [scutcher and hackler](textiles-built.md#flax-by-machine-built). It lays no heap on the ground: with no chest or machine behind it, it waits and says so. There is no reeling by hand.
+
+## As a Lining
+
+Moon silk stops some of magic, and wears by the weaker of its grade and quality ([Haft and Helm](../technical/suite-bridges/suite-haftandhelm.md#the-garments)).
+
+## Open Questions
+
+The author has settled none of these; the game has the most careful reading.
+
+1. The leaf (silver birch), the flowers, and the moon's rule for the grade.
+2. Whether moths come by themselves, how many, and in which woods.
+3. Whether a moth may lay on wild leaves too.
+4. The name "Boiled Moon Cocoon", and how many threads a cocoon gives.
+5. An easy source of steam for a farm that runs by itself.

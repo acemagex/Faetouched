@@ -1531,6 +1531,54 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java",
       "from": "if (left.isPresent()) {",
       "to": "if (false) {"
+    },
+    {
+      "name": "moths: what is done waits for a hand",
+      "key": "handandhearth/surface-sheds",
+      "row": "handandhearth-sheds",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostBlock.java",
+      "from": "            here.drop();",
+      "to": ""
+    },
+    {
+      "name": "moths: it falls into stone",
+      "key": "handandhearth/surface-sheds",
+      "row": "handandhearth-sheds",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "if (level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)) return;",
+      "to": ""
+    },
+    {
+      "name": "moths: whatever is done falls out",
+      "key": "handandhearth/surface-sheds",
+      "row": "handandhearth-sheds",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
+      "from": "work(k).flatMap(engine()::stage).filter(Stage::drops).isEmpty()",
+      "to": "work(k).isEmpty()"
+    },
+    {
+      "name": "moths: any station will do",
+      "key": "handandhearth/station-rule",
+      "row": "handandhearth-seeks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/StationRule.java",
+      "from": "!chunk.getBlockState(at).getBlockHolder().is(asks.station()) || ",
+      "to": ""
+    },
+    {
+      "name": "moths: an empty pool will do",
+      "key": "handandhearth/station-rule",
+      "row": "handandhearth-seeks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/StationRule.java",
+      "from": "here.in(asks.pool().get()) < asks.least() * Amount.ONE",
+      "to": "here.in(asks.pool().get()) < 0"
+    },
+    {
+      "name": "moths: a full table will do",
+      "key": "handandhearth/station-rule",
+      "row": "handandhearth-seeks",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/StationRule.java",
+      "from": "!asks.free() || here.anyFree()",
+      "to": "true"
     }
   ]
 }

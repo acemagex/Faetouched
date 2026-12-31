@@ -12,6 +12,10 @@
     {
       "id": "faetouched:thistledown_silk",
       "required": false
+    },
+    {
+      "id": "faetouched:moon_silk",
+      "required": false
     }
   ]
 }

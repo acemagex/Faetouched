@@ -3,7 +3,7 @@ title: "Hand and Hearth in Scripts, Jade and EMI"
 summary: "Making stations in a KubeJS startup script, what Jade says of a station's pools and levels, and the pages EMI has for its processes."
 kind: guide
 status: active
-updated: 2026-12-25
+updated: 2026-12-31
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/compat/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/page/**
@@ -56,7 +56,7 @@ A page shows what goes in, or that it begins by itself; then a row for each pool
 - its name, and how long each dose wants when it is right: "10 to 30 min with Heat at least 80";
 - what is used up: "3 of Salt"; what must not be missing for long: "at most 4 min without Mulberry leaves or Water";
 - "stages before included" where the dose `carries` on what it had in a stage that turns into this one: the time is the one it takes in all, as fast as it gains now;
-- what right and too much become;
+- what right and too much become, and whether what is done falls out by itself;
 - the things that come off, as items that EMI can look up, each with how the work must stand for it.
 
 Last comes a line where the station's file keeps machines out.

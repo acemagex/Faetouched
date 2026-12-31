@@ -3,7 +3,7 @@ title: Gases — Catalog & Simulation
 summary: Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_gases.js
   - minecraft/kubejs/server_scripts/faetouched_gases.js
@@ -34,7 +34,7 @@ Each gas is a file, `minecraft/kubejs/data/faetouched/effluvia/gas/<gas>.json`. 
 | `steam` | `-1000` | rises | `2` (`6t`) | `0xE8EEF2` | `0` | none |
 | `hydrogen` | `-3000` | rises | `1` (`3t`) | `0xF4F8FF` | `0` | none (explodes: R2) |
 | `glimmermist` | `-300` | rises | `4` (`12t`) | `0xC9A7FF` | `7` | glowing 10s |
-| `thistledown` | `-600` | rises | `3` (`9t`) | `0xF3E9DC` | `0` | none (blown off ripe [thistles](../textiles.md#thistledown-built)) |
+| `thistledown` | `-600` | rises | `3` (`9t`) | `0xF3E9DC` | `0` | none (blown off ripe [thistles](../textiles-built.md#thistledown-built)) |
 | `bog_miasma` | `+400` | sinks | `4` (`12t`) | `0x6B8F3A` | `0` | nausea 8s, poison I 4s |
 | `carbon_dioxide` | `+1500` | sinks | `2` (`6t`) | `0xB8BCC0` | `0` | slowness I 6s, weakness I 6s |
 | `chlorine` | `+3000` | sinks | `1` (`3t`) | `0xD8E85A` | `0` | poison II 4s |

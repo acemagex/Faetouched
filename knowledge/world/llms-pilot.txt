@@ -47,7 +47,7 @@
 
 - `knowledge/technical/suite-bridges/suite-dwindle.md` (reference, 3 KB): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size. [covers: minecraft/kubejs/data/dwindle/**, minecraft/kubejs/server_scripts/faetouched_dwindle.js]
 
-- `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 13 KB): How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
+- `knowledge/technical/suite-bridges/suite-haftandhelm.md` (reference, 14 KB): How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come. [covers: minecraft/kubejs/startup_scripts/faetouched_haft.js, minecraft/kubejs/server_scripts/faetouched_haft.js, ...]
 
 - `knowledge/technical/suite-bridges/suite-heddle.md` (reference, 5 KB): Faetouched pack integration notes for Heddle (0.31.0), linking its canonical standalone docs under suite/heddle/docs/. [covers: suite/heddle/gradle.properties, suite/heddle/docs/index.md]
 

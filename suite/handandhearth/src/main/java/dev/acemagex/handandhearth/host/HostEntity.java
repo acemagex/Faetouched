@@ -444,6 +444,15 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         show();
     }
 
+    /** Lets what is done fall out beneath it, where its stage says so. The block's own tick does this, as it lets out a gas. */
+    public void drop() {
+    }
+
+    /** Whether something could be laid into it somewhere. */
+    public boolean anyFree() {
+        return false;
+    }
+
     /** The same, unless somebody did within the last second. */
     public final void glance() {
         if (state == null || Math.abs(level.getGameTime() - state.looked()) >= GLANCE) look();

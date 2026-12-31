@@ -8,6 +8,7 @@ import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Hands;
 import dev.acemagex.handandhearth.rules.Hands.Lifted;
+import dev.acemagex.handandhearth.rules.Stage;
 import dev.acemagex.handandhearth.rules.State;
 import dev.acemagex.handandhearth.rules.Work;
 import dev.acemagex.heddle.api.Outputs;
@@ -23,6 +24,7 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -32,6 +34,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -252,6 +255,33 @@ public abstract class SlotsEntity extends HostEntity {
 
     private static ItemStack plain(final Lifted.Thing<Yield<Item>> t) {
         return new ItemStack(t.thing().item(), t.thing().count());
+    }
+
+    /**
+     * What is done in a stage that says so falls out beneath, unless a whole block lies there: then it stays, for a hand or a
+     * hopper. Nobody takes it, so no guard is asked, as with a gas.
+     */
+    @Override
+    public final void drop() {
+        BlockPos under = null;
+        for (int k = count() - 1; k >= 0; k--) {
+            // whoever hears of a making may take the block away
+            if (state == null || isRemoved()) return;
+            if (work(k).flatMap(engine()::stage).filter(Stage::drops).isEmpty() || !gives(k)) continue;
+            if (under == null) {
+                under = worldPosition.below();
+                if (level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)) return;
+            }
+            final ItemStack fell = lift(k, null).orElse(ItemStack.EMPTY).copy();
+            while (!fell.isEmpty()) {
+                level.addFreshEntity(new ItemEntity(level, under.getX() + 0.5, under.getY() + 0.7, under.getZ() + 0.5, fell.split(fell.getMaxStackSize()), 0, 0, 0));
+            }
+        }
+    }
+
+    @Override
+    public final boolean anyFree() {
+        return IntStream.range(0, count()).anyMatch(k -> opens(k) && free(k));
     }
 
     /** The last slot's thing first. What could not be lifted yet falls half worked, and what still grew is gone. */

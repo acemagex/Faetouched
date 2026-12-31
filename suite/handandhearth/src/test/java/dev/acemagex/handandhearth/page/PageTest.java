@@ -105,6 +105,8 @@ class PageTest {
         assertEquals(List.of(), on.wants());
         assertEquals(List.of(new Page.Air(ResourceLocation.parse("a:bog"), true), new Page.Air(ResourceLocation.parse("a:air"), false)), on.airs());
         assertEquals("mud", on.falls().orElseThrow().item());
+        assertFalse(on.drops());
+        assertTrue(only("{ \"name\": \"one\", \"drops\": true, \"lift\": { \"right\": { \"item\": \"silk\" } } }").steps().getFirst().drops());
     }
 
     @Test

@@ -6,6 +6,7 @@ import dev.acemagex.handandhearth.command.HearthCommands;
 import dev.acemagex.handandhearth.data.HearthData;
 import dev.acemagex.handandhearth.host.HostBlock;
 import dev.acemagex.handandhearth.host.Pieces;
+import dev.acemagex.handandhearth.host.StationRule;
 import dev.acemagex.handandhearth.stack.Heaps;
 import dev.acemagex.handandhearth.stack.OpenStacks;
 import dev.acemagex.handandhearth.stack.StackBlock;
@@ -37,6 +38,7 @@ public final class HandAndHearth {
         StackHooks.install(new OpenStacks());
         modBus.addListener(RegisterHeddleEvent.class, HearthData::register);
         modBus.addListener(RegisterHeddleEvent.class, Lid::register);
+        modBus.addListener(RegisterHeddleEvent.class, StationRule::register);
         Pieces.register(modBus);
         HearthBlocks.register(modBus);
         NeoForge.EVENT_BUS.addListener(UseItemOnBlockEvent.class, Heaps::used);

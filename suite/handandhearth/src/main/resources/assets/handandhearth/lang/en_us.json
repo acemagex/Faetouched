@@ -29,6 +29,7 @@
   "handandhearth.page.best": "%s at best",
   "handandhearth.page.by_hand": "By hand alone, no machines",
   "handandhearth.page.carried": "%s, stages before included",
+  "handandhearth.page.drops": "Falls out beneath by itself once it is done",
   "handandhearth.page.eats": "%s of %s",
   "handandhearth.page.falls": "Broken before it is done: %s",
   "handandhearth.page.fills": "%s: fills %s of %s",

@@ -1,6 +1,9 @@
 {
   "format": 1,
-  "items": "faetouched:haft_moon_silk",
+  "items": [
+    "faetouched:haft_moon_silk",
+    "faetouched:moon_silk"
+  ],
   "place": "lining",
   "shape": "lining",
   "parts": {

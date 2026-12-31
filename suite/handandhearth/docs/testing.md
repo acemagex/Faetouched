@@ -3,7 +3,7 @@ title: "Hand and Hearth Testing & Verification"
 summary: "Hand and Hearth's JUnit tests and their mutants, the schema checks, and the server rows with the faults that prove they bite."
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/handandhearth/src/test/java/**
   - suite/handandhearth/testing/**
@@ -110,6 +110,8 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `bathes`, `airs`, `ruins` | One bucket is the bath of one thing or of three. What a batch gives off is out of it with its block's next tick, but not under a stone or a lid, where it says so and is spoilt in the end. A vessel or a rack broken before its work is done leaves what the file says; a vessel whose batch never began, what lay in it |
 | `shuns-stack`, `shuns-site`, `shuns-vessel` | Files that say `"machines": false`: hoppers, pipes and a stand-in's clicks move nothing, begin no heap and turn neither handle nor lid; a real player's hand does it all; with the word taken back they work at once |
 | `stores` | What Jade is told of a station: its pools and levels by name, what they hold, and of how much |
+| `sheds` | What is done in a stage that `drops` falls out with the block's tick, not into stone and not by a look; what is done without it stays |
+| `seeks` | The rule `handandhearth:station`: by its ID, so far below, with so much in a pool, with a place free |
 | `unloads` | A rack whose chunk was really unloaded has all of that time behind it, and what waits has the time it was watched, though nothing had marked the chunk |
 | `restart-before`, `restart-after` | A rack saved by a stopped server goes on in the next one, the time since its last save included. It stands after every row with files of its own, which take away the process the rack goes by. No planted fault runs these two |
 

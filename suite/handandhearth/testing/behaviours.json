@@ -304,6 +304,16 @@
       "name": "vessel-ruined",
       "says": "work that cannot be taken yet leaves what its file says when its block is broken, for each time over, and what has not begun falls as it was",
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/vessel/VesselEntity.java"
+    },
+    {
+      "name": "surface-sheds",
+      "says": "what is done in a stage that says so falls out beneath the station with its block's tick, unless a whole block lies there; all else stays",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java"
+    },
+    {
+      "name": "station-rule",
+      "says": "a rule finds a station by its ID, so far below the place asked about, by what a pool holds and by whether a place is free",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/StationRule.java"
     }
   ]
 }

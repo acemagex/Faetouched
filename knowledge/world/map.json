@@ -831,7 +831,7 @@
       "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -936,7 +936,7 @@
       "summary": "Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1640,7 +1640,7 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1694,16 +1694,15 @@
         "suite/stint/docs/architecture.md"
       ]
     },
-    "knowledge/gameplay/textiles.md": {
-      "id": "knowledge/gameplay/textiles.md",
-      "title": "Textiles (Fibre to Magical Cloth)",
-      "summary": "Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-30",
+    "knowledge/gameplay/textiles-built.md": {
+      "id": "knowledge/gameplay/textiles-built.md",
+      "title": "Textiles as Built (Flax, Wool, Thistledown)",
+      "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
-        "prototypes/textiles/plan.md",
         "minecraft/kubejs/startup_scripts/faetouched_textiles.js",
         "minecraft/kubejs/server_scripts/faetouched_textiles.js",
         "minecraft/kubejs/server_scripts/faetouched_textile_machines.js",
@@ -1713,9 +1712,55 @@
         "minecraft/kubejs/data/faetouched/handandhearth/**"
       ],
       "depends_on": [
+        "knowledge/gameplay/textiles.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/textiles-moon-silk.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/gases/reactions.md"
+      ]
+    },
+    "knowledge/gameplay/textiles-moon-silk.md": {
+      "id": "knowledge/gameplay/textiles-moon-silk.md",
+      "title": "Moon Silk (Moths, Worms, Cocoons)",
+      "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_moon_moth.js",
+        "minecraft/kubejs/server_scripts/faetouched_moon_moth.js",
+        "minecraft/kubejs/data/faetouched/moon_moth.json",
+        "minecraft/kubejs/data/faetouched/instinct/moon_moth.tree.json",
+        "minecraft/kubejs/data/faetouched/handandhearth/process/raising_moon_silkworms.json",
+        "mbd2/machines/reeler.json"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/textiles.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/textiles-built.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ]
+    },
+    "knowledge/gameplay/textiles.md": {
+      "id": "knowledge/gameplay/textiles.md",
+      "title": "Textiles (Fibre to Magical Cloth)",
+      "summary": "Textiles: the author's design for the whole craft: principles, the six fibre chains, loom, finishing, dyes; what is built has pages of its own.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "prototypes/textiles/plan.md"
+      ],
+      "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/textiles-built.md",
+        "knowledge/gameplay/textiles-moon-silk.md",
         "knowledge/gameplay/professions/index.md",
         "knowledge/gameplay/gases/reactions.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
@@ -2391,7 +2436,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -4047,7 +4092,7 @@
       "summary": "How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",

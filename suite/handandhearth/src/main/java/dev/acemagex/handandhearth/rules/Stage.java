@@ -12,11 +12,12 @@ import java.util.function.IntToLongFunction;
  * @param lift  what lifting it gives; the half-worked piece where nothing is said
  * @param shows as what it is seen whatever its doses; as it stands where nothing is said
  * @param falls what is left of work that is not done when its station is broken; the half-worked piece where nothing is said
+ * @param drops whether what is done falls out beneath the station by itself
  */
-public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift, Optional<Fit> shows, Optional<R> falls) {
+public record Stage<R>(String name, List<Dose> doses, Map<Fit, String> goes, Map<Fit, Lift<R>> lift, Optional<Fit> shows, Optional<R> falls, boolean drops) {
 
     public Stage(final String name, final List<Dose> doses, final Map<Fit, String> goes, final Map<Fit, Lift<R>> lift, final Optional<Fit> shows) {
-        this(name, doses, goes, lift, shows, Optional.empty());
+        this(name, doses, goes, lift, shows, Optional.empty(), false);
     }
 
     public Stage(final String name, final List<Dose> doses, final Map<Fit, String> goes, final Map<Fit, Lift<R>> lift) {

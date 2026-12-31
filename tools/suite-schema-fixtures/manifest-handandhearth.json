@@ -33,6 +33,7 @@
     { "file": "hearth_process/bad-colour.json", "kind": "hearth_process", "path": "$.stages[0].colour", "keyword": "pattern", "expect": "a colour by its name" },
     { "file": "hearth_process/bad-lift-no-item-in-gives.json", "kind": "hearth_process", "path": "$.stages[0].lift.right", "keyword": "oneOf", "expect": "two of nothing" },
     { "file": "hearth_process/bad-gives-off-a-tag.json", "kind": "hearth_process", "path": "$.stages[0].doses[0].gives_off", "keyword": "pattern", "expect": "a gas by a tag" },
-    { "file": "hearth_process/bad-falls-one-thing.json", "kind": "hearth_process", "path": "$.stages[0].falls", "keyword": "type", "expect": "one thing where a list is" }
+    { "file": "hearth_process/bad-falls-one-thing.json", "kind": "hearth_process", "path": "$.stages[0].falls", "keyword": "type", "expect": "one thing where a list is" },
+    { "file": "hearth_process/bad-drops-by-word.json", "kind": "hearth_process", "path": "$.stages[0].drops", "keyword": "type", "expect": "a word where it is yes or no" }
   ]
 }
