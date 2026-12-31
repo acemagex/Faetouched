@@ -75,7 +75,7 @@
   "anneal.plate.aim": "Strike the plate itself, on the bright ring",
   "anneal.plate.beside": "Beside the ring: nothing gained",
   "anneal.plate.dent": "Beside the ring: a dent, to be hammered out at the end",
-  "anneal.plate.dents_left": "In shape. Dents to hammer out: %s",
+  "anneal.plate.dents_left": "In shape. Hammer out the dents",
   "anneal.plate.not_yet": "Not here: strike the bright ring",
   "anneal.plate.turn": "Hold use and look to the side to turn it",
   "anneal.strike.goes_on": "It is a %s now: go on while it is hot",

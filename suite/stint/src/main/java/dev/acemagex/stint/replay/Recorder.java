@@ -13,6 +13,7 @@ import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.run.ActNotice;
 import dev.acemagex.stint.run.Engine;
+import dev.acemagex.stint.step.TraceStep;
 import dev.acemagex.stint.work.Workpiece;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -127,6 +128,8 @@ public final class Recorder implements ActNotice {
         final Map<String, Double> scores = new LinkedHashMap<>();
         for (final var s : e.record().steps()) s.score().ifPresent(v -> scores.put(s.id(), v));
         run.log.scored(scores);
+        // the acts are only those of the rest of it: played on a line with nothing traced, they would leave it half done
+        if (e.record().steps().stream().anyMatch(s -> s.numbers().containsKey(TraceStep.GIVEN))) run.log.lack("a line of it was traced in part before it began");
         final Recording rec = run.log.recording();
         if (run.to.isEmpty()) {
             done.put(run.log.player(), rec);
