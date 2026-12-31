@@ -1,10 +1,10 @@
 ---
 title: "The Lobby World: Choosing a World by the Door"
-summary: "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that is grabbed, flicked and clicked."
+summary: "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that faces them and is grabbed, flicked and clicked."
 kind: proposal
 status: draft
 date: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 depends_on:
   - knowledge/gameplay/lobby-world.md
 relates_to:
@@ -22,6 +22,16 @@ One great door stands in the castle ([the lobby](lobby-world.md)). What it opens
 
 > The buttons for adding or deleting a world/server appear next to the wheel, on the left or right, as little floating plus and minus buttons. They only display their text when they are hovered.
 
+And after they had played with it (2026-12-31):
+
+> -The bubbles should have soft edges
+>
+> -The wheel should orient to the player when it appears
+>
+> -The currently selected world should have a gold outline on the frame, which animates when loading, and changes in some related way when loaded
+>
+> -There should be a button on the right of the wheel that allows you to navigate to your most recently played world automatically
+
 The wheel turns round and round: after the last world the first comes up again. With too few worlds to fill it, the other places stay empty, and no world shows twice.
 
 ## What Each Action Does
@@ -29,12 +39,13 @@ The wheel turns round and round: after the last world the first comes up again. 
 | The player | What happens |
 |---|---|
 | Looks at an orb | It turns green and grows a little |
-| Right clicks an orb | It shrinks away, its wheel grows out of the same place, and the other wheel closes |
+| Right clicks an orb | It shrinks away, its wheel grows out of the same place and faces the player, and the other wheel closes |
 | Holds right click on the wheel and moves the mouse | The wheel follows the mouse, up or down from where it was grabbed |
 | Lets go while moving | The wheel runs on, slows down, and settles on the nearest world |
 | Clicks an arrow, left or right | The wheel goes one world on |
 | Left clicks a world beside the centre | The wheel turns to it quickly |
-| Left clicks the world in the centre | It loads, and the door opens to it when it is ready |
+| Left clicks the world in the centre | It loads, and the door opens to it when it is ready. The gold about its picture shows both |
+| Clicks the button on the right, left or right | The wheel turns to the world played last |
 | Clicks plus | The game's normal screen for a new world or a new server |
 | Clicks minus | The game's own question about deleting the one in the centre |
 | Punches outside | Everything shrinks into the wheel's centre, and the orb is back |
@@ -44,6 +55,18 @@ A click sounds each time another world comes into the centre.
 ## Read Into It
 
 These follow from the design without being said in it. The author can overrule each.
+
+**Their four later notes are read so:**
+
+- **The bubbles** are the two orbs: glass that is densest near its rim and fades into nothing there. Arrows, plus, minus and the new button are flat signs and stay as they are.
+- **The wheel turns once, as it opens,** to where the player stands. It stays so while they walk about, and everything on it turns along. From far to the side it turns 48 degrees at most: any more, and its words would reach into the wall.
+- **The selected world** is the one in the centre: it always has a thin, even gold outline. The one the door leads to has a wider one with a glow about it, which goes along with it when the wheel is turned.
+    - While it loads, that outline fills from below up both sides, as high as the light in the door, and a gleam runs round it.
+    - Once the world is there, the whole outline is bright and swells and sinks calmly.
+    - If it fails, the light goes out with the one in the door, and the plain outline is back.
+- **The button** is a small clock on the wheel of worlds, on the side towards the door. Its word, "Last played", shows only while it is looked at. It turns the wheel and loads nothing. While the world played last is in the centre already, it isn't there. Servers have none: the game doesn't note when one was played.
+
+**The rest of it:**
 
 - While the wheel is held, the player's view stands still.
 - The wheel opens with the world played last in the centre.

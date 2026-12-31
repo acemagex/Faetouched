@@ -1,6 +1,6 @@
 # Wicket
 
-The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game. NeoForge 1.21.1 (`wicket`, package `dev.acemagex.wicket`, version `0.3.1`, MIT).
+The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game. NeoForge 1.21.1 (`wicket`, package `dev.acemagex.wicket`, version `0.4.0`, MIT).
 
 **Status:** being built, and off as shipped. The castle's server, the way in at the start of the game, one plain room, and its door to the player's worlds are here. See what is not tried yet: [the castle](docs/index.md#not-tried-yet), [the world beside it](docs/door.md#not-tried-yet), [the doorway](docs/doorway.md#not-tried-yet).
 
@@ -10,7 +10,7 @@ The game starts in a castle to walk in instead of the title menu, on a server of
 - **The first time** a page asks about Minecraft's terms, since the castle runs on Minecraft's own server program. Accept them, or play without the castle.
 - **From then on** the castle starts while the game loads, and you are taken in as soon as it stands. Nothing needs to be pressed. Escape on the waking screen leads to the ordinary title menu instead.
 - **In the castle** there is no inventory, no hearts or hotbar, and no chat. Escape opens a menu with your worlds, servers, options and mods.
-- **Two orbs beside the great door** open into wheels of your worlds and servers. A chosen world loads behind the door while you walk about; step through once you see it. A server is joined with the game's own screen as you step through.
+- **Two orbs beside the great door** open into wheels of your worlds and servers, which turn to face you. The small clock beside the worlds leads to the one you played last. A chosen world loads behind the door while you walk about; step through once you see it. A server is joined with the game's own screen as you step through.
 - **When you are through,** the castle ends and gives its memory back. It wakes again when you leave the world.
 - **With little free memory** the castle ends first, and the world opens with the ordinary loading screen.
 - **If there is no castle,** the ordinary title comes, a line on it says why, and a button tries again.

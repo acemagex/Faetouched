@@ -1,11 +1,12 @@
 package dev.acemagex.wicket.doorway;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Where an orb floats beside the door, where the parts of its wheel are, and which of them somebody looks at. The wheel turns
  * about a level axis through {@code middle}: the later things come up from below, face the reader in the centre and lean away
- * over it.
+ * over it. All of it is turned together, to face whoever opens it.
  *
  * @param yaw  which way one looks when standing straight before it
  * @param away the side away from the door as the reader sees it: 1 is right, -1 left
@@ -21,7 +22,7 @@ public record Stand(Vec3 middle, float yaw, int away) {
     /** A button is hit a little beside itself too. */
     private static final double EASY = 1.35;
 
-    public enum Kind { ORB, THUMBNAIL, UP, DOWN, PLUS, MINUS, WHEEL, MENU }
+    public enum Kind { ORB, THUMBNAIL, UP, DOWN, PLUS, MINUS, LAST, WHEEL, MENU }
 
     /** What is looked at, with its place on the wheel if it is a thumbnail, and how far away it is. */
     public record Spot(Kind kind, long place, double far) {
@@ -31,6 +32,15 @@ public record Stand(Vec3 middle, float yaw, int away) {
         final Doorway d = Doorway.CASTLE;
         // the stones of the wall begin as far before the door's plane as it is deep into them
         return new Stand(d.point(side * Feel.ASIDE, Feel.OVER_FLOOR, -0.5 - Feel.FROM_WALL), (float) (d.yaw() + side * Feel.INWARD), side);
+    }
+
+    /** The same one, turned to face an eye there, as far as the wall behind it allows. */
+    public Stand facing(final Vec3 eye) {
+        final Vec3 to = middle.subtract(eye);
+        // right over it there is no such way
+        if (to.horizontalDistance() < 1e-3) return this;
+        final float wall = Doorway.CASTLE.yaw(), way = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        return new Stand(middle, (float) (wall + Math.clamp(Mth.wrapDegrees(way - wall), -Feel.FACES, Feel.FACES)), away);
     }
 
     /** A place as the reader sees it: to the right, up, and towards them. */
@@ -69,6 +79,11 @@ public record Stand(Vec3 middle, float yaw, int away) {
     /** How much of it is seen, 0 to 1. */
     public static double seen(final double angle) {
         return Bloom.smooth((Feel.GONE - Math.abs(angle)) / (Feel.GONE - Feel.FULL));
+    }
+
+    /** How much of the way to the world played last is seen: nothing while that one is in the centre, or where there is none (-1). */
+    public static double last(final Wheel w, final int thing) {
+        return thing < 0 ? 0 : Bloom.smooth(Math.abs(w.at() - w.placeOf(thing)) / Feel.LAST_FAR);
     }
 
     /** How much of a thing's words is seen, by how many places it is from the centre. */
@@ -152,8 +167,12 @@ public record Stand(Vec3 middle, float yaw, int away) {
         return far > 0 && to.lengthSqr() - far * far <= r * r && orbSeen(eye) > 0 ? new Spot(Kind.ORB, 0, far) : null;
     }
 
-    /** A part of the open wheel, or null for whatever is no part of the menu at all. */
-    public Spot wheel(final Vec3 eye, final Vec3 look, final Wheel w) {
+    /**
+     * A part of the open wheel, or null for whatever is no part of the menu at all.
+     *
+     * @param last whether the way to the world played last is there
+     */
+    public Spot wheel(final Vec3 eye, final Vec3 look, final Wheel w, final boolean last) {
         final Ray ray = ray(eye, look);
         Spot s = null;
         for (long p = first(w); p <= last(w); p++) if (w.thing(p) >= 0) s = nearer(s, thumbnail(ray, w, p));
@@ -161,9 +180,13 @@ public record Stand(Vec3 middle, float yaw, int away) {
         s = nearer(s, button(ray, Kind.DOWN, 0, -Feel.ARROW_UP, Feel.ARROW_OUT, Feel.ARROW));
         s = nearer(s, button(ray, Kind.PLUS, away * Feel.BUTTON_ASIDE, Feel.BUTTON_UP, Feel.BUTTON_OUT, Feel.BUTTON));
         s = nearer(s, button(ray, Kind.MINUS, away * Feel.BUTTON_ASIDE, -Feel.BUTTON_UP, Feel.BUTTON_OUT, Feel.BUTTON));
+        final Spot way = button(ray, Kind.LAST, -away * Feel.BUTTON_ASIDE, 0, Feel.BUTTON_OUT, Feel.BUTTON);
+        if (last) s = nearer(s, way);
         if (s != null) return s;
         final double body = ray.to(BODY_OUT * Feel.RADIUS);
         if (body > 0 && Math.abs(ray.right(body)) <= Feel.SIDE * (1 + Feel.CENTRED) / 2 + BODY_MARGIN && Math.abs(ray.up(body)) <= BODY_UP * Feel.RADIUS) return new Spot(Kind.WHEEL, 0, body);
+        // it goes from under the crosshair once it was clicked, and one more click there closes nothing
+        if (way != null) return new Spot(Kind.MENU, 0, way.far());
         final double all = ray.to(Feel.ARROW_OUT);
         return all > 0 && Math.abs(ray.right(all)) <= MENU_ASIDE && ray.up(all) >= -MENU_UNDER && ray.up(all) <= MENU_OVER ? new Spot(Kind.MENU, 0, all) : null;
     }

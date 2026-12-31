@@ -16,6 +16,7 @@ import dev.acemagex.wicket.doorway.Opening;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -113,8 +114,13 @@ public final class Doorstep {
     }
 
     private void shaders(final RegisterShadersEvent e) {
+        shader(e, "doorway", DefaultVertexFormat.POSITION_TEX, s -> shader = s);
+        shader(e, "soft", DefaultVertexFormat.POSITION_COLOR, s -> Ink.soft = s);
+    }
+
+    private static void shader(final RegisterShadersEvent e, final String name, final VertexFormat format, final Consumer<ShaderInstance> loaded) {
         try {
-            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(Wicket.MOD_ID, "doorway"), DefaultVertexFormat.POSITION_TEX), s -> shader = s);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(Wicket.MOD_ID, name), format), loaded);
         } catch (final IOException x) {
             throw new UncheckedIOException(x);
         }
@@ -143,7 +149,7 @@ public final class Doorstep {
         last = now;
 
         final float part = t.getGameTimeDeltaPartialTick(true);
-        orbs.frame(part, seconds);
+        orbs.frame(part, opening, seconds);
         final Beyond.View view = sight == null ? null : beyond.view();
         if (view != null) sight.renew(beyond);
         // asked anew: the world may have been lost since the last tick

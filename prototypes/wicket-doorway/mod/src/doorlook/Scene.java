@@ -33,10 +33,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import net.minecraft.Util;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
@@ -51,6 +53,9 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.animal.Sheep;
@@ -72,6 +77,7 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector3f;
 
 /** The trial, played by itself in sections: one that fails is left for the next. README.md says what each shows. */
 public final class Scene {
@@ -80,6 +86,8 @@ public final class Scene {
     private static final Path OUT = Path.of("doorlook");
     private static final String DOOR = "dev.acemagex.wicket.client.door.";
     private static final String[] NAMES = {"Hill of Larks", "Rain on the Moor", "The Very Long Road Down to the Lighthouse by the Sea", "Oakhollow", "Nine Wells", "Second Page", "Brambles"};
+    /** The one that was played last. */
+    private static final int LAST = 5;
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
@@ -94,6 +102,8 @@ public final class Scene {
     public static boolean uncovered;
     /** The planted fault: nothing of the door, the orbs and the wheels is drawn. */
     public static boolean undrawn;
+    /** More of them: the orbs have an edge, a wheel doesn't turn to its reader, no picture has gold about it, that gold stands still, and the way to the world played last does nothing. */
+    public static boolean hard, unturned, ungilded, still, numb;
 
     private record Step(int section, String name, BooleanSupplier run) {}
 
@@ -131,11 +141,15 @@ public final class Scene {
         else {
             shut();
             hovered();
+            rim("02");
             opened();
+            turned();
             held();
             flicked();
             arrows();
             clicked();
+            playedLast();
+            gold();
             loaded();
             seen();
             changed();
@@ -184,6 +198,7 @@ public final class Scene {
                 for (int i = 0; i < NAMES.length; i++) {
                     copy(Path.of("saves/source"), Path.of("saves/w" + i));
                     try (var a = MC.getLevelSource().createAccess("w" + i)) { a.renameLevel(NAMES[i]); }
+                    if (i == LAST) playedJustNow(Path.of("saves/w" + i + "/level.dat"));
                     if (i != 3) paint(Path.of("saves/w" + i + "/icon.png"), i); else Files.deleteIfExists(Path.of("saves/w3/icon.png"));
                 }
                 Files.createDirectories(Path.of("saves/broken"));
@@ -318,6 +333,52 @@ public final class Scene {
         spot(0.5, 4.5, 180, 0);
     }
 
+    /** Opened from the left and from far to the right, then the player walks about. */
+    private void turned() {
+        section++;
+        float[] was = new float[1];
+        for (boolean left : new boolean[] {true, false}) {
+            openFrom(left ? -3.2 : 2.6, left ? 2.6 : 2.2);
+            act("turned", () -> {
+                double off = aside(), out = fromTheWall();
+                if (left) fact("a wheel faces the player who opens it", Math.abs(off) < 1, off + " degrees off");
+                else fact("from far to the side it turns towards them as far as the wall allows", Math.abs(out - Feel.FACES) < 0.5 && Math.abs(off) > 5, out + " degrees, " + off + " off");
+                was[0] = stand(worlds()).yaw();
+            });
+            shot(left ? "03-from-the-left" : "03-from-the-right");
+        }
+        spot(0.5, 4.5, 180, 0);
+        ticks(5);
+        act("walked", () -> fact("it stays as it opened while they walk about", stand(worlds()).yaw() == was[0] && Math.abs(aside()) > 5, stand(worlds()).yaw() + ", " + aside() + " degrees off"));
+        act("plant the fault", () -> unturned = true);
+        openFrom(-3.2, 2.6);
+        act("control", () -> { unturned = false; fact("control: one that doesn't turn does not face them", Math.abs(aside()) > 5, aside() + " degrees off"); });
+        act("shut", () -> call(worlds(), "close"));
+        ticks(20);
+        spot(0.5, 4.5, 180, 0);
+    }
+
+    private void openFrom(double x, double z) {
+        act("shut", () -> { if (open(worlds())) call(worlds(), "close"); });
+        ticks(20);
+        spot(x, z, 180, 0);
+        look("the left orb", () -> stand(worlds()).middle());
+        click(RIGHT);
+        ticks(20);
+        act("open", () -> { if (!open(worlds())) throw new IllegalStateException("not open: " + orbs); });
+        look("the centre", () -> tile(worlds(), 0));
+    }
+    /** So many degrees the worlds' wheel is turned away from whoever stands there, and so many from the wall's own way. */
+    private double aside() {
+        Vec3 to = MC.player.getEyePosition().subtract(stand(worlds()).middle());
+        return net.minecraft.util.Mth.wrapDegrees(fromTheWall() - Math.toDegrees(Math.atan2(to.x, to.z)));
+    }
+    private double fromTheWall() {
+        Stand s = stand(worlds());
+        Vec3 out = s.point(0, 0, 1).subtract(s.middle());
+        return Math.toDegrees(Math.atan2(out.x, out.z));
+    }
+
     /** How far the words over the worlds' wheel have come down. */
     private double low() { return ((Bloom.Way) get(worlds(), "down")).now(); }
 
@@ -424,12 +485,196 @@ public final class Scene {
         act("not chosen", () -> fact("a right click on the centre opens nothing", chosen() == null, chosen()));
     }
 
+    /** The button on the wheel's right. */
+    private void playedLast() {
+        section++;
+        Supplier<Vec3> button = () -> { Stand s = stand(worlds()); return s.point(-s.away() * Feel.BUTTON_ASIDE, 0, Feel.BUTTON_OUT); };
+        // the middle of the lower edge of its sign, which has grown
+        Supplier<Vec3> edge = () -> { Stand s = stand(worlds()); return s.point(-s.away() * Feel.BUTTON_ASIDE, -Feel.BUTTON * 0.6 * (1 + Feel.GROWS), Feel.BUTTON_OUT); };
+        double[] was = new double[1];
+        near();
+        for (int b : new int[] {LEFT, RIGHT}) {
+            ready(this::worlds, "Hill of Larks");
+            look("the button", button);
+            ticks(8);
+            if (b == LEFT) {
+                green(this::worlds, Stand.Kind.LAST);
+                shot("06-last");
+                judged("the button to the world played last is green on the screen", () -> { int[] c = colour(worlds(), edge.get()); return new Seen(c[1] > c[0] + 30, java.util.Arrays.toString(c)); });
+                act("plant the fault", () -> { numb = true; was[0] = wheel(worlds()).at(); });
+                click(b);
+                stands(this::worlds);
+                act("control", () -> { numb = false; fact("control: with a click that does nothing the wheel stays", wheel(worlds()).at() == was[0], wheel(worlds()).at() - was[0]); });
+            }
+            click(b);
+            stands(this::worlds);
+            act("turned", () -> fact((b == LEFT ? "a left" : "a right") + " click on it brings the world played last to the centre and opens nothing", centred().equals(NAMES[LAST]) && chosen() == null && open(worlds()), centred() + ", " + chosen()));
+        }
+        ticks(10);
+        shot("06-last-is-there");
+        act("gone", () -> { int[] c = colour(worlds(), edge.get()); fact("while that world is in the centre the button isn't there", hover(worlds(), Stand.Kind.LAST) < 0.05 && c[1] < c[0] + 10, hover(worlds(), Stand.Kind.LAST) + ", " + java.util.Arrays.toString(c)); });
+        click(LEFT);
+        ticks(12);
+        act("once more", () -> fact("and one more click there closes nothing", open(worlds()), orbs));
+        ready(this::servers, null);
+        look("where it would be", () -> { Stand s = stand(servers()); return s.point(-s.away() * Feel.BUTTON_ASIDE, 0, Feel.BUTTON_OUT); });
+        ticks(8);
+        act("none", () -> fact("the wheel of servers has none", open(servers()) && hover(servers(), Stand.Kind.LAST) < 0.05, hover(servers(), Stand.Kind.LAST)));
+        spot(0.5, 4.5, 180, 0);
+    }
+
+    private String centred() { return ((Component) call(call(worlds(), "centred"), "name")).getString(); }
+
+    /** From here an outline is some points wide, and the words are still over the wheel. */
+    private void near() { spot(-0.9, 3.3, 150, 0); }
+
+    /**
+     * The gold about the worlds. How far a world is, the scene says itself, so that each state stands still for as long as it is
+     * measured. The door makes no difference: nothing is open behind it.
+     */
+    private void gold() {
+        section++;
+        near();
+        ready(this::worlds, NAMES[1]);
+        look("the centre", () -> tile(worlds(), 0));
+        ticks(10);
+        shot("06-gold");
+        judged("the world in the centre has an even gold outline", () -> { Ring r = ring(null, 0); return new Seen(r.even(), r.toString()); }, on -> ungilded = on);
+        act("alone", () -> { Ring r = ring(null, 1).half(false); fact("the one beside it has none", r.gold() < 30, r); });
+
+        state("it loads", Beyond.Stage.LOADING, 0.4);
+        ticks(70);
+        film("07-gold", 92, 15, n -> { });
+        act("a gleam", () -> {
+            double[] by = steps("07-gold");
+            fact("while it loads a gleam runs round its outline", runs(by), java.util.Arrays.toString(by));
+            double below = 255, above = 255;
+            for (int i = 0; i < 7; i++) {
+                Ring r = ring("07-gold-0" + i, 0);
+                below = Math.min(below, Math.min(r.light[3], r.light[ROUND - 3]));
+                above = Math.min(above, r.light[ROUND / 2]);
+            }
+            fact("and the outline has filled from below, not yet up to its top", below > above + 40, below + " below, " + above + " above");
+        });
+        act("plant the fault", () -> still = true);
+        film("07-gold-still", 92, 15, n -> { });
+        act("control", () -> { still = false; double[] by = steps("07-gold-still"); fact("control: not so when it stands still", !runs(by), java.util.Arrays.toString(by)); });
+
+        act("turn away", () -> wheel(worlds()).turnTo(wheel(worlds()).place() + 1));
+        stands(this::worlds);
+        ticks(5);
+        film("07-gold-away", 92, 15, n -> { });
+        act("away", () -> {
+            double here = moves("07-gold-away", 0, 0, ROUND), there = moves("07-gold-away", -1, ROUND / 4 + 1, 3 * ROUND / 4);
+            fact("turned away, the moving outline goes along and the one in the centre has the plain one", ring("07-gold-away-00", 0).even() && here < 15 && there > 40, "centre " + here + ", beside it " + there);
+        });
+        act("turn back", () -> wheel(worlds()).turnTo(wheel(worlds()).place() - 1));
+        stands(this::worlds);
+
+        state("it is there", Beyond.Stage.READY, 1);
+        ticks(100);
+        film("08-gold", 182, 30, n -> { });
+        act("whole", () -> {
+            double least = 255, most = 0, plain = ring("06-gold", 0).mean();
+            boolean even = true;
+            for (int i = 0; i < 7; i++) {
+                Ring r = ring("08-gold-0" + i, 0);
+                even &= r.even();
+                least = Math.min(least, r.mean());
+                most = Math.max(most, r.mean());
+            }
+            fact("once it is there the whole outline is bright and swells and sinks calmly", even && least > plain + 5 && most > least + 20, least + " to " + most + ", plain " + plain);
+            Ring r = ring("07-gold-00", 0);
+            fact("control: a loading one is not even", !r.even(), r);
+        });
+
+        state("it was lost", Beyond.Stage.FAILED, 0.4);
+        ticks(60);
+        shot("08-gold-lost");
+        act("lost", () -> { Ring r = ring("08-gold-lost", 0), p = ring("06-gold", 0); fact("of a world that was lost only the plain outline is left", r.even() && Math.abs(r.mean() - p.mean()) < 10, r + ", before " + p); });
+        act("give it up", door::cancel);
+        ticks(20);
+        spot(0.5, 4.5, 180, 0);
+    }
+
+    private void state(String what, Beyond.Stage stage, double progress) {
+        act(what, () -> put(door, "state", new Beyond.State(stage, new Beyond.Save("w1"), progress, Component.translatable((stage == Beyond.Stage.FAILED ? Word.LOST : stage == Beyond.Stage.READY ? Word.READY : Word.STARTING).key()))));
+    }
+
+    private static final int ROUND = 48;
+
+    /** An outline once round, from the middle of its lower edge to the right, up and on: how light it is, and how much more red than blue. */
+    private record Ring(double[] light, double[] warm) {
+        double mean() { return java.util.Arrays.stream(light).average().orElse(0); }
+        double gold() { return java.util.Arrays.stream(warm).average().orElse(0); }
+        boolean even() {
+            var l = java.util.Arrays.stream(light).summaryStatistics();
+            return l.getMax() - l.getMin() < 30 && java.util.Arrays.stream(warm).min().orElse(0) > 45;
+        }
+        /** Its upper or its lower half: what is not hidden behind the one in the centre. */
+        Ring half(boolean upper) {
+            int[] k = java.util.stream.IntStream.range(0, ROUND).filter(i -> (i > ROUND / 4 && i < 3 * ROUND / 4) == upper).toArray();
+            return new Ring(java.util.Arrays.stream(k).mapToDouble(i -> light[i]).toArray(), java.util.Arrays.stream(k).mapToDouble(i -> warm[i]).toArray());
+        }
+        @Override public String toString() {
+            var l = java.util.Arrays.stream(light).summaryStatistics();
+            return String.format(Locale.ROOT, "light %.0f to %.0f, red over blue %.0f at least", l.getMin(), l.getMax(), java.util.Arrays.stream(warm).min().orElse(0));
+        }
+    }
+
+    /** The outline of the world so many places from the centre, in a picture that was saved while everything stood as it stands now, or on the screen. */
+    private Ring ring(String picture, int from) {
+        try (NativeImage i = picture == null ? Screenshot.takeScreenshot(MC.getMainRenderTarget()) : read(picture)) {
+            Wheel w = wheel(worlds());
+            double a = Stand.angle(w, w.place() + from), lean = Math.toRadians(a), half = (Feel.SIDE / 2 + Feel.GOLD / 2) * Stand.size(a);
+            Ring r = new Ring(new double[ROUND], new double[ROUND]);
+            for (int k = 0; k < ROUND; k++) {
+                double s = 8.0 * k / ROUND, x = s < 1 ? s : s < 3 ? 1 : s < 5 ? 4 - s : s < 7 ? -1 : s - 8, y = s < 1 ? -1 : s < 3 ? s - 2 : s < 5 ? 1 : s < 7 ? 6 - s : -1;
+                int[] c = colour(i, worlds(), stand(worlds()).point(x * half, Stand.up(a) + y * half * Math.cos(lean), Stand.out(a) + y * half * Math.sin(lean)));
+                r.light[k] = (c[0] + c[1] + c[2]) / 3.0;
+                r.warm[k] = c[0] - c[2];
+            }
+            return r;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+
+    /** From each of a film's seven pictures to the next: how far round its lightest place went. */
+    private double[] steps(String film) {
+        double[] at = new double[7], by = new double[6];
+        for (int i = 0; i < 7; i++) {
+            double[] l = ring(film + "-0" + i, 0).light;
+            for (int k = 1; k < ROUND; k++) if (l[k] > l[(int) at[i]]) at[i] = k;
+        }
+        for (int i = 0; i < 6; i++) by[i] = ((at[i + 1] - at[i]) / ROUND + 1) % 1;
+        return by;
+    }
+    /** A film's pictures lie 15 frames apart. */
+    private static boolean runs(double[] by) {
+        double want = 15 * FRAME / 1e9 / Feel.GLEAM;
+        return java.util.Arrays.stream(by).allMatch(b -> Math.abs(b - want) < 0.05);
+    }
+    /** How much lighter and darker some place of that outline gets in a film, at the most. */
+    private double moves(String film, int from, int first, int end) {
+        double[] low = new double[ROUND], high = new double[ROUND];
+        java.util.Arrays.fill(low, 255);
+        for (int i = 0; i < 7; i++) {
+            double[] l = ring(film + "-0" + i, from).light;
+            for (int k = first; k < end; k++) { low[k] = Math.min(low[k], l[k]); high[k] = Math.max(high[k], l[k]); }
+        }
+        double most = 0;
+        for (int k = first; k < end; k++) most = Math.max(most, high[k] - low[k]);
+        return most;
+    }
+
     private void loaded() {
         section++;
+        near();
         ready(this::worlds, "Hill of Larks");
         look("the centre", () -> tile(worlds(), 0));
         click(LEFT);
         act("chosen", () -> fact("a left click on the world in the centre loads it, and the wheel stays", new Beyond.Save("w0").equals(chosen()) && open(worlds()), chosen()));
+        // long enough for its gold to be seen, and short enough to see the light in the door rise after it
+        ticks(10);
         shot("07-loading-wheel");
         // the light that rises and the words over the door
         act("look at the door", () -> aim(Doorway.CASTLE.point(0, 2, 0)));
@@ -441,11 +686,17 @@ public final class Scene {
         for (int i = 0; i < 6; i++) { shot("08-opens-" + i); if (i == 2) near("warm light fills the door before the world is seen", new int[] {237, 216, 184}, 25, -60, -60, 60, 60); ticks(6); }
         ticks(30);
         bright("and then the world is seen in it by day, not darkness");
+        spot(0.5, 4.5, 180, 0);
         look("the centre", () -> tile(worlds(), 0));
         shot("08-ready-wheel");
         // the crosshair lies between the two
         near("the sky of the thumbnail in the centre has its own colour", new int[] {120, 170, 220}, 14, -15, -30, 15, -15);
         near("and so has its hill", new int[] {90, 140, 60}, 14, -15, 20, 15, 32);
+        near();
+        look("the centre", () -> tile(worlds(), 0));
+        ticks(10);
+        shot("08-ready-wheel-near");
+        spot(0.5, 4.5, 180, 0);
     }
 
     private void seen() {
@@ -650,7 +901,7 @@ public final class Scene {
         ticks(100);
         act("with shaders", () -> fact("control: a shader pack draws the castle", packInUse(), ""));
         orbSeen("20");
-        spot(0.5, 4.5, 180, 0);
+        rim("20");
         film("20-still-alone", 8, 1, n -> { });
         shut();
         mist();
@@ -661,6 +912,7 @@ public final class Scene {
         act("the words", () -> fact("close up the name has come down to the world in the centre", low() == 1, low()));
         shot("23-wheel-near");
         spot(0.5, 4.5, 180, 0);
+        gold();
         loaded();
         spot(0.5, 4.5, 180, 0);
         ticks(20);
@@ -732,16 +984,76 @@ public final class Scene {
         judged("the orb that is looked at is green on the screen", () -> { int[] c = mean(-20, 10, 20, 30); return new Seen(c[1] > c[0] + 10, "red " + c[0] + ", green " + c[1]); });
     }
 
+    /** An orb from close by. What it does to the picture grows less towards its end from point to point, and nowhere at once. */
+    private void rim(String name) {
+        section++;
+        spot(-1.5, 2.1, 150, 0);
+        look("the left orb", () -> stand(worlds()).middle());
+        ticks(15);
+        shot(name + "-rim");
+        act("take it away", () -> undrawn = true);
+        ticks(3);
+        shot(name + "-rim-bare");
+        act("plant the fault", () -> { undrawn = false; hard = true; });
+        ticks(3);
+        shot(name + "-rim-hard");
+        act("soft", () -> {
+            hard = false;
+            double soft = edge(name + "-rim", name + "-rim-bare"), edge = edge(name + "-rim-hard", name + "-rim-bare");
+            fact("an orb has no edge: it fades out over many points of the screen", soft < 0.15, soft + " of its strength from one point to the next at the most");
+            fact("control: one that doesn't fade has an edge", edge > 0.3, edge);
+        });
+        spot(0.5, 4.5, 180, 0);
+    }
+
+    /** The largest step from one point outwards to the next in what the orb changes in the picture, as a share of the most it changes. All the way round together, so that the stones behind it don't count. */
+    private double edge(String with, String without) {
+        try (NativeImage a = read(with); NativeImage b = read(without)) {
+            Vec3 middle = stand(worlds()).middle();
+            double most = 0, step = 0, was = -1, r = Feel.ORB * scale(a, worlds(), middle);
+            for (int out = (int) (0.4 * r); out < 1.5 * r; out++) {
+                double sum = 0;
+                for (int k = 0; k < 360; k++) {
+                    int x = (int) Math.round(a.getWidth() / 2.0 + out * Math.cos(Math.toRadians(k))), y = (int) Math.round(a.getHeight() / 2.0 + out * Math.sin(Math.toRadians(k)));
+                    int p = a.getPixelRGBA(x, y), q = b.getPixelRGBA(x, y);
+                    for (int c = 0; c < 24; c += 8) sum += Math.abs((p >> c & 255) - (q >> c & 255));
+                }
+                if (was >= 0) step = Math.max(step, Math.abs(sum - was));
+                was = sum;
+                most = Math.max(most, sum);
+            }
+            return step / most;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+
     // ---------------------------------------------------------------- what is on the screen
+
+    /** So many points of the picture one metre is there. */
+    private static double scale(NativeImage i, Object menu, Vec3 at) {
+        Camera c = MC.gameRenderer.getMainCamera();
+        return i.getHeight() / 2.0 / Math.tan(Math.toRadians((double) get(menu, "half"))) / at.subtract(c.getPosition()).toVector3f().dot(c.getLookVector());
+    }
+    /** The colour of the picture at a place in the room. */
+    private static int[] colour(NativeImage i, Object menu, Vec3 at) {
+        Camera c = MC.gameRenderer.getMainCamera();
+        Vector3f d = at.subtract(c.getPosition()).toVector3f();
+        double scale = scale(i, menu, at);
+        int p = i.getPixelRGBA((int) Math.floor(i.getWidth() / 2.0 - d.dot(c.getLeftVector()) * scale), (int) Math.floor(i.getHeight() / 2.0 - d.dot(c.getUpVector()) * scale));
+        return new int[] {p & 255, p >> 8 & 255, p >> 16 & 255};
+    }
+    private static int[] colour(Object menu, Vec3 at) {
+        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) { return colour(i, menu, at); }
+    }
 
     private record Seen(boolean ok, String detail) {}
 
     /** A fact about the picture, and its planted fault: with nothing drawn it must not hold. */
-    private void judged(String what, Supplier<Seen> look) {
+    private void judged(String what, Supplier<Seen> look) { judged(what, look, on -> undrawn = on); }
+    private void judged(String what, Supplier<Seen> look, Consumer<Boolean> fault) {
         act(what, () -> { Seen s = look.get(); fact(what, s.ok, s.detail); });
-        act("plant the fault", () -> undrawn = true);
+        act("plant the fault", () -> fault.accept(true));
         ticks(3);
-        act("control", () -> { Seen s = look.get(); undrawn = false; fact("control: not so with nothing drawn: " + what, !s.ok, s.detail); });
+        act("control", () -> { Seen s = look.get(); fault.accept(false); fact("control: not so without what is drawn there: " + what, !s.ok, s.detail); });
         ticks(3);
     }
 
@@ -1001,7 +1313,7 @@ public final class Scene {
         act(looked + " is green", () -> {
             boolean ok = true;
             StringBuilder all = new StringBuilder();
-            for (Stand.Kind k : new Stand.Kind[] {Stand.Kind.UP, Stand.Kind.DOWN, Stand.Kind.PLUS, Stand.Kind.MINUS}) {
+            for (Stand.Kind k : new Stand.Kind[] {Stand.Kind.UP, Stand.Kind.DOWN, Stand.Kind.PLUS, Stand.Kind.MINUS, Stand.Kind.LAST}) {
                 double h = hover(menu.get(), k);
                 ok &= k == looked ? h > 0.95 : h < 0.05;
                 all.append(k).append(' ').append(h).append("  ");
@@ -1172,6 +1484,12 @@ public final class Scene {
             @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) throws IOException { if (!f.endsWith("session.lock")) Files.copy(f, to.resolve(from.relativize(f))); return FileVisitResult.CONTINUE; }
         });
     }
+    /** Later than any that is played in this run. */
+    private static void playedJustNow(Path level) throws IOException {
+        CompoundTag t = NbtIo.readCompressed(level, NbtAccounter.unlimitedHeap());
+        t.getCompound("Data").putLong("LastPlayed", System.currentTimeMillis() + 3_600_000);
+        NbtIo.writeCompressed(t, level);
+    }
     /** A hill under a sky, each in other colours; none of them is the wall's magenta. */
     private static void paint(Path to, int n) throws IOException {
         int[][] sky = {{120, 170, 220}, {110, 120, 130}, {240, 190, 120}, {0, 0, 0}, {40, 60, 110}, {200, 220, 230}, {90, 150, 140}}, ground = {{90, 140, 60}, {80, 90, 70}, {150, 110, 70}, {0, 0, 0}, {60, 80, 60}, {230, 235, 240}, {60, 110, 50}};
@@ -1316,7 +1634,7 @@ public final class Scene {
             waited = 0;
             endFilm();
             uncovered = false;
-            undrawn = false;
+            undrawn = hard = unturned = ungilded = still = numb = false;
             MC.options.keyUp.setDown(false);
             press(LEFT, false);
             press(RIGHT, false);

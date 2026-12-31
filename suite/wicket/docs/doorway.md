@@ -8,7 +8,7 @@ covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/doorway/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/doorway/**
   - suite/wicket/src/main/resources/wicket.doorway.mixins.json
-  - suite/wicket/src/main/resources/assets/wicket/shaders/core/doorway.*
+  - suite/wicket/src/main/resources/assets/wicket/shaders/core/**
 depends_on:
   - suite/wicket/docs/door.md
   - knowledge/gameplay/lobby-wheel.md
@@ -23,11 +23,12 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 | They | What happens |
 |---|---|
 | Look at an orb | It turns green and grows a little |
-| Right click an orb | It shrinks away, its wheel grows out of the same place, and the other wheel closes |
+| Right click an orb | It shrinks away, its wheel grows out of the same place, turned to face them, and the other wheel closes |
 | Hold right click on the wheel and move the mouse | The wheel follows, and the view stands still. Let go in motion, it flies on, is braked and settles on the nearest world |
 | Click an arrow, left or right | The wheel turns by one |
 | Left click a world beside the centre | The wheel turns to it |
 | Left click the world in the centre | It is chosen, and the light in the door begins to rise. The wheel stays. Another one that is chosen takes its place |
+| Click the clock on the right, left or right | The wheel of worlds turns to the one played last, the shorter way round. Nothing is loaded |
 | Click plus | The game's own screen for a new world or a new server |
 | Click minus | The game's own question about deleting the one in the centre. The world that is open behind the door says no |
 | Punch beside the menu, the other orb included | All of it shrinks into its middle, and the orb is back |
@@ -36,6 +37,8 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 
 - **Order:** the worlds as in the game's list, the last played first. The servers as the player has sorted them. The wheel opens with the chosen one in the centre, or else with the first.
 - **Round and round:** after the last the first comes again. The wheel has seven places at least; with fewer worlds the rest are empty, and none is seen twice.
+- **It turns once,** as it begins to grow, and stays so while they walk about. It turns 48 degrees at most from the wall's own way (`Feel.FACES`), so that its words stay out of the stones.
+- **The clock** is there only while the world played last isn't in the centre, and never on the wheel of servers: the game doesn't note when one was played. A damaged world doesn't count, since the game knows only when its file was written.
 - **Over the wheel** stands the name of the one in the centre, and what the game's own list says of it. A world: folder, when it was played last, its mode and version. A server: its greeting, how many play there and some of their names.
 - **From close up** those words would be out of view, so they come down to just over the picture in the centre, on a dark plate, and are as large on the screen from any place. How close that is follows from the player's own field of view.
 - **No frame round a block** is drawn behind an orb or a wheel, since no click goes there. The game itself draws none in adventure mode, in which the castle keeps its guests.
@@ -57,7 +60,9 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 | `doorway.Feel` | **Every number** of how the orbs and wheels move, look and where they are. Tune here |
 | `doorway.Wheel` | How a wheel moves: held, free, on its way to a world. Knows nothing of the game |
 | `doorway.Bloom` | How an orb becomes a wheel and back, and how a thing turns green |
-| `doorway.Stand` | Where everything is, and what the crosshair meets |
+| `doorway.Stand` | Where everything is, which way it is turned, and what the crosshair meets |
+| `doorway.Gilt` | How bright the gold about the chosen world is, all the way round |
+| `doorway.Bubble` | How an orb fades out towards its end |
 | `client.doorway.Menu` | One orb with its wheel, drawn |
 | `client.doorway.Orbs` | Both, the player's hands, and the words over the door |
 
@@ -66,6 +71,18 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 - **Held,** a world stays under the crosshair, times `GRIP`: the mouse's way is turned into the angle that the look would have gone, at the wheel's distance. So it feels the same at any mouse speed the player has set.
 - **The view stands still** by NeoForge's own event for the turning of the head, so no hook in the mouse is needed.
 - **Free,** it loses its speed evenly by share (`DAMPING`). Below `SLOW` a spring without a swing brings the nearest world to the centre.
+
+## The Gold
+
+The world in the centre has a thin, even gold outline. The one the door leads to has a wider one with a soft glow about it, wherever on the wheel it stands. `Gilt` takes that one's state from the light in the door (`Opening`), so the two always agree:
+
+| The light in the door | The outline |
+|---|---|
+| Rises | Filled as high, from the middle of its lower edge up both sides. A gleam runs round it once in 1.8 seconds, also while nothing is known of the progress |
+| Thins, and the world is seen | Whole and bright. It swells and sinks a little, once in 3.6 seconds |
+| Dies | Fades back to the plain one, or to none beside the centre |
+
+**What fades has a shader of its own** (`shaders/core/soft.*`): the orbs, the outline and its glow. The game's shader for words, which draws the rest, throws away every point that is less than a tenth there, and a soft rim would end in a hard edge.
 
 ## What the Door Shows
 
@@ -119,7 +136,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 
 ## Placeholders
 
-The castle's look is the author's. These are stand-ins: the stones round the door (`doorway.Frame`), the orbs, arrows, plus and minus (plain shapes, drawn by `Ink`), the colours (constants in `Menu`, `Orbs` and `doorway.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
+The castle's look is the author's. These are stand-ins: the stones round the door (`doorway.Frame`), the orbs, arrows, plus, minus and the clock (plain shapes, drawn by `Ink`), the colours (constants in `Menu`, `Orbs` and `doorway.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
 
 ## Not Tried Yet
 

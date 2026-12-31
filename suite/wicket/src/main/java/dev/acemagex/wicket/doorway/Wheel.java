@@ -53,6 +53,11 @@ public final class Wheel {
         return how == How.HELD;
     }
 
+    /** Of all the places that hold this thing the one nearest to the centre. */
+    public long placeOf(final int thing) {
+        return thing + places() * Math.round((at - thing) / places());
+    }
+
     /** The place in the centre. */
     public long place() {
         return (long) Math.floor(at + 0.5);

@@ -36,9 +36,13 @@ public final class Feel {
 
     /** From the middle of the door to the middle of an orb, along the wall; over the floor; and out from the wall. */
     public static final double ASIDE = 2.75, OVER_FLOOR = 1.6, FROM_WALL = 0.55;
-    /** So far each wheel is turned towards the middle of the room. */
+    /** So far each orb's name is turned towards the middle of the room. */
     public static final double INWARD = 30;
+    /** A wheel faces whoever opens it, but turns no further than this away from the wall's own way, or its words would reach into the stones. */
+    public static final double FACES = 48;
     public static final double ORB = 0.27;
+    /** An orb is drawn so much larger than it is, and over this outer share of that it fades into nothing. So it looks as large as it is and has no edge. */
+    public static final double AROUND = 1.2, SOFT = 0.4;
     /** So close to its middle an eye sees nothing of it, and from so far on all of it: it hangs where people walk. */
     public static final double INSIDE = 0.4, BEFORE = 0.9;
     /** The middle of an orb's name, over the orb's middle. */
@@ -53,6 +57,8 @@ public final class Feel {
     public static final double ARROW_UP = 1.17, ARROW_OUT = 0.45, ARROW = 0.1;
     /** Plus and minus: beside the axis on the side away from the door, over and under it, and out from it. */
     public static final double BUTTON_ASIDE = 0.52, BUTTON_UP = 0.15, BUTTON_OUT = 0.9, BUTTON = 0.095;
+    /** On the other side of it stands the way to the world played last. Once that world is so many places from the centre, all of it is there. */
+    public static final double LAST_FAR = 0.8;
     /** The lowest line of the words over the wheel. They are as wide as this at most. */
     public static final double WORDS_UP = 1.36, WORDS_WIDE = 2.1;
     /** How far a world's words go up or down while its place goes by one, and how close to the centre it must be for them. */
@@ -65,6 +71,17 @@ public final class Feel {
     public static final double LOW_SIZE = 0.6, LOW_TOP = 0.94;
     /** They go up again only so much farther away than they came down, and either way takes them this time. */
     public static final double LOW_BACK = 0.25, LOW_COMES = 0.25;
+
+    // ---------------------------------------------------------------- the gold about a world
+
+    /** How wide the outline of the one in the centre is, that of the one the door leads to, and the glow about that. */
+    public static final double GOLD = 0.012, GOLD_LIT = 0.02, GOLD_GLOW = 0.05;
+    /** While a world loads a gleam runs round it, once in so many seconds, with a tail of this share of the way round. */
+    public static final double GLEAM = 1.8, TAIL = 0.22;
+    /** How bright the outline is meanwhile, 0 to 1: where the loading hasn't come to yet, and where it has. */
+    public static final double WAITING = 0.12, FILLED = 0.62;
+    /** Once the world is there all of it is this bright, and swells and sinks by so much, once in so many seconds. */
+    public static final double CALM = 0.86, SWELL = 0.14, BREATH = 3.6;
 
     private Feel() {
     }

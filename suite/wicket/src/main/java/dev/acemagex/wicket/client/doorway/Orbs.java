@@ -3,6 +3,8 @@ package dev.acemagex.wicket.client.doorway;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.doorway.Doorway;
+import dev.acemagex.wicket.doorway.Gilt;
+import dev.acemagex.wicket.doorway.Opening;
 import dev.acemagex.wicket.doorway.Stand;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -60,6 +62,9 @@ final class Orbs implements Menu.Say {
     private final Menu servers = new Menu(Stand.RIGHT, Component.translatable("menu.multiplayer"), Component.translatable("wicket.doorway.no_servers"), this);
     private final List<Menu> both = List.of(worlds, servers);
     private Beyond.State state = Beyond.State.NOTHING;
+    /** The outline of the one the door leads to, and which one that is, or was while its light goes out. */
+    private final Gilt gilt = new Gilt();
+    private Beyond.Choice lit;
     private Target target;
     /** The wheel in the hand, how far away it was taken, and where the mouse was then and since. */
     private Menu grabbed;
@@ -96,6 +101,7 @@ final class Orbs implements Menu.Say {
             lists.readServers();
             lists.readWorlds();
         } else if (state.stage() != before && (state.stage() == Beyond.Stage.READY || state.stage() == Beyond.Stage.FAILED)) lists.readWorlds();
+        if (state.choice() != null) lit = state.choice();
         here = true;
         screen = mc.screen != null;
         lists.tick();
@@ -107,8 +113,9 @@ final class Orbs implements Menu.Say {
     }
 
     /** Before each picture, so that all of it moves as smoothly as the pictures come. */
-    void frame(final float part, final double seconds) {
+    void frame(final float part, final Opening light, final double seconds) {
         if (!here) return;
+        gilt.step(light, seconds);
         final Minecraft mc = Minecraft.getInstance();
         final boolean hands = mc.screen == null;
         final Vec3 eye = mc.player.getEyePosition(part), look = mc.player.getViewVector(part);
@@ -161,6 +168,7 @@ final class Orbs implements Menu.Say {
         before = false;
         target = null;
         grabbed = null;
+        lit = null;
         told = "";
         for (final Menu m : both) {
             m.close();
@@ -190,7 +198,7 @@ final class Orbs implements Menu.Say {
             final Menu m = target.menu();
             switch (target.spot().kind()) {
                 case ORB -> l.add(m.name);
-                case PLUS, MINUS -> l.add(label(m, target.spot().kind()));
+                case PLUS, MINUS, LAST -> l.add(label(m, target.spot().kind()));
                 default -> {
                     if (m.centred() == null) l.add(m.none);
                     else if (m.wheel.settled()) {
@@ -232,6 +240,7 @@ final class Orbs implements Menu.Say {
             case DOWN -> next(m, 1);
             case PLUS -> plus(m);
             case MINUS -> minus(m);
+            case LAST -> last(m);
             case THUMBNAIL -> e.isAttack() && take(m, t.spot().place());
             // a right click there takes hold of it, see frame()
             case WHEEL, MENU -> false;
@@ -242,6 +251,12 @@ final class Orbs implements Menu.Say {
     /** The one that comes into the centre is heard by itself. */
     private static boolean next(final Menu m, final int way) {
         m.wheel.next(way);
+        return false;
+    }
+
+    /** It only turns there. The worlds that come by are heard by themselves. */
+    private static boolean last(final Menu m) {
+        m.toLast();
         return false;
     }
 
@@ -379,6 +394,16 @@ final class Orbs implements Menu.Say {
     }
 
     @Override
+    public Gilt gilt() {
+        return gilt;
+    }
+
+    @Override
+    public double lit(final Hung h) {
+        return lit != null && h.is(lit) ? gilt.there() : 0;
+    }
+
+    @Override
     public List<Component> words(final Hung h) {
         // what the list says of a world that this game holds open is that somebody holds it
         if (chosen(h)) return List.of(Menu.gold(state.line()));
@@ -391,6 +416,7 @@ final class Orbs implements Menu.Say {
 
     @Override
     public Component label(final Menu m, final Stand.Kind k) {
+        if (k == Stand.Kind.LAST) return Component.translatable("wicket.doorway.last");
         if (k == Stand.Kind.MINUS && why != null && Util.getMillis() < whyUntil) return why;
         if (k == Stand.Kind.PLUS && m == servers && alone()) return Menu.red(Component.translatable("title.multiplayer.disabled"));
         return Component.translatable(k == Stand.Kind.PLUS ? m == worlds ? "selectWorld.create" : "selectServer.add" : m == worlds ? "selectWorld.delete" : "selectServer.delete");

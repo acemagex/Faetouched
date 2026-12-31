@@ -33,6 +33,7 @@
   "wicket.doorway.no_worlds": "No world yet",
   "wicket.doorway.no_servers": "No server yet",
   "wicket.doorway.in_use": "This world is in use",
+  "wicket.doorway.last": "Last played",
   "wicket.doorway.online": "Players: %s",
   "wicket.doorway.choose": "Right click an orb to choose a world",
   "wicket.doorway.choose.centre": "Left click the one in the centre",

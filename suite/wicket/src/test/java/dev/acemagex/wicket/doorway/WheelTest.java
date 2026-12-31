@@ -179,6 +179,26 @@ class WheelTest {
     }
 
     @Test
+    void toAWorldItGoesTheShorterWayRound() {
+        final Wheel w = new Wheel(20, 0);
+        w.turnTo(w.placeOf(17));
+        assertEquals(3, run(w, 3, 60), "three back, not seventeen on");
+        assertEquals(17, w.centred());
+        w.turnTo(w.placeOf(2));
+        assertEquals(5, run(w, 3, 60));
+        assertEquals(2, w.centred());
+        // with empty places too
+        for (int n = 1; n < Feel.PLACES; n++) {
+            for (int from = 0; from < n; from++) {
+                final Wheel few = new Wheel(n, from);
+                few.turnTo(few.placeOf(0));
+                run(few, 3, 60);
+                assertEquals(0, few.centred(), n + " worlds, from " + from);
+            }
+        }
+    }
+
+    @Test
     void aClickMeansWhatCameToStay() {
         final Wheel w = new Wheel(20, 0);
         assertTrue(w.settled());

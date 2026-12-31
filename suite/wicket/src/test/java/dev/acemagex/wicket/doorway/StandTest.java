@@ -21,7 +21,7 @@ class StandTest {
     }
 
     private static Spot at(final Stand s, final Wheel w, final Vec3 eye, final double right, final double up, final double out) {
-        return s.wheel(eye, towards(eye, s.point(right, up, out)), w);
+        return s.wheel(eye, towards(eye, s.point(right, up, out)), w, true);
     }
 
     @Test
@@ -36,6 +36,88 @@ class StandTest {
             for (final int side : new int[] {-1, 1}) assertTrue(Math.abs(Doorway.CASTLE.place(s.point(side * half, 0, Feel.RADIUS)).right()) > Doorway.CASTLE.wide() / 2, "beside the way through");
             // it is turned to the one who comes in, not away
             assertTrue(s.point(0, 0, 1).distanceTo(ENTRY) < s.middle().distanceTo(ENTRY) - 0.9);
+        }
+    }
+
+    /** From every place in the room where an eye can be. The wall that they hang at is the plane z = 0. */
+    @Test
+    void anOpenWheelFacesWhoeverOpensItAndStaysOutOfTheWall() {
+        int straight = 0, aslant = 0;
+        for (final Stand home : BOTH) {
+            for (double x = -3.7; x <= 4.7; x += 0.2) {
+                for (double z = 0.3; z <= 9.7; z += 0.2) {
+                    final Vec3 eye = new Vec3(x, 102.62, z);
+                    if (eye.subtract(home.middle()).horizontalDistance() < Feel.INSIDE) continue;
+                    final Stand s = home.facing(eye);
+                    assertEquals(home.middle(), s.middle());
+                    assertEquals(home.away(), s.away());
+                    final Vec3 to = eye.subtract(s.middle());
+                    final double aside = Math.abs(to.dot(Doorway.right(s.yaw())));
+                    if (Math.abs(Math.toDegrees(Math.atan2(to.x, to.z))) <= Feel.FACES) {
+                        assertEquals(0, aside, 1e-3, "straight before " + eye);
+                        assertTrue(to.dot(Doorway.ahead(s.yaw())) < 0, "and not turned away from it");
+                        straight++;
+                    } else {
+                        final Vec3 out = s.point(0, 0, 1).subtract(s.middle());
+                        assertEquals(Feel.FACES, Math.toDegrees(Math.atan2(out.x * Math.signum(to.x), out.z)), 1e-3, "as far as it may, towards " + eye);
+                        aslant++;
+                    }
+                    clearOfTheWall(s);
+                }
+            }
+        }
+        assertTrue(straight > 1000 && aslant > 300, straight + " straight, " + aslant + " as far as the wall allows");
+    }
+
+    private static void clearOfTheWall(final Stand s) {
+        for (final int side : new int[] {-1, 1}) {
+            before(s.point(side * Feel.WORDS_WIDE / 2, Feel.WORDS_UP, Feel.ARROW_OUT), "words");
+            before(s.point(side * Feel.WORDS_WIDE / 2, Feel.LOW_UP, Feel.LOW_OUT), "words from close up");
+            final Vec3 button = s.point(side * (Feel.BUTTON_ASIDE + Feel.BUTTON * (1 + Feel.GROWS)), 0, Feel.BUTTON_OUT);
+            before(button, "a button");
+            assertTrue(Math.abs(Doorway.CASTLE.place(button).right()) > Doorway.CASTLE.wide() / 2, "beside the way through");
+            for (double a = -Feel.GONE; a <= Feel.GONE; a += 2) {
+                final double half = Feel.SIDE * Stand.size(a) / 2 + Feel.GOLD_LIT + Feel.GOLD_GLOW, lean = Math.toRadians(a);
+                for (final int end : new int[] {-1, 1}) {
+                    final Vec3 corner = s.point(side * half, Stand.up(a) + end * half * Math.cos(lean), Stand.out(a) + end * half * Math.sin(lean));
+                    before(corner, "a picture's corner at " + a);
+                    assertTrue(Math.abs(Doorway.CASTLE.place(corner).right()) > Doorway.CASTLE.wide() / 2, "beside the way through");
+                }
+            }
+        }
+    }
+
+    private static void before(final Vec3 p, final String what) {
+        assertTrue(p.z > 0.02 && p.x > -4 && p.x < 5, what + " before every wall: " + p);
+    }
+
+    /** What is clicked turns with the wheel. */
+    @Test
+    void turnedItIsHitWhereItIsDrawn() {
+        final Wheel w = new Wheel(9, 4);
+        for (final Stand home : BOTH) {
+            for (final Vec3 eye : new Vec3[] {new Vec3(-3.5, 102.62, 3), new Vec3(4.5, 102.62, 3), new Vec3(0.5, 102.62, 0.8), ENTRY}) {
+                final Stand s = home.facing(eye);
+                assertEquals(Kind.THUMBNAIL, at(s, w, eye, 0.15, 0.1, Feel.RADIUS).kind());
+                assertEquals(Kind.UP, at(s, w, eye, 0, Feel.ARROW_UP, Feel.ARROW_OUT).kind());
+                assertEquals(Kind.PLUS, at(s, w, eye, s.away() * Feel.BUTTON_ASIDE, Feel.BUTTON_UP, Feel.BUTTON_OUT).kind());
+                assertEquals(Kind.LAST, at(s, w, eye, -s.away() * Feel.BUTTON_ASIDE, 0, Feel.BUTTON_OUT).kind());
+                assertNull(at(s, w, eye, -s.away() * 1.6, 0, Feel.BUTTON_OUT), "beside it all");
+            }
+        }
+    }
+
+    /** While the world played last is in the centre there is no button to it, and a click there closes nothing either. */
+    @Test
+    void theWayToTheWorldPlayedLastGoesWhenItIsThere() {
+        assertEquals(0, Stand.last(new Wheel(9, 4), 4));
+        assertEquals(1, Stand.last(new Wheel(9, 4), 5));
+        assertEquals(1, Stand.last(new Wheel(9, 0), 8), "round the other way it is the next");
+        assertEquals(0, Stand.last(new Wheel(9, 4), -1), "nobody knows which one that is");
+        for (final Stand s : BOTH) {
+            final Vec3 near = s.point(0, 0, 1.8), look = towards(near, s.point(-s.away() * Feel.BUTTON_ASIDE, 0, Feel.BUTTON_OUT));
+            assertEquals(Kind.LAST, s.wheel(near, look, new Wheel(9, 4), true).kind());
+            assertEquals(Kind.MENU, s.wheel(near, look, new Wheel(9, 4), false).kind());
         }
     }
 
@@ -162,9 +244,9 @@ class StandTest {
         final Wheel empty = new Wheel(0, 0), few = new Wheel(1, 0);
         for (final Stand s : BOTH) {
             for (final Wheel w : new Wheel[] {empty, few}) {
-                assertNull(s.wheel(ENTRY, towards(ENTRY, Doorway.CASTLE.point(0, 2, 0)), w), "the door");
-                assertNull(s.wheel(ENTRY, new Vec3(0, -1, 0), w), "the floor");
-                assertNull(s.wheel(ENTRY, new Vec3(0, 0, 1), w), "behind the back");
+                assertNull(s.wheel(ENTRY, towards(ENTRY, Doorway.CASTLE.point(0, 2, 0)), w, true), "the door");
+                assertNull(s.wheel(ENTRY, new Vec3(0, -1, 0), w, true), "the floor");
+                assertNull(s.wheel(ENTRY, new Vec3(0, 0, 1), w, true), "behind the back");
                 assertNull(at(s, w, ENTRY, 0, Feel.WORDS_UP + 1, 0), "over it");
                 assertEquals(Kind.MENU, at(s, w, ENTRY, 0.2, Feel.WORDS_UP + 0.1, Feel.ARROW_OUT).kind(), "its words");
             }
