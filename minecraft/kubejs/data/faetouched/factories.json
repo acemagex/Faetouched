@@ -5,7 +5,7 @@
     { "name": "plain", "blocks": ["minecraft:bricks"] },
     { "name": "brass", "blocks": ["create:brass_block"] }
   ],
-  "ghosts": { "reach": 16, "alpha": 0.85, "tint": "#8DB4FA", "tint_alpha": 0.7, "pulse": 0.25, "pulse_ticks": 50, "fade_ticks": 16, "sound": "minecraft:block.amethyst_block.chime" },
+  "ghosts": { "reach": 16, "alpha": 0.85, "tint": "#4699FF", "tint_alpha": 0.7, "pulse": 0.25, "pulse_ticks": 50, "fade_ticks": 16, "sound": "minecraft:block.amethyst_block.chime" },
   "bone_works": {
     "raw": "minecraft:bone",
     "charge": "faetouched:bone_charge",
