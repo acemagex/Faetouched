@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.anneal.rules.Shaping;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -19,9 +20,16 @@ import net.minecraft.resources.ResourceLocation;
  *               blank of another work, the piece goes on with that one, still hot ({@link Definitions#next})
  * @param burntLeaves  what is left of a piece burnt away
  * @param brokenLeaves what is left of a piece that broke
+ * @param plate  for a sheet worked mark by mark over a stake
  */
 public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> result, Shaping shaping, List<Portion<I>> burntLeaves,
-        List<Portion<I>> brokenLeaves) {
+        List<Portion<I>> brokenLeaves, Optional<Plate> plate) {
+
+    /** A bar's work. */
+    public WorkFile(final ResourceLocation metal, final I blank, final I look, final Portion<I> result, final Shaping shaping, final List<Portion<I>> burntLeaves,
+            final List<Portion<I>> brokenLeaves) {
+        this(metal, blank, look, result, shaping, burntLeaves, brokenLeaves, Optional.empty());
+    }
 
     /** Some of an item. */
     public record Portion<I>(I item, int count) {
@@ -63,7 +71,7 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
     ).apply(i, Shaping.Quench::new)), "soft", "warp");
 
     public static <I> Codec<WorkFile<I>> codec(final Codec<I> items) {
-        return Strict.object(RecordCodecBuilder.create(i -> i.group(
+        return Strict.object(RecordCodecBuilder.<WorkFile<I>>create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("metal").forGetter(WorkFile::metal),
                 items.fieldOf("blank").forGetter(WorkFile::blank),
                 items.fieldOf("look").forGetter(WorkFile::look),
@@ -73,9 +81,12 @@ public record WorkFile<I>(ResourceLocation metal, I blank, I look, Portion<I> re
                 Loss.codec(items, 72000).fieldOf("burn").forGetter(w -> new Loss<>(w.shaping().burn().most(), w.shaping().burn().warn(), w.burntLeaves())),
                 Loss.codec(items, 1000).fieldOf("crack").forGetter(w -> new Loss<>(w.shaping().crack().most(), w.shaping().crack().warn(), w.brokenLeaves())),
                 FORGING.fieldOf("forging").forGetter(w -> w.shaping().forging()),
-                QUENCH.optionalFieldOf("quench").forGetter(w -> w.shaping().quench())
-        ).apply(i, (metal, blank, look, result, blows, chill, burn, crack, forging, quench) -> new WorkFile<>(metal, blank, look, result,
-                new Shaping(blows, chill, burn.rules(), crack.rules(), forging, quench), burn.leaves(), crack.leaves()))),
-                "metal", "blank", "look", "result", "blows", "chill", "burn", "crack", "forging", "quench");
+                QUENCH.optionalFieldOf("quench").forGetter(w -> w.shaping().quench()),
+                Plate.CODEC.optionalFieldOf("plate").forGetter(WorkFile::plate)
+        ).apply(i, (metal, blank, look, result, blows, chill, burn, crack, forging, quench, plate) -> new WorkFile<>(metal, blank, look, result,
+                new Shaping(blows, chill, burn.rules(), crack.rules(), forging, quench), burn.leaves(), crack.leaves(), plate))),
+                "metal", "blank", "look", "result", "blows", "chill", "burn", "crack", "forging", "quench", "plate")
+                .validate(w -> w.plate().flatMap(p -> Plate.why(p, w.shaping().blows(), w.shaping().quench().isPresent()))
+                        .map(why -> DataResult.<WorkFile<I>>error(() -> why)).orElseGet(() -> DataResult.success(w)));
     }
 }

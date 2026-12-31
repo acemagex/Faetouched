@@ -9,8 +9,11 @@ import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.PieceItem;
 import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.station.AnnealBlocks;
+import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.Cues;
+import dev.acemagex.anneal.strike.PlatePicks;
 import dev.acemagex.heddle.api.BodySize;
+import dev.acemagex.heddle.api.client.RegisterHeddleClientEvent;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +33,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -59,6 +63,10 @@ public final class AnnealClient {
             }
         }, AnnealItems.PIECE.get()));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("a hot piece in the hand", AnnealClient::tick));
+        modBus.addListener(RegisterHeddleClientEvent.class, e -> e.scene(PlatePicks.ID, Plates.INSTANCE));
+        AnvilEntity.onPlate = anvil -> guard("a plate on an anvil", () -> Plates.INSTANCE.ticked(anvil));
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> guard("the plates near by", Plates.INSTANCE::afterTick));
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> guard("turning a plate", Plates.INSTANCE::frame));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, e -> {
             final ItemStack stack = e.getItemStack();
             final Definitions<Item> defs = AnnealData.client();

@@ -12,14 +12,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2f;
 
 /**
  * Something drawn flat on a surface (H6): a decal, a ribbon or a meter, each at anchors, in a fixed depth {@link Layer};
- * since 0.13.0 a body of cells drawn solid, with an inner guide; and since 0.25.0 a text. Implemented by Heddle only.
+ * since 0.13.0 a body of cells drawn solid, with an inner guide; since 0.25.0 a text; and since 0.35.0 a weave, one small
+ * model repeated in rows. Implemented by Heddle only.
  *
  * <p><b>Not frozen:</b> more kinds may join later; a switch over it needs a default branch.
- * Stored with a type tag: {@code { "type": "decal" | "ribbon" | "meter" | "body" | "text", "key", ... }}.
+ * Stored with a type tag: {@code { "type": "decal" | "ribbon" | "meter" | "body" | "text" | "weave", "key", ... }}.
  *
  * <p>Since 0.10.0.
  */
@@ -234,6 +236,91 @@ public sealed interface Drawing {
         }
     }
 
+    /**
+     * Small models in rows, drawn as one thing (a sheet of mail's rings; since 0.35.0): {@code columns} places a row, each place
+     * showing one of {@code models} or nothing. In model units the place of column c in row r is the block-sized square from
+     * (c, 0, r), so the whole is {@code columns} by {@link #rows} units and lies flat across its anchor's normal; every second row
+     * is shifted by {@code stagger} of a place against the others, half of it each way. The pose is a prop's: its scale is how
+     * large one place is in blocks, and {@link #flat} puts the middle on the anchor.
+     *
+     * <p>The models are files of {@code models/heddle_prop/}, as {@link PropModel.Model} names them. {@code places} holds a
+     * model's index for each place, row by row, and {@link #NONE} for an empty one.
+     *
+     * <p>However many places it has, it is one or two draws. Put it again with other places and only the rows that differ are
+     * built anew, so it may change every frame. It sits on a face, a zone point or a free point, not on an entity.
+     */
+    record Weave(String key, Anchor at, PropPose pose, int columns, float stagger, List<ResourceLocation> models, byte[] places) implements Drawing {
+        /** A place with nothing on it. */
+        public static final byte NONE = -1;
+        public static final int MAX_SIDE = 64;
+        public static final int MAX_PLACES = 1024;
+        public static final int MAX_MODELS = 8;
+
+        public Weave {
+            FormCodecs.checkKey("a weave's", key);
+            Objects.requireNonNull(at, "at");
+            Objects.requireNonNull(pose, "pose");
+            models = List.copyOf(models);
+            places = places.clone();
+            if (at instanceof Anchor.EntityPoint) throw new IllegalArgumentException("a weave sits on a face, zone point or free point, not on an entity");
+            if (columns < 1 || columns > MAX_SIDE) throw new IllegalArgumentException("a weave has 1 to " + MAX_SIDE + " columns, not " + columns);
+            if (!(stagger >= 0 && stagger <= 1)) throw new IllegalArgumentException("a weave's stagger is 0 to 1, not " + stagger);
+            if (models.isEmpty() || models.size() > MAX_MODELS) throw new IllegalArgumentException("a weave has 1 to " + MAX_MODELS + " models, not " + models.size());
+            if (places.length == 0 || places.length > MAX_PLACES || places.length % columns != 0 || places.length / columns > MAX_SIDE) {
+                throw new IllegalArgumentException("a weave has 1 to " + MAX_SIDE + " whole rows and at most " + MAX_PLACES + " places, not " + places.length + " places in rows of " + columns);
+            }
+            for (final byte p : places) if (p < NONE || p >= models.size()) throw new IllegalArgumentException("a weave's place names one of its " + models.size() + " models, not " + p);
+        }
+
+        /** A weave with its middle on the anchor, each place {@code size} blocks wide. */
+        public static Weave flat(final String key, final Anchor at, final int columns, final float size, final float stagger, final List<ResourceLocation> models, final byte[] places) {
+            return new Weave(key, at, new PropPose(Vec3.ZERO, new org.joml.Vector3f(), size, new Vec3(columns / 2.0, 0, places.length / columns / 2.0)), columns, stagger, models, places);
+        }
+
+        public int rows() {
+            return places.length / columns;
+        }
+
+        /** The index of the model at a place, or {@link #NONE}. */
+        public byte place(final int column, final int row) {
+            return places[row * columns + column];
+        }
+
+        @Override
+        public byte[] places() {
+            return places.clone();
+        }
+
+        public Weave withPlaces(final byte[] p) {
+            return new Weave(key, at, pose, columns, stagger, models, p);
+        }
+
+        public Weave withPose(final PropPose p) {
+            return new Weave(key, at, p, columns, stagger, models, places);
+        }
+
+        /** Whether the two differ in nothing but what their places show. */
+        public boolean sameCloth(final Weave o) {
+            return columns == o.columns && stagger == o.stagger && places.length == o.places.length && at.equals(o.at) && pose.equals(o.pose) && models.equals(o.models);
+        }
+
+        @Override
+        public boolean equals(final Object o) {
+            return o == this || o instanceof Weave w && key.equals(w.key) && sameCloth(w) && java.util.Arrays.equals(places, w.places);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(key, at, pose, columns, stagger, models) * 31 + java.util.Arrays.hashCode(places);
+        }
+
+        /** Fixed: a weave is drawn solid in its own space, not as a layer over a surface. */
+        @Override
+        public Layer layer() {
+            return Layer.DECAL;
+        }
+    }
+
     /** How full a meter is: a fixed share, or one that moves on the client's game time. Not frozen. */
     sealed interface MeterFill {
         /** The share at a game time (ticks and the partial tick), 0 to 1. */
@@ -306,6 +393,7 @@ public sealed interface Drawing {
             case Meter m -> "meter";
             case Body x -> "body";
             case Text t -> "text";
+            case Weave t -> "weave";
         };
     }
 
@@ -357,17 +445,27 @@ public sealed interface Drawing {
             Codec.INT.optionalFieldOf("argb", 0xFFFFFFFF).forGetter(Text::argb),
             Codec.INT.optionalFieldOf("backing", 0).forGetter(Text::backing)).apply(i, Text::new));
 
+    MapCodec<Weave> WEAVE_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            FormCodecs.KEY_CODEC.fieldOf("key").forGetter(Weave::key),
+            Anchor.CODEC.fieldOf("at").forGetter(Weave::at),
+            PropPose.CODEC.optionalFieldOf("pose", PropPose.DEFAULT).forGetter(Weave::pose),
+            Codec.INT.fieldOf("columns").forGetter(Weave::columns),
+            Codec.FLOAT.optionalFieldOf("stagger", 0F).forGetter(Weave::stagger),
+            FormCodecs.capped(ResourceLocation.CODEC, Weave.MAX_MODELS, "models").fieldOf("models").forGetter(Weave::models),
+            FormCodecs.bytes(Weave.MAX_PLACES, "places").fieldOf("places").forGetter(Weave::places)).apply(i, Weave::new));
+
     /** The stored form, tagged by {@code type}. */
-    Codec<Drawing> CODEC = FormCodecs.refusing(Codec.STRING.validate(t -> t.equals("decal") || t.equals("ribbon") || t.equals("meter") || t.equals("body") || t.equals("text")
+    Codec<Drawing> CODEC = FormCodecs.refusing(Codec.STRING.validate(t -> t.equals("decal") || t.equals("ribbon") || t.equals("meter") || t.equals("body") || t.equals("text") || t.equals("weave")
             ? DataResult.success(t) : DataResult.error(() -> "unknown drawing " + t)).dispatch("type", Drawing::type, t -> switch (t) {
         case "decal" -> DECAL_CODEC;
         case "ribbon" -> RIBBON_CODEC;
         case "body" -> BODY_CODEC;
         case "text" -> TEXT_CODEC;
+        case "weave" -> WEAVE_CODEC;
         default -> METER_CODEC;
     }));
 
-    /** The sent form: a type byte (0 decal, 1 ribbon, 2 meter, 3 body since 0.13.0, 4 text since 0.25.0), then the case. */
+    /** The sent form: a type byte (0 decal, 1 ribbon, 2 meter, 3 body since 0.13.0, 4 text since 0.25.0, 5 weave since 0.35.0), then the case. */
     StreamCodec<ByteBuf, Drawing> STREAM_CODEC = StreamCodec.of((b, d) -> {
         switch (d) {
             case Decal x -> {
@@ -428,6 +526,16 @@ public sealed interface Drawing {
                 b.writeInt(x.argb());
                 b.writeInt(x.backing());
             }
+            case Weave x -> {
+                b.writeByte(5);
+                FormCodecs.KEY_STREAM.encode(b, x.key());
+                Anchor.STREAM_CODEC.encode(b, x.at());
+                PropPose.STREAM_CODEC.encode(b, x.pose());
+                b.writeByte(x.columns());
+                b.writeFloat(x.stagger());
+                FormCodecs.cappedList(ResourceLocation.STREAM_CODEC, Weave.MAX_MODELS, "models").encode(b, x.models());
+                net.minecraft.network.codec.ByteBufCodecs.byteArray(Weave.MAX_PLACES).encode(b, x.places());
+            }
         }
     }, b -> {
         final int type = b.readByte();
@@ -451,6 +559,9 @@ public sealed interface Drawing {
             }
             case 4 -> new Text(FormCodecs.KEY_STREAM.decode(b), Anchor.STREAM_CODEC.decode(b), PropPose.STREAM_CODEC.decode(b),
                     FormCodecs.cappedList(FormCodecs.WORDS, Text.MAX_LINES, "lines").decode(b), b.readFloat(), b.readFloat(), b.readBoolean(), b.readInt(), b.readInt());
+            case 5 -> new Weave(FormCodecs.KEY_STREAM.decode(b), Anchor.STREAM_CODEC.decode(b), PropPose.STREAM_CODEC.decode(b), b.readByte(), b.readFloat(),
+                    FormCodecs.cappedList(ResourceLocation.STREAM_CODEC, Weave.MAX_MODELS, "models").decode(b),
+                    net.minecraft.network.codec.ByteBufCodecs.byteArray(Weave.MAX_PLACES).decode(b));
             default -> throw new IllegalArgumentException("a drawing of unknown type " + type);
         };
     });

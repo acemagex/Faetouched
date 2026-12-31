@@ -19,7 +19,7 @@ relates_to:
 
 # Armour Making: the Build
 
-**A draft; nothing here is built.** The author's plan, sentence by sentence: [here](armour-making.md). In which order it is built, with the art for each part: [the slices](armour-making-slices.md). Time, mail and the worn look: [worked out](armour-making-worked-out.md).
+**A draft; of this only the plate on Anneal's own anvil is built** ([how it works](../../../suite/anneal/docs/plates.md)). The author's plan, sentence by sentence: [here](armour-making.md). In which order it is built, with the art for each part: [the slices](armour-making-slices.md). Time, mail and the worn look: [worked out](armour-making-worked-out.md).
 
 ## What Is There and What Is Missing
 

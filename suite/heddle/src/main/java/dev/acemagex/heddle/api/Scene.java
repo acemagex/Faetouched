@@ -45,10 +45,12 @@ public record Scene(TargetIdentity target, List<PropLine> props, List<Drawing> d
         if (points > MAX_RIBBON_POINTS) throw new IllegalArgumentException("a scene's ribbons have at most " + MAX_RIBBON_POINTS + " points in all, not " + points);
         // 0.13.0: bodies, at most MAX_BODIES; a pickable body's key is a pick key too, unique among the pick volumes and pickable props
         int bodies = 0;
+        int weaves = 0;
         final java.util.Set<String> pickKeys = new java.util.HashSet<>();
         for (final PickVolume v : picks) pickKeys.add(v.key());
         for (final PropLine p : props) if (p.pick().isPresent()) pickKeys.add(p.key());
         for (final Drawing d : drawings) {
+            if (d instanceof Drawing.Weave && ++weaves > MAX_WEAVES) throw new IllegalArgumentException("a scene has at most " + MAX_WEAVES + " weaves");
             if (!(d instanceof Drawing.Body b)) continue;
             if (++bodies > MAX_BODIES) throw new IllegalArgumentException("a scene has at most " + MAX_BODIES + " bodies");
             if (b.pick().isPresent() && !pickKeys.add(b.key())) throw new IllegalArgumentException("a pickable body's key " + b.key() + " is also a pick volume's or a pickable prop's");
@@ -57,6 +59,9 @@ public record Scene(TargetIdentity target, List<PropLine> props, List<Drawing> d
 
     /** Bodies of cells a scene holds at most (since 0.13.0); the scene's {@link #MAX_BYTES} governs their size. */
     public static final int MAX_BODIES = 4;
+
+    /** Weaves a scene holds at most (since 0.35.0): each is a draw or two of its own. */
+    public static final int MAX_WEAVES = 8;
 
     /** An empty scene at a target. */
     public static Scene of(final TargetIdentity target) {

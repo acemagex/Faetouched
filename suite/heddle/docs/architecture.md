@@ -1,6 +1,6 @@
 ---
 title: "Heddle Architecture & Settled Invariants"
-summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.33.0."
+summary: "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.34.0."
 kind: spec
 status: active
 updated: 2026-12-30
@@ -9,7 +9,7 @@ covers:
 ---
 # Heddle Architecture & Settled Invariants
 
-Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.33.0`, network version `"11"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
+Heddle (`heddle`, package `dev.acemagex.heddle`, current version `0.35.0`, network version `"13"`) is the shared library beneath the systems suite. It defines the cross-mod questions (registries and hooks) and shared infrastructure so suite mods never depend on each other's internals.
 
 ## Core Principles
 
@@ -55,13 +55,15 @@ See [rules.md](rules-writing.md), [scripts.md](scripts-rules.md), [schemas.md](s
 
 ## Scenes, Carving & Client Rendering Invariants
 
-- **Scenes & picking:** Scenes (`≤ 64 KiB` wire cap) group posed props (optional GeckoLib hook), drawings (decals, ribbons, meters, cell bodies), pick volumes (`Boxes`, `Cells`, `Faces` up to 512 faces), and effect calls/runs (`EffectRun` up to 12,000 ticks, optional Photon hook with `photon_colour` and `photon_beams` enabled by default). Picks fire once per key press, never pick through nearer solid blocks, and route presses to the nearest pick volume accepting that button. See [scenes.md](scenes-props-and-drawings.md).
+- **Scenes & picking:** Scenes (`≤ 64 KiB` wire cap) group posed props (optional GeckoLib hook), drawings (decals, ribbons, meters, cell bodies), pick volumes (`Boxes`, `Cells`, `Faces` up to 512 faces, a bent `Surface`), and effect calls/runs (`EffectRun` up to 12,000 ticks, optional Photon hook with `photon_colour` and `photon_beams` enabled by default). Picks fire once per key press, never pick through nearer solid blocks, and route presses to the nearest pick volume accepting that button. See [scenes.md](scenes-props-and-drawings.md).
+- **A new kind of anchor, drawing, pick shape, prop model or target raises `Heddle.NETWORK_VERSION`.** It travels inside messages that exist already, so an older client is let in and fails when the first one is sent. `SentFormsTest` counts the kinds.
 - **Cell carving & planing:** `CellGrid` (up to `128^3`, `65,536` cells, `32`/block) syncs via `CellSnapshot` and `CellChanges` (cap `16,384` cells), replayed server-side by `CellReplay` with exact `CellShapes.blockShape`. Planing uses a single `CellChip` tag expanding to `CellGrid.layer(axis, at)` (`≤ 16,384` cells), one layer a click (the author's choice).
 - **Draw order & settled visual defaults:**
   - HUD row draws at `hud_offset = -12` (above crosshair, clear of attack indicator).
   - Block cues default to `cue_draw = "shared"` with `"own"` fallback for shader packs where shared cues disappear under water.
   - Drawings render within `drawing_distance = 32` blocks in unsorted layer order (bodies before ribbons/marks) using Heddle's own buffer source (except entity-attached drawings and free-point tinted decals).
   - `Drawing.Text` (0.25.0) lays wrapped `Component`s over every layer, drawn as the game draws a text display; `Scenes.size` measures one.
+  - `Drawing.Weave` (0.35.0) draws up to 1,024 small models in rows from the graphics card, kept as a body is; see [weaves](scenes-weaves.md).
   - Surface darkening (`Blend.DARKEN`) renders on the block-cracks pass (`drawing_darken = "tint"` fallback); `Drawing.Mark` supports world-anchored `grain` noise (`0..1`) via cached textures.
   - See-through pass uses explicit `SeenThrough.STATE` in fixed order: **face-set outlines → block outlines → chip outlines → x-ray guides**.
   - Face-set outlines default to `FaceOutline.Edges.NEAR` and cut out visible scene props/drawings/bodies so outlines never draw over spikes or ribbons.

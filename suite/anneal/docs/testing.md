@@ -75,6 +75,9 @@ Each row in `testing/world.json` runs `/anneal test row <name>`, which exists on
 | `broken`, `full-pack` | A piece falls once from a removed station, however it was removed, and stays where it is with no room |
 | `shown` | The packets a client gets show the piece, and then that it has gone |
 | `sneaks` | Sneaking with an empty main hand lifts the piece from a side of any station, though the off hand is full; the key held on does nothing more; with nothing to lift the click is left to the game |
+| `plate` | A plate struck in the order of its marks, by the messages a client sends, and turned half way: finished by the last blow. The anvil itself, a bare hand and a mark out of turn shape nothing; a turn from afar or with no number does nothing |
+| `plate-dent`, `plate-cold` | A blow beside the marks leaves a dent that wants a blow at the end; too cold, a blow cracks it and the marks stay |
+| `plate-lifted` | Lifted half way and saved, it goes on with the mark it had come to, and lies square again |
 | `inline-tag` | A work file whose `finish` names a tag in its own predicate loads as a server starts (`anneal_test/` in the jar, under the switch alone) |
 | `guarded` | Whom a guard of Heddle's keeps out strikes, pulls, plunges, lays, lifts, feeds and empties nothing. The guard is the rows' own (`Rows.guards`) |
 | `held-key`, `blank-back` | A held use key never lays and lifts in turn, and holds up nobody else; a blank laid down by mistake comes back as it was |
@@ -111,6 +114,7 @@ node tools/headless-test.js run --bare --extra-mod <create.jar> --extra-mod <hed
 
 ## Not Covered by a Server
 
+- What a plate looks like, the crosshair on it and the hand that turns it. `prototypes/plate-look` plays them in a hidden client, from the flat sheet to the finished knee.
 - The stroke down the line. It is drawn on the client; the rows tell its end as Stint does, and call the plunge with the straightness it would have had. The attack key pressed or held in the middle of it (the trough must stand), and a sneaking click on the side it runs down, are a client's too.
 - How a piece is drawn, its sounds and particles, and what the client itself works out. Compare `/annealc look` with `/anneal look` for the last one: at a lit bloomery both must name the same flame.
 - A smith who stands idle, dies or changes dimension in the middle of a visit. Stint ends the visit through the same call as for one who walks off.

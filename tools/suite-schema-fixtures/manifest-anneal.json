@@ -28,6 +28,8 @@
     { "file": "anneal_metal/bad-best-above-one.json", "kind": "anneal_metal", "path": "$.best.pure", "keyword": "maximum", "expect": "better than faultless" },
     { "file": "anneal_fire/bad-beside-no-soak.json", "kind": "anneal_fire", "path": "$.beside", "keyword": "required", "expect": "a place by the fire that never says how slowly" },
     { "file": "anneal_work/bad-quench-above-one.json", "kind": "anneal_work", "path": "$.quench.soft", "keyword": "maximum", "expect": "softness that costs more than everything" },
+    { "file": "anneal_work/bad-plate-one-number.json", "kind": "anneal_work", "path": "$.plate.marks[0].at", "keyword": "minItems", "expect": "a mark with one number for its place" },
+    { "file": "anneal_work/bad-plate-model-elsewhere.json", "kind": "anneal_work", "path": "$.plate.stake.model", "keyword": "pattern", "expect": "a stake drawn with a model that is not under heddle_prop/" },
     { "file": "anneal_bloomery/bad-unknown-key.json", "kind": "anneal_bloomery", "path": "$.ore", "keyword": "additionalProperties", "expect": "unknown key \"ore\"" },
     { "file": "anneal_bloomery/bad-no-layers.json", "kind": "anneal_bloomery", "path": "$.layers", "keyword": "minimum", "expect": "a furnace that holds nothing" },
     { "file": "anneal_bloomery/bad-never-rests.json", "kind": "anneal_bloomery", "path": "$", "keyword": "required", "expect": "a furnace that never says when it rests" },

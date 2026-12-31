@@ -148,5 +148,11 @@
   "minecraft/kubejs/assets/faetouched/textures/item/ward_token_undead.png": "6c2c4e3016fd6243a0d13fbe2f331fa5e1c2a5b1",
   "minecraft/kubejs/assets/faetouched/textures/item/ward_token_spiders.png": "d0812e205e732ee49cd2ab67981f7e7d2cbeaa23",
   "minecraft/kubejs/assets/faetouched/textures/item/ward_token_creepers.png": "469b00ce18cb94a9333b83f487e2b33f77fcb8c4",
-  "minecraft/kubejs/assets/faetouched/textures/item/ward_token_endermen.png": "c9ae4f672d3ce238fcd940f7e209d24537844435"
+  "minecraft/kubejs/assets/faetouched/textures/item/ward_token_endermen.png": "c9ae4f672d3ce238fcd940f7e209d24537844435",
+  "minecraft/kubejs/assets/faetouched/textures/block/armour_sheet_metal.png": "e7ec1fa59f91cf381d9c79ee820fd6405b1157a2",
+  "minecraft/kubejs/assets/faetouched/textures/block/armour_hit_ring.png": "9bcee183c71f3c66f051f0676d0deb9d94ca4ef0",
+  "minecraft/kubejs/assets/faetouched/textures/block/armour_dent.png": "9fb40899bf50b4ab7e1937674940cc1354cf28f9",
+  "minecraft/kubejs/assets/faetouched/textures/block/armour_turn_arrow.png": "1c40178a4b92c5551222ae352affb60b5be30c61",
+  "minecraft/kubejs/assets/faetouched/textures/block/armour_stake_ball.png": "39eff980303e8e4d87a797ba594ef3352c49fc69",
+  "minecraft/kubejs/assets/faetouched/textures/item/armour_knee_flat.png": "f2bf3ab716fa2da5794d52b616824ed6dabc6984"
 }
