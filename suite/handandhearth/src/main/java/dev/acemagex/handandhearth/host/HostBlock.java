@@ -151,6 +151,7 @@ public abstract class HostBlock extends BaseEntityBlock {
         if (level.getBlockEntity(pos) instanceof HostEntity here) {
             here.look();
             here.air();
+            here.drop();
             next = here.pace();
         }
         if (level.getBlockState(pos).is(this)) level.scheduleTick(pos, this, next);

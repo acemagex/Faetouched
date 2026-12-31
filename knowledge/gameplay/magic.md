@@ -3,7 +3,7 @@ title: Magic (Faetouched Pack Design)
 summary: Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.
 kind: proposal
 status: draft
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - prototypes/magic/pack-slice.js
 depends_on:
@@ -50,7 +50,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 ## Survival Progression, Dungeons & Solo Versatility Towers
 
 - **NPC unlock questlines (author call, 2026-12-11):** Appropriate pack NPCs grant the questlines that introduce each school/system of magic.
-- **Gem & stave crafting loops:**
+- **Gem & stave crafting loops.** [One staff with one spell](../technical/suite-bridges/cantrip-log-to-cast.md) can be made in survival today, from a tree to a cast, with placeholders for the tool, stations, recipes, glyph and cut. The design:
   - Find and mine raw gems from Lode/Stint **gem veins** (with Qualia clarity/cut grades).
   - Cut gems at the workstation, never by a crafting recipe: a recipe cannot know which cuts a player has learned (the author, 2026-12-16). A cutting stint may come later.
   - Carve staff frames from felled/stripped logs (`stint:carve` chipping around a highlighted staff silhouette; broken staves drop as kindling) and trace permanent face glyphs (`stint:trace` at a future tracing station).
@@ -63,7 +63,7 @@ The original 2026-12-08 brief ([archived suite-magic.md](../archive/proposals/su
 Built Cantrip covers Segments 1–4 (rules engine, playable casting core, LDLib2 workstation & codex, 2-staff preview, worn curios, `pack-slice.js` placeholder pens). Remaining pack work:
 
 - **Segment 5 (Enemies & feel):** Real pack Kinds (`construct`, `living`, `undead`, `elemental`), whose immunities the author still has to set; per-spell Photon/vanilla VFX & audio (named in a spell's or an element's [`look`](../../suite/cantrip/docs/looks-and-sounds.md)).
-- **Segment 6 (Survival loops):** Lode/Stint gem veins; dungeon spell-reveal stints; Stint stave carving + tracing station handoffs (wood-type & glyph-describer integration); glyph & break-enchantment acquisition (**glyphs are never found in the world**, the author, 2026-12-15; how a player gets one is theirs to design, so ask first); EMI pages.
+- **Segment 6 (Survival loops):** Lode/Stint gem veins; dungeon spell-reveal stints; the glyph describer at the tracing station, and real shapes, stations and recipes in place of [the placeholders](../technical/suite-bridges/cantrip-log-to-cast.md); glyph & break-enchantment acquisition (**glyphs are never found in the world**, the author, 2026-12-15; how a player gets one is theirs to design, so ask first); EMI pages.
 - **Segment 7 (Final pack roster & balance):** Replace `prototypes/magic/pack-slice.js` placeholders with the real pack roster (initial target ~16 spells, 10 gems, 12 curios, 4 enemy Kinds, scaling up as tested), audited with `node tools/suite.js staves`.
 
 ### Author-Owned Art & Audio Checklist (Pending Final Roster)

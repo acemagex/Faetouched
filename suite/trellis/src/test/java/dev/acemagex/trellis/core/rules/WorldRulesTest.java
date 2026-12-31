@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import dev.acemagex.trellis.core.rules.DamageRule.Verdict;
+import dev.acemagex.trellis.core.rules.Kinds.Mode;
 import dev.acemagex.trellis.core.rules.Staking.Column;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,16 @@ class WorldRulesTest {
         final Column[] c = new Column[w * d];
         Arrays.fill(c, new Column(true, 64, true));
         return c;
+    }
+
+    /** Fails when the wheel stops at either end, or skips a mode. */
+    @Test
+    void theModesGoRoundBothWays() {
+        assertEquals(Mode.WATERING_CAN, Mode.MATTOCK.turned(1));
+        assertEquals(Mode.TROWEL, Mode.MATTOCK.turned(-1));
+        assertEquals(Mode.MATTOCK, Mode.TROWEL.turned(1));
+        assertEquals(Mode.FIST, Mode.WATERING_CAN.turned(-3));
+        for (final Mode m : Mode.values()) assertEquals(m, m.turned(Mode.values().length * -2));
     }
 
     @Test

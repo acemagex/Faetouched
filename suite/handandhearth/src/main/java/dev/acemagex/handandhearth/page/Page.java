@@ -47,6 +47,9 @@ import net.minecraft.resources.ResourceLocation;
 public record Page<I>(ResourceLocation station, ResourceLocation process, int part, int parts, Optional<What<I>> takes, Optional<Mix<I>> mix, List<Stock<I>> stocks,
         boolean machines, List<Step<I>> steps) {
 
+    /** Ticks. What is eaten in less is told without a time. */
+    private static final long MOMENTS = 1_200;
+
     /** The stages on one page: with what goes above them they fit on a small screen. */
     static final int STEPS = 4;
 
@@ -61,8 +64,10 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
      * @param measured whether there is a right measure to it, or it is as it is
      * @param airs  the gases it gives off
      * @param falls what is left of it if its station is broken, where that is no half-worked piece
+     * @param drops whether it falls out beneath by itself once it is done
+     * @param machines whether a machine may lift in it, or hands alone
      */
-    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes, boolean measured, List<Air> airs, Optional<Yield<I>> falls) { }
+    public record Step<I>(String name, List<Want> wants, Map<Fit, Lift.Gives<Yield<I>>> gives, Map<Fit, String> goes, boolean measured, List<Air> airs, Optional<Yield<I>> falls, boolean drops, boolean machines) { }
 
     /**
      * A gas that a stage gives off.
@@ -86,6 +91,9 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
 
         /** So long without finding enough in one of these pools, or in several; the rest as in {@link Takes}. */
         record Lacks(List<String> pools, Lasting time, List<When> when, boolean best) implements Want { }
+
+        /** The same, and how long that takes where it is no matter of moments; the rest as in {@link Takes}. */
+        record Over(Want all, Lasting time, boolean best) implements Want { }
 
         /** The same, with what the dose of this name had before this stage counted in. */
         record Carried(Want all) implements Want { }
@@ -130,7 +138,7 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         });
         final List<Want> wants = stage.doses().stream().flatMap(d -> want(d, station, days).map(w -> carried(d, stage, all) ? new Want.Carried(w) : w).stream()).toList();
         final List<Air> airs = stage.doses().stream().flatMap(d -> d.airs().map(gas -> new Air(ResourceLocation.parse(gas), d.right().max() < d.most())).stream()).toList();
-        return new Step<>(stage.name(), wants, gives, stage.goes(), stage.measured(), airs, stage.falls());
+        return new Step<>(stage.name(), wants, gives, stage.goes(), stage.measured(), airs, stage.falls(), stage.drops(), stage.machines());
     }
 
     /** Whether a stage that turns into this one has a dose of the name, which this one goes on from. What a hand starts over begins with none. */
@@ -147,13 +155,15 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         final List<Gain> up = dose.gains().stream().filter(g -> g.add() > 0 && together(g, g, station)).toList();
         if (up.isEmpty() || !least && !most) return Optional.empty();
         final List<When> when = asked(up, station);
-        if (dose.eats().isPresent()) {
-            return Optional.of(new Want.Eats(dose.eats().get(), least ? OptionalLong.of(right.min()) : OptionalLong.empty(), most ? OptionalLong.of(right.max()) : OptionalLong.empty(), when));
-        }
         final long rate = fastest(dose.gains(), station, 0, List.of());
+        final boolean best = dose.gains().size() > 1;
+        if (dose.eats().isPresent()) {
+            final Want eats = new Want.Eats(dose.eats().get(), least ? OptionalLong.of(right.min()) : OptionalLong.empty(), most ? OptionalLong.of(right.max()) : OptionalLong.empty(), when);
+            final long ticks = !least || rate <= 0 ? 0 : Math.ceilDiv(right.min(), rate);
+            return Optional.of(ticks < MOMENTS ? eats : new Want.Over(eats, Lasting.of(days, OptionalLong.of(ticks), OptionalLong.empty()), best));
+        }
         if (rate <= 0) return Optional.empty();
         final Lasting time = Lasting.of(days, least ? OptionalLong.of((right.min() - 1) / rate + 1) : OptionalLong.empty(), most ? OptionalLong.of(right.max() / rate) : OptionalLong.empty());
-        final boolean best = dose.gains().size() > 1;
         final List<String> lacks = up.stream().flatMap(g -> g.shortOf().stream()).distinct().toList();
         return Optional.of(up.stream().allMatch(g -> g.shortOf().isPresent()) ? new Want.Lacks(lacks, time, when, best) : new Want.Takes(time, when, best));
     }

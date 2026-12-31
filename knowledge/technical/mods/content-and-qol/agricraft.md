@@ -51,6 +51,7 @@ Only `fungus`, `summon`, and `tree` read `value`:
   - `override_vanilla_farming: true` (default) converts vanilla seeds into AgriCraft seeds on planting — **open decision** whether to set `false` so plain vanilla farming stays frictionless without forcing AgriCraft mechanics on every player.
   - `load_default_plants: true` (default) enables 18 metal/gem resource crops outside Faetouched's progression — **open decision.** Suggested: `false` first, then the pack's own plants.
   - `disable_fertilizer_weeds: true`, `allow_fertilizer_mutation: true`, `create_harvester_reverts_growth: true`, `fluidloggable_fluids: []`.
+- **Grass gives AgriCraft's seeds and no wheat seeds:** its loot modifiers (`agricraft:short_grass_drops`, `tall_grass_drops`) carry `"reset": true`, which throws away what the grass gave before them (`allow_grass_drop_resets: true` in the config lets them). A drop of ours comes through because the pack's `global_loot_modifiers.json` is read after the jars' (4,000 tufts on a pack server, 2026-12-31).
 - **Integrations:** [Create](../core-and-tooling/create.md) (built-in harvester mixin + contraption pass-through; the add-on [AgriCraft Create Compat](../../../archive/mods-legacy/agcraftcompat.md) changed the harvester a second time and left the pack on 2026-12-30), [EMI](../core-and-tooling/emi.md)/JEI (mutation & growth pages), Jade plugin, Farmer's Delight & [Biomes O' Plenty](../worldgen/biomesoplenty.md) bundled crop packs.
 
 ## Test Pack

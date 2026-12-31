@@ -26,7 +26,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Almanac | `almanac` | 1.26.11.1 | modrinth |
 | Amendments | `amendments` | 1.21-2.3.7 | modrinth |
 | Amplified Nether | `amplified_nether` | 1.2.16 | modrinth |
-| [Anneal](../../suite/anneal/docs/index.md) | `anneal` | 0.2.0 | manual |
+| [Anneal](../../suite/anneal/docs/index.md) | `anneal` | 0.2.1 | manual |
 | [Apothic Attributes](../technical/mods/mobs-and-combat/apothic_attributes.md) | `apothic_attributes` | 2.11.0 | modrinth |
 | AppleSkin | `appleskin` | 3.0.9+mc1.21 | modrinth |
 | Architectury | `architectury` | 13.0.12 | modrinth |
@@ -135,7 +135,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [EntityJS](../technical/mods/core-and-tooling/entityjs.md) | `entityjs` | 1.5.5 | modrinth |
 | Explorer's Compass Enhance | `explorerscompass` | 1.21.1-neoforge-2.1.0 | curseforge |
 | Extended Wrenches | `extendedwrenches` | 2.0.2 | modrinth |
-| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.37.0 | manual |
+| [Faetouched Fixes](../../fixes/docs/index.md) | `faetouched_fixes` | 1.40.0 | manual |
 | Fairy Lights | `fairylights` | 1.2.4 | modrinth |
 | FancyMenu | `fancymenu` | 3.11.2 | modrinth |
 | Farmer's Cutting: Biomes O' Plenty | `fcbop` | 2.0.0 | modrinth |
@@ -160,8 +160,8 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Gobo](../../suite/gobo/docs/index.md) | `gobo` | 0.1.0 | manual |
 | Gravestone Curios Compatibility | `gravestonecurioscompat` | 4.2.1 | modrinth |
 | Gravestone Mod | `gravestone` | 1.21.1-1.0.40 | modrinth |
-| [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.5.2 | manual |
-| [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.8.1 | manual |
+| [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.6.0 | manual |
+| [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.9.0 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
 | [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.35.0 | manual |
@@ -269,7 +269,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Sparkweave Engine | `sparkweave` | 0.510.0 | modrinth |
 | Spice of Life Onion | `solonion` | 1.5.7 | modrinth |
 | Steppy | `steppy` | 1.21.1-1.3.1 | modrinth |
-| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.29.0 | manual |
+| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.30.0 | manual |
 | Stony Cliffs Are Cool | `stonycliffs` | 1.1.2 | modrinth |
 | [StreamsReflowing](../technical/mods/worldgen/streamsreflowing.md) | `streamsreflowing` | 3.0.0-pre218 | modrinth |
 | [Structure Generation Improver](../technical/mods/worldgen/structure_generation_improver.md) | `structure_generation_improver` | 2.1.3 | curseforge |
@@ -292,7 +292,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Wall-Jump TXF | `walljump` | 1.21.1-1.3.8-neoforge | modrinth |
 | Waystones | `waystones` | 21.1.48 | modrinth |
 | What Are They Up To (Watut) | `watut` | 1.21.0-1.2.7 | modrinth |
-| [Wicket](../../suite/wicket/docs/index.md) | `wicket` | 0.3.0 | manual |
+| [Wicket](../../suite/wicket/docs/index.md) | `wicket` | 0.3.1 | manual |
 | WITS | `wits` | 1.3.1 | modrinth |
 | World Preview NeoForged | `world_preview` | 1.3.1 | modrinth |
 | WorldWeaver | `wover` | 21.0.37 | modrinth |

@@ -859,7 +859,7 @@
       "summary": "Dual-form fluid/cloud contract, 18-gas table, density order, settling condensates, ceilings, simulation loop, drift, pressure BFS, and permeable blocks.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -964,7 +964,7 @@
       "summary": "Router for Faetouched gameplay: progression, story, materials, processing, factories, gases, textiles, professions, magic, economy, and suite roadmap.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -1024,7 +1024,7 @@
       "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "prototypes/magic/pack-slice.js"
@@ -1668,7 +1668,7 @@
       "summary": "Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1722,16 +1722,15 @@
         "suite/stint/docs/architecture.md"
       ]
     },
-    "knowledge/gameplay/textiles.md": {
-      "id": "knowledge/gameplay/textiles.md",
-      "title": "Textiles (Fibre to Magical Cloth)",
-      "summary": "Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat.",
-      "kind": "proposal",
-      "status": "draft",
-      "updated": "2026-12-30",
+    "knowledge/gameplay/textiles-built.md": {
+      "id": "knowledge/gameplay/textiles-built.md",
+      "title": "Textiles as Built (Flax, Wool, Thistledown)",
+      "summary": "Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
-        "prototypes/textiles/plan.md",
         "minecraft/kubejs/startup_scripts/faetouched_textiles.js",
         "minecraft/kubejs/server_scripts/faetouched_textiles.js",
         "minecraft/kubejs/server_scripts/faetouched_textile_machines.js",
@@ -1741,9 +1740,55 @@
         "minecraft/kubejs/data/faetouched/handandhearth/**"
       ],
       "depends_on": [
+        "knowledge/gameplay/textiles.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/textiles-moon-silk.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
+        "knowledge/gameplay/gases/reactions.md"
+      ]
+    },
+    "knowledge/gameplay/textiles-moon-silk.md": {
+      "id": "knowledge/gameplay/textiles-moon-silk.md",
+      "title": "Moon Silk (Moths, Worms, Cocoons)",
+      "summary": "Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_moon_moth.js",
+        "minecraft/kubejs/server_scripts/faetouched_moon_moth.js",
+        "minecraft/kubejs/data/faetouched/moon_moth.json",
+        "minecraft/kubejs/data/faetouched/instinct/moon_moth.tree.json",
+        "minecraft/kubejs/data/faetouched/handandhearth/process/raising_moon_silkworms.json",
+        "mbd2/machines/reeler.json"
+      ],
+      "depends_on": [
+        "knowledge/gameplay/textiles.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/textiles-built.md",
+        "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
+      ]
+    },
+    "knowledge/gameplay/textiles.md": {
+      "id": "knowledge/gameplay/textiles.md",
+      "title": "Textiles (Fibre to Magical Cloth)",
+      "summary": "Textiles: the author's design for the whole craft: principles, the six fibre chains, loom, finishing, dyes; what is built has pages of its own.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "prototypes/textiles/plan.md"
+      ],
+      "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/textiles-built.md",
+        "knowledge/gameplay/textiles-moon-silk.md",
         "knowledge/gameplay/professions/index.md",
         "knowledge/gameplay/gases/reactions.md",
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md",
@@ -2186,7 +2231,7 @@
       "summary": "Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",
@@ -2300,7 +2345,7 @@
       "summary": "A build, test server or whole turn that waits is a file, not a program (tools/line.js); how to queue one, be woken, read its result.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/line.js",
@@ -2376,7 +2421,7 @@
       "summary": "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, approval etiquette, and Claude/Antigravity harness traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -2597,7 +2642,7 @@
       "summary": "Always-loaded pack pitfalls covering modlist.csv quoting, CRLF dumps, visualizer data paths, biome tags, and EMI cache reloads.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4024,10 +4069,10 @@
     "knowledge/technical/suite-bridges/cantrip-log-to-cast.md": {
       "id": "knowledge/technical/suite-bridges/cantrip-log-to-cast.md",
       "title": "Cantrip: From a Log to a Cast (Placeholders)",
-      "summary": "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.",
+      "summary": "The pack's placeholder way from a tree to a staff that casts, in survival: what it takes, each step, what to replace, how to remove it, its tests.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_staff_making.js",
@@ -4097,7 +4142,7 @@
       "summary": "How Faetouched uses Haft and Helm (0.5.1): three test tools and two garments, their pieces, linings and dyes, the mending bench, wear, mending, and the art to come.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_haft.js",
@@ -4222,7 +4267,7 @@
     "knowledge/technical/suite-bridges/suite-trellis.md": {
       "id": "knowledge/technical/suite-bridges/suite-trellis.md",
       "title": "Trellis (Faetouched Pack Integration)",
-      "summary": "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
+      "summary": "Faetouched pack integration notes for Trellis (0.7.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-30",
@@ -4977,7 +5022,7 @@
       "summary": "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**",
@@ -5029,7 +5074,7 @@
       "summary": "Built-in -Dcantrip.test=true placeholder slice, automated RandomLoadoutTest ceilings, Stint handoffs, and segments 5-7.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/main/resources/cantrip_slice/**",
@@ -5046,7 +5091,7 @@
       "summary": "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/cantrip/src/test/java/**",
@@ -6770,7 +6815,7 @@
     "suite/trellis/docs/index.md": {
       "id": "suite/trellis/docs/index.md",
       "title": "Trellis Documentation",
-      "summary": "Canonical standalone technical documentation for Trellis (0.6.0), the Stint-based live-session gardening mod.",
+      "summary": "Canonical standalone technical documentation for Trellis (0.7.0), the Stint-based live-session gardening mod.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-24",

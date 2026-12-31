@@ -3,7 +3,7 @@ title: "Cantrip Playable Core, Workstation & Client UX"
 summary: "Staff/gem/spellbook items, casting prediction/buffering, held spells, targeting pieces, summons, LDLib2 workstation/codex, curios, and HUD."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/world/**
   - suite/cantrip/src/main/java/dev/acemagex/cantrip/client/**
@@ -102,7 +102,7 @@ The author, 2026-12-29: "Tiny spells don't work on large enemies, period." The s
 
 - **Workstation (`WorkstationBlock` on LDLib2):** Compact single-screen layout (`station-mockup.html`) with persistent inventory. Supports:
   - Attuning a staff and recharging attuned staves (alongside any `#cantrip:recharge_sites` block).
-  - Stonecutter-style **gem cutting** from raw gems into spells the player has learned (`/cantrip learn|forget` in testing; dungeon finds in survival).
+  - Stonecutter-style **gem cutting** from raw gems into spells the player has learned (`/cantrip learn|forget` in testing; in survival what the pack runs `cantrip:learn_spell` for).
   - Socketing and swapping cut gems (unreadable gems are never overwritten).
   - **Two-staff side-by-side live preview** computed server-side (`cantrip:preview` pushed on every change, excluding temporary caster statuses).
   - **Glyph compatibility list:** Shows every gem type a glyph supports, total matching cuts (`"3 of 5"`), full pair details for known cuts, and unnamed count placeholders for unlearned cuts.

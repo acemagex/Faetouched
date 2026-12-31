@@ -28,6 +28,11 @@ public final class Kinds {
             };
         }
 
+        /** So many modes on, or back below nought, round and round. */
+        public Mode turned(final int steps) {
+            return values()[Math.floorMod(ordinal() + steps, values().length)];
+        }
+
         public String key() {
             return name().toLowerCase(Locale.ROOT);
         }

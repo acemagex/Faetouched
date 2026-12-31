@@ -1,4 +1,4 @@
-// Flax and wool, up to the cloth: their things and the stations they are worked at (knowledge/gameplay/textiles.md). What happens at
+// Flax, wool and moon silk, up to the cloth: their things and the stations they are worked at (knowledge/gameplay/textiles.md). What happens at
 // each station is data/faetouched/handandhearth/, what a thing carries data/faetouched/qualia/quale/textile_*.json. All of it is a
 // placeholder: plain boxes, each in the picture of its own name (assets/faetouched/textures/{item,block}/), until the author's art.
 
@@ -6,7 +6,8 @@
 if (Platform.isLoaded('handandhearth')) {
   StartupEvents.registry('item', function (event) {
     ['retted_flax', 'rotten_stalks', 'scutched_flax', 'flax_fibre', 'flax_tow', 'linen_thread', 'linen_on_the_loom', 'linen',
-      'washed_wool', 'lanolin', 'combed_wool', 'wool_noils', 'wool_thread', 'wool_cloth_on_the_loom', 'wool_cloth'].forEach(function (name) {
+      'washed_wool', 'lanolin', 'combed_wool', 'wool_noils', 'wool_thread', 'wool_cloth_on_the_loom', 'wool_cloth',
+      'moon_moth_egg', 'moon_cocoon', 'boiled_moon_cocoon', 'moon_silk_thread', 'moon_silk_on_the_loom', 'moon_silk'].forEach(function (name) {
       event.create('faetouched:' + name)
     })
   })
@@ -54,6 +55,15 @@ if (Platform.isLoaded('handandhearth')) {
     make('wool heap', function () {
       event.create('faetouched:wool_heap', 'handandhearth:stack').heap().tool('#c:tools/shear')
         .hardness(0.5).soundType('wool')
+    })
+    // Silver birch leaves turn the one into the other (server_scripts/faetouched_moon_moth.js). Moon moths lay on the lined one.
+    make('bamboo frame', function () {
+      event.create('faetouched:bamboo_frame').box(0, 0, 0, 16, 4, 16).notSolid()
+        .hardness(1).soundType('bamboo_wood').tagBlock('minecraft:mineable/axe')
+    })
+    make('leaf-lined frame', function () {
+      event.create('faetouched:leaf_lined_frame', 'handandhearth:surface').grid(4, 4).height(0.25).margin(0.0625)
+        .hardness(1).soundType('bamboo_wood').tagBlock('minecraft:mineable/axe')
     })
     make('wool cloth laid out', function () {
       event.create('faetouched:wool_cloth_laid_out', 'handandhearth:stack').heap().tool('#c:tools/shear')

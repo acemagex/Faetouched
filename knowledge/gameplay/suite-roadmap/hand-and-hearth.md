@@ -3,7 +3,7 @@ title: Hand and Hearth (Planned Phase 3b/4 Mod)
 summary: Interactive and unloaded world-process block mod (handandhearth): ADR 0013 MBD2 boundary, core and all four kinds of block built, Tailor first client, hand stations.
 kind: proposal
 status: draft
-updated: 2026-12-30
+updated: 2026-12-31
 depends_on:
   - knowledge/decisions/0013-factories-use-mbd2.md
   - knowledge/gameplay/suite-roadmap/index.md
@@ -44,7 +44,7 @@ Blocks use non-ticking block entities settled on chunk load or player/hopper int
   2. **Slotted surface ([built](../../../suite/handandhearth/docs/surface.md)):** Multi-hitbox clickable slots with independent timers and visible props/renderers (Tailor 16-slot moon-moth bamboo frame, drying/tempering beds).
   3. **Vessel ([built](../../../suite/handandhearth/docs/vessel.md)):** Sealed or watched containers tracking heat/contents/colour stages over time (flax retting vat, cementation chest, Alchemy Great Work 4-colour vessel, Carpenter casks/vats).
   4. **Process site ([built](../../../suite/handandhearth/docs/site.md)):** Interactive stations and world-placed anchors (underwater fae clam host, hand spinning wheel, annealing bed, quench trough, grindstone, drawing circle).
-- **EntityJS site query (not built):** is to expose a *"nearest site of this kind"* query so EntityJS creatures (wild moon moths seeking leaf-lined frames, brownies seeking worn tools) can find `Hand and Hearth` blocks cleanly without hardcoding mod IDs.
+- **A station in a rule ([built](../../../suite/handandhearth/docs/surface.md)):** the Heddle condition `handandhearth:station` says whether a place holds this station, with so much in a pool or a free place. A creature's tree finds its station with it, through Instinct's `spot`: a moon moth seeks a leaf-lined frame so. A brownie that seeks a worn tool can use the same rule.
 
 ## Phased Delivery & Pack Clients
 

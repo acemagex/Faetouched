@@ -1,6 +1,6 @@
 ---
 title: "Trellis (Faetouched Pack Integration)"
-summary: "Faetouched pack integration notes for Trellis (0.6.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
+summary: "Faetouched pack integration notes for Trellis (0.7.0), the Stint-based live-session gardening mod, linking suite/trellis/docs/."
 kind: reference
 status: active
 updated: 2026-12-30
@@ -13,7 +13,7 @@ depends_on:
 
 # Trellis (Pack Integration)
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`, requiring Heddle `>= 0.18.1`, Stint `>= 0.9.0` and Helve `>= 0.6.0`) is the suite's live-session gardening mod.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.7.0`, requiring Heddle `>= 0.18.1`, Stint `>= 0.9.0` and Helve `>= 0.6.0`) is the suite's live-session gardening mod.
 
 > **Canonical standalone technical docs:** [suite/trellis/docs/index.md](../../../suite/trellis/docs/index.md) ([README](../../../suite/trellis/README.md)).
 > **Historical Phase 2b contract & build diary:** [archive/apis/suite-garden-legacy.md](../../archive/apis/suite-garden-legacy.md) and [archive/suite-v1-mods/trellis.md](../../archive/suite-v1-mods/trellis.md).
@@ -33,7 +33,7 @@ Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`, requiring H
 - **Anti-cheese & pacing rules:** Watering speeds ordinary plants (`5 s`), **never** accelerates session-bred `magical` crossbreeds, and **never** speeds pollination. Each tool charge refills independently (`15 s`); cap raises add `+1` cap only; spare charges are single-use.
 - **Edge & disturbance rules:** The outer edge cannot be tilled, planted, or trowelled, though weeds and pests on it are cleared normally. Mobs walking on a plot or gas/fire drifting through plot air stay on Stint's default zone-watch rules; block changes fail the plot with no griefing arbitration.
 - **Data boundary with Qualia:** Seed properties and pair tables are plain Trellis data; Trellis writes its own seed tooltip through a Heddle describer, and Qualia never alters garden performance.
-- **Upcoming pack work:** switching modes by sneaking and scrolling (Segment 10), what each species leaves besides seeds (`produce`, empty for all of them), the tool's recipe (with progression), and Segment 12 (4-plot author play stop).
+- **Upcoming pack work:** what each species leaves besides seeds (`produce`, empty for all of them), the tool's recipe (with progression), and Segment 12 (4-plot author play stop).
 
 ## The Pack's Garden Data
 
@@ -63,3 +63,12 @@ The visualizer's Garden tab does all of this from a form, with a plot to try a p
 ```
 
 - **Pacing:** at each tier a prompt scripted player, with the least difficult seeds that breed one of the tier's own crossbreeds, wins in 42% to 53% of the timer (tier 1 255 s of 540, tier 5 329 s of 780, tier 9 586 s of 1320, tier 10 736 s of 1380, tier 11 840 s of 1980).
+
+## A Placeholder Way In
+
+How a survival player really comes to a first garden belongs to the progression, which isn't designed. Until then `minecraft/kubejs/server_scripts/faetouched_garden_start.js` stands in for it:
+
+- **The gardening tool:** two sticks, a flint and a string, in any order. Only the game's own things, so changes to the pack's materials don't reach it.
+- **The four first seeds** (Dewcap, Glimmerbean, Hushmoss, Thimbleroot): one tuft of short grass in 20 gives one of them, never to shears. Thistle seeds (one in 40) and AgriCraft's seeds (one in 5) come from the same tufts as before.
+
+**To take it out:** delete that script, `minecraft/kubejs/server_scripts/test_world/tests/g2_garden_start.js`, `reference/dumps/extra-ids-garden-start.txt` and this section. Tools and seeds that players already hold go on working.

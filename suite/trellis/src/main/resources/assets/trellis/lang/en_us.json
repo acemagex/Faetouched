@@ -120,7 +120,7 @@
   "trellis.test": "Trellis test switch",
   "item.trellis.gardening_tool": "Gardening Tool",
   "item.trellis.gardening_tool.in": "Gardening Tool (%s)",
-  "item.trellis.gardening_tool.tip": "Sneak and use in the air to change mode. Hold on your garden to spend mana",
+  "item.trellis.gardening_tool.tip": "Sneak and scroll to change mode. Hold on your garden to spend mana",
   "item.trellis.seed": "Seed",
   "item.trellis.seed.of": "Seed of %s"
 }
