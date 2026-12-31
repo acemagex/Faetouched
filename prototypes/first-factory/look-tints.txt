@@ -1,4 +1,5 @@
-# The ghosts in several looks, each at the brightest and the dimmest of its pulse (try_looks.js). Run as look-fade.txt.
+# The ghosts in several blues, by day and by night, behind each other, and with the shader pack off (try_looks.js); then
+# Heddle's own test ring and GeckoLib prop under a tint. Run as look-fade.txt.
 flat factorytints
 waitworld
 cmd gamerule doDaylightCycle false
@@ -22,32 +23,54 @@ wait 4
 release 303
 fly on
 opt hideGui on
-cmd tp @s -5 -58 -5 -45 10
-cmd factorylook minecraft:packed_ice 0.7 0.6 0.45 brightest
-sleep 1
-shot a-brightest
-cmd factorylook minecraft:packed_ice 0.7 0.6 0.45 dimmest
-sleep 1
-shot a-dimmest
-cmd factorylook minecraft:packed_ice 0.85 0.6 0.45 brightest
-sleep 1
-shot b-brightest
-cmd factorylook minecraft:packed_ice 0.85 0.6 0.45 dimmest
-sleep 1
-shot b-dimmest
-cmd factorylook minecraft:blue_ice 0.7 0.6 0.45 brightest
-sleep 1
-shot c-brightest
-cmd factorylook minecraft:blue_ice 0.7 0.6 0.45 dimmest
-sleep 1
-shot c-dimmest
-# the strongest by night, with the upper half still to be built
+# with the upper half still to be built
 cmd fill 0 -58 0 2 -57 2 minecraft:air
 cmd tp @s -8.5 -56.5 -9.5 -42 12
-cmd factorylook minecraft:packed_ice 0.7 0.6 0.45 brightest
+cmd factorylook #8DB4FA 0.7 0.85 0.25 brightest
 sleep 1
-shot d-day
+shot pale-day
+cmd factorylook #6AA6FF 0.7 0.85 0.25 brightest
+sleep 1
+shot mid-day
+cmd factorylook #4699FF 0.7 0.85 0.25 brightest
+sleep 1
+shot deep-day
+cmd factorylook #8DB4FA 0.7 0.5 0.25 brightest
+sleep 1
+shot thin-day
 cmd time set 18000
+cmd factorylook #8DB4FA 0.7 0.85 0.25 brightest
 sleep 2
-shot d-night
+shot pale-night
+cmd factorylook #6AA6FF 0.7 0.85 0.25 brightest
+sleep 1
+shot mid-night
+cmd factorylook #4699FF 0.7 0.85 0.25 brightest
+sleep 1
+shot deep-night
+shaders off
+sleep 6
+shot deep-night-plain
+cmd time set 6000
+sleep 2
+shot deep-day-plain
+cmd factorylook #8DB4FA 0.7 0.5 0.25 brightest
+sleep 1
+shot thin-day-plain
+# Heddle's own things under a tint: items, one with a glint, a see-through one, and a GeckoLib prop
+shaders on
+sleep 8
+cmd tp @s -20.5 -60 -20.5 180 60
+sleep 2
+client heddle test draw geo tint
+sleep 2
+shot geo-tint
+cmd tp @s -20.5 -60 -20.5 180 0
+sleep 2
+client heddle test draw front tint usual
+sleep 1
+shot ring-tint
+client heddle test draw front tint
+sleep 1
+shot ring-tint-front
 quit
