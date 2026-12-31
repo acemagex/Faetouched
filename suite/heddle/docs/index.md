@@ -11,7 +11,7 @@ covers:
 
 # Heddle (`0.35.0`)
 
-Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"12"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
+Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"13"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
 ## Architecture & Core Hooks
 

@@ -11,7 +11,7 @@ covers:
 
 # Stint (`0.29.0`)
 
-Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"6"`, requires Heddle `>= 0.35.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
+Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"7"`, requires Heddle `>= 0.35.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
 
 ## Architecture & Mechanics
 
