@@ -39,7 +39,7 @@
 
 ## Faetouched Fixes Router
 
-- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.38.0): 39 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.39.0): 40 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 

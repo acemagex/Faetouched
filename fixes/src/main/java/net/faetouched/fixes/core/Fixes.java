@@ -501,6 +501,15 @@ public final class Fixes {
             List.of("effortlessbuildingexpanded.ServerBlockPlacerMixin"),
             "Effortless Building Expanded builds and takes nothing for a player of a quarter or smaller");
 
+    /** The client alone: a server that asks for a setting it hasn't loaded has a fault that must be seen. */
+    public static final Fix BUILDING_EXPANDED_UNLOADED_SETTINGS = new Fix(
+            "building_expanded_unloaded_settings",
+            Fix.Side.CLIENT,
+            Map.of("effortlessbuildingexpanded", List.of("7.1.1")),
+            List.of("effortlessbuildingexpanded.ConfigValueMixin"),
+            "Effortless Building Expanded reads its server settings in every tick; if a join failed and the server had "
+                    + "already stopped, that ended the game before the player saw the page that says so");
+
     /** The reactions and their chains are the plain game's, run through NeoForge's registry, so no mod is needed. */
     public static final Fix NEOFORGE_EDGE_REACTIONS = new Fix(
             "neoforge_edge_reactions",
@@ -521,7 +530,7 @@ public final class Fixes {
             IRIS_NEAR_DISTANCE, AMENDMENTS_SMALL_SWIMMERS, NEOFORGE_EDGE_REACTIONS,
             WALLJUMP_SMALL_PLAYERS, ICARUS_SMALL_PLAYERS, AILERON_SMALL_PLAYERS, AILERON_SMALL_SMOKE, HANGGLIDER_SMALL_PLAYERS, HANGGLIDER_SMALL_PICTURE,
             JETPACK_SMALL_PLAYERS, JETPACK_SMALL_EXHAUST, FENCE_GAPS_SMALL_PLAYERS, FLIGHT_SPEED_LIMIT,
-            EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS,
+            EFFORTLESS_BUILDING_SMALL_PLAYERS, BUILDING_EXPANDED_SMALL_PLAYERS, BUILDING_EXPANDED_UNLOADED_SETTINGS,
             IMMERSIVE_PORTALS_SODIUM, IMMERSIVE_PORTALS_NESTED, IMMERSIVE_PORTALS_FLYWHEEL,
             IMMERSIVE_PORTALS_CULLING, IMMERSIVE_PORTALS_LIGHTMAP,
             IMMERSIVE_PORTALS_FAR_LAND, IMMERSIVE_PORTALS_CROSSING_EVENTS, IMMERSIVE_PORTALS_PHOTON);
