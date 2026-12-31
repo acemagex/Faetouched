@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -36,16 +37,22 @@ final class Bare {
             ResourceLocation.fromNamespaceAndPath("helve", "words"));
 
     private final Map<ResourceLocation, LayeredDraw.Layer> layers = new LinkedHashMap<>();
+    private final Cover cover = new Cover();
 
     Bare(final IEventBus modBus, final BooleanSupplier visiting) {
         // last, so that the layers of other mods are there already
         modBus.addListener(EventPriority.LOWEST, RegisterGuiLayersEvent.class, this::find);
         // the whole drawing and not layer by layer: many mods draw before or after the layers
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderGuiEvent.Pre.class, e -> {
-            if (!visiting.getAsBoolean()) return;
+            if (!visiting.getAsBoolean()) {
+                cover.free();
+                return;
+            }
             e.setCanceled(true);
             draw(e);
+            if (Minecraft.getInstance().screen != null) cover.keep(e.getGuiGraphics());
         });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Render.Pre.class, e -> cover.lay(e.getGuiGraphics()));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ToastAddEvent.class, e -> {
             if (visiting.getAsBoolean()) e.setCanceled(true);
         });

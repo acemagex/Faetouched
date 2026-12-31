@@ -1,0 +1,235 @@
+package dev.acemagex.wicket.client.doorway;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.Wicket;
+import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.doorway.Doorway;
+import dev.acemagex.wicket.doorway.Opening;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import net.minecraft.Util;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.slf4j.Logger;
+
+/**
+ * The castle's doorway as the player sees it: dark while nothing is chosen, light that rises in it while a world is on its way,
+ * then that world itself, alive, and the step into it. What is chosen and how it comes is asked of {@link Beyond}.
+ */
+public final class Doorstep {
+
+    private static final Logger LOG = LogUtils.getLogger();
+    /** The walls of the opening, drawn a little before the stones they lie on. */
+    private static final float NEARER = -1, NEARER_STILL = -10;
+
+    private final Beyond beyond;
+    private final Gallery gallery;
+    /** Null if there can be no door in this run. */
+    private Portals portals;
+    private Sight sight;
+    private final Doorway door = Doorway.CASTLE;
+    private Opening opening = new Opening();
+    private Beyond.State state = Beyond.State.NOTHING;
+    private ShaderInstance shader;
+    /** When the last picture was drawn, 0 outside the castle. */
+    private long last;
+    /** Behind the doorway lies a picture of the world, not only mist. */
+    private boolean seen;
+    /** One step is one crossing: with a server the castle may stay for some pictures more, behind the game's own way in. */
+    private boolean stepped;
+
+    private Doorstep(final Beyond beyond) {
+        this.beyond = beyond;
+        gallery = new Gallery(beyond);
+    }
+
+    /**
+     * Once, with the castle switched on. False: something of the game or of Immersive Portals isn't as it was, and there can be
+     * no door in this run. The pictures beside it are there all the same.
+     */
+    public static boolean listen(final IEventBus modBus, final Beyond beyond) {
+        final Doorstep d = new Doorstep(beyond);
+        try {
+            final Portals p = Portals.find();
+            d.sight = new Sight(d.door, p);
+            d.portals = p;
+        } catch (final ReflectiveOperationException e) {
+            LOG.error("Wicket: no world can be seen through the doorway in this run", e);
+        }
+        modBus.addListener(RegisterShadersEvent.class, d::shaders);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> d.tick());
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> d.beforeThePicture(e.getPartialTick()));
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, d::draw);
+        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.gallery::click);
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, d.gallery::wheel);
+        return d.sight != null;
+    }
+
+    private void tick() {
+        state = beyond.inCastle() ? beyond.state() : Beyond.State.NOTHING;
+        gallery.tick(state);
+    }
+
+    private void shaders(final RegisterShadersEvent e) {
+        try {
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(Wicket.MOD_ID, "doorway"), DefaultVertexFormat.POSITION_TEX), s -> shader = s);
+        } catch (final IOException x) {
+            throw new UncheckedIOException(x);
+        }
+    }
+
+    private static Opening.Way way(final Beyond.Stage s) {
+        return switch (s) {
+            case NOTHING -> Opening.Way.SHUT;
+            case LOADING -> Opening.Way.COMING;
+            case READY -> Opening.Way.THERE;
+            case FAILED -> Opening.Way.LOST;
+        };
+    }
+
+    /** The world beyond is drawn before the castle, since each of the two needs the game's whole picture for itself. */
+    private void beforeThePicture(final DeltaTracker t) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (!beyond.inCastle() || mc.level == null || mc.player == null) {
+            if (last != 0) forget();
+            return;
+        }
+        final long now = Util.getNanos();
+        opening.step(way(state.stage()), state.choice(), state.progress(), last == 0 ? 0 : (now - last) / 1e9);
+        last = now;
+
+        final float part = t.getGameTimeDeltaPartialTick(true);
+        final Beyond.View view = sight == null ? null : beyond.view();
+        // asked anew: the world may have been lost since the last tick
+        final boolean within = door.within(mc.player.getEyePosition(part));
+        if (!within) stepped = false;
+        if (sight != null && within && !stepped && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
+            stepped = true;
+            LOG.info("Wicket: the player steps through the door{}", view == null ? ", to the game's own way in" : "");
+            beyond.cross((here, there) -> Crossing.take(door, portals, here, there));
+            if (!beyond.inCastle()) {
+                forget();
+                return;
+            }
+        }
+        if (view == null) {
+            // the last picture stays until it is covered
+            if (opening.veil() == 1) seen = false;
+            return;
+        }
+        final Entity from = mc.getCameraEntity() == null ? mc.player : mc.getCameraEntity();
+        final Camera c = mc.gameRenderer.getMainCamera();
+        c.setup(mc.level, from, !mc.options.getCameraType().isFirstPerson(), mc.options.getCameraType().isMirrored(), part);
+        // the game builds the land only while it is drawn, so until it is there nobody has to look
+        if (state.stage() != Beyond.Stage.LOADING && !inView(mc, c)) return;
+        sight.draw(beyond, new Doorway.Arrival(view.player().position(), view.player().getYRot()), t, part, c);
+        seen = true;
+    }
+
+    private boolean inView(final Minecraft mc, final Camera c) {
+        final Vec3 at = c.getPosition();
+        if (door.place(at).ahead() > door.deep()) return false;
+        final Frustum f = new Frustum(new Matrix4f().rotation(c.rotation().conjugate(new Quaternionf())), mc.gameRenderer.getProjectionMatrix(Math.max(mc.options.fov().get(), 90)));
+        f.prepare(at.x, at.y, at.z);
+        return f.isVisible(door.box());
+    }
+
+    private void forget() {
+        last = 0;
+        seen = false;
+        stepped = false;
+        state = Beyond.State.NOTHING;
+        opening = new Opening();
+        if (sight != null) sight.forget();
+        gallery.forget();
+    }
+
+    // ---------------------------------------------------------------- in the castle's picture
+
+    private void draw(final RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || last == 0 || Sight.isDrawing() || portals != null && portals.insideAPortal()) return;
+        final Vec3 at = e.getCamera().getPosition();
+        if (door.place(at).ahead() > door.deep()) return;
+        final Matrix4fStack stack = RenderSystem.getModelViewStack();
+        stack.pushMatrix();
+        stack.identity();
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(e.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+        if (shader != null) opening(e.getModelViewMatrix(), at);
+        final Ink ink = new Ink(e.getModelViewMatrix(), at);
+        gallery.draw(ink);
+        ink.dry();
+        RenderSystem.restoreProjectionMatrix();
+        stack.popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    private void opening(final Matrix4f view, final Vec3 at) {
+        final RenderTarget picture = seen ? sight.picture() : null;
+        shader.safeGetUniform("Level").set((float) opening.level());
+        shader.safeGetUniform("Glow").set((float) opening.glow());
+        shader.safeGetUniform("Veil").set((float) opening.veil());
+        shader.safeGetUniform("Seen").set(picture == null ? 0F : 1F);
+        // a float counts seconds finely for some hours only
+        shader.safeGetUniform("Seconds").set((float) (Util.getMillis() % 3_600_000 / 1000.0));
+
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableCull();
+        RenderSystem.disableBlend();
+        RenderSystem.enablePolygonOffset();
+        RenderSystem.polygonOffset(NEARER, NEARER_STILL);
+        RenderSystem.setShader(() -> shader);
+        // a texture must be there for the shader even where it isn't read
+        RenderSystem.setShaderTexture(0, picture == null ? Minecraft.getInstance().getTextureManager().getTexture(MissingTextureAtlasSprite.getLocation()).getId() : picture.getColorTextureId());
+        BufferUploader.drawWithShader(walls(view, at).buildOrThrow());
+        RenderSystem.polygonOffset(0, 0);
+        RenderSystem.disablePolygonOffset();
+        RenderSystem.enableCull();
+    }
+
+    /** The end, floor, ceiling and sides of the opening and not its plane, so that an eye right in the plane still sees it. */
+    private BufferBuilder walls(final Matrix4f view, final Vec3 at) {
+        final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        final double l = -door.wide() / 2, r = door.wide() / 2, u = door.high(), k = door.deep();
+        final double[][] corners = {
+                {l, 0, k}, {r, 0, k}, {r, u, k}, {l, u, k},
+                {l, 0, 0}, {r, 0, 0}, {r, 0, k}, {l, 0, k},
+                {l, u, 0}, {r, u, 0}, {r, u, k}, {l, u, k},
+                {l, 0, 0}, {l, 0, k}, {l, u, k}, {l, u, 0},
+                {r, 0, 0}, {r, 0, k}, {r, u, k}, {r, u, 0}};
+        for (final double[] c : corners) {
+            final Vector3f p = view.transformPosition(door.point(c[0], c[1], c[2]).subtract(at).toVector3f());
+            b.addVertex(p.x, p.y, p.z).setUv((float) (c[0] / door.wide() + 0.5), (float) (c[1] / u));
+        }
+        return b;
+    }
+}

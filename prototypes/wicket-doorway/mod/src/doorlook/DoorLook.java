@@ -1,0 +1,63 @@
+package doorlook;
+
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import dev.acemagex.wicket.doorway.Frame;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Trial of the castle's doorway: in the game it plays the scene, on the lent server it says who it is. See README.md. */
+@Mod("doorlook")
+public final class DoorLook {
+    static final Logger LOG = LoggerFactory.getLogger("DOORLOOK");
+
+    public DoorLook(IEventBus bus, Dist dist) {
+        if (System.getenv("DOORLOOK_DIR") == null) return;
+        if (dist == Dist.CLIENT) { Scene.listen(bus); return; }
+        put("pid.txt", String.valueOf(ProcessHandle.current().pid()));
+        // the test client has an offline name, and headless-test.js binds this server to 127.0.0.1
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerStartedEvent e) -> {
+            e.getServer().getPlayerList().setUsingWhiteList(false);
+            if (STAND_IN) Frame.build(e.getServer().overworld());
+        });
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("doorspot")
+                .then(number("x").then(number("z").then(number("yaw").then(number("pitch").executes(c -> {
+                    c.getSource().getPlayerOrException().teleportTo(c.getSource().getLevel(), of(c, "x"), 101, of(c, "z"), (float) of(c, "yaw"), (float) of(c, "pitch"));
+                    return 1;
+                })))))));
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> { if (e.getServer().getTickCount() % 20 == 0 && Files.exists(shared("stop.txt"))) LOG.info("CASTLE OVER"); });
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, Double> number(String name) { return Commands.argument(name, DoubleArgumentType.doubleArg()); }
+    private static double of(CommandContext<CommandSourceStack> c, String name) { return DoubleArgumentType.getDouble(c, name); }
+
+    /** Wicket itself doesn't listen for the doorway yet, so the trial does it, with a stand-in for the other half. */
+    static final boolean STAND_IN = !"no".equals(System.getenv("DOORLOOK_STAND_IN"));
+
+    static Path shared(String f) { return Path.of(System.getenv("DOORLOOK_DIR")).resolve(f); }
+
+    static void put(String f, String text) {
+        try {
+            Path part = shared(f + ".part");
+            Files.writeString(part, text);
+            Files.move(part, shared(f), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+}
