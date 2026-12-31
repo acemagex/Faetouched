@@ -79,7 +79,7 @@ final class DoorPart {
         if (Scene.ACCEPT) { s.act("to the page again", () -> s.button().onPress()); s.until("the page", 60, Scene::onTerms); s.accept(); } else s.lend();
         s.in("before the door");
         s.section++;
-        through("door", false);
+        through("door", true);
         s.section++;
         givenUp();
         s.section++;

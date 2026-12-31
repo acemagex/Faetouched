@@ -17,7 +17,7 @@ The design is on [its own page](lobby-world.md). Every trial ran with one hidden
 |---|---|---|
 | The doorway (2026-12-23) | Can a door show a live save, and can the player step through? | Yes |
 | The second join (2026-12-26) | Can one game hold a lobby and a save open at the same time without harm to the save? | Yes, once five things are kept apart |
-| The door between two living sessions (2026-12-30) | Can the lobby show the save live and hand the player over while both run? | Yes, with few mods; not yet tried in the full pack |
+| The door between two living sessions (2026-12-30) | Can the lobby show the save live and hand the player over while both run? | Yes, with few mods and in the full pack |
 
 ## The Door Between Two Living Sessions
 
@@ -42,6 +42,19 @@ The player stands in a plain stone room on a server of its own, chooses a save, 
 | The lobby lets go, unseen | 0.1 s | |
 
 Memory: 2.3 GB for the game with a heap of 3 GB, 0.7 GB for the lobby. **Times and memory are those of a game with five mods, never the pack's.** Choosing a save makes the lobby stand still twice, for 0.1 and 0.2 s; with the pack's data that grows to the 1 to 2 s below, unless it is moved off the picture's thread.
+
+**In the full pack** (2026-12-31, 05:54 UTC, heap 6 GB, a view of 16 chunks, nothing beside it) the player went through twice, once by walking. Nothing of the lobby was in the save. The run was broken off in its part with shaders, and its judge failed the river plates that Streams Reflowing writes for whatever land was looked at.
+
+| | Heap the game really needs | Game, in use | Lobby's server, in use |
+|---|---|---|---|
+| Title | 2.0 GB | 5.3 GB | 2.7 GB |
+| Lobby and save both open | 3.2 GB | 8.1 GB | 4.0 GB |
+| In the save, the lobby closed | 3.3 GB | 8.4 GB | ends in the real mod |
+| Both open, shaders on | 4.5 GB | 8.4 GB | 4.0 GB |
+
+- A save is ready 13 to 21 s after it was chosen. The lobby stands still once for 1.5 to 2.7 s while the save is read.
+- The crossing is one standing picture of 0.9 to 1.6 s: the mods' farewell and their 11,000 messages that waited.
+- **The save stood quite still until the crossing.** ModernFix (`perf.suspend_integrated_server_during_load`) stops a world of one's own until the game answers a message, and that answer waits with the others.
 
 **What the real door must do**, each found by a run that failed or by reading:
 
@@ -103,10 +116,10 @@ So the real lobby should look at the free memory before it starts its process, a
 
 ## Not Covered
 
-- The door and the crossing in the full pack: SpectreLib and the messages that mods hold back until then. Distant Horizons too, if it is switched on again.
+- Distant Horizons with the door, if it is switched on again.
 - A save lost while the player waits, and a crossing while riding.
 - The first world of a session beside the lobby, and a save with real quests, stages and trains in it.
-- Shaders, sound, a view beyond 6 chunks, a heap of 12 GB, more than a minute side by side.
+- The crossing with shaders, sound, a heap of 12 GB, more than a minute side by side.
 - A chosen world that is a multiplayer server; a crash of either side.
 
 ## The Doorway
