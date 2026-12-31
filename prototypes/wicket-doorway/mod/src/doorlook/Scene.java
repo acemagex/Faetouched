@@ -76,6 +76,8 @@ public final class Scene {
     private static final Path OUT = Path.of("doorlook");
     private static final String DOOR = "dev.acemagex.wicket.client.door.";
     private static final String[] NAMES = {"Hill of Larks", "Rain on the Moor", "The Very Long Road Down to the Lighthouse by the Sea", "Oakhollow", "Nine Wells", "Second Page", "Brambles"};
+    /** On the wheel: those, the one they are copies of, and a damaged one. */
+    private static final int WORLDS = NAMES.length + 2;
     /** Which of the two plays: the door, or what lies behind an open screen while JourneyMap is there. */
     private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART"));
     /** One picture of a film to the next, in the game's own time. */
@@ -131,6 +133,7 @@ public final class Scene {
             frames();
             through();
             ontoAPillar();
+            ontoALedge();
             toAServer();
         }
         section++;
@@ -169,6 +172,8 @@ public final class Scene {
                     try (var a = MC.getLevelSource().createAccess("w" + i)) { a.renameLevel(NAMES[i]); }
                     if (i != 3) paint(Path.of("saves/w" + i + "/icon.png"), i); else Files.deleteIfExists(Path.of("saves/w3/icon.png"));
                 }
+                Files.createDirectories(Path.of("saves/broken"));
+                Files.writeString(Path.of("saves/broken/level.dat"), "no world");
             } catch (IOException x) { throw new IllegalStateException(x); }
             ServerList l = new ServerList(MC);
             l.load();
@@ -272,7 +277,7 @@ public final class Scene {
         look("the left orb", () -> stand(worlds()).middle());
         takeTheMouse();
         film("03-opens", 36, 3, n -> { if (n == 1) press(RIGHT, true); if (n == 8) press(RIGHT, false); });
-        act("opened", () -> fact("a right click on the orb opens its wheel, with every world on it", open(worlds()) && bloom(worlds()).wheel() == 1 && wheel(worlds()).things() == NAMES.length + 1 && wheel(worlds()).settled(), orbs));
+        act("opened", () -> fact("a right click on the orb opens its wheel, with every world on it", open(worlds()) && bloom(worlds()).wheel() == 1 && wheel(worlds()).things() == WORLDS && wheel(worlds()).settled(), orbs));
         shot("03-wheel");
         spot(-1.2, 2.6, 150, 0);
         shot("03-wheel-near");
@@ -359,6 +364,9 @@ public final class Scene {
     private void clicked() {
         section++;
         double[] was = new double[1];
+        ready(this::worlds, "broken");
+        ticks(10);
+        shot("06-damaged");
         ready(this::worlds, null);
         for (int by : new int[] {1, -2}) {
             look("a world beside the centre", () -> tile(worlds(), by));
@@ -449,7 +457,7 @@ public final class Scene {
             ticks(30);
             act("answered", () -> {
                 boolean there = Files.exists(Path.of("saves/w4"));
-                fact(yes ? "with yes that world is gone and every other one is there" : "with no it stays", there != yes && wheel(worlds()).things() == NAMES.length + (yes ? 0 : 1) && Files.exists(Path.of("saves/w3/level.dat")) && Files.exists(Path.of("saves/w5/level.dat")), wheel(worlds()).things() + " on the wheel");
+                fact(yes ? "with yes that world is gone and every other one is there" : "with no it stays", there != yes && wheel(worlds()).things() == WORLDS - (yes ? 1 : 0) && Files.exists(Path.of("saves/w3/level.dat")) && Files.exists(Path.of("saves/w5/level.dat")), wheel(worlds()).things() + " on the wheel");
                 fact("the wheel is still open after that", open(worlds()), orbs);
             });
         }
@@ -631,37 +639,57 @@ public final class Scene {
     /** A world whose player was last on a pillar: the key that brought them through the door must not take them over its edge. */
     private void ontoAPillar() {
         section++;
-        again();
-        shot("17-castle-again");
-        act("choose", () -> door.choose(new Beyond.Save("w6")));
-        add("until ready", this::isReady);
-        ticks(40);
         Vec3[] was = {null};
-        act("dig", () -> {
-            was[0] = door.view().player().position();
-            IntegratedServer s = (IntegratedServer) get(of("Sessions", "back"), "server");
-            s.execute(() -> {
-                var p = s.getPlayerList().getPlayers().get(0);
-                for (String c : new String[] {"fill ~-7 ~-7 ~-7 ~7 ~-1 ~7 air", "setblock ~ ~-1 ~ gold_block"}) s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), c);
-            });
-        });
-        until("the pillar is there", 20, () -> {
-            BlockPos p = door.view().player().blockPosition().below();
-            return door.view().level().getBlockState(p).is(Blocks.GOLD_BLOCK) && door.view().level().getBlockState(p.west()).isAir();
-        });
-        ticks(20);
-        shot("17-pillar");
-        takeTheMouse();
-        act("walk", () -> MC.options.keyUp.setDown(true));
-        until("through the door", 20, () -> !door.inCastle());
-        shot("17-on-it");
-        ticks(60);
+        ontoGold("w6", "setblock ~ ~-1 ~ gold_block", 180, "17-pillar", was);
         act("still on it", () -> fact("on a pillar one stands exactly where one was, though the key is still held", MC.player.position().distanceTo(was[0]) < 0.01, was[0] + " and " + MC.player.position()));
         act("let go", () -> MC.options.keyUp.setDown(false));
         ticks(3);
         act("press it again", () -> MC.options.keyUp.setDown(true));
         ticks(12);
         act("moved", () -> { MC.options.keyUp.setDown(false); fact("control: let go and pressed again, the key counts", MC.player.position().distanceTo(was[0]) > 0.3, MC.player.position()); });
+    }
+
+    /** Room for a step, and an edge soon after it. Slantwise through the door, where its back wall turns the last push aside. */
+    private void ontoALedge() {
+        section++;
+        Vec3[] was = {null};
+        ontoGold("w2", "fill ~-2 ~-1 ~-2 ~2 ~-1 ~2 gold_block", 160, "17-ledge", was);
+        act("still on it", () -> {
+            MC.options.keyUp.setDown(false);
+            Vec3 at = MC.player.position();
+            fact("with an edge two blocks ahead one stands still too, however one came through the door", at.distanceTo(was[0]) < 1.3 && Math.abs(at.y - was[0].y) < 0.01, was[0] + " and " + at);
+        });
+    }
+
+    /** Into a save whose ground was dug away but for some gold, with the key for walking and the left button held all the time. */
+    private void ontoGold(String save, String gold, float yaw, String name, Vec3[] was) {
+        again();
+        act("choose", () -> door.choose(new Beyond.Save(save)));
+        add("until ready", this::isReady);
+        ticks(40);
+        act("dig", () -> {
+            was[0] = door.view().player().position();
+            IntegratedServer s = (IntegratedServer) get(of("Sessions", "back"), "server");
+            s.execute(() -> {
+                var p = s.getPlayerList().getPlayers().get(0);
+                for (String c : new String[] {"fill ~-7 ~-7 ~-7 ~7 ~-1 ~7 air", gold}) s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), c);
+            });
+        });
+        until("the gold is there", 20, () -> {
+            BlockPos p = door.view().player().blockPosition().below();
+            return door.view().level().getBlockState(p).is(Blocks.GOLD_BLOCK) && door.view().level().getBlockState(p.west(5)).isAir();
+        });
+        ticks(20);
+        shot(name);
+        spot(0.5, 2.5, yaw, 0);
+        takeTheMouse();
+        act("walk", () -> { press(LEFT, true); MC.options.keyUp.setDown(true); });
+        act("held", () -> fact("control: the left button is held in the castle", MC.options.keyAttack.isDown(), ""));
+        until("through the door", 20, () -> !door.inCastle());
+        act("let go for them", () -> fact("a mouse button that was held in the castle does nothing over there", !MC.options.keyAttack.isDown(), ""));
+        shot(name + "-on-it");
+        ticks(60);
+        act("the button too", () -> press(LEFT, false));
     }
 
     /** Through the door to a server: the castle's own, under its address. First with the menu open, where nobody walks. */

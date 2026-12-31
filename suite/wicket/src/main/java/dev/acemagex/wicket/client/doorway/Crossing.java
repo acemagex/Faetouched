@@ -12,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
@@ -20,15 +22,18 @@ import org.slf4j.Logger;
 /**
  * The step through the doorway. Where the land allows it, whoever waits in the world goes on where, how and as fast as the one
  * from the castle walked. Where it might harm them, they stand exactly where they were last, without a push, and a key that was
- * held on the way in moves them again only once it was let go. {@link Footing} decides.
+ * held on the way in moves them again only once it was let go. {@link Footing} decides. Nothing else that was held or clicked in
+ * the castle goes on over there: a mouse button that turned the wheel would break a block or throw what is in the hand.
  */
 public final class Crossing {
 
     private static final Logger LOG = LogUtils.getLogger();
     /** Milliseconds in which the view makes up what the player was not moved. */
     private static final double MAKES_UP = 250;
-    /** Of the body's height: a block for a player of the usual size. */
-    private static final double DROP = 0.6;
+    /** A jump's height, and what each step of the potion adds to it at the most. */
+    private static final double JUMP = 1.25, POTION = 0.75;
+    /** How much of the push goes the keys' way at the least, or it counts for nothing: beside them nobody looked. */
+    private static final double ALONG = 0.7;
 
     private static Vec3 rest = Vec3.ZERO;
     private static long since;
@@ -45,19 +50,29 @@ public final class Crossing {
         there.setYRot(door.through(here.getYRot(), to));
         there.setXRot(here.getXRot());
 
-        final Footing land = new Footing(new Ground(there.level(), there), there.getBoundingBox(), there.maxUpStep(), DROP * there.getBbHeight());
-        final boolean sits = there.isPassenger() || there.getAbilities().flying;
-        final boolean beside = !sits && land.beside(now.x - saved.x, now.z - saved.z);
+        // held back until the land has said yes, so also if anything below fails
+        final Options o = Minecraft.getInstance().options;
+        final boolean rides = there.isPassenger();
+        hold(o, rides);
+        if (rides) here.input.shiftKeyDown = false;
+
+        // whoever waits is never ticked, and it is a tick that gives them their own size
+        there.refreshDimensions();
+        final MobEffectInstance potion = there.getEffect(MobEffects.JUMP);
+        final double jump = JUMP + (potion == null ? 0 : POTION * (potion.getAmplifier() + 1));
+        final Footing land = new Footing(new Ground(there.level(), there), there.getBoundingBox(), there.maxUpStep(), Math.max(jump, there.maxUpStep()));
+        final boolean beside = !rides && !there.getAbilities().flying && land.beside(now.x - saved.x, now.z - saved.z);
         if (beside) there.move(MoverType.SELF, new Vec3(now.x - saved.x, 0, now.z - saved.z));
         final Vec3 at = there.position(), missing = now.subtract(at), last = before.subtract(missing);
-        // which way a held key would take them
-        final Vec3 way = push.horizontalDistance() > 0.01 ? push : Doorway.ahead(there.getYRot());
-        final boolean goesOn = !there.isPassenger() && (there.getAbilities().flying || land.goesOn(at.x - saved.x, at.z - saved.z, way));
+        // where the keys lead, never where the last push went: a wall in the doorway may have turned that aside
+        final Vec3 way = Footing.way(there.getYRot(), side(o.keyUp, o.keyDown), side(o.keyLeft, o.keyRight));
+        final boolean led = way.horizontalDistance() > 0.01;
+        final boolean goesOn = led && !rides && (there.getAbilities().flying && there.getAbilities().invulnerable || land.goesOn(at.x - saved.x, at.z - saved.z, way));
         final boolean walks = beside && goesOn;
-        there.setDeltaMovement(walks ? new Vec3(push.x, 0, push.z) : Vec3.ZERO);
-        WAIT.clear();
-        if (!goesOn) for (final KeyMapping k : keys()) if (k.isDown()) WAIT.add(k);
-        LOG.info("Wicket: the player comes out {} where they were last, and {}", beside ? "beside" : "exactly", walks ? "walks on" : goesOn ? "stands" : "stands, until a held key was let go");
+        // whoever jumps through the door doesn't jump on
+        if (goesOn) WAIT.retainAll(Set.of(o.keyJump));
+        there.setDeltaMovement(walks && push.x * way.x + push.z * way.z > ALONG * push.horizontalDistance() * way.horizontalDistance() ? new Vec3(push.x, 0, push.z) : Vec3.ZERO);
+        LOG.info("Wicket: the player comes out {} where they were last, and {}", beside ? "beside" : "exactly", goesOn ? "walks on" : led ? "stands until the keys were let go" : "stands");
 
         final Vec3 from = walks ? last : at;
         there.xo = there.xOld = from.x;
@@ -79,9 +94,18 @@ public final class Crossing {
         portals.forgetTheStep();
     }
 
-    private static List<KeyMapping> keys() {
-        final Options o = Minecraft.getInstance().options;
-        return List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump);
+    private static int side(final KeyMapping one, final KeyMapping other) {
+        return (one.isDown() ? 1 : 0) - (other.isDown() ? 1 : 0);
+    }
+
+    /** @param rides then the key for sneaking waits too, since it would throw them off, perhaps over lava. On foot it keeps them from an edge */
+    private static void hold(final Options o, final boolean rides) {
+        WAIT.clear();
+        for (final KeyMapping k : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift)) if (k.isDown() && (rides || k != o.keyShift)) WAIT.add(k);
+        o.keyAttack.setDown(false);
+        o.keyUse.setDown(false);
+        // clicks since the last tick
+        for (final KeyMapping k : o.keyMappings) while (k.consumeClick()) continue;
     }
 
     /** Whoever comes to a dangerous place still has the key down that brought them through the door. */
@@ -107,6 +131,7 @@ public final class Crossing {
             i.leftImpulse = Math.max(i.leftImpulse, 0);
         }
         if (WAIT.contains(o.keyJump)) i.jumping = false;
+        if (WAIT.contains(o.keyShift)) i.shiftKeyDown = false;
     }
 
     /** The view sways with the steps of the one who walks, on both sides of the door alike. */

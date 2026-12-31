@@ -30,7 +30,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 | Left click the world in the centre | It is chosen, and the light in the door begins to rise. The wheel stays. Another one that is chosen takes its place |
 | Click plus | The game's own screen for a new world or a new server |
 | Click minus | The game's own question about deleting the one in the centre. The world that is open behind the door says no |
-| Punch beside the menu | All of it shrinks into its middle, and the orb is back |
+| Punch beside the menu, the other orb included | All of it shrinks into its middle, and the orb is back |
 | Walk into the open door | They step through |
 | Walk into the closed door | Nothing: a shallow, dark niche |
 
@@ -86,16 +86,19 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 
 ## The Step
 
-`Crossing` counts when the eye is in the niche and none of the game's screens is open. Where somebody was last may be the top of a pillar or a bridge over lava, so **the land decides how they arrive**. `Footing` walks the way in thought first, and whatever is in doubt counts as harm.
+`Crossing` counts when the eye is in the niche and none of the game's screens is open. Where somebody was last may be the top of a pillar or a bridge over lava, so **the land decides how they arrive**. `Footing` goes in thought to every place that they could come to at first, along walls and over whatever they can jump over, and what is in doubt counts as harm: an edge, a fluid, fire, a ladder, a block it doesn't know.
 
 | The land over there | How they arrive |
 |---|---|
-| Level and free from the last place to where they walk, and no edge, fluid, fire or unknown thing within a block of it | Beside their last place, as far as they walked beside the middle of the door |
+| Level and free from the last place to where they walk, and no harm within a block of it | Beside their last place, as far as they walked beside the middle of the door |
 | Anything else, or they sat, flew or swam there | Exactly at their last place, without a push |
-| No edge or harm for three blocks ahead | A held key walks them on |
-| An edge or harm there | They stand. A key that was held on the way in counts again once it was let go |
+| No harm within three blocks where the held keys lead, nor aside of that | They walk on |
+| Any there | They stand. A key that was held on the way in counts again once it was let go |
 
-The view makes up what the player was not moved within a quarter of a second. An edge is a fall of more than a block, or as much less as the player is smaller.
+- **The keys tell the way,** not the last push: the niche's wall may have turned that aside.
+- **An edge** is a fall of more than a block, or as much less as the player is smaller.
+- **The view** makes up what the player was not moved within a quarter of a second.
+- **Nothing else goes on over there:** a held jump, the buttons of the mouse, and clicks since the last tick. Who rides keeps their seat until the key for sneaking was let go.
 
 ## Reading the Lists
 

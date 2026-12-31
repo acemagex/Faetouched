@@ -95,6 +95,11 @@ final class Menu {
         bloom.open(false);
     }
 
+    /** One that only just grows stays: where it will be, nobody can see yet. */
+    void punchedBeside() {
+        if (bloom.wheel() > 0.5) close();
+    }
+
     /** How many things came into the centre. */
     int step(final Stand.Kind looked, final double seconds) {
         bloom.step(seconds);

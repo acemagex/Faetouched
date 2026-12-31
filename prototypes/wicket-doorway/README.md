@@ -33,6 +33,6 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 - **Servers:** one that answers (the castle itself), one that doesn't, and how few of them look on the wheel.
 - **Words:** a world that was lost, and no way at all. Both are put there by hand.
 - **Times:** from one picture to the next with a wheel open, with nothing, with a world in view and with one behind the back.
-- **Through:** on foot into the world that was seen (a film), then the castle again, and on foot to a server.
+- **Through:** on foot into the world that was seen (a film), then onto a pillar and onto a ledge with the keys held all the way, and on foot to a server, first with a menu open.
 
 The second part looks at what lies behind an open screen: the castle's menu and the settings of three mods, each with Wicket's cover (`client.Cover`) and without it. **JourneyMap's round map must show in the pictures without it, and in none with it.** It gets the player's settings of the map, but asks nobody on the internet.

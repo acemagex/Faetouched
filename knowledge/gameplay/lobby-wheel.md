@@ -54,7 +54,7 @@ These follow from the design without being said in it. The author can overrule e
 - The Singleplayer orb floats to the left of the door, the Multiplayer orb to the right. Plus and minus stand on the side of the wheel away from the door.
 - Orbs, arrows, plus and minus all turn green and grow a little under the crosshair, and each word moves, grows and fades with its own part.
 - The words of the world in the centre stand over the upper arrow.
-- A left click on an orb does nothing. Plus and minus take either button.
+- A left click on an orb doesn't open it. With the other wheel open it is a punch outside, which closes that one. Plus and minus take either button.
 - A left click on a world that is still passing through the centre brings it to rest there, and only the next click loads it.
 - A click on the world that is loading already does nothing, so a double click can't undo it.
 - A click among the words or between the parts of the menu does nothing either; only one beside all of it closes it.

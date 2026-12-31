@@ -63,6 +63,8 @@ abstract sealed class Hung {
         @Override
         Component barred() {
             if (of instanceof LevelSummary.SymlinkLevelSummary) return of.getInfo();
+            // a damaged save has no version that one could ask for; opening it leads to the game's own page for mending it
+            if (of instanceof LevelSummary.CorruptedLevelSummary) return null;
             if (of.requiresManualConversion()) return Component.translatable("selectWorld.conversion.tooltip");
             return of.isCompatible() ? null : Component.translatable("selectWorld.incompatible.tooltip");
         }

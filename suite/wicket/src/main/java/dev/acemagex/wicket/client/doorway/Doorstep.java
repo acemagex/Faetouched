@@ -66,6 +66,8 @@ public final class Doorstep {
     private boolean seen;
     /** One step is one crossing: with a server the castle may stay for some pictures more, behind the game's own way in. */
     private boolean stepped;
+    /** The player has gone out of the castle, and the game's own drawer has not been set right since. */
+    private boolean left;
 
     private Doorstep(final Beyond beyond) {
         this.beyond = beyond;
@@ -122,6 +124,7 @@ public final class Doorstep {
         final Minecraft mc = Minecraft.getInstance();
         if (!beyond.inCastle() || mc.level == null || mc.player == null) {
             if (last != 0) forget();
+            if (left && !beyond.inCastle() && mc.level != null) settle(mc);
             return;
         }
         final long now = Util.getNanos();
@@ -136,12 +139,15 @@ public final class Doorstep {
         final boolean within = door.within(mc.player.getEyePosition(part));
         if (!within) stepped = false;
         // with one of the game's screens open nobody walks: the step waits until it is closed
-        if (sight != null && within && !stepped && mc.screen == null && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
+        // a server needs no view through the door, so it is joined without one too
+        final boolean way = sight != null || state.choice() instanceof Beyond.Server;
+        if (way && within && !stepped && mc.screen == null && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
             stepped = true;
             LOG.info("Wicket: the player steps through the door{}", view == null ? ", to the game's own way in" : "");
             beyond.cross((here, there) -> Crossing.take(door, portals, here, there));
             if (!beyond.inCastle()) {
                 forget();
+                if (mc.level != null) settle(mc);
                 return;
             }
         }
@@ -167,8 +173,15 @@ public final class Doorstep {
         return f.isVisible(door.box());
     }
 
+    /** The game's own drawer of worlds may have been given the size of the door's picture, or missed a change of the window's while the castle had its own. */
+    private void settle(final Minecraft mc) {
+        left = false;
+        mc.levelRenderer.resize(mc.getMainRenderTarget().width, mc.getMainRenderTarget().height);
+    }
+
     private void forget() {
         last = 0;
+        left = true;
         seen = false;
         stepped = false;
         state = Beyond.State.NOTHING;

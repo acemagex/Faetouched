@@ -39,7 +39,8 @@ import org.slf4j.Logger;
 final class Orbs implements Menu.Say {
 
     private static final Logger LOG = LogUtils.getLogger();
-    private static final double REACH = 9;
+    /** Farther than anybody can stand from it in the room. */
+    private static final double REACH = 16;
     /** So many milliseconds minus says why it did nothing. */
     private static final long WHY = 3000;
     private static final int WHITE = 0xFFFFFFFF, PALE = 0xFFB8BCC8;
@@ -130,7 +131,11 @@ final class Orbs implements Menu.Say {
             }
         }
         int came = 0;
-        for (final Menu m : both) came += m.step(target != null && target.menu() == m ? target.spot().kind() : null, seconds);
+        for (final Menu m : both) {
+            final int n = m.step(target != null && target.menu() == m ? target.spot().kind() : null, seconds);
+            // one that was flicked and closed turns on unseen, and nobody shall hear it
+            if (m.bloom.isOpen()) came += n;
+        }
         if (came > 0) click();
     }
 
@@ -198,7 +203,7 @@ final class Orbs implements Menu.Say {
         final Target t = target;
         if (t == null || t.spot().kind() == Stand.Kind.ORB && e.isAttack()) {
             // a punch beside the menu, and the game goes on with it as with any other
-            if (e.isAttack() && !held) both.forEach(Menu::close);
+            if (e.isAttack() && !held) both.forEach(Menu::punchedBeside);
             return;
         }
         e.setCanceled(true);

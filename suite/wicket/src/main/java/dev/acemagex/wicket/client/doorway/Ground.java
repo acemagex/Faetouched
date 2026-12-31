@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.BaseRailBlock;
@@ -16,7 +17,6 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DeadBushBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBlock;
-import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.RedStoneWireBlock;
@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.TallGrassBlock;
-import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.WitherRoseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
@@ -38,7 +37,7 @@ record Ground(Level level, LocalPlayer player) implements Footing.Land {
     /** One walks through these unharmed. Whatever else is no obstacle may burn, hold, teleport or worse, so it counts as harm. */
     private static final List<Class<? extends Block>> HARMLESS = List.of(TallGrassBlock.class, DoublePlantBlock.class, FlowerBlock.class, MushroomBlock.class, SaplingBlock.class,
             CropBlock.class, DeadBushBlock.class, SnowLayerBlock.class, BaseTorchBlock.class, BaseRailBlock.class, RedStoneWireBlock.class, ButtonBlock.class, SignBlock.class,
-            AbstractBannerBlock.class, LadderBlock.class, VineBlock.class);
+            AbstractBannerBlock.class);
 
     @Override
     public boolean free(final AABB body) {
@@ -60,6 +59,8 @@ record Ground(Level level, LocalPlayer player) implements Footing.Land {
     private boolean harms(final BlockPos p, final BlockState s) {
         if (s.isAir()) return false;
         if (!s.getFluidState().isEmpty() || WalkNodeEvaluator.isBurningBlock(s)) return true;
+        // a held key leads up it, and over whatever lies on top
+        if (s.is(BlockTags.CLIMBABLE)) return true;
         final Block b = s.getBlock();
         if (!s.getCollisionShape(level, p).isEmpty()) return b instanceof CactusBlock || b instanceof PointedDripstoneBlock;
         return b instanceof WitherRoseBlock || HARMLESS.stream().noneMatch(c -> c.isInstance(b));
