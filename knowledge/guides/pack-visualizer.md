@@ -3,7 +3,7 @@ title: Pack Visualizer Guide
 summary: Building normalized pack data, running the local React/Vite visualizer on port 5178, tab routes and data sources, and maintenance rules.
 kind: guide
 status: active
-updated: 2026-12-24
+updated: 2026-12-31
 covers:
   - visualizer/README.md
   - visualizer/package.json
@@ -49,6 +49,7 @@ In dev mode, the header's data-age indicator turns brass whenever the game has e
 | Cast & Places | `/cast` | `visualizer/cast-and-places.json` (open-book worldbuilding/NPC sheets; saved atomically via `/__cast/mutate`) |
 | Magic | `/magic` | `visualizer/magic-system.json`, the author's form for the parts of Cantrip, saved through the dev server (`src/tabs/magic.tsx`) |
 | Magic editor | `/magic-editor` | `src/magic-editor/` ([README](../../visualizer/src/magic-editor/README.md)): edits Cantrip's data in `minecraft/kubejs/data/*/cantrip/` and the names in the pack's `en_us.json`, by Cantrip's own schemas |
+| Effect editor | `/effect-editor` | `src/effect-editor/` ([README](../../visualizer/src/effect-editor/README.md)): Heddle's layered effects and shared layers as forms |
 | Garden | `/garden` | `minecraft/kubejs/data/faetouched/trellis/` (Trellis's plants: a form, a plot preview by the mod's own rules, saves after a comparison through `/__garden/save`; see [Garden Plant Editor](garden-editor.md)) |
 | Commands | `/commands` | `visualizer/commands.json` (single source shared with root `COMMANDS.md`) |
 | Board | `/board` | Maintainer-only local `.board/` viewer (`tools/board-page.js` at `/__board`; see [Job Board](../maintainer/job-board.md)) |
@@ -60,6 +61,16 @@ In dev mode, the header's data-age indicator turns brass whenever the game has e
 - **Before a save** it checks Cantrip's schemas and loader rules and shows every line that changes. A save writes all its files or none.
 - **Last saves** takes a whole save back, as long as nothing has changed those files since ([how](../../visualizer/src/components/editor/README.md#saving)).
 - **In a running game** `/reload` reads the data again. Names need a restart: F3+T hangs this pack with a world open ([Dev Loop](testing/dev-loop-and-author-checks.md)).
+
+## Adding a Tab
+
+1. **The page:** a component in `visualizer/src/tabs/<name>.tsx`. It reads the built data with `usePack()` of `src/lib/data.ts`. An editor of a suite mod's files gets a folder of its own instead ([shared pieces](../../visualizer/src/components/editor/README.md)).
+2. **The route,** all in `visualizer/src/router.tsx`: import the component, add a `createRoute` with its `path`, and put that route into `routeTree`.
+3. **The header:** a line in `TABS` of the same file. The order there is the order in the header, and the first nine get the keys `1` to `9`. A page without that line opens by its URL alone, as `/biome-shots` does.
+4. **New data,** if it needs any: write it in `scripts/build-data.ts`, with its Zod schema in `src/shared/data.ts`.
+5. **Links from other tabs:** `LINKS` in `src/lib/links.ts`, and the counts in `scripts/lib/links.ts`.
+6. **Check** with `typecheck` and `build`, then look at it in a fresh browser tab. A worktree has no `node_modules` ([lessons](../lessons/visualizer.md)).
+7. **Name it** in the table above.
 
 ## Maintenance Rules
 

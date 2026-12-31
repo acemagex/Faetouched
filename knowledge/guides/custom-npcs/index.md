@@ -3,12 +3,12 @@ title: Custom NPCs (Easy NPC & EME)
 summary: Choosing NPC bodies, authoring Easy Model Entities Blockbench models, writing SNBT presets in KubeJS data, and wiring dialogs, trades, and actions.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 ---
 
 # Custom NPCs (Easy NPC & EME)
 
-Faetouched builds story and town NPCs on [Easy NPC: Core](../../technical/mods/core-and-tooling/easy_npc.md) (`7.22.2`), Config UI (`7.22.2`), FTB Quests Compat (`1.0.2`), and Easy Model Entities (`2.7.0`, listed in [Mod Catalog](../../generated/mod-catalog.md)).
+Faetouched builds story and town NPCs on [Easy NPC: Core](../../technical/mods/core-and-tooling/easy_npc.md), its Config UI, FTB Quests Compat and Easy Model Entities (installed versions: [Mod Catalog](../../generated/mod-catalog.md)).
 
 | Guide | Scope |
 |---|---|

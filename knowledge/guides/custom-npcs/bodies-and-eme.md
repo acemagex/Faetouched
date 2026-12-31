@@ -3,7 +3,7 @@ title: NPC Bodies, Skins & Easy Model Entities
 summary: Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - art/blockbench/npcs/README.md
   - minecraft/config/easy_npc/**
@@ -21,7 +21,7 @@ Every Easy NPC supports identical dialogs, trading, actions, equipment, and attr
 |---|---|---|---|
 | Human, orc, villager, fairy | Built-in type + **custom skin** | None | One skin PNG per NPC |
 | Existing Minecraft or mod mob | **Doppler** (borrows another entity's model) | None | None |
-| Custom silhouette (winged noble, unusual fae, custom Merchant) | **Easy Model NPC** (`easy_npc:easy_model_entities_npc`) | Easy Model Entities (`2.7.0`, installed) | Model texture PNG |
+| Custom silhouette (winged noble, unusual fae, custom Merchant) | **Easy Model NPC** (`easy_npc:easy_model_entities_npc`) | Easy Model Entities (installed) | Model texture PNG |
 
 Built-in types include `easy_npc:fairy`, `humanoid`, `humanoid_slim`, `villager`, `wandering_trader`, `orc`, and `orc_warrior`. Reach for a full Blockbench model only when a skin cannot carry the character.
 

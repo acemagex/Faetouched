@@ -3,7 +3,7 @@ title: Story & Cast
 summary: The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 ---
 
 # Story & Cast
@@ -21,4 +21,4 @@ Draft narrative design, character cast, NPC/contract delivery options, and exclu
 - [Faetouched Vision](../../vision/pack-vision.md) — Core premise and Stages 1–4 overview.
 - [Progression & Contracts](../progression/index.md) — `M1–M7` exclusive choice wiring and stage mechanics.
 - [Folklore Cast Candidates](../../world/creatures/candidates.md) — Folklore creature models mapped to the 7 fae nobles/rulers and Merchant.
-- [Custom NPCs Playbook](../../guides/custom-npcs/index.md) — Text-preset workflow for Easy NPC (`7.22.2`) and Easy Model Entities (`2.7.0`).
+- [Custom NPCs Playbook](../../guides/custom-npcs/index.md) — Text-preset workflow for Easy NPC and Easy Model Entities.
