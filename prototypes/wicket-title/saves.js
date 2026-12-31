@@ -112,6 +112,9 @@ const PLANTED = /Wicket: something in the castle spoke to the world beside it an
 // Copycats+ puts its 45 blocks into EMI's list whenever its settings arrive or are read, and fails while EMI holds the list closed. In ordinary openings too, by chance: FATAL is that same failure in a task of the game's.
 const KNOWN = /UnsupportedOperationException[\s\S]*CopycatsEMI\.refreshItemList/;
 
+// AStages' one stopwatch, left running by an error: from then on nobody gets into a world. The trial leaves it so on purpose, and Faetouched Fixes 1.38.0 makes it harmless.
+const STOPWATCH = /This stopwatch is already running/;
+
 /** What the log says against the two worlds. And EMI must hold as much after a crossing as it does after some ordinary opening. */
 function judgeLog(text) {
   const entries = text.split(/\r?\n(?=\[\d\d\w{3}\d{4} )/), said = [];
@@ -119,7 +122,7 @@ function judgeLog(text) {
   let kind = '', recipes = '', items = '';
   for (const e of entries) {
     const head = e.split(/\r?\n/)[0], step = /STEP \d+ (.*)$/.exec(head);
-    if (COMPLAINT.test(head) && !PLANTED.test(head) && !KNOWN.test(e)) said.push(head);
+    if ((COMPLAINT.test(head) && !PLANTED.test(head) && !KNOWN.test(e)) || STOPWATCH.test(e)) said.push(head);
     if (step && /^leave /.test(step[1]) && kind) {
       const holds = recipes && items ? `${recipes} recipes and ${items} things` : '';
       if (kind === 'ordinary') { if (holds) ordinary.add(holds); } else crossed.push(holds);
@@ -213,6 +216,7 @@ function selfTest() {
   const inTheLog = {
     'another mod that failed': (l) => { l.splice(-3, 0, '[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: a mod failed on what had waited for the player', 'java.lang.UnsupportedOperationException: null', '\tat a.quest.Book.open(Book.java:1)'); },
     'the known one at another place': (l) => { l[l.findIndex((x) => x.includes('a mod failed')) + 2] = '\tat com.copycatsplus.copycats.Blocks.place(Blocks.java:4)'; },
+    'a stopwatch that still counts': (l) => { l.push('[31Dec2026 04:00:00.000] [Thread-1/ERROR] [EMI/]: Exception loading plugin provided by astages', 'java.lang.IllegalStateException: This stopwatch is already running.'); },
     'a world that was lost': (l) => { l.push('[31Dec2026 04:00:00.000] [Render thread/ERROR] [x/]: Wicket: the world beside the castle is lost: no'); },
     'things missing in EMI': (l) => { l[l.length - 2] = l[l.length - 2].replace('90 total', '88 total'); },
     'EMI never ready after the door': (l) => { l.splice(-3, 2); },

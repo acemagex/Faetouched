@@ -83,9 +83,9 @@ The ten or so places in the game are changed by mixins (`wicket.mixins.json`), a
 
 **EMI once had 224 recipes fewer** just after a crossing, of 108,973. They fit the rows "found in structures" of Just Enough Structures, which come once that mod has searched the structures; it then has EMI reload. After another crossing that was seen. Why they were late that one time is unknown, so the trial still counts it as a failure.
 
-## Known Fault: No World Opens Until a Restart
+## Without Fixes 1.38.0: No World Opens Until a Restart
 
-Seen once, in a whole-pack run on 2026-12-31. The door says "The way to this world was lost", and so does every world after it, until the game is started again. An ordinary opening fails too ("Invalid player data"), and there the game crashed.
+Faetouched Fixes mends it from `1.38.0` on ([`astages_stopwatch`](../../../fixes/docs/start-races.md)). Seen once before that, in a whole-pack run on 2026-12-31. The door says "The way to this world was lost", and so does every world after it, until the game is started again. An ordinary opening fails too ("Invalid player data"), and there the game crashed.
 
 - **Where it comes from:** AStages `2.5.3` has one stopwatch (`AStages.TIMER`) for two jobs: going through EMI's list, and greeting a player who joins a world. If the first job stops on an error, the stopwatch stays on, and from then on every greeting throws "This stopwatch is already running".
 - **Why the first job stops:** EMI's list was broken ("this.next is null"). Probably Copycats+ wrote to it from the game's main thread while EMI filled it on its own; the log doesn't name who did.

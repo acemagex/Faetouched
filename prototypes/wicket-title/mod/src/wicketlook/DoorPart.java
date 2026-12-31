@@ -47,7 +47,7 @@ final class DoorPart {
     private static final int PLAYED = 100;
     /** So long the land in the door has to be built anew, in ticks. */
     private static final int BUILT = 160;
-    private static final String IRIS = "net.irisshaders.iris.api.v0.IrisApi";
+    private static final String IRIS = "net.irisshaders.iris.api.v0.IrisApi", ASTAGES = "com.alessandro.astages.AStages";
 
     private final Scene s;
     private final boolean own;
@@ -97,12 +97,14 @@ final class DoorPart {
         s.section++;
         tooLittle();
         s.section++;
+        if (there(ASTAGES)) stopwatchLeft();
         tooLittleLater();
         s.section++;
         s.act("without the castle", () -> { Scene.config("CASTLE", false); s.castle.end(); MC.level.disconnect(); MC.disconnect(); Scene.title(); });
         s.until("the title", 60, () -> MC.level == null && Scene.is("TitleScreen"));
         s.ticks(20);
         ordinary("normal3", false);
+        if (there(ASTAGES)) s.act("look at the stopwatch", () -> Scene.fact("control: AStages' stopwatch ran all the while", stopwatch().isRunning(), stopwatch()));
     }
 
     // ---------------------------------------------------------------- the parts
@@ -304,6 +306,19 @@ final class DoorPart {
         s.act("little is free", () -> set("Choosing", "freeMb", (LongSupplier) () -> 1000));
         choose("short");
         openedAsAlways("short");
+    }
+
+    /** As an error in EMI's list leaves it. Without the fix astages_stopwatch nobody gets into a world from here on, through the door or not. */
+    private void stopwatchLeft() {
+        tried("planted: AStages' stopwatch is left running", () -> { if (!stopwatch().isRunning()) stopwatch().start(); });
+    }
+
+    private static com.google.common.base.Stopwatch stopwatch() {
+        try {
+            var f = Class.forName(ASTAGES).getDeclaredField("TIMER");
+            f.setAccessible(true);
+            return (com.google.common.base.Stopwatch) f.get(null);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     private void tooLittleLater() {
