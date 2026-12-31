@@ -64,6 +64,8 @@ final class DoorPart {
     private final Scene s;
     private final boolean own;
     private final Halves halves;
+    /** The world "door" is chosen on the wheel beside it, the others by a call. */
+    private final WheelRow wheel;
     private final Beyond door = (Beyond) field("Choosing", null, "IT");
     /** The other half stands in the room: the player can walk through. */
     private static final String HEDDLE = "dev.acemagex.heddle.client.HeddleClient";
@@ -85,6 +87,7 @@ final class DoorPart {
         this.s = s;
         this.own = own;
         halves = new Halves(s, this);
+        wheel = new WheelRow(s, this, door);
         if (!doorway) set("Beside", "open", true);
         // every picture that kept the player waiting, for run.js to lay beside the crossings
         long[] last = {0};
@@ -144,6 +147,7 @@ final class DoorPart {
         s.act("the castle may sleep", () -> Scene.keep("ALWAYS"));
         choose(save);
         ready(save);
+        if (onTheWheel(save)) wheel.ready(save);
         s.act("what was seen", () -> Scene.fact(save + ": none of the game's pages lay over the castle", !s.saw("GenericMessageScreen"), MC.screen));
         s.act("look", () -> {
             Beyond.View v = door.view();
@@ -463,14 +467,18 @@ final class DoorPart {
 
     // ---------------------------------------------------------------- steps of theirs
 
+    private static boolean onTheWheel(String save) { return save.equals("door") && WheelRow.there(); }
+
     private void choose(String save) {
+        if (onTheWheel(save)) wheel.choose(save);
         s.act("choose " + save, () -> {
             furthest = 0;
             wrong = "";
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
             Scene.line("chosen", "save", save);
-            door.choose(new Beyond.Save(save));
+            // a click on the wheel has done it already. If not, that is a failed fact of its own, and the trial goes on
+            if (door.state().stage() == Beyond.Stage.NOTHING || !onTheWheel(save)) door.choose(new Beyond.Save(save));
             Scene.fact(save + ": it answers at once", door.state().stage() == Beyond.Stage.LOADING, door.state());
         });
     }
