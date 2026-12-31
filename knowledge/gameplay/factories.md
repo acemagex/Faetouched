@@ -35,7 +35,7 @@ Settled by the author (2026-10-22 & 2026-10-23; the rules of the first slice 202
 4. **Ports & factory-only intermediates:** Real input/output ports convert inputs into a factory-only intermediate item, feed it to the core machine, collect the result, and output the product.
 5. **No bypass:** Because the intermediate item exists only inside the factory loop, factory recipes cannot be bypassed outside the structure.
 6. **Non-linear growth:** More modules, larger frames, and higher-tier fillers interleave so players make real scaling tradeoffs rather than climbing one linear upgrade tree.
-7. **Clear build previews:** a click on the controller names the first wrong place and what fits there. A sneaking click starts a building mode: every missing block is a ghost under a blue tint that gently brightens and dims, all together and in full light, each goes as it is built, and when the player leaves the area the rest fade out smoothly with a sound. Each factory also has a page in a guide book.
+7. **Clear build previews:** a click on the controller names the first wrong place and what fits there, or how the block there should be turned. A sneaking click starts a building mode: every missing block is a ghost under a blue tint that gently brightens and dims, all together and in full light, each goes as it is built, and when the player leaves the area the rest fade out smoothly with a sound. Each factory also has a page in a guide book.
 8. **Blueprint distribution:** schematics are **found, bought or earned**, not crafted. A Factorio-style blueprint library (or Patchouli index) is desirable.
 9. **Broken at work:** the batch being worked on is lost; everything else stays.
 

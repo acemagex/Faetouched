@@ -1,7 +1,7 @@
 // Factories (issue 2): how the first one, the Bone Works, works. The page: knowledge/gameplay/factories.md; the machines:
 // mbd2/machines/bone_works*.json; every number and all goods: kubejs/data/faetouched/factories.json.
 //
-//   intake --(8 raw goods -> 1 charge)--> hopper -> millstone (charge -> ground charge) -> hopper --> outlet (-> product)
+//   intake --(raw goods -> 1 charge)--> hopper -> millstone (charge -> ground charge) -> hopper --> outlet (-> product)
 //
 // The controller runs the first and the last step, and only while the factory is whole. The middle one is Create's own
 // millstone at work. A charge ground outside a factory is good for nothing but a factory's outlet, so there is no way
@@ -39,8 +39,15 @@ function factoryCount(machine) {
 }
 function factoryYield(it, tier) { return it.yield[FACTORY_FILE.fillers[tier].name] }
 
-// What keeps this factory from forming, in one line: the first wrong place, what stands there and what may. Null once it
-// has formed.
+// How a block should be turned, by one property of its state.
+var FACTORY_AXES = { x: 'west to east', y: 'up and down', z: 'north to south' }
+function factoryTurn(property, value) {
+  return property == 'facing' ? 'it should face ' + value : property == 'axis' ? 'its axis should run ' + FACTORY_AXES[value]
+    : 'its ' + property + ' should be ' + value
+}
+
+// What keeps this factory from forming, in one line: the first wrong place, what stands there and what may, or how to turn
+// it. Null once it has formed.
 function factoryMissing(machine) {
   if (machine.isFormed()) return null
   var lock = machine.getPatternLock() // the same check runs by itself once a second, in another thread
@@ -49,15 +56,22 @@ function factoryMissing(machine) {
     if (machine.checkPattern()) return 'Everything is in place.'
     var error = machine.getMultiblockState().error, pos = error == null ? null : error.getPos()
     if (pos == null) return 'Not checked yet.'
-    var level = machine.getLevel(), fits = []
+    var level = machine.getLevel(), fits = [], at = 'At ' + pos.getX() + ' ' + pos.getY() + ' ' + pos.getZ()
+    var stands = String(level.getBlockState(pos).getBlock().getName().getString())
+    var turned = factoryGaps(machine, String(level.getBlock(machine.getPos()).id).split(':')[1]).filter(function (gap) {
+      return gap.turned.length > 0 && gap.x == pos.getX() && gap.y == pos.getY() && gap.z == pos.getZ()
+    })[0]
+    if (turned) {
+      return at + ' the ' + stands + ' is turned the wrong way: '
+        + turned.turned.map(function (property) { return factoryTurn(property, factoryProperty(turned.state, property)) }).join(', ') + '.'
+    }
     error.getCandidates().forEach(function (stacks) {
       stacks.forEach(function (stack) {
         var name = String(stack.getHoverName().getString())
         if (fits.indexOf(name) < 0) fits.push(name)
       })
     })
-    return 'At ' + pos.getX() + ' ' + pos.getY() + ' ' + pos.getZ() + ' stands ' + level.getBlockState(pos).getBlock().getName().getString()
-      + '. Needed: ' + fits.join(' or ') + '.'
+    return at + ' stands ' + stands + '. Needed: ' + fits.join(' or ') + '.'
   } finally { lock.unlock() }
 }
 

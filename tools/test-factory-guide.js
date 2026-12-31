@@ -59,6 +59,7 @@ test('every factory of the data file has three pages on its controller and ports
   for (const name of factories) {
     const own = all.filter((p) => p.blocks[0] === 'faetouched:' + name);
     assert.strictEqual(own.length, 3, name);
+    assert.ok(words[`recipe_type.faetouched.${name}_run`], `the recipe page of ${name} has no title`);
     for (const p of own) assert.deepStrictEqual(p.blocks, ['', '_intake', '_outlet'].map((s) => `faetouched:${name}${s}`));
   }
 });
