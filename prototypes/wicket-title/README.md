@@ -57,6 +57,8 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 
 **The chat's commands** are asked for in every world, after its door or an ordinary opening: the world's `gamemode` and a command of the game's own must be known, all names must be those of the first ordinary opening, `/me` must count as one that is signed, and `/gamemode` must change the mode and change it back. In "door" the list is once taken away as NeoForge does at a login, and the question must notice.
 
+**A new world's preview** (World Preview, in the small client too): with a world waiting in the door, the page to make a new one is opened and its preview drawn. The waiting world must be closed and saved before the page is there, the castle must stay, and its server's settings must still be there once the preview has ended.
+
 The doorway's picture must be at least a third as bright as the world is after the step. In the opening `again` two more things are looked at (`Pictures`):
 
 - **A creature behind the door is seen in it.** Mods that leave out what the eye can't see ask from the castle. The creature is the client's alone, so no save hears of it.

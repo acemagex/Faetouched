@@ -304,6 +304,11 @@ public final class Sessions {
         return b != null && b.server == s;
     }
 
+    /** While the player is in the castle: a server that is no world of theirs. A mod made it to draw a world before it exists. */
+    public static boolean standsIn(final MinecraftServer s) {
+        return front != null && !(s instanceof IntegratedServer);
+    }
+
     // ---------------------------------------------------------------- for threads that aren't the game's own
 
     private static Object seen(final int slot) {

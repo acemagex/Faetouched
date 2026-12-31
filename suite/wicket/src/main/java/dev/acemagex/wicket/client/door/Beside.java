@@ -413,6 +413,16 @@ public final class Beside {
         closed(s);
     }
 
+    /**
+     * The player is about to make a new world. Whatever was chosen is given up, and closed before this returns: the game reads all its
+     * data anew for that, and a mod that draws the new world beforehand says that a server starts and ends. Mods would take that for
+     * the world that waits here, and forget it.
+     */
+    public static void giveUpNow() {
+        Choosing.IT.cancel();
+        closeNow();
+    }
+
     private static void closed(final Session s) {
         tidy(s, () -> {
             final Minecraft mc = Minecraft.getInstance();
