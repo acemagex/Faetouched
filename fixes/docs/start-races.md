@@ -1,12 +1,13 @@
 ---
 title: "Faetouched Fixes: Mods That Collide"
-summary: "Things that two threads use at once: renderers and packets while the game starts, and AStages' one stopwatch as a player joins a world."
+summary: "Two threads at one thing: renderers and packets at the start, AStages' one stopwatch at a join, settings gone after a failed one."
 kind: reference
 status: active
 updated: 2026-12-31
 covers:
   - fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**
   - fixes/src/main/java/net/faetouched/fixes/mixin/astages/**
+  - fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/ConfigValueMixin.java
   - fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java
   - fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java
 depends_on:
@@ -40,3 +41,13 @@ depends_on:
 - **Tests:** `node tools/fixes-server.js --only join` leaves the shared watch running on a bare server and has a player join: in with the fix, put out without it. It needs AStages' jar, so it does not run on GitHub.
 - **Not covered:** EMI's list itself. If AStages' work on it fails, items of a locked stage show in EMI until EMI next reloads, when AStages tries again. The pack locks no item with AStages.
 - **Remove when:** AStages no longer shares its stopwatch.
+
+## `building_expanded_unloaded_settings` (client)
+
+- **Target:** `effortlessbuildingexpanded 7.1.1` (string target).
+- **Problem:** after a failed join the server stops by itself and NeoForge unloads the server settings, all on the server's thread. The game ticks once more in that world before it leaves for the page that says so. If it was busy for as long as the server took to stop, that tick finds no settings. Effortless Building Expanded draws its preview at the start of every tick and asks whether a player in survival may replace blocks, NeoForge throws ("Cannot get config value before config is loaded"), and the game crashes in place of the page. An ordinary leave has no such tick.
+- **Seen** in a trial of the whole pack on 2026-12-31, after a join that AStages' stopwatch had stopped. The server had saved the world by then.
+- **Fix:** `NeoForgeConfigHelper$Value`, through which the mod reads every setting, answers with the setting's default. It does so only on the game's own thread, while it is in a world, and only if NeoForge has thrown. On the server's thread the error stays, so a real fault there is still seen.
+- **Test:** [`prototypes/failed-join`](../../prototypes/failed-join/README.md) makes that last tick wait until the server has stopped. Without the fix the game crashes there.
+- **Not covered:** what the page says. The game closes the connection right after it has sent the reason, so it may say only "Disconnected"; the reason is in the log.
+- **Remove when:** the mod no longer reads its settings without a server.
