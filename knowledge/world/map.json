@@ -5199,7 +5199,7 @@
     "suite/heddle/docs/index.md": {
       "id": "suite/heddle/docs/index.md",
       "title": "Heddle Documentation",
-      "summary": "Canonical standalone technical documentation for Heddle (0.33.0), the shared library beneath the systems suite.",
+      "summary": "Canonical standalone technical documentation for Heddle (0.35.0), the shared library beneath the systems suite.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",
@@ -5406,6 +5406,22 @@
       ],
       "depends_on": [
         "suite/heddle/docs/architecture.md"
+      ],
+      "relates_to": []
+    },
+    "suite/heddle/docs/scenes-weaves.md": {
+      "id": "suite/heddle/docs/scenes-weaves.md",
+      "title": "Heddle Scenes: Weaves",
+      "summary": "Drawing.Weave: one small model per place in rows, such as the rings of a sheet of mail, drawn as one thing and changed row by row.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/client/Weave*.java"
+      ],
+      "depends_on": [
+        "suite/heddle/docs/scenes-props-and-drawings.md"
       ],
       "relates_to": []
     },
@@ -6370,7 +6386,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.27.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.29.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",
@@ -6380,6 +6396,25 @@
         "suite/stint/src/main/java/dev/acemagex/stint/api/**"
       ],
       "depends_on": [],
+      "relates_to": []
+    },
+    "suite/stint/docs/linking.md": {
+      "id": "suite/stint/docs/linking.md",
+      "title": "Stint: Linking a Sheet",
+      "summary": "stint:link and the link board: rings linked in a set order by looking along a lit path, half-done sheets, settings and limits.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/link/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/client/LinkClient.java",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/block/LinkBoard*.java"
+      ],
+      "depends_on": [
+        "suite/stint/docs/architecture.md",
+        "suite/heddle/docs/scenes-weaves.md"
+      ],
       "relates_to": []
     },
     "suite/stint/docs/pattern-editor.md": {

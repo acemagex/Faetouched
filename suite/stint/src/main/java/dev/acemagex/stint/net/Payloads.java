@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class Payloads {
 
-    public static final String VERSION = "6";
+    public static final String VERSION = "7";
     /** A live view's bytes at most (0.9.0). */
     public static final int MAX_VIEW = 4096;
     /** At most this many summaries in one {@code stint:summary}. */
@@ -46,6 +46,18 @@ public final class Payloads {
             for (int i = 0; i < n; i++) out.add(Summary.STREAM_CODEC.decode(b));
             return new SummaryBatch(out);
         });
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** {@code stint:linked} (0.29.0): how many links the sheet on a board has now, to everybody who has its chunk. */
+    public record Linked(net.minecraft.core.BlockPos pos, int done) implements CustomPacketPayload {
+        public static final Type<Linked> TYPE = new Type<>(rl("linked"));
+        public static final StreamCodec<ByteBuf, Linked> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, Linked::pos,
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Linked::done, Linked::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

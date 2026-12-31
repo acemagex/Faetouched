@@ -26,3 +26,17 @@ stint:golem_body
 stint:golem
 stint:recorded_craft
 stint:remembered_crafts
+# Stint 0.29.0: a step and its scene, the type of a board's block entity, and the component on rings linked in part (suite/stint, link/LinkStep.java, link/LinkBoards.java)
+stint:link
+stint:link_board
+stint:links
+# Armour making's sheet of mail (slice 2; minecraft/kubejs/startup_scripts/faetouched_armour_mail.js): a board, the rings and the sheet they become
+faetouched:armour_ring_board
+faetouched:armour_loose_rings
+faetouched:armour_mail_sheet
+# and its files: the kit, Stint's target and sequence, two sounds of assets/faetouched/sounds.json; not a registry
+faetouched:armour_rings_kit
+faetouched:armour/ring_board
+faetouched:armour/ring_sheet
+faetouched:armour.ring_link
+faetouched:armour.sheet_done

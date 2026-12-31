@@ -25,6 +25,10 @@
       "required": false
     },
     {
+      "id": "faetouched:armour_ring_board",
+      "required": false
+    },
+    {
       "id": "faetouched:cantrip_tracing_table",
       "required": false
     },

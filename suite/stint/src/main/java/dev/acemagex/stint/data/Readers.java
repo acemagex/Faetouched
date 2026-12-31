@@ -358,7 +358,7 @@ public final class Readers {
     /** Stint's own steps that take the player's clicks on the target, so a trace open beside one would share them (0.16.0). */
     static final Set<ResourceLocation> CLICKED = Set.of(SET_PROPS, BEAT, RECALL, dev.acemagex.stint.step.CarveStep.ID,
             dev.acemagex.stint.step.TraceStep.ID, dev.acemagex.stint.step.ChiselStep.ID, dev.acemagex.stint.step.HammerStep.ID, dev.acemagex.stint.step.SoundStep.ID,
-            dev.acemagex.stint.step.LiveSession.ID);
+            dev.acemagex.stint.step.LiveSession.ID, dev.acemagex.stint.link.LinkStep.ID);
 
     /**
      * 0.16.0: what is wrong with an optional trace, or null. The steps between one required step and the next are open together, that
@@ -444,6 +444,8 @@ public final class Readers {
             if (d.typeId().equals(dev.acemagex.stint.step.HammerStep.ID) && d.optional()) return err(id, "step " + d.id() + ": a stint:hammer step is required, never optional");
             // 0.18.0: and a sound step, whose clicks are on the same faces
             if (d.typeId().equals(dev.acemagex.stint.step.SoundStep.ID) && d.optional()) return err(id, "step " + d.id() + ": a stint:sound step is required, never optional");
+            // 0.29.0: and a link, whose board shows one path at a time
+            if (d.typeId().equals(dev.acemagex.stint.link.LinkStep.ID) && d.optional()) return err(id, "step " + d.id() + ": a stint:link step is required, never optional");
             if (d.endedBy().isEmpty()) continue;
             int next = i + 1;
             while (next < steps.size() && steps.get(next).optional()) next++;

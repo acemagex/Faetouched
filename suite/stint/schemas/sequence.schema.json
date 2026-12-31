@@ -146,7 +146,9 @@
         { "if": { "properties": { "type": { "const": "stint:hammer" } }, "required": ["type"] },
           "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/hammer" }, "optional": { "const": false } } } },
         { "if": { "properties": { "type": { "const": "stint:sound" } }, "required": ["type"] },
-          "then": { "properties": { "settings": { "$ref": "#/$defs/sound_step" }, "optional": { "const": false } } } }
+          "then": { "properties": { "settings": { "$ref": "#/$defs/sound_step" }, "optional": { "const": false } } } },
+        { "if": { "properties": { "type": { "const": "stint:link" } }, "required": ["type"] },
+          "then": { "required": ["settings"], "properties": { "settings": { "$ref": "#/$defs/link" }, "optional": { "const": false } } } }
       ]
     },
     "input": {
@@ -184,6 +186,27 @@
         "radius": { "type": "number", "minimum": 0.05, "maximum": 8, "description": "How far from the flaw, in blocks, a blow scores 0 (default 1)." },
         "sound": { "$ref": "#/$defs/sound" },
         "sounding": { "$ref": "#/$defs/sounding" }
+      }
+    },
+    "link": {
+      "description": "stint:link (Stint 0.29.0; docs/linking.md): a sheet of rings on a board, linked in a set order by dragging along a lit path. The step is never optional.",
+      "type": "object",
+      "required": ["rings", "sheet", "open_model", "closed_model"],
+      "additionalProperties": false,
+      "properties": {
+        "rings": { "$ref": "#/$defs/id", "description": "The item laid on the board, one for a sheet; it keeps its links when lifted." },
+        "sheet": { "$ref": "#/$defs/id", "description": "What the last link makes of it: another item." },
+        "columns": { "type": "integer", "minimum": 2, "maximum": 32, "description": "Rings in a row (default 12). A drag along one gap closes 2 x columns - 1 links." },
+        "rows": { "type": "integer", "minimum": 2, "maximum": 32, "description": "Rows of rings (default 12): one drag fewer than rows links the sheet." },
+        "width": { "type": "number", "minimum": 0.1, "maximum": 1, "description": "Blocks: the sheet's longer side (default 0.8)." },
+        "band": { "type": "number", "minimum": 0.25, "maximum": 4, "description": "How broad the band is that counts as on the path, in rows of rings (default 2)." },
+        "ahead": { "type": "integer", "minimum": 1, "maximum": 32, "description": "How many links of the path are lit from the next one on (default 6)." },
+        "open_model": { "$ref": "#/$defs/id", "description": "The prop model of a ring not yet held on both sides." },
+        "closed_model": { "$ref": "#/$defs/id", "description": "The prop model of a ring that is." },
+        "path_colour": { "type": "integer", "description": "The lit path's colour as one ARGB number." },
+        "next_colour": { "type": "integer", "description": "The next link's colour as one ARGB number." },
+        "link_sound": { "$ref": "#/$defs/id", "description": "A sound event heard as links close, by whoever links alone." },
+        "done_sound": { "$ref": "#/$defs/id", "description": "A sound event heard round the board as the sheet is done." }
       }
     },
     "sounding": {

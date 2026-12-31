@@ -104,9 +104,17 @@ final class SceneService implements Scenes {
             if (failedBodies.contains(bodyKey(key, b.key()))) state.failed = true;
             s.bodies.put(b.key(), state);
         }
+        // 0.35.0: a weave keeps what is built of it, and only the rows that differ are built anew
+        if (old != null) {
+            for (final Drawing d : scene.drawings()) {
+                final WeaveState w = d instanceof Drawing.Weave ? old.weaves.remove(d.key()) : null;
+                if (w != null) s.weaves.put(d.key(), w);
+            }
+        }
         if (old != null) {
             for (final BodyState gone : old.bodies.values()) gone.close();
             old.bodies.clear();
+            old.closeWeaves();
             old.live = false;
             s.keepFailures(old);
             s.keepTexts(old);
@@ -250,6 +258,9 @@ final class SceneService implements Scenes {
                 case Drawing.Text x -> {
                     if (x.at() instanceof Anchor.ZonePoint) return true;
                 }
+                case Drawing.Weave x -> {
+                    if (x.at() instanceof Anchor.ZonePoint) return true;
+                }
             }
         }
         return false;
@@ -301,6 +312,8 @@ final class SceneService implements Scenes {
         final Map<String, Drawing> local = new LinkedHashMap<>();
         /** 0.13.0: each body's client state, by key. */
         final Map<String, BodyState> bodies = new LinkedHashMap<>();
+        /** 0.35.0: what is built of each weave, by key, from its first frame on. */
+        final Map<String, WeaveState> weaves = new HashMap<>();
         boolean live = true;
         /** Its drawing, picking or listener failed: neither drawn nor picked until it is removed. */
         boolean failed;
@@ -381,6 +394,12 @@ final class SceneService implements Scenes {
             live = false;
             for (final BodyState b : bodies.values()) b.close();
             bodies.clear();
+            closeWeaves();
+        }
+
+        private void closeWeaves() {
+            for (final WeaveState w : weaves.values()) w.close();
+            weaves.clear();
         }
 
         @Override
@@ -441,6 +460,8 @@ final class SceneService implements Scenes {
         public void removeDrawing(final String key) {
             if (!live) return;
             local.remove(key);
+            final WeaveState weave = scene.drawing(key).isEmpty() ? weaves.remove(key) : null;
+            if (weave != null) weave.close();
             texts.forget(key);
             ribbons.remove(key);
             meters.remove(key);

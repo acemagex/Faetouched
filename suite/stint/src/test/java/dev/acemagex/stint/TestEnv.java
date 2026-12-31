@@ -58,6 +58,7 @@ public final class TestEnv {
         TYPES.put(dev.acemagex.stint.step.ChiselStep.ID, new dev.acemagex.stint.step.ChiselStep(id -> id.equals(dev.acemagex.stint.step.WebSource.ID)
                 ? Optional.of(dev.acemagex.stint.step.WebSource.INSTANCE) : points(id)));
         TYPES.put(dev.acemagex.stint.step.CarveStep.ID, new dev.acemagex.stint.step.CarveStep());
+        TYPES.put(dev.acemagex.stint.link.LinkStep.ID, new dev.acemagex.stint.link.LinkStep());
     }
 
     private static Optional<dev.acemagex.stint.api.TracePathSource> points(final ResourceLocation id) {
