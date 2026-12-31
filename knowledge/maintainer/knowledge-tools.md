@@ -9,6 +9,7 @@ covers:
   - tools/stale-pages*
   - tools/check-mods.js
   - tools/id-check.js
+  - tools/server-names.js
   - tools/where-said.js
   - tools/open-items.js
   - tools/mods-guard.js
@@ -44,6 +45,8 @@ Every contributor and CI check relies on cross-platform Node verifiers ([ADR 001
   - Node/PowerShell generator scripts bypass Write/Edit hooks, so look up the IDs they will write in the dumps first; `tools/id-check.js` finds the rest afterwards.
 - **`tools/id-check.js`** (in `verify.js`, here and on GitHub) fails on every name in the strings of `minecraft/kubejs/`'s scripts and data, commands in them included, that is unknown: not in `reference/dumps/`, and defined by no file of the pack or the suite.
   - **A right name it doesn't know** goes into an `extra-ids-<mod or system>.txt`, once seen in the jar or the source, under a line that says where.
+  - **A name of ours that no registry holds** (a Stint file, a client model, a sound of `sounds.json`, a step type) needs a word on that line: `faetouched:armour.ring_link  # held by nothing: a sound of sounds.json`. The [pack server's ID check](../guides/testing/headless-server.md) reads the same line, so it is written once. Without it `id-check` fails and names the file.
+  - **It goes by what the repository shows** (`tools/server-names.js`): dumps, data files, `create(...)` and `.id(...)` in scripts, a suite mod's registers. If a registry does hold a name it asks about, write which: `# held by minecraft:sound_event`. It doesn't ask about other mods' names, nor about a thing behind a gate that has a name in the language file.
   - **What is no name of a thing** (a tag that KubeJS wants without its `#`, a name a test makes up) goes into `harmless` in `tools/id-check.json`, with its files and the reason. An entry that nothing needs any more fails.
   - **What it can't see:** that a name is of the wrong kind (a sound where an item belongs), a name put together while the script runs, and whatever stands in `config/`, `trees/` or `ldlib2/`.
 - **Command checks (`commandChecks`):** Regex guards (`block` or `warn`, optionally scoped to `Bash` or `PowerShell` with `ignoreCase`) enforcing shell/git traps mechanically.

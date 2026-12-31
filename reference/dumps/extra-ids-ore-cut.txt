@@ -3,12 +3,12 @@
 # create-1.21.1-6.0.10.jar (read 2026-12-24).
 create:crushing/raw_tin
 # The pack's own recipes, one for each cut. Rough smelting and blasting keep the names plain tin had.
-faetouched:metals/tin/tin_ingot_from_raw_smelting
+faetouched:metals/tin/tin_ingot_from_raw_smelting  # held by recipe: rid() puts the name together
 faetouched:metals/tin/tin_ingot_from_raw_fair_smelting
 faetouched:metals/tin/tin_ingot_from_raw_clean_smelting
-faetouched:metals/tin/tin_ingot_from_raw_blasting
+faetouched:metals/tin/tin_ingot_from_raw_blasting  # held by recipe: rid() puts the name together
 faetouched:metals/tin/tin_ingot_from_raw_fair_blasting
 faetouched:metals/tin/tin_ingot_from_raw_clean_blasting
-faetouched:metals/tin/crushed_raw_tin_from_raw_crushing
+faetouched:metals/tin/crushed_raw_tin_from_raw_crushing  # held by recipe: rid() puts the name together
 faetouched:metals/tin/crushed_raw_tin_from_raw_fair_crushing
 faetouched:metals/tin/crushed_raw_tin_from_raw_clean_crushing
