@@ -208,7 +208,7 @@ async function play(test) {
   const log = (n) => fs.openSync(path.join(out, n), 'w');
   const kids = [];
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
-  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc:file=gc.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no' }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
+  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no' }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
   testGame = java.pid;
   let seen = '', killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
@@ -231,6 +231,18 @@ async function play(test) {
         { stdio: ['ignore', log('memory.txt'), 'ignore'], windowsHide: true }));
     }
   }, 500);
+  // what the castle's server does while somebody is in it, should it be slow then
+  const stacks = path.join(out, 'castle-stacks.txt'), said = path.join(game, 'wicket/castle/console.txt');
+  let looks = 0;
+  const look = setInterval(() => {
+    if (!PACK || !metered || looks >= 12 || !fs.existsSync(said) || !fs.readFileSync(said, 'utf8').includes(' logged in with entity id ')) return;
+    looks++;
+    const at = new Date().toLocaleTimeString('en-GB'), pid = fs.readFileSync(path.join(shared, 'pid.txt'), 'utf8').trim();
+    const j = spawn(path.join(env.jdk, 'bin/jstack.exe'), [pid], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+    let text = '';
+    j.stdout.on('data', (d) => { text += d; });
+    j.on('close', () => fs.appendFileSync(stacks, `== ${at}\n${text.split(/\r?\n\r?\n/).filter((t) => t.startsWith('"Server thread"')).join('\n').split('\n').slice(0, 40).join('\n')}\n`));
+  }, 4000);
   const guard = setInterval(() => {
     tight = os.freemem() < 1.2 * 2 ** 30 ? tight + 1 : 0;
     if (tight >= 3) stop('memory ran short'); else if ((seen = authorPlays())) stop(`the author started the game (${seen})`);
@@ -241,7 +253,7 @@ async function play(test) {
     stop(`over ${MINUTES} minutes`);
   }, MINUTES * 60000);
   const code = await new Promise((r) => java.on('exit', r));
-  clearInterval(poll); clearInterval(guard); clearTimeout(limit);
+  clearInterval(poll); clearInterval(guard); clearInterval(look); clearTimeout(limit);
   if (killed) {
     let s = 0;
     while (alive(killed) && s < 30) { await sleep(1000); s++; }
@@ -253,7 +265,7 @@ async function play(test) {
   fs.writeFileSync(path.join(shared, 'stop.txt'), '');
   for (let i = 0; server && i < 90 && !serverEnded; i++) await sleep(1000);
   if (server && !serverEnded) console.log("THE LENT SERVER IS STILL THERE, pid file: " + path.join(shared, 'pid.txt'));
-  for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook', 'wicket/castle/console.txt', 'wicket/castle/start.args', 'wicket/castle/gc.txt', 'wicket/castle/crash-reports']) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
+  for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook', 'wicket/castle/console.txt', 'wicket/castle/start.args', 'wicket/castle/logs', 'wicket/castle/crash-reports', ...(fs.existsSync(path.join(game, 'wicket/castle')) ? fs.readdirSync(path.join(game, 'wicket/castle')) : []).filter((f) => /^gc-\d+\.txt$/.test(f)).map((f) => 'wicket/castle/' + f)]) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
   console.log(`exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}`);
   if (/author/.test(why)) process.exit(6);
   return out;

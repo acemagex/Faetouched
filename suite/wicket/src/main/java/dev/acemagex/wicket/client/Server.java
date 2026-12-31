@@ -52,6 +52,7 @@ final class Server implements Castle.Maker {
         final List<String> jars = Mods.chosen(jars(), marked(), registered, List.copyOf(WicketConfig.LEAVE_OUT.get()), List.copyOf(WicketConfig.BRING.get()));
         Folder.mods(game.resolve("mods"), castle, jars);
         Folder.copies(game, castle, List.copyOf(WicketConfig.FOLDERS.get()), List.copyOf(WicketConfig.NEVER.get()));
+        Folder.quiet(castle);
         Folder.settings(castle, freePort());
         final Path boot = castle.resolve(BOOT);
         try (InputStream in = Server.class.getResourceAsStream("/META-INF/wicket/" + BOOT)) {

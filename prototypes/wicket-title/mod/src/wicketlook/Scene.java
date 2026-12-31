@@ -272,6 +272,16 @@ final class Scene {
             if (MC.screen instanceof TitleScreen) throw new IllegalStateException("back at the title: " + castle.why());
             return inside() && MC.player.getY() > 100;
         });
+        // the player is there before the room is: how long do they see nothing but sky?
+        final long[] since = {0};
+        add("the room shows", () -> {
+            if (since[0] == 0) since[0] = System.nanoTime();
+            final long ms = (System.nanoTime() - since[0]) / 1_000_000;
+            final boolean shows = inside() && MC.level.getBlockState(MC.player.blockPosition().below()).is(Blocks.DEEPSLATE_TILES);
+            if (!shows && ms < 40_000) return false;
+            fact("in the castle: the room shows", shows, "after " + ms + " ms");
+            return true;
+        });
     }
 
     // ---------------------------------------------------------------- looking

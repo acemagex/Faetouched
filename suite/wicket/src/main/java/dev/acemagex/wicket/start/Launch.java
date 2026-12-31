@@ -54,6 +54,12 @@ public final class Launch {
         o.add("-Xmx" + heapMb + "M");
         o.add("-XX:+UseSerialGC");
         o.add("-XX:TieredStopAtLevel=1");
+        // with the quick compiler alone Java keeps 48 MB for compiled code, too little for a big pack: near that limit it stops
+        // everything to clean up, again and again. It takes only what it uses
+        o.add("-XX:ReservedCodeCacheSize=192M");
+        o.add("-XX:MetaspaceSize=256M");
+        // the rest is for what stays: a big pack's mods fill most of the heap before anybody has joined
+        o.add("-XX:MaxNewSize=" + heapMb / 4 + "M");
         if (java >= 25) o.add("-XX:+UseCompactObjectHeaders");
         o.add("-Djava.net.preferIPv6Addresses=system");
         o.add("-DignoreList=" + known(game, "ignoreList"));

@@ -158,6 +158,15 @@ public final class Folder {
         }
     }
 
+    /** Immersive Portals writes a red line into the chat for every mod it doubts, at each visit. In the castle's copy that is off. */
+    public static void quiet(final Path castle) throws IOException {
+        final Path f = castle.resolve("config/immersive_portals.json");
+        if (!Files.isRegularFile(f, LinkOption.NOFOLLOW_LINKS)) return;
+        own(castle, f);
+        final String was = Files.readString(f), now = was.replaceFirst("(\"enableWarning\"\\s*:\\s*)true", "$1false");
+        if (!now.equals(was)) Files.writeString(f, now);
+    }
+
     /** A clean castle at every start: its world is taken away, and nothing outside it, whatever links lie in there. */
     public static void clean(final Path castle) throws IOException {
         final Path world = castle.resolve("world");

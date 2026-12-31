@@ -116,6 +116,19 @@ class FolderTest {
     }
 
     @Test
+    void theCastlesPortalsWarnNobodyAndThePlayersStayAsTheyAre() throws IOException {
+        Folder.quiet(castle);
+        final String asked = "{\n  \"enableWarning\": true,\n  \"enableMirrorCreation\": true\n}";
+        put("config/immersive_portals.json", asked);
+        for (int start = 1; start <= 2; start++) {
+            copy("config");
+            Folder.quiet(castle);
+            assertEquals("{\n  \"enableWarning\": false,\n  \"enableMirrorCreation\": true\n}", text(castle.resolve("config/immersive_portals.json")));
+        }
+        assertEquals(asked, text(game.resolve("config/immersive_portals.json")));
+    }
+
+    @Test
     void theWorldGoesAndWhatALinkInItLeadsToStays() throws Exception {
         put("wicket/castle/world/region/r.0.0.mca", "castle");
         link(castle.resolve("world/link"), game.resolve("saves"));

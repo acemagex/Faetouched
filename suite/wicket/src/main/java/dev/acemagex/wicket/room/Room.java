@@ -102,6 +102,8 @@ public final class Room {
     }
 
     private static void build(final ServerLevel l) {
+        // loaded for good, so that they are there when the player comes: a pack may have no spawn chunks (Ksyxis takes them away)
+        for (int x = -2; x <= 1; x++) for (int z = -2; z <= 1; z++) l.setChunkForced(x, z, true);
         fill(l, -5, FLOOR - 1, -1, 5, FLOOR + 5, 10, Blocks.STONE_BRICKS);
         fill(l, -4, FLOOR, 0, 4, FLOOR + 4, 9, Blocks.AIR);
         fill(l, -4, FLOOR - 1, 0, 4, FLOOR - 1, 9, Blocks.DEEPSLATE_TILES);
