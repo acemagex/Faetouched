@@ -1,0 +1,19 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "At night it comes out. It notices a traveller, leads them, waits when they stand still, goes on when they come up, and shines over what it has led them to.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "treasure": "chest", "bog": "mud", "told_kind": true }, "expect": "drift", "holds": { "glow": 7 } },
+    { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+    { "at": 42, "expect": "beckon.kind", "holds": { "glow": 15 } },
+    { "at": 72, "facts": { "left_to_go": 30, "going": "under_way", "speed": 0.2, "gap": 6 }, "expect": "lead.on", "holds": { "glow": 12, "pace": "lead" } },
+    { "at": 130, "facts": { "speed": 0 }, "expect": "lead.wait.dim", "holds": { "glow": 5 } },
+    { "at": 139, "expect": "lead.wait.bright", "holds": { "glow": 12 } },
+    { "at": 150, "facts": { "gap": 5, "speed": 0.2 }, "expect": "lead.on" },
+    { "at": 170, "facts": { "gap": 13 }, "expect": "lead.wait.dim" },
+    { "at": 175, "facts": { "gap": 5 }, "expect": "lead.on" },
+    { "at": 200, "facts": { "left_to_go": 3 }, "expect": "there", "holds": { "glow": 15 } },
+    { "at": 231, "expect": "wink", "holds": { "glow": 0, "untouchable": true } },
+    { "at": 272, "expect": "gone" }
+  ],
+  "end": 400
+}

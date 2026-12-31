@@ -1,0 +1,6 @@
+{
+  "ignoreIds": {
+    "faetouched:textures/particle/sheerie_glow.png": "a client texture that startup_scripts/faetouched_sheerie.js names for its empty model; a server holds no textures (reference/dumps/extra-ids-instinct.txt names it)",
+    "faetouched:sheerie/linger": "the Sheerie's orb, an effect of Photon's in assets/faetouched/heddle_effects/sheerie.spellfx that only a client loads"
+  }
+}

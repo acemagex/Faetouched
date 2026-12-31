@@ -1,0 +1,3 @@
+[
+  { "id": "sheerie-mud", "cmd": "sheerie_mud_survey", "waitFor": "\\[mud\\] over", "failOn": "\\[mud\\] FAIL|Unknown or incomplete command", "timeoutMin": 35 }
+]

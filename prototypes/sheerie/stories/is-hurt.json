@@ -1,0 +1,15 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "Hit while it leads, it goes out and stays dark for long.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "treasure": "chest", "bog": "mud", "told_kind": true }, "expect": "drift" },
+    { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+    { "at": 42, "expect": "beckon.kind" },
+    { "at": 72, "facts": { "left_to_go": 30, "going": "under_way", "speed": 0.2, "gap": 6 }, "expect": "lead.on" },
+    { "at": 90, "facts": { "since_hurt": 0 }, "expect": "wary.out", "holds": { "glow": 0, "untouchable": true } },
+    { "at": 100, "facts": { "since_hurt": 10 } },
+    { "at": 132, "expect": "wary.gone", "holds": { "glow": 0, "untouchable": true } },
+    { "at": 1335, "expect": "drift" }
+  ],
+  "end": 1400
+}

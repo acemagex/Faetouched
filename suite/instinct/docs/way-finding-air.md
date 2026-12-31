@@ -21,7 +21,7 @@ relates_to:
 
 # Flying
 
-Since 0.33.0 a creature flies whose [body file](data-formats.md) has a `fly` in its `way`. `go_to`, `wander` and `stroll` then go through the air. It moves itself: none of the game's flying or walking navigation has a part in it. No creature of the pack uses it yet, only a test creature.
+Since 0.33.0 a creature flies whose [body file](data-formats.md) has a `fly` in its `way`. `go_to`, `wander` and `stroll` then go through the air. It moves itself: none of the game's flying or walking navigation has a part in it. In the pack the [Sheerie](../../../knowledge/world/creatures/sheerie.md) flies by it.
 
 ## What the body file says
 

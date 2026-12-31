@@ -1,0 +1,14 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "With no good end near by it leads nobody, winks out when somebody steps right up to it, and goes by day.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "bog": "mud", "told_kind": true }, "expect": "drift" },
+    { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+    { "at": 200, "expect": "drift" },
+    { "at": 201, "facts": { "gap": 2 }, "expect": "wink", "holds": { "glow": 0 } },
+    { "at": 243, "facts": { "gap": 20 }, "expect": "gone", "holds": { "glow": 0, "untouchable": true } },
+    { "at": 445, "expect": "drift" },
+    { "at": 460, "facts": { "light": 9 }, "expect": "asleep", "holds": { "glow": 0, "untouchable": true } }
+  ],
+  "end": 700
+}
