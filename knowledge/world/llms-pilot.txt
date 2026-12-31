@@ -21,7 +21,7 @@
 
 - `suite/tendon/docs/index.md` (router, 2 KB): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance. [covers: suite/tendon/src/**, suite/tendon/schemas/**]
 
-- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.25.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
+- `suite/stint/docs/index.md` (router, 3 KB): Canonical standalone technical documentation for Stint (0.26.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
 
 - `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
 
@@ -43,7 +43,7 @@
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
-- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 6 KB): Faetouched pack integration notes for Cantrip (0.25.1): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
+- `knowledge/technical/suite-bridges/suite-cantrip.md` (reference, 6 KB): Faetouched pack integration notes for Cantrip (0.26.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions. [covers: suite/cantrip/gradle.properties, minecraft/kubejs/startup_scripts/faetouched_cantrip.js, ...]
 
 - `knowledge/technical/suite-bridges/suite-dwindle.md` (reference, 3 KB): What the pack adds to Dwindle: the items refused while tiny, what a tiny player can climb, and which other mods' pushes Faetouched Fixes cuts to size. [covers: minecraft/kubejs/data/dwindle/**, minecraft/kubejs/server_scripts/faetouched_dwindle.js]
 
@@ -147,7 +147,7 @@
 
 - `knowledge/world/creatures/sheerie.md` (proposal, 11 KB): Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art.
 
-- `knowledge/world/creatures/wards.md` (spec, 7 KB): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
+- `knowledge/world/creatures/wards.md` (spec, 8 KB): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.
 
 ## World: folklore
 

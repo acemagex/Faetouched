@@ -22,6 +22,7 @@ import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.helve.api.Look;
 import dev.acemagex.helve.api.Offer;
+import dev.acemagex.helve.api.Part;
 import dev.acemagex.helve.api.Places;
 import dev.acemagex.helve.api.SurfaceHandle;
 import dev.acemagex.helve.api.SurfaceId;
@@ -153,6 +154,8 @@ public final class SurfaceRows {
             final Object when = ((TranslatableContents) raw.words().get(2).getContents()).getArgs()[1];
             s.check(when instanceof final Component c && key(c).equals("handandhearth.telling.when.seconds") && ((TranslatableContents) c.getContents()).getArgs()[0].equals(30L), "600 ticks away it says " + when);
             s.check(raw.ghost().isEmpty(), "another is shown where one lies");
+            final Part lying = here.part(2);
+            s.check(lying.pose().pivot().equals(new Vec3(0.5, 0.5, 0.5)) && lying.box().contains(lying.pose().offset()), "it is drawn beside its place: " + lying);
 
             pass(here, 601);
             s.check(key(here.parts().look(beef, "slot_2").words().getFirst()).equals("item.minecraft.cooked_beef"), "done, it is called " + here.parts().look(beef, "slot_2").words());

@@ -230,6 +230,10 @@ Stint's records and Lode's veins. The `test` branches need their test switch.
 | `/stint test row <name>` | Runs one carving or tracing test row. | test switch: stint, op 2 |
 | `/stint test carve` | Sets up the author's carving check. | test switch: stint, op 2 |
 | `/stint test pattern <id>` | A whole log two blocks tall in front of you, to carve a saved pattern out of. In survival only. | test switch: stint, op 2 |
+| `/stint golem on\|off` | Switches golems on or off in this world, and writes it into Stint's server config. | op 2 |
+| `/stint golem setup` | A place to try a golem in front of you: a fletching table, a chest with parts and a hearth, and what you need in your bag. | op 2 |
+| `/stint golem look` | What the nearest golem says, holds and has played. | op 2 |
+| `/stint golem test row <name>` | Runs one of the golems' test rows. | test switch: stint, op 2 |
 | `/lode stats` | What Lode's generator has done: chunks, veins, failed searches, timings. | op 2 |
 | `/lode rod [<file>]` | Lode's rod report for a vein file. | op 2 |
 | `/lode here` | The veins in the chunk you stand in. | op 2 |

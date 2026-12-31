@@ -480,7 +480,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-trials.md",
-      "summary": "Two throwaway trials for the lobby: a save seen through a door, and a save open beside a lobby. Both work; what the real mod must do, memory and gaps."
+      "summary": "Three trials for the lobby: a save seen through a door, a save open beside a lobby, and the door between both alive."
     },
     {
       "id": "leaning-trees-drawn",
@@ -804,7 +804,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/golems.md",
-      "summary": "Design of golems: a player's recorded stint repeated at one station; recording, luck, items, hearth, interruptions, and what is asked of the author."
+      "summary": "Design of golems: a player's recorded stint repeated at one station; what the author settled, recording, luck, items, hearth, and work done by handles."
     },
     {
       "id": "smithing-by-colour",
