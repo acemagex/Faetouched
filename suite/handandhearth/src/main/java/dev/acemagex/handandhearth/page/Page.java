@@ -91,14 +91,23 @@ public record Page<I>(ResourceLocation station, ResourceLocation process, int pa
         record Carried(Want all) implements Want { }
     }
 
-    /** Every page there is, those of one station together. */
+    /** Every page there is, those of one station together. What only lies somewhere has none: it would stand before the page of how it is made. */
     public static <I> List<Page<I>> all(final Definitions<I> files) {
         final Map<ResourceLocation, ProcessFile<I>> processes = new TreeMap<>(files.processes());
         final List<Page<I>> out = new ArrayList<>();
         new TreeMap<>(files.stations()).forEach((station, file) -> processes.forEach((id, process) -> {
-            if (process.at().contains(station)) out.addAll(of(station, file, id, process));
+            if (process.at().contains(station) && !keeps(process)) out.addAll(of(station, file, id, process));
         }));
         return out;
+    }
+
+    /** Whether nothing happens in it, and what comes off is what went in. */
+    private static <I> boolean keeps(final ProcessFile<I> process) {
+        final Optional<I> taken = process.takes().flatMap(t -> t.is().left());
+        final List<Stage<Yield<I>>> stages = process.process().stages();
+        if (taken.isEmpty() || stages.size() != 1 || !stages.getFirst().doses().isEmpty() || stages.getFirst().lift().isEmpty()) return false;
+        return stages.getFirst().lift().values().stream().allMatch(l -> l instanceof final Lift.Gives<Yield<I>> gives && gives.thing().pour().isEmpty()
+                && gives.thing().things().equals(List.of(new ProcessFile.Thing<>(taken.get(), 1))));
     }
 
     private static <I> List<Page<I>> of(final ResourceLocation station, final StationFile<I> file, final ResourceLocation id, final ProcessFile<I> process) {

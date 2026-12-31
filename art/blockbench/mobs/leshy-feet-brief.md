@@ -2,7 +2,7 @@
 
 **Done 2026-12-16** ([the report](leshy-feet-report.md)). `leshy.mob.json` now names the model with feet; `leshy_feet.mob.json`, which this brief uses, is gone.
 
-For Gemini Neon, in the author's Antigravity conversation that built the Leshy and its "Test C" walk. The author decided this on 2026-12-16 (question 159, answer A): the Leshy gets a foot bone on each leg, so its feet can stay flat on slopes and steps later and roll from heel to toe in the walk. He has Cascadeur Pro on a free trial, so export works now and will stop some day.
+For Gemini Neon, in the author's Antigravity conversation that built the Leshy and its "Test C" walk. The author decided this on 2026-12-16 (question 159, answer A): the Leshy gets a foot bone on each leg, so its feet can stay flat on slopes and steps later and roll from heel to toe in the walk. Exporting needs a licence that allows it, which `scene.info` reports.
 
 Work in the main folder, `C:\Users\Ace\AppData\Roaming\PrismLauncher\instances\Faetouched`. All paths below are from there. Read `knowledge/playbooks/cascadeur.md` first: its steps 1, 2 and 6 and two gates changed since you wrote it.
 
@@ -19,7 +19,7 @@ Work in the main folder, `C:\Users\Ace\AppData\Roaming\PrismLauncher\instances\F
 
 This is the safety copy, and it is worth having even if nothing else gets done.
 
-1. Check that `scene.info` reports `"export": true`. If not, ask the author to restart Cascadeur so the trial is picked up.
+1. Check that `scene.info` reports `"export": true`. If not, ask the author to restart Cascadeur so the licence is picked up.
 2. Open `art/blockbench/mobs/leshy_walk_testC_combined.casc` (or switch to its tab). Change nothing.
 3. Export everything, all frames, with `import_export`, action `export`, `objects: "all"`, `frames: "all"`, twice:
    - `art/blockbench/mobs/leshy_walk_testC_combined.glb`
@@ -94,7 +94,7 @@ Save the scene before physics as `art/blockbench/mobs/leshy_feet_walk_keys.casc`
 
 ## 5. Export and check
 
-1. Export the finished scene as in section 1 to `art/blockbench/mobs/leshy_feet_walk.glb` and `leshy_feet_walk.fbx`. Do this before showing him, so it exists whatever happens to the trial.
+1. Export the finished scene as in section 1 to `art/blockbench/mobs/leshy_feet_walk.glb` and `leshy_feet_walk.fbx`. Do this before showing him, so it exists whatever happens to the scene.
 2. Run `node tools/mob-export.js leshy_feet --dry-run`. It must end with `4 files built and checked; nothing written`. Look at its gait line:
    - a planted sole drifts at most 2 px (above that it prints a warning);
    - the sole's height stays between about -0.5 and 0.5 px;

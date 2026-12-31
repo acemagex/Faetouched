@@ -37,6 +37,8 @@ public final class SlotsParts implements SurfaceOwner {
 
     /** The arrow: there only while something may be sent. */
     public static final String SEND = "send";
+    /** The middle of an item as Heddle draws it: what a pose has to hold for the item to be where its part is. */
+    public static final Vec3 MIDDLE = new Vec3(0.5, 0.5, 0.5);
     private static final String HANDLE = "handle_";
 
     private final SlotsEntity here;

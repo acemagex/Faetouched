@@ -36,6 +36,7 @@ A plain test that starts the registries (`Bootstrap.bootStrap()`) gives the game
 - `node tools/suite-typings.js` verifies `suite/stint/typings/stint.d.ts` against Java KubeJS bindings.
 - `node tools/suite.js world-faults --mod stint` runs the rows of `suite/stint/testing/world.json` and `world-live.json`, then the planted faults of `world-faults.json` (marks: `behaviours.json`), on bare servers, proving every marked world behaviour is watched over ticks and caught when faulted.
 - **Recorded work:** `act-log`, `act-replay`, `act-refused` and `act-resume` record a carving and play it at a turned piece, at one that differs, and across a restart ([acts and replay](acts-and-replay.md)).
+- **Golems** have a list of their own, `golems.json` ([their page](golems.md#commands-and-tests)).
 - **Two row lists, for speed:** a fault's server runs its list from the top down to the fault's own row. The 36 `live-` rows take about 6 minutes, nearly all of it waiting; the 81 others about 2 (measured on GitHub, 2026-12-25). So the `live-` rows stand in `world-live.json`, and a new row that waits long belongs there too. A fault names that list with `"commands": "world-live.json"`; `node tools/suite-rows.js stint` runs `world.json` alone, and `--list world-live.json` the other. A fault no longer shows whether a row of the other list breaks first.
 
 ## 3. The Pack's Test World, Bare Servers & Test Switch

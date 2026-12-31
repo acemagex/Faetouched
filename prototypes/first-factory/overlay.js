@@ -2,7 +2,7 @@
 // What a test run needs to have the first factory switched on, laid out as in the game's folder: the gate file and the
 // machine files of mbd2/machines/bone_works*.json. Give the folder to tools/headless-test.js as --overlay.
 //   --cost                 adds the test FAC2 (fac2_cost.js), which measures what factories cost the server
-//   --look                 adds what the hidden client of look.txt needs: this checkout's factory scripts and data, and three
+//   --look                 adds what the hidden client of the look*.txt scenes needs: try_looks.js, this checkout's factory scripts and data, and three
 //                          functions that set an unfinished frame at 0 -60 0, mend it in part, and fill it up
 //   --fault late-inputs    plants a fault: goods are taken when a step ends and not when it begins. A factory broken at
 //                          work then loses nothing, against the author's rule, and FAC1's row "broken" must fail.
@@ -52,6 +52,7 @@ if (flag === '--look') {
     else if (sign === 'I') { set.frame.push(`setblock ${at} minecraft:stone`); set.fill.push(`setblock ${at} ${state}`); }
     else set.frame.push(`setblock ${at} ${state}`);
   })));
+  put('kubejs/server_scripts/zz_try_looks.js', fs.readFileSync(path.join(__dirname, 'try_looks.js')));
   // power behind, bones on top, a barrel in front for what comes out
   set.fill.push('setblock 1 -59 3 create:cogwheel[axis=y]', 'setblock 1 -60 3 create:creative_motor[facing=up]', 'setblock 1 -56 1 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:bone",count:64}]}');
   for (const [name, lines] of Object.entries(set)) put(`kubejs/data/faetouched/function/look_${name}.mcfunction`, `${lines.join('\n')}\n`);

@@ -1,6 +1,6 @@
 ---
 title: "Stint Documentation"
-summary: "Canonical standalone technical documentation for Stint (0.25.0), the library for in-world physical crafting and gathering stints."
+summary: "Canonical standalone technical documentation for Stint (0.26.0), the library for in-world physical crafting and gathering stints."
 kind: router
 status: active
 updated: 2026-12-30
@@ -9,7 +9,7 @@ covers:
   - suite/stint/src/main/java/dev/acemagex/stint/api/**
 ---
 
-# Stint (`0.25.0`)
+# Stint (`0.26.0`)
 
 Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network version `"5"`, requires Heddle `>= 0.21.0`, MIT). Powers both data-only stints (tiered ore veins, carving, tracing) and system mods requiring `dev.acemagex.stint.api` (such as Trellis live sessions).
 
@@ -22,6 +22,7 @@ Standalone NeoForge 1.21.1 library (`stint`, `dev.acemagex.stint`, network versi
 | [carving-and-tracing.md](carving-and-tracing.md) | spec | `stint:workpiece` exact voxel collision, `stint:carve`, x-ray guides, ruin/`remains`, patterns, `stint:trace` |
 | [words-beside-the-work.md](words-beside-the-work.md) | spec | The short words a player reads beside a workpiece, and when they are gone |
 | [acts-and-replay.md](acts-and-replay.md) | spec | A stint's acts recorded, and played again by a worker with the same luck and scores; how a step type takes part; what many cost |
+| [golems.md](golems.md) | spec | Golems that make a recorded piece again, a part that ships switched off: the switch, charm, recordings, hearth, where every item is |
 | [pattern-editor.md](pattern-editor.md) | guide | In-game `stint:pattern_editor` block controls and `/stint pattern` commands |
 | [woodcutting-and-roadmap.md](woodcutting-and-roadmap.md) | spec | Settled woodcutting branch-break rules, companion system mods, build status, and open items |
 
