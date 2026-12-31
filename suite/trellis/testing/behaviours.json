@@ -86,6 +86,11 @@
       "file": "trellis/src/main/java/dev/acemagex/trellis/wiring/GardenRings.java"
     },
     {
+      "name": "garden-mode-wheel",
+      "says": "the wheel, as a sneaking player's game reports it, goes through the modes of the tool in the main hand both ways round, and changes nothing else",
+      "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/GardeningTool.java"
+    },
+    {
       "name": "garden-held-tiles",
       "says": "a player's own break of a garden's tile is cancelled while the garden is there",
       "file": "trellis/src/main/java/dev/acemagex/trellis/core/world/TrellisEvents.java"

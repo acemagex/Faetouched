@@ -185,6 +185,7 @@ public final class RingRow {
             }
         }
         modes();
+        wheel();
         otherHand();
         then(10, () -> { });
     }
@@ -353,6 +354,34 @@ public final class RingRow {
         });
     }
 
+    /** Sneaking, the wheel changes the mode and not the slot in hand; standing, the slot and not the mode. */
+    private void wheel() {
+        final Mode[] was = new Mode[1];
+        final int[] slot = new int[1];
+        ready(50);
+        then(1, () -> {
+            was[0] = GardeningTool.mode(mc.player.getMainHandItem());
+            slot[0] = mc.player.getInventory().selected;
+            each = () -> keys.keyShift.setDown(true);
+        });
+        then(5, () -> scroll(-1));
+        then(1, () -> scroll(-1));
+        then(1, () -> scroll(1));
+        then(8, () -> {
+            picture("mode");
+            final Mode now = GardeningTool.mode(mc.player.getMainHandItem());
+            judge("sneaking, the wheel goes two modes on and one back", now == was[0].turned(1) && mc.player.getInventory().selected == slot[0], () -> "from " + was[0] + " it came to " + now + ", the slot from " + slot[0] + " to " + mc.player.getInventory().selected);
+            still();
+        });
+        then(5, () -> scroll(-1));
+        then(2, () -> {
+            final int now = mc.player.getInventory().selected;
+            judge("standing, the wheel changes the slot", now == (slot[0] + 1) % 9, () -> "from slot " + slot[0] + " it came to " + now);
+            scroll(1);
+        });
+        then(5, () -> { });
+    }
+
     /** Held for 14 ticks the game clicks four times: a scythe that heard them all would cut what the first one planted. */
     private void otherHand() {
         ready(50);
@@ -468,12 +497,21 @@ public final class RingRow {
 
     /** The right button as the window hears it: the key mapping alone would pass by what listens for the mouse. */
     private void mouse(final boolean down) {
+        window("onPress", new Class<?>[] {long.class, int.class, int.class, int.class}, mc.getWindow().getWindow(), RIGHT_BUTTON, down ? 1 : 0, 0);
+    }
+
+    /** One notch of the wheel; below nought is towards the hand. */
+    private void scroll(final int notches) {
+        window("onScroll", new Class<?>[] {long.class, double.class, double.class}, mc.getWindow().getWindow(), 0.0, (double) notches);
+    }
+
+    private void window(final String heard, final Class<?>[] takes, final Object... said) {
         try {
-            final Method press = MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
-            press.setAccessible(true);
-            press.invoke(mc.mouseHandler, mc.getWindow().getWindow(), RIGHT_BUTTON, down ? 1 : 0, 0);
+            final Method m = MouseHandler.class.getDeclaredMethod(heard, takes);
+            m.setAccessible(true);
+            m.invoke(mc.mouseHandler, said);
         } catch (final NoSuchMethodException | IllegalAccessException | InvocationTargetException ex) {
-            throw new IllegalStateException("the mouse can't be pressed", ex);
+            throw new IllegalStateException("the mouse can't be worked: " + heard, ex);
         }
     }
 
