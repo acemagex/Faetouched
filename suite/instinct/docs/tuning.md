@@ -17,7 +17,7 @@ depends_on:
 
 # Tuning a Creature in the Game
 
-Turns the numbers of a creature's files while it lives, for operators (level 2). It needs Instinct 0.36.0 on both sides.
+Turns the numbers of a creature's files while it lives, switches parts of what it does off, and has it do something now. For operators (level 2). The numbers need Instinct 0.36.0 on both sides; the marks in the debug view need 0.37.0, and the switches 0.38.0.
 
 ## Using it
 
@@ -31,6 +31,24 @@ Turns the numbers of a creature's files while it lives, for operators (level 2).
 Both keys can be changed under Instinct in the key settings. The game goes on in either. The panel lies at the lower right, clear of the hotbar, of the [debug view's](debug-view.md) Choices and of a minimap at the upper right. The keys for looking back, else over the hotbar, stand at the top of the screen while it is shown.
 
 It begins with the kind of the nearest creature that has a mind, within 64 blocks. A number has a slider and its value: drag the one, or click the other and type. A value past the slider's ends can be typed. What is turned is amber, with its old value before it, and a mark on the slider stays where the file has it. The full screen shows the words of every number, a search over all of them, and a list of what is turned and by whom, each with a way back.
+
+## Joined to the debug view
+
+Pin a creature of the kind with F7, and the [debug view](debug-view.md) and the numbers show each other. While you play with the panel open, Choices is hidden, since it would hide the creature too: it is back with the mouse (F4), while stopped (F8), and without the panel.
+
+- **On the ground:** the number last pointed at has an amber ring if it is a distance, and the ring moves while the slider does. It lies round the creature, behind it for what counts there alone, or round its home for its area. Without a pin it is round the nearest of the kind. No ring means that the number is no distance, or that its home isn't known: the Senses layer tells that.
+- **On its slider:** a green tick is what the creature has just now of what the tree holds the number against, such as its gap to its prey, and the words say it. Drag the number across the tick, and the condition turns.
+- **In Choices:** each door that asks for the number has an amber edge, and the comparison is underlined.
+- **From Choices back:** with the mouse free (F4), click a door there, and the panel shows its numbers, those of the facts in it, and the door's own switch.
+- **While stopped with F8,** the ticks and the marks are those of that moment. The words say what the number was then, if it is another now.
+
+## Trying it without, and now
+
+"What it does" lists the creature's states, and a click on one unfolds its doors. A state's own topic has them over its numbers.
+
+- **The green box switches a state or a door off.** No creature of the kind enters it any more, by any door; one that is in it finishes it. In Choices such a door says that it is switched off. A state that ends must lead somewhere, so what is switched off is entered all the same once nothing else is left for it (the others rest, or need what isn't there). The words name such states, and Choices shows it open then.
+- **"Now" has one creature do it:** the one that the debug view looks at, else the nearest. It leaves what it does at once and goes there, whatever its doors, rests and needs say. If the state asks for what isn't there, such as someone to hit, it ends as it always does then. Its doors decide from there on: to keep it out of the next state, switch that off.
+- **Neither is ever saved.** "All back" switches everything on again too. `/reload` keeps what is off, and leaving the world does not.
 
 ## What can be turned
 
@@ -52,10 +70,10 @@ Save writes each number into the file it came from: the letters of the number, a
 
 ## Cost
 
-While nobody has it open, the server's tick asks two things whether they are empty, and nothing is sent. Opening it sends one kind's numbers once. A dragged slider sends a value every second tick at the most; each is a check of the files it touches, about 1.2 ms for the Leshy's tree, the pack's largest (`TuneTest` prints it).
+While nobody has it open, the server's tick asks two things whether they are empty, and nothing is sent. Opening it sends one kind's numbers once. A dragged slider sends a value every second tick at the most; each is a check of the files it touches, about 1.2 ms for the Leshy's tree, the pack's largest.
 
 On the screen, in one run in the pack (1920 by 1080, shaders on): the panel took 0.15 ms of a frame, and the full screen about 0.7 ms (4.4 beside 3.7). The full screen has the game allocate twice as much as without it (408 beside 207 MB a second); no frame took longer than 10 ms by it. The server's tick showed no difference.
 
 ## How it is held
 
-`TuneTest`: only the number changes in the text, a mind goes on, a log plays again and doesn't without its line, and every number of the pack's creatures can be turned. The rows `tune` and `tune-save` do it on a server, refused values and one who may not included; `tune-load` loads other files under it, some that can't be read.
+`TuneTest`: only the number changes in the text, a mind goes on, a log plays again and doesn't without its line, every number of the pack's creatures can be turned, and what is switched off is not entered. The rows `tune`, `tune-save` and `tune-try` do it on a server, refused values and one who may not included; `tune-load` loads other files under it, some that can't be read.

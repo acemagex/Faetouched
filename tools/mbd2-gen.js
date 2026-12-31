@@ -877,7 +877,6 @@ function validateSpec(spec, ctx) {
   if (isPlainObject(tab) && isTrue(tab._enable) && typeof tab.value === 'string') refs.push(['definition.itemProperties.creativeTab.value', tab.value]);
   for (const [at, ref] of refs) if (!ctx.ids.has(ref)) err('REF_UNCONFIRMED', at, `${ref} is in no reference/dumps/*.txt: confirm it in the mod's (or vanilla's) jar and add it to reference/dumps/extra-ids.txt`);
   if (kind === 'machine') warnings.push(`${spec.name}: .sm files go to minecraft/ldlib2/assets/mbd2/machine/, which .gitignore still ignores (only create_machine/ is re-included): add machine/ to the chain before committing one`);
-  if (kind === 'multiblock' && !spec.gate) warnings.push(`${spec.name}: a multiblock's files go to minecraft/ldlib2/assets/mbd2/multiblock/ and predicate/, which .gitignore still ignores and tools/headless-test.js does not copy: add both folders to both before committing one`);
 
   // The state names, for renderers whose animations follow them.
   const statesUnder = (s, out) => {

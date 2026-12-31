@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 /** The engine gives what the six steps give, however the time is cut. The stations, their files and what is done to them are drawn at random. */
 class EngineTest {
@@ -16,6 +18,8 @@ class EngineTest {
     private static final int DRAWN = 4000;
     private static final int TICKS = 1500;
 
+    // the slow twin takes 20 to 80 seconds, and on a busy machine of GitHub more than the two minutes every test has
+    @Timeout(value = 5, unit = TimeUnit.MINUTES)
     @Test
     void jumpingEqualsStepping() {
         long turns = 0;

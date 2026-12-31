@@ -23,6 +23,12 @@ faetouched:haft_moon_silk
 # Data components: suite/haftandhelm, HaftTypes.java
 haftandhelm:made_of
 haftandhelm:wear
+# A part and a tool, IDs by file name (minecraft/kubejs/data/faetouched/haftandhelm/part/lining.json, tool/doublet.json): data that Haft and Helm loads, held by no registry
+faetouched:lining
+faetouched:doublet
+# Item tags for linings (minecraft/kubejs/data/faetouched/tags/item/)
+faetouched:haft_dries_fast
+faetouched:textile_cloth
 # Conditions Haft and Helm gives Heddle: suite/haftandhelm, rule/HaftRules.java
 haftandhelm:part_state
 haftandhelm:right_tool

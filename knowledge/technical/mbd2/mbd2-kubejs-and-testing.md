@@ -55,6 +55,8 @@ Supported chain methods include `.duration`, `.priority`, `.inputItems`, `.outpu
 - **Localization:** Machine definitions have no name field. Blocks and items use vanilla key `block.<namespace>.<path>` (e.g., `block.faetouched.gas_vent`) from `minecraft/kubejs/assets/faetouched/lang/en_us.json`.
 - **Creative tab:** `itemProperties.creativeTab` places the machine into any registered tab ID (default `minecraft:redstone_blocks`).
 - **EMI visibility:** `MBDEMIPlugin` adds only recipe/multiblock categories; machine items appear in EMI via their creative tab (`index-source: creative;` in `minecraft/config/emi.css`).
+- **A script's recipe type has no page:** `createRecipeType(id)` leaves its `uiTemplate` empty, so MBD2 draws a page without slots and EMI finds no way from an item to it (seen in a client, 2026-12-30). Give it one with `setUiTemplate` on the client in `StartupEvents.postInit`, with item slots named `@item_import_0` and `@item_export_0` (`faetouched_textile_machines.js`). Its title is `recipe_type.<namespace>.<path>`.
+- **LDLib2 hides calls from scripts** with `@HideFromJS` (`flexDirection`, one-argument `setText`), and Rhino then says "Cannot find function". `javap` lists them all the same: read the annotation with `javap -v` or in the source. Open are `setFlexDirection('ROW')` and `setText('', false)`. An error in `postInit` stops the rest of that handler, so catch it.
 
 ## Reloading & World-Save Safety
 

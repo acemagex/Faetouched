@@ -61,6 +61,10 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         String name() {
             return file.getPath().substring(file.getPath().lastIndexOf('/') + 1);
         }
+
+        Grown without(final Set<String> off) {
+            return new Grown(file, creature, tree.without(off), text, beside);
+        }
     }
 
     /** A group that is in force, and the texts it was read from: two of the same texts are the same. */
@@ -199,6 +203,12 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
                 told.add(text);
             }
             if (g == null) continue;
+            final Grown was = byCreature.get(g.creature());
+            if (was != null && was != g && !was.tree().off.isEmpty()) {
+                final Set<String> off = new HashSet<>(was.tree().off);
+                off.retainAll(g.tree().switches()); // what is switched off stays so, where it is still there
+                g = g.without(off);
+            }
             grown.put(file, g);
             creatures.put(g.creature(), g);
         }
@@ -340,6 +350,17 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         return List.of();
     }
 
+    /** Switches states and doors of a kind of creature off, and all others of it on. */
+    void switched(final Grown g, final Set<String> off) {
+        final Grown next = g.without(off);
+        final Map<ResourceLocation, Grown> files = new LinkedHashMap<>(byFile);
+        files.put(g.file(), next);
+        byFile = files;
+        final Map<ResourceLocation, Grown> creatures = new LinkedHashMap<>(byCreature);
+        creatures.put(g.creature(), next);
+        byCreature = Map.copyOf(creatures);
+    }
+
     /** The tree as its files say it, without what was turned. */
     Grown plain(final Grown g) {
         return touches(g.file(), g.beside(), changes.all().keySet().stream().map(k -> ResourceLocation.parse(k.file())).collect(Collectors.toSet())) ? tuned(g, base, new ArrayList<>()) : g;
@@ -371,6 +392,7 @@ public final class Trees extends SimplePreparableReloadListener<Map<ResourceLoca
         faults.addAll(r.errors());
         if (!r.errors().isEmpty()) return g;
         if (beside.equals(g.beside())) r.tree().body = g.tree().body;
+        r.tree().off = g.tree().off;
         return new Grown(g.file(), g.creature(), r.tree(), now.get(g.file()), beside);
     }
 

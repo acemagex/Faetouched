@@ -784,7 +784,7 @@ function git(opts, args, encoding = 'utf8') {
 function findPins(opts) {
   const none = { files: new Map(), list: [], kept: [], added: [], unusedUseWorking: [], off: true };
   if (opts.workingTree) return none;
-  const changes = parseNameStatus(git(opts, ['diff', '--name-status', '--no-renames', '-z', 'HEAD', '--', ...[...PACK_FOLDERS, CREATE_MACHINES].map((f) => `minecraft/${f}`)]));
+  const changes = parseNameStatus(git(opts, ['diff', '--name-status', '--no-renames', '-z', 'HEAD', '--', ...[...PACK_FOLDERS, ...MACHINE_FOLDERS].map((f) => `minecraft/${f}`)]));
   const chosen = choosePins(changes, opts.useWorking || []);
   const files = new Map();
   for (const p of chosen.pin) files.set(p.rel, git(opts, ['show', `HEAD:minecraft/${p.rel}`], 'buffer'));
@@ -1226,27 +1226,40 @@ ServerEvents.tick(function (event) { if (!hpDone) hpProbe(event.server) })
 const TEST_PRESET = 'config/paxi/datapacks/faetouched_test_world/data/faetouched/worldgen/world_preset/test_world.json';
 const TEST_DIM = 'faetouched:testlab';
 
-// The pack's committed kinetic machine files (minecraft/ldlib2/assets/mbd2/create_machine/, the gas vent), copied
+// The pack's committed machine files (under minecraft/ldlib2/assets/mbd2/: Create machines, multiblocks and the block
+// tests their drawings name, one folder deeper), copied
 // into every run but a bare one (B-062): ldlib2/ isn't a pack folder, and without them KubeJS reports an error for the
 // gas vent's recipe (found in B-089's runs). Until B-062 only --test-world copied them, and ldlib2/ was not made new,
 // so a plain run registered whatever earlier runs and overlays had left there (the vent, and the test machines
 // h4_machine and spike_machine). Pinning covers this folder like the pack folders.
-const CREATE_MACHINES = 'ldlib2/assets/mbd2/create_machine';
+const MACHINE_ROOT = 'ldlib2/assets/mbd2';
+const MACHINE_FOLDERS = ['create_machine', 'multiblock', 'predicate'].map((f) => `${MACHINE_ROOT}/${f}`);
+
+// The multiblocks behind a gate, by their specs: a checkout with that gate open holds their files, which are not the pack's.
+function gatedMultiblocks(opts) {
+  const specs = path.join(opts.pack, 'mbd2', 'machines');
+  if (!fs.existsSync(specs)) return new Set();
+  const all = fs.readdirSync(specs).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(specs, f), 'utf8')));
+  return new Set(all.filter((s) => s.kind === 'multiblock' && s.gate).map((s) => s.name));
+}
 
 function copyMachines(opts, server) {
-  const from = path.join(opts.pack, 'minecraft', ...CREATE_MACHINES.split('/'));
-  if (!fs.existsSync(from)) return;
-  const to = path.join(server, ...CREATE_MACHINES.split('/'));
-  fs.mkdirSync(to, { recursive: true });
-  for (const f of fs.readdirSync(from)) {
-    if (fs.statSync(path.join(from, f)).isFile()) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  const gated = gatedMultiblocks(opts);
+  for (const folder of MACHINE_FOLDERS) {
+    const from = path.join(opts.pack, 'minecraft', ...folder.split('/'));
+    if (!fs.existsSync(from)) continue;
+    const skip = (p) => !folder.endsWith('/create_machine') && gated.has(path.relative(from, p).split(path.sep)[0].replace(/[.]mb$/, ''));
+    fs.cpSync(from, path.join(server, ...folder.split('/')), { recursive: true, filter: (p) => !skip(p) });
   }
 }
 
-// What the run's machine folder holds once the pack, the pins and the overlay are in: the names, for the report.
+// The machines the run holds once the pack, the pins and the overlay are in: the file names, for the report. A
+// multiblock's block tests are parts of it and aren't listed.
 function listMachines(server) {
-  const dir = path.join(server, ...CREATE_MACHINES.split('/'));
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isFile()).sort() : [];
+  return MACHINE_FOLDERS.slice(0, 2).flatMap((folder) => {
+    const dir = path.join(server, ...folder.split('/'));
+    return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isFile()) : [];
+  }).sort();
 }
 
 function addTestWorld(opts, server) {
@@ -2012,7 +2025,7 @@ function buildReport(opts, ctx) {
   if (opts.seed !== undefined) L.push(`- World seed: ${opts.seed}.`);
   const extras = opts.extraMods || (opts.extraMod ? [opts.extraMod] : []);
   if (extras.length) L.push(`- Extra mod${extras.length > 1 ? 's' : ''} ${extras.map((p) => `\`${p}\``).join(', ')} (--extra-mod): copied into the scratch server's mods.`);
-  if (prep.machines) L.push(`- Kinetic machine files in \`${CREATE_MACHINES}/\` (made new each run, from the pack, pinned files at their HEAD version${prep.overlay ? ', then the overlay' : ''}): ${prep.machines.length ? prep.machines.map((f) => `\`${f}\``).join(', ') : 'none'}.`);
+  if (prep.machines) L.push(`- Machine files in \`${MACHINE_ROOT}/\` (made new each run, from the pack, pinned files at their HEAD version${prep.overlay ? ', then the overlay' : ''}): ${prep.machines.length ? prep.machines.map((f) => `\`${f}\``).join(', ') : 'none'}.`);
   if (prep.testWorld) L.push(`- Test world (--test-world ${opts.testWorld}): \`${prep.testWorld.dimension}\` added by a datapack in world/datapacks/testlab/. Each test's result is a \`[testworld]\` line in the console log.`);
   if (prep.overlay) L.push(`- Overlay \`${opts.overlay}\`: ${prep.overlay.files} files copied over the scratch server, ${prep.overlay.edits} config edits.`);
   if (run.commands) {

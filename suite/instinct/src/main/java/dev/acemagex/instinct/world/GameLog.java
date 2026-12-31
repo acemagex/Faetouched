@@ -56,7 +56,7 @@ final class GameLog {
         flush();
     }
 
-    /** Numbers of its files that hold from that tick on, each as {@link Stories#tuned} writes it. */
+    /** What somebody turned, switched or had it do from that tick on, each as {@link Stories} writes it. */
     void tuned(final int t, final List<String> turned) {
         for (final String n : turned) record.lines.add("t=" + t + " " + n);
         flush();

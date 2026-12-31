@@ -1,5 +1,6 @@
 package dev.acemagex.instinct.client.tune;
 
+import dev.acemagex.instinct.client.show.ShowClient;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -31,7 +32,11 @@ final class TuneScreen extends Screen {
 
     @Override
     public boolean mouseClicked(final double x, final double y, final int button) {
-        return of.board.press(x, y, button);
+        if (of.board.press(x, y, button)) return true;
+        final ShowClient.Door door = button == 0 && of.mode == TuneClient.Mode.PANEL ? ShowClient.door(x, y) : null;
+        if (door == null) return false;
+        of.door(door);
+        return true;
     }
 
     @Override

@@ -460,11 +460,11 @@
     },
     "cotter": {
       "title": "Cotter",
-      "tier": "full",
+      "tier": "test",
       "integrates": [
         "create"
       ],
-      "reason": "`full`: stands between Create and the suite (gas at open pipe ends, grades through machines); adds no blocks or items of its own."
+      "reason": "`test`: carries a grade through Create's machines, which the pack's own recipes need (linen); adds no blocks or items of its own."
     },
     "craftingtweaks": {
       "title": "Crafting Tweaks",

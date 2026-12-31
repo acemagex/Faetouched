@@ -1608,7 +1608,12 @@
       "updated": "2026-12-30",
       "depth": 1,
       "covers": [
-        "prototypes/textiles/plan.md"
+        "prototypes/textiles/plan.md",
+        "minecraft/kubejs/startup_scripts/faetouched_textiles.js",
+        "minecraft/kubejs/server_scripts/faetouched_textiles.js",
+        "minecraft/kubejs/server_scripts/faetouched_textile_machines.js",
+        "minecraft/kubejs/data/faetouched/textile_machines.json",
+        "minecraft/kubejs/data/faetouched/handandhearth/**"
       ],
       "depends_on": [
         "knowledge/decisions/0013-factories-use-mbd2.md"
