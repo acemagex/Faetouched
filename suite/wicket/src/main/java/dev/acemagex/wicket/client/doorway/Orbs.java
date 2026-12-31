@@ -413,7 +413,8 @@ final class Orbs implements Menu.Say {
             }
             default -> {
                 name = Component.empty();
-                line = no != null ? no : Component.translatable("wicket.doorway.choose");
+                final boolean turning = both.stream().anyMatch(m -> m.bloom.isOpen() && m.centred() != null);
+                line = no != null ? no : Component.translatable(turning ? "wicket.doorway.choose.centre" : "wicket.doorway.choose");
             }
         }
         final Doorway d = Doorway.CASTLE;

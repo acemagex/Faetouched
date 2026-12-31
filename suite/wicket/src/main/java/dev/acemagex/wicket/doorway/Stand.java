@@ -109,11 +109,16 @@ public record Stand(Vec3 middle, float yaw, int away) {
         return new Ray(e.dot(right), e.y, -e.dot(ahead), look.dot(right), look.y, -look.dot(ahead));
     }
 
+    /** How much of the orb is seen from there, 0 to 1. */
+    public double orbSeen(final Vec3 eye) {
+        return Bloom.smooth((eye.distanceTo(middle) - Feel.INSIDE) / (Feel.BEFORE - Feel.INSIDE));
+    }
+
     /** The orb, or null. {@code look} has the length 1. */
     public Spot orb(final Vec3 eye, final Vec3 look) {
         final Vec3 to = middle.subtract(eye);
         final double far = to.dot(look), r = Feel.ORB * (1 + Feel.GROWS);
-        return far > 0 && to.lengthSqr() - far * far <= r * r ? new Spot(Kind.ORB, 0, far) : null;
+        return far > 0 && to.lengthSqr() - far * far <= r * r && orbSeen(eye) > 0 ? new Spot(Kind.ORB, 0, far) : null;
     }
 
     /** A part of the open wheel, or null for whatever is no part of the menu at all. */

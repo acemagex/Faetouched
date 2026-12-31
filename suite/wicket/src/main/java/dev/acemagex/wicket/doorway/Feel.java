@@ -39,6 +39,8 @@ public final class Feel {
     /** So far each wheel is turned towards the middle of the room. */
     public static final double INWARD = 30;
     public static final double ORB = 0.27;
+    /** So close to its middle an eye sees nothing of it, and from so far on all of it: it hangs where people walk. */
+    public static final double INSIDE = 0.4, BEFORE = 0.9;
     /** The middle of an orb's name, over the orb's middle. */
     public static final double ORB_NAME = 0.5;
     /** From the wheel's axis to a thumbnail, from one thumbnail to the next, and the side of one. */

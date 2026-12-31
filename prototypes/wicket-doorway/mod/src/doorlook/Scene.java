@@ -44,6 +44,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
@@ -79,7 +80,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which of the two plays: the door, or what lies behind an open screen while JourneyMap is there. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART"));
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART"));
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -106,6 +107,7 @@ public final class Scene {
         Util.timeSource = Scene::now;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> s.frame());
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> s.framed());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, e -> s.findCastle(e.getNewScreen()));
     }
 
@@ -114,6 +116,7 @@ public final class Scene {
         if (!MENUS) saves();
         intoTheCastle();
         if (MENUS) menus();
+        else if (STEP) step();
         else {
             shut();
             hovered();
@@ -131,9 +134,7 @@ public final class Scene {
             plus();
             words();
             frames();
-            through();
-            ontoAPillar();
-            ontoALedge();
+            step();
             toAServer();
         }
         section++;
@@ -591,11 +592,19 @@ public final class Scene {
         spot(0.5, 4.5, 180, 0);
     }
 
+    private void step() {
+        through();
+        ontoAPillar();
+        ontoALedge();
+        greeted();
+    }
+
     /** Through the door on foot, filmed. */
     private void through() {
         section++;
         act("choose", () -> { if (!new Beyond.Save("w5").equals(chosen())) door.choose(new Beyond.Save("w5")); });
         add("until ready", this::isReady);
+        spot(0.5, 4.5, 180, 0);
         ticks(60);
         ClientLevel[] beyond = {null};
         Vec3[] to = {null, null};
@@ -640,7 +649,7 @@ public final class Scene {
     private void ontoAPillar() {
         section++;
         Vec3[] was = {null};
-        ontoGold("w6", "setblock ~ ~-1 ~ gold_block", 180, "17-pillar", was);
+        ontoGold("w6", "setblock ~ ~-1 ~ gold_block", 180, "17-pillar", was, () -> { });
         act("still on it", () -> fact("on a pillar one stands exactly where one was, though the key is still held", MC.player.position().distanceTo(was[0]) < 0.01, was[0] + " and " + MC.player.position()));
         act("let go", () -> MC.options.keyUp.setDown(false));
         ticks(3);
@@ -649,11 +658,27 @@ public final class Scene {
         act("moved", () -> { MC.options.keyUp.setDown(false); fact("control: let go and pressed again, the key counts", MC.player.position().distanceTo(was[0]) > 0.3, MC.player.position()); });
     }
 
+    /** The world opens a screen as a greeting. When it closes, the game asks the keyboard anew, and the key was held all the time. */
+    private void greeted() {
+        section++;
+        Vec3[] was = {null};
+        ontoGold("w0", "setblock ~ ~-1 ~ gold_block", 180, "17-greeted", was, () -> {
+            act("a greeting", () -> MC.setScreen(new ChatScreen("")));
+            ticks(5);
+            act("control", () -> fact("control: with a screen open the game calls the key not held", !MC.options.keyUp.isDown(), MC.screen));
+            act("it is read and closed", () -> { MC.setScreen(null); MC.options.keyUp.setDown(true); });
+        });
+        act("still on it", () -> {
+            fact("a screen that opens and closes right after the step lets no held key lead over the edge", MC.player.position().distanceTo(was[0]) < 0.01 && MC.options.keyUp.isDown(), was[0] + " and " + MC.player.position());
+            MC.options.keyUp.setDown(false);
+        });
+    }
+
     /** Room for a step, and an edge soon after it. Slantwise through the door, where its back wall turns the last push aside. */
     private void ontoALedge() {
         section++;
         Vec3[] was = {null};
-        ontoGold("w2", "fill ~-2 ~-1 ~-2 ~2 ~-1 ~2 gold_block", 160, "17-ledge", was);
+        ontoGold("w2", "fill ~-2 ~-1 ~-2 ~2 ~-1 ~2 gold_block", 160, "17-ledge", was, () -> { });
         act("still on it", () -> {
             MC.options.keyUp.setDown(false);
             Vec3 at = MC.player.position();
@@ -662,7 +687,7 @@ public final class Scene {
     }
 
     /** Into a save whose ground was dug away but for some gold, with the key for walking and the left button held all the time. */
-    private void ontoGold(String save, String gold, float yaw, String name, Vec3[] was) {
+    private void ontoGold(String save, String gold, float yaw, String name, Vec3[] was, Runnable then) {
         again();
         act("choose", () -> door.choose(new Beyond.Save(save)));
         add("until ready", this::isReady);
@@ -687,6 +712,7 @@ public final class Scene {
         act("held", () -> fact("control: the left button is held in the castle", MC.options.keyAttack.isDown(), ""));
         until("through the door", 20, () -> !door.inCastle());
         act("let go for them", () -> fact("a mouse button that was held in the castle does nothing over there", !MC.options.keyAttack.isDown(), ""));
+        then.run();
         shot(name + "-on-it");
         ticks(60);
         act("the button too", () -> press(LEFT, false));
@@ -983,11 +1009,16 @@ public final class Scene {
         Film f = film;
         if (f == null) return;
         try {
-            if (f.n % f.every == 0) picture(String.format(Locale.ROOT, "%s-%02d", f.name, f.n / f.every));
             f.hand.accept(f.n);
         } catch (Throwable t) { f.failed = t; }
         standing += FRAME;
         if (++f.n >= f.frames || f.failed != null) endFilm();
+    }
+    /** Only once the frame is drawn: before it, the window's picture is empty while a world is seen behind the door. */
+    private void framed() {
+        Film f = film;
+        if (f == null || f.n == 0 || (f.n - 1) % f.every != 0) return;
+        try { picture(String.format(Locale.ROOT, "%s-%02d", f.name, (f.n - 1) / f.every)); } catch (Throwable t) { f.failed = t; }
     }
     private void time(String what, int n) {
         act("time " + what, () -> { frames.clear(); wanted = n; });

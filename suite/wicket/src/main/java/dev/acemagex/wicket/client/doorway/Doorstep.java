@@ -15,9 +15,11 @@ import dev.acemagex.wicket.doorway.Doorway;
 import dev.acemagex.wicket.doorway.Opening;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Set;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -144,7 +146,8 @@ public final class Doorstep {
         if (way && within && !stepped && mc.screen == null && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
             stepped = true;
             LOG.info("Wicket: the player steps through the door{}", view == null ? ", to the game's own way in" : "");
-            beyond.cross((here, there) -> Crossing.take(door, portals, here, there));
+            final Set<KeyMapping> held = Crossing.held();
+            beyond.cross((here, there) -> Crossing.take(door, portals, held, here, there));
             if (!beyond.inCastle()) {
                 forget();
                 if (mc.level != null) settle(mc);
