@@ -1,0 +1,85 @@
+package dev.acemagex.wicket.doorway;
+
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Where a door stands and how large its opening is, and what lies where on its other side. A door is an upright plane: whoever
+ * walks through it looks {@code yaw}, and comes out at the arrival, looking the way the one who waits there looks.
+ *
+ * @param sill the middle of its lower edge, in the plane
+ * @param yaw  which way one looks when walking straight through, in the game's degrees
+ * @param deep how far the opening goes on behind the plane before something solid comes
+ */
+public record Doorway(Vec3 sill, float yaw, double wide, double high, double deep) {
+
+    /** The one door of the castle: in the wall that the player faces when they come. */
+    public static final Doorway CASTLE = new Doorway(new Vec3(0.5, 101, -0.5), 180, 3, 4, 0.45);
+
+    /** What is drawn at the end of the opening lies a little before the stones there. */
+    private static final double SLACK = 0.1;
+
+    /** A place as seen by somebody who stands on the sill and is about to walk through. */
+    public record Place(double right, double up, double ahead) {
+    }
+
+    /** The other side: where one comes out, and which way one looks then. */
+    public record Arrival(Vec3 at, float yaw) {
+
+        /** Whether all of the box lies before the door over there, where one who comes out has it behind them. */
+        public boolean isBefore(final AABB box) {
+            final Vec3 n = ahead(yaw);
+            return box.getCenter().subtract(at).dot(n) + (Math.abs(n.x) * box.getXsize() + Math.abs(n.z) * box.getZsize()) / 2 <= 0;
+        }
+    }
+
+    public static Vec3 ahead(final float yaw) {
+        final double r = Math.toRadians(yaw);
+        return new Vec3(-Math.sin(r), 0, Math.cos(r));
+    }
+
+    public static Vec3 right(final float yaw) {
+        final double r = Math.toRadians(yaw);
+        return new Vec3(-Math.cos(r), 0, -Math.sin(r));
+    }
+
+    public Place place(final Vec3 p) {
+        final Vec3 d = p.subtract(sill);
+        return new Place(d.dot(right(yaw)), d.y, d.dot(ahead(yaw)));
+    }
+
+    public Vec3 point(final double right, final double up, final double ahead) {
+        return sill.add(turn(yaw, right, up, ahead));
+    }
+
+    private static Vec3 turn(final float yaw, final double right, final double up, final double ahead) {
+        return right(yaw).scale(right).add(ahead(yaw).scale(ahead)).add(0, up, 0);
+    }
+
+    /** The same place on the other side. */
+    public Vec3 through(final Vec3 p, final Arrival to) {
+        final Place at = place(p);
+        return to.at().add(turn(to.yaw(), at.right(), at.up(), at.ahead()));
+    }
+
+    /** A step or a push, as it goes on over there. */
+    public Vec3 throughTurned(final Vec3 way, final Arrival to) {
+        return turn(to.yaw(), way.dot(right(yaw)), way.y, way.dot(ahead(yaw)));
+    }
+
+    /** A look, as it goes on over there. It keeps its whole turns, or a head would spin once between two pictures. */
+    public float through(final float look, final Arrival to) {
+        return look - yaw + to.yaw();
+    }
+
+    /** Whether an eye is past the plane and in the opening behind it. There is no other way in there than through the door. */
+    public boolean within(final Vec3 eye) {
+        final Place p = place(eye);
+        return p.ahead() >= 0 && p.ahead() <= deep + SLACK && Math.abs(p.right()) < wide / 2 && p.up() > 0 && p.up() < high;
+    }
+
+    /** The whole opening, for the question whether it is in view. */
+    public AABB box() {
+        return new AABB(point(-wide / 2, 0, 0), point(wide / 2, high, deep));
+    }
+}

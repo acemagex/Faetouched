@@ -71,6 +71,8 @@ No Java program of ours was left after any of them.
 
 **Pictures** are the same: between visible and hidden 0.11% of the pixels differ in a landscape and 0.03% in the inventory, nearly all by a shade or two. With shaders two pictures of one run already differ in up to 31% of the pixels by a trace, and so do visible and hidden.
 
+**A world made by a script is met by BCLib's `ConfirmFixScreen` when it is opened again.** A scene may answer it (`resolve(false, true)`, as `prototypes/wicket-title` does) and open the world once more before it is copied: the world counts as repaired only then.
+
 **Leave the minimap out of a comparison.** In a world that is new to JourneyMap up to three of the four map tiles around the player can stay dark grey for minutes: in 6 of 11 hidden openings and 3 of 10 visible ones, so it isn't the hidden desktop. The cause is unknown.
 
 **The frame rate is not the same,** so timed measurements keep `--visible`, with nobody at the PC. Without a frame limit the hidden client is faster, because handing over a finished picture (`swap`) takes less time there:

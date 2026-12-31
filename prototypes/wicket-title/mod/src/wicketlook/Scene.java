@@ -7,6 +7,7 @@ import dev.acemagex.wicket.room.Room;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
 import dev.acemagex.wicket.start.Mods;
+import dev.acemagex.wicket.start.Progress;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Constructor;
@@ -59,17 +60,18 @@ final class Scene {
     private static final Gson GSON = new Gson();
     private static final Path OUT = Path.of("wicketlook");
     /** run.js --press-accept: this test game may say yes to Minecraft's terms, for its own folder. README.md says who allowed it. */
-    private static final boolean ACCEPT = "yes".equals(System.getenv("WICKETLOOK_ACCEPT"));
-    private static final boolean PACK = "yes".equals(System.getenv("WICKETLOOK_PACK"));
+    static final boolean ACCEPT = "yes".equals(System.getenv("WICKETLOOK_ACCEPT"));
+    static final boolean PACK = "yes".equals(System.getenv("WICKETLOOK_PACK"));
     /** Which start of the game this is: "first" (nobody has answered the terms yet), "own" (the launcher's heap, Wicket as shipped), "off" or "early". */
     private static final String PART = System.getenv().getOrDefault("WICKETLOOK_PART", "first");
     private record Step(int section, String name, BooleanSupplier run) {}
 
     private final List<Step> steps = new ArrayList<>();
-    private final Path castleDir = Folder.of(MC.gameDirectory.toPath().toAbsolutePath().normalize());
-    private int section, at, waited;
-    private Castle castle;
-    private Lent lent;
+    final Path castleDir = Folder.of(MC.gameDirectory.toPath().toAbsolutePath().normalize());
+    int section;
+    private int at, waited;
+    Castle castle;
+    Lent lent;
     private Process real;
     /** Drawings of the whole screen, of a named layer, and lines of chat that got through since the last look. */
     private int drawings, layers, lines;
@@ -95,6 +97,7 @@ final class Scene {
     private Scene() {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
+            case "door", "door-own" -> { new DoorPart(this, PART.equals("door-own")).play(); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
@@ -157,7 +160,7 @@ final class Scene {
     }
 
     /** The page's own button for a yes is pressed, as a player would. No file is written here. */
-    private void accept() {
+    void accept() {
         act("press accept", () -> {
             if (!onTerms()) throw new IllegalStateException("not the page: " + MC.screen);
             fact("a yes: nothing said it before the button", !Files.exists(castleDir.resolve("eula.txt")) && javas() == 0, "");
@@ -169,7 +172,7 @@ final class Scene {
     }
 
     /** Without a yes a server is lent, and the page is left alone. */
-    private void lend() {
+    void lend() {
         act("hand over numbers and the choice of mods", () -> {
             try {
                 Numbers.Game numbers = Numbers.ofTheGame();
@@ -316,17 +319,21 @@ final class Scene {
         leaveIt("a world from the list", () -> press("menu.returnToMenu"));
     }
 
-    private void inTheWorld() {
+    void inTheWorld() {
         until("in the world", 300, () -> {
-            // a world that no "create world" screen made: BCLib asks whether it should repair it
-            if (is("ConfirmFixScreen")) try {
-                Method m = MC.screen.getClass().getDeclaredMethod("resolve", boolean.class, boolean.class);
-                m.setAccessible(true);
-                line("repair");
-                m.invoke(MC.screen, false, true);
-            } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+            repairs();
             return MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && MC.screen == null;
         });
+    }
+
+    /** A world that no "create world" screen made: BCLib asks whether it should repair it. */
+    void repairs() {
+        if (is("ConfirmFixScreen")) try {
+            Method m = MC.screen.getClass().getDeclaredMethod("resolve", boolean.class, boolean.class);
+            m.setAccessible(true);
+            line("repair");
+            m.invoke(MC.screen, false, true);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     /** Then the waking screen, Escape on it, the title's button, and in again. */
@@ -417,7 +424,7 @@ final class Scene {
     }
 
     /** The first picture after the game's own loading screen. */
-    private void first() {
+    void first() {
         section++;
         until("the first screen", 300, () -> MC.level == null && MC.screen != null);
         act("time", () -> line("first", "screen", MC.screen.getClass().getSimpleName(), "ms", System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()));
@@ -431,7 +438,7 @@ final class Scene {
     }
 
     /** Nothing is pressed: the player has to come in by themselves. */
-    private void in(String when) {
+    void in(String when) {
         final boolean[] stood = {false};
         until("in the room, " + when, 420, () -> {
             if (ACCEPT && process() != null && process() != real) WicketLook.put("pid.txt", String.valueOf((real = process()).pid()));
@@ -477,19 +484,19 @@ final class Scene {
     // ---------------------------------------------------------------- looking
 
     private Process process() { try { return (Process) get(Castle.class, castle, "process"); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
-    private boolean ended() { return ACCEPT ? !real.isAlive() : lent.process.ended; }
+    boolean ended() { return ACCEPT ? !real.isAlive() : lent.process.ended; }
     /** It starts or stands, whichever process it is by now. Its folder is made ready before there is one. */
     private boolean goesOn() { return (castle.state() == Castle.State.STARTING || castle.state() == Castle.State.STANDS) && (ACCEPT ? process() == null || process().isAlive() : !lent.process.ended); }
 
     private static boolean inside() { return MC.level != null && MC.player != null && MC.screen == null; }
-    private static void title() { MC.setScreen(new TitleScreen()); }
-    private static boolean is(String name) { return MC.screen != null && MC.screen.getClass().getSimpleName().equals(name); }
-    private static boolean onTerms() { return is("TermsScreen"); }
+    static void title() { MC.setScreen(new TitleScreen()); }
+    static boolean is(String name) { return MC.screen != null && MC.screen.getClass().getSimpleName().equals(name); }
+    static boolean onTerms() { return is("TermsScreen"); }
     private static boolean onWaking() { return is("WakingScreen"); }
-    private static boolean onMenu() { return is("CastleMenu"); }
+    static boolean onMenu() { return is("CastleMenu"); }
     private static boolean onTheWay() { return is("ConnectScreen") || is("ReceivingLevelScreen"); }
     private static void small(boolean small) { if (small) MC.getWindow().setWindowed(640, 480); else MC.getWindow().setWindowed(1280, 720); }
-    private void clear() { titles = 0; drawnOver = 0; seen.clear(); }
+    void clear() { titles = 0; drawnOver = 0; seen.clear(); }
     private String words() { return reason() == null ? "no words" : reason().getMessage().getString(); }
     private static void press(String key) {
         AbstractWidget w = wicket(key);
@@ -504,7 +511,7 @@ final class Scene {
         return null;
     }
     private static AbstractWidget reason() { return wicket("wicket.why."); }
-    private static Button button() { return (Button) wicket("wicket.button"); }
+    static Button button() { return (Button) wicket("wicket.button"); }
 
     /** Wicket keeps its castle to itself: what its screens call leads to it. */
     private void findCastle(Object screen) {
@@ -515,10 +522,18 @@ final class Scene {
             for (Field f : call.getClass().getDeclaredFields()) {
                 f.setAccessible(true);
                 Object o = f.get(call);
-                if (o != null && o.getClass().getSimpleName().equals("WicketClient")) castle = (Castle) get(o.getClass(), o, "castle");
+                if (o == null || !o.getClass().getSimpleName().equals("WicketClient")) continue;
+                castle = (Castle) get(o.getClass(), o, "castle");
+                // Wicket's own server brings its progress along, and a lent one has none
+                Field own = o.getClass().getDeclaredField("progress");
+                own.setAccessible(true);
+                if (own.get(o) != null) continue;
+                Progress p = new Progress(castleDir);
+                p.begin(net.minecraft.Util.getMillis());
+                own.set(o, p);
             }
             if (castle == null) throw new IllegalStateException("the screen leads to no WicketClient");
-        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+        } catch (ReflectiveOperationException | java.io.IOException x) { throw new IllegalStateException(x); }
     }
     private static Object get(Class<?> c, Object o, String name) throws ReflectiveOperationException {
         Field f = c.getDeclaredField(name);
@@ -536,13 +551,13 @@ final class Scene {
     }
     /** In memory alone: nothing is saved. */
     @SuppressWarnings("unchecked")
-    private static <T> void config(String name, T value) {
+    static <T> void config(String name, T value) {
         try { ((ModConfigSpec.ConfigValue<T>) get(Class.forName("dev.acemagex.wicket.client.WicketConfig"), null, name)).set(value); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 
     private static long javas() { return ProcessHandle.current().children().filter(p -> p.info().command().orElse("").toLowerCase().contains("java")).count(); }
     /** The way a real key goes. */
-    private static void key(int k) {
+    static void key(int k) {
         for (int action : new int[] {1, 0}) MC.keyboardHandler.keyPress(MC.getWindow().getWindow(), k, 0, action, 0);
     }
 
@@ -569,19 +584,32 @@ final class Scene {
         fact(when + ": everything fits", bad.isEmpty(), MC.screen.width + "x" + MC.screen.height + " " + String.join("; ", bad));
     }
 
-    private static void shot(String name) {
+    static void shot(String name) {
         try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
             Files.createDirectories(OUT.resolve("shots"));
             i.writeToFile(OUT.resolve("shots").resolve(name + ".png"));
         } catch (IOException x) { throw new IllegalStateException(x); }
     }
 
+    /** How bright the middle of the picture is, of 255: from where the player comes in, the great door fills it. */
+    static double light() {
+        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+            long sum = 0, n = 0;
+            for (int x = i.getWidth() * 42 / 100; x < i.getWidth() * 58 / 100; x += 3) for (int y = i.getHeight() * 32 / 100; y < i.getHeight() * 65 / 100; y += 3) {
+                int c = i.getPixelRGBA(x, y);
+                sum += (c & 255) + (c >> 8 & 255) + (c >> 16 & 255);
+                n += 3;
+            }
+            return (double) sum / n;
+        }
+    }
+
     // ---------------------------------------------------------------- playing
 
     private void add(String name, BooleanSupplier s) { steps.add(new Step(section, name, s)); }
-    private void act(String name, Runnable r) { add(name, () -> { r.run(); return true; }); }
-    private void ticks(int n) { add("wait " + n, () -> waited >= n); }
-    private void until(String name, int seconds, BooleanSupplier s) {
+    void act(String name, Runnable r) { add(name, () -> { r.run(); return true; }); }
+    void ticks(int n) { add("wait " + n, () -> waited >= n); }
+    void until(String name, int seconds, BooleanSupplier s) {
         add("until " + name, () -> {
             if (s.getAsBoolean()) return true;
             if (waited > seconds * 20) throw new IllegalStateException("not after " + seconds + " s: " + name + ", screen " + MC.screen);
@@ -605,8 +633,8 @@ final class Scene {
         }
     }
 
-    private static void fact(String name, boolean ok, Object detail) { line("fact", "name", name, "ok", ok, "detail", String.valueOf(detail)); }
-    private static void line(String kind, Object... pairs) {
+    static void fact(String name, boolean ok, Object detail) { line("fact", "name", name, "ok", ok, "detail", String.valueOf(detail)); }
+    static void line(String kind, Object... pairs) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("kind", kind);
         m.put("at", System.currentTimeMillis());
