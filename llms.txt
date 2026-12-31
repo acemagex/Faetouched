@@ -119,7 +119,11 @@
 
 - [Station Contract](knowledge/gameplay/suite-roadmap/station-contract.md): Proposed contract for a stint played at a station block: reserved and attended, who owns what, hopper rules, leaving, lifting off, breaking and crashes.
 
-- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Textiles: flax, wool and thistledown as built, from raw stuff to cloth, and the author's design for the rest: moon silk, sea silk, Jacquard loom, woad vat.
+- [Textiles as Built (Flax, Wool, Thistledown)](knowledge/gameplay/textiles-built.md): Flax, wool and thistledown as the game has them: every step by hand and by machine from the raw stuff to the cloth, and what decides grade and quality.
+
+- [Moon Silk (Moths, Worms, Cocoons)](knowledge/gameplay/textiles-moon-silk.md): Moon silk as built: moths that come by night, the leaf-lined frame they lay on, worms and cocoons, steam, boiling, the reeler and the cloth.
+
+- [Textiles (Fibre to Magical Cloth)](knowledge/gameplay/textiles.md): Textiles: the author's design for the whole craft: principles, the six fibre chains, loom, finishing, dyes; what is built has pages of its own.
 
 ## World Domain (v2)
 
@@ -321,7 +325,7 @@
 
 - [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.6.0): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
 
-- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.8.1): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
+- [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.9.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
 
 - [Heddle Documentation](suite/heddle/docs/index.md): Canonical standalone technical documentation for Heddle (0.35.0), the shared library beneath the systems suite.
 

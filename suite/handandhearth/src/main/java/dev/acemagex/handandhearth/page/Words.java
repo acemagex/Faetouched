@@ -30,6 +30,7 @@ public final class Words {
                     with(Component.translatable("handandhearth.page.eats", range(least, most, Telling::number, n -> Component.literal(Telling.number(n))), Telling.measure(pool)), given);
             case Want.Lacks(List<String> pools, Lasting time, List<When> given, boolean best) ->
                     with(Component.translatable("handandhearth.page.lacks", time(time, best), pools.stream().map(Telling::measure).reduce((a, b) -> Component.translatable("handandhearth.page.or", a, b)).orElseThrow()), given);
+            case Want.Over(Want all, Lasting time, boolean best) -> Component.translatable("handandhearth.page.over", want(all), time(time, best));
             case Want.Carried(Want all) -> Component.translatable("handandhearth.page.carried", want(all));
         };
     }

@@ -22,6 +22,14 @@ const ROOT = path.resolve(__dirname, '..');
 const JAVA = 'handandhearth/src/main/java/dev/acemagex/handandhearth/';
 
 const MUTANTS = [
+  { name: 'drops: nobody asks whether anything could fall', file: JAVA + 'rules/Checks.java',
+    from: 'if (stage.drops() && ', to: 'if (false && ', expect: 'DefinitionsTest' },
+  { name: 'drops: nobody asks whether a machine could take anything', file: JAVA + 'rules/Checks.java',
+    from: 'if (!stage.machines() && ', to: 'if (false && ', expect: 'DefinitionsTest' },
+  { name: 'drops: a page is silent about it', file: JAVA + 'page/Page.java',
+    from: 'stage.falls(), stage.drops(), ', to: 'stage.falls(), false, ', expect: 'PageTest' },
+  { name: 'drops: a page names no stage for hands alone', file: JAVA + 'page/Page.java',
+    from: 'stage.drops(), stage.machines());', to: 'stage.drops(), true);', expect: 'PageTest' },
   { name: 'a condition is judged after the tick', file: JAVA + 'rules/Engine.java',
     from: 'final long jump = Math.min(ticks - gone, nextEvent());', to: 'final long jump = Math.min(ticks - gone, Math.max(nextEvent(), nextEvent() + 1));', expect: 'EngineTest' },
   { name: 'the next change is sought only where the stage goes on', file: JAVA + 'rules/Engine.java',
@@ -181,7 +189,7 @@ const MUTANTS = [
   { name: 'a spoilt stage is seen by its doses', file: JAVA + 'rules/Stage.java',
     from: 'return shows.orElse(fit);', to: 'return fit;', expect: 'SlotsTest' },
   { name: 'what a stage shows is not read', file: JAVA + 'data/ProcessFile.java',
-    from: 'lift, s.shows(), s.falls());', to: 'lift);', expect: 'DefinitionsTest' },
+    from: 'lift, s.shows(), s.falls(), s.drops(), s.machines());', to: 'lift);', expect: 'DefinitionsTest' },
   { name: 'a key that did something is down for ever', file: JAVA + 'host/Presses.java',
     from: ' || press.over(now, nowMs) ? null', to: ' ? null', expect: 'PressesTest' },
   { name: 'a held key is let go by going on', file: JAVA + 'host/Presses.java',
@@ -276,6 +284,8 @@ const MUTANTS = [
     from: 'stocks, file.machines(), ', to: 'stocks, true, ', expect: 'PageTest' },
   { name: 'a page tells the least time too short', file: JAVA + 'page/Page.java',
     from: '(right.min() - 1) / rate + 1', to: 'right.min() / rate', expect: 'PageTest' },
+  { name: 'a page is silent about a long meal', file: JAVA + 'page/Page.java',
+    from: 'ticks < MOMENTS ? eats : ', to: 'true ? eats : ', expect: 'PageTest' },
   { name: 'a page goes by the slowest line of a dose', file: JAVA + 'page/Page.java',
     from: 'return Math.max(without, fastest(', to: 'return Math.min(without == 0 ? Long.MAX_VALUE : without, fastest(', expect: 'PageTest' },
   { name: 'a page adds up what never holds together', file: JAVA + 'page/Page.java',
