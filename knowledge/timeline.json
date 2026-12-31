@@ -195,6 +195,18 @@
       "summary": "What the suite already carries of armour making, what must change and where, the clashes with older rules, frame costs, and the slices to build it in."
     },
     {
+      "id": "armour-making-slices",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, the Slices",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making-slices.md",
+      "summary": "The order to build armour making in: what each slice lets you play and proves, how large it is, what runs side by side, and the art and sound for each."
+    },
+    {
       "id": "armour-making",
       "category": "gameplay",
       "date": "2026-12-30",

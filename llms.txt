@@ -67,6 +67,8 @@
 
 - [Armour Making, the Build](knowledge/gameplay/professions/armour-making-build.md): What the suite already carries of armour making, what must change and where, the clashes with older rules, frame costs, and the slices to build it in.
 
+- [Armour Making, the Slices](knowledge/gameplay/professions/armour-making-slices.md): The order to build armour making in: what each slice lets you play and proves, how large it is, what runs side by side, and the art and sound for each.
+
 - [Armour Making, How the Author's Text Is Read](knowledge/gameplay/professions/armour-making.md): The author's plan for making armour, sentence by sentence: what they said, what follows, what is open, and the nine types by piece and segment.
 
 - [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.

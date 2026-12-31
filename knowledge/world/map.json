@@ -1121,11 +1121,28 @@
         "knowledge/gameplay/professions/armour-making.md"
       ],
       "relates_to": [
+        "knowledge/gameplay/professions/armour-making-slices.md",
         "suite/haftandhelm/docs/making.md",
         "suite/stint/docs/carving-and-tracing.md",
         "suite/anneal/docs/architecture.md",
         "suite/helve/docs/sending.md",
         "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ]
+    },
+    "knowledge/gameplay/professions/armour-making-slices.md": {
+      "id": "knowledge/gameplay/professions/armour-making-slices.md",
+      "title": "Armour Making, the Slices",
+      "summary": "The order to build armour making in: what each slice lets you play and proves, how large it is, what runs side by side, and the art and sound for each.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/armour-making-build.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/armour-making.md"
       ]
     },
     "knowledge/gameplay/professions/armour-making.md": {
@@ -1140,6 +1157,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/gameplay/professions/armour-making-build.md",
+        "knowledge/gameplay/professions/armour-making-slices.md",
         "knowledge/gameplay/professions/smithing-by-colour.md",
         "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
         "knowledge/gameplay/textiles.md",
