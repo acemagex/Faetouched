@@ -158,12 +158,19 @@ public final class Folder {
         }
     }
 
-    /** Immersive Portals writes a red line into the chat for every mod it doubts, at each visit. In the castle's copy that is off. */
-    public static void quiet(final Path castle) throws IOException {
-        final Path f = castle.resolve("config/immersive_portals.json");
+    /** Two switches that are off in the castle's copies alone, whatever the player has. */
+    public static void switches(final Path castle) throws IOException {
+        // a red line in the chat for every mod Immersive Portals doubts, at each visit
+        off(castle, "config/immersive_portals.json", "enableWarning");
+        // WorldWeaver puts the pack's own land, sea and all, in place of the void that the server's settings ask for
+        off(castle, "config/wover/main.json", "force_default_world_preset");
+    }
+
+    private static void off(final Path castle, final String file, final String key) throws IOException {
+        final Path f = castle.resolve(file);
         if (!Files.isRegularFile(f, LinkOption.NOFOLLOW_LINKS)) return;
         own(castle, f);
-        final String was = Files.readString(f), now = was.replaceFirst("(\"enableWarning\"\\s*:\\s*)true", "$1false");
+        final String was = Files.readString(f), now = was.replaceFirst("(\"" + key + "\"\\s*:\\s*)true", "$1false");
         if (!now.equals(was)) Files.writeString(f, now);
     }
 

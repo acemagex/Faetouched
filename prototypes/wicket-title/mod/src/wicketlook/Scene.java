@@ -183,6 +183,11 @@ final class Scene {
             MC.options.pauseOnLostFocus = false;
             MC.setWindowActive(true);
             fact("in the castle: the player stands on the room's floor", MC.level.getBlockState(MC.player.blockPosition().below()).is(Blocks.DEEPSLATE_TILES), MC.player.position());
+            // the pack's own land would cost the castle its memory, and nobody sees it
+            final var here = MC.player.blockPosition();
+            int solid = 0;
+            for (int y = MC.level.getMinBuildHeight(); y < here.getY() - 2; y++) if (!MC.level.getBlockState(here.atY(y)).isAir()) solid++;
+            fact("in the castle: nothing lies under the room", solid == 0 && MC.level.getBiome(here).is(net.minecraft.world.level.biome.Biomes.THE_VOID), solid + " blocks, " + MC.level.getBiome(here).getRegisteredName());
             line("inside");
             key(256);
         });

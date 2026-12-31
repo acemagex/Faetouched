@@ -116,16 +116,20 @@ class FolderTest {
     }
 
     @Test
-    void theCastlesPortalsWarnNobodyAndThePlayersStayAsTheyAre() throws IOException {
-        Folder.quiet(castle);
+    void twoSwitchesAreOffInTheCastleAndThePlayersStayAsTheyAre() throws IOException {
+        Folder.switches(castle);
         final String asked = "{\n  \"enableWarning\": true,\n  \"enableMirrorCreation\": true\n}";
+        final String world = "{\n  \"server\": {\n    \"force_default_world_preset\": true\n  }\n}";
         put("config/immersive_portals.json", asked);
+        put("config/wover/main.json", world);
         for (int start = 1; start <= 2; start++) {
             copy("config");
-            Folder.quiet(castle);
+            Folder.switches(castle);
+            assertEquals("{\n  \"server\": {\n    \"force_default_world_preset\": false\n  }\n}", text(castle.resolve("config/wover/main.json")));
             assertEquals("{\n  \"enableWarning\": false,\n  \"enableMirrorCreation\": true\n}", text(castle.resolve("config/immersive_portals.json")));
         }
         assertEquals(asked, text(game.resolve("config/immersive_portals.json")));
+        assertEquals(world, text(game.resolve("config/wover/main.json")));
     }
 
     @Test

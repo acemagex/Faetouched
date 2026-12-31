@@ -40,7 +40,7 @@ if (ACCEPT) {
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
 const HEAP_MB = PACK ? 5000 : 2000;
-const NEEDS_GB = PACK ? 12.5 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.2), the rest to spare
+const NEEDS_GB = PACK ? 13 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up

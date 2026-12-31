@@ -41,7 +41,7 @@ class WicketConfigTest {
         assertTrue(WicketConfig.SPEC.isCorrect(read), "a default that its own check refuses:\n" + text);
         accept(read);
         assertFalse(WicketConfig.on(), "shipped off");
-        assertEquals(2048, WicketConfig.HEAP_MB.get());
+        assertEquals(2560, WicketConfig.HEAP_MB.get());
         assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());
         assertTrue(WicketConfig.NEVER.get().contains("kubejs/config/web_server.json"));
     }
