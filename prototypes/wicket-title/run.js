@@ -122,6 +122,13 @@ function prepare(test) {
     fs.cpSync(path.join(from, 'mods/.index'), path.join(game, 'mods/.index'), { recursive: true });
     fs.mkdirSync(path.join(game, 'local'), { recursive: true });
     for (const f of fs.readdirSync(path.join(from, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(from, 'local', f), path.join(game, 'local', f));
+    if (DOOR) {
+      // the world that was played last, as a copy: real quests, stages and what mods keep. The game's own folder is only read
+      const saves = path.join(from, 'saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
+      const last = fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
+      if (!last) env.fail('no world to copy');
+      fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
+    }
     if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
   } else {
     fs.rmSync(game, { recursive: true, force: true });

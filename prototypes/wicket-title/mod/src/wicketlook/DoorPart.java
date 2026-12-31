@@ -51,6 +51,8 @@ final class DoorPart {
     private boolean crossNow;
     private ClientLevel beyond;
     private double furthest;
+    /** The player's level in the world that was copied, -1 if this start didn't copy one. */
+    private int level = -1;
     private String wrong = "";
 
     DoorPart(Scene s, boolean own) {
@@ -268,7 +270,7 @@ final class DoorPart {
         s.act("look at the player", () -> {
             float mine = MC.player.getHealth();
             net.minecraft.world.phys.Vec3 here = MC.player.position();
-            onServer(p -> Scene.fact(save + ": game and server agree about the player", p.position().distanceTo(here) < 0.5 && Math.abs(p.getHealth() - mine) <= 1 && p.isAlive() && p.experienceLevel == 7, p.position() + " and " + here + ", " + p.getHealth() + " and " + mine));
+            onServer(p -> Scene.fact(save + ": game and server agree about the player", p.position().distanceTo(here) < 0.5 && Math.abs(p.getHealth() - mine) <= 1 && p.isAlive() && (level < 0 || p.experienceLevel == level) && MC.player.experienceLevel == p.experienceLevel, p.position() + " and " + here + ", " + p.getHealth() + " and " + mine));
             Digest.chat(save);
         });
         tables(save);
@@ -296,14 +298,23 @@ final class DoorPart {
     private void source() {
         s.act("leave the page", () -> { if (Scene.onTerms()) Scene.key(256); });
         s.until("the title", 30, () -> Scene.is("TitleScreen"));
+        // run.js puts one there in the whole pack: a copy of the world that was played last
+        if (Files.isDirectory(Path.of("saves/source"))) {
+            s.act("open the world that was brought along", () -> MC.createWorldOpenFlows().openWorld("source", () -> { }));
+            s.inTheWorld();
+            calm();
+            s.ticks(200);
+            sourceMade();
+            return;
+        }
         s.act("make the world", () -> {
             LevelSettings l = new LevelSettings("source", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel("source", l, new WorldOptions(4242, true, false), WorldPresets::createNormalWorldDimensions, MC.screen);
         });
         s.inTheWorld();
         s.ticks(60);
-        for (String c : new String[] {"gamerule doMobSpawning false", "gamerule doPatrolSpawning false", "gamerule doTraderSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set 3000",
-                "tp @s 0.5 150 0.5", "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
+        calm();
+        for (String c : new String[] {"time set 3000", "tp @s 0.5 150 0.5", "execute positioned over motion_blocking_no_leaves run tp @s ~ ~1 ~ 37 0"}) command(c);
         s.ticks(100);
         for (String c : new String[] {"fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 polished_andesite", "fill ~-3 ~ ~-3 ~3 ~4 ~9 air", "fill ~-1 ~ ~8 ~1 ~5 ~8 gold_block", "kill @e[type=!player]", "give @s bread 7", "give @s iron_pickaxe",
                 "give @s oak_log 12", "experience set @s 7 levels", "effect give @s luck 600 0", "gamemode survival @s", "damage @s 7 generic"}) command(c);
@@ -316,11 +327,21 @@ final class DoorPart {
             land[0] = now;
             return land[1] > 200;
         });
+        sourceMade();
+    }
+
+    /** Two openings shall differ by the door alone. */
+    private void calm() {
+        for (String c : new String[] {"gamerule doMobSpawning false", "gamerule doPatrolSpawning false", "gamerule doTraderSpawning false", "gamerule doWeatherCycle false", "weather clear"}) command(c);
+    }
+
+    private void sourceMade() {
         leave("source", false);
         // BCLib marks a world as repaired only when it is opened again
         s.act("open it once more", () -> MC.createWorldOpenFlows().openWorld("source", () -> { }));
         s.inTheWorld();
         s.ticks(60);
+        s.act("remember", () -> level = MC.player.experienceLevel);
         leave("source", false);
         s.act("copies", () -> { for (String n : COPIES) copy(Path.of("saves/source"), Path.of("saves", n)); });
     }
