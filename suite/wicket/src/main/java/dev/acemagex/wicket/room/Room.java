@@ -47,6 +47,7 @@ public final class Room {
 
     public static void listen(final IEventBus modBus, final Path castle) {
         Progress.reach(castle, Progress.Step.MODS);
+        Rest.listen();
         modBus.addListener(EventPriority.LOWEST, RegisterEvent.class, e -> e.register(Registries.RECIPE_SERIALIZER, h -> standIns(castle, h)));
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
             Progress.reach(castle, Progress.Step.ROOM);

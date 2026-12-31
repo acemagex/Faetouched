@@ -24,14 +24,28 @@ The game starts in a castle instead of the title menu: a small server in a proce
 | The server lets players in | The player goes in by themselves. The waking picture lies over the game's own screens of connecting and loading |
 | Escape on the waking screen | The ordinary title, with a button "To the castle". It stays until that button is pressed or a world was opened; the castle goes on |
 | Escape in the castle, or the window loses the focus | A plain menu: worlds, multiplayer, options, mods and quit, each the game's own screen |
-| A world is chosen | It opens [beside the castle](door.md) and shows in [the door](doorway.md). As the player steps through, the castle's process ends, and so does its use of memory |
-| A server is joined, or there is no door in this run | The castle's process ends, and the game's own way in follows |
-| It is left | The waking screen, and the castle starts again |
+| A world is chosen | It opens [beside the castle](door.md) and shows in [the door](doorway.md). As the player steps through, the castle [goes to sleep](#while-the-player-is-away) |
+| A server is joined, or there is no door in this run | The castle goes to sleep, and the game's own way in follows |
+| It is left | The castle wakes and the player goes in. If it had ended meanwhile, the waking screen, and it starts again |
 | The game ends or crashes | The castle's process ends by itself: it watches the game's (`boot.Watch`) |
 
 **Without a castle there is the ordinary title,** with a line that says why and a button that tries again: too little memory, no answer to the terms, a castle that couldn't start, took too long, or died. The button takes the first free place beside the title's rows, so it covers no other mod's.
 
 **One door:** whatever leads to the title opens a `TitleScreen`. Wicket puts its own screen in its place before that one is set up, so the title is never drawn, not for one picture. **The first one of a run is let through and set up,** and gone before the next picture: Cupboard, Fzzy Config, Twilight Forest and Iris do a part of their own start with it, and KubeJS puts its page of errors there, which stays until the player closes it.
+
+### While the Player Is Away
+
+**The castle's process is kept, asleep** (`room.Rest`). Two seconds after its player has gone, its server stands still within a tick, so no mod in it does anything. It collects its heap, lets it shrink, and hands its memory back to Windows, which fetches a part again when it is touched. It wakes by itself when somebody knocks, and doesn't make up for the ticks it slept through. Before the first visit it waits five minutes, since the game may still be loading.
+
+| `keep` | What happens |
+|---|---|
+| `AUTOMATIC` | It sleeps as long as 1.5 GB stay free beside the game (`Memory.roomForRest`), asked at the way in and every ten seconds after. Else it ends |
+| `ALWAYS` | It sleeps, however little is free |
+| `NEVER` | It ends at the way into a world |
+
+- **What it costs all the same:** what Windows has promised it stays promised, even when nothing of it lies in memory.
+- **One that dies in its sleep is no failure:** the next way in starts a new one. So does one that no longer lets the player in.
+- It still ends with the game, asleep or not. It goes on with the settings and scripts it started with.
 
 ### The Early Start
 
@@ -102,6 +116,7 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | Key | As shipped | Meaning |
 |---|---|---|
 | `castle` | `false` | The switch |
+| `keep` | `AUTOMATIC` | Whether it [sleeps or ends](#while-the-player-is-away) while the player is in a world |
 | `heap_mb` | `2560` | The server's heap. It takes about 1200 MB more outside it |
 | `free_mb` | `4500` | Free memory it needs to start. On Windows also what the system can still promise |
 | `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2`, `trees`, `local/*` | What it gets a copy of; with `/*` only the files right in a folder. A script that registers something only when a file is there needs that file here too, or the castle lacks the name |
@@ -141,6 +156,8 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 [The trial](../../../prototypes/wicket-title/README.md) plays it in a small test game and with the whole pack, in three starts of the game: as on a first launch, with the switch off, and as ever after.
 
 ## Not Tried Yet
+
+- The sleeping castle: written, not yet run. How long it takes to wake once Windows has really taken its memory is not known.
 
 - Launchers other than Prism.
 - What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.

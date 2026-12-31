@@ -74,6 +74,20 @@ class DoorTest {
     }
 
     @Test
+    void whatWaitsMayComeOverSeveralPicturesAndNothingOvertakesIt() {
+        final Waiting<String> w = new Waiting<>();
+        final List<String> came = new ArrayList<>();
+        w.add("join");
+        w.add("recipes");
+        assertFalse(w.letSomeGo(came::add, e -> { }, () -> false));
+        assertEquals(List.of("join"), came, "at least one, or it would never end");
+        assertTrue(w.add("late"), "between two pictures it still queues");
+        assertTrue(w.letSomeGo(came::add, e -> { }, () -> true));
+        assertEquals(List.of("join", "recipes", "late"), came);
+        assertFalse(w.add("after"), "nothing waits any more");
+    }
+
+    @Test
     void whatWaitsComesInItsOrderAndOneThatFailsKeepsNobody() {
         final Waiting<String> w = new Waiting<>();
         final List<String> came = new ArrayList<>();

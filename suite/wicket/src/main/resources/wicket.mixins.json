@@ -13,7 +13,8 @@
     "PlayerMixin",
     "ServerLifecycleHooksMixin",
     "ServerPlayerMixin",
-    "SoundEngineMixin"
+    "SoundEngineMixin",
+    "WorldOpenFlowsMixin"
   ],
   "injectors": {
     "defaultRequire": 0

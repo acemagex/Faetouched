@@ -26,11 +26,17 @@ The game keeps every value of "the" session in one field each: the world, the pl
 
 ## How a World Opens
 
+**The castle stays in view while the world is read** (`Reading`). The game's own way of opening it runs unchanged, with all that other mods do in it. Only its two pages without a question, "reading world data" and "preparing resources", are left out, and pictures and ticks go on where the game would stand still until the data is there. Every real question still comes. A world that is given up meanwhile is read to its end and then closed, since the game can't be told to stop in between. With too little memory for a world beside the castle, the pages show as ever.
+
 1. **Wicket takes over at the last step** of the game's own way, `Minecraft.doWorldLoad`. Every question has been asked by then: BCLib's repair, a backup, experimental settings.
 2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
 3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or after a minute.
 
-**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle ends in the ticks after. Leaving the world leads to the castle again, as after any world.
+**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle is closed in the ticks after. What waited gets 30 ms of each picture, over as many as it needs (`Beside.arrive`), and what the world says meanwhile queues behind it. The word that the player has joined always comes in the first. The log says how long each part took.
+
+**Nobody is told of the castle's recipes** (`Guard.castlesRecipes`). JEI and EMI build their books when they hear of recipes, so they build them for the world alone and not for the castle first.
+
+Leaving the world leads to the castle again, as after any world.
 
 **A server is joined in the game's own way** when the player steps through, with the joining screen. Nothing of it is seen in the door before.
 
@@ -93,6 +99,8 @@ Faetouched Fixes mends it from `1.38.0` on ([`astages_stopwatch`](../../../fixes
 - **The save is unharmed:** the world ran for one tick. The player's file was the same byte for byte, and only clocks differed, and some creatures' angles by a full turn.
 
 ## Not Tried Yet
+
+- The castle in view while a world is read, what waited let go over several pictures, and the castle's recipes kept from mods: written, not yet run.
 
 - Quitting while a world loads, and a castle that dies meanwhile.
 - A server, chosen in the castle.

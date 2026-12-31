@@ -120,6 +120,13 @@ class StartTest {
     }
 
     @Test
+    void aCastleRestsOnlyWhereThereIsRoomBesideTheGame() {
+        assertTrue(Memory.roomForRest(1500, 0));
+        assertFalse(Memory.roomForRest(1499, 0));
+        assertFalse(Memory.roomForRest(4000, 3000), "a world that is only about to open takes its share first");
+    }
+
+    @Test
     void aWorldBesideTheCastleIsReckonedWithTheHeapItFills() {
         assertEquals(3000, Memory.aWorldTakes(6000, 4000));
         assertEquals(3000, Memory.aWorldTakes(12_000, 4000), "what a larger heap fills until the crossing");

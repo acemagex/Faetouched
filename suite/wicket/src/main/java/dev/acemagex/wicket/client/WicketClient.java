@@ -68,6 +68,8 @@ public final class WicketClient {
     private static final Logger LOG = LogUtils.getLogger();
     /** A first start has everything to copy and may meet a slow disk. */
     private static final long LONGEST_START_MS = 5 * 60_000;
+    /** How often a resting castle's room is looked at. The first time is late enough for it to have given its memory back. */
+    private static final int LOOKS_EVERY_TICKS = 200;
 
     private final Castle castle = new Castle(LONGEST_START_MS);
     private final Path game = Minecraft.getInstance().gameDirectory.toPath();
@@ -87,6 +89,7 @@ public final class WicketClient {
     private ServerData visiting;
     /** They have stood in it: from here on the game's own screens are those of another place. */
     private boolean arrived;
+    private int restedTicks;
     /** The player asked for the ordinary title. It stays theirs until they press its castle button or have been in a world. */
     private boolean ordinary;
     private final Component gate = Component.translatable("wicket.waking.gate");
@@ -135,9 +138,9 @@ public final class WicketClient {
             met = true;
             Minecraft.getInstance().setScreen(new TitleScreen());
         });
-        // whatever world it is, the castle's memory is given back. One that opens beside it comes to the next listener when the player goes there
+        // whatever world it is, the castle rests or ends. One that opens beside it comes to the next listener when the player goes there
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
-            if (!Sessions.isBeside(e.getServer())) castle.end();
+            if (!Sessions.isBeside(e.getServer())) left(Memory.aWorldTakesMb());
         });
         // the game's own way into a world expects nobody to be on a server: the line would stay open until the castle is ended, and
         // its end be noted as a fault, with a report in the game's folder each time
@@ -148,7 +151,7 @@ public final class WicketClient {
             if (visiting != null && Minecraft.getInstance().getCurrentServer() == visiting) return;
             visiting = null;
             ordinary = false;
-            castle.end();
+            left(0);
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
         final Beyond beyond = Beside.listen(modBus, this::inside);
@@ -180,6 +183,14 @@ public final class WicketClient {
             }
             if (next instanceof DisconnectedScreen) {
                 visiting = null;
+                if (castle.rests() || castle.state() == Castle.State.NONE) {
+                    // it stood once: a new one is worth the wait, and that one may fail with a reason
+                    LOG.warn("Wicket: the castle that had rested didn't let the player in, so it starts anew");
+                    castle.end();
+                    final Screen again = insteadOfTheTitle();
+                    e.setNewScreen(again == null ? new TitleScreen() : again);
+                    return;
+                }
                 if (castle.state() != Castle.State.FAILED) castle.refuse(Castle.Why.NOT_ENTERED);
                 LOG.warn("Wicket: the way to the castle is gone: {}", castle.why());
                 e.setNewScreen(new TitleScreen());
@@ -305,9 +316,37 @@ public final class WicketClient {
         final Minecraft mc = Minecraft.getInstance();
         // the game's own loading screen lies over the waking one until it has faded away
         if (mc.screen != null && mc.screen == waking && mc.getOverlay() == null) goIn();
-        if (visiting == null) return;
-        if (!arrived) arrived = inside() && mc.screen == null;
-        else if (!inside()) visiting = null;
+        if (visiting == null) {
+            look();
+            return;
+        }
+        if (!arrived) {
+            arrived = inside() && mc.screen == null;
+            if (arrived) castle.visited();
+        } else if (!inside()) {
+            visiting = null;
+        }
+    }
+
+    /** The player is in a world, or about to be: the castle rests if it may. {@code toCome} is what the game will yet take for that, in MB. */
+    private void left(final long toCome) {
+        restedTicks = 0;
+        final WicketConfig.Keep keep = WicketConfig.KEEP.get();
+        final long free = Memory.freeMb();
+        if (WicketConfig.on() && (keep == WicketConfig.Keep.ALWAYS || keep == WicketConfig.Keep.AUTOMATIC && Memory.roomForRest(free, toCome)) && castle.rest()) {
+            LOG.info("Wicket: the castle rests while the player is away; {} MB are free", free);
+            return;
+        }
+        castle.end();
+    }
+
+    private void look() {
+        if (!castle.rests() || ++restedTicks % LOOKS_EVERY_TICKS != 0) return;
+        final WicketConfig.Keep keep = WicketConfig.KEEP.get();
+        final long free = Memory.freeMb();
+        if (WicketConfig.on() && (keep == WicketConfig.Keep.ALWAYS || keep == WicketConfig.Keep.AUTOMATIC && Memory.roomForRest(free, 0))) return;
+        LOG.info("Wicket: the resting castle ends; {} MB are free", free);
+        castle.end();
     }
 
     private void goIn() {

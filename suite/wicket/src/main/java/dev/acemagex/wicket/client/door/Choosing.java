@@ -26,6 +26,8 @@ public final class Choosing implements Beyond {
     private static final long LEAST_MB = 1500;
     /** Below this the picture in the doorway is drawn at half its size. */
     private static final long SHORT_MB = 2500;
+    /** The game may take a moment between two of its steps, with nothing on the screen. */
+    private static final int SILENT_TICKS = 20;
 
     static final Choosing IT = new Choosing();
     /** A trial puts its own figure here. */
@@ -37,6 +39,8 @@ public final class Choosing implements Beyond {
     private @Nullable Choice next;
     /** The game's own way of opening it runs, perhaps with a question on the screen. */
     private boolean asked;
+    /** So many ticks the game has shown nothing of it. */
+    private int silent;
     /** This one time the world opens as it always did. */
     private boolean ordinarily;
     private long free = Long.MAX_VALUE;
@@ -130,11 +134,15 @@ public final class Choosing implements Beyond {
         if (ordinarily) return false;
         free = freeMb.getAsLong();
         least = free;
-        final long wanted = Memory.aWorldTakesMb() + LEAST_MB;
+        final long wanted = wantedMb();
         Sessions.LOG.info("Wicket: {} MB are free, and a world beside the castle wants {}", free, wanted);
         if (free >= wanted) return true;
         Sessions.LOG.warn("Wicket: that is too little, so the castle ends and the world opens as it always did");
         return false;
+    }
+
+    private static long wantedMb() {
+        return Memory.aWorldTakesMb() + LEAST_MB;
     }
 
     /** It opens beside the castle. */
@@ -162,13 +170,12 @@ public final class Choosing implements Beyond {
             return;
         }
         if (state.stage() == Stage.FAILED) return;
-        if (next != null) {
-            if (Sessions.back == null && Minecraft.getInstance().screen == null) begin();
-            return;
-        }
+        if (next != null) return;
         if (asked) {
-            // no question on the screen, no word of "no", and no world: the game has said why
-            if (Minecraft.getInstance().screen == null) fail(Word.NOT_OPENED);
+            // no question on the screen, no word of "no", nothing being read, and no world: the game has said why
+            final Minecraft mc = Minecraft.getInstance();
+            silent = mc.screen == null && mc.getOverlay() == null && !Reading.waits() ? silent + 1 : 0;
+            if (silent > SILENT_TICKS) fail(Word.NOT_OPENED);
             return;
         }
         if (!(c instanceof Save) || Sessions.back == null) return;
@@ -193,6 +200,18 @@ public final class Choosing implements Beyond {
         word = w;
     }
 
+    /**
+     * At the very end of the game's tick: while a world is read, pictures and ticks go on within this call, and whoever is told of
+     * this tick has heard of it before those.
+     */
+    void afterTheTick() {
+        if (next != null && Sessions.back == null && !Reading.waits() && inCastle() && Minecraft.getInstance().screen == null) begin();
+    }
+
+    boolean isAsked() {
+        return asked;
+    }
+
     private void begin() {
         final Choice c = next;
         next = null;
@@ -201,6 +220,10 @@ public final class Choosing implements Beyond {
             return;
         }
         asked = true;
+        silent = 0;
+        // one that opens as it always did shows what it always showed
+        if (!ordinarily && Beside.open && freeMb.getAsLong() >= wantedMb()) Reading.begin();
+        else Reading.end();
         final Minecraft mc = Minecraft.getInstance();
         mc.createWorldOpenFlows().openWorld(((Save) c).folder(), () -> {
             // "no" to one of the game's questions

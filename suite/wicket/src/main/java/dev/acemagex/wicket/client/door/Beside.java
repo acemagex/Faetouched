@@ -36,10 +36,12 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -100,7 +102,11 @@ public final class Beside {
         final Beyond beyond = Choosing.listen(inCastle);
         // also without a door: a world chosen in the castle then opens as it always did
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientTickEvent.Post.class, e -> Choosing.IT.afterTheTick());
         if (!Hooks.hold()) return beyond;
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            if (Sessions.arriving != null) arrive(A_PICTURES_SHARE_NS);
+        });
         modBus.addListener(RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener((ResourceManagerReloadListener) Sessions::reloaded));
         // the player of the world stands still on both sides until they are there: gravity, water and hunger would change the save
         NeoForge.EVENT_BUS.addListener(EntityTickEvent.Pre.class, e -> {
@@ -234,7 +240,8 @@ public final class Beside {
                     else lost("its connection ended", null);
                 }
                 case CLOSING -> {
-                    if (ended(s)) closed(s);
+                    // as long as something waits, both must be there: with one session nobody asks any more whose a message is
+                    if (Sessions.arriving == null && ended(s)) closed(s);
                 }
                 case NONE -> {
                 }
@@ -314,7 +321,8 @@ public final class Beside {
 
     /**
      * The player goes through. Mods hear of one session at a time, so in this order: farewell to the castle, the two change
-     * places, the player's step, and then all that has waited for them in the world. The castle is closed in the ticks after.
+     * places, the player's step, and then what has waited for them in the world, over as many pictures as it needs. The castle is
+     * closed in the ticks after.
      */
     static void cross(final Beyond.Step step) {
         final Session world = Sessions.back;
@@ -324,8 +332,11 @@ public final class Beside {
         final long begun = System.nanoTime();
         final LocalPlayer here = mc.player;
         ClientHooks.firePlayerLogout(mc.gameMode, here);
+        final long toldOut = System.nanoTime();
         NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
+        final long toldGone = System.nanoTime();
         mc.getSoundManager().stop();
+        final long silent = System.nanoTime();
         // until all that waited has been let go, what comes now queues behind it
         Sessions.arriving = world;
         Sessions.cross();
@@ -346,12 +357,41 @@ public final class Beside {
         final Screen waited = mc.screen;
         mc.screen = null;
         if (waited != null && !(waited instanceof ReceivingLevelScreen)) mc.setScreen(waited);
-        world.in.letGo(Runnable::run, e -> Sessions.LOG.error("Wicket: a mod failed on what had waited for the player", e));
-        Sessions.arriving = null;
-        world.out.letGo(world.connection::send, e -> Sessions.LOG.error("Wicket: a message that had waited for the player could not be sent", e));
+        pictures = 0;
+        longest = 0;
+        final long stepped = System.nanoTime();
+        arrive(A_PICTURES_SHARE_NS);
+        final long told = System.nanoTime();
         hangUp(Sessions.back);
         mc.updateTitle();
-        Sessions.LOG.info("Wicket: the player went through the door, in {} ms", (System.nanoTime() - begun) / 1_000_000);
+        Sessions.LOG.info("Wicket: the player went through the door, in {} ms: farewell {}, world {}, sounds {}, step {}, first word {}, line {}", ms(begun, System.nanoTime()), ms(begun, toldOut), ms(toldOut, toldGone), ms(toldGone, silent), ms(silent, stepped), ms(stepped, told), ms(told, System.nanoTime()));
+    }
+
+    private static long ms(final long from, final long to) {
+        return (to - from) / 1_000_000;
+    }
+
+    /** What has waited for the player gets this much of each picture. A single one of them may take longer. */
+    private static final long A_PICTURES_SHARE_NS = 30_000_000;
+    private static int pictures;
+    private static long longest;
+
+    /** Lets go what has waited, in its order. What the world says meanwhile queues behind it, and so do the answers of mods. */
+    private static void arrive(final long share) {
+        final Session world = Sessions.arriving;
+        final long begun = System.nanoTime();
+        final long[] last = {begun};
+        final boolean all = world.in.letSomeGo(Runnable::run, e -> Sessions.LOG.error("Wicket: a mod failed on what had waited for the player", e), () -> {
+            final long now = System.nanoTime();
+            longest = Math.max(longest, now - last[0]);
+            last[0] = now;
+            return !world.greeted || now - begun < share;
+        });
+        pictures++;
+        if (!all) return;
+        Sessions.arriving = null;
+        world.out.letGo(world.connection::send, e -> Sessions.LOG.error("Wicket: a message that had waited for the player could not be sent", e));
+        Sessions.LOG.info("Wicket: all that had waited for the player is told, over {} pictures; the longest took {} ms", pictures, longest / 1_000_000);
     }
 
     // ---------------------------------------------------------------- closing
@@ -407,6 +447,8 @@ public final class Beside {
     static void closeNow() {
         final Session s = Sessions.back;
         if (s == null) return;
+        // whoever is about to hear of the end has heard of the beginning
+        if (Sessions.arriving != null) arrive(Long.MAX_VALUE);
         close();
         // its server hands the game tasks while it ends
         Minecraft.getInstance().managedBlock(() -> ended(s));

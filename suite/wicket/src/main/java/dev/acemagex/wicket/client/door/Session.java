@@ -18,6 +18,8 @@ final class Session {
     volatile IntegratedServer server;
     /** Its tasks are thrown away from here on. */
     volatile boolean closed;
+    /** Mods have been told that the player has joined it. Before that they may be told nothing else, and no picture may be drawn of it. */
+    boolean greeted;
     /** What mods are not told, and may not send, before the player has gone through the door. */
     final Waiting<Runnable> in = new Waiting<>();
     final Waiting<Packet<?>> out = new Waiting<>();

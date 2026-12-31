@@ -17,11 +17,11 @@ public abstract class ClientPacketListenerMixin {
 
     @Redirect(method = "handleLogin", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;firePlayerLogin(Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/network/Connection;)V"))
     private void wicket$joined(final MultiPlayerGameMode g, final LocalPlayer p, final Connection c) {
-        if (!Guard.waits(() -> ClientHooks.firePlayerLogin(g, p, c))) ClientHooks.firePlayerLogin(g, p, c);
+        if (!Guard.greets(() -> ClientHooks.firePlayerLogin(g, p, c))) ClientHooks.firePlayerLogin(g, p, c);
     }
 
     @Redirect(method = "handleUpdateRecipes", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;onRecipesUpdated(Lnet/minecraft/world/item/crafting/RecipeManager;)V"))
     private void wicket$recipes(final RecipeManager m) {
-        if (!Guard.waits(() -> ClientHooks.onRecipesUpdated(m))) ClientHooks.onRecipesUpdated(m);
+        if (!Guard.castlesRecipes() && !Guard.waits(() -> ClientHooks.onRecipesUpdated(m))) ClientHooks.onRecipesUpdated(m);
     }
 }

@@ -47,6 +47,7 @@
   "wicket.configuration.section.wicket.client.toml": "Your settings",
   "wicket.configuration.section.wicket.client.toml.title": "Your settings",
   "wicket.configuration.castle": "Begin in the castle instead of the title menu",
+  "wicket.configuration.keep": "While you are in a world its server waits, asleep",
   "wicket.configuration.heap_mb": "The castle's memory, in MB",
   "wicket.configuration.free_mb": "Free memory it needs to start, in MB",
   "wicket.configuration.folders": "Folders it gets a copy of",
