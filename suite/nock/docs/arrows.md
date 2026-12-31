@@ -68,7 +68,7 @@ In flight it is the game's arrow in every other way, so any bow, crossbow or dis
 
 ## Seeing and Trying
 
-`client/ArrowTable` draws the arrow within 32 blocks, gives Heddle a pick for each part that is off, and has a word say beside the part what a tap did: nearer, further out, true, and from three on how many taps are left. With no arrow on a table nothing is done.
+`client/ArrowTable` draws the arrow within 32 blocks, gives Heddle a pick for each part that is off, and has a word say beside the part what a tap did: nearer, further out, true, and from three on how many taps are left. A golem's taps get no word (0.7.1). With no arrow on a table nothing is done.
 
 | Command | Does |
 |---|---|

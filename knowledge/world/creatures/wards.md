@@ -8,6 +8,7 @@ relates_to:
   - knowledge/world/creatures/index.md
   - knowledge/world/creatures/guardians.md
   - knowledge/world/creatures/roster-and-spawns.md
+  - knowledge/world/creatures/sheerie.md
 ---
 
 # Wards
@@ -27,7 +28,7 @@ A ward (`faetouched:ward`) is a block that keeps chosen creatures from spawning 
 - **It counts only while it is loaded,** and never loads land.
 - **No recipe:** wards and tokens are rewards of repeatable quests.
 
-**The pack's own creatures** (author call, 2026-12-30): each decides by a line in its file whether it heeds wards. [Guardians](guardians.md) never do.
+**The pack's own creatures** (author call, 2026-12-30): each decides by a line in its file whether it heeds wards. [Guardians](guardians.md) never do, and neither does a creature that isn't hostile: "non-hostile mobs definitely don't need to be warded". So the [Sheerie](sheerie.md) comes past every ward, and no token may name such a creature.
 
 | How it appears | What keeps it away |
 |---|---|

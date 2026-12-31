@@ -29,11 +29,10 @@ class GolemLangTest {
                 final String text = Files.readString(f);
                 final Matcher whole = Pattern.compile("\"(stint[.]golem[.][a-z_.]*[a-z_])\"").matcher(text);
                 while (whole.find()) asked.add(whole.group(1));
-                final Matcher said = Pattern.compile("[^.]says\\(\"([a-z_]+)\"\\)").matcher(text);
-                while (said.find()) asked.add("stint.golem." + said.group(1));
             }
         }
-        assertTrue(asked.contains("stint.golem.cold"), "what a golem says is read: " + asked);
+        assertTrue(asked.contains("stint.golem.body.no_hearth"), "the sources are read: " + asked);
+        for (final Fares f : Fares.values()) asked.add(f.key());
         final JsonObject words = JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json"))).getAsJsonObject();
         assertEquals(asked, new TreeSet<>(words.keySet().stream().filter(k -> k.startsWith("stint.golem.")).toList()));
         for (final String id : List.of("block.stint.golem_hearth", "entity.stint.golem", "item.stint.golem_charm", "item.stint.blank_recording", "item.stint.recording", "item.stint.golem_body")) assertTrue(words.has(id), id);

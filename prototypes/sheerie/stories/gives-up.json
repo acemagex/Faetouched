@@ -1,0 +1,15 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "Nobody comes up to it while it waits: it gives up and drifts on, and does not beckon again at once.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "treasure": "chest", "bog": "mud", "told_sly": true }, "expect": "drift" },
+    { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+    { "at": 42, "expect": "beckon.sly" },
+    { "at": 72, "facts": { "left_to_go": 30, "going": "under_way", "speed": 0.2, "gap": 6 }, "expect": "lead.on" },
+    { "at": 90, "facts": { "gap": 13 }, "expect": "lead.wait.dim" },
+    { "at": 392, "expect": "drift" },
+    { "at": 393, "facts": { "gap": 10 } },
+    { "at": 500, "expect": "drift" }
+  ],
+  "end": 520
+}

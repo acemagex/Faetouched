@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class Payloads {
 
-    public static final String VERSION = "5";
+    public static final String VERSION = "6";
     /** A live view's bytes at most (0.9.0). */
     public static final int MAX_VIEW = 4096;
     /** At most this many summaries in one {@code stint:summary}. */

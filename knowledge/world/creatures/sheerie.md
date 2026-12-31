@@ -1,14 +1,21 @@
 ---
 title: "The Sheerie: a Light in the Bog"
-summary: "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art."
+summary: "The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art."
 kind: proposal
 status: draft
 updated: 2026-12-30
 date: 2026-12-30
 depends_on:
   - suite/instinct/docs/index.md
-  - suite/instinct/docs/not-built.md
+  - suite/instinct/docs/places-near-by.md
   - knowledge/world/creatures/custom-mob-engineering.md
+covers:
+  - minecraft/kubejs/startup_scripts/faetouched_sheerie.js
+  - minecraft/kubejs/server_scripts/faetouched_sheerie.js
+  - minecraft/kubejs/server_scripts/faetouched_sheerie_appears.js
+  - minecraft/kubejs/data/faetouched/sheerie.json
+  - minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json
+  - minecraft/kubejs/data/faetouched/instinct/sheerie.body.json
 relates_to:
   - knowledge/world/creatures/candidates.md
   - knowledge/world/creatures/guardians.md
@@ -17,7 +24,7 @@ relates_to:
 
 # The Sheerie
 
-> **Status: decided by the author on 2026-12-30, and partly built.** Instinct has all it needs (0.34.0); the creature itself is not in the pack yet. Every number, look and sound here is a placeholder.
+> **Status: decided by the author on 2026-12-30, and built but for the jar.** It is in the pack with placeholder looks, and comes by itself. Every number, look and sound here is a placeholder.
 
 The second creature with an [Instinct](../../../suite/instinct/docs/index.md) tree. [Instinct's design](../../archive/proposals/state-tree.md) chose a wisp for this, because it is so unlike the Leshy, and [drew its tree](../../../prototypes/state-tree/wisp.tree.json). The author's cast has that creature under another name ([their notes](../../../reference/research/2026-12-14-author-cast-and-places.md)):
 
@@ -50,22 +57,19 @@ By a menu, on 2026-12-30:
 | **The tell** | none: always a gamble. Kind and sly look, sound and move the same until the end |
 | **The jar** | the pack's glass jar, of Supplementaries |
 | **Its bog** | open to build in. It only never leaves it |
-| **Light** | it lights the ground softly, and goes dark with itself |
+| **Light** | it lights the ground softly, goes dark with itself, and then JourneyMap does not mark it either |
+
+And on the same day, once they had seen the first pictures, in their own words:
+
+| | Decision |
+|---|---|
+| **Where they appear** | "Anywhere in the bog. One leading will have an audio cue. There will always be one near a given leading destination." |
+| **[Wards](wards.md)** | "Wards don't keep away Sheeries, as non-hostile mobs definitely don't need to be warded." |
+| **The look** | "The Sheeries are fine, but I was hoping for an actual particle effect for the soft orb that would be the outer shell of their body, so they look more like a wisp and less like a flying cube." |
 
 ## Why This One
 
-| | **Sheerie** (pick) | **Spriggan** | **Sluagh** |
-|---|---|---|---|
-| In the author's words | "ambient bog light mobs" | "treeant-like mobs that guard ruin entrances in forests" | "flock of spectres on a full moon [...] Phase through blocks. Aggro as a pack" |
-| **Behaviour** | Much that is new: chance, waiting for somebody, a memory that changes what it does, no fight at all | Little: it warns, hunts, strikes and goes home, as the Leshy does | Some: only under open sky, and only on one night |
-| **Way-finding** | A way through the air, which every later flyer needs | Nothing new: it walks, with a smaller body | None: what goes through walls needs no way |
-| **Senses** | Places near by, light, and how far somebody lags | The Leshy's | The moon and open sky, by rules that exist |
-| **Guarding** | It keeps to its bog. As a guardian only by command, in a test | **The best proof:** a guard by nature | None |
-| **Groups** | None | None | The best proof, and it needs flocking first |
-| **Missing in the code** | Flying, `spot`, `float_ahead`, `glow` (all built since) | Nothing but its files | Flying, flocking, and a strike in the air |
-| **Art** (a guess) | Least: a ball of light, three clips | Most: a model with limbs, some eight clips | A flying figure, some five clips |
-
-**The Sheerie, since it proves the most and needs the least art.** What it proves badly is guarding: a creature that harms nobody is no boss. A Spriggan would close that gap as the third creature, with almost no code. The Sluagh and the Pixies come after, on the flying that the Sheerie brings.
+It proves the most beyond the Leshy and needs the least art: flying, chance, waiting for somebody, a memory that changes what it does, and no fight at all. What it proves badly is guarding, since a creature that harms nobody is no boss: a Spriggan would close that gap as the third creature, with almost no new code. A flock of Sluagh needs flocking first.
 
 ## What Exists and What Is Built
 
@@ -73,21 +77,29 @@ By a menu, on 2026-12-30:
 
 **Built in Instinct for it,** and for any creature: [flying](../../../suite/instinct/docs/way-finding-air.md) (0.33.0); and since 0.34.0 [the facts `spot` and `find`, the task `float_ahead` and the aspect `glow`](../../../suite/instinct/docs/places-near-by.md).
 
-**To be built in the pack:** the entity `faetouched:sheerie`, its tree and body file, `/sheerie` for operators, its colours, what counts as deep mud and as a ruin, its light on the ground, and the jar.
+**In the pack,** under `minecraft/kubejs/` (it needs Instinct 0.34.0):
+
+| File | What |
+|---|---|
+| `startup_scripts/faetouched_sheerie.js` | the creature `faetouched:sheerie`: size, health, colours, sounds, how it is drawn |
+| `data/faetouched/instinct/sheerie.tree.json`, `sheerie.body.json` | what it does, with every number the author may turn; its paces and clips |
+| `data/faetouched/tags/block/deep_mud.json`, `predicate/deep_mud.json` | which blocks are mud, and that it must be two deep |
+| `data/faetouched/tags/worldgen/structure/sheerie_finds.json` | the buildings it leads to |
+| `assets/faetouched/heddle_effects/sheerie.spellfx` | the orb: an effect of Photon's that Heddle plays on it |
+| `assets/faetouched/dynamiclights/entity/sheerie.json` | its light on the ground |
+| `data/faetouched/sheerie.json`, `tags/worldgen/biome/sheerie_bogs.json` | where they come by themselves, with every number, and the sound while one leads; which biomes are bog |
+| `server_scripts/faetouched_sheerie_appears.js` | lets them come |
+| `server_scripts/faetouched_sheerie.js` | `/sheerie spawn`, `kind`, `sly`, `auto`, `info`, `remove`, for operators |
+
+**Still to be built:** the jar.
 
 **Left out:** `give`, since it leaves nothing. A floating guardian, since its bog is open; [what stands in the way of one](../../../suite/instinct/docs/not-built.md#the-way-and-the-area) is on Instinct's list.
-
-**Mended in the drawn tree,** which has only run in text so far:
-
-- **It would never wake under the open sky.** It waits for light below 4, and the darkest night there reads exactly 4. It wakes at 5 or less and goes at 8 or more, so a lamp-lit path keeps it away.
-- **It would hardly wait.** It stops for one who is 12 blocks behind, and forgets them at 16. Once it leads, it keeps them to 32 blocks.
-- **It gives nothing.** Its good end is the place itself.
-- **It ignores being hit.** A blow makes it go out, and its kindness starts again from nothing.
 
 ## Choices Made Here
 
 Told, not asked. Any of them can be overruled:
 
+- **It wakes at a light of 5 or less and goes at 8 or more:** the darkest night under the open sky reads 4, so a lamp-lit path keeps it away.
 - **With no find near, it only drifts.** If it led to the mud wherever there is no chest, whoever knows the land would know the end. So it needs both, and picks between them.
 - **Nothing gives it away.** The end is chosen in secret, both lie about equally far off (16 to 48 blocks, by `near` and `within`), and until the light goes out it does all things alike.
 - **It looks only inside its own bog,** 48 blocks round its home, and only on land that is loaded.
@@ -96,7 +108,46 @@ Told, not asked. Any of them can be overruled:
 - **Kindness belongs to the creature,** not to a player: help from one traveller serves the next.
 - **A few in one bog, each for itself.** No group.
 - **Nobody in creative is led,** as with every creature on Instinct: test it in survival.
-- **It never appears by itself** until the author says so: only by `/sheerie` or a test.
+
+## How the Answers Are Read
+
+Our reading, not the author's words:
+
+- **Drifting ones come anywhere in the bog by night,** and besides those there is always one at each building that is a destination: [Where They Come](#where-they-come).
+- **A destination with no deep mud in reach** would break that promise, since a lead needs both ends today. The one that belongs to it leads kindly there. **That is rare: 1 of 16** (7 swamp huts, 5 ruined portals, 4 bog trials of one world, counted on 2026-12-30 with `prototypes/sheerie/mud-survey`), a swamp hut in a bayou. Terralith's witch hut is no destination: the pack keeps that mod's buildings out.
+- **Wards are never heeded,** by this one or by any creature that isn't hostile. Its file says nothing of them.
+- **The orb is a soft glow of particles** in its colour, with a bright point inside in place of the inner cube. **The author has seen it and said "Yes, like this"** (2026-12-30): bright core, soft haze, and the pixel steps at its edge stay.
+
+## The Orb
+
+A halo, mist, a bright core and a few motes, about 35 sprites. They are placed from the creature, so nothing stays behind in flight. The startup script begins it within 64 blocks of the player and ends it in the dark. An effect keeps the colour and size that it began with, so each change of brightness begins it anew, and the old sprites fade into the new ones.
+
+**To change it,** open `sheerie.spellfx` in [Gobo](../../../suite/gobo/README.md), the spell editor. Its gem colour is the orb's, its wood colour the core's; both come from the script, darker for a dimmer light.
+
+| Twenty in sight, 700 sprites | Without | With | |
+|---|---|---|---|
+| A frame, no shaders | 0.17 ms | 0.46 ms | +0.3 ms |
+| A frame, with the shader pack | 2.42 ms | 2.76 ms | +0.35 ms |
+| A tick of the client | 0.5 to 0.7 ms | 0.9 to 1.2 ms | +0.4 ms |
+
+Medians of four spells each, in a small client without the pack, 2026-12-30: `prototypes/photon-effects`, scenes `orb` and `orb-cost`.
+
+## Where They Come
+
+All numbers are placeholders, in `data/faetouched/sheerie.json`. `"appears": false` there stops it, and so does the game rule `doMobSpawning`.
+
+| | At a destination | Drifting |
+|---|---|---|
+| **Where** | 28 to 32 blocks from the side of the building, two blocks over the surface | anywhere in the bog, 24 to 48 blocks from a player |
+| **When** | always: as soon as a player is within about 80 blocks of it and the land round it is loaded | by night, one try in 5 seconds for each player, until three are about them |
+| **Leads** | every night whoever comes near; without mud after 30 seconds, and then kindly | takes notice on one night in three, and leads only where chest and mud happen to be near |
+| **Goes** | never: it is saved with the land, and hides by day. If it is killed or carried off, another comes after a minute | by day, and with no player within 96 blocks; where its land stops running before that, as soon as it runs again by day. One with a name stays |
+
+- **A destination** is a building of the tag `sheerie_finds` that isn't deep under the ground. An ordinary ruined portal counts only in a bog.
+- **It knows its building by its own data,** so there is no list that could disagree with the world. While a part of its land isn't loaded, nobody decides that it is missing.
+- **It costs the server** 15 to 27 microseconds a tick for each player (M14 twice, 2026-12-30): one row of chunks every five ticks.
+- **On a server that shows little land** (under 9 chunks) the land round a building may never be loaded whole, and then none comes to it.
+- **While one leads, a low hum is heard** every three seconds, 24 blocks far; its light is noticed at 16. It is the game's own sound of resonating amethyst, with its subtitle, and the same whether it means well or not.
 
 ## Steps
 
@@ -106,17 +157,20 @@ One pull request each, and each useful alone.
 |---|---|---|---|
 | **1** | Instinct: flying | 14 unit tests on drawn land; server rows `way-flies` and `way-flies-area`; its time in a tick | done, 0.33.0 |
 | **2** | Instinct: `spot`, `find`, `float_ahead`, `glow` | server rows `spot`, `find` and `leads` | done, 0.34.0 |
-| **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its stories in text, one for each numbered line above that its tree plays; one test in the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end; one hidden client with a picture, which also shows whether the ground goes dark with it | next |
-| **4** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | after 3 |
+| **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | done; needs Instinct 0.34.0 |
+| **4** | The orb of particles in place of the cubes | Pictures close by, from 15 blocks, in flight and with the shader pack; what twenty in sight cost a frame; the pack's own picture scene | done |
+| **5** | They appear by themselves, and the sound while leading | Test M14: one is there at a destination and only one, it leads kindly without mud, another follows it, others drift in a bog only and go | done |
+| **6** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | next |
 
 At the end this page becomes a `spec`, and the author's test list gets one short pass (letters GGG).
 
 ## Risks
 
 - **A bog is open ground, so most ways through the air are straight.** What is hard is a roof of mangrove, where the search may look at many places. It has a limit, and then goes to the nearest place it found.
-- **Few bogs may have both.** Which blocks count as deep mud is a list in the pack (mud, peat, quicksand), and a bog may have no chest or ruin within 48 blocks. There every one only drifts. How often that is so is to be counted in the pack's own swamps.
+- **Few places in a bog have a find near by.** Of the 164 kinds of building in the pack's jars only seven can stand above ground in a bog of the overworld. Four are on its list: the swamp hut, two kinds of ruined portal and the bog trial. A swamp village and a road sign are not, and Terralith's witch hut never stands in this pack (read on 2026-12-30). Each kind has at most one in 430 to 640 blocks square, and 48 blocks round a random place cover 2 to 4% of that. So those that drift anywhere nearly never lead, and the one at each destination does.
+- **By day it is hidden, not gone.** It can't be hurt then, but a crosshair can still rest on it.
 - **A player may learn the land:** who has opened every chest near by knows that only ruins and mud are left.
-- **Light on the ground** comes from LambDynamicLights, which is in the pack and takes one file for each kind of creature. Its own files give a kind one fixed brightness. It can ask for a flag that all players see, such as sprinting, and so may go dark with the creature: read in its jar, not tried.
+- **Light on the ground** comes from LambDynamicLights, which is in the pack and takes one file for each kind of creature. Its own files give a kind one fixed brightness. It can ask for a flag that every creature has, so the Sheerie carries the one for sprinting while it shines, on the player's computer only.
 - **The jar of Supplementaries** takes a creature that a data file names. That it keeps the creature's ID and memory is not tried.
 
 ## Art and Sound
@@ -125,10 +179,12 @@ The author's own, at the end. Until then a placeholder stands at each path, draw
 
 | File | What |
 |---|---|
-| `geo/entity/sheerie.geo.json` | the model: placeholder, a small core in a wider shell |
-| `animations/entity/sheerie.animation.json` | `idle` (loops), `bob` (30 ticks), `wink` (40 ticks) |
-| `textures/entity/sheerie_gold.png`, `sheerie_green.png`, `sheerie_blue.png`, `sheerie_violet.png` | one for each colour; the names and the number are placeholders |
-| `sounds/entity/sheerie/beckon.ogg`, `wink.ogg` | the placeholder is a sound of the game's |
+| `geo/entity/sheerie.geo.json` | the model: empty, since the orb is what one sees |
+| `animations/entity/sheerie.animation.json` | `idle` (loops), `bob` (30 ticks), `wink` (40 ticks), `dark`. With an empty model they only keep the time of its states |
+| `heddle_effects/sheerie.spellfx` | the orb; its four colours are numbers in the startup script |
+| `textures/particle/sheerie_glow.png`, `sheerie_mist.png` | a round glow and a patch of mist, white, 64 by 64 (drawn by `prototypes/sheerie/glow.js`) |
+| `sounds/entity/sheerie/beckon.ogg`, `wink.ogg` | not there yet: a chime of amethyst and a candle going out, both the game's, stand in for them |
+| `sounds/entity/sheerie/lead.ogg` | not there yet: resonating amethyst stands in for it |
 
 ## Sources
 

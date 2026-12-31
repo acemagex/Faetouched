@@ -1,2 +1,37 @@
 # The placeholder hound (issue 45): the entity type registered by minecraft/kubejs/startup_scripts/faetouched_hound.js, with no spawn egg
 faetouched:hound
+# The Sheerie (knowledge/world/creatures/sheerie.md): the entity type registered by minecraft/kubejs/startup_scripts/faetouched_sheerie.js, with no spawn egg
+faetouched:sheerie
+# and its data under minecraft/kubejs/data/faetouched/: predicate/deep_mud.json, tags/block/deep_mud.json, tags/worldgen/structure/sheerie_finds.json
+faetouched:deep_mud
+faetouched:sheerie_finds
+# Buildings above ground that may stand in the overworld's bogs (read on 2026-12-30 from the structure files and biome tags of all 287 jars)
+minecraft:ruined_portal  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/structure/ruined_portal.json
+minecraft:ruined_portal_swamp  # minecraft-1.21.1-client.jar: data/minecraft/worldgen/structure/ruined_portal_swamp.json
+# The Sheerie's placeholder sounds (net/minecraft/sounds/SoundEvents.java of Minecraft 1.21.1)
+minecraft:block.amethyst_block.chime
+minecraft:block.amethyst_block.hit
+minecraft:block.amethyst_block.resonate
+minecraft:block.candle.extinguish
+# The Sheerie's placeholder texture and its orb (heddle_effects/sheerie.spellfx), under minecraft/kubejs/assets/faetouched/
+faetouched:textures/particle/sheerie_glow.png
+faetouched:sheerie/linger
+# The bogs of the overworld in which Sheeries come by themselves (tags/worldgen/biome/sheerie_bogs.json)
+faetouched:sheerie_bogs
+biomesoplenty:bayou  # BiomesOPlenty-neoforge-1.21.1-21.1.0.14.jar: data/biomesoplenty/worldgen/biome/bayou.json
+biomesoplenty:bog  # BiomesOPlenty-neoforge-1.21.1-21.1.0.14.jar: data/biomesoplenty/worldgen/biome/bog.json
+biomesoplenty:marsh  # BiomesOPlenty-neoforge-1.21.1-21.1.0.14.jar: data/biomesoplenty/worldgen/biome/marsh.json
+biomeswevegone:bayou  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar: data/biomeswevegone/worldgen/biome/bayou.json
+biomeswevegone:cypress_swamplands  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar: data/biomeswevegone/worldgen/biome/cypress_swamplands.json
+biomeswevegone:cypress_wetlands  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar: data/biomeswevegone/worldgen/biome/cypress_wetlands.json
+biomeswevegone:pale_bog  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar: data/biomeswevegone/worldgen/biome/pale_bog.json
+biomeswevegone:white_mangrove_marshes  # Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar: data/biomeswevegone/worldgen/biome/white_mangrove_marshes.json
+regions_unexplored:bayou  # regions-unexplored-0.6.3-neoforge-21.1.jar: data/regions_unexplored/worldgen/biome/bayou.json
+regions_unexplored:fen  # regions-unexplored-0.6.3-neoforge-21.1.jar: data/regions_unexplored/worldgen/biome/fen.json
+regions_unexplored:fungal_fen  # regions-unexplored-0.6.3-neoforge-21.1.jar: data/regions_unexplored/worldgen/biome/fungal_fen.json
+regions_unexplored:marsh  # regions-unexplored-0.6.3-neoforge-21.1.jar: data/regions_unexplored/worldgen/biome/marsh.json
+regions_unexplored:old_growth_bayou  # regions-unexplored-0.6.3-neoforge-21.1.jar: data/regions_unexplored/worldgen/biome/old_growth_bayou.json
+terralith:ice_marsh  # Terralith_1.21.1_v2.6.2_Neoforge.jar: data/terralith/worldgen/biome/ice_marsh.json
+terralith:orchid_swamp  # Terralith_1.21.1_v2.6.2_Neoforge.jar: data/terralith/worldgen/biome/orchid_swamp.json
+# What the chest of its test M13 holds, a loot table
+minecraft:chests/simple_dungeon  # minecraft-1.21.1-client.jar: data/minecraft/loot_table/chests/simple_dungeon.json

@@ -23,7 +23,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -54,6 +53,8 @@ public final class Work {
     /** Where a piece is begun and not done; null for none. With no replay the work rests, and goes on from there. */
     private BlockPos station;
     private int failed;
+    /** Why it went wrong last. */
+    private String why = "";
 
     private Worker worker;
     private StintReplay replay;
@@ -140,7 +141,7 @@ public final class Work {
         if (!Switch.on(level)) {
             // as in land that is not loaded: the piece lies there until it goes on
             rest();
-            if ((golem.tickCount + golem.getId()) % LOOKS_EVERY == 0) says("off");
+            if ((golem.tickCount + golem.getId()) % LOOKS_EVERY == 0) fares(Fares.OFF);
             return;
         }
         if (replay == null) {
@@ -151,7 +152,7 @@ public final class Work {
         }
         if (!warm(level)) {
             rest();
-            says("cold");
+            fares(Fares.COLD);
             return;
         }
         final int before = replay.played();
@@ -161,31 +162,41 @@ public final class Work {
     }
 
     private void over(final ServerLevel level) {
-        final Optional<String> why = replay.stopped();
+        final Optional<String> stopped = replay.stopped();
         replay.leave();
         replay = null;
         station = null;
-        if (why.isPresent()) wrong(why.get());
+        if (stopped.isPresent()) wrong(stopped.get());
         else failed = 0;
         pay(level);
     }
 
-    private void wrong(final String why) {
+    private void wrong(final String because) {
         failed++;
-        golem.says(Component.translatable("stint.golem.stopped", why));
+        why = because;
+        fares(Fares.STOPPED, why);
     }
 
     private void look(final ServerLevel level) {
+        // without fire it does nothing at all, whatever else is in the way
+        if (!warm(level)) {
+            fares(Fares.COLD);
+            return;
+        }
         if (station == null && !pay(level)) {
-            says("full");
+            final Direction chest = chestSide(level);
+            if (chest == null) fares(Fares.NO_CHEST);
+            else golem.fares(Fares.FULL, chest, hands().getFirst());
             return;
         }
         if (craft == null) {
-            says("idle");
+            fares(Fares.IDLE);
             return;
         }
-        // it goes on saying why
-        if (failed >= TRIES) return;
+        if (failed >= TRIES) {
+            fares(Fares.STOPPED, why);
+            return;
+        }
         if (known == null && !read(level)) return;
         if (station != null) goOn(level);
         else begin(level);
@@ -197,15 +208,11 @@ public final class Work {
         if (!asked.isDone()) return false;
         known = asked.join().orElse(null);
         asked = null;
-        if (known == null) says("lost");
+        if (known == null) fares(Fares.LOST);
         return known != null;
     }
 
     private void goOn(final ServerLevel level) {
-        if (!warm(level)) {
-            says("cold");
-            return;
-        }
         final Recordings.Begun b = StintApi.recordings().resume(worker(level), craft.id(), known, station);
         if (b.replay().isPresent()) {
             at(b.replay().get());
@@ -220,7 +227,7 @@ public final class Work {
     private void begin(final ServerLevel level) {
         final IItemHandler chest = chest(level);
         if (chest == null) {
-            says("no_chest");
+            fares(Fares.NO_CHEST);
             return;
         }
         final List<Lot> slots = new ArrayList<>();
@@ -231,19 +238,16 @@ public final class Work {
         final Stock.Plan plan = Stock.plan(slots, known.used().stream().map(u -> new Lot(u.item().toString(), u.count())).toList());
         if (plan.lacks().isPresent()) {
             final Lot l = plan.lacks().get();
-            golem.says(Component.translatable("stint.golem.lacks", new Craft.Use(ResourceLocation.parse(l.item()), l.count()).words()));
+            final ResourceLocation item = ResourceLocation.parse(l.item());
+            golem.fares(Fares.LACKS, chestSide(level), new ItemStack(BuiltInRegistries.ITEM.get(item)), new Craft.Use(item, l.count()).words());
             return;
         }
         final BlockPos before = golem.blockPosition().relative(golem.getDirection());
         for (final BlockPos at : List.of(before, before.above())) {
             if (StintApi.records(level.getServer()).at(level.dimension(), at).filter(r -> !r.released()).isPresent()) {
-                says("taken");
+                fares(Fares.TAKEN);
                 return;
             }
-        }
-        if (!warm(level)) {
-            says("cold");
-            return;
         }
         final Worker who = worker(level);
         for (int i = 0; i < plan.take().length; i++) {
@@ -253,7 +257,7 @@ public final class Work {
             // more than two hands hold: back it goes, and the stint says what it lacks
             if (!some.isEmpty()) ItemHandlerHelper.insertItemStacked(chest, some, false);
         }
-        String why = "";
+        String no = "";
         for (final BlockPos at : List.of(before, before.above())) {
             if (level.getBlockState(at).isAir()) continue;
             final Recordings.Begun b = StintApi.recordings().begin(who, craft.id(), known, at);
@@ -262,20 +266,20 @@ public final class Work {
                 at(b.replay().get());
                 return;
             }
-            why = b.why();
+            no = b.why();
         }
         pay(level);
-        if (why.isEmpty()) says("no_station");
-        else wrong(why);
+        if (no.isEmpty()) fares(Fares.NO_STATION);
+        else wrong(no);
     }
 
     private void at(final StintReplay now) {
         replay = now;
-        golem.says(Component.translatable("stint.golem.makes", craft.name()));
+        fares(Fares.MAKES, craft.name());
     }
 
-    private void says(final String word) {
-        golem.says(Component.translatable("stint.golem." + word));
+    private void fares(final Fares how, final Object... args) {
+        golem.fares(how, golem.getDirection(), ItemStack.EMPTY, args);
     }
 
     // ---- hearth, chest and hands ----------------------------------------------------------------------------------
@@ -285,14 +289,20 @@ public final class Work {
         return hearth != null && hearth.closerThan(golem.blockPosition(), REACH * 2) && level.isLoaded(hearth) && level.getBlockEntity(hearth) instanceof HearthEntity h && h.lit();
     }
 
-    /** The chest behind it, or at its one side, or at the other. */
+    /** The chest behind it, or at its one side, or at the other; null for none. */
     private IItemHandler chest(final ServerLevel level) {
+        final Direction side = chestSide(level);
+        return side == null ? null : chest(level, side);
+    }
+
+    private Direction chestSide(final ServerLevel level) {
         final Direction faces = golem.getDirection();
-        for (final Direction side : List.of(faces.getOpposite(), faces.getClockWise(), faces.getCounterClockWise())) {
-            final IItemHandler has = level.getCapability(Capabilities.ItemHandler.BLOCK, golem.blockPosition().relative(side), null);
-            if (has != null) return has;
-        }
+        for (final Direction side : List.of(faces.getOpposite(), faces.getClockWise(), faces.getCounterClockWise())) if (chest(level, side) != null) return side;
         return null;
+    }
+
+    private IItemHandler chest(final ServerLevel level, final Direction side) {
+        return level.getCapability(Capabilities.ItemHandler.BLOCK, golem.blockPosition().relative(side), null);
     }
 
     /** Lays all it holds in the chest; false when something is left, which it goes on holding. */
@@ -343,6 +353,7 @@ public final class Work {
         for (final ItemStack s : hands()) has.add(s.save(registries));
         out.put("hands", has);
         out.putInt("failed", failed);
+        out.putString("why", why);
         return out;
     }
 
@@ -353,5 +364,6 @@ public final class Work {
         held.clear();
         for (final Tag t : in.getList("hands", Tag.TAG_COMPOUND)) ItemStack.parse(registries, t).ifPresent(held::add);
         failed = in.getInt("failed");
+        why = in.getString("why");
     }
 }

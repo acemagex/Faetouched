@@ -1,0 +1,14 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "Day comes while it leads: it goes, without a sound or a sign.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "treasure": "chest", "bog": "mud", "told_kind": true }, "expect": "drift" },
+    { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+    { "at": 42, "expect": "beckon.kind" },
+    { "at": 72, "facts": { "left_to_go": 30, "going": "under_way", "speed": 0.2, "gap": 6 }, "expect": "lead.on" },
+    { "at": 80, "facts": { "light": 9 } },
+    { "at": 90, "expect": "lead.on" },
+    { "at": 100, "facts": { "light": 12 }, "expect": "asleep", "holds": { "glow": 0, "untouchable": true } }
+  ],
+  "end": 120
+}

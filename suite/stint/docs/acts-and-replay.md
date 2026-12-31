@@ -85,6 +85,10 @@ It stops, and says at which act, when an act is refused, or more or less of it i
 
 **A restart loses nothing.** How far the replay is stands in the stint's own record, saved with what the acts did, so none is played twice or left out.
 
+## What Others Are Told
+
+**A view writes no word beside an act that a worker plays** (the author, 2026-12-30: words are for what a player does; sounds and all that is drawn stay). `ClientRecord.replayed()` says so for every station (0.27.0): true while a recording is played there. It comes in the same summary as what the act changed, and is false again from the first act of anybody else.
+
 ## Limits
 
 - **A step's settings are not compared,** only its ID and type. A `length`, `needs` or `on_fail` changed since is met as it is now.
