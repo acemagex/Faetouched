@@ -183,7 +183,8 @@ function lendServer(test, out, log) {
     { env: { ...process.env, WICKETLOOK_DIR: shared, _JAVA_OPTIONS: options }, stdio: ['ignore', log('castle.log'), log('castle-errors.log')] });
 }
 
-const authorPlays = watcher(game);
+let testGame; // its pid, once it runs
+const authorPlays = watcher(() => testGame);
 const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }; // 0 ends nothing, it only asks
@@ -202,6 +203,7 @@ async function play(test) {
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
   const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no' }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
+  testGame = java.pid;
   let seen = '', killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
   const stop = (text) => { if (!why) { why = text; java.kill(); } };
   const poll = setInterval(() => {

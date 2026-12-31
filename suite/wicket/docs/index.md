@@ -44,7 +44,7 @@ Escape closes the page without an answer; it comes again with the next start of 
 
 `start.Launch` puts the command together from the running game: its class path, library folder and versions are system properties that NeoForge's boot loader leaves there, whichever launcher started it.
 
-- **No window:** on Windows it runs as `javaw.exe`, as the game itself mostly does, since `java.exe` would open a black one. In the list of programs the castle shows `start.args` in its command line and nothing else.
+- **No window:** on Windows it runs as `javaw.exe`, as the game itself mostly does, since `java.exe` would open a black one. What the list of programs shows as its command line is no sure sign of it, since a mod can write over that (Sodium does); its parent, the game, is.
 - **No server files are needed.** A player's game has the client's jar only. `boot.CastleServer`, a small jar inside Wicket's, starts NeoForge's server side from it. Minecraft's own start of a server is unchanged.
 - **Small Java:** a heap of `heap_mb`, the simple collector, the quick compiler alone, and small object headers from Java 25 on. **What this saves is not measured yet.**
 - **It listens on `127.0.0.1` alone,** at a free port, and doesn't announce itself to the network. It doesn't check who joins, so another program on the same computer could.
