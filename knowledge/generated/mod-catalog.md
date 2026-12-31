@@ -292,7 +292,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Wall-Jump TXF | `walljump` | 1.21.1-1.3.8-neoforge | modrinth |
 | Waystones | `waystones` | 21.1.48 | modrinth |
 | What Are They Up To (Watut) | `watut` | 1.21.0-1.2.7 | modrinth |
-| [Wicket](../../suite/wicket/docs/index.md) | `wicket` | 0.2.0 | manual |
+| [Wicket](../../suite/wicket/docs/index.md) | `wicket` | 0.3.0 | manual |
 | WITS | `wits` | 1.3.1 | modrinth |
 | World Preview NeoForged | `world_preview` | 1.3.1 | modrinth |
 | WorldWeaver | `wover` | 21.0.37 | modrinth |

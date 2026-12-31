@@ -20047,13 +20047,13 @@
         "mod_ids":  [
                         "wicket"
                     ],
-        "version":  "0.2.0",
+        "version":  "0.3.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "wicket-0.2.0.jar",
+        "file":  "wicket-0.3.0.jar",
         "description":  "The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -20087,7 +20087,8 @@
 
                               },
         "mixins":  [
-
+                       "wicket.doorway.mixins.json",
+                       "wicket.mixins.json"
                    ],
         "registry":  {
 
