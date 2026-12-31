@@ -66,6 +66,7 @@ final class DoorPart {
     private final Halves halves;
     private final Beyond door = (Beyond) field("Choosing", null, "IT");
     /** The other half stands in the room: the player can walk through. */
+    private static final String HEDDLE = "dev.acemagex.heddle.client.HeddleClient";
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
     private boolean crossNow;
     /** The commands that the chat knows after the first ordinary opening. */
@@ -159,7 +160,9 @@ final class DoorPart {
         s.ticks(60);
         s.act("a picture of the open door", () -> { shown = Scene.light(); Scene.shot("door-" + save + "-ready"); });
         if (save.equals("door")) waits();
+        if (save.equals("door") && there(HEDDLE)) known();
         cross(save, walks);
+        if (save.equals("door") && there(HEDDLE)) stillKnown();
         int[] played = {0};
         s.act("just after", () -> Scene.fact(save + ": through the door, in the world that was seen in it", MC.level == beyond && !door.inCastle() && door.state().stage() == Beyond.Stage.NOTHING && door.view() == null, MC.screen));
         s.until("the castle is closed behind them", 60, () -> field("Sessions", null, "front") == null && field("Sessions", null, "back") == null);
@@ -296,6 +299,50 @@ final class DoorPart {
         leave("again", true);
         s.in("after a second time");
         halves.castleStill("back from again");
+    }
+
+    /**
+     * Heddle's own list of the client's entities by their ID empties itself at a farewell and at a login, and at the door both are told
+     * after the world's entities have come. One the client alone knows is asked for on both sides of the door, and another that comes later.
+     */
+    private Sheep early, late;
+    private void known() {
+        tried("Heddle: one that is there before the crossing", () -> door.lookInto(() -> {
+            early = unseen(beyond, door.view().player().position());
+            Scene.fact("Heddle: before the crossing it finds an entity of the world in the door", heddles(early) == early, "");
+        }));
+    }
+    private void stillKnown() {
+        tried("Heddle: after the crossing", () -> {
+            late = unseen(MC.level, MC.player.position());
+            Scene.fact("control: Heddle finds an entity that comes after the crossing", heddles(late) == late, "");
+            Scene.fact("Heddle: it still finds the entity it knew before the crossing", heddles(early) == early, "in the world: " + (MC.level.getEntity(early.getId()) == early));
+        });
+        // the steps are kept to the end, and would keep the world with them
+        tried("Heddle: take both away", () -> { if (early != null) early.discard(); if (late != null) late.discard(); early = late = null; });
+    }
+    private static Sheep unseen(ClientLevel level, Vec3 at) {
+        Sheep it = EntityType.SHEEP.create(level);
+        it.setNoAi(true);
+        it.setNoGravity(true);
+        it.setSilent(true);
+        it.setInvisible(true);
+        it.moveTo(at.x, at.y + 6, at.z, 0, 0);
+        level.addEntity(it);
+        return it;
+    }
+    private static Object heddles(Sheep of) {
+        try {
+            Object parts = inside(Class.forName(HEDDLE), null, "sceneParts"), picker = inside(parts.getClass(), parts, "picker"), list = inside(picker.getClass(), picker, "entities");
+            var get = list.getClass().getDeclaredMethod("get", java.util.UUID.class);
+            get.setAccessible(true);
+            return get.invoke(list, of.getUUID());
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+    private static Object inside(Class<?> c, Object o, String name) throws ReflectiveOperationException {
+        Field f = c.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(o);
     }
 
     /** Mods that leave out what the eye can't see ask from where the player stands, and that is the castle. The creature is the client's alone, so no save hears of it. */
