@@ -3,7 +3,7 @@ title: EMI
 summary: "The pack's recipe viewer; JEI runs alongside it for compatibility."
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 ---
 
 # EMI
@@ -18,6 +18,8 @@ The recipe viewer, and a hard requirement (see the [vision](../../../vision/pack
 
 - JEI `19.76.1.484` is installed alongside EMI. EMI supports JEI plugins, so mods that only integrate with JEI still show their recipes in EMI. JEI's own interface needs no config change to stay out of the way: EMI's `JemiPlugin.registerRuntime` gives JEI its own ingredient list, bookmark overlay, recipe screen and filter in place of JEI's, so JEI's interface doesn't appear (verified in EMI `1.1.24` bytecode).
 - Too Many Recipe Viewers would have replaced JEI, and using it would have forced several mod downgrades; it was disabled, then removed on 2026-10-28.
+
+- **Hiding an item for good:** a file in `kubejs/assets/emi/index/stacks/` with `"disable": true` and the IDs under `"filters"` takes it out of the list, off the pages' machine icons, and drops every recipe that shows it. KubeJS's `removeEntries` only takes it out of the list. A file in `kubejs/assets/emi/recipe/filters/` hides recipes by `id` or a whole page by `category`. EMI reads both only from the namespace `emi`.
 
 ## Dependencies
 

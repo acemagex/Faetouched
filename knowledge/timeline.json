@@ -51,6 +51,30 @@
       "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges."
     },
     {
+      "id": "cast-and-plotline",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Cast & Branching Plotline",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/cast-and-plotline.md",
+      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
+    },
+    {
+      "id": "choice-matrix",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Choice Matrix (C1-C10)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/story/choice-matrix.md",
+      "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
+    },
+    {
       "id": "merchant-and-delivery",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -97,6 +121,18 @@
       "superseded_by": null,
       "path": "knowledge/world/worldgen/caves.md",
       "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them."
+    },
+    {
+      "id": "dimensions",
+      "category": "world",
+      "date": "2026-12-31",
+      "title": "Dimensions",
+      "status": "active",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/worldgen/dimensions.md",
+      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
     },
     {
       "id": "0007-shared-mods-repository",
@@ -351,18 +387,6 @@
       "summary": "Three gating models for Stages 1-4, item-graph vs AStages lock tradeoffs, Create Heat JS tie-in, and the unified open decisions on scope, lock mode,..."
     },
     {
-      "id": "cast-and-plotline",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Cast & Branching Plotline",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/cast-and-plotline.md",
-      "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending."
-    },
-    {
       "id": "effluvia",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -543,18 +567,6 @@
       "summary": "Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts."
     },
     {
-      "id": "dimensions",
-      "category": "world",
-      "date": "2026-12-30",
-      "title": "Dimensions",
-      "status": "active",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/world/worldgen/dimensions.md",
-      "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest."
-    },
-    {
       "id": "tuning-ladder",
       "category": "world",
       "date": "2026-12-30",
@@ -661,18 +673,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/reusable-patterns.md",
       "summary": "How machines take over handwork (settled), and patterns from the 2026-11-21 design: shared cores and forks, signature processes, modulators, rewards,..."
-    },
-    {
-      "id": "choice-matrix",
-      "category": "gameplay",
-      "date": "2026-12-24",
-      "title": "Choice Matrix (C1-C10)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/story/choice-matrix.md",
-      "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut."
     },
     {
       "id": "cotter",

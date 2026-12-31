@@ -3,7 +3,7 @@ title: Materials & Ores
 summary: Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.
 kind: router
 status: active
-updated: 2026-12-28
+updated: 2026-12-31
 ---
 
 # Materials & Ores
@@ -22,7 +22,7 @@ Canonical home for Faetouched's metals, ores, coal-less overworld rules, Lode/St
 - **Coal-less overworld:** Vanilla coal and iron `underground_ores` are removed from `#minecraft:is_overworld`.
 - **Start barebones, deepen incrementally:** Every recipe starts simple, and the author decides which ones get deeper. Existing items keep their names and IDs for now, and no new item stands in for a renamed one; steel starts as a plain blast-furnace step before expanding later. Today one iron ingot gives one `faetouched:steel_ingot` in 100 ticks (`faetouched:metals/steel/steel_ingot_from_iron_ingot_blasting`, in `minecraft/kubejs/server_scripts/faetouched_metals.js`; `.cookingTime(ticks)` changes the time). No steel tool exists. Raw iron smelts by the game's own recipe, and [Anneal](../../../suite/anneal/docs/index.md) makes a test blade from it, no ingot.
 - **No third-party Ore Growth:** Third-party `oregrowth` was dropped (2026-12-20); Faetouched will build its own ore-growth system if needed.
-- **Cross-dimension materials stay open:** BetterNether and BetterEnd crafting stations are to be disabled (not applied yet), while all their items, materials, crops, and mobs remain open for pack chains ([Dimensions](../../world/worldgen/dimensions.md)).
+- **Cross-dimension materials stay open:** BetterNether and BetterEnd crafting stations are disabled, while all their items, materials, crops, and mobs remain open for pack chains ([Dimensions](../../world/worldgen/dimensions.md)).
 
 ## Related Docs
 

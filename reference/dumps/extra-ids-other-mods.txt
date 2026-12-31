@@ -126,3 +126,7 @@ underground_rivers:parameters
 # A placement modifier and a placement condition, from LithostitchedBuiltInRegistries in lithostitched-1.8.1-neoforge-21.1.jar
 lithostitched:condition
 lithostitched:sample_density
+
+# BetterNether 21.0.35: the EMI page of its Cincinnasite Forge, in no registry (EMIPlugin.class, new EmiRecipeCategory);
+# hidden by kubejs/assets/emi/recipe/filters/faetouched_better_machines.json
+betternether:forge
