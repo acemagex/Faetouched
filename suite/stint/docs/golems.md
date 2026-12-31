@@ -72,7 +72,7 @@ It nods when it has understood, and says nothing.
 | At its station, the arm moving at each act | It works | |
 | Bent over, arms hanging, eyes dark | No fire, or golems are switched off | Light the hearth |
 | Turned to whoever is near, one hand held out | It knows no piece, or its recording can't be read | Show it a recording |
-| Bent over the chest, looking in; the missing thing hangs faintly over it | Something is missing from the chest | Put it in |
+| Bent over the chest, looking in; the missing thing hangs faintly above it, turned to whoever looks | Something is missing from the chest | Put it in |
 | Before the chest, what it made on both hands | No room in the chest | Make room |
 | Arms spread, looking about | No chest behind or beside it | Set one there |
 | Arms crossed before its station | Somebody's unfinished piece lies there | Finish it |
