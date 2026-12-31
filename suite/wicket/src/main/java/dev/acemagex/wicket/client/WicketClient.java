@@ -9,11 +9,14 @@ import dev.acemagex.wicket.start.Memory;
 import dev.acemagex.wicket.start.Terms;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -65,7 +68,8 @@ public final class WicketClient {
         container.registerConfig(ModConfig.Type.CLIENT, WicketConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class, e -> {
+        // last, so that the buttons of other mods are there already
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Init.Post.class, e -> {
             if (e.getScreen() instanceof TitleScreen t) title(t, e);
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
@@ -131,9 +135,9 @@ public final class WicketClient {
             else if (Terms.accepted(Folder.of(game))) begin();
             else return;
         }
-        // to the right of "Singleplayer": the title's own rows leave no room below them
-        final int top = t.height / 4 + 32;
-        button = Button.builder(Component.empty(), b -> pressed()).bounds(t.width / 2 + 104, top, Math.min(100, t.width / 2 - 108), 20).build();
+        final int top = t.height / 4 + 32, wide = Math.min(100, t.width / 2 - 108);
+        button = Button.builder(Component.empty(), b -> pressed()).size(wide, 20).build();
+        place(t, top, wide, e.getListenersList());
         reason = new MultiLineTextWidget(Component.empty(), Minecraft.getInstance().font).setMaxWidth(t.width - 20).setCentered(true);
         // between the last row of buttons and "Options": above the rows the title's yellow words run across it
         reason.setY(top + 95);
@@ -141,6 +145,20 @@ public final class WicketClient {
         refresh();
         e.addListener(button);
         e.addListener(reason);
+    }
+
+    /**
+     * The first free place beside the title's four rows, from "Singleplayer" down, on the right and then on the left: the rows
+     * leave no room below them, and other mods put their buttons there too. With no place free it stays on the first.
+     */
+    private void place(final TitleScreen t, final int top, final int wide, final List<? extends GuiEventListener> there) {
+        for (final int x : new int[] {t.width / 2 + 104, t.width / 2 - 104 - wide}) {
+            for (int row = 0; row < 4; row++) {
+                button.setPosition(x, top + 24 * row);
+                if (there.stream().noneMatch(o -> o instanceof AbstractWidget w && w.visible && w.getX() < button.getRight() && button.getX() < w.getRight() && w.getY() < button.getBottom() && button.getY() < w.getBottom())) return;
+            }
+        }
+        button.setPosition(t.width / 2 + 104, top);
     }
 
     private void refresh() {

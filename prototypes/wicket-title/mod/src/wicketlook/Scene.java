@@ -28,6 +28,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -61,6 +63,10 @@ final class Scene {
     static void listen() {
         Scene s = new Scene();
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
+        // what the pack has on its title: another mod's button beside "Singleplayer". Wicket's must go round it
+        if (!"yes".equals(System.getenv("WICKETLOOK_PACK"))) NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> {
+            if (e.getScreen() instanceof TitleScreen t) e.addListener(Button.builder(Component.literal("?"), b -> { }).bounds(t.width / 2 + 104, t.height / 4 + 32, 20, 20).build());
+        });
     }
 
     private Scene() {

@@ -21,7 +21,7 @@ A castle beside the title menu: a small server in a process of its own, which th
 | The title opens, switch off | Nothing |
 | The title opens, switch on, less memory free than `free_mb` | No castle; a line under the buttons says how much is free and how much it needs |
 | The title opens for the first time with the switch on | The page with Minecraft's terms, below |
-| The title opens after a yes | The castle's server starts in the background; its button is dark |
+| The title opens after a yes | The castle's server starts in the background; its button is dark. It takes the first free place beside the title's rows, so it covers no other mod's button |
 | The server lets players in | The button lights up: "To the castle" |
 | Escape in the castle | Back to the title. The castle goes on standing |
 | A world or a server is opened | The castle's process ends, and so does its use of memory |

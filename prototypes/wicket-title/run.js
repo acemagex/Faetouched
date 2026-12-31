@@ -202,7 +202,7 @@ async function play(test) {
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
   const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no' }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
-  let killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
+  let seen = '', killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
   const stop = (text) => { if (!why) { why = text; java.kill(); } };
   const poll = setInterval(() => {
     if (!killed && fs.existsSync(path.join(shared, 'kill-game.txt'))) {
@@ -224,7 +224,7 @@ async function play(test) {
   }, 500);
   const guard = setInterval(() => {
     tight = os.freemem() < 1.2 * 2 ** 30 ? tight + 1 : 0;
-    if (tight >= 3) stop('memory ran short'); else if (authorPlays()) stop('the author started the game');
+    if (tight >= 3) stop('memory ran short'); else if ((seen = authorPlays())) stop(`the author started the game (${seen})`);
     else if (fs.existsSync(path.join(game, 'crash-reports'))) stop('it crashed');
   }, 5000);
   const limit = setTimeout(() => {
