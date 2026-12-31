@@ -508,6 +508,11 @@ public class PerfDrive {
             }
             case "press" -> mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_PRESS, 0); // press <GLFW number>: held down until release
             case "release" -> mc.keyboardHandler.keyPress(window, Integer.parseInt(rest), 0, GLFW.GLFW_RELEASE, 0);
+            case "mouse" -> mouse(mc, Double.parseDouble(w[0]), Double.parseDouble(w[1]), w.length > 2 ? w[2] : ""); // mouse <x> <y> [press|release]: to a place of the interface, in its own pixels
+            case "type" -> { // type <text>: into the screen that is open
+                if (mc.screen == null) LOG.error("STEP FAILED no screen to type into");
+                else for (char c : rest.toCharArray()) mc.screen.charTyped(c, 0);
+            }
             case "f3" -> { // f3 on|off: the debug screen, for a picture of what mods write there
                 if (mc.getDebugOverlay().showDebugScreen() != rest.equals("on")) mc.getDebugOverlay().toggleOverlay();
             }
@@ -593,6 +598,18 @@ public class PerfDrive {
                 busy = false;
             }
         });
+    }
+
+    /** Through the game's own handler, so that a screen sees what a hand would do; the left button. */
+    private static void mouse(Minecraft mc, double x, double y, String button) throws ReflectiveOperationException {
+        long window = mc.getWindow().getWindow();
+        var move = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+        move.setAccessible(true);
+        move.invoke(mc.mouseHandler, window, x * mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth(), y * mc.getWindow().getScreenHeight() / mc.getWindow().getGuiScaledHeight());
+        if (button.isEmpty()) return;
+        var press = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
+        press.setAccessible(true);
+        press.invoke(mc.mouseHandler, window, 0, button.equals("press") ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, 0);
     }
 
     private static void option(Minecraft mc, String key, String v) {

@@ -33,10 +33,10 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record Summary(TargetIdentity identity, ResourceLocation file, Optional<ResourceLocation> sequence, boolean released,
                       List<StepLine> steps, Map<String, Double> numbers, List<PreviewLine> preview, List<Long> members, Optional<Playing> playing,
-                      Optional<Reveal.Look> reveal) {
+                      Optional<Reveal.Look> reveal, boolean replayed) {
 
-    /** The summary's format, sent first (2 since 0.5.0: the target file's reveal colour, B-171; 3 since 0.8.0: its whole look). */
-    public static final int FORMAT = 3;
+    /** The summary's format, sent first (2 since 0.5.0: the target file's reveal colour, B-171; 3 since 0.8.0: its whole look; 4 since 0.27.0: replayed). */
+    public static final int FORMAT = 4;
     /** The cap on one summary's encoding (the contract: 8 KiB, far under Heddle's 64 KiB guidance). */
     public static final int MAX_BYTES = 8192;
     public static final int MAX_MEMBERS = 64;
@@ -72,7 +72,7 @@ public record Summary(TargetIdentity identity, ResourceLocation file, Optional<R
     public Summary(final TargetIdentity identity, final ResourceLocation file, final Optional<ResourceLocation> sequence, final boolean released,
                    final List<StepLine> steps, final Map<String, Double> numbers, final List<PreviewLine> preview, final List<Long> members,
                    final Optional<Playing> playing) {
-        this(identity, file, sequence, released, steps, numbers, preview, members, playing, Optional.empty());
+        this(identity, file, sequence, released, steps, numbers, preview, members, playing, Optional.empty(), false);
     }
 
     /** One step as sent. */
@@ -97,7 +97,7 @@ public record Summary(TargetIdentity identity, ResourceLocation file, Optional<R
     public record Playing(ResourceLocation id, long start, int ticks, CompoundTag params) { }
 
     private Summary with(final List<StepLine> s, final List<PreviewLine> p, final Optional<Playing> pl) {
-        return new Summary(identity, file, sequence, released, s, numbers, p, members, pl, reveal);
+        return new Summary(identity, file, sequence, released, s, numbers, p, members, pl, reveal, replayed);
     }
 
     /** This summary, or a smaller one that fits {@link #MAX_BYTES}; {@code dropped} hears what was left out. */
@@ -190,6 +190,7 @@ public record Summary(TargetIdentity identity, ResourceLocation file, Optional<R
             buf.writeBoolean(l.flatJoins());
             buf.writeEnum(l.width());
         });
+        buf.writeBoolean(s.replayed);
     }, b -> {
         final FriendlyByteBuf buf = new FriendlyByteBuf(b);
         final int format = buf.readVarInt();
@@ -224,7 +225,7 @@ public record Summary(TargetIdentity identity, ResourceLocation file, Optional<R
         final Optional<Reveal.Look> reveal = buf.readBoolean()
                 ? Optional.of(new Reveal.Look(buf.readInt(), buf.readEnum(Reveal.Style.class), buf.readEnum(Reveal.Edges.class), buf.readBoolean(), buf.readEnum(Reveal.Width.class)))
                 : Optional.empty();
-        return new Summary(identity, file, sequence, released, steps, numbers, preview, members, playing, reveal);
+        return new Summary(identity, file, sequence, released, steps, numbers, preview, members, playing, reveal, buf.readBoolean());
     });
 
     private static int count(final int n, final int max) {

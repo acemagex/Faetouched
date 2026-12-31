@@ -50,6 +50,11 @@ public final class Sender implements Engine.Listener {
         this.engine = engine;
     }
 
+    /** For the rows: whether a client is told that a worker plays a recording there. */
+    public boolean replayedForTest(final Rec r) {
+        return summary(r).filter(Summary::replayed).isPresent();
+    }
+
     // ---- what to send ----------------------------------------------------------------------------------------------
 
     /** The record's summary, under its cap; empty (logged) when even the smallest form is over it. */
@@ -76,7 +81,7 @@ public final class Sender implements Engine.Listener {
                 : Optional.empty();
         // 0.5.0: how the target file shows the members' open faces, the same on every client (B-171)
         final Optional<dev.acemagex.stint.step.Reveal.Look> reveal = tf.flatMap(TargetFile::reveal);
-        final Summary s = new Summary(r.identity(), r.file, Optional.ofNullable(r.sequence), r.released, steps, numbers, preview, members, playing, reveal);
+        final Summary s = new Summary(r.identity(), r.file, Optional.ofNullable(r.sequence), r.released, steps, numbers, preview, members, playing, reveal, r.played != null);
         final Summary fit = s.fit(what -> {
             if (warned.add(r.identity().asKey() + what)) LOG.warn("Stint: the summary of {} was over {} bytes; left out {}", r.identity().asKey(), Summary.MAX_BYTES, what);
         });

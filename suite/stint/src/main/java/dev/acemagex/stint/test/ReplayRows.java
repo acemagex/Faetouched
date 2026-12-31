@@ -283,6 +283,7 @@ final class ReplayRows {
         final int half = grid(level, pos).mask().count();
         if (half == c.left.count() || half == N * N * 2 * N) return "nothing is half done in the middle: " + half + " cells";
         final FakePlayer worker = standing(level, WORKER, pos, NEAR);
+        if (!replayed(level, pos)) return "no client is told that a recording is played there";
         if (restart) {
             Stint.restartForTest();
             if (!Replay.resume(Stint.engine(), worker, UUID.randomUUID(), c.log, pos).why().equals(TAKEN)) return "another recording went on with it";
@@ -304,12 +305,17 @@ final class ReplayRows {
         final CellChip one = new CellChip(cell, Direction.SOUTH, Carving.tag(1, 0.5, 0.5));
         Stint.CARVE_PICKS.replayForTest(other, r, new PickSample(Optional.of(new Anchor.Face(pos, Direction.SOUTH, 0.5F, 0.5F)), one.face(), one.cell(), 0, List.of(one)), ++stroke);
         if (grid(level, pos).solid(cell)) return "the other player's chip was not taken";
+        if (replayed(level, pos)) return "clients still take the other player's work for a recording played";
         final int left = grid(level, pos).mask().count();
         replay.tick();
         if (!replay.stopped().equals(Optional.of(TAKEN))) return "it goes on with what another player worked on: " + replay.stopped();
         if (!Replay.resume(Stint.engine(), worker, id, c.log, pos).why().equals(TAKEN)) return "it was taken up again after another player worked on it";
         if (grid(level, pos).mask().count() != left) return "it took more of the piece all the same";
         return Stint.engine().at(level.dimension(), pos).isPresent() ? null : "the work was not left as it stands";
+    }
+
+    private static boolean replayed(final ServerLevel level, final BlockPos pos) {
+        return Stint.engine().file().at(level.dimension(), pos).filter(Stint.senderForTest()::replayedForTest).isPresent();
     }
 
     private static final String TAKEN = "somebody else went on with the work";
