@@ -1,6 +1,6 @@
 # Anneal
 
-Smithing by colour: a heated piece worked by hand at the forge and the anvil. NeoForge 1.21.1 (`anneal`, package `dev.acemagex.anneal`, version `0.2.0`, MIT).
+Smithing by colour: a heated piece worked by hand at the forge and the anvil. NeoForge 1.21.1 (`anneal`, package `dev.acemagex.anneal`, version `0.2.1`, MIT).
 
 **Status:** the bloomery, the forge hearth, the smith's anvil and the quench trough work, with one test blade that goes from ore to tempered. Every number, model and sound is a placeholder.
 

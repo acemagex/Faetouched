@@ -1,5 +1,6 @@
 package dev.acemagex.stint.step;
 
+import dev.acemagex.stint.api.Traced;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
@@ -221,6 +222,31 @@ public final class Tracing {
             for (int k = 2; k < out.size(); k++) if (out.get(k)[0] - out.get(k - 1)[1] < out.get(least)[0] - out.get(least - 1)[1]) least = k;
             out.get(least - 1)[1] = out.get(least)[1];
             out.remove(least);
+        }
+        return out;
+    }
+
+    /** 0.30.0: the covered stations as stretches of their paths, in blocks. */
+    static List<Traced.Stretch> told(final Layout layout, final BitSet covered) {
+        final List<Traced.Stretch> out = new ArrayList<>();
+        for (int p = 0; p < layout.paths().size(); p++) {
+            final double end = layout.lengths()[p];
+            for (final int[] run : stretches(layout, covered, p, Integer.MAX_VALUE)) {
+                out.add(new Traced.Stretch(p, Math.min(end, run[0] * layout.spacing()), Math.min(end, run[1] * layout.spacing())));
+            }
+        }
+        return out;
+    }
+
+    /** 0.30.0: the stations whose middle lies in one of these stretches, so that other stations than the ones it was told by do no harm. */
+    static BitSet covered(final Layout layout, final List<Traced.Stretch> told) {
+        final BitSet out = new BitSet();
+        for (final Traced.Stretch s : told) {
+            if (s.path() >= layout.paths().size()) continue;
+            for (int k = 0; k < layout.count()[s.path()]; k++) {
+                final double middle = (k * layout.spacing() + Math.min(layout.lengths()[s.path()], (k + 1) * layout.spacing())) / 2;
+                if (middle >= s.from() - 1e-9 && middle <= s.to() + 1e-9) out.set(layout.first()[s.path()] + k);
+            }
         }
         return out;
     }

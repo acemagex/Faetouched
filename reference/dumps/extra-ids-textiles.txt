@@ -69,3 +69,37 @@ neoforge:loot_table_id
 minecraft:blocks/short_grass
 # The game's own tag of damage types: data/minecraft/tags/damage_type/is_fall.json in the 1.21.1 jar
 minecraft:is_fall
+# Moon moths and moon silk (startup_scripts/faetouched_textiles.js, faetouched_moon_moth.js): the creature, its things, the frames, the cloth
+faetouched:moon_moth
+faetouched:moon_moth_egg
+faetouched:moon_cocoon
+faetouched:boiled_moon_cocoon
+faetouched:moon_silk_thread
+faetouched:moon_silk_on_the_loom
+faetouched:moon_silk
+faetouched:bamboo_frame
+faetouched:leaf_lined_frame
+# The machine that reels the cocoons (mbd2/machines/reeler.json), its recipe type, its run and the tag of what it takes
+faetouched:reeler
+faetouched:reeler_run
+faetouched:reel_moon_silk
+faetouched:reeler_takes
+# Its other recipes (server_scripts/faetouched_textiles.js)
+faetouched:boil_moon_cocoon
+faetouched:weave_moon_silk
+# Its tags, by file name (data/faetouched/tags/): the leaves, the flowers, and the biomes the moths come in
+faetouched:moon_moth_leaves
+faetouched:moon_moth_flowers
+faetouched:moon_moth_woods
+# Hand and Hearth's rule that finds a station (host/StationRule.java, since 0.9.0)
+handandhearth:station
+# Biomes the moths come in: data/regions_unexplored/worldgen/biome/ in regions-unexplored-0.6.3-neoforge-21.1.jar
+regions_unexplored:autumnal_maple_forest
+regions_unexplored:pumpkin_fields
+# Sounds of the moth and its frame, from the game's own sounds.json (1.21.1, asset index 17)
+minecraft:block.azalea_leaves.place
+minecraft:entity.turtle.lay_egg
+minecraft:entity.bat.hurt
+minecraft:entity.bat.death
+# What happens on the lined frame, by file name (data/faetouched/handandhearth/process/raising_moon_silkworms.json)
+faetouched:raising_moon_silkworms

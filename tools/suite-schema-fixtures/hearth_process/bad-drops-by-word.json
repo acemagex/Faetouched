@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "at": [
+    "mypack:moth_frame"
+  ],
+  "takes": "mypack:moth_egg",
+  "stages": [
+    {
+      "name": "loose",
+      "drops": "beneath"
+    }
+  ]
+}

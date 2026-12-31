@@ -3,7 +3,7 @@ title: Live Pack Recipe Types
 summary: Every live recipe type in Faetouched, machine ownership, KubeJS schema vs event.custom support, disabled-station flags, and non-recipe-driven machines.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-31
 covers:
   - reference/dumps/recipe_type.txt
   - reference/dumps/recipe_serializer.txt
@@ -19,7 +19,7 @@ Every live recipe **type** in Faetouched from `reference/dumps/recipe_type.txt` 
 
 - **Datapack:** On 1.21 every `RecipeSerializer` provides a `MapCodec`, so `"Yes"` means `data/<ns>/recipe/<name>.json` works. `"Special"` marks viewer-only or no-field dynamic serializers.
 - **KubeJS 7:** `"schema"` means `event.recipes.<ns>.<type>(...)` works via a plugin (`kubejs.plugins.txt`) or `data/<ns>/kubejs/recipe_schema/`. Everything else works with `event.custom({...})` using datapack JSON.
-- **Disabled stations:** Stations marked *(station disabled)* remain registered in mod jars because the mods stay for worldgen or mobs, but their processing machines must not be used in pack chains. The Uncrafting Table is off; the three BetterEnd ones are to be, which is not done yet ([dimensions](../../world/worldgen/dimensions.md)).
+- **Disabled stations:** Stations marked *(station disabled)* remain registered in mod jars because the mods stay for worldgen or mobs, but their processing machines must not be used in pack chains. The Uncrafting Table is off by its config; the three BetterEnd ones can't be made, and `server_scripts/faetouched_better_machines.js` takes out every recipe of their types ([dimensions](../../world/worldgen/dimensions.md)).
 
 ## Recipe Type Table
 
@@ -27,9 +27,9 @@ Every live recipe **type** in Faetouched from `reference/dumps/recipe_type.txt` 
 |---|---|---|---|---|
 | `alexscaves:nuclear_furnace` | Nuclear Furnace *(Toxic Caves disabled; uncraftable without Brainiac drops)* | Yes | `event.custom` | `alexscaves`: `compat/jei` / jar recipes |
 | `amendments:cauldron_crafting` | Cauldron with fluid (Amendments) | Yes | `event.custom` | `amendments`: `CauldronRecipe.class` (no jar recipes) |
-| `bclib:alloying` | BetterEnd End Stone Smelter *(station to be disabled)* | Yes | `event.custom` | `betterend`: `data/betterend/recipe/additional_copper.json` |
-| `bclib:smithing` | BetterEnd anvils + hammer *(station to be disabled)* | Yes | `event.custom` | `betterend`: `data/betterend/recipe/aeternium_axe_head.json` |
-| `betterend:infusion` | BetterEnd Infusion Pedestal *(station to be disabled)* | Yes | `event.custom` | `betterend`: `data/betterend/recipe/aqua_affinity_book.json` |
+| `bclib:alloying` | BetterEnd End Stone Smelter *(station disabled)* | Yes | `event.custom` | `betterend`: `data/betterend/recipe/additional_copper.json` |
+| `bclib:smithing` | BetterEnd anvils + hammer *(station disabled)* | Yes | `event.custom` | `betterend`: `data/betterend/recipe/aeternium_axe_head.json` |
+| `betterend:infusion` | BetterEnd Infusion Pedestal *(station disabled)* | Yes | `event.custom` | `betterend`: `data/betterend/recipe/aqua_affinity_book.json` |
 | `create:basin` | Generic Basin recipe | Yes | schema (`kubejs_create`) | `kubejs_create`: `recipe_schema/basin.json` |
 | `create:compacting` | Mechanical Press + Basin | Yes | schema (`kubejs_create`) | `create`: `compacting/diorite_from_flint.json` |
 | `create:conversion` | None (hardcoded viewer mystery conversions only) | Special (viewer) | schema (`kubejs_create`) | None — added recipes never show or run |

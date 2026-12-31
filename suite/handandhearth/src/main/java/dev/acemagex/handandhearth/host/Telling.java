@@ -29,8 +29,9 @@ public final class Telling {
      * @param thing what lies there; null where nothing does and something only grows
      * @param stage the stage it is in, if its station's data knows it
      * @param when  when what comes next comes about
+     * @param waits the pool it goes short of, if nothing comes next
      */
-    static List<Component> of(@Nullable final Component thing, final Work work, final Optional<? extends Stage<?>> stage, final Optional<Next> next, final Optional<About> when) {
+    static List<Component> of(@Nullable final Component thing, final Work work, final Optional<? extends Stage<?>> stage, final Optional<Next> next, final Optional<About> when, final Optional<String> waits) {
         final List<Component> out = new ArrayList<>();
         if (thing != null) out.add(thing);
         if (stage.isEmpty()) return out;
@@ -44,7 +45,7 @@ public final class Telling {
             final MutableComponent time = Component.translatable("handandhearth.telling.when." + when.get().word(), when.get().number());
             out.add((next.get().stage().equals(work.stage()) ? Component.translatable("handandhearth.telling.next." + key(next.get().fit()), time)
                     : Component.translatable("handandhearth.telling.next.stage", stage(work.process(), next.get().stage()), time)).withStyle(ChatFormatting.DARK_GRAY));
-        }
+        } else waits.ifPresent(pool -> out.add(Component.translatable("handandhearth.telling.waits", measure(pool)).withStyle(ChatFormatting.DARK_GRAY)));
         return out;
     }
 

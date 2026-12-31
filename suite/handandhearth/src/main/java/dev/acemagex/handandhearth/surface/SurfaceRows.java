@@ -7,17 +7,21 @@ import static dev.acemagex.handandhearth.test.Acts.handler;
 import static dev.acemagex.handandhearth.test.Acts.hopper;
 import static dev.acemagex.handandhearth.test.Acts.of;
 import static dev.acemagex.handandhearth.test.Acts.pass;
+import static dev.acemagex.handandhearth.test.Acts.person;
 import static dev.acemagex.handandhearth.test.Acts.sneaking;
 import static dev.acemagex.handandhearth.test.Acts.sweep;
 import static dev.acemagex.handandhearth.test.Acts.use;
 
+import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.handandhearth.HearthBlocks;
 import dev.acemagex.handandhearth.host.SlotsParts;
 import dev.acemagex.handandhearth.stack.StackEntity;
 import dev.acemagex.handandhearth.test.Acts;
 import dev.acemagex.handandhearth.test.Scene;
+import dev.acemagex.heddle.api.HeddleApi;
 import dev.acemagex.heddle.api.PropModel;
+import dev.acemagex.heddle.api.RuleContext;
 import dev.acemagex.heddle.api.TouchKind;
 import dev.acemagex.helve.api.HelveApi;
 import dev.acemagex.helve.api.Look;
@@ -73,6 +77,13 @@ public final class SurfaceRows {
         rows.put("shrinks", SurfaceRows::shrinks);
         rows.put("sends", SurfaceRows::sends);
         rows.put("guards", SurfaceRows::guards);
+    }
+
+    /** The later ones: a row's place in the world goes by its number, and those before keep theirs. */
+    public static void more(final Map<String, Consumer<Scene>> rows) {
+        rows.put("sheds", SurfaceRows::sheds);
+        rows.put("seeks", SurfaceRows::seeks);
+        rows.put("spares", SurfaceRows::spares);
     }
 
     // ---- the place -----------------------------------------------------------------------------------------------------
@@ -146,8 +157,10 @@ public final class SurfaceRows {
             final Look empty = here.parts().look(beef, "slot_2");
             s.check(empty.words().isEmpty() && empty.ghost().is(Items.BEEF), "at an empty place it says " + empty.words() + " and shows " + empty.ghost());
             s.check(here.parts().look(hand(s, of(Items.SUGAR)), "slot_2").ghost().isEmpty(), "what fills a pool is shown lying at a place");
-            for (int n = 0; n < 3; n++) press(here, hand(s, of(Items.SUGAR)), 0);
             press(here, beef, 2);
+            final List<String> unsalted = here.parts().look(beef, "slot_2").words().stream().map(SurfaceRows::key).toList();
+            s.check(unsalted.equals(List.of("item.minecraft.beef", "handandhearth.telling.stands.too_little", "handandhearth.telling.waits")), "with no salt it says " + unsalted);
+            for (int n = 0; n < 3; n++) press(here, hand(s, of(Items.SUGAR)), 0);
             final Look raw = here.parts().look(hand(s, of(Items.BEEF)), "slot_2");
             final List<String> keys = raw.words().stream().map(SurfaceRows::key).toList();
             s.check(keys.equals(List.of("item.minecraft.beef", "handandhearth.telling.stands.too_little", "handandhearth.telling.next.stage")), "raw, it says " + keys);
@@ -343,6 +356,92 @@ public final class SurfaceRows {
                     && handler(s, s.at).insertItem(6, of(Items.SUGAR), false).getCount() == 1 && here.in("salt") == 0, "it was filled up to " + here.in("salt"));
             Acts.open();
             s.check(press(here, hand(s, ItemStack.EMPTY), 0).is(Items.FLOWER_POT), "open again it still gives nothing");
+            s.ok("");
+        });
+    }
+
+    // ---- what falls out, and who looks for a place ----------------------------------------------------------------------
+
+    private static final String SHEDS = """
+            { "format": 1, "at": ["handandhearth:trial_table"], "takes": "minecraft:brick", "stages": [
+              { "name": "firing", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "goes": { "right": "loose" }, "lift": { "too_little": "refused" } },
+              { "name": "loose", "drops": true, "lift": { "right": { "item": "minecraft:flower_pot" } } }] }""";
+    private static final String KEEPS = """
+            { "format": 1, "at": ["handandhearth:trial_table"], "takes": "minecraft:beef", "stages": [
+              { "name": "raw", "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "lift": { "right": { "item": "minecraft:cooked_beef" } } }] }""";
+    private static final String SALTED = """
+            { "format": 1, "pools": { "salt": { "holds": 8, "fills": [{ "item": "minecraft:sugar", "gives": 1 }] } } }""";
+
+    /** One tick of its block, as the game gives it one every 100. */
+    private static void tick(final Scene s) {
+        s.level.getBlockState(s.at).tick(s.level, s.at, s.level.random);
+    }
+
+    /** What is done in a stage that says so falls out beneath at the block's next tick, not into a whole block; what only is done stays. */
+    private static void sheds(final Scene s) {
+        table(s, here -> {
+            Acts.files(s, Map.of(), Map.of(BOTH, SHEDS, BOTH.withPath("trial_kept"), KEEPS), json -> DataResult.error(() -> "nothing runs here"));
+            press(here, hand(s, of(Items.BRICK)), 0);
+            press(here, hand(s, of(Items.BEEF)), 1);
+            sweep(s);
+            tick(s);
+            lies(s, here, "before it is done", 0, 1);
+            pass(here, 200);
+            tick(s);
+            lies(s, here, "with stone beneath", 0, 1);
+            s.level.setBlock(s.at.below(), Blocks.AIR.defaultBlockState(), 3);
+            here.look();
+            lies(s, here, "after a look alone", 0, 1);
+            tick(s);
+            lies(s, here, "with nothing beneath", 1);
+            s.check(fallen(s, i -> i.is(Items.FLOWER_POT)) == 1 && fallen(s, i -> true) == 1, fallen(s, i -> true) + " fell, " + fallen(s, i -> i.is(Items.FLOWER_POT)) + " of them what the brick became");
+            s.ok("");
+        });
+    }
+
+    private static final String SPARES = """
+            { "format": 1, "at": ["handandhearth:trial_table"], "takes": "minecraft:brick", "stages": [
+              { "name": "one", "machines": false, "doses": [{ "name": "time", "gains": 1, "right": { "min": 100 } }], "goes": { "right": "two" }, "lift": { "too_little": { "item": "minecraft:flower_pot" } } },
+              { "name": "two", "lift": { "right": { "item": "minecraft:flower_pot" } } }] }""";
+
+    /** A stage for hands alone: neither a machine's side nor what clicks for one takes anything out, a player does; in the next stage every one may. */
+    private static void spares(final Scene s) {
+        table(s, here -> {
+            Acts.files(s, Map.of(), Map.of(BOTH, SPARES), json -> DataResult.error(() -> "nothing runs here"));
+            for (int k = 0; k < 3; k++) press(here, hand(s, of(Items.BRICK)), k);
+            final IItemHandler h = handler(s, s.at);
+            s.check(h.extractItem(0, 1, true).isEmpty() && h.extractItem(0, 1, false).isEmpty(), "a machine's side took what is for hands alone");
+            s.check(here.lift(1, hand(s, ItemStack.EMPTY)).isEmpty(), "what clicks for a machine took what is for hands alone");
+            s.check(here.lift(2, person(s, ItemStack.EMPTY)).filter(i -> i.is(Items.FLOWER_POT)).isPresent(), "a player gets nothing");
+            lies(s, here, "for hands alone", 0, 1);
+            pass(here, 200);
+            s.check(h.extractItem(0, 1, false).is(Items.FLOWER_POT) && here.lift(1, hand(s, ItemStack.EMPTY)).isPresent(), "in the next stage a machine gets nothing");
+            s.ok("");
+        });
+    }
+
+    private static boolean finds(final Scene s, final BlockPos at, final String asks) {
+        final String rule = "{ \"type\": \"handandhearth:station\", " + asks + " }";
+        return HeddleApi.rules().condition(JsonParser.parseString(rule)).getOrThrow().test(RuleContext.of(s.level).position(at).build()).passed();
+    }
+
+    /** The rule {@code handandhearth:station}: by its ID, so far below, with so much in a pool, and with a place free. */
+    private static void seeks(final Scene s) {
+        table(s, here -> {
+            Acts.files(s, Map.of(BOTH, SALTED), Map.of(BOTH, KEEPS), json -> DataResult.error(() -> "nothing runs here"));
+            final String table = "\"station\": \"handandhearth:trial_table\"";
+            final BlockPos over = s.at.above();
+            s.check(finds(s, s.at, table) && finds(s, over, table + ", \"below\": 1"), "it does not find the table where it stands");
+            s.check(!finds(s, over, table) && !finds(s, s.at, "\"station\": \"handandhearth:trial_rack\"") && !finds(s, s.at.offset(1, 0, 0), table), "it finds a table where none stands");
+            for (int n = 0; n < 2; n++) press(here, hand(s, of(Items.SUGAR)), 0);
+            final String three = table + ", \"pool\": \"salt\", \"least\": 3";
+            s.check(!finds(s, s.at, three), "two of salt are enough where three are asked for");
+            press(here, hand(s, of(Items.SUGAR)), 0);
+            s.check(finds(s, s.at, three), "three of salt are not enough where three are asked for");
+            for (int k = 0; k < 5; k++) press(here, hand(s, of(Items.BEEF)), k);
+            s.check(finds(s, s.at, table + ", \"free\": true"), "with one place free it finds none");
+            press(here, hand(s, of(Items.BEEF)), 5);
+            s.check(!finds(s, s.at, table + ", \"free\": true") && finds(s, s.at, table), "a full table has a place free, or is none");
             s.ok("");
         });
     }

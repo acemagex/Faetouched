@@ -250,6 +250,7 @@ public final class Stint {
         e.stepType(dev.acemagex.stint.link.LinkStep.ID, new dev.acemagex.stint.link.LinkStep());
         if (TEST) {
             e.stepType(TestOpen.ID, TestOpen.INSTANCE);
+            e.tracePath(dev.acemagex.stint.test.TestKept.ID, new dev.acemagex.stint.test.TestKept());
             e.liveMechanic(TestMechanic.ID, TestMechanic.INSTANCE);
             e.liveMechanic(dev.acemagex.stint.test.TestLive.ID, dev.acemagex.stint.test.TestLive.INSTANCE);
         }

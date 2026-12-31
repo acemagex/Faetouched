@@ -35,6 +35,14 @@ public interface StepView {
         return Optional.empty();
     }
 
+    /**
+     * What of a {@code stint:trace}'s paths is traced, as it was when the record was handed out, for a mod that keeps it on a piece of
+     * its own (Stint 0.30.0); {@link Traced#NONE} before the step has begun, and empty for every other step.
+     */
+    default Optional<Traced> traced() {
+        return Optional.empty();
+    }
+
     /** What its step type tells of its state ({@link StepType#numbers}, Stint 0.23.0), as it was when the record was handed out; before it has begun, its type's first state's. */
     default java.util.Map<String, Double> numbers() {
         return java.util.Map.of();

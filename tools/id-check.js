@@ -16,6 +16,7 @@
 // run without explicit files: a name must belong to a block, item or entity of the dumps, a
 // blockstate to a block, and every model or texture they point at must be a file of ours or
 // be listed in reference/dumps/extra-assets.txt, where only what was seen in a jar goes.
+// Of our own, the clips are read too: GeckoLib drops one whose times don't rise in the order of the text.
 //
 // Usage:
 //   node tools/id-check.js                  scan all guarded pack files
@@ -231,6 +232,16 @@ function scanText(text, rel, known, exceptions = { optionalNamespaces: [], harml
   return hits;
 }
 
+// The channels of a clip whose times GeckoLib refuses. JavaScript writes a whole-number key before all others ("2" before "0.0").
+function badTimes(json) {
+  const bad = [];
+  for (const [clip, { bones }] of Object.entries(json.animations || {})) for (const [bone, channels] of Object.entries(bones || {})) for (const [channel, keys] of Object.entries(channels)) {
+    const times = keys && typeof keys === 'object' && !Array.isArray(keys) ? Object.keys(keys).filter((t) => !Number.isNaN(Number(t))) : [];
+    if (times.some((t, i) => /^\d+$/.test(t) || (i && Number(t) <= Number(times[i - 1])))) bad.push(`${clip}, ${bone}, ${channel}: ${times.join(' ')}`);
+  }
+  return bad;
+}
+
 const NAMED = { block: 'block', item: 'item', entity: 'entity_type' };
 
 // What our resource files for other mods name and nothing has: a mod, a block, a model, a texture.
@@ -249,6 +260,9 @@ function checkLentAssets(root, allowedNs) {
   const spaces = new Map();
   for (const f of listFiles(root, ['minecraft/kubejs/assets'])) {
     const name = f.split('/')[3];
+    if (OWN_ASSETS.has(name) && f.endsWith('.animation.json')) {
+      for (const id of badTimes(JSON.parse(stripBom(fs.readFileSync(path.join(root, f), 'utf8'))))) hits.push({ file: f, line: 1, id, reason: 'times that GeckoLib refuses: write a whole number with its point (2.0), and let them rise' });
+    }
     if (f.endsWith('.json') && f.split('/').length > 4 && !OWN_ASSETS.has(name)) spaces.set(name, [...(spaces.get(name) || []), path.join(root, f)]);
   }
   for (const [name, own] of spaces) {

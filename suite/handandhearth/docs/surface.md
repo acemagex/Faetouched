@@ -3,7 +3,7 @@ title: "Hand and Hearth Surfaces: Places Worked One by One"
 summary: "The slotted surface: a block with places on its top, what a click on each does, what is read there, how pools are filled, sending on, and how to add one."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-31
 covers:
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/surface/**
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/host/**
@@ -33,7 +33,7 @@ Each press of the key is one act: a held key lays or lifts once.
 
 ## What Is Read There
 
-Whoever looks at a place reads up to three lines: what lies there (what it became, if it is finished), its stage and how that stands, and what changes next and about when. The time is worked out by the core as if everything around the station stayed as it is, and told roughly: in tens of seconds, minutes or hours by the `game` clock, and by the time of day on the `day` clock, where a night's sleep takes no time.
+Whoever looks at a place reads up to three lines: what lies there (what it became, if it is finished), its stage and how that stands, and what changes next and about when, or which pool it waits for where something fills that one ("Waits for Leaves"). The time is worked out by the core as if everything around the station stayed as it is, and told roughly: in tens of seconds, minutes or hours by the `game` clock, and by the time of day on the `day` clock, where a night's sleep takes no time.
 
 With something in the hand that would fit a free place, that place shows it.
 
@@ -50,7 +50,8 @@ A station file says what fills each pool ([data formats](data-formats.md)). One 
 NeoForge's item handler on every side: a slot for each place, and after those one for each pool that something fills, in the order of the pools' names.
 
 - **In:** one thing to a free place; to a pool as many as there is room for. A thing that `leaves` something is for hands alone, since a hopper would lose the empty bucket.
-- **Out:** only what is finished, from any place.
+- **Out:** only what is finished, from any place, and nothing in a stage that says `"machines": false`.
+- **Out by itself:** what is done in a stage that `drops` falls beneath the block, for a belt or a hand.
 - **Neither** where the [station file](data-formats.md) says `"machines": false`.
 
 Everything else a machine meets is as at a [stack](stack.md). A process that takes nothing begins by itself in every free place ([what grows](site.md)).
@@ -68,6 +69,22 @@ Every insert, lift, filling and sending asks Heddle's `mayTouch` first, as at a 
 Whatever takes the block away, each thing falls as it stands. If a block comes back with fewer places than it was saved with, what lay in the others falls beside it. What was in the pools is gone.
 
 A comparator reads how many places hold something, 1 to 15; what still grows in one is not counted. Readings are taken above the block.
+
+## A Station in a Rule
+
+Heddle's condition `handandhearth:station` holds where such a station stands, of whichever kind. A creature's [`spot`](../../instinct/docs/places-near-by.md) finds one by it. It answers on a server alone and loads no chunk.
+
+<!-- schema: none: one condition of a rule, not a whole file -->
+```json
+{ "type": "handandhearth:station", "station": "mypack:moth_frame", "below": 1, "pool": "leaves", "least": 4, "free": true }
+```
+
+| Key | Meaning | Allowed |
+|---|---|---|
+| `station` | The block's ID | Required |
+| `below` | How many blocks under the place that is asked about it stands: `spot` asks about the block over the ground | 0 to 16; default 0 |
+| `pool`, `least` | How much of a pool it must hold | Both or neither |
+| `free` | Whether something must have room in one of its places | Default false; a vessel has no such place |
 
 ## Adding a Surface
 

@@ -191,6 +191,16 @@
           },
           "description": "What is left of work that is not done, once over, if its block is broken during this stage. Default: the half-worked piece. Not for a process that starts by itself (checked at load)."
         },
+        "drops": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether what is done in this stage falls out beneath the station by itself, unless a whole block lies there. Only where lifting gives a thing, and not at a vessel (checked at load)."
+        },
+        "machines": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether a machine may take what is finished in this stage; false leaves it to hands alone. Only where lifting gives a thing, and not at a vessel (checked at load)."
+        },
         "look": {
           "$ref": "#/$defs/look",
           "description": "What is drawn in its place during this stage. Default: the thing a hand would get."
