@@ -10,26 +10,7 @@ In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.
 
 Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A36**.
 
-**Play first:** A1 (the castle's door), A2 (armour) and A3 (moon silk).
-
-### A1. The castle's door (Wicket 0.3.1)
-
-Start the game and touch nothing until you stand in the room. The title menu should never show.
-
-1. **Choose a world.** Right-click the orb for singleplayer: it becomes a wheel. Hold right click on it and move the mouse to turn it, or flick it. Left-click the world in the centre: light rises in the door.
-2. **Look through, then walk through.** When the light clears, your world is behind the door, alive. Walk in: you should stand where you last were, with no loading screen.
-3. **Leave the world.** The castle wakes and you are back in the room.
-
-**Choose:**
-- The world behind the door stands still again once you have looked at it for two minutes in all, so that no night falls there while you walk about. **a)** Keep that, **b)** let it live as long as you look at it.
-- The castle's picture while it wakes: does it feel right as a stand-in, and is the wait bearable?
-
-If something else comes, tell us what you see:
-- **The ordinary main menu:** a line on it says why there is no castle. "Castle: try again" starts it once more, and your worlds open from that menu as always.
-- **"No world yet" over the wheel although you have worlds:** press Escape and choose "Worlds". The game's own list opens from there.
-- **The ordinary loading screen instead of the door:** the computer was short of memory. Your world opens as always.
-
-Known: the room, the door's stones and the orbs are placeholders. The picture stands still for one to three seconds as the world is read and as you step through. With shaders the world in the doorway shimmers a little. On coming back from a world the castle may stop once for about two seconds. A server shows only mist in the door and is joined with the ordinary screen. To switch the castle off: Mods, Wicket, Config.
+**Play first:** A2 (armour) and A3 (moon silk).
 
 ### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
@@ -478,6 +459,7 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 Each arrives as one test.
 
+- **The castle after your notes on A1:** the new wheel, the quicker way back and through the door, then menus for a new world, then the castle itself with its gate. (Wicket 0.4.0 to 0.7.0)
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
 - **Placing a workpiece and taking it back in survival.** (Stint 0.14.0)
