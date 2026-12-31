@@ -591,6 +591,19 @@ final class Scene {
         } catch (IOException x) { throw new IllegalStateException(x); }
     }
 
+    /** How bright the middle of the picture is, of 255: from where the player comes in, the great door fills it. */
+    static double light() {
+        try (NativeImage i = Screenshot.takeScreenshot(MC.getMainRenderTarget())) {
+            long sum = 0, n = 0;
+            for (int x = i.getWidth() * 42 / 100; x < i.getWidth() * 58 / 100; x += 3) for (int y = i.getHeight() * 32 / 100; y < i.getHeight() * 65 / 100; y += 3) {
+                int c = i.getPixelRGBA(x, y);
+                sum += (c & 255) + (c >> 8 & 255) + (c >> 16 & 255);
+                n += 3;
+            }
+            return (double) sum / n;
+        }
+    }
+
     // ---------------------------------------------------------------- playing
 
     private void add(String name, BooleanSupplier s) { steps.add(new Step(section, name, s)); }

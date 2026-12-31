@@ -93,6 +93,22 @@ class DoorTest {
     }
 
     @Test
+    void whatIsReadAheadKeepsItsPlace() {
+        final Waiting<String> w = new Waiting<>();
+        final List<Runnable> game = new ArrayList<>();
+        final List<String> came = new ArrayList<>();
+        // the network thread has read the recipes, then a mod's message; the game comes to them later
+        game.add(() -> assertTrue(w.add("recipes")));
+        w.addInTurn(game::add, "mod", came::add);
+        game.forEach(Runnable::run);
+        w.letGo(came::add, e -> { });
+        assertEquals(List.of("recipes", "mod"), came);
+        // read before the crossing and reached after it
+        w.addInTurn(Runnable::run, "late", came::add);
+        assertEquals(List.of("recipes", "mod", "late"), came);
+    }
+
+    @Test
     void nothingThePlayerDoesInTheCastlePasses() {
         assertTrue(Passes.out("ServerboundKeepAlivePacket"));
         assertTrue(Passes.out("ServerboundAcceptTeleportationPacket"));

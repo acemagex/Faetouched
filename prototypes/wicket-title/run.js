@@ -344,6 +344,7 @@ function judge({ part, out }) {
     if (l.kind === 'stands' && l.beganMs) console.log(`time: ${l.when}, the castle stood ${s(l.beganMs)} after its process was begun`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
+  for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
   // the castle's own word on its hitches; its console holds the last start of this part
   const console_ = path.join(out, 'console.txt');
   if (part !== 'off' && fs.existsSync(console_)) {

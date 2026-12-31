@@ -50,6 +50,8 @@ final class DoorPart {
     private boolean crossNow;
     private ClientLevel beyond;
     private double furthest;
+    /** How bright the open doorway was, of 255. */
+    private double shown = -1;
     /** The player's level in the world that was copied, -1 if this start didn't copy one. */
     private int level = -1;
     private String wrong = "";
@@ -112,8 +114,10 @@ final class DoorPart {
             Scene.fact(save + ": the save counts as taken", locked(save), "");
             var all = MC.getLevelSource().loadLevelSummaries(MC.getLevelSource().findLevelCandidates()).join();
             Scene.fact(save + ": the game's list of worlds still holds it", all.stream().anyMatch(x -> x.getLevelId().equals(save) && x.isLocked()), all.size() + " worlds");
-            Scene.shot("door-" + save + "-ready");
         });
+        // the light in it has to thin first
+        s.ticks(60);
+        s.act("a picture of the open door", () -> { shown = Scene.light(); Scene.shot("door-" + save + "-ready"); });
         if (save.equals("door")) waits();
         cross(save, walks);
         int[] played = {0};
@@ -265,7 +269,9 @@ final class DoorPart {
     private void cross(String save, boolean walks) {
         s.act("go through", () -> { s.clear(); if (doorway && walks) MC.options.keyUp.setDown(true); else crossNow = true; });
         s.until("through the door", 60, () -> !door.inCastle() && MC.getSingleplayerServer() != null);
-        s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.line("crossed", "save", save); Scene.shot("door-" + save + "-first-picture"); });
+        s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.line("crossed", "save", save); Scene.shot("door-" + save + "-first-picture");
+            if (shown >= 0) { double there = Scene.light(); Scene.fact(save + ": the open door showed the world, and not the dark", shown > there / 3, Math.round(shown) + " of 255 in the doorway, " + Math.round(there) + " in the world"); shown = -1; }
+        });
     }
 
     private void ordinary(String save, boolean plant) {
@@ -307,7 +313,7 @@ final class DoorPart {
             Scene.title();
         });
         s.until("left", 120, () -> MC.level == null || door.inCastle());
-        s.act("write down the save", () -> Digest.saved(save));
+        s.act("write down the save", () -> { Digest.saved(save); Digest.kept(save); });
     }
 
     /** One world somebody has lived in a little, and its copies. */
