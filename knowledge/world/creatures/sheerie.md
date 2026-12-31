@@ -24,7 +24,7 @@ relates_to:
 
 # The Sheerie
 
-> **Status: decided by the author on 2026-12-30, and in the pack** with placeholder looks. It comes by itself. [The jar](sheerie-jar.md) waits for its test and four answers. Every number, look and sound here is a placeholder.
+> **Status: decided by the author on 2026-12-30, and in the pack** with placeholder looks. It comes by itself. [The jar](sheerie-jar.md) waits for its test. Every number, look and sound here is a placeholder.
 
 The second creature with an [Instinct](../../../suite/instinct/docs/index.md) tree. [Instinct's design](../../archive/proposals/state-tree.md) chose a wisp for this, because it is so unlike the Leshy, and [drew its tree](../../../prototypes/state-tree/wisp.tree.json). The author's cast has that creature under another name ([their notes](../../../reference/research/2026-12-14-author-cast-and-places.md)):
 
@@ -36,7 +36,7 @@ The Sheerie of folklore are wandering lights that lead travellers astray in bogs
 
 1. **By night, small lights drift over the bog,** each in one of several colours, and each lights the ground softly. By day there are none.
 2. **Most only drift and shine.** Come near, and now and then one takes notice. It bobs, brightens, and floats off, always a few blocks ahead.
-3. **It waits for you.** Fall behind and it stops and flickers. Stay away too long and it gives up. Step right up to it and it winks out.
+3. **It waits for you.** Fall behind and it stops and flickers. Stay away too long and it gives up. Walk right up to it and it winks out; creep up crouching and it lets you.
 4. **It means well or it doesn't,** by chance, and nothing tells you which. A kind one leads to something that is in the world already: a chest nobody has opened, or a ruin. A sly one leads into deep mud, and goes out.
 5. **It grows kinder** with each traveller it has led well.
 6. **It never hurts anybody.** Hit it, and it goes out and stays wary; kill it, and it drops nothing.

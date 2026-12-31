@@ -1,6 +1,6 @@
 ---
 title: "The Sheerie in a Jar"
-summary: "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what is still open, and its test."
+summary: "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its test."
 kind: proposal
 status: draft
 updated: 2026-12-30
@@ -18,7 +18,7 @@ relates_to:
 
 # The Sheerie in a Jar
 
-> **Status: built, not yet run in the pack.** The author decided on 2026-12-30 that it is the pack's glass jar, of Supplementaries. Four questions are open, below.
+> **Status: built, not yet run in the pack.** The author decided on 2026-12-30 that it is the pack's glass jar, of Supplementaries. What they decided about the rest stands below.
 
 ## What the Jar Does by Itself
 
@@ -45,18 +45,22 @@ The orb in a jar is played at the block, since the creature in it is only a pict
 
 A jar in the hand lights no ground.
 
-## Still Open
+## What the Author Decided
 
-Asked of the author on 2026-12-30:
+On 2026-12-30, from four questions, each with choices:
 
-1. **How it is caught.** Today it goes out when somebody comes within 2.5 blocks, and a hand reaches about 3, so one must be quick. Proposed: creep up crouching.
-2. **When it shines in the jar.** Built: always.
-3. **Where it can live once let out.** Built: anywhere.
-4. **Its mood afterwards.** Built: neither better nor worse.
+| | |
+|---|---|
+| **How to catch one** | creep up on it: crouch, and it lets you come right up; walk, and it winks out |
+| **Its light in the jar** | always: a lamp in its own colour, by day too, a little less bright than a torch |
+| **Where it lives once let out** | anywhere: that place is its new home, within 48 blocks by night |
+| **Its mood after the jar** | as it was before |
+
+**How it is built:** its tree has two facts beside each other. `walker` is somebody upright within 2.5 blocks, and it winks out. `creeper` is somebody crouching within 5.2 blocks: one that drifts hangs still (the state `still`), and one that leads waits, flickering, until they stand up or its patience of 15 seconds ends. Both distances are numbers in the tree, `too_near` and `calm_range`.
 
 ## Test
 
-**M15**, on a server with the pack: a dark one can't be caught; one that shines can; the jar gives light; let out it is the same one and belongs to no building; it is there once, and as a control the same count says two with another beside it. How it looks: one hidden client with the scene `prototypes/performance/scenes/sheerie-jar.txt`. `/sheerie jar` catches the nearest one from where you stand, with an empty jar in the hand.
+**M15**, on a server with the pack: a dark one can't be caught; it winks out for one who walks up and hangs still for one who creeps; then it can be caught; the jar gives light; let out it is the same one and belongs to no building; it is there once, and as a control the same count says two with another beside it. How it looks: one hidden client with the scene `prototypes/performance/scenes/sheerie-jar.txt`. `/sheerie jar` catches the nearest one from where you stand, with an empty jar in the hand.
 
 ## Art
 

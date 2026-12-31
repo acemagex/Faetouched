@@ -1,12 +1,13 @@
 // A Sheerie in the glass jar of Supplementaries, on a server (startup_scripts/faetouched_sheerie.js, data/faetouched/catchable_mobs_properties).
 //   dark      one that does not shine can't be caught, with either click
+//   walk      it winks out for one who walks right up to it
+//   creep     another hangs still for one who comes up crouching, and shines all the while
 //   caught    one that shines is: it is gone from the world, and the jar is full
 //   lamp      a jar with one in it that is put down gives light
 //   out       let out it is the same one, belongs to no building any more, and its mind runs
 //   once      it is there once, the jar is empty, and a second try lets out no other
 //   control   with a second one put down beside it, the count of "once" says two
-// A stone floor at y 150 in the End, where it is always dark. How near one may come to it is not looked at here: the player strikes from ten
-// blocks off. About half a minute. Needs -Dcantrip.standin=true for the player.
+// A stone floor at y 150 in the End, where it is always dark. About a minute. Needs -Dcantrip.standin=true for the player.
 var TEST_WORLD_TESTS = typeof TEST_WORLD_TESTS == 'undefined' ? {} : TEST_WORLD_TESTS
 var TEST_WORLD_RESTORES = typeof TEST_WORLD_RESTORES == 'undefined' ? {} : TEST_WORLD_RESTORES
 var TW_M15_KEY = 'tw_m15_sheerie_jar'
@@ -95,17 +96,62 @@ TEST_WORLD_TESTS['M15'] = {
         me.player.interactOn(mob, Hand.MAIN_HAND)
         return glow == 0 && all().length == 1 && !full(held()) ? true : 'it shines at ' + glow + ', ' + all().length + ' there, the jar full: ' + full(held())
       }, 'one that has not come out yet stays where it is')
-      watch(600, function () { return global.sheerieGlow(mob) > 0 }, caught)
+      watch(600, function () { return global.sheerieGlow(mob) > 0 }, walk)
     })
 
-    function caught(shines, n) {
+    // The player beside it, as far off as is said, on the side to the east.
+    function beside(off) { me.player.teleportTo(Number(mob.getX()) + off, Math.max(151, Number(mob.getY()) - 1), Number(mob.getZ())) }
+
+    function walk(shines, n) {
       data.shines = n
+      if (!shines) { check('walk', function () { return 'it never shone, its state is ' + Mind.state(mob) }, 'it comes out in the dark'); finish(); return }
+      watch(30, function () { return false }, function () {
+        watch(20, function () { beside(1.8); return String(Mind.state(mob)) == 'wink' }, function (there, k) {
+          check('walk', function () { return there ? true : 'its state is ' + Mind.state(mob) }, 'it winks out ' + k + ' ticks after somebody walked right up to it')
+          mob.discard()
+          me.player.teleportTo(X + 10.5, 151, Z + 0.5)
+          mob = level.createEntity('faetouched:sheerie')
+          mob.setPosition(X + 0.5, 153, Z + 0.5)
+          mob.persistentData.putString('sheerie_of', '1 2 3')
+          level.addFreshEntity(mob)
+          Mind.tell(mob, 'belongs', true)
+          id = String(mob.getStringUuid())
+          watch(600, function () { return global.sheerieGlow(mob) > 0 }, creep)
+        })
+      })
+    }
+
+    // From five blocks off to one, at the pace of one who crouches.
+    function creep(shines) {
+      var dark = 0, states = [], off = 5
+      me.player.setShiftKeyDown(true)
+      watch(30, function () { return false }, function () {
+        watch(120, function () {
+          off = Math.max(1, off - 0.065)
+          beside(off)
+          var s = String(Mind.state(mob))
+          if (states[states.length - 1] != s) states.push(s)
+          if (global.sheerieGlow(mob) <= 0) dark++
+          return false
+        }, function () {
+          data.creep = { dark: dark, states: states.join(' '), crouches: me.player.isCrouching() }
+          check('creep', function () {
+            return shines && dark == 0 && data.creep.crouches === true && states[states.length - 1] == 'still' ? true : JSON.stringify(data.creep)
+          }, 'it hangs still and shines for one who comes up crouching')
+          caught(global.sheerieGlow(mob) > 0)
+        })
+      })
+    }
+
+    function caught(shines) {
       var good = check('caught', function () {
-        if (!shines) return 'it never shone, its state is ' + Mind.state(mob)
+        if (!shines) return 'it does not shine, its state is ' + Mind.state(mob)
         me.player.attack(mob)
         return all().length == 0 && full(held()) ? true : all().length + ' there, the jar full: ' + full(held())
       }, 'one that shines is in the jar, and gone from the world')
+      me.player.setShiftKeyDown(false)
       if (!good) { finish(); return }
+      me.player.teleportTo(X + 10.5, 151, Z + 0.5)
       var jar = held().copy()
       check('lamp', function () {
         me.player.setShiftKeyDown(true)
