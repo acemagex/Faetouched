@@ -11,6 +11,7 @@
     "keeper_wisps": { "since": "2026-12-29", "reason": "The pack makes its own creatures and their behaviour, pull request 480" },
     "longwings": { "since": "2026-12-29", "reason": "The pack makes its own creatures and their behaviour, pull request 480" },
     "modestmagic": { "since": "2026-12-17", "reason": "Our own systems do it: magic comes from Cantrip" },
+    "smoothloadingscreen": { "since": "2026-12-31", "reason": "Janky in feel, slow on leaving a world, and without use beside the castle (Wicket)" },
     "zombieawareness": { "since": "2026-12-29", "reason": "The pack makes its own creatures and their behaviour, pull request 480" }
   }
 }
