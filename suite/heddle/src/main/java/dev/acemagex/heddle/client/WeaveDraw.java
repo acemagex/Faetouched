@@ -38,7 +38,8 @@ import org.slf4j.Logger;
  * Draws weaves, small models in rows (0.35.0, suite/heddle/docs/scenes-weaves.md), with the scenes at
  * {@code AFTER_BLOCK_ENTITIES}. Each is kept on the graphics card as {@link BodyDraw} keeps a body: in the block format, relative
  * to its anchor in world axes, its light and shade baked in, moved to its place by the shader's {@code ChunkOffset}, so the game's
- * fog falls on it. All of a frame's weaves share one set-up of the game's cut-out type, as a layer of terrain sections does. Which
+ * fog falls on it. All of a frame's weaves share one set-up of the game's cut-out type, as a layer of terrain sections does: the one
+ * without shrunken textures, in which a thin ring falls below the alpha limit and is gone from a few blocks away. Which
  * buffer is built anew is {@link WeaveRows}' to say; all are when the light, the resources or the vertex format change.
  *
  * <p>One that throws is left out until its scene is removed (logged). Client thread only. Internal.
@@ -75,7 +76,7 @@ final class WeaveDraw {
             for (final Drawing d : s.local.values()) if (d instanceof Drawing.Weave w) ready(event, frames, s, w, cam);
         }
         if (now.isEmpty()) return;
-        final RenderType type = RenderType.cutoutMipped();
+        final RenderType type = RenderType.cutout();
         type.setupRenderState();
         final ShaderInstance shader = RenderSystem.getShader();
         try {

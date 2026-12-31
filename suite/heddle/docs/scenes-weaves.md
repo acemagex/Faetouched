@@ -31,10 +31,13 @@ Drawing.Weave sheet = Drawing.Weave.flat("sheet", at, 12, 0.8F / 12, 0.5F, List.
 handle.putDrawing(sheet.withPlaces(next));
 ```
 
+**Keep a model's faces level** with the sheet. A face that leans is seen edge-on, and so not at all, from one side: at 22.5 degrees by whoever stands 2.4 times as far to that side as above it, which is the next block over at a table. To let rings overlap without flickering, draw each as two level halves, one a unit or two above the other, and give no two models the same heights.
+
 ## How it is drawn
 
 - **On the graphics card:** all rows lie in one buffer, but the row that changed last has a small one of its own. So a run of changes in one row builds that row alone; the first change in another row builds the rest once more. A weave that does not change builds nothing.
-- **As blocks are:** in the game's cut-out type, lit by the light at its anchor (read every 4 ticks) and shaded face by face, with the game's fog on it. Every weave in sight shares one set-up of that type.
+- **As blocks are:** in the game's cut-out type (`RenderType.cutout()`), lit by the light at its anchor (read every 4 ticks) and shaded face by face, with the game's fog on it. Every weave in sight shares one set-up of that type.
+- **Never with shrunken textures** (`cutoutMipped`): the average of a thin ring's picture lies under that type's alpha limit, so whole rows are gone from three blocks away or seen at a flat angle. From far off the picture is a little grainy instead.
 - **Left out** past 64 blocks and outside the view. A resource reload, or a shader pack switched on or off, builds every weave anew.
 - **No shadow** under a shader pack, as for [bodies of cells](scenes-cell-bodies.md).
 - **It can't be picked.** Give the scene a pick volume of its own over it.

@@ -198,7 +198,7 @@ final class LinkClient implements SceneListener {
         points.add(point(s, s.path.x(s.shown) - way(s, s.shown) / 4, s.path.y(s.shown)));
         for (int i = s.shown; i < end; i++) points.add(point(s, s.path.x(i), s.path.y(i)));
         points.add(point(s, s.path.x(end - 1) + way(s, end - 1) / 4, s.path.y(end - 1)));
-        s.scene.putDrawing(new Drawing.Ribbon(PATH, points, (float) (ring * 0.35), s.plan.pathColour(),
+        s.scene.putDrawing(new Drawing.Ribbon(PATH, points, (float) (ring / 2), s.plan.pathColour(),
                 List.of(new Drawing.Mark(0, (float) (ring / 2), s.plan.nextColour())), Layer.RIBBON));
     }
 
