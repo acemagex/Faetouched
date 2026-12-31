@@ -31,7 +31,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-lobby-doo
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const smallGame = path.join(work, 'game'), shared = path.join(work, 'shared');
 const PACK = argv.includes('pack');
-const LOBBY_GB = PACK ? 2 : 1; // the heap of the lobby's server
+const LOBBY_GB = PACK ? 3 : 1; // the heap of the lobby's server
 const MINUTES = PACK ? 25 : 12;
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -78,6 +78,9 @@ function prepare(mods) {
 function copyPack() {
   const r = spawnSync(process.execPath, [path.join(env.repo, 'prototypes/performance/run.js'), 'copy', '--work', path.join(work, 'pack')], { stdio: 'inherit' });
   if (r.status !== 0) env.fail('the pack was not copied');
+  // Wicket would stand in front of the title this trial waits for, and the trial brings a lobby of its own
+  const mods = path.join(work, 'pack/client/mods');
+  for (const f of fs.readdirSync(mods)) if (/^wicket-.*\.jar$/.test(f)) fs.rmSync(path.join(mods, f));
 }
 
 /** A fresh game folder of the pack: its mods and ours, its settings, silent, without shaders until the scene switches them on. */
@@ -102,6 +105,23 @@ function lobbyMods(test) {
   for (const f of fs.readdirSync(from)) if (f.endsWith('.jar') && f !== path.basename(test)) fs.linkSync(path.join(from, f), path.join(to, f));
   // JEI registers names that the game has, so the lobby needs them; without its record it counts as a mod for both sides
   fs.cpSync(records, path.join(to, '.index'), { recursive: true, filter: (f) => path.basename(f) !== 'jei.pw.toml' });
+  return to;
+}
+
+/** A pack folder for the lobby's server whose files are the game's own copy: the author's folder may be updated while the trial runs. */
+function lobbyPack() {
+  const to = path.join(work, 'pack/both');
+  fs.mkdirSync(to, { recursive: true });
+  fs.copyFileSync(path.join(env.main, 'mmc-pack.json'), path.join(to, 'mmc-pack.json'));
+  if (!fs.existsSync(path.join(to, 'minecraft'))) fs.symlinkSync(path.join(work, 'pack/pristine'), path.join(to, 'minecraft'), 'junction');
+  return to;
+}
+
+/** Multiblocked2 makes blocks out of files, and the tool copies only the committed ones: a machine behind a gate is in the game, and its server would lack it. */
+function lobbyMachines() {
+  const to = path.join(work, 'pack/machines'), files = 'ldlib2/assets/mbd2';
+  fs.rmSync(to, { recursive: true, force: true });
+  fs.cpSync(path.join(work, 'pack/pristine', files), path.join(to, files), { recursive: true });
   return to;
 }
 
@@ -149,7 +169,9 @@ async function play(test, scene, saves = []) {
   // beside the client's heap: what Java takes outside it (3 with the pack), the lobby (3.2 with the pack), the rest to spare
   const beside = !PACK ? 5 : withLobby ? 7 : 4, least = PACK ? 5000 : 3000;
   const heapMb = asked || (PACK ? Math.min(env.heapMax, 6000, Math.floor(free - beside) * 1000) : 3000);
-  if (heapMb < least || free < heapMb / 1000 + beside) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${Math.max(heapMb, least) / 1000 + beside}`); process.exit(7); }
+  // a heap that large may stay half empty: started all the same, and ended early when it doesn't
+  const large = heapMb > 8000, wants = large ? 13 : heapMb / 1000 + beside;
+  if (heapMb < least || free < wants) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${large ? wants : Math.max(heapMb, least) / 1000 + beside}`); process.exit(7); }
   console.log(`${scene}: ${free.toFixed(1)} GB free, heap ${heapMb} MB`);
   fs.rmSync(shared, { recursive: true, force: true });
   if (PACK) preparePack(test, saves); else prepare([portals, cloth, sodium, fixes, test]); // without our fixes Immersive Portals stops the game beside this Sodium
@@ -165,7 +187,7 @@ async function play(test, scene, saves = []) {
   const commands = path.join(work, 'lobby-commands.json');
   fs.writeFileSync(commands, JSON.stringify([{ cmd: 'list', waitFor: 'LOBBY OVER', timeoutMin: MINUTES + 3 }]));
   const lobbyLog = path.join(out, 'lobby.log');
-  const kind = PACK ? ['--tier', 'full', '--mods', withLobby ? lobbyMods(test) : '', '--pack', env.main, '--working-tree', '--flat', '--memory', String(LOBBY_GB), '--wait', '1', '--extra-mod', test]
+  const kind = PACK ? ['--tier', 'full', '--mods', withLobby ? lobbyMods(test) : '', '--pack', lobbyPack(), '--overlay', lobbyMachines(), '--java', path.join(env.jdk, 'bin/java.exe'), '--working-tree', '--flat', '--memory', String(LOBBY_GB), '--wait', '1', '--jvm-prop', 'unium.leadOnServer=false', '--extra-mod', test]
     : ['--bare', '--extra-mod', test, '--extra-mod', portals, '--extra-mod', cloth, '--extra-mod', fixes];
   let lobbyEnded = !withLobby;
   if (withLobby) {
@@ -195,7 +217,8 @@ async function play(test, scene, saves = []) {
   let why = '';
   let tight = 0;
   const guard = setInterval(() => {
-    tight = os.freemem() < 1.2 * 2 ** 30 ? tight + 1 : 0;
+    tight = os.freemem() < (large ? 1.8 : 1.2) * 2 ** 30 ? tight + 1 : 0;
+    if (!why && withLobby && lobbyEnded) { why = "the lobby's server ended"; java.kill(); }
     if (!why && (authorPlays() || tight >= 3)) { why = tight >= 3 ? 'memory ran short' : 'the author started the game'; java.kill(); }
   }, 5000);
   const limit = setTimeout(() => {

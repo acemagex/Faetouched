@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -57,7 +58,8 @@ final class Scene {
         Out.line("scene", "name", which);
         switch (which) {
             case "true" -> small();
-            case "prepare" -> { source(); landMade(); leave(); }
+            // opened once more: BCLib marks a world as repaired only then, and this one came from no "create world" screen
+            case "prepare" -> { source(); landMade(); leave(); act("open again", () -> MC.createWorldOpenFlows().openWorld("source", () -> { })); inSave(); ticks(60); leave(); }
             case "cold" -> {
                 title();
                 heap("title");
@@ -234,8 +236,19 @@ final class Scene {
         } catch (IOException e) { throw new IllegalStateException(e); }
     }
 
+    private static void repairs() {
+        Screen s = MC.screen;
+        if (s == null || !s.getClass().getName().endsWith("ConfirmFixScreen")) return;
+        try {
+            java.lang.reflect.Method m = s.getClass().getDeclaredMethod("resolve", boolean.class, boolean.class);
+            m.setAccessible(true);
+            Out.line("repair", "answered", "no backup, repair");
+            m.invoke(s, false, true);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
     private void inSave() {
-        until("in the save", 420, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && !MC.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && MC.screen == null);
+        until("in the save", 420, () -> { repairs(); return MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && !MC.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && MC.screen == null; });
     }
     private void leave() {
         act("leave", () -> { MC.level.disconnect(); MC.disconnect(new TitleScreen()); });

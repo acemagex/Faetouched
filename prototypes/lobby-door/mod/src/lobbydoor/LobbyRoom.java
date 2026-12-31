@@ -84,6 +84,8 @@ final class LobbyRoom {
     }
 
     private static void build(ServerLevel l) {
+        // without this the room never reached the player with the whole pack (Wicket's trial, 2026-12-30)
+        for (int x = -2; x <= 1; x++) for (int z = -2; z <= 1; z++) l.setChunkForced(x, z, true);
         fill(l, -5, F - 1, -2, 4, F + 5, 10, Blocks.STONE_BRICKS);
         fill(l, -4, F, 1, 3, F + 4, 9, Blocks.AIR);
         fill(l, -4, F - 1, 1, 3, F - 1, 9, Blocks.DEEPSLATE_TILES);
