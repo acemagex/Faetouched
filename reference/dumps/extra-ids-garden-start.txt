@@ -1,0 +1,9 @@
+# The placeholder way into a garden, minecraft/kubejs/server_scripts/faetouched_garden_start.js (issue 124, 2026-12-31).
+# Goes when that script goes.
+# Its recipe, its loot table and its loot modifier
+faetouched:garden_start/gardening_tool
+faetouched:garden_start/seeds_in_grass  # held by nothing: a loot table and a loot modifier, both written by that script
+# The places it writes them to; NeoForge's list is the one the pack's own file has: data/neoforge/loot_modifiers/global_loot_modifiers.json
+neoforge:loot_modifiers/global_loot_modifiers  # held by nothing: a data file's place, as KubeJS's generateData takes it
+faetouched:loot_table/garden_start/seeds_in_grass  # held by nothing: a data file's place, as KubeJS's generateData takes it
+faetouched:loot_modifiers/garden_start/seeds_in_grass  # held by nothing: a data file's place, as KubeJS's generateData takes it
