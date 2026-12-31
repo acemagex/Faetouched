@@ -17,6 +17,12 @@ public interface SceneHandle {
 
     boolean shown();
 
+    /**
+     * Draws the scene in another look from now on, until the next change or put. Cheap: meant for a tint or an alpha that
+     * changes from frame to frame or tick to tick (a pulse, a fade). Since 0.33.0.
+     */
+    void look(SceneLook look);
+
     /** A ribbon of this scene, to feed while it draws (interface point 4). */
     Optional<RibbonHandle> ribbon(String key);
 

@@ -1,13 +1,16 @@
 ---
-title: "Heddle Scenes in Front of the World"
-summary: "SceneLook: a scene nothing in the world covers, and props in full light; what goes in front, the order within, portals and cost."
+title: "Heddle Scene Looks: in Front, Lit, Tinted"
+summary: "SceneLook: a scene nothing covers, props in full light, a tint and an alpha that change while shown; what goes in front, order, portals, cost."
 kind: spec
 status: active
-updated: 2026-12-24
+updated: 2026-12-30
 covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SceneLook.java
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontDraw.java
   - suite/heddle/src/main/java/dev/acemagex/heddle/client/FrontPass.java
+  - suite/heddle/src/main/java/dev/acemagex/heddle/client/TintDraw.java
+  - suite/heddle/src/main/java/dev/acemagex/heddle/client/TintBook.java
+  - suite/heddle/src/main/java/dev/acemagex/heddle/client/FaceSort.java
 depends_on:
   - suite/heddle/docs/scenes-props-and-drawings.md
 ---
@@ -24,8 +27,26 @@ HeddleClientApi.scenes().put(MY_SCENES, scene, SceneLook.FRONT);
 |---|---|
 | `front` | Drawn over the finished world. Its place, size and perspective stay, and so do put, remove and picking |
 | `bright` | Its props are drawn in full light, at night as at noon. A text always is |
+| `tint`, `alpha` (0.33.0) | A colour laid over all its props, and how much of them is seen: [A tint](#a-tint-0330) |
 
-`SceneLook.USUAL` is neither, and is what `put(id, scene)` asks for. `SceneLook.FRONT` is both; `new SceneLook(false, true)` lights a scene that stays among the blocks. **Each put asks anew:** a put without a look takes the scene back among the blocks. The look is this client's alone, neither stored nor sent.
+`SceneLook.USUAL` is neither, and is what `put(id, scene)` asks for. `SceneLook.FRONT` is both; `new SceneLook(false, true)` lights a scene that stays among the blocks. **Each put asks anew:** a put without a look takes the scene back among the blocks. `SceneHandle.look(look)` changes it while the scene is shown (0.33.0). The look is this client's alone, neither stored nor sent.
+
+## A tint (0.33.0)
+
+A scene's props can wear one colour and fade together, on this client alone, and both may change while they are shown:
+
+```java
+SceneLook ghostLook = new SceneLook(false, true).withTint(0xB28DB4FA);
+SceneHandle ghosts = HeddleClientApi.scenes().put(MY_SCENES, scene, ghostLook);
+ghosts.look(ghostLook.withAlpha(pulse));   // each tick or frame: no new put, the props stay as they are
+```
+
+- **tint** is laid over the prop's own texture, as a `TINT` drawing is over its surface: the alpha of the argb is its strength, 0 for none and 255 for the bare colour in the prop's shape. A dark block and a pale one come out in the same hue. It is laid on before the light, so a prop in the dark is dark; `bright` shows the colour as it is. A shader pack lights it in its own way: with Complementary Reimagined full light is warm at night, and a pale blue turns pinkish there.
+- **alpha** counts times each prop's own. A scene without a tint at alpha 1 is drawn exactly as before.
+- It works for blocks, items, models of your own and GeckoLib models. An enchanted item loses its glint. Drawings and texts keep their own colours, and a prop that is a real entity its own look.
+- 256 colours at a time hold on one client. One that changes with every frame is fine.
+- **See-through props behind each other** show through each other, with a shader pack and without: Heddle draws the faces of all tinted props among the blocks from the farthest to the nearest, over all scenes. So the more of them lie behind each other, the stronger the colour. Faces that cross each other can't be ordered.
+- **Ghosts without a tint are not in order under a shader pack.** The game sorts those itself, but reads each corner in steps of 52 bytes where Iris 1.8.14 has made it 54. The order is then left to chance, and of two ghosts the one behind may be missing.
 
 ## What goes in front
 
