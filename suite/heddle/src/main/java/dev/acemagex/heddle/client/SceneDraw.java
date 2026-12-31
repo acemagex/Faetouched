@@ -118,6 +118,8 @@ final class SceneDraw {
     final FrameCost cost = new FrameCost();
     /** 0.20.0 (B-223): the textures of unevenly darkened marks. */
     private final GrainTextures grains = new GrainTextures(texture -> darken(texture, true));
+    /** 0.33.0: the tinted faces of a frame. */
+    private final TintDraw.Faces tinted = new TintDraw.Faces();
     /** 0.13.0: bodies of cells. */
     final BodyDraw bodies = new BodyDraw();
     /** 0.16.1: the x-ray guides, whose depth copy is taken here before any body is drawn (set once at start-up). */
@@ -167,10 +169,11 @@ final class SceneDraw {
         final List<Words> words = new ArrayList<>();
         final SceneService.FontBasis font = scenes.fontBasis();
         for (final SceneService.Shown s : here) {
-            s.drawProps(pose, base, props(mc, pose, frames, s, cam, now, propReach, false));
+            s.drawProps(pose, tinted.around(base), props(mc, pose, frames, s, cam, now, propReach, false));
             for (final Drawing d : s.drawingsNow()) if (!(d instanceof Drawing.Text)) laid.add(new Laid(s, d));
             if (!s.look.front()) words(font, pose, frames, s, cam, words);
         }
+        tinted.drawTo(base);
         // 0.13.0: bodies of cells, solid, drawn as far as props are; a body's failure stops that body alone. Before the
         // drawings (0.19.0): a ribbon may lie on a body, and writes no depth to keep the body off it
         for (final SceneService.Shown s : here) {
@@ -398,13 +401,16 @@ final class SceneDraw {
     /** Whether anything was drawn. */
     private boolean drawProp(final Minecraft mc, final PoseStack pose, final MultiBufferSource base, final ClientFrames frames, final SceneService.Shown s,
                           final PropLine p, final Vec3 cam, final double now, final double reach) {
-        if (p.entity().isPresent() || p.alpha() <= 0) return false;   // a backing entity's renderer draws it; alpha 0 is picked only
+        final float alpha = p.alpha() * s.look.alpha();
+        if (p.entity().isPresent() || alpha <= 0) return false;   // a backing entity's renderer draws it; alpha 0 is picked only
         final Optional<AnchorFrame.Frame> anchor = frames.frame(s.scene.target(), p.at());
         if (anchor.isEmpty() || anchor.get().origin().distanceToSqr(cam) > reach * reach) return false;
         final PropPose.Between at = p.move().map(m -> m.at(p.pose(), now)).orElse(PropPose.Between.of(p.pose()));
         final AnchorFrame.Frame posed = AnchorFrames.posed(anchor.get(), at.offset(), at.rotation());
         final int light = s.look.bright() ? LightTexture.FULL_BRIGHT : light(frames, s.scene.target(), p.at(), anchor.get());
-        final MultiBufferSource buffers = p.alpha() < 1 ? AlphaBuffers.ghost(base, p.alpha()) : base;
+        final int tint = s.look.tint();
+        final boolean tinted = tint >>> 24 != 0;
+        final MultiBufferSource buffers = tinted ? AlphaBuffers.tinted(base, alpha, tint) : alpha < 1 ? AlphaBuffers.ghost(base, alpha) : base;
         pose.pushPose();
         try {
             final Vec3 o = posed.origin().subtract(cam);
@@ -414,11 +420,12 @@ final class SceneDraw {
             pose.translate(-at.pivot().x, -at.pivot().y, -at.pivot().z);
             final Optional<GeoHook> geo = p.geo().flatMap(hooks::geo);
             if (geo.isPresent()) {
-                final GeoHook.Draw draw = new GeoHook.Draw(new GeoKey(s.id, s.scene.target(), p.key()), p.geo().get(), p.state(), light, p.alpha(), frames.partial());
+                final RenderType own = tinted ? TintDraw.type(p.geo().get().texture()) : alpha < 1 ? RenderType.entityTranslucent(p.geo().get().texture()) : null;
+                final GeoHook.Draw draw = new GeoHook.Draw(new GeoKey(s.id, s.scene.target(), p.key()), p.geo().get(), p.state(), light, alpha, own, frames.partial());
                 pose.pushPose();
                 try {
                     pose.translate(at.pivot().x, at.pivot().y, at.pivot().z);   // a GeckoLib model's origin, its floor centre, on the anchor
-                    if (geo.get().draw(pose, base, draw)) return true;
+                    if (geo.get().draw(pose, tinted ? AlphaBuffers.named(base, tint) : base, draw)) return true;
                 } catch (final RuntimeException | LinkageError e) {
                     hooks.geoFailed(p.geo().get(), e);
                     return false;   // its block model is drawn instead from the next frame on, once that has been tried
@@ -428,14 +435,14 @@ final class SceneDraw {
             }
             switch (p.model()) {
                 case PropModel.Block b -> mc.getBlockRenderer().renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY,
-                        p.alpha() < 1 ? Sheets.translucentCullBlockSheet() : null);
+                        tinted || alpha < 1 ? Sheets.translucentCullBlockSheet() : null);
                 case PropModel.Item i -> {
                     pose.translate(0.5, 0.5, 0.5);   // the item renderer centres its model on the origin; a block's centre sits at (0.5, 0.5, 0.5)
                     mc.getItemRenderer().renderStatic(i.stack(), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers, frames.level(), 0);
                 }
                 case PropModel.Model m -> {
                     final BakedModel model = mc.getModelManager().getModel(ModelResourceLocation.standalone(m.id()));
-                    final RenderType type = p.alpha() < 1 ? Sheets.translucentCullBlockSheet() : Sheets.cutoutBlockSheet();
+                    final RenderType type = tinted || alpha < 1 ? Sheets.translucentCullBlockSheet() : Sheets.cutoutBlockSheet();
                     mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(type), null, model, 1F, 1F, 1F, light,
                             OverlayTexture.NO_OVERLAY, ModelData.EMPTY, type);
                 }

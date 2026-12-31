@@ -57,8 +57,7 @@ public final class GeoProps implements GeoHook {
         pose.pushPose();
         final PoseStack.Pose ours = pose.last();
         try {
-            final RenderType type = draw.alpha() < 1 ? RenderType.entityTranslucent(draw.geo().texture()) : null;
-            renderer.render(pose, prop, buffers, type, null, draw.light(), draw.partial());
+            renderer.render(pose, prop, buffers, draw.type(), null, draw.light(), draw.partial());
         } catch (final RuntimeException e) {
             while (pose.last() != ours && !pose.clear()) pose.popPose();   // GeckoLib's own pushes left by its throw
             throw e;

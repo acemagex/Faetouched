@@ -31,4 +31,4 @@ create:schematic_rotation
 create:schematic_mirror
 # Scene ID of the ghosts, registered in minecraft/kubejs/startup_scripts/faetouched_factories.js
 kubejs:factory_ghosts
-kubejs:factory_ghost_tint
+kubejs:factory_ghosts_more

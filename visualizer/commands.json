@@ -149,6 +149,8 @@
         { "cmd": "/heddle test draw dark", "does": "Strips that darken the block face you look at, beside a plain tint.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw text", "does": "Words on the block face you look at, on nothing above it, and as labels in the air in front of it.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw front [nine] [usual]", "does": "A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw front tint [half|usual]", "does": "The same small ring under a blue tint, in front of the world; half at half its alpha, usual among the blocks.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
+        { "cmd": "/heddle test draw geo tint", "does": "The GeckoLib prop of draw geo under the same blue tint.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw front cost", "does": "What scenes in front, and scenes among the blocks, took in the last frames.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces [near|facing|all]", "does": "Outlines the faces of the blocks like the one you look at; the word picks which edges.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
         { "cmd": "/heddle test draw faces grid [near|facing|all]", "does": "The same outline drawn as a grid.", "side": "client", "op": 0, "use": "check", "switch": "heddle" },
