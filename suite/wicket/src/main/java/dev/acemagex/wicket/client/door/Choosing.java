@@ -104,6 +104,12 @@ public final class Choosing implements Beyond {
     }
 
     @Override
+    public boolean closed() {
+        // one that was given up while it was read is let go only when the reading is over
+        return Sessions.back == null && !Reading.waits();
+    }
+
+    @Override
     public void lookInto(final Runnable drawing) {
         if (Sessions.inBack()) throw new IllegalStateException("the world beside the castle is looked into already");
         if (view() == null) return;
