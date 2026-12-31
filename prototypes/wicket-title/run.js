@@ -122,7 +122,7 @@ function packJar(start) {
 }
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
 const fixes = DOOR || PACK ? fixesJar() : null;
-const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-')] : [];
+const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-')] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {

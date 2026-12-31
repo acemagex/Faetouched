@@ -83,6 +83,8 @@ final class Scene {
     static void listen() {
         Scene s = new Scene();
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
+        // a command of the game's own, as many mods have one: the chat must know it beside the world's
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent e) -> e.getDispatcher().register(net.minecraft.commands.Commands.literal("wicketlook").executes(c -> 0)));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderGuiEvent.Post e) -> s.drawings++);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderGuiLayerEvent.Post e) -> s.layers++);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientChatReceivedEvent.class, e -> { if (e.getMessage().getString().equals("a line of chat")) s.lines++; });

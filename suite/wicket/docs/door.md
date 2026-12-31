@@ -57,9 +57,20 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
 | The settings of the castle's server are thrown away as the world closes | They are kept |
 
+**The order of the login must stay the game's own.** Mods hear that the player has joined only at the crossing, long after the game has taken the world's first messages. Whoever then puts something fresh in place wipes what those messages brought.
+
+- **The chat's commands were lost that way** up to Wicket 0.3.1: after the step through the door `/gamemode`, `/tp` and all others of the world stood red and without suggestions. NeoForge's `ClientCommandHandler` answers the word of the login with a list of the client's own commands alone, for servers that never send theirs. An ordinary login brings the world's list after that. Now the world's list waits too, and is put in behind that word (`ClientPacketListenerMixin.wicket$commands`). The world's server was never touched by it, so a command typed in full still worked.
+- **NeoForge has no other listener to that word.** Of the pack's own mods Heddle, Helve and Trellis have one. Helve and Trellis lose nothing, since their messages wait as well.
+- **Heddle loses its list of the entities near the player** (`ClientEntities`), at the castle's farewell and again at the login: they joined before both. Until one of them comes into view anew, Heddle doesn't find it by its ID. Read in the code, not seen in a game.
+- **The other mods of the pack** haven't been searched for such listeners.
+
 **One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture. The world's player doesn't tick all the same.
 
 **The waiting world lives for as long as it is seen** (`Beside.restsNow`; the author's choice, 2026-12-31): days pass, animals move and plants grow, and what lies on the ground there may rot. Its player is left out of all that, as the table says, however long it lasts. Unseen it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle.
+
+**Making a new world gives up the one that waits** (`Beside.giveUpNow`): it is saved and closed before the page opens. For that page the game reads all its data anew, and a preview of the new world runs beside it.
+
+**A server that only draws doesn't count as a world** (`Sessions.standsIn`). World Preview makes one for its picture, and tells NeoForge that a server starts and ends. Up to Wicket 0.3.2 the castle was ended by that word, as if a world opened, and the player stood in front of the ordinary title. Two more things hang on it: with the stand-in's end NeoForge throws away the settings that the castle's server sent, and forgets which server runs. Both are kept now (`ServerLifecycleHooksMixin`). **Whoever opens such a preview anywhere but on the game's own page** calls `Beside.giveUpNow` first.
 
 **Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
 
@@ -101,6 +112,8 @@ Faetouched Fixes mends it from `1.38.0` on ([`astages_stopwatch`](../../../fixes
 ## Not Tried Yet
 
 - The castle in view while a world is read, what waited let go over several pictures, and the castle's recipes kept from mods: written, not yet run.
+- The world's commands after the crossing. The mend is written, and the trial asks for it.
+- A new world's preview, drawn while the player is in the castle. The same.
 
 - Quitting while a world loads, and a castle that dies meanwhile.
 - A server, chosen in the castle.

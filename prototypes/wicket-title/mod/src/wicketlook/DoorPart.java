@@ -1,5 +1,6 @@
 package wicketlook;
 
+import com.mojang.brigadier.CommandDispatcher;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.start.Castle;
 import java.io.IOException;
@@ -11,12 +12,19 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.SignableCommand;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.DirectoryLock;
@@ -32,8 +40,12 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.ClientCommandHandler;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.NeoForgeConfig;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * The door, played: copies of one world are opened as always, and beside the castle, given up, changed for another, and with
@@ -56,6 +68,10 @@ final class DoorPart {
     /** The other half stands in the room: the player can walk through. */
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
     private boolean crossNow;
+    /** The commands that the chat knows after the first ordinary opening. */
+    private Set<String> asAlways;
+    /** Servers that a mod only draws with: begun, and ended. */
+    private volatile int standIns, standInsGone;
     private ClientLevel beyond;
     private double furthest;
     /** How bright the open doorway was, of 255. */
@@ -76,6 +92,8 @@ final class DoorPart {
             if (last[0] != 0 && ms > 100) Scene.line("slow", "ms", ms);
             last[0] = now;
         });
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standIns++; });
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (!(e.getServer() instanceof IntegratedServer)) standInsGone++; });
         // as the doorway does it: between two pictures
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
             if (!crossNow) return;
@@ -219,9 +237,39 @@ final class DoorPart {
         s.until("it is on its way", 120, () -> door.state().progress() > 0.1);
         s.act("give it up", () -> { door.cancel(); Scene.fact("given up: at once nothing is chosen", door.state().stage() == Beyond.Stage.NOTHING && door.inCastle(), door.state()); });
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
+        s.ticks(5);
+        newWorld("givenup");
         s.ticks(20);
         s.act("look", () -> { Scene.fact("given up: the castle goes on, and the save is free", door.inCastle() && !locked("givenup") && s.castle.state() == Castle.State.STANDS, s.castle.state()); Digest.saved("givenup"); });
         halves.castleStill("given up");
+    }
+
+    /** The page to make a new world, with its preview, while another world waits in the door. */
+    private void newWorld(String save) {
+        choose(save);
+        ready(save);
+        s.act("make a new world", () -> CreateWorldScreen.openFresh(MC, null));
+        s.until("the page to make one", 180, () -> MC.screen instanceof CreateWorldScreen);
+        s.act("look", () -> Scene.fact("new world: the one that waited is closed and free by then", field("Sessions", null, "back") == null && !locked(save) && door.state().stage() == Beyond.Stage.NOTHING, door.state()));
+        if (there("com.caeruleusTait.world.preview.WorldPreview")) {
+            s.act("open its preview", () -> {
+                var bar = (TabNavigationBar) MC.screen.children().stream().filter(c -> c instanceof TabNavigationBar).findFirst().orElseThrow();
+                bar.selectTab(bar.children().size() - 1, false);
+            });
+            s.until("the preview's own server", 180, () -> standIns > 0);
+            s.ticks(100);
+            s.act("a picture of it", () -> { Scene.shot("door-new-world"); castleHolds("new world: with its preview drawn"); });
+        }
+        s.act("think better of it", () -> MC.screen.onClose());
+        s.until("the preview's server is gone", 60, () -> MC.screen == null && standInsGone == standIns);
+        s.ticks(20);
+        s.act("look", () -> castleHolds("new world: given up again"));
+    }
+
+    private void castleHolds(String when) {
+        String settings;
+        try { settings = "read: " + NeoForgeConfig.SERVER.fullBoundingBoxLadders.get(); } catch (RuntimeException x) { settings = "gone: " + x; }
+        Scene.fact(when + ", the castle stands and has its server's settings", s.castle.state() == Castle.State.STANDS && door.inCastle() && MC.getConnection().getConnection().isConnected() && settings.startsWith("read"), s.castle.state() + ", settings " + settings + ", " + standIns + " stand-ins, " + standInsGone + " gone");
     }
 
     private void changedForAnother() {
@@ -422,6 +470,7 @@ final class DoorPart {
 
     private void playedIn(String save) {
         s.ticks(PLAYED);
+        commands(save);
         s.act("look at the player", () -> {
             float mine = MC.player.getHealth();
             net.minecraft.world.phys.Vec3 here = MC.player.position();
@@ -431,6 +480,48 @@ final class DoorPart {
         tables(save);
         halves.world(save);
     }
+
+    /** What the chat knows, and whether it works. The same in every world, so that all saves have gone through the same. */
+    private void commands(String save) {
+        GameType[] was = {null};
+        s.act("ask for the commands", () -> {
+            ClientPacketListener l = MC.getConnection();
+            Set<String> knows = names(l);
+            Scene.fact(save + ": the chat knows the world's commands and the game's own", both(knows), knows.size() + " commands");
+            if (asAlways == null && save.startsWith("normal")) asAlways = knows;
+            if (asAlways != null) {
+                Set<String> gone = new TreeSet<>(asAlways), more = new TreeSet<>(knows);
+                gone.removeAll(knows);
+                more.removeAll(asAlways);
+                Scene.fact(save + ": they are those of an ordinary opening", gone.isEmpty() && more.isEmpty(), "missing " + gone + ", new " + more);
+            }
+            Scene.fact(save + ": /me counts as one that is signed", SignableCommand.hasSignableArguments(l.commands.parse("me waves", l.getSuggestionsProvider())), "");
+            if (save.equals("door")) {
+                // what NeoForge puts there at a login, before the world has sent its own
+                var kept = l.commands;
+                l.commands = ClientCommandHandler.mergeServerCommands(new CommandDispatcher<>(), CommandBuildContext.simple(l.registryAccess(), l.enabledFeatures()));
+                Set<String> left = names(l);
+                Scene.fact("control: a list without the world's commands is noticed", !left.isEmpty() && !both(left) && !left.equals(knows), left.size() + " commands");
+                l.commands = kept;
+            }
+            was[0] = MC.gameMode.getPlayerMode();
+            l.sendCommand("gamemode " + (was[0] == GameType.CREATIVE ? GameType.SURVIVAL : GameType.CREATIVE).getName());
+        });
+        s.until("another game mode", 30, () -> MC.gameMode.getPlayerMode() != was[0]);
+        s.act("and back", () -> {
+            onServer(p -> Scene.fact(save + ": /gamemode changes the mode", p.gameMode.getGameModeForPlayer() != was[0], was[0] + " before, " + p.gameMode.getGameModeForPlayer() + " after"));
+            MC.getConnection().sendCommand("gamemode " + was[0].getName());
+        });
+        s.until("the old game mode", 30, () -> MC.gameMode.getPlayerMode() == was[0]);
+    }
+
+    private static Set<String> names(ClientPacketListener l) {
+        Set<String> out = new TreeSet<>();
+        l.commands.getRoot().getChildren().forEach(c -> out.add(c.getName()));
+        return out;
+    }
+
+    private static boolean both(Set<String> names) { return names.contains("gamemode") && names.contains("wicketlook"); }
 
     private void tables(String label) {
         boolean[] done = {false};
