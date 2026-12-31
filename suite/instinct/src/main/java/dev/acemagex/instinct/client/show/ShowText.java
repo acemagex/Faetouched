@@ -2,6 +2,7 @@ package dev.acemagex.instinct.client.show;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.acemagex.instinct.client.tune.TuneClient;
 import dev.acemagex.instinct.core.show.Choices;
 import dev.acemagex.instinct.core.show.Layer;
 import dev.acemagex.instinct.core.show.Pose;
@@ -255,7 +256,7 @@ final class ShowText {
         final double left = panel.isEmpty() ? 0 : 2 * EDGE + wide * size;
         final double x = Math.min(to.guiWidth() - BAR * s, Math.max((to.guiWidth() - BAR * s) / 2, left));
         final double high = (bar.size() * LINE + 4) * s;
-        return new Stack.Box(x, to.guiHeight() - BAR_FOOT - high, BAR * s, high);
+        return new Stack.Box(x, TuneClient.aside() ? EDGE : to.guiHeight() - BAR_FOOT - high, BAR * s, high); // the numbers lie at the lower right then
     }
 
     private void bar(final GuiGraphics to, final Font font) {
@@ -280,7 +281,7 @@ final class ShowText {
     void render(final GuiGraphics to, final DeltaTracker time) {
         final Minecraft mc = Minecraft.getInstance();
         final Moment is = view.moment();
-        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui) return;
+        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui || TuneClient.full()) return;
         final long since = System.nanoTime();
         final float part = time.getGameTimeDeltaPartialTick(false);
         for (final Map.Entry<Integer, Shot> e : is.shots().entrySet()) {

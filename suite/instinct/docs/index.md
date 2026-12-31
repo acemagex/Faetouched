@@ -29,6 +29,7 @@ The suite's mod for how creatures behave (`instinct`, package `dev.acemagex.inst
 | [data-formats.md](data-formats.md) | reference | the body, declarations, groups, guardians, stories and the log |
 | [in-the-game.md](in-the-game.md) | reference | where files go in a data pack, what is done in the game so far, the commands, the cost |
 | [debug-view.md](debug-view.md) | reference | to see in the game what a creature thinks, senses and means to do |
+| [tuning.md](tuning.md) | reference | to turn a creature's numbers while it lives, and save them |
 | [area.md](area.md) | reference | the land a creature guards: its shape and surface, its edge and floor, and where it stands when it comes back |
 | [guardians.md](guardians.md) | reference | the land that nobody may change while its guardian lives: what is refused, what stays open, how it is freed |
 | [places.md](places.md) | reference | where a guardian appears by itself: its file, and how the land there is judged |

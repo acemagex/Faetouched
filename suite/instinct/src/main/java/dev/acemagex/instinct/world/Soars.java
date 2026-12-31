@@ -37,7 +37,7 @@ abstract class Soars extends Tasks.Running {
     private boolean waits;
     @Nullable private Soar soar;
     /** The file its way is by. */
-    @Nullable private Trees.Grown grown;
+    @Nullable private Tree.Body by;
     /** What it gave itself in the last tick: the rest of its motion is what pushed it. */
     private Vec3 given = Vec3.ZERO;
     String going = "looking";
@@ -81,11 +81,11 @@ abstract class Soars extends Tasks.Running {
         final Mob mob = life.mob;
         if (!mob.getNavigation().isDone()) mob.getNavigation().stop();
         final Tree.Body file = life.grown.tree().body;
-        if (soar == null || grown != life.grown) {
+        if (soar == null || by != file && !(file.way.equals(by.way) && file.fly.equals(by.fly))) {
             stop();
-            grown = life.grown;
             soar = begins(file);
         }
+        by = file;
         final double full = Math.max(1e-3, Collections.max(file.paces.values()));
         final Object held = life.held("pace");
         final double pace = held == null ? full : file.paces.getOrDefault(String.valueOf(held), full);
