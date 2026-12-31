@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
 
@@ -14,13 +15,11 @@ import net.minecraft.util.CommonLinks;
  */
 final class TermsScreen extends Screen {
 
-    private final Screen title;
     private final Runnable yes;
     private final Runnable without;
 
-    TermsScreen(final Screen title, final Runnable yes, final Runnable without) {
+    TermsScreen(final Runnable yes, final Runnable without) {
         super(Component.translatable("wicket.terms.title"));
-        this.title = title;
         this.yes = yes;
         this.without = without;
     }
@@ -50,6 +49,7 @@ final class TermsScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(title);
+        // after a yes the castle takes the title's place
+        minecraft.setScreen(new TitleScreen());
     }
 }

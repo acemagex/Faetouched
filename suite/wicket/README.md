@@ -1,16 +1,17 @@
 # Wicket
 
-A castle to walk in beside the title menu, on a server of its own that starts and ends with the game. NeoForge 1.21.1 (`wicket`, package `dev.acemagex.wicket`, version `0.1.0`, MIT).
+The game starts in a castle to walk in instead of the title menu, on a server of its own that starts and ends with the game. NeoForge 1.21.1 (`wicket`, package `dev.acemagex.wicket`, version `0.2.0`, MIT).
 
-**Status:** being built, and off as shipped. The first step is here: the castle's server, its button on the title, and one plain room. The title menu itself is unchanged. It works in a small test game; [what is not tried yet](docs/index.md#not-tried-yet).
+**Status:** being built, and off as shipped. The first step is here: the castle's server, the way in at the start of the game, and one plain room. See [what is not tried yet](docs/index.md#not-tried-yet).
 
 ## For a Player
 
-- **To switch it on:** Mods, Wicket, Config, "A castle beside the title menu". With the switch off, Wicket starts nothing and shows nothing.
+- **To switch it on:** Mods, Wicket, Config, "Begin in the castle instead of the title menu". With the switch off, Wicket starts nothing and shows nothing.
 - **The first time** a page asks about Minecraft's terms, since the castle runs on Minecraft's own server program. Accept them, or play without the castle.
-- **"To the castle"** lights up beside "Singleplayer" once the castle stands. Escape leads back.
-- **When you open a world,** the castle ends and gives its memory back. It starts again when you return to the title.
-- **If there is no castle,** a line above the menu says why, and the button tries again.
+- **From then on** the castle starts while the game loads, and you are taken in as soon as it stands. Nothing needs to be pressed. Escape on the waking screen leads to the ordinary title menu instead.
+- **In the castle** there is no inventory, no hearts or hotbar, and no chat. Escape opens a menu with your worlds, servers, options and mods.
+- **When you open a world,** the castle ends and gives its memory back. It wakes again when you leave the world.
+- **If there is no castle,** the ordinary title comes, a line on it says why, and a button tries again.
 
 ## Dependencies
 
