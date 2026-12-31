@@ -58,7 +58,7 @@ Laying a blank on a station turns one of it into a piece. A piece nothing has be
 |---|---|---|
 | `anneal:forge_hearth` | Lays fuel or a piece in. Then a side pulls the bellows, the top lifts it out | Breaks it, as any block |
 | `anneal:quench_trough` | A bucket fills or empties it. Lays a piece over it; then a side is where the line is drawn, the top lifts the piece off | Ends the visit, then breaks it; nothing while the line is being drawn |
-| `anneal:smiths_anvil` | Lays a piece on, lifts it off | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
+| `anneal:smiths_anvil` | Lays a piece on, lifts it off; held on a [plate](plates.md), turns it | With a hammer (`#anneal:hammers`) in the main hand, one blow a press; with anything else, breaks it |
 
 - A piece is carried in either hand, so the hammer can stay in the other.
 - **Sneaking with an empty main hand** lifts the piece from any side of any station, whatever the off hand holds (`StationBlock.lifting`). With nothing there to lift, the click is the game's own. The press does nothing more while the key stays down (`StationBlock.usedSneaking`). It is the one gesture for every station of the pack, the bloomery included (`Liftable`).

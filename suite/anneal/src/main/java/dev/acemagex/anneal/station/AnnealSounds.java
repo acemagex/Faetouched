@@ -34,6 +34,12 @@ public final class AnnealSounds {
     /** The last blow it needed. */
     public static final Supplier<SoundEvent> FINISHED = sound("finished");
 
+    /** A plate: a blow on its mark, one beside it, a mark done, and the last of them. */
+    public static final Supplier<SoundEvent> SHEET_HIT = sound("sheet_hit");
+    public static final Supplier<SoundEvent> SHEET_DENT = sound("sheet_dent");
+    public static final Supplier<SoundEvent> MARK_DONE = sound("mark_done");
+    public static final Supplier<SoundEvent> PLATE_DONE = sound("plate_done");
+
     /** A plunge into water, and into oil; a bath file names its own. */
     public static final Supplier<SoundEvent> QUENCH_WATER = sound("quench_water");
     public static final Supplier<SoundEvent> QUENCH_OIL = sound("quench_oil");

@@ -204,6 +204,188 @@
           "description": "What the worst warp takes from the score; less for less."
         }
       }
+    },
+    "plate": {
+      "type": "object",
+      "required": [
+        "form",
+        "marks",
+        "reach",
+        "stake",
+        "textures"
+      ],
+      "additionalProperties": false,
+      "description": "With this the piece is a sheet, struck mark by mark over a stake on the anvil. It takes no quench (checked at load).",
+      "properties": {
+        "form": {
+          "type": "object",
+          "required": [
+            "width",
+            "length",
+            "bow"
+          ],
+          "additionalProperties": false,
+          "description": "The flat sheet and the bow it takes.",
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1,
+              "description": "Across, in blocks."
+            },
+            "length": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1,
+              "description": "Along, in blocks."
+            },
+            "round": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0,
+              "description": "0 for square corners, 1 for a disc or an oval."
+            },
+            "thick": {
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 0.1,
+              "default": 0.02,
+              "description": "How thick it is, in blocks: for the eye."
+            },
+            "bow": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "description": "How far the finished edges lie under its middle, in blocks: the left and right ones, then the front and back ones. No more than its width and its length (checked at load)."
+            }
+          }
+        },
+        "marks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "description": "The marks in the order they are struck. Together they must take as many hits as blows says (checked at load).",
+          "items": {
+            "type": "object",
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false,
+            "description": "One mark.",
+            "properties": {
+              "at": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": -0.5,
+                  "maximum": 0.5
+                },
+                "description": "Where it is on the flat sheet, in blocks from its middle: across, then along (to the front is positive). It must be on the sheet (checked at load)."
+              },
+              "hits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 1,
+                "description": "The good blows it needs."
+              }
+            }
+          }
+        },
+        "reach": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.5,
+          "description": "How far from the middle of a mark a blow still counts as on it, in blocks."
+        },
+        "dents": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "description": "What blows beside the marks leave.",
+          "properties": {
+            "most": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16,
+              "default": 4,
+              "description": "The dents it can have at once; further blows beside the marks leave none."
+            },
+            "hits": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1,
+              "description": "The good blows that raise one again, once every mark is done."
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.1,
+              "default": 0.02,
+              "description": "How deep one is, in blocks: for the eye."
+            }
+          }
+        },
+        "stake": {
+          "type": "object",
+          "required": [
+            "height"
+          ],
+          "additionalProperties": false,
+          "description": "What stands on the anvil under it.",
+          "properties": {
+            "height": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.8,
+              "description": "How high its head stands over the face of the anvil, in blocks: there the middle of the sheet rests."
+            },
+            "model": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:heddle_prop/[a-z0-9_./-]+$",
+              "description": "A block model of its own, in assets/<namespace>/models/heddle_prop/, standing on the face of the anvil."
+            }
+          }
+        },
+        "textures": {
+          "type": "object",
+          "required": [
+            "metal",
+            "ring",
+            "dent",
+            "arrow"
+          ],
+          "additionalProperties": false,
+          "description": "Pictures that are in the block atlas, as minecraft:block/iron_block is.",
+          "properties": {
+            "metal": {
+              "$ref": "#/$defs/id",
+              "description": "The bare metal, in grey: heat gives it its colour."
+            },
+            "ring": {
+              "$ref": "#/$defs/id",
+              "description": "The ring about a mark, in white."
+            },
+            "dent": {
+              "$ref": "#/$defs/id",
+              "description": "A dent."
+            },
+            "arrow": {
+              "$ref": "#/$defs/id",
+              "description": "An arrow that points to the right: which way to turn it."
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

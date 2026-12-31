@@ -198,4 +198,22 @@ class PieceTest {
         for (int i = 0; i < 5; i++) assertTrue(IRON.whiteness(IRON.bands().get(i + 1).from() - IRON.blend() - 1) < 0.1, IRON.bands().get(i).name());
         assertTrue(IRON.whiteness(IRON.bands().get(5).from() + IRON.blend() + 1) > 0.8, "white");
     }
+
+    @Test
+    void aBlowBesideAPlatesMarksCoolsItAndShapesNothing() {
+        final Piece.Struck s = at(950, 0, 0).struck(IRON, WITHOUT_QUENCH, false, false);
+        assertEquals(Blow.ASTRAY, s.blow());
+        assertEquals(3, s.piece().blows());
+        assertEquals(0, s.piece().cracks());
+        assertEquals(950 - WITHOUT_QUENCH.chill(), s.piece().degrees());
+        assertFalse(s.blow().lost());
+    }
+
+    @Test
+    void aPlateIsFinishedByItsLastMarkNotByACount() {
+        final Piece full = new Piece(950, 0, 0, 1, false, WITHOUT_QUENCH.blows(), 0, Piece.UNTOLD, Quenched.NEVER);
+        assertEquals(Blow.SHAPED, full.struck(IRON, WITHOUT_QUENCH, true, false).blow(), "a dent is left");
+        assertEquals(Blow.FINISHED, full.struck(IRON, WITHOUT_QUENCH, true, true).blow());
+        assertEquals(WITHOUT_QUENCH.blows(), full.struck(IRON, WITHOUT_QUENCH, true, false).piece().blows(), "never above its count");
+    }
 }

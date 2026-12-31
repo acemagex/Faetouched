@@ -2,7 +2,9 @@ package dev.acemagex.anneal.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.acemagex.anneal.data.Plate;
 import dev.acemagex.anneal.piece.Reading;
+import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.StationBlock;
 import dev.acemagex.anneal.station.StationEntity;
 import java.util.Optional;
@@ -28,6 +30,19 @@ class StationRenderer<T extends StationEntity> implements BlockEntityRenderer<T>
         // the station's own block may be solid, and dark inside: the light above it is what falls on the piece
         final int above = LevelRenderer.getLightColor(station.getLevel(), station.getBlockPos().above());
         final Optional<Reading> reading = station.reading();
+        final Optional<Plate> plate = reading.flatMap(r -> r.work().plate());
+        if (plate.isPresent()) {
+            if (station instanceof AnvilEntity anvil) {
+                Plates.INSTANCE.draw(anvil, plate.get(), reading.get(), partial, pose, buffers, above);
+                return;
+            }
+            pose.pushPose();
+            pose.translate(0.5, 1.01, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(-station.getBlockState().getValue(StationBlock.FACING).toYRot()));
+            Plates.INSTANCE.lying(plate.get(), reading.get(), pose, buffers, above);
+            pose.popPose();
+            return;
+        }
         pose.pushPose();
         pose.translate(0.5, 1.03, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-station.getBlockState().getValue(StationBlock.FACING).toYRot()));

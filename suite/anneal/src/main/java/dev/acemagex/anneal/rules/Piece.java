@@ -109,6 +109,8 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         FINISHED,
         /** That was the last blow it needed; it wants the quench now. */
         FORGED,
+        /** It was hot, and the blow did nothing for its shape: beside a plate's marks, or on one whose turn it wasn't. */
+        ASTRAY,
         /** Too cold: it cracked. */
         CRACKED,
         /** One crack too many. */
@@ -131,11 +133,22 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
 
     /** Struck now: read it again first ({@link #settled}). */
     public Struck struck(final Metal metal, final Shaping shaping) {
+        return struck(metal, shaping, true, blows + 1 >= shaping.blows());
+    }
+
+    /**
+     * The same where the place counts too, as on a plate.
+     *
+     * @param well the blow fell where it does some good
+     * @param last and with it nothing is left to do
+     */
+    public Struck struck(final Metal metal, final Shaping shaping, final boolean well, final boolean last) {
         if (taken(metal, shaping)) return new Struck(this, Blow.CRUMBLED);
         final double cooler = Math.max(Math.min(degrees, metal.air()), degrees - shaping.chill());
         if (metal.band(degrees).works()) {
-            final Piece next = new Piece(cooler, at, burnt, fresh ? heats + 1 : heats, false, blows + 1, cracks, told, quenched);
-            return new Struck(next, next.blows() < shaping.blows() ? Blow.SHAPED : shaping.quench().isPresent() ? Blow.FORGED : Blow.FINISHED);
+            final Piece next = new Piece(cooler, at, burnt, fresh ? heats + 1 : heats, false,
+                    well ? Math.min(shaping.blows(), blows + 1) : blows, cracks, told, quenched);
+            return new Struck(next, !well ? Blow.ASTRAY : !last ? Blow.SHAPED : shaping.quench().isPresent() ? Blow.FORGED : Blow.FINISHED);
         }
         final Piece next = new Piece(cooler, at, burnt, heats, fresh, blows, cracks + 1, told, quenched);
         return new Struck(next, next.cracks() >= shaping.crack().most() ? Blow.BROKEN : Blow.CRACKED);

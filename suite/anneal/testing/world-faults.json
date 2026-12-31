@@ -1067,6 +1067,22 @@
       "file": "anneal/src/main/java/dev/acemagex/anneal/strike/StrikeStep.java",
       "from": "Component.translatable(key + \".cut\", name)",
       "to": "Component.translatable(key, name)"
+    },
+    {
+      "name": "a plate takes a good blow on any mark",
+      "key": "anneal_work.plate",
+      "row": "anneal-plate",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/station/AnvilEntity.java",
+      "from": "h.did().good(), h.did() == MarkPlan.Did.LAST",
+      "to": "true, h.did() == MarkPlan.Did.LAST"
+    },
+    {
+      "name": "a plate's marks are not saved with it",
+      "key": "anneal/a-plate-keeps-its-marks",
+      "row": "anneal-plate-lifted",
+      "file": "anneal/src/main/java/dev/acemagex/anneal/piece/PieceState.java",
+      "from": "MarkState.START).forGetter(PieceState::marks)",
+      "to": "MarkState.START).forGetter(s -> MarkState.START)"
     }
   ]
 }
