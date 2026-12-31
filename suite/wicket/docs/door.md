@@ -59,7 +59,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 
 **One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture. The world's player doesn't tick all the same.
 
-**The waiting world lives only while it is seen** (`Beside.restsNow`), for two minutes in all. Otherwise it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle.
+**The waiting world lives for as long as it is seen** (`Beside.restsNow`; the author's choice, 2026-12-31): days pass, animals move and plants grow, and what lies on the ground there may rot. Its player is left out of all that, as the table says, however long it lasts. Unseen it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle.
 
 **Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
 

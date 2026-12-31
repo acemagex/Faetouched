@@ -29,6 +29,8 @@ Said on 2026-12-31, after playing Wicket 0.3.1 in their own game, word for word:
 
 The marks set from it: no picture over 100 ms at the step through the door, and none a few seconds later in its place; from "Save and Quit" into the castle in 5 s or less.
 
+**Chosen the same day:** the castle sleeps during play while there is room in memory, and ends by itself when it gets short. A world seen in the door lives on for as long as the player looks. The flight into the castle is long at the start of the game and short after a world.
+
 ## The Door Between Two Living Sessions
 
 ![Two looks through the door from the lobby; below, the last picture in the lobby and the first in the save](lobby-door-two-sessions.jpg)

@@ -72,10 +72,7 @@ public final class Beside {
     private static volatile LoggerChunkProgressListener spawn;
     /** The waiting world stands still this long after the last look at it. Each stop also stores it, so not at every turn of the head. */
     private static final long LOOKED_AWAY_NS = 5_000_000_000L;
-    /** So many ticks it lives in all while its player waits. A save must not grow older by the hour before an open door. */
-    private static final int LIVES_TICKS = 2400;
     private static long looked;
-    private static int lived;
     private static volatile boolean asleep;
     /** The folder of the save that is open beside the castle, until it is closed. */
     private static volatile Path held;
@@ -200,7 +197,6 @@ public final class Beside {
         held = access.getLevelDirectory().path();
         Choosing.IT.opens(access.getLevelId());
         asleep = false;
-        lived = 0;
         stage(Stage.STARTING);
         // the game's page "reading world data"
         mc.setScreen(null);
@@ -266,9 +262,7 @@ public final class Beside {
     private static boolean restsNow() {
         if (stage != Stage.READY) return false;
         final Screen open = Minecraft.getInstance().screen;
-        final boolean rests = open != null && open.isPauseScreen() || System.nanoTime() - looked > LOOKED_AWAY_NS || lived >= LIVES_TICKS;
-        if (!rests) lived++;
-        return rests;
+        return open != null && open.isPauseScreen() || System.nanoTime() - looked > LOOKED_AWAY_NS;
     }
 
     /** What the game's tick does for a world, without the player's hands and without the screens. */
