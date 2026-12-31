@@ -26,6 +26,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -473,7 +474,7 @@ final class Scene {
     private String words() { return reason() == null ? "no words" : reason().getMessage().getString(); }
     private static void press(String key) {
         AbstractWidget w = wicket(key);
-        if (!(w instanceof Button b)) throw new IllegalStateException("no button " + key + " on " + MC.screen);
+        if (!(w instanceof AbstractButton b)) throw new IllegalStateException("no button " + key + " on " + MC.screen);
         b.onPress();
     }
 

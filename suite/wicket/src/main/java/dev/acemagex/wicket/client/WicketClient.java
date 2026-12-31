@@ -112,7 +112,7 @@ public final class WicketClient {
             if (onTheWayIn(e.getScreen())) e.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Render.Post.class, e -> {
-            if (onTheWayIn(e.getScreen())) waking.paint(e.getGuiGraphics(), e.getScreen().width, e.getScreen().height);
+            if (onTheWayIn(e.getScreen())) waking.paint(e.getGuiGraphics(), e.getScreen().width, e.getScreen().height, cancel != null);
         });
         NeoForge.EVENT_BUS.addListener(ScreenEvent.KeyPressed.Pre.class, e -> {
             if (e.getKeyCode() != InputConstants.KEY_ESCAPE || !onTheWayIn(e.getScreen()) || cancel == null) return;
