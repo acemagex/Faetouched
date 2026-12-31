@@ -25,8 +25,8 @@ Direction for Faetouched's craft professions, reusable questline patterns, and c
 | [Felling by the Lean](felling-by-the-lean.md) | proposal | draft | Felling a Dynamic Trees tree by hand, from its lean to the wedges (issue 52) |
 | [Grades in Use](grades-in-use.md) | proposal | draft | What a grade does once an item has it: a vein's Cut first |
 | [Grades by Craft](grades-by-craft.md) | proposal | draft | What a grade does in use for the bow and arrow, blade, tool head and felled log; what the first machines may make |
-| [Armour Making](armour-making.md) | proposal | draft | The author's plan as read; the nine types |
-| [Armour Making: the Build](armour-making-build.md), [the Slices](armour-making-slices.md) | proposal | draft | What exists and changes, build order |
+| [Armour Making](armour-making.md) | proposal | draft | The author's plan; nine types |
+| [Its Build](armour-making-build.md), [Slices](armour-making-slices.md), [Time and Looks](armour-making-worked-out.md) | proposal | draft | The plan to build it |
 | [Golems That Repeat a Stint](golems.md) | proposal | draft | A player's recorded stint repeated at one station (issue 54) |
 | [Teaching without text](../../../reference/research/2026-12-24-teaching-without-text.md) | research | | How games teach without words, for carving, blade and garden |
 

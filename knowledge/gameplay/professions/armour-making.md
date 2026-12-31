@@ -1,6 +1,6 @@
 ---
 title: Armour Making, How the Author's Text Is Read
-summary: The author's plan for making armour, sentence by sentence: what they said, what follows, what is open, and the nine types by piece and segment.
+summary: The author's plan for making armour, sentence by sentence, with their answers of 2026-12-30, and the nine types by piece and segment.
 kind: proposal
 status: draft
 date: 2026-12-30
@@ -8,6 +8,7 @@ updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/professions/armour-making-build.md
   - knowledge/gameplay/professions/armour-making-slices.md
+  - knowledge/gameplay/professions/armour-making-worked-out.md
   - knowledge/gameplay/professions/smithing-by-colour.md
   - knowledge/gameplay/suite-roadmap/haft-and-helm.md
   - knowledge/gameplay/textiles.md
@@ -16,7 +17,7 @@ relates_to:
 
 # Armour Making: How the Author's Text Is Read
 
-**Nothing here is built or confirmed.** The author wrote the plan on 2026-12-30 and corrects this reading first. What exists and what must change: [the build](armour-making-build.md). In which order: [the slices](armour-making-slices.md).
+**Nothing here is built.** The author wrote the plan on 2026-12-30 and answered the questions about it the same day. What exists and what must change: [the build](armour-making-build.md). In which order: [the slices](armour-making-slices.md). Time, mail and the worn look: [worked out](armour-making-worked-out.md).
 
 **In one breath:** pick a type, pick one of four pieces, make its segments one by one at an armourer's workbench, and watch each fly to a fitting form when it is ready. There you stitch, rivet and lace them together. Everything shows its own progress as you work.
 
@@ -24,7 +25,7 @@ relates_to:
 
 ## Sentence by Sentence
 
-"Said" is the author's text in short. "So" is a conclusion drawn here, theirs to correct.
+"Said" is the author's text in short. "So" is what follows from it. **Settled** marks an answer the author gave, listed in full [below](#what-the-author-settled).
 
 ### Choosing
 
@@ -32,23 +33,23 @@ relates_to:
 |---|---|
 | Pick the armour type first: nine metal types | A type is a data file. No type's name stands in code |
 | Non-metal types come later, with the same processes | A new type is new files and pictures. Nine fill one ring of choices, so more types need a second ring |
-| Then pick the piece, in Minecraft's four categories | Head includes the neck. Chest includes shoulders, arms and hands. Legs go from hip to shin. Feet are foot and ankle |
+| Then pick the piece, in Minecraft's four categories | Head includes the neck. Chest includes shoulders, arms and hands. Legs go from hip to shin. Feet are foot and ankle. **Settled:** both are picked at the fitting form |
 | Each segment is built as in reality, at the appropriate station | Metal is heated at the hearth and rings come from a machine. Everything else is at the workbench or on the form |
 
 ### At the workbench
 
 | Said | So |
 |---|---|
-| Most work is at an armourer's workbench, with all tools for shaping metal, for cutting and punching leather and cloth, and for sewing both | One block. What you lay on it decides which place opens: stake, ring board, leather frame or sewing place |
-| Each step takes a piece of metal plate, over an appropriate stake | Read as: one segment is one plate, which goes through one or more steps, each with its stake. **It could also mean** a new plate for each step, so a segment of several plates |
-| The player is guided through each shaping hit | The spots of the step at hand are shown. Whether they come in a set order is asked |
+| Most work is at an armourer's workbench, with all tools for shaping metal, for cutting and punching leather and cloth, and for sewing both | One block. What you lay on it decides which place opens: stake, ring board, leather frame or sewing place. **Settled:** you take the tool off the bench before you use it |
+| Each step takes a piece of metal plate, over an appropriate stake | **Settled:** one part is one plate, which goes through several steps, each with its stake |
+| The player is guided through each shaping hit | **Settled:** one mark lights up after another |
 | The player turns the piece round the stake | Spots on the far side can't be reached until it is turned. Turning costs nothing but heat |
-| They hit it point by point, hot | No held button and no automatic blows. Cooled metal must go back to the fire |
+| They hit it point by point, hot | No held button and no automatic blows. **Settled:** it is heated at the hearth and carried over, and it can be spoiled |
 | Each spot needs its own number of hits, shown as layers of rings that go one by one | The segment's file sets the number: more where the plate goes deeper. A spot without rings is done |
 | Rings for mail are automated first | No handwork makes rings at all, and none is planned |
 | All unlinked rings of a segment are laid out | A small stand-in, about 12 by 12 rings, not the 20,000 to 40,000 of a real shirt |
 | Dragging between two rings binds them, so dragging all over makes it correct | A wrong link can't be made: rings that don't belong together do nothing. "Drag" is holding the button and looking, as in tracing |
-| The pattern they must follow is indicated link by link | Every open link is marked until it is made. Dragging "all over" suggests that the order is free; asked together with the plate's |
+| The pattern they must follow is indicated link by link | **Settled:** a set order too. A [lit path](armour-making-worked-out.md#dragging-along-a-lit-path) takes a whole row with one drag, so you still sweep over all of it |
 | The bench has spots to stretch tanned leather, to punch it and to cut it with the tracing system; holes first | Laid on the frame, the leather stretches by itself. Punch each marked hole with a click, then trace the outline. Until the last hole is made the outline isn't shown. Leather that needs a seam, such as a boot, is then sewn |
 | Cloth is cut, layered and sewn at the bench | Trace the outline, lay the layers on with a click each, trace the seams. Cloth that is laced later is punched first, like leather |
 
@@ -57,7 +58,7 @@ relates_to:
 | Said | So |
 |---|---|
 | Finished segments fly there automatically | The last act on a segment sends it, if a form close by waits for it. Otherwise it stays on the bench to be taken by hand |
-| Only stitching, riveting and lacing are done there, by tracing | One line to trace for each join. Rivets sit along the line and close as you pass. Two sheets of mail are laced together too, since linking belongs to the bench. In a real shirt they would be linked |
+| Only stitching, riveting and lacing are done there, by tracing | One line to trace for each join. Rivets sit along the line and close as you pass. **Settled, against this sentence:** sheets of mail are linked there with rings |
 | Completion updates as you work, **core for every step** | The thing itself changes with each act: a ring goes, the plate bends, the link closes, the thread lies there. No bar and no number is needed to see how far it is. A join opens as soon as both its segments are there |
 | A finished piece is taken off or left on while others are made | The form holds all four pieces at once, each at its own stage |
 | Pieces can be mixed and matched | Whole pieces: a mail head over a scale chest, on the form and on the body. Not segments of two types in one piece |
@@ -66,10 +67,10 @@ relates_to:
 
 | Said | So |
 |---|---|
-| How types react to work and materials is decided later | Every segment and join has room for it in its file. Nothing is chosen or asked here |
-| A balance between accurate construction and game feel | Each act looks like the real one. Where the real one repeats hundreds of times, play does it once or a few times |
+| How types react to work and materials is decided later | Every segment and join has room for it in its file. Nothing is chosen here |
+| A balance between accurate construction and game feel | Each act looks like the real one. What is needed in bulk takes fewer hits and cuts for each |
 
-**Two names to check.** "Bridandine" is read as brigandine. "Splintmail" is read as long strips riveted to leather or cloth, and "Plated Mail" as plates linked together by mail. Both are real armours, though those names are from later times.
+**Names.** "Bridandine" is brigandine. "Splintmail" is long strips riveted to leather or cloth, and "Plated Mail" is plates linked together by mail; the author confirmed both.
 
 ## The Nine Types
 
@@ -78,12 +79,12 @@ relates_to:
 | Letter | Work at the bench |
 |---|---|
 | **P** | One plate, shaped hot over a stake |
-| **R** | Many like parts: strips, scales, small plates. How many are shaped by hand is open |
+| **R** | Many like parts: strips, scales, small plates. Each is shaped by hand, with few hits |
 | **M** | A sheet of mail, linked |
 | **L** | Leather, punched, cut and, where needed, sewn |
 | **C** | Cloth, cut, layered and sewn |
 
-Left and right count as one segment; whether both are made by hand is asked. A star (*) marks a piece for which no sure real example was found. All segments are a proposal, cut down to what play can carry.
+Left and right are one entry here, but each is made by hand. A star (*) marks a piece for which no sure real example was found; the author wants those invented. All segments are a proposal, cut down to what play can carry.
 
 | Type | Head | Chest and arms | Legs | Feet |
 |---|---|---|---|---|
@@ -102,10 +103,10 @@ Left and right count as one segment; whether both are made by hand is asked. A s
 | Splintmail | rivets, stitches | Arms and legs of strips on leather | The coat of strips is a guess: real strips are known for arms and legs |
 | Rigid plate | rivets, laces | Steps over stakes; arms laced to a doublet | Edges, hinges and polish are left out, and hardening unless the author wants it |
 | Brigandine | rivets, stitches, laces in front | Plates inside, rivet heads outside | Fewer plates |
-| Plated mail | stitches, laces | Plates linked into the mail | They are linked in at the bench, with the mail |
+| Plated mail | rows of rings, stitches | Plates linked into the mail | They are linked in at the bench, with the mail |
 | Laminar | rivets, laces in front | Bands on leather straps | Fewer bands |
 | Scale | stitches, laces | Rows from the bottom up, each over the last | A row is one line, not a wire for each scale |
-| Mail | laces, stitches | Every ring takes four neighbours | Few and large rings, no rivets; sheets are laced, not linked |
+| Mail | rows of rings, stitches | Every ring takes four neighbours | Few and large rings, no rivets |
 | Lamellar | laces | No backing; row is laced to row | A row is one lace |
 | Coat of plates | rivets, stitches | Few large plates inside a coat | Fewer patterns |
 
@@ -113,8 +114,27 @@ Left and right count as one segment; whether both are made by hand is asked. A s
 
 **Sources** for each cell, counts and doubts: [How real armours were made](../../../reference/research/2026-12-30-real-armour-making.md). Making holes before cutting has no source as a rule; the author chose it for play.
 
-## Left Open
+## What the Author Settled
 
-**Asked of the author:** how many of the like parts are shaped by hand, left and right, how long one piece may take, heat at the bench, what can go wrong, where type and piece are picked, tools in hand, the order of hits and links, the look on the body, the mending bench and taking apart, and the starred pieces.
+All on 2026-12-30. Quotes are their words or the choice they picked.
 
-**Not picked yet, and no question now:** which of these acts a machine or a golem may take over later, and up to which grade; how work and materials change a type; non-metal types; materials, recipes and how anything is obtained.
+| About | Settled |
+|---|---|
+| A plate | "One plate, several steps" |
+| Heat | "Carry it from the hearth" |
+| What can go wrong | "Heat and missed hits": cold metal cracks and too much fire burns, so a plate can be lost. A hit beside a mark leaves a dent |
+| A dent | "You hammer it out again": it gets a mark of its own and costs a hit or two before the step counts. The finished plate is as good as any |
+| Order of marks, plates and mail alike | "Yes, one after another" |
+| Time for one chest, once you know how | "About 5 minutes" |
+| Putting together, taking apart and mending armour | "The form does it all". The mending bench keeps the tools |
+| Tools | "Take it off the bench": hammer, punch, shears or needle |
+| Picking type and piece | "At the fitting form", in a ring. The bench then offers what is missing |
+| Sheets of mail on the form | "Linked with rings", as at the workbench |
+| Left and right | "Make each by hand" |
+| Scales, strips, small plates | *"You shape each by hand, but when something is required in bulk, the quantity of steps (hits, cuts) is reduced proportionally."* A chest of scale has about 24, with one or two hits each |
+| The worn look | "Down to each part": each breastplate, sleeve and strap shows by itself |
+| Pieces without a real example | "Invent them" |
+
+## Left for Later
+
+Which of these acts a machine or a golem may take over, and up to which grade; how work and materials change a type; non-metal types; materials, recipes and how anything is obtained.

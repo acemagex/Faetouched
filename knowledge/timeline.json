@@ -192,7 +192,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/armour-making-build.md",
-      "summary": "What the suite already carries of armour making, what must change and where, the clashes with older rules, frame costs, and the slices to build it in."
+      "summary": "What the suite already carries of armour making, what must change and where, the older rules it changes, and what could cost frames."
     },
     {
       "id": "armour-making-slices",
@@ -207,6 +207,18 @@
       "summary": "The order to build armour making in: what each slice lets you play and proves, how large it is, what runs side by side, and the art and sound for each."
     },
     {
+      "id": "armour-making-worked-out",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, Time, Mail Path and Worn Look",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making-worked-out.md",
+      "summary": "Three things worked out for armour making: the seconds in one chest of each type, how a set order feels when you drag over mail, and drawing each part..."
+    },
+    {
       "id": "armour-making",
       "category": "gameplay",
       "date": "2026-12-30",
@@ -216,7 +228,7 @@
       "supersedes": null,
       "superseded_by": null,
       "path": "knowledge/gameplay/professions/armour-making.md",
-      "summary": "The author's plan for making armour, sentence by sentence: what they said, what follows, what is open, and the nine types by piece and segment."
+      "summary": "The author's plan for making armour, sentence by sentence, with their answers of 2026-12-30, and the nine types by piece and segment."
     },
     {
       "id": "craft-designs",
