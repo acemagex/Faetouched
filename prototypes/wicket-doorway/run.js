@@ -39,7 +39,9 @@ function one(dir, test, hint) {
   return path.join(dir, hit[0]);
 }
 const pack = (start) => one(path.join(env.main, 'minecraft/mods'), new RegExp(`^${start}.*\\.jar$`), '');
-const wicket = one(path.join(env.repo, 'suite/wicket/build/libs'), /^wicket-[\d.]+\.jar$/, ': run node tools/suite.js gradle :wicket:build');
+// the jar of this version: an older one stays beside it after the number was raised
+const version = /^mod_version=([\d.]+)\s*$/m.exec(fs.readFileSync(path.join(env.repo, 'suite/wicket/gradle.properties'), 'utf8'))[1];
+const wicket = one(path.join(env.repo, 'suite/wicket/build/libs'), new RegExp(`^wicket-${version.split('.').join('\\.')}\\.jar$`), ': run node tools/suite.js gradle :wicket:build');
 const portals = pack('immersive_portals-'), cloth = pack('cloth-config-'), sodium = pack('sodium-neoforge-'), fixes = pack('faetouched_fixes-');
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
