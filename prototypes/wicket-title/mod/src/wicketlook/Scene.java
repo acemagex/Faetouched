@@ -47,6 +47,8 @@ final class Scene {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final Gson GSON = new Gson();
     private static final Path OUT = Path.of("wicketlook");
+    /** run.js --press-accept: this test game may say yes to Minecraft's terms, for its own folder. README.md says who allowed it. */
+    private static final boolean ACCEPT = "yes".equals(System.getenv("WICKETLOOK_ACCEPT"));
     private record Step(int section, String name, BooleanSupplier run) {}
 
     private final List<Step> steps = new ArrayList<>();
@@ -54,6 +56,7 @@ final class Scene {
     private int section, at, waited;
     private Castle castle;
     private Lent lent;
+    private Process real;
 
     static void listen() {
         Scene s = new Scene();
@@ -64,9 +67,11 @@ final class Scene {
         off();
         memory();
         terms();
+        if (ACCEPT) accept();
         inAndBack();
         if (!"yes".equals(System.getenv("WICKETLOOK_PACK"))) world();
         killed();
+        if (ACCEPT) { killedGame(); return; }
         section++;
         act("quit", () -> {
             fact("no yes was given to the terms by anything in this run", !Files.exists(castleDir.resolve("eula.txt")), "");
@@ -96,7 +101,11 @@ final class Scene {
             fact("too little memory: no process and no folder", javas() == 0 && !Files.exists(castleDir), javas());
             free("too little memory");
             shot("2-too-little-memory");
+            MC.getWindow().setWindowed(640, 480);
         });
+        ticks(20);
+        act("look at it small", () -> { free("too little memory, smallest"); shot("2-too-little-memory-smallest"); MC.getWindow().setWindowed(1280, 720); });
+        ticks(20);
     }
 
     private void terms() {
@@ -108,12 +117,12 @@ final class Scene {
             fits("the terms");
             shot("3-terms");
         });
-        act("large letters", () -> { MC.options.guiScale().set(4); MC.resizeDisplay(); });
-        ticks(10);
-        act("look at it large", () -> { fits("the terms, large"); shot("3-terms-large"); });
+        act("the smallest window", () -> MC.getWindow().setWindowed(640, 480));
+        ticks(20);
+        act("look at it small", () -> { fits("the terms, smallest"); fact("the smallest window is one", MC.screen.width == 320 && MC.screen.height == 240, MC.screen.width + "x" + MC.screen.height); shot("3-terms-smallest"); });
         // no key but Escape is ever pressed on this page: a key on a chosen button would be a yes
         act("nothing is chosen", () -> fact("the terms: no button is chosen beforehand, so Enter would press none", MC.screen.getFocused() == null, MC.screen.getFocused()));
-        act("letters as before", () -> { MC.options.guiScale().set(0); MC.resizeDisplay(); if (onTerms()) key(256); });
+        act("leave it", () -> { MC.getWindow().setWindowed(1280, 720); if (onTerms()) key(256); });
         ticks(10);
         act("look at the title", () -> {
             fact("the terms: Escape leads to the ordinary title, with nothing started", MC.screen instanceof TitleScreen && button() == null && javas() == 0, MC.screen);
@@ -121,9 +130,25 @@ final class Scene {
         });
     }
 
+    /** The page once more, and this time its own button for a yes is pressed, as a player would. No file is written here. */
+    private void accept() {
+        begin("a yes on the page");
+        act("no castle for want of memory", () -> { config("CASTLE", true); config("FREE_MB", 60000); title(); });
+        ticks(10);
+        act("try again with enough", () -> { config("FREE_MB", 500); button().onPress(); });
+        ticks(10);
+        act("press accept", () -> {
+            if (!onTerms()) throw new IllegalStateException("not the page: " + MC.screen);
+            fact("a yes: nothing said it before the button", !Files.exists(castleDir.resolve("eula.txt")) && javas() == 0, "");
+            ((Button) wicket("wicket.terms.accept")).onPress();
+        });
+        ticks(5);
+        act("look at the title", () -> fact("a yes: the title comes, and Wicket starts its own castle", MC.screen instanceof TitleScreen && Files.exists(castleDir.resolve("eula.txt")) && button() != null && castle.state() == Castle.State.STARTING, castle.state()));
+    }
+
     private void inAndBack() {
         begin("in and back");
-        act("hand over numbers and the choice of mods", () -> {
+        if (!ACCEPT) act("hand over numbers and the choice of mods", () -> {
             try {
                 Set<String> registered = Numbers.give(castleDir);
                 Room.notReady(castleDir);
@@ -144,11 +169,13 @@ final class Scene {
         act("look at the lit button", () -> { fact("standing: the button is lit", button() != null && button().active, ""); shot("5-standing"); });
         enter();
         ticks(20);
-        act("look at the room", () -> { shot("6-room"); MC.options.pauseOnLostFocus = true; });
+        // on a hidden desktop the window never loses the focus by itself, so the game is told that it did
+        act("look at the room", () -> { shot("6-room"); MC.options.pauseOnLostFocus = true; MC.setWindowActive(false); });
         ticks(40);
         act("the window has no focus", () -> {
-            MC.options.pauseOnLostFocus = false;
             fact("in the castle: no pause menu without the focus", inside() && !MC.isWindowActive(), "focus " + MC.isWindowActive() + ", screen " + MC.screen);
+            MC.options.pauseOnLostFocus = false;
+            MC.setWindowActive(true);
             fact("in the castle: the player stands on the room's floor", MC.level.getBlockState(MC.player.blockPosition().below()).is(Blocks.DEEPSLATE_TILES), MC.player.position());
             line("inside");
             key(256);
@@ -156,7 +183,7 @@ final class Scene {
         until("the title again", 30, () -> MC.screen instanceof TitleScreen && MC.level == null);
         ticks(10);
         act("look at the title", () -> {
-            fact("back by Escape: the castle stands and its button is lit", castle.state() == Castle.State.STANDS && !lent.process.ended && button() != null && button().active, castle.state());
+            fact("back by Escape: the castle stands and its button is lit", castle.state() == Castle.State.STANDS && !ended() && button() != null && button().active, castle.state());
             shot("7-back");
         });
     }
@@ -169,7 +196,7 @@ final class Scene {
             MC.createWorldOpenFlows().createFreshLevel("look", s, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, MC.screen);
         });
         until("in the world", 180, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && MC.screen == null);
-        act("look at the castle", () -> fact("a world is opened: the castle was ended", lent.process.ended && castle.state() == Castle.State.NONE, castle.state()));
+        act("look at the castle", () -> fact("a world is opened: the castle was ended", ended() && castle.state() == Castle.State.NONE, castle.state()));
         ticks(20);
         act("Escape in a world", () -> key(256));
         ticks(5);
@@ -182,7 +209,7 @@ final class Scene {
         stands();
         enter();
         ticks(20);
-        act("kill it", () -> lent.process.real.destroyForcibly());
+        act("kill it", () -> { if (ACCEPT) real.destroyForcibly(); else lent.process.real.destroyForcibly(); });
         until("the title again", 60, () -> MC.screen instanceof TitleScreen && MC.level == null);
         ticks(20);
         act("look at the title", () -> {
@@ -190,13 +217,32 @@ final class Scene {
             free("a killed castle");
             shot("8-killed");
         });
+        if (ACCEPT) {
+            act("try again", () -> button().onPress());
+            until("another starts", 120, () -> process() != null);
+            act("look at the title", () -> fact("a killed castle: \"try again\" starts another", castle.state() == Castle.State.STARTING && process() != null, castle.state()));
+            act("remember it", () -> real = process());
+        }
         act("switch off", () -> { config("CASTLE", false); title(); });
         ticks(5);
         act("look once more", () -> fact("switched off again: nothing of Wicket on the title", button() == null && castle.state() == Castle.State.NONE, castle.state()));
+        ticks(40);
+        if (ACCEPT) act("and its castle", () -> fact("switched off while it starts: its process is gone", ended() && javas() == 0, javas()));
     }
 
+    /** The last one: run.js ends this game by force while its castle stands, and looks for what is left. */
+    private void killedGame() {
+        begin("a killed game");
+        start();
+        stands();
+        act("ask to be killed", () -> { line("end"); WicketLook.put("kill-game.txt", String.valueOf(real.pid())); });
+        until("killed", 120, () -> false);
+    }
+
+    /** What a player does is enough once the page has had its yes: the title starts the castle. Without one a server is lent. */
     private void start() {
-        act("lend it a server", () -> {
+        if (ACCEPT) act("the title starts it", () -> { if (castle == null) throw new IllegalStateException("Wicket's button was never seen"); config("CASTLE", true); config("FREE_MB", 500); title(); });
+        else act("lend it a server", () -> {
             if (castle == null) throw new IllegalStateException("Wicket's button was never seen, so nothing leads to its castle");
             config("CASTLE", true);
             castle.begin(lent = new Lent(castleDir));
@@ -207,7 +253,8 @@ final class Scene {
         long[] t = {0};
         act("wait for it", () -> t[0] = System.nanoTime());
         until("it stands", 420, () -> {
-            if (castle.state() == Castle.State.FAILED) throw new IllegalStateException("the castle failed: " + lent.failure);
+            if (castle.state() == Castle.State.FAILED) throw new IllegalStateException("the castle failed: " + (ACCEPT ? castle.why() : lent.failure));
+            if (ACCEPT && process() != null && process() != real) WicketLook.put("pid.txt", String.valueOf((real = process()).pid()));
             return castle.state() == Castle.State.STANDS;
         });
         ticks(20);
@@ -222,6 +269,9 @@ final class Scene {
     }
 
     // ---------------------------------------------------------------- looking
+
+    private Process process() { try { return (Process) get(Castle.class, castle, "process"); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
+    private boolean ended() { return ACCEPT ? !real.isAlive() : lent.process.ended; }
 
     private static boolean inside() { return MC.level != null && MC.player != null && MC.screen == null; }
     private static void title() { MC.setScreen(new TitleScreen()); }

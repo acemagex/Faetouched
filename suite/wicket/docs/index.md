@@ -12,14 +12,14 @@ covers:
 
 # Wicket (`0.1.0`)
 
-A castle beside the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped, and it has not been tried in a game yet.** So far the castle is one plain room.
+A castle beside the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped, and it has been tried in a small test game only, not with the whole pack.** So far the castle is one plain room.
 
 ## From the Title to the Castle and Back
 
 | Moment | What happens |
 |---|---|
 | The title opens, switch off | Nothing |
-| The title opens, switch on, less memory free than `free_mb` | No castle; a line says how much is free and how much it needs |
+| The title opens, switch on, less memory free than `free_mb` | No castle; a line under the buttons says how much is free and how much it needs |
 | The title opens for the first time with the switch on | The page with Minecraft's terms, below |
 | The title opens after a yes | The castle's server starts in the background; its button is dark |
 | The server lets players in | The button lights up: "To the castle" |
@@ -93,7 +93,8 @@ A change counts from the castle's next start.
 
 ## Not Tried Yet
 
-- Everything that needs a game: the button, the page, joining, Escape, the memory it takes.
+- The castle that Wicket starts by itself, and a game killed while its castle stands. [The trial](../../../prototypes/wicket-title/README.md) plays the title, the page, the way in and back, a world opened and a killed castle, with a server lent to Wicket.
+- The whole pack: its title, its mods in the castle, and the memory both take.
 - Launchers other than Prism.
 - What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.
 - The inventory and the display of hearts and hunger: they show in the castle as in any world.

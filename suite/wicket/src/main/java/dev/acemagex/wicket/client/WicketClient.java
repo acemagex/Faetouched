@@ -135,7 +135,8 @@ public final class WicketClient {
         final int top = t.height / 4 + 32;
         button = Button.builder(Component.empty(), b -> pressed()).bounds(t.width / 2 + 104, top, Math.min(100, t.width / 2 - 108), 20).build();
         reason = new MultiLineTextWidget(Component.empty(), Minecraft.getInstance().font).setMaxWidth(t.width - 20).setCentered(true);
-        reason.setY(top - 12);
+        // between the last row of buttons and "Options": above the rows the title's yellow words run across it
+        reason.setY(top + 95);
         shown = null;
         refresh();
         e.addListener(button);

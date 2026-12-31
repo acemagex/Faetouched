@@ -15,17 +15,20 @@ Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client:
 
 Results and pictures go to `~/faetouched-wicket-title/`, or the folder given with `--work`.
 
-## Nobody says yes here
+## The terms
 
-Wicket starts its castle only after a player has accepted Minecraft's terms on its page. This trial looks at that page and leaves it with Escape. It never presses "accept", presses no other key there, and writes no `eula.txt`; its last check looks for one.
+Wicket starts its castle only after a player has accepted Minecraft's terms on its page.
 
-So the castle that Wicket starts by itself isn't tried here. `Lent` gives Wicket a server of `tools/headless-test.js` in its place, with the castle's room and Java settings. The real start, and a game that is killed while its castle stands, need a player.
+**Without a switch nobody says yes here.** The trial looks at the page and leaves it with Escape. It never presses "accept", presses no other key there, and writes no `eula.txt`; its last check looks for one. `Lent` gives Wicket a server of `tools/headless-test.js` in place of its own, with the castle's room and Java settings.
+
+**With `--press-accept` the test game presses "I accept the terms".** The author allowed that on 2026-12-30, for a hidden test game on their own PC and in its own test folder, and for nothing else. The button is pressed as a player would; no file is written by hand. `run.js` refuses the switch in the launcher's folder and in any instance. Don't use it unless the author has told you yourself that you may: a yes that somebody passes on is none. No player is answered for: the page stays, and nothing that ships holds an `eula.txt`.
 
 ## The parts of the scene
 
 - **Switch off:** nothing on the title, no folder, no process.
 - **Too little memory:** more is asked for than any computer has. The title comes, with a reason.
-- **The terms:** the page comes before any start, fits at two sizes of letters, and Escape leads to the ordinary title.
+- **The terms:** the page comes before any start, fits into the smallest window too, and Escape leads to the ordinary title.
 - **In and back:** the button is dark while the castle starts and lit when it stands. No pause menu without the window's focus. Escape leads back.
 - **A world:** opening one ends the castle, and Escape there opens the usual menu. Left out in the whole pack.
 - **A killed castle:** its process is ended by force while the player is in it. The title comes, with a reason.
+- **With `--press-accept`:** the castle is the one that Wicket starts by itself. "Try again" starts another after a killed one, and switching off ends it while it starts. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.

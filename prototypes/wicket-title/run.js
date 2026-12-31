@@ -5,6 +5,8 @@
 //   node run.js server   the pack's server twice, with Java's usual settings and with the castle's: memory and time to start
 //   node run.js pack     in a copy of the whole pack: the same without the section that makes a world, and the castle's memory
 //
+//   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
+//                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -27,7 +29,14 @@ if (!['build', 'server'].includes(argv[0]) && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), MINUTES = PACK ? 16 : 8;
+const PACK = argv.includes('pack'), ACCEPT = argv.includes('--press-accept'), MINUTES = PACK ? 16 : 8;
+if (ACCEPT) {
+  // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
+  const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
+  let up = real(work).slice(0, -1);
+  if (real(work).startsWith(real(env.prism))) env.fail('--press-accept is refused inside the launcher\'s folder');
+  for (; path.dirname(up) !== up; up = path.dirname(up)) if (['instance.cfg', 'mmc-pack.json'].some((f) => fs.existsSync(path.join(up, f)))) env.fail(`--press-accept is refused inside an instance: ${up}`);
+}
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
 const HEAP_MB = PACK ? 5000 : 2000;
 const NEEDS_GB = PACK ? 12.5 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.2), the rest to spare
@@ -74,7 +83,7 @@ function build() {
   const files = fs.readdirSync(src, { recursive: true }).filter((f) => f.endsWith('.java'));
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(args, ['-proc:none', '-nowarn', '--release', '21', '-d', `"${slash(out)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...files.map((f) => `"${slash(path.join(src, f))}"`)].join('\n'));
+  fs.writeFileSync(args, ['-proc:none', '-nowarn', '-sourcepath', `"${slash(src)}"`, '--release', '21', '-d', `"${slash(out)}"`, '-cp', `"${cp.map(slash).join(';')}"`, ...files.map((f) => `"${slash(path.join(src, f))}"`)].join('\n'));
   let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 12000));
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
@@ -100,6 +109,8 @@ function prepare(test) {
     fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true',
       'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:5', 'maxFps:60', 'enableVsync:false', ''].join('\n'));
   }
+  // whatever a player has answered in their own game is not taken along
+  fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
   for (const j of [wicket, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
@@ -175,6 +186,9 @@ function lendServer(test, out, log) {
 const authorPlays = () => (spawnSync('tasklist', ['/FI', 'IMAGENAME eq javaw.exe', '/NH'], { encoding: 'utf8' }).stdout || '').toLowerCase().includes('javaw.exe');
 const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
 
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }; // 0 ends nothing, it only asks
+const fact = (name, ok, detail) => fs.appendFileSync(path.join(game, 'wicketlook/results.jsonl'), JSON.stringify({ kind: 'fact', at: Date.now(), name, ok, detail: String(detail) }) + '\n');
+
 async function play(test) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   const free = os.freemem() / 2 ** 30;
@@ -186,11 +200,16 @@ async function play(test) {
   const log = (n) => fs.openSync(path.join(out, n), 'w');
   const kids = [];
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
-  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no' }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
+  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no' }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
-  let server = null, serverEnded = false, metered = false, why = '', tight = 0;
+  let killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
   const stop = (text) => { if (!why) { why = text; java.kill(); } };
   const poll = setInterval(() => {
+    if (!killed && fs.existsSync(path.join(shared, 'kill-game.txt'))) {
+      killed = Number(fs.readFileSync(path.join(shared, 'kill-game.txt'), 'utf8'));
+      fact('a killed game: its castle stood until then', alive(killed), killed);
+      java.kill(); // on Windows the end by force: the game can do nothing more
+    }
     if (!server && fs.existsSync(path.join(shared, 'go.txt'))) {
       server = lendServer(test, out, log);
       server.on('exit', () => { serverEnded = true; });
@@ -214,11 +233,18 @@ async function play(test) {
   }, MINUTES * 60000);
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(poll); clearInterval(guard); clearTimeout(limit);
+  if (killed) {
+    let s = 0;
+    while (alive(killed) && s < 30) { await sleep(1000); s++; }
+    fact('a killed game: nothing of its castle is left', !alive(killed), `gone after ${s} s at most`);
+  }
+  const pid = ACCEPT && fs.existsSync(path.join(shared, 'pid.txt')) && Number(fs.readFileSync(path.join(shared, 'pid.txt'), 'utf8'));
+  if (pid && pid !== killed) { await sleep(5000); fact('no castle outlives the game', !alive(pid), pid); }
   // told to stop and left to it: killing the tool would leave its server behind
   fs.writeFileSync(path.join(shared, 'stop.txt'), '');
   for (let i = 0; server && i < 90 && !serverEnded; i++) await sleep(1000);
   if (server && !serverEnded) console.log("THE LENT SERVER IS STILL THERE, pid file: " + path.join(shared, 'pid.txt'));
-  for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook']) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
+  for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook', 'wicket/castle/console.txt', 'wicket/castle/start.args']) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
   console.log(`exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}`);
   if (/author/.test(why)) process.exit(6);
   return out;
@@ -251,5 +277,5 @@ function judge(out) {
     process.exitCode = castle ? 0 : 1;
     return;
   }
-  process.exitCode = judge(await play(test));
+  process.exit(judge(await play(test))); // the meter runs for ever, and would keep this open with the whole computer held
 })();

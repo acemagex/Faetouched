@@ -23,6 +23,8 @@ public final class WicketLook {
     public WicketLook(Dist dist) {
         if (System.getenv("WICKETLOOK_DIR") == null) return;
         if (dist == Dist.CLIENT) { Scene.listen(); return; }
+        // the castle that Wicket started by itself is left as it is
+        if (System.getProperty("wicket.game") != null) return;
         put("pid.txt", String.valueOf(ProcessHandle.current().pid()));
         // the test client has an offline name, and headless-test.js binds this server to 127.0.0.1
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));
