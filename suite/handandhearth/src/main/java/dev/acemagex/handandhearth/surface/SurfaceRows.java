@@ -157,8 +157,10 @@ public final class SurfaceRows {
             final Look empty = here.parts().look(beef, "slot_2");
             s.check(empty.words().isEmpty() && empty.ghost().is(Items.BEEF), "at an empty place it says " + empty.words() + " and shows " + empty.ghost());
             s.check(here.parts().look(hand(s, of(Items.SUGAR)), "slot_2").ghost().isEmpty(), "what fills a pool is shown lying at a place");
-            for (int n = 0; n < 3; n++) press(here, hand(s, of(Items.SUGAR)), 0);
             press(here, beef, 2);
+            final List<String> unsalted = here.parts().look(beef, "slot_2").words().stream().map(SurfaceRows::key).toList();
+            s.check(unsalted.equals(List.of("item.minecraft.beef", "handandhearth.telling.stands.too_little", "handandhearth.telling.waits")), "with no salt it says " + unsalted);
+            for (int n = 0; n < 3; n++) press(here, hand(s, of(Items.SUGAR)), 0);
             final Look raw = here.parts().look(hand(s, of(Items.BEEF)), "slot_2");
             final List<String> keys = raw.words().stream().map(SurfaceRows::key).toList();
             s.check(keys.equals(List.of("item.minecraft.beef", "handandhearth.telling.stands.too_little", "handandhearth.telling.next.stage")), "raw, it says " + keys);

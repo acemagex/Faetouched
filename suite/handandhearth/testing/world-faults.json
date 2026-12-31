@@ -1595,6 +1595,14 @@
       "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/SlotsEntity.java",
       "from": "by.isFakePlayer() && !forMachines(slot)",
       "to": "false"
+    },
+    {
+      "name": "moths: what waits says nothing of it",
+      "key": "handandhearth/surface-tells",
+      "row": "handandhearth-tells",
+      "file": "handandhearth/src/main/java/dev/acemagex/handandhearth/host/HostEntity.java",
+      "from": "in(p) < d.bite()",
+      "to": "false"
     }
   ]
 }

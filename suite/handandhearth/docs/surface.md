@@ -33,7 +33,7 @@ Each press of the key is one act: a held key lays or lifts once.
 
 ## What Is Read There
 
-Whoever looks at a place reads up to three lines: what lies there (what it became, if it is finished), its stage and how that stands, and what changes next and about when. The time is worked out by the core as if everything around the station stayed as it is, and told roughly: in tens of seconds, minutes or hours by the `game` clock, and by the time of day on the `day` clock, where a night's sleep takes no time.
+Whoever looks at a place reads up to three lines: what lies there (what it became, if it is finished), its stage and how that stands, and what changes next and about when, or which pool it waits for where something fills that one ("Waits for Leaves"). The time is worked out by the core as if everything around the station stayed as it is, and told roughly: in tens of seconds, minutes or hours by the `game` clock, and by the time of day on the `day` clock, where a night's sleep takes no time.
 
 With something in the hand that would fit a free place, that place shows it.
 

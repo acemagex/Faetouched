@@ -74,7 +74,7 @@ Each row in `testing/world.json` runs `/handandhearth test row <name>`, which ex
 | `shut` | Behind a touch guard no hand and no machine moves anything, no heap begins, and tall grass where one was refused is whole |
 | `gone` | Without its files a rack takes nothing more and gives back what lies there with its work on it |
 | `places` | A thing to each place, in any order, by the click on its part; no second, and nothing else; a half-salted piece goes on at another place; a comparator |
-| `tells` | The words at a place, the ghost of what would fit, and what is drawn: the thing, what it became, and a stage's own look |
+| `tells` | The words at a place, what it waits for, the ghost of what would fit, and what is drawn: the thing, what it became, and a stage's own look |
 | `fills` | A pool is filled at a place, on what lies there and on the block, before anything is laid; what is left is the player's; nothing goes in that does not fit |
 | `slots` | A machine fills a gap, and a hopper takes the finished thing from between two that are not |
 | `feeds` | A machine's slot for a pool: how much goes in, a hopper above, and nothing that would leave a bottle |

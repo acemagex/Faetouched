@@ -14,6 +14,7 @@ import dev.acemagex.handandhearth.rules.Amount;
 import dev.acemagex.handandhearth.rules.Dose;
 import dev.acemagex.handandhearth.rules.Engine;
 import dev.acemagex.handandhearth.rules.Engine.Next;
+import dev.acemagex.handandhearth.rules.Fit;
 import dev.acemagex.handandhearth.rules.Hands;
 import dev.acemagex.handandhearth.rules.Hands.Filled;
 import dev.acemagex.handandhearth.rules.Hands.Lifted;
@@ -284,7 +285,14 @@ public abstract class HostEntity extends BlockEntity implements Clearable {
         final Engine<Yield<Item>> engine = engine();
         final Optional<Next> next = engine.next(state, slot, Engine.LONGEST, AHEAD + AHEAD_SLOT * count());
         final boolean day = file().filter(f -> f.clock() == TimeClock.DAY).isPresent();
-        return Telling.of(thing, work, engine.stage(work), next, next.map(n -> day ? About.by(state.at(), n.after()) : About.in(n.after())));
+        return Telling.of(thing, work, engine.stage(work), next, next.map(n -> day ? About.by(state.at(), n.after()) : About.in(n.after())), waits(work));
+    }
+
+    /** The pool that work goes short of: one that has not a bite for it, and that something here fills. What a handle fills is no want, but work to do. */
+    private Optional<String> waits(final Work work) {
+        final Set<String> filled = file().map(f -> f.fills().keySet()).orElse(Set.of());
+        return engine().stage(work).stream().flatMap(s -> s.doses().stream()).filter(d -> d.right().fit(work.dose(d.name())) == Fit.TOO_LITTLE)
+                .flatMap(d -> d.eats().filter(p -> filled.contains(p) && in(p) < d.bite()).stream()).findFirst();
     }
 
     // ---- its pools -----------------------------------------------------------------------------------------------------

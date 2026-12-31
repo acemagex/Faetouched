@@ -72,6 +72,7 @@
   "handandhearth.telling.store.level": "%s: %s",
   "handandhearth.telling.store.pool": "%s: %s of %s",
   "handandhearth.telling.stuck": "%s: what it gives off can't get out",
+  "handandhearth.telling.waits": "Waits for %s",
   "handandhearth.telling.when.afternoon": "in the afternoon",
   "handandhearth.telling.when.dawn": "at dawn",
   "handandhearth.telling.when.days": "in about %s day(s)",

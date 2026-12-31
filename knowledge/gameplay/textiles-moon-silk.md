@@ -26,7 +26,7 @@ The fourth fibre of the [textile craft](textiles.md), from the moth to the cloth
 |---|---|---|
 | Lining | A bamboo frame, clicked with silver birch leaves | Each leaf is one of 16 the frame holds. More go on by hand or hopper |
 | Laying | A moon moth, on a lined frame under the open sky | The moon gives the **grade**: full fine, new poor, any other plain. 2 to 4 eggs, 16 to a frame |
-| Hatching, eating | The frame | 5 minutes, then 10 while it eats two leaves. Every egg has its own time |
+| Hatching, eating | The frame | 5 minutes, then 10 while it eats a leaf. Every egg has its own time |
 | Taking the cocoon | By hand, or steam under the frame | 5 seconds in steam, and it drops through as an item |
 | Boiling | A heated Create basin with a mixer, 250 mB of water | The grade stays |
 | Reeling | The reeler | One cocoon, one thread. **Quality** as its fillers allow: plain, or fine with brass |
@@ -42,7 +42,7 @@ The fourth fibre of the [textile craft](textiles.md), from the moth to the cloth
 
 ## The Frame
 
-- **Time away spoils nothing.** Worms with no leaves wait, and so does a cocoon that nobody takes. A worm can't be lifted.
+- **Time away spoils nothing.** Worms with no leaves wait and say so, and so does a cocoon that nobody takes. A worm can't be lifted.
 - **Eggs can be moved** to another lined frame by hand, and keep their grade.
 - **A broken frame** drops what lay on it. A half-grown worm goes on where it was on the next frame.
 - **Steam** is the gas steam or scalding steam, in the block right under the frame. No hopper or deployer takes a cocoon that steam has not loosened. No recipe makes steam: it comes from [reactions of gases](gases/reactions.md). By hand no steam is needed.
