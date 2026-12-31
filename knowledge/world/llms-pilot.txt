@@ -145,7 +145,7 @@
 
 - `knowledge/world/creatures/roster-and-spawns.md` (spec, 6 KB): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022). [covers: minecraft/config/incontrol/**]
 
-- `knowledge/world/creatures/sheerie-jar.md` (proposal, 3 KB): Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what is still open, and its test. [covers: minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js, minecraft/kubejs/data/faetouched/catchable_mobs_properties/sheerie.json, ...]
+- `knowledge/world/creatures/sheerie-jar.md` (proposal, 4 KB): Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what is still open, and its test. [covers: minecraft/kubejs/client_scripts/faetouched_sheerie_jar.js, minecraft/kubejs/data/faetouched/catchable_mobs_properties/sheerie.json, ...]
 
 - `knowledge/world/creatures/sheerie.md` (proposal, 16 KB): The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art. [covers: minecraft/kubejs/startup_scripts/faetouched_sheerie.js, minecraft/kubejs/server_scripts/faetouched_sheerie.js, ...]
 

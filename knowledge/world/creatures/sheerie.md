@@ -89,7 +89,7 @@ It proves the most beyond the Leshy and needs the least art: flying, chance, wai
 | `assets/faetouched/dynamiclights/entity/sheerie.json` | its light on the ground |
 | `data/faetouched/sheerie.json`, `tags/worldgen/biome/sheerie_bogs.json` | where they come by themselves, with every number, and the sound while one leads; which biomes are bog |
 | `server_scripts/faetouched_sheerie_appears.js` | lets them come |
-| `server_scripts/faetouched_sheerie.js` | `/sheerie spawn`, `kind`, `sly`, `auto`, `info`, `remove`, for operators |
+| `server_scripts/faetouched_sheerie.js` | `/sheerie spawn`, `kind`, `sly`, `auto`, `jar`, `info`, `remove`, for operators |
 
 **The jar** has [a page of its own](sheerie-jar.md).
 

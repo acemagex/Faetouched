@@ -56,7 +56,7 @@ Asked of the author on 2026-12-30:
 
 ## Test
 
-**M15**, on a server with the pack: a dark one can't be caught; one that shines can; the jar gives light; let out it is the same one and belongs to no building; it is there once, and as a control the same count says two with another beside it. How it looks needs one hidden client.
+**M15**, on a server with the pack: a dark one can't be caught; one that shines can; the jar gives light; let out it is the same one and belongs to no building; it is there once, and as a control the same count says two with another beside it. How it looks: one hidden client with the scene `prototypes/performance/scenes/sheerie-jar.txt`. `/sheerie jar` catches the nearest one from where you stand, with an empty jar in the hand.
 
 ## Art
 
