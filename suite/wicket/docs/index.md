@@ -92,9 +92,10 @@ A change counts from the castle's next start.
 
 `CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.
 
+[The trial](../../../prototypes/wicket-title/README.md) plays it in a small test game: the title, the page, the castle that Wicket starts, the way in and back, a world opened, a killed castle and a killed game.
+
 ## Not Tried Yet
 
-- The castle that Wicket starts by itself, and a game killed while its castle stands. [The trial](../../../prototypes/wicket-title/README.md) plays the title, the page, the way in and back, a world opened and a killed castle, with a server lent to Wicket.
 - The whole pack: its title, its mods in the castle, and the memory both take.
 - Launchers other than Prism.
 - What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.

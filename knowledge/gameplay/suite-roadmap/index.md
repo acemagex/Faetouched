@@ -14,7 +14,7 @@ depends_on:
 
 # Systems Suite Roadmap
 
-Pack-level roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, schemas and tests live beside each mod under `suite/<mod>/docs/` (zero pack lore); pack-specific wiring lives in `knowledge/technical/suite-bridges/suite-*.md`.
+Roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, schemas and tests live beside each mod under `suite/<mod>/docs/` (zero pack lore); pack-specific wiring lives in `knowledge/technical/suite-bridges/suite-*.md`.
 
 ## Built Suite Mods
 
@@ -31,7 +31,7 @@ Pack-level roadmap for Faetouched's NeoForge 1.21.1 mod suite (`suite/`). Docs, 
 
 ## Begun & Planned Mods, Roadmap Docs
 
-Begun, and in the game: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md), `instinct`, `helve`, `handandhearth`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md), `snag`, `gobo` and [`dwindle`](../../../suite/dwindle/docs/index.md). `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
+Begun, and in the game: `effluvia`, `nock`, `cotter`, [`pollard`](../../../suite/pollard/docs/index.md), `instinct`, `helve`, `handandhearth`, [`anneal`](../../../suite/anneal/docs/index.md), [`haftandhelm`](../../../suite/haftandhelm/docs/index.md), `snag`, `gobo`, [`dwindle`](../../../suite/dwindle/docs/index.md) and `wicket`. `tools/suite-new.js` adds one ([README](../../../suite/README.md)).
 
 | Doc | Kind | Scope |
 |---|---|---|

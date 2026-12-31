@@ -231,7 +231,7 @@ const SUITE_MODS = [
   { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
   // Wicket: standalone, a castle beside the title menu, on a server of its own that the game starts. Its jar holds a second,
   // small one with that server's start class (suite/wicket/build.gradle).
-  { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, compileAgainst: [], notInstalled: 'not yet tried in a game with the whole pack' },
+  { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, compileAgainst: [] },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):

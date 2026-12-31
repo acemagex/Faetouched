@@ -2,7 +2,7 @@
 
 A castle to walk in beside the title menu, on a server of its own that starts and ends with the game. NeoForge 1.21.1 (`wicket`, package `dev.acemagex.wicket`, version `0.1.0`, MIT).
 
-**Status:** being built, and off as shipped. The first step is here: the castle's server, its button on the title, and one plain room. The title menu itself is unchanged. It has not been tried in a game yet.
+**Status:** being built, and off as shipped. The first step is here: the castle's server, its button on the title, and one plain room. The title menu itself is unchanged. It works in a small test game; [what is not tried yet](docs/index.md#not-tried-yet).
 
 ## For a Player
 
