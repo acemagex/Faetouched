@@ -40,6 +40,19 @@ final class FormCodecs {
     /** A short word (a prop's state): 0 to 32 characters. */
     static final Codec<String> WORD_CODEC = Codec.string(0, 32);
 
+    /** Small numbers, each a byte, stored as a list of them. */
+    static Codec<byte[]> bytes(final int max, final String what) {
+        return capped(Codec.BYTE, max, what).xmap(l -> {
+            final byte[] out = new byte[l.size()];
+            for (int i = 0; i < out.length; i++) out[i] = l.get(i);
+            return out;
+        }, b -> {
+            final List<Byte> out = new ArrayList<>(b.length);
+            for (final byte x : b) out.add(x);
+            return out;
+        });
+    }
+
     /** An AABB stored as six numbers: min x, y, z, then max x, y, z. */
     static final Codec<AABB> AABB_CODEC = Codec.DOUBLE.listOf().comapFlatMap(l -> l.size() == 6
             ? DataResult.success(new AABB(l.get(0), l.get(1), l.get(2), l.get(3), l.get(4), l.get(5)))

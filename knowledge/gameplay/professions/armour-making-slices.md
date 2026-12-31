@@ -14,7 +14,7 @@ relates_to:
 
 # Armour Making: the Slices
 
-**A draft; nothing here is built,** and nothing begins before the author says so. [Their answers](armour-making.md#what-the-author-settled) are worked in. What each slice adds to is in [the build](armour-making-build.md).
+**A draft. Slices 1 and 2 are in the game since 2026-12-31 and wait to be played** (2 as a test board: [how it works](../../../suite/stint/docs/linking.md)); nothing else is. The author said go for 1, 2 and 3 on 2026-12-30. [Their answers](armour-making.md#what-the-author-settled) are worked in. What each slice adds to is in [the build](armour-making-build.md).
 
 **The plate comes first.** It is the riskiest step for the feel: aiming, counting, turning, bending and cooling metal meet in one act. Six of the nine types have plates in this proposal, and players of other games tire of exactly this. Dragging over rings is close to tracing, which exists.
 
@@ -48,17 +48,20 @@ Altogether about 9,500, one and a half times Anneal (6,300).
 
 ## Art and Sound the Author Supplies
 
-Agents make placeholders for all of it, so no slice waits. The names below are planned and don't exist yet. Pictures and models lie under `minecraft/kubejs/assets/faetouched/`, and sounds in its `sounds/armour/`.
+Agents make placeholders for all of it, so no slice waits. The files of slices 1 and 2 exist as placeholders, but for the two sounds of slice 2; the other names are planned. Pictures and models lie under `minecraft/kubejs/assets/faetouched/`, and sounds in its `sounds/armour/`.
 
 ### 1. Plate
+
+How it works and every key: [Plates](../../../suite/anneal/docs/plates.md).
 
 | File | What |
 |---|---|
 | `models/heddle_prop/armour_stake_ball.json`, `textures/block/armour_stake_ball.png` | The ball stake that stands on the anvil |
 | `textures/block/armour_sheet_metal.png`, 32 x 32 | The metal of every plate being shaped |
-| `textures/block/armour_hit_ring.png`, `textures/block/armour_dent.png`, 16 x 16 | One ring, drawn once for each hit still due; a dent |
-| `textures/item/armour_knee_flat.png`, `textures/item/armour_knee.png` | The plate before and after |
-| `sheet_hit.ogg`, `sheet_dent.ogg`, `spot_done.ogg`, `plate_done.ogg` | Sounds |
+| `textures/block/armour_hit_ring.png`, `textures/block/armour_dent.png`, `textures/block/armour_turn_arrow.png`, 16 x 16 | One ring, drawn once for each hit still due; a dent; the arrow that says which way to turn, pointing right |
+| `textures/item/armour_knee_flat.png` | The flat plate, as an item |
+| `models/item/armour_knee.json` | The finished knee, a small model painted with the sheet's metal |
+| `sheet_hit.ogg`, `sheet_dent.ogg`, `mark_done.ogg`, `plate_done.ogg` | Sounds, in `suite/anneal/src/main/resources/assets/anneal/sounds/`, since any plate uses them |
 
 ### 2. Mail
 

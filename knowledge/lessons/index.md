@@ -54,6 +54,7 @@ They load when the Read tool opens a matching file, never through Grep, Glob or 
 | [Suite & Headless Testing](suite-and-testing.md) | `suite/**`, `fixes/**`, `tools/headless-test.js`, `tools/suite.js` |
 | [Server Rows & Planted Faults](server-rows.md) | `suite/*/testing/**`, `suite/*/src/main/java/**/test/**`, `suite/*/src/test/java/**` |
 | [Client Drawing & Hidden-Client Trials](client-drawing.md) | `suite/**/client/**` |
+| [Meshes & Shapes](meshes.md) | `suite/**/client/**` |
 | [Test Clients & Installs](test-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, `tools/*-mutants.js`, `prototypes/performance/**` |
 | [Server Rows & Shipped Data](rows-faults-and-clients.md) | `suite/*/testing/**`, `suite/*/src/test/**`, the rows in `suite/*/src/main/java/**/test/**`, `tools/*-mutants.js` |
 

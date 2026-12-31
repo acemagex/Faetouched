@@ -105,11 +105,14 @@ public final class Stint {
         dev.acemagex.stint.work.Workpiece.register(modBus);
         dev.acemagex.stint.step.VeinSounds.register(modBus);
         dev.acemagex.stint.work.HalfWorked.register(modBus);
+        // 0.29.0: what sheets are linked on
+        dev.acemagex.stint.link.LinkBoards.register(modBus);
         dev.acemagex.stint.pattern.PatternServer.register(modBus, container);
         // 0.26.0: golems, behind a switch of their own
         dev.acemagex.stint.golem.Golems.register(modBus);
         if (TEST) {
             dev.acemagex.stint.test.TestRemains.register(modBus);
+            dev.acemagex.stint.test.LinkRows.register(modBus);
             Readers.stintTestFiles = true;
             modBus.addListener(net.neoforged.neoforge.event.AddPackFindersEvent.class, dev.acemagex.stint.test.TagRows::onAddPackFinders);
         }
@@ -149,6 +152,7 @@ public final class Stint {
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, UnusedUseEvent.class, Stint::onUnusedUse);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, dev.acemagex.stint.work.HalfWorked::onRightClick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, dev.acemagex.stint.link.LinkBoards::onRightClick);
         NeoForge.EVENT_BUS.addListener(ChunkWatchEvent.Sent.class, e -> {
             final Sender s = sender;
             if (s != null) s.chunkSent(e.getPlayer(), e.getLevel(), e.getPos());
@@ -242,6 +246,8 @@ public final class Stint {
         e.stepType(dev.acemagex.stint.step.SoundStep.ID, new dev.acemagex.stint.step.SoundStep());
         // 0.11.0: a line cut by clicks
         e.stepType(dev.acemagex.stint.step.ChiselStep.ID, new dev.acemagex.stint.step.ChiselStep(REGISTRY::path));
+        // 0.29.0: links that take in a set order
+        e.stepType(dev.acemagex.stint.link.LinkStep.ID, new dev.acemagex.stint.link.LinkStep());
         if (TEST) {
             e.stepType(TestOpen.ID, TestOpen.INSTANCE);
             e.liveMechanic(TestMechanic.ID, TestMechanic.INSTANCE);
@@ -272,6 +278,7 @@ public final class Stint {
         e.pickHandler(dev.acemagex.stint.step.HammerPicks.SCENE, new dev.acemagex.stint.step.HammerPicks());
         e.pickHandler(dev.acemagex.stint.step.ChiselPicks.SCENE, new dev.acemagex.stint.step.ChiselPicks());
         e.pickHandler(dev.acemagex.stint.step.SoundPicks.SCENE, new dev.acemagex.stint.step.SoundPicks());
+        e.pickHandler(dev.acemagex.stint.link.LinkPicks.SCENE, new dev.acemagex.stint.link.LinkPicks());
         // the remains row's outcome, under the test switch only
         if (TEST) e.outcome(dev.acemagex.stint.test.TestDouble.ID, new dev.acemagex.stint.test.TestDouble());
         if (TEST) e.outcome(dev.acemagex.stint.test.TestScore.ID, new dev.acemagex.stint.test.TestScore());
@@ -420,6 +427,7 @@ public final class Stint {
         reg.playToClient(Payloads.Holders.TYPE, Payloads.Holders.CODEC, (p, c) -> sink(s -> s.holders(p)));
         reg.playToClient(Payloads.Choreography.TYPE, Payloads.Choreography.CODEC, (p, c) -> sink(s -> s.choreography(p)));
         reg.playToClient(Payloads.Live.TYPE, Payloads.Live.CODEC, (p, c) -> sink(s -> s.live(p)));
+        reg.playToClient(Payloads.Linked.TYPE, Payloads.Linked.CODEC, (p, c) -> sink(s -> s.linked(p)));
         reg.playToClient(Payloads.Format.TYPE, Payloads.Format.CODEC, (p, c) -> { });
         reg.playToServer(Payloads.Act.TYPE, Payloads.Act.CODEC, Stint::onAct);
     }

@@ -3,7 +3,7 @@ title: NPC Presets, Behavior & Config
 summary: Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - tools/npc-check.js
   - minecraft/kubejs/data/faetouched/easy_npc/preset/**
@@ -20,9 +20,9 @@ The author doesn't build NPCs in Easy NPC's editor (the author's call, 2026-11-2
 ## Text-First Preset Workflow
 
 1. **Author the preset** at `minecraft/kubejs/data/faetouched/easy_npc/preset/<type>/<name>.npc.snbt`.
-   - Start from `humanoid/example_greeter.npc.snbt` or Easy NPC's 67 bundled presets inside the Core jar. Because three `easy_npc*` jars exist in `minecraft/mods/`, pass the exact jar name to avoid lookup collisions:
+   - Start from `humanoid/example_greeter.npc.snbt` or Easy NPC's 67 bundled presets inside the Core jar. Because three `easy_npc*` jars exist in `minecraft/mods/`, write `easy_npc-neoforge`, which fits only the Core jar:
      ```bash
-     node tools/jar.js list easy_npc-neoforge-1.21.1-7.22.2.jar preset
+     node tools/jar.js list easy_npc-neoforge preset
      ```
    - Useful bundled templates: `one_wish_companion` (once-per-player reward), `welcome_coin_trader` (daily coin), `griselda_grindstone` (per-offer trade actions), `threshold_warden` (gated buttons), `skywatch_scout` (time/weather).
    - **Translation keys:** Use `text.faetouched.npc.<name>.<part>` in `minecraft/kubejs/assets/faetouched/lang/en_us.json` for `CustomName` (`'{"translate":"text.faetouched.npc.<name>.name"}'`), dialog texts, and button labels. Keep each dialog's internal `Name` plain text (Easy NPC never translates or displays it) and give every dialog an explicit `Label` for button targets.
@@ -52,6 +52,27 @@ The author doesn't build NPCs in Easy NPC's editor (the author's call, 2026-11-2
 - Label the opening dialog `default`; set follow-up dialogs to priority **Manual Only (`-1`)** so they open only via buttons.
 - Text supports `@initiator`, `@npc`, `@score(<objective>)`, and color tags such as `<gold>`.
 - Button conditions gate visibility/usability on item counts, scores, advancements, player tags, and execution limits. Conditions have no logical `OR` — split alternative branches across separate actions.
+
+### A Choice That Gives an Item and Moves a Quest On
+
+One entry of a dialog's `Buttons`. The whole preset around it is in `example_greeter.npc.snbt`:
+
+```
+{
+  Actions:[
+    {Cmd:"/give @initiator minecraft:bread 3",Type:"COMMAND"},
+    {Cmd:"accepted",Type:"OPEN_NAMED_DIALOG"}
+  ],
+  Conditions:[{SubType:"LIFETIME",Type:"EXECUTION_LIMIT",Value:1}],
+  Label:"accept",
+  Name:"text.faetouched.npc.<name>.button.accept"
+}
+```
+
+- **The item:** `give` is not among the `unsafeNpcCommands` that `security.cfg` blocks.
+- **The quest:** no action starts one. What counts is that a dialog opens: a quest with the task `easynpc_ftbq_compat:easy_npc_task` has it done when the dialog in its `dialogId` (the dialog's `Label`, here `accepted`) opens, if the quest can be worked on by then. Quests that depend on it open after that. An empty `npcUuid` takes any NPC, so the fresh UUID of `import_new` does no harm.
+- **The other way round,** a rule on the NPC picks its first dialog by a quest's state ([reference](../../gameplay/progression/stage-mechanics-reference.md)).
+- **Untested:** the quest half is read from the compat mod's code (1.0.2), and the `give` button passes `npc-check.js` only. The pack has no quests yet.
 
 ### Actions, Navigation & Pack Hooks
 

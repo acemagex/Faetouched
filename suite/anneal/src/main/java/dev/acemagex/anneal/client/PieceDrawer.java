@@ -2,7 +2,9 @@ package dev.acemagex.anneal.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import dev.acemagex.anneal.data.AnnealData;
+import dev.acemagex.anneal.data.Plate;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.piece.PieceState;
 import dev.acemagex.anneal.piece.Reading;
@@ -57,6 +59,10 @@ final class PieceDrawer extends BlockEntityWithoutLevelRenderer {
         final double degrees = r.now().degrees();
         final ItemStack shown = new ItemStack(r.work().look());
         final boolean left = context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+        if (r.work().plate().isPresent()) {
+            sheet(r, shown, context, left, pose, buffers, light);
+            return;
+        }
         final int glowing = metal.colour(degrees);
         final double peak = r.now().quenched().peak();
         final int edge = r.now().quenched().hard() ? metal.temper().colour(peak, glowing) : glowing;
@@ -72,6 +78,19 @@ final class PieceDrawer extends BlockEntityWithoutLevelRenderer {
                 quads(pass, null, pose, out, edge, back, lit);
             }
         }
+        pose.popPose();
+    }
+
+    /** A plate is drawn as it is bent, wherever the item it is named for would be: its upper side to the front. */
+    private void sheet(final Reading r, final ItemStack shown, final ItemDisplayContext context, final boolean left, final PoseStack pose, final MultiBufferSource buffers, final int light) {
+        final Plate plate = r.work().plate().orElseThrow();
+        final float size = (float) (0.9 / Math.max(plate.plan().form().width(), plate.plan().form().length()));
+        pose.pushPose();
+        ClientHooks.handleCameraTransforms(pose, mc.getItemRenderer().getModel(shown, mc.level, null, 0), context, left);
+        // in a slot it leans back, so that its bend shows
+        pose.mulPose(Axis.XP.rotationDegrees(context == ItemDisplayContext.GUI ? 55 : 90));
+        pose.scale(size, size, size);
+        Plates.INSTANCE.lying(plate, r, pose, buffers, light);
         pose.popPose();
     }
 

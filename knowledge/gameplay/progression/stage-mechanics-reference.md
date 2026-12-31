@@ -3,7 +3,7 @@ title: Stage & Quest Mechanics Reference
 summary: Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges.
 kind: reference
 status: active
-updated: 2026-12-27
+updated: 2026-12-31
 covers:
   - minecraft/config/astages/astages-*.toml
   - minecraft/config/ftbxmodcompat.snbt
@@ -27,7 +27,7 @@ Bytecode- and config-verified reference for the progression stack installed in `
 | `ftbquests` / `ftblibrary` | `2101.1.42` / `2101.1.41` | `minecraft/config/ftbquests/` currently empty (`0` quest files) |
 | `ftbteams` | `2101.1.12` | `minecraft/config/ftbteams-server.snbt` tracked in git; `max_party_size: 0` (unlimited) |
 | `ftbxmodcompat` | `21.1.15` | `minecraft/config/ftbxmodcompat.snbt` tracked in git; `stage_selector: "default"` |
-| `easy_npc` (+ bundle, config UI) | `7.25.0` (its internals below were read in `7.22.2`) | `minecraft/config/easy_npc/security.cfg` tracked in git; `easy_model_entities` `2.7.0` also enabled |
+| `easy_npc` (+ bundle, config UI) | `7.25.0` (its internals below were read in `7.22.2`) | `minecraft/config/easy_npc/security.cfg` tracked in git; `easy_model_entities` also enabled |
 | `easynpc_ftbq_compat` | `1.0.2` | Bridges Easy NPC dialog openings and quest-state dialog rules to FTB Quests |
 | `create` | `6.0.10` | `minecraft/config/create-server.toml` L33: `allowRegularCraftingInCrafter = true` |
 
