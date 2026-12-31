@@ -135,6 +135,8 @@
 
 - [Mob Roster & Spawns](knowledge/world/creatures/roster-and-spawns.md): Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022).
 
+- [The Sheerie in a Jar](knowledge/world/creatures/sheerie-jar.md): Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its...
+
 - [The Sheerie: a Light in the Bog](knowledge/world/creatures/sheerie.md): The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art.
 
 - [Wards](knowledge/world/creatures/wards.md): The ward block — tokens that imprint kinds of creature on it, which spawns it refuses, where it keeps what it knows, and what one spawn costs.

@@ -401,6 +401,7 @@ Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.
 | `/leshy remove` | Removes every Leshy within 64 blocks, and every hound. | op 2 |
 | `/sheerie spawn` | Puts a Sheerie eight blocks in front of you and two up. It never goes further than 48 blocks from there, and is not to be seen by day or near lamps. Page: knowledge/world/creatures/sheerie.md. | op 2 |
 | `/sheerie kind\|sly\|auto` | The nearest Sheerie within 64 blocks leads the next traveller in survival to a find, or into deep mud; or does as it likes again. It needs both 16 to 48 blocks from it, and night. | op 2 |
+| `/sheerie jar` | Catches the nearest Sheerie that shines in the empty glass jar in your hand, from where you stand. Page: knowledge/world/creatures/sheerie-jar.md | op 2 |
 | `/sheerie info` | The state of the nearest Sheerie, its colour, and how brightly it shines. | op 2 |
 | `/sheerie remove` | Removes every Sheerie within 64 blocks. | op 2 |
 | `/fttrees` | Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on. | op 2 |
