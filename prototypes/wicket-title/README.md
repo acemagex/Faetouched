@@ -29,7 +29,7 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 - **Switch off:** nothing on the title, no folder, no process.
 - **Too little memory:** more is asked for than any computer has. The title comes, with a reason.
 - **The terms:** the page comes before any start, fits into the smallest window too, and Escape leads to the ordinary title.
-- **In and back:** the button is dark while the castle starts and lit when it stands. No pause menu without the window's focus. Escape leads back.
-- **A world:** opening one ends the castle, and Escape there opens the usual menu. Left out in the whole pack.
+- **In and back:** the button is dark while the castle starts and lit when it stands. No pause menu without the window's focus. No hearts, notice, line of chat or bag: each is sent or opened once and must not show. Escape leads back.
+- **A world:** opening one ends the castle. The same four things must show there, and Escape opens the usual menu. Left out in the whole pack.
 - **A killed castle:** its process is ended by force while the player is in it. The title comes, with a reason.
 - **With `--press-accept`:** the castle is the one that Wicket starts by itself. "Try again" starts another after a killed one, and switching off ends it while it starts. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.

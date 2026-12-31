@@ -26,8 +26,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.Difficulty;
@@ -39,7 +41,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
@@ -59,10 +64,15 @@ final class Scene {
     private Castle castle;
     private Lent lent;
     private Process real;
+    /** Drawings of the whole screen, of a named layer, and lines of chat that got through since the last look. */
+    private int drawings, layers, lines;
 
     static void listen() {
         Scene s = new Scene();
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderGuiEvent.Post e) -> s.drawings++);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderGuiLayerEvent.Post e) -> s.layers++);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientChatReceivedEvent.class, e -> { if (e.getMessage().getString().equals("a line of chat")) s.lines++; });
         // what the pack has on its title: another mod's button beside "Singleplayer". Wicket's must go round it
         if (!"yes".equals(System.getenv("WICKETLOOK_PACK"))) NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> {
             if (e.getScreen() instanceof TitleScreen t) e.addListener(Button.builder(Component.literal("?"), b -> { }).bounds(t.width / 2 + 104, t.height / 4 + 32, 20, 20).build());
@@ -188,9 +198,9 @@ final class Scene {
             int solid = 0;
             for (int y = MC.level.getMinBuildHeight(); y < here.getY() - 2; y++) if (!MC.level.getBlockState(here.atY(y)).isAir()) solid++;
             fact("in the castle: nothing lies under the room", solid == 0 && MC.level.getBiome(here).is(net.minecraft.world.level.biome.Biomes.THE_VOID), solid + " blocks, " + MC.level.getBiome(here).getRegisteredName());
-            line("inside");
-            key(256);
         });
+        screen("in the castle", false);
+        act("Escape", () -> { line("inside"); key(256); });
         until("the title again", 30, () -> MC.screen instanceof TitleScreen && MC.level == null);
         ticks(10);
         act("look at the title", () -> {
@@ -209,6 +219,7 @@ final class Scene {
         until("in the world", 180, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && MC.screen == null);
         act("look at the castle", () -> fact("a world is opened: the castle was ended", ended() && castle.state() == Castle.State.NONE, castle.state()));
         ticks(20);
+        screen("a world", true);
         act("Escape in a world", () -> key(256));
         ticks(5);
         act("look at the menu", () -> fact("a world: Escape opens its own menu, as always", MC.level != null && MC.screen != null, MC.screen));
@@ -271,6 +282,26 @@ final class Scene {
         ticks(20);
         act("time", () -> line("stands", "waitedMs", (System.nanoTime() - t[0]) / 1_000_000));
     }
+    /** Hearts and the rest, a notice, a line of chat and the bag: none of them in the castle, all of them in a world. */
+    private void screen(String where, boolean shows) {
+        act("empty the counts, send a notice and a line", () -> {
+            drawings = layers = lines = 0;
+            MC.getToasts().addToast(SystemToast.multiline(MC, SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal("a notice"), Component.literal("?")));
+            MC.getChatListener().handleSystemMessage(Component.literal("a line of chat"), false);
+        });
+        ticks(20);
+        act("look at the screen", () -> {
+            String s = shows ? ": shows " : ": shows no ";
+            fact(where + s + "hearts, hotbar and what mods draw", shows == (drawings > 0 && layers > 0) && shows == (drawings + layers > 0), drawings + " drawings, " + layers + " layers");
+            fact(where + s + "notice", shows == (MC.getToasts().getToast(SystemToast.class, SystemToast.SystemToastId.PERIODIC_NOTIFICATION) != null), "");
+            fact(where + s + "line of chat", shows == (lines > 0), lines);
+            MC.setScreen(new InventoryScreen(MC.player));
+            fact(where + s + "bag", shows == (MC.screen != null), MC.screen);
+            MC.setScreen(null);
+        });
+        ticks(5);
+    }
+
     private void enter() {
         act("press the button", () -> button().onPress());
         until("in the room", 120, () -> {

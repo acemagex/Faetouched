@@ -28,6 +28,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -64,9 +65,10 @@ public final class WicketClient {
     private MultiLineTextWidget reason;
     private Castle.State shown;
 
-    public WicketClient(final ModContainer container) {
+    public WicketClient(final IEventBus modBus, final ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, WicketConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        new Bare(modBus, () -> visiting != null);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
         // last, so that the buttons of other mods are there already
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Init.Post.class, e -> {

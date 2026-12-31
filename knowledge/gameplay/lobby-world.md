@@ -13,7 +13,7 @@ relates_to:
 
 # The Lobby World
 
-**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). Its first stage is written, [Wicket 0.1.0](../../suite/wicket/docs/index.md), switched off as shipped; it works in a small test game. The heart of the lobby works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). The full pack is still to be tried.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). Its first stage is written, [Wicket 0.1.1](../../suite/wicket/docs/index.md), switched off as shipped; it works with the whole pack. The heart of the lobby works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). That door is still to be tried with the full pack.
 
 ## What the Author Wants
 

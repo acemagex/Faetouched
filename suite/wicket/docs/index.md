@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.1.0) starts a castle beside the title menu: the server's process, its folder and mods, the terms, memory, settings, and what is not tried."
+summary: "How Wicket (0.1.1) starts a castle beside the title menu: the server's process, its folder and mods, the terms, its bare screen, memory, settings, and what is not tried."
 kind: router
 status: active
 updated: 2026-12-30
@@ -10,9 +10,9 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.1.0`)
+# Wicket (`0.1.1`)
 
-A castle beside the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped, and it has been tried in a small test game only, not with the whole pack.** So far the castle is one plain room.
+A castle beside the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** It works in a small test game and with the whole pack. So far the castle is one plain room.
 
 ## From the Title to the Castle and Back
 
@@ -31,6 +31,16 @@ A castle beside the title menu: a small server in a process of its own, which th
 
 Losing the window's focus doesn't open the pause menu in the castle.
 
+## What the Castle Leaves Out
+
+The castle has no inventory and nothing on the screen but what a hand needs (`client.Bare`; the author's wish, 2026-12-23). It holds from the click on the button until the player is somewhere else, and no setting of theirs is touched, so a world looks as always.
+
+- **Not drawn:** hearts, hunger, hotbar, boss bars, chat, the player list, and whatever other mods draw, minimaps included. The game's whole drawing of the screen is refused, and a few named layers are drawn again: the crosshair, the castle's own line above the hotbar's place, subtitles, the debug screen, the camera's overlays and Helve's words beside a thing.
+- **Not shown or read aloud:** notices in the corner (advancements, "Chat messages can't be verified") and lines of chat.
+- **Doesn't open:** the inventory, also one that a mod puts in its place, the chat and the advancements. Chests and workbenches would. A mod's own page opens with its key as ever, such as JourneyMap's map.
+- **Empty hands:** the castle's server takes away whatever a mod gives a new player.
+- **Out of reach of this rule:** what a mod draws after the game's drawing. In this pack four were found, and none has anything to show in the castle: Immersive Portals (its wand), Watut (what other players do), Do a Barrel Roll (a joke) and Collective (used by nobody).
+
 ## Minecraft's Terms
 
 Minecraft's server program stops until `eula.txt` in its folder says yes. The page explains that, links to the terms and has two buttons:
@@ -46,7 +56,9 @@ Escape closes the page without an answer; it comes again with the next start of 
 
 - **No window:** on Windows it runs as `javaw.exe`, as the game itself mostly does, since `java.exe` would open a black one. What the list of programs shows as its command line is no sure sign of it, since a mod can write over that (Sodium does); its parent, the game, is.
 - **No server files are needed.** A player's game has the client's jar only. `boot.CastleServer`, a small jar inside Wicket's, starts NeoForge's server side from it. Minecraft's own start of a server is unchanged.
-- **Small Java:** a heap of `heap_mb`, the simple collector, the quick compiler alone, and small object headers from Java 25 on. **What this saves is not measured yet.**
+- **Small Java:** a heap of `heap_mb`, the simple collector, the quick compiler alone, and small object headers from Java 25 on. The quick compiler alone would leave 48 MB for compiled code, which the pack fills again and again, each time with a full collection: it gets 192 MB.
+- **Its start has "server" in its name** (`wicketcastleserver`). Mixin tells the server's side from the client's by that name alone, and without it skips every mixin meant for one side, Connector's among them.
+- **The room's chunks are kept loaded.** Without that the room never reached the player with the whole pack: Immersive Portals logs "Chunk loading failure" for chunks it asked for too early. Cause unknown; it still logs that for chunks farther out.
 - **It listens on `127.0.0.1` alone,** at a free port, and doesn't announce itself to the network. It doesn't check who joins, so another program on the same computer could.
 
 ### Its Folder
@@ -79,9 +91,20 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2`, `trees`, `local/*` | What it gets a copy of; with `/*` only the files right in a folder. A script that registers something only when a file is there needs that file here too, or the castle lacks the name |
 | `never_copy` | Two files with passwords, six folders of caches and pictures | What it never gets |
 | `leave_out`, `bring` | empty | Mod IDs, as above |
-| `java_properties` | `unium.leadOnServer=false` | For mods that want a Java property on a server. Unium would take the chunks over from C2ME there, which the pack rules out ([Unium](../../../knowledge/technical/mods/performance/unium.md)) |
+| `java_properties` | `unium.leadOnServer=false` | For mods that want a Java property on a server. Unium would take the chunks over from C2ME there, which the pack rules out on every server; it is not what brings the room to the player ([Unium](../../../knowledge/technical/mods/performance/unium.md)) |
 
 A change counts from the castle's next start.
+
+## What It Takes
+
+One run with the whole pack, 2026-12-30, on one computer:
+
+| | |
+|---|---|
+| The castle | 2.6 GB when it stands, 3.1 GB with a player inside, 3.2 GB at most |
+| The game beside it | 5.4 to 6.5 GB in use, up to 7.9 GB its own |
+| Until it stands | 45 s, and 41 s for a second one |
+| Its server's stop at the first way in | 2.5 s |
 
 ## The Code
 
@@ -89,16 +112,16 @@ A change counts from the castle's next start.
 |---|---|---|
 | `start` | The command, the folder, the choice of mods, the memory, the terms, the process | No: plain tests cover it |
 | `room` | The server's side: numbers and the room | Yes |
-| `client` | The button, the page, the way in and out | Yes |
+| `client` | The button, the page, the way in and out, the bare screen | Yes |
 | `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
 
 `CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.
 
-[The trial](../../../prototypes/wicket-title/README.md) plays it in a small test game: the title, the page, the castle that Wicket starts, the way in and back, a world opened, a killed castle and a killed game.
+[The trial](../../../prototypes/wicket-title/README.md) plays it in a small test game and with the whole pack: the title, the page, the castle that Wicket starts, the way in and back, a world opened, a killed castle and a killed game.
 
 ## Not Tried Yet
 
-- The whole pack: its title, its mods in the castle, and the memory both take.
+- The bare screen, in any game.
+- A world opened with the whole pack, and the castle starting again after it. The small test game does it.
 - Launchers other than Prism.
 - What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.
-- The inventory and the display of hearts and hunger: they show in the castle as in any world.

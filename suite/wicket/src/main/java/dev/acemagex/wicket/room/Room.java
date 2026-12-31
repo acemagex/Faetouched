@@ -26,6 +26,7 @@ import net.neoforged.neoforge.common.NeoForgeConfig;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
@@ -69,6 +70,10 @@ public final class Room {
             if (!(e.getEntity() instanceof ServerPlayer p)) return;
             p.teleportTo(p.server.overworld(), 0.5, FLOOR, 4.5, 180, 0);
             p.displayClientMessage(Component.translatable("wicket.castle.way_back"), true);
+        });
+        // nobody sees a bag here, so a mod's gift to a new player would only lie in the hand
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer p && !p.getInventory().isEmpty()) p.getInventory().clearContent();
         });
     }
 
