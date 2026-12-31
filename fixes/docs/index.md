@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router for Faetouched Fixes (1.39.0): 40 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-31
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.39.0`)
+# Faetouched Fixes (`1.40.0`)
 
 Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -28,6 +28,7 @@ Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/deci
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Worldgen and previews |
 | [liquid-reactions.md](liquid-reactions.md) | reference | Reactions beside unmade land |
 | [less-memory.md](less-memory.md) | reference | 2 fixes for mods that use much memory |
+| [closed-worlds.md](closed-worlds.md) | reference | 7 fixes that let a closed world leave memory; how to find a holder |
 | [immersive-portals.md](immersive-portals.md) | reference | 8 fixes for Immersive Portals `6.0.7`; what stays broken |
 | [flywheel-helpers.md](flywheel-helpers.md) | reference | `/flywheel_helpers` |
 | [far-land-shaders.md](far-land-shaders.md) | reference | Shaders beside Distant Horizons |

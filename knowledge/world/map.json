@@ -36,6 +36,32 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/closed-worlds.md": {
+      "id": "fixes/docs/closed-worlds.md",
+      "title": "Faetouched Fixes: Closed Worlds Leave Memory",
+      "summary": "Seven fixes for what keeps a closed singleplayer world in memory, who else holds one, and how to find a holder.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/rhino/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/fabricapi/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/watut/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/rhino/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/fabricapi/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/connectivity/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/watut/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/alexscaves/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/ClosedServerMixin.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "fixes/docs/less-memory.md"
+      ]
+    },
     "fixes/docs/development.md": {
       "id": "fixes/docs/development.md",
       "title": "Faetouched Fixes: Development, Building & Testing",
@@ -134,7 +160,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.39.0): 40 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-31",

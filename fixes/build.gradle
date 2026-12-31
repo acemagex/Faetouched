@@ -65,6 +65,7 @@ dependencies {
     // The weak height cache is compared with Structurify's own.
     testImplementation "maven.modrinth:structurify:${structurify_modrinth_version}"
     compileOnly "maven.modrinth:citadel:${citadel_modrinth_version}"
+    compileOnly "maven.modrinth:rhino:${rhino_modrinth_version}"
     compileOnly "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"
     // The tree previews' caches hold Dynamic Trees' own providers and are tested with them.
     testImplementation "maven.modrinth:dynamictrees:${dynamictrees_modrinth_version}"
