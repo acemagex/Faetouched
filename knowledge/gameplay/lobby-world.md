@@ -135,11 +135,11 @@ Objects are examples; the castle is the author's to design.
 
 | Menu item | In the castle |
 |---|---|
-| Continue the last world | A door already showing it, nearest the start |
-| Singleplayer | A gallery of doors, one per world, with paging |
+| Continue the last world | Its picture, the first beside the door |
+| Singleplayer | One great door; beside it each world as a framed picture with its name, leafed through when there are many. A click on one, and the door begins to open to it (the author's choice, 2026-12-30) |
 | Create a world | An empty frame. Name, seed and other choices use the normal screen |
 | Delete, rename, back up | Look closer at a door; deleting is a long hold |
-| Multiplayer | A second gallery; the door says who is online |
+| Multiplayer | Framed pictures beside the same door; each says who is online |
 | Add a server | An address must be typed: one plain text box |
 | Options, mods, language | A desk or book that opens the normal screens |
 | Accessibility | On a key, and by an object at the start |

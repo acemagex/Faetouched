@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.33.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.27.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.1.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.33.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.27.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.2.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -10,13 +10,18 @@ In your game: Heddle 0.33.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.
 
 The eight from this evening come first; the older ones follow.
 
-### III. The castle beside the title (Wicket 0.1.0): one step left
+### OOO. The castle in place of the title (Wicket 0.2.0)
 
-You have been in the castle and back. What is left:
+You have accepted the terms already, so it begins by itself.
 
-1. **A world as always.** Open a world, look round, leave it. It should open and close as ever, and at the title the castle wakes again: "Castle is waking...", then "To the castle" after about a minute. If a line says instead why there is no castle, tell us that line.
+1. **Start the game and touch nothing.** After the loading bar comes a dark castle by a lake. Its windows light up one by one, and then you stand in the room. The title menu should never show. Choose: does the picture feel right as a stand-in, and is the wait bearable?
+2. **The room.** No hearts, hotbar, minimap or greetings. Escape opens a plain menu: Worlds, Multiplayer, Options, Mods, Quit.
+3. **Open a world from there, look round, leave it.** The castle wakes again and you are back in the room, again without the title.
+4. **Escape while the castle wakes.** It leads to the ordinary main menu, with "To the castle" beside Multiplayer.
 
-Known: the room is a placeholder for your castle, and it has no door to a world yet. Your hearts, bag, minimap and other mods' greetings still show there; they go next. It needs 4.5 GB of free memory besides the game, and gives it back when you open a world. To switch it off: Mods, Wicket, Config.
+If a line on the main menu says why there is no castle, tell us that line.
+
+Known: the room is a placeholder for your castle, and its door comes next. As you enter, the castle stands still for about two seconds. To switch it off: Mods, Wicket, Config.
 
 ### FFF. The first factory (the Bone Works; Heddle 0.33.0)
 
