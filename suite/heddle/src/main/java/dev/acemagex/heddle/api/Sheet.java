@@ -83,13 +83,18 @@ public final class Sheet {
         final float[] out = new float[p.length];
         for (int j = 0; j <= along; j++) {
             for (int i = 0; i <= across; i++) {
-                final int w = 3 * (j * (across + 1) + Math.max(0, i - 1));
-                final int e = 3 * (j * (across + 1) + Math.min(across, i + 1));
-                final int n = 3 * (Math.max(0, j - 1) * (across + 1) + i);
-                final int s = 3 * (Math.min(along, j + 1) * (across + 1) + i);
-                final double ax = p[e] - p[w], ay = p[e + 1] - p[w + 1], az = p[e + 2] - p[w + 2];
-                final double bx = p[s] - p[n], by = p[s + 1] - p[n + 1], bz = p[s + 2] - p[n + 2];
-                final double x = by * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by * ax;
+                double x = 0, y = 0, z = 0;
+                // a square's two diagonals: at the corner of a sheet bent round its edges run in one line and tell nothing
+                for (int m = Math.max(0, j - 1); m <= Math.min(along - 1, j); m++) {
+                    for (int k = Math.max(0, i - 1); k <= Math.min(across - 1, i); k++) {
+                        final int nw = 3 * (m * (across + 1) + k), ne = nw + 3, sw = nw + 3 * (across + 1), se = sw + 3;
+                        final double ax = p[se] - p[nw], ay = p[se + 1] - p[nw + 1], az = p[se + 2] - p[nw + 2];
+                        final double bx = p[ne] - p[sw], by = p[ne + 1] - p[sw + 1], bz = p[ne + 2] - p[sw + 2];
+                        x += ay * bz - az * by;
+                        y += az * bx - ax * bz;
+                        z += ax * by - ay * bx;
+                    }
+                }
                 final double len = Math.sqrt(x * x + y * y + z * z);
                 final int at = 3 * (j * (across + 1) + i);
                 // two rows on one spot have no direction: up, as the flat sheet's

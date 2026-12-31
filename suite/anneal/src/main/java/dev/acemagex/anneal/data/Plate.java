@@ -3,6 +3,7 @@ package dev.acemagex.anneal.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.acemagex.heddle.api.Sheet;
 import dev.acemagex.stint.api.marks.MarkPlan;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +23,27 @@ public record Plate(MarkPlan plan, Stake stake, Textures textures) {
      * @param height how high its head stands over the anvil's face, in blocks: there the sheet's middle rests
      * @param model  a model under {@code models/heddle_prop/}; empty for none
      */
-    public record Stake(double height, Optional<ResourceLocation> model) { }
+    public record Stake(double height, Optional<ResourceLocation> model) {
+
+        /** How far from its middle a stake's head may reach, corners and all, in blocks. */
+        public static final double HEAD = 0.16;
+
+        /**
+         * How much lower it is drawn under this sheet, in blocks: as the metal over its head comes down, by its bow or a dent, the
+         * stake goes into the anvil, or it would stick out through the sheet.
+         */
+        public double sink(final Sheet sheet) {
+            // one square more: a square's face lies between its corners
+            final double far = HEAD + Math.max(sheet.bounds().getXsize() / sheet.across(), sheet.bounds().getZsize() / sheet.along());
+            double low = 0;
+            for (int j = 0; j <= sheet.along(); j++) {
+                for (int i = 0; i <= sheet.across(); i++) {
+                    if (sheet.point(i, j).horizontalDistance() <= far) low = Math.min(low, sheet.point(i, j).y);
+                }
+            }
+            return Math.min(height, -low);
+        }
+    }
 
     /** Pictures under {@code textures/block/}: the bare metal, a ring about a mark, a dent, and an arrow that points right. */
     public record Textures(ResourceLocation metal, ResourceLocation ring, ResourceLocation dent, ResourceLocation arrow) { }

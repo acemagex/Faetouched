@@ -79,11 +79,18 @@ public final class SheetMesh {
         final Vec3 lower = below(i0, j0);
         Vec3 out = b.subtract(a).cross(sheet.normal(i0, j0));
         out = out.lengthSqr() < 1e-12 ? new Vec3(0, 1, 0) : out.normalize();
-        final float u0 = (float) i0 / sheet.across(), v0 = (float) j0 / sheet.along(), u1 = (float) i1 / sheet.across(), v1 = (float) j1 / sheet.along();
-        w.corner(a, out, u0, v0);
-        w.corner(lower, out, u0, v0);
-        w.corner(below(i1, j1), out, u1, v1);
-        w.corner(b, out, u1, v1);
+        final double u0 = (double) i0 / sheet.across(), v0 = (double) j0 / sheet.along(), u1 = (double) i1 / sheet.across(), v1 = (double) j1 / sheet.along();
+        w.corner(a, out, inward(u0, RIM), inward(v0, RIM));
+        w.corner(lower, out, inward(u0, 2 * RIM), inward(v0, 2 * RIM));
+        w.corner(below(i1, j1), out, inward(u1, 2 * RIM), inward(v1, 2 * RIM));
+        w.corner(b, out, inward(u1, RIM), inward(v1, RIM));
+    }
+
+    /** The rim shows a narrow strip just inside the picture's edge: on the edge itself the atlas already gives the picture beside it. */
+    private static final double RIM = 0.03;
+
+    private static float inward(final double at, final double by) {
+        return (float) (0.5 + (at - 0.5) * (1 - 2 * by));
     }
 
     /**

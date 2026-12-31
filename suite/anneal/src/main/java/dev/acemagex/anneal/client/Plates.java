@@ -22,7 +22,6 @@ import dev.acemagex.heddle.api.client.HeddleClientApi;
 import dev.acemagex.heddle.api.client.SceneListener;
 import dev.acemagex.heddle.api.client.SheetMesh;
 import dev.acemagex.stint.api.client.MarkRings;
-import dev.acemagex.stint.api.marks.MarkPlan;
 import dev.acemagex.stint.api.marks.MarkState;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -67,10 +66,15 @@ final class Plates implements SceneListener {
     private static final long MINE_NANOS = 1_000_000_000L;
     private static final int KEPT = 64;
 
-    private record Key(MarkPlan plan, MarkState marks) { }
+    private record Key(Plate plate, MarkState marks) { }
 
-    /** A sheet ready to draw, and the marks on it. */
-    record Made(SheetMesh mesh, MarkRings rings) { }
+    /** A sheet ready to draw, the marks on it, and how far its stake goes down for it. */
+    record Made(SheetMesh mesh, MarkRings rings, double sink) {
+        static Made of(final Plate plate, final MarkState marks, final Sheet sheet) {
+            final SheetMesh mesh = SheetMesh.of(sheet);
+            return new Made(mesh, MarkRings.of(plate.plan(), marks, mesh), plate.stake().sink(sheet));
+        }
+    }
 
     private final Map<Key, Made> made = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
@@ -119,11 +123,8 @@ final class Plates implements SceneListener {
     private Plates() {
     }
 
-    Made made(final MarkPlan plan, final MarkState marks) {
-        return made.computeIfAbsent(new Key(plan, marks), k -> {
-            final SheetMesh mesh = SheetMesh.of(plan.sheet(marks));
-            return new Made(mesh, MarkRings.of(plan, marks, mesh));
-        });
+    Made made(final Plate plate, final MarkState marks) {
+        return made.computeIfAbsent(new Key(plate, marks), k -> Made.of(plate, marks, plate.plan().sheet(marks)));
     }
 
     static MarkRings.Look look(final Plate plate) {
@@ -150,7 +151,7 @@ final class Plates implements SceneListener {
     /** The marks as they are now. If a blow changed them the bend begins, whether a tick or a frame is the first to see it. */
     private void took(final Live l, final MarkState marks) {
         if (l.marks.equals(marks)) return;
-        l.from = made(l.plate.plan(), l.marks).mesh().sheet();
+        l.from = made(l.plate, l.marks).mesh().sheet();
         l.struck = System.nanoTime();
         l.marks = marks;
     }
@@ -170,7 +171,7 @@ final class Plates implements SceneListener {
 
     /** What the crosshair meets: the sheet as it is bent and turned. A plate being turned takes no blow, so the server always knows the turn a blow fell at. */
     private void meet(final Live l, final boolean anew) {
-        final Sheet sheet = made(l.plate.plan(), l.marks).mesh().sheet();
+        final Sheet sheet = made(l.plate, l.marks).mesh().sheet();
         if (!anew && sheet == l.met && l.turn == l.metAt) return;
         l.met = sheet;
         l.metAt = l.turn;
@@ -256,17 +257,10 @@ final class Plates implements SceneListener {
     /** The plate on its stake; the pose is the anvil's corner. */
     void draw(final AnvilEntity anvil, final Plate plate, final Reading r, final float partial, final PoseStack pose, final MultiBufferSource buffers, final int light) {
         final Minecraft mc = Minecraft.getInstance();
-        plate.stake().model().ifPresent(model -> {
-            pose.pushPose();
-            pose.translate(0, 1, 0);
-            mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)), null,
-                    mc.getModelManager().getModel(ModelResourceLocation.standalone(model)), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
-            pose.popPose();
-        });
         final Live near = live.get(anvil.getBlockPos());
         final Live l = near != null && near.anvil == anvil && near.plate == plate ? near : null;
         final MarkState marks = r.state().marks();
-        Made is = made(plate.plan(), marks);
+        Made is = made(plate, marks);
         if (l != null) took(l, marks);
         final float turn = l == null ? anvil.turn() : l.turn;
         final Vec3 rest = anvil.rest(plate).subtract(Vec3.atLowerCornerOf(anvil.getBlockPos()));
@@ -276,8 +270,7 @@ final class Plates implements SceneListener {
         final double bent = l == null || l.from == null ? 1 : (double) (System.nanoTime() - l.struck) / BEND_NANOS;
         if (bent < 1) {
             // what lies on the sheet goes down with it
-            final SheetMesh between = SheetMesh.of(l.from.toward(is.mesh().sheet(), 1 - (1 - bent) * (1 - bent)));
-            is = new Made(between, MarkRings.of(plate.plan(), marks, between));
+            is = Made.of(plate, marks, l.from.toward(is.mesh().sheet(), 1 - (1 - bent) * (1 - bent)));
         }
         metal(is.mesh(), plate, r, pose, buffers, light);
         is.rings().drawDents(pose.last(), buffers, look(plate), light);
@@ -285,6 +278,12 @@ final class Plates implements SceneListener {
         if (l != null && l.strikes && r.band().works() && mc.player != null) {
             is.rings().draw(pose.last(), buffers, look(plate), anvil.onPlate(plate, mc.player.getEyePosition(partial), turn), (double) anvil.getLevel().getGameTime() % 24000 + partial);
         }
+        pose.popPose();
+        if (plate.stake().model().isEmpty()) return;
+        pose.pushPose();
+        pose.translate(0, 1 - is.sink(), 0);
+        mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)), null,
+                mc.getModelManager().getModel(ModelResourceLocation.standalone(plate.stake().model().get())), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 
@@ -298,7 +297,7 @@ final class Plates implements SceneListener {
 
     /** A plate anywhere else, in its own size: its edges at the pose's height. */
     void lying(final Plate plate, final Reading r, final PoseStack pose, final MultiBufferSource buffers, final int light) {
-        final Made is = made(plate.plan(), r.state().marks());
+        final Made is = made(plate, r.state().marks());
         pose.pushPose();
         pose.translate(0, plate.plan().form().thick() - is.mesh().sheet().bounds().minY, 0);
         metal(is.mesh(), plate, r, pose, buffers, light);

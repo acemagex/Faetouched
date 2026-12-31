@@ -77,7 +77,7 @@ function build() {
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
   // the pack's own art and data: this client has no KubeJS, so the test mod carries them
   const kube = path.join(env.repo, 'minecraft/kubejs');
-  for (const f of ['data/faetouched/anneal', ...['models/heddle_prop', 'models/item', 'textures/block', 'textures/item'].flatMap((d) => fs.readdirSync(path.join(kube, 'assets/faetouched', d))
+  for (const f of ['data/faetouched/anneal', 'assets/faetouched/lang/en_us.json', ...['models/heddle_prop', 'models/item', 'textures/block', 'textures/item'].flatMap((d) => fs.readdirSync(path.join(kube, 'assets/faetouched', d))
     .filter((n) => n.startsWith('armour_')).map((n) => `assets/faetouched/${d}/${n}`))]) fs.cpSync(path.join(kube, f), path.join(out, f), { recursive: true });
   r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['--create', '--file', jar, '-C', out, '.'], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('jar failed\n' + r.stderr);

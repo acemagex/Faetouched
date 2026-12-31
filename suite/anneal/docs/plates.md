@@ -72,7 +72,7 @@ In a work file, whose other keys are those of [every work](data-formats.md#a-wor
 | `reach` | How far from a mark's middle a blow still counts | 0.01 to 0.5; required |
 | `dents` | `most` at once, the `hits` that raise one, and its `depth` for the eye | 0 to 16, 1 to 100, 0 to 0.1; defaults as above |
 | `stake.height` | How high the stake's head stands over the anvil's face | 0 to 0.8; required |
-| `stake.model` | A block model in `models/heddle_prop/`, standing on the anvil's face | Optional |
+| `stake.model` | A block model in `models/heddle_prop/`, standing on the anvil's face. Its head may reach 0.16 blocks from the middle, corners and all: as the metal over it comes down, it is drawn deeper in the anvil, so that it never sticks out | Optional |
 | `textures` | Four pictures from `textures/block/`. `metal` in pale grey, since heat colours it; `ring` in white; `arrow` pointing to the right | Required |
 
 `blows` must be the sum of all `hits`. A plate takes no `quench`.

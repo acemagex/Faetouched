@@ -58,6 +58,22 @@ class SheetTest {
         assertEquals(Math.sqrt(0.5), n.y, 1e-6);
     }
 
+    /** A grid bent round has four corners where both of its edges run in one line: they too face away from the middle. */
+    @Test
+    void aRoundSheetFacesRightAtItsCornersToo() {
+        final double bow = 0.3;
+        final Sheet dome = Sheet.of(16, 16, 0.02, (u, v) -> {
+            final double a = 2 * u - 1, b = 2 * v - 1, x = a * Math.sqrt(1 - b * b / 2), z = b * Math.sqrt(1 - a * a / 2);
+            return new Vec3(x, -bow * (x * x + z * z), z);
+        });
+        for (int i = 0; i <= 16; i++) {
+            for (int j = 0; j <= 16; j++) {
+                final Vec3 p = dome.point(i, j), right = new Vec3(2 * bow * p.x, 1, 2 * bow * p.z).normalize();
+                assertTrue(dome.normal(i, j).dot(right) > 0.99, i + ", " + j + ": " + dome.normal(i, j) + ", not " + right);
+            }
+        }
+    }
+
     @Test
     void itIsKeptAndSentWhole() {
         final PickShape shape = new PickShape.Surface(ROOF);

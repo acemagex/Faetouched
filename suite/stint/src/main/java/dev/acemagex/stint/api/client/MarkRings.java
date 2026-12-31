@@ -43,7 +43,8 @@ public final class MarkRings {
     private static final double INWARD = 0.26;
     /** The most rings a mark shows: more would run into one another. */
     private static final int MOST = 4;
-    private static final int DIM = 0x60FFFFFF;
+    /** White-hot metal under a shader pack swallows anything fainter. */
+    private static final int DIM = 0x80FFFFFF;
     /** How many places round the sheet the arrow has. */
     private static final int WAYS = 24;
 
@@ -103,7 +104,7 @@ public final class MarkRings {
         final VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
         final TextureAtlasSprite ring = sprite(look.ring());
         for (final SheetMesh.Patch r : next) r.draw(pose, out, ring, DIM, LightTexture.FULL_BRIGHT);
-        final int beat = 0xD0 + (int) (0x2F * Math.sin(ticks / 5));
+        final int beat = 0xE0 + (int) (0x1F * Math.sin(ticks / 5));
         for (final SheetMesh.Patch r : due) r.draw(pose, out, ring, beat << 24 | 0xFFFFFF, LightTexture.FULL_BRIGHT);
         final MarkPlan.Side side = plan.side(mesh.sheet(), state, mark.getAsInt(), eye);
         if (side != MarkPlan.Side.SEEN) arrow(side, eye).draw(pose, out, sprite(look.arrow()), beat << 24 | 0xFFFFFF, LightTexture.FULL_BRIGHT);

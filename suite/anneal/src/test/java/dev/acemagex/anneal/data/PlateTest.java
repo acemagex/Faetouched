@@ -8,10 +8,14 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import dev.acemagex.heddle.api.Sheet;
+import dev.acemagex.stint.api.marks.MarkPlan;
+import dev.acemagex.stint.api.marks.MarkState;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /** A work's {@code plate}: the knee that the server rows play, and what is refused. */
@@ -55,6 +59,27 @@ class PlateTest {
         assertTrue(plate.stake().model().isEmpty());
         final Codec<WorkFile<String>> codec = WorkFile.codec(Codec.STRING);
         assertEquals(work, codec.parse(JsonOps.INSTANCE, codec.encodeStart(JsonOps.INSTANCE, work).getOrThrow()).getOrThrow());
+    }
+
+    /** Over the whole of its head the stake stays under the metal, whatever was done to the sheet. */
+    @Test
+    void theStakeNeverSticksOutThroughTheSheet() {
+        final Plate plate = read(knee()).getOrThrow().plate().orElseThrow();
+        final MarkPlan plan = plate.plan();
+        assertEquals(0, plate.stake().sink(plan.sheet(MarkState.START)), 1e-9, "a flat sheet rests on it");
+        MarkState s = plan.strike(MarkState.START, new Vec3(0.09, 0, 0.03)).after();
+        assertEquals(1, s.dents().size());
+        for (int blow = 0; blow <= plan.blows(); blow++) {
+            final Sheet sheet = plan.sheet(s);
+            final double top = -plan.form().thick() - plate.stake().sink(sheet);
+            for (int k = 0; k < 400; k++) {
+                final double far = Plate.Stake.HEAD * (k % 20) / 19, way = 2 * Math.PI * (k / 20) / 20;
+                final Sheet.Spot over = sheet.at(far * Math.cos(way), far * Math.sin(way)).orElseThrow();
+                assertTrue(over.point().y - plan.form().thick() >= top - 1e-6, "after " + blow + " blows, " + far + " from the middle");
+            }
+            if (blow < plan.blows()) s = plan.strike(s, plan.place(s, plan.due(s).orElseThrow())).after();
+        }
+        assertTrue(plate.stake().sink(plan.sheet(s)) > 0.02, "the finished knee pushes it down");
     }
 
     @Test

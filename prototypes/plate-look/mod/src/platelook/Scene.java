@@ -77,7 +77,7 @@ final class Scene {
 
     private void order() {
         hold("anneal:smiths_hammer");
-        lay(1080, MarkState.START, 0);
+        lay(1080, () -> MarkState.START, 0);
         d.ticks(5);
         aim(this::due);
         d.ticks(5);
@@ -94,7 +94,7 @@ final class Scene {
         click(USE);
         there("half done, it is lifted with its blows", () -> anvil().held().isEmpty() && Driver.player().getInventory().contains(s -> s.is(AnnealItems.PIECE.get()) && s.get(AnnealItems.PIECE_STATE.get()).piece().blows() == 6));
         hold("anneal:smiths_hammer");
-        lay(1080, half(), 0);
+        lay(1080, Scene::half, 0);
     }
 
     private void dent() {
@@ -156,7 +156,7 @@ final class Scene {
 
     private void cold() {
         before(1.35);
-        lay(500, half(), 0);
+        lay(500, Scene::half, 0);
         d.ticks(5);
         near();
         aim(this::due);
@@ -170,7 +170,7 @@ final class Scene {
     private void west() {
         d.command("setblock 0 -60 0 anneal:smiths_anvil[facing=west]");
         d.ticks(5);
-        lay(1080, half(), 0);
+        lay(1080, Scene::half, 0);
         aim(() -> at(anvilHere(), Vec3.ZERO));
         d.ticks(4);
         shoot("12b-facing-west");
@@ -182,7 +182,7 @@ final class Scene {
     }
 
     private void elsewhere() {
-        lay(1080, half(), 0);
+        lay(1080, Scene::half, 0);
         d.command("time set midnight");
         d.ticks(10);
         aim(this::due);
@@ -212,12 +212,12 @@ final class Scene {
         d.ticks(100);
         hold("anneal:smiths_hammer");
         before(1.35);
-        lay(1080, half(), 0);
+        lay(1080, Scene::half, 0);
         d.ticks(10);
         aim(this::due);
         d.ticks(5);
         shoot("18-shaders-hot");
-        lay(700, half(), 0);
+        lay(700, Scene::half, 0);
         d.ticks(10);
         shoot("19-shaders-cherry");
         d.client(() -> Driver.shaders(false));
@@ -297,9 +297,10 @@ final class Scene {
         return AnnealItems.piece(new PieceState(KNEE, new Piece(degrees, Driver.player().level().getGameTime(), 0, 1, false, blows, 0, Piece.UNTOLD, Quenched.NEVER), marks));
     }
 
-    private void lay(final double degrees, final MarkState marks, final float turn) {
+    /** The marks are asked for when the step runs: the script is written while the mods load, before any data is read. */
+    private void lay(final double degrees, final Supplier<MarkState> marks, final float turn) {
         d.server(() -> {
-            anvil().lay(knee(degrees, marks));
+            anvil().lay(knee(degrees, marks.get()));
             anvil().turn(turn);
         });
         d.ticks(4);
