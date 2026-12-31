@@ -86,7 +86,7 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 
 ## The Step
 
-`Crossing` counts when the eye is in the niche and none of the game's screens is open. Where somebody was last may be the top of a pillar or a bridge over lava, so **the land decides how they arrive**. `Footing` goes in thought to every place that they could come to at first, along walls and over whatever they can jump over, and what is in doubt counts as harm: an edge, a fluid, fire, a ladder, a block it doesn't know.
+`Crossing` counts when the eye is in the niche and none of the game's screens is open. Where somebody was last may be the top of a pillar or a bridge over lava, so **the land decides how they arrive**. `Footing` goes in thought to every place that they could come to at first, along walls, through gaps that just fit them and over whatever they can jump over, and what is in doubt counts as harm: an edge, a fluid, fire, a ladder, a block it doesn't know.
 
 | The land over there | How they arrive |
 |---|---|
