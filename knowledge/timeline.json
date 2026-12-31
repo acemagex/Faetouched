@@ -423,6 +423,18 @@
       "summary": "Overview of the pack's 272 non-misc mob types from 15 namespaces, third-party curation boundaries, and deferred InControl spawn work (B-022)."
     },
     {
+      "id": "sheerie-jar",
+      "category": "world",
+      "date": "2026-12-30",
+      "title": "The Sheerie in a Jar",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/world/creatures/sheerie-jar.md",
+      "summary": "Catching a Sheerie in the glass jar of Supplementaries: what the jar does by itself, what the pack adds, how it looks, what the author decided, and its..."
+    },
+    {
       "id": "sheerie",
       "category": "world",
       "date": "2026-12-30",
