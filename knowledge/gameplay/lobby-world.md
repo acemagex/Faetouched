@@ -4,7 +4,7 @@ summary: "A walkable fae castle in place of the title menu, running beside the w
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-30
+updated: 2026-12-31
 relates_to:
   - knowledge/gameplay/lobby-trials.md
   - knowledge/gameplay/lobby-wheel.md
@@ -14,7 +14,7 @@ relates_to:
 
 # The Lobby World
 
-**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). Its first stage is written, [Wicket 0.2.0](../../suite/wicket/docs/index.md), switched off as shipped: the game starts in the castle instead of the title. The heart of the lobby works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). That door is still to be tried with the full pack.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). [Wicket 0.3.0](../../suite/wicket/docs/index.md) has both, switched off as shipped: the game starts in the castle instead of the title, and a world chosen beside the [door](../../suite/wicket/docs/door.md) shows live in it and is walked into. In the full pack a crossing leaves the save as a normal opening does ([what the trials showed first](lobby-trials.md)). The castle itself is still one plain room.
 
 ## What the Author Wants
 
