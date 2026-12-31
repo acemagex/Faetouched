@@ -390,6 +390,7 @@ final class Rows {
             spawns(false);
             final List<Entity> others = new ArrayList<>();
             for (final Entity e : level.getAllEntities()) if (e instanceof Mob m && !mobs.contains(m)) others.add(e);
+            if (!others.isEmpty()) LOG.info("[instinct-test] sent away: {}", others.stream().map(e -> e.getType().toShortString() + (minds.of((Mob) e) == null ? "" : " with a mind") + " at " + e.blockPosition().toShortString() + ", " + e.tickCount + " ticks old").toList());
             others.forEach(Entity::discard);
         }
 
@@ -3434,6 +3435,7 @@ final class Rows {
     private void cost(final Script s) {
         final Plot plot = s.plot;
         s.run(() -> {
+            plot.alone(); // it counts who has a mind, and the game spawns cows and pigs
             for (int i = 0; i < 40; i++) plot.put(EntityType.HUSK, 2 + i % 10);
             plot.join("crowded", 20);
         }).after(60, Cost::reset).after(199, () -> {
