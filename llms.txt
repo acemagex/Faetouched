@@ -265,7 +265,7 @@
 
 - [MBD2 NBT Schema Reference](knowledge/technical/mbd2/mbd2-nbt-reference.md): Exact NBT field names, types, enums, defaults, and traps for data.definition, blockProperties, itemProperties, machineSettings, traits, states, and...
 
-- [Cantrip: From a Log to a Cast (Placeholders)](knowledge/technical/suite-bridges/cantrip-log-to-cast.md): The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it.
+- [Cantrip: From a Log to a Cast (Placeholders)](knowledge/technical/suite-bridges/cantrip-log-to-cast.md): The pack's placeholder way from a tree to a staff that casts, in survival: what it takes, each step, what to replace, how to remove it, its tests.
 
 - [Cantrip (Faetouched Pack Integration)](knowledge/technical/suite-bridges/suite-cantrip.md): Faetouched pack integration notes for Cantrip (0.26.0): pack schools/Kinds, #cantrip:spared, Apothic/Better Combat/Curios/EntityJS interactions.
 
