@@ -12,7 +12,7 @@ Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client:
 
 1. `node tools/suite.js gradle :wicket:build`
 2. `node tools/line.js add --what "Wicket: the castle's Java settings" -- node tools/headless-test.js whole --what "Wicket: the castle's Java settings" --minutes 20 -- node prototypes/wicket-title/run.js server`
-3. The same with `--minutes 15` and `run.js`, or `--minutes 30` and `run.js pack` for a copy of the whole pack.
+3. The same with `--minutes 15` and `run.js`, or `--minutes 45` and `run.js pack` for a copy of the whole pack.
 
 **The trial sets Wicket's switch itself, both ways.** The pack's own `wicket-client.toml` holds whatever its player chose. Any other test client that copies the pack's config and waits for the title must write `castle = false` there, or it waits in front of the terms or the castle.
 
@@ -36,13 +36,13 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 - **Waking:** nothing to press. Escape leads to the ordinary title, which stays until its castle button is pressed.
 - **In by themselves:** no title is drawn on the way. No hearts, notice, line of chat or bag: each is sent or opened once and must not show. Without the window's focus the plain menu opens.
 - **The plain menu:** each of its screens, and back.
-- **A world:** opening one ends the castle, and leaving it leads in again. The same four things must show there, and Escape opens the usual menu. Left out in the whole pack.
+- **A world:** opening one ends the castle, and leaving it leads in again. Escape opens the usual menu there, and the same four things must show (not asked in the whole pack, where a mod may take one). The waking screen after it, Escape on it and the title's button are tried too.
 - **A killed castle:** its process is ended by force while the player is in it. The title comes, with a reason, and "try again" starts another.
 - **Too little memory:** more is asked for than any computer has. The title comes, with a reason.
 - **Switched off while it starts:** the ordinary title, and no process is left.
 
 **Switched off** (only with `--press-accept`): nothing on the title, no process. It gives the time that the game's start takes alone.
 
-**Every later launch** (only with `--press-accept`): the castle begins while the game loads. No title is drawn from the first picture to the castle. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.
+**Every later launch** (only with `--press-accept`): the castle begins while the game loads. No title is drawn from the first picture to the castle, though the first one is opened and set up. Then a world that is there already: from the castle's menu through the game's list, a few seconds in it, out by the pause menu, and in again. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.
 
-`run.js` prints when the first screen came, how far ahead the castle was, when the player was in, both processes' memory, and how much of the processor the castle takes while the player only stands there.
+`run.js` prints when the first screen came, how far ahead the castle was, when the player was in, both processes' memory, how much of the processor the castle takes while the player only stands there, the least memory that was free, and the hitches the castle's server owned up to.

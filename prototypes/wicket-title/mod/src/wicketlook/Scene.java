@@ -32,6 +32,7 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldSelectionList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.Difficulty;
@@ -74,6 +75,7 @@ final class Scene {
     /** Pictures of the title since the last look, of the screens on the way in, and every screen that was opened. */
     private int titles, drawnOver;
     private final List<String> seen = new ArrayList<>();
+    private WorldSelectionList.WorldListEntry chosen;
 
     static void listen() {
         Scene s = new Scene();
@@ -92,14 +94,14 @@ final class Scene {
     private Scene() {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
-            case "early" -> { early(); killedGame(); }
+            case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
                 terms();
                 if (ACCEPT) accept(); else lend();
                 waking();
                 inTheCastle();
                 menu();
-                if (!PACK) world();
+                world();
                 killed();
                 memory();
                 if (ACCEPT) off();
@@ -262,25 +264,79 @@ final class Scene {
         act("press worlds", () -> press("wicket.menu.worlds"));
         ticks(20);
         act("make a world", () -> {
+            clear();
             LevelSettings s = new LevelSettings("look", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel("look", s, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, MC.screen);
         });
-        until("in the world", 180, () -> MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && MC.screen == null);
+        inTheWorld();
         act("look at the castle", () -> fact("a world is opened: the castle was ended", ended() && castle.state() == Castle.State.NONE, castle.state()));
         ticks(20);
-        screen("a world", true);
+        // mods may keep a notice or a line to themselves in the whole pack
+        if (!PACK) screen("a world", true);
         act("Escape in a world", () -> key(256));
         ticks(5);
         act("look at the menu", () -> fact("a world: Escape opens its own menu, as always", MC.level != null && MC.screen != null && !onMenu(), MC.screen));
-        act("leave it", () -> {
-            clear();
+        leaveIt("a world", () -> {
             if (!ACCEPT) castle.begin(lent = new Lent(castleDir));
             MC.level.disconnect();
             MC.disconnect();
             title();
         });
-        in("after a world");
-        act("and no title", () -> fact("after a world: the castle wakes again, and no title was seen", titles == 0, seen));
+    }
+
+    /** The castle's menu, the game's list, a world that is there already, and out of it by the pause menu's button. */
+    private void aWorldFromTheList() {
+        section++;
+        act("Escape", () -> { if (!inside()) throw new IllegalStateException("not in the castle"); key(256); });
+        ticks(5);
+        act("press worlds", () -> press("wicket.menu.worlds"));
+        ticks(60);
+        act("choose the world", () -> {
+            clear();
+            for (GuiEventListener g : MC.screen.children()) if (g instanceof WorldSelectionList l)
+                for (WorldSelectionList.Entry e : l.children()) if (e instanceof WorldSelectionList.WorldListEntry w && w.getLevelName().equals("look")) {
+                    l.setSelected(e);
+                    chosen = w;
+                }
+            fact("a world from the list: it stands in the game's own list over the castle", chosen != null && MC.level != null, MC.screen);
+        });
+        ticks(5);
+        act("open it", () -> { shot("10-worlds"); chosen.joinWorld(); });
+        inTheWorld();
+        act("look at the castle", () -> fact("a world from the list: the castle was ended", ended() && castle.state() == Castle.State.NONE, castle.state()));
+        ticks(100);
+        act("look at the world", () -> { fact("a world from the list: no title was seen on the way", titles == 0, seen); shot("11-world"); key(256); });
+        ticks(10);
+        leaveIt("a world from the list", () -> press("menu.returnToMenu"));
+    }
+
+    private void inTheWorld() {
+        until("in the world", 300, () -> {
+            // a world that no "create world" screen made: BCLib asks whether it should repair it
+            if (is("ConfirmFixScreen")) try {
+                Method m = MC.screen.getClass().getDeclaredMethod("resolve", boolean.class, boolean.class);
+                m.setAccessible(true);
+                line("repair");
+                m.invoke(MC.screen, false, true);
+            } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+            return MC.level != null && MC.player != null && MC.getSingleplayerServer() != null && MC.screen == null;
+        });
+    }
+
+    /** Then the waking screen, Escape on it, the title's button, and in again. */
+    private void leaveIt(String which, Runnable leaves) {
+        act("leave it", () -> { clear(); leaves.run(); });
+        until("the waking screen", 60, () -> onWaking() || MC.screen instanceof TitleScreen);
+        ticks(30);
+        act("look at the waking screen", () -> { fact("after " + which + ": the castle wakes again, and no title was seen", onWaking() && titles == 0, seen); shot("12-waking-after-a-world"); key(256); });
+        ticks(20);
+        act("look at the title", () -> {
+            fact("after " + which + ": Escape leads to the ordinary title, with the way to the castle on it", MC.screen instanceof TitleScreen && button() != null && reason() == null && !ended(), MC.screen + ", " + castle.state());
+            shot("13-title-after-a-world");
+            clear();
+            button().onPress();
+        });
+        in("after " + which);
     }
 
     private void killed() {
@@ -332,6 +388,7 @@ final class Scene {
         first();
         act("look", () -> {
             fact("an early start: the waking screen comes where the title would be, and the castle has long begun", (onWaking() || onTheWay()) && titles == 0 && process() != null, seen);
+            fact("an early start: the first title was opened and set up all the same", seen.stream().filter("TitleScreen"::equals).count() == 1, seen);
             line("castle", "aheadMs", System.currentTimeMillis() - process().info().startInstant().map(java.time.Instant::toEpochMilli).orElse(0L));
             shot("9-first-picture");
         });
