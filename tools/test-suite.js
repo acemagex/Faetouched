@@ -196,6 +196,17 @@ test('rule 4: LWJGL is open to the classes an entry names, for its calls to the 
   assert.doesNotMatch(s.tableProblems([SNAG]).join(' '), /lwjgl/);
 });
 
+test('rule 4: JNA is open to the classes an entry names, and neither way opens the other', () => {
+  const WICKET = s.SUITE_MODS.find((m) => m.id === 'wicket');
+  const cls = (name, classes) => [`${name}.class`, classFile(name, { classes })];
+  const rest = cls('dev/acemagex/wicket/room/Rest', ['com/sun/jna/Function']);
+  assert.deepStrictEqual(check(WICKET, modJar(WICKET, { files: [rest] })), []);
+  expectOne(check(WICKET, modJar(WICKET, { files: [rest, cls('dev/acemagex/wicket/room/Room', ['com/sun/jna/Pointer'])] })), /room.Room.class: names com.sun.jna.Pointer, which is not from/);
+  expectOne(check(WICKET, modJar(WICKET, { files: [cls('dev/acemagex/wicket/room/Rest', ['com/sun/jna/Function', 'org/lwjgl/system/JNI'])] })), /names org.lwjgl.system.JNI, which is not from/);
+  expectOne(check(WICKET, modJar(WICKET)), /room.Rest.class: named under jna in tools.suite.js, and not in the jar/);
+  assert.match(s.tableProblems([{ ...WICKET, jna: ['com/sun/jna/Function'] }]).join(' '), /wicket.* jna/);
+});
+
 test('rule 4: common code names nothing in the mod\'s own client packages, except from its @Mod entry class (B-124)', () => {
   const KNACK = s.SUITE_MODS.find((m) => m.id === 'knack');
   const own = ['dev/acemagex/knack/S.class', classFile('dev/acemagex/knack/S', { classes: ['dev/acemagex/knack/client/KnackClient'] })];
