@@ -23,7 +23,7 @@ The header's data age turns brass when the game has exported since the data was 
 |---|---|
 | Ctrl+K | Search every tab: items, fluids, tags, recipes (by ID), recipe types, mods, biomes, mobs, and the professions design's entries. Enter shows a result's links, Enter again follows one; Backspace goes back |
 | `/` | The tab's own search box |
-| `1`–`9` | The tabs, in header order |
+| `1`–`9` | The first nine tabs, in header order |
 | Alt+Up, Alt+Down | Previous and next entry on the Cast & places tab (works while typing too; `[` / `]` or `j` / `k` when outside a field) |
 | Esc | Close the open panel (recipe, biome, professions entry), else clear the highlight |
 | Alt+Left, Alt+Right | Back and forward: every view is a URL |

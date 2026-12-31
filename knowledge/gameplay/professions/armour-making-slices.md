@@ -14,7 +14,7 @@ relates_to:
 
 # Armour Making: the Slices
 
-**A draft. Slices 1 and 2 are built and wait to be played** (2 as a test board: [how it works](../../../suite/stint/docs/linking.md)); nothing else is. The author said go for 1, 2 and 3 on 2026-12-30. [Their answers](armour-making.md#what-the-author-settled) are worked in. What each slice adds to is in [the build](armour-making-build.md).
+**A draft. Slices 1 and 2 are in the game since 2026-12-31 and wait to be played** (2 as a test board: [how it works](../../../suite/stint/docs/linking.md)); nothing else is. The author said go for 1, 2 and 3 on 2026-12-30. [Their answers](armour-making.md#what-the-author-settled) are worked in. What each slice adds to is in [the build](armour-making-build.md).
 
 **The plate comes first.** It is the riskiest step for the feel: aiming, counting, turning, bending and cooling metal meet in one act. Six of the nine types have plates in this proposal, and players of other games tire of exactly this. Dragging over rings is close to tracing, which exists.
 
