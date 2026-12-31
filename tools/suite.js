@@ -228,6 +228,9 @@ const SUITE_MODS = [
       ldlib2: { prefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'], clientPrefixes: ['com/lowdragmc/lowdraglib2/', 'dev/vfyjxf/taffy/', 'org/appliedenergistics/yoga/'] } } },
   // Dwindle: a player's body follows its size, and grows back only where there is room.
   { id: 'dwindle', name: 'Dwindle', requires: ['heddle'], optional: {}, compileAgainst: [] },
+  // Wicket: standalone, a castle beside the title menu, on a server of its own that the game starts. Its jar holds a second,
+  // small one with that server's start class (suite/wicket/build.gradle).
+  { id: 'wicket', name: 'Wicket', standalone: true, requires: [], optional: {}, compileAgainst: [], notInstalled: 'not yet tried in a game with the whole pack' },
 ];
 // The suite mods another may require (rule 2), each with the one package of its own a dependent may name: its api
 // (api.client included, from client code only: rule 4). Heddle, which every suite mod requires but a standalone one; and Stint (B-144):

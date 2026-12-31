@@ -1,0 +1,48 @@
+package dev.acemagex.wicket.client;
+
+import java.util.List;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** What a player may choose, in {@code wicket-client.toml}. */
+final class WicketConfig {
+
+    static final ModConfigSpec SPEC;
+    /** The switch: off as shipped. Off, Wicket starts nothing, looks at nothing and shows nothing. */
+    static final ModConfigSpec.BooleanValue CASTLE;
+    static final ModConfigSpec.IntValue HEAP_MB;
+    static final ModConfigSpec.IntValue FREE_MB;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> FOLDERS;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> NEVER;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> LEAVE_OUT;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> BRING;
+
+    static {
+        final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        CASTLE = b.comment("Whether a castle stands beside the title menu. It is a small server of its own on this computer, which ends when you open a world.").define("castle", false);
+        HEAP_MB = b.comment("The memory the castle's server may use for its world and mods, in MB. It takes about 1200 more for itself.").defineInRange("heap_mb", 1280, 512, 16384);
+        FREE_MB = b.comment("The castle starts only if this much memory is free, in MB.").defineInRange("free_mb", 4000, 0, 65536);
+        FOLDERS = names(b.comment("Folders the castle gets a copy of, from the game's folder: what the mods read as they start."), "folders", List.of("config", "defaultconfigs", "kubejs", "ldlib2"));
+        NEVER = names(b.comment("Files and folders it never gets: what holds a password or a key, and what is large and of no use to it."), "never_copy",
+                List.of("kubejs/config/web_server.json", "config/resourceful-config-web.json", "kubejs/exported", "kubejs/probe", "config/jei/world", "config/spark/tmp", "config/spark/tmp-client"));
+        LEAVE_OUT = names(b.comment("IDs of mods the castle does without, if one of them stops it."), "leave_out", List.of());
+        BRING = names(b.comment("IDs of mods it gets although they are marked as for the player's side alone."), "bring", List.of());
+        SPEC = b.build();
+    }
+
+    private WicketConfig() {
+    }
+
+    private static ModConfigSpec.ConfigValue<List<? extends String>> names(final ModConfigSpec.Builder b, final String key, final List<String> of) {
+        return b.defineListAllowEmpty(key, of, () -> "", o -> o instanceof String);
+    }
+
+    static boolean on() {
+        return SPEC.isLoaded() && CASTLE.get();
+    }
+
+    /** "Play without the castle": the switch itself, so there is one place to change one's mind. */
+    static void off() {
+        CASTLE.set(false);
+        CASTLE.save();
+    }
+}

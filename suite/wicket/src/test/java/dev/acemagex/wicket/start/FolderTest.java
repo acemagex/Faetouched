@@ -1,0 +1,142 @@
+package dev.acemagex.wicket.start;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The castle's server may do what it likes in its folder: nothing of it reaches the player's worlds, settings or passwords. */
+class FolderTest {
+
+    @TempDir
+    Path game;
+    private Path castle;
+
+    @BeforeEach
+    void aGame() throws IOException {
+        castle = Folder.of(game);
+        put("saves/Home/level.dat", "the player's world");
+        put("config/some.toml", "a = 1");
+        put("config/key.json", "secret");
+        put("kubejs/startup_scripts/items.js", "items");
+        put("kubejs/exported/big.json", "big");
+        put("mods/a.jar", "A");
+        put("mods/b.jar", "B");
+    }
+
+    @Test
+    void itGetsCopiesWithoutWhatIsNeverCopied() throws IOException {
+        copy("config", "kubejs", "not_there");
+        assertEquals("a = 1", text(castle.resolve("config/some.toml")));
+        assertEquals("items", text(castle.resolve("kubejs/startup_scripts/items.js")));
+        assertFalse(Files.exists(castle.resolve("config/key.json")), "a password");
+        assertFalse(Files.exists(castle.resolve("kubejs/exported")), "a folder left out");
+        Files.writeString(castle.resolve("config/some.toml"), "changed by the castle");
+        assertEquals("a = 1", text(game.resolve("config/some.toml")), "the player's own setting");
+        copy("config", "kubejs");
+        assertEquals("a = 1", text(castle.resolve("config/some.toml")), "the next castle starts from the player's settings again");
+    }
+
+    @Test
+    void aFileThePlayerNoLongerHasGoesAndTheCastlesOwnStays() throws IOException {
+        copy("config", "kubejs");
+        put("wicket/castle/config/made_there.toml", "own");
+        Files.delete(game.resolve("kubejs/startup_scripts/items.js"));
+        copy("config", "kubejs");
+        assertFalse(Files.exists(castle.resolve("kubejs/startup_scripts/items.js")));
+        assertTrue(Files.exists(castle.resolve("config/made_there.toml")));
+    }
+
+    @Test
+    void aFolderOutsideTheGameIsRefused() {
+        for (final String bad : new String[] {"../elsewhere", "", ".", "config/../.."}) assertThrows(IOException.class, () -> copy(bad), bad);
+    }
+
+    @Test
+    void itGetsTheModsNamedAndNoOthers() throws IOException {
+        Folder.mods(game.resolve("mods"), castle, List.of("a.jar", "b.jar"));
+        put("mods/a.jar", "A, a newer one");
+        Folder.mods(game.resolve("mods"), castle, List.of("a.jar"));
+        assertEquals("A, a newer one", text(castle.resolve("mods/a.jar")));
+        assertFalse(Files.exists(castle.resolve("mods/b.jar")));
+        assertEquals("B", text(game.resolve("mods/b.jar")), "the player's jar, of which only the link went");
+    }
+
+    @Test
+    void theWorldGoesAndWhatALinkInItLeadsToStays() throws Exception {
+        put("wicket/castle/world/region/r.0.0.mca", "castle");
+        link(castle.resolve("world/link"), game.resolve("saves"));
+        Folder.clean(castle);
+        assertFalse(Files.exists(castle.resolve("world")));
+        assertEquals("the player's world", text(game.resolve("saves/Home/level.dat")));
+        Folder.clean(castle);
+    }
+
+    @Test
+    void aWorldThatIsItselfALinkIsLeftAlone() throws Exception {
+        Files.createDirectories(castle);
+        link(castle.resolve("world"), game.resolve("saves"));
+        assertThrows(IOException.class, () -> Folder.clean(castle));
+        assertEquals("the player's world", text(game.resolve("saves/Home/level.dat")));
+    }
+
+    @Test
+    void theServerListensHereAlone() throws IOException {
+        Files.createDirectories(castle);
+        Folder.settings(castle, 4711);
+        final Properties p = new Properties();
+        try (InputStream in = Files.newInputStream(castle.resolve("server.properties"))) {
+            p.load(in);
+        }
+        assertEquals("127.0.0.1", p.getProperty("server-ip"));
+        assertEquals("4711", p.getProperty("server-port"));
+        assertEquals("minecraft:flat", p.getProperty("level-type"));
+        assertEquals("{\"biome\":\"minecraft:the_void\",\"layers\":[{\"block\":\"minecraft:air\",\"height\":1}]}", p.getProperty("generator-settings"));
+    }
+
+    @Test
+    void onlyAnAcceptedPageIsAYes() throws IOException {
+        assertFalse(Terms.accepted(castle), "no file");
+        Files.createDirectories(castle);
+        Files.writeString(castle.resolve("eula.txt"), "eula=false");
+        assertFalse(Terms.accepted(castle), "what Minecraft writes by itself");
+        Terms.accept(castle);
+        assertTrue(Terms.accepted(castle));
+    }
+
+    /** A junction on Windows, which needs no rights, and is a folder to Java; a symbolic link elsewhere. */
+    private static void link(final Path at, final Path to) throws Exception {
+        if (!System.getProperty("os.name").startsWith("Windows")) {
+            Files.createSymbolicLink(at, to);
+            return;
+        }
+        final Process p = new ProcessBuilder("cmd", "/c", "mklink", "/J", at.toString(), to.toString()).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+        assertTrue(p.waitFor(20, TimeUnit.SECONDS) && p.exitValue() == 0, "no junction made");
+    }
+
+    private void copy(final String... folders) throws IOException {
+        Folder.copies(game, castle, List.of(folders), List.of("config/key.json", "kubejs/exported"));
+    }
+
+    private void put(final String name, final String text) throws IOException {
+        final Path f = game.resolve(name);
+        Files.createDirectories(f.getParent());
+        Files.deleteIfExists(f);
+        Files.writeString(f, text);
+    }
+
+    private static String text(final Path f) throws IOException {
+        return Files.readString(f);
+    }
+}

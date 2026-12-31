@@ -7,12 +7,13 @@ date: 2026-12-22
 updated: 2026-12-30
 relates_to:
   - knowledge/gameplay/lobby-trials.md
+  - suite/wicket/docs/index.md
   - knowledge/ideas.md
 ---
 
 # The Lobby World
 
-**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). The mod isn't built. Its heart works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). The full pack is still to be tried.
+**The lobby and the chosen world run at the same time, and the door between them shows the chosen world's chunks as they load.** The author chose idea 1 (2026-12-23): the lobby's server in a process of its own. The mod's name is **Wicket** (`wicket`; the author's choice, 2026-12-30). Its first stage is written, [Wicket 0.1.0](../../suite/wicket/docs/index.md), switched off as shipped and not yet tried in a game. The heart of the lobby works in a trial with few mods: a lobby and a save alive at once, the save live in the door, and a crossing that can't be seen and leaves the save as a normal opening does ([what the trials showed](lobby-trials.md)). The full pack is still to be tried.
 
 ## What the Author Wants
 
@@ -86,8 +87,8 @@ These are the times of a session's first world, measured without a lobby beside 
 
 **Stages:**
 
-1. **A lobby to walk in.** The second process, started and ended with the game; joining it in place of the title; a choice there opens the world as today, with a loading screen. Medium.
-2. **The world in the door.** Two sessions, the live view, the crossing. Large; this is the heart.
+1. **A lobby to walk in.** The second process, started and ended with the game, beside the ordinary title and one plain room. Written; [Wicket's page](../../suite/wicket/docs/index.md) says how it works.
+2. **The world in the door.** Two sessions, the live view, the crossing, and a choice of saves in the lobby. Large; this is the heart. After it the game starts in the lobby instead of the title.
 3. **Multiplayer, shaders, sounds, HUD, a crash of either side.** Medium.
 
 **The next trial is the same door in the full pack,** with the mods whose messages wait at the guard. Distant Horizons is switched off in the pack; it needs a trial of its own if it comes back.

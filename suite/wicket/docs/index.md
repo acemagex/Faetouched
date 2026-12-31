@@ -1,0 +1,99 @@
+---
+title: "Wicket Documentation"
+summary: "How Wicket (0.1.0) starts a castle beside the title menu: the server's process, its folder and mods, the terms, memory, settings, and what is not tried."
+kind: router
+status: active
+updated: 2026-12-30
+covers:
+  - suite/wicket/gradle.properties
+  - suite/wicket/build.gradle
+  - suite/wicket/src/**
+---
+
+# Wicket (`0.1.0`)
+
+A castle beside the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped, and it has not been tried in a game yet.** So far the castle is one plain room.
+
+## From the Title to the Castle and Back
+
+| Moment | What happens |
+|---|---|
+| The title opens, switch off | Nothing |
+| The title opens, switch on, less memory free than `free_mb` | No castle; a line says how much is free and how much it needs |
+| The title opens for the first time with the switch on | The page with Minecraft's terms, below |
+| The title opens after a yes | The castle's server starts in the background; its button is dark |
+| The server lets players in | The button lights up: "To the castle" |
+| Escape in the castle | Back to the title. The castle goes on standing |
+| A world or a server is opened | The castle's process ends, and so does its use of memory |
+| Back at the title | It starts again |
+| The game ends or crashes | The castle's process ends by itself: it watches the game's |
+| The castle's process dies | The player is put back to the title, and a line says so. The button tries again |
+
+Losing the window's focus doesn't open the pause menu in the castle.
+
+## Minecraft's Terms
+
+Minecraft's server program stops until `eula.txt` in its folder says yes. The page explains that, links to the terms and has two buttons:
+
+- **"I accept the terms"** writes that file. Nothing else in Wicket writes it, and no start or setting skips the page.
+- **"Play without the castle"** turns the switch off.
+
+Escape closes the page without an answer; it comes again with the next start of the game. A pack must never ship `wicket/castle/eula.txt`: the yes is the player's own.
+
+## The Server
+
+`start.Launch` puts the command together from the running game: its class path, library folder and versions are system properties that NeoForge's boot loader leaves there, whichever launcher started it.
+
+- **No server files are needed.** A player's game has the client's jar only. `boot.CastleServer`, a small jar inside Wicket's, starts NeoForge's server side from it. Minecraft's own start of a server is unchanged.
+- **Small Java:** a heap of `heap_mb`, the simple collector, the quick compiler alone, and small object headers from Java 25 on. **What this saves is not measured yet.**
+- **It listens on `127.0.0.1` alone,** at a free port, and doesn't announce itself to the network. It doesn't check who joins, so another program on the same computer could.
+
+### Its Folder
+
+Everything is in `wicket/castle` of the game's folder. The server never gets the game's folder, so it can't reach a save.
+
+| What | How |
+|---|---|
+| `mods/` | Links to the player's jars, or copies where the disk knows no links |
+| The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password |
+| `world/` | Deleted before each start. Links in it are removed and never followed |
+| `console.txt` | What the server said: the first place to look when there is no castle |
+
+### Its Mods
+
+The server gets every jar but those for the player's side alone: a mod whose own file asks for Minecraft and NeoForge on the client only, or that the launcher's records (`mods/.index`) mark as `client`. Three things bring such a mod back: another mod in the castle needs it, it registered something that a server numbers, or `bring` names it. `leave_out` wins over all of them.
+
+### Its Numbers
+
+A player who joins a server gets that server's numbers for blocks and items. So the castle takes the game's: the game writes them to `numbers.txt` before the start, and the castle applies them before its world loads. If it lacks a name the game has, or has one too many, it doesn't stand, and `console.txt` names them. Two kinds of recipe that JEI registers in the game alone get stand-ins.
+
+## Settings (`config/wicket-client.toml`)
+
+| Key | As shipped | Meaning |
+|---|---|---|
+| `castle` | `false` | The switch |
+| `heap_mb` | `1280` | The server's heap. It takes about 1200 MB more outside it |
+| `free_mb` | `4000` | Free memory it needs to start. On Windows also what the system can still promise |
+| `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2` | What it gets a copy of |
+| `never_copy` | Two files with passwords, five folders of caches | What it never gets |
+| `leave_out`, `bring` | empty | Mod IDs, as above |
+
+A change counts from the castle's next start.
+
+## The Code
+
+| Package | What | Needs Minecraft |
+|---|---|---|
+| `start` | The command, the folder, the choice of mods, the memory, the terms, the process | No: plain tests cover it |
+| `room` | The server's side: numbers and the room | Yes |
+| `client` | The button, the page, the way in and out | Yes |
+| `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader |
+
+`CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, one that never stands. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.
+
+## Not Tried Yet
+
+- Everything that needs a game: the button, the page, joining, Escape, the memory it takes.
+- Launchers other than Prism.
+- What other mods keep about a server that was joined, such as a map of the room.
+- The inventory and the display of hearts and hunger: they show in the castle as in any world.

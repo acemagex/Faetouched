@@ -968,6 +968,7 @@
       "depends_on": [],
       "relates_to": [
         "knowledge/gameplay/lobby-trials.md",
+        "suite/wicket/docs/index.md",
         "knowledge/ideas.md"
       ]
     },
