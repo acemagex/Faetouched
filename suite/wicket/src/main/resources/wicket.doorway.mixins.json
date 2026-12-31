@@ -7,8 +7,11 @@
   "client": [
     "BlockEntityRenderDispatcherMixin",
     "CameraMixin",
+    "CreateWorldScreenInvoker",
+    "CreateWorldScreenMixin",
     "EntityRenderDispatcherMixin",
     "GameRendererMixin",
+    "KeyboardHandlerMixin",
     "LevelRendererMixin"
   ],
   "injectors": {

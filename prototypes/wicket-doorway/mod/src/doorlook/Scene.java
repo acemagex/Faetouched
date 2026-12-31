@@ -3,6 +3,8 @@ package doorlook;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.newworld.Making;
+import dev.acemagex.wicket.client.newworld.Typing;
 import dev.acemagex.wicket.door.Word;
 import dev.acemagex.wicket.doorway.Bloom;
 import dev.acemagex.wicket.doorway.Doorway;
@@ -39,6 +41,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
+import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
@@ -48,6 +51,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -92,7 +97,7 @@ public final class Scene {
     /** On the wheel: those, the one they are copies of, and a damaged one. */
     private static final int WORLDS = NAMES.length + 2;
     /** Which one plays: the door, what lies behind an open screen while JourneyMap is there, or how the door looks with a shader pack. */
-    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART"));
+    private static final boolean MENUS = "menus".equals(System.getenv("DOORLOOK_PART")), STEP = "step".equals(System.getenv("DOORLOOK_PART")), SHADERS = "shaders".equals(System.getenv("DOORLOOK_PART")), NEW = "new".equals(System.getenv("DOORLOOK_PART"));
     /** One picture of a film to the next, in the game's own time. */
     private static final long FRAME = 20_000_000;
     private static final int LEFT = 0, RIGHT = 1;
@@ -124,16 +129,43 @@ public final class Scene {
     private Castle castle;
     private long lastFrame;
     private final List<Long> frames = new ArrayList<>();
+    private Making making;
+    /** Pages that were on the screen in a picture since a new world was asked for. */
+    private final Set<String> pages = new HashSet<>();
     private int wanted;
     private Film film;
     /** Where the player stood in the castle for the picture of the door, and where they were last in the world that is seen in it. */
     private Vec3 stood, came;
     private float cameYaw;
 
+    /** When the game last went through a tick, in ns; 0 before the first one. */
+    private static volatile long beat;
+
+    /** A game that hangs says where, and ends: otherwise it would hold the whole computer until its time is up, and leave nothing to read. */
+    private static void watch() {
+        Thread t = new Thread(() -> {
+            while (true) {
+                try { Thread.sleep(5000); } catch (InterruptedException x) { return; }
+                long b = beat;
+                if (b == 0 || System.nanoTime() - b < 180_000_000_000L) continue;
+                fact("the game goes on", false, "no tick for 180 s");
+                Thread.getAllStackTraces().forEach((who, stack) -> {
+                    if (!who.getName().matches("Render thread|main|Server thread.*")) return;
+                    DoorLook.LOG.error("HANGS {} ({})", who.getName(), who.getState());
+                    for (StackTraceElement at : stack) DoorLook.LOG.error("    {}", at);
+                });
+                Runtime.getRuntime().halt(3);
+            }
+        }, "doorlook watch");
+        t.setDaemon(true);
+        t.start();
+    }
+
     static void listen(IEventBus bus) {
         Scene s = new Scene();
         Util.timeSource = Scene::now;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
+        watch();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> s.frame());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> s.framed());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, e -> s.findCastle(e.getNewScreen()));
@@ -148,6 +180,7 @@ public final class Scene {
         intoTheCastle();
         if (MENUS) menus();
         else if (STEP) step();
+        else if (NEW) newWorlds();
         else if (SHADERS) shaders();
         else {
             shut();
@@ -957,6 +990,177 @@ public final class Scene {
         act("back", () -> fact("plus opens the game's screen for a new world, and leaving it leads back into the room", inside(), MC.screen));
     }
 
+    // ---------------------------------------------------------------- a new world, made without the game's page being seen
+
+    /** What stands behind the wheel's menus for a new world, asked directly. */
+    private void newWorlds() {
+        section++;
+        act("choose a world that waits", () -> door.choose(new Beyond.Save("w0")));
+        add("until ready", this::isReady);
+        ticks(20);
+        wanted("while another world waits");
+        act("what stands there", () -> {
+            WorldCreationUiState u = making.picked();
+            fact("a new world begins with the game's usual values", u.getGameMode() == WorldCreationUiState.SelectedGameMode.SURVIVAL && u.getDifficulty() == Difficulty.NORMAL && !u.isAllowCommands() && u.getSeed().isEmpty(),
+                u.getName() + ", " + u.getGameMode() + ", " + u.getDifficulty() + ", commands " + u.isAllowCommands() + ", seed \"" + u.getSeed() + "\"");
+        });
+        typed();
+        act("pick", () -> {
+            WorldCreationUiState u = making.picked();
+            u.setName("Wax & Wane");
+            u.setSeed("tulips");
+            u.setDifficulty(Difficulty.HARD);
+            u.setAllowCommands(true);
+        });
+        made("Wax & Wane", "tulips", GameType.SURVIVAL, Difficulty.HARD, true, false);
+
+        section++;
+        wanted("while the world just made waits");
+        act("turn back and come again", () -> {
+            making.leave();
+            boolean left = making.stage() == Making.Stage.NOTHING;
+            making.begin();
+            fact("who turns back to the wheel and presses plus again waits for nothing", left && making.stage() == Making.Stage.READY, making.stage());
+        });
+        act("pick", () -> {
+            making.picked().setName("One Life");
+            making.picked().setGameMode(WorldCreationUiState.SelectedGameMode.HARDCORE);
+        });
+        made("One Life", "", GameType.SURVIVAL, Difficulty.HARD, false, true);
+
+        section++;
+        wanted("for the game's own page");
+        act("pick", () -> making.picked().setName("Three Dots"));
+        act("the three dots", () -> making.show(MC));
+        ticks(10);
+        act("it is there", () -> {
+            boolean there = MC.screen instanceof CreateWorldScreen;
+            String name = there ? ((CreateWorldScreen) MC.screen).getUiState().getName() : "";
+            fact("the three dots lead to the game's own page, with the name that was picked", name.equals("Three Dots"), MC.screen + " " + name);
+        });
+        shot("20-three-dots");
+        act("leave it", () -> MC.screen.onClose());
+        ticks(5);
+        act("left", () -> fact("leaving that page leads back into the room, and nothing is left of it", inside() && making.stage() == Making.Stage.NOTHING, making.stage() + " " + MC.screen));
+
+        section++;
+        act("wanted, and at once another world", () -> making.begin());
+        until("it is being read", 20, () -> making.stage() == Making.Stage.READING);
+        act("another world", () -> {
+            making.letGo(() -> door.choose(new Beyond.Save("w1")));
+            fact("a world chosen while the data is read waits until that is over", chosen() == null, door.state());
+        });
+        until("it is chosen", 60, () -> chosen() != null);
+        add("until ready", this::isReady);
+        act("there", () -> fact("and then it opens", new Beyond.Save("w1").equals(chosen()) && making.stage() == Making.Stage.NOTHING, door.state()));
+        act("give it up", door::cancel);
+        until("closed", 60, () -> of("Sessions", "back") == null);
+        act("the control: how long the game itself stands still for it", () -> {
+            making = null;
+            long from = System.nanoTime();
+            CreateWorldScreen.openFresh(MC, null);
+            line("reading", "what", "the game's own way, in which no picture is drawn", "ms", (System.nanoTime() - from) / 1_000_000);
+            MC.screen.onClose();
+        });
+    }
+
+    /** From the click on plus until the wheel's menus can be used. */
+    private void wanted(String when) {
+        long[] from = {0};
+        act("a new world is wanted, " + when, () -> {
+            if (making == null) making = new Making(() -> of("Sessions", "back") == null);
+            boolean other = of("Sessions", "back") != null;
+            pages.clear();
+            frames.clear();
+            wanted = Integer.MAX_VALUE;
+            from[0] = System.nanoTime();
+            door.cancel();
+            making.begin();
+            if (other) fact("nothing is read while the other world still closes", making.stage() == Making.Stage.CLOSING, making.stage());
+        });
+        until("it is read", 90, () -> {
+            if (making.stage() == Making.Stage.FAILED) throw new IllegalStateException("it was not read");
+            return making.stage() == Making.Stage.READY;
+        });
+        act("read", () -> {
+            wanted = 0;
+            long longest = frames.stream().mapToLong(l -> l).max().orElse(0) / 1_000_000;
+            line("reading", "what", when, "ms", (System.nanoTime() - from[0]) / 1_000_000, "pictures", frames.size(), "longestMs", longest);
+            fact("the castle goes on while the data is read, " + when, frames.size() > 20 && longest < 400 && pages.isEmpty(), frames.size() + " pictures, the longest wait " + longest + " ms, pages " + pages);
+        });
+    }
+
+    private void typed() {
+        EditBox[] line = {null};
+        act("a line of text", () -> {
+            line[0] = new EditBox(MC.font, 120, 12, Component.empty());
+            line[0].setMaxLength(40);
+            line[0].setValue("New World");
+            Typing.into(line[0]);
+            for (char c : "Wade".toCharArray()) letter(c);
+            press(87, 1);
+            press(69, 1);
+            press(69, 0);
+        });
+        ticks(3);
+        act("typed", () -> {
+            fact("letters go into the line in the place of what stood there, and none of them walks or opens anything", line[0].getValue().equals("Wade") && !MC.options.keyUp.isDown() && MC.screen == null, line[0].getValue() + " " + MC.screen);
+            press(87, 0);
+            press(259, 1);
+            press(259, 2);
+            press(259, 0);
+            fact("the line knows its own keys", line[0].getValue().equals("Wa"), line[0].getValue());
+            press(256, 1);
+            press(256, 2);
+        });
+        ticks(3);
+        act("ended", () -> {
+            fact("Escape ends the typing and opens no menu, however long it is held", Typing.line() == null && MC.screen == null, MC.screen);
+            press(256, 0);
+            letter('x');
+            press(87, 1);
+            fact("after that the keys are the game's again", line[0].getValue().equals("Wa") && MC.options.keyUp.isDown(), line[0].getValue());
+            press(87, 0);
+        });
+        ticks(5);
+    }
+
+    /** Presses the game's own button behind the wheel, and reads what was made from the save. */
+    private void made(String name, String seed, GameType mode, Difficulty difficulty, boolean commands, boolean hardcore) {
+        String[] folder = {null};
+        act("make it", () -> {
+            folder[0] = making.picked().getTargetFolder();
+            pages.clear();
+            long from = System.nanoTime();
+            making.make();
+            line("reading", "what", "the game makes the folder and starts the world", "ms", (System.nanoTime() - from) / 1_000_000);
+            fact(name + ": it opens behind the door like any other", new Beyond.Save(folder[0]).equals(chosen()) && door.state().stage() == Beyond.Stage.LOADING, door.state());
+        });
+        add("until ready", this::isReady);
+        ticks(20);
+        act("made", () -> {
+            fact(name + ": none of the game's pages was seen", pages.isEmpty() && inside(), pages);
+            fact(name + ": what was read is forgotten", making.stage() == Making.Stage.NOTHING, making.stage());
+            try {
+                CompoundTag d = NbtIo.readCompressed(Path.of("saves", folder[0], "level.dat"), NbtAccounter.unlimitedHeap()).getCompound("Data");
+                long got = d.getCompound("WorldGenSettings").getLong("seed");
+                boolean seeded = seed.isEmpty() ? got != 0 : got == WorldOptions.parseSeed(seed).orElseThrow();
+                fact(name + ": the save holds what was picked", d.getString("LevelName").equals(name) && seeded && d.getInt("GameType") == mode.getId() && d.getByte("Difficulty") == difficulty.getId()
+                    && d.getBoolean("allowCommands") == commands && d.getBoolean("hardcore") == hardcore,
+                    d.getString("LevelName") + ", seed " + got + ", mode " + d.getInt("GameType") + ", difficulty " + d.getByte("Difficulty") + ", commands " + d.getBoolean("allowCommands") + ", hardcore " + d.getBoolean("hardcore"));
+            } catch (IOException x) { throw new IllegalStateException(x); }
+        });
+    }
+
+    private static void press(int key, int action) { MC.keyboardHandler.keyPress(MC.getWindow().getWindow(), key, 0, action, 0); }
+    private static void letter(char c) {
+        try {
+            Method m = KeyboardHandler.class.getDeclaredMethod("charTyped", long.class, int.class, int.class);
+            m.setAccessible(true);
+            m.invoke(MC.keyboardHandler, MC.getWindow().getWindow(), (int) c, 0);
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+
     /** What the door says when it doesn't open. Both are put there by hand: how they come about is the other trial's matter. */
     private void words() {
         section++;
@@ -1693,6 +1897,10 @@ public final class Scene {
         long real = System.nanoTime();
         if (wanted > 0 && lastFrame != 0) { frames.add(real - lastFrame); wanted--; }
         lastFrame = real;
+        if (making != null) {
+            making.step(MC);
+            if (MC.screen != null) pages.add(MC.screen.getClass().getSimpleName());
+        }
         Film f = film;
         if (f == null) return;
         try {
@@ -1731,6 +1939,7 @@ public final class Scene {
     }
 
     private void tick(ClientTickEvent.Post e) {
+        beat = System.nanoTime();
         if (MC.getOverlay() != null || at >= steps.size()) return;
         // a hidden window is never in front by itself
         if (!MC.isWindowActive()) MC.setWindowActive(true);

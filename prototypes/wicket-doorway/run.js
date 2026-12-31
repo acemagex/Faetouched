@@ -3,7 +3,7 @@
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
 //
-//   --part <door|menus|shaders|step>  only one of the three, or of the door only the ways through it
+//   --part <door|new|menus|shaders|step>  only one of the four, or of the door only the ways through it
 //   --work <folder>      results and the small game folder (default ~/faetouched-wicket-doorway)
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
@@ -192,7 +192,7 @@ function judge(out) {
   fs.mkdirSync(work, { recursive: true });
   const test = withBuildSlot('javac of prototypes/wicket-doorway', build);
   if (argv[0] === 'build') return;
-  const parts = ONE ? [ONE] : ['door', 'menus', 'shaders'];
+  const parts = ONE ? [ONE] : ['door', 'new', 'menus', 'shaders'];
   // the pictures of a part that isn't played now are kept
   for (const part of parts) fs.rmSync(path.join(work, 'run', part), { recursive: true, force: true });
   let bad = 0;
