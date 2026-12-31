@@ -9,9 +9,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,6 +24,7 @@ class FolderTest {
     @TempDir
     Path game;
     private Path castle;
+    private final List<Path> links = new ArrayList<>();
 
     @BeforeEach
     void aGame() throws IOException {
@@ -33,6 +36,12 @@ class FolderTest {
         put("kubejs/exported/big.json", "big");
         put("mods/a.jar", "A");
         put("mods/b.jar", "B");
+    }
+
+    /** JUnit can't delete a folder that still holds a junction. */
+    @AfterEach
+    void noLinksLeft() throws IOException {
+        for (final Path l : links) Files.deleteIfExists(l);
     }
 
     @Test
@@ -178,7 +187,8 @@ class FolderTest {
     }
 
     /** A junction on Windows, which needs no rights, and is a folder to Java; a symbolic link elsewhere. */
-    private static void link(final Path at, final Path to) throws Exception {
+    private void link(final Path at, final Path to) throws Exception {
+        links.add(at);
         if (!System.getProperty("os.name").startsWith("Windows")) {
             Files.createSymbolicLink(at, to);
             return;
