@@ -1108,6 +1108,44 @@
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ]
     },
+    "knowledge/gameplay/professions/armour-making-build.md": {
+      "id": "knowledge/gameplay/professions/armour-making-build.md",
+      "title": "Armour Making, the Build",
+      "summary": "What the suite already carries of armour making, what must change and where, the clashes with older rules, frame costs, and the slices to build it in.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/armour-making.md"
+      ],
+      "relates_to": [
+        "suite/haftandhelm/docs/making.md",
+        "suite/stint/docs/carving-and-tracing.md",
+        "suite/anneal/docs/architecture.md",
+        "suite/helve/docs/sending.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ]
+    },
+    "knowledge/gameplay/professions/armour-making.md": {
+      "id": "knowledge/gameplay/professions/armour-making.md",
+      "title": "Armour Making, How the Author's Text Is Read",
+      "summary": "The author's plan for making armour, sentence by sentence: what they said, what follows, what is open, and the nine types by piece and segment.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/professions/armour-making-build.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/textiles.md",
+        "reference/research/2026-12-30-real-armour-making.md"
+      ]
+    },
     "knowledge/gameplay/professions/bloomery.md": {
       "id": "knowledge/gameplay/professions/bloomery.md",
       "title": "The Bloomery (First Act of Smithing)",
@@ -1248,7 +1286,7 @@
       "summary": "Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],

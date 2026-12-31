@@ -183,6 +183,30 @@
       "summary": "Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions."
     },
     {
+      "id": "armour-making-build",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, the Build",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making-build.md",
+      "summary": "What the suite already carries of armour making, what must change and where, the clashes with older rules, frame costs, and the slices to build it in."
+    },
+    {
+      "id": "armour-making",
+      "category": "gameplay",
+      "date": "2026-12-30",
+      "title": "Armour Making, How the Author's Text Is Read",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/professions/armour-making.md",
+      "summary": "The author's plan for making armour, sentence by sentence: what they said, what follows, what is open, and the nine types by piece and segment."
+    },
+    {
       "id": "craft-designs",
       "category": "gameplay",
       "date": "2026-12-30",

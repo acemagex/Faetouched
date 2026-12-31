@@ -65,6 +65,10 @@
 
 - [Processing — Shaping, Surfaces, Growth & Attunement (19)](knowledge/gameplay/processing/techniques-shaping-growth-and-attunement.md): Remaining 19 active processing techniques (Shaping, Surfaces, Growth, Attunement; Exaltation dropped), Shared Machines matrix, and open questions.
 
+- [Armour Making, the Build](knowledge/gameplay/professions/armour-making-build.md): What the suite already carries of armour making, what must change and where, the clashes with older rules, frame costs, and the slices to build it in.
+
+- [Armour Making, How the Author's Text Is Read](knowledge/gameplay/professions/armour-making.md): The author's plan for making armour, sentence by sentence: what they said, what follows, what is open, and the nine types by piece and segment.
+
 - [The Bloomery (First Act of Smithing)](knowledge/gameplay/professions/bloomery.md): Design of the bloomery, where ore becomes a hot raw lump by keeping a flame yellow with the bellows; fuel, purity, lost iron, leaving, data and tests.
 
 - [Bows by the Bend (Roughing, Tillering, Stringing)](knowledge/gameplay/professions/bows-by-the-bend.md): Short design for bow making read by how the limbs bend: carve the stave, tiller it even, string it, and feel the result in the shot.
