@@ -24,7 +24,8 @@ The game starts in a castle instead of the title menu: a small server in a proce
 | The server lets players in | The player goes in by themselves. The waking picture lies over the game's own screens of connecting and loading |
 | Escape on the waking screen | The ordinary title, with a button "To the castle". It stays until that button is pressed or a world was opened; the castle goes on |
 | Escape in the castle, or the window loses the focus | A plain menu: worlds, multiplayer, options, mods and quit, each the game's own screen |
-| A world or a server is opened | The castle's process ends, and so does its use of memory |
+| A world is chosen | It opens [beside the castle](door.md) and shows in [the door](doorway.md). As the player steps through, the castle's process ends, and so does its use of memory |
+| A server is joined, or there is no door in this run | The castle's process ends, and the game's own way in follows |
 | It is left | The waking screen, and the castle starts again |
 | The game ends or crashes | The castle's process ends by itself: it watches the game's (`boot.Watch`) |
 
