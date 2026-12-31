@@ -1,9 +1,9 @@
 ---
 title: "Cantrip: From a Log to a Cast (Placeholders)"
-summary: "The pack's placeholder way to make one staff in survival: carve a log, trace a glyph, learn a cut, set a gem, cast; what to replace and how to remove it."
+summary: "The pack's placeholder way from a tree to a staff that casts, in survival: what it takes, each step, what to replace, how to remove it, its tests."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_staff_making.js
   - minecraft/kubejs/server_scripts/faetouched_staff_making.js
@@ -34,6 +34,25 @@ It needs Cantrip `0.13.0` and Stint `0.21.0`. Without Cantrip or Stint, the scri
 The raw gem for `faetouched:s1` is `faetouched:cantrip_raw_j1`, crafted from an amethyst shard and a piece of coal. Its recipe and those of the tool and the blocks are in `server_scripts/faetouched_staff_making.js`.
 
 A broken staff burns for 400 ticks, or crafts into four sticks.
+
+## From the tree
+
+A survival player gets through the whole way without a command, from a standing tree on. `/function faetouched:try/tree_to_staff` gives all of this but the wood, to try it:
+
+| Needed | What for | Where from |
+|---|---|---|
+| Six logs, one of them oak or birch | That one to carve, the rest for planks | A tree [felled by hand](../../../suite/pollard/docs/by-hand.md) and its log chopped up, or chopped the ordinary way |
+| An axe | Felling, and stripping the log that is set down | The game's own recipe |
+| 6 amethyst shards | One in each of the five blocks, one in the raw gem | Geodes |
+| 2 iron ingots, 2 flint, a coal, 9 lapis lazuli, stone and smooth stone | The carving tool, the stations | Mining, a furnace |
+| 9 sugar cane, 3 leather | The books in the study | Shores, cows |
+
+What this way leaves open, the author's to decide:
+
+- **Felling against the lean** needs a felling wedge, and a plumb line tells the lean: neither has a recipe. With the lean, or by ordinary chopping, a tree comes down without them.
+- **Oak and birch alone are woods of Cantrip's.** A staff of another stripped log is of plain wood, and a stripped log that isn't in `#c:stripped_logs` is refused.
+- **In survival a player gets one frame, one glyph and one cut:** `f1`, `l1` and `s1`. The rest, and the spellbook, come by command only.
+- **Nothing in the game says what comes next.** The recipe viewer has a page for each part, not for the order.
 
 ## What a player is told
 
@@ -72,8 +91,12 @@ The looks are the game's own textures, named in the models. No texture file is a
 ## To replace or remove it
 
 - **Another shape:** save a pattern with Stint's editor and name it in the frame's file and in `SM_PATTERN`.
-- **All of it:** delete the three scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, the names `faetouched:staff/…` and `staff_making` in `tools/headless-test.d/cantrip.json`, the broken staff in `data/neoforge/data_maps/item/furnace_fuels.json`, and test C3 with its words in `test_world/modules.js`. The patterns stay: the two frames name them. A staff still shown over a table goes with `/kill @e[type=item_display,tag=faetouched_staff_making]`, where it is loaded.
+- **All of it:** delete the three scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, the names `faetouched:staff/…` and `staff_making` in `tools/headless-test.d/cantrip.json`, the broken staff in `data/neoforge/data_maps/item/furnace_fuels.json`, the functions `try/staff` and `try/tree_to_staff`, and the tests C3 and C4 with their words in `test_world/modules.js`. The patterns stay: the two frames name them. A staff still shown over a table goes with `/kill @e[type=item_display,tag=faetouched_staff_making]`, where it is loaded.
 
 ## Test
 
-`C3` in the test world plays every step with a stand-in player in survival, with four controls: no room above the log, a bare hand on a stave, a second stave beside the first, a chip out of the stave. Two staves are carried to the tracing table, and only the one in the hand may get the glyph. It also reads the last word the script told the player and counts the staves shown above the table. It needs `-Dcantrip.standin=true`.
+`C3` in the test world plays every step with a stand-in player in survival, with four controls: no room above the log, a bare hand on a stave, a second stave beside the first, a chip out of the stave. Two staves are carried to the tracing table, and only the one in the hand may get the glyph. It also reads the last word the script told the player and counts the staves shown above the table.
+
+`C4` goes the whole way in one go, from a grown oak to a cast at a cow, with no refusals. C3 calls Stint itself; in C4 each step is what a player's client sends, so it also sees a step that no longer reaches the next one. With a tracing table that opens a menu of its own, C3 passes and C4 stops at the glyph. It uses the staff workshop, not the old workstation. What it can't see is a client's side: what is drawn, how the strokes feel, and whether a player finds the next step.
+
+Both need `-Dcantrip.standin=true`.

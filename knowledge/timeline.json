@@ -39,6 +39,18 @@
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
     },
     {
+      "id": "magic",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "Magic (Faetouched Pack Design)",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/magic.md",
+      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
+    },
+    {
       "id": "contracts-and-choices",
       "category": "gameplay",
       "date": "2026-12-31",
@@ -301,18 +313,6 @@
       "superseded_by": null,
       "path": "knowledge/gameplay/lobby-wheel.md",
       "summary": "How a player picks a world or server in the castle: two floating orbs beside the door, each opening into a wheel of thumbnails that is grabbed, flicked..."
-    },
-    {
-      "id": "magic",
-      "category": "gameplay",
-      "date": "2026-12-30",
-      "title": "Magic (Faetouched Pack Design)",
-      "status": "draft",
-      "verdict": null,
-      "supersedes": null,
-      "superseded_by": null,
-      "path": "knowledge/gameplay/magic.md",
-      "summary": "Pack-level magic design over Cantrip: four schools, what may be taken from Rift Wizard 3, sandbox ethos, typed weapons, dungeons, solo towers, Segments 5-7."
     },
     {
       "id": "chains-and-catalogue",

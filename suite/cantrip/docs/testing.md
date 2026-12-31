@@ -3,7 +3,7 @@ title: "Cantrip Testing & Verification"
 summary: "Plain JUnit oracle and random-loadout tests, cantrip mutants, Rule 8 world faults, schema validation, and -Dcantrip.test=true."
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/cantrip/src/test/java/**
   - suite/cantrip/testing/**
@@ -47,4 +47,4 @@ Passing `-Dcantrip.test=true` loads Cantrip's built-in placeholder datapack (`da
 
 ## 5. In The Pack's Test World
 
-`node tools/headless-test.js run --test-world C1,C2,C3 --jvm-prop cantrip.standin=true` works the pack's own parts with a stand-in player: `C1` the pens and both ready staves, `C2` the station, held spells and curios, `C3` one staff from a log to a cast. Without the property all three say "skipped". Never pass `cantrip.test=true` there: the test slice and the pack's copy of it would claim the same gems. `C2` and `C3` work the old workstation, so they need new steps once the pack gives it up.
+`node tools/headless-test.js run --test-world C1,C2,C3,C4 --jvm-prop cantrip.standin=true` works the pack's own parts with a stand-in player: `C1` the pens and both ready staves, `C2` the station, held spells and curios, `C3` one staff from a log to a cast, `C4` the whole way from a standing tree, by the messages a player's client sends. Without the property all four say "skipped". Never pass `cantrip.test=true` there: the test slice and the pack's copy of it would claim the same gems. `C2` and `C3` work the old workstation, so they need new steps once the pack gives it up.

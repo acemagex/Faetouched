@@ -235,16 +235,19 @@ Open ground, survival. Each command sets its place two blocks ahead of you.
 2. `/nock setup arrows`: put arrows together at the fletching table and shoot some.
 3. `/nock setup unstrung`: shoot the longbow in your pack once. Its string gives way and the bow stays; string it again on the stick.
 
-### A15. One staff, from a log to a cast (Cantrip)
+### A15. One staff, from a tree to a cast (Cantrip, Pollard)
 
-Run `/function faetouched:try/staff` and place what it gives you.
+Any world, beside an oak or birch with a trunk of about a block, your bag empty. Run `/function faetouched:try/tree_to_staff`: it gives just enough of everything but wood.
 
-1. Place a stripped log with two free blocks above it and use the carving tool on it. Take chips with the left button until the staff is free (sneak and turn the wheel for larger chips).
-2. Use the staff on the tracing table, then follow the line with the right button held: the glyph is on the staff.
-3. Follow the line on the study: you learn a spell.
-4. At the workstation, cut the raw gem, set it and attune the staff. Then cast.
+1. **Wood.** Fell the tree by hand, chop its log to pieces with the axe and pick the wood up. You need six logs.
+2. **Everything made.** Make a crafting table and, with only the recipe viewer to go by, the carving tool, tracing table, study, cutting block, staff stand, attuning stone and raw gem. All can be made from what you carry.
+3. **The staff.** Set down a log with two free blocks above it, strip it with the axe, use the carving tool on it and take chips with the left button until the staff is free (sneak and turn the wheel for larger chips).
+4. **Glyph and spell.** Use the staff on the tracing table and follow the line with the right button held. Then use the study with an empty hand and follow its line.
+5. **Gem and cast.** Lay the raw gem on the cutting block, hold on its mark, set the cut gem and the staff on the stand, take the staff up, hold it to the attuning stone, and cast.
 
-Known: shapes, recipes and the spell are placeholders. Every chip now needs the carving tool in hand.
+**Choose:** nothing in the game says what comes next; the recipe viewer has a page for each part, not for the order. What should tell it? **a)** a quest chapter, **b)** pages of the spellbook, **c)** words beside each station, **d)** nothing, players find out.
+
+Known: shapes, stations, recipes, glyph and spell are placeholders. A chip out of the stave itself breaks the staff: two logs are left over for another try.
 
 ### A16. A garden, from staking to harvest (Trellis)
 

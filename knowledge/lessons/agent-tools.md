@@ -4,7 +4,7 @@ summary: "Always-loaded web, Grep/Glob, browser preview, subagent forecasting, a
 kind: reference
 status: active
 load: always
-updated: 2026-12-30
+updated: 2026-12-31
 relates_to:
   - knowledge/lessons/index.md
   - knowledge/maintainer/model-routing.md

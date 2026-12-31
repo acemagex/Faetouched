@@ -4,6 +4,8 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-31
 
+- **From a standing tree to a staff that casts, in survival:** it works with nothing added. Test C4 plays the whole way by what a player's own game sends, and caught a planted fault that C3 lets through ([the way](technical/suite-bridges/cantrip-log-to-cast.md)).
+- **A new release of the testers' pack** (2026-12-31-d317e2fc8, the author's yes): 287 mods with all 21 suite mods. Started once on Java 21 with 8 GB first, then fetched from its public page and compared, 2,709 files with nothing missing.
 - **The author's tests are numbered A1, A2, A3 (their call):** one row for the whole list, and a number is never used again ([the rule](guides/testing/dev-loop-and-author-checks.md)). Older entries here still name tests by letters.
 - **A first garden without commands, as a placeholder (the author's yes):** the gardening tool from two sticks, a flint and a string, and one of the first four seeds in one tuft of short grass in 20 ([how to take it out](technical/suite-bridges/suite-trellis.md)). The real way in belongs to the progression.
 - **Six new jars in the game (the author's yes):** Faetouched Fixes 1.40.0, Wicket 0.3.1, Stint 0.30.0, Anneal 0.2.1, Haft and Helm 0.6.0, and Hand and Hearth 0.9.0 with [moon silk](gameplay/textiles-moon-silk.md). All six went through the castle's door together in the whole pack first: 119 of 119 facts, and every save as after an ordinary opening.
