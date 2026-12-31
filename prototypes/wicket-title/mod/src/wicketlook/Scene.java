@@ -83,6 +83,8 @@ final class Scene {
     static void listen() {
         Scene s = new Scene();
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, s::tick);
+        // a command of the game's own, as many mods have one: the chat must know it beside the world's
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent e) -> e.getDispatcher().register(net.minecraft.commands.Commands.literal("wicketlook").executes(c -> 0)));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderGuiEvent.Post e) -> s.drawings++);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderGuiLayerEvent.Post e) -> s.layers++);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientChatReceivedEvent.class, e -> { if (e.getMessage().getString().equals("a line of chat")) s.lines++; });
@@ -434,6 +436,8 @@ final class Scene {
             fact("the switch is as this start wants it", on == wanted, on ? "on" : "off");
             // whatever came after would say nothing about Wicket
             if (on != wanted) { at = steps.size(); MC.stop(); }
+            // the parts that want one asleep say so themselves
+            keep("NEVER");
         });
         ticks(2);
     }
@@ -561,6 +565,13 @@ final class Scene {
     private static boolean config(String name) {
         try { return (Boolean) ((ModConfigSpec.ConfigValue<?>) get(Class.forName("dev.acemagex.wicket.client.WicketConfig"), null, name)).get(); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
+    /** What becomes of the castle while the player is in a world: AUTOMATIC, ALWAYS or NEVER. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void keep(String how) {
+        try { config("KEEP", Enum.valueOf((Class) Class.forName("dev.acemagex.wicket.client.WicketConfig$Keep"), how)); } catch (ClassNotFoundException x) { throw new IllegalStateException(x); }
+    }
+    /** Whether this screen was opened since the last look. */
+    boolean saw(String screen) { return seen.contains(screen); }
     /** In memory alone: nothing is saved. */
     @SuppressWarnings("unchecked")
     static <T> void config(String name, T value) {

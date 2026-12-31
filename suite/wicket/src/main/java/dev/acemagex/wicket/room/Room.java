@@ -73,6 +73,7 @@ public final class Room {
         } catch (final IOException x) {
             throw new UncheckedIOException(x);
         }
+        Rest.listen();
         modBus.addListener(EventPriority.LOWEST, RegisterEvent.class, e -> e.register(Registries.RECIPE_SERIALIZER, h -> standIns(castle, h)));
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
             Progress.reach(castle, Progress.Step.ROOM);

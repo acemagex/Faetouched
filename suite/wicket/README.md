@@ -12,7 +12,7 @@ The game starts in a castle to walk in instead of the title menu, on a server of
 - **The picture becomes the castle,** its gate opens, and you fly in. Any key takes you into the hall at once. Mods, Wicket, Config, "The way into the castle" makes the flight short or leaves it out.
 - **To build on the castle:** `/wicket castle edit` in any world of yours, and `/wicket castle save` in the world it makes ([how](docs/castle.md#changing-it-in-the-game)).
 - **In the castle** there is no inventory, no hearts or hotbar, and no chat. Escape opens a menu with your worlds, servers, options and mods.
-- **Two orbs beside the great door** open into wheels of your worlds and servers. A chosen world loads behind the door while you walk about; step through once you see it. A server is joined with the game's own screen as you step through.
+- **Two orbs beside the great door** open into wheels of your worlds and servers, which turn to face you. The small clock beside the worlds leads to the one you played last. A chosen world loads behind the door while you walk about; step through once you see it. A server is joined with the game's own screen as you step through.
 - **When you are through,** the castle ends and gives its memory back. It wakes again when you leave the world.
 - **With little free memory** the castle ends first, and the world opens with the ordinary loading screen.
 - **If there is no castle,** the ordinary title comes, a line on it says why, and a button tries again.

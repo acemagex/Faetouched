@@ -55,8 +55,13 @@ In the whole pack it also leaves AStages' stopwatch running before the last two 
 | The world's server can still build a village | The same | Templates thrown away for good |
 | No kind of error in the log that ordinary openings lack | At the end | A script, a sound or a picture that broke. The three kinds that belong to the door are named in `saves.js` |
 
+**The chat's commands** are asked for in every world, after its door or an ordinary opening: the world's `gamemode` and a command of the game's own must be known, all names must be those of the first ordinary opening, `/me` must count as one that is signed, and `/gamemode` must change the mode and change it back. In "door" the list is once taken away as NeoForge does at a login, and the question must notice.
+
+**A new world's preview** (World Preview, in the small client too): with a world waiting in the door, the page to make a new one is opened and its preview drawn. The waiting world must be closed and saved before the page is there, the castle must stay, and its server's settings must still be there once the preview has ended.
+
 The doorway's picture must be at least a third as bright as the world is after the step. In the opening `again` two more things are looked at (`Pictures`):
 
+- **Heddle still finds an entity by its ID after the crossing** (only where Heddle is, so in the whole pack). It keeps a list of its own, which empties at a farewell and at a login. An entity that only the client knows is asked for before and after, and as a control one that comes later.
 - **A creature behind the door is seen in it.** Mods that leave out what the eye can't see ask from the castle. The creature is the client's alone, so no save hears of it.
 - **The shader pack is switched off and on** (only where Iris is, so in the whole pack). The door must then show that world as if its land were built for the other way of drawing, and at the end what it showed before. Iris writes the switch into its config, in the copy.
 

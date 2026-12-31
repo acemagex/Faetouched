@@ -69,6 +69,24 @@ public final class Guard {
         return s != null && s.in.add(r);
     }
 
+    /** The same for the word that the player has joined. */
+    public static boolean greets(final Runnable r) {
+        final Session s = beside();
+        return s != null && s.in.add(() -> {
+            s.greeted = true;
+            r.run();
+        });
+    }
+
+    /**
+     * Nobody is told of the castle's recipes: nothing is made there, and whoever builds a book of them (JEI and EMI do) would build
+     * it for the castle and then once more for the world, both while the player steps through the door.
+     */
+    public static boolean castlesRecipes() {
+        final Session f = Sessions.front;
+        return f != null && f.isCastle() && !Sessions.inBack();
+    }
+
     /** The session that waits, if the asking thread works for it. */
     private static Session beside() {
         final Session a = Sessions.arriving, b = a != null ? a : Sessions.back;

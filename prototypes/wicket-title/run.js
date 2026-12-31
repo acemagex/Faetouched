@@ -125,7 +125,7 @@ function packJar(start) {
 }
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
 const fixes = DOOR || PACK ? fixesJar() : null;
-const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-')] : [];
+const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-'), packJar('world_preview-')] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {
@@ -230,7 +230,8 @@ function commandLine(part) {
 
 /** The mods Wicket chose for its castle, as links. No record marks one of them as the client's, so headless-test.js leaves out only what it knows itself. */
 function castleMods(test) {
-  const to = path.join(work, 'castlemods'), from = path.join(game, 'mods');
+  // headless-test.js takes the folder two above the jars for an instance, and that must not be the one that holds its own scratch folder
+  const to = path.join(work, 'castle/mods'), from = path.join(game, 'mods');
   const chosen = fs.readFileSync(path.join(shared, 'chosen.txt'), 'utf8').split(/\r?\n/).filter((f) => f && f !== path.basename(wicket) && f !== path.basename(test));
   fs.rmSync(to, { recursive: true, force: true });
   fs.mkdirSync(path.join(to, '.index'), { recursive: true });
@@ -276,11 +277,17 @@ async function measureServer(test, name, settings) {
   return m;
 }
 
-/** Multiblocked2 makes blocks out of files, and headless-test.js copies only the committed ones: a machine behind a gate is in the game, and a lent castle would lack it. */
+/**
+ * What headless-test.js leaves out of its server, and the game has: Multiblocked2's machines behind a gate, which are blocks made out of
+ * files, and the test switches in local/, which more things are registered by. A castle of Wicket's own gets both, and it refuses to
+ * stand if it lacks a name of the game's.
+ */
 function machines() {
   const to = path.join(work, 'machines'), files = 'ldlib2/assets/mbd2';
   fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(path.join(game, files), path.join(to, files), { recursive: true });
+  fs.mkdirSync(path.join(to, 'local'));
+  for (const f of fs.readdirSync(path.join(game, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(game, 'local', f), path.join(to, 'local', f));
   return to;
 }
 
@@ -344,7 +351,11 @@ async function play(test, part, all) {
     }
     if (!server && fs.existsSync(path.join(shared, 'go.txt'))) {
       server = lendServer(test, out, log);
-      server.on('exit', () => { serverEnded = true; });
+      server.on('exit', (code) => {
+        serverEnded = true;
+        // without a castle every fact behind it fails, and the computer is held for nothing
+        if (!fs.existsSync(path.join(shared, 'stands.txt'))) stop(`no castle could be lent (exit ${code}), see castle.log and castle-errors.log`);
+      });
     }
     if (!metered && fs.existsSync(path.join(shared, 'pid.txt'))) {
       metered = true;
@@ -454,8 +465,11 @@ function judge({ part, out }) {
     // the figure that says whether the castle can hold beside a world on this computer
     const free = fs.readFileSync(path.join(out, 'free.txt'), 'utf8').split('\n').filter(Boolean).map((l) => l.split(' ').map(Number));
     const lowestIn = (a, b) => { const x = free.filter((l) => l[0] >= a && l[0] <= b).map((l) => l[1]); return x.length ? (Math.min(...x) / 2 ** 30).toFixed(2) : '?'; };
+    const slow = lines.filter((l) => l.kind === 'slow'), between = (a, b) => slow.filter((l) => l.at >= a && l.at <= b).map((l) => l.ms).join(', ') || 'none';
+    for (const b of lines.filter((l) => l.kind === 'back')) console.log(`time: from ${b.save} back into the castle ${s(b.ms)}, the trial's own look at the save and 1 s in the room among it`);
     for (const c of lines.filter((l) => l.kind === 'crossed')) {
-      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1);
+      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1), ready = lines.filter((l) => l.kind === 'ready' && l.save === c.save && l.at < c.at).at(-1);
+      console.log(`pictures over 100 ms, ${c.save}, in ms: until the door opened ${between(from.at, ready.at)}; at the step and 10 s after it ${between(c.at - 3000, c.at + 10000)}`);
       console.log(`free memory, ${c.save}: ${lowestIn(from.at - 1000, from.at)} GB when it was chosen, ${lowestIn(from.at, c.at)} at the lowest with both open, ${lowestIn(c.at, c.at + 60000)} in the minute after the crossing`);
     }
   }

@@ -60,7 +60,6 @@ No picture file is needed: `picture.Painting` paints everything once, when the f
 
 - **FancyMenu** changes only screens that `config/fancymenu/customizablemenus.txt` names, and neither is in it. Its own background comes in where a screen draws the game's (`renderBackground` of `Screen`), which these two never do.
 - **Drippy Loading Screen** draws the game's loading overlay alone. That one fades out over whatever screen is there, so it fades into the picture.
-- **Smooth Loading Screen** hooks the title, the connecting screen and the world's loading. The waking picture is drawn over those last.
 
 # What a Picture Costs
 

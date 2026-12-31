@@ -9,10 +9,14 @@ final class WicketConfig {
     /** The way from the waking picture into the castle. */
     enum Flight { LONG, SHORT, NONE }
 
+    /** What becomes of the castle's server while the player is in a world. */
+    enum Keep { AUTOMATIC, ALWAYS, NEVER }
+
     static final ModConfigSpec SPEC;
     /** The switch: off as shipped. Off, Wicket starts nothing, looks at nothing and shows nothing. */
     static final ModConfigSpec.BooleanValue CASTLE;
     static final ModConfigSpec.EnumValue<Flight> FLIGHT;
+    static final ModConfigSpec.EnumValue<Keep> KEEP;
     static final ModConfigSpec.IntValue HEAP_MB;
     static final ModConfigSpec.IntValue FREE_MB;
     static final ModConfigSpec.ConfigValue<List<? extends String>> FOLDERS;
@@ -23,8 +27,9 @@ final class WicketConfig {
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        CASTLE = b.comment("Whether the game begins in a castle instead of the title menu. The castle is a small server of its own on this computer, which ends when you open a world.").define("castle", false);
+        CASTLE = b.comment("Whether the game begins in a castle instead of the title menu. The castle is a small server of its own on this computer, which rests or ends when you open a world.").define("castle", false);
         FLIGHT = b.comment("How you come into the castle. LONG: over the lake and through the gate when the game starts, and from before the gate after a world. SHORT: always from before the gate. NONE: you stand in the hall at once.").defineEnum("flight", Flight.LONG);
+        KEEP = b.comment("Whether the castle's server waits, asleep, while you are in a world, so that the way back is quick. AUTOMATIC: as long as the computer has memory to spare. Otherwise it ends, and starts anew when you come back.").defineEnum("keep", Keep.AUTOMATIC);
         HEAP_MB = b.comment("The memory the castle's server may use for its world and mods, in MB. It takes about 1200 more for itself.").defineInRange("heap_mb", 2560, 512, 16384);
         FREE_MB = b.comment("The castle starts only if this much memory is free, in MB.").defineInRange("free_mb", 4500, 0, 65536);
         FOLDERS = names(b.comment("Folders the castle gets a copy of, from the game's folder: what the mods read as they start. With /* at the end, only the files right in it."), "folders", List.of("config", "defaultconfigs", "kubejs", "ldlib2", "trees", "local/*"));
