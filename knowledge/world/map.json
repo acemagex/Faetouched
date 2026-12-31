@@ -2599,7 +2599,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
