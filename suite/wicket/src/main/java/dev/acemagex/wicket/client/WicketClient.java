@@ -3,6 +3,7 @@ package dev.acemagex.wicket.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.Wicket;
+import dev.acemagex.wicket.room.Numbers;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
 import dev.acemagex.wicket.start.Memory;
@@ -11,6 +12,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -19,7 +22,10 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.ProgressScreen;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -32,6 +38,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -44,8 +51,9 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import org.slf4j.Logger;
 
 /**
- * Wicket on a player's own computer: when the castle starts and ends, its button on the title, the way in and the way back.
- * With the switch off none of this does more than read that switch when the title opens.
+ * Wicket on a player's own computer. The game begins in the castle: its server starts while the game is still loading, and
+ * whatever would open the title opens the castle instead. The ordinary title is there only when there is no castle, and says
+ * why, or when the player asked for it with Escape. With the switch off none of this does more than read that switch.
  */
 @Mod(value = Wicket.MOD_ID, dist = Dist.CLIENT)
 public final class WicketClient {
@@ -56,47 +64,90 @@ public final class WicketClient {
 
     private final Castle castle = new Castle(LONGEST_START_MS);
     private final Path game = Minecraft.getInstance().gameDirectory.toPath();
+    /** The game's own numbers, there as soon as every mod has registered what it has. */
+    private CompletableFuture<Numbers.Game> numbers = new CompletableFuture<>();
+    /** Looked at once more after loading. */
+    private boolean settled;
+    /** When the castle was begun last. */
+    private long begun;
+    /** How long it is likely to take. */
+    private long expected;
     /** The page with the terms comes once in a run of the game. */
     private boolean asked;
     private boolean hooked;
-    /** From the click on the button until the player is somewhere else. */
+    /** From the moment the castle can take the player until they are somewhere else. */
     private ServerData visiting;
-    private Button button;
-    private MultiLineTextWidget reason;
-    private Castle.State shown;
+    /** They have stood in it: from here on the game's own screens are those of another place. */
+    private boolean arrived;
+    /** The player asked for the ordinary title. It stays theirs until they press its castle button or have been in a world. */
+    private boolean ordinary;
+    /** The picture of the last way in. */
+    private WakingScreen waking;
+    /** What breaks off the way in, on the screen that is hidden behind Wicket's. */
+    private Button cancel;
 
     public WicketClient(final IEventBus modBus, final ModContainer container) {
-        container.registerConfig(ModConfig.Type.CLIENT, WicketConfig.SPEC);
+        // of this kind it is read here and now, which the early start needs. The file keeps the name it always had
+        container.registerConfig(ModConfig.Type.STARTUP, WicketConfig.SPEC, "wicket-client.toml");
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         new Bare(modBus, () -> visiting != null);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Opening.class, this::opening);
         // last, so that the buttons of other mods are there already
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Init.Post.class, e -> {
             if (e.getScreen() instanceof TitleScreen t) title(t, e);
+            cancel = null;
+            if (!onTheWayIn(e.getScreen())) return;
+            for (final GuiEventListener l : List.copyOf(e.getListenersList())) {
+                if (l instanceof Button b) cancel = b;
+                e.removeListener(l);
+            }
         });
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
-            if (button != null) refresh();
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Render.Pre.class, e -> {
+            if (onTheWayIn(e.getScreen())) e.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Render.Post.class, e -> {
+            if (onTheWayIn(e.getScreen())) waking.paint(e.getGuiGraphics(), e.getScreen().width, e.getScreen().height);
+        });
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.KeyPressed.Pre.class, e -> {
+            if (e.getKeyCode() != InputConstants.KEY_ESCAPE || !onTheWayIn(e.getScreen()) || cancel == null) return;
+            e.setCanceled(true);
+            ordinary = true;
+            cancel.onPress();
         });
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, e -> {
-            // a screen that Escape closes keeps the key to itself, so this is Escape with no screen open
-            if (e.getKey() == InputConstants.KEY_ESCAPE && e.getAction() == InputConstants.PRESS && inside() && Minecraft.getInstance().screen == null) leave();
+            // should another mod keep the pause menu from opening. A screen that Escape closes keeps the key to itself
+            if (e.getKey() == InputConstants.KEY_ESCAPE && e.getAction() == InputConstants.PRESS && inside() && Minecraft.getInstance().screen == null) Minecraft.getInstance().setScreen(new CastleMenu());
         });
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         // whatever world it is, the castle's memory is given back
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> castle.end());
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
             if (visiting != null && Minecraft.getInstance().getCurrentServer() == visiting) return;
             visiting = null;
+            ordinary = false;
             castle.end();
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
+        modBus.addListener(FMLCommonSetupEvent.class, e -> {
+            if (!WicketConfig.on()) return;
+            try {
+                numbers.complete(Numbers.ofTheGame());
+            } catch (final RuntimeException x) {
+                numbers.completeExceptionally(x);
+            }
+        });
+        // The earliest moment at which all is known that the castle's server is made of: the player's mods, the switch and
+        // the yes to the terms. The game has most of its memory yet to take, so with little room it waits for the title
+        if (WicketConfig.on() && Terms.accepted(Folder.of(game)) && Memory.freeMb() - Memory.toComeMb() >= WicketConfig.FREE_MB.get()) {
+            begin();
+        }
     }
 
     private void opening(final ScreenEvent.Opening e) {
         final Screen next = e.getNewScreen();
         if (visiting != null) {
-            // losing the window's focus would open it too, and the castle has nothing to pause
             if (next instanceof PauseScreen && inside()) {
-                e.setCanceled(true);
+                e.setNewScreen(new CastleMenu());
                 return;
             }
             if (next instanceof DisconnectedScreen) {
@@ -107,14 +158,59 @@ public final class WicketClient {
                 return;
             }
         }
-        if (!(next instanceof TitleScreen)) {
-            button = null;
-            return;
-        }
+        if (!(next instanceof TitleScreen)) return;
         visiting = null;
-        if (asked || !WicketConfig.on() || Terms.accepted(Folder.of(game)) || Memory.freeMb() < WicketConfig.FREE_MB.get()) return;
-        asked = true;
-        e.setNewScreen(new TermsScreen(next, this::accept, WicketConfig::off));
+        final Screen ours = insteadOfTheTitle();
+        if (ours != null) e.setNewScreen(ours);
+    }
+
+    /** Null where the ordinary title has its place: without a castle, or because the player wants it. */
+    private Screen insteadOfTheTitle() {
+        if (!WicketConfig.on()) {
+            castle.end();
+            return null;
+        }
+        if (!settled) settle();
+        if (ordinary) return null;
+        // these two may have changed since
+        if (castle.why() == Castle.Why.MEMORY || castle.why() == Castle.Why.TERMS) castle.end();
+        if (castle.state() == Castle.State.NONE) {
+            if (Memory.freeMb() < WicketConfig.FREE_MB.get()) {
+                castle.refuse(Castle.Why.MEMORY);
+            } else if (Terms.accepted(Folder.of(game))) {
+                begin();
+            } else if (asked) {
+                castle.refuse(Castle.Why.TERMS);
+            } else {
+                asked = true;
+                return new TermsScreen(this::accept, WicketConfig::off);
+            }
+        }
+        if (castle.state() == Castle.State.FAILED) return null;
+        waking = new WakingScreen(this::progress, () -> visiting == null ? Component.empty() : Component.translatable("wicket.waking.open"), () -> {
+            ordinary = true;
+            Minecraft.getInstance().setScreen(new TitleScreen());
+        });
+        return waking;
+    }
+
+    /** By the time that the last start took: the castle's server tells nobody how far it is. */
+    private double progress() {
+        return castle.state() == Castle.State.STANDS ? 1 : Math.min(0.95, (Util.getMillis() - begun) / (double) expected);
+    }
+
+    /** What a mod registered after all others would be missing in the castle, and it could not stand. */
+    private void settle() {
+        settled = true;
+        final Numbers.Game now = Numbers.ofTheGame();
+        // with the switch turned on only now, nobody has asked for them yet
+        numbers.complete(now);
+        if (!numbers.isCompletedExceptionally() && now.equals(numbers.join())) return;
+        if (castle.state() != Castle.State.NONE) {
+            LOG.warn("Wicket: the game's numbers have changed since the castle was begun, so it starts once more");
+            castle.end();
+        }
+        numbers = CompletableFuture.completedFuture(now);
     }
 
     private void accept() {
@@ -126,26 +222,26 @@ public final class WicketClient {
         }
     }
 
+    /** The ordinary title: the button that leads to the castle, or tries again when there is none, with the line that says why. */
     private void title(final TitleScreen t, final ScreenEvent.Init.Post e) {
-        button = null;
-        if (!WicketConfig.on()) {
-            castle.end();
-            return;
-        }
-        if (castle.state() == Castle.State.NONE) {
-            if (Memory.freeMb() < WicketConfig.FREE_MB.get()) castle.refuse(Castle.Why.MEMORY);
-            else if (Terms.accepted(Folder.of(game))) begin();
-            else return;
-        }
+        final Castle.Why why = castle.why();
+        if (!WicketConfig.on() || why == null && !ordinary) return;
         final int top = t.height / 4 + 32, wide = Math.min(100, t.width / 2 - 108);
-        button = Button.builder(Component.empty(), b -> pressed()).size(wide, 20).build();
-        place(t, top, wide, e.getListenersList());
-        reason = new MultiLineTextWidget(Component.empty(), Minecraft.getInstance().font).setMaxWidth(t.width - 20).setCentered(true);
+        final Button to = Button.builder(Component.translatable(why == null ? "wicket.button.to" : "wicket.button.again"), b -> {
+            if (castle.state() == Castle.State.FAILED) castle.end();
+            asked = false;
+            ordinary = false;
+            Minecraft.getInstance().setScreen(new TitleScreen());
+        }).size(wide, 20).build();
+        place(to, t, top, wide, e.getListenersList());
+        e.addListener(to);
+        if (why == null) return;
+        to.setTooltip(Tooltip.create(Component.translatable("wicket.button.again.tip")));
+        final Component words = why == Castle.Why.MEMORY ? Component.translatable("wicket.why.memory", gb(Memory.freeMb()), gb(WicketConfig.FREE_MB.get()))
+                : Component.translatable("wicket.why." + why.name().toLowerCase(Locale.ROOT));
+        final MultiLineTextWidget reason = new MultiLineTextWidget(words, Minecraft.getInstance().font).setMaxWidth(t.width - 20).setCentered(true);
         // between the last row of buttons and "Options": above the rows the title's yellow words run across it
-        reason.setY(top + 95);
-        shown = null;
-        refresh();
-        e.addListener(button);
+        reason.setPosition((t.width - reason.getWidth()) / 2, top + 95);
         e.addListener(reason);
     }
 
@@ -153,7 +249,7 @@ public final class WicketClient {
      * The first free place beside the title's four rows, from "Singleplayer" down, on the right and then on the left: the rows
      * leave no room below them, and other mods put their buttons there too. With no place free it stays on the first.
      */
-    private void place(final TitleScreen t, final int top, final int wide, final List<? extends GuiEventListener> there) {
+    private static void place(final Button button, final TitleScreen t, final int top, final int wide, final List<? extends GuiEventListener> there) {
         for (final int x : new int[] {t.width / 2 + 104, t.width / 2 - 104 - wide}) {
             for (int row = 0; row < 4; row++) {
                 button.setPosition(x, top + 24 * row);
@@ -161,20 +257,6 @@ public final class WicketClient {
             }
         }
         button.setPosition(t.width / 2 + 104, top);
-    }
-
-    private void refresh() {
-        final Castle.State now = castle.state();
-        if (now == shown) return;
-        shown = now;
-        button.active = now == Castle.State.STANDS || now == Castle.State.FAILED;
-        button.setMessage(Component.translatable("wicket.button." + now.name().toLowerCase(Locale.ROOT)));
-        final Castle.Why why = castle.why();
-        if (why == null) reason.setMessage(Component.empty());
-        else if (why == Castle.Why.MEMORY) reason.setMessage(Component.translatable("wicket.why.memory", gb(Memory.freeMb()), gb(WicketConfig.FREE_MB.get())));
-        else reason.setMessage(Component.translatable("wicket.why." + why.name().toLowerCase(Locale.ROOT)));
-        reason.setX((Minecraft.getInstance().getWindow().getGuiScaledWidth() - reason.getWidth()) / 2);
-        button.setTooltip(why == null ? null : Tooltip.create(Component.translatable("wicket.button.failed.tip")));
     }
 
     private static String gb(final long mb) {
@@ -187,34 +269,42 @@ public final class WicketClient {
             // the game's own farewell doesn't come with every end; one by force is seen by the castle itself
             Runtime.getRuntime().addShutdownHook(new Thread(castle::end, "Wicket: ends the castle"));
         }
-        castle.begin(new Server(game));
+        final Server server = new Server(game, numbers);
+        expected = server.expectedMs();
+        begun = Util.getMillis();
+        castle.begin(server);
     }
 
-    private void pressed() {
-        if (castle.state() == Castle.State.FAILED) {
-            // once more, by the player's own wish: a new title looks at the memory again
-            castle.end();
-            // and asks again, should the yes be what is missing
-            asked = false;
-            Minecraft.getInstance().setScreen(new TitleScreen());
-        } else if (castle.state() == Castle.State.STANDS) {
-            final String at = "127.0.0.1:" + castle.port();
-            visiting = new ServerData(I18n.get("wicket.castle.name"), at, ServerData.Type.OTHER);
-            ConnectScreen.startConnecting(new TitleScreen(), Minecraft.getInstance(), ServerAddress.parseString(at), visiting, false, null);
+    private void tick() {
+        final Minecraft mc = Minecraft.getInstance();
+        // the game's own loading screen lies over the waking one until it has faded away
+        if (mc.screen != null && mc.screen == waking && mc.getOverlay() == null) goIn();
+        if (visiting == null) return;
+        if (!arrived) arrived = inside() && mc.screen == null;
+        else if (!inside()) visiting = null;
+    }
+
+    private void goIn() {
+        final Minecraft mc = Minecraft.getInstance();
+        if (castle.state() == Castle.State.STARTING) return;
+        if (castle.state() != Castle.State.STANDS) {
+            mc.setScreen(new TitleScreen());
+            return;
         }
+        final String at = "127.0.0.1:" + castle.port();
+        LOG.info("Wicket: the player goes in, {} ms after the castle was begun", Util.getMillis() - begun);
+        arrived = false;
+        visiting = new ServerData(I18n.get("wicket.castle.name"), at, ServerData.Type.OTHER);
+        ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null);
+    }
+
+    /** One of the game's own screens between the waking screen and the castle: Wicket's picture goes on over it. */
+    private boolean onTheWayIn(final Screen s) {
+        return visiting != null && !arrived && (s instanceof ConnectScreen || s instanceof ReceivingLevelScreen || s instanceof ProgressScreen || s instanceof GenericMessageScreen);
     }
 
     private boolean inside() {
         final Minecraft mc = Minecraft.getInstance();
         return visiting != null && mc.level != null && mc.getCurrentServer() == visiting;
-    }
-
-    /** Back to the title. The castle goes on standing, so its button is lit at once. */
-    private void leave() {
-        final Minecraft mc = Minecraft.getInstance();
-        visiting = null;
-        mc.level.disconnect();
-        mc.disconnect();
-        mc.setScreen(new TitleScreen());
     }
 }

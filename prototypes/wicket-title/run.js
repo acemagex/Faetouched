@@ -1,9 +1,11 @@
-// Wicket on the title, played by a hidden, muted test client. See README.md.
+// Wicket in the title's place, played by a hidden, muted test client. See README.md.
 //
 //   node run.js build    compile the test mod only
-//   node run.js          Wicket alone with the game: every section
+//   node run.js          Wicket alone with the game: every section. With --press-accept the game starts three times: as on a first
+//                        launch, with the switch off (for the times alone), and as ever after, with the castle begun early
 //   node run.js server   the pack's server twice, with Java's usual settings and with the castle's: memory and time to start
-//   node run.js pack     in a copy of the whole pack: the same without the section that makes a world, and the castle's memory
+//   node run.js pack     in a copy of the whole pack: the same without the section that makes a world, the castle's memory, and how
+//                        long the game's start takes with the castle beside it and without
 //
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
@@ -11,7 +13,7 @@
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // First Wicket's jar: node tools/suite.js gradle :wicket:build
-// It needs a turn of the whole computer (--minutes 10, for the pack 20):
+// It needs a turn of the whole computer (--minutes 15, for the pack 30):
 //   node tools/line.js add --what "..." -- node tools/headless-test.js whole --minutes 10 -- node prototypes/wicket-title/run.js
 // Exit code 6: the author's game or another client runs; 7: too little free memory; 1: something failed.
 'use strict';
@@ -30,7 +32,7 @@ if (!['build', 'server'].includes(argv[0]) && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), ACCEPT = argv.includes('--press-accept'), MINUTES = PACK ? 16 : 8;
+const PACK = argv.includes('pack'), ACCEPT = argv.includes('--press-accept'), MINUTES = PACK ? 14 : 8;
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -197,18 +199,33 @@ const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prism
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }; // 0 ends nothing, it only asks
 const fact = (name, ok, detail) => fs.appendFileSync(path.join(game, 'wicketlook/results.jsonl'), JSON.stringify({ kind: 'fact', at: Date.now(), name, ok, detail: String(detail) }) + '\n');
 
-async function play(test) {
+/** The switch as this start wants it. The pack's own file may hold whatever its player chose, so it is set both ways. */
+function castleSwitch(on) {
+  const file = path.join(game, 'config/wicket-client.toml');
+  let text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  for (const [key, value] of [['castle', on], ['free_mb', 500]]) {
+    const line = new RegExp(`^\\s*${key}\\s*=.*$`, 'm');
+    text = line.test(text) ? text.replace(line, `${key} = ${value}`) : `${key} = ${value}\n${text}`;
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text);
+}
+
+/** One start of the game. What an earlier part left in the castle's folder, the player's yes above all, stays for the next. */
+async function play(test, part, all) {
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   const free = os.freemem() / 2 ** 30;
   if (free < NEEDS_GB) { console.log(`NOT STARTED, ${free.toFixed(1)} GB free, wants ${NEEDS_GB}`); process.exit(7); }
-  prepare(test);
-  const out = path.join(work, PACK ? 'run-pack' : 'run'), begun = Date.now();
-  fs.rmSync(out, { recursive: true, force: true });
+  for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt']) fs.rmSync(path.join(shared, f), { force: true });
+  for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
+  fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
+  castleSwitch(part !== 'off');
+  const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
   const kids = [];
   process.on('exit', () => kids.forEach((k) => k.exitCode === null && k.kill()));
-  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no' }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
+  const java = spawn(path.join(env.jdk, 'bin/java.exe'), commandLine(), { cwd: game, env: { ...process.env, JAVA_TOOL_OPTIONS: '-Xlog:gc,codecache:file=gc-%p.txt', WICKETLOOK_DIR: shared, WICKETLOOK_PACK: PACK ? 'yes' : 'no', WICKETLOOK_ACCEPT: ACCEPT ? 'yes' : 'no', WICKETLOOK_PART: part }, stdio: ['ignore', log('console.log'), log('stderr.log')] });
   kids.push(java);
   testGame = java.pid;
   let seen = '', killed = 0, server = null, serverEnded = false, metered = false, why = '', tight = 0;
@@ -227,7 +244,7 @@ async function play(test) {
       metered = true;
       const pid = fs.readFileSync(path.join(shared, 'pid.txt'), 'utf8').trim();
       kids.push(spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-        `while ($true) { $l = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); foreach ($p in Get-Process -Id ${java.pid},${pid} -ErrorAction SilentlyContinue) { $n = if ($p.Id -eq ${pid}) { 'castle' } else { 'game' }; "$l $n $($p.WorkingSet64) $($p.PrivateMemorySize64)" }; Start-Sleep -Seconds 1 }`],
+        `while ($true) { $l = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); foreach ($p in Get-Process -Id ${java.pid},${pid} -ErrorAction SilentlyContinue) { $n = if ($p.Id -eq ${pid}) { 'castle' } else { 'game' }; "$l $n $($p.WorkingSet64) $($p.PrivateMemorySize64) $([long]$p.TotalProcessorTime.TotalMilliseconds)" }; Start-Sleep -Seconds 1 }`],
         { stdio: ['ignore', log('memory.txt'), 'ignore'], windowsHide: true }));
     }
   }, 500);
@@ -235,7 +252,7 @@ async function play(test) {
   const stacks = path.join(out, 'castle-stacks.txt'), said = path.join(game, 'wicket/castle/console.txt');
   let looks = 0;
   const look = setInterval(() => {
-    if (!PACK || !metered || looks >= 12 || !fs.existsSync(said) || !fs.readFileSync(said, 'utf8').includes(' logged in with entity id ')) return;
+    if (!PACK || !metered || part !== 'first' || looks >= 12 || !fs.existsSync(said) || !fs.readFileSync(said, 'utf8').includes(' logged in with entity id ')) return;
     looks++;
     const at = new Date().toLocaleTimeString('en-GB'), pid = fs.readFileSync(path.join(shared, 'pid.txt'), 'utf8').trim();
     const j = spawn(path.join(env.jdk, 'bin/jstack.exe'), [pid], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
@@ -252,8 +269,15 @@ async function play(test) {
     spawnSync(path.join(env.jdk, 'bin/jstack.exe'), [String(java.pid)], { stdio: ['ignore', log('jstack.txt'), 'ignore'] });
     stop(`over ${MINUTES} minutes`);
   }, MINUTES * 60000);
+  // the castle's own words, before the next start writes over them
+  const idle = () => {
+    if (!ACCEPT || part === 'off' || !fs.existsSync(said)) return;
+    const text = fs.readFileSync(said, 'utf8'), n = (r) => (text.match(r) || []).length;
+    fact('the castle plans no rivers and reads no loot', !n(/SR-PLANTIME/g) && !n(/Found mod file "JustEnoughStructures/g), `${n(/SR-PLANTIME/g)} rivers planned, Just Enough Structures loaded ${n(/Found mod file "JustEnoughStructures/g)} times`);
+  };
   const code = await new Promise((r) => java.on('exit', r));
   clearInterval(poll); clearInterval(guard); clearInterval(look); clearTimeout(limit);
+  if (PACK) idle();
   if (killed) {
     let s = 0;
     while (alive(killed) && s < 30) { await sleep(1000); s++; }
@@ -266,23 +290,35 @@ async function play(test) {
   for (let i = 0; server && i < 90 && !serverEnded; i++) await sleep(1000);
   if (server && !serverEnded) console.log("THE LENT SERVER IS STILL THERE, pid file: " + path.join(shared, 'pid.txt'));
   for (const f of ['logs/latest.log', 'crash-reports', 'wicketlook', 'wicket/castle/console.txt', 'wicket/castle/start.args', 'wicket/castle/logs', 'wicket/castle/crash-reports', ...(fs.existsSync(path.join(game, 'wicket/castle')) ? fs.readdirSync(path.join(game, 'wicket/castle')) : []).filter((f) => /^gc-\d+\.txt$/.test(f)).map((f) => 'wicket/castle/' + f)]) if (fs.existsSync(path.join(game, f))) fs.cpSync(path.join(game, f), path.join(out, path.basename(f)), { recursive: true });
-  console.log(`exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}`);
+  console.log(`${part}: exit ${code} after ${Math.round((Date.now() - begun) / 1000)} s, ${free.toFixed(1)} GB was free${why ? ', STOPPED: ' + why : ''}`);
   if (/author/.test(why)) process.exit(6);
-  return out;
+  return { part, out, why };
 }
 
-function judge(out) {
+function judge({ part, out }) {
   const file = path.join(out, 'wicketlook/results.jsonl');
   const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
   const facts = lines.filter((l) => l.kind === 'fact'), bad = facts.filter((f) => !f.ok), ended = lines.some((l) => l.kind === 'end');
+  console.log(`\n== ${part}`);
   for (const f of facts) console.log(`${f.ok ? 'ok  ' : 'FAIL'} ${f.name}${f.detail ? '  (' + f.detail.slice(0, 400) + ')' : ''}`);
+  const s = (ms) => (ms / 1000).toFixed(1) + ' s';
+  for (const l of lines) {
+    if (l.kind === 'first') console.log(`time: the first screen (${l.screen}) ${s(l.ms)} after the game was started`);
+    if (l.kind === 'castle') console.log(`time: the castle's process was begun ${s(l.aheadMs)} before that`);
+    if (l.kind === 'stands' && l.beganMs) console.log(`time: ${l.when}, the castle stood ${s(l.beganMs)} after its process was begun`);
+    if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
+  }
   const memory = path.join(out, 'memory.txt');
   if (fs.existsSync(memory)) {
     const m = fs.readFileSync(memory, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split(' ')), gb = (b) => (b / 2 ** 30).toFixed(2);
+    const near = (who, at) => { const x = m.filter((l) => l[1] === who).sort((p, q) => Math.abs(p[0] - at) - Math.abs(q[0] - at))[0]; return x && Math.abs(x[0] - at) < 3000 ? x : null; };
     for (const l of lines.filter((x) => x.kind === 'stands' || x.kind === 'inside')) for (const who of ['castle', 'game']) {
-      const near = m.filter((x) => x[1] === who).sort((a, b) => Math.abs(a[0] - l.at) - Math.abs(b[0] - l.at))[0];
-      if (near && Math.abs(near[0] - l.at) < 3000) console.log(`memory, ${l.kind}, ${who}: ${gb(near[2])} GB in use, ${gb(near[3])} GB its own${l.waitedMs ? `, stood ${Math.round(l.waitedMs / 1000)} s after its start was asked for` : ''}`);
+      const x = near(who, l.at);
+      if (x) console.log(`memory, ${l.kind}${l.when ? ', ' + l.when : ''}, ${who}: ${gb(x[2])} GB in use, ${gb(x[3])} GB its own`);
     }
+    const from = lines.find((l) => l.kind === 'alone from'), to = lines.find((l) => l.kind === 'alone to');
+    const x = from && near('castle', from.at), y = to && near('castle', to.at);
+    if (x && y && y[0] > x[0]) console.log(`processor: with the player standing in the menu the castle takes ${(100 * (y[4] - x[4]) / (y[0] - x[0])).toFixed(0)} % of one core`);
   }
   console.log(`${facts.length - bad.length} of ${facts.length} facts hold, ${ended ? 'played to its end' : 'NOT PLAYED TO ITS END'}. Pictures: ${path.join(out, 'wicketlook/shots')}`);
   return ended && !bad.length && facts.length ? 0 : 1;
@@ -298,5 +334,14 @@ function judge(out) {
     process.exitCode = castle ? 0 : 1;
     return;
   }
-  process.exit(judge(await play(test))); // the meter runs for ever, and would keep this open with the whole computer held
+  if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
+  prepare(test);
+  const all = path.join(work, PACK ? 'run-pack' : 'run'), played = [];
+  fs.rmSync(all, { recursive: true, force: true });
+  // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
+  for (const part of ACCEPT ? ['first', 'off', 'early'] : ['first']) {
+    played.push(await play(test, part, all));
+    if (played.at(-1).why) break; // stopped from outside: the next would fare no better
+  }
+  process.exit(played.map(judge).some(Boolean) || (ACCEPT && played.length < 3) ? 1 : 0); // the meter runs for ever, and would keep this open with the whole computer held
 })();

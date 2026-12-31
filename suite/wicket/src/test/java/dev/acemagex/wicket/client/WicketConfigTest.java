@@ -47,9 +47,9 @@ class WicketConfigTest {
     }
 
     @Test
-    void everyStateAndReasonHasWords() {
+    void everyScreenAndReasonHasWords() {
         final JsonObject words = JsonParser.parseReader(new InputStreamReader(WicketConfigTest.class.getResourceAsStream("/assets/wicket/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
-        for (final Castle.State s : Castle.State.values()) assertTrue(words.has("wicket.button." + s.name().toLowerCase(Locale.ROOT)), s.name());
+        for (final String s : List.of("wicket.button.to", "wicket.button.again", "wicket.button.again.tip", "wicket.waking.title", "wicket.waking.open", "wicket.waking.escape", "wicket.menu.title", "wicket.menu.worlds")) assertTrue(words.has(s), s);
         for (final Castle.Why w : Castle.Why.values()) assertTrue(words.has("wicket.why." + w.name().toLowerCase(Locale.ROOT)), w.name());
         for (final var e : WicketConfig.SPEC.getSpec().valueMap().keySet()) assertTrue(words.has("wicket.configuration." + e), e);
     }

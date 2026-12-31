@@ -1,6 +1,6 @@
-# Wicket on the title
+# Wicket in the title's place
 
-Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client: what stands on the title, the page with Minecraft's terms, the way into the castle and back. And it measures what the castle's own Java settings save.
+Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client: the page with Minecraft's terms, the waking screen, the way into the castle, its menu, and the title when there is no castle. And it measures what the castle's own Java settings save.
 
 | File | What it does |
 |---|---|
@@ -12,7 +12,9 @@ Tries [Wicket](../../suite/wicket/docs/index.md) in a hidden, muted test client:
 
 1. `node tools/suite.js gradle :wicket:build`
 2. `node tools/line.js add --what "Wicket: the castle's Java settings" -- node tools/headless-test.js whole --what "Wicket: the castle's Java settings" --minutes 20 -- node prototypes/wicket-title/run.js server`
-3. The same with `--minutes 10` and `run.js`, or `--minutes 20` and `run.js pack` for a copy of the whole pack.
+3. The same with `--minutes 15` and `run.js`, or `--minutes 30` and `run.js pack` for a copy of the whole pack.
+
+**The trial sets Wicket's switch itself, both ways.** The pack's own `wicket-client.toml` holds whatever its player chose. Any other test client that copies the pack's config and waits for the title must write `castle = false` there, or it waits in front of the terms or the castle.
 
 Results and pictures go to `~/faetouched-wicket-title/`, or the folder given with `--work`.
 
@@ -24,12 +26,23 @@ Wicket starts its castle only after a player has accepted Minecraft's terms on i
 
 **With `--press-accept` the test game presses "I accept the terms".** The author allowed that on 2026-12-30, for a hidden test game on their own PC and in its own test folder, and for nothing else. The button is pressed as a player would; no file is written by hand. `run.js` refuses the switch in the launcher's folder and in any instance. Don't use it unless the author has told you yourself that you may: a yes that somebody passes on is none. No player is answered for: the page stays, and nothing that ships holds an `eula.txt`.
 
-## The parts of the scene
+## The starts and their parts
 
-- **Switch off:** nothing on the title, no folder, no process.
+**Without `--press-accept` the game starts once**, with a lent server, and plays the first list.
+
+**First launch**
+
+- **The terms:** the page comes where the title would be and before any start, fits into the smallest window too, and Escape leads to the ordinary title, which says why.
+- **Waking:** nothing to press. Escape leads to the ordinary title, which stays until its castle button is pressed.
+- **In by themselves:** no title is drawn on the way. No hearts, notice, line of chat or bag: each is sent or opened once and must not show. Without the window's focus the plain menu opens.
+- **The plain menu:** each of its screens, and back.
+- **A world:** opening one ends the castle, and leaving it leads in again. The same four things must show there, and Escape opens the usual menu. Left out in the whole pack.
+- **A killed castle:** its process is ended by force while the player is in it. The title comes, with a reason, and "try again" starts another.
 - **Too little memory:** more is asked for than any computer has. The title comes, with a reason.
-- **The terms:** the page comes before any start, fits into the smallest window too, and Escape leads to the ordinary title.
-- **In and back:** the button is dark while the castle starts and lit when it stands. No pause menu without the window's focus. No hearts, notice, line of chat or bag: each is sent or opened once and must not show. Escape leads back.
-- **A world:** opening one ends the castle. The same four things must show there, and Escape opens the usual menu. Left out in the whole pack.
-- **A killed castle:** its process is ended by force while the player is in it. The title comes, with a reason.
-- **With `--press-accept`:** the castle is the one that Wicket starts by itself. "Try again" starts another after a killed one, and switching off ends it while it starts. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.
+- **Switched off while it starts:** the ordinary title, and no process is left.
+
+**Switched off** (only with `--press-accept`): nothing on the title, no process. It gives the time that the game's start takes alone.
+
+**Every later launch** (only with `--press-accept`): the castle begins while the game loads. No title is drawn from the first picture to the castle. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.
+
+`run.js` prints when the first screen came, how far ahead the castle was, when the player was in, both processes' memory, and how much of the processor the castle takes while the player only stands there.
