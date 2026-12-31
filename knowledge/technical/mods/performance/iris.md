@@ -53,7 +53,7 @@ Iris' newest source, for a much later Minecraft, has a vertex of 56 bytes, which
 
 ## Open questions
 
-- A shader pack is installed (`minecraft/shaderpacks/ComplementaryReimagined_r5.6.1.zip`, not in git). Shaders ship off: the committed `iris.properties` has `enableShaders=false` with Complementary selected, and the tester pack ships that file (`preserve`) but no `shaderpacks` folder, so testers get no shader pack (`tools/testpack.json`). Whether a release ships Complementary on stays the author's call.
+- A shader pack is installed (`minecraft/shaderpacks/ComplementaryReimagined_r5.6.1.zip`, not in git). Testers start without shaders: the tester pack ships `iris.properties` (`preserve`), which names Complementary and has `enableShaders=true`, but no `shaderpacks` folder (`tools/testpack.json`). Whoever adds that shader pack by hand has it on at once. Whether a release ships Complementary on stays the author's call.
 
 ## Sources
 
