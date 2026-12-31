@@ -172,16 +172,22 @@ TEST_WORLD_TESTS['M14'] = {
       own.discard()
       biome('minecraft:swamp')
       me.player.teleportTo(X + 0.5, 151, Z + 0.5)
-      var back = 0, most = 0, drift = 0, first = 0
+      var back = 0, most = 0, drift = 0, first = 0, far = 0, crowd = null
       watch(rules.destinations.next_after + 600, function (n) {
         if (n % 5 != 0) return false
         most = Math.max(most, all().length)
-        drift = Math.max(drift, drifters().length)
+        var now = drifters()
+        drift = Math.max(drift, now.length)
+        // the count that lets another come looks so far from the player to each side: rules.drifting.farthest + 16
+        now.forEach(function (m) { far = Math.max(far, Math.abs(Number(m.getX()) - X - 0.5), Math.abs(Number(m.getZ()) - Z - 0.5)) })
+        if (crowd == null && now.length > rules.drifting.most) crowd = now.map(function (m) {
+          return { x: Math.round(Number(m.getX()) - X), y: Math.round(Number(m.getY())), z: Math.round(Number(m.getZ()) - Z), age: Number(m.tickCount), state: String(Mind.state(m)) }
+        })
         if (first == 0 && drift > 0) first = n
         if (back == 0 && owned().length > 0) back = n
         return back > 0 && n > back + 100
       }, function () {
-        data.again = { back: back, most: most, drift: drift, firstDrifter: first }
+        data.again = { back: back, most: most, drift: drift, firstDrifter: first, farthest: Math.round(far), player: [Number(me.player.getX()) - X, Number(me.player.getZ()) - Z], crowd: crowd }
         check('again', function () { return back >= rules.destinations.next_after && owned().length == 1 ? true : JSON.stringify(data.again) }, 'taken away, another comes ' + back + ' ticks later')
         check('drifting', function () {
           return drift >= 2 && drift <= rules.drifting.most && most <= rules.drifting.most + 1 ? true : JSON.stringify(data.again)

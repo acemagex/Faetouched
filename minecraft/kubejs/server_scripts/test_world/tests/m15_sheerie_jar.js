@@ -153,10 +153,15 @@ TEST_WORLD_TESTS['M15'] = {
       if (!good) { finish(); return }
       me.player.teleportTo(X + 10.5, 151, Z + 0.5)
       var jar = held().copy()
+      me.player.setShiftKeyDown(true)
+      var did = use(X + 5, Z)
+      me.player.setShiftKeyDown(false)
+      // the jar reads what light its creature gives in its own first tick, not when it is put down
+      watch(5, function () { return false }, function () { lamp(did, jar) })
+    }
+
+    function lamp(did, jar) {
       check('lamp', function () {
-        me.player.setShiftKeyDown(true)
-        var did = use(X + 5, Z)
-        me.player.setShiftKeyDown(false)
         var light = Number(level.getBlockState(t.pos(X + 5, 151, Z)).getLightEmission(level, t.pos(X + 5, 151, Z)))
         return light == 12 && all().length == 0 ? true : did + ', light ' + light + ', ' + all().length + ' there'
       }, 'put down, the jar gives light')
