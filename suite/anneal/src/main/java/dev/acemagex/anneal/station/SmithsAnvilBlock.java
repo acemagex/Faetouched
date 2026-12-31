@@ -2,9 +2,11 @@ package dev.acemagex.anneal.station;
 
 import com.mojang.serialization.MapCodec;
 import dev.acemagex.anneal.piece.AnnealItems;
+import dev.acemagex.anneal.piece.Reading;
 import dev.acemagex.anneal.strike.Visits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -47,6 +49,14 @@ public final class SmithsAnvilBlock extends StationBlock {
     @Override
     protected void used(final ServerPlayer player, final StationEntity station, final Direction face) {
         take(player, station);
+    }
+
+    /** A plate's smith is told the one thing they could not see. */
+    @Override
+    protected void laid(final ServerPlayer player, final StationEntity station) {
+        if (station instanceof AnvilEntity anvil && anvil.plate().isPresent() && station.reading().flatMap(Reading::danger).isEmpty()) {
+            say(player, Component.translatable("anneal.plate.turn"));
+        }
     }
 
     @Override

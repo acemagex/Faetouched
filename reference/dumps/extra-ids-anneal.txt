@@ -55,3 +55,16 @@ anneal:coal
 anneal:purity
 # the quale (data/anneal/qualia/quale/temper.json) and the Heddle quantity of the same name (piece/TemperQuantity.java)
 anneal:temper
+# 0.2.0, a plate struck mark by mark (docs/plates.md): the scene of its clicks (strike/PlatePicks.java), the message that turns it
+# (station/TurnPlate.java), its four sounds; the work of the server rows (anneal_test/)
+anneal:plate
+anneal:turn_plate
+anneal:sheet_hit
+anneal:sheet_dent
+anneal:mark_done
+anneal:plate_done
+anneal_test:knee
+# the pack's knee plate: its two items (minecraft/kubejs/startup_scripts/faetouched_armour.js), and its metal and work (data/faetouched/anneal/)
+faetouched:armour_knee_flat
+faetouched:armour_knee
+faetouched:sheet_iron

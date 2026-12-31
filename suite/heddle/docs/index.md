@@ -54,7 +54,8 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [scenes-cell-bodies.md](scenes-cell-bodies.md) | spec | `Drawing.Body`: a `CellGrid` workpiece drawn solid, its guide and a client's own chips |
 | [scenes-weaves.md](scenes-weaves.md) | spec | `Drawing.Weave`: small models in rows (the rings of a sheet of mail) drawn as one thing, changed row by row |
 | [scenes-in-front.md](scenes-in-front.md) | spec | A scene drawn in front of the world and in full light: a menu that nothing covers |
-| [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`) and effect slot/runs (Photon hook) |
+| [scenes-sheets.md](scenes-sheets.md) | spec | `Sheet`: something that bends, its form, the crosshair on it and its drawing |
+| [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`, `Surface`) and effect slot/runs (Photon hook) |
 | [effect-files.md](effect-files.md) | guide | Making a spell's visuals: layers, moments, gem and wood colours, live preview, cost |
 | [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, spell colours, and the plain mark where one can't be played |
 | [client-cues-and-hud.md](client-cues-and-hud.md) | spec | Block-face cues, shared HUD row, `heddle-client.toml`, `/heddle cue` |

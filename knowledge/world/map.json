@@ -5040,7 +5040,7 @@
     "suite/heddle/docs/architecture.md": {
       "id": "suite/heddle/docs/architecture.md",
       "title": "Heddle Architecture & Settled Invariants",
-      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.33.0.",
+      "summary": "Core isolation contract, rule registries, cross-mod hooks, world actions, scenes/carving defaults, and built vs planned services for Heddle 0.34.0.",
       "kind": "spec",
       "status": "active",
       "updated": "2026-12-30",
@@ -5430,6 +5430,21 @@
       "depends_on": [
         "suite/heddle/docs/architecture.md"
       ],
+      "relates_to": []
+    },
+    "suite/heddle/docs/scenes-sheets.md": {
+      "id": "suite/heddle/docs/scenes-sheets.md",
+      "title": "Heddle Scenes: A Bent Sheet",
+      "summary": "A sheet of metal, cloth or hide as a grid of points (0.34.0): its form on both sides, what the crosshair meets on it, and how a client draws it.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/Sheet.java",
+        "suite/heddle/src/main/java/dev/acemagex/heddle/api/client/SheetMesh.java"
+      ],
+      "depends_on": [],
       "relates_to": []
     },
     "suite/heddle/docs/scenes-weaves.md": {
@@ -6438,6 +6453,21 @@
         "suite/stint/docs/architecture.md",
         "suite/heddle/docs/scenes-weaves.md"
       ],
+      "relates_to": []
+    },
+    "suite/stint/docs/marks-on-a-sheet.md": {
+      "id": "suite/stint/docs/marks-on-a-sheet.md",
+      "title": "Stint: Marks on a Sheet",
+      "summary": "A sheet hammered mark by mark in a set order (0.28.0): the plan, what a blow does, how the sheet bends, dents, and the rings that show the next mark.",
+      "kind": "spec",
+      "status": "active",
+      "updated": "2026-12-30",
+      "depth": 3,
+      "covers": [
+        "suite/stint/src/main/java/dev/acemagex/stint/api/marks/**",
+        "suite/stint/src/main/java/dev/acemagex/stint/api/client/MarkRings.java"
+      ],
+      "depends_on": [],
       "relates_to": []
     },
     "suite/stint/docs/pattern-editor.md": {

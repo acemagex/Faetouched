@@ -25,7 +25,7 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 | Client | Command |
 |---|---|
 | The full pack, with a scene | `node prototypes/performance/run.js <name> <scene>` |
-| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look` and `guardian-edge` | `node prototypes/<name>/run.js ...` |
+| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look` and `guardian-edge` | `node prototypes/<name>/run.js ...` |
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
