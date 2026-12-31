@@ -163,7 +163,11 @@ public record MarkPlan(Form form, List<Mark> marks, double reach, Dents dents) {
         final double x = k < marks.size() ? marks.get(k).x() : state.dents().get(k - marks.size()).x();
         final double z = k < marks.size() ? marks.get(k).z() : state.dents().get(k - marks.size()).z();
         final double e = 1e-3;
-        return bent(state, x, z + e).subtract(bent(state, x, z - e)).cross(bent(state, x + e, z).subtract(bent(state, x - e, z))).normalize();
+        // slopes and not steps: the game's normalize takes anything shorter than 1e-4 for nothing, and the product of two small steps is
+        final double by = 1 / (2 * e);
+        final Vec3 down = bent(state, x, z + e).subtract(bent(state, x, z - e)).scale(by);
+        final Vec3 right = bent(state, x + e, z).subtract(bent(state, x - e, z)).scale(by);
+        return down.cross(right).normalize();
     }
 
     /** A blow that met the bent sheet at a point of its own frame, by nobody's eye: every mark is as far each way. */
