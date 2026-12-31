@@ -111,10 +111,9 @@ Faetouched Fixes mends it from `1.38.0` on ([`astages_stopwatch`](../../../fixes
 
 ## Not Tried Yet
 
-- The castle in view while a world is read, what waited let go over several pictures, and the castle's recipes kept from mods: written, not yet run.
-- The world's commands after the crossing. The mend is written, and the trial asks for it.
-- A new world's preview, drawn while the player is in the castle. The same.
-
+- In the whole pack: the castle in view while a world is read, what waited let go over several pictures, and the castle asleep. In the small client they hold.
+- The commands of the whole pack's other mods after the crossing. In the small client the chat knows the same 74 as after an ordinary opening, and `/gamemode` works.
+- A new world's preview in the whole pack, drawn while the player is in the castle. In the small client the castle and its settings hold.
 - Quitting while a world loads, and a castle that dies meanwhile.
 - A server, chosen in the castle.
 - **Known gap:** if the castle dies while the game asks a question about a chosen save (a backup, experimental settings), that save stays locked until the game is started again. Nothing in it is harmed.

@@ -4,6 +4,12 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-31
 
+- **The author has played the castle's door (test A1): "The lobby works great, very exciting."** Being built from their notes: softer orbs, a wheel that faces the player, is spun by hand and frames the chosen world in gold, a button to the world played last, no loading message over the castle, no hitch at the step, and a quick way back. A world that waits behind the door goes on living for as long as one looks at it.
+- **The way back becomes quick by a castle that sleeps (the author's call):** its server stays in memory while one plays, as long as there is room, and ends by itself when there is not. In the author's game it started from nothing each time, 34 to 36 seconds.
+- **The castle is to be built like its loading picture (the author's design):** the picture becomes the real castle, the gate opens, and the view flies into the hall. The full flight comes at the start of the game and a short one after a world. A great ball of glowing blocks stands for the moon, the hall is an overgrown cathedral, the gate stays open to walk out, and a boat at the shore quits the game.
+- **A new world will be made in menus that take the wheel's place (the author's design):** name, mode, difficulty, commands, seed and a look at the world, without the game's own screen.
+- **Smooth Loading Screen is out of the pack (the author's call):** janky in feel, one to two seconds on leaving each world, and without use beside the castle.
+- **Found in play: after the castle's door the chat had lost the server's commands.** NeoForge sets a list of the game's own commands when the player joins, and Wicket held that word back until the step, so it came after the server's list and replaced it. The mend is Wicket 0.3.2.
 - **From a standing tree to a staff that casts, in survival:** it works with nothing added. Test C4 plays the whole way by what a player's own game sends, and caught a planted fault that C3 lets through ([the way](technical/suite-bridges/cantrip-log-to-cast.md)).
 - **A new release of the testers' pack** (2026-12-31-d317e2fc8, the author's yes): 287 mods with all 21 suite mods. Started once on Java 21 with 8 GB first, then fetched from its public page and compared, 2,709 files with nothing missing.
 - **The author's tests are numbered A1, A2, A3 (their call):** one row for the whole list, and a number is never used again ([the rule](guides/testing/dev-loop-and-author-checks.md)). Older entries here still name tests by letters.
