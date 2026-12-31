@@ -36,6 +36,7 @@ public final class TrellisClient {
         SeedLook.register(modBus);
         PickOutline.register();
         PressInput.register();
+        WheelInput.register();
         final GardenHud hud = new GardenHud();
         if (Trellis.TEST) RingRow.register(() -> hud.visible(new HudQuery(Minecraft.getInstance().player)));
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> LastPlanted.left());

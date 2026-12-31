@@ -35,6 +35,7 @@ public final class TrellisEvents {
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> {
             Picked.register(e);
             Pressed.register(e);
+            Turned.register(e);
             LastPlanted.register(e);
         });
         TileEffect.Sounds.register(modBus);

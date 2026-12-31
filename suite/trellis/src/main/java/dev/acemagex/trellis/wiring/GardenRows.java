@@ -516,6 +516,7 @@ final class GardenRows {
             case "garden-sockets" -> sockets(s, plot(s, level, 12, 12));
             case "garden-ring" -> ring(s, plot(s, level, 14, 14));
             case "garden-mana" -> manaRing(s, plot(s, level, 12, 12));
+            case "garden-modes" -> modes(s, plot(s, level, 12, 12));
             case "garden-nodata" -> nodata(s, plot(s, level, 12, 12));
             default -> false;
         };
@@ -1263,6 +1264,24 @@ final class GardenRows {
             a.moveTo(plot.origin.getX() - 20, Y + 1, plot.origin.getZ() - 20, 0F, 0F);
             SeedSockets.tickAll();
             check(SeedSockets.of(a).isEmpty(), () -> "the sockets stay as their player walks away");
+        });
+        return true;
+    }
+
+    /** The wheel goes through the modes of the tool in the main hand, both ways round, and does nothing to anything else. */
+    private static boolean modes(final Script s, final Plot plot) {
+        final FakePlayer a = standIn(plot, "garden_modes");
+        s.run(() -> {
+            hold(a, Mode.MATTOCK);
+            GardeningTool.turned(a, 1);
+            check(GardeningTool.mode(a.getMainHandItem()) == Mode.WATERING_CAN, () -> "one on from the mattock came " + GardeningTool.mode(a.getMainHandItem()));
+            GardeningTool.turned(a, -2);
+            check(GardeningTool.mode(a.getMainHandItem()) == Mode.TROWEL, () -> "two back from the watering can came " + GardeningTool.mode(a.getMainHandItem()));
+            final ItemStack tool = a.getMainHandItem().copy();
+            a.setItemInHand(InteractionHand.OFF_HAND, tool);
+            a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Blocks.STONE));
+            GardeningTool.turned(a, 1);
+            check(GardeningTool.mode(tool) == Mode.TROWEL && !a.getMainHandItem().has(TrellisRegistry.MODE.get()), () -> "the wheel changed something else than a tool in the main hand");
         });
         return true;
     }

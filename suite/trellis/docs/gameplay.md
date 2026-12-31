@@ -11,7 +11,7 @@ depends_on:
 ---
 # Trellis Gameplay Rules & Mechanics
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.7.0`) runs a real-time gardening stint on a staked plot of real blocks. Players plant four distinct seed species, manage shared tool charges and mana, crossbreed magical hybrids, defend them against pests and weeds, and unlock bred species upon winning.
 
 ## Staking, Board Layers & Edge Rules
 
@@ -52,7 +52,7 @@ As the second corner is staked, four pale pots and a gardening tool above them h
 
 ## Gardening Tool Modes, Charges & Rings
 
-One item (`trellis:gardening_tool`) performs every action, in modes switched by sneaking and using it in the air. For a gardener on their own plot:
+One item (`trellis:gardening_tool`) performs every action, in six modes. **Sneaking, the mouse wheel goes through them** in either direction and leaves the hotbar alone (since 0.7.0; the tool in the main hand); sneaking and using the tool in the air goes one mode on. For a gardener on their own plot:
 
 - **Let go within `6` ticks,** a right-click works the tile. On an empty tilled one it opens the **ring of seeds**, in any mode but the trowel's: every kind in the shared hand (`9` at most), brought kinds first, and the kind that player planted last in the middle. A second click before the ring is seen plants that one, so two quick clicks plant it again. With nothing in the middle it does nothing. A crossbreed bred here never lies in the middle, and is held about half a second.
 - **Held for `6` ticks,** it opens the **ring of what mana buys**, and the tile isn't worked; over an open ring it does nothing. Nobody pays more than they were shown: a price another gardener has just raised is said instead. What the tier doesn't sell isn't shown; what can't be bought now is grey and says why.

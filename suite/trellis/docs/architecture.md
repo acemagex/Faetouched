@@ -9,7 +9,7 @@ covers:
 ---
 # Trellis Architecture & Stint Integration
 
-Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.6.0`) is the first system mod depending on **Heddle** (`[0.18.1,)`), **Stint** (`[0.9,)`) and **Helve** (`[0.6,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
+Trellis (`trellis`, package `dev.acemagex.trellis`, version `0.7.0`) is the first system mod depending on **Heddle** (`[0.18.1,)`), **Stint** (`[0.9,)`) and **Helve** (`[0.6,)`). Its core gameplay engine is isolated from Stint behind a narrow host interface so rules run in plain JUnit tests and a standalone test host without live Stint sessions.
 
 ## Layered Architecture
 
@@ -69,7 +69,7 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 |---|---|---|
 | **9a (`0.1.0`)** | Mod frame, data loaders/schemas, pure `GardenSession` rules, blocks/items/pests, standalone test host | **Built** |
 | **9b (`0.2.0`)** | `trellis:garden` Stint `0.9.0` wiring, `GardenBegins`, `PlayerData` unlocks, `#trellis:plot_ground`, survival-only gate | **Built** |
-| **10** | Sneak+scroll mode switch | Pending |
+| **10 (`0.7.0`)** | Changing the tool's mode by sneaking and scrolling | **Built** |
 | **0.3.0** | What a garden leaves (`produce`), the seed book, a seed's tooltip | **Built** |
 | **0.4.0** | Tiles that look different: soil, rock, grass and obstacle states, plants and weeds by species, placeholder models | **Built** |
 | **0.5.0** | HUD row, staking outline, pests by type, short effects and sounds | **Built** |
@@ -79,7 +79,7 @@ A placeholder plant is 16 to 28 sides grown, and each mark on it 24 to 30: about
 | **11** | The pack's garden data with unique crossbreeds per tier, checked by `PackDataTest` | **Built** as a placeholder roster; its names and looks are the author's |
 | **12** | Author play stop (4-plot feel check: T1 solo, T5 co-op, T9 two-round, T5 un-scythed) | Pending |
 
-**Open items for Segment 10+:**
+**Open items:**
 - **Optional per-species `"magical"` override:** Currently every crossbreed bred in-session is marked `magical` on its tile; a species-level override flag can be added to species data if needed later.
 - **Modded damage & tool compat:** Verify pest damage filter against combat mod AoE/thorns/magic and check how third-party tools interact with `held` Trellis blocks.
 - **Art and sound (author-owned):** the files by path, and what nothing reads yet, in [art-and-sound.md](art-and-sound.md).
