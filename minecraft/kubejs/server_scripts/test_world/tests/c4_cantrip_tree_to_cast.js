@@ -345,7 +345,7 @@ TEST_WORLD_TESTS['C4'] = {
     })
     step(2, 'begun', function () {
       p.setShiftKeyDown(false)
-      row('begun', stateOf('notch') == 'PENDING', 'an oak ' + radius() / 8 + ' blocks thick; the click was ' + seen.said + '; the notch is ' + stateOf('notch'))
+      row('begun', stateOf('notch') == 'PENDING', 'an oak, blocks thick: ' + radius() / 8 + '; the click was ' + seen.said + '; the notch is ' + stateOf('notch'))
     })
 
     // The notch's two cuts, seen by one who stands west of the trunk: right is south. The bark is a sheet of cells, 32 to a block,
@@ -472,8 +472,8 @@ TEST_WORLD_TESTS['C4'] = {
       var tall = Workpiece.at(lab, stave).isPresent() && Workpiece.at(lab, stave.above()).isPresent()
       row('the stave', tall && recordAt(stave).isPresent(), 'two blocks of stave: ' + tall + ' (there is ' + twBlockId(lab.getBlockState(stave)) + '); the carving begun: ' + recordAt(stave).isPresent())
     })
-    // From each side in turn, ten chips a tick, each as large as it can be without touching the stave: as fast as the server lets a
-    // stroke go.
+    // From each side in turn, only what that side shows, ten chips a tick, each as large as it can be without touching the stave: as
+    // fast as the server lets a stroke go.
     var sides = [Direction.SOUTH, Direction.EAST, Direction.NORTH, Direction.WEST]
     var carve = { side: 0, cell: 0, found: 0, chips: 0, idle: 0 }
     until(1200, 'carved', 'the staff to come free', function () {
@@ -492,21 +492,18 @@ TEST_WORLD_TESTS['C4'] = {
       }
       var grid = piece.get().grid().copy()                       // the chips of this tick are taken from it as they are found
       var keep = Patterns.get(twRl('faetouched:stave_1')).get().cells()
-      var faces = [side, Direction.UP, Direction.DOWN]
       var size = Number(grid.size()), chips = [], now = since()
       for (; carve.cell < size && chips.length < 10; carve.cell++) {
         var i = carve.cell
-        if (!grid.solid(i) || keep.has(i)) continue
-        var face = null
-        for (var f = 0; f < 3 && face == null; f++) if (grid.open(i, faces[f])) face = faces[f]
-        for (var n = 3; n > 0 && face != null; n--) {
-          var chip = new CellChip(i, face, Carving['tag(int,double,double)'](n, 0.5, 0.5))
+        if (!grid.solid(i) || keep.has(i) || !grid.open(i, side)) continue
+        for (var n = 3; n > 0; n--) {
+          var chip = new CellChip(i, side, Carving['tag(int,double,double)'](n, 0.5, 0.5))
           var cells = Carving.cells(grid, chip), spoils = false
           for (var c = 0; c < cells.size() && !spoils; c++) spoils = keep.has(cells.getInt(c))
           if (spoils) continue
           var one = new ArrayList()
           one.add(chip)
-          chips.push(new PickSample(Opt.of(at), face, i, now, one))
+          chips.push(new PickSample(Opt.of(at), side, i, now, one))
           grid.remove(cells)
           break
         }
