@@ -206,9 +206,11 @@ function castleSwitch(on) {
   const file = path.join(game, 'config/wicket-client.toml');
   let text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   for (const [key, value] of [['castle', on], ['free_mb', 500]]) {
-    const line = new RegExp(`^\\s*${key}\\s*=.*$`, 'm');
+    const line = new RegExp(`^${key} *=.*$`, 'm');
     text = line.test(text) ? text.replace(line, `${key} = ${value}`) : `${key} = ${value}\n${text}`;
   }
+  // the game can't read a file with half a line end: it writes its defaults over it, and plays with the castle off
+  if (/\r(?!\n)/.test(text)) env.fail('the switch was not set cleanly');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
 }
