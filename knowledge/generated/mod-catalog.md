@@ -161,10 +161,10 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Gravestone Curios Compatibility | `gravestonecurioscompat` | 4.2.1 | modrinth |
 | Gravestone Mod | `gravestone` | 1.21.1-1.0.40 | modrinth |
 | [Haft and Helm](../../suite/haftandhelm/docs/index.md) | `haftandhelm` | 0.5.2 | manual |
-| [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.7.1 | manual |
+| [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.8.1 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.31.1 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.33.0 | manual |
 | [Helve](../../suite/helve/docs/index.md) | `helve` | 0.7.1 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |
@@ -177,7 +177,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Immersive Paintings | `immersive_paintings` | 0.8.3 | modrinth |
 | Immersive Portals for (Neo)Forge | `immersive_portals_core`, `q_misc_util`, `imm_ptl` | 6.0.7 | modrinth |
 | [InControl](../technical/mods/core-and-tooling/incontrol.md) | `incontrol` | 1.21-10.5.0 | modrinth |
-| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.32.0 | manual |
+| [Instinct](../../suite/instinct/docs/index.md) | `instinct` | 0.38.0 | manual |
 | Inventory Essentials | `inventoryessentials` | 21.1.20 | modrinth |
 | [Iris](../technical/mods/performance/iris.md) | `iris` | 1.8.14-beta.1+mc1.21.1 | modrinth |
 | Item Obliterator | `item_obliterator` | 2.3.0 | modrinth |
@@ -229,7 +229,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Neruina - Ticking Entity Fixer | `neruina` | 3.3.5 | modrinth |
 | NetherPortalFix | `netherportalfix` | 21.1.1 | modrinth |
 | No Villager Trades | `mr_no_villagertrades` | 4 | modrinth |
-| [Nock](../../suite/nock/docs/index.md) | `nock` | 0.6.0 | manual |
+| [Nock](../../suite/nock/docs/index.md) | `nock` | 0.7.1 | manual |
 | [Oh The Biomes We've Gone](../technical/mods/worldgen/biomeswevegone.md) | `biomeswevegone` | 2.6.4 | modrinth |
 | Oh The Trees You'll Grow | `ohthetreesyoullgrow` | 5.3.6 | modrinth |
 | Particle Rain | `particlerain` | 4.0.5 | modrinth |
@@ -269,7 +269,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Sparkweave Engine | `sparkweave` | 0.510.0 | modrinth |
 | Spice of Life Onion | `solonion` | 1.5.7 | modrinth |
 | Steppy | `steppy` | 1.21.1-1.3.1 | modrinth |
-| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.24.1 | manual |
+| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.27.0 | manual |
 | Stony Cliffs Are Cool | `stonycliffs` | 1.1.2 | modrinth |
 | [StreamsReflowing](../technical/mods/worldgen/streamsreflowing.md) | `streamsreflowing` | 3.0.0-pre218 | modrinth |
 | [Structure Generation Improver](../technical/mods/worldgen/structure_generation_improver.md) | `structure_generation_improver` | 2.1.3 | curseforge |
