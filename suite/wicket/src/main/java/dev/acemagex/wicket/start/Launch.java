@@ -69,7 +69,7 @@ public final class Launch {
         o.add(String.join(between, classes));
         o.add("cpw.mods.bootstraplauncher.BootstrapLauncher");
         o.addAll(List.of("--fml.neoForgeVersion", v.neoForge(), "--fml.fmlVersion", v.fml(), "--fml.mcVersion", v.minecraft(), "--fml.neoFormVersion", v.neoForm(),
-                "--launchTarget", "wicketcastle", "--gameDir", castle.toAbsolutePath().toString(), "nogui"));
+                "--launchTarget", "wicketcastleserver", "--gameDir", castle.toAbsolutePath().toString(), "nogui"));
         return o;
     }
 

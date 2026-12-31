@@ -24,7 +24,8 @@ public final class CastleServer extends CommonServerLaunchHandler {
 
     @Override
     public String name() {
-        return "wicketcastle";
+        // Mixin takes its side from this name: without "server" in it, no mod's mixins for a server apply, and nothing stops
+        return "wicketcastleserver";
     }
 
     @Override

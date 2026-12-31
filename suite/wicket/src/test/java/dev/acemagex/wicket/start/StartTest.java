@@ -37,7 +37,7 @@ class StartTest {
         assertTrue(classes.contains(full("guava-32.jar")) && classes.contains(full("boot.jar")), "the game's libraries and the start class");
         assertTrue(c.contains("-Xmx1280M") && c.contains("-DignoreList=client-extra,x.jar") && c.contains("-DlibraryDirectory=" + dir.resolve("libraries").toAbsolutePath()), "its own libraries, not the player's");
         assertTrue(c.contains("-Dwicket.game=42@7"), "it must know which game to end with");
-        assertEquals("wicketcastle", c.get(c.indexOf("--launchTarget") + 1));
+        assertEquals("wicketcastleserver", c.get(c.indexOf("--launchTarget") + 1));
         assertEquals("21.1.268", c.get(c.indexOf("--fml.neoForgeVersion") + 1));
         assertTrue(c.contains("-XX:+UseCompactObjectHeaders"));
         assertFalse(arguments(p, 21).contains("-XX:+UseCompactObjectHeaders"), "Java 21 doesn't know it and would not start");
