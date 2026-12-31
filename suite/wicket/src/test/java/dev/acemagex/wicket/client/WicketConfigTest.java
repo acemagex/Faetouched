@@ -1,0 +1,63 @@
+package dev.acemagex.wicket.client;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.core.InMemoryCommentedFormat;
+import com.electronwill.nightconfig.toml.TomlFormat;
+import com.electronwill.nightconfig.toml.TomlWriter;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.acemagex.wicket.start.Castle;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import net.neoforged.fml.config.IConfigSpec;
+import net.neoforged.fml.config.ModConfig;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+/** The first start with no {@code config/wicket-client.toml} yet, and the words for what the castle can be. */
+class WicketConfigTest {
+
+    @AfterEach
+    void unload() {
+        WicketConfig.SPEC.acceptConfig(null);
+    }
+
+    @Test
+    void aFirstStartWritesAFileThatReadsBackCorrectWithTheCastleOff() throws Exception {
+        assertFalse(WicketConfig.on(), "before the file is read");
+        // as FML's ConfigTracker does it: an empty config is corrected, which asks every setting's check about null
+        final CommentedConfig made = CommentedConfig.of(LinkedHashMap::new, InMemoryCommentedFormat.defaultInstance());
+        WicketConfig.SPEC.correct(made);
+        final String text = new TomlWriter().writeToString(made);
+        final CommentedConfig read = TomlFormat.instance().createParser().parse(text);
+        assertTrue(WicketConfig.SPEC.isCorrect(read), "a default that its own check refuses:\n" + text);
+        accept(read);
+        assertFalse(WicketConfig.on(), "shipped off");
+        assertEquals(2560, WicketConfig.HEAP_MB.get());
+        assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());
+        assertTrue(WicketConfig.NEVER.get().contains("kubejs/config/web_server.json"));
+    }
+
+    @Test
+    void everyStateAndReasonHasWords() {
+        final JsonObject words = JsonParser.parseReader(new InputStreamReader(WicketConfigTest.class.getResourceAsStream("/assets/wicket/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        for (final Castle.State s : Castle.State.values()) assertTrue(words.has("wicket.button." + s.name().toLowerCase(Locale.ROOT)), s.name());
+        for (final Castle.Why w : Castle.Why.values()) assertTrue(words.has("wicket.why." + w.name().toLowerCase(Locale.ROOT)), w.name());
+        for (final var e : WicketConfig.SPEC.getSpec().valueMap().keySet()) assertTrue(words.has("wicket.configuration." + e), e);
+    }
+
+    /** FML's own record of a loaded file is package-private. */
+    private static void accept(final CommentedConfig read) throws Exception {
+        final var make = Class.forName("net.neoforged.fml.config.LoadedConfig").getDeclaredConstructor(CommentedConfig.class, Path.class, ModConfig.class);
+        make.setAccessible(true);
+        WicketConfig.SPEC.acceptConfig((IConfigSpec.ILoadedConfig) make.newInstance(read, null, null));
+    }
+}

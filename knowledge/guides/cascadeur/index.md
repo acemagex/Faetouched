@@ -18,5 +18,6 @@ End-to-end pipeline for animating Faetouched custom creatures in Cascadeur 2026.
 
 ## Related Guides
 
+- **What each version of Cascadeur added, and the twelve things worth trying:** [every update](../../../reference/research/2026-12-30-cascadeur-updates.md). Read, not tried: the tests wait for the author.
 - **Source models & glowmasks:** [Blockbench Modeling](../blockbench/index.md)
 - **Leshy locomotion spec & Tendon IK:** [The Leshy: Design, Locomotion & Fight](../../world/creatures/leshy-design.md), [Leshy Rig & Tendon IK](../../world/creatures/leshy-rig-and-ik.md)
