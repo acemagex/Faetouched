@@ -139,4 +139,4 @@ Without the jar, `node prototypes/performance/beside.js <label> <hours>` waits f
 2. After it, make a second work folder with `run.js copy` and give it the same `worlds/base`.
 3. Fly both in one turn, in the order old, new, new, old.
 
-NeoForge 21.1.265 is written into `run.js` (`commandLine`): a pack on another version needs that line changed. The heap and Java's arguments come from the instance as it is on the day.
+NeoForge's version comes from the instance's `mmc-pack.json` (`commandLine` in `run.js`). After an update start the instance once in Prism, which downloads it. The heap and Java's arguments come from the instance as it is on the day.
