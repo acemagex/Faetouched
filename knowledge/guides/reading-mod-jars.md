@@ -3,7 +3,7 @@ title: Reading Mod Jars & Sources
 summary: Inspecting mod jars, nested archives, bytecode and source clones with tools/jar.js; finding work done every tick or frame with tools/hot-paths.js.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - tools/prism-data.js
   - tools/test-prism-data.js
@@ -43,7 +43,7 @@ Every search prints a coverage footer (e.g., `0 hits in 303802 entries of 267 ja
 
 More, with what happened each time: [Mod Jars & Sources](../lessons/mod-jars.md).
 
-- **Filename prefix matching:** `<mod>` matches jar **filenames**, not mod IDs (`easy_npc`, `create`, `kubejs`, and `c2me` collide across multiple jars — pass the exact jar name such as `easy_npc-neoforge-1.21.1-7.22.2.jar`). Ambiguous prefixes exit `2` instead of guessing.
+- **Filename prefix matching:** `<mod>` matches jar **filenames**, not mod IDs (`easy_npc`, `create`, `kubejs`, and `c2me` collide across multiple jars — pass enough of the file name, such as `easy_npc-neoforge`). Ambiguous prefixes exit `2` instead of guessing.
 - **Disabled jars in `grep --all`:** `grep --all` scans `.jar.disabled` files too. Confirm a matching jar is enabled in `reference/modlist.csv` before citing it.
 - **One hit per entry:** `grep` prints only the **first** match in each entry, and its hit count counts entries, not matches. Alternations like `foo|bar` hide `bar` whenever `foo` appears earlier in the file — grep each term separately or `read` the entry.
 - **JavaScript regexes only:** Inline flags like `(?i)` fail with exit `2` (`Invalid group`). Use character classes (`[Uu]uid`) instead.

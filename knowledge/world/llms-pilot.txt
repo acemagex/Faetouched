@@ -183,7 +183,7 @@
 
 - `knowledge/world/worldgen/biomes-and-injectors.md` (spec, 10 KB): Live Overworld biome pipeline — TerraBlender regions, Lithostitched 4-stage injector order, 165 disabled biomes, priority stack, and tag impacts. [covers: minecraft/kubejs/data/faetouched/lithostitched/biome_injector/**, minecraft/config/biomesoplenty/biome_toggles.json, ...]
 
-- `knowledge/world/worldgen/caves.md` (spec, 5 KB): What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them. [covers: minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json, minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json, ...]
+- `knowledge/world/worldgen/caves.md` (spec, 7 KB): What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them. [covers: minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json, minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json, ...]
 
 - `knowledge/world/worldgen/dimensions.md` (spec, 8 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
 

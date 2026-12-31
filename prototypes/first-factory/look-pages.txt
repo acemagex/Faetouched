@@ -1,0 +1,64 @@
+# The Bone Works in EMI (its guide pages and its recipe pages, /factorypage of try_looks.js and try_pages.js), then what a
+# click says of a block that is only turned the wrong way. Run as look.txt.
+flat factorypages
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd time set 6000
+cmd weather clear
+cmd kill @e[type=!minecraft:player]
+cmd tp @s 0.5 -60 -2.4 0 4
+settle 60
+cmd item replace entity @s weapon.mainhand with minecraft:air
+cmd factorypage makes faetouched:bone_works
+sleep 2
+shot 1-pages
+cmd factorypage 1 faetouched:bone_works
+sleep 1
+shot 2-makes
+cmd factorypage 2 faetouched:bone_works
+sleep 1
+shot 3-build
+cmd factorypage 3 faetouched:bone_works_intake
+sleep 1
+shot 4-runs
+cmd factorypage makes faetouched:bone_charge
+sleep 1
+shot 5-pack
+cmd factorypage uses faetouched:ground_bone_charge
+sleep 1
+shot 6-unpack
+# drawn by the same function
+cmd factorypage uses faetouched:scutched_flax
+sleep 1
+shot 6b-textile
+screen close
+# whole, but for the lower hopper
+cmd function faetouched:look_frame
+cmd function faetouched:look_mend
+cmd function faetouched:look_fill
+cmd setblock 1 -60 1 minecraft:hopper[facing=west]
+sleep 3
+press 302
+wait 2
+release 302
+wait 5
+shot 7-hopper
+# that one mended, and the cogwheel lying down
+cmd setblock 1 -60 1 minecraft:hopper[facing=north]
+cmd setblock 1 -59 2 create:cogwheel[axis=x]
+sleep 3
+press 302
+wait 2
+release 302
+wait 5
+shot 8-cogwheel
+cmd setblock 1 -59 2 create:cogwheel[axis=y]
+sleep 4
+press 302
+wait 2
+release 302
+wait 5
+shot 9-whole
+quit

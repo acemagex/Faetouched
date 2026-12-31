@@ -3,7 +3,7 @@ title: Contracts & Exclusive Choices
 summary: Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.
 kind: proposal
 status: draft
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - prototypes/exclusive-choices/**
   - minecraft/config/ftbteams-server.snbt
@@ -31,7 +31,7 @@ Derived strictly from jar-verified calls in [Stage Mechanics Reference](stage-me
 | **M3** | **Vanilla recipe lock:** AStages lock on crafting table, furnace, campfire, smithing, stonecutter, and vanilla Crafter | Vanilla recipe types only | Player or server | Create's Mechanical Crafter (`allowRegularCraftingInCrafter = true`) likely bypasses; teammate can craft and hand over | Hidden by default, or shown via `Recipe Viewer = NONE` |
 | **M4** | **Path token / seal:** Patron A's Create & Multiblocked2 recipes require a seal item either handed out by quest or crafted via an `M3`-locked recipe | **Every recipe type** (Create, MBD2, vanilla) | Whoever holds the seal | Seals can be handed over unless paired with `M5` | Everything stays visible; the seal ingredient explains the lock |
 | **M5** | **Item lock:** AStages lock blocking pickup, storage, placement, and use of a key item/machine | Any item | Player or server | Hoppers, belts, and pipes still move gated items (inferred from source) | Hidden unless `showInRecipeViewer()` is set |
-| **M6** | **NPC choice dialog:** Easy NPC dialog buttons complete an `EasyNPCTask` quest (`easynpc_ftbq_compat`) | Presents the choice in-world | Team (through `M1`) | Losing button stays visible, and a condition on it locks it (seen in the game, 2026-11-21). To hide it: `buttonConditionMode=HIDE` in Easy NPC's `dialog_options.cfg` (the pack has `LOCK`), or a `DialogRule` (both untested) | n/a |
+| **M6** | **NPC choice dialog:** an Easy NPC dialog button opens a named dialog, and that completes an `EasyNPCTask` (`easynpc_ftbq_compat`) | Presents the choice in-world | Team (through `M1`) | Losing button stays visible, and a condition on it locks it (seen in the game, 2026-11-21). To hide it: `buttonConditionMode=HIDE` in Easy NPC's `dialog_options.cfg` (the pack has `LOCK`), or a `DialogRule` (both untested) | n/a |
 | **M7** | **Endgame unlock:** Final quest (depending on C10 via `"one completed"`) grants every path stage and hands out or unlocks every seal | Unlocks all unchosen paths | Same as `M2` | AStages locks check one stage each, so `M7` grants every individual path stage rather than one master stage | Everything shows |
 
 ### Ruled-Out Approaches (Do Not Use)

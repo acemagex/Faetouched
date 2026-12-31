@@ -807,7 +807,7 @@
       "summary": "Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.",
       "kind": "spec",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "mbd2/README.md",
@@ -898,7 +898,7 @@
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/startup_scripts/faetouched_gases.js",
@@ -1283,7 +1283,7 @@
       "summary": "Design of golems: a player's recorded stint repeated at one station; what the author settled, recording, luck, items, hearth, and work done by handles.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1420,7 +1420,7 @@
       "summary": "Mutually exclusive fae contract mechanics (M1-M7), five exploit mitigations, Part 0 addon test plan, and open design choices.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "prototypes/exclusive-choices/**",
@@ -1471,7 +1471,7 @@
       "summary": "Jar-verified internals for FTB Quests (2101.1.41), AStages (2.5.3), astages_ftbquests (2.1.0), Easy NPC (7.22.2), and KubeJS stage bridges.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-27",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/config/astages/astages-*.toml",
@@ -1529,7 +1529,7 @@
       "summary": "The Merchant and story delivery stack, eight-character fae cast, Stages 1-4 plotline beats, and C1-C10 exclusive choice pairs.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1541,7 +1541,7 @@
       "summary": "Stage 2 Merchant's dual buy/sell role, settled Easy NPC + FTB Quests delivery stack, Stage 3-4 bulk contract board option, and No Villager Trades notes.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/config/easy_npc/dialog_options.cfg",
@@ -1913,7 +1913,7 @@
       "summary": "Picking built-in skins, Doppler, or Easy Model Entities for NPCs, plus EME Blockbench project rules, bone presets, coordinate parity, clips, and exports.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "art/blockbench/npcs/README.md",
@@ -1932,7 +1932,7 @@
       "summary": "Choosing NPC bodies, authoring Easy Model Entities Blockbench models, writing SNBT presets in KubeJS data, and wiring dialogs, trades, and actions.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1944,7 +1944,7 @@
       "summary": "Text-first .npc.snbt preset workflow, validation tools, dialogs, translation keys, actions, trading, Merchant/EntityJS notes, and dialog UI reskinning.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/npc-check.js",
@@ -2019,7 +2019,7 @@
       "summary": "Building normalized pack data, running the local React/Vite visualizer on port 5178, tab routes and data sources, and maintenance rules.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "visualizer/README.md",
@@ -2040,7 +2040,7 @@
       "summary": "Inspecting mod jars, nested archives, bytecode and source clones with tools/jar.js; finding work done every tick or frame with tools/hot-paths.js.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/prism-data.js",
@@ -2600,7 +2600,7 @@
       "summary": "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "suite/*/testing/**",
@@ -4139,7 +4139,7 @@
       "summary": "Faetouched pack integration notes for Qualia (0.11.3), linking its canonical standalone docs under suite/qualia/docs/.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "suite/qualia/gradle.properties",
@@ -4237,7 +4237,7 @@
       "summary": "Pitch, four-stage fae-realm story, target vs publicizable audience, five pillars, settled pack constraints, and remaining open vision questions.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [],
       "depends_on": [],
@@ -4706,7 +4706,7 @@
       "summary": "What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json",
