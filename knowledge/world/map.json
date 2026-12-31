@@ -36,6 +36,32 @@
       ],
       "relates_to": []
     },
+    "fixes/docs/closed-worlds.md": {
+      "id": "fixes/docs/closed-worlds.md",
+      "title": "Faetouched Fixes: Closed Worlds Leave Memory",
+      "summary": "Seven fixes for what keeps a closed singleplayer world in memory, who else holds one, and how to find a holder.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 2,
+      "covers": [
+        "fixes/src/main/java/net/faetouched/fixes/fix/rhino/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/fabricapi/**",
+        "fixes/src/main/java/net/faetouched/fixes/fix/watut/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/rhino/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/fabricapi/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/connectivity/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/watut/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/alexscaves/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/ClosedServerMixin.java"
+      ],
+      "depends_on": [
+        "fixes/docs/architecture.md"
+      ],
+      "relates_to": [
+        "fixes/docs/less-memory.md"
+      ]
+    },
     "fixes/docs/development.md": {
       "id": "fixes/docs/development.md",
       "title": "Faetouched Fixes: Development, Building & Testing",
@@ -134,7 +160,7 @@
     "fixes/docs/index.md": {
       "id": "fixes/docs/index.md",
       "title": "Faetouched Fixes",
-      "summary": "Router for Faetouched Fixes (1.38.0): 39 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
+      "summary": "Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-31",
@@ -263,7 +289,7 @@
     "fixes/docs/start-races.md": {
       "id": "fixes/docs/start-races.md",
       "title": "Faetouched Fixes: Mods That Collide",
-      "summary": "Things that two threads use at once: renderers and packets while the game starts, and AStages' one stopwatch as a player joins a world.",
+      "summary": "Two threads at one thing: renderers and packets at the start, AStages' one stopwatch at a join, settings gone after a failed one.",
       "kind": "reference",
       "status": "active",
       "updated": "2026-12-31",
@@ -271,6 +297,7 @@
       "covers": [
         "fixes/src/main/java/net/faetouched/fixes/fix/commonnetworking/**",
         "fixes/src/main/java/net/faetouched/fixes/mixin/astages/**",
+        "fixes/src/main/java/net/faetouched/fixes/mixin/effortlessbuildingexpanded/ConfigValueMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/EntityRendererLockMixin.java",
         "fixes/src/main/java/net/faetouched/fixes/mixin/minecraft/BlockEntityRendererLockMixin.java"
       ],
@@ -1036,7 +1063,7 @@
       "summary": "Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1078,7 +1105,7 @@
       "summary": "Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1134,7 +1161,7 @@
       "summary": "What the suite already carries of armour making, what must change and where, the older rules it changes, and what could cost frames.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1491,7 +1518,7 @@
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1510,7 +1537,7 @@
       "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/recipe-graph-pairs.json"
@@ -1667,7 +1694,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2093,6 +2120,7 @@
         "tools/jar.js",
         "tools/test-jar.js",
         "tools/hot-paths.js",
+        "tools/closed-jars.js",
         "tools/class-code.js",
         "tools/test-hot-paths.js"
       ],
@@ -2596,7 +2624,7 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -2881,6 +2909,7 @@
         "tools/stale-pages*",
         "tools/check-mods.js",
         "tools/id-check.js",
+        "tools/server-names.js",
         "tools/where-said.js",
         "tools/open-items.js",
         "tools/mods-guard.js",
@@ -3111,7 +3140,7 @@
       "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -3224,11 +3253,12 @@
       "summary": "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/supplementaries-client.toml",
-        "minecraft/config/supplementaries-common.toml"
+        "minecraft/config/supplementaries-common.toml",
+        "minecraft/kubejs/assets/supplementaries/sounds.json"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3310,7 +3340,7 @@
       "summary": "The pack's recipe viewer; JEI runs alongside it for compatibility.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3574,7 +3604,7 @@
       "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events, 1.30.0 for Photon.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3692,7 +3722,7 @@
       "summary": "Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/bclib/client.json",
@@ -3704,10 +3734,10 @@
     "knowledge/technical/mods/worldgen/betterend.md": {
       "id": "knowledge/technical/mods/worldgen/betterend.md",
       "title": "BetterEnd: New Dawn",
-      "summary": "End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations are to be disabled; worldgen and items stay open.",
+      "summary": "End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; its machines are disabled; worldgen and items stay open.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/betterend/**"
@@ -3722,10 +3752,10 @@
     "knowledge/technical/mods/worldgen/betternether.md": {
       "id": "knowledge/technical/mods/worldgen/betternether.md",
       "title": "BetterNether: New Dawn",
-      "summary": "Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations are to be disabled; worldgen and items stay open.",
+      "summary": "Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; its machines are disabled; worldgen and items stay open.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/betternether/**"
@@ -3776,10 +3806,11 @@
       "summary": "Dynamic Trees compat for Regions Unexplored.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
-        "minecraft/kubejs/assets/dtru/models/block/mushroom/**"
+        "minecraft/kubejs/assets/dtru/models/block/mushroom/**",
+        "minecraft/trees/dtru/families/**"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3804,11 +3835,12 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
-        "minecraft/config/dynamictrees-server.toml"
+        "minecraft/config/dynamictrees-server.toml",
+        "minecraft/kubejs/assets/dynamictrees/patchouli_books/**"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3819,7 +3851,7 @@
       "summary": "Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -4021,7 +4053,7 @@
       "summary": "Every live recipe type in Faetouched, machine ownership, KubeJS schema vs event.custom support, disabled-station flags, and non-recipe-driven machines.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "reference/dumps/recipe_type.txt",
@@ -4773,7 +4805,7 @@
       "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/config/betterend/**",
@@ -6331,7 +6363,7 @@
       "summary": "A stint's acts recorded as a player works and played again by a worker (0.25.0): its luck, its scores, a step type's form, restarts, limits and cost.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/replay/**",
@@ -6366,7 +6398,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -6505,7 +6537,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.29.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",

@@ -4,6 +4,7 @@
 const assert = require('assert');
 const zlib = require('zlib');
 const { PART, readClass } = require('./class-steps');
+const { CLOSED } = require('./closed-jars');
 const { KINDS, looseJson, makeWorld, scan, scriptFacts } = require('./missing-assets-rules');
 const { compare, logGaps, logState, packOrder, readJar, sortOut, verdictOf } = require('./missing-assets');
 
@@ -55,8 +56,9 @@ function png(w = 16, h = 16) {
 }
 
 // A class with one method that does the given steps:
+// More methods, empty ones: more = [[name, desc]].
 //   ['text', 'x'], ['built', recipe], ['call', owner, name, desc], ['get'|'put', owner, name], ['new', owner], ['array']
-function classFile(name, steps) {
+function classFile(name, steps, { parent = 'java/lang/Object', more = [] } = {}) {
   const pool = [];
   const known = new Map();
   const u1 = (...n) => Buffer.from(n);
@@ -81,12 +83,12 @@ function classFile(name, steps) {
     const n = nat('makeConcatWithConstants', '(Ljava/lang/String;)Ljava/lang/String;');
     return [u1(0xba), u2(constant(`d ${at}`, () => Buffer.concat([u1(18), u2(at), u2(n)]))), u2(0)];
   }));
-  const [me, object, run, desc, codeName] = [cls(name), cls('java/lang/Object'), utf('run'), utf('()V'), utf('Code')];
+  const [me, object, run, desc, codeName] = [cls(name), cls(parent), utf('run'), utf('()V'), utf('Code')];
   const body = Buffer.concat([u2(9), u2(9), u2(0), u2(code.length), code, u2(0), u2(0)]);
-  const method = Buffer.concat([u2(9), u2(run), u2(desc), u2(1), u2(codeName), u2(0), u2(body.length), body]);
+  const method = Buffer.concat([[run, desc], ...more.map((m) => m.map(utf))].map(([n, d]) => Buffer.concat([u2(9), u2(n), u2(d), u2(1), u2(codeName), u2(0), u2(body.length), body])));
   const boot = Buffer.concat([u2(recipes.length), ...recipes.map((r) => Buffer.concat([u2(0), u2(1), u2(r)]))]);
   const tail = recipes.length ? Buffer.concat([u2(1), u2(utf('BootstrapMethods')), u2(0), u2(boot.length), boot]) : u2(0);
-  return Buffer.concat([u1(0xca, 0xfe, 0xba, 0xbe), u2(0), u2(65), u2(pool.length + 1), ...pool, u2(0x21), u2(me), u2(object), u2(0), u2(0), u2(1), method, tail]);
+  return Buffer.concat([u1(0xca, 0xfe, 0xba, 0xbe), u2(0), u2(65), u2(pool.length + 1), ...pool, u2(0x21), u2(me), u2(object), u2(0), u2(0), u2(1 + more.length), method, tail]);
 }
 
 const toml = (id, more = '') => `modLoader = "javafml"${NL}[[mods]]${NL}modId = "${id}"${NL}${more}${NL}`;
@@ -209,6 +211,36 @@ test('every way a data file of ours names a sound', () => {
   const ways = [{ sound: 'bad:x' }, { strike_sound: { id: 'bad:x', volume: 1 } }, { symptoms: { rattle: 'bad:x' } }, { sounds: { start: 'bad:x', end: 'minecraft:ok' } }];
   const ok = { 'assets/minecraft/sounds.json': { ok: { sounds: [] } } };
   for (const way of ways) assert.deepStrictEqual(say(find({ files: { 'data/bad/tone/a.json': way } }, ok)), ['sound event | bad:a | bad:x'], JSON.stringify(way));
+});
+
+test("Cantrip's word for no sound is no gap in its own files, and anywhere else it is", () => {
+  const at = (path, sound) => say(find({ files: { [path]: { look: { cast: { sound } } } } }));
+  assert.deepStrictEqual(at('data/bad/cantrip/spell/a.json', 'cantrip:none'), []);
+  assert.deepStrictEqual(at('data/bad/cantrip/spell/a.json', 'cantrip:gone'), ['sound event | bad:spell/a | cantrip:gone']);
+  assert.deepStrictEqual(at('data/bad/tone/a.json', 'cantrip:none'), ['sound event | bad:a | cantrip:none']);
+});
+
+test("an EMI tab that says its own name needs no text for EMI's key", () => {
+  const TAB = 'dev/emi/emi/api/recipe/EmiRecipeCategory';
+  const tab = (more) => say(find({ files: { 'bad/Tab.class': classFile('bad/Tab', [['text', 'bad'], ['text', 'oven'], RL, ['call', TAB, '<init>', '(Lnet/minecraft/resources/ResourceLocation;)V']], { parent: TAB, more }) } }));
+  assert.deepStrictEqual(tab([]), ['text in code | bad:oven | emi.category.bad.oven']);
+  assert.deepStrictEqual(tab([['getName', '()Lnet/minecraft/network/chat/Component;']]), []);
+  assert.strictEqual(tab([['getName', '(I)Ljava/lang/String;']]).length, 1, 'another method of that name');
+});
+
+test('the code of a mod on the closed list is not read, nor that of a jar inside it; its files are', () => {
+  const asks = (id) => ({ [`${id}/Thing.class`]: classFile(`${id}/Thing`, [['text', `gui.${id}.lost`], TEXT]) });
+  const needs = '[[dependencies.other]]' + NL + 'modId = "shut_mod"';
+  const pack = () => layersOf(
+    jar('minecraft', GAME),
+    jar('shut_mod', { ...asks('shut_mod'), 'data/shut_mod/tone/a.json': { sound: 'shut_mod:gone' }, 'META-INF/jarjar/inside.jar': jar('inside', asks('inside')) }),
+    jar('other', asks('other'), needs));
+  const told = () => { const l = pack(); return [say(scan(makeWorld(l, {})).findings).sort(), l.filter((x) => x.shut).map((x) => x.id).sort()]; };
+  const text = (id) => `text in code | ${id}/Thing | gui.${id}.lost`;
+  const sound = 'sound event | shut_mod:a | shut_mod:gone';
+  assert.deepStrictEqual(told(), [[sound, text('inside'), text('other'), text('shut_mod')], []], 'open while it is not listed');
+  CLOSED.push({ mod: 'shut_mod', why: 'a test' });
+  try { assert.deepStrictEqual(told(), [[sound, text('other')], ['inside', 'shut_mod']]); } finally { CLOSED.pop(); }
 });
 
 test('a loader named the long way is read too', () => {

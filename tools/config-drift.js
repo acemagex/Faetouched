@@ -28,6 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { readEntries, readEntry } = require('./jar');
+const { closedWhy } = require('./closed-jars');
 
 const CONFIG_ROOTS = ['minecraft/config', 'minecraft/defaultconfigs', 'defaultconfigs'];
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -435,7 +436,8 @@ function classStrings(buf, into) {
 // What a jar knows: every name in its classes (and those of the jars inside
 // it), whole and split at dots and slashes (Lithium's options are the package
 // names of its mixins), the keys of the config-like files it ships, and those
-// files themselves, which could be defaults.
+// files themselves, which could be defaults. shut: why its classes were not read
+// (closed-jars.js), so its names say nothing about a key it doesn't hold.
 function readJar(file) {
   const names = new Set();
   const texts = [];
@@ -444,15 +446,16 @@ function readJar(file) {
     names.add(norm(s));
     if (/[./$]/.test(s)) for (const part of s.split(/[./$]/)) names.add(norm(part));
   };
-  const walk = (buf, label) => {
+  const shut = closedWhy(fs.readFileSync(file));
+  const walk = (buf, label, closed) => {
     for (const entry of readEntries(buf)) {
       if (entry.name.endsWith('/')) continue;
       const ext = path.extname(entry.name).slice(1).toLowerCase();
       const nested = ext === 'jar';
-      if (ext !== 'class' && !nested && !PARSERS[ext]) continue;
+      if ((ext !== 'class' || closed) && !nested && !PARSERS[ext]) continue;
       try {
         const data = readEntry(buf, entry);
-        if (nested) walk(data, `${label}!${entry.name}`);
+        if (nested) walk(data, `${label}!${entry.name}`, closed || closedWhy(data));
         else if (ext === 'class') {
           classStrings(data, add);
           stats.classes++;
@@ -470,8 +473,8 @@ function readJar(file) {
       }
     }
   };
-  walk(fs.readFileSync(file), path.basename(file));
-  return { names, texts, stats };
+  walk(fs.readFileSync(file), path.basename(file), shut);
+  return { names, texts, stats, shut };
 }
 
 // Keys that are data, not settings: resource IDs, numbers, list positions.
@@ -575,7 +578,7 @@ function analyse({ repo, live, onlyFile, overrides = {}, jars = true }) {
     return jarCache.get(mod.file);
   };
 
-  const result = { files: [], unparsed: [], unmapped: [], orphans: [], jarsMissing: new Set(), jarsRead: 0, parseErrors: [] };
+  const result = { files: [], unparsed: [], unmapped: [], orphans: [], jarsMissing: new Set(), jarsShut: new Map(), jarsRead: 0, parseErrors: [] };
   for (const f of files) {
     const root = CONFIG_ROOTS.find((r) => f.startsWith(r + '/'));
     const rel = f.slice(root.length + 1);
@@ -626,10 +629,11 @@ function analyse({ repo, live, onlyFile, overrides = {}, jars = true }) {
     }
     const jar = jarOf(modNow);
     if (modNow && jars && !jar) result.jarsMissing.add(modNow.file);
+    if (jar && jar.shut) result.jarsShut.set(modNow.file, jar.shut);
     if (jar && jar.error) result.parseErrors.push(`${modNow.file}: ${jar.error}`);
     if (jar && !jar.error && (current || before)) {
       const keys = current || before;
-      entry.jar = unknownToJar(keys, jar);
+      if (!jar.shut) entry.jar = unknownToJar(keys, jar);
       // A default file the jar ships under the same name.
       const base2 = path.basename(f).toLowerCase();
       const shippedFile = jar.texts.find((t) => t.base === base2);
@@ -663,7 +667,7 @@ function analyse({ repo, live, onlyFile, overrides = {}, jars = true }) {
         }
       }
       if (jar.error) continue;
-      result.jarsSearched++;
+      if (!jar.shut) result.jarsSearched++;
       for (const [w, where] of wanted) if (!where && jar.names.has(w)) wanted.set(w, key);
     }
   }
@@ -678,7 +682,7 @@ function analyse({ repo, live, onlyFile, overrides = {}, jars = true }) {
     }
     delete e.jar.missing;
   }
-  result.jarsRead = [...jarCache.values()].filter((j) => j && !j.error).length;
+  result.jarsRead = [...jarCache.values()].filter((j) => j && !j.error && !j.shut).length;
   result.jarsMissing = [...result.jarsMissing];
 
   // Config files in the instance that git has never held.
@@ -817,6 +821,7 @@ function report(result, { listMax = 40 } = {}) {
   out.push('## Not looked at', '');
   out.push(`- No mod named (${result.unmapped.length}), so no version or jar check: ${result.unmapped.map((f) => code(f, 90)).join(', ') || 'none'}`);
   out.push(`- Format not read (${result.unparsed.length}): ${result.unparsed.map((f) => code(f, 90)).join(', ') || 'none'}`);
+  out.push(`- Jars whose code is left closed, so their unknown keys are not told (${result.jarsShut.size}): ${[...result.jarsShut].map(([f, why]) => `${code(f, 90)} (${why})`).join(', ') || 'none'}`);
   out.push(`- Jars not found (${result.jarsMissing.length}): ${result.jarsMissing.map((f) => code(f, 90)).join(', ') || 'none'}`);
   out.push(`- Failed to parse (${result.parseErrors.length}): ${result.parseErrors.map((f) => short(f, 160)).join('; ') || 'none'}`);
   out.push(`- In the instance but never committed (${result.untracked.length}): ${result.untracked.map((f) => code(f, 90)).join(', ') || 'none'}`);

@@ -173,8 +173,9 @@
 // pool element's `location` is not a registry ID but a structure file: it is looked up as
 // data/<namespace>/structure/<path>.nbt in the pack, the kept jars and vanilla's data jar, and a missing one fails
 // the check as a missing structure file (B-062). Strings that are not IDs, or exist only behind a gate a plain run
-// never opens, go on ignoreIds with the reason: in tools/headless-test.d/<mod or system>.json, which is read
-// with tools/headless-test.json (readOverrides). The names a mod of the suite
+// never opens, go on ignoreIds with the reason: by a line `<name>  # held by nothing: <why>` in an extra-ids file of
+// reference/dumps/, or in tools/headless-test.d/<mod or system>.json; both are read with tools/headless-test.json
+// (readOverrides). tools/id-check.js asks for a missing one before any server starts. The names a mod of the suite
 // defines for its own data files (Cantrip's effect pieces, stats and events) go under modNames: see isModName.
 //
 // Exit 0: every check passed. 1: a check failed. 2: the run could not be made.
@@ -672,7 +673,8 @@ function withDropMods(metas, overrides, dropMods, modsDir) {
 
 // tools/headless-test.json, with the lists each mod or pack system keeps in a file of its own (INF-3): every
 // headless-test.d/<mod>.json holds "ignoreIds" and "modNames" alone, so branches of different mods never edit the
-// same list. An entry named in two files, or any other key, stops the run.
+// same list. An entry named in two files, or any other key, stops the run. A line `<name>  # held by nothing: <why>` in
+// reference/dumps/extra-ids*.txt goes on ignoreIds too, so a name is written once for this check and for id-check.js.
 function readOverrides(dir = __dirname) {
   const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
   const main = path.join(dir, 'headless-test.json');
@@ -686,6 +688,13 @@ function readOverrides(dir = __dirname) {
         if (Object.prototype.hasOwnProperty.call(out[key], id)) throw new Error(`tools/headless-test.d/${name}: ${key} "${id}" is already listed in another file`);
         out[key][id] = value;
       }
+    }
+  }
+  const dumps = path.join(dir, '..', 'reference', 'dumps');
+  for (const name of fs.existsSync(dumps) ? fs.readdirSync(dumps).filter((f) => /^extra-ids(-.+)?\.txt$/.test(f)).sort() : []) {
+    for (const m of fs.readFileSync(path.join(dumps, name), 'utf8').matchAll(/^([a-z0-9_.-]+:[a-z0-9_./-]+)[ \t]+#[ \t]*held by nothing\b:?[ \t]*(.*?)[ \t]*\r?$/gm)) {
+      if (!m[2]) throw new Error(`reference/dumps/${name}: ${m[1]} is held by nothing: say what it is, after a colon`);
+      out.ignoreIds = Object.assign({ [m[1]]: m[2] }, out.ignoreIds);
     }
   }
   return out;
@@ -2091,7 +2100,7 @@ function buildReport(opts, ctx) {
     if (i.dropped.length) L.push(`From mods left out of this run (not checked): ${i.dropped.length}.`, '', listOf(i.dropped, 30, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
     if (i.notIds.length) L.push(`Strings with a namespace the server does not know, taken as not being IDs: ${i.notIds.length}.`, '', listOf(i.notIds, 30, (u) => `- \`${u.id}\` (${u.files.join(', ')})`), '');
     if (i.byMod.length) L.push(`Names a mod defines for data files (\`modNames\` in \`tools/headless-test.d/\`), and parts the pack writes for it: ${i.byMod.map((u) => `\`${u.id}\``).join(', ')}.`, '');
-    if (i.ignored.length) L.push(`On the ignore list in \`tools/headless-test.json\` or \`tools/headless-test.d/\`: ${i.ignored.map((u) => `\`${u.id}\``).join(', ')}.`, '');
+    if (i.ignored.length) L.push(`On the ignore list (\`tools/headless-test.json\`, \`tools/headless-test.d/\`, or "held by nothing" in an \`extra-ids\` file): ${i.ignored.map((u) => `\`${u.id}\``).join(', ')}.`, '');
     if (i.templates) {
       const t = i.templates;
       L.push(`A template pool element's \`location\` names a structure file, not a registry ID: each was looked up as \`data/<namespace>/structure/<path>.nbt\` in the pack's \`kubejs/data/\` and \`datapacks/\` and in the kept jars, then, for any not found there, in vanilla's data (${a.vanillaDataJar === undefined ? 'not needed this run' : a.vanillaDataJar ? `\`${path.basename(a.vanillaDataJar)}\`` : 'its data jar was not found in the server\'s libraries'}). Found: ${t.resolved}. Missing structure file: ${t.missing.length}.`, '', listOf(t.missing, 60, (u) => `- \`${u.id}\`: missing structure file \`${u.file}\` (${u.files.join(', ')})`), '');
@@ -3286,3 +3295,4 @@ Object.assign(module.exports, { checkNoClient, takeSlotNoClient, inSlotAgain, ru
 Object.assign(module.exports, { nestedModIds });
 Object.assign(module.exports, { packParts });
 Object.assign(module.exports, { readServerLog, bareInSlot });
+Object.assign(module.exports, { GATES, TEST_DIM, TEST_FILES }); // for tools/server-names.js

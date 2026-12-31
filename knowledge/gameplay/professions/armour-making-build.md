@@ -4,7 +4,7 @@ summary: What the suite already carries of armour making, what must change and w
 kind: proposal
 status: draft
 date: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 depends_on:
   - knowledge/gameplay/professions/armour-making.md
 relates_to:
@@ -58,8 +58,8 @@ A click on the hammer, punch, shears or needle takes it off the bench into an em
 
 - **At the workbench the segment keeps it,** as Anneal's hot piece keeps its blows. A half-done plate, sheet or hide can be lifted, stored and finished by anyone at any bench.
 - **On the form the form keeps it:** which segments are there and how far each join is traced. Its upper block holds head and chest, its lower block legs and feet, so two friends can work at once.
-- **Stint must learn to begin a trace part-way.** Today a half-drawn line belongs to the block, not to the piece. Both points above need that.
-- **A crash must not double or lose a piece.** The mending bench is safe because a tool on it stays in its owner's own save. A form open to anyone can't do that, so it needs an answer of its own before it is built. A broken form drops what is on it, unfinished work included.
+- **A half-sewn seam goes with its piece,** at the bench and on the form alike: Stint begins a trace [part-way](../../../suite/stint/docs/carving-and-tracing.md#beginning-part-way-0300).
+- **A crash must not double or lose a piece.** The mending bench is safe because a tool on it stays in its owner's own save. A form open to anyone can't do that, so [each has a small file](../../../suite/haftandhelm/docs/forms.md) that is written with every move. A broken form drops what is on it, unfinished work included.
 
 ## What Changes in Older Rules
 

@@ -21,7 +21,7 @@
 
 - `suite/tendon/docs/index.md` (router, 2 KB): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance. [covers: suite/tendon/src/**, suite/tendon/schemas/**]
 
-- `suite/stint/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Stint (0.29.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
+- `suite/stint/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints. [covers: suite/stint/gradle.properties, suite/stint/src/main/java/dev/acemagex/stint/api/**]
 
 - `suite/qualia/docs/index.md` (router, 4 KB): Canonical standalone technical documentation for Qualia (0.11.3), data-driven properties on items, fluids, gases, and entities. [covers: suite/qualia/gradle.properties, suite/qualia/src/main/java/dev/acemagex/qualia/api/**]
 
@@ -39,7 +39,7 @@
 
 ## Faetouched Fixes Router
 
-- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.38.0): 39 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
+- `fixes/docs/index.md` (router, 2 KB): Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked. [covers: fixes/gradle.properties, fixes/src/main/java/net/faetouched/fixes/core/Fixes.java]
 
 ## Faetouched Pack Integration Bridges (Suite APIs)
 
@@ -185,7 +185,7 @@
 
 - `knowledge/world/worldgen/caves.md` (spec, 7 KB): What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them. [covers: minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json, minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json, ...]
 
-- `knowledge/world/worldgen/dimensions.md` (spec, 8 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
+- `knowledge/world/worldgen/dimensions.md` (spec, 9 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
 
 - `knowledge/world/worldgen/fae-glades.md` (proposal, 6 KB): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
 

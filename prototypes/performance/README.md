@@ -42,6 +42,7 @@ Scripts that start a scratch copy of the game with a small measuring mod, put it
 | `load.js` | Keeps a chosen number of threads busy beside a run, while the scene says so. |
 | `ballast.js` | Holds memory, to see what the game does when Windows has little left. |
 | `JfrReport.java` | Shares of a flight recording by mod: processor, memory, world generation. |
+| `HeapHolders.java` | Who keeps an object in memory: every holder by name, from a heap dump. It cuts the first one it finds and looks again, so the list doesn't end with the nearest. |
 | `startup.js` | The start of the game and of a world, from a log. |
 | `owner.js` | Whose code a line of a stack is. |
 
@@ -92,6 +93,7 @@ On a busy computer two separate runs differ by more than most causes do. What ca
 | `instinct-show.txt` | nothing timed: a picture of each layer of Instinct's debug view with shaders, and what looking on takes of the server |
 | `unseen-prepare.txt`, `unseen.txt` | the same views and pictures on the hidden desktop and, with `--visible`, on the one in use; the first makes the world `unseen` once |
 | `unseen-front.txt` | nothing timed: the game in front on its hidden desktop, holding its mouse, until `tools/hidden-desktop.js close` ends it from outside |
+| `closed-worlds.txt` | nothing timed: opens and closes one world five times and counts the servers and worlds still in memory (`KEPT` in the log); its last step can write a heap dump for `HeapHolders.java` |
 | `far-prepare.txt` | makes the world `far` once: a lit portal on a platform in the air, a forest, and the start of the flight |
 | `far-look.txt` | nothing timed: pictures of far land with and without shaders, the seam to the near land, a portal and the way back |
 | `far-trees.txt` | nothing timed: trees of four mods from one spot each, made far, near, and seen far |
@@ -128,6 +130,7 @@ Without the jar, `node prototypes/performance/beside.js <label> <hours>` waits f
 - The clients are silent (`--sound on` leaves the volume alone). The game skips its sounds then, which is a little less work, so `conditions.js` calls a silent run and one with sound not alike. The runs of 2026-12-23 up to 20:36 had sound.
 - The client runs on [a desktop that nobody sees](../../knowledge/guides/testing/hidden-clients.md); `--visible` keeps it on the one in use. Its window is hidden there too, and whether that changes the numbers is tested by `scenes/window.txt`, which does show one.
 - A recording (JFR) and `sampler on` cost time of their own: take shares from those runs, never frame times.
+- A heap dump takes several GB and holds the player's name and chat. It stays on the computer, outside git, and goes to the Recycle Bin once read.
 - JFR looks at no more than five Java threads at a time, so it undercounts when many work at once: compare only threads of the same kind.
 
 ## Comparing the Pack Before and After an Update

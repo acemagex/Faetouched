@@ -4,11 +4,13 @@
 // Every `namespace:path` name in a string of the KubeJS scripts and data packs, and in every .mcfunction, must be known:
 //   - its namespace is an enabled mod of reference/modlist.csv (or built in, or our own);
 //   - the name is in reference/dumps/ (the game's own export, or an extra-ids*.txt with where it was seen), or a file of
-//     the pack or of a suite mod in this repository defines it, or a script gives it to a recipe (.id('...'));
+//     the pack or of a suite mod in this repository defines it, or a script gives it to a recipe (.id('...')), or it
+//     stands on the pack server's list of names no registry holds (readOverrides in tools/headless-test.js);
 //   - a tag (#name) is a tag: in tag-names.txt or an extra-ids*.txt, or defined by such a file.
 // What is right all the same (a tag that KubeJS wants without its #) stands in tools/id-check.json, with its files and the
-// reason; an entry that nothing needs any more fails too. The check doesn't know what kind of thing a name should be: a
-// sound where an item belongs passes. Only what git knows is read, so GitHub and this PC give the same answer.
+// reason; an entry that nothing needs any more fails too. A name of ours that a pack server would not know, and that is
+// missing from its list, fails as well: tools/server-names.js. The check doesn't know what kind of thing a name should
+// be: a sound where an item belongs passes. Only what git knows is read, so GitHub and this PC give the same answer.
 //
 // Our resource files for other mods (minecraft/kubejs/assets/<mod>/) are read whole on every
 // run without explicit files: a name must belong to a block, item or entity of the dumps, a
@@ -29,6 +31,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { readOverrides } = require('./headless-test');
+const { checkServerNames } = require('./server-names');
 
 // File paths, not registry IDs.
 const LENT_LIST = 'extra-assets.txt';
@@ -220,7 +224,7 @@ function scanText(text, rel, known, exceptions = { optionalNamespaces: [], harml
         }
         const reason = m[1] ? 'no such tag in reference/dumps/, and no file of ours defines it'
           : known.tags.has(id) ? 'the name of a tag: write # before it, or, where the game or KubeJS wants it without, add it to tools/id-check.json'
-            : 'not in reference/dumps/, and no file of ours defines it: if a jar or the source has it, add it to an extra-ids file there, with where you saw it';
+            : 'not in reference/dumps/, and no file of ours defines it. If a jar or the source has it, add it to an extra-ids file there, with where you saw it; what no registry holds (a model, a sound, a mod\'s own file) with "# held by nothing: <what it is>" behind it';
         hits.push({ file: rel, line: i + 1, id: shown, reason });
       }
     }
@@ -302,7 +306,8 @@ function checkLentAssets(root, allowedNs) {
 function checkIds(root, opts = {}) {
   const names = loadNames(root);
   const declared = collectDeclared(root);
-  const known = { allowedNs: loadNamespaces(root), ids: new Set([...names.ids, ...declared.ids]), tags: new Set([...names.tags, ...declared.tags]) };
+  const overrides = readOverrides(path.join(root, 'tools'));
+  const known = { allowedNs: loadNamespaces(root), ids: new Set([...names.ids, ...declared.ids, ...Object.keys(overrides.ignoreIds || {})]), tags: new Set([...names.tags, ...declared.tags]) };
   const exceptions = loadExceptions(root);
   const all = !opts.changed && !(opts.targets && opts.targets.length);
 
@@ -341,7 +346,8 @@ function checkIds(root, opts = {}) {
   if (!(opts.targets && opts.targets.length)) {
     const found = checkLentAssets(root, known.allowedNs);
     lent = found.files;
-    errors.push(...found.hits);
+    const told = new Set(errors.map((e) => e.id)); // a misspelt name once is enough
+    errors.push(...found.hits, ...checkServerNames(root, overrides, listFiles(root, ['minecraft/kubejs', 'minecraft/datapacks', 'suite'])).filter((e) => !told.has(e.id)));
   }
 
   return { ok: errors.length === 0, scanned: files.length, lent, namespaces: known.allowedNs.size, confirmedIds: names.ids.size, errors };

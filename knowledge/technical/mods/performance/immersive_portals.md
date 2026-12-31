@@ -3,7 +3,7 @@ title: Immersive Portals
 summary: See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events, 1.30.0 for Photon.
 kind: reference
 status: active
-updated: 2026-12-25
+updated: 2026-12-31
 relates_to:
   - fixes/docs/immersive-portals.md
   - knowledge/technical/mods/performance/sodium.md
@@ -34,6 +34,8 @@ A candidate for the lobby world: a see-through portal the player walks through (
 | Heddle | Beside a portal, GeckoLib props restarted their animation every frame, guides on blocks vanished, and outlines showed through the portal | Mended in Heddle `0.26.4`; a portal within one dimension can still draw an x-ray guide wrong |
 
 The fixes, their causes and their limits are in [Faetouched Fixes: Immersive Portals](../../../../fixes/docs/immersive-portals.md).
+
+**Jade** passes over `immersive_portals:loading_indicator`, the text in a portal that still loads, since it has no name (`minecraft/config/jade/hide-entities.json`). If an update removes or names the entity, take the line out.
 
 ## Other Versions
 

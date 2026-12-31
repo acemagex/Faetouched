@@ -3,10 +3,11 @@ title: Dynamic Trees
 summary: Trees that grow over time and forests that spread.
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - minecraft/config/dynamictrees-common.toml
   - minecraft/config/dynamictrees-server.toml
+  - minecraft/kubejs/assets/dynamictrees/patchouli_books/**
 ---
 
 # Dynamic Trees
@@ -42,6 +43,11 @@ How its trees meet structures matters for the pack's own structures; details and
 - `dynamictrees:tree_pool_element` plants a DT sapling from a jigsaw pool; with `cancelVanillaVillageTrees = true` (the pack's setting) vanilla village trees become such saplings.
 - `debug = true` marks each tree attempt with a concrete circle, useful when testing a structure's clearing.
 - The no-Java fix: override its placed feature with a `lithostitched:in_structure` filter (untested, including whether a KubeJS data file overrides DT's own).
+
+### Pack overrides
+
+- **Guide book, page "Dirt Bucket":** 1.7.2 makes all seeds and saplings with one recipe (`seed_conversion`), but the page still names three old ones and showed empty boxes. Ours (`minecraft/kubejs/assets/dynamictrees/patchouli_books/guide/en_us/entries/mechanics/dirt_bucket.json`) says it in words. **When the mod is updated:** hold it against the mod's page; recycle ours once no recipe there is missing (`patchouli` ... `not found` in the log).
+- **Jade** passes over `dynamictrees:lingering_effector`, a marker without a name that is never drawn (`minecraft/config/jade/hide-entities.json`). If an update removes the entity, Jade logs `Unknown id`: take the line out.
 
 ## Dependencies
 

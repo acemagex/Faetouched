@@ -1,0 +1,37 @@
+# Which worlds the game still holds after they were closed: the lines "KEPT" in latest.log, and the largest classes in kept-<name>.txt.
+# The first opening makes the world, the others open it from the list, as a player does. $LAST is one more step at the end:
+#   node run.js <label> scenes/closed-worlds.txt --quiet 0 --set "LAST=kept end"
+#   node run.js <label> scenes/closed-worlds.txt --quiet 0 --set "LAST=dump <absolute file>"   (all that the game holds, for HeapHolders.java)
+kept start
+world closed 20261231
+waitworld
+sleep 25
+savequit
+sleep 8
+kept first
+open closed
+waitworld
+sleep 25
+savequit
+sleep 8
+kept second
+open closed
+waitworld
+sleep 25
+savequit
+sleep 8
+kept third
+open closed
+waitworld
+sleep 25
+savequit
+sleep 8
+kept fourth
+open closed
+waitworld
+sleep 25
+savequit
+sleep 8
+kept fifth
+$LAST
+quit
