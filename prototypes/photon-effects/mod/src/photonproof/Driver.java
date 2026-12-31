@@ -56,11 +56,13 @@ public final class Driver {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, e -> frame());
         world();
-        final String scenes = System.getProperty("photonproof.scenes", "gobo,player");
+        final java.util.List<String> scenes = java.util.List.of(System.getProperty("photonproof.scenes", "gobo,player").split(","));
         if (scenes.contains("gobo")) GoboScene.add(this);
         if (scenes.contains("cost")) CostScene.add(this);
         if (scenes.contains("player")) PlayerScene.add(this);
         if (scenes.contains("machine")) MachineScene.add(this);
+        if (scenes.contains("orb")) OrbScene.add(this);
+        if (scenes.contains("orb-cost")) OrbScene.addCost(this);
         client(() -> {
             LOG.info("PROOF OVER");
             Minecraft.getInstance().stop();

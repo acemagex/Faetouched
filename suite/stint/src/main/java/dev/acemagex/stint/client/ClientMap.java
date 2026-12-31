@@ -108,7 +108,7 @@ public final class ClientMap implements ClientSink, ClientRecords, StintClientAp
         Minecraft.getInstance().execute(() -> {
             final ClientRecord r = byKey.get(h.identity().asKey());
             if (r == null) return;
-            final ClientRecord next = new ClientRecord(r.identity(), r.targetFile(), r.released(), r.sequence(), r.steps(), r.numbers(), r.members(), Set.copyOf(h.holders()));
+            final ClientRecord next = new ClientRecord(r.identity(), r.targetFile(), r.released(), r.sequence(), r.steps(), r.numbers(), r.members(), Set.copyOf(h.holders()), r.replayed());
             byKey.put(r.identity().asKey(), next);
             tell(next);
         });
@@ -151,7 +151,7 @@ public final class ClientMap implements ClientSink, ClientRecords, StintClientAp
         final List<ClientStep> steps = s.steps().stream().map(l -> new ClientStep(l.id(), l.type(), l.state(), l.score(), l.deadline(), l.shown())).toList();
         final List<BlockPos> members = s.members().stream().map(BlockPos::of).toList();
         final ClientRecord r = new ClientRecord(s.identity(), s.file(), s.released(), s.sequence(), steps, s.numbers(), members,
-                old == null ? Set.of() : old.holders());
+                old == null ? Set.of() : old.holders(), s.replayed());
         byKey.put(key, r);
         for (final BlockPos m : members) byMember.put(m.asLong(), key);
         // 0.9.0: a summary with no live step any more (a reset) is the end of it for its mechanic's client half

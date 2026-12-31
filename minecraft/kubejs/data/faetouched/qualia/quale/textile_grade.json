@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "shape": {
+    "type": "levels",
+    "steps": [
+      "poor",
+      "plain",
+      "fine"
+    ]
+  },
+  "default": "plain",
+  "carriers": [
+    "item",
+    "entity"
+  ],
+  "bands": [
+    {
+      "to": "poor",
+      "band": "bad"
+    },
+    {
+      "from": "fine",
+      "band": "good"
+    }
+  ]
+}

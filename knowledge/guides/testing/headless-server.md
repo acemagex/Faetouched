@@ -60,7 +60,7 @@ A timed run, a scripted client or a quiet gap needs a turn in which nothing else
 
 ## What a Run Copies (and Pinning Rules)
 
-- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `ldlib2/assets/mbd2/create_machine/` (applied last: `--overlay <dir>`).
+- **Copied fresh per run:** `config`, `defaultconfigs`, `kubejs`, `datapacks`, `patchouli_books`, `moonlight-global-datapacks`, `trees`, and `create_machine/`, `multiblock/` and `predicate/` of `ldlib2/assets/mbd2/` (applied last: `--overlay <dir>`).
 - **HEAD-pinned by default:** Modified or deleted tracked files run at their `HEAD` version (listed under `Pinned to HEAD` in `report.md`); untracked/added files copy as-is. Pass `--use-working <comma-list>` to include specific uncommitted files/folders (including deletions), or `--working-tree` to copy all working changes. Edit no pack file until the whole batch has ended: each run copies the pack anew.
 
 ## Core Modes & Options
@@ -90,6 +90,7 @@ A timed run, a scripted client or a quiet gap needs a turn in which nothing else
 - **Chunk-unload shutdown hang:** Stopping a server immediately after unforcing newly generated chunks can spin indefinitely in `ChunkMap.processUnloads` (`did not stop within 3 minutes`). Wait ~100 ticks after releasing forced chunks before ending the test.
 - **Slow tick-rate tests require Faetouched Fixes:** Without `citadel_tick_rate` (`fixes/`, included in `test` and `full` tiers), Citadel resets `/tick rate` back to `20` every tick. Verify with `--test-world F1`.
 - **Parallel test-world rows:** `--test-world` starts listed tests simultaneously. Tests mutating global state (tick rate, shared logs) must run alone; dependent tests must wait for prerequisites; commands executed via `runCommandSilent` inside a command handler run *after* the outer command returns in 1.21 (`scheduleInTicks` across ticks).
+- **No gas in a test's first tick:** Effluvia takes gas only where blocks tick (`ServerLevel` `isPositionTicking`), and a test-world test starts as soon as its chunk is loaded, which is sooner. Every gas put out then is refused, and nothing says so: flax fouled in the vat of `TX1`. Ask `HeddleApi.medium().simulating(level, pos)` first, or put such rows last.
 - **Transient startup failures:** `ENOENT` on a jar during copy (concurrent mod install), rare vanilla `GameRules` OOM, or Moonlight `DispenserHelper` parallel-load race — inspect the error and rerun before blaming code.
 - **Client-process detection:** `hold` and `tools/game-guard.js` take any Java process whose command line contains the pack path (excluding Gradle and anything under `.claude/worktrees/` or `.tasks/`) for the game: wait for stray Java probes to exit.
 - **`suite.js` `--java` trap:** Do not pass a JDK *directory* to `suite.js server` or `world-faults` (`headless-test.js` expects an executable `bin/java.exe` or auto-detection).

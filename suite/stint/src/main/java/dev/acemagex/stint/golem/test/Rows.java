@@ -9,6 +9,7 @@ import dev.acemagex.stint.golem.Golem;
 import dev.acemagex.stint.golem.HearthEntity;
 import dev.acemagex.stint.golem.CharmItem;
 import dev.acemagex.stint.golem.Craft;
+import dev.acemagex.stint.golem.Fares;
 import dev.acemagex.stint.golem.Remembered;
 import dev.acemagex.stint.golem.Shelf;
 import dev.acemagex.stint.golem.Switch;
@@ -250,12 +251,13 @@ public final class Rows {
         return g.says().getContents() instanceof TranslatableContents t ? t.getKey().replace("stint.golem.", "") + List.of(t.getArgs()) : g.says().getString();
     }
 
+    /** In words for operators, and by its stance for everybody. */
     private static boolean says(final Golem g, final String word) {
-        return says(g).startsWith(word + "[");
+        return says(g).startsWith(word + "[") && g.stance() == Fares.valueOf(word.toUpperCase(java.util.Locale.ROOT)).stance();
     }
 
     private static void untilSays(final Scene s, final Golem g, final int ticks, final String word, final Runnable then) {
-        s.until(ticks, () -> says(g, word), () -> "it to say " + word + ", not " + says(g), then);
+        s.until(ticks, () -> says(g, word), () -> "it to say " + word + ", not " + says(g) + ", standing as one who " + g.stance(), then);
     }
 
     /** Half-way: the first line is drawn, and the flint for the second is still in its hands. */
@@ -330,6 +332,7 @@ public final class Rows {
             s.always(() -> nothingLostOrDoubled(s, g, 2));
             untilSays(s, g, 600, "lacks", () -> {
                 s.check(inChest(s, Items.BOW) == 2, "two pieces lie in the chest: " + inChest(s, Items.BOW));
+                s.check(g.shown().is(Items.STICK) && g.towards() == Direction.EAST, "it looks into the chest, and shows what is missing: " + g.shown() + " " + g.towards());
                 final List<StintRecording> made = again(g);
                 s.check(made.size() == 2, "each made as a stint of its own: " + made.size());
                 for (final StintRecording r : made) {
@@ -353,6 +356,7 @@ public final class Rows {
             s.always(() -> nothingLostOrDoubled(s, g, 2));
             untilSays(s, g, 400, "full", () -> s.later(60, () -> {
                 s.check(count(g.work().hands(), Items.BOW) == 1 && inChest(s, Items.STICK) == 2 && record(s).isEmpty(), "it holds the piece and begins nothing: " + g.work().hands());
+                s.check(g.shown().is(Items.BOW) && g.towards() == Direction.EAST, "and holds it out to the chest: " + g.shown() + " " + g.towards());
                 chest(s).setItem(5, ItemStack.EMPTY);
                 chest(s).setItem(6, ItemStack.EMPTY);
                 untilSays(s, g, 400, "lacks", () -> {
@@ -366,7 +370,7 @@ public final class Rows {
     /** Fuel burns away under an idle golem, too; out of fuel half-way it stands still, and goes on where it was once there is more. */
     private static void cold(final Scene s) {
         golem(s, new ItemStack(Items.BAMBOO), (g, p) -> s.later(80, () -> {
-            s.check(!hearth(s).lit() && says(g, "lacks"), "one bamboo burns away though it had nothing to do: " + says(g));
+            s.check(!hearth(s).lit() && says(g, "cold"), "one bamboo burns away though it had nothing to do: " + says(g));
             stock(s, 1);
             s.always(() -> nothingLostOrDoubled(s, g, 1));
             s.later(40, () -> {

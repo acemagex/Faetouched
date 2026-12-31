@@ -294,8 +294,8 @@ final class SceneService implements Scenes {
     final class Shown implements SceneHandle {
         final ResourceLocation id;
         final Scene scene;
-        /** 0.27.0: how it was asked to be drawn at this put. */
-        final SceneLook look;
+        /** 0.27.0: how it was asked to be drawn, at this put or since (0.33.0). */
+        SceneLook look;
         final Map<String, RibbonState> ribbons = new LinkedHashMap<>();
         final Map<String, Drawing.MeterFill> meters = new LinkedHashMap<>();
         final Map<String, Drawing> local = new LinkedHashMap<>();
@@ -404,6 +404,12 @@ final class SceneService implements Scenes {
         @Override
         public boolean shown() {
             return live;
+        }
+
+        @Override
+        public void look(final SceneLook l) {
+            Objects.requireNonNull(l, "look");
+            if (live) look = l;
         }
 
         @Override

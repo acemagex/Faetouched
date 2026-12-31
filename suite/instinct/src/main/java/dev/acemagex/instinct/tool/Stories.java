@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Stories, logs and their replay (docs/engine.md): a story is facts by tick with what is
@@ -28,6 +30,9 @@ public final class Stories {
     private static final Pattern HEAD = Pattern.compile("^tree (\\S+) seed (-?\\d+)");
     /** The second line of a log that began in the middle of a creature's life: what was kept of it. */
     private static final String FROM = "from ";
+    /** A number that somebody turned meanwhile. */
+    private static final String TUNED = "tuned ";
+    private static final String TRIED = "tried ";
     private static final Pattern ROW = Pattern.compile("^t=(\\d+) (.*)$");
     private static final Pattern NUMBER = Pattern.compile("^-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?$");
 
@@ -220,14 +225,62 @@ public final class Stories {
         }
     }
 
-    private record Row(Map<String, Object> facts, Map<String, Object> tells) {
+    private record Row(Map<String, Object> facts, Map<String, Object> tells, List<Json.Obj> tuned, List<Json.Obj> tried) {
+        Row() {
+            this(new LinkedHashMap<>(), new LinkedHashMap<>(), new ArrayList<>(), new ArrayList<>());
+        }
+    }
+
+    /** All that is switched off in its tree from then on, as its log says it. */
+    public static String switched(final Collection<String> off, final String by) {
+        return tried("off", off.stream().sorted().toList(), by);
+    }
+
+    /** That somebody sends it to a state, as its log says it. */
+    public static String sent(final String state, final String by) {
+        return tried("do", state, by);
+    }
+
+    private static String tried(final String what, final Object is, final String by) {
+        final Json.Obj o = new Json.Obj();
+        o.put(what, is);
+        o.put("by", by);
+        return TRIED + Json.write(o);
+    }
+
+    /** A number of a creature's files that somebody turned while it lived, as its log says it. The file by its name beside the tree. */
+    public static String tuned(final String file, final List<String> place, final double from, final double to, final String by) {
+        final Json.Obj o = new Json.Obj();
+        o.put("file", file);
+        o.put("place", List.copyOf(place));
+        o.put("from", from);
+        o.put("to", to);
+        o.put("by", by);
+        return TUNED + Json.write(o);
+    }
+
+    /** The tree from that tick on. A file that does not lie beside it, such as its group's, changes nothing of its own mind. */
+    private static Tree tuned(final Tree tree, final Path file, final List<Json.Obj> turned, final Map<String, String> texts) {
+        final String own = file.getFileName().toString();
+        texts.putIfAbsent(own, Load.text(file));
+        boolean other = false;
+        for (final Json.Obj o : turned) {
+            final String name = String.valueOf(o.get("file"));
+            if (name.indexOf(':') >= 0) continue; // one by its id lies in another place, and no path may hold that sign
+            final Path at = file.getParent().resolve(name);
+            if (!texts.containsKey(name) && !Files.isRegularFile(at)) continue;
+            texts.put(name, Json.put(texts.containsKey(name) ? texts.get(name) : Load.text(at), ((List<?>) o.get("place")).stream().map(String::valueOf).toList(), Expr.num(o.get("to"))));
+            other = true;
+        }
+        return other ? Load.tree(tree, file, texts) : tree;
     }
 
     public static Again again(final Path log, final int upto, final List<Path> declares) {
         final List<String> rows = new ArrayList<>(Load.text(log).lines().filter(l -> !l.isEmpty()).toList());
         final Matcher head = HEAD.matcher(rows.isEmpty() ? "" : rows.get(0));
         if (!head.find()) throw new IllegalArgumentException(log.getFileName() + " is not a log: its first line must be \"tree <file> seed <n>\"");
-        final Tree tree = Load.tree(log.toAbsolutePath().normalize().getParent().resolve(head.group(1)).normalize(), declares);
+        final Path file = log.toAbsolutePath().normalize().getParent().resolve(head.group(1)).normalize();
+        Tree tree = Load.tree(file, declares);
         final Map<Integer, Row> at = new TreeMap<>();
         final List<String> told = new ArrayList<>();
         int last = 0;
@@ -235,7 +288,7 @@ public final class Stories {
             final Matcher m = ROW.matcher(r);
             if (!m.find()) continue;
             final int t = Integer.parseInt(m.group(1));
-            final Row row = at.computeIfAbsent(t, k -> new Row(new LinkedHashMap<>(), new LinkedHashMap<>()));
+            final Row row = at.computeIfAbsent(t, k -> new Row());
             last = Math.max(last, t);
             final String rest = m.group(2);
             if (rest.startsWith("facts ")) {
@@ -245,6 +298,10 @@ public final class Stories {
                 }
             } else if (rest.startsWith("world ")) {
                 row.tells().putAll((Json.Obj) Json.parse(rest.substring(6)));
+            } else if (rest.startsWith(TUNED)) {
+                row.tuned().add((Json.Obj) Json.parse(rest.substring(TUNED.length())));
+            } else if (rest.startsWith(TRIED)) {
+                row.tried().add((Json.Obj) Json.parse(rest.substring(TRIED.length())));
             } else if (rest.startsWith("end")) {
                 last = t;
             } else told.add(r);
@@ -252,8 +309,19 @@ public final class Stories {
         final List<String> got = new ArrayList<>();
         final long seed = Long.parseLong(head.group(2));
         final Mind e = rows.size() > 1 && rows.get(1).startsWith(FROM) ? Mind.load(tree, saved(rows.get(1).substring(FROM.length()), seed), null, got::add) : new Mind(tree, seed, null, got::add);
+        final Map<String, String> texts = new LinkedHashMap<>();
         for (int t = 1; t <= Math.min(last, upto); t++) {
-            final Row row = at.getOrDefault(t, new Row(Map.of(), Map.of()));
+            final Row row = at.getOrDefault(t, new Row());
+            if (!row.tuned().isEmpty()) {
+                tree = tuned(tree, file, row.tuned(), texts).without(tree.off);
+                e.tune(tree);
+            }
+            for (final Json.Obj o : row.tried()) {
+                if (o.get("do") instanceof String state) e.send(state);
+                if (!(o.get("off") instanceof List<?> off)) continue;
+                tree = tree.without(off.stream().map(String::valueOf).collect(Collectors.toSet()));
+                e.tune(tree);
+            }
             if (row.tells().get("settle") instanceof String why) e.settle(why);
             e.tick(row.facts(), tells(row.tells()));
         }

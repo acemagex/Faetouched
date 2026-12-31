@@ -1,7 +1,7 @@
 // Works Gobo, the spell editor, and plays casts from saved files, in a small hidden, muted client. See README.md.
 //
 //   node run.js build                     compile the test mod only
-//   node run.js [--scenes gobo,player]    compile, play the scenes, say what held; cost and machine only when named
+//   node run.js [--scenes gobo,player]    compile, play the scenes, say what held; cost, machine, orb and orb-cost only when named
 //   --heddle <jar>, --gobo <jar>          default: this checkout's own builds
 //   --work <folder>                       results and the small game folder (default ~/faetouched-photon-proof)
 //   --visible                             on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
@@ -73,6 +73,8 @@ function build() {
   let r = spawnSync(path.join(env.jdk, 'bin/javac.exe'), ['@' + args], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('javac failed\n' + String(r.stderr || r.error).slice(0, 9000));
   fs.cpSync(path.join(__dirname, 'mod/res'), out, { recursive: true });
+  // the pictures of the pack's own effects that a scene shows
+  for (const p of ['sheerie_glow.png', 'sheerie_mist.png']) fs.cpSync(path.join(env.repo, 'minecraft/kubejs/assets/faetouched/textures/particle', p), path.join(out, 'assets/faetouched/textures/particle', p));
   r = spawnSync(path.join(env.jdk, 'bin/jar.exe'), ['--create', '--file', jar, '-C', out, '.'], { encoding: 'utf8' });
   if (r.status !== 0) env.fail('jar failed\n' + r.stderr);
   console.log('built ' + jar);

@@ -52,6 +52,7 @@ if (flag === '--look') {
     else if (sign === 'I') { set.frame.push(`setblock ${at} minecraft:stone`); set.fill.push(`setblock ${at} ${state}`); }
     else set.frame.push(`setblock ${at} ${state}`);
   })));
+  put('local/heddle-test.json', '{ "on": true }\n');
   put('kubejs/server_scripts/zz_try_looks.js', fs.readFileSync(path.join(__dirname, 'try_looks.js')));
   // power behind, bones on top, a barrel in front for what comes out
   set.fill.push('setblock 1 -59 3 create:cogwheel[axis=y]', 'setblock 1 -60 3 create:creative_motor[facing=up]', 'setblock 1 -56 1 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:bone",count:64}]}');

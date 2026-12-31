@@ -910,6 +910,7 @@ test('findPins and packView: HEAD versions from a real repository, read by the I
     put(root, 'minecraft/kubejs/server_scripts/gone.js', "e.id('faetouched:gone')");
     put(root, 'minecraft/config/c.toml', 'k = 1');
     put(root, 'minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm', 'vent 1');
+    put(root, 'minecraft/ldlib2/assets/mbd2/predicate/press/frame.predicate.nbt', 'frame 1');
     put(root, 'minecraft/ldlib2/assets/mbd2/machine/editor.sm', 'not a pinned folder 1');
     put(root, 'outside.txt', 'x');
     g('add', '-A');
@@ -919,12 +920,13 @@ test('findPins and packView: HEAD versions from a real repository, read by the I
     put(root, 'minecraft/kubejs/server_scripts/untracked.js', "e.id('faetouched:new')");
     put(root, 'minecraft/config/c.toml', 'k = 2');
     put(root, 'minecraft/ldlib2/assets/mbd2/create_machine/gas_vent.cm', 'vent 2');
+    put(root, 'minecraft/ldlib2/assets/mbd2/predicate/press/frame.predicate.nbt', 'frame 2');
     put(root, 'minecraft/ldlib2/assets/mbd2/machine/editor.sm', 'not a pinned folder 2');
     put(root, 'outside.txt', 'y');
     const base = { pack: root, useWorking: [] };
     const pins = h.findPins(base);
-    // The kinetic machine folder is pinned like the pack folders (B-062); the rest of ldlib2/ is not copied at all.
-    assert.deepStrictEqual(pins.list.map((p) => p.rel).sort(), ['config/c.toml', 'kubejs/server_scripts/a.js', 'kubejs/server_scripts/gone.js', 'ldlib2/assets/mbd2/create_machine/gas_vent.cm']);
+    // The machine folders are pinned like the pack folders (B-062); the rest of ldlib2/ is not copied at all.
+    assert.deepStrictEqual(pins.list.map((p) => p.rel).sort(), ['config/c.toml', 'kubejs/server_scripts/a.js', 'kubejs/server_scripts/gone.js', 'ldlib2/assets/mbd2/create_machine/gas_vent.cm', 'ldlib2/assets/mbd2/predicate/press/frame.predicate.nbt']);
     assert.strictEqual(pins.files.get('config/c.toml').toString(), 'k = 1');
     assert.strictEqual(pins.files.get('ldlib2/assets/mbd2/create_machine/gas_vent.cm').toString(), 'vent 1');
     const view = h.packView(path.join(root, 'minecraft'), pins.files);
@@ -1194,16 +1196,25 @@ const runAsync = (async () => {
   await testAsync('prepare: a plain run gets the committed machine files and none of the leftovers (with a control)', async () => {
     const s = staleScratch();
     try {
+      put(s.pack, 'minecraft/ldlib2/assets/mbd2/multiblock/press.mb', 'drawing');
+      put(s.pack, 'minecraft/ldlib2/assets/mbd2/predicate/press/frame.predicate.nbt', 'frame');
+      // a multiblock behind a gate that is open in this checkout: its files stay here
+      put(s.pack, 'mbd2/machines/press.json', '{ "kind": "multiblock", "name": "press" }');
+      put(s.pack, 'mbd2/machines/shut_press.json', '{ "kind": "multiblock", "name": "shut_press", "gate": "local/shut.json" }');
+      put(s.pack, 'minecraft/ldlib2/assets/mbd2/multiblock/shut_press.mb', 'drawing');
+      put(s.pack, 'minecraft/ldlib2/assets/mbd2/predicate/shut_press/frame.predicate.nbt', 'frame');
       // The control: the leftovers are there before the run's preparation.
       for (const rel of leftovers) assert.ok(fs.existsSync(path.join(s.server, rel)), `${rel} planted`);
       const prep = await h.prepare(s.opts, { decisions: [] });
-      assert.deepStrictEqual(prep.machines, ['gas_vent.cm']);
+      assert.deepStrictEqual(prep.machines, ['gas_vent.cm', 'press.mb']);
+      assert.strictEqual(fs.readFileSync(path.join(s.server, 'ldlib2/assets/mbd2/predicate/press/frame.predicate.nbt'), 'utf8'), 'frame');
+      assert.ok(!fs.existsSync(path.join(s.server, 'ldlib2/assets/mbd2/predicate/shut_press')));
       assert.strictEqual(fs.readFileSync(path.join(s.server, MACHINES, 'gas_vent.cm'), 'utf8'), 'committed');
       for (const rel of leftovers.filter((r) => !r.endsWith('/gas_vent.cm'))) assert.ok(!fs.existsSync(path.join(s.server, rel)), `${rel} is gone`);
       assert.ok(!fs.existsSync(path.join(s.server, 'ldlib2/assets/mbd2/machine')));
       // A pinned machine file (changed on disk, committed version wanted) is written over the working copy.
       s.opts.pins.files.set(`${MACHINES}/gas_vent.cm`, Buffer.from('head'));
-      assert.deepStrictEqual((await h.prepare(s.opts, { decisions: [] })).machines, ['gas_vent.cm']);
+      assert.deepStrictEqual((await h.prepare(s.opts, { decisions: [] })).machines, ['gas_vent.cm', 'press.mb']);
       assert.strictEqual(fs.readFileSync(path.join(s.server, MACHINES, 'gas_vent.cm'), 'utf8'), 'head');
     } finally {
       fs.rmSync(s.root, { recursive: true, force: true });

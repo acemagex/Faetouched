@@ -94,7 +94,7 @@ const EXPECTED_META_SCHEMA = 'https://json-schema.org/draft/2020-12/schema';
 // Each mod's schemas, from its own suite/<mod>/schemas/kinds.json (B-144), so a new mod joins this check by its own
 // files and edits no table here. The mods are the folders of suite/ holding a gradle.properties (the spike apart),
 // Heddle first. kinds.json:
-//   kinds:      { "<kind>": { "schema": "<file in schemas/>", "pack": "<folder from the repository root>",
+//   kinds:      { "<kind>": { "schema": "<file in schemas/>", "pack": "<folder from the repository root>" or a list of them (visualizer/src/components/editor/schema.test.ts reads it too),
 //                             "packLater": true (the folder may not exist yet: no pack file needed),
 //                             "match": ".tree.json" (of the folder's files only those whose names end so),
 //                             "world": [...] (B-169, rule 8: the keys the world acts on; read by tools/suite-world.js,
@@ -134,9 +134,10 @@ function loadModSchemas(root = ROOT) {
       // world (B-169): the keys the world acts on, read and checked by tools/suite-world.js (rule 8), not here.
       for (const key of Object.keys(spec)) if (!['schema', 'pack', 'packLater', 'match', 'world'].includes(key)) fail(`suite/${mod}/schemas/kinds.json: kind ${kind} has an unknown key "${key}"`);
       if (!spec.schema || !fs.existsSync(path.join(dir, spec.schema))) fail(`suite/${mod}/schemas/kinds.json: kind ${kind}'s schema ${spec.schema} is not in suite/${mod}/schemas/`);
-      if (typeof spec.pack !== 'string' || !spec.pack) fail(`suite/${mod}/schemas/kinds.json: kind ${kind} names no pack folder`);
+      const packs = [].concat(spec.pack);
+      if (!packs.length || packs.some((p) => typeof p !== 'string' || !p)) fail(`suite/${mod}/schemas/kinds.json: kind ${kind} names no pack folder`);
       out.kindSchemas[kind] = path.join(dir, spec.schema);
-      out.packDirs[kind] = path.join(root, ...spec.pack.split('/'));
+      out.packDirs[kind] = packs.map((p) => path.join(root, ...p.split('/')));
       if (spec.packLater === true) out.packLater.add(kind);
       if (typeof spec.match === 'string') out.packMatch[kind] = spec.match;
     }
@@ -893,8 +894,8 @@ function main() {
   const failures = [];
 
   // 3. Validate all real pack files.
-  for (const [kind, dir] of Object.entries(PACK_DIRS)) {
-    const files = PACK_LATER.has(kind) && !fs.existsSync(dir) ? [] : walkJsonFiles(dir).filter((f) => f.endsWith(PACK_MATCH[kind] || ''));
+  for (const [kind, dirs] of Object.entries(PACK_DIRS)) {
+    const files = dirs.flatMap((dir) => (PACK_LATER.has(kind) && !fs.existsSync(dir) ? [] : walkJsonFiles(dir))).filter((f) => f.endsWith(PACK_MATCH[kind] || ''));
     const schemaFile = schemaForKind(kind);
     for (const file of files) {
       const data = readJson(file, false);

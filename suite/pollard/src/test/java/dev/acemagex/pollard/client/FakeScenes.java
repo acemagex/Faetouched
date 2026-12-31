@@ -138,6 +138,12 @@ final class FakeScenes implements Scenes {
             return true;
         }
 
+        /** Heddle 0.33: no view of Pollard's asks for it. */
+        @Override
+        public void look(final SceneLook look) {
+            throw new UnsupportedOperationException();
+        }
+
         @Override
         public void putDrawing(final Drawing drawing) {
             if (scene.drawing(drawing.key()).isPresent()) throw new IllegalArgumentException("the scene already has a drawing " + drawing.key());

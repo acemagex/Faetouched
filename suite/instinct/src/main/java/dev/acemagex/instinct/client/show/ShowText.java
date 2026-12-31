@@ -2,6 +2,7 @@ package dev.acemagex.instinct.client.show;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.acemagex.instinct.client.tune.TuneClient;
 import dev.acemagex.instinct.core.show.Choices;
 import dev.acemagex.instinct.core.show.Layer;
 import dev.acemagex.instinct.core.show.Pose;
@@ -68,7 +69,8 @@ final class ShowText {
     /** How a reason names somebody. */
     private static final Pattern ID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
 
-    private record Row(int x, FormattedCharSequence text) {
+    /** @param of the line of the choices that it belongs to, if it is one of theirs; @param lit whether the number that is being tuned is in that */
+    private record Row(int x, FormattedCharSequence text, @Nullable Choices.Line of, boolean lit) {
     }
 
     /** A label's lines, where it would lie, the size of its letters and how far off its place is. */
@@ -107,18 +109,22 @@ final class ShowText {
         final Moment is = view.moment();
         bar(mc);
         final Shot shot = is.shots().get(view.focus());
-        if (shot == null || shot.now() == null || shot.now().state() == null || is.pose(view.focus(), 1) == null || !view.shows(Layer.CHOICES)) return;
+        if (shot == null || shot.now() == null || shot.now().state() == null || is.pose(view.focus(), 1) == null || !view.shows(Layer.CHOICES) || TuneClient.playing() && view.past.stopped() == null) return;
         final Sheet sheet = view.sheet(shot);
         if (sheet == null) return;
         final int t = (int) (is.time() - shot.now().clock());
         final List<MutableComponent> text = new ArrayList<>();
         final List<Integer> indents = new ArrayList<>();
+        final List<Choices.Line> choices = new ArrayList<>();
+        choices.add(null); // its state
+        final String tuned = TuneClient.pointed(sheet.creature());
         text.add(coloured(name(mc.level, view.focus()) + ": " + I18n.get("instinct.show.state", shot.now().state(), many("ticks", Math.max(0, t - shot.now().since()))), HEAD).withStyle(ChatFormatting.BOLD));
         indents.add(0);
         for (final Choices.Line l : Choices.of(sheet, shot, t, new Words(mc.level, view.past))) {
             final MutableComponent c = Component.empty();
-            for (final Choices.Span s : l.spans()) c.append(coloured(s.text(), colour(s.tone())));
+            for (final Choices.Span s : l.spans()) c.append(coloured(s.text(), colour(s.tone())).withStyle(st -> st.withUnderlined(s.names().contains(tuned))));
             text.add(c);
+            choices.add(l);
             indents.add(l.indent());
         }
         if (!shot.changes().isEmpty()) {
@@ -129,10 +135,18 @@ final class ShowText {
                 indents.add(1);
             }
         }
-        lay(mc, text, indents);
+        lay(mc, text, indents, choices, tuned);
     }
 
-    private void lay(final Minecraft mc, final List<MutableComponent> text, final List<Integer> indents) {
+    /** The line of the choices that is there. */
+    @Nullable
+    Choices.Line line(final double x, final double y) {
+        final int row = (int) Math.floor(((y - EDGE) / size - 3) / LINE);
+        return x < EDGE || x >= EDGE + wide * size || row < 0 || row >= panel.size() ? null : panel.get(row).of();
+    }
+
+    /** @param choices for the first of the lines what they say; those after them are none */
+    private void lay(final Minecraft mc, final List<MutableComponent> text, final List<Integer> indents, final List<Choices.Line> choices, final String tuned) {
         final int across = Math.min(320, mc.getWindow().getGuiScaledWidth() * 2 / 5);
         for (final float s : SIZES) {
             size = s;
@@ -142,8 +156,9 @@ final class ShowText {
             for (int i = 0; i < text.size(); i++) {
                 final int in = indents.get(i) * 8;
                 boolean first = true;
+                final Choices.Line its = i < choices.size() ? choices.get(i) : null;
                 for (final FormattedCharSequence l : mc.font.split(text.get(i), wide - in - 14)) {
-                    rows.add(new Row(first ? in : in + 8, l));
+                    rows.add(new Row(first ? in : in + 8, l, its, its != null && its.names().contains(tuned)));
                     first = false;
                 }
             }
@@ -255,7 +270,7 @@ final class ShowText {
         final double left = panel.isEmpty() ? 0 : 2 * EDGE + wide * size;
         final double x = Math.min(to.guiWidth() - BAR * s, Math.max((to.guiWidth() - BAR * s) / 2, left));
         final double high = (bar.size() * LINE + 4) * s;
-        return new Stack.Box(x, to.guiHeight() - BAR_FOOT - high, BAR * s, high);
+        return new Stack.Box(x, TuneClient.aside() ? EDGE : to.guiHeight() - BAR_FOOT - high, BAR * s, high); // the numbers lie at the lower right then
     }
 
     private void bar(final GuiGraphics to, final Font font) {
@@ -280,7 +295,7 @@ final class ShowText {
     void render(final GuiGraphics to, final DeltaTracker time) {
         final Minecraft mc = Minecraft.getInstance();
         final Moment is = view.moment();
-        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui) return;
+        if (mc.level == null || is.shots().isEmpty() && bar.isEmpty() || mc.options.hideGui || TuneClient.full()) return;
         final long since = System.nanoTime();
         final float part = time.getGameTimeDeltaPartialTick(false);
         for (final Map.Entry<Integer, Shot> e : is.shots().entrySet()) {
@@ -346,7 +361,10 @@ final class ShowText {
         pose.translate(EDGE, EDGE, BEFORE); // to the left: a minimap lies at the right
         pose.scale(size, size, 1);
         to.fill(0, 0, wide, panel.size() * LINE + 4, PANEL);
-        for (int i = 0; i < panel.size(); i++) to.drawString(font, panel.get(i).text(), 4 + panel.get(i).x(), 3 + i * LINE, HEAD, false);
+        for (int i = 0; i < panel.size(); i++) {
+            if (panel.get(i).lit()) to.fill(0, 2 + i * LINE, 2, 2 + (i + 1) * LINE, TuneClient.TURNED);
+            to.drawString(font, panel.get(i).text(), 4 + panel.get(i).x(), 3 + i * LINE, HEAD, false);
+        }
         pose.popPose();
     }
 

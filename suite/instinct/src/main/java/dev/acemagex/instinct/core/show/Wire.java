@@ -9,15 +9,15 @@ import java.util.List;
 import java.util.Map;
 
 /** How the plain parts of what is sent are written. */
-final class Wire {
+public final class Wire {
     private Wire() {
     }
 
-    interface Out<T> {
+    public interface Out<T> {
         void write(T what) throws IOException;
     }
 
-    interface In<T> {
+    public interface In<T> {
         T read() throws IOException;
     }
 
@@ -31,19 +31,19 @@ final class Wire {
         return in.readBoolean() ? in.readUTF() : null;
     }
 
-    static <T> void list(final DataOutput out, final List<T> l, final Out<T> each) throws IOException {
+    public static <T> void list(final DataOutput out, final List<T> l, final Out<T> each) throws IOException {
         out.writeShort(l.size());
         for (final T t : l) each.write(t);
     }
 
-    static <T> List<T> list(final DataInput in, final In<T> each) throws IOException {
+    public static <T> List<T> list(final DataInput in, final In<T> each) throws IOException {
         final int n = in.readUnsignedShort();
         final List<T> l = new ArrayList<>(Math.min(n, 256));
         for (int i = 0; i < n; i++) l.add(each.read());
         return List.copyOf(l);
     }
 
-    static <T> void map(final DataOutput out, final Map<String, T> m, final Out<T> each) throws IOException {
+    public static <T> void map(final DataOutput out, final Map<String, T> m, final Out<T> each) throws IOException {
         out.writeShort(m.size());
         for (final Map.Entry<String, T> e : m.entrySet()) {
             out.writeUTF(e.getKey());
@@ -51,7 +51,7 @@ final class Wire {
         }
     }
 
-    static <T> Map<String, T> map(final DataInput in, final In<T> each) throws IOException {
+    public static <T> Map<String, T> map(final DataInput in, final In<T> each) throws IOException {
         final int n = in.readUnsignedShort();
         final Map<String, T> m = new LinkedHashMap<>();
         for (int i = 0; i < n; i++) {

@@ -1,0 +1,12 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "The same, and nothing it holds differs from a kind one until its light goes out over the mud.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "treasure": "chest", "bog": "mud", "told_sly": true }, "expect": "drift", "holds": { "glow": 7 } },
+    { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+    { "at": 42, "expect": "beckon.sly", "holds": { "glow": 15 } },
+    { "at": 72, "facts": { "left_to_go": 30, "going": "under_way", "speed": 0.2, "gap": 6 }, "expect": "lead.on", "holds": { "glow": 12, "pace": "lead" } },
+    { "at": 100, "facts": { "left_to_go": 3 }, "expect": "wink", "holds": { "glow": 0, "untouchable": true } }
+  ],
+  "end": 200
+}

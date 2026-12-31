@@ -299,11 +299,11 @@ final class PlayerScene {
         return call(layered(), "spells");
     }
 
-    private static List<?> runs() {
+    static List<?> runs() {
         return (List<?>) field(layered(), "runs");
     }
 
-    private static int sprites() {
+    static int sprites() {
         return runs().stream().map(r -> (SpellHook.Played) field(r, "spell")).filter(java.util.Objects::nonNull).mapToInt(SpellHook.Played::sprites).sum();
     }
 

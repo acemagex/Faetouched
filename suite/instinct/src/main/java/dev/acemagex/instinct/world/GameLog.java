@@ -56,6 +56,12 @@ final class GameLog {
         flush();
     }
 
+    /** What somebody turned, switched or had it do from that tick on, each as {@link Stories} writes it. */
+    void tuned(final int t, final List<String> turned) {
+        for (final String n : turned) record.lines.add("t=" + t + " " + n);
+        flush();
+    }
+
     void end(final int t, final String why) {
         record.lines.add("t=" + t + " end " + why);
         flush();
