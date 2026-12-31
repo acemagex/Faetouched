@@ -39,6 +39,18 @@
       "summary": "Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids."
     },
     {
+      "id": "lobby-castle",
+      "category": "gameplay",
+      "date": "2026-12-31",
+      "title": "The Lobby World: the Castle and the Way In",
+      "status": "draft",
+      "verdict": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "path": "knowledge/gameplay/lobby-castle.md",
+      "summary": "The author's words on the castle that the loading picture turns into, and what the first draft makes of them: lake, island, hall, gate and flight."
+    },
+    {
       "id": "magic",
       "category": "gameplay",
       "date": "2026-12-31",

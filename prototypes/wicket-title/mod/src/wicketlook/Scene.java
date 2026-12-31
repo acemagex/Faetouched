@@ -42,7 +42,6 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.bus.api.EventPriority;
@@ -72,6 +71,7 @@ final class Scene {
     private int at, waited;
     Castle castle;
     Lent lent;
+    private Object client;
     private Process real;
     /** Drawings of the whole screen, of a named layer, and lines of chat that got through since the last look. */
     private int drawings, layers, lines;
@@ -98,6 +98,7 @@ final class Scene {
         switch (PART) {
             case "off" -> { switchedOff(); quit(); }
             case "door", "door-own" -> { new DoorPart(this, PART.equals("door-own")).play(); quit(); }
+            case "flight", "flight-shaders" -> { new FlightPart(this, PART.equals("flight") && !PACK).play(); quit(); }
             case "own" -> { early(); stay(); aWorldFromTheList(); quit(); }
             case "early" -> { early(); aWorldFromTheList(); killedGame(); }
             default -> {
@@ -222,12 +223,12 @@ final class Scene {
         // on a hidden desktop the window never loses the focus by itself, so the game is told that it did
         act("look at the room", () -> {
             shot("5-room");
-            fact("in the castle: the player stands on the room's floor", MC.level.getBlockState(MC.player.blockPosition().below()).is(Blocks.DEEPSLATE_TILES), MC.player.position());
+            fact("in the castle: the player stands on the hall's floor", !MC.level.getBlockState(MC.player.blockPosition().below()).isAir(), MC.player.position());
             // the pack's own land would cost the castle its memory, and nobody sees it
-            final var here = MC.player.blockPosition();
+            final var here = MC.player.blockPosition().east(14 * 16);
             int solid = 0;
-            for (int y = MC.level.getMinBuildHeight(); y < here.getY() - 2; y++) if (!MC.level.getBlockState(here.atY(y)).isAir()) solid++;
-            fact("in the castle: nothing lies under the room", solid == 0 && MC.level.getBiome(here).is(net.minecraft.world.level.biome.Biomes.THE_VOID), solid + " blocks, " + MC.level.getBiome(here).getRegisteredName());
+            for (int y = MC.level.getMinBuildHeight(); y < MC.level.getMaxBuildHeight(); y++) if (!MC.level.getBlockState(here.atY(y)).isAir()) solid++;
+            fact("in the castle: nothing lies beyond its own land", solid == 0 && MC.level.getBiome(here).is(net.minecraft.world.level.biome.Biomes.THE_VOID), solid + " blocks, " + MC.level.getBiome(here).getRegisteredName());
         });
         screen("in the castle", false);
         act("the window loses the focus", () -> { line("inside"); MC.options.pauseOnLostFocus = true; MC.setWindowActive(false); });
@@ -453,7 +454,7 @@ final class Scene {
         add("the room shows", () -> {
             if (since[0] == 0) { since[0] = System.nanoTime(); line("in", "when", when, "ms", System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime()); }
             final long ms = (System.nanoTime() - since[0]) / 1_000_000;
-            final boolean shows = inside() && MC.level.getBlockState(MC.player.blockPosition().below()).is(Blocks.DEEPSLATE_TILES);
+            final boolean shows = inside() && !MC.level.getBlockState(MC.player.blockPosition().below()).isAir();
             if (!shows && ms < 40_000) return false;
             fact("in by themselves, " + when + ": the room shows, and no title was seen", shows && titles == 0, "after " + ms + " ms; " + seen);
             return true;
@@ -523,6 +524,7 @@ final class Scene {
                 f.setAccessible(true);
                 Object o = f.get(call);
                 if (o == null || !o.getClass().getSimpleName().equals("WicketClient")) continue;
+                client = o;
                 castle = (Castle) get(o.getClass(), o, "castle");
                 // Wicket's own server brings its progress along, and a lent one has none
                 Field own = o.getClass().getDeclaredField("progress");
@@ -535,6 +537,8 @@ final class Scene {
             if (castle == null) throw new IllegalStateException("the screen leads to no WicketClient");
         } catch (ReflectiveOperationException | java.io.IOException x) { throw new IllegalStateException(x); }
     }
+    /** The picture that the player saw until they were in. */
+    Object picture() { try { return get(client.getClass(), client, "waking"); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
     private static Object get(Class<?> c, Object o, String name) throws ReflectiveOperationException {
         Field f = c.getDeclaredField(name);
         f.setAccessible(true);

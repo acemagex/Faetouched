@@ -62,6 +62,20 @@ The doorway's picture must be at least a third as bright as the world is after t
 
 And after each world that was closed the trial writes down how many worlds the game still holds (`kept-*.txt`).
 
+## The way in
+
+`run.js flight` tries [the flight from the waking picture into the hall](../../suite/wicket/docs/castle.md#the-way-in) with few mods, once plain and once with Sodium, Iris and the pack's shader pack; `run.js pack flight` in the whole pack (`--minutes 25`). The castle's server is a lent one. `FlightPart` flies the way several times, since a picture that is saved halts the game:
+
+| Flight | What is looked at |
+|---|---|
+| Untouched | Its parts in their order, all of the land there before the picture goes, the longest picture. Then the player's own eyes, the floor, a step forwards by key, and on foot out of the open gate to the boat, which is boarded and left again, and far out onto the lake, where the mist leads back into the hall. The run with shaders, and the one in the pack, end by the boat. **Planted:** a camera that stays outside must be seen |
+| Every picture sampled | None is black, and none jumps, up to half a second after the player has control. **Control:** the painting and the hall are farther apart than a step may be |
+| For its pictures | Eight of the long way, two of the hall, three of the short way. Look at them |
+| A key in the middle | In the hall within a second |
+| The short way | All of it, and its longest picture |
+
+In the plain start the castle is then built on: `/wicket castle edit`, a gold block, `/wicket castle save`, and a second castle out of the saved file, with that block in it.
+
 ## The starts and their parts
 
 **Without `--press-accept` the game starts once**, with a lent server, and plays the first list.
