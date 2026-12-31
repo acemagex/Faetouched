@@ -1,6 +1,6 @@
 # /function faetouched:try/textiles: the textiles' stations and machines in front of you, and what to work on them (the author's test list).
 # Stand on open, even ground. It turns you south and replaces no block that is there. From left to right: a hackler behind a
-# scutcher that lacks one brick, a motor beside each, then the retting vat, the scutching board, the hackle and the wheel.
+# scutcher that lacks one brick, a motor beside each, then the retting vat, the scutching board, the hackle and the wheel, and a fine sheep.
 gamemode survival @s
 tp @s ~ ~ ~ 0 20
 setblock ~2 ~ ~3 faetouched:retting_vat[facing=north] keep
@@ -36,3 +36,6 @@ give @s supplementaries:flax 4
 give @s minecraft:water_bucket
 give @s faetouched:retted_flax[qualia:values={format:1,values:{"faetouched:textile_grade":3}}] 8
 give @s minecraft:bricks
+give @s minecraft:shears
+summon minecraft:sheep ~-7 ~ ~3 {Color:0b,Tags:["faetouched_try"]}
+qualia set entity @e[type=minecraft:sheep,tag=faetouched_try,distance=..12,sort=nearest,limit=1] faetouched:textile_grade fine
