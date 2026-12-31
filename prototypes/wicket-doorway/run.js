@@ -192,8 +192,10 @@ function judge(out) {
   fs.mkdirSync(work, { recursive: true });
   const test = withBuildSlot('javac of prototypes/wicket-doorway', build);
   if (argv[0] === 'build') return;
-  fs.rmSync(path.join(work, 'run'), { recursive: true, force: true });
+  const parts = ONE ? [ONE] : ['door', 'menus', 'shaders'];
+  // the pictures of a part that isn't played now are kept
+  for (const part of parts) fs.rmSync(path.join(work, 'run', part), { recursive: true, force: true });
   let bad = 0;
-  for (const part of ONE ? [ONE] : ['door', 'menus', 'shaders']) bad += judge(await play(test, part));
+  for (const part of parts) bad += judge(await play(test, part));
   process.exit(bad ? 1 : 0);
 })();

@@ -14,6 +14,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -32,6 +33,8 @@ public final class Sight {
 
     /** While the world beyond is being drawn; the game's hooks ask for it. */
     private static Sight drawing;
+    /** The last one that began to build all of its land anew. */
+    private static LevelRenderer anew;
 
     private final Doorway door;
     private final Portals portals;
@@ -75,6 +78,18 @@ public final class Sight {
     void forget() {
         if (picture != null) picture.destroyBuffers();
         picture = null;
+        anew = null;
+    }
+
+    /**
+     * If the castle's land is built anew, the land beyond must be too. A shader pack wants it built in a way of its own, and with
+     * the other way it has the wrong light.
+     */
+    void renew(final Beyond beyond) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (anew != mc.levelRenderer) return;
+        anew = null;
+        beyond.lookInto(() -> mc.levelRenderer.allChanged());
     }
 
     /** {@code c} is the castle's camera as it will stand in this frame. The window's own picture is empty and bound again afterwards. */
@@ -125,6 +140,10 @@ public final class Sight {
     }
 
     // ---------------------------------------------------------------- asked by the hooks
+
+    public static void landAnew(final LevelRenderer r) {
+        anew = r;
+    }
 
     public static boolean isDrawing() {
         return drawing != null;

@@ -29,6 +29,7 @@ import net.minecraft.util.DirectoryLock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import org.slf4j.Logger;
 
 /**
@@ -64,7 +65,7 @@ final class Orbs implements Menu.Say {
     private Menu grabbed;
     private double far, mouse;
     private String told = "";
-    private boolean here, screen, held, used;
+    private boolean here, screen, held, used, before;
     private Component why;
     private long whyUntil;
 
@@ -110,7 +111,9 @@ final class Orbs implements Menu.Say {
         if (!here) return;
         final Minecraft mc = Minecraft.getInstance();
         final boolean hands = mc.screen == null;
-        target = hands ? target(mc.player.getEyePosition(part), mc.player.getViewVector(part)) : null;
+        final Vec3 eye = mc.player.getEyePosition(part), look = mc.player.getViewVector(part);
+        target = hands ? target(eye, look) : null;
+        before = both.stream().anyMatch(m -> m.before(eye, look));
         final boolean use = hands && mc.options.keyUse.isDown();
         if (use && !used && target != null && (target.spot().kind() == Stand.Kind.THUMBNAIL || target.spot().kind() == Stand.Kind.WHEEL)) {
             grabbed = target.menu();
@@ -132,6 +135,7 @@ final class Orbs implements Menu.Say {
         }
         int came = 0;
         for (final Menu m : both) {
+            m.readFrom(eye, mc.options.fov().get() / 2.0, seconds);
             final int n = m.step(target != null && target.menu() == m ? target.spot().kind() : null, seconds);
             // one that was flicked and closed turns on unseen, and nobody shall hear it
             if (m.bloom.isOpen()) came += n;
@@ -146,9 +150,15 @@ final class Orbs implements Menu.Say {
         e.setCinematicCameraEnabled(false);
     }
 
+    /** The game's frame round a block says that a click would go to it. Behind an orb or a wheel none does. */
+    void outline(final RenderHighlightEvent.Block e) {
+        if (here && before) e.setCanceled(true);
+    }
+
     void forget() {
         if (!here) return;
         here = false;
+        before = false;
         target = null;
         grabbed = null;
         told = "";

@@ -65,6 +65,54 @@ class StandTest {
         assertEquals(1, s.orbSeen(ENTRY));
     }
 
+    /** From every place in the room and with every field of view the game offers: whoever looks at the wheel's middle can read what is in it. */
+    @Test
+    void theWordsAreInViewFromEverywhere() {
+        int over = 0, low = 0;
+        for (final Stand s : BOTH) {
+            for (int half = 15; half <= 55; half += 5) {
+                final double sees = Math.tan(Math.toRadians(half));
+                for (double far = Feel.LOW_OUT + 0.1; far < 9; far += 0.05) {
+                    final Vec3 eye = s.point(0, 0.02, far);
+                    for (final double high : new double[] {0.125, 0.315, Feel.WORDS_HIGH}) {
+                        final boolean close = s.tooClose(eye, half, false);
+                        final Stand.Lines l = s.lines(eye, half, high, close ? 1 : 0);
+                        final String where = half + " degrees, " + far + " away, " + high + " high: " + l;
+                        assertTrue(l.up() + high * l.size() - 0.02 <= sees * (far - l.out()), where);
+                        assertTrue(l.up() > 0 && l.size() > 0 && l.size() <= 1, where);
+                        if (close) low++;
+                        else over++;
+                    }
+                }
+            }
+        }
+        assertTrue(over > 1000 && low > 1000, over + " over the wheel, " + low + " low");
+    }
+
+    @Test
+    void whoeverComesInReadsThemOverTheWheelAndCloseUpTheyLieBeforeIt() {
+        for (final Stand s : BOTH) {
+            assertTrue(!s.tooClose(ENTRY, 35, false) && !s.tooClose(ENTRY, 35, true));
+            assertEquals(new Stand.Lines(Feel.WORDS_UP, Feel.ARROW_OUT, 1), s.lines(ENTRY, 35, 0.3, 0));
+            final Vec3 near = s.point(0, 0, 2);
+            assertTrue(s.tooClose(near, 35, false));
+            final Stand.Lines l = s.lines(near, 35, 0.3, 1);
+            assertTrue(l.out() > Feel.RADIUS + 0.02, "before every thumbnail");
+            assertTrue(l.up() > Feel.SIDE * (1 + Feel.CENTRED) / 2, "over the one in the centre");
+        }
+    }
+
+    /** Somebody who stands at the border and sways doesn't make them jump up and down. */
+    @Test
+    void atTheBorderTheWordsStayWhereTheyAre() {
+        final Stand s = Stand.LEFT;
+        double border = 1;
+        while (s.tooClose(s.point(0, 0, border), 35, false)) border += 0.01;
+        assertTrue(border > 2 && border < 4, "it lies at " + border);
+        assertTrue(s.tooClose(s.point(0, 0, border + 0.1), 35, true));
+        assertTrue(!s.tooClose(s.point(0, 0, border + Feel.LOW_BACK + 0.1), 35, true));
+    }
+
     @Test
     void whatIsLookedAtIsWhatIsDrawnThere() {
         for (final Stand s : BOTH) {

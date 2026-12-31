@@ -1,9 +1,9 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router for Faetouched Fixes (1.37.0): 38 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router for Faetouched Fixes (1.38.0): 39 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - fixes/gradle.properties
   - fixes/src/main/java/net/faetouched/fixes/core/Fixes.java
@@ -11,7 +11,7 @@ depends_on:
   - knowledge/decisions/0017-faetouched-fixes.md
 ---
 
-# Faetouched Fixes (`1.37.0`)
+# Faetouched Fixes (`1.38.0`)
 
 Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/decisions/0017-faetouched-fixes.md).
 
@@ -23,7 +23,7 @@ Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/deci
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
 | [runtime-and-ui.md](runtime-and-ui.md) | reference | Runtime, UI and startup |
 | [item-losses.md](item-losses.md) | reference | Lost items |
-| [start-races.md](start-races.md) | reference | Mods that collide at the start |
+| [start-races.md](start-races.md) | reference | Mods that collide, at the start or as a player joins |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Cancelled hits a creature remembers |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Worldgen and previews |
 | [liquid-reactions.md](liquid-reactions.md) | reference | Reactions beside unmade land |

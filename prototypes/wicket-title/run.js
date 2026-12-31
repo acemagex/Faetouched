@@ -12,6 +12,7 @@
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
+//   --fixes <jar>        this Faetouched Fixes in place of the pack's own
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // First Wicket's jar: node tools/suite.js gradle :wicket:build
@@ -50,10 +51,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
 const CASTLE_JAVA = ['-Xmx1280M', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-XX:+UseCompactObjectHeaders'];
 
+/** The Fixes that are tried: the pack's own, or a jar that isn't installed yet. */
+function fixesJar() {
+  const i = argv.indexOf('--fixes');
+  if (i < 0) return packJar('faetouched_fixes-');
+  const jar = path.resolve(argv[i + 1] || '');
+  if (!/^faetouched_fixes-.*\.jar$/.test(path.basename(jar)) || !fs.existsSync(jar)) env.fail(`--fixes wants a jar of Faetouched Fixes, not ${jar}`);
+  return jar;
+}
+
 function wicketJar() {
-  const dir = path.join(env.repo, 'suite/wicket/build/libs'), jars = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^wicket-[\d.]+\.jar$/.test(f)) : [];
-  if (jars.length !== 1) env.fail(`${jars.length} Wicket jars in ${dir}: run node tools/suite.js gradle :wicket:build`);
-  return path.join(dir, jars[0]);
+  // an older version's jar may still lie beside it
+  const version = /^mod_version=([\d.]+)\s*$/m.exec(fs.readFileSync(path.join(env.repo, 'suite/wicket/gradle.properties'), 'utf8'))[1];
+  const jar = path.join(env.repo, 'suite/wicket/build/libs', `wicket-${version}.jar`);
+  if (!fs.existsSync(jar)) env.fail(`no ${jar}: run node tools/suite.js gradle :wicket:build`);
+  return jar;
 }
 const wicket = wicketJar();
 
@@ -63,7 +75,8 @@ function packJar(start) {
   return path.join(env.main, 'minecraft/mods', hit[0]);
 }
 // Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
-const both = DOOR && !PACK ? ['immersive_portals-', 'cloth-config-', 'faetouched_fixes-'].map(packJar) : [], clientOnly = both.length ? [packJar('sodium-neoforge-')] : [];
+const fixes = DOOR || PACK ? fixesJar() : null;
+const both = DOOR && !PACK ? [...['immersive_portals-', 'cloth-config-'].map(packJar), fixes] : [], clientOnly = both.length ? [packJar('sodium-neoforge-')] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {
@@ -140,9 +153,10 @@ function prepare(test) {
   }
   // whatever a player has answered in their own game is not taken along
   fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
-  // the one that is installed comes along with the pack
-  for (const f of fs.readdirSync(path.join(game, 'mods'))) if (/^wicket-.*\.jar$/.test(f)) fs.rmSync(path.join(game, 'mods', f));
-  for (const j of [wicket, test, ...both, ...clientOnly]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
+  // the ones that are installed come along with the pack
+  for (const f of fs.readdirSync(path.join(game, 'mods'))) if (/^(wicket|faetouched_fixes)-.*\.jar$/.test(f)) fs.rmSync(path.join(game, 'mods', f));
+  if (PACK) console.log(`with ${path.basename(wicket)} and ${path.basename(fixes)}`);
+  for (const j of [wicket, test, ...both, ...clientOnly, ...(PACK ? [fixes] : [])]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
