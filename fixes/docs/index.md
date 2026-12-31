@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router for Faetouched Fixes (1.40.0): 46 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-31
@@ -23,7 +23,7 @@ Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/deci
 | [architecture.md](architecture.md) | spec | `FixGate`, config & `-D` toggles, verify mode, Mixin extensions, upstream reporting |
 | [runtime-and-ui.md](runtime-and-ui.md) | reference | Runtime, UI and startup |
 | [item-losses.md](item-losses.md) | reference | Lost items |
-| [start-races.md](start-races.md) | reference | Mods that collide, at the start or as a player joins |
+| [start-races.md](start-races.md) | reference | Mods that collide, at the start or as a player joins or leaves |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Cancelled hits a creature remembers |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Worldgen and previews |
 | [liquid-reactions.md](liquid-reactions.md) | reference | Reactions beside unmade land |

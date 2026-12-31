@@ -7,7 +7,7 @@ Each fix arms **only** when every target mod it declares is loaded at a tested v
 ## Documentation (`fixes/docs/`)
 
 - [Fixes Documentation Index](docs/index.md) — all pages, by what they are about
-- [Status of Every Fix](docs/status.md) — all 57 declared fixes (46 active, 8 for Immersive Portals only, 1 dormant OpenCL, 2 parked)
+- [Status of Every Fix](docs/status.md) — all 58 declared fixes (47 active, 8 for Immersive Portals only, 1 dormant OpenCL, 2 parked)
 - [Architecture & Gate Rules](docs/architecture.md) — `FixGate`, `FixesConfig`, `-D` switches, verify mode, Mixin extensions, and upstream reporting policy
 - [Runtime & UI Fixes](docs/runtime-and-ui.md) — The lock and check for Create's items, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signature repair
 - [Fixes for Lost Items](docs/item-losses.md) — Biomes O' Plenty's boats, packages sent to a Bulk Fermenter, and how to show a loss on a server

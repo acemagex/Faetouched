@@ -61,6 +61,7 @@ As `Fixes.java` declares them. A fix arms only when every mod it targets is load
 | `flight_speed_limit` | both | Active | `neoforge 21.1.265`-`268` | [page](flight-speed.md) |
 | `effortless_building_small_players` | both | Active | `effortlessbuilding 4.2` | [page](small-players.md) |
 | `building_expanded_small_players` | both | Active | `effortlessbuildingexpanded 7.1.1` | [page](small-players.md) |
+| `building_expanded_unloaded_settings` | client | Active | `effortlessbuildingexpanded 7.1.1` | [page](start-races.md) |
 | `immersive_portals_sodium` | client | With the mod | `sodium 0.8.15+mc1.21.1` | [page](immersive-portals.md) |
 | `immersive_portals_nested` | client | With the mod | that mod alone | [page](immersive-portals.md) |
 | `immersive_portals_flywheel` | client | With the mod | `flywheel 1.0.6` | [page](immersive-portals.md) |

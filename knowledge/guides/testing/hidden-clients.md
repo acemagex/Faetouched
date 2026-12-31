@@ -25,7 +25,7 @@ Every test client runs on a Windows desktop of its own (the author, 2026-12-30).
 | Client | Command |
 |---|---|
 | The full pack, with a scene | `node prototypes/performance/run.js <name> <scene>` |
-| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look` and `guardian-edge` | `node prototypes/<name>/run.js ...` |
+| The runners of `truly-tiny`, `photon-effects`, `portal-crossing`, `workshop-look`, `plate-look`, `guardian-edge` and `failed-join` | `node prototypes/<name>/run.js ...` |
 | A mod's own client through Gradle | `node tools/suite.js gradle :<mod>:run<Name>` |
 | Anything else that starts a client | `node tools/hidden-desktop.js -- <command>` |
 
@@ -33,7 +33,7 @@ The first three hide by themselves. `--visible` keeps a runner's window on the d
 
 **Never beside a game:** while the author's Minecraft or [another heavy game](while-the-author-plays.md#another-heavy-game) is open, the starter runs nothing, says `GAVE UP: never ran, a game is open`, and ends with exit code 75. If Minecraft opens later, the turn ends the client after 2 minutes. Another game does that only once the author has chosen `gentle` or `still` there.
 
-**The other rules stay:** a client takes a [`whole` turn](whole-computer.md), starts with `java.exe` and is muted.
+**The other rules stay:** a client takes a [`whole` turn](whole-computer.md), starts with `java.exe` and is muted. The turn itself doesn't look at free memory, so a runner refuses by itself (exit code 7) and the turn is spent: wait until there is enough, and ask for the turn then. Another session's Java may hold 13 GB long after its own turn (2026-12-31).
 
 **No sound:** set `soundCategory_master:0.0` in the copy's `options.txt`, never in the author's own (on 2026-12-23 they heard a client whose settings were copied from theirs). `whole` can't check this, since it doesn't see what its command starts: the script that starts the client refuses a copy that isn't muted, unless the run says why it needs sound.
 
