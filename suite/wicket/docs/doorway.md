@@ -3,7 +3,7 @@ title: "Wicket: the Doorway and the Orbs Beside It"
 summary: "What the player sees of the castle's door: two orbs that open into wheels of worlds and servers, the light while one loads, the world behind the door, and the step."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/wicket/src/main/java/dev/acemagex/wicket/doorway/**
   - suite/wicket/src/main/java/dev/acemagex/wicket/client/doorway/**
@@ -37,6 +37,8 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 - **Order:** the worlds as in the game's list, the last played first. The servers as the player has sorted them. The wheel opens with the chosen one in the centre, or else with the first.
 - **Round and round:** after the last the first comes again. The wheel has seven places at least; with fewer worlds the rest are empty, and none is seen twice.
 - **Over the wheel** stands the name of the one in the centre, and what the game's own list says of it. A world: folder, when it was played last, its mode and version. A server: its greeting, how many play there and some of their names.
+- **From close up** those words would be out of view, so they come down to just over the picture in the centre, on a dark plate, and are as large on the screen from any place. How close that is follows from the player's own field of view.
+- **No frame round a block** is drawn behind an orb or a wheel, since no click goes there. The game itself draws none in adventure mode, in which the castle keeps its guests.
 - **What can't be opened** (a world of a newer version, a server while online play is not allowed) is dimmed and says why.
 - **A click sounds** for each world that comes into the centre, at most once in a picture.
 - **A button held down** counts once.

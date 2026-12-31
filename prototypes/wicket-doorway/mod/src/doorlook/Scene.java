@@ -66,6 +66,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -95,7 +96,7 @@ public final class Scene {
     private final List<Step> steps = new ArrayList<>();
     private final Path castleDir = Folder.of(MC.gameDirectory.toPath().toAbsolutePath().normalize());
     private final Beyond door = (Beyond) of("Choosing", "IT");
-    private int section, at, waited;
+    private int section, at, waited, outlines;
     private Castle castle;
     private long lastFrame;
     private final List<Long> frames = new ArrayList<>();
@@ -109,6 +110,8 @@ public final class Scene {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> s.frame());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> s.framed());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, e -> s.findCastle(e.getNewScreen()));
+        // one that somebody called off doesn't come here
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderHighlightEvent.Block.class, e -> s.outlines++);
     }
 
     private Scene() {
@@ -270,6 +273,9 @@ public final class Scene {
         look("the left orb", () -> stand(worlds()).middle());
         ticks(10);
         shot("02-near");
+        outline("behind an orb the block of the wall has no frame", false);
+        look("the bare wall", () -> stand(worlds()).point(-0.8, 0, 0));
+        outline("control: beside it, it has one", true);
         spot(0.5, 4.5, 180, 0);
     }
 
@@ -280,9 +286,34 @@ public final class Scene {
         film("03-opens", 36, 3, n -> { if (n == 1) press(RIGHT, true); if (n == 8) press(RIGHT, false); });
         act("opened", () -> fact("a right click on the orb opens its wheel, with every world on it", open(worlds()) && bloom(worlds()).wheel() == 1 && wheel(worlds()).things() == WORLDS && wheel(worlds()).settled(), orbs));
         shot("03-wheel");
+        act("the words", () -> fact("from where one comes in, the name stands over the wheel", low() == 0, low()));
+        look("the wheel", () -> stand(worlds()).middle());
+        takeTheMouse();
+        film("03-comes-near", 60, 5, n -> { if (n == 1) MC.options.keyUp.setDown(true); if (n == 28) MC.options.keyUp.setDown(false); });
         spot(-1.2, 2.6, 150, 0);
+        look("the centre", () -> tile(worlds(), 0));
+        ticks(10);
+        act("the words", () -> fact("close up it has come down to the world in the centre", low() == 1, low()));
         shot("03-wheel-near");
+        outline("nor has it behind a wheel", false);
+        act("close", () -> call(worlds(), "close"));
+        outline("nor while the wheel becomes an orb", false);
+        act("open", () -> call(worlds(), "open"));
+        outline("nor while the orb becomes a wheel", false);
+        spot(-1.5, 2.3, 150, 0);
+        look("the centre", () -> tile(worlds(), 0));
+        shot("03-wheel-nearer");
         spot(0.5, 4.5, 180, 0);
+    }
+
+    /** How far the words over the worlds' wheel have come down. */
+    private double low() { return ((Bloom.Way) get(worlds(), "down")).now(); }
+
+    /** Counts for as long as an orb takes to become a wheel, and longer. */
+    private void outline(String what, boolean wanted) {
+        act("count the frames round blocks", () -> outlines = 0);
+        ticks(16);
+        act("counted", () -> fact(what, outlines > 0 == wanted, outlines));
     }
 
     private void held() {

@@ -135,6 +135,10 @@ final class Ink {
         return lines * (font.lineHeight + 1) * size;
     }
 
+    double wide(final List<FormattedCharSequence> lines, final double size) {
+        return lines.stream().mapToInt(font::width).max().orElse(0) * size;
+    }
+
     /**
      * Lines under one another from {@code y} down. {@code size} is that of one of the letters' points.
      *

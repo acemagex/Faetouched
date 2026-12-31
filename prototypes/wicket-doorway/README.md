@@ -23,6 +23,7 @@ Results and pictures go to `~/faetouched-wicket-doorway/run`, or into the folder
 - **Saves:** one world is made, with a magenta wall right behind the place where its player stands, and copied seven times with other names and pictures. One name is far too long, one world has no picture.
 - **Shut:** the dark door. Standing in it leads nowhere.
 - **Orbs:** the one that is looked at turns green and grows. A left click opens nothing, a right click opens the wheel (a film).
+- **Close up:** the name comes down to the world in the centre (a film of the way there). Behind an orb, a wheel and what is between them the game draws no frame round the wall's block, with a control beside them.
 - **The wheel in the hand:** held it follows the hand while the view stands still, with a control without the button. Let go at rest, and flicked up and down (films): it settles dead in the centre, and each world that came there was heard once.
 - **Arrows and other worlds:** both buttons on both arrows, a button held down, a left click on worlds one and two places away.
 - **Loading:** a left click on the world in the centre, then a picture of the door every 0.6 seconds until it is open.
