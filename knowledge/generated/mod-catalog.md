@@ -26,7 +26,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Almanac | `almanac` | 1.26.11.1 | modrinth |
 | Amendments | `amendments` | 1.21-2.3.7 | modrinth |
 | Amplified Nether | `amplified_nether` | 1.2.16 | modrinth |
-| [Anneal](../../suite/anneal/docs/index.md) | `anneal` | 0.1.2 | manual |
+| [Anneal](../../suite/anneal/docs/index.md) | `anneal` | 0.2.0 | manual |
 | [Apothic Attributes](../technical/mods/mobs-and-combat/apothic_attributes.md) | `apothic_attributes` | 2.11.0 | modrinth |
 | AppleSkin | `appleskin` | 3.0.9+mc1.21 | modrinth |
 | Architectury | `architectury` | 13.0.12 | modrinth |
@@ -164,7 +164,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | [Hand and Hearth](../../suite/handandhearth/docs/index.md) | `handandhearth` | 0.8.1 | manual |
 | Hang Glider | `hangglider` | 21.1.0 | modrinth |
 | Harvest with ease | `harvest_with_ease` | 9.4.0 | modrinth |
-| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.33.0 | manual |
+| [Heddle](../../suite/heddle/docs/index.md) | `heddle` | 0.35.0 | manual |
 | [Helve](../../suite/helve/docs/index.md) | `helve` | 0.7.1 | manual |
 | Highlight | `highlight` | 3.0.0 | modrinth |
 | Huge Structure Blocks | `hugestructureblocks` | 1.1.6 | modrinth |
@@ -269,7 +269,7 @@ Custom suite mods link to `suite/<mod>/docs/index.md`, Faetouched Fixes links to
 | Sparkweave Engine | `sparkweave` | 0.510.0 | modrinth |
 | Spice of Life Onion | `solonion` | 1.5.7 | modrinth |
 | Steppy | `steppy` | 1.21.1-1.3.1 | modrinth |
-| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.27.0 | manual |
+| [Stint](../../suite/stint/docs/index.md) | `stint` | 0.29.0 | manual |
 | Stony Cliffs Are Cool | `stonycliffs` | 1.1.2 | modrinth |
 | [StreamsReflowing](../technical/mods/worldgen/streamsreflowing.md) | `streamsreflowing` | 3.0.0-pre218 | modrinth |
 | [Structure Generation Improver](../technical/mods/worldgen/structure_generation_improver.md) | `structure_generation_improver` | 2.1.3 | curseforge |

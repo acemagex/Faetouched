@@ -2,7 +2,7 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.33.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.27.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.3.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.29.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.5.2, Anneal 0.2.0, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.3.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
@@ -28,6 +28,45 @@ If something else comes, tell us what you see:
 - **The ordinary loading screen instead of the door:** the computer was short of memory. Your world opens as always.
 
 Known: the room, the door's stones and the orbs are placeholders. The picture stands still for one to three seconds as the world is read and as you step through. With shaders the world in the doorway shimmers a little, and if you switch shaders while it stands there, it keeps its old light until you open it again. A server shows only mist in the door and is joined with the ordinary screen. To switch the castle off: Mods, Wicket, Config.
+
+### QQQ. Armour: the knee plate and the sheet of mail (Anneal 0.2.0, Stint 0.29.0)
+
+Any world with commands allowed. Stand on flat, open ground and look level. Paste:
+
+```
+/anneal setup
+```
+
+It puts a small forge three blocks ahead of you, with the **anvil on the right**, gives you a hammer and switches you to survival. Then:
+
+```
+/loot give @s loot faetouched:armour_rings_kit
+```
+
+**The plate.** This gives you a flat sheet that is already hot, so go straight on. It stays hot enough for about 40 seconds:
+
+```
+/anneal piece faetouched:armour_knee 1140
+```
+
+1. **Hammer it.** Use the hot sheet on the anvil, take the hammer and hit the bright rings. Each blow takes one ring away and bends the sheet. The twelfth makes the knee plate.
+2. **Turn it.** When the bright rings lie on the far side, hold use on the sheet and look to one side. It turns with your look, and your view stands still.
+
+If it gets too cold, the rings disappear and a blow would crack it. Tap use to lift it off and paste the last command again for a new one.
+
+**The mail.** Put a board on top of any block and use the loose rings on it.
+
+3. **Link a row.** Hold use at the bright link and look along the amber path. The rings close behind your look, and the row ends with the sound of chain.
+4. **Flick the next row.** It runs back the other way. One quick flick should take the whole row.
+5. **Stop halfway.** Let go in the middle of a row, look away, then go on from there. Nothing should be lost.
+6. **Move it.** Sneak and use it with an empty hand. Put the second board against the *side* of a block, lay the rings there and finish the sheet. It should be as far along as it was, and the last link turns it into a sheet of mail.
+
+**Choose:** how big should a sheet be for real armour? This one has 12 by 12 rings and takes 11 drags. You wanted about five minutes for a whole chest.
+- **a)** 8 by 8 rings, 7 drags (my pick)
+- **b)** 6 by 6 rings, 5 drags
+- **c)** 12 by 12 rings, 11 drags, as it is now
+
+Known: every look and sound is a placeholder. If something can't be seen, look at it and run `/anneal look` for the plate or `/stint client` for the mail, and send what it prints.
 
 ### FFF. The first factory (the Bone Works; Heddle 0.33.0)
 

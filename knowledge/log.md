@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-31
 
+- **Armour making's first two pieces are in the game (the author's yes):** a knee plate hammered mark by mark on the anvil, and a sheet of mail linked along a lit path (Anneal 0.2.0, Stint 0.29.0, Heddle 0.35.0). In a copy of the author's world both stood as they were after leaving it and coming back. The form, leather, cloth and whole pieces wait until the author has played these two ([slices](gameplay/professions/armour-making-slices.md)).
 - **The castle's door is in the game (Wicket 0.3.0, the author's yes):** a world chosen on the wheel loads beside the castle, shows live in the doorway, and the player walks into it without a loading screen. In the whole pack a copy of the author's world was the same after the door as after an ordinary opening, and 7.7 GB of memory stayed free at the lowest ([how it works](../suite/wicket/docs/door.md)).
 - **Closed worlds stay in memory, with or without the door:** each one's server is kept, about 115 MB in this pack, 12 of 12 in one sitting. Some mod holds them; which one is not known yet.
 
