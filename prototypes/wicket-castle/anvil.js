@@ -11,7 +11,7 @@ const BIOME = 'minecraft:deep_frozen_ocean';
 // ---- the game's tree of values (NBT)
 
 const byte = (v) => ({ t: 1, v }), int = (v) => ({ t: 3, v }), long = (v) => ({ t: 4, v: BigInt(v) }), text = (v) => ({ t: 8, v }), list = (v) => ({ t: 9, v }), tree = (v) => ({ t: 10, v });
-const bytes = (v) => ({ t: 7, v }), longs = (v) => ({ t: 12, v });
+const bytes = (v) => ({ t: 7, v }), longs = (v) => ({ t: 12, v }), ints = (v) => ({ t: 11, v }), float = (v) => ({ t: 5, v }), double = (v) => ({ t: 6, v });
 
 function payload(n, out) {
   const b = (size, put) => {
@@ -22,6 +22,12 @@ function payload(n, out) {
   if (n.t === 1) b(1, (x) => x.writeInt8(n.v));
   else if (n.t === 3) b(4, (x) => x.writeInt32BE(n.v));
   else if (n.t === 4) b(8, (x) => x.writeBigInt64BE(n.v));
+  else if (n.t === 5) b(4, (x) => x.writeFloatBE(n.v));
+  else if (n.t === 6) b(8, (x) => x.writeDoubleBE(n.v));
+  else if (n.t === 11) b(4 + n.v.length * 4, (x) => {
+    x.writeInt32BE(n.v.length);
+    n.v.forEach((v, i) => x.writeInt32BE(v, 4 + i * 4));
+  });
   else if (n.t === 7) {
     b(4, (x) => x.writeInt32BE(n.v.length));
     out.push(Buffer.from(n.v));
@@ -105,14 +111,26 @@ function chunk(grid, lit, cx, cz) {
   }));
 }
 
+/** The things of one chunk that are no blocks: here boats alone. Nobody can break them but a creative player. */
+function things(boats, cx, cz) {
+  const here = boats.filter((b) => Math.floor(b.x / 16) === cx && Math.floor(b.z / 16) === cz);
+  if (!here.length) return undefined;
+  return nbt(tree({
+    DataVersion: int(VERSION), Position: ints([cx, cz]), Entities: list(here.map((b, i) => tree({
+      id: text('minecraft:boat'), Type: text(b.wood), Pos: list([b.x, b.y, b.z].map(double)), Motion: list([0, 0, 0].map(double)), Rotation: list([b.yaw, 0].map(float)),
+      UUID: ints([0x57696b, 0x4000, -0x80000000, i]), Invulnerable: byte(1),
+    }))),
+  }));
+}
+
 /** Region files, 32 by 32 chunks each: a table of places, then the chunks in steps of 4 KB. */
-function regions(grid, lit) {
+function regions(kind, of) {
   const files = new Map(), from = LOW / 16, to = from + WIDE / 16;
   for (let cz = from; cz < to; cz++) {
     for (let cx = from; cx < to; cx++) {
-      const data = chunk(grid, lit, cx, cz);
+      const data = of(cx, cz);
       if (!data) continue;
-      const name = `region/r.${cx >> 5}.${cz >> 5}.mca`;
+      const name = `${kind}/r.${cx >> 5}.${cz >> 5}.mca`;
       if (!files.has(name)) files.set(name, []);
       const z = zlib.deflateSync(data, { level: 9 }), body = Buffer.alloc(Math.ceil((z.length + 5) / 4096) * 4096);
       body.writeUInt32BE(z.length + 1, 0);
@@ -175,8 +193,8 @@ function zip(files) {
 const readable = (value) => JSON.stringify(value, null, 2).replace(/\[[^[\]{}]*\]/g, (list) => `[${JSON.parse(list).map((v) => JSON.stringify(v)).join(', ')}]`) + '\n';
 
 /** @param places what `castle.json` in the file says */
-function write(grid, lit, file, places) {
-  const data = zip({ 'castle.json': Buffer.from(readable(places)), ...regions(grid, lit) });
+function write(grid, lit, file, places, boats) {
+  const data = zip({ 'castle.json': Buffer.from(readable(places)), ...regions('region', (x, z) => chunk(grid, lit, x, z)), ...regions('entities', (x, z) => things(boats, x, z)) });
   fs.writeFileSync(file, data);
   return data.length;
 }

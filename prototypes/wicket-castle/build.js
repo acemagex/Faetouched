@@ -60,6 +60,19 @@ function main() {
   }
   check(grid);
   flight.check(grid);
+  // as it stands in the castle: each leaf turned by half a circle (`Leaf.java`). In the file it is shut
+  if (args.includes('--open')) {
+    if (args.includes('--zip')) throw new Error('the castle\'s file has the gate shut');
+    const { from, to, of } = flight.PLAN.gate, leaves = [];
+    grid.fill(...from, ...to, (x, y, z) => {
+      const b = grid.get(x, y, z);
+      if (!of.includes(b.split('[')[0])) return undefined;
+      if (2 * x <= from[0] + to[0]) leaves.push([2 * from[0] - 1 - x, y, 2 * from[2] - 1 - z, b]);
+      if (2 * x >= from[0] + to[0]) leaves.push([2 * to[0] + 1 - x, y, 2 * from[2] - 1 - z, b]);
+      return 'air';
+    });
+    for (const [x, y, z, b] of leaves) grid.set(x, y, z, b);
+  }
   said(`built, ${grid.names.length} kinds of blocks`);
   const lit = light(grid);
   said('lit');
@@ -67,17 +80,12 @@ function main() {
   fs.mkdirSync(to, { recursive: true });
   const zip = given('--zip');
   if (zip) {
-    const n = require('./anvil.js').write(grid, lit, zip, flight.PLAN);
+    const n = require('./anvil.js').write(grid, lit, zip, flight.PLAN, castle.BOATS);
     said(`${zip}: ${(n / 1024).toFixed(0)} KB`);
   }
   const look = given('--look');
   if (!look) return;
   const { Models, draw, readPng } = require('./draw.js'), { writePng } = require('../../tools/png-rgba.js');
-  // the gate gone, as it is while the eye goes through
-  if (args.includes('--open')) {
-    const { from, to, of } = flight.PLAN.gate;
-    grid.fill(...from, ...to, (x, y, z) => of.includes(grid.get(x, y, z).split('[')[0]) ? 'air' : undefined);
-  }
   const models = new Models(given('--assets', path.join(ROOT, 'local/temp/mc/assets/minecraft'))), [w, h] = given('--size', '1280x720').split('x').map(Number);
   for (const v of look.split(',')) {
     const picture = args.includes('--fine') ? finer(draw(grid, lit, models, view(v), w * 2, h * 2, AIR), w, h) : draw(grid, lit, models, view(v), w, h, AIR);

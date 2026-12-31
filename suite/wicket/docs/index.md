@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.3.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.6.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2026-12-31
@@ -10,9 +10,9 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.3.1`)
+# Wicket (`0.6.0`)
 
-The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** So far the castle is one plain room.
+The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** The castle stands on an island in a lake, [a file that is changed in the game](castle.md).
 
 ## From the Game's Start to the Castle
 
@@ -21,7 +21,7 @@ The game starts in a castle instead of the title menu: a small server in a proce
 | The game starts, switch off | Nothing: the ordinary title |
 | It starts for the first time with the switch on | The page with Minecraft's terms, below, where the title would be. After a yes the waking screen follows |
 | It starts after a yes | The castle's server starts while the game is still loading, and the waking screen takes the title's place |
-| The server lets players in | The player goes in by themselves. The waking picture lies over the game's own screens of connecting and loading |
+| The server lets players in | The player goes in by themselves. The waking picture lies over the game's own screens of connecting and loading, and then [becomes the castle](castle.md#the-way-in): the gate opens, and the eye flies in |
 | Escape on the waking screen | The ordinary title, with a button "To the castle". It stays until that button is pressed or a world was opened; the castle goes on |
 | Escape in the castle, or the window loses the focus | A plain menu: worlds, multiplayer, options, mods and quit, each the game's own screen |
 | A world is chosen | It opens [beside the castle](door.md) and shows in [the door](doorway.md). As the player steps through, the castle's process ends, and so does its use of memory |
@@ -84,7 +84,7 @@ Everything is in `wicket/castle` of the game's folder. The server is never told 
 | `mods/` | Hard links to the player's jars, or copies where they lie on another disk or it knows no links. A linked jar is the same file, so a mod that rewrote a jar in place would change the player's too (nobody has looked for such a mod) |
 | `libraries/` | Links to the four files of the player's libraries that NeoForge asks for by name, and Minecraft's classes a second time under the server's name: Connector asks a server for those, and a player's game has them only as the client's. They are the same classes, and nothing is put among the player's libraries |
 | The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password. Some switches are off in these copies: Immersive Portals' warnings in the chat; WorldWeaver's `force_default_world_preset`, which would give the castle the pack's own land instead of an empty world; Streams Reflowing's four, since an empty world has no rivers to plan and the castle would ask the player's game to help with them |
-| `world/` | Deleted before each start. Links in it are removed and never followed |
+| `world/` | Deleted before each start, and then filled from [the castle's file](castle.md). Links in it are removed and never followed |
 | `console.txt` | What the server said: the first place to look when there is no castle |
 
 ### Its Mods
@@ -102,6 +102,7 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | Key | As shipped | Meaning |
 |---|---|---|
 | `castle` | `false` | The switch |
+| `flight` | `LONG` | [The way in](castle.md#the-way-in): `LONG` at the game's start and short after a world, always `SHORT`, or `NONE` |
 | `heap_mb` | `2560` | The server's heap. It takes about 1200 MB more outside it |
 | `free_mb` | `4500` | Free memory it needs to start. On Windows also what the system can still promise |
 | `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2`, `trees`, `local/*` | What it gets a copy of; with `/*` only the files right in a folder. A script that registers something only when a file is there needs that file here too, or the castle lacks the name |
@@ -129,7 +130,8 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 | Package | What | Needs Minecraft |
 |---|---|---|
 | `start` | The command, the folder, the choice of mods, the memory, the terms, the process | No: plain tests cover it |
-| `room` | The server's side: numbers and the room | Yes |
+| `room` | The server's side: numbers, and the castle out of its file ([page](castle.md)) | Yes |
+| `flight`, `client.flight` | The way in: the eye's curve; the camera, the gate and the air ([page](castle.md)) | `flight` no, `client.flight` yes |
 | `client` | The early start, the page, the waking screen, the menu, the way in and out, the bare screen | Yes |
 | `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
 | `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)) | `door` no, `client.door` yes |

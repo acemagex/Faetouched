@@ -29,4 +29,10 @@ function painted(x, y, z) {
   return { px: MIDDLE + FOCAL * dx / deep, py: FOOT - (SHORE - 0.5) * SCREEN - FOCAL * (dy * Math.cos(UP) - dz * Math.sin(UP)) / deep, deep };
 }
 
-module.exports = { SHORE, FOOT, WATER, GATE, EYE, UP, FOV, FOCAL, SCREEN, place, painted };
+/** The painted moon as a ball far behind the castle: its middle, its radius, and how many blocks a painted pixel is there. */
+const MOON = (() => {
+  const z = -178, { x, y, size } = place(199.6, 43, z);
+  return { x: Math.round(x), y: Math.round(y), z, radius: 23.3 * size, size };
+})();
+
+module.exports = { SHORE, FOOT, WATER, GATE, EYE, UP, FOV, FOCAL, SCREEN, MOON, place, painted };

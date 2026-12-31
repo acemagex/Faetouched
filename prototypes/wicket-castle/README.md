@@ -25,7 +25,7 @@ node prototypes/wicket-castle/build.js --look far --painting <a picture of the w
 node prototypes/wicket-castle/build.js --look way4,way6.8,short0 --open --size 800x450
 ```
 
-Views: `far` (the eye of the painting; with `--painting` also `both.png` and `mixed.png`, the one over the other), `near`, `gate`, `side`, `back`, `arrive`, `hall`, `nave`, and `way<second>` or `short<second>` for a moment of the flight. `--open` takes the gate away, `--fine` draws four rays to a pixel.
+Views: `far` (the eye of the painting; with `--painting` also `both.png` and `mixed.png`, the one over the other), `near`, `gate`, `side`, `back`, `arrive`, `hall`, `nave`, and `way<second>` or `short<second>` for a moment of the flight. The light that Wicket draws around the moon is not in them. `--open` opens the gate, as it stands in the castle, `--fine` draws four rays to a pixel.
 
 The drawer knows sky light, block light and fog, but no soft corners, no clouds and no reflections: the game looks richer.
 
@@ -33,3 +33,4 @@ The drawer knows sky light, block light and fog, but no soft corners, no clouds 
 
 - Every block's name is looked up in `reference/dumps/block.txt`; an unknown one stops the build. All are Minecraft's own, since Wicket also runs without the pack.
 - The way of the eye is walked in steps of a hundredth of a second with 0.6 blocks to every side.
+- Nothing stands where the gate's leaves turn.

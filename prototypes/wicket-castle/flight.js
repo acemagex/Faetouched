@@ -1,6 +1,6 @@
 // The way in from the painted picture to the player's eyes, and what else `castle.json` in the castle's file tells Wicket.
 'use strict';
-const { EYE, UP, GATE } = require('./eye.js');
+const { EYE, UP, GATE, MOON } = require('./eye.js');
 
 /** Where the player's eyes are when they arrive: `Room` puts them there, 1.62 above the floor. */
 const PLAYER = { x: 0.5, y: 102.62, z: 4.5, yaw: 180, pitch: 0 };
@@ -8,7 +8,7 @@ const PLAYER = { x: 0.5, y: 102.62, z: 4.5, yaw: 180, pitch: 0 };
 /**
  * A key: the second, the place, and where the eye looks (yaw 180 is north, a pitch below 0 is up). The first key of `long` is the
  * eye of the painted picture; Wicket works its pitch out anew for the shape of the window. A last key with nothing but its second
- * is the player's own eyes. The gate opens and closes from one second to the other; the picture melts away before second 0.
+ * is the player's own eyes. The gate opens from one second to the other; the picture melts away before second 0.
  */
 const LONG = {
   keys: [
@@ -22,27 +22,34 @@ const LONG = {
     [10],
   ],
   melts: 1.4,
-  opens: [0.6, 5],
-  closes: [8.2, 9.6],
+  opens: [0.6, 5.4],
 };
 
-/** After a world: from before the gate. */
+/** After a world: from the steps before the gate, so near that the castle hides whatever lies beyond it. That land comes later. */
 const SHORT = {
   keys: [
-    [0, 0.5, 104, 42, 180, -5],
-    [1, 0.5, 104, 24, 180, -6],
-    [1.7, 0.5, 103.4, 11, 180, -6],
-    [2.4],
+    [0, 0.5, 103.8, 35, 180, -5],
+    [0.9, 0.5, 104, 21, 180, -6],
+    [1.5, 0.5, 103.4, 10.5, 180, -6],
+    [2.2],
   ],
   melts: 0.6,
-  opens: [-0.6, 0.7],
-  closes: [1.4, 2.3],
+  opens: [-0.6, 0.8],
+  // so many chunks round the player show all that this way sees (3 do in a window of 16 to 9); without it all of the land is waited for
+  needs: 4,
 };
+
+/** The light around the painted moon, by the same numbers as `Night.java`, and one more on the ball itself, whose blocks are a little grey. */
+const shine = (half, colour, strength) => [+(half * MOON.size).toFixed(1), colour, strength];
 
 const PLAN = {
   about: 'What Wicket needs to know of this castle. The blocks lie in region/. See suite/wicket/docs/castle.md',
   // how many chunks from the player the land goes
   reach: 13,
+  // so many blocks from the place of arrival the mist on the lake leads back: before the far shore, which is built to be seen from
+  // afar, and so near that a server still sends the moon to somebody at the other end
+  roam: 90,
+  moon: { at: [MOON.x + 0.5, MOON.y + 0.5, MOON.z + 0.5], radius: +MOON.radius.toFixed(1), shines: [shine(150, '93A2EC', 0.34), shine(52, '93A2EC', 0.5), shine(36, 'FFFFFF', 0.3)] },
   // the box the gate stands in, and which of the blocks in it belong to its leaves
   gate: { from: [-4, 101, GATE - 4], to: [4, 113, GATE - 2], of: ['minecraft:dark_oak_fence', 'minecraft:ochre_froglight', 'minecraft:shroomlight'] },
   long: LONG,
@@ -81,6 +88,15 @@ function check(grid) {
       }
     }
     console.log(`the ${name} way is free; fastest ${fastest.toFixed(0)} blocks a second`);
+  }
+  // each leaf turns by half a circle about its inner edge, until it lies flat against the wall inside (`Leaf.java`)
+  const wide = to[0] - from[0] + 1, far = Math.hypot(wide / 2, to[2] + 1 - from[2]);
+  for (let x = from[0] - wide; x <= to[0] + wide; x++) {
+    for (let z = Math.floor(from[2] - far); z < from[2]; z++) {
+      const side = Math.min(Math.hypot(x + 0.5 - from[0], z + 0.5 - from[2]), Math.hypot(x + 0.5 - to[0] - 1, z + 0.5 - from[2]));
+      if (side > far) continue;
+      for (let y = from[1]; y <= to[1]; y++) if (!grid.empty(x, y, z)) throw new Error(`the gate runs into ${grid.get(x, y, z)} at ${x} ${y} ${z}`);
+    }
   }
 }
 

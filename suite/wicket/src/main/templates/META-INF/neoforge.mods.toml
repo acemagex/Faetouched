@@ -17,6 +17,9 @@ config="wicket.mixins.json"
 [[mixins]]
 config="wicket.doorway.mixins.json"
 
+[[mixins]]
+config="wicket.flight.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

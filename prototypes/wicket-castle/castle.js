@@ -2,7 +2,7 @@
 // painted at a pixel is put where the eye of the picture sees it there, however far off it stands (`eye.js`).
 'use strict';
 const { hash, noise, smooth } = require('./grid.js');
-const { place, painted, WATER, GATE, EYE, FOOT } = require('./eye.js');
+const { place, painted, WATER, GATE, EYE, FOOT, MOON } = require('./eye.js');
 
 /** The top of the ground on the island is the floor of the hall. */
 const GROUND = 100;
@@ -166,9 +166,12 @@ function fir(g, x, y, z, high, wide) {
 
 // ---- the moon
 
-/** A ball of light far behind the castle, exactly where the painted moon is, with the painted one's seas. */
+/**
+ * A ball of light far behind the castle, exactly where the painted moon is, with the painted one's seas. All of it glows or is lit by
+ * what glows beside it. Its last brightness comes from the light that Wicket draws around it (`moon` in `flight.js`).
+ */
 function moon(g) {
-  const z = -178, m = place(199.6, 43, z), r = 23.3 * m.size, n = Math.ceil(r);
+  const r = MOON.radius, n = Math.ceil(r);
   for (let a = -n; a <= n; a++) {
     for (let b = -n; b <= n; b++) {
       for (let c = -n; c <= n; c++) {
@@ -181,7 +184,8 @@ function moon(g) {
           if (e < 1) v = Math.min(v, 0.42 + 0.4 * e * e);
         }
         v += (hash(a * 71 + c, b, 65) - 0.5) * 0.34;
-        g.set(Math.round(m.x) + a, Math.round(m.y) + b, z + c, v > 0.78 ? 'pearlescent_froglight[axis=y]' : v > 0.52 ? 'sea_lantern' : 'clay');
+        // the end of the log's grain looks to the castle: it is the palest that glows
+        g.set(MOON.x + a, MOON.y + b, MOON.z + c, v > 0.62 ? 'pearlescent_froglight[axis=z]' : hash(a, b * 3 + c, 66) < 0.5 ? 'sea_lantern' : 'white_concrete');
       }
     }
   }
@@ -512,6 +516,9 @@ function steps(g) {
   }
 }
 
+/** It floats over the last step, which is under water, between the walls beside the steps. */
+const BOATS = [{ x: 5.5, y: 94.5, z: 41.6, yaw: 0, wood: 'dark_oak' }];
+
 function trees(g) {
   const all = [[8, 22], [15, 31], [40, 17], [55, 24], [62, 34], [71, 21], [80, 15], [92, 19], [156, 16], [163, 25], [172, 19], [186, 14], [214, 23], [243, 33], [236, 18], [250, 20], [3, 14], [30, 13]];
   for (const [px, high] of all) {
@@ -550,4 +557,4 @@ function garden(g) {
   }
 }
 
-module.exports = { build, masonry, pick, STONE, GROUND, KEEP, GATEHOUSE, SPRING, arch, island, WINDOWS };
+module.exports = { build, BOATS, masonry, pick, STONE, GROUND, KEEP, GATEHOUSE, SPRING, arch, island, WINDOWS };

@@ -205,7 +205,7 @@ function lamps(g) {
     g.fill(x, y + 1, z, x, top - 1, z, CHAIN);
     g.set(x, y, z, lantern(true));
   }
-  for (const [x, z, up] of [[-3, 17, 11], [3, 18, 12], [0, 16, 14], [-6, 18, 9], [6, 16, 9]]) {
+  for (const [x, z, up] of [[-3, 17, 15], [3, 18, 16], [0, 16, 14], [-6, 18, 15], [6, 16, 15]]) {
     const top = GROUND + 20 - Math.round((Math.abs(x) / 9.5) ** 2 * 6);
     g.fill(x, GROUND + up + 1, z, x, top, z, CHAIN);
     g.set(x, GROUND + up, z, lantern(true));
@@ -213,8 +213,8 @@ function lamps(g) {
   for (const s of [-1, 1]) {
     g.set(7 * s, GROUND + 6, 5, stairs('polished_blackstone', s > 0 ? 'east' : 'west', 'top'));
     g.set(7 * s, GROUND + 5, 5, lantern(true));
-    g.set(9 * s, GROUND + 7, 17, stairs('polished_blackstone', s > 0 ? 'east' : 'west', 'top'));
-    g.set(9 * s, GROUND + 6, 17, lantern(true));
+    g.set(9 * s, GROUND + 7, 15, stairs('polished_blackstone', s > 0 ? 'east' : 'west', 'top'));
+    g.set(9 * s, GROUND + 6, 15, lantern(true));
   }
 }
 
@@ -228,7 +228,8 @@ function corners(g) {
 }
 
 function green(g) {
-  for (let z = 0; z < 20; z++) {
+  // the gate's leaves turn over the floor of the porch
+  for (let z = 0; z < 14; z++) {
     for (let x = -SIDE; x <= SIDE; x++) {
       const y = GROUND + 1, h = hash(x, z, 221);
       if (g.get(x, GROUND, z) !== 'minecraft:moss_block' || !g.empty(x, y, z)) continue;
