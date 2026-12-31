@@ -131,7 +131,7 @@ const ONLY_HERE = [
   /\[FTB Teams\/[^\]]*\]: Local player id .* was not found in the known players list/, // the castle knows its player by another ID, and has no teams
   /\[iPortal\/[^\]]*\]: Reset the client stable timer/, // the world's clock isn't the castle's
   /Called in a non-server-main[\s\S]*world_preview/, // World Preview closes the stand-in it draws with on a thread of its own; Immersive Portals says so without Wicket too
-  /Exception caught in connection[\s\S]*ClosedChannelException/, // the world was given up while its player was still on the way in
+  /(Exception caught in connection|for debugging only)[\s\S]*(ClosedChannelException|ClientboundLoginDisconnectPacket)/, // the world was given up while its player was still on the way in
 ];
 const HEAD = /^\[[^\]]*\] \[[^\]]*\/(\w+)\] \[([^\]]*)\]: ?(.*)$/;
 const ids = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '#').replace(/-?\d+(\.\d+)?/g, '#');
