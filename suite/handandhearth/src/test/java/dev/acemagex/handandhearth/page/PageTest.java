@@ -53,6 +53,13 @@ class PageTest {
         return pages.getFirst();
     }
 
+    /** A heap that only stores is no way to make a thing. */
+    @Test
+    void whatOnlyLiesThereHasNoPage() {
+        assertEquals(0, pages("{ \"name\": \"lying\", \"lift\": { \"right\": { \"item\": \"egg\" } } }").size());
+        assertEquals(1, pages("{ \"name\": \"lying\", \"lift\": { \"right\": { \"item\": \"other\" } } }").size());
+    }
+
     private static List<Page<String>> pages(final String stages) {
         final Read read = Read.of("""
                 {
@@ -276,11 +283,13 @@ class PageTest {
         assertEquals(1, pages(full.toString()).size());
     }
 
+    /** All but the string that only lies in a heap. */
     @Test
     void everyShippedProcessHasAPageAtEachOfItsStations() {
         final var files = Read.shipped().data();
         final List<Page<String>> pages = Page.all(files);
-        assertEquals(files.processes().values().stream().mapToInt(p -> p.at().size()).sum(), pages.size());
+        assertTrue(pages.stream().noneMatch(p -> p.process().getPath().equals("trial_lying")));
+        assertEquals(files.processes().entrySet().stream().filter(e -> !e.getKey().getPath().equals("trial_lying")).mapToInt(e -> e.getValue().at().size()).sum(), pages.size());
         for (final Page<String> p : pages) assertTrue(files.processes().get(p.process()).at().contains(p.station()));
     }
 }
