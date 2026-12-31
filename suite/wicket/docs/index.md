@@ -79,6 +79,7 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2`, `trees`, `local/*` | What it gets a copy of; with `/*` only the files right in a folder. A script that registers something only when a file is there needs that file here too, or the castle lacks the name |
 | `never_copy` | Two files with passwords, six folders of caches and pictures | What it never gets |
 | `leave_out`, `bring` | empty | Mod IDs, as above |
+| `java_properties` | `unium.leadOnServer=false` | For mods that want a Java property on a server. Unium would take the chunks over from C2ME there, which the pack rules out ([Unium](../../../knowledge/technical/mods/performance/unium.md)) |
 
 A change counts from the castle's next start.
 

@@ -25,5 +25,6 @@
   "wicket.configuration.folders": "Folders it gets a copy of",
   "wicket.configuration.never_copy": "Files and folders it never gets",
   "wicket.configuration.leave_out": "Mods it does without",
-  "wicket.configuration.bring": "Mods it gets all the same"
+  "wicket.configuration.bring": "Mods it gets all the same",
+  "wicket.configuration.java_properties": "Java properties its server starts with"
 }

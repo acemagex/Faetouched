@@ -15,6 +15,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.fml.config.ModConfig;
@@ -41,6 +42,7 @@ class WicketConfigTest {
         accept(read);
         assertFalse(WicketConfig.on(), "shipped off");
         assertEquals(2048, WicketConfig.HEAP_MB.get());
+        assertEquals(List.of("unium.leadOnServer=false"), WicketConfig.JAVA.get());
         assertTrue(WicketConfig.NEVER.get().contains("kubejs/config/web_server.json"));
     }
 

@@ -15,6 +15,7 @@ final class WicketConfig {
     static final ModConfigSpec.ConfigValue<List<? extends String>> NEVER;
     static final ModConfigSpec.ConfigValue<List<? extends String>> LEAVE_OUT;
     static final ModConfigSpec.ConfigValue<List<? extends String>> BRING;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> JAVA;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -26,6 +27,8 @@ final class WicketConfig {
                 List.of("kubejs/config/web_server.json", "config/resourceful-config-web.json", "kubejs/exported", "kubejs/probe", "config/jei/world", "config/juxtui/panoramas", "config/spark/tmp", "config/spark/tmp-client"));
         LEAVE_OUT = names(b.comment("IDs of mods the castle does without, if one of them stops it."), "leave_out", List.of());
         BRING = names(b.comment("IDs of mods it gets although they are marked as for the player's side alone."), "bring", List.of());
+        // on a server Unium takes the chunks over from C2ME, which this pack rules out on every server of its own
+        JAVA = names(b.comment("Java properties the castle's server starts with, as name=value: for mods that want one on a server."), "java_properties", List.of("unium.leadOnServer=false"));
         SPEC = b.build();
     }
 

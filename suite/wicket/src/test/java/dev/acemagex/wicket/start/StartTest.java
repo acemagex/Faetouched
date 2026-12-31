@@ -37,7 +37,8 @@ class StartTest {
         assertTrue(classes.contains(full("guava-32.jar")) && classes.contains(full("boot.jar")), "the game's libraries and the start class");
         assertTrue(c.contains("-Xmx1280M") && c.contains("-DignoreList=client-extra,x.jar") && c.contains("-DlibraryDirectory=" + dir.resolve("libraries").toAbsolutePath()), "its own libraries, not the player's");
         assertTrue(c.contains("-XX:MaxNewSize=320M") && c.contains("-XX:ReservedCodeCacheSize=192M"), "room for what stays, and for compiled code");
-        assertTrue(c.contains("-Dwicket.game=42@7"), "it must know which game to end with");
+        assertTrue(c.contains("-Dsome.mod=on") && !c.contains("-D"), "a property from the settings");
+        assertTrue(c.lastIndexOf("-Dwicket.game=42@7") > c.indexOf("-Dwicket.game=other"), "it must know which game to end with, whatever the settings say");
         assertEquals("wicketcastleserver", c.get(c.indexOf("--launchTarget") + 1));
         assertEquals("21.1.268", c.get(c.indexOf("--fml.neoForgeVersion") + 1));
         assertTrue(c.contains("-XX:+UseCompactObjectHeaders"));
@@ -112,7 +113,7 @@ class StartTest {
     }
 
     private List<String> arguments(final Properties p, final int java) {
-        return Launch.arguments(p, java, V, dir, dir.resolve("libraries"), dir.resolve("boot.jar"), 1280, "42@7");
+        return Launch.arguments(p, java, V, dir, dir.resolve("libraries"), dir.resolve("boot.jar"), 1280, List.of("some.mod=on", " ", "wicket.game=other"), "42@7");
     }
 
     private Properties game(final List<String> boot, final List<String> others) {

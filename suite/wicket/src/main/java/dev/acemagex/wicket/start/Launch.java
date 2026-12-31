@@ -33,8 +33,9 @@ public final class Launch {
     /**
      * The arguments after the name of the Java program. {@code game} are the system properties of the running game,
      * {@code running} is its process as {@link #running} gives it, {@code libraries} the castle's own library folder.
+     * The player's own {@code properties} come before Wicket's, so that Java takes Wicket's where both name one.
      */
-    public static List<String> arguments(final Properties game, final int java, final Versions v, final Path castle, final Path libraries, final Path bootJar, final int heapMb, final String running) {
+    public static List<String> arguments(final Properties game, final int java, final Versions v, final Path castle, final Path libraries, final Path bootJar, final int heapMb, final List<String> properties, final String running) {
         final Set<String> all = new LinkedHashSet<>(), classes = new LinkedHashSet<>();
         final String between = System.getProperty("path.separator");
         for (final String key : new String[] {"jdk.module.path", "legacyClassPath", "java.class.path"}) {
@@ -61,6 +62,7 @@ public final class Launch {
         // the rest is for what stays: a big pack's mods fill most of the heap before anybody has joined
         o.add("-XX:MaxNewSize=" + heapMb / 4 + "M");
         if (java >= 25) o.add("-XX:+UseCompactObjectHeaders");
+        for (final String p : properties) if (!p.isBlank()) o.add("-D" + p.strip());
         o.add("-Djava.net.preferIPv6Addresses=system");
         o.add("-DignoreList=" + known(game, "ignoreList"));
         o.add("-DlibraryDirectory=" + libraries.toAbsolutePath());
