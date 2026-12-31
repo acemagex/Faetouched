@@ -1,6 +1,6 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.33.0), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.35.0), the shared library beneath the systems suite."
 kind: router
 status: active
 updated: 2026-12-30
@@ -9,9 +9,9 @@ covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.33.0`)
+# Heddle (`0.35.0`)
 
-Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"11"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
+Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"13"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
 ## Architecture & Core Hooks
 
@@ -52,8 +52,10 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [timing-readout.md](timing-readout.md) | guide | Client timing diagnostics, CSV readout, and `/heddle calibrate` |
 | [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), a tint over them, decals/ribbons/darken-grain, text |
 | [scenes-cell-bodies.md](scenes-cell-bodies.md) | spec | `Drawing.Body`: a `CellGrid` workpiece drawn solid, its guide and a client's own chips |
+| [scenes-weaves.md](scenes-weaves.md) | spec | `Drawing.Weave`: small models in rows (the rings of a sheet of mail) drawn as one thing, changed row by row |
 | [scenes-in-front.md](scenes-in-front.md) | spec | A scene drawn in front of the world and in full light: a menu that nothing covers |
-| [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`) and effect slot/runs (Photon hook) |
+| [scenes-sheets.md](scenes-sheets.md) | spec | `Sheet`: something that bends, its form, the crosshair on it and its drawing |
+| [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`, `Surface`) and effect slot/runs (Photon hook) |
 | [effect-files.md](effect-files.md) | guide | Making a spell's visuals: layers, moments, gem and wood colours, live preview, cost |
 | [spell-files.md](spell-files.md) | spec | A spell's visuals made in Photon (`.spellfx`): moments, spell colours, and the plain mark where one can't be played |
 | [client-cues-and-hud.md](client-cues-and-hud.md) | spec | Block-face cues, shared HUD row, `heddle-client.toml`, `/heddle cue` |

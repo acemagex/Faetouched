@@ -12,4 +12,10 @@ ServerEvents.commandRegistry(function (e) {
     Object.keys(FACTORY_GHOSTS).forEach(function (uuid) { FACTORY_GHOSTS[uuid].sent = '' })
     return 1
   })))
+  // /factorypage <makes|uses|1|2|3> <item>: opens that page of EMI (try_pages.js)
+  e.register(C.literal('factorypage').requires(function (s) { return s.hasPermission(2) }).then(C.argument('page', A.GREEDY_STRING.create(e)).executes(function (c) {
+    var words = String(A.GREEDY_STRING.getResult(c, 'page')).split(' ')
+    c.source.getPlayerOrException().sendData('factorypage', { what: words[0], id: words[1] })
+    return 1
+  })))
 })

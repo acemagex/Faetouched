@@ -287,6 +287,30 @@
    "#a04f30",
    "#cf7350",
    "#f0a580"
+  ],
+  "armour_sheet": [
+   "#8a8a8a",
+   "#b4b4b4",
+   "#cfcfcf",
+   "#e8e8e8"
+  ],
+  "armour_mark": [
+   "#ffffff40",
+   "#ffffff90",
+   "#ffffffc8",
+   "#ffffff"
+  ],
+  "armour_dent": [
+   "#10101ab0",
+   "#20202a80",
+   "#80808040",
+   "#ffffff50"
+  ],
+  "armour_steel": [
+   "#2d3034",
+   "#45494e",
+   "#5c6167",
+   "#777d84"
   ]
  },
  "textures": [
@@ -1039,6 +1063,36 @@
    "id": "faetouched:item/haft_on/rust",
    "template": "haft_rust",
    "palette": "haft_copper"
+  },
+  {
+   "id": "faetouched:block/armour_sheet_metal",
+   "template": "armour_sheet_metal",
+   "palette": "armour_sheet"
+  },
+  {
+   "id": "faetouched:block/armour_hit_ring",
+   "template": "armour_hit_ring",
+   "palette": "armour_mark"
+  },
+  {
+   "id": "faetouched:block/armour_dent",
+   "template": "armour_dent",
+   "palette": "armour_dent"
+  },
+  {
+   "id": "faetouched:block/armour_turn_arrow",
+   "template": "armour_turn_arrow",
+   "palette": "armour_mark"
+  },
+  {
+   "id": "faetouched:block/armour_stake_ball",
+   "template": "armour_stake",
+   "palette": "armour_steel"
+  },
+  {
+   "id": "faetouched:item/armour_knee_flat",
+   "template": "armour_disc",
+   "palette": "armour_sheet"
   }
  ]
 }

@@ -1,0 +1,4 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "link", "type": "stint:link",
+      "settings": { "rings": "minecraft:iron_nugget", "sheet": "minecraft:iron_bars", "open_model": "stint:ring", "closed_model": "stint:ring" } } ] }

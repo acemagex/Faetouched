@@ -3,7 +3,7 @@ title: "Lessons: Server Rows & Shipped Data"
 summary: "Path-scoped traps for the suite mods' own tests: rows on a bare server, planted faults and shipped data files."
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/*/testing/**
   - suite/*/src/test/**
@@ -57,3 +57,4 @@ Which rows get a planted fault, and when full sets run: [How Much Is Tested](../
 - **A time limit on a test is there for a hang, so keep it far from the test's usual time on GitHub:** Hand and Hearth's `jumpingEqualsStepping` takes 6 to 20 seconds on a desktop and 20 to 80 on GitHub's shared machines, and once ran past the two minutes every test has: a red build with nothing wrong. Read the usual time from the job's log, and give a slow test a `@Timeout` of its own. (2026-12-30)
 - **Look at every picture of a scene, also when it ends with "0 failed steps":** the jar's scene ended so, and most of its pictures showed empty jars. In creative the full jar goes into the next free slot and the empty one stays in the hand, where the scene took it from. (2026-12-30)
 - **A scripted click in a hidden window is lost unless the mouse was taken before it:** the game takes the mouse only in a window in front, and then ignores clicks until the next tick (`grabMouse` sets `missTime` to 10000). Call `setWindowActive(true)` and `grabMouse()`, wait three ticks, then press through `MouseHandler.onPress`. And a held left button repeats its click only on a block within reach: to try "one press counts once", stand close to the wall. (read in the game's code, 2026-12-30)
+- **Whole numbers in a list are saved as an int array, and `execute if data` never matches one with a plain list:** the marks of Anneal's plate, a codec's `listOf` of ints, stand in the save as `[I;3,2,2,0,0,0]`. A scene's check for `hits:[3,2,2]` stayed silent, though the half-done plate was right. Ask once with `/data get`, then write the whole array: it must be equal in form and in length. (2026-12-31)

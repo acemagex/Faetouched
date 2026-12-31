@@ -5,6 +5,7 @@ import dev.acemagex.anneal.data.WorkFile;
 import dev.acemagex.anneal.rules.Course;
 import dev.acemagex.anneal.rules.Metal;
 import dev.acemagex.anneal.rules.Piece;
+import dev.acemagex.stint.api.marks.MarkState;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
@@ -52,6 +53,11 @@ public record Reading(PieceState state, WorkFile<Item> work, Metal metal, int pu
     /** The same moment with the piece as something just left it. */
     public Reading with(final Piece after) {
         return new Reading(state, work, metal, purity, after);
+    }
+
+    /** The same, and a plate's marks as it left them. */
+    public Reading with(final Piece after, final MarkState marks) {
+        return new Reading(state.with(marks), work, metal, purity, after);
     }
 
     /** The same piece at a later moment, in still air since this one. */

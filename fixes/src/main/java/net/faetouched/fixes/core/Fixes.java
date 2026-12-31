@@ -133,6 +133,15 @@ public final class Fixes {
             "Common Network queues early packet registrations in a concurrent map, so two mods constructed at once "
                     + "can't lose one (the player then could not enter the world: packet not registered on the server)");
 
+    /** Both sides: a player is greeted by the server, and EMI's and JEI's lists are gone through on the client. */
+    public static final Fix ASTAGES_STOPWATCH = new Fix(
+            "astages_stopwatch",
+            Fix.Side.BOTH,
+            Map.of("astages", List.of("2.5.3-1.21.1")),
+            List.of("astages.RestrictionSyncServiceMixin", "astages.EntryViewerManagerMixin"),
+            "AStages times each piece of its work with a watch of its own; one left running by an error kept every player "
+                    + "out of every world until the game was restarted (Invalid player data)");
+
     public static final Fix LITHO_PARAMETER_ORDER = new Fix(
             "litho_parameter_order",
             Fix.Side.BOTH,
@@ -504,7 +513,7 @@ public final class Fixes {
     public static final List<Fix> ALL = List.of(CAELUS_FLIGHT_GATE, REGISTRATE_LISTENER_DEDUPE,
             REGISTRATE_TABLE_LOCK, CREATE_ITEM_RESCUE, BOP_CHEST_BOAT_CONTENTS, BOP_BOAT_LEASH, FERMENTER_PACKAGES,
             EMI_SEARCH_ORDER, ATTRIBUTESETTER_APOTHIC_ID,
-            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, BETTERCAVES_WORLD_FLOOR,
+            CITADEL_TICK_RATE, ZOMBIEAWARENESS_DATA_LOCK, COMMONNETWORKING_PACKET_QUEUE, ASTAGES_STOPWATCH, BETTERCAVES_WORLD_FLOOR,
             RENDERER_REGISTRATION_LOCK,
             LITHO_PARAMETER_ORDER, LITHO_LEAN_LOOKUP, JUXTUI_FULL_UI_CHECK, CHUNKSFADEIN_FAR_LAND_SHADERS, UNIUM_DT_PREVIEW,
             C2ME_OPENCL_LITHOSTITCHED, MIXIN_SIGNATURE_REPAIR,

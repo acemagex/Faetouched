@@ -122,6 +122,8 @@ final class SceneDraw {
     private final TintDraw.Faces tinted = new TintDraw.Faces();
     /** 0.13.0: bodies of cells. */
     final BodyDraw bodies = new BodyDraw();
+    /** 0.35.0: small models in rows. */
+    final WeaveDraw weaves = new WeaveDraw();
     /** 0.16.1: the x-ray guides, whose depth copy is taken here before any body is drawn (set once at start-up). */
     GuideDraw guides;
     /** 0.18.2 (B-207): the face outlines, whose own copy of the world's depth is taken here too (set once at start-up). */
@@ -179,6 +181,8 @@ final class SceneDraw {
         for (final SceneService.Shown s : here) {
             guarded(pose, s, () -> bodies.draw(mc, pose, event.getModelViewMatrix(), event.getProjectionMatrix(), base, frames, s, cam, propReach));
         }
+        // 0.35.0: weaves, solid too, all of the frame's in one go
+        weaves.draw(mc, event, frames, here, cam);
         end(source, used);
         // 0.19.0 (B-219): by layer over all the scenes, each drawn as it comes, so the later lies on top
         final Ordered ordered = new Ordered(own());
@@ -289,6 +293,7 @@ final class SceneDraw {
             }
             case Drawing.Body b -> false;
             case Drawing.Text t -> false;
+            case Drawing.Weave w -> false;
         };
     }
 
@@ -355,6 +360,7 @@ final class SceneDraw {
                         words(font, frames, s, t, cam, reach).ifPresent(w -> TextDraw.picture(pose, out.getBuffer(CueService.CUE), w.at, t, w.laid, cam));
                     }
                 }
+                for (final WeaveState w : s.weaves.values()) w.picture(pose, out.getBuffer(CueService.CUE), cam);
                 for (final BodyState b : s.bodies.values()) {
                     if (!b.live || b.failed || b.mesh == null) continue;
                     final BodyDraw.Placed placed = BodyDraw.placed(frames, s.scene.target(), b, cam, propReach);
@@ -457,7 +463,7 @@ final class SceneDraw {
     record GeoKey(net.minecraft.resources.ResourceLocation scene, TargetIdentity target, String prop) { }
 
     /** The light at an anchor: in front of a face; at a zone point lifted half a block; an entity's own. */
-    private static int light(final ClientFrames frames, final TargetIdentity target, final Anchor a, final AnchorFrame.Frame f) {
+    static int light(final ClientFrames frames, final TargetIdentity target, final Anchor a, final AnchorFrame.Frame f) {
         return switch (a) {
             case Anchor.Face face -> LevelRenderer.getLightColor(frames.level(), face.pos().relative(face.face()));
             case Anchor.ZonePoint z -> LevelRenderer.getLightColor(frames.level(), BlockPos.containing(f.origin().add(
@@ -481,6 +487,7 @@ final class SceneDraw {
             case Drawing.Meter x -> drawMeter(pose, base, frames, s, x, cam, now, reach);
             case Drawing.Body x -> { }   // drawn by BodyDraw, before every scene's other drawings
             case Drawing.Text x -> { }   // drawn by TextDraw, after them
+            case Drawing.Weave x -> { }   // drawn by WeaveDraw, before them
         }
     }
 

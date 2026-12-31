@@ -4,7 +4,7 @@ summary: "Design of golems: a player's recorded stint repeated at one station; w
 kind: proposal
 status: draft
 date: 2026-12-22
-updated: 2026-12-30
+updated: 2026-12-31
 depends_on:
   - suite/stint/docs/acts-and-replay.md
   - suite/stint/docs/golems.md
@@ -19,7 +19,7 @@ relates_to:
 
 A player wears a curio and makes one good piece at a station. A golem kindled from a hearth beside that station is shown the recording, and makes the same piece again and again: the same movements, at the same pace, with the same result. It takes its materials from a chest and lays its work there. Anyone near sees it work ([issue 54](https://github.com/acemagex/Faetouched/issues/54)).
 
-**What stands so far:** the charm, recordings, the hearth and a golem with a placeholder body, which works at one station ([Stint's golems](../../../suite/stint/docs/golems.md), Stint 0.27.0). It is switched off as shipped.
+**What stands so far:** the charm, recordings, the hearth and a golem with a placeholder body, which works at one station ([Stint's golems](../../../suite/stint/docs/golems.md), Stint 0.27.0). It is switched off as shipped, and its things have no recipe.
 
 ## Settled by the Author
 
@@ -53,7 +53,7 @@ The golem is therefore never better than its teacher and never faster. The teach
 | Work | Taught? | Why |
 |---|---|---|
 | Arrows at the fletching table | Yes | The luck is the step's own, and is kept |
-| Carving a workpiece | Yes | It starts the same each time |
+| Carving a workpiece | Recorded, but no golem can do it yet | It starts the same each time. But a golem lays no workpiece down and holds no tool ([limits](../../../suite/stint/docs/golems.md#limits)) |
 | Tracing at a station | Yes | A stroke turns with its table |
 | Smithing: strikes and quench | Not yet | The result lives in the hot piece, which is never as hot twice, so a replay could come out better or worse than its teacher. It needs hearth and anvil taught as one chain |
 | Tillering and stringing a bow | No | They are no stints of Stint's |

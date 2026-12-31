@@ -47,7 +47,7 @@ final class Guest {
                                 .executes(c -> writes(StringArgumentType.getString(c, "key"), StringArgumentType.getString(c, "value")))))));
     }
 
-    private static int join(CommandSourceStack source) {
+    static int join(CommandSourceStack source) {
         final MinecraftServer server = source.getServer();
         final GameProfile profile = new GameProfile(new UUID(0, 1), "Guest");
         final CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);

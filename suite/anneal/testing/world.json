@@ -56,5 +56,9 @@
   { "id": "anneal-hearth-fed", "watches": ["anneal/machines-feed-the-hearth"], "cmd": "anneal test row hearth-fed", "waitFor": "\\[anneal-test\\] hearth-fed ok", "failOn": "\\[anneal-test\\] hearth-fed FAIL", "timeoutMin": 2 },
   { "id": "anneal-hearth-copied", "watches": ["anneal/a-hearth-from-another-world", "anneal/it-shows-its-fire"], "cmd": "anneal test row hearth-copied", "waitFor": "\\[anneal-test\\] hearth-copied ok", "failOn": "\\[anneal-test\\] hearth-copied FAIL", "timeoutMin": 2 },
   { "id": "anneal-inline-tag", "watches": ["anneal/inline-tag"], "cmd": "anneal test row inline-tag", "waitFor": "\\[anneal-test\\] inline-tag ok", "failOn": "\\[anneal-test\\] inline-tag FAIL", "timeoutMin": 2 },
+  { "id": "anneal-plate", "watches": ["anneal_work.plate"], "cmd": "anneal test row plate", "waitFor": "\\[anneal-test\\] plate ok", "failOn": "\\[anneal-test\\] plate FAIL", "timeoutMin": 2 },
+  { "id": "anneal-plate-dent", "cmd": "anneal test row plate-dent", "waitFor": "\\[anneal-test\\] plate-dent ok", "failOn": "\\[anneal-test\\] plate-dent FAIL", "timeoutMin": 2 },
+  { "id": "anneal-plate-cold", "cmd": "anneal test row plate-cold", "waitFor": "\\[anneal-test\\] plate-cold ok", "failOn": "\\[anneal-test\\] plate-cold FAIL", "timeoutMin": 2 },
+  { "id": "anneal-plate-lifted", "watches": ["anneal/a-plate-keeps-its-marks"], "cmd": "anneal test row plate-lifted", "waitFor": "\\[anneal-test\\] plate-lifted ok", "failOn": "\\[anneal-test\\] plate-lifted FAIL", "timeoutMin": 2 },
   { "id": "anneal-restart-before", "cmd": "anneal test row restart-before", "waitFor": "\\[anneal-test\\] restart-before ok", "failOn": "\\[anneal-test\\] restart-before FAIL", "timeoutMin": 2 }
 ]

@@ -3,7 +3,7 @@ title: Gases — Reactions, Bleaching & Vibrations
 summary: Reaction schema, conditions, block results, all 40 rules (R1-R40), explosions, R24 porous bleaching, sculk frequencies, and reaction fluids.
 kind: spec
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 covers:
   - minecraft/kubejs/startup_scripts/faetouched_gases.js
   - minecraft/kubejs/server_scripts/faetouched_gases.js
@@ -114,7 +114,7 @@ Placed last in each gas's rule list so partner rules run first.
 
 Each firing of `R24` scans radius `2` (`dx² + dy² + dz² ≤ 4`, 33 cells) around the glimmermist cell and converts matching porous dyed blocks (`GAS_BLEACH`, cached per state, skipping already-plain blocks and **all block entities**): `#minecraft:wool` → `white_wool`, `#minecraft:wool_carpets` → `white_carpet` (Twilight coronation carpet included; BWG cattail thatch carpet excepted), `#minecraft:terracotta` → `terracotta`, `#c:concretes` → `white_concrete`, `#minecraft:concrete_powder` → `white_concrete_powder`. Glazed terracotta, glass, metals, and candles never bleach.
 
-> **Textile cloth bleaching (settled 2026-12-20):** Because `R24` skips block entities and needs chlorine, [Textiles](../textiles.md) grass bleaching will be implemented separately in [Effluvia](../suite-roadmap/effluvia.md) / [Hand and Hearth](../suite-roadmap/hand-and-hearth.md) as **glimmermist + sky/day on placed cloth while preserving Qualia**.
+> **Textile cloth bleaching (settled 2026-12-20):** Because `R24` skips block entities and needs chlorine, [Textiles](../textiles.md) grass bleaching stands apart from it, built for linen and wool cloth on [Hand and Hearth](../suite-roadmap/hand-and-hearth.md), as **glimmermist + sky/day on placed cloth while preserving Qualia**.
 
 ## Vibrations (Sculk Sensors)
 

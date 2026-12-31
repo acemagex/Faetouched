@@ -20,10 +20,11 @@ import net.minecraft.world.phys.Vec3;
  * Implemented by Heddle only.
  *
  * <p><b>Not frozen:</b> a grid of cells joined in 0.13.0 ({@link Cells}) and a set of block faces in 0.16.0
- * ({@link Faces}); a switch over it needs a default branch. Stored with a type
+ * ({@link Faces}), a bent sheet in 0.34.0 ({@link Surface}); a switch over it needs a default branch. Stored with a type
  * tag: {@code { "type": "box", "box": [minX, minY, minZ, maxX, maxY, maxZ] }}, {@code { "type": "boxes", "boxes": [...] }},
  * since 0.13.0 {@code { "type": "cells", "cells": <CellSnapshot> }}, and since 0.16.0
- * {@code { "type": "faces", "faces": [{ "pos": [x, y, z], "face": "up" }, ...] }}.
+ * {@code { "type": "faces", "faces": [{ "pos": [x, y, z], "face": "up" }, ...] }}, and since 0.34.0
+ * {@code { "type": "sheet", "sheet": <Sheet> }}.
  *
  * <p>Since 0.10.0.
  */
@@ -176,6 +177,27 @@ public sealed interface PickShape {
         }
     }
 
+    /**
+     * A bent sheet (since 0.34.0, suite/heddle/docs/scenes-sheets.md), met from either side: the hit's part is the square's place
+     * in its grid (row by row), its face the direction nearest to the way that square faces. To hear the exact point, set it in a
+     * zone's frame: on a block face's anchor a sample is flattened onto the face. Its outline is no box.
+     */
+    record Surface(Sheet sheet) implements PickShape {
+        public Surface {
+            Objects.requireNonNull(sheet, "sheet");
+        }
+
+        @Override
+        public Optional<ShapeHit> clip(final Vec3 from, final Vec3 to) {
+            return sheet.clip(from, to);
+        }
+
+        @Override
+        public List<AABB> outline() {
+            return List.of();
+        }
+    }
+
     /** The type tag stored for each case. */
     default String type() {
         return switch (this) {
@@ -183,6 +205,7 @@ public sealed interface PickShape {
             case Boxes b -> "boxes";
             case Cells c -> "cells";
             case Faces f -> "faces";
+            case Surface s -> "sheet";
         };
     }
 
@@ -257,18 +280,22 @@ public sealed interface PickShape {
     MapCodec<Faces> FACES_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             FormCodecs.capped(BlockFace.CODEC, Faces.MAX, "faces").fieldOf("faces").forGetter(Faces::faces)).apply(i, Faces::new));
 
+    MapCodec<Surface> SURFACE_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Sheet.CODEC.fieldOf("sheet").forGetter(Surface::sheet)).apply(i, Surface::new));
+
     /** The stored form, tagged by {@code type}. */
-    Codec<PickShape> CODEC = FormCodecs.refusing(Codec.STRING.validate(t -> t.equals("box") || t.equals("boxes") || t.equals("cells") || t.equals("faces")
+    Codec<PickShape> CODEC = FormCodecs.refusing(Codec.STRING.validate(t -> t.equals("box") || t.equals("boxes") || t.equals("cells") || t.equals("faces") || t.equals("sheet")
             ? DataResult.success(t) : DataResult.error(() -> "unknown pick shape " + t)).dispatch("type", PickShape::type, t -> switch (t) {
                 case "box" -> BOX_CODEC;
                 case "cells" -> CELLS_CODEC;
                 case "faces" -> FACES_CODEC;
+                case "sheet" -> SURFACE_CODEC;
                 default -> BOXES_CODEC;
             }));
 
     /**
-     * The sent form: a type byte (0 box, 1 boxes, 2 cells since 0.13.0, 3 faces since 0.16.0), then the boxes as floats,
-     * the cells' snapshot, or the faces (a count, then each face's position and face byte).
+     * The sent form: a type byte (0 box, 1 boxes, 2 cells since 0.13.0, 3 faces since 0.16.0, 4 a sheet since 0.34.0), then the
+     * boxes as floats, the cells' snapshot, the faces (a count, then each face's position and face byte), or the sheet.
      */
     StreamCodec<ByteBuf, PickShape> STREAM_CODEC = StreamCodec.of((b, s) -> {
         switch (s) {
@@ -288,6 +315,10 @@ public sealed interface PickShape {
                 b.writeByte(3);
                 FormCodecs.cappedList(BlockFace.STREAM_CODEC, Faces.MAX, "faces").encode(b, x.faces());
             }
+            case Surface x -> {
+                b.writeByte(4);
+                Sheet.STREAM_CODEC.encode(b, x.sheet());
+            }
         }
     }, b -> {
         final int type = b.readByte();
@@ -296,7 +327,8 @@ public sealed interface PickShape {
             case 1 -> new Boxes(FormCodecs.cappedList(FormCodecs.AABB_FLOATS, Boxes.MAX, "boxes").decode(b));
             case 2 -> new Cells(CellSnapshot.STREAM_CODEC.decode(b));
             case 3 -> new Faces(FormCodecs.cappedList(BlockFace.STREAM_CODEC, Faces.MAX, "faces").decode(b));
-            default -> throw new IllegalArgumentException("a pick shape of unknown type " + type + " (this Heddle reads 0 to 3)");
+            case 4 -> new Surface(Sheet.STREAM_CODEC.decode(b));
+            default -> throw new IllegalArgumentException("a pick shape of unknown type " + type + " (this Heddle reads 0 to 4)");
         };
     });
 }
