@@ -149,6 +149,12 @@ class FootingTest {
     }
 
     @Test
+    void aGapThatJustFitsLeadsOn() {
+        // from -0.2 to 0.45, an abyss behind it
+        assertFalse(ground(-20, -1.5, 20, 20).solid(-20, 0, -1.5, -0.2, 5, -0.8).solid(0.45, 0, -1.5, 20, 5, -0.8).goesOn(0, 0));
+    }
+
+    @Test
     void alongAWallOneSlides() {
         // north-east against a wall in the north
         assertFalse(ground(-20, -20, 2, 20).solid(-20, 0, -2, 20, 5, -0.5).goesOn(0, 0, NORTH_EAST), "it leads along the wall over the edge in the east");

@@ -60,7 +60,6 @@ public record Footing(Land land, AABB body, double step, double jump) {
         while (!land.free(next.move(0, up, 0))) {
             if (up >= rise) return at;
             up = Math.min(up + RISE, rise);
-            if (!land.free(at.move(0, up, 0))) return at;
         }
         final double most = up + Math.min(DEEPEST, DROP * body.getYsize()), falls = land.falls(next.move(0, up, 0), most);
         if (falls >= most) return null;
