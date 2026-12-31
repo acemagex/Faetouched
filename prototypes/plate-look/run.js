@@ -172,5 +172,5 @@ async function play(test) {
   fs.mkdirSync(work, { recursive: true });
   const test = build();
   if (argv[0] === 'build') return;
-  process.exitCode = await play(test) ? 0 : 1;
+  process.exit(await play(test) ? 0 : 1);
 })();

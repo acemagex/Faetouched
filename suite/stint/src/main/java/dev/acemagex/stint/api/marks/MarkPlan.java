@@ -23,14 +23,17 @@ public record MarkPlan(Form form, List<Mark> marks, double reach, Dents dents) {
      * @param length along
      * @param round  0 for square corners, 1 for a disc or an oval
      * @param thick  how thick it is, for the eye
-     * @param bowX   how far the finished sheet's left and right edges lie under its middle
-     * @param bowZ   the same for its front and back edges
+     * @param bowX   how far the finished sheet's left and right edges lie under its middle: up to {@link #MOST_BOW} of its width
+     * @param bowZ   the same for its front and back edges, and its length
      */
     public record Form(double width, double length, double round, double thick, double bowX, double bowZ) {
+        /** Bent further, a sheet's edge would fold back under it. */
+        public static final double MOST_BOW = 0.6;
+
         public Form {
             if (!(width > 0 && width <= 4 && length > 0 && length <= 4)) throw new IllegalArgumentException("a sheet is up to 4 blocks long and wide, not " + width + " by " + length);
             if (!(round >= 0 && round <= 1)) throw new IllegalArgumentException("round is 0 to 1, not " + round);
-            if (!(bowX >= 0 && bowX <= width && bowZ >= 0 && bowZ <= length)) throw new IllegalArgumentException("a sheet's bow is 0 up to its own width and length");
+            if (!(bowX >= 0 && bowX <= MOST_BOW * width && bowZ >= 0 && bowZ <= MOST_BOW * length)) throw new IllegalArgumentException("a sheet's bow is 0 up to " + MOST_BOW + " of its own width and length");
         }
     }
 
@@ -97,13 +100,13 @@ public record MarkPlan(Form form, List<Mark> marks, double reach, Dents dents) {
         GOOD,
         /** On the due mark, which is done now. */
         MARK_DONE,
-        /** On the due mark, and nothing is left to do. */
+        /** On the due mark, and nothing is left to do; or a blow anywhere on a sheet that wants none any more, as after its plan was changed. */
         LAST,
         /** On a mark whose turn it isn't: nothing came of it. */
         NOT_ITS_TURN,
         /** Beside every mark: there is a dent. */
         DENT,
-        /** Beside every mark, where a dent is already or the sheet has all it can have. */
+        /** Beside every mark, where a dent is already or the sheet has all it can have; or off the sheet. */
         BESIDE;
 
         public boolean good() {
@@ -117,7 +120,8 @@ public record MarkPlan(Form form, List<Mark> marks, double reach, Dents dents) {
     /** A blow that met the bent sheet at a point of its own frame. */
     public Hit strike(final MarkState state, final Vec3 at) {
         final OptionalInt due = due(state);
-        if (due.isPresent() && at.distanceTo(place(state, due.getAsInt())) <= reach) {
+        if (due.isEmpty()) return new Hit(Did.LAST, state);
+        if (at.distanceTo(place(state, due.getAsInt())) <= reach) {
             final MarkState after = struck(state, due.getAsInt());
             return new Hit(due(after).isEmpty() ? Did.LAST : left(after, due.getAsInt()) == 0 ? Did.MARK_DONE : Did.GOOD, after);
         }
@@ -125,6 +129,8 @@ public record MarkPlan(Form form, List<Mark> marks, double reach, Dents dents) {
         for (int k = 0; k < state.dents().size(); k++) if (at.distanceTo(place(state, marks.size() + k)) <= reach) return new Hit(Did.BESIDE, state);
         if (state.dents().stream().filter(d -> d.hits() < dents.hits()).count() >= dents.most() || state.dents().size() >= MarkState.MOST) return new Hit(Did.BESIDE, state);
         final Vec3 flat = flat(state, at);
+        // a point off the sheet has no place on the flat one: a dent there could never be raised
+        if (!(square(bent(state, flat.x, flat.z).x - at.x, bent(state, flat.x, flat.z).z - at.z) < 1e-6) || !inside(form, flat.x, flat.z)) return new Hit(Did.BESIDE, state);
         final List<MarkState.Dent> all = new ArrayList<>(state.dents());
         all.add(new MarkState.Dent((float) flat.x, (float) flat.z, 0));
         return new Hit(Did.DENT, new MarkState(state.hits(), all));

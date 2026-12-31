@@ -49,6 +49,7 @@ class PieceTest {
         assertEquals(0, struck(out).piece().heats(), "struck straight from the bloomery");
         assertEquals(1, struck(struck(out).piece().fromFire()).piece().heats(), "the first one from the hearth");
         assertTrue(out.untouched(), "gone cold unworked, it is a blank again");
+        assertFalse(out.fromFire().struck(IRON, SHAPING, false, false).piece().untouched(), "a plate struck astray keeps its dents and its heat");
     }
 
     /** The next work begins with the metal as it is: its heat, its cracks and its burning stay, and its blows and heats are counted anew. */

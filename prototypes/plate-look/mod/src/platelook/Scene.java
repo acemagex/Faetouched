@@ -51,6 +51,7 @@ final class Scene {
         turning();
         finish();
         cold();
+        west();
         elsewhere();
         shaded();
         cost();
@@ -71,7 +72,7 @@ final class Scene {
         shoot("01-cold-and-flat");
         aim(this::due);
         click(USE);
-        there("a short press lifts it off", () -> anvil().held().isEmpty() && Driver.player().getInventory().contains(s -> s.is(AnnealItems.PIECE.get())));
+        there("a short press lifts it off, and unworked it is a plain sheet again", () -> anvil().held().isEmpty() && Driver.player().getInventory().contains(s -> s.is(item("faetouched:armour_knee_flat"))));
     }
 
     private void order() {
@@ -89,6 +90,11 @@ final class Scene {
         aim(() -> at(anvilHere(), new Vec3(0, 0, 0)));
         d.ticks(5);
         shoot("04-half-done");
+        aim(this::due);
+        click(USE);
+        there("half done, it is lifted with its blows", () -> anvil().held().isEmpty() && Driver.player().getInventory().contains(s -> s.is(AnnealItems.PIECE.get()) && s.get(AnnealItems.PIECE_STATE.get()).piece().blows() == 6));
+        hold("anneal:smiths_hammer");
+        lay(1080, half(), 0);
     }
 
     private void dent() {
@@ -104,6 +110,10 @@ final class Scene {
         d.ticks(5);
         shoot("06-due-on-the-far-side");
         d.client(() -> {
+            Driver.note("the due mark, seen from here", side().toString());
+            Driver.check("no arrow sends the smith the long way round: " + side(), side() != MarkPlan.Side.TURN_LEFT);
+        });
+        d.client(() -> {
             yaw = mc.player.getYRot();
             Driver.button(USE, true);
         });
@@ -118,6 +128,7 @@ final class Scene {
         d.ticks(6);
         d.server(() -> Driver.check("the hand turned it by about 140 degrees: " + anvil().turn(), Math.abs(anvil().turn() - 140) < 6));
         there("and did not lift it", () -> !anvil().held().isEmpty());
+        d.client(() -> Driver.check("and the mark can be seen now: " + side(), side() == MarkPlan.Side.SEEN));
         shoot("08-turned");
         d.client(() -> Driver.move(40, 0));
         d.ticks(3);
@@ -153,6 +164,21 @@ final class Scene {
         shoot("12-too-cold-no-rings");
         click(ATTACK);
         there("cold metal cracks", () -> piece().cracks() == 1 && blows() == 6);
+    }
+
+    /** An anvil that looks another way: what is drawn, met and struck must turn with it. */
+    private void west() {
+        d.command("setblock 0 -60 0 anneal:smiths_anvil[facing=west]");
+        d.ticks(5);
+        lay(1080, half(), 0);
+        aim(() -> at(anvilHere(), Vec3.ZERO));
+        d.ticks(4);
+        shoot("12b-facing-west");
+        near();
+        good(1);
+        there("on an anvil that faces west a blow counts too", () -> blows() == 7 && marks().dents().isEmpty());
+        d.command("setblock 0 -60 0 anneal:smiths_anvil[facing=south]");
+        d.ticks(5);
     }
 
     private void elsewhere() {
@@ -200,7 +226,7 @@ final class Scene {
 
     // ---- what it costs -----------------------------------------------------------------------------------------------
 
-    /** Sixteen anvils in view, bare and with a hot half-done plate each, in turns. And what one blow's new sheet and rings take to make. */
+    /** Sixteen anvils in view, bare and with a hot plate each, from flat to all but done, in turns. And what one blow's new sheet and rings take to make. */
     private void cost() {
         d.command("fill -8 -60 -8 8 -60 -5 minecraft:air");
         for (int i = 0; i < FIELD; i++) d.command("setblock " + (i % 8 - 4) + " -60 " + (-2 - 2 * (i / 8)) + " anneal:smiths_anvil[facing=south]");
@@ -237,7 +263,7 @@ final class Scene {
     private static void field(final boolean with) {
         for (int i = 0; i < FIELD; i++) {
             final AnvilEntity a = (AnvilEntity) Driver.player().serverLevel().getBlockEntity(new BlockPos(i % 8 - 4, FLOOR, -2 - 2 * (i / 8)));
-            a.lay(with ? knee(1140, half()) : ItemStack.EMPTY);
+            a.lay(with ? knee(1140, after(i % 12)) : ItemStack.EMPTY);
         }
     }
 
@@ -255,14 +281,19 @@ final class Scene {
 
     /** Six good blows on. */
     private static MarkState half() {
+        return after(6);
+    }
+
+    private static MarkState after(final int blows) {
         final MarkPlan plan = AnnealData.client().works().get(KNEE).plate().orElseThrow().plan();
         MarkState s = MarkState.START;
-        for (int i = 0; i < 6; i++) s = plan.strike(s, plan.place(s, plan.due(s).orElseThrow())).after();
+        for (int i = 0; i < blows; i++) s = plan.strike(s, plan.place(s, plan.due(s).orElseThrow())).after();
         return s;
     }
 
     private static ItemStack knee(final double degrees, final MarkState marks) {
-        final int blows = marks.equals(MarkState.START) ? 0 : 6;
+        int blows = 0;
+        for (int k = 0; k < 6; k++) blows += marks.hits(k);
         return AnnealItems.piece(new PieceState(KNEE, new Piece(degrees, Driver.player().level().getGameTime(), 0, 1, false, blows, 0, Piece.UNTOLD, Quenched.NEVER), marks));
     }
 
@@ -309,6 +340,17 @@ final class Scene {
         return at(a, plan.place(state(a).marks(), plan.due(state(a).marks()).orElseThrow()));
     }
 
+    private MarkPlan.Side side() {
+        final AnvilEntity a = anvilHere();
+        final Plate p = a.plate().orElseThrow();
+        final MarkState s = state(a).marks();
+        return p.plan().side(p.plan().sheet(s), s, p.plan().due(s).orElseThrow(), a.onPlate(p, mc.player.getEyePosition(), a.turn()));
+    }
+
+    private static net.minecraft.world.item.Item item(final String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+    }
+
     private Vec3 onSheet(final double x, final double z) {
         final AnvilEntity a = anvilHere();
         return at(a, a.plate().orElseThrow().plan().bent(state(a).marks(), x, z));
@@ -322,7 +364,7 @@ final class Scene {
     private void near() {
         d.server(() -> {
             final Vec3 m = plate().plan().place(marks(), dueNow());
-            anvil().turn((float) Math.toDegrees(Math.atan2(-m.x, m.z)));
+            anvil().turn((float) Math.toDegrees(Math.atan2(-m.x, m.z)) - anvil().heading(0));
         });
         d.ticks(12);
     }

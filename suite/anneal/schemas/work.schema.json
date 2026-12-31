@@ -260,9 +260,9 @@
               "items": {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 1
+                "maximum": 0.6
               },
-              "description": "How far the finished edges lie under its middle, in blocks: the left and right ones, then the front and back ones. No more than its width and its length (checked at load)."
+              "description": "How far the finished edges lie under its middle, in blocks: the left and right ones, then the front and back ones. No more than 0.6 of its width and of its length (checked at load)."
             }
           }
         },

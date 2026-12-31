@@ -58,6 +58,8 @@ final class Plates implements SceneListener {
     private static final float GAIN = 2.5f;
     /** A press that turned the look by less than this meant to lift the plate, in degrees. */
     private static final float STILL = 1.5f;
+    /** And one held for longer than this didn't. */
+    private static final long SHORT_NANOS = 500_000_000L;
     private static final long SEND_NANOS = 100_000_000L;
     /** How long a blow's bend is seen to happen. */
     private static final long BEND_NANOS = 120_000_000L;
@@ -107,6 +109,8 @@ final class Plates implements SceneListener {
     private long lastFrame;
 
     private Live turning;
+    private LocalPlayer hand;
+    private long pressed;
     private float yaw;
     private float pitch;
     private float turned;
@@ -184,6 +188,8 @@ final class Plates implements SceneListener {
         final LocalPlayer player = Minecraft.getInstance().player;
         if (pick.button() != PickButton.USE || pick.phase() != PickPhase.CLICK || player == null) return;
         turning = PlatePicks.anvil(pick.target()).map(live::get).orElse(null);
+        hand = player;
+        pressed = System.nanoTime();
         yaw = player.getYRot();
         pitch = player.getXRot();
         turned = 0;
@@ -212,11 +218,15 @@ final class Plates implements SceneListener {
         final LocalPlayer player = mc.player;
         final Live l = turning;
         final BlockPos pos = l.anvil.getBlockPos();
-        if (player == null || mc.screen != null || !mc.options.keyUse.isDown()) {
+        if (player == null || player != hand || live.get(pos) != l) {
+            turning = null;   // another body, or another plate: the look is theirs again
+            return;
+        }
+        if (mc.screen != null || !mc.options.keyUse.isDown()) {
             turning = null;
             // a screen that opened is no short press
             if (turned >= STILL || mc.screen != null) give(l, now);
-            else PacketDistributor.sendToServer(new TurnPlate(pos, 0, true));
+            else if (now - pressed < SHORT_NANOS) PacketDistributor.sendToServer(new TurnPlate(pos, 0, true));
             meet(l, true);
             return;
         }
@@ -256,7 +266,7 @@ final class Plates implements SceneListener {
         final Live near = live.get(anvil.getBlockPos());
         final Live l = near != null && near.anvil == anvil && near.plate == plate ? near : null;
         final MarkState marks = r.state().marks();
-        final Made is = made(plate.plan(), marks);
+        Made is = made(plate.plan(), marks);
         if (l != null) took(l, marks);
         final float turn = l == null ? anvil.turn() : l.turn;
         final Vec3 rest = anvil.rest(plate).subtract(Vec3.atLowerCornerOf(anvil.getBlockPos()));
@@ -265,11 +275,12 @@ final class Plates implements SceneListener {
         pose.mulPose(Axis.YP.rotationDegrees(anvil.heading(turn)));
         final double bent = l == null || l.from == null ? 1 : (double) (System.nanoTime() - l.struck) / BEND_NANOS;
         if (bent < 1) {
-            metal(SheetMesh.of(l.from.toward(is.mesh().sheet(), 1 - (1 - bent) * (1 - bent))), plate, r, pose, buffers, light);
-        } else {
-            metal(is.mesh(), plate, r, pose, buffers, light);
-            is.rings().drawDents(pose.last(), buffers, look(plate), light);
+            // what lies on the sheet goes down with it
+            final SheetMesh between = SheetMesh.of(l.from.toward(is.mesh().sheet(), 1 - (1 - bent) * (1 - bent)));
+            is = new Made(between, MarkRings.of(plate.plan(), marks, between));
         }
+        metal(is.mesh(), plate, r, pose, buffers, light);
+        is.rings().drawDents(pose.last(), buffers, look(plate), light);
         // rings say "strike here": only to one with a hammer, and never over metal that would crack
         if (l != null && l.strikes && r.band().works() && mc.player != null) {
             is.rings().draw(pose.last(), buffers, look(plate), anvil.onPlate(plate, mc.player.getEyePosition(partial), turn), (double) anvil.getLevel().getGameTime() % 24000 + partial);

@@ -31,9 +31,14 @@ public record TurnPlate(BlockPos pos, float turn, boolean lift) implements Custo
         });
     }
 
+    /** Whether a player's own click could reach this anvil and would be let through: neither message comes by the game's own way, which asks both. */
+    public static boolean near(final ServerPlayer player, final BlockPos anvil) {
+        return player.canInteractWithBlock(anvil, SLACK) && player.level().mayInteract(player, anvil);
+    }
+
     /** What the server does with one. */
     public void taken(final ServerPlayer player) {
-        if (!Float.isFinite(turn) || player.isSpectator() || !player.isAlive() || StationBlock.machine(player) || !player.canInteractWithBlock(pos, SLACK)) return;
+        if (!Float.isFinite(turn) || player.isSpectator() || !player.isAlive() || StationBlock.machine(player) || !near(player, pos)) return;
         if (!player.level().isLoaded(pos) || !(player.level().getBlockEntity(pos) instanceof AnvilEntity anvil) || anvil.plate().isEmpty()) return;
         if (lift) ((SmithsAnvilBlock) anvil.getBlockState().getBlock()).used(player, anvil, net.minecraft.core.Direction.UP);
         else if (StationBlock.may(player, pos, TouchKind.INTERACT)) anvil.turn(turn);

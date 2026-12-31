@@ -82,6 +82,24 @@ class MarkPlanTest {
         assertEquals(KNEE.sheet(play(MarkState.START, 12)), KNEE.sheet(last.after()), "raised again, nothing of it is left");
     }
 
+    /** Whatever a client says: a dent off the sheet would be due for ever, with no place to strike it. */
+    @Test
+    void aBlowOffTheSheetLeavesNothing() {
+        for (final int blows : new int[] {0, 5, 11}) {
+            final MarkState s = play(MarkState.START, blows);
+            for (final Vec3 at : new Vec3[] {new Vec3(0.3, 0, 0), new Vec3(1.4, 0, -1.2), new Vec3(-40, 3, 40), new Vec3(Double.NaN, 0, 0)}) {
+                assertEquals(new MarkPlan.Hit(Did.BESIDE, s), KNEE.strike(s, at), blows + " blows, at " + at);
+            }
+        }
+    }
+
+    /** A plan can ask for less than it did when the sheet was begun. */
+    @Test
+    void aSheetThatWantsNoMoreIsDoneWithTheNextBlow() {
+        final MarkState more = new MarkState(List.of(4, 3, 2, 2, 2, 2), List.of());
+        assertEquals(new MarkPlan.Hit(Did.LAST, more), KNEE.strike(more, new Vec3(0.09, 0, 0)));
+    }
+
     @Test
     void aSheetHasOnlySoManyDents() {
         MarkState s = MarkState.START;
@@ -116,6 +134,19 @@ class MarkPlanTest {
     void itBendsMostWhereItIsStruck() {
         final MarkState s = play(MarkState.START, 5);
         assertTrue(-KNEE.bent(s, 0, 0.25).y > 1.5 * -KNEE.bent(s, 0, -0.25).y);
+    }
+
+    /** Bent as far as a form may be, it still has one height for each place. */
+    @Test
+    void theDeepestBowDoesNotFold() {
+        final MarkPlan deep = new MarkPlan(new MarkPlan.Form(0.5, 0.5, 1, 0.02, 0.3, 0.3), List.of(new MarkPlan.Mark(0, 0, 1)), 0.07, KNEE.dents());
+        final MarkState done = deep.strike(MarkState.START, Vec3.ZERO).after();
+        double was = 0;
+        for (double x = 0.01; x <= 0.25; x += 0.01) {
+            final double is = deep.bent(done, x, 0).x;
+            assertTrue(is > was, "it folds back at " + x);
+            was = is;
+        }
     }
 
     @Test
@@ -156,5 +187,6 @@ class MarkPlanTest {
         assertThrows(IllegalArgumentException.class, () -> new MarkPlan(KNEE.form(), List.of(), 0.07, KNEE.dents()));
         assertThrows(IllegalArgumentException.class, () -> new MarkPlan(KNEE.form(), List.of(new MarkPlan.Mark(0.24, 0.24, 1)), 0.07, KNEE.dents()), "off the round sheet");
         assertThrows(IllegalArgumentException.class, () -> new MarkPlan.Form(0.5, 0.5, 2, 0.02, 0.1, 0.1));
+        assertThrows(IllegalArgumentException.class, () -> new MarkPlan.Form(0.5, 0.5, 1, 0.02, 0.31, 0.1), "its edge would fold under it");
     }
 }

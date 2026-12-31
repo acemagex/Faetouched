@@ -50,7 +50,7 @@ public record Plate(MarkPlan plan, Stake stake, Textures textures) {
             Strict.number(0.1, 1).fieldOf("length").forGetter(RawForm::length),
             Strict.number(0, 1).optionalFieldOf("round", 0.0).forGetter(RawForm::round),
             Strict.number(0.001, 0.1).optionalFieldOf("thick", 0.02).forGetter(RawForm::thick),
-            Two.codec(0, 1).fieldOf("bow").forGetter(RawForm::bow)
+            Two.codec(0, 0.6).fieldOf("bow").forGetter(RawForm::bow)
     ).apply(i, RawForm::new)), "width", "length", "round", "thick", "bow").comapFlatMap(
             r -> made(() -> new MarkPlan.Form(r.width(), r.length(), r.round(), r.thick(), r.bow().x(), r.bow().z())),
             f -> new RawForm(f.width(), f.length(), f.round(), f.thick(), new Two(f.bowX(), f.bowZ())));

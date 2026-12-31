@@ -15,7 +15,7 @@ A block model has flat faces and a fixed form. `Sheet` is for what bends: a grid
 
 | Call | Gives |
 |---|---|
-| `Sheet.of(across, along, thick, shape)` | A sheet of so many fields. `shape.at(u, v)` places the point at `u` across and `v` along, each from -1 to 1, in blocks |
+| `Sheet.of(across, along, thick, shape)` | A sheet of so many fields. `shape.at(u, v)` places the point at `u` across and `v` along, each from 0 to 1, in blocks |
 | `point(i, j)`, `normal(i, j)`, `bounds()` | A corner of the grid, the way it faces, and the box round all of it |
 | `at(x, z)` | The spot over that place in the sheet's own frame: its point and the way it faces; empty beside the sheet |
 | `toward(other, share)` | The form part of the way to another sheet of the same grid, for a bend seen as it happens |
@@ -23,7 +23,7 @@ A block model has flat faces and a fixed form. `Sheet` is for what bends: a grid
 
 `thick` is for the eye: the underside is drawn that far below, and picking meets the upper side.
 
-**`at` wants one height for each place.** A sheet that folds back over itself can be drawn and picked, but `at` then gives the first field it finds.
+**`at` wants one height for each place.** A sheet that folds back over itself can be drawn and picked, but `at` then gives only the highest place.
 
 ## The Crosshair on It
 

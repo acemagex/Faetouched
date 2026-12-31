@@ -39,9 +39,9 @@ public record Piece(double degrees, long at, int burnt, int heats, boolean fresh
         return new Piece(degrees, at, burnt, 0, false, 0, cracks, burnt < next.burn().most() ? UNTOLD : told, Quenched.NEVER);
     }
 
-    /** Whether nothing has been done to it yet but warming. */
+    /** Whether nothing has been done to it yet but warming. A blow astray gives a plate no blow, but it was a heat. */
     public boolean untouched() {
-        return blows == 0 && cracks == 0 && burnt == 0;
+        return blows == 0 && heats == 0 && cracks == 0 && burnt == 0;
     }
 
     /** It has taken every blow it needs, and wants the quench: another blow would do nothing for it. */

@@ -21,7 +21,7 @@ A bar takes its blows anywhere. A work with a [`plate`](#the-plate-key) is a she
 |---|---|
 | Lays the sheet on | It lies square. A line tells how to turn it |
 | Holds the use key on it and looks to a side | It turns, 2.5 degrees for one of the look. The view stands still meanwhile, and nothing can be struck |
-| Presses the use key briefly | They lift it off, with its marks |
+| Presses the use key for less than half a second | They lift it off, with its marks |
 | Strikes the bright rings | A good blow: the sheet bends and one ring goes. The dim rings are the next mark |
 | Strikes another mark | Nothing is shaped, but the blow takes its heat |
 | Strikes beside all marks | A dent. It wants a blow of its own once the marks are done |
@@ -30,7 +30,7 @@ A bar takes its blows anywhere. A work with a [`plate`](#the-plate-key) is a she
 
 The last mark, or the last dent after it, finishes the work. A bare hand or another tool never harms it. Creative players can turn a plate but not strike it, as with a bar.
 
-**The turn belongs to the anvil.** It is saved and everyone sees it, and it starts at zero when a piece is laid down. The client sends it about ten times a second while turning (`anneal:turn_plate`), and once more as the key is let go. A blow is judged by the turn the server knows.
+**The turn belongs to the anvil.** It is saved and everyone sees it, and it starts at zero when a piece is laid down. The client sends it about ten times a second while turning (`anneal:turn_plate`), and once more as the key is let go. A blow is judged by the turn the server knows, and only from a smith whose own click could reach the anvil.
 
 One that somebody else works at can't be turned or lifted ([a visit](architecture.md#a-visit-to-the-anvil)).
 
@@ -67,7 +67,7 @@ In a work file, whose other keys are those of [every work](data-formats.md#a-wor
 | `form.width`, `form.length` | The flat sheet, in blocks | 0.1 to 1; required |
 | `form.round` | 0 for square corners, 1 for a disc or an oval | Default 0 |
 | `form.thick` | How thick it is drawn | 0.001 to 0.1; default 0.02 |
-| `form.bow` | How far the finished edges lie under the middle: left and right, then front and back | Up to the width and the length; required |
+| `form.bow` | How far the finished edges lie under the middle: left and right, then front and back | Up to 0.6 of the width and of the length; required |
 | `marks` | In the order they are struck. `at`: across and along from the middle, on the flat sheet. `hits`: the good blows it needs (default 1) | 1 to 32, each on the sheet; required |
 | `reach` | How far from a mark's middle a blow still counts | 0.01 to 0.5; required |
 | `dents` | `most` at once, the `hits` that raise one, and its `depth` for the eye | 0 to 16, 1 to 100, 0 to 0.1; defaults as above |
@@ -77,7 +77,7 @@ In a work file, whose other keys are those of [every work](data-formats.md#a-wor
 
 `blows` must be the sum of all `hits`. A plate takes no `quench`.
 
-**Give sheet metal a metal file of its own.** A thin sheet is turned and aimed at, so it takes longer than a bar. The pack's `faetouched:sheet_iron` cools five times as slowly as `anneal:iron`: one heat, from bright yellow, lasts about half a minute.
+**Give sheet metal a metal file of its own.** A thin sheet is turned and aimed at, so it takes longer than a bar. The pack's `faetouched:sheet_iron` cools five times as slowly as `anneal:iron`: one heat, from bright yellow, lasts about 40 seconds.
 
 ## Sounds
 

@@ -5,6 +5,7 @@ import dev.acemagex.anneal.data.Plate;
 import dev.acemagex.anneal.piece.AnnealItems;
 import dev.acemagex.anneal.station.AnvilEntity;
 import dev.acemagex.anneal.station.StationBlock;
+import dev.acemagex.anneal.station.TurnPlate;
 import dev.acemagex.heddle.api.Anchor;
 import dev.acemagex.heddle.api.PickButton;
 import dev.acemagex.heddle.api.PickEvent;
@@ -51,14 +52,21 @@ public final class PlatePicks implements PickHandler {
         return scene.add(Vec3.atLowerCornerOf(anvil.subtract(ABOUT)));
     }
 
+    /** Within the scene's own place. */
+    private static boolean inside(final Vec3 at) {
+        return at.x >= 0 && at.x <= SIZE.getX() && at.y >= 0 && at.y <= SIZE.getY() && at.z >= 0 && at.z <= SIZE.getZ();
+    }
+
     @Override
     public void picked(final PickEvent event) {
         final ServerPlayer player = event.player();
         final Optional<BlockPos> pos = anvil(event.report().target());
         if (event.report().button() != PickButton.ATTACK || !event.report().volume().equals(VOLUME) || pos.isEmpty() || StationBlock.machine(player)) return;
+        // Heddle vouches for the point, not for the anvil: a changed client may name any with an offset that ends before its own nose
+        if (!TurnPlate.near(player, pos.get())) return;
         if (!player.level().isLoaded(pos.get()) || !(player.level().getBlockEntity(pos.get()) instanceof AnvilEntity anvil)) return;
         final Optional<Plate> plate = anvil.plate();
-        if (plate.isEmpty() || !(event.report().samples().getFirst().at().orElse(null) instanceof Anchor.ZonePoint at)) return;
+        if (plate.isEmpty() || !(event.report().samples().getFirst().at().orElse(null) instanceof Anchor.ZonePoint at) || !inside(at.offset())) return;
         if (!player.getMainHandItem().is(AnnealItems.HAMMERS)) Visits.end(player, pos.get());
         else if (player.isCreative()) StationBlock.say(player, Component.translatable("anneal.strike.creative"));
         else Visits.strike(player, pos.get(), anvil.onPlate(plate.get(), inWorld(pos.get(), at.offset()), anvil.turn()));

@@ -26,10 +26,10 @@ The sheet's frame has its middle at the origin, `x` across, `z` along and `y` up
 
 | `Did` | When | The state |
 |---|---|---|
-| `GOOD`, `MARK_DONE`, `LAST` | On the mark that is due | One blow more. `LAST`: nothing is left to do |
+| `GOOD`, `MARK_DONE`, `LAST` | On the mark that is due | One blow more. `LAST`: nothing is left to do. A sheet whose plan was changed to want no more is `LAST` with the next blow anywhere on it |
 | `NOT_ITS_TURN` | On another mark | As it was |
 | `DENT` | Beside every mark | One dent more, up to `dents.most` |
-| `BESIDE` | Beside every mark, on a dent or once there are as many as may be | As it was |
+| `BESIDE` | On a dent, off the sheet, or beside every mark once there are as many dents as may be | As it was |
 
 The due mark counts first where two overlap. **A dent becomes a mark of its own:** once all marks are done the dents come due, in the order they were made, each for `dents.hits` blows. So a mistake costs blows and never the piece.
 

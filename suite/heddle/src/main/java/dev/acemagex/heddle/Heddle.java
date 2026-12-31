@@ -104,7 +104,8 @@ public final class Heddle {
     // "8" from 0.19.0: a decal, a ribbon and a mark each end with their blend (B-219)
     // "9" from 0.20.0: a mark ends with its grain (B-223)
     // "10" from 0.25.0: a scene may hold a text; "11" from 0.26.0: an effect call ends with its second colour
-    public static final String NETWORK_VERSION = "11";
+    // "12" from 0.34.0: a scene's pick shapes gained a case, a bent sheet (type byte 4)
+    public static final String NETWORK_VERSION = "12";
     private static final Logger LOG = LogUtils.getLogger();
 
     private final TypeLookup lookup = new TypeLookup();

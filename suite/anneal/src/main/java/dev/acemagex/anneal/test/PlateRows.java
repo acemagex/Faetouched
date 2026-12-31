@@ -114,6 +114,9 @@ final class PlateRows {
             new TurnPlate(s.anvilPos(), Float.NaN, false).taken(p);
             p.moveTo(p.getX() + 30, p.getY(), p.getZ());
             new TurnPlate(s.anvilPos(), 10, false).taken(p);
+            final double warm = Rows.stored(anvil).degrees();
+            hit(p, anvil, due(anvil));
+            s.check(blows(anvil) == 4 && Rows.stored(anvil).degrees() == warm, "struck from 30 blocks away: " + Scene.at(anvil));
             p.moveTo(p.getX() - 30, p.getY(), p.getZ());
             s.check(anvil.turn() == 135, "a message from afar or with no number turned it");
             good(s, p, BLOWS - 4, () -> {
