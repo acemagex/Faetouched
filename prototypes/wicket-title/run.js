@@ -7,6 +7,8 @@
 //   node run.js pack     in a copy of the whole pack: the same, and a start with the launcher's heap and free_mb as shipped. The
 //                        castle's memory, and how long the game's start takes with the castle beside it and without
 //
+//   node run.js [pack] door   the door: copies of one world opened as always and beside the castle, and what each left behind (saves.js)
+//
 //   --press-accept       the test game presses "I accept the terms" on Wicket's page, so that Wicket starts its own castle and a
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
@@ -32,7 +34,7 @@ if (!['build', 'server'].includes(argv[0]) && hidden.again(argv)) return;
 const at = argv.indexOf('--work');
 const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-title') : argv[at + 1] || env.fail('--work wants a folder'));
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
-const PACK = argv.includes('pack'), ACCEPT = argv.includes('--press-accept'), MINUTES = PACK ? 20 : 10;
+const PACK = argv.includes('pack'), DOOR = argv.includes('door'), ACCEPT = argv.includes('--press-accept'), MINUTES = DOOR && PACK ? 40 : PACK || DOOR ? 20 : 10;
 if (ACCEPT) {
   // a game that somebody plays is never answered for: not in the launcher's folder, not under any instance
   const real = (p) => { let q = p; while (!fs.existsSync(q)) q = path.dirname(q); return path.join(fs.realpathSync.native(q), path.relative(q, p)).toLowerCase() + path.sep; };
@@ -41,8 +43,8 @@ if (ACCEPT) {
   for (; path.dirname(up) !== up; up = path.dirname(up)) if (['instance.cfg', 'mmc-pack.json'].some((f) => fs.existsSync(path.join(up, f)))) env.fail(`--press-accept is refused inside an instance: ${up}`);
 }
 const game = PACK ? path.join(work, 'pack/client') : path.join(work, 'game'), shared = path.join(work, 'shared');
-const HEAP_MB = PACK ? 5000 : 2000;
-const NEEDS_GB = PACK ? 13 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
+const HEAP_MB = PACK ? (DOOR ? 6000 : 5000) : DOOR ? 3000 : 2000;
+const NEEDS_GB = PACK ? 13 : DOOR ? 8 : 6; // the client's heap and what Java takes beside it (3 with the pack), the castle (up to 3.7), the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // what Wicket's own start gives its server (start/Launch.java), save that the terms were settled for this one by whoever set it up
@@ -54,6 +56,14 @@ function wicketJar() {
   return path.join(dir, jars[0]);
 }
 const wicket = wicketJar();
+
+function packJar(start) {
+  const hit = fs.readdirSync(path.join(env.main, 'minecraft/mods')).filter((f) => f.startsWith(start) && f.endsWith('.jar'));
+  if (hit.length !== 1) env.fail(`${hit.length} jars in the pack start with ${start}`);
+  return path.join(env.main, 'minecraft/mods', hit[0]);
+}
+// Immersive Portals keeps worlds of its own beside the game's, so the door is tried with it. Without our fixes it stops the game beside this Sodium
+const both = DOOR && !PACK ? ['immersive_portals-', 'cloth-config-', 'faetouched_fixes-'].map(packJar) : [], clientOnly = both.length ? [packJar('sodium-neoforge-')] : [];
 
 /** The libraries of the game and its loader, from the installer and the metadata Prism downloaded. */
 function classPath() {
@@ -112,25 +122,34 @@ function prepare(test) {
     fs.cpSync(path.join(from, 'mods/.index'), path.join(game, 'mods/.index'), { recursive: true });
     fs.mkdirSync(path.join(game, 'local'), { recursive: true });
     for (const f of fs.readdirSync(path.join(from, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(from, 'local', f), path.join(game, 'local', f));
+    if (DOOR) {
+      // the world that was played last, as a copy: real quests, stages and what mods keep. The game's own folder is only read
+      const saves = path.join(from, 'saves'), played = (d) => fs.statSync(path.join(saves, d, 'level.dat')).mtimeMs;
+      const last = fs.readdirSync(saves).filter((d) => fs.existsSync(path.join(saves, d, 'level.dat'))).sort((a, b) => played(b) - played(a))[0];
+      if (!last) env.fail('no world to copy');
+      fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
+    }
     if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
   } else {
     fs.rmSync(game, { recursive: true, force: true });
     fs.mkdirSync(path.join(game, 'mods'), { recursive: true });
     fs.writeFileSync(path.join(game, 'options.txt'), ['version:3955', 'soundCategory_master:0.0', 'onboardAccessibility:false', 'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true',
-      'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', 'renderDistance:6', 'simulationDistance:5', 'maxFps:60', 'enableVsync:false', ''].join('\n'));
+      'pauseOnLostFocus:false', 'narrator:0', 'fullscreen:false', `renderDistance:${DOOR ? 10 : 6}`, 'simulationDistance:5', 'maxFps:60', 'enableVsync:false', ''].join('\n'));
+    fs.mkdirSync(path.join(game, 'config'), { recursive: true });
+    if (DOOR) fs.writeFileSync(path.join(game, 'config/immersive_portals.json'), JSON.stringify({ checkModInfoFromInternet: false, enableUpdateNotification: false, initialScreenShown: true }, null, 2));
   }
   // whatever a player has answered in their own game is not taken along
   fs.rmSync(path.join(game, 'wicket'), { recursive: true, force: true });
   // the one that is installed comes along with the pack
   for (const f of fs.readdirSync(path.join(game, 'mods'))) if (/^wicket-.*\.jar$/.test(f)) fs.rmSync(path.join(game, 'mods', f));
-  for (const j of [wicket, test]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
+  for (const j of [wicket, test, ...both, ...clientOnly]) fs.copyFileSync(j, path.join(game, 'mods', path.basename(j)));
 }
 
 /** What Prism's launcher hands to Java. No account is read: an offline test name. */
 function commandLine(part) {
   const { v, base, jars } = classPath();
   const sub = (s) => s.split('${library_directory}').join(base).split('${classpath_separator}').join(';').split('${version_name}').join('minecraft-1.21.1-client');
-  return ['-Xms512m', `-Xmx${part === 'own' ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
+  return ['-Xms512m', `-Xmx${/own$/.test(part) ? env.heapMax : HEAP_MB}m`, ...(PACK ? env.jvmArgs : []), ...v.arguments.jvm.map(sub), '-cp', jars.join(';'), v.mainClass, ...v.arguments.game,
     '--username', 'LobbyTest', '--version', '1.21.1', '--gameDir', game, '--assetsDir', path.join(env.prism, 'assets'), '--assetIndex', '17', '--uuid', '00000000000040008000000000000001',
     '--accessToken', '0', '--userType', 'legacy', '--versionType', 'release', '--width', '1280', '--height', '720'];
 }
@@ -183,10 +202,18 @@ async function measureServer(test, name, settings) {
   return m;
 }
 
+/** Multiblocked2 makes blocks out of files, and headless-test.js copies only the committed ones: a machine behind a gate is in the game, and a lent castle would lack it. */
+function machines() {
+  const to = path.join(work, 'machines'), files = 'ldlib2/assets/mbd2';
+  fs.rmSync(to, { recursive: true, force: true });
+  fs.cpSync(path.join(game, files), path.join(to, files), { recursive: true });
+  return to;
+}
+
 function lendServer(test, out, log) {
   const commands = path.join(work, 'castle-commands.json');
   fs.writeFileSync(commands, JSON.stringify([{ cmd: 'list', waitFor: 'CASTLE OVER', timeoutMin: MINUTES + 1 }]));
-  const kind = PACK ? [...PACK_SERVER, '--mods', castleMods(test)] : ['--bare'];
+  const kind = PACK ? [...PACK_SERVER, '--mods', castleMods(test), '--overlay', machines()] : ['--bare', ...both.flatMap((j) => ['--extra-mod', j])];
   const castle = fs.readFileSync(path.join(shared, 'go.txt'), 'utf8').trim();
   // Java reads this variable last, so its heap wins over the tool's
   const options = [...CASTLE_JAVA, `-Dwicket.castle=${slash(castle)}`].join(' ');
@@ -223,7 +250,7 @@ async function play(test, part, all) {
   for (const f of ['pid.txt', 'stop.txt', 'go.txt', 'kill-game.txt', 'stands.txt']) fs.rmSync(path.join(shared, f), { force: true });
   for (const f of ['wicketlook', 'crash-reports']) fs.rmSync(path.join(game, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(game, 'wicketlook'), { recursive: true });
-  castleSwitch(part !== 'off', part === 'own' ? 4500 : 500);
+  castleSwitch(part !== 'off', /own$/.test(part) ? 4500 : 500);
   const out = path.join(all, part), begun = Date.now();
   fs.mkdirSync(out, { recursive: true });
   const log = (n) => fs.openSync(path.join(out, n), 'w');
@@ -265,7 +292,8 @@ async function play(test, part, all) {
     j.on('close', () => fs.appendFileSync(stacks, `== ${at}\n${text.split(/\r?\n\r?\n/).filter((t) => t.startsWith('"Server thread"')).join('\n').split('\n').slice(0, 40).join('\n')}\n`));
   }, 4000);
   let least = free;
-  const lowest = setInterval(() => { least = Math.min(least, os.freemem() / 2 ** 30); }, 500);
+  const frees = log('free.txt');
+  const lowest = setInterval(() => { const f = os.freemem(); least = Math.min(least, f / 2 ** 30); fs.writeSync(frees, `${Date.now()} ${f}\n`); }, 500);
   const guard = setInterval(() => {
     tight = os.freemem() < 1.2 * 2 ** 30 ? tight + 1 : 0;
     if (tight >= 3) stop('memory ran short'); else if ((seen = authorPlays())) stop(`the author started the game (${seen})`);
@@ -316,6 +344,7 @@ function judge({ part, out }) {
     if (l.kind === 'stands' && l.beganMs) console.log(`time: ${l.when}, the castle stood ${s(l.beganMs)} after its process was begun`);
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
+  for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
   // the castle's own word on its hitches; its console holds the last start of this part
   const console_ = path.join(out, 'console.txt');
   if (part !== 'off' && fs.existsSync(console_)) {
@@ -335,7 +364,23 @@ function judge({ part, out }) {
     if (x && y && y[0] > x[0]) console.log(`processor: with the player standing in the menu the castle takes ${(100 * (y[4] - x[4]) / (y[0] - x[0])).toFixed(0)} % of one core`);
   }
   console.log(`${facts.length - bad.length} of ${facts.length} facts hold, ${ended ? 'played to its end' : 'NOT PLAYED TO ITS END'}. Pictures: ${path.join(out, 'wicketlook/shots')}`);
-  return ended && !bad.length && facts.length ? 0 : 1;
+  if (DOOR) {
+    // the figure that says whether the castle can hold beside a world on this computer
+    const free = fs.readFileSync(path.join(out, 'free.txt'), 'utf8').split('\n').filter(Boolean).map((l) => l.split(' ').map(Number));
+    const lowestIn = (a, b) => { const x = free.filter((l) => l[0] >= a && l[0] <= b).map((l) => l[1]); return x.length ? (Math.min(...x) / 2 ** 30).toFixed(2) : '?'; };
+    for (const c of lines.filter((l) => l.kind === 'crossed')) {
+      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1);
+      console.log(`free memory, ${c.save}: ${lowestIn(from.at - 1000, from.at)} GB when it was chosen, ${lowestIn(from.at, c.at)} at the lowest with both open, ${lowestIn(c.at, c.at + 60000)} in the minute after the crossing`);
+    }
+  }
+  let more = 0;
+  const saves = require('./saves.js');
+  if (part === 'door') more = saves.report(path.join(out, 'wicketlook'), PACK);
+  if (part === 'door-own') {
+    const log = path.join(out, 'latest.log');
+    for (const x of saves.judgeLog(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '')) { console.log(`${x.ok ? 'ok  ' : 'FAIL'} ${x.name}${x.ok ? '' : ': ' + x.more}`); if (!x.ok) more++; }
+  }
+  return ended && !bad.length && facts.length && !more ? 0 : 1;
 }
 
 (async () => {
@@ -350,10 +395,10 @@ function judge({ part, out }) {
   }
   if (authorPlays() || otherClient()) { console.log('NOT STARTED, a game client is running'); process.exit(6); }
   prepare(test);
-  const all = path.join(work, PACK ? 'run-pack' : 'run'), played = [];
+  const all = path.join(work, (PACK ? 'run-pack' : 'run') + (DOOR ? '-door' : '')), played = [];
   fs.rmSync(all, { recursive: true, force: true });
   // the first start finds nothing in the computer's memory yet, so the two whose times are compared come after it
-  const parts = !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
+  const parts = DOOR ? (PACK && ACCEPT ? ['door', 'door-own'] : ['door']) : !ACCEPT ? ['first'] : PACK ? ['first', 'own', 'off', 'early'] : ['first', 'off', 'early'];
   for (const part of parts) {
     played.push(await play(test, part, all));
     if (played.at(-1).why) break; // stopped from outside: the next would fare no better

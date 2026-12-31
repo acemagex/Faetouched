@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.2.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.3.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2026-12-30
@@ -10,7 +10,7 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.2.0`)
+# Wicket (`0.3.0`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** So far the castle is one plain room.
 
@@ -24,7 +24,8 @@ The game starts in a castle instead of the title menu: a small server in a proce
 | The server lets players in | The player goes in by themselves. The waking picture lies over the game's own screens of connecting and loading |
 | Escape on the waking screen | The ordinary title, with a button "To the castle". It stays until that button is pressed or a world was opened; the castle goes on |
 | Escape in the castle, or the window loses the focus | A plain menu: worlds, multiplayer, options, mods and quit, each the game's own screen |
-| A world or a server is opened | The castle's process ends, and so does its use of memory |
+| A world is chosen | It opens [beside the castle](door.md) and shows in [the door](doorway.md). As the player steps through, the castle's process ends, and so does its use of memory |
+| A server is joined, or there is no door in this run | The castle's process ends, and the game's own way in follows |
 | It is left | The waking screen, and the castle starts again |
 | The game ends or crashes | The castle's process ends by itself: it watches the game's (`boot.Watch`) |
 
@@ -50,6 +51,7 @@ The castle has no inventory and nothing on the screen but what a hand needs (`cl
 - **Not drawn:** hearts, hunger, hotbar, boss bars, chat, the player list, and whatever other mods draw, minimaps included. The game's whole drawing of the screen is refused, and a few named layers are drawn again: the crosshair, the castle's own line above the hotbar's place, subtitles, the debug screen, the camera's overlays and Helve's words beside a thing.
 - **Not shown or read aloud:** notices in the corner (advancements, "Chat messages can't be verified") and lines of chat.
 - **Doesn't open:** the inventory, also one that a mod puts in its place, the chat and the advancements. Chests and workbenches would. A mod's own page opens with its key as ever, such as JourneyMap's map.
+- **Behind an open screen lies the room alone.** Some mods draw right before the screen, where no event refuses them: JourneyMap its round map, at the head of `ClientHooks.drawScreen`. So the finished picture of the room is kept, and laid over what they drew as the screen begins (`client.Cover`).
 - **Empty hands:** the castle's server takes away whatever a mod gives a new player.
 - **Out of reach of this rule:** what a mod draws after the game's drawing. In this pack four were found, and none has anything to show in the castle: Immersive Portals (its wand), Watut (what other players do), Do a Barrel Roll (a joke) and Collective (used by nobody).
 
@@ -111,14 +113,16 @@ A change counts from the castle's next start.
 
 ## What It Takes
 
-One run of version 0.1.0 with the whole pack, 2026-12-30, on one computer, the castle started at the title:
+Four starts with the whole pack, 2026-12-30, on one computer:
 
 | | |
 |---|---|
-| The castle | 2.6 GB when it stands, 3.1 GB with a player inside, 3.2 GB at most |
-| The game beside it | 5.4 to 6.5 GB in use, up to 7.9 GB its own |
-| Until it stands | 45 s, and 41 s for a second one |
-| Its server's stop at the first way in | 2.5 s |
+| The first picture | 50 to 51 s after the launch with the castle beside it, 48 s with the switch off |
+| The player in the castle, at a later launch | 66 to 67 s after the launch, with no click |
+| The castle | up to 2.6 GB in use, 3.2 GB its own |
+| The game beside it | 7.2 to 8.6 GB in use, 9.6 to 11.3 GB its own; the most with a launcher's larger heap |
+| Until it stands | 44 s beside the loading game, 37 to 41 s once that is loaded |
+| Its server's stop at the way in | 2 s |
 
 ## The Code
 
@@ -128,6 +132,8 @@ One run of version 0.1.0 with the whole pack, 2026-12-30, on one computer, the c
 | `room` | The server's side: numbers and the room | Yes |
 | `client` | The early start, the page, the waking screen, the menu, the way in and out, the bare screen | Yes |
 | `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
+| `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)) | `door` no, `client.door` yes |
+| `doorway`, `client.doorway` | What is seen of the door, and the two orbs beside it by which one chooses ([page](doorway.md)) | Yes; the wheel's movement, the light in the door and where one may arrive have plain tests |
 | `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
 
 `CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.
@@ -136,7 +142,6 @@ One run of version 0.1.0 with the whole pack, 2026-12-30, on one computer, the c
 
 ## Not Tried Yet
 
-- What versions 0.1.1 and 0.2.0 brought, in any game: the bare screen, the early start, the waking screen, the way in without a click and the menu. Version 0.1.0 passed the trial.
-- A world opened with the whole pack, and the castle starting again after it. The small test game does it.
 - Launchers other than Prism.
 - What is kept about a server that was joined, by the game (`servers.dat` is written anew, without the castle in it) and by other mods, such as a map of the room.
+- The line to the castle being closed before a world opens. The game's own way in (`Minecraft.doWorldLoad`) closes none, since it expects nobody to be on a server; left open, it broke as the castle ended, and the game wrote a report of 93 KB into `debug` each time.

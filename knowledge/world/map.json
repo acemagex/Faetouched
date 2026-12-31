@@ -2391,7 +2391,7 @@
       "summary": "Path-scoped traps in drawing blocks under Sodium and Iris, and in trials that drive a hidden client and take pictures.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "suite/**/client/**"
@@ -2494,7 +2494,7 @@
       "summary": "Path-scoped traps when merging: the merge train, stacked pull requests, version numbers and joined Java conflicts.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/merge-train.js",
@@ -2504,6 +2504,23 @@
       "relates_to": [
         "knowledge/lessons/index.md",
         "knowledge/guides/git-and-prs.md"
+      ]
+    },
+    "knowledge/lessons/meshes.md": {
+      "id": "knowledge/lessons/meshes.md",
+      "title": "Lessons: Meshes & Shapes",
+      "summary": "Path-scoped traps in working out and drawing shapes of our own: pictures on faces, the way a face points, and the world a block to be drawn lies in.",
+      "kind": "reference",
+      "status": "active",
+      "updated": "2026-12-31",
+      "depth": 1,
+      "covers": [
+        "suite/**/client/**"
+      ],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/lessons/index.md",
+        "knowledge/lessons/client-drawing.md"
       ]
     },
     "knowledge/lessons/mod-jars.md": {

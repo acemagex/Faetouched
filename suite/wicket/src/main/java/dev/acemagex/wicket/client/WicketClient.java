@@ -3,6 +3,10 @@ package dev.acemagex.wicket.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.Wicket;
+import dev.acemagex.wicket.client.door.Beside;
+import dev.acemagex.wicket.client.door.Beyond;
+import dev.acemagex.wicket.client.door.Sessions;
+import dev.acemagex.wicket.client.doorway.Doorstep;
 import dev.acemagex.wicket.room.Numbers;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
@@ -131,8 +135,15 @@ public final class WicketClient {
             met = true;
             Minecraft.getInstance().setScreen(new TitleScreen());
         });
-        // whatever world it is, the castle's memory is given back
-        NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> castle.end());
+        // whatever world it is, the castle's memory is given back. One that opens beside it comes to the next listener when the player goes there
+        NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
+            if (!Sessions.isBeside(e.getServer())) castle.end();
+        });
+        // the game's own way into a world expects nobody to be on a server: the line would stay open until the castle is ended, and
+        // its end be noted as a fault, with a report in the game's folder each time
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+            if (visiting != null && e.getConnection() != null && !e.getConnection().isMemoryConnection()) e.getConnection().disconnect(Component.translatable("multiplayer.status.quitting"));
+        });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
             if (visiting != null && Minecraft.getInstance().getCurrentServer() == visiting) return;
             visiting = null;
@@ -140,6 +151,9 @@ public final class WicketClient {
             castle.end();
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
+        final Beyond beyond = Beside.listen(modBus, this::inside);
+        // without a doorway that shows it no world opens beside the castle, and each opens as it always did
+        if (WicketConfig.on() && Doorstep.listen(modBus, beyond)) Beside.openFromNowOn();
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
             if (!WicketConfig.on()) return;
             try {
@@ -308,6 +322,8 @@ public final class WicketClient {
         arrived = false;
         visiting = new ServerData(I18n.get("wicket.castle.name"), at, ServerData.Type.OTHER);
         ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(at), visiting, false, null);
+        // after it: the first thing it does is to end the last session
+        Beside.enter();
     }
 
     /** One of the game's own screens between the waking screen and the castle: Wicket's picture goes on over it. */

@@ -1,0 +1,90 @@
+---
+title: "Wicket: a World Beside the Castle"
+summary: "Two sessions in one game: how a chosen world opens beside the castle, what guards the save until the player goes there, the hooks and when they are left out."
+kind: spec
+status: active
+updated: 2026-12-31
+covers:
+  - suite/wicket/src/main/java/dev/acemagex/wicket/door/**
+  - suite/wicket/src/main/java/dev/acemagex/wicket/client/door/**
+  - suite/wicket/src/main/resources/wicket.mixins.json
+depends_on:
+  - suite/wicket/docs/index.md
+---
+
+# A World Beside the Castle
+
+The unseen half of the door: the game holds the castle and a world at once, and the player changes from one to the other without a loading screen.
+
+The door has two halves, and `client.door.Beyond` is all that they know of each other: this one opens the world, guards it and changes places with it, [`client.doorway`](doorway.md) shows it and says what is chosen and when somebody steps through. Neither half changes that file alone.
+
+## How Two Sessions Fit Into One Game
+
+The game keeps every value of "the" session in one field each: the world, the player, the renderer, the chat and some forty more. The two take turns in those fields (`door.Slots`, `client.door.Sessions`). For every message, task, tick and picture the values of the session it belongs to are put in, and afterwards back.
+
+**The castle is the guest.** It gets a newly made renderer, light and chat as the player goes in. The world gets the game's own, so whatever other mods keep of those still counts when the castle is gone.
+
+## How a World Opens
+
+1. **Wicket takes over at the last step** of the game's own way, `Minecraft.doWorldLoad`. Every question has been asked by then: BCLib's repair, a backup, experimental settings.
+2. Its server starts in the game, and the game joins it unseen. The world ticks and its land is drawn in the background (`Beside`).
+3. It is `READY` when most of the land in view is there, nothing new has come for half a second and all of it is drawn, or after a minute.
+
+**The player steps through** (`Beside.cross`): between two pictures the castle says goodbye, the two change places, what has waited for the world is let go in its order, and the castle ends in the ticks after. Leaving the world leads to the castle again, as after any world.
+
+**A server is joined in the game's own way** when the player steps through, with the joining screen. Nothing of it is seen in the door before.
+
+If something fails before the world's server exists, the world opens in the game's own way. If the world is lost later, it is closed and the castle goes on.
+
+## With Too Little Memory
+
+In the whole pack a world beside the castle takes nearly 3 GB more of the computer's memory: 2 GB that the game's heap grows by, up to 6 GB, and 1 GB outside it (`Memory.aWorldTakes`). If less than 1.5 GB would stay free (`Choosing.LEAST_MB`), the castle ends and the world opens as it always did, with the loading screen. The same happens if there is less at any time while the world waits. **A heap larger than 6 GB may grow further than reckoned here;** that is not measured yet.
+
+## What Guards the Save
+
+| Danger | Guard |
+|---|---|
+| Something done in the castle reaches the world | `Guard` lets only what keeps the line alive go out (`door.Passes`). What another session sends there is stopped and named in the log |
+| Mods take the world's messages for the castle's | The world's join, recipes and messages to mods wait until the player is there, in the order in which the game would have come to them (`Waiting.addInTurn`): the network thread reads mods' messages ahead of the recipes before them, and a mod may rely on the recipes being there. So does what mods want to tell the world |
+| The waiting player starves, falls or is hunted | On their world's server they don't tick, can't be hurt and aren't seen as prey. Nothing of that is stored |
+| The game's list of worlds takes the open one for broken, and leaves it out | It counts as taken, as one that another game has open |
+| The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
+| The settings of the castle's server are thrown away as the world closes | They are kept |
+
+**One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture. The world's player doesn't tick all the same.
+
+**The waiting world lives only while it is seen** (`Beside.restsNow`), for two minutes in all. Otherwise it stands still as with the game's menu open: five seconds after the last look, or at once behind the menu. So nothing the player dropped is gone and no night has fallen because they walked about in the castle.
+
+**Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
+
+## The Hooks
+
+The ten or so places in the game are changed by mixins (`wicket.mixins.json`), and `door.Hooks` decides about them before the game loads:
+
+- **With the castle's switch off none is put in.** A switch turned on in the running game gives the castle at once and the door from the next start.
+- **A hook that finds no place closes the door for that run,** with a line in the log. Another mod may have changed that spot, and a guard with a hole is worse for a save than no door.
+
+## What Was Tried
+
+`prototypes/wicket-title/run.js door` plays it. In a small test game, 2026-12-31, all 49 checks held: seen and walked into, given up while loading, changed for another world, too little memory before and while a world waits. **The saves were as after an ordinary opening:** ids, tags, recipes, settings, chat, and every file but the clocks.
+
+| | |
+|---|---|
+| A world is ready | 1.5 s after it was chosen |
+| The change of places | 1 to 4 ms |
+
+**In the whole pack with its shaders,** the same day, on a copy of a world that has been played: all 71 checks of two games held, and the saves were as after an ordinary opening. The second game had the launcher's own heap.
+
+**Memory that stays after a world is closed,** in the whole pack: about 115 MB for each ordinary opening, since some mod holds every closed server, and about 35 MB more for each through the door. For a while it can be 200 MB more, until two later worlds have been closed.
+
+**One number differs:** if memory runs short while a world waits, it is closed and opened once more, and the game's own statistic "Games Quit" counts that.
+
+**A known line in the log** of the whole pack: "a mod failed on what had waited for the player", from Copycats+ (`CopycatsEMI.refreshItemList`). It adds its 45 blocks to EMI's list while EMI holds that closed. Ordinary openings hit the same moment by chance. Its settings are read before that, its creative tabs and JEI are done before that, and EMI holds as much afterwards as after an ordinary opening; the trial compares it.
+
+**EMI once had 224 recipes fewer** just after a crossing, of 108,973. They fit the rows "found in structures" of Just Enough Structures, which come once that mod has searched the structures; it then has EMI reload. After another crossing that was seen. Why they were late that one time is unknown, so the trial still counts it as a failure.
+
+## Not Tried Yet
+
+- Quitting while a world loads, and a castle that dies meanwhile.
+- A server, chosen in the castle.
+- **Known gap:** if the castle dies while the game asks a question about a chosen save (a backup, experimental settings), that save stays locked until the game is started again. Nothing in it is harmed.
