@@ -1,6 +1,6 @@
 ---
-title: "Wicket: the Doorway and the Pictures Beside It"
-summary: "What the player sees of the castle's door: the framed worlds and servers, the light that rises while one loads, the world behind the door, and the step through."
+title: "Wicket: the Doorway and the Orbs Beside It"
+summary: "What the player sees of the castle's door: two orbs that open into wheels of worlds and servers, the light while one loads, the world behind the door, and the step."
 kind: spec
 status: active
 updated: 2026-12-30
@@ -11,32 +11,57 @@ covers:
   - suite/wicket/src/main/resources/assets/wicket/shaders/core/doorway.*
 depends_on:
   - suite/wicket/docs/door.md
+  - knowledge/gameplay/lobby-wheel.md
 ---
 
-# The Doorway and the Pictures Beside It
+# The Doorway and the Orbs Beside It
 
-One great door in the castle's wall, and beside it every world and server of the player as a framed picture (the author's choice, 2026-12-30). A click on a picture chooses it, and the door begins to open to it. This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`.
-
+One great door in the castle's wall, and an orb in the air on each side of it: Singleplayer and Multiplayer. An orb opens into a wheel of the player's worlds or servers, and what is chosen there opens behind the door ([the author's design](../../../knowledge/gameplay/lobby-wheel.md), 2026-12-30). This half of the door shows and asks; [the other half](door.md) opens worlds. All that the two know of each other is `client.door.Beyond`.
 
 ## What the Player Does
 
 | They | What happens |
 |---|---|
-| Look at a picture | Words beside it, as the game's own list has them. A world: folder, when it was played last, its mode and version. A server: its greeting, how many play there and some of their names |
-| Click it (either button) | It is chosen, and the light in the door begins to rise. A button held down counts once |
-| Click the chosen one again | It is given up, and the door goes dark |
-| Click an arrow, or turn the wheel at a wall with more than one page | The next or last page. A page holds five pictures |
-| Click an empty frame | The game's own screen for a new world or a new server |
+| Look at an orb | It turns green and grows a little |
+| Right click an orb | It shrinks away, its wheel grows out of the same place, and the other wheel closes |
+| Hold right click on the wheel and move the mouse | The wheel follows, and the view stands still. Let go in motion, it flies on, is braked and settles on the nearest world |
+| Click an arrow, left or right | The wheel turns by one |
+| Left click a world beside the centre | The wheel turns to it |
+| Left click the world in the centre | It is chosen, and the light in the door begins to rise. The wheel stays. Another one that is chosen takes its place |
+| Click plus | The game's own screen for a new world or a new server |
+| Click minus | The game's own question about deleting the one in the centre. The world that is open behind the door says no |
+| Punch beside the menu | All of it shrinks into its middle, and the orb is back |
 | Walk into the open door | They step through |
 | Walk into the closed door | Nothing: a shallow, dark niche |
 
-- **Order:** the worlds as in the game's list, the last played first and beside the door. The servers as the player has sorted them.
+- **Order:** the worlds as in the game's list, the last played first. The servers as the player has sorted them. The wheel opens with the chosen one in the centre, or else with the first.
+- **Round and round:** after the last the first comes again. The wheel has seven places at least; with fewer worlds the rest are empty, and none is seen twice.
+- **Over the wheel** stands the name of the one in the centre, and what the game's own list says of it. A world: folder, when it was played last, its mode and version. A server: its greeting, how many play there and some of their names.
 - **What can't be opened** (a world of a newer version, a server while online play is not allowed) is dimmed and says why.
-- **If there is no door in this run,** the pictures still work. The line over the door says why, and a click opens the world as ever.
-- **The game's own reader** says the words of whatever is looked at.
+- **A click sounds** for each world that comes into the centre, at most once in a picture.
+- **A button held down** counts once.
+- **If there is no door in this run,** the orbs still work. The line over the door says why, and a click opens the world as ever.
+- **The game's own reader** says what is looked at, and which world came to stand in the centre.
 - **The game's warning** about online play comes before the first server, until the player switches it off there.
 
 **Over the door** stands the name of what is chosen, and under it what is being done, that one may step through, or why it failed.
+
+## How the Wheel Is Made
+
+| Class | What it does |
+|---|---|
+| `doorway.Feel` | **Every number** of how the orbs and wheels move, look and where they are. Tune here |
+| `doorway.Wheel` | How a wheel moves: held, free, on its way to a world. Knows nothing of the game |
+| `doorway.Bloom` | How an orb becomes a wheel and back, and how a thing turns green |
+| `doorway.Stand` | Where everything is, and what the crosshair meets |
+| `client.doorway.Menu` | One orb with its wheel, drawn |
+| `client.doorway.Orbs` | Both, the player's hands, and the words over the door |
+
+- **By time, not by picture:** the wheel's way is worked out exactly for the time that went by, so it moves the same at 20 and at 240 pictures a second. The tests compare five rates.
+- **The hand:** how fast the wheel flies on is the hand's speed over the last twentieth of a second. A hand that rests before it lets go throws nothing.
+- **Held,** a world stays under the crosshair, times `GRIP`: the mouse's way is turned into the angle that the look would have gone, at the wheel's distance. So it feels the same at any mouse speed the player has set.
+- **The view stands still** by NeoForge's own event for the turning of the head, so no hook in the mouse is needed.
+- **Free,** it loses its speed evenly by share (`DAMPING`). Below `SLOW` a spring without a swing brings the nearest world to the centre.
 
 ## What the Door Shows
 
@@ -47,7 +72,7 @@ One great door in the castle's wall, and beside it every world and server of the
 | Nothing chosen | Dark |
 | Loading | Warm light rises from the sill with the real progress, and never falls back. It follows gently, as on [the waking screen](screens.md), and creeps on a little when nothing is said |
 | Ready | The light fills it, then thins until the world behind is clear. Only then does the step count |
-| Ready, but nothing to show (a server without Wicket) | Pale mist. The step leads to the game's own way of joining |
+| Ready, but nothing to show (a server) | Pale mist. The step leads to the game's own way of joining |
 | Failed | The light dies |
 
 ## The World Behind It
@@ -59,23 +84,32 @@ Before each picture of the castle, `Sight` draws the other world with the game's
 - **The opening is drawn as a shallow box,** not as a flat plane, so an eye right in the plane still sees it.
 - **Immersive Portals** hangs its own work round each picture of a world. `Portals` does the same round this one. It finds those parts by name at the start of the game; if one is missing, there is no door in that run, and the log says so.
 
-**The step** (`Crossing`) counts when the eye is in the niche. The player goes on over there where, how and as fast as they walked. They walk the last bit themselves, so nobody ends in a wall, and the view makes up what was missing within a quarter of a second.
+## The Step
+
+`Crossing` counts when the eye is in the niche and none of the game's screens is open. Where somebody was last may be the top of a pillar or a bridge over lava, so **the land decides how they arrive**. `Footing` walks the way in thought first, and whatever is in doubt counts as harm.
+
+| The land over there | How they arrive |
+|---|---|
+| Level and free from the last place to where they walk, and no edge, fluid, fire or unknown thing within a block of it | Beside their last place, as far as they walked beside the middle of the door |
+| Anything else, or they sat, flew or swam there | Exactly at their last place, without a push |
+| No edge or harm for three blocks ahead | A held key walks them on |
+| An edge or harm there | They stand. A key that was held on the way in counts again once it was let go |
+
+The view makes up what the player was not moved within a quarter of a second. An edge is a fall of more than a block, or as much less as the player is smaller.
 
 ## Reading the Lists
 
-- **The worlds are never read while one is open or closing.** To see whether a world is taken, the game opens its lock file and closes it again. For a save that this game itself holds, that throws, and the game's own list then leaves the world out. On Linux it would even give up the lock.
-- **They are read again** when one of the game's screens closes, since a world may have been renamed or deleted there.
-- **No server hears anything before the player looks at that wall.** Then all are asked, and again after 30 seconds at the earliest.
+- **They are read again** when one of the game's screens closes, since a world may have been made, renamed or deleted there, and when another world is open behind the door.
+- **No server hears anything before its wheel is open.** Then all are asked, and again after 30 seconds at the earliest.
 - **Pictures** are the save's `icon.png` and the server's icon, 64 by 64 as in the game.
 
 ## Placeholders
 
-The castle's look is the author's. These are stand-ins: the stones round the door (`doorway.Frame`), the frames, the colours of light and words (constants in `Gallery` and `doorway.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
+The castle's look is the author's. These are stand-ins: the stones round the door (`doorway.Frame`), the orbs, arrows, plus and minus (plain shapes, drawn by `Ink`), the colours (constants in `Menu`, `Orbs` and `doorway.fsh`), and the click, which is the game's own button sound. No file of art or sound is used.
 
 ## Not Tried Yet
 
-- The step through, and all of this with the whole pack or a shader pack.
-- Worlds on the local network: the game's list finds them, these walls don't.
-- A server that is joined through the door.
+- All of this with a shader pack.
+- Worlds on the local network: the game's list finds them, this wheel doesn't.
 
 [The trial](../../../prototypes/wicket-doorway/README.md) plays it in a small test game.

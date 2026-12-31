@@ -27,8 +27,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -50,7 +52,7 @@ public final class Doorstep {
     private static final float NEARER = -1, NEARER_STILL = -10;
 
     private final Beyond beyond;
-    private final Gallery gallery;
+    private final Orbs orbs;
     /** Null if there can be no door in this run. */
     private Portals portals;
     private Sight sight;
@@ -67,12 +69,12 @@ public final class Doorstep {
 
     private Doorstep(final Beyond beyond) {
         this.beyond = beyond;
-        gallery = new Gallery(beyond);
+        orbs = new Orbs(beyond);
     }
 
     /**
      * Once, with the castle switched on. False: something of the game or of Immersive Portals isn't as it was, and there can be
-     * no door in this run. The pictures beside it are there all the same.
+     * no door in this run. The orbs beside it are there all the same.
      */
     public static boolean listen(final IEventBus modBus, final Beyond beyond) {
         final Doorstep d = new Doorstep(beyond);
@@ -87,14 +89,15 @@ public final class Doorstep {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> d.tick());
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> d.beforeThePicture(e.getPartialTick()));
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, d::draw);
-        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.gallery::click);
-        NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, d.gallery::wheel);
+        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, d.orbs::click);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CalculatePlayerTurnEvent.class, d.orbs::turn);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MovementInputUpdateEvent.class, Crossing::walk);
         return d.sight != null;
     }
 
     private void tick() {
         state = beyond.inCastle() ? beyond.state() : Beyond.State.NOTHING;
-        gallery.tick(state);
+        orbs.tick(state);
     }
 
     private void shaders(final RegisterShadersEvent e) {
@@ -122,15 +125,18 @@ public final class Doorstep {
             return;
         }
         final long now = Util.getNanos();
-        opening.step(way(state.stage()), state.choice(), state.progress(), last == 0 ? 0 : (now - last) / 1e9);
+        final double seconds = last == 0 ? 0 : (now - last) / 1e9;
+        opening.step(way(state.stage()), state.choice(), state.progress(), seconds);
         last = now;
 
         final float part = t.getGameTimeDeltaPartialTick(true);
+        orbs.frame(part, seconds);
         final Beyond.View view = sight == null ? null : beyond.view();
         // asked anew: the world may have been lost since the last tick
         final boolean within = door.within(mc.player.getEyePosition(part));
         if (!within) stepped = false;
-        if (sight != null && within && !stepped && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
+        // with one of the game's screens open nobody walks: the step waits until it is closed
+        if (sight != null && within && !stepped && mc.screen == null && opening.passable() && beyond.state().stage() == Beyond.Stage.READY) {
             stepped = true;
             LOG.info("Wicket: the player steps through the door{}", view == null ? ", to the game's own way in" : "");
             beyond.cross((here, there) -> Crossing.take(door, portals, here, there));
@@ -168,7 +174,7 @@ public final class Doorstep {
         state = Beyond.State.NOTHING;
         opening = new Opening();
         if (sight != null) sight.forget();
-        gallery.forget();
+        orbs.forget();
     }
 
     // ---------------------------------------------------------------- in the castle's picture
@@ -185,7 +191,7 @@ public final class Doorstep {
         RenderSystem.setProjectionMatrix(e.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
         if (shader != null) opening(e.getModelViewMatrix(), at);
         final Ink ink = new Ink(e.getModelViewMatrix(), at);
-        gallery.draw(ink);
+        orbs.draw(ink, at);
         ink.dry();
         RenderSystem.restoreProjectionMatrix();
         stack.popMatrix();

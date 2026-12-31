@@ -1,4 +1,4 @@
-// The castle's doorway and the pictures beside it, played by a hidden, muted test client with few mods. See README.md.
+// The castle's doorway and the orbs beside it, played by a hidden, muted test client with few mods. See README.md.
 //
 //   node run.js build    compile the test mod only (in a build slot)
 //   node run.js          compile, start the client and the castle's server, play the scene, judge it
@@ -9,7 +9,7 @@
 //
 // First Wicket's jar: node tools/suite.js gradle :wicket:build
 // It needs a turn of the whole computer:
-//   node tools/line.js add --what "..." -- node tools/headless-test.js whole --minutes 15 -- node prototypes/wicket-doorway/run.js
+//   node tools/line.js add --what "..." -- node tools/headless-test.js whole --minutes 28 -- node prototypes/wicket-doorway/run.js
 // Exit code 6: the author's game or another client runs; 7: too little free memory; 1: something failed.
 'use strict';
 const fs = require('fs');
@@ -29,7 +29,7 @@ const work = path.resolve(at < 0 ? path.join(os.homedir(), 'faetouched-wicket-do
 if (work.startsWith(path.join(env.main, 'minecraft'))) env.fail('the work folder may not be inside the game');
 const ONE = argv.includes('--part') && argv[argv.indexOf('--part') + 1];
 const game = path.join(work, 'game'), shared = path.join(work, 'shared');
-const HEAP_GB = 3, NEEDS_GB = 8, MINUTES = 12; // the client's heap and about 1.5 beside it, 2 for the castle, the rest to spare
+const HEAP_GB = 3, NEEDS_GB = 8, MINUTES = 16; // the client's heap and about 1.5 beside it, 2 for the castle, the rest to spare
 const slash = (p) => p.split(path.sep).join('/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

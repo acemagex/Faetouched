@@ -1,7 +1,6 @@
 package dev.acemagex.wicket.client.doorway;
 
 import dev.acemagex.wicket.client.door.Beyond;
-import java.nio.file.Files;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -9,20 +8,19 @@ import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.level.storage.LevelSummary;
 
-/** One of the player's worlds or servers as it hangs on the wall, with what the game's own lists say of it. */
+/** One of the player's worlds or servers as it hangs on its wheel, with what the game's own lists say of it. */
 abstract sealed class Hung {
 
     final Picture picture = new Picture();
 
     abstract Component name();
 
-    /** Under the name, for whoever looks at it. */
+    /** Under the name. */
     abstract List<Component> words();
 
     abstract Beyond.Choice choice();
@@ -43,10 +41,6 @@ abstract sealed class Hung {
         World(final LevelSummary of, final byte[] png) {
             this.of = of;
             picture.set(png);
-        }
-
-        boolean isThere() {
-            return Files.isRegularFile(Minecraft.getInstance().getLevelSource().getLevelPath(of.getLevelId()).resolve("level.dat"));
         }
 
         @Override
