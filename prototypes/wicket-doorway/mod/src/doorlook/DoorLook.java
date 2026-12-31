@@ -12,7 +12,9 @@ import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -28,7 +30,12 @@ public final class DoorLook {
 
     public DoorLook(IEventBus bus, Dist dist) {
         if (System.getenv("DOORLOOK_DIR") == null) return;
-        if (dist == Dist.CLIENT) { Scene.listen(bus); return; }
+        if (dist == Dist.CLIENT) {
+            // in the pack Faetouched Fixes says so. Here not all of the mods that it names are there
+            if ("land".equals(System.getenv("DOORLOOK_PART"))) bus.addListener((InterModEnqueueEvent e) -> InterModComms.sendTo("wicket", "true_map", () -> "world_preview"));
+            Scene.listen(bus);
+            return;
+        }
         put("pid.txt", String.valueOf(ProcessHandle.current().pid()));
         // the test client has an offline name, and headless-test.js binds this server to 127.0.0.1
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> e.getServer().setUsesAuthentication(false));

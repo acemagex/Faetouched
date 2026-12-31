@@ -31,5 +31,6 @@ Canonical domain for how Faetouched plays — both live implemented mechanics (`
 | [Economy (Stock Demand)](economy.md) | proposal | draft | Parked Vision Pillar 4 rotating market, 2026-12-10 freeze, post-Numismatics currency gap, and `tools/market-sim.js` ratchet takeaways |
 | [Lobby World](lobby-world.md) | proposal | draft | A walkable castle in place of the title menu: what a doorway can show while a world loads, cost, fallback, and decisions |
 | [Lobby Wheel](lobby-wheel.md) | proposal | draft | How a world or server is picked beside the castle's door: two orbs, each opening into a wheel of thumbnails |
+| [Lobby: A New World](lobby-new-world.md) | proposal | draft | How a new world is named, set, looked at and made in the wheel's place, about a map of its land |
 | [Lobby Trials](lobby-trials.md) | reference | active | What the three trials showed: two worlds open at once, the live door between them, what the real mod must do, memory |
 | [Systems Suite Roadmap](suite-roadmap/index.md) | router | active | The suite's mods, amended suite rules, and the plans of those still being built (`Effluvia`, `Hand and Hearth`, `Haft and Helm`, compat mods) |

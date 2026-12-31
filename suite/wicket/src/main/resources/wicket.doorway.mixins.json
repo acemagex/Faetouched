@@ -12,7 +12,8 @@
     "EntityRenderDispatcherMixin",
     "GameRendererMixin",
     "KeyboardHandlerMixin",
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "MouseHandlerAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

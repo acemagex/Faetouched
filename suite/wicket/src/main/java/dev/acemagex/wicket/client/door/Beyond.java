@@ -73,6 +73,9 @@ public interface Beyond {
     /** Allowed at any time, and never waits. The state is {@link Stage#NOTHING} from now on, however long the closing takes. */
     void cancel();
 
+    /** Whether nothing is open beside the castle any more, and nothing still closes there. */
+    boolean closed();
+
     /**
      * Does something with the other world's values in the game's fields, and puts the castle's back whatever happens. Not from
      * within itself, and only with a {@link #view()}. Render targets, the shaders' state and the pose are the caller's to put

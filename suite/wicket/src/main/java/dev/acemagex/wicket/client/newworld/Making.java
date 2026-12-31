@@ -63,6 +63,16 @@ public final class Making {
         return page.getUiState();
     }
 
+    /** The game's own page, which nobody sees. Null while there is none. */
+    public @Nullable CreateWorldScreen page() {
+        return page;
+    }
+
+    /** Whether something waits for the reading to end, see {@link #letGo}. */
+    public boolean holdsUp() {
+        return after != null;
+    }
+
     /** The player wants a new world. Whatever waited behind the door has been given up already. */
     public void begin() {
         after = null;
@@ -76,6 +86,8 @@ public final class Making {
 
     /** Before each picture. */
     public void step(final Minecraft mc) {
+        // "no" to a question that the game has about it leads to that page too
+        if (page != null && mc.screen == page) shown = true;
         // it is made, and opens like any other; or the game's page was closed, which throws away what was picked there
         if (page != null && (!alone.getAsBoolean() || shown && mc.screen == null)) forget();
         if (stage == Stage.CLOSING && alone.getAsBoolean()) {
