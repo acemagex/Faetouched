@@ -55,6 +55,14 @@ function leftTwice(lines, normal) {
 // Who goes through walks on, as far beside their last place as they came through beside the middle of the door. The game counts the first bit, before the feet are down, as flown.
 const FLOWN = /^stats\/.*\/minecraft:custom\/minecraft:fly_one_cm = (\d+)$/;
 const stepped = (lines) => lines.filter((l) => { const m = FLOWN.exec(l); return !m || m[1] > 100; });
+// The pack's day goes at half speed, so after an odd number of ticks half a tick of the day is left over, and NeoForge keeps it. Every other opening has it, by chance. It may differ if the day has gone on by just as much as the world's own clock says.
+const HALF = /^level\/Data\/neoDayTimeFraction = /;
+const level = (lines, key) => Number((lines.map((l) => /^level\/Data\/(\w+) = (-?[\d.]+)[Lf]?$/.exec(l)).find((m) => m && m[1] === key) || [])[2]);
+function dayGoesOn(lines, before) {
+  const by = (key) => level(lines, key) - level(before, key), speed = level(lines, 'neoDayTimePerTick');
+  const fits = Math.abs(by('DayTime') + by('neoDayTimeFraction') - by('Time') * speed) < 0.01;
+  return lines.map((l) => (HALF.test(l) && fits ? 'level/Data/neoDayTimeFraction = as long as the world ran' : l));
+}
 /** What a line is about, without its value and without the moment an advancement was reached. */
 const about = (l) => l.slice(2).split(' = ')[0];
 const plain = (l) => (/^advancements\/.*\/criteria\//.test(l) ? l.split(' = ')[0] : l);
@@ -78,7 +86,7 @@ function judge(texts, pack) {
     return l && n === 'again' ? withoutOne(l, SHADERS_ON) : l;
   };
   const raw = (n) => texts['saved-' + n] || [], S = (n) => {
-    const l = dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source'));
+    const l = dayGoesOn(dice(byName(asLong(raw(n), raw('normal1'), raw('source'))), raw('source')), raw('source'));
     return n === 'late' ? leftTwice(l, raw('normal1')) : n === 'door' || n === 'again' ? stepped(l) : l;
   };
   const planted = differences(T('normal1'), T('planted-setting'));
@@ -164,6 +172,7 @@ function good(pack) {
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
       `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
     t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
+    t['saved-' + n].push(`level/Data/DayTime = ${Math.floor(i / 2)}L`, `level/Data/neoDayTimeFraction = ${i % 2 / 2}f`, 'level/Data/neoDayTimePerTick = 0.5f');
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
     if (pack) t['saved-' + n].push('player/somemod/clock = ' + i);
   });
@@ -178,6 +187,8 @@ function selfTest() {
     'an item from the castle': (t) => { t['saved-door'].push('player/Inventory/200 = 1'); },
     'aged while waiting': (t) => { t['saved-door'] = t['saved-door'].map((l) => l.replace(/(play_time|last_warning) = (5\d\d|4\d\d)$/, (_, k, v) => `${k} = ${Number(v) + 400}`)); },
     'a clock of its own that ran': (t) => { t['saved-late'] = t['saved-late'].map((l) => l.replace(/last_warning = \d+/, 'last_warning = 900')); },
+    'a day that went on without the world': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace(/DayTime = .*/, 'DayTime = 900L')); },
+    'a day of another speed': (t) => { t['saved-again'] = t['saved-again'].map((l) => l.replace('PerTick = 0.5f', 'PerTick = 1.0f')); },
     'a die that was lost': (t) => { t['saved-door'] = t['saved-door'].filter((l) => !l.includes('a:entities/squid')); },
     'dice with another salt': (t) => { t['saved-again'] = t['saved-again'].map((l) => l.replace('salt = 5', 'salt = 6')); },
     'an unsteady recipe that is gone': (t) => { t['tables-door'] = t['tables-door'].filter((l) => !l.includes('b:key')); },
