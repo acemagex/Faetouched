@@ -1,7 +1,11 @@
 {
   "wicket.castle.name": "The castle",
   "wicket.castle.way_back": "Escape opens the menu: your worlds, servers and options",
-  "wicket.waking.open": "The gate opens",
+  "wicket.waking.server": "Its server starts",
+  "wicket.waking.mods": "The mods move in",
+  "wicket.waking.names": "Every block and item gets its name",
+  "wicket.waking.room": "The rooms are built",
+  "wicket.waking.gate": "The gate opens",
   "wicket.button.to": "To the castle",
   "wicket.button.again": "Castle: try again",
   "wicket.button.again.tip": "Starts the castle once more. To play without it, switch it off under Mods, Wicket, Config.",

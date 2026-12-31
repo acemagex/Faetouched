@@ -7,6 +7,7 @@ import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
 import dev.acemagex.wicket.start.Launch;
 import dev.acemagex.wicket.start.Mods;
+import dev.acemagex.wicket.start.Progress;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -23,6 +24,7 @@ import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import net.minecraft.Util;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforgespi.language.IModFileInfo;
@@ -43,18 +45,21 @@ final class Server implements Castle.Maker {
      */
     private static final Set<String> IDLE = Set.of("justenoughstructures");
 
-    private static final String TOOK = "took.txt";
-
     private final Path game;
     private final Path castle;
     private final CompletableFuture<Numbers.Game> numbers;
-    private volatile long began;
+    private final Progress progress;
 
     /** @param numbers the game's own, which it knows only once all its mods have registered what they have */
     Server(final Path game, final CompletableFuture<Numbers.Game> numbers) {
         this.game = game.toAbsolutePath().normalize();
         this.castle = Folder.of(this.game);
         this.numbers = numbers;
+        this.progress = new Progress(castle);
+    }
+
+    Progress progress() {
+        return progress;
     }
 
     /**
@@ -68,7 +73,6 @@ final class Server implements Castle.Maker {
         Folder.clean(castle);
         Numbers.notGiven(castle);
         Room.notReady(castle);
-        began = System.nanoTime();
         final List<Mods.Jar> all = jars();
         final Set<String> marked = marked();
         final Path last = castle.resolve(REGISTERED);
@@ -109,6 +113,7 @@ final class Server implements Castle.Maker {
     }
 
     private Process launch(final List<String> jars) throws Exception {
+        progress.begin(Util.getMillis());
         final long began = System.nanoTime();
         Folder.mods(game.resolve("mods"), castle, jars);
         Folder.copies(game, castle, List.copyOf(WicketConfig.FOLDERS.get()), List.copyOf(WicketConfig.NEVER.get()));
@@ -133,17 +138,9 @@ final class Server implements Castle.Maker {
     @Override
     public OptionalInt ready() throws IOException {
         final OptionalInt port = Room.ready(castle);
-        if (port.isPresent()) Files.writeString(castle.resolve(TOOK), String.valueOf((System.nanoTime() - began) / 1_000_000));
+        if (port.isPresent()) progress.stands(Util.getMillis());
+        else progress.look(Util.getMillis());
         return port;
-    }
-
-    /** What the last start took, for the waking screen; a minute as long as nobody knows. */
-    long expectedMs() {
-        try {
-            return Math.max(1000, Long.parseLong(Files.readString(castle.resolve(TOOK)).strip()));
-        } catch (final IOException | NumberFormatException e) {
-            return 60_000;
-        }
     }
 
     @Override

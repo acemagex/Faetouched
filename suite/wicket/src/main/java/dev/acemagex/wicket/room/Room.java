@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.OptionalInt;
+import dev.acemagex.wicket.start.Progress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -44,8 +45,10 @@ public final class Room {
     }
 
     public static void listen(final IEventBus modBus, final Path castle) {
+        Progress.reach(castle, Progress.Step.MODS);
         modBus.addListener(EventPriority.LOWEST, RegisterEvent.class, e -> e.register(Registries.RECIPE_SERIALIZER, h -> standIns(castle, h)));
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> {
+            Progress.reach(castle, Progress.Step.ROOM);
             // or every computer in the house would see it in its list of worlds
             NeoForgeConfig.SERVER.advertiseDedicatedServerToLan.set(false);
             try {
@@ -79,6 +82,7 @@ public final class Room {
 
     /** The first place that needs the game's numbers: a castle that is quicker than the game waits here. */
     private static void standIns(final Path castle, final RegisterEvent.RegisterHelper<net.minecraft.world.item.crafting.RecipeSerializer<?>> h) {
+        Progress.reach(castle, Progress.Step.NAMES);
         try {
             final var game = Numbers.read(castle).get(Registries.RECIPE_SERIALIZER.location());
             for (final String n : JEI_ALONE) {

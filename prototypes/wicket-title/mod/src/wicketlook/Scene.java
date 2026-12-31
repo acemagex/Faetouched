@@ -434,7 +434,7 @@ final class Scene {
         String name = screen == null ? "" : screen.getClass().getSimpleName();
         if (castle != null || !(name.equals("TermsScreen") || name.equals("WakingScreen"))) return;
         try {
-            Object call = get(screen.getClass(), screen, name.equals("TermsScreen") ? "yes" : "progress");
+            Object call = get(screen.getClass(), screen, name.equals("TermsScreen") ? "yes" : "skip");
             for (Field f : call.getClass().getDeclaredFields()) {
                 f.setAccessible(true);
                 Object o = f.get(call);

@@ -30,7 +30,7 @@ The game starts in a castle instead of the title menu: a small server in a proce
 
 **Without a castle there is the ordinary title,** with a line that says why and a button that tries again: too little memory, no answer to the terms, a castle that couldn't start, took too long, or died. The button takes the first free place beside the title's rows, so it covers no other mod's.
 
-**One door:** whatever leads to the title opens a `TitleScreen`. Wicket puts its own screen in its place before that one is set up, so the title is never drawn, not for one picture.
+**One door:** whatever leads to the title opens a `TitleScreen`. Wicket puts its own screen in its place before that one is set up, so the title is never drawn, not for one picture. **The first one of a run is let through and set up,** and gone before the next picture: Cupboard, Fzzy Config, Twilight Forest and Iris do a part of their own start with it, and KubeJS puts its page of errors there, which stays until the player closes it.
 
 ### The Early Start
 
@@ -41,7 +41,7 @@ The castle starts when NeoForge makes the mods, in Wicket's own constructor (`Wi
 
 The game still has most of its own memory to take then. So the early start needs `free_mb` on top of what the game will take: its heap and about 3.5 GB. With less, the castle waits until the game is loaded and only needs `free_mb`.
 
-The waking screen goes by the time that the last start took (`took.txt`), since the server tells nobody how far it is.
+**The waking screen shows how far it really is** (`start.Progress`): the server writes down each step it reaches (server, mods, names, room), and between two of them the times of the last start fill in (`took.txt`).
 
 ## What the Castle Leaves Out
 

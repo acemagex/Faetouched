@@ -7,9 +7,11 @@ import dev.acemagex.wicket.room.Numbers;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
 import dev.acemagex.wicket.start.Memory;
+import dev.acemagex.wicket.start.Progress;
 import dev.acemagex.wicket.start.Terms;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -42,6 +44,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -68,10 +71,11 @@ public final class WicketClient {
     private CompletableFuture<Numbers.Game> numbers = new CompletableFuture<>();
     /** Looked at once more after loading. */
     private boolean settled;
-    /** When the castle was begun last. */
+    /** The first title of this run of the game was opened, and is out of the way. */
+    private boolean met;
+    /** When the castle was begun last, and how far it is. */
     private long begun;
-    /** How long it is likely to take. */
-    private long expected;
+    private Progress progress;
     /** The page with the terms comes once in a run of the game. */
     private boolean asked;
     private boolean hooked;
@@ -81,6 +85,8 @@ public final class WicketClient {
     private boolean arrived;
     /** The player asked for the ordinary title. It stays theirs until they press its castle button or have been in a world. */
     private boolean ordinary;
+    private final Component gate = Component.translatable("wicket.waking.gate");
+    private final List<Component> steps = Arrays.stream(Progress.Step.values()).<Component>map(s -> Component.translatable("wicket.waking." + s.name().toLowerCase(Locale.ROOT))).toList();
     /** The picture of the last way in. */
     private WakingScreen waking;
     /** What breaks off the way in, on the screen that is hidden behind Wicket's. */
@@ -119,6 +125,12 @@ public final class WicketClient {
             if (e.getKey() == InputConstants.KEY_ESCAPE && e.getAction() == InputConstants.PRESS && inside() && Minecraft.getInstance().screen == null) Minecraft.getInstance().setScreen(new CastleMenu());
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
+        // a frame and not a tick: some frames have no tick before them
+        NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
+            if (met || !WicketConfig.on() || !(Minecraft.getInstance().screen instanceof TitleScreen)) return;
+            met = true;
+            Minecraft.getInstance().setScreen(new TitleScreen());
+        });
         // whatever world it is, the castle's memory is given back
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, e -> castle.end());
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, e -> {
@@ -160,6 +172,9 @@ public final class WicketClient {
         }
         if (!(next instanceof TitleScreen)) return;
         visiting = null;
+        // Some mods do a part of their own start with the first title (Cupboard, Fzzy Config, Twilight Forest, Iris), and KubeJS
+        // may put its page of errors there. So that one is opened and set up, and gone before a frame is drawn
+        if (WicketConfig.on() && !met) return;
         final Screen ours = insteadOfTheTitle();
         if (ours != null) e.setNewScreen(ours);
     }
@@ -187,16 +202,11 @@ public final class WicketClient {
             }
         }
         if (castle.state() == Castle.State.FAILED) return null;
-        waking = new WakingScreen(this::progress, () -> visiting == null ? Component.empty() : Component.translatable("wicket.waking.open"), () -> {
+        waking = new WakingScreen(() -> progress.at(Util.getMillis()), () -> visiting == null ? steps.get(progress.step().ordinal()) : gate, () -> {
             ordinary = true;
             Minecraft.getInstance().setScreen(new TitleScreen());
         });
         return waking;
-    }
-
-    /** By the time that the last start took: the castle's server tells nobody how far it is. */
-    private double progress() {
-        return castle.state() == Castle.State.STANDS ? 1 : Math.min(0.95, (Util.getMillis() - begun) / (double) expected);
     }
 
     /** What a mod registered after all others would be missing in the castle, and it could not stand. */
@@ -270,7 +280,7 @@ public final class WicketClient {
             Runtime.getRuntime().addShutdownHook(new Thread(castle::end, "Wicket: ends the castle"));
         }
         final Server server = new Server(game, numbers);
-        expected = server.expectedMs();
+        progress = server.progress();
         begun = Util.getMillis();
         castle.begin(server);
     }
