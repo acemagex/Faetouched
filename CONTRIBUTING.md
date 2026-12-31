@@ -47,7 +47,7 @@ No Minecraft launcher or modpack install is required to build and test:
 4. Remember:
    - KubeJS here is **KubeJS 7 (2101.7)** on NeoForge 1.21.1.
    - Every added or replaced recipe needs an explicit `.id('faetouched:...')`.
-   - Every referenced registry ID must exist in `reference/dumps/` or in a file of ours. `node tools/id-check.js` checks scripts and data packs, not `config/`; a name it does not know goes into an `extra-ids` file there once seen in the jar.
+   - Every referenced registry ID must exist in `reference/dumps/` or in a file of ours. `node tools/id-check.js` checks scripts and data packs, not `config/`; a name it does not know goes into an `extra-ids` file there once seen in the jar, with `# held by nothing: <what it is>` behind it if no registry holds it (a model, a sound, a mod's own data file).
    - Preserve CRLF line endings on `minecraft/config/` files.
 
 ### Path C: Knowledge, Docs & Design Proposals (`knowledge/`)

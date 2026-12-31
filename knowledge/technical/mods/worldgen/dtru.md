@@ -3,9 +3,10 @@ title: Dynamic Trees for Regions Unexplored
 summary: Dynamic Trees compat for Regions Unexplored.
 kind: reference
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 covers:
   - minecraft/kubejs/assets/dtru/models/block/mushroom/**
+  - minecraft/trees/dtru/families/**
 ---
 
 # Dynamic Trees for Regions Unexplored
@@ -42,13 +43,16 @@ No config files in `minecraft/config/` or `defaultconfigs/` match this mod.
 
 **When dtru or Regions Unexplored is updated:** read the new dtru's `assets/dtru/models/block/mushroom/*_bioshroom_cap_inside.json`, or check that RU still ships `glowing_blue_bioshroom_block.png` and lacks `blue_bioshroom_block_glowing.png`. If dtru names the textures RU ships, delete the pack's ten models with `tools\recycle.ps1` and remove this section; if RU renamed them back, the same. Then launch once and look for "Missing textures in model dtru:" in `minecraft/logs/latest.log`.
 
+**The bioshrooms' trunks sound like stems.** dtru 1.1.2 gives its four bioshroom families the sound `CHERRY_WOOD`, a name Dynamic Trees doesn't know, so it logged four errors and the trunks sounded like oak. `minecraft/trees/dtru/families/<colour>_bioshroom.json` is the mod's own file with `STEM`, the sound Dynamic Trees gives its crimson and warped trunks. (The stems of Regions Unexplored have the game's `NETHER_WOOD`, which Dynamic Trees doesn't know either.) Such a file replaces the mod's whole file.
+
+**When dtru or Dynamic Trees is updated:** hold the four files against dtru's own (`node tools/jar.js read dtru trees/dtru/families/blue_bioshroom.json`) and take over what changed. If its `sound` is then one that Dynamic Trees knows (no `Could not get sound type` in the log without ours), recycle ours.
+
 ## Test pack
 
 `test`: adds 64 items, 188 blocks, no recipe types.
 
 ## Open questions
 
-- latest.log: 4 "Error whilst loading type Family" lines: a sound type named after cherry wood could not be found. Still possible.
 - latest.log: 2 "Error constructing Species" lines (`TypedRegistry`), each falling back to the default type: its willow found no type for Dynamic Trees' swamp oak, and its oak poplar found no type for its own poplar. Still seen in latest.log of 2026-11-23.
 
 ## Sources

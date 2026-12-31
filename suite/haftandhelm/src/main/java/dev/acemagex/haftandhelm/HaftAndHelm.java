@@ -13,6 +13,7 @@ import dev.acemagex.haftandhelm.data.CatalogLoader;
 import dev.acemagex.haftandhelm.data.CatalogValue;
 import dev.acemagex.haftandhelm.data.Catalogs;
 import dev.acemagex.haftandhelm.data.ReadEnv;
+import dev.acemagex.haftandhelm.form.WorldForms;
 import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.make.Making;
 import dev.acemagex.haftandhelm.mend.BenchWork;
@@ -45,6 +46,9 @@ import net.neoforged.neoforge.event.entity.living.ArmorHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
@@ -94,8 +98,12 @@ public final class HaftAndHelm {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ArmorHurtEvent.class, garments::counted);
         NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, garments::pricks);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, garments::tick);
+        final WorldForms forms = new WorldForms(HaftTypes.MOVES);
+        NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, forms::starts);
+        NeoForge.EVENT_BUS.addListener(LevelEvent.Save.class, forms::saves);
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, forms::stopped);
         if (FMLEnvironment.dist.isClient()) HaftClient.start(modBus, wearing, making, catalogs::client, HaftTypes.HEAD, HaftTypes.BENCH);
-        if (TestMode.ON) TestMode.start(modBus, wearing, catalogs);
+        if (TestMode.ON) TestMode.start(modBus, wearing, catalogs, forms, HaftTypes.SEAMS);
         LOG.info("Haft and Helm {} loaded", container.getModInfo().getVersion());
     }
 

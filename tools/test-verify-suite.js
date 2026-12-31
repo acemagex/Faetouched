@@ -213,6 +213,7 @@ async function runTests() {
       write(d, 'minecraft/kubejs/data/faetouched/loot_table/chest/old.json', '{}');
       write(d, 'minecraft/kubejs/data/faetouched/loot_table/trial_loot.json', '{ "x": "minecraft:not_there" }');
       write(d, 'minecraft/kubejs/assets/faetouched/heddle_effects/puff.json', '{}');
+      write(d, 'tools/headless-test.d/x.json', '{ "ignoreIds": { "cantrip:ice": "an element", "faetouched:puff": "an effect" } }');
       write(d, 'minecraft/kubejs/server_scripts/a.js', [
         "e.shapeless('minecraft:stone', '#faetouched:veins/tin').id('faetouched:gases/stone')",
         "x = ['cantrip:ice', 'faetouched:chest/old', 'faetouched:puff', 'faetouched:gases/stone', 'minecraft:block.wood.hit', '#minecraft:logs']",
@@ -231,6 +232,54 @@ async function runTests() {
       assert.deepStrictEqual(told(), ['id-check.json minecraft:gravel']);
       write(d, 'tools/id-check.json', '{ "harmless": [{ "names": ["minecraft:stone"], "in": ["a.js"] }] }');
       assert.throws(() => checkIds(d), /needs names, in \(files\) and a reason/);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  await test('id-check: a name of ours that a pack server will not know is told, and one list is enough', () => {
+    const d = mkTmp();
+    const told = () => checkIds(d).errors.map((e) => `${e.id} ${(/reference\/dumps\/[^:]+/.exec(e.reason) || ['?'])[0]}`).sort();
+    const listed = (...ids) => write(d, 'tools/headless-test.d/armour.json', JSON.stringify({ ignoreIds: Object.fromEntries(ids.map((id) => [id, 'why'])) }));
+    const data = 'minecraft/kubejs/data/faetouched';
+    try {
+      write(d, 'reference/modlist.csv', '"name","mod_ids","version","enabled"\n');
+      write(d, 'reference/dumps/item.txt', 'minecraft:stone\n');
+      write(d, 'reference/dumps/extra-ids-stint.txt', '# Step types, and what a script makes\nstint:link\nstint:tap  # held by no registry\nstint:hollow  # held by minecraft:sound_event\nfaetouched:by_a_loop\nminecraft:block.wood.hit\nstint:board\nfaetouched:ring\nfaetouched:ward\nfaetouched:filler\nfaetouched:by_a_list\nfaetouched:flowing_mist\nfaetouched:heddle_prop/moth\n');
+      // what a registry, a recipe, a loot table or a tag of ours holds
+      write(d, 'suite/stint/src/main/java/a/Things.java', 'private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, "stint");\nstatic final X BOARD = BLOCKS.register("board", () -> new Board());\nstatic final Y LINK = Steps.type("link");');
+      write(d, 'minecraft/kubejs/startup_scripts/a.js', "var WARD = 'faetouched:ward'\ne.create(WARD)\ne.create('faetouched:ring').displayName('Ring')");
+      write(d, 'minecraft/kubejs/server_scripts/a.js', "ServerEvents.tags('block', e => { e.add('faetouched:filler', 'minecraft:stone') })\nweave('faetouched:weave_linen')\ne.shapeless('faetouched:ring', ['minecraft:stone']).id('faetouched:make_ring')");
+      write(d, 'minecraft/kubejs/assets/faetouched/lang/en_us.json', '{ "item.faetouched.by_a_list": "By a list" }');
+      write(d, `${data}/qualia/carry/weave_linen.json`, '{ "target": "faetouched:weave_linen" }');
+      write(d, `${data}/effluvia/gas/mist.json`, '{}');
+      write(d, `${data}/loot_table/chest.json`, '{ "a": "faetouched:chest", "b": "#faetouched:filler", "c": ["faetouched:ward", "faetouched:by_a_list", "faetouched:make_ring", "faetouched:flowing_mist"], "d": ["stint:board", "stint:hollow", "minecraft:block.wood.hit"] }');
+      assert.deepStrictEqual(told(), []);
+      // The planted faults, as armour's names of 2026-12-31: a file, a model, a sound, a step type. Two stand in an extra-ids list.
+      write(d, `${data}/stint/sequence/armour/sheet.json`, '{ "type": "stint:link", "model": "faetouched:heddle_prop/ring", "sound": "faetouched:armour.link", "x": "stint:tap" }');
+      write(d, `${data}/stint/target/armour/board.json`, '{ "sequence": "faetouched:armour/sheet", "gives": "faetouched:by_a_loop" }');
+      write(d, 'minecraft/kubejs/assets/faetouched/models/heddle_prop/ring.json', '{}');
+      write(d, 'minecraft/kubejs/assets/faetouched/sounds.json', '{ "armour.link": {} }');
+      write(d, 'reference/dumps/extra-ids-armour.txt', 'faetouched:armour.link\n');
+      const all = checkIds(d).errors;
+      assert.deepStrictEqual(all.map((e) => e.id).sort(), ['faetouched:armour.link', 'faetouched:armour/sheet', 'faetouched:by_a_loop', 'faetouched:heddle_prop/ring', 'stint:link', 'stint:tap']);
+      const of = (id) => all.find((e) => e.id === id);
+      assert.deepStrictEqual([of('stint:link').file, of('stint:link').line], [`${data}/stint/sequence/armour/sheet.json`, 1]);
+      assert.match(of('stint:link').reason, /its line in reference\/dumps\/extra-ids-stint\.txt: "stint:link  # held by nothing: /);
+      assert.match(of('faetouched:armour.link').reason, /extra-ids-armour\.txt/);
+      assert.ok(of('faetouched:armour/sheet').reason.includes('extra-ids-<mod or system>.txt'));
+      // On the server's own list they are right without an extra-ids file, and with a word in one without that list.
+      listed('faetouched:armour.link', 'faetouched:armour/sheet', 'faetouched:heddle_prop/ring', 'stint:link', 'stint:tap');
+      assert.deepStrictEqual(checkIds(d).errors.map((e) => e.id), ['faetouched:by_a_loop']);
+      write(d, 'reference/dumps/extra-ids-armour.txt', 'faetouched:by_a_loop  # held by minecraft:item\n');
+      assert.deepStrictEqual(told(), []);
+      listed('faetouched:armour/sheet', 'faetouched:heddle_prop/ring');
+      write(d, 'reference/dumps/extra-ids-armour.txt', 'faetouched:by_a_loop  # held by minecraft:item\nfaetouched:armour.link  # held by nothing: a sound\r\nstint:link  # held by nothing: a step type\nstint:tap # held by nothing: another\n');
+      assert.deepStrictEqual(told(), []);
+      // A recipe that only a test or a script behind a gate makes is not on a plain server.
+      write(d, 'minecraft/kubejs/server_scripts/test_world/tests/t.js', "a.id('faetouched:in_a_test')");
+      write(d, 'minecraft/kubejs/server_scripts/gated.js', "if (JsonIO.read('local/suite-test.json')) e.shapeless('minecraft:stone', []).id('faetouched:behind_a_gate')");
+      assert.deepStrictEqual(checkIds(d).errors.map((e) => e.id).sort(), ['faetouched:behind_a_gate', 'faetouched:in_a_test']);
     } finally {
       fs.rmSync(d, { recursive: true, force: true });
     }

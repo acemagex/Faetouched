@@ -218,12 +218,14 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
         }
     }
 
-    /** How far the piece has come: its blows, or for a plate in shape the dents that are left. */
-    private static Component shaped(final Reading r) {
+    /**
+     * What a good blow says that did not finish the piece. For a bar, how far it has come. A plate shows that itself by its
+     * rings, so its line is empty, which takes away what the blow before it said; once it is in shape, what is left to do.
+     */
+    static Component shaped(final Reading r) {
         final int blows = r.work().shaping().blows();
-        if (r.work().plate().isEmpty() || r.now().blows() < blows) return Component.translatable("anneal.strike.shaped", r.now().blows(), blows);
-        final int hits = r.work().plate().get().plan().dents().hits();
-        return Component.translatable("anneal.plate.dents_left", r.state().marks().dents().stream().filter(d -> d.hits() < hits).count());
+        if (r.work().plate().isEmpty()) return Component.translatable("anneal.strike.shaped", r.now().blows(), blows);
+        return r.now().blows() < blows ? Component.empty() : Component.translatable("anneal.plate.dents_left");
     }
 
     /** A blow's own line, and after it the danger of burning, where there is one: a metal may burn too hot to be worked, or be spent. */

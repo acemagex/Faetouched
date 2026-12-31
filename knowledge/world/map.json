@@ -1161,7 +1161,7 @@
       "summary": "What the suite already carries of armour making, what must change and where, the older rules it changes, and what could cost frames.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1694,7 +1694,7 @@
       "summary": "Master map of Faetouched's built NeoForge suite mods, the suite's architecture policies, and the mods begun or planned.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "suite/README.md",
@@ -2075,6 +2075,7 @@
         "tools/jar.js",
         "tools/test-jar.js",
         "tools/hot-paths.js",
+        "tools/closed-jars.js",
         "tools/class-code.js",
         "tools/test-hot-paths.js"
       ],
@@ -2863,6 +2864,7 @@
         "tools/stale-pages*",
         "tools/check-mods.js",
         "tools/id-check.js",
+        "tools/server-names.js",
         "tools/where-said.js",
         "tools/open-items.js",
         "tools/mods-guard.js",
@@ -3093,7 +3095,7 @@
       "summary": "Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/kubejs/assets/create_power_loader/**",
@@ -3206,11 +3208,12 @@
       "summary": "Vanilla+ blocks and items such as jars, signposts, faucets, weather vanes, spring launchers and sconces.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/supplementaries-client.toml",
-        "minecraft/config/supplementaries-common.toml"
+        "minecraft/config/supplementaries-common.toml",
+        "minecraft/kubejs/assets/supplementaries/sounds.json"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3556,7 +3559,7 @@
       "summary": "See-through portals between dimensions (6.0.7). Needs Faetouched Fixes 1.18.0; 1.20.0 for far land, 1.26.0 for crossing events, 1.30.0 for Photon.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-25",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3758,10 +3761,11 @@
       "summary": "Dynamic Trees compat for Regions Unexplored.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
-        "minecraft/kubejs/assets/dtru/models/block/mushroom/**"
+        "minecraft/kubejs/assets/dtru/models/block/mushroom/**",
+        "minecraft/trees/dtru/families/**"
       ],
       "depends_on": [],
       "relates_to": []
@@ -3786,11 +3790,12 @@
       "summary": "Trees that grow over time and forests that spread.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/dynamictrees-common.toml",
-        "minecraft/config/dynamictrees-server.toml"
+        "minecraft/config/dynamictrees-server.toml",
+        "minecraft/kubejs/assets/dynamictrees/patchouli_books/**"
       ],
       "depends_on": [],
       "relates_to": []
@@ -6313,7 +6318,7 @@
       "summary": "A stint's acts recorded as a player works and played again by a worker (0.25.0): its luck, its scores, a step type's form, restarts, limits and cost.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/replay/**",
@@ -6348,7 +6353,7 @@
       "summary": "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/work/**",
@@ -6487,7 +6492,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.29.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",

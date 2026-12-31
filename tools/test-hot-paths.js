@@ -230,8 +230,13 @@ test('a jar with a notice against reading its code stays closed, and is named', 
   fs.writeFileSync(path.join(dir, 'licence.jar'), zip([code, ['license.txt', Buffer.from('This mod may not be altered, re-packaged, reverse-engineered, or sold.')]]));
   // the library licences speak of it too, to allow it; and a ban on something else is no ban on reading
   fs.writeFileSync(path.join(dir, 'lgpl.jar'), zip([code, ['LICENSE', Buffer.from('You may not sell it. You may modify it for yourself and do reverse engineering for debugging.')]]));
+  // a mod of the list in closed-jars.js, one that only needs it, and a closed jar inside an open one
+  const { CLOSED } = require('./closed-jars.js');
+  const toml = (id, more = '') => ['META-INF/neoforge.mods.toml', Buffer.from(`[[mods]]\nmodId = "${id}"\n${more}`)];
+  fs.writeFileSync(path.join(dir, 'listed.jar'), zip([code, toml(CLOSED[0].mod)]));
+  fs.writeFileSync(path.join(dir, 'needs.jar'), zip([code, toml('needs', `[[dependencies.needs]]\nmodId = "${CLOSED[0].mod}"\n`), ['META-INF/jarjar/in.jar', zip([code, ['META-INF/NOTICE-AI.txt', Buffer.from('no')]])]]));
   const r = run({ mods: dir, game: null });
-  assert.deepStrictEqual([r.files, r.notRead, r.mods.map((m) => m.file)], [4, ['licence.jar', 'shut.jar'], ['lgpl.jar', 'open.jar']]);
+  assert.deepStrictEqual([r.files, r.notRead, r.mods.map((m) => m.file).sort(), r.mods.find((m) => m.file === 'needs.jar').classes], [6, ['licence.jar', 'listed.jar', 'shut.jar', 'needs.jar!in.jar'], ['lgpl.jar', 'needs.jar', 'open.jar'], 1]);
 });
 
 if (!process.exitCode) console.log(`test-hot-paths: ${done} tests passed`);

@@ -1,0 +1,4 @@
+{ "format": 1, "harvest": false,
+  "steps": [
+    { "id": "mark", "type": "stint:mark" },
+    { "id": "hem", "type": "stint:trace", "settings": { "path": { "type": "haftandhelm:test_seam" }, "tolerance": 0.06, "complete": 0.95 } } ] }

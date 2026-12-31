@@ -22,9 +22,9 @@ A bar takes its blows anywhere. A work with a [`plate`](#the-plate-key) is a she
 | Lays the sheet on | It lies square. A line tells how to turn it |
 | Holds the use key on it and looks to a side | It turns, 2.5 degrees for one of the look. The view stands still meanwhile, and nothing can be struck |
 | Presses the use key for less than half a second | They lift it off, with its marks |
-| Strikes the bright rings | A good blow: the sheet bends and one ring goes. The dim rings are the next mark |
+| Strikes the bright rings | A good blow: the sheet bends and one ring goes. The dim rings are the next mark. The rings alone show how far it is: no line counts the blows |
 | Strikes another mark | Nothing is shaped, but the blow takes its heat |
-| Strikes beside all marks | A dent. It wants a blow of its own once the marks are done |
+| Strikes beside all marks | A dent. It wants a blow of its own once the marks are done; a line says so then |
 | Strikes when it is too cold or too hot | A crack, as with a bar. No rings are shown then |
 | Strikes the anvil beside it | Nothing. A line says to aim at the ring |
 
