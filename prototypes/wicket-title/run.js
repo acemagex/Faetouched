@@ -13,6 +13,8 @@
 //                        game can be killed beside it. Only by somebody to whom the author said yes; README.md, "The terms"
 //   --work <folder>      results and the game folders (default ~/faetouched-wicket-title)
 //   --fixes <jar>        this Faetouched Fixes in place of the pack's own
+//   --with <folder>      with "pack": what isn't installed yet, laid over the copy. The folder is built like the game's own (mods/, config/,
+//                        kubejs/); a jar takes the place of the older one of the same name
 //   --visible            on the author's desktop. Without it nobody sees the client (tools/hidden-desktop.js)
 //
 // First Wicket's jar: node tools/suite.js gradle :wicket:build
@@ -58,6 +60,29 @@ function fixesJar() {
   const jar = path.resolve(argv[i + 1] || '');
   if (!/^faetouched_fixes-.*\.jar$/.test(path.basename(jar)) || !fs.existsSync(jar)) env.fail(`--fixes wants a jar of Faetouched Fixes, not ${jar}`);
   return jar;
+}
+
+/** What isn't in the pack yet. Laid over the copy, never over the pack. */
+const more = (() => {
+  const i = argv.indexOf('--with');
+  if (i < 0) return null;
+  const dir = path.resolve(argv[i + 1] || ''), jars = path.join(dir, 'mods');
+  if (!PACK) env.fail('--with belongs to "pack"');
+  if (!argv[i + 1] || !fs.existsSync(dir) || !fs.readdirSync(dir).length) env.fail(`--with wants a folder with something in it, not ${dir}`);
+  // both are put in at the end of prepare(), so one lying here would be left out without a word
+  const mine = fs.existsSync(jars) ? fs.readdirSync(jars).filter((f) => /^(wicket|faetouched_fixes)-/.test(f)) : [];
+  if (mine.length) env.fail(`${mine.join(', ')}: Wicket comes from this checkout, and the Fixes with --fixes`);
+  return dir;
+})();
+function layOver() {
+  const to = path.join(game, 'mods'), name = (f) => f.replace(/-\d[^/]*\.jar$/, ''), jars = fs.existsSync(path.join(more, 'mods')) ? fs.readdirSync(path.join(more, 'mods')).filter((f) => f.endsWith('.jar')) : [];
+  for (const j of jars) {
+    const old = fs.readdirSync(to).filter((f) => f.endsWith('.jar') && name(f) === name(j));
+    for (const f of old) fs.rmSync(path.join(to, f));
+    console.log(`with ${j}${old.length ? ' in place of ' + old.join(', ') : ', which the pack doesn\'t have yet'}`);
+  }
+  fs.cpSync(more, game, { recursive: true });
+  console.log(`laid over the copy: ${fs.readdirSync(more).join(', ')}`);
 }
 
 function wicketJar() {
@@ -142,6 +167,7 @@ function prepare(test) {
       if (!last) env.fail('no world to copy');
       fs.cpSync(path.join(saves, last), path.join(game, 'saves/source'), { recursive: true, filter: (f) => path.basename(f) !== 'session.lock' });
     }
+    if (more) layOver();
     if (!/^soundCategory_master:0\.0\r?$/m.test(fs.readFileSync(path.join(game, 'options.txt'), 'utf8'))) env.fail('the copy is not muted');
   } else {
     fs.rmSync(game, { recursive: true, force: true });

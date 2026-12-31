@@ -51,6 +51,7 @@ final class DoorPart {
 
     private final Scene s;
     private final boolean own;
+    private final Halves halves;
     private final Beyond door = (Beyond) field("Choosing", null, "IT");
     /** The other half stands in the room: the player can walk through. */
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
@@ -66,6 +67,7 @@ final class DoorPart {
     DoorPart(Scene s, boolean own) {
         this.s = s;
         this.own = own;
+        halves = new Halves(s, this);
         if (!doorway) set("Beside", "open", true);
         // as the doorway does it: between two pictures
         NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Pre.class, e -> {
@@ -79,6 +81,7 @@ final class DoorPart {
         s.first();
         if (own) {
             s.in("with the player's own settings");
+            halves.castleAtFirst();
             through("own", true);
             return;
         }
@@ -88,6 +91,7 @@ final class DoorPart {
         ordinary("normal2", false);
         if (Scene.ACCEPT) { s.act("to the page again", () -> s.button().onPress()); s.until("the page", 60, Scene::onTerms); s.accept(); } else s.lend();
         s.in("before the door");
+        halves.castleAtFirst();
         s.section++;
         through("door", true);
         s.section++;
@@ -143,6 +147,7 @@ final class DoorPart {
         s.ticks(5);
         leave(save, true);
         s.in("after " + save);
+        halves.castleStill("back from " + save);
     }
 
     /** Nothing the player does in the castle reaches the world, and nothing there reaches the one who waits. */
@@ -200,6 +205,7 @@ final class DoorPart {
         s.until("it is closed", 90, () -> field("Sessions", null, "back") == null);
         s.ticks(20);
         s.act("look", () -> { Scene.fact("given up: the castle goes on, and the save is free", door.inCastle() && !locked("givenup") && s.castle.state() == Castle.State.STANDS, s.castle.state()); Digest.saved("givenup"); });
+        halves.castleStill("given up");
     }
 
     private void changedForAnother() {
@@ -208,6 +214,8 @@ final class DoorPart {
         choose("again");
         ready("again");
         s.act("look", () -> { Scene.fact("changed for another: the first is closed and free", !locked("switched") && locked("again"), ""); Digest.saved("switched"); beyond = door.view().level(); });
+        // the first world's server has ended while the second one ran beside the castle
+        halves.castleStill("changed for another");
         if (doorway) {
             // the light in it has to thin first
             s.ticks(60);
@@ -223,6 +231,7 @@ final class DoorPart {
         playedIn("again");
         leave("again", true);
         s.in("after a second time");
+        halves.castleStill("back from again");
     }
 
     /** Mods that leave out what the eye can't see ask from where the player stands, and that is the castle. The creature is the client's alone, so no save hears of it. */
@@ -284,7 +293,7 @@ final class DoorPart {
     }
 
     /** A step that fails is a failed fact, and the opening it stands in goes on: its save is still to be compared. */
-    private void tried(String name, Runnable r) {
+    void tried(String name, Runnable r) {
         s.act(name, () -> { try { r.run(); } catch (RuntimeException | LinkageError x) { WicketLook.LOG.error("STEP FAILED {}", name, x); Scene.fact("step \"" + name + "\"", false, x); } });
     }
 
@@ -338,6 +347,7 @@ final class DoorPart {
         playedIn(save);
         leave(save, true);
         s.in("after " + save);
+        halves.castleStill("back from " + save);
     }
 
     // ---------------------------------------------------------------- steps of theirs
@@ -403,6 +413,7 @@ final class DoorPart {
             Digest.chat(save);
         });
         tables(save);
+        halves.world(save);
     }
 
     private void tables(String label) {
@@ -486,7 +497,7 @@ final class DoorPart {
 
     private static Object back() { return field("Sessions", null, "back"); }
     /** The player on the world's own server, whether it stands beside the castle or in front. */
-    private static void onServer(Consumer<ServerPlayer> r) {
+    static void onServer(Consumer<ServerPlayer> r) {
         Object b = back();
         IntegratedServer server = b == null ? MC.getSingleplayerServer() : (IntegratedServer) field("Session", b, "server");
         Throwable[] failed = {null};
@@ -498,7 +509,7 @@ final class DoorPart {
     private static Collection<String> caught() { return (Collection<String>) field("Guard", null, "CAUGHT"); }
     private static boolean locked(String save) { try { return DirectoryLock.isLocked(MC.getLevelSource().getLevelPath(save)); } catch (IOException x) { throw new IllegalStateException(x); } }
     private static boolean hooks() { try { return (Boolean) Class.forName("dev.acemagex.wicket.door.Hooks").getMethod("hold").invoke(null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
-    private static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
+    static boolean there(String c) { try { Class.forName(c, false, DoorPart.class.getClassLoader()); return true; } catch (ClassNotFoundException x) { return false; } }
 
     private static Object field(String c, Object o, String name) {
         try { return open(c, name).get(o); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
