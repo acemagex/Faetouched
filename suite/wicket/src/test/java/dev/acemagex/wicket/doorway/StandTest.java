@@ -52,6 +52,20 @@ class StandTest {
     }
 
     @Test
+    void whoeverWalksThroughAnOrbHasNoGlassBeforeTheirEyes() {
+        final Stand s = Stand.LEFT;
+        // the last one just before it, where the picture would begin to cut into it
+        for (final double near : new double[] {0, 0.2, Feel.ORB * (1 + Feel.GROWS) + 0.05}) {
+            final Vec3 eye = s.point(0, 0, near);
+            assertEquals(0, s.orbSeen(eye));
+            assertNull(s.orb(eye, towards(eye, s.point(0, 0.01, 0))));
+        }
+        assertNotNull(s.orb(s.point(0, 0, 0.6), towards(s.point(0, 0, 0.6), s.middle())));
+        assertEquals(1, s.orbSeen(s.point(0, 0, 1)));
+        assertEquals(1, s.orbSeen(ENTRY));
+    }
+
+    @Test
     void whatIsLookedAtIsWhatIsDrawnThere() {
         for (final Stand s : BOTH) {
             for (final double off : new double[] {0, 0.3, -0.44}) {

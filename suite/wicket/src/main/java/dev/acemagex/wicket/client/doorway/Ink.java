@@ -35,7 +35,7 @@ final class Ink {
     final Font font = Minecraft.getInstance().font;
     private final MultiBufferSource.BufferSource out = Minecraft.getInstance().renderBuffers().bufferSource();
     private final PoseStack pose = new PoseStack();
-    private final Vec3 eye;
+    final Vec3 eye;
 
     Ink(final Matrix4f view, final Vec3 eye) {
         this.eye = eye;

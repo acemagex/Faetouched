@@ -23,7 +23,7 @@ final class Menu {
     private static final int CORE = 0x4A8FB4E8, RIM = 0xD8D6E8FF, SHINE = 0xF0FFFFFF, CORE_GREEN = 0x6A46D860, RIM_GREEN = 0xF08CFF9A;
     private static final int GLASS = 0x99E4EEFF, GREEN = 0xF07CF58A, WHITE = 0xFFFFFFFF, PALE = 0xFFC4C8D4, DULL = 0xFF666666, BACK = 0x70101018, CHOSEN = 0xE0FFC860;
     /** The size of one point of the letters, in metres. */
-    private static final double NAME = 0.0125, WORDS = 0.0085, ORB_NAME = 0.0135, LABEL = 0.0095;
+    private static final double NAME = 0.0125, WORDS = 0.0095, ORB_NAME = 0.0135, LABEL = 0.0095;
     /** How far the edge behind a thumbnail stands out, and that of the one that is chosen. */
     private static final double EDGE = 0.014, CHOSEN_EDGE = 0.026;
 
@@ -122,9 +122,9 @@ final class Menu {
 
     private void orb(final Ink ink, final double there) {
         final Bloom.Hover h = hovers.get(Stand.Kind.ORB);
-        final double size = there * h.size();
-        ink.ball(stand.middle(), Feel.ORB * size, Ink.between(h.now(), CORE, CORE_GREEN), Ink.between(h.now(), RIM, RIM_GREEN), SHINE);
-        ink.sheet(stand.point(0, Feel.ORB_NAME * size, 0), stand.yaw(), 0, size, () -> ink.words(List.of(name.getVisualOrderText()), 0, -ink.high(1, ORB_NAME) / 2, 0, ORB_NAME, Ink.faint(Ink.between(h.now(), WHITE, GREEN), there), 0));
+        final double size = there * h.size(), seen = stand.orbSeen(ink.eye);
+        ink.ball(stand.middle(), Feel.ORB * size, Ink.faint(Ink.between(h.now(), CORE, CORE_GREEN), seen), Ink.faint(Ink.between(h.now(), RIM, RIM_GREEN), seen), Ink.faint(SHINE, seen));
+        ink.sheet(stand.point(0, Feel.ORB_NAME * size, 0), stand.yaw(), 0, size, () -> ink.words(List.of(name.getVisualOrderText()), 0, -ink.high(1, ORB_NAME) / 2, 0, ORB_NAME, Ink.faint(Ink.between(h.now(), WHITE, GREEN), there * seen), 0));
     }
 
     /** Everything stands about the wheel's middle by {@code there}, so it grows out of it and shrinks back into it. */
