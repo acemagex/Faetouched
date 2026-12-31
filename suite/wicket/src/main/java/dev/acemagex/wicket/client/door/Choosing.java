@@ -20,11 +20,11 @@ import org.jetbrains.annotations.Nullable;
 public final class Choosing implements Beyond {
 
     /** With less free than this a world isn't opened beside the castle: the castle ends, and it opens with its loading screen. */
-    private static final long A_WORLD_WANTS_MB = 2500;
+    private static final long A_WORLD_WANTS_MB = 3000;
     /** Below this the two are not kept open together any longer. */
     private static final long LEAST_MB = 900;
     /** Below this the picture in the doorway is drawn at half its size. */
-    private static final long SHORT_MB = 3000;
+    private static final long SHORT_MB = 1500;
 
     static final Choosing IT = new Choosing();
     /** A trial puts its own figure here. */

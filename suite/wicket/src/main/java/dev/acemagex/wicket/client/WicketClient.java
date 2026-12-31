@@ -4,7 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.acemagex.wicket.Wicket;
 import dev.acemagex.wicket.client.door.Beside;
+import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.client.door.Sessions;
+import dev.acemagex.wicket.client.doorway.Doorstep;
 import dev.acemagex.wicket.room.Numbers;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
@@ -149,7 +151,9 @@ public final class WicketClient {
             castle.end();
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
-        Beside.listen(modBus, this::inside);
+        final Beyond beyond = Beside.listen(modBus, this::inside);
+        // without a doorway that shows it no world opens beside the castle, and each opens as it always did
+        if (WicketConfig.on() && Doorstep.listen(modBus, beyond)) Beside.openFromNowOn();
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
             if (!WicketConfig.on()) return;
             try {

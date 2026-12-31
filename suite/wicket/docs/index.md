@@ -1,6 +1,6 @@
 ---
 title: "Wicket Documentation"
-summary: "How Wicket (0.2.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
+summary: "How Wicket (0.3.0) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is not tried."
 kind: router
 status: active
 updated: 2026-12-30
@@ -10,7 +10,7 @@ covers:
   - suite/wicket/src/**
 ---
 
-# Wicket (`0.2.0`)
+# Wicket (`0.3.0`)
 
 The game starts in a castle instead of the title menu: a small server in a process of its own, which the game starts, joins and ends. **It is off as shipped.** So far the castle is one plain room.
 
@@ -50,8 +50,7 @@ The castle has no inventory and nothing on the screen but what a hand needs (`cl
 - **Not drawn:** hearts, hunger, hotbar, boss bars, chat, the player list, and whatever other mods draw, minimaps included. The game's whole drawing of the screen is refused, and a few named layers are drawn again: the crosshair, the castle's own line above the hotbar's place, subtitles, the debug screen, the camera's overlays and Helve's words beside a thing.
 - **Not shown or read aloud:** notices in the corner (advancements, "Chat messages can't be verified") and lines of chat.
 - **Doesn't open:** the inventory, also one that a mod puts in its place, the chat and the advancements. Chests and workbenches would. A mod's own page opens with its key as ever, such as JourneyMap's map.
-
-**Not reached:** JourneyMap draws its round map a second time behind an open screen, at the head of `ClientHooks.drawScreen` and so before any event. It shows faintly behind the castle's menu, and nowhere else.
+- **Behind an open screen lies the room alone.** Some mods draw right before the screen, where no event refuses them: JourneyMap its round map, at the head of `ClientHooks.drawScreen`. So the finished picture of the room is kept, and laid over what they drew as the screen begins (`client.Cover`).
 - **Empty hands:** the castle's server takes away whatever a mod gives a new player.
 - **Out of reach of this rule:** what a mod draws after the game's drawing. In this pack four were found, and none has anything to show in the castle: Immersive Portals (its wand), Watut (what other players do), Do a Barrel Roll (a joke) and Collective (used by nobody).
 
@@ -132,7 +131,8 @@ Four starts with the whole pack, 2026-12-30, on one computer:
 | `room` | The server's side: numbers and the room | Yes |
 | `client` | The early start, the page, the waking screen, the menu, the way in and out, the bare screen | Yes |
 | `picture` | What the waking screen and the menu look like: the castle by night, its windows, how it follows the progress ([page](screens.md)) | No: plain tests cover it |
-| `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)). Nothing uses it yet | `door` no, `client.door` yes |
+| `door`, `client.door` | A world open beside the castle, and what guards it ([page](door.md)) | `door` no, `client.door` yes |
+| `doorway`, `client.doorway` | What is seen of the door, and the pictures beside it by which one chooses ([page](doorway.md)) | Yes; the walls and the light in the door have plain tests |
 | `boot` (its own jar) | NeoForge's server side from a player's files; ends with the game | NeoForge's loader; its watch over the game needs nothing |
 
 `CastleTest` plays the process with a small Java program: a killed castle, a world opened while it starts, a second start during the first, one that never stands. `WatchTest` ends one process by force and sees the other follow. `FolderTest` lays a link to a player's save into the castle's world and deletes that world.

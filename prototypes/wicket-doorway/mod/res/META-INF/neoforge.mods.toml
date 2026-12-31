@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="doorlook"
+version="1.0.0"
+displayName="Wicket doorway test"
+[[dependencies.doorlook]]
+modId="wicket"
+type="required"
+versionRange="[0.2,)"
+ordering="AFTER"
+side="BOTH"
+
+# Wicket does not name the doorway's hooks itself yet
+[[mixins]]
+config="wicket.doorway.mixins.json"
+
+[[mixins]]
+config="doorlook.mixins.json"

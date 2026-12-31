@@ -7,6 +7,7 @@ import dev.acemagex.wicket.room.Room;
 import dev.acemagex.wicket.start.Castle;
 import dev.acemagex.wicket.start.Folder;
 import dev.acemagex.wicket.start.Mods;
+import dev.acemagex.wicket.start.Progress;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Constructor;
@@ -521,10 +522,18 @@ final class Scene {
             for (Field f : call.getClass().getDeclaredFields()) {
                 f.setAccessible(true);
                 Object o = f.get(call);
-                if (o != null && o.getClass().getSimpleName().equals("WicketClient")) castle = (Castle) get(o.getClass(), o, "castle");
+                if (o == null || !o.getClass().getSimpleName().equals("WicketClient")) continue;
+                castle = (Castle) get(o.getClass(), o, "castle");
+                // Wicket's own server brings its progress along, and a lent one has none
+                Field own = o.getClass().getDeclaredField("progress");
+                own.setAccessible(true);
+                if (own.get(o) != null) continue;
+                Progress p = new Progress(castleDir);
+                p.begin(net.minecraft.Util.getMillis());
+                own.set(o, p);
             }
             if (castle == null) throw new IllegalStateException("the screen leads to no WicketClient");
-        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+        } catch (ReflectiveOperationException | java.io.IOException x) { throw new IllegalStateException(x); }
     }
     private static Object get(Class<?> c, Object o, String name) throws ReflectiveOperationException {
         Field f = c.getDeclaredField(name);

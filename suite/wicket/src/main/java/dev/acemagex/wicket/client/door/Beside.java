@@ -111,6 +111,11 @@ public final class Beside {
         return beyond;
     }
 
+    /** There is a doorway to go through: worlds open beside the castle. */
+    public static void openFromNowOn() {
+        open = true;
+    }
+
     /** Whether this is the save that is open beside the castle. Any thread may ask. */
     public static boolean holds(final Path save) {
         final Path h = held;
