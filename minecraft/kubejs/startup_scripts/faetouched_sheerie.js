@@ -132,7 +132,7 @@ global.sheerieServerTick = entity => {
 
 // One that was caught in a jar and let out belongs to no building any more, and stays by day: it lives where it was let out. It is known
 // by this: it was in the world before, and does not come from the disk now. Instinct gives it its new home by the same sign (0.39.0).
-NativeEvents.onEvent('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent', event => {
+global.sheerieJoins = event => {
   let entity = event.getEntity() // kubejs-lint-ignore getEntity: the event's own
   if (event.loadedFromDisk() || String(entity.getType()) != 'faetouched:sheerie' || entity.level.isClientSide()) return // kubejs-lint-ignore getType: KubeJS's own, the ID string
   let data = entity.persistentData
@@ -140,15 +140,22 @@ NativeEvents.onEvent('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent',
   data.remove('sheerie_of')
   data.remove('sheerie_drifts')
   data.putBoolean('sheerie_carried', true)
-})
+}
 
 // One that does not shine can't be caught: nobody sees it. Both clicks of a jar come this way, before Supplementaries hears of them.
 global.sheerieUncaught = (event, player, target) => {
   if (String(target.getType()) != 'faetouched:sheerie' || String(player.getMainHandItem().getId()) != 'supplementaries:jar') return // kubejs-lint-ignore getType: KubeJS's own, the ID string
   if (global.sheerieGlow(target) <= 0) event.setCanceled(true)
 }
-NativeEvents.onEvent('highest', 'net.neoforged.neoforge.event.entity.player.AttackEntityEvent', event => global.sheerieUncaught(event, event.getEntity(), event.getTarget())) // kubejs-lint-ignore getEntity: the event's own
-NativeEvents.onEvent('highest', 'net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$EntityInteract', event => global.sheerieUncaught(event, event.getEntity(), event.getTarget())) // kubejs-lint-ignore getEntity: the event's own
+
+// Only now, on one thread and with every mod loaded. At the top of a startup script the text 'highest' has KubeJS go through
+// all classes that register things, while other threads still load them: they can wait for each other for ever, and the game never starts
+// (a test client on 2026-12-30, with FramedBlocks; minecraft/kubejs/AGENTS.md).
+StartupEvents.postInit(() => {
+  NativeEvents.onEvent('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent', event => global.sheerieJoins(event))
+  NativeEvents.onEvent('highest', 'net.neoforged.neoforge.event.entity.player.AttackEntityEvent', event => global.sheerieUncaught(event, event.getEntity(), event.getTarget())) // kubejs-lint-ignore getEntity: the event's own
+  NativeEvents.onEvent('highest', 'net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$EntityInteract', event => global.sheerieUncaught(event, event.getEntity(), event.getTarget())) // kubejs-lint-ignore getEntity: the event's own
+})
 
 StartupEvents.registry('entity_type', event => {
   let sheerie = event.create('faetouched:sheerie', 'entityjs:mob')
