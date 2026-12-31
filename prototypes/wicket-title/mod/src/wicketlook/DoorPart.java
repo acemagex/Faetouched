@@ -1,5 +1,6 @@
 package wicketlook;
 
+import com.mojang.brigadier.CommandDispatcher;
 import dev.acemagex.wicket.client.door.Beyond;
 import dev.acemagex.wicket.start.Castle;
 import java.io.IOException;
@@ -11,12 +12,17 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.SignableCommand;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.DirectoryLock;
@@ -32,6 +38,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.ClientCommandHandler;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -56,6 +63,8 @@ final class DoorPart {
     /** The other half stands in the room: the player can walk through. */
     private final boolean doorway = there("dev.acemagex.wicket.client.doorway.Doorstep");
     private boolean crossNow;
+    /** The commands that the chat knows after the first ordinary opening. */
+    private Set<String> asAlways;
     private ClientLevel beyond;
     private double furthest;
     /** How bright the open doorway was, of 255. */
@@ -406,6 +415,7 @@ final class DoorPart {
 
     private void playedIn(String save) {
         s.ticks(PLAYED);
+        commands(save);
         s.act("look at the player", () -> {
             float mine = MC.player.getHealth();
             net.minecraft.world.phys.Vec3 here = MC.player.position();
@@ -415,6 +425,48 @@ final class DoorPart {
         tables(save);
         halves.world(save);
     }
+
+    /** What the chat knows, and whether it works. The same in every world, so that all saves have gone through the same. */
+    private void commands(String save) {
+        GameType[] was = {null};
+        s.act("ask for the commands", () -> {
+            ClientPacketListener l = MC.getConnection();
+            Set<String> knows = names(l);
+            Scene.fact(save + ": the chat knows the world's commands and the game's own", both(knows), knows.size() + " commands");
+            if (asAlways == null && save.startsWith("normal")) asAlways = knows;
+            if (asAlways != null) {
+                Set<String> gone = new TreeSet<>(asAlways), more = new TreeSet<>(knows);
+                gone.removeAll(knows);
+                more.removeAll(asAlways);
+                Scene.fact(save + ": they are those of an ordinary opening", gone.isEmpty() && more.isEmpty(), "missing " + gone + ", new " + more);
+            }
+            Scene.fact(save + ": /me counts as one that is signed", SignableCommand.hasSignableArguments(l.commands.parse("me waves", l.getSuggestionsProvider())), "");
+            if (save.equals("door")) {
+                // what NeoForge puts there at a login, before the world has sent its own
+                var kept = l.commands;
+                l.commands = ClientCommandHandler.mergeServerCommands(new CommandDispatcher<>(), CommandBuildContext.simple(l.registryAccess(), l.enabledFeatures()));
+                Set<String> left = names(l);
+                Scene.fact("control: a list without the world's commands is noticed", !left.isEmpty() && !both(left) && !left.equals(knows), left.size() + " commands");
+                l.commands = kept;
+            }
+            was[0] = MC.gameMode.getPlayerMode();
+            l.sendCommand("gamemode " + (was[0] == GameType.CREATIVE ? GameType.SURVIVAL : GameType.CREATIVE).getName());
+        });
+        s.until("another game mode", 30, () -> MC.gameMode.getPlayerMode() != was[0]);
+        s.act("and back", () -> {
+            onServer(p -> Scene.fact(save + ": /gamemode changes the mode", p.gameMode.getGameModeForPlayer() != was[0], was[0] + " before, " + p.gameMode.getGameModeForPlayer() + " after"));
+            MC.getConnection().sendCommand("gamemode " + was[0].getName());
+        });
+        s.until("the old game mode", 30, () -> MC.gameMode.getPlayerMode() == was[0]);
+    }
+
+    private static Set<String> names(ClientPacketListener l) {
+        Set<String> out = new TreeSet<>();
+        l.commands.getRoot().getChildren().forEach(c -> out.add(c.getName()));
+        return out;
+    }
+
+    private static boolean both(Set<String> names) { return names.contains("gamemode") && names.contains("wicketlook"); }
 
     private void tables(String label) {
         boolean[] done = {false};
