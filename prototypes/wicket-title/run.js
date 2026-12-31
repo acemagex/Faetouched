@@ -26,6 +26,7 @@
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const env = require('../performance/env.js');
@@ -391,6 +392,21 @@ async function play(test, part, all) {
   return { part, out, why };
 }
 
+/** The castle's own word on its hitches, at each of its starts in this part. A server owns up from 2 s on. */
+function hitches(out, lines) {
+  const logs = path.join(out, 'logs'), console_ = path.join(out, 'console.txt'), first = lines.find((l) => l.kind === 'first'), begun = first ? first.at - first.ms : 0;
+  const own = !fs.existsSync(logs) ? [] : fs.readdirSync(logs).filter((f) => f === 'latest.log' || /^\d.*\.log\.gz$/.test(f)).map((f) => {
+    const b = fs.readFileSync(path.join(logs, f)), text = (f.endsWith('.gz') ? zlib.gunzipSync(b) : b).toString('utf8');
+    const at = /^\[(\d+)([A-Za-z]+)(\d{4}) ([\d:]+)\.\d+\].*Wicket: the castle stands/m.exec(text);
+    return { text, at: at ? Date.parse(at.slice(1, 5).join(' ')) : NaN };
+  }).filter((l) => l.at >= begun).sort((a, b) => a.at - b.at).map((l) => l.text); // the folder keeps the starts of earlier parts too
+  const texts = own.length ? own : fs.existsSync(console_) ? [fs.readFileSync(console_, 'utf8')] : [];
+  return texts.map((text, i) => {
+    const late = (s) => [...s.matchAll(/Can't keep up![^\r\n]*?Running (\d+)ms/g)].map((m) => m[1] + ' ms').join(', ') || 'none', joined = text.indexOf(' logged in with entity id ');
+    return `hitches of the castle's server, start ${i + 1} of ${texts.length}: ${joined < 0 ? late(text) + ', nobody joined' : `before the player joined ${late(text.slice(0, joined))}; after it ${late(text.slice(joined))}`}`;
+  });
+}
+
 function judge({ part, out }) {
   const file = path.join(out, 'wicketlook/results.jsonl');
   const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
@@ -405,12 +421,7 @@ function judge({ part, out }) {
     if (l.kind === 'in') console.log(`time: ${l.when}, the player was in the castle ${s(l.ms)} after the game was started`);
   }
   for (const l of lines) if (l.kind === 'kept') console.log(`kept in the game after ${l.save} was closed: ${l.what}`);
-  // the castle's own word on its hitches; its console holds the last start of this part
-  const console_ = path.join(out, 'console.txt');
-  if (part !== 'off' && fs.existsSync(console_)) {
-    const text = fs.readFileSync(console_, 'utf8'), late = (t) => [...t.matchAll(/Can't keep up![^\r\n]*?Running (\d+)ms/g)].map((m) => m[1] + ' ms'), joined = text.indexOf(' logged in with entity id ');
-    if (joined >= 0) console.log(`hitches of the castle's server: before the player joined ${late(text.slice(0, joined)).join(', ') || 'none'}; after it ${late(text.slice(joined)).join(', ') || 'none'}`);
-  }
+  if (part !== 'off') hitches(out, lines).forEach((h) => console.log(h));
   const memory = path.join(out, 'memory.txt');
   if (fs.existsSync(memory)) {
     const m = fs.readFileSync(memory, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split(' ')), gb = (b) => (b / 2 ** 30).toFixed(2);

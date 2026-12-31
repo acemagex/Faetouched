@@ -83,4 +83,4 @@ And after each world that was closed the trial writes down how many worlds the g
 
 **Every later launch** (only with `--press-accept`): the castle begins while the game loads. No title is drawn from the first picture to the castle, though the first one is opened and set up. Then a world that is there already: from the castle's menu through the game's list, a few seconds in it, out by the pause menu, and in again. At the end the game itself is killed while its castle stands, and nothing of the castle may be left.
 
-`run.js` prints when the first screen came, how far ahead the castle was, when the player was in, both processes' memory, how much of the processor the castle takes while the player only stands there, the least memory that was free, and the hitches the castle's server owned up to.
+`run.js` prints when the first screen came, how far ahead the castle was, when the player was in, both processes' memory, how much of the processor the castle takes while the player only stands there, the least memory that was free, and the hitches the castle's server owned up to at each of its starts (2 s or more).
