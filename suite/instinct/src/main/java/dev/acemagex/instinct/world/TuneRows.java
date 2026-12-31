@@ -1,5 +1,6 @@
 package dev.acemagex.instinct.world;
 
+import dev.acemagex.instinct.api.InstinctApi;
 import dev.acemagex.instinct.core.json.Json;
 import dev.acemagex.instinct.core.tune.Changes;
 import dev.acemagex.instinct.core.tune.Dial;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.storage.LevelResource;
 /** The rows of the tuning (test switch only): who may, that a living creature goes on by the new number, and that a file gets that number and nothing else. */
 final class TuneRows {
     private static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/husk.tree.json");
+    private static final ResourceLocation WALKER = ResourceLocation.fromNamespaceAndPath("instinct_test", "instinct/walker.body.json");
+    private static final List<String> TICKS = List.of("way", "leap", "ticks");
     private static final List<String> SEES = List.of("numbers", "sees", "value");
     private static final List<String> MOST = List.of("states", "hunt.stuck", "most");
 
@@ -84,15 +87,17 @@ final class TuneRows {
         minds.tuner.act(who, new TuneNet.Act(TuneNet.Act.TURN, file.toString(), place, to));
     }
 
-    /** One stands farther off than it sees. Only an operator can have it see farther, and then it runs, with its mind as it was. */
+    /** One stands farther off than it sees. Only an operator can have it see farther, and then it runs, with its mind as it was. What a script asks of a leap is the turned number too. */
     private void tune(final Rows.Script s) {
         final Rows.Plot plot = s.plot;
         final Mob[] husk = new Mob[1];
+        final Mob[] leaper = new Mob[1];
         final Path[] log = new Path[1];
         final int[] t = new int[1];
         s.run(() -> {
             Rows.check(minds.trees.changes().all().isEmpty(), () -> "something is turned already");
             husk[0] = plot.put(EntityType.HUSK, 3);
+            leaper[0] = plot.put(EntityType.CREEPER, 1);
             plot.join("tunes", 25.5);
         }).after(20, () -> {
             Rows.check(rows.state(husk[0]).equals("rest"), () -> "it hunts one it can't sense");
@@ -114,6 +119,13 @@ final class TuneRows {
             Rows.check(rows.state(husk[0]).equals("rest"), () -> "it hunts, and nothing was turned");
             turn(plot.players.get(0).player, SEES, 23.5);
             Rows.check(minds.trees.changes().all().size() == 1, () -> "the number was not taken");
+            final double was = InstinctApi.crossing(leaper[0], "leap", "ticks", -1);
+            turn(plot.players.get(0).player, WALKER, TICKS, 20);
+            final double is = InstinctApi.crossing(leaper[0], "leap", "ticks", -1);
+            Rows.check(was == 16 && is == 20, () -> "turned from 16 to 20, a script was told " + was + " and then " + is);
+            Rows.check(InstinctApi.crossing(leaper[0], "leap", "gravity", 0.08) == 0.08 && InstinctApi.crossing(husk[0], "leap", "ticks", 7) == 7, () -> "a number that no file gives is not what the script said");
+            turn(plot.players.get(0).player, WALKER, TICKS, 16);
+            leaper[0].discard();
         }).when("it to sense them by the new number", 200, () -> rows.state(husk[0]).startsWith("hunt"), () -> {
             Rows.check(rows.life(husk[0]).mind().t() > t[0] + 20, () -> "its mind began anew: its clock is at " + rows.life(husk[0]).mind().t());
             minds.tuner.act(plot.players.get(0).player, new TuneNet.Act(TuneNet.Act.ALL_BACK, "", List.of(), 0));

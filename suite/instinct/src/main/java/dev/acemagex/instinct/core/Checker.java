@@ -23,7 +23,7 @@ public final class Checker {
     /** What a body file may say of how it goes, beside its box and its paces. */
     private static final List<String> WAY = List.of("turn", "length", "drop", "jump", "wade", "dives", "precision", "search", "eager");
     /** The moves among that, each with its numbers; the first of each must be there. */
-    private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "level", "carried", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks", "high", "level", "whole"));
+    private static final Map<String, List<String>> MOVES = Map.of("leap", List.of("far", "near", "up", "down", "run", "high", "level", "carried", "gravity", "ticks", "ticks_a_block"), "climb", List.of("up", "ticks", "high", "level", "whole"));
     /** The numbers of one that flies; none may be left at 0 but the first. */
     private static final List<String> FLY = List.of("over", "up", "down", "gather", "search");
     /** What stands beside that: the rest is for one that walks. */
