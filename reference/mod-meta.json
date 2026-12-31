@@ -11755,13 +11755,13 @@
         "mod_ids":  [
                         "instinct"
                     ],
-        "version":  "0.38.0",
+        "version":  "0.40.0",
         "enabled":  true,
         "loader":  "neoforge",
         "side":  "",
         "source":  "manual",
         "project_id":  "",
-        "file":  "instinct-0.38.0.jar",
+        "file":  "instinct-0.40.0.jar",
         "description":  "How a creature behaves, written as a file of states: what it knows, what it does, and when it changes its mind, with a reason in words for every change. A wrong file is refused with its place and its cure, and a creature can be tried in text before it is met.",
         "authors":  "acemagex",
         "license":  "MIT",
@@ -20041,6 +20041,61 @@
                          "source_url":  "https://github.com/Corosauce/WATUT",
                          "wiki_url":  null
                      }
+    },
+    {
+        "name":  "Wicket",
+        "mod_ids":  [
+                        "wicket"
+                    ],
+        "version":  "0.1.0",
+        "enabled":  true,
+        "loader":  "neoforge",
+        "side":  "",
+        "source":  "manual",
+        "project_id":  "",
+        "file":  "wicket-0.1.0.jar",
+        "description":  "A castle to walk in beside the title menu, on a server of its own that starts and ends with the game.",
+        "authors":  "acemagex",
+        "license":  "MIT",
+        "display_url":  "",
+        "issues_url":  "",
+        "requires":  [
+
+                     ],
+        "optional":  [
+
+                     ],
+        "required_by":  [
+
+                        ],
+        "compat":  [
+
+                   ],
+        "data_namespaces":  [
+
+                            ],
+        "nested_jars":  [
+
+                        ],
+        "bundled_ids":  [
+
+                        ],
+        "condition_mods":  [
+
+                           ],
+        "recipe_types_used":  {
+
+                              },
+        "mixins":  [
+
+                   ],
+        "registry":  {
+
+                     },
+        "configs":  [
+                        "minecraft/config/wicket-client.toml"
+                    ],
+        "modrinth":  null
     },
     {
         "name":  "WITS",
