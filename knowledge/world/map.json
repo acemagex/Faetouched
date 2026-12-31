@@ -1063,7 +1063,7 @@
       "summary": "Cold-iron spine, live 15-metal / 13-ore B-017 slice, coal-less overworld, Lode/Stint veins with Qualia, and eight proposed Factorio backbone chains.",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-28",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [],
@@ -1105,7 +1105,7 @@
       "summary": "Author design rules, Systems Suite capability map, excluded recipe types, and complete catalogue of 43 active material processing techniques.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1518,7 +1518,7 @@
       "summary": "Draft 8-character cast, Stages 1-4 narrative arc, 1-pattern exclusive-choice wiring, and contract-dissolution ending.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [],
       "depends_on": [
@@ -1537,7 +1537,7 @@
       "summary": "Complete C1-C10 exclusive choice pairs, recipe-graph lock-mode check results, removed-station flags (C5/C9/C2), and 4-choice MVP cut.",
       "kind": "proposal",
       "status": "draft",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "tools/recipe-graph-pairs.json"
@@ -2578,7 +2578,7 @@
       "summary": "Path-scoped Node.js vm context, manifest locking, process guards, TZ env, and schema/typings script traps.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 1,
       "covers": [
         "tools/**/*.js",
@@ -3292,7 +3292,7 @@
       "summary": "The pack's recipe viewer; JEI runs alongside it for compatibility.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -3674,7 +3674,7 @@
       "summary": "Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/bclib/client.json",
@@ -3686,10 +3686,10 @@
     "knowledge/technical/mods/worldgen/betterend.md": {
       "id": "knowledge/technical/mods/worldgen/betterend.md",
       "title": "BetterEnd: New Dawn",
-      "summary": "End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations are to be disabled; worldgen and items stay open.",
+      "summary": "End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; its machines are disabled; worldgen and items stay open.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/betterend/**"
@@ -3704,10 +3704,10 @@
     "knowledge/technical/mods/worldgen/betternether.md": {
       "id": "knowledge/technical/mods/worldgen/betternether.md",
       "title": "BetterNether: New Dawn",
-      "summary": "Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations are to be disabled; worldgen and items stay open.",
+      "summary": "Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; its machines are disabled; worldgen and items stay open.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "minecraft/config/betternether/**"
@@ -3801,7 +3801,7 @@
       "summary": "Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).",
       "kind": "router",
       "status": "active",
-      "updated": "2026-12-20",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [],
       "depends_on": [],
@@ -4003,7 +4003,7 @@
       "summary": "Every live recipe type in Faetouched, machine ownership, KubeJS schema vs event.custom support, disabled-station flags, and non-recipe-driven machines.",
       "kind": "reference",
       "status": "active",
-      "updated": "2026-12-24",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "reference/dumps/recipe_type.txt",
@@ -4755,7 +4755,7 @@
       "summary": "Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "minecraft/config/betterend/**",

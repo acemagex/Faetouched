@@ -185,7 +185,7 @@
 
 - `knowledge/world/worldgen/caves.md` (spec, 7 KB): What the caves aim at (large, thick pillars, 85% cave biomes, no deep dark), which pack file does what, and the traps when tuning them. [covers: minecraft/kubejs/data/bettercaves/worldgen/configured_carver/better_cave.json, minecraft/kubejs/data/minecraft/worldgen/density_function/overworld/caves/pillars.json, ...]
 
-- `knowledge/world/worldgen/dimensions.md` (spec, 8 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
+- `knowledge/world/worldgen/dimensions.md` (spec, 9 KB): Roles, active mods, applied cuts, open BetterNether/BetterEnd material hooks, and pending work across Overworld, Nether, End, and closed Twilight Forest. [covers: minecraft/config/betterend/**, minecraft/config/betternether/**, ...]
 
 - `knowledge/world/worldgen/fae-glades.md` (proposal, 6 KB): Draft design for custom fae_glade biome patches injected at priority 1100 inside explicit host biomes, with glade structures and seated side-quest NPCs.
 
