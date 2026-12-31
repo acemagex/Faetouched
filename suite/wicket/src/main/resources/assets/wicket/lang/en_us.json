@@ -19,6 +19,7 @@
   "wicket.waking.escape": "Escape: main menu",
   "wicket.menu.title": "The castle",
   "wicket.menu.worlds": "Worlds",
+  "wicket.menu.escape": "Escape: back to the castle",
   "wicket.terms.title": "Before the castle opens",
   "wicket.terms.text": "The castle is a small world to walk in, and the game begins there instead of in a menu. It runs on Minecraft's own server program, on this computer alone; no other computer can reach it.\n\nMinecraft asks everyone who runs that program to accept its terms, the Minecraft End User License Agreement. Without them you play as always, with the ordinary menu.",
   "wicket.terms.read": "Read the terms",

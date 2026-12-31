@@ -1,20 +1,39 @@
 package dev.acemagex.wicket.client;
 
+import dev.acemagex.wicket.picture.Night;
+import dev.acemagex.wicket.picture.Rise;
+import java.util.List;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 /**
- * What a player sees from the end of the game's loading until they stand in the castle. It asks how far the castle is with every
- * picture and decides nothing by itself: whoever opened it opens what comes next.
+ * What a player sees from the end of the game's loading until they stand in the castle: the castle by night, whose windows light
+ * up one by one. It asks how far the castle is with every picture and decides nothing by itself: whoever opened it opens what
+ * comes next.
+ *
+ * <p>It is silent. A sound for each window that lights up belongs in {@link #paint}, where {@link Rise#shown()} passes the next
+ * one, and a low hum for the whole of it in {@code added()} and {@code removed()}.
  */
 final class WakingScreen extends Screen {
+
+    static final int TITLE = 0xFFF3ECFF, LINE = 0xFFB4B9E0, FOOT = 0xFFC3C8EA;
 
     private final DoubleSupplier progress;
     private final Supplier<Component> line;
     private final Runnable skip;
+    private final Rise rise = new Rise();
+    private final Component foot = Component.translatable("wicket.waking.escape");
+    /** The line as it was last cut to the width it had then. */
+    private Component told;
+    private int wrapped;
+    private List<FormattedCharSequence> rows = List.of();
 
     /**
      * @param progress how far the castle is, 0 to 1. It may stand still, jump or go back: what is drawn does none of that
@@ -28,20 +47,59 @@ final class WakingScreen extends Screen {
         this.skip = skip;
     }
 
+    /** How far the castle is in the picture, 0 to 1: at 1 the last window is lit. It comes about a second after what is known. */
+    double shown() {
+        return rise.shown();
+    }
+
     @Override
     public void render(final GuiGraphics g, final int mouseX, final int mouseY, final float partialTick) {
-        paint(g, width, height);
-        g.drawCenteredString(font, Component.translatable("wicket.waking.escape"), width / 2, height - 14, 0xFF7C86A6);
+        paint(g, width, height, true);
     }
 
     /** The picture and its words without the line at the foot: for a screen of the game's that stands between this one and the castle. */
     void paint(final GuiGraphics g, final int wide, final int high) {
-        g.fill(0, 0, wide, high, 0xFF0A0D18);
-        final int left = wide / 4, right = wide - left;
-        g.fill(left, high / 2, right, high / 2 + 2, 0xFF1C2236);
-        g.fill(left, high / 2, left + (int) ((right - left) * Math.clamp(progress.getAsDouble(), 0, 1)), high / 2 + 2, 0xFFFFC56B);
-        g.drawCenteredString(font, getTitle(), wide / 2, high / 2 + 14, 0xFFE8E4F4);
-        g.drawCenteredString(font, line.get(), wide / 2, high / 2 + 28, 0xFF9AA3C0);
+        paint(g, wide, high, false);
+    }
+
+    /** @param escape whether Escape leads to the ordinary title just now, which the line at the foot then says */
+    void paint(final GuiGraphics g, final int wide, final int high, final boolean escape) {
+        Backdrop.get().waking(g, rise, progress.getAsDouble());
+        // not this screen's own: it may never have been open itself
+        final Font words = Minecraft.getInstance().font;
+        final int top = (int) (high * Night.WORDS), below = top + heading(g, title, wide, top) + 5;
+        final Component now = line.get();
+        if (wide != wrapped || !now.equals(told)) {
+            told = now;
+            wrapped = wide;
+            rows = words.split(now, wide - 24);
+        }
+        for (int i = 0; i < Math.min(2, rows.size()); i++) g.drawCenteredString(words, rows.get(i), wide / 2, below + 10 * i, LINE);
+        if (escape) g.drawCenteredString(words, foot, wide / 2, high - 16, FOOT);
+    }
+
+    /** Words half as large again as the rest, as far as they fit, in whole points of the screen. Gives how high they are. */
+    static int heading(final GuiGraphics g, final Component words, final int wide, final int top) {
+        final Font font = Minecraft.getInstance().font;
+        final double letters = Minecraft.getInstance().getWindow().getGuiScale();
+        final float size = (float) (Math.max(letters + 1, Math.floor(letters * 1.5)) / letters), fits = font.width(words) * size < wide - 16 ? size : 1;
+        g.pose().pushPose();
+        g.pose().translate(wide / 2, top, 0);
+        g.pose().scale(fits, fits, 1);
+        g.drawString(font, words, -font.width(words) / 2, 0, TITLE);
+        g.pose().popPose();
+        return Math.round(9 * fits);
+    }
+
+    @Override
+    public Component getNarrationMessage() {
+        return CommonComponents.joinForNarration(title, foot);
+    }
+
+    /** There is nothing to choose here. */
+    @Override
+    protected boolean shouldNarrateNavigation() {
+        return false;
     }
 
     @Override
