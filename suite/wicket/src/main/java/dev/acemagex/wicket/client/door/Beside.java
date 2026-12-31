@@ -98,9 +98,10 @@ public final class Beside {
      */
     public static Beyond listen(final IEventBus modBus, final BooleanSupplier inCastle) {
         final Beyond beyond = Choosing.listen(inCastle);
+        // also without a door: a world chosen in the castle then opens as it always did
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         if (!Hooks.hold()) return beyond;
         modBus.addListener(RegisterClientReloadListenersEvent.class, e -> e.registerReloadListener((ResourceManagerReloadListener) Sessions::reloaded));
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         // the player of the world stands still on both sides until they are there: gravity, water and hunger would change the save
         NeoForge.EVENT_BUS.addListener(EntityTickEvent.Pre.class, e -> {
             if (Sessions.back == null) return;
