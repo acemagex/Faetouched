@@ -39,6 +39,8 @@ public final class Kept {
     @Nullable UUID guardian;
     /** It was read from the disk and has not been put back yet. */
     boolean loaded;
+    /** Something carried it, a jar say, and let it out again in this world: it joined with a mind, and not from the disk. Not saved. */
+    boolean carried;
     /** It is whole again and in a wall, until its home can be looked at. */
     boolean waits;
     final Set<String> told = new LinkedHashSet<>();
