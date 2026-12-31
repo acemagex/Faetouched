@@ -97,7 +97,7 @@ One world of the whole pack, opened from the list and closed again, over and ove
 
 - **Streams Reflowing `3.0.0-pre218` keeps every closed server** and its levels. A heap dump names it as a holder, and the count agrees: with the fixes above, five servers are left with the mod and one without it. Its licence forbids reading its code, so no fix touches it.
 - **Only the last closed world** is held by many: on the server's side Neruina, Copycats+, Chunky, spark, Unium and C2ME; on the client's Fabric's rendering, What Are They Up To (its list of players), LambDynamicLights, EMI Loot, Iris, and our own Instinct (`InstinctClient.seer`) and Effluvia (`GasViewDraw.level`). Each swaps it for the next one, so it is one world at most and stays unmended.
-- **Wicket's door** ends its half of a session with `ClientPacketListener.close` and stops the server in the ordinary way, so the parts for Rhino, Fabric, Connectivity and the templates work there too (read in its code, not tried). What Are They Up To and Alex's Caves let go at the next ordinary leaving.
+- **Wicket's door** ends its half of a session with `ClientPacketListener.close` and stops the server in the ordinary way, so the parts for Rhino, Fabric, Connectivity and the templates work there too. Played in the whole pack on 2026-12-31 (Wicket 0.3.1): twelve worlds closed through the door left about 135 MB each, no more than after ordinary openings. What Are They Up To and Alex's Caves let go at the next ordinary leaving.
 
 ## Finding a Holder
 
