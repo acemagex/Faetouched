@@ -19,6 +19,8 @@ test {
     // The docs and the schemas, which DocsTest reads; the trial's folder, which AgreementTest names only in its messages.
     systemProperty 'instinct.docs', file('docs').absolutePath
     systemProperty 'instinct.schemas', file('schemas').absolutePath
+    // The pack's own creatures, each number of which must be one to turn (TuneTest); tools/suite.js copies them beside suite/.
+    inputs.files(fileTree('../../minecraft/kubejs/data/faetouched/instinct')).withPropertyName('packCreatures').withPathSensitivity(PathSensitivity.RELATIVE)
     // For tools/instinct-mutants.js: fewer random fights, and an end to a mutant that loops for ever.
     if (project.hasProperty('instinctQuick')) {
         systemProperty 'instinct.quick', 'true'

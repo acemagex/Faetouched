@@ -5,10 +5,12 @@ import dev.acemagex.instinct.way.Body;
 import dev.acemagex.instinct.way.Journey;
 import dev.acemagex.instinct.way.Leg;
 import dev.acemagex.instinct.way.Ways;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,7 +63,7 @@ final class Walks extends Tasks.Running {
     /** The one before it: what came to nothing then is not tried again at once. */
     @Nullable private Journey before;
     @Nullable private Body body;
-    @Nullable private Trees.Grown grown;
+    @Nullable private Tree.Body file;
     private double wide;
     private double high;
     /** Its height upright: how deep it wades goes by that, also while it stoops. */
@@ -340,10 +342,12 @@ final class Walks extends Tasks.Running {
         final double s = strides(mob);
         final double j = jumps(mob);
         final boolean p = Crossings.known(life);
-        final boolean same = journey != null && grown == life.grown && w == wide && s == step && j == jump && share == Settings.precision() && p == plays;
+        final Tree.Body says = life.grown.tree().body;
+        final boolean same = journey != null && alike(file, says) && w == wide && s == step && j == jump && share == Settings.precision() && p == plays;
         tall = same ? Math.max(tall, h) : h;
-        if (same && h == high) return;
-        if (same) { // it only stoops, or gets up: its way is the same while there is room over that
+        if (same && h == high && file == says) return;
+        if (same) { // it only stoops, or gets up, or a pace was turned: its way is the same while there is room over that
+            file = says;
             high = h;
             body = body(mob, life.grown, w, h, s, j, tall, share, p);
             journey.wears(body);
@@ -351,8 +355,8 @@ final class Walks extends Tasks.Running {
         }
         ends();
         allowed = null;
-        if (grown != life.grown) pace = null; // which may have no pace of that name
-        grown = life.grown;
+        if (file != says) pace = null; // which may have no pace of that name
+        file = says;
         wide = w;
         high = h;
         step = s;
@@ -370,6 +374,16 @@ final class Walks extends Tasks.Running {
         });
         if (before != null) journey.remembers(before);
         before = null;
+    }
+
+    /** Whether it goes the same ways by another file: only how fast its paces are may differ. */
+    private static boolean alike(@Nullable final Tree.Body a, final Tree.Body b) {
+        return a == b || a != null && Objects.equals(a.way, b.way) && a.moves.equals(b.moves) && Arrays.equals(a.steep, b.steep) && goes(a).equals(goes(b));
+    }
+
+    /** The paces at which it goes at all. */
+    private static List<String> goes(final Tree.Body of) {
+        return of.paces.entrySet().stream().filter(e -> e.getValue() > 0).map(Map.Entry::getKey).toList();
     }
 
     /** Its way there, for whoever looks on; null while it goes nowhere. */

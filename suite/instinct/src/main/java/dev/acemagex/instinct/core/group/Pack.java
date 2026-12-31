@@ -85,7 +85,7 @@ public final class Pack {
     /** A prey that runs this straight at the leader is not cut off: the cosine of a place and a half round. */
     private static final double OPEN_SIDE = Math.cos(1.5 * 2 * Math.PI / RING);
 
-    private final Group group;
+    private Group group;
     private Turns turns;
     private final DoubleSupplier chance;
     private final Map<UUID, Member> members = new LinkedHashMap<>();
@@ -109,6 +109,11 @@ public final class Pack {
         this.group = group;
         this.turns = turns;
         this.chance = chance;
+    }
+
+    /** Its file has other numbers from now on, and names the same creatures. */
+    public void tune(final Group next) {
+        group = next;
     }
 
     /** One joins; the kind the file names as leader leads, else the first. False for a kind the file does not name. */

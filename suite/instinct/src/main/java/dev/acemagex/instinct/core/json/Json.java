@@ -48,9 +48,36 @@ public final class Json {
         return read(text).value();
     }
 
+    /** Where the number at a place stands in a text, from its first letter to behind its last; null where none is there. The place is its keys from the outside in, a list's entries as [n] from 1. */
+    public static int[] span(final String text, final List<String> place) {
+        final Reader r = new Reader(text);
+        r.wanted = place;
+        r.space();
+        r.value(new ArrayList<>());
+        if (r.found == null) return null;
+        final int before = text.length() - r.s.length(); // a byte-order mark
+        return new int[] {r.found[0] + before, r.found[1] + before};
+    }
+
+    /** The number at a place in a text, or null. */
+    public static Double number(final String text, final List<String> place) {
+        final int[] at = span(text, place);
+        return at == null ? null : Double.valueOf(text.substring(at[0], at[1]));
+    }
+
+    /** The same text with another number at that place, and nothing else changed. */
+    public static String put(final String text, final List<String> place, final double value) {
+        final int[] at = span(text, place);
+        if (at == null) throw new Bad("there is no number at " + place(place));
+        return text.substring(0, at[0]) + number(value) + text.substring(at[1]);
+    }
+
     private static final class Reader {
         final String s;
         int at;
+        /** The number looked for, and where it was. */
+        List<String> wanted;
+        int[] found;
         final List<String[]> twice = new ArrayList<>();
 
         Reader(final String text) {
@@ -81,7 +108,12 @@ public final class Json {
             if (c == '{') return object(path);
             if (c == '[') return array(path);
             if (c == '"') return string();
-            if (c == '-' || (c >= '0' && c <= '9')) return number();
+            if (c == '-' || (c >= '0' && c <= '9')) {
+                final int from = at;
+                final Double is = number();
+                if (path.equals(wanted)) found = new int[] {from, at};
+                return is;
+            }
             if (s.startsWith("true", at)) {
                 at += 4;
                 return Boolean.TRUE;
@@ -208,7 +240,7 @@ public final class Json {
     }
 
     /** A place as a tree file names it: keys joined with dots, list entries as [n] from 1; "the file" at the top. */
-    static String place(final List<String> path) {
+    public static String place(final List<String> path) {
         if (path.isEmpty()) return "the file";
         final StringBuilder b = new StringBuilder();
         for (final String p : path) {
