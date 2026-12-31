@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.doorway;
 
 import com.mojang.logging.LogUtils;
+import dev.acemagex.wicket.client.door.Beyond;
 import java.io.IOException;
 import java.net.UnknownHostException;
 import java.nio.file.Files;
@@ -36,14 +37,8 @@ final class Lists {
 
     private List<Hung> worlds = List.of(), servers = List.of();
     private CompletableFuture<List<Read>> reading;
-    private boolean came;
     private ServerStatusPinger pinger = new ServerStatusPinger();
     private long asked;
-
-    /** False until the worlds have been read once. */
-    boolean came() {
-        return came;
-    }
 
     List<Hung> worlds() {
         return worlds;
@@ -53,10 +48,7 @@ final class Lists {
         return servers;
     }
 
-    /**
-     * Read beside the game. Never while this game holds a save open: to see whether a world is taken the game opens its lock file
-     * and closes it again, and on Linux that gives up the lock that is held.
-     */
+    /** Read beside the game. A save that this game holds open counts as taken there: the other half of the door answers for it. */
     void readWorlds() {
         final LevelStorageSource source = Minecraft.getInstance().getLevelSource();
         reading = CompletableFuture.supplyAsync(() -> {
@@ -99,15 +91,10 @@ final class Lists {
         if (reading == null || !reading.isDone()) return;
         final CompletableFuture<List<Read>> r = reading;
         reading = null;
-        came = true;
         try {
             final List<Hung> now = new ArrayList<>();
             for (final Read x : r.join()) now.add(new Hung.World(x.of(), x.png()));
-            for (final Hung h : worlds) {
-                // a save that this game is still closing is missing in the answer
-                if (now.stream().noneMatch(n -> n.is(h.choice())) && ((Hung.World) h).isThere()) now.add(h);
-                else h.picture.close();
-            }
+            worlds.forEach(h -> h.picture.close());
             now.sort(Comparator.comparing(h -> ((Hung.World) h).of));
             worlds = now;
         } catch (final RuntimeException e) {
@@ -115,7 +102,7 @@ final class Lists {
         }
     }
 
-    /** Called while the player looks at the servers. Nothing is sent to any of them before. */
+    /** Called while the wheel of servers is open. Nothing is sent to any of them before. */
     void ask() {
         final long now = Util.getMillis();
         if (asked != 0 && now - asked < STALE) return;
@@ -161,13 +148,24 @@ final class Lists {
         l.save();
     }
 
+    /** Takes a server out of the game's own list. */
+    static void remove(final Hung.Server s) {
+        final ServerList l = new ServerList(Minecraft.getInstance());
+        l.load();
+        for (int i = 0; i < l.size(); i++) {
+            if (!s.is(new Beyond.Server(l.get(i)))) continue;
+            l.remove(l.get(i));
+            l.save();
+            return;
+        }
+    }
+
     void forget() {
         worlds.forEach(h -> h.picture.close());
         servers.forEach(h -> h.picture.close());
         worlds = List.of();
         servers = List.of();
         reading = null;
-        came = false;
         asked = 0;
         pinger.removeAll();
         pinger = new ServerStatusPinger();
