@@ -124,7 +124,7 @@ public final class Sessions {
             final LevelRenderer r = new LevelRenderer(mc, mc.getEntityRenderDispatcher(), mc.getBlockEntityRenderDispatcher(), mc.renderBuffers());
             r.onResourceManagerReload(mc.getResourceManager());
             final Object[] guests = {r, new LightTexture(mc.gameRenderer, mc), new ChatComponent(mc), new PlayerTabOverlay(mc, mc.gui), new BossHealthOverlay(mc)};
-            final Session castle = new Session("castle", slots.fresh()), world = new Session("world", slots.fresh());
+            final Session castle = new Session(Session.CASTLE, slots.fresh()), world = new Session("world", slots.fresh());
             final int[] own = own();
             for (int i = 0; i < own.length; i++) {
                 world.kept.put(own[i], slots.live(own[i]));
@@ -155,7 +155,7 @@ public final class Sessions {
     }
 
     /** Frees what {@link #enter} made. The castle's values lie in the fields. */
-    private static void disposeGuests() {
+    static void disposeGuests() {
         final LevelRenderer r = (LevelRenderer) slots.live(renderer);
         r.setLevel(null);
         r.close();
@@ -191,6 +191,34 @@ public final class Sessions {
         if (s == null || current == s) throw new IllegalStateException("the session is in use");
         s.closed = true;
         back = null;
+    }
+
+    /** The player has gone through the door: the two change places for good, and from here on the castle is the one beside. */
+    static void cross() {
+        final Session world = back, castle = front;
+        if (world == null || current != castle || !castle.isCastle()) throw new IllegalStateException("nobody stands in the castle beside a world");
+        change(world);
+        front = world;
+        back = castle;
+    }
+
+    /** The castle was closed behind the player: there is one session again, with the game's own objects in it. */
+    static void dropCastle() {
+        final Session s = back;
+        if (s == null || current == s || !s.isCastle()) throw new IllegalStateException("the castle is in use");
+        s.closed = true;
+        back = null;
+        over();
+    }
+
+    /** The world beside the castle and the player who waits in it; null until both are there. */
+    static Beyond.View view() {
+        final Session s = back;
+        if (s == null || s.isCastle()) return null;
+        final boolean live = s == current;
+        final ClientLevel l = (ClientLevel) (live ? slots.live(level) : s.kept.get(level));
+        final LocalPlayer p = (LocalPlayer) (live ? slots.live(player) : s.kept.get(player));
+        return l == null || p == null ? null : new Beyond.View(l, p);
     }
 
     static void useServer(final IntegratedServer s) {

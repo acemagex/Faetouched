@@ -149,7 +149,7 @@ public final class WicketClient {
             castle.end();
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> castle.end());
-        Beside.listen(modBus);
+        Beside.listen(modBus, this::inside);
         modBus.addListener(FMLCommonSetupEvent.class, e -> {
             if (!WicketConfig.on()) return;
             try {

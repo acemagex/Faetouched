@@ -9,6 +9,8 @@ import net.minecraft.network.protocol.Packet;
 /** One of the game's two sessions: the castle or the world. While its values are not in the game's fields they lie here. */
 final class Session {
 
+    static final String CASTLE = "castle";
+
     final String name;
     final Slots.Kept kept;
     volatile Connection connection;
@@ -23,6 +25,10 @@ final class Session {
     Session(final String name, final Slots.Kept kept) {
         this.name = name;
         this.kept = kept;
+    }
+
+    boolean isCastle() {
+        return name.equals(CASTLE);
     }
 
     @Override
