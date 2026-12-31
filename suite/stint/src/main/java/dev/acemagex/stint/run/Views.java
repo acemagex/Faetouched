@@ -9,10 +9,12 @@ import dev.acemagex.stint.api.StepType;
 import dev.acemagex.stint.api.StintProp;
 import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StrokeView;
+import dev.acemagex.stint.api.Traced;
 import dev.acemagex.stint.data.Defs.SequenceFile;
 import dev.acemagex.stint.data.Defs.StepDef;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.seq.Progress;
+import dev.acemagex.stint.step.TraceStep;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,10 +35,16 @@ public final class Views {
     }
 
     public record Step(String id, ResourceLocation type, boolean optional, OptionalLong length, StepState state, OptionalDouble score,
-                       OptionalLong deadline, Optional<StepReason> reason, Optional<StrokeView> stroke, java.util.function.Supplier<Map<String, Double>> told) implements StepView {
+                       OptionalLong deadline, Optional<StepReason> reason, Optional<StrokeView> stroke, java.util.function.Supplier<Map<String, Double>> told,
+                       java.util.function.Supplier<Optional<Traced>> line) implements StepView {
         @Override
         public Map<String, Double> numbers() {
             return told.get();
+        }
+
+        @Override
+        public Optional<Traced> traced() {
+            return line.get();
         }
     }
 
@@ -63,7 +71,8 @@ public final class Views {
             // a time-gated step's length is known once it opens (a quantity, worked out then)
             final OptionalLong length = s.opened.isPresent() && s.deadline.isPresent() ? OptionalLong.of(s.deadline.getAsLong() - s.opened.getAsLong()) : OptionalLong.empty();
             optional.add(opt);
-            steps.add(new Step(s.id, s.type, opt, length, s.state, s.score, s.deadline, s.reason, strokes.apply(i), idx < 0 ? Map::of : told(seq.steps().get(idx), s)));
+            steps.add(new Step(s.id, s.type, opt, length, s.state, s.score, s.deadline, s.reason, strokes.apply(i), idx < 0 ? Map::of : told(seq.steps().get(idx), s),
+                    idx < 0 ? Optional::empty : traced(seq.steps().get(idx), s)));
         }
         OptionalInt current = OptionalInt.empty();
         if (!r.released && !steps.isEmpty() && !optional.get(optional.size() - 1)) {
@@ -73,19 +82,28 @@ public final class Views {
                 r.inputs.stream().map(i -> i.stack().copy()).toList(), Set.copyOf(holders), r.begun, r.released ? List.of() : List.copyOf(props));
     }
 
-    /** A step's numbers, read when asked for from the state it has now: a state is only ever replaced whole, so this one stays as it is. */
-    @SuppressWarnings("unchecked")
     private static java.util.function.Supplier<Map<String, Double>> told(final StepDef d, final Rec.Step s) {
+        return read(d, s, "numbers", Map.of(), (type, state) -> Map.copyOf(type.numbers(d.settings(), state)));
+    }
+
+    /** 0.30.0: what of a trace's paths is traced. */
+    private static java.util.function.Supplier<Optional<Traced>> traced(final StepDef d, final Rec.Step s) {
+        if (!(d.settings() instanceof final TraceStep.Settings t)) return Optional::empty;
+        return read(d, s, "traced line", Optional.of(Traced.NONE), (type, state) -> Optional.of(((TraceStep.State) state).traced(t.tolerance())));
+    }
+
+    /** Something of a step's state, read when asked for from the state it has now: a state is only ever replaced whole, so this one stays as it is. */
+    @SuppressWarnings("unchecked")
+    private static <T> java.util.function.Supplier<T> read(final StepDef d, final Rec.Step s, final String what, final T failed, final java.util.function.BiFunction<StepType<Object, Object, ?>, Object, T> of) {
         final Object value = s.value;
         final net.minecraft.nbt.CompoundTag data = s.data;
         return () -> {
             try {
                 final StepType<Object, Object, ?> type = (StepType<Object, Object, ?>) d.type();
-                final Object state = value != null ? value : data == null ? type.state().initial() : Engine.decode(type.state(), data);
-                return Map.copyOf(type.numbers(d.settings(), state));
+                return of.apply(type, value != null ? value : data == null ? type.state().initial() : Engine.decode(type.state(), data));
             } catch (final RuntimeException ex) {
-                Engine.LOG.error("Stint: the numbers of step {} could not be read: {}", d.id(), ex.toString());
-                return Map.of();
+                Engine.LOG.error("Stint: the {} of step {} could not be read: {}", what, d.id(), ex.toString());
+                return failed;
             }
         };
     }

@@ -118,6 +118,7 @@ class WordsTest {
                 List.of(new When("heat", new Span(3_000, Long.MAX_VALUE))), true)).getString());
         assertEquals("at most 4 min at worst", Words.want(new Want.Takes(new Lasting("minutes", OPEN, OptionalLong.of(4)), List.of(), true)).getString());
         assertEquals("1000000000.5 of Salt", Words.want(new Want.Eats("salt", OptionalLong.of(1_000_000_000_500L), OPEN, List.of())).getString());
+        assertEquals("3 of Salt over 10 min", Words.want(new Want.Over(new Want.Eats("salt", OptionalLong.of(3_000), OPEN, List.of()), new Lasting("minutes", OptionalLong.of(10), OPEN), false)).getString());
         assertEquals("3 of Salt, stages before included", Words.want(new Want.Carried(new Want.Eats("salt", OptionalLong.of(3_000), OPEN, List.of()))).getString());
     }
 

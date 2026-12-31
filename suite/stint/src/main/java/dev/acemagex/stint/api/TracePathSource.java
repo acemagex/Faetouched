@@ -48,4 +48,13 @@ public interface TracePathSource {
     default java.util.Optional<TraceSurface> surface(final StepContext<?, ?> ctx, final Object settings) {
         return java.util.Optional.empty();
     }
+
+    /**
+     * What of the paths is traced already, worked out right after {@link #paths} (since 0.30.0): for a mod that keeps a half-done
+     * line itself, on an item or in its own block. The trace begins there, its accuracy with it, and passes at once where
+     * that is enough. A stretch of a path that there is none of is left out. Nothing by default. A {@code stint:chisel} step never asks.
+     */
+    default Traced traced(final StepContext<?, ?> ctx, final Object settings) {
+        return Traced.NONE;
+    }
 }

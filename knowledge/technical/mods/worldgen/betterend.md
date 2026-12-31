@@ -1,9 +1,9 @@
 ---
 title: "BetterEnd: New Dawn"
-summary: End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations are to be disabled; worldgen and items stay open.
+summary: End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; its machines are disabled; worldgen and items stay open.
 kind: reference
 status: active
-updated: 2026-12-24
+updated: 2026-12-31
 covers:
   - minecraft/config/betterend/**
 relates_to:
@@ -20,9 +20,9 @@ relates_to:
 
 Retained for End worldgen, atmosphere, and materials:
 
-- **Stations to be disabled (settled, not applied yet):** The Infusion Pedestal (`betterend:infusion_pedestal`), End Stone Smelter (`betterend:end_stone_smelter`), and BetterEnd anvils are to be disabled and hidden so they stay out of [Processing](../../../gameplay/processing/index.md) (no pack script or config does it yet).
+- **Machines disabled:** nobody can make the Infusion Pedestal (`betterend:infusion_pedestal`), End Stone Smelter (`betterend:end_stone_smelter`) or the thallasium, terminite and aeternium anvils, their recipes are gone, and EMI hides them ([how, and what lost its last recipe](../../../world/worldgen/dimensions.md)). Their advancements stay in the list and can't be earned.
 - **Items, materials, crops, and mobs stay open (settled):** No final cut has been made on BetterEnd metals, woods, stones, flora, or mobs for pack chains yet ([Dimensions](../../../world/worldgen/dimensions.md)).
-- **Structures ([ADR 0016](../../../decisions/0016-structure-keep-list.md)):** 26 structures kept; `end_bridge`, `eternal_portal`, and `end_village` are disabled in `structures_toggle.json`, 9 more via [Structurify](structurify.md), and `crashed_ship`'s WorldWeaver placed feature via a `remove_features` biome modifier. Turning off Eternal Portal ruins removes the only source of `betterend:eternal_pedestal`, so the Eternal Portal ritual can't be built. It opens a portal **into the End from any other dimension** (and from the End to the overworld), so give pedestals no other source while the way to the End is meant to be earned. `betterend:eternal_crystal` stays craftable for now.
+- **Structures ([ADR 0016](../../../decisions/0016-structure-keep-list.md)):** 26 structures kept; `end_bridge`, `eternal_portal`, and `end_village` are disabled in `structures_toggle.json`, 9 more via [Structurify](structurify.md), and `crashed_ship`'s WorldWeaver placed feature via a `remove_features` biome modifier. Turning off Eternal Portal ruins removes the only source of `betterend:eternal_pedestal`, so the Eternal Portal ritual can't be built. It opens a portal **into the End from any other dimension** (and from the End to the overworld), so give pedestals no other source while the way to the End is meant to be earned. `betterend:eternal_crystal` can't be made either since the Infusion Pedestal went.
 
 ## Content Overview
 
@@ -37,7 +37,7 @@ Retained for End worldgen, atmosphere, and materials:
 - **`biomes_toggle.json`:** All 27 biomes currently enabled.
 - **`generator.json`:** Island layers, central island/obsidian platform/exit portal/pillar switches, `has_dragon_fights`, `give_guide_book`, `change_chorus_plant` (defaults).
 - **`portals.json` & `client.json`:** Eternal Portal destinations (overworld via `eternal_crystal`) and custom sky/water/music (defaults).
-- **Integrations:** [EMI](../core-and-tooling/emi.md) & JEI (alloying, anvil, infusion categories — hide once stations are stripped), Jade (End plant tooltips), Patchouli guidebook (previously logged load error and skipped).
+- **Integrations:** [EMI](../core-and-tooling/emi.md) & JEI (alloying, anvil and infusion pages, all empty or hidden), Jade (End plant tooltips), Patchouli guidebook (previously logged load error and skipped).
 
 ## Test Pack
 
@@ -48,7 +48,6 @@ Retained for End worldgen, atmosphere, and materials:
 - Verify End worldgen and ADR 0016 structure removals in game (especially whether NeoForge's `remove_features` biome modifier removes WorldWeaver's `crashed_ship` feature).
 - Test interaction between BetterEnd's central island generator switches and [YUNG's Better End Island](../../../archive/mods-legacy/betterendisland.md).
 - Decide biome trimming and pack roles for thallasium, terminite, aeternium, amber, and ender ore ([Materials](../../../gameplay/materials/index.md)) once End progression is designed.
-- Implement KubeJS/EMI removal and hiding for the disabled stations (`infusion_pedestal`, `end_stone_smelter`, anvils).
 
 ## Sources
 

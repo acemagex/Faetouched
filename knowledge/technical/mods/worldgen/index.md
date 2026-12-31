@@ -3,7 +3,7 @@ title: Worldgen Mods
 summary: Overworld, Nether, End, biome injector, Dynamic Trees, river, and structure-shaping mods (16 curated docs).
 kind: router
 status: active
-updated: 2026-12-20
+updated: 2026-12-31
 ---
 
 # Worldgen Mods
@@ -13,8 +13,8 @@ Biome packs, Dynamic Trees compatibility, terrain/river overhauls, and structure
 | Mod | Summary |
 |---|---|
 | [BCLib: New Dawn](bclib.md) | Library for the BetterX mods (BetterEnd, BetterNether), with the alloying and anvil recipe types they use. |
-| [BetterEnd: New Dawn](betterend.md) | End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; stations/rituals are to be disabled (not applied yet) while worldgen and items stay open. |
-| [BetterNether: New Dawn](betternether.md) | Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; processing stations are to be disabled (not applied yet) while worldgen and items stay open. |
+| [BetterEnd: New Dawn](betterend.md) | End dimension overhaul (21.0.44): 27 biomes, 6 mobs, 10 woods, 3 metals; its machines are disabled while worldgen and items stay open. |
+| [BetterNether: New Dawn](betternether.md) | Nether overhaul (21.0.35): 23 biomes, 7 entities, 12 woods, cincinnasite & nether ruby; its machines are disabled while worldgen and items stay open. |
 | [Biomes O' Plenty](biomesoplenty.md) | Adds over 50 biomes with new blocks, trees and flowers. |
 | [Oh The Biomes We've Gone](biomeswevegone.md) | Sequel to Oh The Biomes You'll Go, with 50+ new biomes. |
 | [Dynamic Trees for Regions Unexplored](dtru.md) | Dynamic Trees compat for Regions Unexplored. |

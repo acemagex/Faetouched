@@ -18,6 +18,7 @@ import dev.acemagex.stint.api.StepView;
 import dev.acemagex.stint.api.StintApi;
 import dev.acemagex.stint.api.StrokeEnd;
 import dev.acemagex.stint.api.StrokeView;
+import dev.acemagex.stint.api.Traced;
 import dev.acemagex.stint.record.Rec;
 import dev.acemagex.stint.step.Stroke;
 import dev.acemagex.stint.step.TracePicks;
@@ -55,7 +56,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 final class StrokeRows {
 
     private static final List<String> ROWS = List.of("stroke-old", "stroke-held", "stroke-release", "stroke-away", "stroke-time", "stroke-screen", "stroke-logout", "stroke-waits", "trace-optional",
-            "stroke-gone", "stroke-restart", "stroke-ended", "stroke-unreadable", "stroke-sneaks");
+            "stroke-gone", "stroke-restart", "stroke-ended", "stroke-unreadable", "stroke-sneaks", "trace-part-way");
     private static final TracePicks PICKS = new TracePicks();
     private static final int WITHIN = 20;
     /** The line, in blocks above the block's foot. */
@@ -84,6 +85,7 @@ final class StrokeRows {
             case "stroke-old", "stroke-held" -> Blocks.TUFF_BRICKS;
             case "trace-optional" -> Blocks.CHISELED_TUFF_BRICKS;
             case "stroke-ended" -> Blocks.CHISELED_TUFF;
+            case "trace-part-way" -> Blocks.POLISHED_DEEPSLATE;
             default -> Blocks.POLISHED_TUFF;
         });
         final String why = switch (row) {
@@ -100,6 +102,7 @@ final class StrokeRows {
             case "stroke-ended" -> endedByTheNext(s);
             case "stroke-unreadable" -> unreadable(s);
             case "stroke-sneaks" -> sneaks(s);
+            case "trace-part-way" -> partWay(s);
             default -> waits(s);
         };
         if (CarveRows.GOING_ON.equals(why)) return true;
@@ -117,21 +120,31 @@ final class StrokeRows {
         TargetIdentity on;
 
         Smith(final ServerLevel level, final BlockPos pos, final String row, final Block block) {
+            this(level, pos, row, block, who -> { });
+        }
+
+        /** {@code first}: what is done with the player before they touch it. */
+        Smith(final ServerLevel level, final BlockPos pos, final String row, final Block block, final java.util.function.Consumer<FakePlayer> first) {
             this.level = level;
             this.pos = pos;
             this.row = row;
             level.setBlock(pos, block.defaultBlockState(), 3);
             RESOLVED.clear();
-            enter();
+            enter(first);
         }
 
         /** Somebody new steps up to it and takes it up: a player who logged out is never the same one again. */
         void enter() {
+            enter(who -> { });
+        }
+
+        void enter(final java.util.function.Consumer<FakePlayer> first) {
             players++;
             p = FakePlayerFactory.get(level, new GameProfile(new UUID(0x5717a7e500004000L, 0x8000000000005000L + players), "stint_stroke_" + players));
             final Vec3 at = Vec3.atBottomCenterOf(pos).add(0, 0, -2);
             p.moveTo(at.x, at.y, at.z, 0F, 0F);
             p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+            first.accept(p);
             on = CarveRows.mark(Stint.engine(), p, pos, Direction.NORTH).map(RecordView::identity).orElse(on);
         }
 
@@ -145,6 +158,10 @@ final class StrokeRows {
 
         boolean open(final String id) {
             return step(id).map(StepView::state).orElse(null) == StepState.PENDING;
+        }
+
+        Traced traced() {
+            return step("line").flatMap(StepView::traced).orElseThrow();
         }
 
         boolean begun(final String id) {
@@ -244,6 +261,38 @@ final class StrokeRows {
         if (!s.begun("second")) return "a fresh press did not begin it: " + s.step("second");
         s.draw(2, TOP, FOOT);
         return s.ended(StrokeEnd.COVERED, StepReason.PASSED, 0.95, 1);
+    }
+
+    /**
+     * 0.30.0: half a line, kept by the mod it belongs to, goes on at another block: nothing of it is asked for again, its accuracy
+     * comes along, and a whole one is done as it begins. No golem learns from such a stint.
+     */
+    private static String partWay(final Smith s) {
+        TestKept.kept = Traced.NONE;
+        if (!s.open("line") || !s.traced().equals(Traced.NONE)) return "its trace is not open with nothing traced: " + CarveRows.lastStart + " " + s.step("line");
+        s.press(1);
+        s.draw(1, TOP, 0.55);
+        s.release(1);
+        final Traced half = s.traced();
+        if (!s.open("line") || half.stretches().size() != 1 || half.on() < 5) return "half of it is told as " + half;
+        Stint.restartForTest();
+        if (!s.traced().equals(half)) return "after a restart it is told as " + s.traced() + ", not " + half;
+        TestKept.kept = half;
+
+        final Smith t = new Smith(s.level, s.pos.above(2), s.row, Blocks.POLISHED_DEEPSLATE, who -> Stint.recorder().next(who, net.minecraft.world.level.block.Rotation.NONE));
+        if (!t.open("line") || !t.traced().equals(half)) return "at the other block it begins at " + t.traced() + ", not " + half;
+        t.press(1);
+        t.draw(1, 0.55, FOOT);
+        if (RESOLVED.size() != 1) return "the other half did not finish it: " + RESOLVED + ", traced " + t.traced();
+        final StepView done = RESOLVED.get(0).step();
+        if (done.state() != StepState.PASSED || done.score().orElse(0) < 0.95) return "it passed as " + done;
+        final String lacks = Stint.recorder().last(t.p).flatMap(dev.acemagex.stint.replay.Recording::lacks).orElse("nothing");
+        if (!lacks.contains("in part")) return "a recording of the second half lacks " + lacks;
+
+        TestKept.kept = done.traced().orElse(Traced.NONE);
+        new Smith(s.level, s.pos.above(4), s.row, Blocks.POLISHED_DEEPSLATE);
+        TestKept.kept = Traced.NONE;
+        return RESOLVED.size() == 1 && RESOLVED.get(0).step().score().orElse(0) >= 0.95 ? null : "a line all traced was not done as it began: " + RESOLVED;
     }
 
     /** The click that lifts a piece, sneaking with an empty main hand, begins no stroke, whatever the off hand holds; standing up, the next press does. */

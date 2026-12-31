@@ -1,0 +1,16 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/moon_moth.tree.json",
+  "says": "With nothing to find it only flits about, flees from a blow, and rests by day. By night a lamp does not hold it.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4 }, "expect": "roam" },
+    { "at": 300, "expect": "roam" },
+    { "at": 301, "facts": { "since_hurt": 0 }, "expect": "flee" },
+    { "at": 302, "facts": { "since_hurt": 50 } },
+    { "at": 420, "expect": "roam" },
+    { "at": 430, "facts": { "light": 12 }, "expect": "rest" },
+    { "at": 600, "facts": { "flower": "lily" }, "expect": "rest" },
+    { "at": 610, "facts": { "night": true, "flower": null }, "expect": "roam" },
+    { "at": 700, "expect": "roam" }
+  ],
+  "end": 750
+}

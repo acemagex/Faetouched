@@ -3,7 +3,7 @@ title: Dev Loop & Author Playtest Rules
 summary: Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.
 kind: guide
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - prototypes/test-world/README.md
   - prototypes/suite-plan/author-test-list.md
@@ -55,18 +55,27 @@ Apply all four before handing any check to the author:
 Whenever handing in-game checks to the author (`prototypes/suite-plan/author-test-list.md`, PR descriptions, or replies):
 
 1. **Only what is waiting right now.** Remove an item in the same turn the author reports it; move results to docs/PR notes, never keep closed rows in the checklist.
-2. **One pass per standing location.** Group every check visible from one setup in the order the author encounters it, regardless of which mod or commit added it.
+2. **One test per standing location.** Group every check visible from one setup in the order the author encounters it, regardless of which mod or commit added it.
 3. **Only what a server test cannot prove, and only what is new** since the author last checked.
-4. **Silence means pass.** `"A ok"` closes a pass; any line not flagged as broken worked. Broad author statements cover everything they name — never re-ask or hedge them.
+4. **Silence means pass.** `"A2 ok"` closes test A2; any line not flagged as broken worked. Broad author statements cover everything they name — never re-ask or hedge them.
 5. **Never ask how something feels** or whether tuning numbers feel right; the author volunteers feel feedback unprompted.
 6. **No redundant variants.** Do not repeat checks for deepslate, shaders, caves, underwater, FPS, or "again on server" once the plain case works unless a bug appears there.
 7. **Separate choices from checks.** Put design decisions only the author can make on a distinct **Choose** line, limited to decisions that change what gets built.
 8. **Everything listed must be actionable immediately.** The jar/script must already be installed and prerequisites ready; never list "watch out for X" as a test.
 9. **Batch multiplayer checks.** Hold two-player checks on one deferred line until the author calls a multiplayer sitting.
 
+### Numbers: A1, A2, A3
+
+The author's call, 2026-12-31: they play tests in bulk and name each by its number.
+
+- **Every test on the list is `A` and a number,** A for author test, in one row down the page. `A2.3` is step 3 of A2. No letters, no second row of numbers.
+- **A number stays with its test and is never used again,** also when the test is closed. A new test goes to the end and takes the number the list names as the next free one; raise that line in the same change. "Play first" at the top says what to begin with.
+- **A draft, a branch or a report writes `A?`.** Whoever puts the test on the list gives it its number, so that two sessions don't take the same.
+- The test world's own old tests A2 to A7 are something else: a retired module of the automatic tests.
+
 ### Builder Handoff Standard
 
-- **Any world will do:** a pass names a world only when it can't work in the one the author has open, and says why. The **Faetouched Test** world type is an empty void for the automatic tests, so it is never a pass's setting; what a pass needs, its setup command places.
+- **Any world will do:** a test names a world only when it can't work in the one the author has open, and says why. The **Faetouched Test** world type is an empty void for the automatic tests, so it is never a test's setting; what a test needs, its setup command places.
 
 - **One setup line + max six checks:** Every feature requiring manual verification hands over one setup command (build the setup command if setup takes multiple steps), at most six checks, and any choices separated cleanly.
 - **No silent client misses:** Anything only visible on the client must expose a diagnostic command printing internal state so a visual miss comes back with data instead of guesswork.

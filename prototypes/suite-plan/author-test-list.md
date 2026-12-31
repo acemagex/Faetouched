@@ -1,16 +1,18 @@
 # The author's test list
 
-What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
+What is waiting for you in the game, and nothing else. Say only what is wrong: "A2 ok" closes A2, and a line you say nothing about worked. **A2.3** is step 3 of A2. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.29.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.5.2, Anneal 0.2.0, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.3.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.35.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.30.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.40.0, Haft and Helm 0.6.0, Anneal 0.2.1, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.9.0, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Wicket 0.3.1, Faetouched Fixes 1.40.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
 
-The newest come first; the older ones follow.
+Every test has a number, A for author test, and keeps it: a new one goes to the end and takes the next. Next free: **A36**.
 
-### PPP. The castle's door (Wicket 0.3.0)
+**Play first:** A1 (the castle's door), A2 (armour) and A3 (moon silk).
+
+### A1. The castle's door (Wicket 0.3.1)
 
 Start the game and touch nothing until you stand in the room. The title menu should never show.
 
@@ -27,9 +29,9 @@ If something else comes, tell us what you see:
 - **"No world yet" over the wheel although you have worlds:** press Escape and choose "Worlds". The game's own list opens from there.
 - **The ordinary loading screen instead of the door:** the computer was short of memory. Your world opens as always.
 
-Known: the room, the door's stones and the orbs are placeholders. The picture stands still for one to three seconds as the world is read and as you step through. With shaders the world in the doorway shimmers a little, and if you switch shaders while it stands there, it keeps its old light until you open it again. A server shows only mist in the door and is joined with the ordinary screen. To switch the castle off: Mods, Wicket, Config.
+Known: the room, the door's stones and the orbs are placeholders. The picture stands still for one to three seconds as the world is read and as you step through. With shaders the world in the doorway shimmers a little. On coming back from a world the castle may stop once for about two seconds. A server shows only mist in the door and is joined with the ordinary screen. To switch the castle off: Mods, Wicket, Config.
 
-### QQQ. Armour: the knee plate and the sheet of mail (Anneal 0.2.0, Stint 0.29.0)
+### A2. Armour: the knee plate and the sheet of mail (Anneal 0.2.1, Stint 0.30.0)
 
 Any world with commands allowed. Stand on flat, open ground and look level. Paste:
 
@@ -68,19 +70,40 @@ If it gets too cold, the rings disappear and a blow would crack it. Tap use to l
 
 Known: every look and sound is a placeholder. If something can't be seen, look at it and run `/anneal look` for the plate or `/stint client` for the mail, and send what it prints.
 
-### FFF. The first factory (the Bone Works; Heddle 0.33.0)
+### A3. Moon silk, from the moth to the cocoon (Hand and Hearth 0.9.0)
+
+Any world, open and even ground. Run `/function faetouched:try/moon_moths`: it turns you south, makes it a night of full moon, and sets out two bare bamboo frames, two lilies of the valley and two moon moths. You get silver birch leaves and eight eggs.
+
+1. Click a frame with a silver birch leaf: it becomes a lined one, with a rustle, and no block of leaves is placed.
+2. Watch the moths: each flies to a lily, drinks, then flies to the lined frame and lays eggs on it. Eggs can lie there after half a minute or only after three, since they search by chance. None after five minutes is a fault.
+3. Lay a few of your own eggs on it too, and click it with leaves until it takes no more (each worm eats one). Run `/tick sprint 6200`: silkworms lie there. Try to pick one up: it stays.
+4. Run `/tick sprint 12200`: they have spun themselves in. Take a cocoon off by hand.
+5. In EMI, look up how moon silk is made, then open the page of the leaf-lined frame: between them they say how to get from the moth to the cloth.
+
+**Choose:**
+- The worms eat silver birch leaves, and the moths drink from lily of the valley or glowflowers. Keep those, or others?
+- The moon sets the grade: fine under a full moon, poor under a new one, plain on all other nights. Keep that?
+- Moths come by themselves at night in birch and flower forests, three round a player at most. Keep that, or should they be found some other way?
+- Each cocoon gives one thread, and a cloth takes four. More?
+- "Boiled Moon Cocoon": keep the name, or another?
+- It takes a moth up to three minutes to find a flower and a frame and lay. Is that wait fine, or should moths find things sooner?
+
+Known: shapes, pictures and movements are placeholders. Steam has no easy source yet, so cocoons that fall by themselves are for later; by hand none is needed. A hopper takes only cocoons that steam has loosened.
+
+### A4. The first factory (the Bone Works; Heddle 0.33.0)
 
 In creative, on open ground of a test world with commands allowed.
 
 1. Run `/faetouched_factory kit`. Hold the schematic, right-click the ground to set its outline, hold Alt and scroll to "Print", and right-click. The frame stands, with eight places left open.
 2. Sneak and right-click the block with the grate (the controller) with an empty hand. Every open place shows a blue ghost, and all of them brighten and dim together. Put bricks into two of them: those ghosts go.
 3. Walk more than 16 blocks away. The other ghosts shrink and fade, and a chime sounds.
+4. Hold the mouse over the controller (the block with the grate) in your inventory and press R. EMI shows three short pages: what the factory makes, how to build it, and how it runs.
 
-**Choose:** are the blue, the pulse and the chime right, or should they be stronger, weaker or slower?
+**Choose:** are the blue, the pulse and the chime right, or should they be stronger, weaker or slower? And is anything on the pages missing, too long or unclear?
 
-Known: the blocks, goods, numbers and the chime are placeholders, and the guide page is still to come. To see it work: fill the last places, put the cogwheel behind the factory against the middle of its second layer, the motor under it facing up, and click the block on top with the bones. If step 1 says the command is unknown, the factory's switch is off (`minecraft/local/first-factory.json`).
+Known: the blocks, goods, numbers and the chime are placeholders, and so are the words of the guide pages. To see it work: fill the last places, put the cogwheel behind the factory against the middle of its second layer, the motor under it facing up, and click the block on top with the bones. If step 1 says the command is unknown, the factory's switch is off (`minecraft/local/first-factory.json`).
 
-### GGG. The Sheerie, a light over the bog (Instinct 0.35.0 or later)
+### A5. The Sheerie, a light over the bog (Instinct 0.35.0 or later)
 
 A world with real land, not a flat one, commands allowed, and **with sound on**. In creative, run `/time set midnight` and `/locate structure minecraft:swamp_hut`, and click the place in the chat to go there. Then change to survival: nobody in creative is led.
 
@@ -95,7 +118,7 @@ A world with real land, not a flat one, commands allowed, and **with sound on**.
 
 Known: the look, the sound and all numbers are placeholders. It never hurts anybody. If they get in the way, set `"appears": false` in `kubejs/data/faetouched/sheerie.json` and run `/reload`; `/sheerie remove` takes away those within 64 blocks.
 
-### MMM. The Sheerie in a jar (Instinct 0.40.0)
+### A6. The Sheerie in a jar (Instinct 0.40.0)
 
 Commands allowed, in **survival**: in creative the full jar lands in another slot. Take a jar with `/give @s supplementaries:jar`, then run `/time set midnight`, stand on open ground away from lamps, and run `/sheerie spawn`.
 
@@ -110,7 +133,7 @@ Commands allowed, in **survival**: in creative the full jar lands in another slo
 
 Known: every look is a placeholder.
 
-### HHH. Tuning a creature (Instinct 0.40.0)
+### A7. Tuning a creature (Instinct 0.40.0)
 
 In creative, on open ground of a test world. Run `/leshy spawn`, look at it and press F7. **F6** goes from the panel to the full screen to off, **F4** gives you the mouse for the panel and takes it back.
 
@@ -124,7 +147,7 @@ Save only what you like better than before: it is written into the creature's fi
 
 Known: a pace other than the file's makes its feet slide, since its clips belong to the pace. The numbers have the names from the files; plain names come later.
 
-### JJJ. The first golem (Stint 0.27.0, Nock 0.7.1)
+### A8. The first golem (Stint 0.27.0, Nock 0.7.1)
 
 Any world with a bit of flat open ground, in creative, your off hand empty. Golems ship switched off, so: `/stint golem on`, then stand still, look ahead and run `/stint golem setup`. A fletching table stands two blocks before you, a chest and a hearth beside the block between you and it, and all you need is in your bag. Then `/gamemode survival`.
 
@@ -137,7 +160,7 @@ Any world with a bit of flat open ground, in creative, your off hand empty. Gole
 
 Known: body, stances, hearth, items, sounds and names are placeholders, and nothing has a recipe. It works at one station and never walks. Crafts that need a tool in the hand, and carving, can't be handed to it yet. If its stance leaves you guessing, `/stint golem look` says the reason in words. When you're done: `/stint golem off`.
 
-### LLL. Flax and wool, by hand and by machine (Hand and Hearth 0.8.1)
+### A9. Flax and wool, by hand and by machine (Hand and Hearth 0.8.1)
 
 Any world, open and even ground. Run `/function faetouched:try/textiles`: it turns you south and sets everything in front of you, from left to right two machines, the retting vat, the scutching board, the hackle, the wheel and a sheep. Everything is worked with the use key; no menu opens.
 
@@ -157,7 +180,7 @@ Any world, open and even ground. Run `/function faetouched:try/textiles`: it tur
 
 Known: shapes and pictures are placeholders. Retting to the end takes half a day in the vat and a day in a pond. Lanolin, which washing wool gives now and then, has no use yet.
 
-### NNN. Thistledown, from the bed to the gas
+### A10. Thistledown, from the bed to the gas
 
 Any world, open and even ground. Run `/function faetouched:try/thistledown`: it turns you south and sets out a bed of three thistles before a fan that stands still: a ripe one, a silvered one and a growing one. Above the first two, on your side of the bed, hangs a gas collector each.
 
@@ -172,7 +195,7 @@ Any world, open and even ground. Run `/function faetouched:try/thistledown`: it 
 
 Known: shapes and pictures are placeholders. The silk softens a fall as a lining; the number is a placeholder too.
 
-### II. The morning's install (Faetouched Fixes 1.26.0, Snag, and our display by the crosshair)
+### A11. The morning's install (Faetouched Fixes 1.26.0, Snag, and our display by the crosshair)
 
 Any world.
 
@@ -182,7 +205,7 @@ Any world.
 
 Known, no need to try: the game now guards Create's items while it starts, and Create's drawing helpers run at the higher priority from every start.
 
-### JJ. Gases on their new engine (Effluvia)
+### A12. Gases on their new engine (Effluvia)
 
 Any world, creative, open ground. Run `/effluvia put faetouched:steam 24`: steam appears three blocks above you.
 
@@ -192,7 +215,7 @@ Any world, creative, open ground. Run `/effluvia put faetouched:steam 24`: steam
 
 Known, no need to report: gas that stood in collectors from before the switch is gone, and in steam with shaders the picture changes slightly at the cloud's edge.
 
-### KK. Felling a tree by hand (Pollard)
+### A13. Felling a tree by hand (Pollard)
 
 Beside any tree with a trunk of about a block. Run `/function faetouched:try/felling`.
 
@@ -204,7 +227,7 @@ Beside any tree with a trunk of about a block. Run `/function faetouched:try/fel
 
 Known: no recipes yet, and all looks and sounds are placeholders.
 
-### LL. Bows and arrows (Nock)
+### A14. Bows and arrows (Nock)
 
 Open ground, survival. Each command sets its place two blocks ahead of you.
 
@@ -212,7 +235,7 @@ Open ground, survival. Each command sets its place two blocks ahead of you.
 2. `/nock setup arrows`: put arrows together at the fletching table and shoot some.
 3. `/nock setup unstrung`: shoot the longbow in your pack once. Its string gives way and the bow stays; string it again on the stick.
 
-### MM. One staff, from a log to a cast (Cantrip)
+### A15. One staff, from a log to a cast (Cantrip)
 
 Run `/function faetouched:try/staff` and place what it gives you.
 
@@ -223,16 +246,20 @@ Run `/function faetouched:try/staff` and place what it gives you.
 
 Known: shapes, recipes and the spell are placeholders. Every chip now needs the carving tool in hand.
 
-### NN. A garden, from staking to harvest (Trellis)
+### A16. A garden, from staking to harvest (Trellis)
 
 On flat, open grass. Run `/function faetouched:try/garden`.
 
-1. Right-click two opposite corners with the gardening tool, about 10 blocks apart: four pots and a tool hang in the air before you.
-2. Click each pot with another seed in hand, then hold on the tool for a second: the garden begins.
-3. Click an empty tilled tile: the ring of seeds opens in the world, in front of everything, and stays steady as you move. Two quick clicks plant the last kind again.
-4. Hold the button for a moment instead: the ring of what mana buys opens.
+1. **Stake.** Right-click two opposite corners with the gardening tool, about 10 blocks apart: four pots and a tool hang in the air before you.
+2. **Begin.** Click each pot with another seed in hand, then hold on the tool for a second. You have nine minutes.
+3. **Plant.** Sneak and right-click the air to change the tool's mode. Till soil with the mattock, then click an empty tilled tile: the ring of seeds opens in the world, in front of everything, and stays steady as you move. Set a Dewcap and a Glimmerbean side by side. Two quick clicks plant the last kind again.
+4. **Water and harvest.** Water what looks dry. Right-click full-grown plants with the fist: they give mana and grow again. Hold the button on a tile for a moment instead: the ring of what mana buys opens.
+5. **Breed.** With 30 mana, and the Dewcap and the Glimmerbean both full grown, click one and then the other with the brush. In time you hold a Moonbell seed.
+6. **Win.** Plant the Moonbell and water it. Once it is full grown the garden is won, and what stands there is yours to break for seeds.
 
-### OO. Stations (Hand and Hearth)
+Known: the plants, their looks and all numbers are placeholders.
+
+### A17. Stations (Hand and Hearth)
 
 Creative, open ground. Each command sets its station in front of you: turn a quarter before the next.
 
@@ -243,13 +270,13 @@ Creative, open ground. Each command sets its station in front of you: turn a qua
 
 If something looks wrong, run `/handandhearth look` while looking at it and send its lines.
 
-### PP. A stone vein worked by ear
+### A18. A stone vein worked by ear
 
 Run `/vein ear tin`: a tin vein grows above your head. Tap it with the left button and listen for the one hidden flaw, then strike there with a right-click.
 
 **Choose:** should every stone tin vein work like this from now on? A. Yes. B. Not yet, and say what is missing.
 
-### QQ. The Leshy hunts with its hounds (Instinct)
+### A19. The Leshy hunts with its hounds (Instinct)
 
 On open ground with a few trees or hills, in survival. Run `/leshy spawn`.
 
@@ -260,7 +287,7 @@ On open ground with a few trees or hills, in survival. Run `/leshy spawn`.
 
 Known: every look, sound and number is a placeholder. A hound's muzzle is dark for a moment as it comes out of the ground.
 
-### RR. Tools and armour put together from pieces (Haft and Helm)
+### A20. Tools and armour put together from pieces (Haft and Helm)
 
 Run `/haftandhelm kit pieces`, `/haftandhelm kit armour` and `/haftandhelm kit cloth`, and place the mending bench.
 
@@ -271,7 +298,7 @@ Run `/haftandhelm kit pieces`, `/haftandhelm kit armour` and `/haftandhelm kit c
 
 Known: no recipes yet, all looks are placeholders, and garments for legs and feet are not made yet.
 
-### SS. The spell effects editor (Gobo)
+### A21. The spell effects editor (Gobo)
 
 Run `/gobo new mypack:sparks`.
 
@@ -281,7 +308,7 @@ Run `/gobo new mypack:sparks`.
 
 Known: what isn't saved is lost if you close the game, or die, with the editor minimised.
 
-### TT. What the Leshy thinks (Instinct's debug view)
+### A22. What the Leshy thinks (Instinct's debug view)
 
 On open ground, in creative. Run `/leshy spawn`.
 
@@ -294,9 +321,9 @@ On open ground, in creative. Run `/leshy spawn`.
 
 Known: `~` before a value means that the Leshy hasn't looked lately, and `?` after it that it hasn't looked since you watch. All commands: `suite/instinct/docs/debug-view.md`.
 
-### UU. The Leshy keeps to its land (Instinct)
+### A23. The Leshy keeps to its land (Instinct)
 
-On open ground, in survival. Run `/leshy spawn`. With `/instinct show senses` (pass TT) a green line marks the edge of its land.
+On open ground, in survival. Run `/leshy spawn`. With `/instinct show senses` (A22) a green line marks the edge of its land.
 
 1. Let it hunt you and run more than 48 blocks from where it stood: it stops at the edge and never crosses it, though it sees you.
 2. Build a roof high over a place in its land and stand under it: it still hunts you.
@@ -305,7 +332,7 @@ On open ground, in survival. Run `/leshy spawn`. With `/instinct show senses` (p
 
 Known: one that stood in your world before this version measures its land the first time it loads again.
 
-### VV. The Leshy finds its own way (Instinct)
+### A24. The Leshy finds its own way (Instinct)
 
 In creative, beside a house or a steep hill with open ground about it. Run `/leshy spawn`, then `/leshy alone`. Press F7 while you look at it to see its way as a blue line.
 
@@ -313,7 +340,7 @@ In creative, beside a house or a steep hill with open ground about it. Run `/les
 2. Stand on a ledge three blocks high and run `/leshy come` again: it climbs up with its hands.
 3. Run `/leshy course`, which puts you in survival, 30 blocks up: it leaps the gap to you. Go up the steps behind you: it leaps up the ledge after you. `/leshy course off` takes it away.
 
-### WW. The hounds find their own way (Instinct)
+### A25. The hounds find their own way (Instinct)
 
 In survival, on the bank of a pond or river at least three blocks deep. Run `/summon faetouched:hound`: it hunts you at once. Press F7 while you look at it to see its way as a blue line.
 
@@ -323,7 +350,7 @@ In survival, on the bank of a pond or river at least three blocks deep. Run `/su
 
 `/leshy remove` takes it away. Known: hounds don't swim up to you, they stay on the bottom. They sink slowly: about ten seconds for five blocks. Where every bank is higher than the water, they can't get out again.
 
-### XX. Less than a pixel tall (Dwindle)
+### A26. Less than a pixel tall (Dwindle)
 
 In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:draught 4` and drink one: you are 1/32 of yourself, and the chat says how to grow back.
 
@@ -336,7 +363,7 @@ In survival, beside a house, with a bow and some stone. Run `/give @s dwindle:dr
 
 Known: with shaders off, trees far away (about 160 blocks) show a few thin dark lines. The draught is a stand-in with one of the game's pictures and no recipe; what it is in the end is yours. Tools and spells in the hand are still drawn full size. If the places where you last had room have been walled up since, Home puts you where you would wake after a death: your bed, or the world's spawn.
 
-### ZZ. Tiny on wings and up walls (Dwindle 0.5.0, Faetouched Fixes 1.36.0)
+### A27. Tiny on wings and up walls (Dwindle 0.5.0, Faetouched Fixes 1.36.0)
 
 In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`. All you do as a tiny player should feel like the same thing, only slower and smaller.
 
@@ -352,7 +379,7 @@ In survival, with Icarus' wings, a hang glider and `/give @s dwindle:draught 8`.
 
 Known: the leap off a wall and the second jump go by `jump`, the hang glider and the jetpack by `gravity`.
 
-### BBB. The staff workshop (Cantrip 0.25.0, Helve 0.7.0)
+### A28. The staff workshop (Cantrip 0.25.0, Helve 0.7.0)
 
 Any world, open ground, your main hand empty. Run `/function faetouched:try/workshop`. Place the two staff stands with the cutting block between them, and the attuning stone and the reading stand beside them.
 
@@ -369,7 +396,7 @@ Any world, open ground, your main hand empty. Run `/function faetouched:try/work
 
 Known: all shapes, sizes, sounds, texts and recipes are placeholders. The old station still works.
 
-### CCC. Two sizes of tiny blocks (Dwindle 0.6.0)
+### A29. Two sizes of tiny blocks (Dwindle 0.6.0)
 
 I would take the **thirty-seconds**: a room of them is a normal room to you, so door, table, chest and ladder fit as the game has them, while with sixteenths each would need a smaller twin.
 
@@ -385,7 +412,7 @@ Known: tiny hands can't break or place these blocks yet, a big hand breaks the w
 
 **Choose:** A. thirty-seconds. B. Sixteenths. C. Sixteenths, with half blocks and slabs for what a hand touches.
 
-### DDD. Slower wings (Faetouched Fixes 1.37.0)
+### A30. Slower wings (Faetouched Fixes 1.37.0)
 
 In your own world, in survival, with Icarus' wings on, high above open land. Everything is at half the speed you know. `/faetouched_flight` shows the numbers, and `/faetouched_flight speed 10` or any other changes them at once, while you fly, and for good; `/faetouched_flight back` undoes it.
 
@@ -398,7 +425,7 @@ In your own world, in survival, with Icarus' wings on, high above open land. Eve
 
 Known: the hang glider, the jetpack and creative flight are as they were. Wings never tire, and heavy armour doesn't slow them.
 
-### EEE. The ward block
+### A31. The ward block
 
 In creative, on open ground of a test world. Run `/give @s faetouched:ward` and `/give @s faetouched:ward_token_undead`.
 
@@ -408,7 +435,7 @@ In creative, on open ground of a test world. Run `/give @s faetouched:ward` and 
 
 Known: block and tokens are placeholders, and undead from outside can still walk in. The other tokens end in `_spiders`, `_creepers` and `_endermen`.
 
-### YY. The land of a guardian (Instinct 0.31.0)
+### A32. The land of a guardian (Instinct 0.31.0)
 
 In creative, on open ground of a test world. Put a chest, a door and a lever down first. Then run `/leshy spawn` and `/instinct guard set @n[type=faetouched:leshy]`.
 
@@ -421,7 +448,7 @@ In creative, on open ground of a test world. Put a chest, a door and a lever dow
 
 Known: sound, spark, words and motes are placeholders. If you see no motes at all, run `/instinct guard edge` beside the edge and send its lines. Water and lava that flow in, fire, dispensers and Create's drills are not stopped, as you decided. `/instinct guard free` frees the land you stand in, and `/instinct guard list` says where each guardian is.
 
-### AAA. A place for a guardian (Instinct 0.32.0)
+### A33. A place for a guardian (Instinct 0.32.0)
 
 In creative. No guardian appears by itself yet: this pass is how you decide whether one may. Fly to a large forest, more than 1,000 blocks from where the world begins, where you have not been for longer than 5 minutes.
 
@@ -436,7 +463,7 @@ B. Not yet: only by command, until something is changed. Say what.
 
 Known: the numbers are placeholders, not yet yours. A place may have 50 blocks of land where the Leshy can't reach you (of about 7,000), 100 in crevices too narrow for it and 50 in pits; and how many Leshies there are is one number in its file. Forests are those the game's own tag names, so some of the mods' woods may be missing. `/instinct guard free` frees the land you stand in.
 
-### The Magic tab in the visualizer (B-234)
+### A34. The Magic tab in the visualizer (B-234)
 
 Open the visualizer's **Magic** tab. Add an entry under Gems, and a field on it with a few lines of text. Duplicate the entry, and on another entry try "Add the same fields as …". Reload: everything is still there. Say only what is wrong or awkward; from then on it is yours to fill in.
 
@@ -446,7 +473,7 @@ None now. (Java 25's smaller object headers are on in your instance, and on 2026
 
 ## Coming
 
-Each arrives as one pass.
+Each arrives as one test.
 
 - **The workshop's two drawing faults, mended:** a gem on the cutting block that jumps as you move, and the glass drawn over the words. (Helve)
 - **A cleaner cut of tin smelts sooner and crushes to more.** (Pull request 282)
@@ -455,9 +482,9 @@ Each arrives as one pass.
 
 ## Only if you switch far land on
 
-Unium's far land is off in your game (`distantPreviews`), and on 2026-12-23 you chose to leave it off. Pass Z can show nothing until it is on.
+Unium's far land is off in your game (`distantPreviews`), and on 2026-12-23 you chose to leave it off. A35 can show nothing until it is on.
 
-### Z. Far trees drawn whole (B-230, third round; Faetouched Fixes 1.16.0)
+### A35. Far trees drawn whole (B-230, third round; Faetouched Fixes 1.16.0)
 
 Over forest in new land, flying.
 

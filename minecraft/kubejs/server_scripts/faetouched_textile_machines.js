@@ -1,4 +1,4 @@
-// The textile craft's machines: the scutcher and the hackler (knowledge/gameplay/textiles.md; mbd2/machines/). Every good and
+// The textile craft's machines: the scutcher, the hackler and the reeler (knowledge/gameplay/textiles.md; mbd2/machines/). Every good and
 // number is data/faetouched/textile_machines.json, the tiers of the fillers are data/faetouched/factories.json's.
 //
 //   controller (front) -> its drum, turned by a shaft, works -> what comes out goes out behind the machine
@@ -27,7 +27,7 @@ function textileRun(id) {
   })
   return found
 }
-// The heap a good is piled on: the one of the run that gives it, else the file's.
+// The heap a good is piled on: the one of the run that gives it, else the file's; "none" lies on no heap.
 var TEXTILE_HEAPS = {}
 Object.keys(TEXTILE_MACHINES.machines).forEach(function (machine) {
   TEXTILE_MACHINES.machines[machine].runs.forEach(function (run) {
@@ -80,7 +80,7 @@ function textileSend(machine) {
     var rest = stack.copy(), chest = null, heap = TEXTILE_HEAPS[String(stack.id)] || TEXTILE_MACHINES.heap
     if (String(level.getBlock(behind.pos).id) != heap) chest = level.getCapability(TextileItemCaps.BLOCK, behind.pos, behind.side)
     if (chest != null) rest = TextileItems.insertItemStacked(chest, rest, false)
-    else if (TextileStacks != null) rest = TextileStacks.pile(level, behind.pos, TextileBlocks.get(TextileRL.parse(heap)), rest, false)
+    else if (TextileStacks != null && heap != 'none') rest = TextileStacks.pile(level, behind.pos, TextileBlocks.get(TextileRL.parse(heap)), rest, false)
     store.setStackInSlot(i, rest)
     if (!rest.isEmpty()) left = true
   }
@@ -109,6 +109,7 @@ ServerEvents.recipes(function (event) {
   })
   event.shaped('faetouched:scutcher', ['PBP', 'PCP'], { P: '#minecraft:planks', B: 'faetouched:scutching_board', C: 'create:andesite_casing' }).id('faetouched:scutcher')
   event.shaped('faetouched:hackler', ['PHP', 'PCP'], { P: '#minecraft:planks', H: 'faetouched:hackle', C: 'create:andesite_casing' }).id('faetouched:hackler')
+  event.shaped('faetouched:reeler', ['PWP', 'PCP'], { P: '#minecraft:planks', W: 'faetouched:spinning_wheel', C: 'create:andesite_casing' }).id('faetouched:reeler')
   event.shaped('faetouched:textile_drum', ['SSS', 'HCH', 'SSS'], { S: '#minecraft:wooden_slabs', H: 'create:shaft', C: 'create:andesite_casing' }).id('faetouched:textile_drum')
 })
 

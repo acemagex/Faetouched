@@ -1,15 +1,15 @@
 ---
 title: "Hand and Hearth Documentation"
-summary: "Documentation of Hand and Hearth (0.8.1): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts."
+summary: "Documentation of Hand and Hearth (0.9.0): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts."
 kind: router
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/handandhearth/gradle.properties
   - suite/handandhearth/src/main/java/dev/acemagex/handandhearth/**
 ---
 
-# Hand and Hearth (`0.8.1`)
+# Hand and Hearth (`0.9.0`)
 
 Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels and process sites that keep going while nobody is near.
 
@@ -20,7 +20,7 @@ Blocks worked by hand and left to go on alone: stacks, slotted surfaces, vessels
 | [core.md](core.md) | What a tick does, how long stretches are jumped, the two clocks, and what happens with nobody there |
 | [data-formats.md](data-formats.md) | Station and process files: every key |
 | [stack.md](stack.md) | The layered stack: clicks, machines, half-worked pieces, and how to add one |
-| [surface.md](surface.md) | The slotted surface: places, what is read there, pools, sending on, and how to add one |
+| [surface.md](surface.md) | The slotted surface: places, what is read there, pools, sending on, the rule that finds a station, and how to add one |
 | [vessel.md](vessel.md) | The vessel: batches, buckets, the lid, colours, and how to add one |
 | [site.md](site.md) | The process site: handles, what grows, water, anchors, and how to add one |
 | [scripts-and-viewers.md](scripts-and-viewers.md) | Stations from a KubeJS script, Jade's lines, EMI's pages, and the keys that name things |
