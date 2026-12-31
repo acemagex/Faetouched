@@ -126,13 +126,23 @@ public final class SheetMesh {
      * @param lift   how far above the sheet it lies, so that the two don't flicker
      */
     public Patch patch(final double x, final double z, final double radius, final double turn, final double lift) {
-        final int n = 6;
         final double cos = Math.cos(turn) * radius, sin = Math.sin(turn) * radius;
+        return patch(x, z, new Vec3(cos, 0, sin), new Vec3(-sin, 0, cos), lift);
+    }
+
+    /**
+     * The same, longer one way than the other.
+     *
+     * @param right from its middle to the middle of the picture's right side; only {@code x} and {@code z} are read
+     * @param down  from its middle to the middle of its lower side
+     */
+    public Patch patch(final double x, final double z, final Vec3 right, final Vec3 down, final double lift) {
+        final int n = 6;
         final Vec3[] points = new Vec3[(n + 1) * (n + 1)];
         final Vec3[] ways = new Vec3[points.length];
         for (int k = 0; k < points.length; k++) {
             final double u = 2.0 * (k % (n + 1)) / n - 1, v = 2.0 * (k / (n + 1)) / n - 1;
-            final Optional<Sheet.Spot> s = sheet.at(x + u * cos - v * sin, z + u * sin + v * cos);
+            final Optional<Sheet.Spot> s = sheet.at(x + u * right.x + v * down.x, z + u * right.z + v * down.z);
             if (s.isEmpty()) continue;
             points[k] = s.get().point().add(s.get().normal().scale(lift));
             ways[k] = s.get().normal();

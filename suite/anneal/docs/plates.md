@@ -69,7 +69,7 @@ In a work file, whose other keys are those of [every work](data-formats.md#a-wor
 | `form.thick` | How thick it is drawn | 0.001 to 0.1; default 0.02 |
 | `form.bow` | How far the finished edges lie under the middle: left and right, then front and back | Up to 0.6 of the width and of the length; required |
 | `marks` | In the order they are struck. `at`: across and along from the middle, on the flat sheet. `hits`: the good blows it needs (default 1) | 1 to 32, each on the sheet; required |
-| `reach` | How far from a mark's middle a blow still counts | 0.01 to 0.5; required |
+| `reach` | How far from a mark's middle a blow still counts, to its sides as the smith sees it. Along their line of sight it is up to twice as far, since a ring looks flat from an anvil's side | 0.01 to 0.5; required |
 | `dents` | `most` at once, the `hits` that raise one, and its `depth` for the eye | 0 to 16, 1 to 100, 0 to 0.1; defaults as above |
 | `stake.height` | How high the stake's head stands over the anvil's face | 0 to 0.8; required |
 | `stake.model` | A block model in `models/heddle_prop/`, standing on the anvil's face. Its head may reach 0.16 blocks from the middle, corners and all: as the metal over it comes down, it is drawn deeper in the anvil, so that it never sticks out | Optional |

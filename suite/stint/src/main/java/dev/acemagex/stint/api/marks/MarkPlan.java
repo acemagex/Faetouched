@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
+import java.util.function.IntPredicate;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -12,11 +13,17 @@ import net.minecraft.world.phys.Vec3;
  * origin, where it rests on the stake and never moves, x across it, z along it and y up; places on it are told as they are
  * while it is flat. Each good blow bends the sheet everywhere a little and most about its mark, until all together give the bow.
  *
- * @param reach how far from a mark's middle a blow still counts as on it, in blocks
+ * @param reach how far from a mark's middle a blow still counts as on it, in blocks; along the smith's line of sight up to {@link #LONGEST} times as far
  *
  * <p>Since 0.28.0.
  */
 public record MarkPlan(Form form, List<Mark> marks, double reach, Dents dents) {
+
+    /**
+     * A sheet on an anvil is seen from low down, and a ring on it looks a third as high as it is wide. So what counts as on a mark is
+     * longer toward the eye, up to this. More would cover the marks behind and before it.
+     */
+    public static final double LONGEST = 2;
 
     /**
      * @param width  across, in blocks
@@ -117,16 +124,71 @@ public record MarkPlan(Form form, List<Mark> marks, double reach, Dents dents) {
     /** @param after the marks as the blow left them */
     public record Hit(Did did, MarkState after) { }
 
-    /** A blow that met the bent sheet at a point of its own frame. */
+    /**
+     * The oval on the metal within which a blow is on a mark.
+     *
+     * @param across from its middle to its side, as the smith sees it
+     * @param along  from its middle to its far or near end
+     */
+    public record Area(Vec3 middle, Vec3 across, Vec3 along) {
+        /** How many times as long as wide it is. */
+        public double longer() {
+            return along.length() / across.length();
+        }
+
+        public boolean has(final Vec3 at) {
+            final Vec3 d = at.subtract(middle);
+            final double a = d.dot(across) / across.lengthSqr(), b = d.dot(along) / along.lengthSqr();
+            // the metal bends away from the flat oval
+            final double off = d.subtract(across.scale(a)).subtract(along.scale(b)).lengthSqr() / across.lengthSqr();
+            return a * a + b * b + off <= 1;
+        }
+    }
+
+    /** The oval about a mark or a dent for one whose eye is there, in the sheet's own frame: round from straight above. */
+    public Area area(final MarkState state, final int k, final Vec3 eye) {
+        final Vec3 at = place(state, k);
+        final Vec3 way = faces(state, k);
+        final Vec3 look = eye.subtract(at).normalize();
+        final double facing = look.dot(way);
+        final double longer = 1 / Math.clamp(facing, 1 / LONGEST, 1.0);
+        final Vec3 slope = look.subtract(way.scale(facing));
+        final boolean round = longer < 1.01 || slope.lengthSqr() < 1e-6;
+        final Vec3 along = (round ? new Vec3(0, 0, 1).subtract(way.scale(way.z)) : slope).normalize();
+        return new Area(at, way.cross(along).scale(reach), along.scale(round ? reach : reach * longer));
+    }
+
+    /** The way the metal faces at a mark or a dent. */
+    private Vec3 faces(final MarkState state, final int k) {
+        final double x = k < marks.size() ? marks.get(k).x() : state.dents().get(k - marks.size()).x();
+        final double z = k < marks.size() ? marks.get(k).z() : state.dents().get(k - marks.size()).z();
+        final double e = 1e-3;
+        // slopes and not steps: the game's normalize takes anything shorter than 1e-4 for nothing, and the product of two small steps is
+        final double by = 1 / (2 * e);
+        final Vec3 down = bent(state, x, z + e).subtract(bent(state, x, z - e)).scale(by);
+        final Vec3 right = bent(state, x + e, z).subtract(bent(state, x - e, z)).scale(by);
+        return down.cross(right).normalize();
+    }
+
+    /** A blow that met the bent sheet at a point of its own frame, by nobody's eye: every mark is as far each way. */
     public Hit strike(final MarkState state, final Vec3 at) {
+        return strike(state, at, k -> at.distanceTo(place(state, k)) <= reach);
+    }
+
+    /** The same by a smith whose eye is there, in the sheet's own frame: it counts where they see it on the mark ({@link #area}). */
+    public Hit strike(final MarkState state, final Vec3 at, final Vec3 eye) {
+        return strike(state, at, k -> area(state, k, eye).has(at));
+    }
+
+    private Hit strike(final MarkState state, final Vec3 at, final IntPredicate on) {
         final OptionalInt due = due(state);
         if (due.isEmpty()) return new Hit(Did.LAST, state);
-        if (at.distanceTo(place(state, due.getAsInt())) <= reach) {
+        if (on.test(due.getAsInt())) {
             final MarkState after = struck(state, due.getAsInt());
             return new Hit(due(after).isEmpty() ? Did.LAST : left(after, due.getAsInt()) == 0 ? Did.MARK_DONE : Did.GOOD, after);
         }
-        for (int k = 0; k < marks.size(); k++) if (at.distanceTo(place(state, k)) <= reach) return new Hit(Did.NOT_ITS_TURN, state);
-        for (int k = 0; k < state.dents().size(); k++) if (at.distanceTo(place(state, marks.size() + k)) <= reach) return new Hit(Did.BESIDE, state);
+        for (int k = 0; k < marks.size(); k++) if (on.test(k)) return new Hit(Did.NOT_ITS_TURN, state);
+        for (int k = 0; k < state.dents().size(); k++) if (on.test(marks.size() + k)) return new Hit(Did.BESIDE, state);
         if (state.dents().stream().filter(d -> d.hits() < dents.hits()).count() >= dents.most() || state.dents().size() >= MarkState.MOST) return new Hit(Did.BESIDE, state);
         final Vec3 flat = flat(state, at);
         // a point off the sheet has no place on the flat one: a dent there could never be raised

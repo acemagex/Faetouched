@@ -64,7 +64,7 @@ public final class AnvilEntity extends StationEntity {
         final Optional<Reading> reading = reading();
         if (reading.isEmpty()) return Optional.empty();
         final Reading r = reading.get();
-        final Optional<MarkPlan.Hit> hit = r.band().works() ? r.work().plate().flatMap(p -> at.map(a -> p.plan().strike(r.state().marks(), a))) : Optional.empty();
+        final Optional<MarkPlan.Hit> hit = r.band().works() ? r.work().plate().flatMap(p -> at.map(a -> p.plan().strike(r.state().marks(), a, onPlate(p, player.getEyePosition(), turn)))) : Optional.empty();
         final Struck s = hit.map(h -> r.now().struck(r.metal(), r.work().shaping(), h.did().good(), h.did() == MarkPlan.Did.LAST))
                 .orElseGet(() -> r.now().struck(r.metal(), r.work().shaping()));
         final MarkState marks = s.blow().lost() ? r.state().marks() : hit.map(MarkPlan.Hit::after).orElse(r.state().marks());

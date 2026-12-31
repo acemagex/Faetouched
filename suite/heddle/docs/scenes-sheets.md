@@ -35,6 +35,6 @@ To learn the exact place on the server, anchor the volume at an `Anchor.ZonePoin
 
 `SheetMesh.of(sheet)` works out its corners once; the picture lies once over the whole sheet, above and below. Keep it for as long as the sheet stays the same, and call `draw(pose, vertices, sprite, argb, light)` each frame.
 
-`patch(x, z, radius, turn, lift)` gives a small square picture that follows the bend, for a mark, a stain or a dent. Draw it with a see-through render type.
+`patch(x, z, radius, turn, lift)` gives a small square picture that follows the bend, for a mark, a stain or a dent. `patch(x, z, right, down, lift)` gives one that is longer one way than the other. Draw it with a see-through render type.
 
 Neither puts anything into a scene. A mod draws its sheet in a block entity's or an item's own renderer. Anneal's [plates](../../anneal/docs/plates.md) use all of this.

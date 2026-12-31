@@ -98,7 +98,7 @@ final class Scene {
     }
 
     private void dent() {
-        aim(() -> onSheet(0.09, 0.03));
+        aim(() -> onSheet(0.08, 0.05));
         click(ATTACK);
         there("a blow beside the marks leaves a dent", () -> marks().dents().size() == 1 && blows() == 6);
         shoot("05-dent");
