@@ -99,13 +99,14 @@ function prepare(test) {
   fs.rmSync(shared, { recursive: true, force: true });
   fs.mkdirSync(shared, { recursive: true });
   if (PACK) {
+    // the last run's: the script below takes only jars out of mods, and stops at a folder
+    fs.rmSync(path.join(game, 'mods/.index'), { recursive: true, force: true });
     const r = spawnSync(process.execPath, [path.join(env.repo, 'prototypes/performance/run.js'), 'copy', '--work', path.join(work, 'pack')], { stdio: 'inherit' });
     if (r.status !== 0) env.fail('the pack was not copied');
     for (const d of fs.readdirSync(game)) if (d !== 'mods') fs.rmSync(path.join(game, d), { recursive: true, force: true });
     fs.cpSync(path.join(work, 'pack/pristine'), game, { recursive: true });
     // what the script leaves behind and Wicket reads: the launcher's word on which mods are the player's alone, and the switches of the pack's scripts
     const from = path.join(env.main, 'minecraft');
-    fs.rmSync(path.join(game, 'mods/.index'), { recursive: true, force: true });
     fs.cpSync(path.join(from, 'mods/.index'), path.join(game, 'mods/.index'), { recursive: true });
     fs.mkdirSync(path.join(game, 'local'), { recursive: true });
     for (const f of fs.readdirSync(path.join(from, 'local'))) if (f.endsWith('.json')) fs.copyFileSync(path.join(from, 'local', f), path.join(game, 'local', f));
