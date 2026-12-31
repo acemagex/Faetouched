@@ -2,11 +2,86 @@
 
 What is waiting for you in the game, and nothing else. Say only what is wrong: "C ok" closes pass C, and a line you say nothing about worked. "Choose" lines are the decisions only you can make. The rules this list is written by are in `knowledge/guides/testing/dev-loop-and-author-checks.md`, "Nine Rules for Writing Author Playtest Checks".
 
-In your game: Heddle 0.31.1, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.24.1, Lode 0.2.3, Trellis 0.6.0, Instinct 0.32.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.7.1, Pollard 0.8.0, Nock 0.6.0, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
+In your game: Heddle 0.33.0, Dwindle 0.6.1, Qualia 0.11.3, Knack 0.4.4, Stint 0.27.0, Lode 0.2.3, Trellis 0.6.0, Instinct 0.38.0, Haft and Helm 0.5.2, Anneal 0.1.2, Cantrip 0.26.0, Helve 0.7.1, Hand and Hearth 0.8.1, Pollard 0.8.0, Nock 0.7.1, Effluvia 0.0.2, Cotter 0.2.1, Tendon 0.3.2, Snag 0.1.1, Gobo 0.1.0, Faetouched Fixes 1.37.0, Immersive Portals 6.0.7 and Unium 2.1, on the mod list you finalised on 2026-12-17 and Java 25.
 
 ---
 
 ## Ready now
+
+The five from this evening come first; the older ones follow.
+
+### FFF. The first factory (the Bone Works; Heddle 0.33.0)
+
+In creative, on open ground of a test world with commands allowed.
+
+1. Run `/faetouched_factory kit`. Hold the schematic, right-click the ground to set its outline, hold Alt and scroll to "Print", and right-click. The frame stands, with eight places left open.
+2. Sneak and right-click the block with the grate (the controller) with an empty hand. Every open place shows a blue ghost, and all of them brighten and dim together. Put bricks into two of them: those ghosts go.
+3. Walk more than 16 blocks away. The other ghosts shrink and fade, and a chime sounds.
+
+**Choose:** are the blue, the pulse and the chime right, or should they be stronger, weaker or slower?
+
+Known: the blocks, goods, numbers and the chime are placeholders, and the guide page is still to come. To see it work: fill the last places, put the cogwheel behind the factory against the middle of its second layer, the motor under it facing up, and click the block on top with the bones. If step 1 says the command is unknown, the factory's switch is off (`minecraft/local/first-factory.json`).
+
+### GGG. The Sheerie, a light over the bog (Instinct 0.35.0 or later)
+
+A world with real land, not a flat one, commands allowed, and **with sound on**. In creative, run `/time set midnight` and `/locate structure minecraft:swamp_hut`, and click the place in the chat to go there. Then change to survival: nobody in creative is led.
+
+1. **One that came by itself.** One should drift about 30 blocks from the hut. Look round for its light; `/sheerie info` says how far off the nearest one is. Up to three others may drift there too.
+2. **Led kindly.** Run `/sheerie kind`, go to within 16 blocks of it and follow, but don't step right up to it: then it goes out. It should lead you to the hut and brighten there.
+3. **Led slyly.** Go about 30 blocks away from the hut, face open ground and run `/sheerie spawn`, then `/sheerie sly`. Give it half a minute to look round, and follow. It should lead you into deep mud and go out. If it only drifts, there is no deep mud near: leave this step out.
+
+**Choose:**
+- While one leads, a low hum is heard every three seconds. It is a placeholder, one of the game's own amethyst sounds, and nobody has heard it in the game yet. Is it **a)** the right kind of sound until yours comes, **b)** right but too loud, too soft or too often (say which), **c)** the wrong kind?
+- The minimap marks a Sheerie while it shines, as it marks every creature, and leaves it out while it is dark. **a)** Keep that, **b)** never mark one. We would pick b: you should find it by its light, not on the map.
+- Is anything too fast, too bright, or are there too many? Each is one number.
+
+Known: the look, the sound and all numbers are placeholders. It can't be caught in a jar yet; that comes next. It never hurts anybody. If they get in the way, set `"appears": false` in `kubejs/data/faetouched/sheerie.json` and run `/reload`; `/sheerie remove` takes away those within 64 blocks.
+
+### HHH. Tuning a creature (Instinct 0.38.0)
+
+In creative, on open ground of a test world. Run `/leshy spawn`, look at it and press F7. **F6** goes from the panel to the full screen to off, **F4** gives you the mouse for the panel and takes it back.
+
+1. Press F6, then go into survival and let it hunt you. With F4, turn a number that bothers you. Does it act by it at once, and go on with what it was doing?
+2. Drag `sneak_range` under "Whom it notices". Does the amber ring on the ground help you to judge the distance?
+3. Press F6 for the full screen and choose "howl", then "Now": it howls. Under "grab" switch the green box off: it grabs you no more. "All back" undoes all of it.
+4. While you play with the panel open, Choices is hidden, and it is back with the mouse. Which do you want: **a)** as it is, **b)** Choices always there?
+
+Save only what you like better than before: it is written into the creature's file. Without Save it is gone when you leave the world.
+
+Known: a pace other than the file's makes its feet slide, since its clips belong to the pace. The numbers have the names from the files; plain names come later.
+
+### JJJ. The first golem (Stint 0.27.0, Nock 0.7.1)
+
+Any world with a bit of flat open ground, in creative, your off hand empty. Golems ship switched off, so: `/stint golem on`, then stand still, look ahead and run `/stint golem setup`. A fletching table stands two blocks before you, a chest and a hearth beside the block between you and it, and all you need is in your bag. Then `/gamemode survival`.
+
+1. **Teach it.** With the Remembering Charm in your off hand (F), click the table with a flint and tap the arrow true. Then right-click with a blank recording: it now holds your sheaf.
+2. **Wake it.** Click the hearth with the coal, set the golem body on the ground between chest and hearth, and right-click the golem with the recording: it nods, and makes the same sheaf again, with your taps, into the chest. No words stand beside its taps.
+3. **Read its body.** Take the flint out of the chest and wait for the sheaf in hand to be done: from a few blocks off, can you tell what it lacks? Put the flint back.
+4. **Put its fire out.** In the middle of a sheaf click the hearth with an empty hand: it slumps, its eyes dark. Click again: it goes on with the same sheaf.
+
+**Choose:** it keeps your pauses, all of them. Should a golem leave out pauses longer than a second or two?
+
+Known: body, stances, hearth, items, sounds and names are placeholders, and nothing has a recipe. It works at one station and never walks. Crafts that need a tool in the hand, and carving, can't be handed to it yet. If its stance leaves you guessing, `/stint golem look` says the reason in words. When you're done: `/stint golem off`.
+
+### LLL. Flax and wool, by hand and by machine (Hand and Hearth 0.8.1)
+
+Any world, open and even ground. Run `/function faetouched:try/textiles`: it turns you south and sets everything in front of you, from left to right two machines, the retting vat, the scutching board, the hackle, the wheel and a sheep. Everything is worked with the use key; no menu opens.
+
+1. Click the flax into the vat four times, then the water: it begins to ret, and gas rises from it. No need to wait for the end.
+2. Lay a retted flax on the board and hold on its blade, at the right, until it says "Bright". Lift it with an empty hand: its quality is fine.
+3. Lay that on the left of the hackle and hold on the teeth, at the right, until it says "Sleek". Two clicks lift the long fibre, then the tow.
+4. Lay a fibre on the right of the wheel and hold on the wheel, at the left. Stop at "Fine thread" and lift it; go on too long with the second one and it snaps.
+5. Click the front of the nearer machine with an empty hand: it says which block is missing and where. Set the brick there and click the machine with the rest of the retted flax. Fibre and tow pile up behind the second machine.
+6. Shear the sheep: its wool says "Grade: fine".
+7. In EMI, look up how linen is made and go back step by step to the flax.
+
+**Choose:**
+- A heap of eight linens takes about 12.5 buckets of glimmermist to bleach. Keep that, or make it cheaper?
+- A machine does fine work only with brass in all four corners. Is one such step enough, or should there be more between plain and fine?
+- A linen lining dries a doublet three times as fast as others. Keep three, or another number?
+- Wild sheep are all plain, and one lamb in five is a step finer than its parent. Should a few wild sheep have a fine fleece as well?
+
+Known: shapes and pictures are placeholders. Retting to the end takes half a day in the vat and a day in a pond. Lanolin, which washing wool gives now and then, has no use yet.
 
 ### II. The morning's install (Faetouched Fixes 1.26.0, Snag, and our display by the crosshair)
 
