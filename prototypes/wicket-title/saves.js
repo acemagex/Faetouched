@@ -8,7 +8,8 @@ const path = require('path');
 
 const NORMAL = ['normal1', 'normal2', 'normal3'];
 const PLAYED = ['door', 'again', 'short', 'late'];
-// chosen and given up: nobody was in them, so the world before they were copied is the measure
+// chosen and given up: the world before they were copied is the measure. The first had its player waiting in it when the page for a
+// new world closed it, so the game counts them as having left once more, as after any opening
 const UNTOUCHED = ['givenup', 'switched'];
 // What two openings of the same save differ in by themselves: clocks, the land made meanwhile, where the player ended up.
 const CLOCKS = [
@@ -106,7 +107,7 @@ function judge(texts, pack) {
     if (n !== 'late') say(played(raw(n)) > 0 && older <= 40, `${n}: the player grew no older while they waited`, `${older} ticks more than after a normal opening`);
   }
   for (const n of UNTOUCHED) {
-    const b = differences(S('source'), S(n), clock).filter(strange);
+    const b = differences(S('source'), n === 'givenup' ? leftTwice(S(n), raw('source')) : S(n), clock).filter(strange);
     say(S(n).length > 100 && !b.length, `${n}: a world that was given up is as it was before`, b.slice(0, 12));
   }
   return { rows: out, own: [...own] };
@@ -129,6 +130,7 @@ const STOPWATCH = /This stopwatch is already running/;
 const ONLY_HERE = [
   /\[FTB Teams\/[^\]]*\]: Local player id .* was not found in the known players list/, // the castle knows its player by another ID, and has no teams
   /\[iPortal\/[^\]]*\]: Reset the client stable timer/, // the world's clock isn't the castle's
+  /Called in a non-server-main[\s\S]*world_preview/, // World Preview closes the stand-in it draws with on a thread of its own; Immersive Portals says so without Wicket too
   /Exception caught in connection[\s\S]*ClosedChannelException/, // the world was given up while its player was still on the way in
 ];
 const HEAD = /^\[[^\]]*\] \[[^\]]*\/(\w+)\] \[([^\]]*)\]: ?(.*)$/;
@@ -203,7 +205,7 @@ function good(pack) {
     t['saved-' + n].push(...['a:trees/oak', 'a:entities/squid'].slice(n === 'source' ? 1 : 0).map((x) => `data/random_sequences.dat/data/sequences/${x}/source = [L;${i}L]`), 'data/random_sequences.dat/data/salt = 5',
       'stats/v.json/stats/minecraft:custom/minecraft:leave_game = 3', 'stats/v.json/stats/minecraft:custom/minecraft:play_time = 9000', `stats/u.json/stats/minecraft:custom/minecraft:play_time = ${500 + (n === 'late' ? 174 : i)}`,
       'player/warden_spawn_tracker/ticks_since_last_warning = 4346', `player/warden_spawn_tracker/ticks_since_last_warning = ${463 + (n === 'late' ? 174 : i)}`, `player/attributes/${a}/base = 3.0d`, `player/attributes/${a}/id = a:near`, `player/attributes/${b}/base = 4.5d`, `player/attributes/${b}/id = a:far`,
-      `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
+      `stats/u.json/stats/minecraft:custom/minecraft:leave_game = ${n === 'late' || n === 'givenup' ? 4 : 3}`, `DIM1/data/raids_end.dat/data/Tick = ${700 + i}`);
     t['chat-' + n] = ['chat Welcome', ...(n === 'late' ? [SMALL_HEAP + ' If you experience GC lag'] : n === 'again' ? [SHADERS_ON + ' with it'] : [])];
     t['saved-' + n].push(...(pack ? [`level/Data/DayTime = ${Math.floor(i / 2)}L`, `level/Data/neoDayTimeFraction = ${i % 2 / 2}f`, 'level/Data/neoDayTimePerTick = 0.5f'] : [`level/Data/DayTime = ${i}L`, 'level/Data/neoDayTimeFraction = 0.0f', 'level/Data/neoDayTimePerTick = -1.0f']));
     if (n === 'door') t['saved-' + n].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 27');
@@ -241,6 +243,8 @@ function selfTest() {
     'a welcome that never came': (t) => { t['chat-late'] = []; },
     'a file more': (t) => { t['saved-short'].push('file data/castle.dat'); },
     'a world given up that changed': (t) => { t['saved-givenup'].splice(7, 1); },
+    'given up, and left twice more': (t) => { t['saved-givenup'] = t['saved-givenup'].map((l) => l.replace('leave_game = 4', 'leave_game = 5')); },
+    'changed for another, and left once more': (t) => { t['saved-switched'] = t['saved-switched'].map((l) => l.replace('u.json/stats/minecraft:custom/minecraft:leave_game = 3', 'u.json/stats/minecraft:custom/minecraft:leave_game = 4')); },
     'a record that was not written': (t) => { delete t['saved-switched']; },
     'a chest that was opened': (t) => { t['saved-door'].push('data/random_sequences.dat/data/sequences/minecraft:chests/simple_dungeon/source = [L;7L]'); },
     'a flight': (t) => { t['saved-door'].push('stats/u.json/stats/minecraft:custom/minecraft:fly_one_cm = 900'); },
