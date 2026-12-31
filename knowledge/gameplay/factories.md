@@ -3,7 +3,7 @@ title: Factories
 summary: Factorio-scale schematic multiblock frames with tiered fillers and real core machines, MBD2 architecture, ADR 0013 Hand and Hearth boundary, and open questions.
 kind: spec
 status: draft
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - mbd2/README.md
   - mbd2/machines/*.json
@@ -65,7 +65,7 @@ Per [ADR 0013](../decisions/0013-factories-use-mbd2.md) (amended 2026-11-30 & 20
 - **Data-component & Qualia outputs (verified):** Default MBD2 recipe builders strip item components unless copied, but **KubeJS MBD2 hooks and live [Qualia](../technical/suite-bridges/suite-qualia.md) (`0.9.1`) MBD2 carry rules reliably write components onto both item and fluid outputs** (verified in `b2_machine_stamps_output.js` and `h4_machine.json`).
 - **Additive frame + filler looks:** While formed, filler slots swap to proxies rendering each filler's formed model synchronized to controller state (GeckoLib animations + Photon VFX supported), so required models add (`frames + fillers × roles`) instead of multiplying. Cross-filler connected textures are not possible this way.
 - **Create schematics:** Create `6.0.10` reads the server's copy at `schematics/uploaded/<owner>/<file>` and the player's at `schematics/<file>`. `tools/mbd2-gen.js` writes both from the machine's drawing, without the filler slots. A `create:schematic` that names the file, the owner `faetouched` and the bounds in its components works like an uploaded one, so a loot table hands it out, to a chest, a trade or a quest alike.
-- **Guide pages:** Patchouli (`1.21.1-93`) is installed and can draw a structure on a page; the pack has no book yet.
+- **Guide pages:** each factory's controller and ports have three short pages in EMI (what it makes and a full set, how to build it, how it runs and what stops it). `client_scripts/faetouched_factory_guide.js` makes them from the data file and the schematic; only the line `info.faetouched.factories.<name>` is written for each factory. `tools/test-factory-guide.js` fails for a factory without it. Patchouli (`1.21.1-93`) is installed and can draw a structure on a page; the pack has no book yet.
 
 ## The First Factory: the Bone Works
 
