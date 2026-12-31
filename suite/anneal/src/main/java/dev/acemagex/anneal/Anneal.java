@@ -12,7 +12,9 @@ import dev.acemagex.anneal.quench.QuenchStep;
 import dev.acemagex.anneal.station.AnnealBlocks;
 import dev.acemagex.anneal.station.AnnealSounds;
 import dev.acemagex.anneal.station.StationBlock;
+import dev.acemagex.anneal.station.TurnPlate;
 import dev.acemagex.anneal.station.Visit;
+import dev.acemagex.anneal.strike.PlatePicks;
 import dev.acemagex.anneal.strike.StrikeStep;
 import dev.acemagex.anneal.test.Rows;
 import dev.acemagex.anneal.test.TagRows;
@@ -32,6 +34,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 /**
@@ -54,8 +57,10 @@ public final class Anneal {
             e.quantity(TemperQuantity.ID, new TemperQuantity());
             e.quantity(PurityQuantity.ID, new PurityQuantity());
             e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "stroke"), Visit::guard);
+            e.pickHandler(PlatePicks.ID, new PlatePicks());
             if (TestSwitch.on()) e.touchGuard(ResourceLocation.fromNamespaceAndPath(MOD_ID, "test"), Rows::guards);
         });
+        modBus.addListener(RegisterPayloadHandlersEvent.class, TurnPlate::register);
         modBus.addListener(RegisterStintEvent.class, e -> {
             e.stepType(StrikeStep.ID, new StrikeStep());
             e.stepType(QuenchStep.ID, new QuenchStep());

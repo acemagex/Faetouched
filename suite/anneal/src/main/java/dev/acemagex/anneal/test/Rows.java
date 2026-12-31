@@ -93,6 +93,7 @@ public final class Rows {
         HearthRows.register(ROWS);
         DeployerRows.register(ROWS);
         TagRows.register(ROWS);
+        PlateRows.register(ROWS);
     }
 
     private Rows() {

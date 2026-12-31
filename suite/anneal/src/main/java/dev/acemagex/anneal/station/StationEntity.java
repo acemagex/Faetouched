@@ -192,6 +192,7 @@ public abstract class StationEntity extends BlockEntity implements Clearable, Li
 
     static void clientTick(final Level level, final BlockPos pos, final StationEntity station) {
         station.seenBand = Cues.tick(level, pos.getBottomCenter().add(0, 1.05, 0), 1, station.reading(), station.seenBand);
+        if (station instanceof AnvilEntity anvil && anvil.plate().isPresent()) AnvilEntity.onPlate.accept(anvil);
     }
 
     @Override
