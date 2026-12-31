@@ -172,8 +172,16 @@ TEST_WORLD_TESTS['M14'] = {
       own.discard()
       biome('minecraft:swamp')
       me.player.teleportTo(X + 0.5, 151, Z + 0.5)
-      var back = 0, most = 0, drift = 0, first = 0, far = 0, crowd = null
+      var back = 0, most = 0, drift = 0, first = 0, far = 0, crowd = null, pushed = 0, beside = {}
       watch(rules.destinations.next_after + 600, function (n) {
+        // A stand-in has a player's weight and no client that holds it: left alone it slid 99 blocks in this row, and those it left
+        // behind were not among the three any more. It is put back each tick, and what stood by when it had moved is written down.
+        var step = Math.max(Math.abs(Number(me.player.getX()) - X - 0.5), Math.abs(Number(me.player.getZ()) - Z - 0.5))
+        if (step > 0.01) {
+          pushed = Math.max(pushed, step)
+          level.getEntitiesOfClass(SheerieMob, me.player.getBoundingBox().inflate(4)).forEach(function (m) { beside[String(m.getType())] = true }) // kubejs-lint-ignore getType: KubeJS's own, the ID string
+        }
+        me.player.teleportTo(X + 0.5, 151, Z + 0.5)
         if (n % 5 != 0) return false
         most = Math.max(most, all().length)
         var now = drifters()
@@ -187,7 +195,7 @@ TEST_WORLD_TESTS['M14'] = {
         if (back == 0 && owned().length > 0) back = n
         return back > 0 && n > back + 100
       }, function () {
-        data.again = { back: back, most: most, drift: drift, firstDrifter: first, farthest: Math.round(far), player: [Number(me.player.getX()) - X, Number(me.player.getZ()) - Z], crowd: crowd }
+        data.again = { back: back, most: most, drift: drift, firstDrifter: first, farthest: Math.round(far), pushed: pushed, beside: Object.keys(beside), crowd: crowd }
         check('again', function () { return back >= rules.destinations.next_after && owned().length == 1 ? true : JSON.stringify(data.again) }, 'taken away, another comes ' + back + ' ticks later')
         check('drifting', function () {
           return drift >= 2 && drift <= rules.drifting.most && most <= rules.drifting.most + 1 ? true : JSON.stringify(data.again)
