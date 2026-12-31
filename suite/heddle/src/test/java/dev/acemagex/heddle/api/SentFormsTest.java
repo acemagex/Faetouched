@@ -16,7 +16,7 @@ class SentFormsTest {
 
     @Test
     void aNewCaseRaisesTheNetworkVersion() {
-        assertEquals("12: Anchor 4, Drawing 5, PickShape 5, PropModel 3, TargetId 3", Heddle.NETWORK_VERSION + ": "
+        assertEquals("13: Anchor 4, Drawing 6, PickShape 5, PropModel 3, TargetId 3", Heddle.NETWORK_VERSION + ": "
                         + Stream.of(Anchor.class, Drawing.class, PickShape.class, PropModel.class, TargetId.class)
                         .map(c -> c.getSimpleName() + " " + c.getPermittedSubclasses().length).collect(Collectors.joining(", ")),
                 "a form that is sent has another number of cases: raise Heddle.NETWORK_VERSION, then write both here");
