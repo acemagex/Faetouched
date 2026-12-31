@@ -54,6 +54,7 @@ public final class FaultMod {
         NeoForge.EVENT_BUS.addListener(Trough::register);
         NeoForge.EVENT_BUS.addListener(Trough::tick);
         NeoForge.EVENT_BUS.addListener(Guest::register);
+        NeoForge.EVENT_BUS.addListener(LeftRunning::register);
         if (!Losses.ASKED.isEmpty()) {
             NeoForge.EVENT_BUS.addListener(Losses::run);
         }
