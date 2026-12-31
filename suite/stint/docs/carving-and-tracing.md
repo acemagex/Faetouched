@@ -3,7 +3,7 @@ title: "Stint Carving, Patterns & Tracing"
 summary: "stint:workpiece exact voxel collision, stint:carve cube/plane chipping, x-ray guide rules, ruin/remains, patterns, and stint:trace."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/work/**
   - suite/stint/src/main/java/dev/acemagex/stint/pattern/**
@@ -91,6 +91,15 @@ Carving guides can be declared inline (`guide.boxes` / `guide.blocks`) or refere
 - **Sampling & scoring:** While use is held, the client samples crosshair hits in the target's local `(u, v)` frame (~20 quantised samples/sec) and stamps a growing Heddle ribbon stroke (`TraceStroke`, isolated from scene rebuilds so server updates never abort active strokes). The server validates timing and geometry against the path within tolerance, passing once required coverage is met and scoring `coverage * accuracy`.
 - **Wall outline:** On block-face wall traces, the holder sees a depth-tested face outline framing the trace area; carved workpieces omit it.
 - **Two-block workpieces:** `stint:trace` currently refuses two-block-tall `stint:workpiece` blocks.
+
+### Beginning Part-Way (0.30.0)
+
+A half-traced line belongs to the target's record, so it is gone when the workpiece is lifted. **A mod that keeps it on a piece of its own can carry it to another place:**
+
+- `StepView.traced()` tells what is traced, as `Traced`: stretches in blocks along each path, wherever the paths lie, with the samples that the accuracy goes by. `Traced.CODEC` saves it.
+- `TracePathSource.traced(ctx, settings)` gives it back as the step begins. The line goes on from there, and one all traced passes at once.
+
+Only a source in Java can give it; `stint:points` and `stint:web` begin at nothing. The step's number `given` is the share it began with, and a stint with such a line gives [no recording](acts-and-replay.md#what-a-recording-holds).
 
 ### Dedicated Tracing Station (Planned View Seam)
 

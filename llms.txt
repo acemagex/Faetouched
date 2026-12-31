@@ -315,7 +315,7 @@
 
 - [Gobo Documentation](suite/gobo/docs/index.md): Standalone technical documentation for Gobo (0.1.0): the spell editor, which extends Photon's own and saves what Heddle plays.
 
-- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.5.2): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
+- [Haft and Helm Documentation](suite/haftandhelm/docs/index.md): Standalone technical documentation for Haft and Helm (0.6.0): tools and armour put together from pieces, whose parts wear, show it, and are mended by hand.
 
 - [Hand and Hearth Documentation](suite/handandhearth/docs/index.md): Documentation of Hand and Hearth (0.8.1): what goes on while nobody looks, and stacks, surfaces, vessels and sites worked by hand, from mods or scripts.
 
@@ -337,7 +337,7 @@
 
 - [Snag Documentation](suite/snag/docs/index.md): Standalone technical documentation for Snag (0.1.1): the hitch recorder that says in plain words what stuttered, and the table of what each mod costs.
 
-- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.27.0), the library for in-world physical crafting and gathering stints.
+- [Stint Documentation](suite/stint/docs/index.md): Canonical standalone technical documentation for Stint (0.30.0), the library for in-world physical crafting and gathering stints.
 
 - [Tendon](suite/tendon/docs/index.md): Standalone client-side inverse kinematics mod fitting GeckoLib creatures to terrain height, steps, slopes, quadrupedal sprints, and arm clearance.
 

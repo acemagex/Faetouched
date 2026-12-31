@@ -1,6 +1,8 @@
 package dev.acemagex.haftandhelm;
 
+import com.mojang.serialization.Codec;
 import dev.acemagex.haftandhelm.api.block.MendingBenchBlock;
+import dev.acemagex.haftandhelm.form.HalfSeams;
 import dev.acemagex.haftandhelm.make.MadeOf;
 import dev.acemagex.haftandhelm.mend.LaidTools;
 import dev.acemagex.haftandhelm.mend.MendingBenchEntity;
@@ -61,6 +63,13 @@ final class HaftTypes {
     /** A player's tools on benches: in their save, and still theirs after a death. */
     static final DeferredHolder<AttachmentType<?>, AttachmentType<LaidTools>> LAID = ATTACHMENTS.register("laid_tools",
             () -> AttachmentType.builder(LaidTools::new).serialize(LaidTools.SAVED).copyOnDeath().build());
+
+    /** How often a player has laid a piece on a form or taken one off: what is in their save, a crash did not undo. */
+    static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MOVES = ATTACHMENTS.register("form_moves",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).copyOnDeath().build());
+
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<HalfSeams>> SEAMS = COMPONENTS.registerComponentType("half_seams",
+            b -> b.persistent(HalfSeams.CODEC).networkSynchronized(HalfSeams.STREAM_CODEC));
 
     /** Its blocks are the packs', which join it in {@link #benches}. */
     @SuppressWarnings("DataFlowIssue")

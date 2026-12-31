@@ -3,7 +3,7 @@ title: "Stint Acts: Recorded and Replayed"
 summary: "A stint's acts recorded as a player works and played again by a worker (0.25.0): its luck, its scores, a step type's form, restarts, limits and cost."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/replay/**
   - suite/stint/src/main/java/dev/acemagex/stint/run/ActNotice.java
@@ -53,6 +53,7 @@ No recording is given when:
 - the stint failed, was cut short, or ended by its time and not by an act;
 - another player worked on it too, or the piece was replaced under it;
 - an act's step type has no form for it;
+- a line of it [began part-way](carving-and-tracing.md#beginning-part-way-0300) (0.30.0): its acts are only the rest of it;
 - the sequence has a step with `ended_by` (the first of its two clicks is refused, so it is in no log);
 - the target has numbers of its own, drawn with it (a plot's): another target has others.
 

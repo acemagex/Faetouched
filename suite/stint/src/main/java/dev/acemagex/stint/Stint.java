@@ -244,6 +244,7 @@ public final class Stint {
         e.stepType(dev.acemagex.stint.step.ChiselStep.ID, new dev.acemagex.stint.step.ChiselStep(REGISTRY::path));
         if (TEST) {
             e.stepType(TestOpen.ID, TestOpen.INSTANCE);
+            e.tracePath(dev.acemagex.stint.test.TestKept.ID, new dev.acemagex.stint.test.TestKept());
             e.liveMechanic(TestMechanic.ID, TestMechanic.INSTANCE);
             e.liveMechanic(dev.acemagex.stint.test.TestLive.ID, dev.acemagex.stint.test.TestLive.INSTANCE);
         }
