@@ -4,6 +4,8 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-30
 
+- **Golems, textiles, the first factory, the Sheerie and the tuning screen are in the game (the author's yes):** Heddle 0.33.0, Instinct 0.38.0, Stint 0.27.0, Hand and Hearth 0.8.1 and Nock 0.7.1. The whole pack started with them on the hidden desktop first. Sheeries appear by themselves in the bogs; golems and the factory are switched on by hand.
+- **How they look and behave (the author's calls):** the factory's missing blocks are deep blue ghosts that pulse; a golem shows what it lacks by its body alone; a Sheerie is an orb of particles, may appear anywhere in a bog, hums while it leads, and no ward keeps it away, since wards are for hostile creatures.
 - **The lobby's door works in a trial with few mods:** a save runs beside a living lobby, shows live in the doorway, and the player walks through without a visible change ([what it showed](gameplay/lobby-trials.md)). The mod's name is Wicket. After a world comes the ordinary title at once, and Minecraft's terms get one plain page before the castle's first start (the author's calls).
 - **Ten new versions are in the game (the author's yes):** Heddle 0.31.1, Cantrip 0.26.0, Helve 0.7.1, Dwindle 0.6.1, Instinct 0.32.0, Stint 0.24.1, Haft and Helm 0.5.2, Anneal 0.1.2, Qualia 0.11.3 and Faetouched Fixes 1.36.0. The whole pack started with them on the hidden desktop first.
 - **The staff workshop is built:** staff stand, cutting block, attuning stone, sending a gem, looking closer and the reading stand (Cantrip 0.19.0 to 0.25.0, Helve 0.7.0). The old station stays until the author has played it.
