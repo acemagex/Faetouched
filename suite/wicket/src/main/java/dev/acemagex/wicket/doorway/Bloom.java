@@ -36,6 +36,21 @@ public final class Bloom {
         return k * k * (3 - 2 * k);
     }
 
+    /** Something that goes from one place to another and back, and can turn round on the way. */
+    public static final class Way {
+
+        private double gone;
+
+        public void step(final boolean there, final double seconds) {
+            gone = Math.clamp(gone + (there ? seconds : -seconds) / Feel.LOW_COMES, 0, 1);
+        }
+
+        /** 0 at the one, 1 at the other. */
+        public double now() {
+            return smooth(gone);
+        }
+    }
+
     /** Something that turns green and grows while it is looked at. */
     public static final class Hover {
 

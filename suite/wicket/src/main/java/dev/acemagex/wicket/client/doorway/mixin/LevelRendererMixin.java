@@ -12,10 +12,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Round each layer of the land, and not in the method that draws one: a shader pack draws the land's shadows with that too, and they stay whole. */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
 
+    /** After a change of settings or of the shader pack. The game tells only the world that is its own at the moment. */
+    @Inject(method = "allChanged()V", at = @At("HEAD"))
+    private void wicket$landAnew(final CallbackInfo ci) {
+        Sight.landAnew((LevelRenderer) (Object) this);
+    }
+
+    // round each layer of the land, and not in the method that draws one: a shader pack draws the land's shadows with that too, and they stay whole
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V"))
     private void wicket$beforeLand(final DeltaTracker t, final boolean outline, final Camera c, final GameRenderer g, final LightTexture l, final Matrix4f view, final Matrix4f lens, final CallbackInfo ci) {
         Sight.beforeLand(view);
