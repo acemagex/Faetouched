@@ -46,6 +46,8 @@ public final class Sessions {
     /** The one the player is in, and the one beside it. {@code back} is null unless two are open. */
     static volatile Session front;
     static volatile Session back;
+    /** The world the player steps into, while what has waited for them there is let go. */
+    static volatile Session arriving;
     /** The one whose values lie in the game's fields now. Written by the game's own thread only. */
     private static volatile Session current;
     /** The world's session before a world is chosen: it only keeps the game's own objects. */

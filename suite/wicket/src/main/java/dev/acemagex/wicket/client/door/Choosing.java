@@ -102,13 +102,16 @@ public final class Choosing implements Beyond {
     @Override
     public void lookInto(final Runnable drawing) {
         if (Sessions.inBack()) throw new IllegalStateException("the world beside the castle is looked into already");
-        if (view() != null) Sessions.in(Sessions.back, drawing);
+        if (view() == null) return;
+        Beside.look();
+        Sessions.in(Sessions.back, drawing);
     }
 
     @Override
     public void cross(final Step step) {
         if (Sessions.inBack()) throw new IllegalStateException("nobody crosses from within a look");
-        if (state.stage() != Stage.READY || !inCastle()) return;
+        // one of the game's screens may hold another save open, and it lets go of it only when it is closed itself
+        if (state.stage() != Stage.READY || !inCastle() || Minecraft.getInstance().screen != null) return;
         final Choice c = state.choice();
         state = State.NOTHING;
         if (c instanceof Server s) {
@@ -160,7 +163,7 @@ public final class Choosing implements Beyond {
         }
         if (state.stage() == Stage.FAILED) return;
         if (next != null) {
-            if (Sessions.back == null) begin();
+            if (Sessions.back == null && Minecraft.getInstance().screen == null) begin();
             return;
         }
         if (asked) {

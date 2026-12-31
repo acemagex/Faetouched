@@ -1,6 +1,7 @@
 package dev.acemagex.wicket.client.door.mixin;
 
 import dev.acemagex.wicket.client.door.Beside;
+import java.io.IOException;
 import java.nio.file.Path;
 import net.minecraft.util.DirectoryLock;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,5 +20,11 @@ public abstract class DirectoryLockMixin {
     @Inject(method = "isLocked", at = @At("HEAD"), cancellable = true)
     private static void wicket$taken(final Path save, final CallbackInfoReturnable<Boolean> ci) {
         if (Beside.holds(save)) ci.setReturnValue(true);
+    }
+
+    /** "Delete" locks the save without asking first. On Linux and macOS a second lock from the same game would end the game. */
+    @Inject(method = "create", at = @At("HEAD"), cancellable = true)
+    private static void wicket$refused(final Path save, final CallbackInfoReturnable<DirectoryLock> ci) throws IOException {
+        if (Beside.holds(save)) throw DirectoryLock.LockException.alreadyLocked(save.resolve(DirectoryLock.LOCK_FILE));
     }
 }

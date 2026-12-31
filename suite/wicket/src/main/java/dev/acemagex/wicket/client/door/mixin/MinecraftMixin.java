@@ -66,6 +66,11 @@ public abstract class MinecraftMixin {
         if (Sessions.askedFromElsewhere()) ci.setReturnValue(Sessions.seenLocal() && Sessions.seenServer() != null);
     }
 
+    @Inject(method = "isPaused", at = @At("HEAD"), cancellable = true)
+    private void wicket$rests(final CallbackInfoReturnable<Boolean> ci) {
+        if (Beside.sleeps()) ci.setReturnValue(true);
+    }
+
     @Inject(method = "getConnection", at = @At("HEAD"), cancellable = true)
     private void wicket$connection(final CallbackInfoReturnable<ClientPacketListener> ci) {
         if (Sessions.askedFromElsewhere()) ci.setReturnValue(Sessions.seenConnection());

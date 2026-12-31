@@ -68,6 +68,13 @@ public final class Beside {
     private static boolean told;
     /** How far its server is with the land about the spawn. */
     private static volatile LoggerChunkProgressListener spawn;
+    /** The waiting world stands still this long after the last look at it. Each stop also stores it, so not at every turn of the head. */
+    private static final long LOOKED_AWAY_NS = 5_000_000_000L;
+    /** So many ticks it lives in all while its player waits. A save must not grow older by the hour before an open door. */
+    private static final int LIVES_TICKS = 2400;
+    private static long looked;
+    private static int lived;
+    private static volatile boolean asleep;
     /** The folder of the save that is open beside the castle, until it is closed. */
     private static volatile Path held;
 
@@ -174,6 +181,8 @@ public final class Beside {
             s = Sessions.openBack();
             // known before its thread runs: whoever asks from there gets the right session
             final IntegratedServer server = MinecraftServer.spin(thread -> s.server = new IntegratedServer(thread, mc, access, packs, stem, services, radius -> spawn = LoggerChunkProgressListener.createFromGameruleRadius(radius)));
+            // else it learns whose world it is only when the game has joined, and a world closed before that loses the mount its player sits on
+            server.setUUID(mc.getUser().getProfileId());
             Sessions.in(s, () -> Sessions.useServer(server));
         } catch (final Exception e) {
             Sessions.LOG.error("Wicket: the world could not be opened beside the castle, so it opens in the game's own way", e);
@@ -183,6 +192,8 @@ public final class Beside {
         newWorld = created;
         held = access.getLevelDirectory().path();
         Choosing.IT.opens(access.getLevelId());
+        asleep = false;
+        lived = 0;
         stage(Stage.STARTING);
         // the game's page "reading world data"
         mc.setScreen(null);
@@ -209,6 +220,7 @@ public final class Beside {
         Choosing.IT.tick();
         final Session s = Sessions.back;
         if (s == null) return;
+        asleep = restsNow();
         try {
             switch (stage) {
                 case STARTING -> {
@@ -216,7 +228,8 @@ public final class Beside {
                     else if (s.server.isStopped()) lost("its server ended", null);
                 }
                 case JOINING, JOINED, READY -> {
-                    if (s.connection.isConnected()) Sessions.in(s, () -> live(s));
+                    // for a moment after joining it has no line yet, and that is no end
+                    if (s.connection.isConnected() || s.connection.isConnecting()) Sessions.in(s, () -> live(s));
                     else lost("its connection ended", null);
                 }
                 case CLOSING -> {
@@ -230,11 +243,31 @@ public final class Beside {
         }
     }
 
+    /** The other world is drawn. */
+    static void look() {
+        looked = System.nanoTime();
+    }
+
+    /** Asked by the world's own server, once a tick: whether it stands still as with the game's menu open. */
+    public static boolean sleeps() {
+        final Session s = Sessions.back;
+        return asleep && s != null && s.server != null && Thread.currentThread() == s.server.getRunningThread();
+    }
+
+    /** Only a world that is seen lives on while its player waits: nothing they dropped rots and no night falls behind their back. */
+    private static boolean restsNow() {
+        if (stage != Stage.READY) return false;
+        final Screen open = Minecraft.getInstance().screen;
+        final boolean rests = open != null && open.isPauseScreen() || System.nanoTime() - looked > LOOKED_AWAY_NS || lived >= LIVES_TICKS;
+        if (!rests) lived++;
+        return rests;
+    }
+
     /** What the game's tick does for a world, without the player's hands and without the screens. */
     private static void live(final Session s) {
         final Minecraft mc = Minecraft.getInstance();
         final ClientLevel level = mc.level;
-        if (level == null || mc.player == null || mc.gameMode == null) {
+        if (level == null || mc.player == null || mc.gameMode == null || asleep) {
             s.connection.tick();
             return;
         }
@@ -285,12 +318,15 @@ public final class Beside {
     static void cross(final Beyond.Step step) {
         final Session world = Sessions.back;
         if (stage != Stage.READY || world == null || world.isCastle()) return;
+        asleep = false;
         final Minecraft mc = Minecraft.getInstance();
         final long begun = System.nanoTime();
         final LocalPlayer here = mc.player;
         ClientHooks.firePlayerLogout(mc.gameMode, here);
         NeoForge.EVENT_BUS.post(new LevelEvent.Unload(mc.level));
         mc.getSoundManager().stop();
+        // until all that waited has been let go, what comes now queues behind it
+        Sessions.arriving = world;
         Sessions.cross();
         told = true;
         since = begun;
@@ -310,6 +346,7 @@ public final class Beside {
         mc.screen = null;
         if (waited != null && !(waited instanceof ReceivingLevelScreen)) mc.setScreen(waited);
         world.in.letGo(Runnable::run, e -> Sessions.LOG.error("Wicket: a mod failed on what had waited for the player", e));
+        Sessions.arriving = null;
         world.out.letGo(world.connection::send, e -> Sessions.LOG.error("Wicket: a message that had waited for the player could not be sent", e));
         hangUp(Sessions.back);
         mc.updateTitle();
@@ -320,7 +357,7 @@ public final class Beside {
 
     /** The world ends by itself. The castle goes on. */
     static void lost(final String why, final Throwable cause) {
-        if (!told) Sessions.LOG.error("Wicket: the world beside the castle is lost: {}", why, cause);
+        if (!told || cause != null) Sessions.LOG.error("Wicket: the world beside the castle is lost: {}", why, cause);
         told = true;
         Choosing.IT.lost();
         close();
@@ -336,13 +373,21 @@ public final class Beside {
         halted = false;
     }
 
-    /** Never through {@code Minecraft.disconnect}: that one ends the session in front. */
+    /** Never through {@code Minecraft.disconnect}: that one ends the session in front. Whatever fails here, its server is still waited for. */
     private static void hangUp(final Session s) {
-        Sessions.in(s, () -> {
+        tidy(s, () -> {
             final ClientPacketListener l = Minecraft.getInstance().getConnection();
             if (s.connection != null) s.connection.disconnect(Component.translatable("multiplayer.disconnect.generic"));
             if (l != null) l.close();
         });
+    }
+
+    private static void tidy(final Session s, final Runnable r) {
+        try {
+            Sessions.in(s, r);
+        } catch (final RuntimeException e) {
+            Sessions.LOG.error("Wicket: not all of the closed session could be cleaned up", e);
+        }
     }
 
     private static boolean halted;
@@ -368,7 +413,7 @@ public final class Beside {
     }
 
     private static void closed(final Session s) {
-        Sessions.in(s, () -> {
+        tidy(s, () -> {
             final Minecraft mc = Minecraft.getInstance();
             try {
                 if (mc.level != null) {

@@ -26,7 +26,8 @@ public final class Guard {
 
     /** Asked for every message that any connection sends. */
     public static boolean maySend(final Connection c, final Packet<?> p) {
-        final Session b = Sessions.back;
+        final Session b = Sessions.back, a = Sessions.arriving;
+        if (a != null && c == a.connection && p instanceof ServerboundCustomPayloadPacket m) return Passes.outOfMod(m.payload().type().id().getNamespace()) || !a.out.add(p);
         // until the world lets the player in, there is only the talk of joining
         if (b == null || c != b.connection || !(c.getPacketListener() instanceof ClientPacketListener)) return true;
         final boolean mod = p instanceof ServerboundCustomPayloadPacket;
@@ -57,7 +58,7 @@ public final class Guard {
 
     /** The same for anything else that mods are told. Asked in the session it belongs to. */
     public static boolean waits(final Runnable r) {
-        final Session b = Sessions.back;
+        final Session a = Sessions.arriving, b = a != null ? a : Sessions.back;
         return b != null && Sessions.of() == b && b.in.add(r);
     }
 }

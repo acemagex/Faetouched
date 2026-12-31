@@ -154,6 +154,23 @@ final class DoorPart {
             Scene.fact("waiting: nothing from the castle tried to speak to the world", caught().isEmpty(), caught());
         });
         s.ticks(5);
+        // behind the player's back it stands still, and it goes on when they look again
+        s.act("turn the back to it", () -> MC.player.setYRot(0));
+        s.ticks(130);
+        s.act("count", () -> tick[0] = ((IntegratedServer) field("Session", back(), "server")).getTickCount());
+        s.ticks(40);
+        s.act("turn round again", () -> {
+            int n = ((IntegratedServer) field("Session", back(), "server")).getTickCount() - tick[0];
+            Scene.fact("waiting: unseen, the world stands still", n == 0, n + " ticks of 40");
+            MC.player.setYRot(180);
+        });
+        s.ticks(20);
+        s.act("count again", () -> tick[0] = ((IntegratedServer) field("Session", back(), "server")).getTickCount());
+        s.ticks(40);
+        s.act("look", () -> {
+            int n = ((IntegratedServer) field("Session", back(), "server")).getTickCount() - tick[0];
+            Scene.fact("waiting: seen again, it goes on", n > 30, n + " ticks of 40");
+        });
         s.act("planted: a leak", () -> ((Connection) field("Session", back(), "connection")).send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND)));
         s.ticks(5);
         s.act("look", () -> {
