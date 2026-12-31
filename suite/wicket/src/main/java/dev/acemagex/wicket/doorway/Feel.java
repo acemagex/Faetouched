@@ -8,8 +8,13 @@ public final class Feel {
 
     // ---------------------------------------------------------------- how the wheel moves
 
-    /** How much further the wheel turns than the hand that holds it. 1: a world stays under the crosshair exactly. */
-    public static final double GRIP = 1.25;
+    /**
+     * What the hand holds stays under the crosshair up to this slant of the rim to the look. Nearer to the end of the wheel the
+     * rim turns away from the eye, and the least movement would send it round: from here on it goes on as fast as it goes here.
+     */
+    public static final double STEEP = 60;
+    /** So far beside the wheel the look may go before the wheel slips out of the hand. */
+    public static final double FOLLOWS = 25;
     /** The last so many seconds of the hand decide how fast the wheel flies when it is let go. Longer is calmer, shorter is livelier. */
     public static final double HAND = 0.05;
     /** No flick is faster. */

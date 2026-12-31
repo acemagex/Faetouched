@@ -71,6 +71,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
@@ -104,6 +105,15 @@ public final class Scene {
     public static boolean undrawn;
     /** More of them: the orbs have an edge, a wheel doesn't turn to its reader, no picture has gold about it, that gold stands still, and the way to the world played last does nothing. */
     public static boolean hard, unturned, ungilded, still, numb;
+    /** And of the hand: what it holds slides, the view is locked while the right button is down, and the arm hangs still. */
+    public static boolean loose, stiff, limp;
+    /** Told by a mixin: how often the arm was told to swing. */
+    public static int swings;
+
+    /** A press of a button on a part of the menus, and how often the arm swung until it was let go. */
+    private record Punch(Stand.Kind on, int button, int swings) {}
+    private static final List<Punch> punches = new ArrayList<>();
+    private static Stand.Kind pressed;
 
     private record Step(int section, String name, BooleanSupplier run) {}
 
@@ -127,6 +137,7 @@ public final class Scene {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RenderFrameEvent.Pre.class, e -> s.frame());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderFrameEvent.Post.class, e -> s.framed());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Opening.class, e -> s.findCastle(e.getNewScreen()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CalculatePlayerTurnEvent.class, e -> { if (stiff && MC.options.keyUse.isDown()) e.setMouseSensitivity(-(double) 0.2F / 0.6F); });
         // one that somebody called off doesn't come here
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderHighlightEvent.Block.class, e -> s.outlines++);
     }
@@ -145,6 +156,7 @@ public final class Scene {
             opened();
             turned();
             held();
+            arm("04");
             flicked();
             arrows();
             clicked();
@@ -157,6 +169,7 @@ public final class Scene {
             closed();
             theServers();
             plus();
+            punched();
             words();
             frames();
             step();
@@ -391,26 +404,110 @@ public final class Scene {
 
     private void held() {
         section++;
-        double[] was = new double[3];
-        Runnable remember = () -> { was[0] = wheel(worlds()).at(); was[1] = MC.player.getYRot(); was[2] = MC.player.getXRot(); };
+        double[] was = new double[2];
+        long[] taken = new long[1];
+        Runnable remember = () -> { was[0] = wheel(worlds()).at(); taken[0] = wheel(worlds()).place(); was[1] = MC.player.getXRot(); };
+        Supplier<Seen> turns = () -> { double view = MC.player.getXRot() - was[1], by = wheel(worlds()).at() - was[0]; return new Seen(wheel(worlds()).held() && view < -7 && by > 0.8, view + " degrees, " + by + " worlds"); };
+        Supplier<Seen> stays = () -> new Seen(Math.abs(beside(taken[0])) < 0.3, beside(taken[0]) + " degrees off");
         ready(this::worlds, null);
-        look("the centre", () -> tile(worlds(), 0));
-        takeTheMouse();
-        act("take hold", () -> { remember.run(); press(RIGHT, true); });
-        ticks(3);
-        film("04-held", 30, 5, n -> move(0, -6));
+        hold(remember);
+        film("04-held", 30, 5, n -> nod(-0.27));
         act("held", () -> {
-            Wheel w = wheel(worlds());
-            fact("held with the right button, the wheel follows the hand: up brings the ones from below", w.held() && w.at() - was[0] > 2, w.at() - was[0]);
-            fact("the view stands still meanwhile", MC.player.getYRot() == was[1] && MC.player.getXRot() == was[2], MC.player.getYRot() - was[1] + ", " + (MC.player.getXRot() - was[2]));
+            fact("held with the right button, the view turns as always and the wheel with it: up brings the ones from below", turns.get().ok, turns.get().detail);
+            fact("what was taken hold of stays under the crosshair", stays.get().ok, stays.get().detail);
         });
         ticks(5);
         act("let go", () -> { press(RIGHT, false); was[0] = wheel(worlds()).at(); });
         stands(this::worlds);
         act("settled", () -> fact("let go at rest it settles on the nearest world, dead in the centre", wheel(worlds()).at() == Math.rint(was[0]), was[0] + " to " + wheel(worlds()).at()));
-        act("control", () -> { remember.run(); move(0, -40); });
+        act("control", () -> { remember.run(); nod(-6); });
         ticks(3);
-        act("control", () -> fact("control: without the button the same hand turns the view and not the wheel", MC.player.getXRot() < was[2] - 1 && wheel(worlds()).at() == was[0], MC.player.getXRot() - was[2]));
+        act("control", () -> fact("control: without the button the same hand turns the view and not the wheel", MC.player.getXRot() < was[1] - 5 && wheel(worlds()).at() == was[0], MC.player.getXRot() - was[1]));
+        for (boolean lock : new boolean[] {true, false}) {
+            act("plant the fault", () -> { stiff = lock; loose = !lock; });
+            hold(remember);
+            act("look up", () -> nod(-8.1));
+            ticks(3);
+            act("control", () -> {
+                Seen s = lock ? turns.get() : stays.get();
+                stiff = loose = false;
+                press(RIGHT, false);
+                fact(lock ? "control: not so with a view that is locked" : "control: not so with a grip that slides", !s.ok, s.detail);
+            });
+            stands(this::worlds);
+        }
+        hold(remember);
+        act("look over it", () -> nod(-25));
+        ticks(3);
+        act("over it", () -> {
+            fact("it goes on when the look has left the wheel", get(orbs, "target") == null && wheel(worlds()).held() && wheel(worlds()).at() - was[0] > 2, wheel(worlds()).at() - was[0] + ", " + get(orbs, "target"));
+            nod(-20);
+        });
+        ticks(3);
+        act("far away", () -> { fact("far beside the wheel it slips out of the hand", !wheel(worlds()).held(), MC.player.getXRot() - was[1]); press(RIGHT, false); });
+        stands(this::worlds);
+    }
+
+    private void hold(Runnable remember) {
+        look("the centre", () -> tile(worlds(), 0));
+        takeTheMouse();
+        act("take hold", () -> { remember.run(); press(RIGHT, true); });
+        ticks(3);
+    }
+    /** So many degrees the look goes by the middle of a place's picture on the worlds' wheel, seen from the wheel's side. */
+    private double beside(long place) {
+        Stand s = stand(worlds());
+        double a = Stand.angle(wheel(worlds()), place);
+        Vec3 ahead = s.middle().subtract(s.point(0, 0, 1)), look = MC.player.getViewVector(1), to = s.point(0, Stand.up(a), Stand.out(a)).subtract(MC.player.getEyePosition());
+        return Math.toDegrees(Math.atan2(look.y, look.dot(ahead)) - Math.atan2(to.y, to.dot(ahead)));
+    }
+
+    /** The arm on the screen. A right click on the world in the centre changes nothing else, and the wheel doesn't reach to where the arm is. */
+    private void arm(String name) {
+        section++;
+        ready(this::worlds, null);
+        look("the centre", () -> tile(worlds(), 0));
+        for (boolean fault : new boolean[] {false, true}) {
+            String rests = name + "-arm" + (fault ? "-limp" : ""), strikes = rests + "-strikes";
+            takeTheMouse();
+            ticks(10);
+            shot(rests);
+            act("press", () -> { limp = fault; press(RIGHT, true); });
+            ticks(3);
+            shot(strikes);
+            act("let go", () -> {
+                press(RIGHT, false);
+                limp = false;
+                double by = moved(rests, strikes);
+                if (fault) fact("control: not so with an arm that hangs still", by < 1, by + " % of that corner");
+                else fact("a click on the wheel is a punch that is seen", by > 5, by + " % of that corner");
+            });
+        }
+    }
+    /** So many of a hundred points in the lower right corner, where the arm is, have another colour in the other picture. */
+    private static double moved(String a, String b) {
+        try (NativeImage i = read(a); NativeImage j = read(b)) {
+            int other = 0, all = 0;
+            for (int x = i.getWidth() * 3 / 5; x < i.getWidth(); x += 2) for (int y = i.getHeight() / 2; y < i.getHeight(); y += 2, all++) {
+                int p = i.getPixelRGBA(x, y), q = j.getPixelRGBA(x, y), off = 0;
+                for (int c = 0; c < 24; c += 8) off += Math.abs((p >> c & 255) - (q >> c & 255));
+                if (off > 60) other++;
+            }
+            return 100.0 * other / all;
+        } catch (IOException x) { throw new IllegalStateException(x); }
+    }
+
+    /** All that was pressed on the menus until now, short and long. */
+    private void punched() {
+        section++;
+        act("count", () -> {
+            Set<Stand.Kind> on = new HashSet<>();
+            Set<Integer> with = new HashSet<>();
+            for (Punch p : punches) { on.add(p.on); with.add(p.button); }
+            fact("each press on an orb, a world, an arrow, plus, minus and the way to the world played last swung the arm once", with.size() == 2
+                    && on.containsAll(List.of(Stand.Kind.ORB, Stand.Kind.THUMBNAIL, Stand.Kind.UP, Stand.Kind.DOWN, Stand.Kind.PLUS, Stand.Kind.MINUS, Stand.Kind.LAST))
+                    && punches.stream().allMatch(p -> p.swings == 1), punches.size() + " presses on " + on + ", others than once: " + punches.stream().filter(p -> p.swings != 1).toList());
+        });
     }
 
     private void flicked() {
@@ -423,7 +520,7 @@ public final class Scene {
             act("take hold", () -> { clicks = 0; was[0] = wheel(worlds()).at(); press(RIGHT, true); });
             ticks(3);
             film("05-flick-" + (way < 0 ? "up" : "down"), 60, 5, n -> {
-                if (n < 6) move(0, way * 25);
+                if (n < 6) nod(way * 2.25);
                 if (n == 6) press(RIGHT, false);
                 if (n == 9) was[1] = wheel(worlds()).speed();
             });
@@ -912,6 +1009,7 @@ public final class Scene {
         act("the words", () -> fact("close up the name has come down to the world in the centre", low() == 1, low()));
         shot("23-wheel-near");
         spot(0.5, 4.5, 180, 0);
+        arm("23");
         gold();
         loaded();
         spot(0.5, 4.5, 180, 0);
@@ -1436,8 +1534,23 @@ public final class Scene {
         ticks(4);
     }
     /** The way a real button goes: what a mod hears of it doesn't depend on which event it listens for. */
-    private static void press(int button, boolean down) { mouse("onPress", new Class<?>[] {long.class, int.class, int.class, int.class}, MC.getWindow().getWindow(), button, down ? 1 : 0, 0); }
+    private static void press(int button, boolean down) {
+        Object t = orbs == null ? null : get(orbs, "target");
+        if (down) {
+            pressed = t == null || limp ? null : ((Stand.Spot) get(t, "spot")).kind();
+            swings = 0;
+        } else if (pressed != null) {
+            punches.add(new Punch(pressed, button, swings));
+            pressed = null;
+        }
+        mouse("onPress", new Class<?>[] {long.class, int.class, int.class, int.class}, MC.getWindow().getWindow(), button, down ? 1 : 0, 0);
+    }
     private static void move(double x, double y) { mouse("onMove", new Class<?>[] {long.class, double.class, double.class}, MC.getWindow().getWindow(), MC.mouseHandler.xpos() + x, MC.mouseHandler.ypos() + y); }
+    /** Moves the mouse so that the look goes down by so many degrees, however quick the player has set the mouse. */
+    private static void nod(double down) {
+        double hand = MC.options.sensitivity().get() * 0.6 + 0.2;
+        move(0, down / (hand * hand * hand * 8 * 0.15));
+    }
     /** The game takes the mouse only in a window that is in front, and ignores a click until a tick after that. */
     private void takeTheMouse() {
         act("take the mouse", () -> {
@@ -1634,7 +1747,8 @@ public final class Scene {
             waited = 0;
             endFilm();
             uncovered = false;
-            undrawn = hard = unturned = ungilded = still = numb = false;
+            undrawn = hard = unturned = ungilded = still = numb = loose = stiff = limp = false;
+            pressed = null;
             MC.options.keyUp.setDown(false);
             press(LEFT, false);
             press(RIGHT, false);

@@ -253,12 +253,4 @@ class StandTest {
             assertEquals(Kind.WHEEL, at(s, few, ENTRY, 0, -0.6, 0.6 * Feel.RADIUS).kind(), "an empty place can be grabbed");
         }
     }
-
-    @Test
-    void aWorldStaysUnderTheHand() {
-        // a look that turns by one place at the wheel's front turns the wheel by one place, but for the grip
-        final double far = 3, one = Math.toDegrees(Feel.RADIUS * Math.toRadians(Feel.STEP) / far);
-        assertEquals(Feel.GRIP, Stand.pulled(one, far), 1e-9);
-        assertEquals(-Feel.GRIP, Stand.pulled(-one, far), 1e-9);
-    }
 }

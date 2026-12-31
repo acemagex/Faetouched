@@ -24,7 +24,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 |---|---|
 | Look at an orb | It turns green and grows a little |
 | Right click an orb | It shrinks away, its wheel grows out of the same place, turned to face them, and the other wheel closes |
-| Hold right click on the wheel and move the mouse | The wheel follows, and the view stands still. Let go in motion, it flies on, is braked and settles on the nearest world |
+| Hold right click on the wheel and look up or down | What they took hold of stays under the crosshair, so the wheel turns. Let go in motion, it flies on, is braked and settles on the nearest world |
 | Click an arrow, left or right | The wheel turns by one |
 | Left click a world beside the centre | The wheel turns to it |
 | Left click the world in the centre | It is chosen, and the light in the door begins to rise. The wheel stays. Another one that is chosen takes its place |
@@ -44,7 +44,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 - **No frame round a block** is drawn behind an orb or a wheel, since no click goes there. The game itself draws none in adventure mode, in which the castle keeps its guests.
 - **What can't be opened** (a world of a newer version, a server while online play is not allowed) is dimmed and says why.
 - **A click sounds** for each world that comes into the centre, at most once in a picture.
-- **A button held down** counts once.
+- **A button held down** counts once, and each press swings the arm once, as on a block. The game does that itself: the click is taken from it, but not the swing.
 - **If there is no door in this run,** the orbs still work. The line over the door says why, and a click opens the world as ever.
 - **The game's own reader** says what is looked at, and which world came to stand in the centre.
 - **The game's warning** about online play comes before the first server, until the player switches it off there.
@@ -59,6 +59,7 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 |---|---|
 | `doorway.Feel` | **Every number** of how the orbs and wheels move, look and where they are. Tune here |
 | `doorway.Wheel` | How a wheel moves: held, free, on its way to a world. Knows nothing of the game |
+| `doorway.Grip` | A hand on the wheel: how far it turns with the look |
 | `doorway.Bloom` | How an orb becomes a wheel and back, and how a thing turns green |
 | `doorway.Stand` | Where everything is, which way it is turned, and what the crosshair meets |
 | `doorway.Gilt` | How bright the gold about the chosen world is, all the way round |
@@ -68,8 +69,8 @@ One great door in the castle's wall, and an orb in the air on each side of it: S
 
 - **By time, not by picture:** the wheel's way is worked out exactly for the time that went by, so it moves the same at 20 and at 240 pictures a second. The tests compare five rates.
 - **The hand:** how fast the wheel flies on is the hand's speed over the last twentieth of a second. A hand that rests before it lets go throws nothing.
-- **Held,** a world stays under the crosshair, times `GRIP`: the mouse's way is turned into the angle that the look would have gone, at the wheel's distance. So it feels the same at any mouse speed the player has set.
-- **The view stands still** by NeoForge's own event for the turning of the head, so no hook in the mouse is needed.
+- **Held,** the wheel goes where the look meets the circle on which the grabbed point lies. The mouse itself is never read: the game turns the view before each picture, and the wheel follows in the same one, also when the player walks.
+- **Towards its end** the rim turns away from the eye, and the least look would send it round. So beyond a slant of `STEEP` it goes on as fast as it goes there, also beside the wheel, until it slips out of the hand at `FOLLOWS`.
 - **Free,** it loses its speed evenly by share (`DAMPING`). Below `SLOW` a spring without a swing brings the nearest world to the centre.
 
 ## The Gold

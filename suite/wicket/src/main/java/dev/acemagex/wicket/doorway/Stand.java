@@ -91,11 +91,6 @@ public record Stand(Vec3 middle, float yaw, int away) {
         return Bloom.smooth(1 - Math.abs(places) / Feel.WORDS_NEAR);
     }
 
-    /** So many places the wheel turns when the hand that holds it turns the look by so many degrees, at a wheel so far away. */
-    public static double pulled(final double degrees, final double far) {
-        return far * Math.toRadians(degrees) / (Feel.RADIUS * Math.toRadians(Feel.STEP)) * Feel.GRIP;
-    }
-
     // ---------------------------------------------------------------- its words, from close up
 
     /** Where the lowest line of the words stands over the axis and out from it, and how large they are. */
@@ -129,8 +124,8 @@ public record Stand(Vec3 middle, float yaw, int away) {
 
     // ---------------------------------------------------------------- what is looked at
 
-    /** An eye and its look as the reader's place has them. */
-    private record Ray(double r, double u, double o, double dr, double du, double dout) {
+    /** An eye and its look as the reader's place has them: to the right, up and out from the wheel's axis. */
+    record Ray(double r, double u, double o, double dr, double du, double dout) {
 
         /** How far it is to the plane so far out, or -1. */
         double to(final double out) {
@@ -150,7 +145,7 @@ public record Stand(Vec3 middle, float yaw, int away) {
         }
     }
 
-    private Ray ray(final Vec3 eye, final Vec3 look) {
+    Ray ray(final Vec3 eye, final Vec3 look) {
         final Vec3 e = eye.subtract(middle), right = Doorway.right(yaw), ahead = Doorway.ahead(yaw);
         return new Ray(e.dot(right), e.y, -e.dot(ahead), look.dot(right), look.y, -look.dot(ahead));
     }

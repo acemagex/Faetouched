@@ -32,6 +32,8 @@ And after they had played with it (2026-12-31):
 >
 > -There should be a button on the right of the wheel that allows you to navigate to your most recently played world automatically
 
+> Also, when right or left clicking a menu, the player should punch like normal. When scrolling the wheel, right click should not be locked, it makes it feel less tangible. It should feel like they're spinning the wheel manually.
+
 The wheel turns round and round: after the last world the first comes up again. With too few worlds to fill it, the other places stay empty, and no world shows twice.
 
 ## What Each Action Does
@@ -40,7 +42,7 @@ The wheel turns round and round: after the last world the first comes up again. 
 |---|---|
 | Looks at an orb | It turns green and grows a little |
 | Right clicks an orb | It shrinks away, its wheel grows out of the same place and faces the player, and the other wheel closes |
-| Holds right click on the wheel and moves the mouse | The wheel follows the mouse, up or down from where it was grabbed |
+| Holds right click on the wheel and looks up or down | The view turns as always, and the wheel turns with it: what was grabbed stays under the crosshair |
 | Lets go while moving | The wheel runs on, slows down, and settles on the nearest world |
 | Clicks an arrow, left or right | The wheel goes one world on |
 | Left clicks a world beside the centre | The wheel turns to it quickly |
@@ -50,13 +52,13 @@ The wheel turns round and round: after the last world the first comes up again. 
 | Clicks minus | The game's own question about deleting the one in the centre |
 | Punches outside | Everything shrinks into the wheel's centre, and the orb is back |
 
-A click sounds each time another world comes into the centre.
+A click sounds each time another world comes into the centre. Every click on an orb, the wheel or its buttons swings the player's arm.
 
 ## Read Into It
 
 These follow from the design without being said in it. The author can overrule each.
 
-**Their four later notes are read so:**
+**Their later notes are read so:**
 
 - **The bubbles** are the two orbs: glass that is densest near its rim and fades into nothing there. Arrows, plus, minus and the new button are flat signs and stay as they are.
 - **The wheel turns once, as it opens,** to where the player stands. It stays so while they walk about, and everything on it turns along. From far to the side it turns 48 degrees at most: any more, and its words would reach into the wall.
@@ -65,10 +67,11 @@ These follow from the design without being said in it. The author can overrule e
     - Once the world is there, the whole outline is bright and swells and sinks calmly.
     - If it fails, the light goes out with the one in the door, and the plain outline is back.
 - **The button** is a small clock on the wheel of worlds, on the side towards the door. Its word, "Last played", shows only while it is looked at. It turns the wheel and loads nothing. While the world played last is in the centre already, it isn't there. Servers have none: the game doesn't note when one was played.
+- **The arm** swings once for each press, also among the words, where a click does nothing. A button held down doesn't make it swing on.
+- **The grip** goes on when the look leaves the wheel, up to 25 degrees beside it, so one long look turns it by several worlds. Farther away it slips out of the hand and runs on. Walking with the wheel in the hand turns it too.
 
 **The rest of it:**
 
-- While the wheel is held, the player's view stands still.
 - The wheel opens with the world played last in the centre.
 - Minus never deletes by itself: the game's question, with the world's name, comes first.
 - The wheel stays open while a world loads. Choosing another one takes the first one's place.
