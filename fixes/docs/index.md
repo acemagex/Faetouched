@@ -1,6 +1,6 @@
 ---
 title: "Faetouched Fixes"
-summary: "Router for Faetouched Fixes (1.40.0): 47 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
+summary: "Router for Faetouched Fixes (1.40.0): 51 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked."
 kind: router
 status: active
 updated: 2026-12-31
@@ -26,6 +26,7 @@ Pack-owned patches (`faetouched_fixes`). Policy: [ADR 0017](../../knowledge/deci
 | [start-races.md](start-races.md) | reference | Mods that collide, at the start or as a player joins or leaves |
 | [cancelled-hits.md](cancelled-hits.md) | reference | Cancelled hits a creature remembers |
 | [worldgen-and-c2me.md](worldgen-and-c2me.md) | reference | Worldgen and previews |
+| [world-preview.md](world-preview.md) | reference | World Preview's map of a seed, and the world that runs beside it |
 | [liquid-reactions.md](liquid-reactions.md) | reference | Reactions beside unmade land |
 | [less-memory.md](less-memory.md) | reference | 2 fixes for mods that use much memory |
 | [closed-worlds.md](closed-worlds.md) | reference | 7 fixes that let a closed world leave memory; how to find a holder |

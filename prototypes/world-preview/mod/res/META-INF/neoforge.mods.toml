@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="landproof"
+version="1.0.0"
+displayName="World Preview land test"
+[[dependencies.landproof]]
+modId="world_preview"
+type="required"
+versionRange="[1.3.1,)"
+ordering="AFTER"
+side="BOTH"

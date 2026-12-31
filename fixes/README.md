@@ -7,7 +7,7 @@ Each fix arms **only** when every target mod it declares is loaded at a tested v
 ## Documentation (`fixes/docs/`)
 
 - [Fixes Documentation Index](docs/index.md) — all pages, by what they are about
-- [Status of Every Fix](docs/status.md) — all 58 declared fixes (47 active, 8 for Immersive Portals only, 1 dormant OpenCL, 2 parked)
+- [Status of Every Fix](docs/status.md) — all 62 declared fixes (51 active, 8 for Immersive Portals only, 1 dormant OpenCL, 2 parked)
 - [Architecture & Gate Rules](docs/architecture.md) — `FixGate`, `FixesConfig`, `-D` switches, verify mode, Mixin extensions, and upstream reporting policy
 - [Runtime & UI Fixes](docs/runtime-and-ui.md) — The lock and check for Create's items, Caelus, Registrate/Azimuth, EMI/EMI++, AttributeSetter, Citadel, Zombie Awareness, Common Network, and Mixin signature repair
 - [Fixes for Lost Items](docs/item-losses.md) — Biomes O' Plenty's boats, packages sent to a Bulk Fermenter, and how to show a loss on a server
@@ -17,6 +17,7 @@ Each fix arms **only** when every target mod it declares is loaded at a tested v
 - [Small Players](docs/small-players.md) — Iris' shaders, Amendments' swimming, wall jumps, wings, gliders and jetpacks for players of a small size, and building tools that are not for them
 - [How Fast One Flies](docs/flight-speed.md) — a slower pace and a limit for every glide, and what a server checks
 - [Worldgen, Unium & C2ME Fixes](docs/worldgen-and-c2me.md) — Lithostitched parameter order, Unium Dynamic Trees previews, Structurify's height cache, C2ME OpenCL translators, and 2 parked worldgen fixes
+- [World Preview](docs/world-preview.md) — its map shows the land that a seed gives, for every seed, and leaves a running world alone
 - [Less Memory Asked For](docs/less-memory.md) — Lithostitched's biome lookup and juxtui's check for its full version, without asking Java for memory each time
 - [Closed Worlds Leave Memory](docs/closed-worlds.md) — Rhino, Fabric's networking, Connectivity, What Are They Up To and Alex's Caves let go of a world the player has left; who else holds one
 - [Development, Building & Testing](docs/development.md) — Adding fixes, shell-jar compilation, `node tools/fixes.js`, headless/Java 25 testing, and packwiz stamping
