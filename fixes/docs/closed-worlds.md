@@ -36,7 +36,7 @@ One world of the whole pack, opened from the list and closed again, over and ove
 | 4th | not run | 4, 3,459 MB | 1, 2,969 MB |
 | 5th | not run | 5, 3,650 MB | 1, 3,002 MB |
 
-- **In the pack as it is, a closed world leaves about 190 MB instead of 490,** and the client's worlds no longer add up: one is left, where three were.
+- **In the pack as it is, a closed world leaves about 190 MB instead of 490** (about 115 of the 300 are structures, which Java would have let go in need), and the client's worlds no longer add up: one is left, where three were.
 - **The servers still add up,** because [Streams Reflowing](#who-else-holds-a-world) keeps each of them. Without that mod one is left, whatever the number of worlds.
 
 ## `rhino_closed_worlds` (both sides)
@@ -54,7 +54,9 @@ One world of the whole pack, opened from the list and closed again, over and ove
 - **Target:** `fabric_networking_api_v1 4.3.1+204211bf19`, inside Forgified Fabric API `0.116.15+2.3.6`.
 - **Problem:** the NeoForge port keeps who listens on which connection in a map for each kind of packet (`NeoPayloadHandler.localReceivers`). Only the mod itself can take a listener out. In Fabric's own API it goes with the connection, so mods don't. Do a Barrel Roll adds two for each player who joins, and each holds the player's connection, the player and the server. A server for many keeps every visit in the same way.
 - **Fix:** the maps are known to `LocalReceivers`, and once a connection is over and the mods have been told, its listeners go. The maps are concurrent ones, since the server's and the game's thread both write to them.
-- **Tests:** `LocalReceiversTest`.
+- **Guests in a game opened to the network:** when the host leaves, `IntegratedServer.halt` takes the guests out of the list of players, and nobody ends their connections. So a server that has stopped forgets everybody who listened for it (`ServerStoppedMixin`).
+- **Late listeners:** a player's last packet may be worked off after they are gone. Do a Barrel Roll answers its handshake by listening to the player, who would then stay for good. Nobody is entered for a connection that isn't open, which also holds for the stand-in players of machines.
+- **Tests:** `LocalReceiversTest` and `EndedConnectionsTest`. No run has had a guest in it.
 - **Remove when:** the port clears them itself.
 
 ## `fabric_local_receivers_client` (client)
@@ -87,8 +89,8 @@ One world of the whole pack, opened from the list and closed again, over and ove
 ## `closed_server_templates` (client)
 
 - **Target:** `minecraft 1.21.1`.
-- **Problem:** a held server keeps the pack's structures as lists of blocks: 2.5 million of them, about 115 MB, a third of all that it holds.
-- **Fix:** once a singleplayer server has stopped, its `StructureTemplateManager` is emptied the way `/reload` does it. It mends no holder; it makes a held server lighter, whoever holds it.
+- **Problem:** a held server keeps the pack's structures as lists of blocks: 2.5 million of them, about 115 MB, a third of all that it holds. In this pack ModernFix (`dynamic_structure_manager`) holds them by soft references only, so Java would drop them by itself once memory runs short.
+- **Fix:** once a singleplayer server has stopped, its `StructureTemplateManager` is emptied the way `/reload` does it. It mends no holder; it makes a held server lighter, whoever holds it. Beside ModernFix the gain is that the memory is free at once, not only when Java is close to its limit.
 - **Remove when:** no closed server adds up any more.
 
 ## Who Else Holds a World

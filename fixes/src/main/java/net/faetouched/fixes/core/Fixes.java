@@ -524,7 +524,7 @@ public final class Fixes {
             "fabric_local_receivers",
             Fix.Side.BOTH,
             Map.of("fabric_networking_api_v1", List.of("4.3.1+204211bf19")),
-            List.of("fabricapi.LocalReceiversMixin", "fabricapi.ConnectionEndMixin"),
+            List.of("fabricapi.LocalReceiversMixin", "fabricapi.ConnectionEndMixin", "fabricapi.ServerStoppedMixin"),
             "Forgified Fabric API forgets who listened on a connection once it is over, as Fabric's own does; it kept every "
                     + "player that ever left, and with them the server");
 
