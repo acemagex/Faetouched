@@ -6460,7 +6460,7 @@
       "summary": "stint:link and the link board: rings linked in a set order by looking along a lit path, half-done sheets, settings and limits.",
       "kind": "spec",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 3,
       "covers": [
         "suite/stint/src/main/java/dev/acemagex/stint/link/**",

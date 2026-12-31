@@ -3,7 +3,7 @@ title: "Stint: Linking a Sheet"
 summary: "stint:link and the link board: rings linked in a set order by looking along a lit path, half-done sheets, settings and limits."
 kind: spec
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - suite/stint/src/main/java/dev/acemagex/stint/link/**
   - suite/stint/src/main/java/dev/acemagex/stint/client/LinkClient.java
@@ -87,7 +87,7 @@ A target file and a sequence, both format 1:
 | `band` | 2.0 | How wide the strip is in which a look counts, in rows (0.25 to 4) |
 | `ahead` | 6 | How many links are lit, the next one included (1 to 32) |
 | `open_model`, `closed_model` | needed | A ring not yet held by the row above, and one that is: files of `models/heddle_prop/` |
-| `path_colour`, `next_colour` | `0x60FFE0A0`, `0xF0FFE8B0` | The dim path and the bright link (ARGB, as a number) |
+| `path_colour`, `next_colour` | `0x90FF8C10`, `0xFFFFB820` | The dim path and the bright link (ARGB, as a number). Take strong colours: a shader pack bleaches bright rings nearly white, and a pale path with them |
 | `link_sound`, `done_sound` | none | A sound for the links, heard by those near, and one for the finished sheet |
 
 The step is always required (`optional` is refused), and carries no score and no quality: rings are stock. Its sequence has `"harvest": false` and neither `yield` nor `results`, which are refused: every visit completes the stint, so each would pay.
@@ -98,4 +98,4 @@ The step is always required (`optional` is refused), and carries no score and no
 - **The server trusts the number within limits:** never backwards, never more than three gaps in one act (a client that is further ahead says so in steps), and only from the player whose stint it is. A changed client could link a sheet faster than a hand can. It gains time, nothing else.
 - A client gets the settings with the board itself. After `/reload` with other settings, a board shows the old ones until its chunk is sent again.
 - A sheet in another dimension, seen through a portal of Immersive Portals, is not drawn; it is there once the player is. A board on a Create contraption shows no rings.
-- **What it costs:** a sheet is one [weave](../../heddle/docs/scenes-weaves.md). Boards never tick.
+- **What it costs:** a sheet is one [weave](../../heddle/docs/scenes-weaves.md). Boards never tick. Thirty half-linked sheets in sight add about 0.05 ms to a frame of 0.54 ms, and 0.17 ms to one of 2.40 ms with the pack's shader; linking one of them costs too little to be told apart ([the trial](../../../prototypes/mail-look/README.md), 2026-12-31).

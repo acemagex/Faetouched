@@ -38,8 +38,8 @@ public record LinkPlan(Item rings, Item sheet, int columns, int rows, double wid
             Codec.intRange(1, 32).optionalFieldOf("ahead", 6).forGetter(LinkPlan::ahead),
             ResourceLocation.CODEC.fieldOf("open_model").forGetter(LinkPlan::open),
             ResourceLocation.CODEC.fieldOf("closed_model").forGetter(LinkPlan::closed),
-            Codec.INT.optionalFieldOf("path_colour", 0x60FFE0A0).forGetter(LinkPlan::pathColour),
-            Codec.INT.optionalFieldOf("next_colour", 0xF0FFE8B0).forGetter(LinkPlan::nextColour),
+            Codec.INT.optionalFieldOf("path_colour", 0x90FF8C10).forGetter(LinkPlan::pathColour),
+            Codec.INT.optionalFieldOf("next_colour", 0xFFFFB820).forGetter(LinkPlan::nextColour),
             ResourceLocation.CODEC.optionalFieldOf("link_sound").forGetter(LinkPlan::linkSound),
             ResourceLocation.CODEC.optionalFieldOf("done_sound").forGetter(LinkPlan::doneSound)).apply(i, LinkPlan::new)).validate(LinkPlan::check);
 

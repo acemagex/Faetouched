@@ -18,4 +18,17 @@ A small hidden, muted client links sheets of mail with the game's own mouse hand
 
 Where a link lies is worked out in the scene, not asked of Stint, so that a mistake there can't hide.
 
+**What it said** on 2026-12-31 (all 24 checks held). Milliseconds a frame, the mean of 5 to 6 turns of about 5,500 frames each without shaders (the first turn with no sheet left out: the game was still warming up) and of 4 turns of about 1,250 with the pack's shader. The slowest single frame of a turn, after the first round: 1.4 to 1.6 without a sheet, 1.5 to 2.1 with any number of them. In the first round single frames took 8 to 13; an earlier run had such a one (14) with no sheet as well. With shaders: at most 3.1 without a sheet, 3.9 with thirty.
+
+| Half-linked sheets in sight | No shaders | Shaders |
+|---|---|---|
+| 0 | 0.54 | 2.40 |
+| 1 | 0.55 | not timed |
+| 10 | 0.58 | not timed |
+| 30 | 0.59 | 2.57 |
+
+One sheet being linked among thirty: 0.54 both times, against 0.45 and 0.55 for the same look with no button held. So linking costs less than the turns differ among themselves.
+
+Its pictures found what no check did: rings that leaned or were drawn with shrunken textures were gone from the side and from three blocks away, and a pale lit path was lost under shaders. So look at `7-half-with-shaders` and `8-thirty` first.
+
 **Needs:** `node tools/suite.js gradle :heddle:jar :stint:jar` first. It takes a turn of the whole computer and stops when the author opens a game. The pictures land in `local/temp/mail-look/runs/<time>/shots/`, never in git. A check that fails is named in the last lines; what a picture shows is for eyes.

@@ -8,7 +8,7 @@
 //
 // The client needs a turn of the whole computer:
 //   node tools/headless-test.js whole --minutes 9 --what "a sheet of mail, a test client" -- node prototypes/mail-look/run.js
-// Nothing is written into the author's game. Exit code 6: Minecraft, Shipbreaker or another client is open; 7: too little free memory.
+// Nothing is written into the author's game. Exit code 6: a game of the author's or another client is open; 7: too little free memory.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -128,7 +128,7 @@ function commandLine(game) {
 function authorPlays() {
   const said = spawnSync('tasklist', ['/FO', 'CSV', '/NH'], { encoding: 'utf8', maxBuffer: 2 ** 24 });
   if (said.status !== 0 || !/"tasklist\.exe"/i.test(said.stdout)) return 'unknown: tasklist gave no list';
-  return (/^"(javaw|shipbreaker)\.exe"/im.exec(said.stdout) || ['', ''])[1];
+  return (/^"(javaw|shipbreaker|pathofexile\w*)\.exe"/im.exec(said.stdout) || ['', ''])[1];
 }
 const otherClient = () => listJavaProcesses().some((p) => /assetIndex|org\.prismlauncher|forgeclient|neoforgeclient/i.test(p.cmd));
 
