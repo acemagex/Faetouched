@@ -40,4 +40,5 @@ Covers all living mobs in Faetouched: curated third-party mob mods, territorial 
 | [The Leshy: Rig, IK & Tests](leshy-rig-and-ik.md) | reference | Exact skeleton bone pivots, palm/sole gait windows, glowmask blending, Tendon IK contract, and `M1`–`M3` test suite |
 | [Hunting Together](hunting-together.md) | spec | Packs: who strikes and when, what the others do, howls and disorder, and the placeholder hound |
 | [The Sheerie](sheerie.md) | proposal | The second creature on Instinct, a floating bog light that leads travellers: what the author decided, what it does, what is built, tests and art |
+| [The Sheerie in a Jar](sheerie-jar.md) | proposal | Catching one in the glass jar of Supplementaries: what the jar does, what the pack adds, what is still open, its test |
 | [Creature Candidates](candidates.md) | proposal | Priority shortlist by pack role, plotline cast folklore models, implementation costs, and open creature questions |

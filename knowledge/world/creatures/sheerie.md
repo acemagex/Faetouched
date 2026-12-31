@@ -24,7 +24,7 @@ relates_to:
 
 # The Sheerie
 
-> **Status: decided by the author on 2026-12-30, and built but for the jar.** It is in the pack with placeholder looks, and comes by itself. Every number, look and sound here is a placeholder.
+> **Status: decided by the author on 2026-12-30, and in the pack** with placeholder looks. It comes by itself. [The jar](sheerie-jar.md) waits for its test and four answers. Every number, look and sound here is a placeholder.
 
 The second creature with an [Instinct](../../../suite/instinct/docs/index.md) tree. [Instinct's design](../../archive/proposals/state-tree.md) chose a wisp for this, because it is so unlike the Leshy, and [drew its tree](../../../prototypes/state-tree/wisp.tree.json). The author's cast has that creature under another name ([their notes](../../../reference/research/2026-12-14-author-cast-and-places.md)):
 
@@ -91,7 +91,7 @@ It proves the most beyond the Leshy and needs the least art: flying, chance, wai
 | `server_scripts/faetouched_sheerie_appears.js` | lets them come |
 | `server_scripts/faetouched_sheerie.js` | `/sheerie spawn`, `kind`, `sly`, `auto`, `info`, `remove`, for operators |
 
-**Still to be built:** the jar.
+**The jar** has [a page of its own](sheerie-jar.md).
 
 **Left out:** `give`, since it leaves nothing. A floating guardian, since its bog is open; [what stands in the way of one](../../../suite/instinct/docs/not-built.md#the-way-and-the-area) is on Instinct's list.
 
@@ -160,7 +160,7 @@ One pull request each, and each useful alone.
 | **3** | The Sheerie in the pack, with placeholder looks and `/sheerie` | Its six stories in text (`prototypes/sheerie/stories`); test M13 on a server with the pack: it leads a stand-in player kindly, waits, and leads slyly, alike until the end, and harms nobody; one hidden client with pictures (`prototypes/performance/scenes/sheerie.txt`) | done; needs Instinct 0.34.0 |
 | **4** | The orb of particles in place of the cubes | Pictures close by, from 15 blocks, in flight and with the shader pack; what twenty in sight cost a frame; the pack's own picture scene | done |
 | **5** | They appear by themselves, and the sound while leading | Test M14: one is there at a destination and only one, it leads kindly without mud, another follows it, others drift in a bog only and go | done |
-| **6** | The jar | One test in the pack: caught, set down, let out, and it is the same one with its colour and memory. With one planted fault: it is not there twice | next |
+| **6** | The jar | Test M15 ([its page](sheerie-jar.md)), and one look in a hidden client | built, not yet run |
 
 At the end this page becomes a `spec`, and the author's test list gets one short pass (letters GGG).
 
@@ -171,7 +171,6 @@ At the end this page becomes a `spec`, and the author's test list gets one short
 - **By day it is hidden, not gone.** It can't be hurt then, but a crosshair can still rest on it.
 - **A player may learn the land:** who has opened every chest near by knows that only ruins and mud are left.
 - **Light on the ground** comes from LambDynamicLights, which is in the pack and takes one file for each kind of creature. Its own files give a kind one fixed brightness. It can ask for a flag that every creature has, so the Sheerie carries the one for sprinting while it shines, on the player's computer only.
-- **The jar of Supplementaries** takes a creature that a data file names. That it keeps the creature's ID and memory is not tried.
 
 ## Art and Sound
 
