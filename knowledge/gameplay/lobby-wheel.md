@@ -66,7 +66,7 @@ These follow from the design without being said in it. The author can overrule e
     - While it loads, that outline fills from below up both sides, as high as the light in the door, and a gleam runs round it.
     - Once the world is there, the whole outline is bright and swells and sinks calmly.
     - If it fails, the light goes out with the one in the door, and the plain outline is back.
-- **The button** is a small clock on the wheel of worlds, on the side towards the door. Its word, "Last played", shows only while it is looked at. It turns the wheel and loads nothing. While the world played last is in the centre already, it isn't there. Servers have none: the game doesn't note when one was played.
+- **The button** is a small clock on the wheel of worlds, on the side towards the door. Its word, "Last played", shows only while it is looked at. It turns the wheel and loads nothing, which the author chose when asked (2026-12-31). While the world played last is in the centre already, it isn't there. Servers have none: the game doesn't note when one was played.
 - **The arm** swings once for each press, also among the words, where a click does nothing. A button held down doesn't make it swing on.
 - **The grip** goes on when the look leaves the wheel, up to 25 degrees beside it, so one long look turns it by several worlds. Farther away it slips out of the hand and runs on. Walking with the wheel in the hand turns it too.
 
