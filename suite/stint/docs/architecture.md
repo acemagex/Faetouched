@@ -9,7 +9,7 @@ covers:
 ---
 # Stint Architecture & Library Contract
 
-Stint (`stint`, package `dev.acemagex.stint`, current version `0.26.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
+Stint (`stint`, package `dev.acemagex.stint`, current version `0.27.0`) is the systems suite's library for **stints**: sequences of physical, in-world actions a player takes on a target to obtain a resource or hand off a new target. System mods (such as gardening or woodcutting) depend on Stint and register custom step types or live mechanics, while simpler systems (such as tiered ore mining) compose Stint's built-in step types purely through datapack JSON.
 
 ## Core Model: Act-Driven vs Live Stints
 
@@ -61,7 +61,7 @@ Stint stores active and released records in one vanilla saved-data file in the o
 | `ChunkWatchEvent.UnWatch` | The server counts each target's chunks for the player and sends a forget when the last one goes. |
 | Entity start/stop tracking | Sends the entity target's summary on start and a forget on stop. |
 | Record change | Sends updated summary (at most once per record per tick) plus current holders to all watching players. |
-| Live session running | Sends whole live views to watchers capped at `changes_per_second` (`stint:live`, network version `5`). |
+| Live session running | Sends whole live views to watchers capped at `changes_per_second` (`stint:live`, network version `6`). |
 | Choreography | Sends one start payload stamped in game time; latecomers interpolate to current progress. A record plays one at a time: another `StepContext.choreograph` replaces it, and nobody is told the first one's end, so a step that waits for its own must also look in `resumed`. |
 | Preview lines | Built server-side and carried in the summary (outcomes never evaluate on clients); no client screen shows them yet. |
 

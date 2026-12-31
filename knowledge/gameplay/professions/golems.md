@@ -19,7 +19,7 @@ relates_to:
 
 A player wears a curio and makes one good piece at a station. A golem kindled from a hearth beside that station is shown the recording, and makes the same piece again and again: the same movements, at the same pace, with the same result. It takes its materials from a chest and lays its work there. Anyone near sees it work ([issue 54](https://github.com/acemagex/Faetouched/issues/54)).
 
-**What stands so far:** the charm, recordings, the hearth and a golem with a placeholder body, which works at one station ([Stint's golems](../../../suite/stint/docs/golems.md), Stint 0.26.0). It is switched off as shipped.
+**What stands so far:** the charm, recordings, the hearth and a golem with a placeholder body, which works at one station ([Stint's golems](../../../suite/stint/docs/golems.md), Stint 0.27.0). It is switched off as shipped.
 
 ## Settled by the Author
 
@@ -34,8 +34,10 @@ A player wears a curio and makes one good piece at a station. A golem kindled fr
 9. **When the hearth goes out in the middle of a piece** the golem stops, and goes on with the same piece once it burns again.
 10. **The curio keeps the last ten finished pieces,** and the player picks one. The picking belongs in the world or in the hand, not in a menu ([hands instead of menus](../diegetic-ui/index.md)); a plain list is enough for the first version.
 11. **At a station that shuts out machines a golem counts as a player,** and its work there comes out as recorded, the finest grade included. The price is known: taught one perfect piece, it makes the finest thread for as long as its hearth burns. This is for the later version with [handles](#work-done-by-handles).
+12. **A golem has no words.** One learns what it lacks from how it stands and where it looks ([its stances](../../../suite/stint/docs/golems.md#how-it-stands)).
+13. **The stations' small words for each tap** ("Nearer", "True") are for players only. A golem's taps are only heard and seen.
 
-Answers 6 to 11 and the copying are of 2026-12-30.
+Answers 6 to 13 and the copying are of 2026-12-30.
 
 ## What "Exactly" Means
 
@@ -66,7 +68,7 @@ A new step type says how its acts are kept, or a stint with that step can't be r
 - **A client never hands one in.** A player's game can only ask for things a player may do anyway: use the curio, show a golem the recording.
 - **A lost item leaves its file.** A command that lists files nobody has asked for in a long time is still to be built; nothing is deleted by itself but the piece that falls out of the ten and was never recorded.
 
-**When a pack changes a craft,** a recording whose steps no longer match is refused before anything is taken: "The steps of this craft have changed since it was recorded." The golem stands idle and says so.
+**When a pack changes a craft,** a recording whose steps no longer match is refused before anything is taken. The golem stands idle with a hand at its head, and an operator can read why.
 
 ## Items In and Out
 
@@ -97,7 +99,7 @@ The hearth answers place, cost and stopping with one object that everyone unders
 
 ## What Others See
 
-The station's own effects come from the server's record, so a golem's work shows them to everyone near: chips, sounds, the arrow turning on its rests. The ghost previews and the outline under the crosshair are each player's own, and nothing of them is played back. The golem's arms are to follow the work: a short swing at each act. A golem that can't work says why to whoever looks at it: no fuel, no feathers, no room.
+The station's own effects come from the server's record, so a golem's work shows them to everyone near: chips, sounds, the arrow turning on its rests. The ghost previews and the outline under the crosshair are each player's own, and nothing of them is played back. The golem's arms are to follow the work: a short swing at each act. A golem that can't work shows why by its stance, never in words.
 
 ## Where It Lives
 
@@ -110,7 +112,7 @@ Spinning, scutching and hackling are to be Hand and Hearth's own blocks with han
 - **A recording of moves,** each of one kind: lay an item into a slot, turn a handle, lift something off a slot. It begins with the first thing laid into an empty station and ends with the lift that empties it.
 - **What a slot shows** is a short text the station gives: `<process>/<stage>/<too_little|right|too_much>`, or nothing for a free slot. It is one for each slot, since a frame of eight layers with eight timers never stands the same way twice. What a lift gives follows from it and from the piece that went in.
 - **A run of turns is one move:** "turn this handle until that slot stands so", which is what the slot showed at the next lay or lift. The golem waits on the station, not on the clock, so the thread comes off right however the ticks fall.
-- **The station judges each move** by its own rules and pace, and answers done, not yet, or never with the reason. A slot that is past what was wanted, or in another process, is never: stages don't go back. The golem then stops and says so, and leaves the piece where it is.
+- **The station judges each move** by its own rules and pace, and answers done, not yet, or never with the reason. A slot that is past what was wanted, or in another process, is never: stages don't go back. The golem then stops, shows it, and leaves the piece where it is.
 - **While it waits it asks** more often than the shortest stage lasts.
 - **An item laid in** is matched by its ID; grade and quality differ from piece to piece.
 - **The first version covers** stacks, surfaces and sites. Sending a thing on to the next station by the arrow, filling with fuel, pouring a fluid, lids and vessels (so the retting vat too) are left out.

@@ -4301,15 +4301,22 @@
     "knowledge/world/creatures/sheerie.md": {
       "id": "knowledge/world/creatures/sheerie.md",
       "title": "The Sheerie: a Light in the Bog",
-      "summary": "Design of the second creature on Instinct: a floating marsh light that leads travellers, what of it exists, what is to be built, tests and art.",
+      "summary": "The second creature on Instinct: a floating marsh light that leads travellers to a find or into mud, its files, its command, what it needs, tests and art.",
       "kind": "proposal",
       "status": "draft",
       "updated": "2026-12-30",
       "depth": 2,
-      "covers": [],
+      "covers": [
+        "minecraft/kubejs/startup_scripts/faetouched_sheerie.js",
+        "minecraft/kubejs/server_scripts/faetouched_sheerie.js",
+        "minecraft/kubejs/server_scripts/faetouched_sheerie_appears.js",
+        "minecraft/kubejs/data/faetouched/sheerie.json",
+        "minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+        "minecraft/kubejs/data/faetouched/instinct/sheerie.body.json"
+      ],
       "depends_on": [
         "suite/instinct/docs/index.md",
-        "suite/instinct/docs/not-built.md",
+        "suite/instinct/docs/places-near-by.md",
         "knowledge/world/creatures/custom-mob-engineering.md"
       ],
       "relates_to": [
@@ -4331,7 +4338,8 @@
       "relates_to": [
         "knowledge/world/creatures/index.md",
         "knowledge/world/creatures/guardians.md",
-        "knowledge/world/creatures/roster-and-spawns.md"
+        "knowledge/world/creatures/roster-and-spawns.md",
+        "knowledge/world/creatures/sheerie.md"
       ]
     },
     "knowledge/world/folklore/creatures-celtic-british.md": {
@@ -6280,7 +6288,7 @@
     "suite/stint/docs/index.md": {
       "id": "suite/stint/docs/index.md",
       "title": "Stint Documentation",
-      "summary": "Canonical standalone technical documentation for Stint (0.26.0), the library for in-world physical crafting and gathering stints.",
+      "summary": "Canonical standalone technical documentation for Stint (0.27.0), the library for in-world physical crafting and gathering stints.",
       "kind": "router",
       "status": "active",
       "updated": "2026-12-30",
