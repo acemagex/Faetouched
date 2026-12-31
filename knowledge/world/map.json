@@ -1109,6 +1109,82 @@
         "knowledge/gameplay/suite-roadmap/hand-and-hearth.md"
       ]
     },
+    "knowledge/gameplay/professions/armour-making-build.md": {
+      "id": "knowledge/gameplay/professions/armour-making-build.md",
+      "title": "Armour Making, the Build",
+      "summary": "What the suite already carries of armour making, what must change and where, the older rules it changes, and what could cost frames.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/armour-making.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/armour-making-slices.md",
+        "knowledge/gameplay/professions/armour-making-worked-out.md",
+        "suite/haftandhelm/docs/making.md",
+        "suite/stint/docs/carving-and-tracing.md",
+        "suite/anneal/docs/architecture.md",
+        "suite/helve/docs/sending.md",
+        "knowledge/gameplay/suite-roadmap/station-contract.md"
+      ]
+    },
+    "knowledge/gameplay/professions/armour-making-slices.md": {
+      "id": "knowledge/gameplay/professions/armour-making-slices.md",
+      "title": "Armour Making, the Slices",
+      "summary": "The order to build armour making in: what each slice lets you play and proves, how large it is, what runs side by side, and the art and sound for each.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/armour-making-build.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/armour-making.md",
+        "knowledge/gameplay/professions/armour-making-worked-out.md"
+      ]
+    },
+    "knowledge/gameplay/professions/armour-making-worked-out.md": {
+      "id": "knowledge/gameplay/professions/armour-making-worked-out.md",
+      "title": "Armour Making, Time, Mail Path and Worn Look",
+      "summary": "Three things worked out for armour making: the seconds in one chest of each type, how a set order feels when you drag over mail, and drawing each part on the body.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [
+        "knowledge/gameplay/professions/armour-making.md"
+      ],
+      "relates_to": [
+        "knowledge/gameplay/professions/armour-making-build.md",
+        "knowledge/gameplay/professions/armour-making-slices.md"
+      ]
+    },
+    "knowledge/gameplay/professions/armour-making.md": {
+      "id": "knowledge/gameplay/professions/armour-making.md",
+      "title": "Armour Making, How the Author's Text Is Read",
+      "summary": "The author's plan for making armour, sentence by sentence, with their answers of 2026-12-30, and the nine types by piece and segment.",
+      "kind": "proposal",
+      "status": "draft",
+      "updated": "2026-12-30",
+      "depth": 2,
+      "covers": [],
+      "depends_on": [],
+      "relates_to": [
+        "knowledge/gameplay/professions/armour-making-build.md",
+        "knowledge/gameplay/professions/armour-making-slices.md",
+        "knowledge/gameplay/professions/armour-making-worked-out.md",
+        "knowledge/gameplay/professions/smithing-by-colour.md",
+        "knowledge/gameplay/suite-roadmap/haft-and-helm.md",
+        "knowledge/gameplay/textiles.md",
+        "reference/research/2026-12-30-real-armour-making.md"
+      ]
+    },
     "knowledge/gameplay/professions/bloomery.md": {
       "id": "knowledge/gameplay/professions/bloomery.md",
       "title": "The Bloomery (First Act of Smithing)",
@@ -1249,7 +1325,7 @@
       "summary": "Current 10-profession incremental direction (+ Carpenter), Systems Suite engine framing, Textiles complexity baseline, and links to reusable patterns and archives.",
       "kind": "router",
       "status": "draft",
-      "updated": "2026-12-26",
+      "updated": "2026-12-30",
       "depth": 2,
       "covers": [],
       "depends_on": [],
