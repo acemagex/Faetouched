@@ -24,6 +24,7 @@
     "way.leap.high": { "topic": "leap", "name": "leap high", "unit": "blocks", "says": "how high its box is in the air" },
     "way.leap.level": { "topic": "leap", "name": "leap level", "unit": "blocks", "says": "blocks across which the ground must be level where it comes down" },
     "way.leap.carried": { "topic": "leap", "name": "leap carried", "unit": "blocks", "says": "the last blocks of a leap, for which it is carried on over the ground" },
+    "way.leap.gravity": { "topic": "leap", "name": "leap gravity", "unit": "blocks a tick", "says": "how hard it is pulled down in a leap, more in each tick; the game's own is 0.08. It is in the air for about as long either way: more has it jump higher and come down harder, less keeps it flat. From its next leap on" },
     "way.leap.ticks": { "topic": "leap", "name": "leap ticks", "unit": "ticks", "says": "what a leap counts for as it chooses its way: more, and it walks round sooner" },
     "way.leap.ticks_a_block": { "topic": "leap", "name": "leap ticks a block", "unit": "ticks a block", "says": "and for each block of it" },
     "way.climb.up": { "topic": "climb", "name": "climb up", "unit": "blocks", "says": "how high a ledge it climbs. The script that moves it up must offer as much" },

@@ -300,12 +300,18 @@ var leshyLeapt = {}      // by UUID: { x, y, z, time }, and where a climb brough
 var leshyLooks = {}
 var leshyAhead = LESHY_AHEAD[1] // ticks ahead that the next look is made for: twice as many as the last that found a leap took
 
+// How it falls in a leap: what its body file says, which may be turned in the game (Instinct's F6).
+function leshyGravity(mob) {
+  var mind = global.leshyMind()
+  return mind == null ? LESHY_LEAP.gravity : Number(mind.crossing(mob, 'leap', 'gravity', LESHY_LEAP.gravity))
+}
+
 // The look it begins now, or null where none can succeed yet. Near what cuts its way it looks for a ledge to climb first; `climb` is
 // that look once it has found none, whose memory of the land serves the look for a leap too.
 function leshyLookBegun(mob, ask, at, goal, climb) {
   var speed = Number(ask.speed()), clear = Number(ask.clear()), last = leshyLeapt[String(mob.getStringUuid())], time = Number(mob.level.getTime()), step = null
   var world = climb != null ? climb.world : leshyWorld(mob)
-  var from = { x: at.x, y: at.y, z: at.z, yaw: Number(mob.getYaw()), moving: false, past: last != null && time >= last.time && time - last.time < LESHY_LEAPT_FOR ? [last] : [], clear: clear }
+  var from = { x: at.x, y: at.y, z: at.z, yaw: Number(mob.getYaw()), moving: false, past: last != null && time >= last.time && time - last.time < LESHY_LEAPT_FOR ? [last] : [], clear: clear, gravity: leshyGravity(mob) }
   var look = function (way, search) { return { way: way, search: search, world: world, from: from, step: step, began: Number(mob.tickCount), got: null } }
   if (clear <= LESHY_NEAR_EDGE) {
     if (climb == null && ask.allows('climb')) return look('climb', leshyClimb(world, from, goal))
@@ -458,7 +464,7 @@ function leshyLeaping(mob) {
   var busy = function (m) { return global.leshyFlights[id(m)] != null || leshySpot(m) != null }
   // clear: the blocks it could simply run toward the spot
   var leap = function (m, spot, moving, clear) {
-    var got = leshyAtOnce(leshyLeap(leshyWorld(m), { x: Number(m.getX()), y: Number(m.getY()), z: Number(m.getZ()), yaw: Number(m.getYaw()), moving: moving, past: mind.past, clear: clear }, spot))
+    var got = leshyAtOnce(leshyLeap(leshyWorld(m), { x: Number(m.getX()), y: Number(m.getY()), z: Number(m.getZ()), yaw: Number(m.getYaw()), moving: moving, past: mind.past, clear: clear, gravity: leshyGravity(m) }, spot))
     if (!got.ok) { mind.why = got.why; return false }
     if (!moving) pace(m, 'walk')
     mind.past.push({ x: got.start.x, y: got.start.y, z: got.start.z })
