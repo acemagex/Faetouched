@@ -402,6 +402,22 @@ test('readOverrides: each file of headless-test.d joins the main one; a doubled 
   }
 });
 
+test('readOverrides: a line "held by nothing" of an extra-ids file is on the list too, with its reason', () => {
+  const fsx = require('fs');
+  const dir = tempDir('headless-held-');
+  const write = (rel, text) => { fsx.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fsx.writeFileSync(path.join(dir, rel), text); };
+  try {
+    write('reference/dumps/extra-ids-armour.txt', '# faetouched:not_this  # held by nothing: a comment\nfaetouched:armour.link  # held by nothing: a sound\r\nfaetouched:ring  # held by minecraft:item\nfaetouched:plain\nfaetouched:two # held by nothing: here too\n');
+    write('reference/dumps/item.txt', 'faetouched:other  # held by nothing: no list of ours\n');
+    write('tools/headless-test.d/armour.json', '{ "ignoreIds": { "faetouched:two": "in both" } }');
+    assert.deepStrictEqual(h.readOverrides(path.join(dir, 'tools')).ignoreIds, { 'faetouched:armour.link': 'a sound', 'faetouched:two': 'in both' });
+    write('reference/dumps/extra-ids-armour.txt', 'faetouched:armour.link  # held by nothing\n');
+    assert.throws(() => h.readOverrides(path.join(dir, 'tools')), /extra-ids-armour\.txt: faetouched:armour\.link is held by nothing: say what it is/);
+  } finally {
+    fsx.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('modNames: a name passes only as written, and only in a folder the mod reads (B-212)', () => {
   const spell = 'kubejs/data/faetouched/cantrip/spell/s1.json';
   const cases = {

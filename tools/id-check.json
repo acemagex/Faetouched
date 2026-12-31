@@ -39,19 +39,9 @@
       "reason": "tags compared with a block's own, whose names have no #"
     },
     {
-      "names": ["faetouched:glyph_1", "faetouched:glyph_2", "faetouched:glyph_3", "faetouched:glyph_4", "faetouched:glyph_5", "faetouched:glyph_6"],
-      "in": ["minecraft/kubejs/data/faetouched/cantrip/glyph/l1.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l2.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l3.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l4.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l5.json", "minecraft/kubejs/data/faetouched/cantrip/glyph/l6.json"],
-      "reason": "the glyphs' paths, Stint files that are not made yet (B-212): Cantrip reads the name and looks nothing up"
-    },
-    {
       "names": ["heddle:test_other"],
       "in": ["minecraft/kubejs/server_scripts/test_world/tests/h19_heddle_game_guards.js"],
       "reason": "a name the test makes up: the asker its guard refuses"
-    },
-    {
-      "names": ["faetouched:stint/target/t_old_vein"],
-      "in": ["minecraft/kubejs/server_scripts/test_world/tests/n9_tin_vein_notes.js"],
-      "reason": "no name but a path: the Stint file the test makes itself, through ServerEvents.generateData"
     }
   ]
 }
