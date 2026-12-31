@@ -349,7 +349,7 @@
 
 - [Wicket Documentation](suite/wicket/docs/index.md): How Wicket (0.3.1) starts the game in a castle instead of the title: the server's process, its folder and mods, the terms, its bare screen, and what is...
 
-- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.38.0): 39 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
+- [Faetouched Fixes](fixes/docs/index.md): Router for Faetouched Fixes (1.40.0): 46 active fixes, 8 for Immersive Portals, 1 dormant and 2 parked.
 
 ## Contributor & Workflow Guides (v2)
 
