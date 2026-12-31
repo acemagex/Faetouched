@@ -1,7 +1,6 @@
 {
   "known": [
     {"kind":"texture in data","layer":"cosmeticarmoursmod","seen":"rarely","what":"the guide book's index tab: the picture is in textures/item/guidebook.png"},
-    {"kind":"sound of an event","id":"supplementaries:entity.parrot.imitate.plunderer","seen":"rarely","what":"a parrot near a plunderer stays silent: the event is named without supplementaries:"},
     {"kind":"mod logo","id":"*","seen":"rarely","what":"only the mod list, which shows no picture there","n":31},
     {"kind":"trim","layer":"yungscavebiomes","id":"yungscavebiomes:ancient","seen":"no","what":"the mod adds both pictures to the list by code (its SpriteResourceLoaderMixin)","n":2},
     {"kind":"effect icon","id":"icarus:second_wind","seen":"no","what":"an instant effect, like Instant Health: no icon is ever drawn for it"},
@@ -38,8 +37,8 @@
     {"kind":"texture slot","id":"alexscaves:heart_of_iron","missing":"#missing","seen":"no","what":"the face without a texture lies behind another part with no holes in its picture"},
     {"kind":"texture slot","id":"alexscaves:quarry","missing":"#missing","seen":"no","what":"the face without a texture lies behind another part with no holes in its picture"},
     {"kind":"sound when played","id":"minecraft:entity.*.ambient","seen":"no","what":"the game itself gives salmon, cod, puffer fish and tropical fish an empty sound"},
-    {"kind":"name","layer":"dynamictrees","id":"dynamictrees:lingering_effector","seen":"rarely","what":"The marker stands in the tree's soil and trunk, is never drawn and is not invisible, so Jade can name it"},
-    {"kind":"name","layer":"immersive_portals","id":"immersive_portals:loading_indicator","seen":"rarely","what":"The loading text is an entity without a name that stands in the frame"},
+    {"kind":"name","layer":"dynamictrees","id":"dynamictrees:lingering_effector","seen":"no","what":"The marker stands in the tree's soil and trunk, is never drawn and is not invisible. Jade passes it over: config/jade/hide-entities.json"},
+    {"kind":"name","layer":"immersive_portals","id":"immersive_portals:loading_indicator","seen":"no","what":"The loading text is an entity without a name that stands in the frame. Jade passes it over: config/jade/hide-entities.json"},
     {"kind":"name","layer":"twilightforest","id":"attribute.name.lich.minion_count","seen":"no","what":"Only the Lich has these attributes and no screen lists them; only /attribute prints them"},
     {"kind":"name","layer":"twilightforest","id":"attribute.name.lich.shield_strength","seen":"no","what":"Only the Lich has these attributes and no screen lists them; only /attribute prints them"},
     {"kind":"name","layer":"twilightforest","id":"attribute.name.lich.clone_count","seen":"no","what":"Only the Lich has these attributes and no screen lists them; only /attribute prints them"},

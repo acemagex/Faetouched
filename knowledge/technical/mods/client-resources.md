@@ -3,7 +3,7 @@ title: Client Resource Warnings & Overrides
 summary: Missing models, textures and names in other mods that the pack repairs with small JSON files, and the launch warnings that are harmless.
 kind: reference
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 covers:
   - minecraft/kubejs/assets/create_power_loader/**
   - minecraft/kubejs/assets/oilcanister/**
@@ -36,6 +36,10 @@ A launch writes a warning to `minecraft/logs/latest.log` for each model, blockst
 | Better End 21.0.44 | Its eight lit furnaces build on BCLib's `furnace_glow`, which names no texture for the crumbs, so they fly purple and black. | `models/block/<stone>_furnace_lit.json`: the mod's own lines and `particle` with the side's texture |
 | Dynamic Trees for BWG 1.1.0-BETA02, Create Bits 'n' Bobs 2.3.5, FramedBlocks 10.6.3 | The same crumbs from the youngest baobab fruit, the throttle lever and the framed tank. | `models/…_crumbs.json`: the mod's model as parent and a `particle`. `blockstates/<block>.json`: the mod's own file, naming that model |
 | Struts 1.3.1 | The helper block `girder_strut_structure` has no blockstate (two warnings). It is invisible, so nothing looks wrong. | `blockstates/girder_strut_structure.json`, and an empty model with only a particle texture |
+
+Three more stand on their mod's page: [the bioshrooms' trunks](worldgen/dtru.md#pack-overrides), [a page of Dynamic Trees' guide book](worldgen/dynamictrees.md#pack-overrides) and [the parrot near a Plunderer](content-and-qol/supplementaries.md#role-in-the-pack).
+
+**Owed by the author:** the tab icon in the guide book of Cosmetic Armours, a 16x16 picture at `minecraft/kubejs/assets/cosmeticarmoursmod/textures/gui/entries/guidebook.png`. Until then the tab is purple and black.
 
 ### Names
 

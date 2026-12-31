@@ -58,6 +58,8 @@ All read in the jars and their code, except the two that only the log shows. Wha
 | Raw keys on creative-only things | Four entities and four blocks of Easy Model Entities, which nothing in the pack places | Easy Model Entities 2.7.0 | In the names file |
 | `mbd2:new_machine` in EMI | **The author's own instance only** | A file the Multiblocked2 editor left on 2026-11-21, not in git: `minecraft/ldlib2/assets/mbd2/machine/new.sm` | The author deletes or moves it |
 
+**Mended on 2026-12-31:** the guide book, the parrot, the bioshrooms and the two names over things not drawn. Of the guide book only `mechanics/dirt_bucket.json` needed it: `trees/apple_tree.json` names no recipe.
+
 One more name is wrong without being missing: Longwings' placed brew bowls read "Bowl of Sugar-Water" in Jade, whatever is in them.
 
 ### The 383 block names
