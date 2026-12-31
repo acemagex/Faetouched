@@ -83,7 +83,7 @@ final class TestDraw {
                 .then(Commands.literal("here").executes(c -> here(c, false, true)))
                 .then(Commands.literal("trace").executes(c -> here(c, true, true)))
                 .then(Commands.literal("entity").executes(this::entity))
-                .then(Commands.literal("geo").executes(this::geo))
+                .then(Commands.literal("geo").executes(c -> geo(c, SceneLook.USUAL)).then(Commands.literal("tint").executes(c -> geo(c, SceneLook.USUAL.withTint(TINT_ARGB)))))
                 .then(Commands.literal("effect").executes(this::effect))
                 // 0.11.0: a free point, a line between two points and a timed run on the player (suite/heddle/docs/testing.md)
                 .then(Commands.literal("point").executes(c -> point(c, 0)).then(Commands.literal("colour").executes(c -> point(c, TEST_COLOUR)))
@@ -109,6 +109,10 @@ final class TestDraw {
                         .then(Commands.literal("usual").executes(c -> front(c, SceneLook.USUAL, false)))
                         .then(Commands.literal("nine").executes(c -> front(c, SceneLook.FRONT, true))
                                 .then(Commands.literal("usual").executes(c -> front(c, SceneLook.USUAL, true))))
+                        // 0.33.0: the same ring under a blue tint, solid and at half its alpha
+                        .then(Commands.literal("tint").executes(c -> front(c, SceneLook.FRONT.withTint(TINT_ARGB), false))
+                                .then(Commands.literal("half").executes(c -> front(c, SceneLook.FRONT.withTint(TINT_ARGB).withAlpha(0.5F), false)))
+                                .then(Commands.literal("usual").executes(c -> front(c, SceneLook.USUAL.withTint(TINT_ARGB), false))))
                         .then(Commands.literal("cost").executes(c -> ok(c, String.format(Locale.ROOT,
                                 "Scenes took, in the middle one of the last frames: in front %.3f ms (%d frames), among the blocks %.3f ms (%d frames). The processor's part only.",
                                 inFront.middle(), inFront.frames(), among.middle(), among.frames())))))
@@ -218,6 +222,9 @@ final class TestDraw {
         return ok(c, "The spike, the pink ribbon and the blue block outline should each lie over the gold lines. /heddle test draw faces off takes it all away.");
     }
 
+    /** The tint of {@code front tint}: blue, a little over half its strength. */
+    static final int TINT_ARGB = 0x9040A0FF;
+
     /** The colour of the block outline {@code faces over} lays on top: blue, unlike the gold. */
     static final int FLASH_ARGB = 0xFF40C0FF;
 
@@ -323,12 +330,12 @@ final class TestDraw {
         return ok(c, "Test scene riding " + entity.getName().getString() + ": push it or ride it, the prop, crack, ribbon and meter should stay on its top.");
     }
 
-    private int geo(final CommandContext<CommandSourceStack> c) {
+    private int geo(final CommandContext<CommandSourceStack> c, final SceneLook look) {
         final Minecraft mc = Minecraft.getInstance();
         if (!(mc.hitResult instanceof BlockHitResult b) || b.getType() != HitResult.Type.BLOCK || mc.level == null) return fail(c, "Look at a block face first.");
         clear();
         final TargetIdentity target = TestScenes.atBlock(mc.level.dimension(), b.getBlockPos());
-        scenes.put(LOCAL, TestScenes.geo(target, AnchorFrames.faceAnchor(b.getBlockPos(), b.getDirection(), b.getLocation())));
+        scenes.put(LOCAL, TestScenes.geo(target, AnchorFrames.faceAnchor(b.getBlockPos(), b.getDirection(), b.getLocation())), look);
         shown = target;
         return ok(c, "GeckoLib test prop: " + (hooks.geo().isPresent() ? "drawn by GeckoLib (a spinning placeholder cube)" : "GeckoLib absent or hooks off: the block model") + ".");
     }

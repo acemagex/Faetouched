@@ -19,7 +19,7 @@ for (const mod of mods)
     if (f.endsWith('.schema.json')) files[`${mod}/schemas/${f.replaceAll('\\', '/')}`] = parseJsonText(readFileSync(join(suite, mod, 'schemas', f), 'utf8')) as JsonObject
 
 interface Kinds {
-  kinds: Record<string, { schema: string; pack: string; match?: string }>
+  kinds: Record<string, { schema: string; pack: string | string[]; match?: string }>
   rules?: string
 }
 const kindsOf = new Map(mods.filter((m) => existsSync(join(suite, m, 'schemas/kinds.json'))).map((m) => [m, JSON.parse(readFileSync(join(suite, m, 'schemas/kinds.json'), 'utf8')) as Kinds]))
@@ -43,9 +43,9 @@ test('every data file the suite checks on GitHub is taken', () => {
   let count = 0
   for (const [mod, k] of kindsOf)
     for (const [kind, spec] of Object.entries(k.kinds))
-      for (const name of jsonFiles(join(root, spec.pack))) {
+      for (const [pack, name] of [spec.pack].flat().flatMap((p) => jsonFiles(join(root, p)).map((n) => [p, n] as const))) {
         if (spec.match && !name.endsWith(spec.match)) continue
-        const value = parseJsonText(readFileSync(join(root, spec.pack, name), 'utf8'))
+        const value = parseJsonText(readFileSync(join(root, pack, name), 'utf8'))
         assert.deepEqual(validate(files, locate(files, `${mod}/schemas/${spec.schema}`), value), [], `${kind} ${name}`)
         count++
       }

@@ -145,7 +145,7 @@ const MUTANTS = [
   { name: 'reveal: the colour pinned to the pack teal', file: JAVA + 'data/Readers.java',
     from: 'return DataResult.success(Reveal.Look.tint(colour));', to: 'return DataResult.success(Reveal.Look.tint(0x3840D8C8));', expect: 'Vein05Test' },
   { name: 'reveal: dropped from the summary', file: JAVA + 'net/Summary.java',
-    from: 'released, steps, numbers, preview, members, playing, reveal);', to: 'released, steps, numbers, preview, members, playing, Optional.empty());', expect: 'SummaryTest' },
+    from: 'released, steps, numbers, preview, members, playing, reveal, buf.readBoolean());', to: 'released, steps, numbers, preview, members, playing, Optional.empty(), buf.readBoolean());', expect: 'SummaryTest' },
   // 0.6.0 (B-172; docs/api-sketch-0.6.md): the flash's looks and the answer's note
   { name: 'looks: the spectrum ends back at red', file: JAVA + 'step/Recall.java',
     from: '    public static final double SPECTRUM_END = 270;', to: '    public static final double SPECTRUM_END = 360;', expect: 'Vein06Test' },

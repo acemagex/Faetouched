@@ -376,6 +376,11 @@
       "file": "stint/src/main/java/dev/acemagex/stint/record/Rec.java"
     },
     {
+      "name": "replay-told",
+      "says": "clients are told that a worker plays a recording on a stint, until anybody else works on it (0.27.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/net/Sender.java"
+    },
+    {
       "name": "replay-lets-go",
       "says": "once anybody else works on a stint that is being played, the replay stops and the work is theirs (0.25.0)",
       "file": "stint/src/main/java/dev/acemagex/stint/run/Engine.java"
@@ -549,6 +554,8 @@
       "file": "stint/src/main/java/dev/acemagex/stint/golem/CharmItem.java" },
     { "name": "golem-made-again", "says": "a golem makes the piece again act for act, as fast and with the same scores, while its hearth burns fuel",
       "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
+    { "name": "golem-shows-why", "says": "its stance shows why it stands still, turned to its chest with what is missing or what it made; the words stay on the server (0.27.0)",
+      "file": "stint/src/main/java/dev/acemagex/stint/golem/Golem.java" },
     { "name": "golem-nothing-lost", "says": "at the end of every tick each item is in the chest, in the stint, in its hands or on the ground, once",
       "file": "stint/src/main/java/dev/acemagex/stint/golem/Work.java" },
     { "name": "golem-waits-for-room", "says": "with no room in the chest it holds the piece and begins no other",

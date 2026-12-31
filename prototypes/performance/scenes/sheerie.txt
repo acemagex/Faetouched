@@ -1,0 +1,176 @@
+# Nothing timed: how the Sheerie looks at night, whether the ground lights up and goes dark with it, and one lead to a chest.
+#   node run.js <label> scenes/sheerie.txt --add <instinct jar> --overlay <folder with kubejs/ of the checkout> --minutes 12 --quiet 0
+# Read the pictures in shots/. /sheerie info writes its state and its brightness into the chat of each.
+flat sheerie_look
+waitworld
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule sendCommandFeedback true
+cmd time set 18000
+cmd weather clear
+# three times: a killed slime leaves smaller ones
+cmd kill @e[type=!minecraft:player]
+sleep 1.5
+cmd kill @e[type=!minecraft:player]
+sleep 1.5
+cmd kill @e[type=!minecraft:player]
+cmd gamemode creative @s
+cmd tp @s 0.5 -60 0.5 0 12
+shaders off
+settle 60
+sleep 5
+# deep mud at one side, a chest that nobody has opened at the other, both about 30 blocks from where it is put
+cmd fill 28 -62 6 32 -61 10 minecraft:mud
+cmd setblock -30 -60 8 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon"}
+
+# --- the four colours
+cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~-3 ~ ~
+cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~-2 ~ ~
+cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~-1 ~ ~
+cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~ ~ ~
+cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~1 ~ ~
+cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~2 ~ ~
+cmd execute positioned 0.5 -58 5.5 run summon faetouched:sheerie ~3 ~ ~
+sleep 3
+shot 01-colours
+client sheerie remove
+sleep 2
+shot 02-nobody
+
+# --- the ground, lit and then dark, from the same spot: a blow puts it out
+client sheerie spawn
+sleep 3
+client sheerie info
+sleep 1
+shot 03-ground-lit
+cmd damage @e[type=faetouched:sheerie,limit=1] 1
+sleep 0.5
+shot 04-winks-out
+sleep 4
+client sheerie info
+sleep 1
+shot 05-ground-dark
+client sheerie remove
+sleep 1
+
+# --- one lead, kindly, seen by a traveller who walks after it to the chest, a block every quarter of a second
+# in creative nobody is noticed: meanwhile it looks for its chest and its mud, which is slow in a game that has just started
+client sheerie spawn
+client sheerie kind
+sleep 15
+cmd execute at @e[type=faetouched:sheerie,limit=1] run tp @p ~6 -60 ~ facing entity @e[type=faetouched:sheerie,limit=1]
+cmd gamemode survival @s
+sleep 2.6
+client sheerie info
+sleep 0.1
+shot 06-beckons
+sleep 2.5
+client sheerie info
+sleep 0.1
+shot 07-leads
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+client sheerie info
+sleep 0.1
+shot 08-leads
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+client sheerie info
+sleep 0.1
+shot 09-leads
+# standing still: it flickers and waits
+sleep 2.5
+client sheerie info
+sleep 0.1
+shot 10-waits
+sleep 0.5
+shot 11-waits
+sleep 0.2
+shot 11-waits-b
+sleep 0.2
+shot 11-waits-c
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+client sheerie info
+sleep 0.1
+shot 12-to-the-chest
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+cmd execute as @p at @s facing entity @e[type=faetouched:sheerie,limit=1] feet rotated ~ 0 run tp @s ^ ^ ^1 facing entity @e[type=faetouched:sheerie,limit=1]
+sleep 0.25
+client sheerie info
+sleep 0.1
+shot 13-to-the-chest
+sleep 1.5
+client sheerie info
+sleep 0.1
+shot 14-at-the-chest
+sleep 4
+client sheerie info
+sleep 0.1
+shot 15-gone
+client sheerie remove
+
+# --- the same light with the shader pack
+cmd gamemode creative @s
+cmd tp @s 0.5 -60 0.5 0 12
+shaders on
+sleep 8
+client sheerie spawn
+sleep 3
+shot 16-with-shaders
+cmd damage @e[type=faetouched:sheerie,limit=1] 1
+sleep 5
+shot 17-with-shaders-dark
+quit

@@ -1,21 +1,22 @@
-// Factories (issue 2): draws the building mode's ghosts, two Heddle scenes in full light: the missing blocks, see-through,
-// and over each a pale block that tints it. What is missing comes from server_scripts/faetouched_factory_ghosts.js, the looks
-// from the "ghosts" part of data/faetouched/factories.json; the scenes' IDs are registered in
-// startup_scripts/faetouched_factories.js. All ghosts brighten and dim together, by the world's clock. A ghost goes when its
-// block is built. When the mode ends, those left shrink and fade over fade_ticks, from where the pulse stands.
+// Factories (issue 2): draws the building mode's ghosts, the missing blocks as see-through props in full light under one
+// tint. A Heddle scene holds 64, so there are two of them. What is missing comes from
+// server_scripts/faetouched_factory_ghosts.js, the looks from the "ghosts" part of data/faetouched/factories.json; the
+// scenes' IDs are registered in startup_scripts/faetouched_factories.js. All ghosts brighten and dim together, by the world's
+// clock. A ghost goes when its block is built. When the mode ends, those left shrink and fade over fade_ticks, from where the
+// pulse stands. The tint needs Heddle 0.33.0; with an older one the player is told so, and nothing is drawn.
 
-var FACTORY_SCENES = ['kubejs:factory_ghosts', 'kubejs:factory_ghost_tint']
+var FACTORY_SCENES = ['kubejs:factory_ghosts', 'kubejs:factory_ghosts_more']
 var FACTORY_LOOKS = ['alpha', 'tint_alpha', 'pulse', 'pulse_ticks', 'fade_ticks']
-var FACTORY_SHOWN = {} // the controller's place -> { scenes, looks, gaps, home, dimension, left, from, start }
+var FACTORY_SHOWN = {} // the controller's place -> { scenes, handles, looks, gaps, home, dimension, left, from, start }
 
-// layer 0: the blocks; 1: the tint over them
-function factoryGhostScene(shown, layer) {
-  var props = [], tint = NBT.toTag({ Name: shown.looks.tint })
-  for (var i = 0; i < Math.min(64, shown.gaps.size()); i++) { // a scene holds 64; the lowest come first
+// The gaps from the given one on, as many as a scene holds; the lowest come first.
+function factoryGhostScene(shown, first) {
+  var props = []
+  for (var i = first; i < Math.min(first + 64, shown.gaps.size()); i++) {
     var gap = shown.gaps.getCompound(i), at = String(gap.getString('at')).split(' ').map(Number)
-    var full = (gap.getBoolean('taken') ? 1.03 : 0.97) + layer * 0.02 // round a wrong block, or just inside an empty place
+    var full = gap.getBoolean('taken') ? 1.03 : 0.97 // round a wrong block, or just inside an empty place
     var line = {
-      key: 'g' + i, model: { block: layer ? tint : gap.getCompound('state') },
+      key: 'g' + i, model: { block: gap.getCompound('state') },
       at: { type: 'point', dimension: shown.dimension, pos: at.map(function (n) { return n + 0.5 }) },
       pose: { scale: shown.left == null ? full : 0.05, pivot: [0.5, 0.5, 0.5] }
     }
@@ -28,7 +29,10 @@ function factoryGhostScene(shown, layer) {
   return Scene.CODEC.parse(NbtOps.INSTANCE, NBT.toTag({ format: 1, target: target, props: props })).getOrThrow()
 }
 
-function factoryGhostsBuild(shown) { shown.scenes = [factoryGhostScene(shown, 0), factoryGhostScene(shown, 1)] }
+function factoryGhostsBuild(shown) {
+  shown.scenes = FACTORY_SCENES.map(function (id, n) { return factoryGhostScene(shown, 64 * n) })
+  shown.handles = []
+}
 
 // How strong the ghosts are at this moment, 0 to 1.
 function factoryGhostsLevel(shown, time) {
@@ -37,18 +41,21 @@ function factoryGhostsLevel(shown, time) {
 }
 
 function factoryGhostsDraw(shown, level) {
-  var Scene = Java.loadClass('dev.acemagex.heddle.api.Scene'), Look = Java.loadClass('dev.acemagex.heddle.api.client.SceneLook')
+  var Look = Java.loadClass('dev.acemagex.heddle.api.client.SceneLook')
   var service = Java.loadClass('dev.acemagex.heddle.api.client.HeddleClientApi').scenes()
-  shown.scenes.forEach(function (scene, layer) {
-    var alpha = Math.min(0.99, Math.max(0.01, level * (layer ? shown.looks.tint_alpha : shown.looks.alpha))), lines = Utils.newList()
-    scene.props().forEach(function (line) { lines.add(line.withAlpha(alpha)) })
-    service.put(FACTORY_SCENES[layer], new Scene(scene.target(), lines, scene.drawings(), scene.picks(), scene.reach()), new Look(false, true))
+  // among the blocks, in full light; the colour's top byte is its strength
+  var argb = Math.round(shown.looks.tint_alpha * 255) << 24 | parseInt(shown.looks.tint.slice(1), 16)
+  var look = new Look(false, true).withTint(argb).withAlpha(Math.max(0, Math.min(1, level * shown.looks.alpha)))
+  shown.scenes.forEach(function (scene, n) {
+    var handle = shown.handles[n]
+    if (handle && handle.shown()) handle.look(look)
+    else shown.handles[n] = service.put(FACTORY_SCENES[n], scene, look) // new, or gone with the level the player left
   })
 }
 
 function factoryGhostsEnd(shown) {
   var service = Java.loadClass('dev.acemagex.heddle.api.client.HeddleClientApi').scenes()
-  shown.scenes.forEach(function (scene, layer) { service.remove(FACTORY_SCENES[layer], scene.target()) })
+  shown.scenes.forEach(function (scene, n) { service.remove(FACTORY_SCENES[n], scene.target()) })
   delete FACTORY_SHOWN[shown.home]
 }
 
@@ -56,6 +63,10 @@ NetworkEvents.dataReceived('faetouched_factory_ghosts', function (e) {
   var home = String(e.data.getString('home')), shown = FACTORY_SHOWN[home], level = e.player.getLevel()
   var time = Number(level.getLevelData().getGameTime())
   if (e.data.getBoolean('on')) {
+    if (!Java.loadClass('dev.acemagex.heddle.api.client.SceneLook').USUAL.withTint) {
+      e.player.setStatusMessage('The building mode needs Heddle 0.33.0 or newer')
+      return
+    }
     var from = e.data.getCompound('looks'), looks = { tint: String(from.getString('tint')) }, gaps = e.data.getList('gaps', 10)
     if (!gaps.size()) { // whole
       if (shown) factoryGhostsEnd(shown)

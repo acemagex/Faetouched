@@ -68,7 +68,7 @@ class SummaryTest {
         for (int i = 0; i < Summary.MAX_MEMBERS; i++) members.add(Long.MAX_VALUE - i);
         return new Summary(identity, id(Readers.MAX_ID), Optional.of(id(Readers.MAX_ID)), false, steps, numbers, preview, members,
                 Optional.of(new Summary.Playing(id(Readers.MAX_ID), Long.MAX_VALUE, Integer.MAX_VALUE, bytes(Summary.MAX_PARAMS - 16))),
-                Optional.of(WHITE));   // 0.5.0: the reveal's look, never dropped
+                Optional.of(WHITE), true);   // 0.5.0: the reveal's look, never dropped
     }
 
     @Test
@@ -109,7 +109,7 @@ class SummaryTest {
     void whatIsNeverDroppedFitsWithRoomToSpare() {
         final Summary big = largest();
         final Summary bare = new Summary(big.identity(), big.file(), big.sequence(), false, big.steps().stream().map(Summary.StepLine::withoutShown).toList(),
-                big.numbers(), big.preview().subList(0, Summary.KEPT_PREVIEW), big.members(), Optional.empty(), big.reveal());
+                big.numbers(), big.preview().subList(0, Summary.KEPT_PREVIEW), big.members(), Optional.empty(), big.reveal(), big.replayed());
         assertTrue(bare.bytes() <= Summary.MAX_BYTES - 1024, "the undroppable core: " + bare.bytes() + " bytes");
     }
 
@@ -139,13 +139,15 @@ class SummaryTest {
         for (final Optional<Reveal.Look> reveal : List.of(Optional.of(Reveal.Look.tint(0x3840D8C8)), Optional.of(Reveal.Look.tint(-1)), Optional.of(WHITE),
                 Optional.of(new Reveal.Look(1, Reveal.Style.OUTLINE, Reveal.Edges.FACING, false, Reveal.Width.MEDIUM)), Optional.<Reveal.Look>empty())) {
             final Summary s = new Summary(identity, ResourceLocation.parse("mypack:vein"), Optional.empty(), false, List.of(), Map.of(), List.of(),
-                    List.of(BlockPos.ZERO.asLong()), Optional.empty(), reveal);
+                    List.of(BlockPos.ZERO.asLong()), Optional.empty(), reveal, true);
             final ByteBuf b = Unpooled.buffer();
             Summary.STREAM_CODEC.encode(b, s);
-            assertEquals(reveal, Summary.STREAM_CODEC.decode(b).reveal());
+            final Summary back = Summary.STREAM_CODEC.decode(b);
+            assertEquals(reveal, back.reveal());
+            assertTrue(back.replayed(), "told that a recording is played");
         }
         // a summary of 0.4.0's format is refused rather than misread
-        assertEquals(3, Summary.FORMAT);
+        assertEquals(4, Summary.FORMAT);
         final ByteBuf old = Unpooled.buffer();
         new net.minecraft.network.FriendlyByteBuf(old).writeVarInt(1);
         try {

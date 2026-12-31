@@ -1,6 +1,6 @@
 ---
 title: "Heddle Documentation"
-summary: "Canonical standalone technical documentation for Heddle (0.32.0), the shared library beneath the systems suite."
+summary: "Canonical standalone technical documentation for Heddle (0.33.0), the shared library beneath the systems suite."
 kind: router
 status: active
 updated: 2026-12-30
@@ -9,7 +9,7 @@ covers:
   - suite/heddle/src/main/java/dev/acemagex/heddle/api/**
 ---
 
-# Heddle (`0.32.0`)
+# Heddle (`0.33.0`)
 
 Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version `"11"`, MIT). Supplies rule registries, cross-mod hooks, world actions, activities, scenes, carving, and client services with zero pack content.
 
@@ -50,7 +50,7 @@ Shared NeoForge 1.21.1 library (`heddle`, `dev.acemagex.heddle`, network version
 | [targets.md](targets.md) | spec | Pluggable target kinds (`block`, `block_blob`, `zone`, `entity`), anchors, and `target_number` |
 | [timed-input.md](timed-input.md) | spec | Beat-based timed input sessions, real-time judging, and server bounds |
 | [timing-readout.md](timing-readout.md) | guide | Client timing diagnostics, CSV readout, and `/heddle calibrate` |
-| [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), decals/ribbons/darken-grain, text |
+| [scenes-props-and-drawings.md](scenes-props-and-drawings.md) | spec | Scenes, frames, posed props (GeckoLib hook), a tint over them, decals/ribbons/darken-grain, text |
 | [scenes-cell-bodies.md](scenes-cell-bodies.md) | spec | `Drawing.Body`: a `CellGrid` workpiece drawn solid, its guide and a client's own chips |
 | [scenes-in-front.md](scenes-in-front.md) | spec | A scene drawn in front of the world and in full light: a menu that nothing covers |
 | [scenes-picking-and-effects.md](scenes-picking-and-effects.md) | spec | Pick volumes (`Boxes`, `Cells`, `Faces`) and effect slot/runs (Photon hook) |

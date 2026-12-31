@@ -1,0 +1,11 @@
+{
+  "tree": "../../../minecraft/kubejs/data/faetouched/instinct/sheerie.tree.json",
+  "says": "The one that belongs to a destination with no mud in reach: it gives the look for mud its time, and then leads there kindly. Any other would only drift.",
+  "steps": [
+    { "at": 2, "facts": { "light": 4, "treasure": "hut", "told_belongs": true }, "expect": "drift" },
+    { "at": 20, "facts": { "traveller": "player", "gap": 10 } },
+    { "at": 590, "expect": "drift" },
+    { "at": 606, "expect": "beckon.kind", "holds": { "glow": 15 } }
+  ],
+  "end": 610
+}

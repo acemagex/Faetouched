@@ -45,7 +45,7 @@ A prop is posed in that frame: `PropPose(offset, turn, scale, pivot)` moves it b
 - **model:** `PropModel.Block` (a block state's model), `PropModel.Item` (an item's model, as `ItemDisplayContext.NONE` draws it) or `PropModel.Model` (a file of your own at `assets/<ns>/models/heddle_prop/<path>.json`, ID `<ns>:heddle_prop/<path>`; every model in that folder is loaded).
 - **geo:** a GeckoLib model (`GeoRef`: the `.geo.json`, the texture, the animation file), drawn when GeckoLib is installed; the line's `state` names the animation to loop. Without GeckoLib the `model` is drawn.
 - **move:** `PropMove(from, startTick, lengthTicks, ease)`: the prop moves from `from` to its pose over game time, so a player who arrives mid-way sees the moment reached. `PropLine.changeTo(state, pose, gameTime, ticks, ease)` makes the next move from wherever it is. A move and a `Timed` meter are as smooth in an old world as in a new one (since 0.23.1).
-- **alpha** below 1 draws a ghost (a preview); 0 draws nothing but still picks.
+- **alpha** below 1 draws a ghost (a preview); 0 draws nothing but still picks. A whole scene can fade and wear a colour while it is shown: [a tint](scenes-in-front.md#a-tint-0330) (0.33.0).
 - **pick:** `PickSpec(shape, input)`, the prop's own pick volume in its posed frame.
 - **entity:** `PropBacking(type, uuid)` when the prop must be a real entity: the client then draws nothing for the line (the entity's renderer does), still picks it, and the picker ignores the game's own hit on that entity. Your mod makes and removes the entity; Heddle never does. Give it a type that never saves, and make it again from the line when its chunk loads: a saved one comes back beside the new one after every restart.
 

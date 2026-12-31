@@ -182,6 +182,9 @@ function selfTest() {
   t('golem: only one sheaf', (o) => { o('golem').sheaves = 1; }, 1, judgeGolem, goodGolem);
   t('golem: its sheaves differ', (o) => { o('golem').unlike = 1; }, 1, judgeGolem, goodGolem);
   t('golem: alike, but worse than it was taught', (o) => { o('golem').arrows = '8 nock:arrow{nock:made=>Made[crooked=2]}'; }, 1, judgeGolem, goodGolem);
+  t('golem: one stance never seen', (o) => { o('stance', { want: 'WAITS' }).seen = 'WORKS'; }, 1, judgeGolem, goodGolem);
+  t('golem: nothing over the chest', (o) => { o('stance', { want: 'SEEKS' }).shown = '0 minecraft:air'; }, 1, judgeGolem, goodGolem);
+  t('golem: its taps are taken for a player\'s', (o) => { o('replayed', { who: 'a golem' }).replayed = false; }, 1, judgeGolem, goodGolem);
   t('golem: it was never woken', (o, all) => { all.splice(0, 1, { part: 'stopped', what: 'a golem is woken', why: 'x' }); }, 3, judgeGolem, goodGolem);
   t('numbers: nothing wrong', () => {}, 0, judgeNumbers, goodNumbers);
   t('numbers: a client that was never told', (o, all) => { for (const v of all) if (v.when) v.client = 1; }, 4, judgeNumbers, goodNumbers);
@@ -475,7 +478,9 @@ function judgeNumbers(all) {
 const NUMBERS = [['as they joined', 12.6], ['set to 10', 10], ['joined again', 10], ['set back', 12.6]];
 const goodNumbers = () => [...NUMBERS.map(([when, speed]) => ({ part: 'numbers', when, client: speed / 25.2, server: speed / 25.2 })), { part: 'over' }];
 
-const goodGolem = () => [{ part: 'golem', taught: 1, taps: 7, sheaves: 2, unlike: 0, arrows: '8 nock:arrow{nock:made=>Made[crooked=0]}' }, { part: 'over' }];
+const STANCES = ['WORKS', 'SEEKS', 'HOLDS', 'SLUMPS', 'ASKS', 'SHRUGS', 'PUZZLES', 'WAITS'];
+const goodGolem = () => [{ part: 'golem', taught: 1, taps: 7, sheaves: 2, unlike: 0, arrows: '8 nock:arrow{nock:made=>Made[crooked=0]}' }, { part: 'replayed', who: 'by hand', replayed: false }, { part: 'replayed', who: 'a golem', replayed: true },
+  ...STANCES.map((s) => ({ part: 'stance', want: s, seen: s, shown: { SEEKS: '1 minecraft:flint', HOLDS: '4 nock:arrow' }[s] || '0 minecraft:air' })), { part: 'over' }];
 
 /** Stint's golem: what it makes is as good as the sheaf it was taught, and each like the last, so its arrows lie together. */
 function judgeGolem(all) {
@@ -484,6 +489,12 @@ function judgeGolem(all) {
   say(g.sheaves >= 2 && g.unlike === 0, 'a golem makes sheaf after sheaf, all alike', g);
   // taught a sheaf that is fully true, it must make fully true ones; the scene taps until every part is
   say(g.taught === 1 && /crooked=0\b/.test(g.arrows), 'its arrows are as true as those it was taught', g);
+  const stood = all.filter((o) => o.part === 'stance'), wrong = STANCES.filter((s) => !stood.some((o) => o.want === s && o.seen === s));
+  say(!wrong.length, 'a client sees each stance, with what is missing and what it holds', wrong);
+  const shown = (s) => (stood.find((o) => o.want === s) || {}).shown || '';
+  say(/flint/.test(shown('SEEKS')) && /nock:arrow/.test(shown('HOLDS')), 'it shows the flint that is missing, and the arrows it has no room for', stood);
+  const who = (w) => (all.find((o) => o.part === 'replayed' && o.who === w) || {}).replayed;
+  say(who('by hand') === false && who('a golem') === true, 'a client knows a golem\'s work from a player\'s', all.filter((o) => o.part === 'replayed'));
   const broke = all.filter((o) => o.part === 'stopped').map((o) => `${o.what}: ${o.why}`);
   say(all.at(-1).part === 'over' && !broke.length, 'the scene was played to its end', broke.length ? broke : all.at(-1));
   return out;

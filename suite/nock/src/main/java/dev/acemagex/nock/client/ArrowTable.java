@@ -106,7 +106,8 @@ final class ArrowTable implements StepClient<TrueStep.Act> {
         o.head = Fittings.head(id(tag, "head")).colour();
         o.wood = Fittings.wood(id(tag, "wood")).colour();
         o.feathers = Fittings.feathers(id(tag, "feathers")).colour();
-        if (before != null && o.arrow.taps() == before.taps() + 1) told(o, before);
+        // words are for what a player does: a golem's taps are heard and seen, and nothing is said of them
+        if (before != null && o.arrow.taps() == before.taps() + 1 && !o.record.replayed()) told(o, before);
         put(o);
     }
 

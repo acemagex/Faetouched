@@ -1,4 +1,4 @@
-// Never part of the pack: overlay.js --look brings it into the test client. /factorylook <tint> <tint_alpha> <alpha> <pulse>
+// Never part of the pack: overlay.js --look brings it into the test client. /factorylook <#rrggbb> <tint_alpha> <alpha> <pulse>
 // <brightest|dimmest|pulsing> shows the ghosts of the building modes going on in another look, held at one end of the pulse.
 ServerEvents.commandRegistry(function (e) {
   var C = e.commands, A = e.arguments

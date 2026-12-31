@@ -88,6 +88,8 @@ The author's in-game checks of Heddle's drawing, carving and timed input. They e
 | `/heddle test draw dark` | Strips that darken the block face you look at, beside a plain tint. | client, test switch: heddle, anyone |
 | `/heddle test draw text` | Words on the block face you look at, on nothing above it, and as labels in the air in front of it. | client, test switch: heddle, anyone |
 | `/heddle test draw front [nine] [usual]` | A small ring of items ahead of you, drawn in front of the world; usual draws it among the blocks, nine is the larger one for the cost. | client, test switch: heddle, anyone |
+| `/heddle test draw front tint [half\|usual]` | The same small ring under a blue tint, in front of the world; half at half its alpha, usual among the blocks. | client, test switch: heddle, anyone |
+| `/heddle test draw geo tint` | The GeckoLib prop of draw geo under the same blue tint. | client, test switch: heddle, anyone |
 | `/heddle test draw front cost` | What scenes in front, and scenes among the blocks, took in the last frames. | client, test switch: heddle, anyone |
 | `/heddle test draw faces [near\|facing\|all]` | Outlines the faces of the blocks like the one you look at; the word picks which edges. | client, test switch: heddle, anyone |
 | `/heddle test draw faces grid [near\|facing\|all]` | The same outline drawn as a grid. | client, test switch: heddle, anyone |
@@ -397,6 +399,10 @@ Scripts of the pack itself (KubeJS), and two commands of Faetouched Fixes.
 | `/leshy info` | Prints the nearest Leshy's state, its pace, its speed and turn beside what that pace's clip needs, where the clip came from, and how its last leap went. | op 2 |
 | `/leshy hounds [count]` | Puts three placeholder hounds beside the nearest Leshy, or up to eight. | op 2 |
 | `/leshy remove` | Removes every Leshy within 64 blocks, and every hound. | op 2 |
+| `/sheerie spawn` | Puts a Sheerie eight blocks in front of you and two up. It never goes further than 48 blocks from there, and is not to be seen by day or near lamps. Page: knowledge/world/creatures/sheerie.md. | op 2 |
+| `/sheerie kind\|sly\|auto` | The nearest Sheerie within 64 blocks leads the next traveller in survival to a find, or into deep mud; or does as it likes again. It needs both 16 to 48 blocks from it, and night. | op 2 |
+| `/sheerie info` | The state of the nearest Sheerie, its colour, and how brightly it shines. | op 2 |
+| `/sheerie remove` | Removes every Sheerie within 64 blocks. | op 2 |
 | `/fttrees` | Says what Faetouched Fixes has drawn into Unium's distant previews this session: preview chunks painted with Dynamic Trees' trees and the time each took, trees drawn, chunks left to Unium, and where the tree spots came from. Only while the fix unium_dt_preview is on. | op 2 |
 | `/structuredev save\|list <structure>` | Saves a Structure Dev structure's pieces to disk, or lists them. | op 2 |
 | `/testworld start [<tests>]` | Runs the test world's tests (`all`, one id, or several joined by commas). | op 2 |
