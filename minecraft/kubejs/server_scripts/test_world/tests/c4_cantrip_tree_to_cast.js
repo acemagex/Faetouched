@@ -16,8 +16,9 @@
 //   set                the staff put on the stand, the gem set on its first face, the staff taken up
 //   one's own          the staff held to the attuning stone
 //   the cast           face 1 pressed at a cow, which it hurts, the player still in survival
-// What is given to the player at the start is what digging, hunting, a furnace and a first axe bring; nothing of wood. The land, the
-// tree and the cow are set there. Walking is a jump to the place.
+// What the player has at the start is given by /function faetouched:try/tree_to_staff, which the author plays the same way with: what
+// digging, hunting, a furnace and a first axe bring, and nothing of wood. The land, the tree and the cow are set there. Walking is a
+// jump to the place.
 //
 // How a client's part is played: a click on a block goes to the game's own handling of it, and one that nothing used is reported to
 // Heddle, as its client does. Strokes, held buttons and presses on the workshop's parts are the mods' own messages, handed to the
@@ -87,8 +88,6 @@ TEST_WORLD_TESTS['C4'] = {
     var OAK = 'JOJOOOJx+XfbPyy9xPvj+b0np9uZ9p+beePz98MP0yOJXU8xOPnkj9WJvWWJXWXvtv'
     var AXE = 'minecraft:iron_axe', LOG = 'minecraft:oak_log', STAFF = 'faetouched:cantrip_staff', TOOL = 'faetouched:cantrip_carving_tool'
     var RAW = 'faetouched:cantrip_raw_j1', GEM = 'faetouched:cantrip_gem_j1', S1 = 'faetouched:s1'
-    var KIT = [[AXE, 1], ['minecraft:iron_ingot', 2], ['minecraft:flint', 2], ['minecraft:amethyst_shard', 6], ['minecraft:coal', 1],
-      ['minecraft:lapis_lazuli', 9], ['minecraft:stone', 3], ['minecraft:smooth_stone', 3], ['minecraft:sugar_cane', 9], ['minecraft:leather', 3]]
     var me = null, p = null, channel = null
     var ticking = true
     var seen = {}
@@ -318,10 +317,8 @@ TEST_WORLD_TESTS['C4'] = {
       me = StandIn.join(lab, NAME, base.getX() - 2.5, Y, base.getZ() + 0.5)
       p = me.player
       channel = p.connection.getConnection().channel()
-      server.runCommandSilent('gamemode survival ' + NAME)
       inv().clearContent()
-      Items.CASTER.update(p, function (c) { return c.withKnown(Java.loadClass('java.util.Set').of()) })
-      KIT.forEach(function (k) { server.runCommandSilent('give ' + NAME + ' ' + k[0] + ' ' + k[1]) })
+      server.runCommandSilent('execute as ' + NAME + ' run function faetouched:try/tree_to_staff')
       beat()
     })
 

@@ -37,7 +37,7 @@ A broken staff burns for 400 ticks, or crafts into four sticks.
 
 ## From the tree
 
-A survival player gets through the whole way without a command, from a standing tree on:
+A survival player gets through the whole way without a command, from a standing tree on. `/function faetouched:try/tree_to_staff` gives all of this but the wood, to try it:
 
 | Needed | What for | Where from |
 |---|---|---|
@@ -91,7 +91,7 @@ The looks are the game's own textures, named in the models. No texture file is a
 ## To replace or remove it
 
 - **Another shape:** save a pattern with Stint's editor and name it in the frame's file and in `SM_PATTERN`.
-- **All of it:** delete the three scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, the names `faetouched:staff/…` and `staff_making` in `tools/headless-test.d/cantrip.json`, the broken staff in `data/neoforge/data_maps/item/furnace_fuels.json`, and the tests C3 and C4 with their words in `test_world/modules.js`. The patterns stay: the two frames name them. A staff still shown over a table goes with `/kill @e[type=item_display,tag=faetouched_staff_making]`, where it is loaded.
+- **All of it:** delete the three scripts named `faetouched_staff_making.js`, the folders `stint/sequence/staff/` and `stint/target/staff/`, the blockstates, models and loot tables of `cantrip_tracing_table` and `cantrip_study`, the model of `cantrip_carving_tool`, their lines in `en_us.json`, the axe tag and `extra-ids-cantrip.txt`, the names `faetouched:staff/…` and `staff_making` in `tools/headless-test.d/cantrip.json`, the broken staff in `data/neoforge/data_maps/item/furnace_fuels.json`, the functions `try/staff` and `try/tree_to_staff`, and the tests C3 and C4 with their words in `test_world/modules.js`. The patterns stay: the two frames name them. A staff still shown over a table goes with `/kill @e[type=item_display,tag=faetouched_staff_making]`, where it is loaded.
 
 ## Test
 
