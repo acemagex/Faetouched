@@ -243,7 +243,7 @@ final class Scene {
         act("Escape", () -> key(256));
         ticks(5);
         act("look at the menu", () -> { fact("in the castle: Escape opens the plain menu", onMenu() && MC.level != null, MC.screen); fits("the menu in the castle"); shot("6-menu"); });
-        for (final String[] way : new String[][] {{"menu.options", "OptionsScreen"}, {"fml.menu.mods", "ModListScreen"}, {"menu.multiplayer", "JoinMultiplayerScreen"}, {"wicket.menu.worlds", "SelectWorldScreen"}}) {
+        for (final String[] way : new String[][] {{"menu.options", "OptionsScreen"}, {"fml.menu.mods", "ModListScreen"}, {"menu.multiplayer", "JoinMultiplayerScreen"}}) {
             act("press " + way[0], () -> press(way[0]));
             ticks(20);
             act("look", () -> { fact("the plain menu: " + way[1], is(way[1]) && MC.level != null, MC.screen); MC.screen.onClose(); });
@@ -263,8 +263,12 @@ final class Scene {
         act("Escape", () -> { if (castle.state() != Castle.State.STANDS || !inside()) throw new IllegalStateException("no castle stands"); key(256); });
         ticks(5);
         act("press worlds", () -> press("wicket.menu.worlds"));
-        ticks(20);
+        // with no world saved the game goes on to this page by itself. A later start chooses from the list
+        until("the page for a new world", 60, () -> is("CreateWorldScreen"));
+        ticks(10);
         act("make a world", () -> {
+            fact("the plain menu: Worlds leads to the game's page for a new one while there is none", MC.level != null, MC.screen);
+            shot("6-worlds-while-there-are-none");
             clear();
             LevelSettings s = new LevelSettings("look", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
             MC.createWorldOpenFlows().createFreshLevel("look", s, new WorldOptions(7, false, false), WorldPresets::createNormalWorldDimensions, MC.screen);
