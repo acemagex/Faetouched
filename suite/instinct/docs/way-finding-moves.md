@@ -3,7 +3,7 @@ title: "Instinct: Moves on Its Own Way"
 summary: "How a creature that goes by Instinct's own way-finding leaps and climbs: what its body file says, when its script is asked, and how it goes on."
 kind: reference
 status: active
-updated: 2026-12-28
+updated: 2026-12-30
 covers:
   - suite/instinct/src/main/java/dev/acemagex/instinct/way/Ways.java
   - suite/instinct/src/main/java/dev/acemagex/instinct/world/Walks.java
@@ -34,6 +34,7 @@ Two keys of `way`, each an object. Left out, the creature has no such move on it
 | `high` | the height of its box in the air | that of its box |
 | `level` | so many blocks across the ground must lie level where it comes down; where it begins, half a block round it. On the way nothing may stand within a tenth of a block of its box, and there a fence or a post counts as a whole block | 0: wherever it can stand |
 | `carried` | the last so many blocks of its length it is carried on over the ground, which must lie level; no more than `near` | 0 |
+| `gravity` | how much faster it falls with each tick in the air. It is for the script alone, which asks for it as it holds now: `InstinctApi.crossing(creature, "leap", "gravity", otherwise)`, and so for any number here | the script's own |
 | `ticks`, `ticks_a_block` | how long one takes, and how much longer for each block of it | 40, 0 |
 
 | `climb` | What | Left out |

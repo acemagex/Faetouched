@@ -257,6 +257,12 @@ public final class Minds {
             }
 
             @Override
+            public double crossing(final Entity e, final String way, final String number, final double otherwise) {
+                final Life life = of(e);
+                return life == null ? otherwise : life.grown.tree().body.moves.getOrDefault(way, Map.of()).getOrDefault(number, otherwise);
+            }
+
+            @Override
             public boolean boxed(final Entity e) {
                 return e.hasData(looks) && e.getData(looks).high > 0;
             }

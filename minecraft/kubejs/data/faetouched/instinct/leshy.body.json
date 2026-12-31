@@ -5,7 +5,7 @@
   "front": [0.25, 0.625],
   "way": {
     "drop": 2,
-    "leap": { "near": 8, "far": 16, "up": 5, "down": 8, "run": 1.2, "high": 4.95, "level": 2.9, "carried": 2.8, "ticks": 60, "ticks_a_block": 1.5 },
+    "leap": { "near": 8, "far": 16, "up": 5, "down": 8, "run": 1.2, "high": 4.95, "level": 2.9, "carried": 2.8, "gravity": 0.055, "ticks": 60, "ticks_a_block": 1.5 },
     "climb": { "up": 3, "ticks": 70, "high": 4.95, "level": 3, "whole": 0.1 }
   },
   "steep": { "rise": 6, "within": 8, "level": 2, "ahead": 12 },
