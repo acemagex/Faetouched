@@ -11,6 +11,8 @@ public final class Passes {
     private static final Set<String> OUT_MODS = Set.of("minecraft", "c", "neoforge");
     /** What the game, the loader and Immersive Portals need to show the world at all. */
     private static final Set<String> IN_MODS = Set.of("minecraft", "c", "neoforge", "imm_ptl", "iportal", "q_misc_util", "i");
+    /** ModernFix lets a world of one's own stand still until the game has heard this one, and it would be a still picture in the doorway. */
+    private static final Set<String> IN = Set.of("modernfix:mark_client_load_finished");
 
     private Passes() {
     }
@@ -25,9 +27,9 @@ public final class Passes {
         return OUT_MODS.contains(namespace);
     }
 
-    /** A message to a mod in the game. The others wait: mods know one session and take whatever they hear for that one. */
-    public static boolean inToMod(final String namespace) {
-        return IN_MODS.contains(namespace);
+    /** A message to a mod in the game, by its two halves. The others wait: mods know one session and take whatever they hear for that one. */
+    public static boolean inToMod(final String namespace, final String path) {
+        return IN_MODS.contains(namespace) || IN.contains(namespace + ":" + path);
     }
 
     /** {@code ServerboundMovePlayerPacket.Pos} is one of {@code ServerboundMovePlayerPacket}. */

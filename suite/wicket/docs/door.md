@@ -38,7 +38,7 @@ If something fails before the world's server exists, the world opens in the game
 
 ## With Too Little Memory
 
-In the whole pack a world beside the castle takes nearly 3 GB more of the computer's memory, and 1 GB more of the game's own. With less than `Choosing.A_WORLD_WANTS_MB` free the castle ends, and the world opens as it always did, with the loading screen. The same happens if less than `LEAST_MB` is left while the world waits.
+In the whole pack a world beside the castle takes nearly 3 GB more of the computer's memory: 2 GB that the game's heap grows by, up to 6 GB, and 1 GB outside it (`Memory.aWorldTakes`). If less than 1.5 GB would stay free (`Choosing.LEAST_MB`), the castle ends and the world opens as it always did, with the loading screen. The same happens if there is less at any time while the world waits. **A heap larger than 6 GB may grow further than reckoned here;** that is not measured yet.
 
 ## What Guards the Save
 
@@ -51,7 +51,7 @@ In the whole pack a world beside the castle takes nearly 3 GB more of the comput
 | The castle or the game ends meanwhile | The world is closed first, as after playing, and the game waits until its server is gone |
 | The settings of the castle's server are thrown away as the world closes | They are kept |
 
-**With ModernFix the world stands quite still until the player is there.** It stops a world of one's own until the game has told it that all has come, and that word waits with the others. Without it the world ticks on beside the castle.
+**One message is let through for ModernFix,** `modernfix:mark_client_load_finished`. ModernFix stops a world of one's own until the game has heard it, and the doorway would show a still picture. The world's player doesn't tick all the same.
 
 **Two other mods are helped by name:** Immersive Portals keeps the worlds of the client by dimension, and SpectreLib a server's settings once for the whole game.
 

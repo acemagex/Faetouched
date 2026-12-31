@@ -28,7 +28,6 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -150,8 +149,7 @@ final class DoorPart {
             onServer(p -> {
                 Scene.fact("waiting: neither moved nor hurt", p.getHealth() == health[0] && p.getX() == at[0][0] && p.getY() == at[0][1] && p.getZ() == at[0][2] && !p.swinging, p.position() + ", " + p.getHealth());
                 int n = p.server.getTickCount() - tick[0];
-                // ModernFix keeps a world of one's own still until its player is told that all has come, and the door keeps that word for the crossing
-                Scene.fact("waiting: the world lives on meanwhile, or stands quite still with ModernFix", ModList.get().isLoaded("modernfix") ? n == 0 : n > 90 && n < 115, n + " ticks of 100");
+                Scene.fact("waiting: the world lives on meanwhile", n > 90 && n < 115, n + " ticks of 100");
             });
             Scene.fact("waiting: nothing from the castle tried to speak to the world", caught().isEmpty(), caught());
         });
@@ -222,6 +220,7 @@ final class DoorPart {
             wrong = "";
             s.clear();
             Scene.fact(save + ": there is a way", door.noWay() == null, door.noWay());
+            Scene.line("chosen", "save", save);
             door.choose(new Beyond.Save(save));
             Scene.fact(save + ": it answers at once", door.state().stage() == Beyond.Stage.LOADING, door.state());
         });
@@ -249,7 +248,7 @@ final class DoorPart {
     private void cross(String save, boolean walks) {
         s.act("go through", () -> { s.clear(); if (doorway && walks) MC.options.keyUp.setDown(true); else crossNow = true; });
         s.until("through the door", 60, () -> !door.inCastle() && MC.getSingleplayerServer() != null);
-        s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.shot("door-" + save + "-first-picture"); });
+        s.act("stand", () -> { MC.options.keyUp.setDown(false); Scene.line("crossed", "save", save); Scene.shot("door-" + save + "-first-picture"); });
     }
 
     private void ordinary(String save, boolean plant) {

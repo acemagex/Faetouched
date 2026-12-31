@@ -100,8 +100,10 @@ class DoorTest {
             assertFalse(Passes.out(act), act);
         assertFalse(Passes.outOfMod("create"));
         assertFalse(Passes.outOfMod("imm_ptl"), "it may tell the game something, and not the world");
-        assertTrue(Passes.inToMod("imm_ptl"));
-        assertFalse(Passes.inToMod("create"));
+        assertTrue(Passes.inToMod("imm_ptl", "any"));
+        assertFalse(Passes.inToMod("create", "any"));
+        assertTrue(Passes.inToMod("modernfix", "mark_client_load_finished"));
+        assertFalse(Passes.inToMod("modernfix", "ingredient_sync"), "only the one that lets the world go on");
         assertEquals("DoorTest", Passes.name(Game.class), "the outermost class names it");
     }
 

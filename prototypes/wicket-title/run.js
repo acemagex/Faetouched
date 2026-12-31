@@ -292,7 +292,8 @@ async function play(test, part, all) {
     j.on('close', () => fs.appendFileSync(stacks, `== ${at}\n${text.split(/\r?\n\r?\n/).filter((t) => t.startsWith('"Server thread"')).join('\n').split('\n').slice(0, 40).join('\n')}\n`));
   }, 4000);
   let least = free;
-  const lowest = setInterval(() => { least = Math.min(least, os.freemem() / 2 ** 30); }, 500);
+  const frees = log('free.txt');
+  const lowest = setInterval(() => { const f = os.freemem(); least = Math.min(least, f / 2 ** 30); fs.writeSync(frees, `${Date.now()} ${f}\n`); }, 500);
   const guard = setInterval(() => {
     tight = os.freemem() < 1.2 * 2 ** 30 ? tight + 1 : 0;
     if (tight >= 3) stop('memory ran short'); else if ((seen = authorPlays())) stop(`the author started the game (${seen})`);
@@ -362,6 +363,15 @@ function judge({ part, out }) {
     if (x && y && y[0] > x[0]) console.log(`processor: with the player standing in the menu the castle takes ${(100 * (y[4] - x[4]) / (y[0] - x[0])).toFixed(0)} % of one core`);
   }
   console.log(`${facts.length - bad.length} of ${facts.length} facts hold, ${ended ? 'played to its end' : 'NOT PLAYED TO ITS END'}. Pictures: ${path.join(out, 'wicketlook/shots')}`);
+  if (DOOR) {
+    // the figure that says whether the castle can hold beside a world on this computer
+    const free = fs.readFileSync(path.join(out, 'free.txt'), 'utf8').split('\n').filter(Boolean).map((l) => l.split(' ').map(Number));
+    const lowestIn = (a, b) => { const x = free.filter((l) => l[0] >= a && l[0] <= b).map((l) => l[1]); return x.length ? (Math.min(...x) / 2 ** 30).toFixed(2) : '?'; };
+    for (const c of lines.filter((l) => l.kind === 'crossed')) {
+      const from = lines.filter((l) => l.kind === 'chosen' && l.save === c.save && l.at < c.at).at(-1);
+      console.log(`free memory, ${c.save}: ${lowestIn(from.at - 1000, from.at)} GB when it was chosen, ${lowestIn(from.at, c.at)} at the lowest with both open, ${lowestIn(c.at, c.at + 60000)} in the minute after the crossing`);
+    }
+  }
   let more = 0;
   if (part === 'door') {
     more = require('./saves.js').report(path.join(out, 'wicketlook'), PACK);

@@ -19,12 +19,13 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Choosing implements Beyond {
 
-    /** With less free than this a world isn't opened beside the castle: the castle ends, and it opens with its loading screen. */
-    private static final long A_WORLD_WANTS_MB = 3000;
-    /** Below this the two are not kept open together any longer. */
-    private static final long LEAST_MB = 900;
+    /**
+     * So much must stay free with the castle and a world open. If the world would leave less, it isn't opened beside the castle, and
+     * if there is less later on, the two are not kept open any longer: the castle ends, and the world opens with its loading screen.
+     */
+    private static final long LEAST_MB = 1500;
     /** Below this the picture in the doorway is drawn at half its size. */
-    private static final long SHORT_MB = 1500;
+    private static final long SHORT_MB = 2500;
 
     static final Choosing IT = new Choosing();
     /** A trial puts its own figure here. */
@@ -39,6 +40,8 @@ public final class Choosing implements Beyond {
     /** This one time the world opens as it always did. */
     private boolean ordinarily;
     private long free = Long.MAX_VALUE;
+    /** The least that was free since the world was chosen. */
+    private long least = Long.MAX_VALUE;
     private int ticks;
     private @Nullable Word word;
 
@@ -111,7 +114,10 @@ public final class Choosing implements Beyond {
         if (c instanceof Server s) {
             // ends the castle's session itself. Should the server refuse, the way back from there leads to the castle
             ConnectScreen.startConnecting(new TitleScreen(), Minecraft.getInstance(), ServerAddress.parseString(s.data().ip), s.data(), false, null);
-        } else Beside.cross(step);
+        } else {
+            Sessions.LOG.info("Wicket: the player goes into the world; {} MB were free at least while it was open beside the castle", least);
+            Beside.cross(step);
+        }
     }
 
     // ---------------------------------------------------------------- what Beside tells
@@ -120,8 +126,11 @@ public final class Choosing implements Beyond {
     boolean mayOpen() {
         if (ordinarily) return false;
         free = freeMb.getAsLong();
-        if (free >= A_WORLD_WANTS_MB) return true;
-        Sessions.LOG.warn("Wicket: {} MB are free and a world beside the castle wants {}, so the castle ends and the world opens as it always did", free, A_WORLD_WANTS_MB);
+        least = free;
+        final long wanted = Memory.aWorldTakesMb() + LEAST_MB;
+        Sessions.LOG.info("Wicket: {} MB are free, and a world beside the castle wants {}", free, wanted);
+        if (free >= wanted) return true;
+        Sessions.LOG.warn("Wicket: that is too little, so the castle ends and the world opens as it always did");
         return false;
     }
 
@@ -160,7 +169,7 @@ public final class Choosing implements Beyond {
             return;
         }
         if (!(c instanceof Save) || Sessions.back == null) return;
-        if (ticks++ % 20 == 0) free = freeMb.getAsLong();
+        if (ticks++ % 20 == 0) least = Math.min(least, free = freeMb.getAsLong());
         if (free < LEAST_MB) {
             Sessions.LOG.warn("Wicket: only {} MB are free with the castle and the world open, so the castle ends and the world opens as it always did", free);
             free = Long.MAX_VALUE;
