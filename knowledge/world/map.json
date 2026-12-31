@@ -2231,7 +2231,7 @@
       "summary": "Reload vs restart workflow, reading logs and crash reports, the four automation rules, and the nine rules for writing concise author playtest passes.",
       "kind": "guide",
       "status": "active",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "depth": 2,
       "covers": [
         "prototypes/test-world/README.md",

@@ -4,6 +4,7 @@ New entries go at the top. Full October–December 2026 history is preserved in 
 
 ## 2026-12-31
 
+- **The author's tests are numbered A1, A2, A3 (their call):** one row for the whole list, and a number is never used again ([the rule](guides/testing/dev-loop-and-author-checks.md)). Older entries here still name tests by letters.
 - **A first garden without commands, as a placeholder (the author's yes):** the gardening tool from two sticks, a flint and a string, and one of the first four seeds in one tuft of short grass in 20 ([how to take it out](technical/suite-bridges/suite-trellis.md)). The real way in belongs to the progression.
 - **Six new jars in the game (the author's yes):** Faetouched Fixes 1.40.0, Wicket 0.3.1, Stint 0.30.0, Anneal 0.2.1, Haft and Helm 0.6.0, and Hand and Hearth 0.9.0 with [moon silk](gameplay/textiles-moon-silk.md). All six went through the castle's door together in the whole pack first: 119 of 119 facts, and every save as after an ordinary opening.
 - **What the fixes mend:** after a failed opening every world stayed locked until a restart; a failed join could end the game; a closed world left about 490 MB in memory, and leaves about 190 MB now. What is left is held by Streams Reflowing, whose code may not be read. **The author's call: leave it.**
