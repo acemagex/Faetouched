@@ -24,6 +24,7 @@ It agrees with the trial it replaces (`prototypes/state-tree/`): every story's l
 | [docs/data-formats.md](docs/data-formats.md) | the body, declarations, groups, stories and the log |
 | [docs/in-the-game.md](docs/in-the-game.md) | where files go in a data pack, what is done in the game so far, the commands, the cost |
 | [docs/debug-view.md](docs/debug-view.md) | seeing in the game what a creature thinks, senses and means to do, now or up to 30 seconds ago (`/instinct show`, F7, F8) |
+| [docs/tuning.md](docs/tuning.md) | turning a creature's numbers in the game while it lives, and saving them (F6, F4) |
 | [docs/area.md](docs/area.md) | the land a creature guards: its shape and surface, its edge and floor |
 | [docs/guardians.md](docs/guardians.md) | the land that nobody may change while its guardian lives (`/instinct guard`) |
 | [docs/places.md](docs/places.md) | where a guardian appears by itself, and how the land there is judged |

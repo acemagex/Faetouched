@@ -640,6 +640,16 @@ public final class Mind {
         else whole(() -> renew(next, why));
     }
 
+    /**
+     * Only numbers of the tree are others now: every state, task and time goes on as it is, and what is worked out from here on
+     * goes by the new ones. What a number was read for as a state or a task began stays as it began.
+     */
+    public void tune(final Tree next) {
+        if (!next.states.keySet().equals(tree.states.keySet()) || !next.names.keySet().equals(tree.names.keySet())) throw new IllegalArgumentException("another tree, and not only other numbers");
+        if (busy) later.add(() -> tree = next);
+        else tree = next;
+    }
+
     private void renew(final Tree next, final String why) {
         final boolean running = at != null;
         final String was = running ? at : wanted;

@@ -218,7 +218,7 @@ final class ShowRows {
     }
 
     /** Makes them one who may give commands, or takes it from them. */
-    private static void may(final ServerPlayer p, final boolean may) {
+    static void may(final ServerPlayer p, final boolean may) {
         if (may) p.server.getPlayerList().op(p.getGameProfile());
         else p.server.getPlayerList().deop(p.getGameProfile());
     }

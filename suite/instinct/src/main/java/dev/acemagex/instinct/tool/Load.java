@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Reads tree files from a folder as the command line and the tests do: the jar's shelf, Heddle's rule names where its jar
@@ -39,6 +40,18 @@ public final class Load {
         } catch (final IOException ex) {
             throw new UncheckedIOException("cannot read " + p, ex);
         }
+    }
+
+    /** A tree with other numbers than its files say: their texts by their names, for those that are others. */
+    static Tree tree(final Tree of, final Path file, final Map<String, String> texts) {
+        final Path abs = file.toAbsolutePath().normalize();
+        final String name = abs.getFileName().toString();
+        final Checker.Result r = Checker.check(name, texts.getOrDefault(name, ""), of.vocabulary, n -> {
+            final Path p = abs.getParent().resolve(n);
+            return texts.containsKey(n) ? texts.get(n) : Files.isRegularFile(p) ? text(p) : null;
+        });
+        if (!r.errors().isEmpty()) throw new Refused(name + " is refused as it was tuned:\n  " + String.join("\n  ", r.errors()), r.errors());
+        return r.tree();
     }
 
     /** The vocabulary for a tree in this folder, and the faults of its declarations files (each with its file). */

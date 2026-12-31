@@ -30,6 +30,8 @@ public final class Checker {
     private static final List<String> FLY_BESIDE = List.of("turn", "precision");
     /** Places it may look at for a way at the least and the most. */
     private static final int MOST_LEAST = 100;
+    /** Blocks from its home to every side that an area may have. */
+    private static final int FARTHEST = 256;
     private static final int MOST_MOST = 100000;
     /** Those of them that are a share. */
     private static final List<String> WAY_SHARE = List.of("precision", "eager");
@@ -485,6 +487,7 @@ public final class Checker {
                 if ((a.get("under") == null) == (a.get("free") == null)) err("area", "needs one of the two: \"under\" (it lives on the surface, and its area goes so many blocks below) or \"free\" (it lives below, and leaves so many blocks of the surface)");
                 tree.area = new LinkedHashMap<>();
                 for (final Map.Entry<String, Object> e : a.entrySet()) tree.area.put(e.getKey(), fixed("area." + e.getKey(), e.getValue(), "blocks"));
+                if (tree.area.getOrDefault("radius", 0.0) > FARTHEST) err("area.radius", "is " + Json.number(tree.area.get("radius")) + " blocks, and no more than " + FARTHEST + " can be: each creature keeps the heights of all its land");
             }
             for (final Map.Entry<String, Object> f : obj(raw.get("facts")).entrySet()) {
                 final Json.Obj spec = voc.facts.get(String.valueOf(obj(f.getValue()).get("type")));
@@ -584,6 +587,7 @@ public final class Checker {
                 c.stays = Boolean.TRUE.equals(s.get("stays"));
                 c.commits = Boolean.TRUE.equals(s.get("commits"));
                 c.most = (int) fixed(n + ".most", s.get("most"), "ticks");
+                if (c.most < 1 && (s.get("most") instanceof Double || tree.numbers.containsKey(String.valueOf(s.get("most"))))) err(n + ".most", "must be at least 1 tick");
                 c.rest = (int) fixed(n + ".rest", s.get("rest"), "ticks");
                 if (s.get("ignores") instanceof List<?> ig) ig.forEach(x -> c.ignores.add(String.valueOf(x)));
                 c.holds = obj(s.get("while"));

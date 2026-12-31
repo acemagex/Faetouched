@@ -173,6 +173,7 @@ final class Rows {
         rows.put("throw-aslant", this::flungAslant);
         rows.put("cost", this::cost);
         new ShowRows(this, minds).into(rows);
+        new TuneRows(this, minds).into(rows);
         new GuardRows(this, minds).into(rows);
     }
 
@@ -402,7 +403,7 @@ final class Rows {
         return l;
     }
 
-    private String state(final Mob mob) {
+    String state(final Mob mob) {
         return String.valueOf(life(mob).mind().at());
     }
 
