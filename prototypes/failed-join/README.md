@@ -19,4 +19,6 @@ A small hidden, muted client makes a flat world, and then its join is made to fa
 
 **How it judges:** with the fix switched off the game must crash at the mod's setting. With the fix, and in the pack, there may be no crash and no line in the log that names an unloaded setting, whichever mod caught it. A mod that catches the error and says nothing is not seen.
 
+**Found** (2026-12-31): with Effortless Building Expanded alone, a crash without the fix and none with it. In the whole pack (287 mods) with the fix, the page comes and no other mod is seen asking.
+
 It takes a turn of the whole computer and stops when the author opens a game. The pack's copy has the castle switched off, so no terms are asked for. Results land in `local/temp/failed-join` of the checkout, never in git; remove that folder when done.
