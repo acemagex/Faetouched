@@ -19,6 +19,7 @@ import dev.acemagex.stint.api.StepContext;
 import dev.acemagex.stint.api.StepFormat;
 import dev.acemagex.stint.api.StepSettings;
 import dev.acemagex.stint.api.StepType;
+import dev.acemagex.stint.api.marks.MarkPlan;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
@@ -32,6 +33,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code anneal:strike}: the smith strikes the piece on the anvil, one blow a press, for as long as they stay. It passes when
@@ -59,11 +61,19 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
         }
     }
 
-    /** The server's own, from {@link Visits}: never sent by a client. */
-    public enum Act {
-        BLOW,
-        /** The smith is done here. */
-        DONE
+    /**
+     * The server's own, from {@link Visits}: never sent by a client.
+     *
+     * @param done the smith is done here; else it is a blow
+     * @param at   where on the plate the blow fell, in its own frame; empty for a piece that takes one anywhere
+     */
+    public record Act(boolean done, Optional<Vec3> at) {
+        public static final Act DONE = new Act(true, Optional.empty());
+        public static final Act BLOW = new Act(false, Optional.empty());
+
+        public static Act on(final Vec3 at) {
+            return new Act(false, Optional.of(at));
+        }
     }
 
     private static final StepFormat<State> STATE = StepFormat.of(State.CODEC, () -> new State(0, 0));
@@ -111,12 +121,12 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
         final StepContext<Settings, State> ctx = act.ctx();
         final Optional<AnvilEntity> anvil = anvil(ctx);
         final Optional<ServerPlayer> smith = ctx.player();
-        if (act.act() == Act.DONE || anvil.isEmpty() || smith.isEmpty()) {
+        if (act.act().done() || anvil.isEmpty() || smith.isEmpty()) {
             over(ctx);
             return;
         }
         if (!anvil.get().ready(ctx.settings().interval())) return;
-        final Optional<Landed> landed = anvil.get().strike(smith.get());
+        final Optional<Landed> landed = anvil.get().strike(smith.get(), act.act().at());
         if (landed.isEmpty()) {
             over(ctx);
             return;
@@ -159,15 +169,16 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
     private static void show(final ServerLevel level, final BlockPos pos, final ServerPlayer smith, final Landed l) {
         final Reading r = l.struck();
         final double x = pos.getX() + 0.5;
-        final double y = pos.getY() + 1.1;
+        final double y = pos.getY() + 1.1 + r.work().plate().map(p -> p.stake().height()).orElse(0.0);
         final double z = pos.getZ() + 0.5;
         switch (l.blow()) {
             case SHAPED, FORGED, FINISHED -> {
                 final double heat = r.metal().glow(r.now().degrees());
-                AnnealSounds.play(level, pos, AnnealSounds.STRIKE_HOT, 0.7f, (float) (0.6 + 0.6 * heat));
+                AnnealSounds.play(level, pos, l.did().isPresent() ? AnnealSounds.SHEET_HIT : AnnealSounds.STRIKE_HOT, 0.7f, (float) (0.6 + 0.6 * heat));
+                if (l.did().filter(MarkPlan.Did.MARK_DONE::equals).isPresent()) AnnealSounds.play(level, pos, AnnealSounds.MARK_DONE, 0.6f, 1);
                 level.sendParticles(ParticleTypes.LAVA, x, y, z, 2 + (int) (6 * heat), 0.1, 0.02, 0.1, 0);
                 if (l.blow() == Blow.FINISHED) {
-                    AnnealSounds.play(level, pos, AnnealSounds.FINISHED, 1, 1);
+                    AnnealSounds.play(level, pos, l.did().isPresent() ? AnnealSounds.PLATE_DONE : AnnealSounds.FINISHED, 1, 1);
                     // the next piece is warned of already: its dangers are in this line
                     StationBlock.say(smith, l.next().map(StrikeStep::goesOn).orElseGet(() -> Component.translatable("anneal.strike.finished", r.work().result().item().getDescription(), l.after().forgingWord())));
                 } else if (l.blow() == Blow.FORGED) {
@@ -177,8 +188,17 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                     // the piece as the blow left it: a colour gone too cold is said before the next blow cracks it
                     final Reading after = l.after();
                     if (!after.band().works()) StationBlock.say(smith, withWord(Component.translatable("anneal.strike.gone_cold").withStyle(ChatFormatting.GOLD), after));
-                    else StationBlock.say(smith, after.danger().orElseGet(() -> Component.translatable("anneal.strike.shaped", after.now().blows(), r.work().shaping().blows())));
+                    else StationBlock.say(smith, after.danger().orElseGet(() -> shaped(after)));
                 }
+            }
+            case ASTRAY -> {
+                AnnealSounds.play(level, pos, AnnealSounds.SHEET_DENT, 0.7f, 1);
+                final String key = !l.after().band().works() ? "anneal.strike.gone_cold" : switch (l.did().orElse(MarkPlan.Did.BESIDE)) {
+                    case DENT -> "anneal.plate.dent";
+                    case NOT_ITS_TURN -> "anneal.plate.not_yet";
+                    default -> "anneal.plate.beside";
+                };
+                StationBlock.say(smith, withWord(Component.translatable(key).withStyle(ChatFormatting.GOLD), l.after()));
             }
             case CRACKED -> {
                 AnnealSounds.play(level, pos, AnnealSounds.STRIKE_COLD, 1, 1);
@@ -196,6 +216,14 @@ public final class StrikeStep implements StepType<StrikeStep.Settings, StrikeSte
                 StationBlock.say(smith, lost(l.blow()));
             }
         }
+    }
+
+    /** How far the piece has come: its blows, or for a plate in shape the dents that are left. */
+    private static Component shaped(final Reading r) {
+        final int blows = r.work().shaping().blows();
+        if (r.work().plate().isEmpty() || r.now().blows() < blows) return Component.translatable("anneal.strike.shaped", r.now().blows(), blows);
+        final int hits = r.work().plate().get().plan().dents().hits();
+        return Component.translatable("anneal.plate.dents_left", r.state().marks().dents().stream().filter(d -> d.hits() < hits).count());
     }
 
     /** A blow's own line, and after it the danger of burning, where there is one: a metal may burn too hot to be worked, or be spent. */

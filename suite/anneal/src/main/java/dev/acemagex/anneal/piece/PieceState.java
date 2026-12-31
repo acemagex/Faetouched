@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.acemagex.anneal.rules.Piece;
 import dev.acemagex.anneal.rules.Quenched;
+import dev.acemagex.stint.api.marks.MarkState;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
@@ -11,8 +12,14 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * The {@code anneal:piece} component: what the piece is to become, and its heat and history. It is written only when
  * something happens to the piece, so a stack lying in a chest never changes and never needs sending again.
+ *
+ * @param marks what the marks of a plate have taken; {@link MarkState#START} for any other piece
  */
-public record PieceState(ResourceLocation work, Piece piece) {
+public record PieceState(ResourceLocation work, Piece piece, MarkState marks) {
+
+    public PieceState(final ResourceLocation work, final Piece piece) {
+        this(work, piece, MarkState.START);
+    }
 
     private static final Codec<Quenched> QUENCHED = RecordCodecBuilder.create(i -> i.group(
             Codec.DOUBLE.optionalFieldOf("warp", 0.0).forGetter(Quenched::warp),
@@ -34,7 +41,8 @@ public record PieceState(ResourceLocation work, Piece piece) {
 
     public static final Codec<PieceState> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("work").forGetter(PieceState::work),
-            PIECE.fieldOf("piece").forGetter(PieceState::piece)
+            PIECE.fieldOf("piece").forGetter(PieceState::piece),
+            MarkState.CODEC.optionalFieldOf("marks", MarkState.START).forGetter(PieceState::marks)
     ).apply(i, PieceState::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PieceState> STREAM_CODEC = StreamCodec.of((buf, s) -> {
@@ -51,10 +59,16 @@ public record PieceState(ResourceLocation work, Piece piece) {
         buf.writeDouble(p.quenched().warp());
         buf.writeDouble(p.quenched().hardness());
         buf.writeDouble(p.quenched().peak());
+        MarkState.STREAM_CODEC.encode(buf, s.marks());
     }, buf -> new PieceState(ResourceLocation.STREAM_CODEC.decode(buf), new Piece(buf.readDouble(), buf.readLong(), buf.readVarInt(), buf.readVarInt(),
-            buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readLong(), new Quenched(buf.readDouble(), buf.readDouble(), buf.readDouble()))));
+            buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readLong(), new Quenched(buf.readDouble(), buf.readDouble(), buf.readDouble())),
+            MarkState.STREAM_CODEC.decode(buf)));
 
     public PieceState with(final Piece next) {
-        return new PieceState(work, next);
+        return new PieceState(work, next, marks);
+    }
+
+    public PieceState with(final MarkState next) {
+        return new PieceState(work, piece, next);
     }
 }

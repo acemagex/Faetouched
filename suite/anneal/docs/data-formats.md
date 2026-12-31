@@ -146,6 +146,7 @@ A bath that names the fluid itself counts before one that names a tag. The shipp
 | `crack` | The same for cracks: the crack numbered `limit` breaks it | As above; required |
 | `forging` | What faults take from a score of 1, which is then multiplied by the metal's `best`: `per_heat` for each heat past `heats`, `per_crack`, and `burnt` for burning right up to the limit | 0 to 1 each, `heats` 1 to 64; required |
 | `quench` | With it the last blow does not finish the piece: it is quenched, then tempered. What a poor quench takes from the score: `soft` for no hardness at all, `warp` for the worst warp, less for less | 0 to 1 each; optional; the metal must have a band that `hardens` |
+| `plate` | With it the piece is a sheet, struck mark by mark: [Plates](plates.md#the-plate-key) | Optional; not with a `quench` |
 | `finish` | One Heddle outcome run on the result, with the piece as its item and the score in its context | Optional |
 
 **To add one:** make the blank and the result items (in KubeJS or a mod), write the file, `/reload`, and try it with `/anneal piece mypack:knife 1080`.
