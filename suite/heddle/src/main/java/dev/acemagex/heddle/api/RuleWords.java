@@ -2,6 +2,9 @@ package dev.acemagex.heddle.api;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -30,10 +33,13 @@ public final class RuleWords {
         return ofType("quantity", type);
     }
 
-    /** A number without a needless {@code .0}, and never more than two decimals. */
+    /** A number without a needless {@code .0}: to two decimals, and below 1 to three digits, so a small one never reads as 0. */
     public static MutableComponent number(final double value) {
-        final double r = Math.abs(value) < 1e15 ? Math.round(value * 100.0) / 100.0 : value;
-        return Component.literal(r == Math.rint(r) && Math.abs(r) < 1e15 ? Long.toString((long) r) : Double.toString(r));
+        final double size = Math.abs(value);
+        if (value != 0.0 && !(size >= 1.0e-6 && size < 1.0e15)) return Component.literal(Double.toString(value));
+        final BigDecimal exact = BigDecimal.valueOf(value);
+        final BigDecimal said = size >= 1.0 ? exact.setScale(2, RoundingMode.HALF_UP) : exact.round(new MathContext(3, RoundingMode.HALF_UP));
+        return Component.literal(said.stripTrailingZeros().toPlainString());
     }
 
     /** A share as a percentage: 0.1 as "10%". */

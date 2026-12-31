@@ -234,6 +234,11 @@ public final class ScriptRules {
         }
 
         @Override
+        public Component saysValue(final double value) {
+            return ready.getAsBoolean() ? rule().saysValue(value) : Quantity.super.saysValue(value);
+        }
+
+        @Override
         public boolean answersOnClient() {
             // Late rules belong to server scripts read before the server starts (B-114, H8).
             return false;

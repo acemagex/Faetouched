@@ -2,6 +2,7 @@ package dev.acemagex.heddle.rule;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
@@ -76,12 +77,37 @@ class WordsTest {
     void aComparisonIsSaidInThePlayersUnits() {
         assertEquals("the light is at least 8", said(compare(LIGHT, ">=", "8")));
         assertEquals("the light from the sky is below 4.5", said(compare("{'type':'light','kind':'sky'}", "<", "4.5")));
-        assertEquals("the time of day is at least 19:00", said(compare("{'type':'time_of_day'}", ">=", "13000")));
-        assertEquals("5:00 is above the time of day", said(compare("23000", ">", "{'type':'time_of_day'}")));
         assertEquals("the time of day is not 6:05", said(compare("{'type':'time_of_day'}", "!=", "83")));
         assertEquals("the moon is full", said(compare("{'type':'moon_phase'}", "=", "0")));
         assertEquals("health is at most 50%", said(compare("{'type':'health'}", "<=", "0.5")));
         assertEquals("(the light + health) is above (2 x the score)", said(compare("{'type':'sum','terms':[" + LIGHT + ",{'type':'health','of':'points'}]}", ">", "{'type':'product','factors':[2,{'type':'score'}]}")));
+    }
+
+    /** The day and the moon run round: "at least 19:00" would leave out the hours after midnight. */
+    @Test
+    void aClockAndTheMoonAreComparedAlongTheirRound() {
+        final String time = "{'type':'time_of_day'}";
+        assertEquals("the time of day is from 19:00 to 6:00", said(compare(time, ">=", "13000")));
+        assertEquals("the time of day is from 6:00 to 5:00", said(compare("23000", ">", time)));
+        assertEquals("(the time of day, rounded) is from 6:00 to 0:00", said(compare("{'type':'round','step':1000,'value':" + time + "}", "<", "18000")));
+        assertEquals("the time of day is at least 24000", said(compare(time, ">=", "24000")));
+        final String moon = "{'type':'moon_phase'}";
+        assertEquals("the moon is anywhere from new to waxing gibbous", said(compare(moon, ">=", "4")));
+        assertEquals("the moon is anywhere from a waxing crescent to waxing gibbous", said(compare(moon, ">", "4")));
+        assertEquals("the moon is anywhere from full to a waning half", said(compare(moon, "<=", "2")));
+        assertEquals("the moon is full", said(compare(moon, "<", "1")));
+        assertEquals("the moon is above 7", said(compare(moon, ">", "7")));
+    }
+
+    @Test
+    void aNumberIsNeverSaidAsAnother() {
+        assertEquals("the light is at least 0.001", said(compare(LIGHT, ">=", "0.001")));
+        assertEquals("the light is at least 0.125", said(compare(LIGHT, ">=", "0.125")));
+        assertEquals("the light is 0", said(compare(LIGHT, "=", "0")));
+        assertEquals("a 0.004% chance", said("{'type':'chance','probability':0.00004}"));
+        assertEquals("a chance of the score", said("{'type':'chance','probability':{'type':'score'}}"));
+        assertEquals("(the score, never below 20% or above 80%) is at least 50%", said(compare("{'type':'clamp','value':{'type':'score'},'min':0.2,'max':0.8}", ">=", "0.5")));
+        assertEquals("(the score, never above 80%) is at least (the light, rounded down)", said(compare("{'type':'clamp','value':{'type':'score'},'max':0.8}", ">=", "{'type':'round','mode':'down','value':" + LIGHT + "}")));
     }
 
     @Test
@@ -93,6 +119,10 @@ class WordsTest {
                 said("{'type':'all','conditions':[{'type':'any','conditions':[" + dark + "," + chance + "]}," + lucky + "]}"));
         assertEquals("it is not true that (the light is below 8 and a 10% chance)", said("{'type':'not','condition':{'type':'all','conditions':[" + dark + "," + chance + "]}}"));
         assertEquals("the light is below 8", said("{'type':'all','conditions':[" + dark + "]}"));
+        assertEquals("(it is not true that a 10% chance) and the light is below 8", said("{'type':'all','conditions':[{'type':'not','condition':" + chance + "}," + dark + "]}"));
+        assertEquals("(the light is below 8 or a 10% chance) and the score is at least 80%",
+                said("{'type':'all','conditions':[{'type':'all','conditions':[{'type':'any','conditions':[" + dark + "," + chance + "]}]}," + lucky + "]}"), "through a list of one");
+        assertEquals("(the light is below 8 and a 10% chance) (altar)", said("{'type':'all','subject':'altar','conditions':[" + dark + "," + chance + "]}"));
     }
 
     /** Written as translation keys, shown as they are: a text component needs the game (the test world's H27). */
@@ -128,7 +158,6 @@ class WordsTest {
                 DataResult.success(new Builtins.Rule.Cond(s, (final RuleContext ctx) -> Verdict.of(ctx.position().filter(home::equals).isPresent(), Component.literal("away")))));
         final AtomicInteger reads = new AtomicInteger();
         final HolderLookup.Provider server = HolderLookup.Provider.create(Stream.empty());
-        final HolderLookup.Provider client = HolderLookup.Provider.create(Stream.empty());
         final MachineRule rule = new MachineRule("{\"type\":\"mypack:home\"}", p -> {
             reads.incrementAndGet();
             return reader;
@@ -138,10 +167,31 @@ class WordsTest {
             assertFalse(rule.allows(server, TestContexts.level(), home, null, true));
             assertFalse(rule.allows(server, TestContexts.level(), home.above(), null, false));
             assertTrue(rule.allows(server, TestContexts.level(), home.above(), null, true));
-            assertEquals("Needs: home", rule.words(client, false).getString());
-            assertEquals("Must not be: home", rule.words(client, true).getString());
+            // LDLib2 gives a client a new object at every call, so the words are kept whatever it gives
+            assertEquals("Needs: home", rule.words(() -> HolderLookup.Provider.create(Stream.empty()), false).getString());
+            assertEquals("Must not be: home", rule.words(() -> HolderLookup.Provider.create(Stream.empty()), true).getString());
+            assertSame(rule.words(() -> server, false), rule.words(() -> server, false), "a waiting machine is asked at every tick");
         }
-        assertEquals(2, reads.get(), "once against the server's registries, once against the client's");
+        assertEquals(2, reads.get(), "once to be tested, once for its words");
+    }
+
+    /** A client gets no structures, so a predicate that asks for one is sound on the server and refused here. */
+    @Test
+    void aClientNamesWhatOnlyTheServerCanRead() {
+        lookup.registerJava(RuleKind.CONDITION, Reader.PREDICATE, (ConditionType) (s, r) -> DataResult.error(() -> "Can't access registry"));
+        lookup.registerJava(RuleKind.CONDITION, ResourceLocation.fromNamespaceAndPath("mypack", "near_a_village"), (ConditionType) (s, r) -> DataResult.error(() -> "Can't access registry"));
+        final String place = "{'type':'predicate','predicate':{'condition':'minecraft:location_check','predicate':{'structures':'minecraft:village_plains'}}}";
+        assertEquals("Needs: the game's test \"location check\" holds and (near a village or the light is at least 8)", needs("{'type':'all','conditions':[" + place
+                + ",{'type':'any','conditions':[{'type':'mypack:near_a_village'}," + compare(LIGHT, ">=", "8") + "]}]}"));
+        assertEquals("Needs: in a village", needs("{'type':'all','heddle_says':'in a village','conditions':[" + place + "]}"));
+        final MachineRule there = new MachineRule(place.replace('\'', '"'), p -> reader);
+        assertFalse(there.allows(HolderLookup.Provider.create(Stream.empty()), TestContexts.level(), BlockPos.ZERO, null, true), "but it is never tested so");
+    }
+
+    private String needs(final String rule) {
+        final Component c = new MachineRule(rule.replace('\'', '"'), p -> reader).words(() -> HolderLookup.Provider.create(Stream.empty()), false);
+        inLanguageFile(c);
+        return c.getString();
     }
 
     @Test
@@ -151,7 +201,7 @@ class WordsTest {
             final MachineRule rule = new MachineRule(bad, p -> reader);
             assertFalse(rule.allows(server, TestContexts.level(), BlockPos.ZERO, null, false), bad);
             assertFalse(rule.allows(server, TestContexts.level(), BlockPos.ZERO, null, true), bad);
-            assertEquals("This rule cannot be read (see the log)", rule.words(server, false).getString());
+            assertEquals("This rule cannot be read (see the log)", rule.words(() -> server, false).getString());
         }
     }
 }

@@ -229,6 +229,10 @@ test('rule 4: an optional mod is named only from its own compat package, which n
   const shared = (at) => [`dev/acemagex/heddle/${at}.class`, classFile(`dev/acemagex/heddle/${at}`, { classes: ['com/lowdragmc/lowdraglib2/Platform'] })];
   for (const at of ['compat/photon/L', 'compat/mbd2/L']) assert.deepStrictEqual(check(TWO, modJar(TWO, { files: [shared(at)] })), []);
   expectOne(check(TWO, modJar(TWO, { files: [shared('rule/L')] })), /rule\/L\.class: names com\/lowdragmc\/lowdraglib2\/Platform from photon and mbd2, an optional mod, outside/);
+  // and its client-only packages from client code alone
+  const drawn = (at) => [`dev/acemagex/heddle/${at}.class`, classFile(`dev/acemagex/heddle/${at}`, { classes: ['com/lowdragmc/lowdraglib2/gui/ui/rendering/GUIContext'] })];
+  expectOne(check(HEDDLE, modJar(HEDDLE, { files: [drawn('compat/mbd2/L')] })), /compat\/mbd2\/L\.class: common code names com\/lowdragmc\/lowdraglib2\/gui\/ui\/rendering\/GUIContext/);
+  assert.deepStrictEqual(check(HEDDLE, modJar(HEDDLE, { files: [drawn('compat/mbd2/client/L')] })), []);
   const into = ['dev/acemagex/heddle/Heddle2.class', classFile('dev/acemagex/heddle/Heddle2', { classes: ['dev/acemagex/heddle/compat/kubejs/HeddleKubePlugin'] })];
   expectOne(check(HEDDLE, modJar(HEDDLE, { files: [into] })), /Heddle2\.class: names dev\/acemagex\/heddle\/compat\/kubejs\/HeddleKubePlugin, inside a compat package, from outside it/);
 });

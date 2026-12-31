@@ -769,7 +769,7 @@ interface HeddleQuantity {
   /** Evaluates the quantity for `ctx` and returns a finite number. */
   value(ctx: HeddleRuleContext): number;
 
-  /** What this rule asks for, in plain words for a tooltip: a clause that reads after "Needs: ". Since 0.36.0. */
+  /** What this quantity is, in plain words for a tooltip, such as "the time of day". Since 0.36.0. */
   says(): Component;
 
   /** How a player reads one value of this quantity: `13000` of `time_of_day` as "19:00". Since 0.36.0. */

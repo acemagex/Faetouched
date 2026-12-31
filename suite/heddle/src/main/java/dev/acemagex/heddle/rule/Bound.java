@@ -91,6 +91,13 @@ abstract class Bound<R> {
         return DataResult.success(null);
     }
 
+    /** As {@link #first}, but a rule its type refuses stays as a stand-in with no rule behind it, for its name alone. */
+    final DataResult<Void> firstOrName() {
+        final int g = reader.lookup().generation();
+        if (first().error().isPresent()) state = Resolved.none(g);
+        return DataResult.success(null);
+    }
+
     /**
      * Whether this rule, evaluated on a client, gives the server-only stand-in: it resolved to a rule that cannot answer
      * there. A rule that resolved to none (an unknown type) does not: it answers as on a server. Read from one resolve, so

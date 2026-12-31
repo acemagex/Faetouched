@@ -2,6 +2,7 @@ package dev.acemagex.heddle.rule;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import dev.acemagex.heddle.api.Condition;
@@ -52,7 +53,7 @@ final class BoundRules {
         public Component says() {
             if (words != null) return words;
             final Condition c = current();
-            return c == null ? RuleWords.condition(id) : said(c::says, RuleWords.condition(id));
+            return c == null ? unread(id, settings) : said(c::says, RuleWords.condition(id));
         }
 
         @Override
@@ -238,7 +239,21 @@ final class BoundRules {
 
     /** Words about one named subject: "the item is Stick (tool)". */
     private static Component ofSubject(final Component words, final String subject) {
-        return Component.translatableWithFallback("heddle.rule.says_of", "%s (%s)", words, RuleWords.plain(subject));
+        return Component.translatableWithFallback("heddle.rule.says_of", "%s (%s)", Builtins.grouped(words), RuleWords.plain(subject));
+    }
+
+    /** The words of a condition no type stands behind here: one of the game's predicates by the name of its test, any other by its type's. */
+    private static Component unread(final ResourceLocation id, final JsonObject settings) {
+        if (!id.equals(Reader.PREDICATE)) return RuleWords.condition(id);
+        final String test = settings.get("predicate") instanceof JsonObject p && p.get("condition") instanceof JsonPrimitive n ? n.getAsString() : id.getPath();
+        return Builtins.say("heddle.condition.predicate.says", "the game's test \"%s\" holds", RuleWords.plain(test.substring(test.indexOf(':') + 1)));
+    }
+
+    /** What a quantity read from data resolved to: its type's own, past the wrappings of data and subject. */
+    @Nullable
+    static Quantity typeOf(final Quantity q) {
+        if (q instanceof FocusedQuantity f) return f.inner.current();
+        return q instanceof BoundQuantity b ? b.current() : q;
     }
 
     static Component noSubjectReason(final String name) {

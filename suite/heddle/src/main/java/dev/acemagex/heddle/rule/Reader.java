@@ -45,8 +45,20 @@ public final class Reader implements RuleReader {
     private final Codec<Quantity> quantityCodec;
     private final Codec<Outcome> outcomeCodec;
 
+    /** The conditions and the quantity of Heddle's own that read the game's data packs. */
+    static final ResourceLocation PREDICATE = ResourceLocation.fromNamespaceAndPath(DEFAULT_NAMESPACE, "predicate");
+    private static final ResourceLocation LOOT_NUMBER = ResourceLocation.fromNamespaceAndPath(DEFAULT_NAMESPACE, "loot_number");
+
+    /** Whether rules are read only to be put into words ({@link #forWords}). */
+    private final boolean wordsOnly;
+
     /** {@code registries} may be null only in tests that read no settings naming registry entries. */
     public Reader(final TypeLookup lookup, @Nullable final HolderLookup.Provider registries) {
+        this(lookup, registries, false);
+    }
+
+    private Reader(final TypeLookup lookup, @Nullable final HolderLookup.Provider registries, final boolean wordsOnly) {
+        this.wordsOnly = wordsOnly;
         this.lookup = lookup;
         this.registries = registries;
         this.conditionCodec = ExtraCodecs.JSON.flatXmap(this::condition, r -> DataResult.success(r.source()));
@@ -56,6 +68,21 @@ public final class Reader implements RuleReader {
 
     TypeLookup lookup() {
         return lookup;
+    }
+
+    /**
+     * This reader for words alone (0.36.0). A client holds less than its server (no structures, no predicate files), so it
+     * cannot read every rule that is sound there: a predicate, a loot number or another mod's type that is refused is then
+     * named by its type instead. Heddle's other types read the same on both sides, so what they refuse is still refused.
+     * Never test a rule read by it.
+     */
+    Reader forWords() {
+        return new Reader(lookup, registries, true);
+    }
+
+    private DataResult<Void> first(final Bound<?> rule) {
+        final boolean name = wordsOnly && (!DEFAULT_NAMESPACE.equals(rule.id.getNamespace()) || rule.id.equals(PREDICATE) || rule.id.equals(LOOT_NUMBER));
+        return name ? rule.firstOrName() : rule.first();
     }
 
     /** A per-parse reader that records whether every rule read through it answers on a client (B-114, H8) and reads the stack alone (0.21.0). */
@@ -155,7 +182,7 @@ public final class Reader implements RuleReader {
         if (words.error().isPresent()) return DataResult.error(() -> words.error().get().message());
         final BoundRules.BoundCondition c = new BoundRules.BoundCondition(this, typed.id, typed.settings, json, reason, words.getOrThrow().orElse(null));
         final Component missingReason = reason;
-        return c.first().map(v -> typed.subject == null ? c : new BoundRules.FocusedCondition(c, typed.subject, missingReason));
+        return first(c).map(v -> typed.subject == null ? c : new BoundRules.FocusedCondition(c, typed.subject, missingReason));
     }
 
     @Override
@@ -171,7 +198,7 @@ public final class Reader implements RuleReader {
         final DataResult<Optional<Component>> words = words(json);
         if (words.error().isPresent()) return DataResult.error(() -> words.error().get().message());
         final BoundRules.BoundQuantity q = new BoundRules.BoundQuantity(this, typed.id, typed.settings, json, words.getOrThrow().orElse(null));
-        return q.first().map(v -> typed.subject == null ? q : new BoundRules.FocusedQuantity(q, typed.subject));
+        return first(q).map(v -> typed.subject == null ? q : new BoundRules.FocusedQuantity(q, typed.subject));
     }
 
     @Override

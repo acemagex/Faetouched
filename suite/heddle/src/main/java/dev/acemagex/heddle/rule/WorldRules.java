@@ -58,9 +58,9 @@ public final class WorldRules {
             }
         });
         lookup.registerJava(RuleKind.QUANTITY, Builtins.id("time_of_day"), Builtins.clientQuantity((s, r) -> DataResult.success(new Builtins.Rule.Num(s,
-                ctx -> Math.floorMod(ctx.level().getDayTime(), 24000L)).says(() -> Builtins.say("heddle.quantity.time_of_day.says", "the time of day")).values(WorldRules::clock))));
+                ctx -> Math.floorMod(ctx.level().getDayTime(), 24000L)).says(() -> Builtins.say("heddle.quantity.time_of_day.says", "the time of day")).values(WorldRules::clock).span(WorldRules::daySpan))));
         lookup.registerJava(RuleKind.QUANTITY, Builtins.id("moon_phase"), Builtins.clientQuantity((s, r) -> DataResult.success(new Builtins.Rule.Num(s,
-                ctx -> ctx.level().getMoonPhase()).says(() -> Builtins.say("heddle.quantity.moon_phase.says", "the moon")).values(WorldRules::moon))));
+                ctx -> ctx.level().getMoonPhase()).says(() -> Builtins.say("heddle.quantity.moon_phase.says", "the moon")).values(WorldRules::moon).span(WorldRules::moonSpan))));
         lookup.registerJava(RuleKind.QUANTITY, Builtins.id("health"), Builtins.clientQuantity(WorldRules::health));
         lookup.registerJava(RuleKind.CONDITION, Builtins.id("fluid_is"), Builtins.clientCondition(WorldRules::fluidIs));
         lookup.registerJava(RuleKind.CONDITION, Builtins.id("item_is"), Builtins.stackCondition(WorldRules::itemIs));
@@ -142,14 +142,30 @@ public final class WorldRules {
         return switch ((int) phase == phase ? (int) phase : -1) {
             case 0 -> Builtins.say("heddle.moon.0", "full");
             case 1 -> Builtins.say("heddle.moon.1", "waning gibbous");
-            case 2 -> Builtins.say("heddle.moon.2", "at its last quarter");
+            case 2 -> Builtins.say("heddle.moon.2", "a waning half");
             case 3 -> Builtins.say("heddle.moon.3", "a waning crescent");
             case 4 -> Builtins.say("heddle.moon.4", "new");
             case 5 -> Builtins.say("heddle.moon.5", "a waxing crescent");
-            case 6 -> Builtins.say("heddle.moon.6", "at its first quarter");
+            case 6 -> Builtins.say("heddle.moon.6", "a waxing half");
             case 7 -> Builtins.say("heddle.moon.7", "waxing gibbous");
             default -> RuleWords.number(phase);
         };
+    }
+
+    /** The day runs from 6:00 round to 6:00, so "at least 19:00" would leave out the hours after midnight. */
+    private static Component daySpan(final Component what, final Builtins.Op op, final double ticks) {
+        if (!(ticks > 0.0 && ticks < 24000.0)) return op.says(what, RuleWords.number(ticks));
+        final boolean after = op == Builtins.Op.GE || op == Builtins.Op.GT;
+        return Builtins.say("heddle.quantity.time_of_day.says.span", "%s is from %s to %s", what, clock(after ? ticks : 0.0), clock(after ? 0.0 : ticks));
+    }
+
+    /** The phases run from full (0) to waxing gibbous (7): a comparison names the first and the last that hold. */
+    private static Component moonSpan(final Component what, final Builtins.Op op, final double phase) {
+        final double first = Math.max(0.0, op == Builtins.Op.GE ? Math.ceil(phase) : op == Builtins.Op.GT ? Math.floor(phase) + 1.0 : 0.0);
+        final double last = Math.min(7.0, op == Builtins.Op.LE ? Math.floor(phase) : op == Builtins.Op.LT ? Math.ceil(phase) - 1.0 : 7.0);
+        if (first > last) return op.says(what, RuleWords.number(phase));
+        if (first == last) return Builtins.Op.EQ.says(what, moon(first));
+        return Builtins.say("heddle.quantity.moon_phase.says.span", "%s is anywhere from %s to %s", what, moon(first), moon(last));
     }
 
     /** The name of what a rule asks for: a tag by the name mods give it ({@code tag.item.c.ingots.iron}), else as written; an entry by its own. */

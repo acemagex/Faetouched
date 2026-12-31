@@ -54,7 +54,7 @@ public class HeddleRuleCondition extends RecipeCondition {
 
     @Override
     public Component getTooltips() {
-        return read().words(Platform.getFrozenRegistry(), isReverse);
+        return read().words(Platform::getFrozenRegistry, isReverse);
     }
 
     @Override
