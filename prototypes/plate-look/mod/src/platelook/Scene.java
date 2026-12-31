@@ -1,5 +1,7 @@
 package platelook;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.acemagex.anneal.data.AnnealData;
 import dev.acemagex.anneal.data.Plate;
 import dev.acemagex.anneal.piece.AnnealItems;
@@ -247,13 +249,16 @@ final class Scene {
             Driver.note("frames, ms, sixteen bare anvils", Arrays.toString(bare));
             Driver.note("frames, ms, sixteen plates with rings", Arrays.toString(full));
             Driver.note("one plate, ms a frame", String.format("%.4f", (median(full) - median(bare)) / FIELD));
-            final MarkPlan plan = AnnealData.client().works().get(KNEE).plate().orElseThrow().plan();
+            final var plate = AnnealData.client().works().get(KNEE).plate().orElseThrow();
+            final MarkPlan plan = plate.plan();
+            final MarkRings.Look look = new MarkRings.Look(plate.textures().ring(), plate.textures().dent(), plate.textures().arrow());
             final double[] made = new double[300];
             for (int i = 0; i < made.length; i++) {
                 final MarkState s = half();
                 final long from = System.nanoTime();
                 final SheetMesh mesh = SheetMesh.of(plan.sheet(s));
-                MarkRings.of(plan, s, mesh);
+                // the rings are laid when they are first drawn
+                MarkRings.of(plan, s, mesh).draw(new PoseStack().last(), type -> NOWHERE, look, new Vec3(0, 0.8, 1.35), 0);
                 made[i] = (System.nanoTime() - from) / 1e6;
             }
             Driver.note("a blow's new sheet and rings, ms", String.format("first %.3f, median %.3f", made[0], median(made)));
@@ -266,6 +271,39 @@ final class Scene {
             a.lay(with ? knee(1140, after(i % 12)) : ItemStack.EMPTY);
         }
     }
+
+    /** Takes what is drawn and keeps nothing. */
+    private static final VertexConsumer NOWHERE = new VertexConsumer() {
+        @Override
+        public VertexConsumer addVertex(final float x, final float y, final float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(final float u, final float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(final int u, final int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(final int u, final int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(final float x, final float y, final float z) {
+            return this;
+        }
+    };
 
     private static double median(final double[] of) {
         final double[] s = of.clone();
