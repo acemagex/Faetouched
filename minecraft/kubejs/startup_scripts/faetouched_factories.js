@@ -16,7 +16,14 @@ if (FACTORIES_AT_START) {
   if (typeof MBDRegistryEvents === 'undefined') {
     console.error('Factories: MBDRegistryEvents is missing (is Multiblocked2 loaded?), so the factory has no recipes')
   } else {
-    MBDRegistryEvents.recipeType(function (e) { e.createRecipeType('faetouched:bone_works_run') })
+    var FACTORY_RUNS = []
+    MBDRegistryEvents.recipeType(function (e) { FACTORY_RUNS.push({ type: e.createRecipeType('faetouched:bone_works_run'), out: 1 }) })
+    // its page in EMI, drawn as the textile machines' (textilePage in startup_scripts/faetouched_textile_machines.js)
+    StartupEvents.postInit(function () {
+      if (!Platform.isClientEnvironment()) return
+      try { FACTORY_RUNS.forEach(textilePage) }
+      catch (err) { console.warn('Factories: no pages in EMI: ' + err) } // an error would stop the game's start
+    })
   }
   StartupEvents.registry('item', function (e) {
     e.create('faetouched:bone_charge').displayName('Bone Charge').texture('minecraft:item/bone')

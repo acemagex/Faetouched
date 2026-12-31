@@ -20,30 +20,31 @@ if (Platform.isLoaded('mbd2')) {
     try { TEXTILE_RUNS.forEach(textilePage) }
     catch (err) { console.warn('Textiles: the machines have no pages in EMI: ' + err) } // an error would stop the game's start
   })
+}
 
-  // LDLib2 hides flexDirection from scripts; setFlexDirection does the same. (A var: Rhino drops a function declared in an if.)
-  var textilePage = function (run) {
-    var UIElement = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.UIElement')
-    var ItemSlot = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.elements.ItemSlot')
-    var ProgressBar = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.elements.ProgressBar')
-    var UITemplate = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.UITemplate')
-    var Styles = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.style.StylesheetManager')
-    var root = new UIElement(), bar = new ProgressBar(), look = root.getLayout()
-    var slot = function (name) { var s = new ItemSlot(); s.setId(name); root.addChild(s) }
-    look['width(float)'](176)
-    look['height(float)'](30)
-    look['gapAll(float)'](4)
-    look['paddingAll(float)'](6)
-    look.setFlexDirection('ROW')
-    look.setAlignItems('CENTER')
-    root.addClass('panel_bg')
-    slot('@item_import_0')
-    bar.setId('@progress_bar')
-    bar.label(function (label) { label.setText('', false) }) // else it says "Label"
-    bar.getLayout()['width(float)'](80)
-    bar.getLayout()['height(float)'](14)
-    root.addChild(bar)
-    for (var i = 0; i < run.out; i++) slot('@item_export_' + i)
-    run.type.setUiTemplate(UITemplate['of(com.lowdragmc.lowdraglib2.gui.ui.UIElement,net.minecraft.resources.ResourceLocation[])'](root, [Styles.MC]))
-  }
+// Out here and not in the block above, so that other scripts have it too: the factories' pages are drawn the same.
+// LDLib2 hides flexDirection from scripts; setFlexDirection does the same.
+function textilePage(run) {
+  var UIElement = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.UIElement')
+  var ItemSlot = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.elements.ItemSlot')
+  var ProgressBar = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.elements.ProgressBar')
+  var UITemplate = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.UITemplate')
+  var Styles = Java.loadClass('com.lowdragmc.lowdraglib2.gui.ui.style.StylesheetManager')
+  var root = new UIElement(), bar = new ProgressBar(), look = root.getLayout()
+  var slot = function (name) { var s = new ItemSlot(); s.setId(name); root.addChild(s) }
+  look['width(float)'](176)
+  look['height(float)'](30)
+  look['gapAll(float)'](4)
+  look['paddingAll(float)'](6)
+  look.setFlexDirection('ROW')
+  look.setAlignItems('CENTER')
+  root.addClass('panel_bg')
+  slot('@item_import_0')
+  bar.setId('@progress_bar')
+  bar.label(function (label) { label.setText('', false) }) // else it says "Label"
+  bar.getLayout()['width(float)'](80)
+  bar.getLayout()['height(float)'](14)
+  root.addChild(bar)
+  for (var i = 0; i < run.out; i++) slot('@item_export_' + i)
+  run.type.setUiTemplate(UITemplate['of(com.lowdragmc.lowdraglib2.gui.ui.UIElement,net.minecraft.resources.ResourceLocation[])'](root, [Styles.MC]))
 }

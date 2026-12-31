@@ -40,6 +40,7 @@
 /minecraft/ldlib2/assets/mbd2/multiblock/multiblock_test.mb
 /minecraft/ldlib2/assets/mbd2/predicate/bone_works/
 /minecraft/ldlib2/assets/mbd2/predicate/multiblock_test/
+/minecraft/schematics/bone_works.nbt
 
 # Mods: keep Prism's per-mod metadata, not the jars
 /minecraft/mods/*

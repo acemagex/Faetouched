@@ -8,6 +8,7 @@
 //      schematic    holds the frame, and no filler
 //      unformed     does nothing, and names the empty place
 //      gaps         the building mode finds just what is missing or wrong, in a turned factory too
+//      turned       a click says of a block that is only turned the wrong way how it should stand
 //      broken       a filler taken out while the controller works, three times: the batch at work is lost, the rest stays
 //      ends         mended, it turns all that is left into product, at the brass yield
 // The planted fault for "broken": node prototypes/first-factory/overlay.js <folder> --fault late-inputs
@@ -159,7 +160,9 @@ TEST_WORLD_TESTS['FAC1'] = {
       var drain = at(b, 1, 0, 1) // the lower hopper, turned the wrong way: right block, wrong state
       put(drain, 'minecraft:hopper[facing=west]')
       var gaps = factoryGaps(machine(b), 'bone_works').map(function (gap) { return [gap.x, gap.y, gap.z].join(' ') + (gap.taken ? ' wrong' : ' empty') + ', wants ' + gap.state })
+      var says2 = String(factoryMissing(machine(b)))
       put(drain, 'minecraft:hopper[facing=east]')
+      t.row('turned', says2.indexOf(drain.join(' ')) >= 0 && says2.endsWith('is turned the wrong way: it should face east.') ? 'pass' : 'fail', says2)
       var both = gaps.length == 2 && gaps.some(function (gap) { return gap.indexOf(place + ' empty') == 0 && gap.indexOf('minecraft:bricks') > 0 })
         && gaps.some(function (gap) { return gap.indexOf(drain.join(' ') + ' wrong') == 0 && gap.indexOf('facing=east') > 0 })
       var whole = factoryGaps(machine(a), 'bone_works').length
