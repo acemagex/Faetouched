@@ -105,5 +105,6 @@
   {"id":"mind-guard-copy","watches":["instinct/guard-copy"],"cmd":"instinct test guard-copy","waitFor":"\\[instinct-test\\] guard-copy ok","failOn":"\\[instinct-test\\] guard-copy FAIL","timeoutMin":2},
   {"id":"mind-guard-spoiled","watches":["instinct/guard-spoiled"],"cmd":"instinct test guard-spoiled","waitFor":"\\[instinct-test\\] guard-spoiled ok","failOn":"\\[instinct-test\\] guard-spoiled FAIL","timeoutMin":3},
   {"id":"mind-guard-judge","watches":["instinct/guard-judge"],"cmd":"instinct test guard-judge","waitFor":"\\[instinct-test\\] guard-judge ok","failOn":"\\[instinct-test\\] guard-judge FAIL","timeoutMin":3},
-  {"id":"mind-guard-places","watches":["instinct/guard-places"],"cmd":"instinct test guard-places","waitFor":"\\[instinct-test\\] guard-places ok","failOn":"\\[instinct-test\\] guard-places FAIL","timeoutMin":5}
+  {"id":"mind-guard-places","watches":["instinct/guard-places"],"cmd":"instinct test guard-places","waitFor":"\\[instinct-test\\] guard-places ok","failOn":"\\[instinct-test\\] guard-places FAIL","timeoutMin":5},
+  {"id":"mind-guard-ward","watches":["instinct/guard-ward"],"cmd":"instinct test guard-ward","waitFor":"\\[instinct-test\\] guard-ward ok","failOn":"\\[instinct-test\\] guard-ward FAIL","timeoutMin":2}
 ]

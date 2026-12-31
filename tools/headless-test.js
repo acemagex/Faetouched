@@ -1754,20 +1754,22 @@ function walkFiles(dir, base, out) {
 // The test world's tests (server_scripts/test_world/tests/) call .id('...') on their own objects, naming tests, not
 // recipes (Stint's e.id('stint:session'), T1's faetouched:t_no_floor; B-144, a review of a262b418): not scanned.
 const TEST_FILES = 'test_world/tests/';
-// The test world's gate (B-144): local/suite-test.json, which only a run's --overlay puts in the server folder. Scripts
-// that read it (H4, H12, H13, the showcase) register their recipes only while it is there.
-const TEST_GATE = 'local/suite-test.json';
+// Gates (B-144): files under minecraft/local/ that only a run's --overlay puts in the server folder. Scripts that read one
+// register their recipes only while it is there: H4, H12, H13 and the showcase the test world's, the factories their own.
+// A new gate goes in here, or its recipes count as missing on every plain run.
+const GATES = ['local/suite-test.json', 'local/first-factory.json'];
 function scriptRecipeIds(view) {
   const ids = new Map();
-  // The scripts that read the gate: their recipes exist only behind it.
-  ids.gatedFiles = new Set();
+  // The scripts that read a gate, each with the gates it reads: their recipes exist only behind them.
+  ids.gatedFiles = new Map();
   const prefix = 'kubejs/server_scripts/';
   for (const rel of view.list('kubejs/server_scripts')) {
     if (!rel.endsWith('.js')) continue;
     const f = rel.slice(prefix.length);
     if (f.startsWith(TEST_FILES)) continue;
     const text = view.read(rel);
-    if (text.includes(TEST_GATE)) ids.gatedFiles.add(f);
+    const gates = GATES.filter((g) => text.includes(g));
+    if (gates.length) ids.gatedFiles.set(f, gates);
     const re = /\.id\(\s*(['"`])([a-z0-9_.-]+:[a-z0-9_.\/-]+)\1\s*\)/g;
     let m;
     while ((m = re.exec(text))) ids.set(m[2], f);
@@ -1780,18 +1782,18 @@ function scriptRecipeIds(view) {
 // its else, which then told every gate-open run that no ID could be read.
 function namedRecipeLines(r) {
   if (!r.named.size) return ['The scripts build their recipe IDs from parts, so none could be read from the script text.', ''];
-  const L = [`Recipe IDs the scripts write out in full with \`.id('...')\`: ${r.named.size}; missing from the server: ${r.namedMissing.length}${r.namedGated.length ? `; the test world's, behind its gate (\`${TEST_GATE}\`, closed in this run, so not loaded and not counted as missing): ${r.namedGated.length}` : ''}.`, '', listOf(r.namedMissing, 40, (m) => `- \`${m.id}\` (${m.file})`), ''];
-  if (r.namedGated.length) L.push('Behind the test world\'s gate (not counted):', '', listOf(r.namedGated, 60, (m) => `- \`${m.id}\` (${m.file})`), '');
+  const L = [`Recipe IDs the scripts write out in full with \`.id('...')\`: ${r.named.size}; missing from the server: ${r.namedMissing.length}${r.namedGated.length ? `; behind a gate that is closed in this run, so not loaded and not counted as missing: ${r.namedGated.length}` : ''}.`, '', listOf(r.namedMissing, 40, (m) => `- \`${m.id}\` (${m.file})`), ''];
+  if (r.namedGated.length) L.push('Behind a closed gate (not counted):', '', listOf(r.namedGated, 60, (m) => `- \`${m.id}\` (${m.file}, gate ${m.gate})`), '');
   return L;
 }
 
-// On a run where the gate stays closed, a script-named recipe missing from a script that reads the gate is gated, not
-// missing; with the gate open it must exist like any other. B-144: from at least 2026-12-11 every plain run failed
+// On a run where its gate stays closed, a script-named recipe missing from a script that reads the gate is gated, not
+// missing; with the gate open it must exist like any other. gateOpen(gate) says which. B-144: from at least 2026-12-11 every plain run failed
 // "Every pack recipe resolves" on 40 IDs: H12's 15, H13's 2 and the showcase's 18, all gated, and 5 test IDs from
 // test_world/tests/ that are no recipes at all.
 function splitNamedMissing(missing, gateOpen, gatedFiles) {
-  const gated = gateOpen ? [] : missing.filter((m) => gatedFiles.has(m.file));
-  return { missing: missing.filter((m) => !gated.includes(m)), gated };
+  const closed = (m) => (gatedFiles.get(m.file) || []).find((g) => !gateOpen(g));
+  return { missing: missing.filter((m) => !closed(m)), gated: missing.filter(closed).map((m) => ({ ...m, gate: closed(m) })) };
 }
 
 // The game's own export of recipes (zz_dump_visualizer.js), as a baseline.
@@ -1898,7 +1900,7 @@ function analyse(opts, selection, run) {
   a.recipes.pack = recipes.ids.filter((id) => id.startsWith('faetouched:')).length;
   a.recipes.kubejs = recipes.ids.filter((id) => id.startsWith('kubejs:')).length;
   a.recipes.named = scriptRecipeIds(view);
-  const named = splitNamedMissing([...a.recipes.named].filter(([id]) => !recipeIds.has(id)).map(([id, file]) => ({ id, file })), fs.existsSync(path.join(serverDir(opts), ...TEST_GATE.split('/'))), a.recipes.named.gatedFiles);
+  const named = splitNamedMissing([...a.recipes.named].filter(([id]) => !recipeIds.has(id)).map(([id, file]) => ({ id, file })), (gate) => fs.existsSync(path.join(serverDir(opts), ...gate.split('/'))), a.recipes.named.gatedFiles);
   a.recipes.namedMissing = named.missing;
   a.recipes.namedGated = named.gated;
   a.recipes.baseline = compareBaseline(findBaseline(opts), recipeIds);
@@ -1912,7 +1914,7 @@ function analyse(opts, selection, run) {
   check(
     'Every pack recipe resolves',
     packRecipeFails ? 'fail' : 'pass',
-    `${a.recipes.pack} faetouched: recipes loaded; ${base ? `of the ${base.pack} in the game's last export, ${baseMissingPack.length} are missing` : 'no export of the game to compare with'}; of the ${a.recipes.named.size} IDs the scripts write out in full, ${a.recipes.namedMissing.length} are missing${a.recipes.namedGated.length ? ` and ${a.recipes.namedGated.length} are the test world's, behind its gate (${TEST_GATE}, closed in this run)` : ''}; ${a.recipes.packProblems.length} have an ingredient that matches nothing; ${a.recipes.packLogErrors.length} failed to parse`
+    `${a.recipes.pack} faetouched: recipes loaded; ${base ? `of the ${base.pack} in the game's last export, ${baseMissingPack.length} are missing` : 'no export of the game to compare with'}; of the ${a.recipes.named.size} IDs the scripts write out in full, ${a.recipes.namedMissing.length} are missing${a.recipes.namedGated.length ? ` and ${a.recipes.namedGated.length} are behind a gate closed in this run (${[...new Set(a.recipes.namedGated.map((m) => m.gate))].join(', ')})` : ''}; ${a.recipes.packProblems.length} have an ingredient that matches nothing; ${a.recipes.packLogErrors.length} failed to parse`
   );
   const modRecipeIssues = a.recipes.logErrors.length - a.recipes.packLogErrors.length;
   check(

@@ -61,7 +61,7 @@ public final class VesselParts implements SurfaceOwner {
     private Part batch() {
         final Vec3 middle = new Vec3(0, body().height() / 2, 0);
         return part(BATCH, here.open() ? body().mouth(here.front(), false) : AABB.ofSize(middle, HIDDEN, HIDDEN, HIDDEN))
-                .posed(new PropPose(new Vec3(0, body().height() + Body.RIM / 2, 0), new Vector3f(-90, -here.front().toYRot(), 0), SHOWN, Vec3.ZERO));
+                .posed(new PropPose(new Vec3(0, body().height() + Body.RIM / 2, 0), new Vector3f(-90, -here.front().toYRot(), 0), SHOWN, SlotsParts.MIDDLE));
     }
 
     private Part lid() {

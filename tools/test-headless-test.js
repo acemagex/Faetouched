@@ -98,7 +98,7 @@ test('--min-memory sets the starting heap, at most --memory, and nothing without
   assert.ok(!plain.some((a) => a.startsWith('-Xms')), 'no -Xms unless asked for');
 });
 
-test('the test world\'s gated recipes are not missing on a run with the gate closed (B-144), and are with it open', () => {
+test('gated recipes are not missing on a run with their gate closed (B-144), and are with it open', () => {
   // B-144, a review of a262b418: only scripts that read the gate are gated (decided per file, not by folder), and the
   // tests' own .id('...') calls are no recipes and are not scanned.
   const files = {
@@ -106,26 +106,31 @@ test('the test world\'s gated recipes are not missing on a run with the gate clo
     'kubejs/server_scripts/test_world/spike_tier_b.js': "e.shapeless(x, y).id('faetouched:spike_plain')",
     'kubejs/server_scripts/test_world/tests/t1_stint_core.js': "e.id('faetouched:t_zone')",
     'kubejs/server_scripts/zz_recipes.js': "e.shaped(x, y).id('faetouched:real')",
+    'kubejs/server_scripts/factories.js': "if (JsonIO.readString('local/first-factory.json')) { e.shaped(x, y).id('faetouched:bone') }",
   };
   const view = { list: () => Object.keys(files), read: (rel) => files[rel] };
   const named = h.scriptRecipeIds(view);
-  assert.deepStrictEqual([...named.keys()].sort(), ['faetouched:h12_block', 'faetouched:real', 'faetouched:spike_plain'], 'the tests folder is not scanned');
-  assert.deepStrictEqual([...named.gatedFiles], ['test_world/h12_recipes.js']);
+  assert.deepStrictEqual([...named.keys()].sort(), ['faetouched:bone', 'faetouched:h12_block', 'faetouched:real', 'faetouched:spike_plain'], 'the tests folder is not scanned');
+  assert.deepStrictEqual([...named.gatedFiles], [['test_world/h12_recipes.js', ['local/suite-test.json']], ['factories.js', ['local/first-factory.json']]]);
   const missing = [...named].map(([id, file]) => ({ id, file }));
-  const closed = h.splitNamedMissing(missing, false, named.gatedFiles);
+  const closed = h.splitNamedMissing(missing, () => false, named.gatedFiles);
   assert.deepStrictEqual(closed.missing.map((m) => m.id).sort(), ['faetouched:real', 'faetouched:spike_plain'], 'a recipe outside a gated script still fails, in the test world too');
-  assert.deepStrictEqual(closed.gated.map((m) => m.id), ['faetouched:h12_block']);
+  assert.deepStrictEqual(closed.gated.map((m) => m.id), ['faetouched:h12_block', 'faetouched:bone']);
+  // each gate stands for its own scripts: the test world's open doesn't excuse a recipe of the test world
+  const oneOpen = h.splitNamedMissing(missing, (gate) => gate === 'local/suite-test.json', named.gatedFiles);
+  assert.deepStrictEqual(oneOpen.gated.map((m) => m.id), ['faetouched:bone']);
+  assert.ok(oneOpen.missing.some((m) => m.id === 'faetouched:h12_block'));
   // the control: with the gate open (an --overlay run that put local/suite-test.json in place), every one counts
-  const open = h.splitNamedMissing(missing, true, named.gatedFiles);
-  assert.strictEqual(open.missing.length, 3);
+  const open = h.splitNamedMissing(missing, () => true, named.gatedFiles);
+  assert.strictEqual(open.missing.length, 4);
   assert.deepStrictEqual(open.gated, []);
   // the report's lines (a review of ff3eb55a): a gate-open run counts its IDs and never says none could be read
   const reportOf = (namedMap, split) => h.namedRecipeLines({ named: namedMap, namedMissing: split.missing, namedGated: split.gated }).join('\n');
   const openText = reportOf(named, { missing: [], gated: [] });
-  assert.match(openText, /write out in full with `\.id\('\.\.\.'\)`: 3; missing from the server: 0\./);
-  assert.doesNotMatch(openText, /none could be read|Behind the test world's gate/);
+  assert.match(openText, /write out in full with `\.id\('\.\.\.'\)`: 4; missing from the server: 0\./);
+  assert.doesNotMatch(openText, /none could be read|Behind a closed gate/);
   const closedText = reportOf(named, closed);
-  assert.match(closedText, /Behind the test world's gate \(not counted\):\n\n- `faetouched:h12_block` \(test_world\/h12_recipes\.js\)/);
+  assert.match(closedText, /Behind a closed gate \(not counted\):\n\n- `faetouched:h12_block` \(test_world\/h12_recipes\.js, gate local\/suite-test\.json\)/);
   assert.match(reportOf(new Map(), { missing: [], gated: [] }), /none could be read from the script text/);
 });
 
