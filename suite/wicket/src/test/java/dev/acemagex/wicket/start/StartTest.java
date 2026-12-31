@@ -35,7 +35,7 @@ class StartTest {
         final List<String> modules = List.of(c.get(c.indexOf("-p") + 1).split(File.pathSeparator)), classes = List.of(c.get(c.indexOf("-cp") + 1).split(File.pathSeparator));
         assertEquals(BOOT, modules.stream().map(m -> Path.of(m).getFileName().toString()).toList());
         assertTrue(classes.contains(full("guava-32.jar")) && classes.contains(full("boot.jar")), "the game's libraries and the start class");
-        assertTrue(c.contains("-Xmx1280M") && c.contains("-DignoreList=client-extra,x.jar") && c.contains("-DlibraryDirectory=libs"));
+        assertTrue(c.contains("-Xmx1280M") && c.contains("-DignoreList=client-extra,x.jar") && c.contains("-DlibraryDirectory=" + dir.resolve("libraries").toAbsolutePath()), "its own libraries, not the player's");
         assertTrue(c.contains("-Dwicket.game=42@7"), "it must know which game to end with");
         assertEquals("wicketcastle", c.get(c.indexOf("--launchTarget") + 1));
         assertEquals("21.1.268", c.get(c.indexOf("--fml.neoForgeVersion") + 1));
@@ -57,8 +57,8 @@ class StartTest {
     void aGameItCannotReadIsRefusedWithWhatIsMissing() {
         assertTrue(assertThrows(IllegalStateException.class, () -> arguments(game(BOOT.subList(0, 6), List.of()), 25)).getMessage().contains("asm-"));
         final Properties p = game(BOOT, List.of());
-        p.remove("libraryDirectory");
-        assertTrue(assertThrows(IllegalStateException.class, () -> arguments(p, 25)).getMessage().contains("libraryDirectory"));
+        p.remove("ignoreList");
+        assertTrue(assertThrows(IllegalStateException.class, () -> arguments(p, 25)).getMessage().contains("ignoreList"));
     }
 
     /** Java itself reads the file back: a path with a space, a backslash and a letter that isn't English arrives as it was. */
@@ -111,7 +111,7 @@ class StartTest {
     }
 
     private List<String> arguments(final Properties p, final int java) {
-        return Launch.arguments(p, java, V, dir, dir.resolve("boot.jar"), 1280, "42@7");
+        return Launch.arguments(p, java, V, dir, dir.resolve("libraries"), dir.resolve("boot.jar"), 1280, "42@7");
     }
 
     private Properties game(final List<String> boot, final List<String> others) {
@@ -120,7 +120,6 @@ class StartTest {
         all.addAll(boot);
         p.setProperty("java.class.path", path(all));
         p.setProperty("ignoreList", "client-extra,x.jar");
-        p.setProperty("libraryDirectory", "libs");
         return p;
     }
 

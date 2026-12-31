@@ -62,27 +62,55 @@ public final class Folder {
         }
         for (final String j : jars) {
             final Path f = to.resolve(j);
-            if (Files.exists(f)) continue;
-            try {
-                Files.createLink(f, from.resolve(j).toRealPath());
-            } catch (final IOException | UnsupportedOperationException e) {
-                Files.copy(from.resolve(j), f, StandardCopyOption.COPY_ATTRIBUTES);
-            }
+            if (!Files.exists(f)) link(from.resolve(j), f);
         }
     }
 
-    /** Copies what the mods read, folder by folder, without what {@code never} names (files or folders, from the game's folder). */
+    /**
+     * A library folder of its own with the four files that are asked for by name, and Minecraft's classes a second time under
+     * the server's name: a player's game has them under the client's alone, and Connector asks a server for the other. They are
+     * the same classes. Nothing is put among the player's libraries, and nothing leaves the computer.
+     */
+    public static Path libraries(final Path from, final Path castle, final Launch.Versions v) throws IOException {
+        final Path to = castle.resolve("libraries");
+        final String game = v.minecraft() + "-" + v.neoForm(), client = "net/minecraft/client/" + game + "/client-" + game, neo = "net/neoforged/neoforge/" + v.neoForge() + "/neoforge-" + v.neoForge();
+        for (final String f : new String[] {client + "-srg.jar", client + "-extra.jar", neo + "-client.jar", neo + "-universal.jar"}) library(castle, from.resolve(f), to.resolve(f));
+        library(castle, to.resolve(client + "-srg.jar"), to.resolve("net/minecraft/server/" + game + "/server-" + game + "-srg.jar"));
+        return to;
+    }
+
+    private static void library(final Path castle, final Path from, final Path to) throws IOException {
+        own(castle, to.getParent());
+        if (same(from, to)) return;
+        Files.createDirectories(to.getParent());
+        Files.deleteIfExists(to);
+        link(from, to);
+    }
+
+    private static void link(final Path from, final Path to) throws IOException {
+        try {
+            Files.createLink(to, from.toRealPath());
+        } catch (final IOException | UnsupportedOperationException e) {
+            Files.copy(from, to, StandardCopyOption.COPY_ATTRIBUTES);
+        }
+    }
+
+    /**
+     * Copies what the mods read, folder by folder, without what {@code never} names (files or folders, from the game's folder).
+     * A name that ends in {@code /*} is a folder's own files without the folders in it.
+     */
     public static void copies(final Path game, final Path castle, final Collection<String> folders, final Collection<String> never) throws IOException {
         final Path root = game.toAbsolutePath().normalize(), wicket = root.resolve("wicket");
         final Map<String, Path> now = new LinkedHashMap<>();
         final Set<Path> refused = new HashSet<>();
         for (final String n : never) refused.add(inside(game, n));
         for (final String name : folders) {
-            final Path from = inside(game, name);
+            final boolean flat = name.endsWith("/*");
+            final Path from = inside(game, flat ? name.substring(0, name.length() - 2) : name);
             // never the castle into itself
             if (!Files.isDirectory(from) || from.startsWith(wicket)) continue;
             // a player may keep a folder elsewhere and have a link to it here
-            Files.walkFileTree(from, Set.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
+            Files.walkFileTree(from, Set.of(FileVisitOption.FOLLOW_LINKS), flat ? 1 : Integer.MAX_VALUE, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult preVisitDirectory(final Path d, final BasicFileAttributes a) throws IOException {
                     if (refused.contains(d)) return FileVisitResult.SKIP_SUBTREE;

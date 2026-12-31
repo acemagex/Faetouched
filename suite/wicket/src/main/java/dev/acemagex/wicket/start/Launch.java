@@ -32,9 +32,9 @@ public final class Launch {
 
     /**
      * The arguments after the name of the Java program. {@code game} are the system properties of the running game,
-     * {@code running} is its process as {@link #running} gives it.
+     * {@code running} is its process as {@link #running} gives it, {@code libraries} the castle's own library folder.
      */
-    public static List<String> arguments(final Properties game, final int java, final Versions v, final Path castle, final Path bootJar, final int heapMb, final String running) {
+    public static List<String> arguments(final Properties game, final int java, final Versions v, final Path castle, final Path libraries, final Path bootJar, final int heapMb, final String running) {
         final Set<String> all = new LinkedHashSet<>(), classes = new LinkedHashSet<>();
         final String between = System.getProperty("path.separator");
         for (final String key : new String[] {"jdk.module.path", "legacyClassPath", "java.class.path"}) {
@@ -56,11 +56,8 @@ public final class Launch {
         o.add("-XX:TieredStopAtLevel=1");
         if (java >= 25) o.add("-XX:+UseCompactObjectHeaders");
         o.add("-Djava.net.preferIPv6Addresses=system");
-        for (final String key : new String[] {"ignoreList", "libraryDirectory"}) {
-            final String is = game.getProperty(key);
-            if (is == null) throw new IllegalStateException("the game doesn't know its " + key);
-            o.add("-D" + key + "=" + is);
-        }
+        o.add("-DignoreList=" + known(game, "ignoreList"));
+        o.add("-DlibraryDirectory=" + libraries.toAbsolutePath());
         o.add("-D" + CASTLE + "=" + castle.toAbsolutePath());
         o.add("-Dwicket.game=" + running);
         o.add("-p");
@@ -74,6 +71,13 @@ public final class Launch {
         o.addAll(List.of("--fml.neoForgeVersion", v.neoForge(), "--fml.fmlVersion", v.fml(), "--fml.mcVersion", v.minecraft(), "--fml.neoFormVersion", v.neoForm(),
                 "--launchTarget", "wicketcastle", "--gameDir", castle.toAbsolutePath().toString(), "nogui"));
         return o;
+    }
+
+    /** A property of the game that its launcher must have set. */
+    public static String known(final Properties game, final String key) {
+        final String is = game.getProperty(key);
+        if (is == null) throw new IllegalStateException("the game doesn't know its " + key);
+        return is;
     }
 
     /** This process, for the castle to watch: its number and when it began, since numbers are given out again. */

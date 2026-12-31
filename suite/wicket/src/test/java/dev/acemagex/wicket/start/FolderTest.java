@@ -83,6 +83,39 @@ class FolderTest {
     }
 
     @Test
+    void itsLibrariesHoldMinecraftUnderTheServersNameTooAndThePlayersStayAsTheyAre() throws IOException {
+        final Launch.Versions v = new Launch.Versions("21.1.268", "4.0.45", "1.21.1", "20240808.144430");
+        final String client = "net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430", server = "net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar";
+        put("libs/" + client + "-srg.jar", "classes");
+        put("libs/" + client + "-extra.jar", "pictures");
+        for (final String n : new String[] {"client", "universal"}) put("libs/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-" + n + ".jar", n);
+        final Path own = Folder.libraries(game.resolve("libs"), castle, v);
+        assertEquals("classes", text(own.resolve(server)));
+        assertEquals("classes", text(own.resolve(client + "-srg.jar")));
+        assertEquals("pictures", text(own.resolve(client + "-extra.jar")));
+        assertEquals("universal", text(own.resolve("net/neoforged/neoforge/21.1.268/neoforge-21.1.268-universal.jar")));
+        assertFalse(Files.exists(game.resolve("libs/net/minecraft/server")), "nothing is put among the player's");
+        // the launcher put another file there since
+        Files.delete(game.resolve("libs/" + client + "-srg.jar"));
+        put("libs/" + client + "-srg.jar", "newer classes");
+        Folder.libraries(game.resolve("libs"), castle, v);
+        assertEquals("newer classes", text(own.resolve(server)));
+        Files.delete(game.resolve("libs/" + client + "-extra.jar"));
+        Files.delete(own.resolve(client + "-extra.jar"));
+        assertThrows(IOException.class, () -> Folder.libraries(game.resolve("libs"), castle, v), "a library that is missing is said at once");
+    }
+
+    @Test
+    void aFoldersOwnFilesComeWithoutTheFoldersInIt() throws IOException {
+        put("local/switch.json", "on");
+        put("local/dumps/big.json", "big");
+        copy("local/*");
+        assertEquals("on", text(castle.resolve("local/switch.json")));
+        assertFalse(Files.exists(castle.resolve("local/dumps")));
+        assertThrows(IOException.class, () -> copy("/*"), "the whole game's folder");
+    }
+
+    @Test
     void theWorldGoesAndWhatALinkInItLeadsToStays() throws Exception {
         put("wicket/castle/world/region/r.0.0.mca", "castle");
         link(castle.resolve("world/link"), game.resolve("saves"));

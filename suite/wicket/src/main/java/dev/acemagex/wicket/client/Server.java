@@ -58,10 +58,11 @@ final class Server implements Castle.Maker {
             if (in == null) throw new IOException("Wicket's jar holds no " + BOOT);
             Files.copy(in, boot, StandardCopyOption.REPLACE_EXISTING);
         }
-        final var v = FMLLoader.versionInfo();
+        final var info = FMLLoader.versionInfo();
+        final Launch.Versions v = new Launch.Versions(info.neoForgeVersion(), info.fmlVersion(), info.mcVersion(), info.neoFormVersion());
+        final Path libraries = Folder.libraries(Path.of(Launch.known(System.getProperties(), "libraryDirectory")), castle, v);
         final Path arguments = castle.resolve("start.args");
-        Launch.write(arguments, Launch.arguments(System.getProperties(), Runtime.version().feature(), new Launch.Versions(v.neoForgeVersion(), v.fmlVersion(), v.mcVersion(), v.neoFormVersion()),
-                castle, boot, WicketConfig.HEAP_MB.get(), Launch.running()));
+        Launch.write(arguments, Launch.arguments(System.getProperties(), Runtime.version().feature(), v, castle, libraries, boot, WicketConfig.HEAP_MB.get(), Launch.running()));
         final Process p = new ProcessBuilder(Launch.java(Path.of(System.getProperty("java.home"))).toString(), "@" + arguments).directory(castle.toFile())
                 .redirectErrorStream(true).redirectOutput(castle.resolve("console.txt").toFile()).start();
         LOG.info("Wicket: the castle starts with {} of the game's mods, process {}, after {} ms", jars.size(), p.pid(), (System.nanoTime() - began) / 1_000_000);

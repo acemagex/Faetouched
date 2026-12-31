@@ -55,7 +55,8 @@ Everything is in `wicket/castle` of the game's folder. The server is never told 
 
 | What | How |
 |---|---|
-| `mods/` | Hard links to the player's jars, or copies where the disk knows no links. A linked jar is the same file, so a mod that rewrote a jar in place would change the player's too (nobody has looked for such a mod) |
+| `mods/` | Hard links to the player's jars, or copies where they lie on another disk or it knows no links. A linked jar is the same file, so a mod that rewrote a jar in place would change the player's too (nobody has looked for such a mod) |
+| `libraries/` | Links to the four files of the player's libraries that NeoForge asks for by name, and Minecraft's classes a second time under the server's name: Connector asks a server for those, and a player's game has them only as the client's. They are the same classes, and nothing is put among the player's libraries |
 | The folders in `folders` | Copies, made new from the player's at each start. What `never_copy` names is left out, such as files that hold a password |
 | `world/` | Deleted before each start. Links in it are removed and never followed |
 | `console.txt` | What the server said: the first place to look when there is no castle |
@@ -73,9 +74,9 @@ A player who joins a server gets that server's numbers for blocks and items. So 
 | Key | As shipped | Meaning |
 |---|---|---|
 | `castle` | `false` | The switch |
-| `heap_mb` | `1280` | The server's heap. It takes about 1200 MB more outside it |
+| `heap_mb` | `2048` | The server's heap. It takes about 1200 MB more outside it |
 | `free_mb` | `4000` | Free memory it needs to start. On Windows also what the system can still promise |
-| `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2` | What it gets a copy of |
+| `folders` | `config`, `defaultconfigs`, `kubejs`, `ldlib2`, `trees`, `local/*` | What it gets a copy of; with `/*` only the files right in a folder. A script that registers something only when a file is there needs that file here too, or the castle lacks the name |
 | `never_copy` | Two files with passwords, six folders of caches and pictures | What it never gets |
 | `leave_out`, `bring` | empty | Mod IDs, as above |
 
